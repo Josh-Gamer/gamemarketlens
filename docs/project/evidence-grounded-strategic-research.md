@@ -7083,6 +7083,34 @@ for supporting and contrary references. The hosted pass requires a matching
 library page and downloaded PDF for each accepted language and inspection of
 all eight reference positions per language in each medium.
 
+The subsequent hosted Factorio finals settled once each. Dispatch to
+settlement took 36.66 s for English (USD 0.001014550), 20.90 s for
+Simplified Chinese (USD 0.000936675) and 19.52 s for Traditional Chinese
+(USD 0.000989675). The closed batch cost USD 0.002940900. Independent
+account and shared-ledger reads found zero active reservations.
+
+Only English passed both the review and comparison with the source wording.
+C reopened the published revision from the library. Core experience and
+differentiation, paragraph 5, connects building, rising production demands
+and defense, with an individual player's limit on enjoyment. Player feedback
+themes, paragraph 7, presents the contrasting experiences and limits their
+scope to the selected comments. All five and three citation buttons opened
+the expected original records. The downloaded 21-page PDF reproduced both
+passages, their rationale and limitations on pages 6 and 8. Its eight body
+links led to the corresponding evidence entries and attributed URLs. The
+web evidence card and the PDF appendix both included the full saved Paste
+Magazine excerpt. The edition digest begins `290fdef04210` and the PDF
+file digest begins `3b722b4d8659`.
+
+Both Chinese core passages were accepted. The Steam player described an
+initially positive experience that later became tedious, without identifying
+a particular stage of the game. The Simplified reviewer returned the player
+comparison for assigning that change to the late game. The Traditional
+reviewer accepted the same narrowing while paraphrasing it as a change over
+time. Source inspection caught it before publication. Both Chinese player
+comparisons await a targeted wording review. These results are subsequent
+repairs to the first editions. The two Chinese Web and PDF checks remain open.
+
 For the four returned Stardew Valley passages, the first-edition receipts
 identify three distinct editorial failures. English lost the player's crash
 and multiplayer lag account when the final review returned a passage with an

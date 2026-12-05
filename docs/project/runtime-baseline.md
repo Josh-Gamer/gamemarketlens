@@ -4,6 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 5, 22:04 UTC.** The original Render service was ready on
+`9500a782` with SC111 (`r6fs0142`). Independent database reads matched
+all 128 protected table digests before and after commit. Queue revision 198
+restored admission and claiming, up to 20 unfinished tasks, six concurrent
+tasks and a 30-minute queue wait. The cost policy allowed three model permits.
+New reports continued on the five-stage Python worker. [CI1132](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47568892314)
+
+The first SC111 attempt stopped before commit when the verification
+connection failed at its first command. A read-only comparison lost a
+connection after 90 seconds idle outside a transaction. A fresh connection
+under the same role returned in 0.325 seconds. Neither failure supplied a
+SQLSTATE. On the successful attempt the verifier opened its connections
+during the last digest checks and used them within seven seconds. The
+15-second idle-in-transaction protection remained in force. The historical
+SC109 and SC110 traces lack timings that could establish a common cause.
+
 **December 5, 19:15 UTC.** The original Render service returned HTTP 204 on
 `2a0120cf` with SC110 (`r6vp0141`). Independent readback found queue
 revision 194, admission and claiming enabled, a limit of 20 unfinished tasks,
