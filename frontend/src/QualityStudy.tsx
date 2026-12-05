@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { AccountSession } from "./accountSession";
+import { sealPublication } from "./sealPublication";
 import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 import { readQuotePassages, valleyQuoteOutcome } from "./valleyQuoteOutcome";
 import { envelopeGuard, HISTORY_ERRORS, keys, record, uuid } from "./bffWire";
@@ -54,6 +55,12 @@ const copy = {
   },
 };
 
+const publicationLabels = {
+  en: { prepare: "Prepare reviewed edition", key: "Publisher public key", copy: "Copy encrypted edition", copied: "Encrypted edition copied." },
+  "zh-CN": { prepare: "准备已审查版本", key: "发布端公钥", copy: "复制加密的审查稿", copied: "已复制加密的审查稿。" },
+  "zh-TW": { prepare: "準備已審查版本", key: "發布端公鑰", copy: "複製加密的審查稿", copied: "已複製加密的審查稿。" }
+};
+
 type StudyStatus = "prepared" | "reserved" | "bound" | "settled" | "invalid" | "closed" | "unresolved";
 interface Outcome { state: string; ordinal: number; operation: string }
 const digest = (value: unknown) => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
@@ -97,6 +104,9 @@ export default function QualityStudy({ account, paired = false, followup = false
   const [confirmation, setConfirmation] = useState("");
   const [state, setState] = useState<StudyStatus | "unavailable" | null>(null);
   const [result, setResult] = useState("");
+  const [publication, setPublication] = useState<{ content: string; current: () => boolean }>();
+  const [recipient, setRecipient] = useState("");
+  const [copyNote, setCopyNote] = useState("");
   const [busy, setBusy] = useState(false);
   const locked = useRef(false);
   async function run(event: FormEvent, dispatch: boolean) {
@@ -107,6 +117,8 @@ export default function QualityStudy({ account, paired = false, followup = false
     setBusy(true);
     setState(null);
     setResult("");
+    setPublication(undefined);
+    setCopyNote("");
     try {
       const permit = account.lease();
       const experiment = returnedQuotes ? "returned_quotes" : valleyQuotes ? "valley_quotes" : followup ? "followup" : paired ? "paired" : null;
@@ -136,7 +148,15 @@ export default function QualityStudy({ account, paired = false, followup = false
         const summary = followup && Number(ordinal) >= 94 && Number(ordinal) <= 99 && "actual_nano_usd" in data
           ? { ordinal: data.ordinal, operation: data.operation, actual_nano_usd: data.actual_nano_usd,
             next_ordinal: "next_ordinal" in data ? data.next_ordinal : null } : data;
-        setResult(JSON.stringify(summary, null, 2));
+        if ("content" in data && typeof data.content === "string" && "content_sha256" in data) {
+          const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data.content)));
+          const hash = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+          if (!permit.current()) return;
+          if (hash !== data.content_sha256) { setState("unavailable"); return; }
+          const { content, ...metadata } = data;
+          setPublication({ content, current: () => permit.current() });
+          setResult(JSON.stringify(metadata, null, 2));
+        } else setResult(JSON.stringify(summary, null, 2));
       }
     } catch {
       setState("unavailable");
@@ -158,6 +178,7 @@ export default function QualityStudy({ account, paired = false, followup = false
         }} /></label>}
       <label>{followup || valleyQuotes ? t.followupOrdinal : paired ? t.pairedOrdinal : t.ordinal} <select value={ordinal} disabled={busy} onChange={e => {
         setOrdinal(e.target.value); setWording(""); setState(null); setResult(""); setConfirmation("");
+        setPublication(undefined); setCopyNote("");
       }}>{valleyQuotes && <option value="0">{previewLabel}</option>}{valleyQuotes && stageIds.map(id =>
         <option key={id} value={id} disabled={!verifiedPassages}>{id} · {cohortStage[language][id - (returnedQuotes ? 105 : 100)]}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
         <option value={91 + i}>{t.preview}</option>
@@ -177,6 +198,10 @@ export default function QualityStudy({ account, paired = false, followup = false
             return <option value={id} key={id}>{id} · {label}</option>;
           })}
         </>}
+      </optgroup>)}{followup && ["en", "zh-CN", "zh-TW"].map((lang, i) => <optgroup key={176 + i} label={"Factorio · " + lang}>
+        <option value={179 + i}>{179 + i} · {t.preview}</option>
+        <option value={176 + i}>{176 + i} · {cohortStage[language][3 + i]}</option>
+        <option value={182 + i}>{182 + i} · {publicationLabels[language].prepare}</option>
       </optgroup>)}{followup && <optgroup label={`Stardew Valley · ${t.pairedTitle}`}>
         <option value="172">172 · {t.preview}</option>
         <option value="171">171 · {cohortStage[language][4]}</option>
@@ -197,7 +222,7 @@ export default function QualityStudy({ account, paired = false, followup = false
       </optgroup>}</select></label>
       {needsWording && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording}
         disabled={busy || state === "reserved"} onChange={e => { setWording(e.target.value); setState(null); }} /></label>}
-      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : Number(ordinal) >= 182 ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>
@@ -205,6 +230,19 @@ export default function QualityStudy({ account, paired = false, followup = false
       </>}
     </form>
     <p role="status">{busy ? t.busy : transferPassages && state === "prepared" ? t.quotesPrepared : state ? t[state] : ""}</p>
+    {publication && <><label>{publicationLabels[language].key} <input value={recipient} maxLength={392}
+      spellCheck={false} autoComplete="off" onChange={e => setRecipient(e.target.value.trim())} /></label>
+      <button type="button" disabled={recipient.length !== 392} onClick={async () => {
+      if (!publication.current()) { setPublication(undefined); setCopyNote(t.unavailable); return; }
+      try {
+        const envelope = await sealPublication(publication.content, recipient);
+        if (!publication.current()) { setPublication(undefined); setCopyNote(t.unavailable); return; }
+        await navigator.clipboard.writeText(envelope);
+        setCopyNote(publicationLabels[language].copied);
+      }
+      catch { setCopyNote(t.unavailable); }
+    }}>{publicationLabels[language].copy}</button></>}
+    {copyNote && <p role="status">{copyNote}</p>}
     {result && (valleyQuotes ? <QuoteStudyResult result={result} /> :
       <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{result}</pre>)}
     {followup && Number(ordinal) >= 94 && Number(ordinal) <= 100 && <StudyReader account={account} />}

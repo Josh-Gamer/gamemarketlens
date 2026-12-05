@@ -18,12 +18,26 @@ type FactId = Annotated[str, Field(pattern=r"^fact-[a-f0-9]{12}$")]
 type Wording = Annotated[str, Field(min_length=1, max_length=12000)]
 
 
+FINDING_DETAILS = {
+    "rationale": ("Rationale", "依据", "依據"),
+    "limitations": ("Limitations", "局限", "限制"),
+    "condition": ("Conditions", "适用条件", "適用條件"),
+    "validation_metric": ("Measure to check", "验证指标", "驗證指標"),
+    "stop_condition": ("When to stop", "停止条件", "停止條件"),
+    "priority": ("Priority", "优先级", "優先順序"),
+}
+
+
 class ReviewedParagraph(Closed):
     unit_id: str = Field(pattern=r"^(claim-[a-f0-9]{12}|f-[a-z0-9-]{1,70})$")
     section: str
     text: Wording
     rationale: Wording | None = None
     limitations: Wording | None = None
+    condition: Wording | None = None
+    validation_metric: Wording | None = None
+    stop_condition: Wording | None = None
+    priority: Wording | None = None
     credit: str = Field(max_length=300)
     supporting: tuple[FactId, ...] = Field(min_length=1, max_length=32)
     opposing: tuple[FactId, ...] = Field(max_length=32)

@@ -206,6 +206,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v108-save-feedback-final",
             "gml-security-v109-remaining-editions",
             "gml-security-v110-valley-passage-repair",
+            "gml-security-v111-factorio-synthesis",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

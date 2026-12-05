@@ -85,6 +85,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v108-save-feedback-final",
         "gml-security-v109-remaining-editions",
         "gml-security-v110-valley-passage-repair",
+        "gml-security-v111-factorio-synthesis",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -103,7 +104,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v110-valley-passage-repair":
+    if profile == "gml-security-v111-factorio-synthesis":
+        from game_market_intel.storage.postgresql import factorio_synthesis_catalog
+
+        factorio_synthesis_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v110-valley-passage-repair":
         from game_market_intel.storage.postgresql import valley_passage_repair_catalog
 
         valley_passage_repair_catalog.admit_catalog(connection)

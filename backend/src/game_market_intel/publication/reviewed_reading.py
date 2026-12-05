@@ -1,7 +1,10 @@
 """Render the same source-bound reviewed paragraphs as the saved web edition."""
 
 from game_market_intel.publication.model import Publication, TextBlock
-from game_market_intel.research_reports.reviewed_reading import ReviewedReading
+from game_market_intel.research_reports.reviewed_reading import (
+    FINDING_DETAILS,
+    ReviewedReading,
+)
 
 
 def reviewed_publication(
@@ -14,22 +17,17 @@ def reviewed_publication(
         raise ValueError("PDF reading and original differ.")
     retained = {p.unit_id: p for p in reading.paragraphs}
     language = reading.language
-    rationale, limits, counterevidence, empty_section = {
+    locale = ("en", "zh-CN", "zh-TW").index(language)
+    counterevidence, empty_section = {
         "en": (
-            "Rationale",
-            "Limitations",
             "Counterevidence",
             "This edition has no reviewed paragraph in this section.",
         ),
         "zh-CN": (
-            "依据",
-            "局限",
             "相反证据",
             "此阅读版未收录本节的段落。",
         ),
         "zh-TW": (
-            "依據",
-            "限制",
             "相反證據",
             "此閱讀版未收錄本節的段落。",
         ),
@@ -42,12 +40,10 @@ def reviewed_publication(
         section.append(
             TextBlock(text=paragraph.text, label=paragraph.credit, references=refs)
         )
-        for label, content in (
-            (rationale, paragraph.rationale),
-            (limits, paragraph.limitations),
-        ):
+        for field, labels in FINDING_DETAILS.items():
+            content = getattr(paragraph, field)
             if content:
-                section.append(TextBlock(text=content, label=label))
+                section.append(TextBlock(text=content, label=labels[locale]))
         if paragraph.opposing:
             section.append(
                 TextBlock(text=counterevidence, references=paragraph.opposing)

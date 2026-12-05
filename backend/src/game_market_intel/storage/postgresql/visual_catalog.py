@@ -145,6 +145,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v108-save-feedback-final'::text",
         "SELECT 'gml-security-v109-remaining-editions'::text",
         "SELECT 'gml-security-v110-valley-passage-repair'::text",
+        "SELECT 'gml-security-v111-factorio-synthesis'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -207,6 +208,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v108-save-feedback-final'::text",
                 "SELECT 'gml-security-v109-remaining-editions'::text",
                 "SELECT 'gml-security-v110-valley-passage-repair'::text",
+                "SELECT 'gml-security-v111-factorio-synthesis'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

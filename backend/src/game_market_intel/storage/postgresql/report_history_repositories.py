@@ -117,8 +117,9 @@ class PostgresqlAutomaticReportRepository:
             text("SELECT gmi.read_reviewed_report_edition(:owner,:report,:language)"),
             {"owner": self._owner_user_id, "report": report_id, "language": language},
         ).scalar_one()
+        maximum = 65536 if report_id == "report-463fab0a2339" else 32768
         if result is not None and (
-            type(result) is not bytes or not 0 < len(result) <= 32768
+            type(result) is not bytes or not 0 < len(result) <= maximum
         ):
             raise PersistenceValidationError()
         return result

@@ -7072,6 +7072,17 @@ preserves the limit on enjoyment. All 24 references across the six passages
 matched evidence in the original language PDFs. These targeted readings have
 no new hosted independent verdict or publication.
 
+C authorized three independent language finals on those two passages for the
+same original. Each language has one reservation of up to USD 0.242788, with
+USD 0.728364 across the three-hour window. The isolated PostgreSQL rehearsal
+settled each simulated operation once and reconciled both wallets. Separate
+owner connections read the two fixture editions with matching settled review
+digests after closure. The edition with a mismatched digest and the other
+account's lookup returned no content. The reader uses the original evidence
+for supporting and contrary references. The hosted pass requires a matching
+library page and downloaded PDF for each accepted language and inspection of
+all eight reference positions per language in each medium.
+
 For the four returned Stardew Valley passages, the first-edition receipts
 identify three distinct editorial failures. English lost the player's crash
 and multiplayer lag account when the final review returned a passage with an
@@ -7092,7 +7103,12 @@ delivery. The isolated PostgreSQL rehearsal preserved 28 prior ledger rows
 across rollback and committed migration. A separate simulated operation
 settled once and exercised the three independent language deliveries. Hosted
 settlement, the reader-visible passages and their physical PDF citations
-require separate readback.
+were checked in the later production window. The Simplified Chinese final
+settled once for USD 0.000296425. C reopened the three revised pages and
+downloaded their corresponding PDFs. The four passages linked to the two
+Steam comments and the store description. English Web checks matched the
+fact, source, locator and text length. The two Chinese Web checks and all
+three PDF files also have saved source-text and URL fingerprints.
 
 After the three original games have been compared, freeze the rules and
 preselect two or three games that did not inform their development. Select

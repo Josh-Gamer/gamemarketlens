@@ -46,6 +46,10 @@ def test_pdf_uses_the_saved_wording_and_links_to_original_facts(
         text="Scoped finding",
         rationale="Saved rationale",
         limitations="Saved limits",
+        condition="Saved condition",
+        validation_metric="Saved measure",
+        stop_condition="Saved stop condition",
+        priority="Saved priority",
         credit="",
         supporting=claim.fact_ids,
         opposing=(remaining,),
@@ -74,13 +78,24 @@ def test_pdf_uses_the_saved_wording_and_links_to_original_facts(
         row.credit,
         row.supporting,
     )
-    assert [b.text for b in blocks[1:4]] == [
+    assert [b.text for b in blocks[1:-1]] == [
         strategy.text,
         strategy.rationale,
         strategy.limitations,
+        strategy.condition,
+        strategy.validation_metric,
+        strategy.stop_condition,
+        strategy.priority,
     ]
+    for detail in (
+        "Savedcondition",
+        "Savedmeasure",
+        "Savedstopcondition",
+        "Savedpriority",
+    ):
+        assert detail in visible
     assert blocks[1].references == strategy.supporting
-    assert blocks[4].references == strategy.opposing
+    assert blocks[-1].references == strategy.opposing
     assert {f.key for f in pdf.facts} == set((*row.supporting, remaining))
     assert all(not s.blocks for s in (*pdf.sections[:1], *pdf.sections[2:]))
     with pytest.raises(ValueError, match="different original claim"):

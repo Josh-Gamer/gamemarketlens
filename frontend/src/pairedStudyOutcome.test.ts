@@ -20,6 +20,15 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...invalid, verdict: "invalid" })).toBe(true);
     expect(followupOutcome({ ...final, ordinal: 172 })).toBe(false);
   });
+  it("binds the two Factorio analyses to one language, one operation and its own charge", () => {
+    const row = { ...settled, ordinal: 176, operation: "5d6b54a4-4d00-5a12-b7ac-e2a46f3f24ac",
+      verdict: "usable", accepted: ["f-supported-core", "f-player-contrast"] };
+    expect(followupOutcome(row)).toBe(true);
+    expect(followupOutcome({ ...row, ordinal: 177 })).toBe(false);
+    expect(followupOutcome({ ...row, accepted: ["f-supported-core", "f-supported-core"] })).toBe(false);
+    expect(followupOutcome({ ...row, actual_nano_usd: 242_788_001 })).toBe(false);
+    expect(followupOutcome({ ...row, accepted: [] })).toBe(true);
+  });
   it("binds each saved-report stage to its operation, branch and fee ceiling", () => {
     const review = { ...settled, ordinal: 13, operation: "9de92f27-67fe-500c-a09e-5712dc7914da", verdict: "usable", next_ordinal: 14 };
     expect(followupOutcome(review)).toBe(true);

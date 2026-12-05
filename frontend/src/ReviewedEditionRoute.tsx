@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport } from "./jointReport";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
-import type { ReviewedReading } from "./reviewedReading";
+import { readingFields, readingFieldLabels, type ReviewedReading } from "./reviewedReading";
 import { useReportDownload, useReportWorkflow } from "./reportWorkflow";
 import { EvidenceDrawer, FactCitations } from "./components/EvidenceExplorer";
 import { Card } from "./components/ui/surface";
@@ -25,12 +25,14 @@ const copy = {
 };
 const languages = ["en", "zh-CN", "zh-TW"] as const;
 
-function ReviewedEditionLinks({ reportId, selected }: { reportId: string; selected?: ReportLanguage }) {
+function ReviewedEditionLinks({ reportId, selected, available = languages }: {
+  reportId: string; selected?: ReportLanguage; available?: readonly ReportLanguage[];
+}) {
   const { language } = useInterfaceLanguage();
   const path = "/reports/" + reportId;
   return <nav aria-label={copy[language].title} className={styles.actions}>
     <span>{copy[language].title}</span>
-    {languages.map(lang => <Link key={lang} to={path + "?reviewed=" + lang} lang={lang}
+    {available.map(lang => <Link key={lang} to={path + "?reviewed=" + lang} lang={lang}
       aria-current={selected === lang ? "page" : undefined}>{REPORT_LANGUAGE_NAMES[lang]}</Link>)}
     {selected && <Link to={path}>{copy[language].original}</Link>}
   </nav>;
@@ -38,22 +40,24 @@ function ReviewedEditionLinks({ reportId, selected }: { reportId: string; select
 
 export function AvailableReviewedEditionLinks({ original, enabled }: { original: JointReportExport; enabled: boolean }) {
   const workflow = useReportWorkflow();
-  const [verified, setVerified] = useState<{ workflow: typeof workflow; original: JointReportExport }>();
+  const [verified, setVerified] = useState<{ workflow: typeof workflow; original: JointReportExport; available: readonly ReportLanguage[] }>();
   useEffect(() => {
     if (!enabled || !workflow.current()) return;
     const controller = new AbortController();
-    // The three readings share the same original and are saved in one transaction.
-    void workflow.readReviewed(original, "en", controller.signal).then(reply => {
-      if (!controller.signal.aborted && workflow.inFlight()) {
-        setVerified(reply.data ? { workflow, original } : undefined);
-      }
-    }).catch(() => {
-      if (!controller.signal.aborted && workflow.inFlight()) setVerified(undefined);
+    const separateFinals = original.report.report_id === "report-463fab0a2339";
+    const requested = separateFinals ? languages : (["en"] as const);
+    void Promise.allSettled(requested.map(lang => workflow.readReviewed(original, lang, controller.signal))).then(replies => {
+      if (controller.signal.aborted || !workflow.inFlight()) return;
+      const found = requested.filter((_, i) => {
+        const reply = replies[i];
+        return reply.status === "fulfilled" && !!reply.value.data;
+      });
+      setVerified(found.length ? { workflow, original, available: separateFinals ? found : languages } : undefined);
     });
     return () => controller.abort();
   }, [enabled, workflow, original]);
   return enabled && verified?.original === original && verified.workflow === workflow
-    ? <ReviewedEditionLinks reportId={original.report.report_id} /> : null;
+    ? <ReviewedEditionLinks reportId={original.report.report_id} available={verified.available} /> : null;
 }
 
 export function ReviewedEditionRoute({ original, saved, enabled, children }: {
@@ -90,7 +94,8 @@ function ReviewedBody({ original, saved, language, enabled }: {
   const words = copy[language];
   return <Card component="section" className={styles.result} lang={language} aria-labelledby="reviewed-heading">
     <h2 id="reviewed-heading" ref={heading} tabIndex={-1}>{original.report.research_object.title} · {words.title}</h2>
-    <ReviewedEditionLinks reportId={original.report.report_id} selected={language} />
+    <ReviewedEditionLinks reportId={original.report.report_id} selected={language}
+      available={original.report.report_id === "report-463fab0a2339" ? [language] : languages} />
     {reading ? <>
       <Button disabled={!enabled || download.busy} onClick={() => {
         void download.start("pdf", pdfDownloadName(original.report.research_object.title, original.report.generated_at, language),
@@ -105,8 +110,7 @@ function ReviewedBody({ original, saved, language, enabled }: {
           {rows.map(row => <article key={row.unit_id} data-reviewed-paragraph={row.unit_id}>
             {row.credit && <p><strong>{row.credit}</strong></p>}
             <p>{row.text} <FactCitations facts={row.supporting.map(id => facts.get(id)!)} onInspect={setFactId} /></p>
-            {row.rationale && <p><strong>{words.rationale}</strong> {row.rationale}</p>}
-            {row.limitations && <p><strong>{words.limits}</strong> {row.limitations}</p>}
+            {readingFields.map(field => row[field] && <p key={field}><strong>{readingFieldLabels[language][field]}</strong> {row[field]}</p>)}
             {!!row.opposing.length && <p>{words.opposing} <FactCitations facts={row.opposing.map(id => facts.get(id)!)} onInspect={setFactId} /></p>}
           </article>)}
         </section>;

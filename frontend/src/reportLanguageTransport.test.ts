@@ -69,6 +69,10 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("checks that the downloaded PDF match
     edition_sha256: "a".repeat(64), review_sha256: "b".repeat(64), paragraphs: [paragraph] };
   const guard = reviewedReadingGuard(original, language);
   expect(guard(edition)).toBe(true);
+  const fields = { condition: "Only for the named player", validation_metric: "Reported experience",
+    stop_condition: "Scope no longer matches", priority: "Normal" };
+  expect(guard({ ...edition, paragraphs: [{ ...paragraph, ...fields }] })).toBe(true);
+  expect(guard({ ...edition, paragraphs: [{ ...paragraph, ...fields, condition: 1 }] })).toBe(false);
   expect(guard({ ...edition, paragraphs: [{ ...paragraph, supporting: ["fact-ffffffffffff"] }] })).toBe(false);
 
   const bytes = new TextEncoder().encode("%PDF-1.7 synthetic reviewed report");

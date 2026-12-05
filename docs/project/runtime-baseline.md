@@ -4,6 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 5, 19:15 UTC.** The original Render service returned HTTP 204 on
+`2a0120cf` with SC110 (`r6vp0141`). Independent readback found queue
+revision 194, admission and claiming enabled, a limit of 20 unfinished tasks,
+six running tasks at most and a 30-minute queue wait. PostgreSQL confirmed
+the migration commit. The first independent catalog check ended with SQLSTATE
+25P03. A fresh connection reconciled all 128 protected tables after admission
+was restored. The historical traces for SC109 and SC110 lack the timestamps
+needed to measure the interval between consecutive commands on one connection.
+In isolation, opening both readback connections before the write transaction
+kept successor authentication outside the scanner lock. [CI1130](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/47555303443)
+
 **December 5, 15:40 UTC.** The original service returned HTTP 204 on
 `b825d2f9` after SC109 (`r6re0140`). Independent readback confirmed queue
 revision 192, admission and claiming enabled, 20 unfinished tasks, six

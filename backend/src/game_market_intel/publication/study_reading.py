@@ -35,18 +35,12 @@ from game_market_intel.research_reports.quality_pair.core import encoded
 from game_market_intel.research_reports.quality_pair.saved_estimate import REFERENCES
 from game_market_intel.research_reports.quality_pair.valley_review_manifest import ROOT
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.reviewed_reading import FINDING_DETAILS
 from game_market_intel.research_reports.strategy_contract import StrategyEvidence
 from game_market_intel.sources.itad_projection import Closed
 
 StudyArm = Literal["baseline", "candidate"]
-_LABELS = {
-    "rationale": ("Rationale", "依据", "依據"),
-    "limitations": ("Limitations", "局限", "限制"),
-    "condition": ("Conditions", "适用条件", "適用條件"),
-    "validation_metric": ("Measure to check", "验证指标", "驗證指標"),
-    "stop_condition": ("When to stop", "停止条件", "停止條件"),
-    "priority": ("Priority", "优先级", "優先順序"),
-}
+_LABELS = FINDING_DETAILS
 _PRIORITY = {
     "high": ("High", "高", "高"),
     "medium": ("Medium", "中", "中"),

@@ -29,6 +29,7 @@ from game_market_intel.authentication.mutation_guard import (
 )
 from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
+    factorio_synthesis_finals,
     save_feedback_final,
     valley_passage_repair,
 )
@@ -39,7 +40,7 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     ordinal: str = Field(
-        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-2])$"
+        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-26-9]|18[0-4])$"
     )
     wording: str | None = Field(default=None, min_length=1, max_length=512)
     experiment: Literal["paired", "followup"] | None = None
@@ -109,7 +110,7 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 172)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 184)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
@@ -135,6 +136,12 @@ async def _study_command(
                     "169",
                     "170",
                     "172",
+                    "179",
+                    "180",
+                    "181",
+                    "182",
+                    "183",
+                    "184",
                 }
                 and command.confirmation
             ):
@@ -370,7 +377,32 @@ async def quality_study_request(
 
             ticket = UUID(command.confirmation) if command.confirmation else None
             ordinal = int(command.ordinal)
-            if ordinal in (171, 172):
+            if 176 <= ordinal <= 184:
+                from game_market_intel.services.factorio_synthesis_finals import (
+                    inspect_final,
+                )
+                from game_market_intel.services.factorio_synthesis_finals import (
+                    run as run_synthesis_final,
+                )
+
+                if not strategy.factorio_synthesis or not isinstance(
+                    service, PairedFollowupStudy
+                ):
+                    return safe_report_error(403, "forbidden")
+                final = factorio_synthesis_finals.FINALS[176 + (ordinal - 176) % 3]
+                if ordinal in factorio_synthesis_finals.FINALS:
+                    result = run_synthesis_final(
+                        service, context.user_id, final, ticket, authorize
+                    )
+                else:
+                    result = inspect_final(
+                        service,
+                        context.user_id,
+                        final,
+                        authorize,
+                        settled=ordinal >= 182,
+                    )
+            elif ordinal in (171, 172):
                 from game_market_intel.services.valley_passage_repair import run_farm
 
                 if not strategy.valley_passage_repair or not isinstance(
