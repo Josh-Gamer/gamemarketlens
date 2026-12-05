@@ -147,6 +147,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v107-attribution-finals",
             "gml-security-v108-save-feedback-final",
             "gml-security-v109-remaining-editions",
+            "gml-security-v110-valley-passage-repair",
         )
 
     def retain_root_input(

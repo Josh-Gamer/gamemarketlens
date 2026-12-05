@@ -7072,6 +7072,28 @@ preserves the limit on enjoyment. All 24 references across the six passages
 matched evidence in the original language PDFs. These targeted readings have
 no new hosted independent verdict or publication.
 
+For the four returned Stardew Valley passages, the first-edition receipts
+identify three distinct editorial failures. English lost the player's crash
+and multiplayer lag account when the final review returned a passage with an
+added closing instruction. Its mods passage weakened reliance on guides to
+continue playing. The Traditional rewrite attributed an estimate to the player
+with a pronoun the source did not supply. The independent review returned that
+wording before the Traditional final. In Simplified Chinese the final objected
+to describing the tools as ancestral. The surviving generic farm description
+omitted both the tools and the few coins.
+
+The scoped correction reuses the two Steam comments, their individually
+accepted rewrites and prior independent decisions (106–108 and 110). Its
+only new paid operation is a Simplified final against the saved Steam store
+description, limited to USD 0.242788. Each corrected reader edition must
+match its previously delivered first-edition digest before applying the
+targeted changes. Each language has one owner-bound Web and one matching PDF
+delivery. The isolated PostgreSQL rehearsal preserved 28 prior ledger rows
+across rollback and committed migration. A separate simulated operation
+settled once and exercised the three independent language deliveries. Hosted
+settlement, the reader-visible passages and their physical PDF citations
+require separate readback.
+
 After the three original games have been compared, freeze the rules and
 preselect two or three games that did not inform their development. Select
 contrasting source coverage and reader material before seeing the results.

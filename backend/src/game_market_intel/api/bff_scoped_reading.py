@@ -61,12 +61,18 @@ def deliver(
         remaining_passages,
         save_feedback_final,
     )
+    from game_market_intel.research_reports.quality_pair import (
+        valley_passage_repair as farm,
+    )
     from game_market_intel.services import first_edition_reading
 
     narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
     successor = ordinal in remaining_editions.FINALS
     fresh = ordinal in first_edition_manifest.FINALS or successor
-    if fresh:
+    repaired = ordinal in farm.READINGS
+    if repaired:
+        node = farm.FINAL.node
+    elif fresh:
         node = study.node_for(ordinal)
     else:
         final = (
@@ -78,9 +84,10 @@ def deliver(
         )
         node = final.node
     if (
-        node.language != language
+        (farm.READINGS[ordinal] if repaired else node.language) != language
         or (
-            narrowed
+            repaired
+            or narrowed
             or successor
             or ordinal in remaining_passages.FINALS
             or ordinal in attribution_finals.FINALS
@@ -104,6 +111,7 @@ def deliver(
                 edition,
                 None if action == "check" else delivery,
                 receipt,
+                **({"repair_language": language} if repaired else {}),
             )
             end = min(permission.deadline, session_deadline)
             if not permission.allowed or datetime.now(UTC) >= end:
@@ -116,7 +124,18 @@ def deliver(
 
     def load() -> Pair:
         with cast(OpenAI, study.client_factory()) as client:
-            if narrowed or ordinal in attribution_finals.FINALS:
+            if repaired:
+                from game_market_intel.services.valley_passage_repair import rebuild
+
+                return rebuild(
+                    study,
+                    owner,
+                    ordinal,
+                    deadline,
+                    OpenAIResponseLookup(client),
+                    authorize,
+                )
+            elif narrowed or ordinal in attribution_finals.FINALS:
                 return rebuild_pair(
                     study,
                     owner,

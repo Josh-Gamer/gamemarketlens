@@ -1063,6 +1063,7 @@ class BffApplicationResources:
                     attribution_finals="attribution_finals" in capabilities,
                     save_feedback="save_feedback" in capabilities,
                     remaining_editions="remaining_editions" in capabilities,
+                    valley_passage_repair="valley_passage_repair" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

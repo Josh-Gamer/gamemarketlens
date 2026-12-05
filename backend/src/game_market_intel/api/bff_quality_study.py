@@ -30,6 +30,7 @@ from game_market_intel.authentication.mutation_guard import (
 from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
     save_feedback_final,
+    valley_passage_repair,
 )
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
@@ -38,7 +39,7 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     ordinal: str = Field(
-        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|170)$"
+        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-2])$"
     )
     wording: str | None = Field(default=None, min_length=1, max_length=512)
     experiment: Literal["paired", "followup"] | None = None
@@ -108,7 +109,7 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 170)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 172)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
@@ -133,16 +134,24 @@ async def _study_command(
                     "155",
                     "169",
                     "170",
+                    "172",
                 }
                 and command.confirmation
             ):
                 raise common.RejectedRequest()
-        if (148 <= int(command.ordinal or 0) <= 155) != (
-            "wording" in command.model_fields_set
-        ):
+        needs_wording = 148 <= int(command.ordinal or 0) <= 155 or command.ordinal in (
+            "171",
+            "172",
+        )
+        if needs_wording != ("wording" in command.model_fields_set):
             raise common.RejectedRequest()
         if "wording" in command.model_fields_set:
-            _wording(int(command.ordinal or 0), command.wording or "")
+            if command.ordinal in ("171", "172"):
+                valley_passage_repair.wordings("zh-CN", command.wording or "")
+            elif command.ordinal is not None:
+                _wording(int(command.ordinal), command.wording or "")
+            else:
+                raise common.RejectedRequest()
     except ValueError:
         raise common.RejectedRequest() from None
 
@@ -236,7 +245,11 @@ async def quality_study_request(
                 ):
                     return safe_report_error(403, "forbidden")
                 if (
-                    command.confirmation is None
+                    (
+                        int(command.ordinal) in valley_passage_repair.READINGS
+                        and not strategy.valley_passage_repair
+                    )
+                    or command.confirmation is None
                     or (int(command.ordinal) >= 119 and not strategy.remaining_finals)
                     or (int(command.ordinal) >= 127 and not strategy.first_editions)
                     or (int(command.ordinal) >= 148 and not strategy.attribution_finals)
@@ -357,7 +370,22 @@ async def quality_study_request(
 
             ticket = UUID(command.confirmation) if command.confirmation else None
             ordinal = int(command.ordinal)
-            if command.wording is not None:
+            if ordinal in (171, 172):
+                from game_market_intel.services.valley_passage_repair import run_farm
+
+                if not strategy.valley_passage_repair or not isinstance(
+                    service, PairedFollowupStudy
+                ):
+                    return safe_report_error(403, "forbidden")
+                result = run_farm(
+                    service,
+                    context.user_id,
+                    ordinal,
+                    ticket,
+                    command.wording or "",
+                    authorize,
+                )
+            elif command.wording is not None:
                 from game_market_intel.services.scoped_final_study import run_scoped
 
                 if not isinstance(service, PairedFollowupStudy):

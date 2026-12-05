@@ -72,6 +72,7 @@ ApplicationCapability = Literal[
     "attribution_finals",
     "save_feedback",
     "remaining_editions",
+    "valley_passage_repair",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -200,6 +201,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v107-attribution-finals", ("attribution_finals",)),
     ("gml-security-v108-save-feedback-final", ("save_feedback",)),
     ("gml-security-v109-remaining-editions", ("remaining_editions",)),
+    ("gml-security-v110-valley-passage-repair", ("valley_passage_repair",)),
 )
 
 

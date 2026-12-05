@@ -291,4 +291,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v107-attribution-finals",
         "gml-security-v108-save-feedback-final",
         "gml-security-v109-remaining-editions",
+        "gml-security-v110-valley-passage-repair",
     }

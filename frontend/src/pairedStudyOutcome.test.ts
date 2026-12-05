@@ -9,6 +9,17 @@ const edition = (language: string) => ({ language, edition_sha256: h, units: [] 
 const arm = { en: edition("en"), "zh-CN": edition("zh-CN"), "zh-TW": edition("zh-TW") };
 
 describe("paired trial outcomes", () => {
+  it("binds the single farm final to its capped receipt and distinguishes an omitted passage", () => {
+    const final = { ...settled, ordinal: 171, operation: "b41e0395-00b0-5625-a824-8e40594efa8c", verdict: "usable", retained: true };
+    expect(followupOutcome(final)).toBe(true);
+    expect(followupOutcome({ ...final, retained: false })).toBe(true);
+    expect(followupOutcome({ ...final, actual_nano_usd: 242788001 })).toBe(false);
+    expect(followupOutcome({ ...final, operation: common.operation })).toBe(false);
+    expect(followupOutcome({ ...final, verdict: "invalid" })).toBe(false);
+    const { retained: _reading, ...invalid } = final;
+    expect(followupOutcome({ ...invalid, verdict: "invalid" })).toBe(true);
+    expect(followupOutcome({ ...final, ordinal: 172 })).toBe(false);
+  });
   it("binds each saved-report stage to its operation, branch and fee ceiling", () => {
     const review = { ...settled, ordinal: 13, operation: "9de92f27-67fe-500c-a09e-5712dc7914da", verdict: "usable", next_ordinal: 14 };
     expect(followupOutcome(review)).toBe(true);

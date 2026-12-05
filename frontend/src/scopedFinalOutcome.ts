@@ -86,7 +86,27 @@ function checkedReview(value: unknown, index: number, successor: boolean) {
   });
 }
 
+function farmOutcome(value: Record<string, unknown>, ordinal: number): boolean {
+  if (value.operation !== "b41e0395-00b0-5625-a824-8e40594efa8c") return false;
+  const base = ["state", "ordinal", "operation"];
+  const request = [...base, "request_sha256"];
+  if (ordinal === 172) return value.state === "prepared" && keys(value, [...request, "parent_sha256"]) &&
+    digest(value.request_sha256) && value.parent_sha256 === "e787cd1a4a9a575034b0c54894bf4d119a340c8196974595a6160a087517655e";
+  if (value.state === "closed") return keys(value, base);
+  if (!digest(value.request_sha256)) return false;
+  if (value.state !== "settled") return ["reserved", "bound", "already_invoked", "unknown_dispatch",
+    "unattributed_response", "usage_unknown"].includes(String(value.state)) &&
+    ("provider_status" in value ? typeof value.provider_status === "string" && keys(value, [...request, "provider_status"]) : keys(value, request));
+  const settlement = [...request, "verdict", "provider_status", "actual_nano_usd", "response_sha256", "parsed_sha256", "next_ordinal"];
+  return value.next_ordinal === null && digest(value.response_sha256) && digest(value.parsed_sha256) &&
+    typeof value.provider_status === "string" && typeof value.actual_nano_usd === "number" &&
+    Number.isSafeInteger(value.actual_nano_usd) && value.actual_nano_usd >= 0 && value.actual_nano_usd <= 242_788_000 &&
+    ((value.verdict === "invalid" && keys(value, settlement)) ||
+      (value.verdict === "usable" && typeof value.retained === "boolean" && keys(value, [...settlement, "retained"])));
+}
+
 export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: number): boolean {
+  if (ordinal === 171 || ordinal === 172) return farmOutcome(value, ordinal);
   const save = ordinal === 154 || ordinal === 155;
   const attribution = ordinal >= 148;
   const successor = ordinal >= 119;

@@ -112,6 +112,9 @@ const remainingEditions = [
   { ordinal: "166", title: "Stardew Valley", language: "en", report: "report-1416c415a7e5" },
   { ordinal: "167", title: "Stardew Valley", language: "zh-CN", report: "report-1416c415a7e5" },
   { ordinal: "168", title: "Stardew Valley", language: "zh-TW", report: "report-1416c415a7e5" },
+  { ordinal: "173", title: "Stardew Valley · Revised passages", language: "en", report: "report-1416c415a7e5" },
+  { ordinal: "174", title: "Stardew Valley · 修订段落", language: "zh-CN", report: "report-1416c415a7e5" },
+  { ordinal: "175", title: "Stardew Valley · 修訂段落", language: "zh-TW", report: "report-1416c415a7e5" },
 ] as const;
 
 const attributionPairs = [

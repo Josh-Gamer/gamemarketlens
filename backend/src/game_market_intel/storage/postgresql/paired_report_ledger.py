@@ -14,6 +14,7 @@ from game_market_intel.research_reports.model_execution import ModelExecutionObs
 from game_market_intel.research_reports.quality_pair import (
     first_edition_manifest,
     remaining_editions,
+    valley_passage_repair,
 )
 from game_market_intel.research_reports.quality_pair.graph import Node
 from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
@@ -30,7 +31,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=127, le=144)]
         | Annotated[int, Field(ge=148, le=150)]
         | Annotated[int, Field(ge=157, le=168)]
-        | Literal[154]
+        | Literal[154, 171]
     )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -156,6 +157,8 @@ class FollowupLedger(PairedReportLedger):
         edition: str | None,
         delivery: UUID | None,
         file_receipt: tuple[str, int] | None = None,
+        *,
+        repair_language: str | None = None,
     ) -> ValleyPermit:
         if arm not in ("baseline", "candidate") or action not in (
             "check",
@@ -164,7 +167,16 @@ class FollowupLedger(PairedReportLedger):
             "finish",
         ):
             raise ValueError("Invalid reading claim.")
-        if 148 <= node.ordinal <= 150 or node.ordinal == 154:
+        if node == valley_passage_repair.FINAL.node:
+            if (
+                arm != "candidate"
+                or repair_language not in valley_passage_repair.READINGS.values()
+            ):
+                raise ValueError("Unknown corrected reading.")
+            mode = "farm_repair_read"
+        elif repair_language is not None:
+            raise ValueError("Unexpected language-specific claim.")
+        elif 148 <= node.ordinal <= 150 or node.ordinal == 154:
             if arm != "candidate":
                 raise ValueError("Only the corrected reading is available.")
             mode = "save_feedback_read" if node.ordinal == 154 else "attribution_read"
@@ -178,7 +190,7 @@ class FollowupLedger(PairedReportLedger):
             mode = "remaining_read"
         else:
             mode = "pair_read"
-        lineage = f"{mode}/{action}/{arm}"
+        lineage = f"{mode}/{action}/{repair_language or arm}"
         if file_receipt is not None:
             lineage += f"/{file_receipt[0]}/{file_receipt[1]}"
         return ValleyPermit.model_validate_json(
@@ -242,7 +254,7 @@ class FollowupLedger(PairedReportLedger):
             or 110 <= node.ordinal <= 114
             or 119 <= node.ordinal <= 122
             or 148 <= node.ordinal <= 150
-            or node.ordinal == 154
+            or node.ordinal in (154, 171)
             or node in first_edition_manifest.NODES
             or node in remaining_editions.NODES
         ):

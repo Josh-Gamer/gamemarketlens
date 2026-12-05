@@ -147,6 +147,7 @@ def admit_operator_administration_catalog(
     attribution_finals: bool = False,
     save_feedback: bool = False,
     remaining_editions: bool = False,
+    valley_passage_repair: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -234,12 +235,18 @@ def admit_operator_administration_catalog(
                 attribution_finals,
                 save_feedback,
                 remaining_editions,
+                valley_passage_repair,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if remaining_editions:
+    if valley_passage_repair:
+        from game_market_intel.storage.postgresql import valley_passage_repair_catalog
+
+        catalog = valley_passage_repair_catalog
+        expected = valley_passage_repair_catalog.FULL_SHA256
+    elif remaining_editions:
         from game_market_intel.storage.postgresql import remaining_editions_catalog
 
         catalog = remaining_editions_catalog

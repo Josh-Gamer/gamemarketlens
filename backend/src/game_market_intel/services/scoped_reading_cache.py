@@ -24,6 +24,7 @@ class ComparisonCache:
             remaining_editions,
             remaining_passages,
             save_feedback_final,
+            valley_passage_repair,
         )
 
         self.locks = {
@@ -35,6 +36,7 @@ class ComparisonCache:
                 *remaining_passages.FINALS,
                 *first_edition_manifest.FINALS,
                 *remaining_editions.FINALS,
+                *valley_passage_repair.READINGS,
             )
         }
         self.pairs: dict[int, Pair] = {}
@@ -43,7 +45,8 @@ class ComparisonCache:
             for n in self.locks
             for arm in (
                 ("candidate",)
-                if n == save_feedback_final.FINAL.node.ordinal
+                if n in valley_passage_repair.READINGS
+                or n == save_feedback_final.FINAL.node.ordinal
                 or n in remaining_editions.FINALS
                 or n in remaining_passages.FINALS
                 or n in attribution_finals.FINALS

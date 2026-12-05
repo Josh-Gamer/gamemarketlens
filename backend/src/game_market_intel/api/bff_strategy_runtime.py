@@ -57,6 +57,7 @@ class BffStrategyRuntime:
     attribution_finals: bool = False
     save_feedback: bool = False
     remaining_editions: bool = False
+    valley_passage_repair: bool = False
 
     def execute(
         self,
