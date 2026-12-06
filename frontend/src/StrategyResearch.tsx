@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import { RequestReference } from "./components/RequestReference";
 import { useReportWorkflow } from "./reportWorkflow";
@@ -51,7 +51,7 @@ export function SavedStrategyReadError({ state, language, enabled, area, recover
   const workflow = useReportWorkflow(), { data, busy, unconfirmed, requestId, failureCode, refresh } = state;
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const status = useRef<HTMLDivElement>(null), focusAfterRead = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (busy || !focusAfterRead.current) return;
     if (!enabled) { focusAfterRead.current = false; return; }
     // Other saved reads may still disable PDF after analysis recovery.
