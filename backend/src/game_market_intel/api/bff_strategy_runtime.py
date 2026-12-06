@@ -59,6 +59,7 @@ class BffStrategyRuntime:
     remaining_editions: bool = False
     valley_passage_repair: bool = False
     factorio_synthesis: bool = False
+    factorio_comparison: bool = False
 
     def execute(
         self,

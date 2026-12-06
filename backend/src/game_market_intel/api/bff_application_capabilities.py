@@ -74,6 +74,7 @@ ApplicationCapability = Literal[
     "remaining_editions",
     "valley_passage_repair",
     "factorio_synthesis",
+    "factorio_comparison",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -204,6 +205,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v109-remaining-editions", ("remaining_editions",)),
     ("gml-security-v110-valley-passage-repair", ("valley_passage_repair",)),
     ("gml-security-v111-factorio-synthesis", ("factorio_synthesis",)),
+    ("gml-security-v112-factorio-comparison", ("factorio_comparison",)),
 )
 
 

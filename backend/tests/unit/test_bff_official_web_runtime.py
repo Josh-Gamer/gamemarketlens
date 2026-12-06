@@ -293,4 +293,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v109-remaining-editions",
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
+        "gml-security-v112-factorio-comparison",
     }

@@ -89,14 +89,16 @@ function checkedReview(value: unknown, index: number, successor: boolean) {
 const synthesisOperations = [
   "5d6b54a4-4d00-5a12-b7ac-e2a46f3f24ac", "3b160d39-9521-5524-bda2-279d21bead8d", "b28c5c14-3f2c-5cc9-8466-acb8ecaf238a"
 ] as const;
-const findings = ["f-supported-core", "f-player-contrast"];
+const comparisonOperations = ["d3378464-5e66-5b24-a5c7-ee81dfd9bc4a","c149308d-61d5-5e89-8450-5b5689b28ffa"] as const;
 function passageOutcome(value: Record<string, unknown>, ordinal: number): boolean {
   const synthesis = ordinal >= 176;
-  const operation = synthesis ? synthesisOperations[(ordinal - 176) % 3] : "b41e0395-00b0-5625-a824-8e40594efa8c";
+  const comparison = ordinal >= 185;
+  const findings = comparison ? ["f-player-contrast"] : ["f-supported-core", "f-player-contrast"];
+  const operation = comparison ? comparisonOperations[(ordinal - 185) % 2] : synthesis ? synthesisOperations[(ordinal - 176) % 3] : "b41e0395-00b0-5625-a824-8e40594efa8c";
   if (value.operation !== operation) return false;
   const base = ["state", "ordinal", "operation"];
   const request = [...base, "request_sha256"];
-  if (ordinal >= 182) {
+  if (ordinal >= (comparison ? 189 : 182)) {
     if (value.state !== "prepared") return false;
     if (value.accepted === false) return keys(value, [...base, "accepted", "reasons"]) &&
       keys(value.reasons, findings) && Object.values(value.reasons).every(reason => typeof reason === "string");
@@ -106,8 +108,8 @@ function passageOutcome(value: Record<string, unknown>, ordinal: number): boolea
       digest(value.edition_sha256) && digest(value.review_sha256) &&
       (value.retain_until === null || typeof value.retain_until === "string" && Number.isFinite(Date.parse(value.retain_until)));
   }
-  if (ordinal >= 179) return value.state === "prepared" && keys(value, [...request, "parent_sha256"]) &&
-    digest(value.request_sha256) && value.parent_sha256 === "cb1cdf4f4937e5e96c3c05a338c17af2db6609f3b0e2e9ce71a9aadd655204cd";
+  if (ordinal >= (comparison ? 187 : 179)) return value.state === "prepared" && keys(value, [...request, "parent_sha256"]) &&
+    digest(value.request_sha256) && value.parent_sha256 === (comparison ? "aec0a0ec4834b5f1c349f770d2fc4a7f80358ec17476426ef4d2653029e53cf5" : "cb1cdf4f4937e5e96c3c05a338c17af2db6609f3b0e2e9ce71a9aadd655204cd");
   if (ordinal === 172) return value.state === "prepared" && keys(value, [...request, "parent_sha256"]) &&
     digest(value.request_sha256) && value.parent_sha256 === "e787cd1a4a9a575034b0c54894bf4d119a340c8196974595a6160a087517655e";
   if (value.state === "closed") return keys(value, base);
@@ -127,7 +129,7 @@ function passageOutcome(value: Record<string, unknown>, ordinal: number): boolea
 }
 
 export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: number): boolean {
-  if (ordinal === 171 || ordinal === 172 || ordinal >= 176 && ordinal <= 184) return passageOutcome(value, ordinal);
+  if (ordinal === 171 || ordinal === 172 || ordinal >= 176 && ordinal <= 190) return passageOutcome(value, ordinal);
   const save = ordinal === 154 || ordinal === 155;
   const attribution = ordinal >= 148;
   const successor = ordinal >= 119;

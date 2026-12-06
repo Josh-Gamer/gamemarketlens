@@ -12,6 +12,7 @@ from sqlalchemy import text
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
 from game_market_intel.research_reports.quality_pair import (
+    factorio_comparison,
     factorio_synthesis_finals,
     first_edition_manifest,
     remaining_editions,
@@ -32,7 +33,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=127, le=144)]
         | Annotated[int, Field(ge=148, le=150)]
         | Annotated[int, Field(ge=157, le=168)]
-        | Literal[154, 171, 176, 177, 178]
+        | Literal[154, 171, 176, 177, 178, 185, 186]
     )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -259,6 +260,7 @@ class FollowupLedger(PairedReportLedger):
             or node in first_edition_manifest.NODES
             or node in remaining_editions.NODES
             or node in factorio_synthesis_finals.NODES
+            or node in factorio_comparison.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

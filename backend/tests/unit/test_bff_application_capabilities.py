@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 125
+    assert len(profiles) == 126
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -76,6 +76,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     factorio_synthesis = "gml-security-v111-factorio-synthesis"
     assert application_capabilities(factorio_synthesis) == (
         application_capabilities(valley_passage_repair) | {"factorio_synthesis"}
+    )
+    factorio_comparison = "gml-security-v112-factorio-comparison"
+    assert application_capabilities(factorio_comparison) == (
+        application_capabilities(factorio_synthesis) | {"factorio_comparison"}
     )
     assert application_capabilities(attribution) == application_capabilities(
         first_editions
@@ -264,6 +268,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         remaining_editions,
         valley_passage_repair,
         factorio_synthesis,
+        factorio_comparison,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -315,6 +320,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("valley_quotes" in selected) == (
@@ -331,6 +337,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("returned_quotes" in selected) == (
@@ -346,6 +353,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("scoped_finals" in selected) == (
@@ -360,6 +368,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("scoped_reading" in selected) == (
@@ -373,6 +382,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("remaining_finals" in selected) == (
@@ -385,6 +395,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("first_editions" in selected) == (
@@ -396,6 +407,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("attribution_finals" in selected) == (
@@ -406,6 +418,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("save_feedback" in selected) == (
@@ -415,15 +428,25 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 remaining_editions,
                 valley_passage_repair,
                 factorio_synthesis,
+                factorio_comparison,
             }
         )
         assert ("remaining_editions" in selected) == (
-            profile in {remaining_editions, valley_passage_repair, factorio_synthesis}
+            profile
+            in {
+                remaining_editions,
+                valley_passage_repair,
+                factorio_synthesis,
+                factorio_comparison,
+            }
         )
         assert ("valley_passage_repair" in selected) == (
-            profile in {valley_passage_repair, factorio_synthesis}
+            profile in {valley_passage_repair, factorio_synthesis, factorio_comparison}
         )
-        assert ("factorio_synthesis" in selected) == (profile == factorio_synthesis)
+        assert ("factorio_synthesis" in selected) == (
+            profile in {factorio_synthesis, factorio_comparison}
+        )
+        assert ("factorio_comparison" in selected) == (profile == factorio_comparison)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

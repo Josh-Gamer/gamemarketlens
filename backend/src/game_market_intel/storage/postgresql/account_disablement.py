@@ -182,6 +182,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "gml-security-v109-remaining-editions",
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
+        "gml-security-v112-factorio-comparison",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
@@ -282,6 +283,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 valley_passage_repair=revision
                 == "gml-security-v110-valley-passage-repair",
                 factorio_synthesis=revision == "gml-security-v111-factorio-synthesis",
+                factorio_comparison=revision == "gml-security-v112-factorio-comparison",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -1016,6 +1018,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v109-remaining-editions",
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
+        "gml-security-v112-factorio-comparison",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

@@ -14,6 +14,9 @@ from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
 from game_market_intel.research_reports.quality_pair import (
+    factorio_comparison as comparison,
+)
+from game_market_intel.research_reports.quality_pair import (
     factorio_synthesis_finals as scope,
 )
 from game_market_intel.research_reports.quality_pair.core import Answer, Packet
@@ -114,14 +117,80 @@ def replay(
         flow.close()
 
 
+def review_material(
+    study: PairedFollowupStudy,
+    owner: UUID,
+    final: Final,
+    original: OriginalEdition,
+    deadline: datetime,
+    lookup: OpenAIResponseLookup,
+    authorize: Callable[[], None],
+    rationale: str,
+) -> tuple[Flow, ReportData, ReportData]:
+    language = cast(ReportLanguage, final.node.language)
+    if final.node.ordinal not in comparison.FINALS:
+        if rationale:
+            raise ValueError("Unexpected comparison wording.")
+        selected, _ = scope.select(language, original.revision, original.correction)
+        return scope.ballot(final, original.revision, original.correction), selected, {}
+
+    selected, evidence = comparison.select(
+        final, original.revision, original.correction, rationale
+    )
+    parent = scope.FINALS[final.previous]
+    authorize()
+    with study.factory(owner) as tx:
+        history = tx.paired_followup.history(parent.node)
+    row = history.settled_self
+    if (
+        history.owner != owner
+        or history.report_id != scope.REPORT
+        or not history.stopped
+        or not history.response_bound
+        or row is None
+        or row.verdict != "usable"
+        or row.ordinal != final.previous
+        or row.operation != parent.node.operation
+        or (row.request, row.observation, row.parsed)
+        != comparison.RECEIPTS[final.previous]
+    ):
+        raise ValueError("The previous language review has no matching closed receipt.")
+    previous = scope.ballot(parent, original.revision, original.correction)
+    try:
+        pending = next(previous)
+        if pending.packet.fingerprint != row.request:
+            raise ValueError("The old ballot does not match the original findings.")
+        answer = study.receipt_answer(parent.node, row, deadline, lookup, authorize)
+        verdict, following, result = advance(previous, pending, answer, followup=True)
+        prior = result["review"]
+        if (
+            following is not None
+            or verdict != row.verdict
+            or comparison.CORE not in prior["retained"]
+            or prior["retained"][comparison.CORE]["text"]
+            != selected[comparison.CORE]["draft"]
+        ):
+            raise ValueError(
+                "The unchanged core finding has no accepted prior wording."
+            )
+    finally:
+        previous.close()
+    return (
+        comparison.ballot(final, selected, evidence),
+        selected,
+        {comparison.CORE: prior["decisions"][comparison.CORE]},
+    )
+
+
 class SynthesisFinal(PairedReportStudy):
-    nodes = scope.NODES
+    nodes = (*scope.NODES, *comparison.NODES)
     followup = True
     ledger = staticmethod(PairedFollowupStudy.ledger)
 
-    def __init__(self, study: PairedFollowupStudy):
+    def __init__(self, study: PairedFollowupStudy, rationale: str):
         super().__init__(study.factory, study.client_factory)
         self.study = study
+        self.rationale = rationale
 
     def initial_flow(
         self,
@@ -133,9 +202,12 @@ class SynthesisFinal(PairedReportStudy):
         *,
         ordinal: int = 176,
     ) -> Flow:
-        final = scope.FINALS[ordinal]
+        final = {**scope.FINALS, **comparison.FINALS}[ordinal]
         old = replay(self.study, owner, deadline, lookup, authorize)
-        return scope.ballot(final, old.revision, old.correction)
+        flow, _, _ = review_material(
+            self.study, owner, final, old, deadline, lookup, authorize, self.rationale
+        )
+        return flow
 
 
 def verify_sources(
@@ -203,6 +275,7 @@ def inspect_final(
     authorize: Callable[[], None],
     *,
     settled: bool,
+    rationale: str = "",
 ) -> ReportData:
     retention = verify_sources(study, owner, authorize)
     now = datetime.now(UTC)
@@ -228,7 +301,10 @@ def inspect_final(
     with cast(OpenAI, study.client_factory()) as client:
         lookup = OpenAIResponseLookup(client)
         old = replay(study, owner, deadline, lookup, authorize)
-        flow = scope.ballot(final, old.revision, old.correction)
+        flow, units, carried = review_material(
+            study, owner, final, old, deadline, lookup, authorize, rationale
+        )
+        width = len(comparison.NODES) if carried else len(scope.NODES)
         try:
             pending = next(flow)
             req = pending.packet.fingerprint
@@ -238,10 +314,10 @@ def inspect_final(
                     raise ValueError("Factorio preview exceeded its deadline.")
                 return dict(
                     state="prepared",
-                    ordinal=final.node.ordinal + 3,
+                    ordinal=final.node.ordinal + width,
                     operation=str(final.node.operation),
                     request_sha256=req,
-                    parent_sha256=scope.ROOT,
+                    parent_sha256=comparison.ROOT if carried else scope.ROOT,
                 )
             if row.request != req:
                 raise ValueError("Settled ballot and reconstructed wording differ.")
@@ -252,10 +328,10 @@ def inspect_final(
             if verdict != row.verdict or following:
                 raise ValueError("The language verdict does not match settlement.")
             review = result["review"]
-            if review["retained"].keys() != scope.TARGETS.keys():
+            if review["retained"].keys() != scope.TARGETS.keys() - carried.keys():
                 return dict(
                     state="prepared",
-                    ordinal=final.node.ordinal + 6,
+                    ordinal=final.node.ordinal + 2 * width,
                     operation=str(final.node.operation),
                     accepted=False,
                     reasons={k: v["reason"] for k, v in review["decisions"].items()},
@@ -263,7 +339,6 @@ def inspect_final(
             language = cast(ReportLanguage, final.node.language)
             if language not in ("en", "zh-CN", "zh-TW"):
                 raise ValueError("Wrong final language.")
-            units, _ = scope.select(language, old.revision, old.correction)
             m = old.material
             reading = edition(
                 m.canonical,
@@ -273,7 +348,7 @@ def inspect_final(
                 m.units,
                 m.evidence,
                 units,
-                review["decisions"],
+                {**carried, **review["decisions"]},
                 row.parsed,
                 now=datetime.now(UTC),
             )
@@ -290,7 +365,7 @@ def inspect_final(
         accepted=True,
         operation=str(final.node.operation),
         report=scope.REPORT,
-        ordinal=final.node.ordinal + 6,
+        ordinal=final.node.ordinal + 2 * width,
         content=body,
         content_sha256=sha256(body.encode("utf-8")).hexdigest(),
         edition_sha256=reading.edition_sha256,
@@ -306,6 +381,7 @@ def run(
     final: Final,
     ticket: UUID | None,
     authorize: Callable[[], None],
+    rationale: str = "",
 ) -> ReportData:
     if sha256(str(owner).encode()).hexdigest() != OWNER_SHA256:
         raise ValueError("Different study owner.")
@@ -313,7 +389,9 @@ def run(
     def guard() -> None:
         verify_sources(study, owner, authorize)
 
-    result = SynthesisFinal(study).run(owner, final.node.ordinal, ticket, guard)
+    result = SynthesisFinal(study, rationale).run(
+        owner, final.node.ordinal, ticket, guard
+    )
     result.pop("partial_editions", None)
     result.pop("editions", None)
     outcome = result.pop("review", None)

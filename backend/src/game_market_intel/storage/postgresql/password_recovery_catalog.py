@@ -206,6 +206,7 @@ def password_catalog_snapshot(
         "gml-security-v109-remaining-editions",
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
+        "gml-security-v112-factorio-comparison",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -560,7 +561,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v111-factorio-synthesis":
+    if revision == "gml-security-v112-factorio-comparison":
+        from game_market_intel.storage.postgresql import factorio_comparison_catalog
+
+        factorio_comparison_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v111-factorio-synthesis":
         from game_market_intel.storage.postgresql import factorio_synthesis_catalog
 
         factorio_synthesis_catalog.admit_catalog(connection)

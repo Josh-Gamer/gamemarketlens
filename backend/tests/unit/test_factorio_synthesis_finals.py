@@ -8,6 +8,9 @@ import pytest
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
+    factorio_comparison as comparison,
+)
+from game_market_intel.research_reports.quality_pair import (
     factorio_synthesis_finals as scope,
 )
 from game_market_intel.research_reports.quality_pair.content import Row
@@ -103,6 +106,47 @@ def test_one_language_final(
     again = next(flow)
     with pytest.raises(ValueError):
         flow.send(Answer(again.packet.fingerprint, "resp_bad", bad))
+
+
+@pytest.mark.parametrize("ordinal,language", [(185, "zh-CN"), (186, "zh-TW")])
+def test_comparison_only_changes_one_bound_rationale(
+    monkeypatch: pytest.MonkeyPatch, ordinal: int, language: ReportLanguage
+) -> None:
+    packet, answer = fixture(monkeypatch)
+    original, _ = scope.select(language, packet, answer)
+    key = comparison.CONTRAST
+    edited = "corrected experience " + language
+    draft = {**original[key]["draft"], "rationale": edited}
+    digest = sha256(
+        encoded([draft[k] for k in ("text", "rationale", "limitations")]).encode()
+    ).hexdigest()
+    monkeypatch.setitem(
+        comparison.WORDING, language, (sha256(edited.encode()).hexdigest(), digest)
+    )
+    final = comparison.FINALS[ordinal]
+    selected, evidence = comparison.select(final, packet, answer, edited)
+    assert selected[comparison.CORE] == original[comparison.CORE]
+    assert selected[key] == {**original[key], "draft": draft}
+    with pytest.raises(ValueError):
+        comparison.select(final, packet, answer, edited + "!")
+    flow = comparison.ballot(final, selected, evidence)
+    step = next(flow)
+    query = json.loads(step.packet.wire["input"])
+    assert step.ordinal == ordinal and comparison.MAXIMUM_NANO_USD == 485_576_000
+    (unit,) = query["units"]
+    refs = list(scope.TARGETS[key][1])
+    assert unit["unit_id"] == key and unit["draft"] == draft
+    assert set(unit["evidence"]) == set(refs)
+    votes = {key: {"verdict": "accept_supported", "e": refs, "x": "supported"}}
+    response = {"edition_sha256": query["edition_sha256"], "decisions": votes}
+    with pytest.raises(StopIteration) as completed:
+        flow.send(Answer(step.packet.fingerprint, "resp_test", response))
+    assert completed.value.value[1]["retained"].keys() == {key}
+    flow = comparison.ballot(final, selected, evidence)
+    step = next(flow)
+    votes[key]["e"] = refs[:-1]
+    with pytest.raises(ValueError):
+        flow.send(Answer(step.packet.fingerprint, "resp_bad", response))
 
 
 def test_reject_changed_revision_and_wording(monkeypatch: pytest.MonkeyPatch) -> None:

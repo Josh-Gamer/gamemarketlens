@@ -7131,6 +7131,15 @@ duplicate target and reuse of a decision for a different edition. The two
 revised rationales still require an independent verdict before publication.
 The Chinese Web and PDF checks remain open.
 
+The successor authorizes one comparison review per Chinese language with a
+combined ceiling of USD 0.485576 over three hours. Each ballot contains the
+corrected player comparison only. Publication also requires the accepted core
+finding from the matching closed language review. In isolated PostgreSQL the
+two reservations settled once each. A repeated settlement added no charge.
+Cross-account reads, a changed edition and reads through the closed trial
+were rejected. Rollback and a separate connection after commit verified all
+128 protected tables. These checks used simulated receipts.
+
 For the four returned Stardew Valley passages, the first-edition receipts
 identify three distinct editorial failures. English lost the player's crash
 and multiplayer lag account when the final review returned a passage with an

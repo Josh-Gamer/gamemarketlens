@@ -97,7 +97,7 @@ export default function QualityStudy({ account, paired = false, followup = false
   const [ordinal, setOrdinal] = useState(followup || valleyQuotes ? "0" : "1");
   const [passageText, setPassageText] = useState("");
   const [verifiedPassages, setVerifiedPassages] = useState(false);
-  const needsWording = followup && ((Number(ordinal) >= 148 && Number(ordinal) <= 155) || ordinal === "171" || ordinal === "172");
+  const needsWording = followup && ((Number(ordinal) >= 148 && Number(ordinal) <= 155) || ordinal === "171" || ordinal === "172" || Number(ordinal) >= 185);
   const [wording, setWording] = useState("");
   const transferPassages = valleyQuotes && !returnedQuotes;
   const passages = transferPassages ? readQuotePassages(passageText) : null;
@@ -202,6 +202,11 @@ export default function QualityStudy({ account, paired = false, followup = false
         <option value={179 + i}>{179 + i} · {t.preview}</option>
         <option value={176 + i}>{176 + i} · {cohortStage[language][3 + i]}</option>
         <option value={182 + i}>{182 + i} · {publicationLabels[language].prepare}</option>
+        {i > 0 && <>
+          <option value={186 + i}>{186 + i} · {t.preview}</option>
+          <option value={184 + i}>{184 + i} · {cohortStage[language][3 + i]}</option>
+          <option value={188 + i}>{188 + i} · {publicationLabels[language].prepare}</option>
+        </>}
       </optgroup>)}{followup && <optgroup label={`Stardew Valley · ${t.pairedTitle}`}>
         <option value="172">172 · {t.preview}</option>
         <option value="171">171 · {cohortStage[language][4]}</option>
@@ -222,7 +227,7 @@ export default function QualityStudy({ account, paired = false, followup = false
       </optgroup>}</select></label>
       {needsWording && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording}
         disabled={busy || state === "reserved"} onChange={e => { setWording(e.target.value); setState(null); }} /></label>}
-      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : Number(ordinal) >= 182 ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [182, 183, 184, 189, 190].includes(Number(ordinal)) ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181, 187, 188].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>

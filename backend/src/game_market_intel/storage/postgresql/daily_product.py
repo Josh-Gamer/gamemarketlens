@@ -413,6 +413,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v109-remaining-editions",
                     "gml-security-v110-valley-passage-repair",
                     "gml-security-v111-factorio-synthesis",
+                    "gml-security-v112-factorio-comparison",
                 }
             ):
                 raise PersistenceValidationError()
@@ -594,6 +595,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v109-remaining-editions",
             "gml-security-v110-valley-passage-repair",
             "gml-security-v111-factorio-synthesis",
+            "gml-security-v112-factorio-comparison",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -821,6 +823,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v109-remaining-editions",
                         "gml-security-v110-valley-passage-repair",
                         "gml-security-v111-factorio-synthesis",
+                        "gml-security-v112-factorio-comparison",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1142,6 +1145,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v109-remaining-editions",
                     "gml-security-v110-valley-passage-repair",
                     "gml-security-v111-factorio-synthesis",
+                    "gml-security-v112-factorio-comparison",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1334,6 +1338,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v109-remaining-editions",
             "gml-security-v110-valley-passage-repair",
             "gml-security-v111-factorio-synthesis",
+            "gml-security-v112-factorio-comparison",
         }:
             return None
         return self._product_change(

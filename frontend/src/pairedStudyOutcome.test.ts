@@ -143,6 +143,21 @@ describe("paired trial outcomes", () => {
     votes[1] = { action: "accept" };
     expect(followupOutcome(noContent)).toBe(false);
   });
+  it("checks the two corrected Factorio finals against their own language and single target", () => {
+    const operations = ["d3378464-5e66-5b24-a5c7-ee81dfd9bc4a", "c149308d-61d5-5e89-8450-5b5689b28ffa"];
+    for (const [i, operation] of operations.entries()) {
+      const preview = { ordinal: 187 + i, operation, state: "prepared", request_sha256: h,
+        parent_sha256: "aec0a0ec4834b5f1c349f770d2fc4a7f80358ec17476426ef4d2653029e53cf5" };
+      expect(followupOutcome(preview)).toBe(true);
+      expect(followupOutcome({ ...preview, operation: operations[1-i] })).toBe(false);
+      const row = { ...settled, ordinal: 185 + i, operation, verdict: "usable",
+        next_ordinal: null, accepted: ["f-player-contrast"] };
+      expect(followupOutcome(row)).toBe(true);
+      expect(followupOutcome({ ...row, accepted: ["f-supported-core"] })).toBe(false);
+      expect(followupOutcome({ ordinal: 189 + i, operation, state: "prepared", accepted: false,
+        reasons: { "f-player-contrast": "revise_overstatement" } })).toBe(true);
+    }
+  });
   it("separates current stages, final editions and partial evidence", () => {
     expect(pairedOutcome({ ...common, state: "reserved" })).toBe(true);
     expect(pairedOutcome({ ...settled, verdict: "revise", next_ordinal: 21 })).toBe(true);

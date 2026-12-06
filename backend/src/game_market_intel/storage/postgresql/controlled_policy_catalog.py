@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v111-factorio-synthesis":
+    if profile == "gml-security-v112-factorio-comparison":
+        from game_market_intel.storage.postgresql import factorio_comparison_catalog
+
+        factorio_comparison_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v111-factorio-synthesis":
         from game_market_intel.storage.postgresql import factorio_synthesis_catalog
 
         factorio_synthesis_catalog.admit_catalog(connection)
