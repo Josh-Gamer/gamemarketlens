@@ -311,6 +311,7 @@ def review(
     assessment: str | None = None,
     feedback_placements: set[str] | None = None,
     require_valid_votes: bool = False,
+    compare_quote_text: bool = False,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     query = decision_input(
         final.sample.title, final.request, list(units.values()), evidence
@@ -329,6 +330,7 @@ def review(
         assessment or instruction,
         compact=True,
         feedback_placements=feedback_placements,
+        compare_quote_text=compare_quote_text,
     )
     if require_valid_votes and (errors or votes.keys() != units.keys()):
         raise ValueError("The language review did not validate every target decision.")

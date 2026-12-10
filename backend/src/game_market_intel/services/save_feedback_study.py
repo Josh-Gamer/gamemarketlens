@@ -9,6 +9,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
 from game_market_intel.research_reports.quality_pair import (
+    literal_feedback,
     qualified_feedback,
 )
 from game_market_intel.research_reports.quality_pair import (
@@ -30,9 +31,16 @@ def review_feedback(
     reading_material: ReportData | None,
     *,
     complete: bool = False,
+    literal: bool = False,
 ) -> Flow:
-    final = qualified_feedback.FINAL if complete else scoped.FINAL
-    parent = scoped.FINAL if complete else scoped.PARENT
+    if literal and not complete:
+        raise ValueError("A literal review requires the complete wording.")
+    if literal:
+        final, parent = literal_feedback.FINAL, qualified_feedback.FINAL
+    elif complete:
+        final, parent = qualified_feedback.FINAL, scoped.FINAL
+    else:
+        final, parent = scoped.FINAL, scoped.PARENT
     wording = service.wording or {}
     inherited = ("rationale", "save", "narrowed") if complete else ("rationale", "save")
     proposal = "complete" if complete else "narrowed"
@@ -60,7 +68,7 @@ def review_feedback(
     earlier = ScopedFinalStudy(
         service.previous,
         service.original,
-        {k: wording[k] for k in inherited},
+        wording if literal else {k: wording[k] for k in inherited},
     )
     material: ReportData = {}
     flow = earlier.initial_flow(
@@ -88,7 +96,13 @@ def review_feedback(
         editions, proof = corrected_edition(parent, material, result["review"])
         combined = proof["final"]["zh-TW"]
         published = editions["candidate"]["zh-TW"]
-        prepare = qualified_feedback.prepare if complete else scoped.prepare
+        prepare = (
+            literal_feedback.prepare
+            if literal
+            else qualified_feedback.prepare
+            if complete
+            else scoped.prepare
+        )
         selected, evidence, lineage = prepare(
             material["selected"],
             material["evidence"],
@@ -96,6 +110,8 @@ def review_feedback(
             published,
             wording[proposal],
         )
+        if literal and selected[scoped.KEY].get("reader_wordings") is not None:
+            raise ValueError("The literal ballot must compare only the bound draft.")
         if reading_material is not None:
             reading_material.update(
                 material, published=published, first_final=combined, selected=selected
@@ -118,4 +134,5 @@ def review_feedback(
             "the scope and meaning. Return the specific reason for any omission."
         ),
         require_valid_votes=True,
+        compare_quote_text=literal,
     )

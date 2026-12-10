@@ -9,6 +9,8 @@ const cases = [
 ] as const;
 const attributionManifest = "9bcddbcbc5eb3c32ea21f5ca0424d9f3d46d31d85b9353a9de50623fea589add";
 const saveManifest = "d93318f99718fdaff3d1ee229c0a8d7841bacdc9eebd70f2ab519c571351bd9b";
+const literalManifest = "501059a12a840fb69b7643ad3aca81bd868325e73c0e2a8a891e435d71d309ef";
+const literalFinal = [["2d363fed-0778-547e-a395-214acb459365", 191, "3d7706d8189bc7f23aa77f9dfca52623aab0e73e33a68ba35dc80cdd2bd329bc"]] as const;
 const qualifiedManifest = "58dac701bc542ccb8ddf47c8f5efe766635968a21a8eaadde482745b181cbf73";
 const qualifiedFinal = [["83175d01-8db6-5292-a5b5-89a2358f7c32", 154, "fbf23e8e2f5f3fc6a9234ddfa6c12d71c522c2dd7891ed937630865ae27f0e19"]] as const;
 const saveFinal = [["563e5d55-ecf0-54dd-83dd-690981f574fa", 150, "c18e2ccb38d71d5c5d581550e6c24f669285b6746e562761bd114b4b67001bc5"]] as const;
@@ -132,19 +134,20 @@ function passageOutcome(value: Record<string, unknown>, ordinal: number): boolea
 
 export function scopedFinalOutcome(value: Record<string, unknown>, ordinal: number): boolean {
   if (ordinal === 171 || ordinal === 172 || ordinal >= 176 && ordinal <= 190) return passageOutcome(value, ordinal);
-  const qualified = ordinal === 191 || ordinal === 192;
+  const literal = ordinal === 193 || ordinal === 194;
+  const qualified = literal || ordinal === 191 || ordinal === 192;
   const save = qualified || ordinal === 154 || ordinal === 155;
   const attribution = ordinal >= 148;
   const successor = ordinal >= 119;
-  const first = qualified ? 191 : save ? 154 : attribution ? 148 : successor ? 119 : 111;
+  const first = literal ? 193 : qualified ? 191 : save ? 154 : attribution ? 148 : successor ? 119 : 111;
   const count = save ? 1 : attribution ? 3 : 4;
   const preview = ordinal >= first + count;
   const index = ordinal - first - (preview ? count : 0);
-  const records = qualified ? qualifiedFinal : save ? saveFinal : attribution ? attributions : successor ? remaining : cases;
+  const records = literal ? literalFinal : qualified ? qualifiedFinal : save ? saveFinal : attribution ? attributions : successor ? remaining : cases;
   if (!Number.isInteger(index) || index < 0 || index >= records.length || value.operation !== records[index][0]) return false;
   const core = ["state", "ordinal", "operation"];
   if (preview) return keys(value, [...core, "request_sha256", "parent_sha256"]) && value.state === "prepared" &&
-    digest(value.request_sha256) && value.parent_sha256 === (qualified ? qualifiedManifest : save ? saveManifest : attribution ? attributionManifest : successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
+    digest(value.request_sha256) && value.parent_sha256 === (literal ? literalManifest : qualified ? qualifiedManifest : save ? saveManifest : attribution ? attributionManifest : successor ? "624c85b9aa067db0b37ac666af95896a1f03bf8a587dfa2c0ccd255212c0c194" : manifest);
   if (value.state === "closed") return keys(value, core);
   const request = [...core, "request_sha256"];
   if (!digest(value.request_sha256)) return false;

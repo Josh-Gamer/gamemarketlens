@@ -275,6 +275,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v111-factorio-synthesis",
         "gml-security-v112-factorio-comparison",
         "gml-security-v113-qualified-feedback",
+        "gml-security-v114-literal-feedback",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

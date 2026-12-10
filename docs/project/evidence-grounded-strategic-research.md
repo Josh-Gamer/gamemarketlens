@@ -7208,6 +7208,21 @@ the disputed possessive. Six changed controls remained distinguishable.
 A simulated return still excluded the passage. The comparison changes no
 closed ballot, grants no new dispatch and has no measured live effect yet.
 
+The SC114 candidate binds one new Traditional Chinese final to the exact
+settled votes 132, 150, 154 and 191. The passage, Steam evidence, player
+credit and section stay fixed. The reviewer gets a lossless comparison of
+the original and the complete rendering. A returned vote still excludes
+the paragraph. Only acceptance permits adding it to the 20 retained
+paragraphs. The other 26 decisions remain unchanged.
+
+The one-operation window for account C lasts at most three hours. The
+output limit is 16,384 tokens and the maximum reservation is USD 0.242788.
+There is no new collection or report generation. The isolated migration
+and rollback checked 128 protected tables. The isolated ledger rejected
+a changed predecessor, mismatched input and another owner. Repeated
+reservation and settlement produced one simulated charge. Hosted review,
+any publication and Web and PDF verification require separate evidence.
+
 #### Stardew Valley passage corrections
 
 For the four returned Stardew Valley passages, the first-edition receipts

@@ -130,6 +130,20 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...value, review: { ...value.review, final: {
       [language]: { decisions: {}, locations, invalid: {} } } } })).toBe(false);
   });
+  it("binds one literal comparison to the rejection and keeps a second rejection visible", () => {
+    const operation = "2d363fed-0778-547e-a395-214acb459365";
+    const preview = { state: "prepared", ordinal: 194, operation, request_sha256: h, parent_sha256: "501059a12a840fb69b7643ad3aca81bd868325e73c0e2a8a891e435d71d309ef" };
+    expect(followupOutcome(preview)).toBe(true);
+    expect(followupOutcome({ ...preview, ordinal: 192 })).toBe(false);
+    const review = { old_final: 191, old_response_sha256: "3d7706d8189bc7f23aa77f9dfca52623aab0e73e33a68ba35dc80cdd2bd329bc",
+      untouched_count: 26, untouched_sha256: h, decisions_sha256: h };
+    const row = { ...settled, ordinal: 193, operation, verdict: "usable", review,
+      feedback_retained: false, feedback_reason: "unsupported", actual_nano_usd: 242_788_000 };
+    expect(followupOutcome(row)).toBe(true);
+    expect(followupOutcome({ ...row, feedback_retained: true, feedback_reason: "supported" })).toBe(true);
+    expect(followupOutcome({ ...row, review: { ...review, old_final: 154 } })).toBe(false);
+    expect(followupOutcome({ ...row, actual_nano_usd: 242_788_001 })).toBe(false);
+  });
   it("binds the full Steam rendering to the abridged vote without charging its preview", () => {
     const operation = "83175d01-8db6-5292-a5b5-89a2358f7c32";
     const preview = { state: "prepared", ordinal: 192, operation, request_sha256: h, parent_sha256: "58dac701bc542ccb8ddf47c8f5efe766635968a21a8eaadde482745b181cbf73" };

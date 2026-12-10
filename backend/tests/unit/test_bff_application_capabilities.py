@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 127
+    assert len(profiles) == 128
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -82,6 +82,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         application_capabilities(factorio_synthesis) | {"factorio_comparison"}
     )
     qualified_feedback = "gml-security-v113-qualified-feedback"
+    literal_feedback = "gml-security-v114-literal-feedback"
+    assert application_capabilities(literal_feedback) == (
+        application_capabilities(qualified_feedback) | {"literal_feedback"}
+    )
     assert application_capabilities(qualified_feedback) == (
         application_capabilities(factorio_comparison) | {"qualified_feedback"}
     )
@@ -274,6 +278,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         factorio_synthesis,
         factorio_comparison,
         qualified_feedback,
+        literal_feedback,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -327,6 +332,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("valley_quotes" in selected) == (
@@ -345,6 +351,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("returned_quotes" in selected) == (
@@ -362,6 +369,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("scoped_finals" in selected) == (
@@ -378,6 +386,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("scoped_reading" in selected) == (
@@ -393,6 +402,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("remaining_finals" in selected) == (
@@ -407,6 +417,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("first_editions" in selected) == (
@@ -420,6 +431,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("attribution_finals" in selected) == (
@@ -432,6 +444,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("save_feedback" in selected) == (
@@ -443,6 +456,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("remaining_editions" in selected) == (
@@ -453,6 +467,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("valley_passage_repair" in selected) == (
@@ -462,15 +477,25 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 factorio_synthesis,
                 factorio_comparison,
                 qualified_feedback,
+                literal_feedback,
             }
         )
         assert ("factorio_synthesis" in selected) == (
-            profile in {factorio_synthesis, factorio_comparison, qualified_feedback}
+            profile
+            in {
+                factorio_synthesis,
+                factorio_comparison,
+                qualified_feedback,
+                literal_feedback,
+            }
         )
         assert ("factorio_comparison" in selected) == (
-            profile in {factorio_comparison, qualified_feedback}
+            profile in {factorio_comparison, qualified_feedback, literal_feedback}
         )
-        assert ("qualified_feedback" in selected) == (profile == qualified_feedback)
+        assert ("qualified_feedback" in selected) == (
+            profile in {qualified_feedback, literal_feedback}
+        )
+        assert ("literal_feedback" in selected) == (profile == literal_feedback)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)
