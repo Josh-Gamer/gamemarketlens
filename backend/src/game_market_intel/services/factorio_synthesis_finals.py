@@ -392,6 +392,14 @@ def run(
     result = SynthesisFinal(study, rationale).run(
         owner, final.node.ordinal, ticket, guard
     )
+    if (
+        result.get("state") == "closed"
+        and ticket is None
+        and final == comparison.FINALS[186]
+    ):
+        from .factorio_bound_receipt import reconcile
+
+        result = reconcile(study, owner, guard, rationale) or result
     result.pop("partial_editions", None)
     result.pop("editions", None)
     outcome = result.pop("review", None)
