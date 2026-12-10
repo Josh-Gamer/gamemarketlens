@@ -7189,6 +7189,25 @@ produced one simulated charge. A mismatched review, another owner and a
 different language could not read the edition. Migration rollback and
 independent post-commit checks covered 128 protected tables.
 
+Review 191 returned the full wording as unsupported. The reviewer said
+the possessive was added. A comparison against the same cited Steam
+statement found it once in each text, before the same noun. The provider
+completed the ballot and the application parsed it, but the vote did
+not authorize publication. The 20 visible paragraphs and the other 26
+decisions stayed unchanged. No revised Web or PDF edition was issued.
+Independent accounting confirmed one charge of USD 0.000450925 after
+21.414176 seconds from dispatch, no remaining hold and unchanged report
+and attempt counts. The window closed without a retry.
+
+For new comparisons, closely related short Steam quotations can carry a
+literal comparison in the content review, independent recheck and language
+final. Matching spans appear once and edits carry both wordings. Reviewers
+still assess speaker, referent, negation, scope and attribution against the
+complete source. An offline replay reconstructed both texts exactly, including
+the disputed possessive. Six changed controls remained distinguishable.
+A simulated return still excluded the passage. The comparison changes no
+closed ballot, grants no new dispatch and has no measured live effect yet.
+
 #### Stardew Valley passage corrections
 
 For the four returned Stardew Valley passages, the first-edition receipts
@@ -7218,9 +7237,14 @@ Steam comments and the store description. English Web checks matched the
 fact, source, locator and text length. The two Chinese Web checks and all
 three PDF files also have saved source-text and URL fingerprints.
 
-After the three original games have been compared, freeze the rules and
-preselect two or three games that did not inform their development. Select
-contrasting source coverage and reader material before seeing the results.
+The next blind comparison is fixed in advance to **A Short Hike** and
+**Cities: Skylines II**. Neither title informed the review rules. The first
+tests whether a concise account keeps distinctive details. The second tests
+whether the report distinguishes different player experiences, release
+contexts and numerical measures. Actual evidence availability is still
+unknown. Neither title had a saved report in the three libraries checked.
+Keep the same rules for both and record any missing coverage without
+substituting a more favorable title.
 For each language, judge the two first editions blind using identical inputs,
 then check the cited wording, attribution, numbers and qualifications on the
 Web and in the downloaded PDF. Record the workflow identities after the blind

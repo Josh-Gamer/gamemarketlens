@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 10, 17:23 UTC.** After [CI1137](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48596370990),
+the original Render service resumed on `a9ca0705` with SC113 (`r6qf0144`)
+and returned HTTP 204. Independent reads matched all 128 protected tables.
+Restored queue revision 202 enabled admission and claiming with 20
+unfinished requests, six running tasks, a 30-minute queue wait and three
+model permits. The [single OpenTTD review](evidence-grounded-strategic-research.md#openttd-and-the-opening-of-a-players-save-file-comment)
+closed without a new edition. Production retained the five-stage Python workflow.
+
 **December 10, 16:12 UTC.** The original Render service was live and
 ready on `cb802221` after [CI1136](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48584026388).
 SC112 (`r6fc0143`) was committed December 6. Its independent comparison

@@ -43,6 +43,13 @@ REWRITE_INSTRUCTION = CLAUSE_INSTRUCTION + (
     "other language or create a reading that was missing."
 )
 
+PLACEMENT_INSTRUCTION = (
+    " For a passage offering an alternative section, use "
+    "accept_in_player_feedback only if its exact wording, source credit "
+    "and evidence are suitable there. Return a wording or evidence problem "
+    "even if the other chapter would fit."
+)
+
 STANDALONE_REWRITE = (
     " Write the unique experience as a complete first paragraph that stands on "
     "its own with the visible credit. Preserve its speaker, conditions, mixed "

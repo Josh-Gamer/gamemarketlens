@@ -11,6 +11,7 @@ from . import (
     language_final,
     localized_quote_review,
     passage_vote,
+    quote_comparison_v1,
     saved_game_credit,
 )
 from .cohort_manifest import OPENTTD, VALLEY, Sample
@@ -65,7 +66,10 @@ def independent(
     allow_finding_returns: bool = False,
     standalone: dict[str, str] | None = None,
     feedback_placements: set[str] | None = None,
+    compare_quote_text: bool = False,
 ) -> Flow:
+    if compare_quote_text and not replay_sc97:
+        query, instruction = quote_comparison_v1.for_review(query, instruction)
     if any("critic_review" in record for record in query["evidence"].values()):
         instruction += (
             " Compare each media passage with its cited critic_review.snippet and "
@@ -78,12 +82,7 @@ def independent(
     if feedback_placements:
         if replay_sc97 or not compact:
             raise ValueError("Feedback placement requires a new language final.")
-        instruction += (
-            " For a passage offering an alternative section, use "
-            "accept_in_player_feedback only if its exact wording, source credit "
-            "and evidence are suitable there. Return a wording or evidence problem "
-            "even if the other chapter would fit."
-        )
+        instruction += localized_quote_review.PLACEMENT_INSTRUCTION
     if standalone:
         if replay_sc97:
             raise ValueError("Closed review protocol cannot select a shorter reading.")
@@ -112,11 +111,8 @@ def independent(
         )
         reply = yield from _ask(ordinal, ballot)
         checked = ballot.validate(reply.value).model_dump(mode="json", by_alias=True)
-        answer = (
-            language_final.expand(checked)
-            if replay_sc97
-            else passage_vote.expand(checked)
-        )
+        expand = language_final.expand if replay_sc97 else passage_vote.expand
+        answer = expand(checked)
     else:
         reply = yield from _ask(ordinal, packet)
         answer = reply.value
@@ -378,6 +374,7 @@ def review_passages(
         first,
         instruction,
         replay_sc97=replay_sc97,
+        compare_quote_text=sample.compare_quote_text,
         allow_reading_returns=sample.review_localized_quotes and not replay_sc97,
         allow_finding_returns=sample.review_localized_findings and not replay_sc97,
     )
@@ -674,6 +671,7 @@ def review_after_content(
                 recheck,
                 replay_sc97=replay_sc97,
                 standalone=offered,
+                compare_quote_text=sample.compare_quote_text,
             )
             proof["independent_review"] = {"decisions": reviewed, "errors": errors}
         for updated in changed:
@@ -770,6 +768,7 @@ def review_after_content(
                 final_instruction,
                 compact=True,
                 replay_sc97=replay_sc97,
+                compare_quote_text=sample.compare_quote_text,
                 standalone=approved_alternatives[lang],
                 feedback_placements=placements,
             )

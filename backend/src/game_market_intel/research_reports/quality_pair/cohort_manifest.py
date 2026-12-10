@@ -25,6 +25,7 @@ class Sample:
     attribute_critic_analysis: bool = True
     review_localized_findings: bool = True
     preserve_synthesis: bool = True
+    compare_quote_text: bool = True
 
     @property
     def nodes(self) -> tuple[Node, ...]:
@@ -55,6 +56,7 @@ OPENTTD = Sample(
     attribute_critic_analysis=False,
     review_localized_findings=False,
     preserve_synthesis=False,
+    compare_quote_text=False,
 )
 FACTORIO = Sample(
     "Factorio",
@@ -71,6 +73,7 @@ FACTORIO = Sample(
     attribute_critic_analysis=False,
     review_localized_findings=False,
     preserve_synthesis=False,
+    compare_quote_text=False,
 )
 VALLEY = Sample(
     "Stardew Valley",
@@ -87,6 +90,7 @@ VALLEY = Sample(
     attribute_critic_analysis=False,
     review_localized_findings=False,
     preserve_synthesis=False,
+    compare_quote_text=False,
 )
 SAMPLES = (OPENTTD, FACTORIO, VALLEY)
 NODES = tuple(node for sample in SAMPLES for node in sample.nodes)

@@ -131,6 +131,7 @@ def test_locale_only_rewrite_preserves_other_readers(
         title="Steam fixture",
         unit_count=1,
         review_localized_quotes=True,
+        compare_quote_text=True,
     )
     seed = edition(subject=sample.title, units=[unit], evidence=evidence)
     packet, _ = review_packet(seed, {key: []}, "Shared input")
@@ -208,6 +209,7 @@ def test_locale_only_rewrite_preserves_other_readers(
                     step.packet.validate({**reply, "decisions": {key: bad}})
         elif offset == 1:
             assert row["decision"]["returned_languages"] == affected
+            assert "literal_comparison" not in row
             assert material["evidence"] == evidence
             reply["items"] = [dict(unit_id=key, corrected=correction)]
         elif offset == 2:
@@ -216,6 +218,7 @@ def test_locale_only_rewrite_preserves_other_readers(
                 lang = revised["language"]
                 assert revised["original_unit_id"] == key
                 assert revised["draft"] == correction[lang]
+                assert ("literal_comparison" in revised) == (lang == "en")
                 assert revised["evidence"] == evidence
                 verdict = (
                     {"en": "accept_supported", "zh-TW": "revise_overstatement"}[lang]
@@ -228,6 +231,7 @@ def test_locale_only_rewrite_preserves_other_readers(
         else:
             language = tuple(readings)[offset - 3]
             final_languages.append(language)
+            assert ("literal_comparison" in row) == (language == "en")
             assert row["draft"] == (repair if language == "en" else readings[language])
             assert row["evidence"] == evidence
             vote["verdict"] = (
@@ -545,6 +549,7 @@ def test_language_final_can_accept_an_attributed_quote_in_another_chapter(
         replace(valley_review_manifest.SAMPLE, review_localized_quotes=True),
         replace(valley_review_manifest.SAMPLE, review_feedback_placement=True),
         replace(valley_review_manifest.SAMPLE, attribute_critic_analysis=True),
+        replace(valley_review_manifest.SAMPLE, compare_quote_text=True),
     ],
 )
 def test_new_protocol_cannot_claim_an_existing_hosted_manifest(
