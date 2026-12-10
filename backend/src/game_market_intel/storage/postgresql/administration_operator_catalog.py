@@ -150,6 +150,7 @@ def admit_operator_administration_catalog(
     valley_passage_repair: bool = False,
     factorio_synthesis: bool = False,
     factorio_comparison: bool = False,
+    qualified_feedback: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -240,12 +241,18 @@ def admit_operator_administration_catalog(
                 valley_passage_repair,
                 factorio_synthesis,
                 factorio_comparison,
+                qualified_feedback,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if factorio_comparison:
+    if qualified_feedback:
+        from game_market_intel.storage.postgresql import qualified_feedback_catalog
+
+        catalog = qualified_feedback_catalog
+        expected = qualified_feedback_catalog.FULL_SHA256
+    elif factorio_comparison:
         from game_market_intel.storage.postgresql import factorio_comparison_catalog
 
         catalog = factorio_comparison_catalog

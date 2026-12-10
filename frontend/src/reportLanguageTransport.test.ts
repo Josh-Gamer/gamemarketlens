@@ -67,6 +67,12 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("checks that the downloaded PDF match
     credit: "", supporting: claim.fact_ids, opposing: [] };
   const edition = { version: "reviewed-reading-v1", original_sha256: reviewedOriginal, language,
     edition_sha256: "a".repeat(64), review_sha256: "b".repeat(64), paragraphs: [paragraph] };
+  const separate = { ...original, report: { ...original.report, report_id: "report-cb609f31f15f" } };
+  const qualified = reviewedReadingGuard(separate, language);
+  expect(qualified(edition)).toBe(false);
+  const saved = { ...edition, original_sha256: "078cc973fa7916edea10be5e193a8ee18b33341fed4e3b18d3bc5f2a17f0973f" };
+  expect(qualified(saved)).toBe(language === "zh-TW");
+  expect(qualified({ ...saved, paragraphs: [{ ...paragraph, supporting: ["fact-ffffffffffff"] }] })).toBe(false);
   const guard = reviewedReadingGuard(original, language);
   expect(guard(edition)).toBe(true);
   const fields = { condition: "Only for the named player", validation_metric: "Reported experience",

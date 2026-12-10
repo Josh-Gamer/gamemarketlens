@@ -15,6 +15,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
+    qualified_feedback,
     remaining_passages,
     save_feedback_final,
     saved_game_credit,
@@ -51,6 +52,7 @@ class ScopedFinalStudy(PairedReportStudy):
             *remaining_passages.FINALS.values(),
             *attribution_finals.FINALS.values(),
             save_feedback_final.FINAL,
+            qualified_feedback.FINAL,
         )
     )
     followup = True
@@ -80,11 +82,20 @@ class ScopedFinalStudy(PairedReportStudy):
         successor: scope.Final | None = None,
         preview_remaining: bool = False,
     ) -> Flow:
-        if ordinal == save_feedback_final.FINAL.node.ordinal:
+        if ordinal in (
+            save_feedback_final.FINAL.node.ordinal,
+            qualified_feedback.FINAL.node.ordinal,
+        ):
             from .save_feedback_study import review_feedback
 
             return review_feedback(
-                self, owner, deadline, lookup, authorize, reading_material
+                self,
+                owner,
+                deadline,
+                lookup,
+                authorize,
+                reading_material,
+                complete=ordinal == qualified_feedback.FINAL.node.ordinal,
             )
         if ordinal in remaining_passages.FINALS:
             return self.remaining_flow(
@@ -347,9 +358,12 @@ def run_scoped(
     preview: bool,
     wording: dict[str, str] | None = None,
 ) -> ReportData:
-    narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
+    complete = ordinal == qualified_feedback.FINAL.node.ordinal
+    narrowed = ordinal == save_feedback_final.FINAL.node.ordinal or complete
     final = (
-        save_feedback_final.FINAL
+        qualified_feedback.FINAL
+        if complete
+        else save_feedback_final.FINAL
         if narrowed
         else attribution_finals.FINALS.get(ordinal)
         or remaining_passages.FINALS.get(ordinal)
@@ -384,7 +398,9 @@ def run_scoped(
         now = datetime.now(UTC)
         with study.factory(owner) as tx:
             parent = (
-                save_feedback_final.PARENT.node
+                save_feedback_final.FINAL.node
+                if complete
+                else save_feedback_final.PARENT.node
                 if narrowed
                 else study.node_for(final.previous)
             )
@@ -453,12 +469,16 @@ def run_scoped(
                     raise ValueError("Different preview operation.")
                 return {
                     "state": "prepared",
-                    "ordinal": save_feedback_final.PREVIEW
+                    "ordinal": qualified_feedback.PREVIEW
+                    if complete
+                    else save_feedback_final.PREVIEW
                     if narrowed
                     else ordinal + (3 if ordinal in attribution_finals.FINALS else 4),
                     "operation": str(final.node.operation),
                     "request_sha256": step.packet.fingerprint,
-                    "parent_sha256": save_feedback_final.ROOT
+                    "parent_sha256": qualified_feedback.ROOT
+                    if complete
+                    else save_feedback_final.ROOT
                     if narrowed
                     else attribution_finals.ROOT
                     if ordinal in attribution_finals.FINALS

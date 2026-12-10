@@ -4,6 +4,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
     passage_vote,
+    qualified_feedback,
     remaining_passages,
     save_feedback_final,
 )
@@ -27,7 +28,7 @@ def corrected_edition(
     number = final.node.ordinal
     targets = (
         {save_feedback_final.KEY}
-        if number == save_feedback_final.FINAL.node.ordinal
+        if final in (save_feedback_final.FINAL, qualified_feedback.FINAL)
         else set(attribution_finals.targets(number))
         if number in attribution_finals.FINALS
         else set(

@@ -4,6 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 10, 16:12 UTC.** The original Render service was live and
+ready on `cb802221` after [CI1136](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48584026388).
+SC112 (`r6fc0143`) was committed December 6. Its independent comparison
+matched all 128 protected tables. Restored queue revision 200 allowed
+admission and claiming, 20 unfinished requests, six running tasks and
+a 30-minute queue wait. The three model permits and five-stage Python
+default remained in place. The [Chinese Factorio reviews](evidence-grounded-strategic-research.md#factorio-chinese-publication-after-the-two-limited-reviews)
+were settled and published separately from the first editions.
+
 **December 5, 22:04 UTC.** The original Render service was ready on
 `9500a782` with SC111 (`r6fs0142`). Independent database reads matched
 all 128 protected table digests before and after commit. Queue revision 198

@@ -44,8 +44,10 @@ export function AvailableReviewedEditionLinks({ original, enabled }: { original:
   useEffect(() => {
     if (!enabled || !workflow.current()) return;
     const controller = new AbortController();
-    const separateFinals = original.report.report_id === "report-463fab0a2339";
-    const requested = separateFinals ? languages : (["en"] as const);
+    const reportId = original.report.report_id;
+    const singleEdition = reportId === "report-cb609f31f15f";
+    const separateFinals = reportId === "report-463fab0a2339" || singleEdition;
+    const requested: readonly ReportLanguage[] = singleEdition ? ["zh-TW"] : separateFinals ? languages : ["en"];
     void Promise.allSettled(requested.map(lang => workflow.readReviewed(original, lang, controller.signal))).then(replies => {
       if (controller.signal.aborted || !workflow.inFlight()) return;
       const found = requested.filter((_, i) => {
@@ -95,7 +97,7 @@ function ReviewedBody({ original, saved, language, enabled }: {
   return <Card component="section" className={styles.result} lang={language} aria-labelledby="reviewed-heading">
     <h2 id="reviewed-heading" ref={heading} tabIndex={-1}>{original.report.research_object.title} · {words.title}</h2>
     <ReviewedEditionLinks reportId={original.report.report_id} selected={language}
-      available={original.report.report_id === "report-463fab0a2339" ? [language] : languages} />
+      available={["report-463fab0a2339", "report-cb609f31f15f"].includes(original.report.report_id) ? [language] : languages} />
     {reading ? <>
       <Button disabled={!enabled || download.busy} onClick={() => {
         void download.start("pdf", pdfDownloadName(original.report.research_object.title, original.report.generated_at, language),

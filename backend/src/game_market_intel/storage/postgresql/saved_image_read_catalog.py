@@ -186,6 +186,7 @@ def install(connection: Connection) -> None:
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
         "gml-security-v112-factorio-comparison",
+        "gml-security-v113-qualified-feedback",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

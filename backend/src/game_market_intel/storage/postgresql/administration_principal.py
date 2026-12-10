@@ -163,6 +163,7 @@ def admit_administration_principal(
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
         "gml-security-v112-factorio-comparison",
+        "gml-security-v113-qualified-feedback",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -250,6 +251,7 @@ def admit_administration_principal(
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
         "gml-security-v112-factorio-comparison",
+        "gml-security-v113-qualified-feedback",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -307,6 +309,7 @@ def admit_administration_principal(
         "gml-security-v110-valley-passage-repair",
         "gml-security-v111-factorio-synthesis",
         "gml-security-v112-factorio-comparison",
+        "gml-security-v113-qualified-feedback",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

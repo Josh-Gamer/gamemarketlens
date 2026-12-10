@@ -7127,9 +7127,8 @@ claim, sample limitation, three citation positions and accepted core passage
 matched their original records in both languages. The replay traced the
 three sources in each language back to the saved five-stage PDF. Fourteen
 negative controls checked changed wording, invalid references, an unavailable
-duplicate target and reuse of a decision for a different edition. The two
-revised rationales still require an independent verdict before publication.
-The Chinese Web and PDF checks remain open.
+duplicate target and reuse of a decision for a different edition. These
+checks preceded the two independent Chinese reviews.
 
 The successor authorizes one comparison review per Chinese language with a
 combined ceiling of USD 0.485576 over three hours. Each ballot contains the
@@ -7139,6 +7138,58 @@ two reservations settled once each. A repeated settlement added no charge.
 Cross-account reads, a changed edition and reads through the closed trial
 were rejected. Rollback and a separate connection after commit verified all
 128 protected tables. These checks used simulated receipts.
+
+#### Factorio Chinese publication after the two limited reviews
+
+C's two corrected player comparisons passed independent review. Case 185
+cost USD 0.000604175 and settled 26.936 seconds after dispatch. Case 186
+cost USD 0.000566800. The provider completed it in about five seconds,
+but settlement resumed only after an interruption of more than four days.
+Recovery read the already bound response, preserving its operation,
+request and response identifiers. Independent reads of the account, day
+and shared ledgers confirmed USD 0.001170975 total and zero remaining
+holds. There was no second dispatch. Both editions reused their previously
+accepted core analysis and kept the other 31 paragraphs intact.
+
+C reopened both Chinese versions from the original Factorio library entry.
+Each webpage and downloaded 19-page PDF matched its own 33-paragraph
+edition. In each language paragraph 5 on the core experience
+(pages 6–7) retained its qualification and F11, F09, F25, F07 and F15.
+Paragraph 7 in player feedback (page 8) linked to F12, F18 and
+F15. It limits the contrast to the two accounts and describes one player's
+changing experience without assigning it to a particular game stage.
+All 16 Web citation positions and their 16 PDF counterparts led to the
+corresponding evidence, including the source extracts and URLs. Together
+with English, that covers all 24 positions on each surface.
+
+#### OpenTTD and the opening of a player's save-file comment
+
+The first Traditional Chinese review (132) accepted two placements of the
+same comment. The visible text implied that the save itself had been
+obtained on Steam. The original opening leaves the object unstated.
+Review 150 returned the pain-points placement for section fit and the
+player-theme placement for interpreting the opening as a Steam version.
+Review 154 returned the abbreviated reading for losing the Steam qualifier.
+The comparison with Wikipedia and uncertainty about where Steam put the
+save were not the disputed clauses. The three closed ballots cost
+USD 0.003814675, USD 0.001101175 and USD 0.000584050 respectively.
+The first two amounts include other decisions in their ballots.
+
+The successor covers one Traditional Chinese rendering in player feedback
+themes. It leaves the opening object implicit and retains the player's voice
+and the single Steam citation. The trial permits one independent vote
+within three hours and reserves at most USD 0.242788. It binds all three
+settled predecessors, retains the other 26 decisions and may add one
+paragraph to the 20 already visible only upon acceptance. It grants no
+new source collection or report generation.
+
+An offline role rehearsal caught a missing operator catalog branch before
+reservation. After correction, a repeated claim and repeated settlement
+produced one simulated charge. A mismatched review, another owner and a
+different language could not read the edition. Migration rollback and
+independent post-commit checks covered 128 protected tables.
+
+#### Stardew Valley passage corrections
 
 For the four returned Stardew Valley passages, the first-edition receipts
 identify three distinct editorial failures. English lost the player's crash

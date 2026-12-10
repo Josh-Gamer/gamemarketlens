@@ -31,6 +31,7 @@ from game_market_intel.research_reports.quality_pair import (
     attribution_finals,
     factorio_comparison,
     factorio_synthesis_finals,
+    qualified_feedback,
     save_feedback_final,
     valley_passage_repair,
 )
@@ -41,7 +42,7 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     ordinal: str = Field(
-        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-26-9]|18[0-9]|190)$"
+        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-26-9]|18[0-9]|19[0-2])$"
     )
     wording: str | None = Field(default=None, min_length=1, max_length=512)
     experiment: Literal["paired", "followup"] | None = None
@@ -77,6 +78,8 @@ class QuoteCommand(QuoteConfirmation):
 
 
 def _wording(ordinal: int, text: str) -> dict[str, str]:
+    if ordinal in (qualified_feedback.FINAL.node.ordinal, qualified_feedback.PREVIEW):
+        return qualified_feedback.approved_wording(text)
     if ordinal in (save_feedback_final.FINAL.node.ordinal, save_feedback_final.PREVIEW):
         return save_feedback_final.approved_wording(text)
     return attribution_finals.approved_wording(ordinal, text)
@@ -111,7 +114,7 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 190)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 192)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
@@ -147,6 +150,7 @@ async def _study_command(
                     "188",
                     "189",
                     "190",
+                    "192",
                 }
                 and command.confirmation
             ):
@@ -159,6 +163,8 @@ async def _study_command(
             in (
                 "171",
                 "172",
+                "191",
+                "192",
             )
         )
         if needs_wording != ("wording" in command.model_fields_set):
@@ -451,17 +457,23 @@ async def quality_study_request(
             elif command.wording is not None:
                 from game_market_intel.services.scoped_final_study import run_scoped
 
+                if ordinal in (191, 192) and not strategy.qualified_feedback:
+                    return safe_report_error(403, "forbidden")
+
                 if not isinstance(service, PairedFollowupStudy):
                     return safe_report_error(403, "forbidden")
                 result = run_scoped(
                     service,
                     context.user_id,
-                    save_feedback_final.FINAL.node.ordinal
+                    qualified_feedback.FINAL.node.ordinal
+                    if ordinal == qualified_feedback.PREVIEW
+                    else save_feedback_final.FINAL.node.ordinal
                     if ordinal == save_feedback_final.PREVIEW
                     else attribution_finals.PREVIEWS.get(ordinal, ordinal),
                     ticket,
                     authorize,
-                    preview=ordinal == save_feedback_final.PREVIEW
+                    preview=ordinal
+                    in (save_feedback_final.PREVIEW, qualified_feedback.PREVIEW)
                     or ordinal in attribution_finals.PREVIEWS,
                     wording=_wording(ordinal, command.wording),
                 )

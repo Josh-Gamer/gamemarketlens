@@ -6,6 +6,7 @@ export const reviewedOriginal = "2dcaeffde238bcd1919a8189c3a9afbeae5232d6953d469
 const factorioOriginal = "7e9df9f18546e3ced4f4129895673878570e091f9eb2823489d6343649c7a67c";
 
 export function reviewedOriginalFor(reportId: string) {
+  if (reportId === "report-cb609f31f15f") return "078cc973fa7916edea10be5e193a8ee18b33341fed4e3b18d3bc5f2a17f0973f";
   return reportId === "report-463fab0a2339" ? factorioOriginal : reviewedOriginal;
 }
 
@@ -31,6 +32,7 @@ export function reviewedReadingGuard(original: JointReportExport, language: Repo
   const sections = new Set<string>(original.report.sections.map(s => s.section_id));
   const claims = new Map(original.report.report_claims.map(c => [c.claim_id, c]));
   return (v: unknown): v is ReviewedReading => {
+    if (original.report.report_id === "report-cb609f31f15f" && language !== "zh-TW") return false;
     if (!exact(v, ["version", "language", "original_sha256", "edition_sha256", "review_sha256", "paragraphs"]) ||
       v.version !== "reviewed-reading-v1" || v.language !== language || v.original_sha256 !== reviewedOriginalFor(original.report.report_id) ||
       !digest(v.edition_sha256) || !digest(v.review_sha256) || !Array.isArray(v.paragraphs) ||

@@ -312,6 +312,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v110-valley-passage-repair",
                 "gml-security-v111-factorio-synthesis",
                 "gml-security-v112-factorio-comparison",
+                "gml-security-v113-qualified-feedback",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

@@ -15,6 +15,7 @@ from game_market_intel.research_reports.quality_pair import (
     factorio_comparison,
     factorio_synthesis_finals,
     first_edition_manifest,
+    qualified_feedback,
     remaining_editions,
     valley_passage_repair,
 )
@@ -33,7 +34,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=127, le=144)]
         | Annotated[int, Field(ge=148, le=150)]
         | Annotated[int, Field(ge=157, le=168)]
-        | Literal[154, 171, 176, 177, 178, 185, 186]
+        | Literal[154, 171, 176, 177, 178, 185, 186, 191]
     )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -261,6 +262,7 @@ class FollowupLedger(PairedReportLedger):
             or node in remaining_editions.NODES
             or node in factorio_synthesis_finals.NODES
             or node in factorio_comparison.NODES
+            or node in qualified_feedback.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

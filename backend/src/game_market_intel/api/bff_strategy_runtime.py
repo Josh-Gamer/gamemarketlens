@@ -60,6 +60,7 @@ class BffStrategyRuntime:
     valley_passage_repair: bool = False
     factorio_synthesis: bool = False
     factorio_comparison: bool = False
+    qualified_feedback: bool = False
 
     def execute(
         self,

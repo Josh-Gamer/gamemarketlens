@@ -1066,6 +1066,7 @@ class BffApplicationResources:
                     valley_passage_repair="valley_passage_repair" in capabilities,
                     factorio_synthesis="factorio_synthesis" in capabilities,
                     factorio_comparison="factorio_comparison" in capabilities,
+                    qualified_feedback="qualified_feedback" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

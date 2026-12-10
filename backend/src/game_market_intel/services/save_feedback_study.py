@@ -9,6 +9,9 @@ from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
 )
 from game_market_intel.research_reports.quality_pair import (
+    qualified_feedback,
+)
+from game_market_intel.research_reports.quality_pair import (
     save_feedback_final as scoped,
 )
 from game_market_intel.research_reports.quality_pair.scoped_passage_finals import review
@@ -25,11 +28,15 @@ def review_feedback(
     lookup: OpenAIResponseLookup,
     authorize: Callable[[], None],
     reading_material: ReportData | None,
+    *,
+    complete: bool = False,
 ) -> Flow:
-    final = scoped.FINAL
-    parent = scoped.PARENT
+    final = qualified_feedback.FINAL if complete else scoped.FINAL
+    parent = scoped.FINAL if complete else scoped.PARENT
     wording = service.wording or {}
-    if set(wording) != {"rationale", "save", "narrowed"}:
+    inherited = ("rationale", "save", "narrowed") if complete else ("rationale", "save")
+    proposal = "complete" if complete else "narrowed"
+    if set(wording) != {*inherited, proposal}:
         raise ValueError("Missing parent or proposed reading.")
     authorize()
     with service.factory(owner) as tx:
@@ -53,7 +60,7 @@ def review_feedback(
     earlier = ScopedFinalStudy(
         service.previous,
         service.original,
-        {k: wording[k] for k in ("rationale", "save")},
+        {k: wording[k] for k in inherited},
     )
     material: ReportData = {}
     flow = earlier.initial_flow(
@@ -81,12 +88,13 @@ def review_feedback(
         editions, proof = corrected_edition(parent, material, result["review"])
         combined = proof["final"]["zh-TW"]
         published = editions["candidate"]["zh-TW"]
-        selected, evidence, lineage = scoped.prepare(
+        prepare = qualified_feedback.prepare if complete else scoped.prepare
+        selected, evidence, lineage = prepare(
             material["selected"],
             material["evidence"],
             combined,
             published,
-            wording["narrowed"],
+            wording[proposal],
         )
         if reading_material is not None:
             reading_material.update(
@@ -99,7 +107,9 @@ def review_feedback(
         selected,
         evidence,
         lineage,
-        assessment=(
+        assessment=qualified_feedback.ASSESSMENT
+        if complete
+        else (
             "Independently assess this exact Traditional Chinese passage as an "
             "abridged account from one Steam player in Player feedback themes. "
             "Check each retained clause against the cited comment, including what "

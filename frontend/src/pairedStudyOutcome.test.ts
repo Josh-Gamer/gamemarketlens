@@ -130,6 +130,21 @@ describe("paired trial outcomes", () => {
     expect(followupOutcome({ ...value, review: { ...value.review, final: {
       [language]: { decisions: {}, locations, invalid: {} } } } })).toBe(false);
   });
+  it("binds the full Steam rendering to the abridged vote without charging its preview", () => {
+    const operation = "83175d01-8db6-5292-a5b5-89a2358f7c32";
+    const preview = { state: "prepared", ordinal: 192, operation, request_sha256: h, parent_sha256: "58dac701bc542ccb8ddf47c8f5efe766635968a21a8eaadde482745b181cbf73" };
+    expect(followupOutcome(preview)).toBe(true);
+    expect(followupOutcome({ ...preview, parent_sha256: h })).toBe(false);
+    const review = { old_final: 154, old_response_sha256: "fbf23e8e2f5f3fc6a9234ddfa6c12d71c522c2dd7891ed937630865ae27f0e19", untouched_count: 26,
+      untouched_sha256: h, decisions_sha256: h };
+    const row = { ...settled, ordinal: 191, operation, verdict: "usable", review,
+      feedback_retained: true, feedback_reason: "supported", actual_nano_usd: 242_788_000 };
+    expect(followupOutcome(row)).toBe(true);
+    expect(followupOutcome({ ...row, feedback_retained: false, feedback_reason: "missing_qualification" })).toBe(true);
+    expect(followupOutcome({ ...row, review: { ...review, old_final: 150 } })).toBe(false);
+    expect(followupOutcome({ ...row, review: { ...review, untouched_count: 25 } })).toBe(false);
+    expect(followupOutcome({ ...row, actual_nano_usd: 242_788_001 })).toBe(false);
+  });
   it("checks the linked preview and the outcome when no body items survive", () => {
     const preview = { ...common, ordinal: 0, state: "prepared", parent_sha256: h };
     expect(followupOutcome(preview)).toBe(true);
