@@ -60,6 +60,7 @@ def deliver(
         blind_manifest,
         edition_scope_manifest,
         first_edition_manifest,
+        prepublication_manifest,
         remaining_editions,
         remaining_passages,
         save_feedback_final,
@@ -74,6 +75,7 @@ def deliver(
         ordinal in remaining_editions.FINALS
         or ordinal in after_final_manifest.FINALS
         or ordinal in edition_scope_manifest.FINALS
+        or ordinal in prepublication_manifest.FINALS
     )
     fresh = (
         ordinal in first_edition_manifest.FINALS

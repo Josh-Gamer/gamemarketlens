@@ -144,6 +144,7 @@ def expand_password_revalidation(
         "gml-security-v115-blind-editions",
         "gml-security-v116-after-final",
         "gml-security-v117-edition-scope",
+        "gml-security-v118-first-delivery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

@@ -111,7 +111,7 @@ def test_refuse_drift_before_lookup_or_submission(
     group: batch.Group, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     prior = closed(group, monkeypatch)
-    rows = study.verified_parents(group, OWNER, prior)
+    rows = study.verified_parents(group.sample, OWNER, prior)
     assert len(rows) == (6 if group.parent == 200 else 8)
     for delta in (
         {"owner": UUID(int=2)},
@@ -122,7 +122,7 @@ def test_refuse_drift_before_lookup_or_submission(
         {"parents": prior.parents[1:]},
     ):
         with pytest.raises(ValueError):
-            study.verified_parents(group, OWNER, prior.model_copy(update=delta))
+            study.verified_parents(group.sample, OWNER, prior.model_copy(update=delta))
     for key, value in [
         ("operation", UUID(int=4)),
         ("verdict", "invalid"),
@@ -135,7 +135,7 @@ def test_refuse_drift_before_lookup_or_submission(
         bad = rows[0].model_copy(update={key: value})
         with pytest.raises(ValueError):
             study.verified_parents(
-                group,
+                group.sample,
                 OWNER,
                 prior.model_copy(update={"parents": (bad, *prior.parents[1:])}),
             )

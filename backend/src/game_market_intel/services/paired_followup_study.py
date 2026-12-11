@@ -31,6 +31,7 @@ from game_market_intel.research_reports.quality_pair import (
     openttd_manifest,
     openttd_trial,
     postreview,
+    prepublication_manifest,
     reader_manifest,
     reader_row_manifest,
     reader_row_review,
@@ -102,6 +103,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *blind_manifest.NODES,
         *after_final_manifest.NODES,
         *edition_scope_manifest.NODES,
+        *prepublication_manifest.NODES,
     )
     followup = True
 
@@ -168,6 +170,15 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if (
+            ordinal in prepublication_manifest.BY_ORDINAL
+            or ordinal in prepublication_manifest.PREVIEWS
+        ):
+            from . import prepublication_study
+
+            return prepublication_study.resume(
+                self, owner, deadline, lookup, authorize, editions, ordinal
+            )
         if (
             ordinal in edition_scope_manifest.BY_ORDINAL
             or ordinal in edition_scope_manifest.PREVIEWS
@@ -708,6 +719,13 @@ class PairedFollowupStudy(PairedReportStudy):
             )
         previews = {
             **{
+                i: (
+                    self.node_for(prepublication_manifest.FIRST_LANGUAGE[s]),
+                    prepublication_manifest.ROOT,
+                )
+                for i, s in prepublication_manifest.PREVIEWS.items()
+            },
+            **{
                 i: (g.nodes[0], edition_scope_manifest.ROOT)
                 for i, g in edition_scope_manifest.PREVIEWS.items()
             },
@@ -763,6 +781,11 @@ class PairedFollowupStudy(PairedReportStudy):
                     }
                 finally:
                     flow.close()
+        if ordinal in prepublication_manifest.BY_ORDINAL:
+            result = self._run(
+                owner, ordinal, ticket, authorize, cohort_study.ValleyWork()
+            )
+            return self._valley_status(result)
         if (
             ordinal in first_edition_manifest.BY_ORDINAL
             or ordinal in remaining_editions.BY_ORDINAL

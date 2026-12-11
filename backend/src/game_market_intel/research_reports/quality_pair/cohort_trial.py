@@ -721,7 +721,7 @@ def review_after_content(
         sample.repair_language_finals and not replay_sc97 and not corrected_only
     )
     final_readings: Row = {}
-    for idx, lang in enumerate(LOCALE, sample.start + 3):
+    for final_node, lang in zip(sample.nodes[3:6], LOCALE, strict=True):
         localized = {k: {**u, "draft": readings[k][lang]} for k, u in units.items()}
         for key, label in credits[lang].items():
             localized[key]["reader_visible_source_credit"] = label
@@ -784,7 +784,7 @@ def review_after_content(
             if sample.preserve_synthesis and not replay_sc97:
                 final_instruction += " " + SYNTHESIS_REVIEW
             decisions, final_errors = yield from independent(
-                idx,
+                final_node.ordinal,
                 query,
                 final_instruction,
                 compact=True,

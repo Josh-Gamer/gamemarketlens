@@ -213,6 +213,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v115-blind-editions",
             "gml-security-v116-after-final",
             "gml-security-v117-edition-scope",
+            "gml-security-v118-first-delivery",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

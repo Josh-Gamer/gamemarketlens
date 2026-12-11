@@ -43,7 +43,7 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     ordinal: str = Field(
-        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-26-9]|1[89][0-9]|20[0-9]|21[0-9]|22[0-8])$"
+        pattern=r"^(?:[0-9]|[1-9][0-9]|100|11[1-9]|12[0-9]|13[0-9]|14[0-9]|15[0-57-9]|16[0-9]|17[0-26-9]|1[89][0-9]|20[0-9]|21[0-9]|2[23][0-9]|24[0-8])$"
     )
     wording: str | None = Field(default=None, min_length=1, max_length=512)
     experiment: Literal["paired", "followup"] | None = None
@@ -120,7 +120,7 @@ async def _study_command(
             command = ReadingCommand.model_validate(body)
         else:
             command = StudyCommand.model_validate(body)
-            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 228)}[
+            first, last = {None: (1, 17), "paired": (1, 22), "followup": (0, 248)}[
                 command.experiment
             ]
             if not first <= int(command.ordinal) <= last or (
@@ -166,6 +166,8 @@ async def _study_command(
                     "222",
                     "227",
                     "228",
+                    "247",
+                    "248",
                 }
                 and command.confirmation
             ):
@@ -306,6 +308,7 @@ async def quality_study_request(
                     or (int(command.ordinal) >= 195 and not strategy.blind_editions)
                     or (int(command.ordinal) >= 211 and not strategy.after_final)
                     or (int(command.ordinal) >= 223 and not strategy.edition_scope)
+                    or (int(command.ordinal) >= 229 and not strategy.prepublication)
                 ):
                     raise common.RejectedRequest()
                 return bff_scoped_reading.deliver(
@@ -410,6 +413,7 @@ async def quality_study_request(
                 or (int(command.ordinal) >= 195 and not strategy.blind_editions)
                 or (int(command.ordinal) >= 211 and not strategy.after_final)
                 or (int(command.ordinal) >= 223 and not strategy.edition_scope)
+                or (int(command.ordinal) >= 229 and not strategy.prepublication)
             ):
                 return safe_report_error(403, "forbidden")
             service = (

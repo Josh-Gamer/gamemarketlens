@@ -19,7 +19,7 @@ from ..strategy_semantic_units import (
     prepare_synthesis,
 )
 from . import blind_manifest as batch
-from . import cohort_trial
+from . import cohort_trial, prepublication_manifest
 from .content import Row, edition, input_packet, word_fields
 from .core import Answer, encoded, wire
 from .editions import LOCALE, base_readings, make_reading
@@ -152,6 +152,8 @@ def run(
     editions: Row,
     material: Row,
     artifact: SemanticArtifact | None,
+    *,
+    before_delivery: bool = False,
 ) -> cohort_trial.Flow:
     current = {
         e.original_fact_id
@@ -240,7 +242,11 @@ def run(
     material.update(
         units={k: dict(u) for k, u in normalized.items()}, evidence=evidence
     )
-    sample = spec.sample(len(normalized))
+    sample = (
+        prepublication_manifest.sample(spec, len(normalized))
+        if before_delivery
+        else spec.sample(len(normalized))
+    )
     stream = cohort_trial.review_passages(
         sample,
         original,

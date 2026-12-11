@@ -20,6 +20,7 @@ from game_market_intel.research_reports.quality_pair import (
     after_final_manifest,
     blind_manifest,
     edition_scope_manifest,
+    prepublication_manifest,
     remaining_editions,
 )
 from game_market_intel.research_reports.quality_pair import (
@@ -52,6 +53,9 @@ def rebuild_pair(
         study_root = (
             edition_scope_manifest.ROOT if current else after_final_manifest.ROOT
         )
+    elif ordinal in prepublication_manifest.FINALS:
+        sample = prepublication_manifest.FINALS[ordinal]
+        study_root = prepublication_manifest.ROOT
     elif ordinal in blind_manifest.FINALS:
         sample = blind_manifest.FINALS[ordinal]
         study_root = blind_manifest.ROOT
@@ -66,8 +70,38 @@ def rebuild_pair(
     ):
         raise ValueError("Different registered reading.")
     last = repair.nodes[-1] if repair else sample.nodes[-1]
+    before_delivery = prepublication_manifest.FINALS.get(ordinal)
+    if before_delivery is not None:
+        last = study.node_for(
+            prepublication_manifest.FIRST_LANGUAGE[before_delivery] + 2
+        )
     with study.factory(owner) as tx:
         history = tx.paired_followup.history(last)
+        if before_delivery is not None:
+            while (
+                history.settled_self and history.settled_self.next_ordinal is not None
+            ):
+                previous = history.settled_self
+                next_ordinal = previous.next_ordinal
+                if (
+                    history.owner != owner
+                    or history.report_id != before_delivery.report
+                    or history.stopped
+                    or not history.response_bound
+                    or datetime.now(UTC) >= min(deadline, history.deadline)
+                    or previous.ordinal != last.ordinal
+                    or previous.operation != last.operation
+                    or previous.verdict != "usable"
+                    or next_ordinal is None
+                    or next_ordinal
+                    not in prepublication_manifest.following(last.ordinal)
+                ):
+                    raise ValueError("Invalid path to the completed language reviews.")
+                last = study.node_for(next_ordinal)
+                successor = tx.paired_followup.history(last)
+                if successor.deadline != history.deadline:
+                    raise ValueError("Different first-delivery window.")
+                history = successor
     row = history.settled_self
     expires = min(deadline, history.deadline)
     if (

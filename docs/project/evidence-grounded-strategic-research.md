@@ -7468,6 +7468,33 @@ Changing a reviewed passage while retaining the same references failed
 the reading check. These synthetic checks add no paid calls. A fresh
 comparison must still assess reader quality before any default change.
 
+### First deliveries on the two saved originals
+
+The next comparison uses C's same A Short Hike and Cities: Skylines II
+inputs and the five-stage editions already verified on the Web and in PDF.
+These titles informed the correction, so this comparison measures its effect
+on known examples. The original blind ballots remain the record of the
+first trial. Three Hike and five Cities shared and content-stage receipts
+are reusable after their operations, request and result digests match.
+Their historical USD 0.0303114 is recorded separately from the new costs.
+
+For both games together, six language finals reserve at most USD 1.456728.
+Each language with a repairable return may use one local revision and one
+independent review. All branches together allow at most eighteen calls
+and USD 4.443912 in three hours. Each language's initial decision remains
+available for comparison with the edition delivered after review. A game
+must finish all three language reviews before a reader can open any of its
+three candidates. Each accepted edition has one scoped Web and PDF delivery.
+
+The isolated migration preserved 28 historical rows, including 26 settlements,
+and detected changes to prior charges and delivery claims. The role probe
+initially expected the predecessor catalog and stopped before a reservation.
+With the expected catalog corrected, two simulated reports used eight of
+eighteen registered operations, including one revision and review. Independent
+ledger reads found no extra dispatch or charge and no remaining hold.
+Six pairs of reading and download claims matched. Reader quality and actual
+fees for this comparison still require hosted evidence.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

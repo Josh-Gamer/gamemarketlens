@@ -88,9 +88,13 @@ def resume(
     authorize: Callable[[], None],
     editions: ReportData,
     ordinal: int,
+    *,
+    before_delivery: bool = False,
 ) -> Flow:
     authorize()
     preview = ordinal in batch.PREVIEWS
+    if before_delivery and not preview:
+        raise ValueError("A closed batch cannot dispatch new language reviews.")
     spec = (batch.PREVIEWS if preview else batch.BY_ORDINAL)[ordinal]
     if (
         sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
@@ -212,5 +216,13 @@ def resume(
         editions.retain_until = min(limits)
         material = editions.material
     return blind_trial.run(
-        spec, original, scope, versions, now, editions, material, artifact
+        spec,
+        original,
+        scope,
+        versions,
+        now,
+        editions,
+        material,
+        artifact,
+        before_delivery=before_delivery,
     )

@@ -127,6 +127,12 @@ const remainingEditions = [
   { ordinal: "218", title: "Cities: Skylines II · 修訂段落", language: "zh-TW", report: "report-dc0326dd4fd6" },
   { ordinal: "224", title: "A Short Hike · 同類遊戲比較", language: "zh-TW", report: "report-257baab15975" },
   { ordinal: "226", title: "Cities: Skylines II · Player perspective", language: "en", report: "report-dc0326dd4fd6" },
+  { ordinal: "229", title: "A Short Hike", language: "en", report: "report-257baab15975" },
+  { ordinal: "230", title: "A Short Hike", language: "zh-CN", report: "report-257baab15975" },
+  { ordinal: "231", title: "A Short Hike", language: "zh-TW", report: "report-257baab15975" },
+  { ordinal: "238", title: "Cities: Skylines II", language: "en", report: "report-dc0326dd4fd6" },
+  { ordinal: "239", title: "Cities: Skylines II", language: "zh-CN", report: "report-dc0326dd4fd6" },
+  { ordinal: "240", title: "Cities: Skylines II", language: "zh-TW", report: "report-dc0326dd4fd6" },
 ] as const;
 
 const attributionPairs = [

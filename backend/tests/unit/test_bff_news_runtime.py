@@ -295,6 +295,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v115-blind-editions",
         "gml-security-v116-after-final",
         "gml-security-v117-edition-scope",
+        "gml-security-v118-first-delivery",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

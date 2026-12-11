@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 131
+    assert len(profiles) == 132
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -89,6 +89,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         application_capabilities(blind_editions) | {"after_final"}
     )
     edition_scope = "gml-security-v117-edition-scope"
+    prepublication = "gml-security-v118-first-delivery"
+    assert application_capabilities(prepublication) == (
+        application_capabilities(edition_scope) | {"prepublication"}
+    )
     assert application_capabilities(edition_scope) == (
         application_capabilities(after_final) | {"edition_scope"}
     )
@@ -294,6 +298,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         blind_editions,
         after_final,
         edition_scope,
+        prepublication,
     }
     for profile in profiles:
         selected = application_capabilities(profile)
@@ -351,6 +356,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("valley_quotes" in selected) == (
@@ -373,6 +379,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("returned_quotes" in selected) == (
@@ -394,6 +401,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("scoped_finals" in selected) == (
@@ -414,6 +422,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("scoped_reading" in selected) == (
@@ -433,6 +442,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("remaining_finals" in selected) == (
@@ -451,6 +461,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("first_editions" in selected) == (
@@ -468,6 +479,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("attribution_finals" in selected) == (
@@ -484,6 +496,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("save_feedback" in selected) == (
@@ -499,6 +512,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("remaining_editions" in selected) == (
@@ -513,6 +527,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("valley_passage_repair" in selected) == (
@@ -526,6 +541,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("factorio_synthesis" in selected) == (
@@ -538,6 +554,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("factorio_comparison" in selected) == (
@@ -549,6 +566,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("qualified_feedback" in selected) == (
@@ -559,16 +577,29 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
                 blind_editions,
                 after_final,
                 edition_scope,
+                prepublication,
             }
         )
         assert ("literal_feedback" in selected) == (
-            profile in {literal_feedback, blind_editions, after_final, edition_scope}
+            profile
+            in {
+                literal_feedback,
+                blind_editions,
+                after_final,
+                edition_scope,
+                prepublication,
+            }
         )
         assert ("blind_editions" in selected) == (
-            profile in {blind_editions, after_final, edition_scope}
+            profile in {blind_editions, after_final, edition_scope, prepublication}
         )
-        assert ("after_final" in selected) == (profile in {after_final, edition_scope})
-        assert ("edition_scope" in selected) == (profile == edition_scope)
+        assert ("after_final" in selected) == (
+            profile in {after_final, edition_scope, prepublication}
+        )
+        assert ("edition_scope" in selected) == (
+            profile in {edition_scope, prepublication}
+        )
+        assert ("prepublication" in selected) == (profile == prepublication)
         assert ("model_followup" in selected) == (profile in followup_profiles)
         assert isinstance(selected, frozenset)
         assert selected == application_capabilities(profile)

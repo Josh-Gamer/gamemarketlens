@@ -129,6 +129,51 @@ const editionScopeOperations = [
   "1225d0cc-e714-561b-9054-44fd3f4a3b86",
 ] as const;
 
+const firstDeliveryOperations = [
+  "b9c3f3d6-d3f4-5e9c-b865-563147d03cc1",
+  "5a4d1224-fa83-5ba1-8e05-2b54a2959f55",
+  "8c4057be-f717-59d8-bc86-3f8e468b73f3",
+  "4bc1ec1e-3711-5a39-84de-40920460fe57",
+  "b388de19-cf35-5136-83ec-9043814c2d59",
+  "acece2e4-54d6-5f2a-8151-34c35536b938",
+  "cbf68474-8d1e-54f6-b929-cf817c7ae0ad",
+  "00e9dd9f-8d7c-5432-b8d3-60d888e05c4a",
+  "2799b732-6dc4-548d-9efb-519da8a3f40b",
+  "0f33eb8d-9355-5cc3-b7ce-41bde3b5f400",
+  "0cbf6bdd-e05b-5f1a-a250-3f74a6686c3b",
+  "091e8123-2c21-5cf0-847a-5fe1eeb35889",
+  "39e3c842-1b3b-586d-ab5d-06b18926b594",
+  "ff8033b3-ca6e-52b1-a1bb-97383bb6b492",
+  "7b5a6f9a-5350-53a2-a180-464adab723e2",
+  "e5185078-f22c-5824-a79d-2aa894d6f2a1",
+  "bf788a26-6eca-5771-9b56-63f7addfc776",
+  "f54d43bb-0226-53e2-85a1-8428684c4124",
+] as const;
+
+function firstDeliveryOutcome(value: Record<string, unknown>, ordinal: number) {
+  if (ordinal >= 247) {
+    const start = ordinal === 247 ? 0 : 9;
+    return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+      value.state === "prepared" && value.operation === firstDeliveryOperations[start] &&
+      hash(value.request_sha256) && value.parent_sha256 === "ca46838dc3ac5d1126a15496b2bb2b31db12d2baed5d7ac575dac1ca249d2214";
+  }
+  if (value.operation !== firstDeliveryOperations[ordinal - 229] || !knownFollowupFields(value)) return false;
+  if (value.state === "closed") return true;
+  if (value.state !== "settled") return pendingFollowup(value);
+  const start = ordinal < 238 ? 229 : 238;
+  const position = ordinal - start;
+  const revision = [3, 5, 7].includes(position);
+  const actual = value.actual_nano_usd;
+  if (!hash(value.request_sha256) || !hash(value.response_sha256) || !hash(value.parsed_sha256) ||
+    typeof actual !== "number" || !Number.isSafeInteger(actual) || actual < 0 ||
+    actual > (revision ? 255_076_000 : 242_788_000)) return false;
+  if (value.verdict === "invalid") return value.next_ordinal === null;
+  if (value.verdict !== "usable") return false;
+  if (position < 2) return value.next_ordinal === ordinal + 1;
+  if (value.next_ordinal === null || (revision && value.next_ordinal === ordinal + 1)) return true;
+  return [3, 5, 7].some(i => start + i > ordinal && value.next_ordinal === start + i);
+}
+
 function repairOutcome(value: Record<string, unknown>, ordinal: number) {
   const scoped = ordinal >= 223;
   const first = scoped ? 223 : 211;
@@ -212,6 +257,9 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 229 && ordinal <= 248) {
+    return firstDeliveryOutcome(value, ordinal);
+  }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 211 && ordinal <= 228) {
     return repairOutcome(value, ordinal);
   }

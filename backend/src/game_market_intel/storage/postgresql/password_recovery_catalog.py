@@ -212,6 +212,7 @@ def password_catalog_snapshot(
         "gml-security-v115-blind-editions",
         "gml-security-v116-after-final",
         "gml-security-v117-edition-scope",
+        "gml-security-v118-first-delivery",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -566,7 +567,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v117-edition-scope":
+    if revision == "gml-security-v118-first-delivery":
+        from game_market_intel.storage.postgresql import prepublication_catalog
+
+        prepublication_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v117-edition-scope":
         from game_market_intel.storage.postgresql import edition_scope_catalog
 
         edition_scope_catalog.admit_catalog(connection)

@@ -27,17 +27,19 @@ class Sample:
     preserve_synthesis: bool = True
     compare_quote_text: bool = True
     repair_language_finals: bool = True
+    first_language_ordinal: int | None = None
 
     @property
     def nodes(self) -> tuple[Node, ...]:
         n = self.start
+        language_start = self.first_language_ordinal or n + 3
         first = (
             Node(n, "candidate", "content_review", None, None, None),
             Node(n + 1, "candidate", "content_revision", None, n, "revise"),
             Node(n + 2, "candidate", "content_review", None, n + 1, "patched"),
             *(
-                Node(n + i, "candidate", "final_review", lang, None, None)
-                for i, lang in enumerate(LANGUAGES, 3)
+                Node(language_start + i, "candidate", "final_review", lang, None, None)
+                for i, lang in enumerate(LANGUAGES)
             ),
         )
         if not self.repair_language_finals:
@@ -47,19 +49,19 @@ class Sample:
             for i, lang in enumerate(LANGUAGES)
             for node in (
                 Node(
-                    n + 6 + i * 2,
+                    language_start + 3 + i * 2,
                     "candidate",
                     "language_revision",
                     lang,
-                    n + 3 + i,
+                    language_start + i,
                     "revise",
                 ),
                 Node(
-                    n + 7 + i * 2,
+                    language_start + 4 + i * 2,
                     "candidate",
                     "final_review",
                     lang,
-                    n + 6 + i * 2,
+                    language_start + 3 + i * 2,
                     "patched",
                 ),
             )

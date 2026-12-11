@@ -279,6 +279,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v115-blind-editions",
         "gml-security-v116-after-final",
         "gml-security-v117-edition-scope",
+        "gml-security-v118-first-delivery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

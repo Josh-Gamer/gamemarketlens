@@ -22,21 +22,19 @@ from .paired_report_study import Flow, PairedReportStudy, ReportData, advance
 
 
 def verified_parents(
-    group: batch.Group, owner: UUID, history: History
+    spec: blind_manifest.Original, owner: UUID, history: History
 ) -> tuple[Parent, ...]:
     if (
         history.owner != owner
         or not history.stopped
         or not history.response_bound
-        or history.report_id != group.sample.report
+        or history.report_id != spec.report
         or history.settled_self is None
     ):
         raise ValueError("A closed and settled first edition is required.")
     rows = (*history.parents, history.settled_self)
     nodes = [
-        n
-        for n in blind_manifest.NODES
-        if blind_manifest.BY_ORDINAL[n.ordinal] == group.sample
+        n for n in blind_manifest.NODES if blind_manifest.BY_ORDINAL[n.ordinal] == spec
     ]
     if len(rows) != len(nodes) or len({row.response for row in rows}) != len(rows):
         raise ValueError("A first edition receipt is missing or repeated.")
@@ -89,7 +87,7 @@ def resume(
             ):
                 raise ValueError("Closed or mismatched repair scope.")
         history = ledger.history(spec.nodes[-1])
-    rows = verified_parents(group, owner, history)
+    rows = verified_parents(spec, owner, history)
     # This is the pre-existing read-only input builder, never its dispatch path.
     captures: ReportData = {}
     work.material["recover_language_finals"] = captures

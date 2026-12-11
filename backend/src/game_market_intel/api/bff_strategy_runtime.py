@@ -65,6 +65,7 @@ class BffStrategyRuntime:
     blind_editions: bool = False
     after_final: bool = False
     edition_scope: bool = False
+    prepublication: bool = False
 
     def execute(
         self,

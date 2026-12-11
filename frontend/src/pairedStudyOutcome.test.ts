@@ -2,6 +2,29 @@ import { describe, expect, it } from "vitest";
 import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 
 const h = "a".repeat(64);
+
+describe("bounded reviews before first delivery", () => {
+  const vote = { state: "settled", ordinal: 231, operation: "8c4057be-f717-59d8-bc86-3f8e468b73f3",
+    parsed_sha256: "a".repeat(64), response_sha256: "b".repeat(64),
+    request_sha256: "c".repeat(64), actual_nano_usd: 300100, verdict: "usable" };
+
+  it("can finish immediately or proceed to any remaining language with returned passages", () => {
+    for (const next_ordinal of [null, 232, 234, 236])
+      expect(followupOutcome({ ...vote, next_ordinal })).toBe(true);
+    for (const next_ordinal of [229, 233, 237, 238])
+      expect(followupOutcome({ ...vote, next_ordinal })).toBe(false);
+    expect(followupOutcome({ ...vote, next_ordinal: null, actual_nano_usd: 242_788_001 })).toBe(false);
+  });
+
+  it("checks the bound preview and keeps an unusable receipt terminal", () => {
+    const preview = { state: "prepared", ordinal: 247, operation: "b9c3f3d6-d3f4-5e9c-b865-563147d03cc1",
+      request_sha256: "b".repeat(64), parent_sha256: "ca46838dc3ac5d1126a15496b2bb2b31db12d2baed5d7ac575dac1ca249d2214" };
+    expect(followupOutcome(preview)).toBe(true);
+    expect(followupOutcome({ ...preview, ordinal: 248 })).toBe(false);
+    expect(followupOutcome({ ...vote, verdict: "invalid", next_ordinal: null })).toBe(true);
+    expect(followupOutcome({ ...vote, verdict: "invalid", next_ordinal: 232 })).toBe(false);
+  });
+});
 const common = { ordinal: 20, operation: "00000000-0000-0000-0000-000000000001", request_sha256: h };
 const settled = { ...common, state: "settled", actual_nano_usd: 10200, provider_status: "completed",
   parsed_sha256: h, response_sha256: h, next_ordinal: null };
