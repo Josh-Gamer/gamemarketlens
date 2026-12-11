@@ -414,6 +414,123 @@ def test_standalone_choice_is_bound_to_the_submitted_paragraph_and_item() -> Non
 
 
 @pytest.mark.parametrize(
+    ("language", "correction"),
+    [
+        ("en", "I found the tactical choices clear."),
+        ("zh-CN", "我觉得战术选择很清楚。"),
+        ("zh-TW", "我覺得戰術選擇很清楚。"),
+    ],
+)
+def test_recheck_can_move_only_the_corrected_attributed_reading(
+    steam_quote: tuple[JointReportExport, Row, Row],
+    language: Literal["en", "zh-CN", "zh-TW"],
+    correction: str,
+) -> None:
+    from game_market_intel.publication.study_reading import project_reading
+
+    original, unit, evidence = steam_quote
+    key, refs = unit["unit_id"], unit["support"]
+    sample = replace(
+        cohort_manifest.OPENTTD,
+        repair_language_finals=True,
+        review_feedback_placement=True,
+        compare_quote_text=True,
+    )
+    readings = {
+        "en": "Tactical choices are clear.",
+        "zh-CN": "战术选择很清楚。",
+        "zh-TW": "戰術選擇很清楚。",
+    }
+    labels = {lang: "Steam" for lang in readings}
+    units = {key: {**unit, "source_credits": labels}}
+    editions: Row = {}
+    flow = cohort_trial.review_passages(
+        sample,
+        original,
+        "test-parent",
+        units,
+        {key: readings},
+        {lang: {key: label} for lang, label in labels.items()},
+        evidence,
+        editions,
+    )
+    selected = list(readings).index(language)
+    revision = 6 + 2 * selected
+    step = next(flow)
+    for i in (0, 3, 4, 5, revision, revision + 1):
+        assert step.ordinal == sample.start + i
+        question = json.loads(step.packet.wire["input"])
+        (row,) = question["units"]
+        reply: Row = {"edition_sha256": question["edition_sha256"]}
+        if i == revision:
+            with pytest.raises(ValueError, match="still in progress"):
+                project_reading(
+                    original,
+                    "a" * 64,
+                    "candidate",
+                    "en",
+                    editions,
+                    editions["review_progress"],
+                    units,
+                    evidence,
+                )
+            reply["changes"] = [
+                dict(unit_id=key, fields=[dict(field="text", text=correction)])
+            ]
+        else:
+            verdict = "accept_supported"
+            if i == 3 + selected:
+                verdict = "revise_overstatement"
+            elif i == revision + 1:
+                assert row["draft"] == correction
+                assert row["alternative_section"] == "player_feedback_themes"
+                assert row["reader_visible_source_credit"] != labels[language]
+                verdict = "accept_in_player_feedback"
+            reply["decisions"] = {key: dict(verdict=verdict, e=refs, x="One player.")}
+        response = Answer(step.packet.fingerprint, f"resp_fixture_{i}", reply)
+        if i == revision + 1:
+            with pytest.raises(StopIteration) as done:
+                flow.send(response)
+        else:
+            step = flow.send(response)
+
+    result, proof = done.value.value
+    assert key not in result["first_candidate"][language]
+    for other in readings.keys() - {language}:
+        assert result["candidate"][other][key]["draft"] == readings[other]
+        assert "repair" not in proof["final"][other]
+
+    def project() -> None:
+        view = project_reading(
+            original, "a" * 64, "candidate", language, result, proof, units, evidence
+        )
+        assert [
+            (s.key, p.text, p.supporting) for s in view.sections for p in s.paragraphs
+        ] == [("player_feedback_themes", correction, tuple(refs))]
+        assert view.evidence[0].locator == evidence[refs[0]]["locator"]
+
+    other_language: Literal["en", "zh-CN"] = "zh-CN" if language == "en" else "en"
+    result["candidate"][other_language][key]["draft"] += " Unreviewed."
+    with pytest.raises(ValueError, match="reviewed reading"):
+        project_reading(
+            original,
+            "a" * 64,
+            "candidate",
+            other_language,
+            result,
+            proof,
+            units,
+            evidence,
+        )
+
+    project()
+    printed = result["candidate"][language][key]
+    printed["reader_visible_source_credit"] = "Another player"
+    with pytest.raises(ValueError, match="credit"):
+        project()
+
+
+@pytest.mark.parametrize(
     ("offer_placement", "language"),
     [(False, "zh-TW"), (True, "en"), (True, "zh-CN"), (True, "zh-TW")],
 )

@@ -58,7 +58,7 @@ INSTRUCTIONS = (
 
 
 def duplicate_reading_digest(reading: Row) -> str:
-    """Bind the text, limitations, speaker and evidence of the removed copy."""
+    """Bind wording, limits, speaker and evidence independently of placement."""
     return canonical_sha256(
         [
             reading["draft"],

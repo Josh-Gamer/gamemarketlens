@@ -815,6 +815,14 @@ def review_after_content(
             "invalid": final_errors,
             "locations": locations,
         }
+        if repair_finals:
+            # Bind before yielding to the next language, including accepted copies
+            # that could become the retained location after a later correction.
+            proof["final"][lang]["reviewed_sha256"] = {
+                key: passage_vote.duplicate_reading_digest(localized[key])
+                for key, vote in decisions.items()
+                if vote["action"] == "accept"
+            }
         editions["candidate"][lang] = result["published"]
         if capture is not None:
             # The private replay needs returned readings too. Never add them to a view.
@@ -831,6 +839,7 @@ def review_after_content(
                 evidence,
                 editions,
                 proof,
+                review_feedback_placement=sample.review_feedback_placement,
             )
     del editions["review_progress"]
     return editions, proof
@@ -849,6 +858,7 @@ def repair_language(
     *,
     only: frozenset[str] | None = None,
     replay_sc116: bool = False,
+    review_feedback_placement: bool = False,
     proposals: Row | None = None,
 ) -> Generator[Awaiting, Answer, None]:
     """Run at most one registered pair, after every original final has been recorded."""
@@ -878,16 +888,40 @@ def repair_language(
                 "direction. Check that uncertainty about a comparison has not "
                 "become a categorical denial."
             )
+        placements = {
+            key
+            for key, row in work["proposed"].items()
+            if review_feedback_placement
+            and not replay_sc116
+            and isinstance(row["draft"], str)
+            and saved_game_credit.can_review_feedback_placement(
+                original,
+                units[key],
+                evidence,
+                lang,
+                row.get("reader_visible_source_credit"),
+                revised_wording=row["draft"],
+            )
+        }
         checked, invalid = yield from independent(
             node.ordinal + 1,
             work["query"],
             instruction,
             compact=True,
             compare_quote_text=True,
+            feedback_placements=placements,
         )
     published, updated = final_repair.merge(
         units, rows, final, work.get("proposed", {}), checked, invalid, audit
     )
+    if "reviewed_sha256" in final:
+        updated["reviewed_sha256"] = {
+            **final["reviewed_sha256"],
+            **{
+                key: passage_vote.duplicate_reading_digest(work["proposed"][key])
+                for key in updated["repair"]["accepted"]
+            },
+        }
     editions.setdefault("first_candidate", {})[lang] = editions["candidate"][lang]
     if proposals is not None:
         proposals.update(work.get("proposed", {}))

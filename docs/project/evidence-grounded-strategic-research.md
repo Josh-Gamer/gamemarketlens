@@ -7386,8 +7386,8 @@ survived unchanged. Twelve proposals covered 14 positions. Review accepted
 Future revisions distinguish attributed intensity from consensus and
 insufficient evidence from a negative conclusion. The sealed SC116 replay
 retains its original requests. Offline tests check the request differences,
-per-passage sources and exclusion after a second return. No new model
-result establishes that either missing paragraph has been recovered.
+per-passage sources and exclusion after a second return. Both paragraphs
+remained excluded when SC116 closed.
 The English and Simplified A Short Hike editions were outside this recheck.
 
 ### Two outstanding language decisions
@@ -7414,8 +7414,59 @@ The isolated registration test carried forward 22 earlier settlements,
 settled four synthetic calls, rejected foreign and expired access and
 left no reservation. Its first startup exposed a missing return after
 checking the SC117 password catalog. The matching branch now exits and
-a mismatched catalog still fails. These results leave the hosted reading
-and actual charges to be checked separately from the first editions.
+a mismatched catalog still fails.
+
+The hosted window closed December 11 at 16:53 UTC. Each reservation
+was read independently before dispatch. Four receipts settled once.
+Account and global charges agreed at USD 0.002324200, with no hold left
+and no change to attempt or success counts. Elapsed times run from
+each dispatch to its settlement and include polling.
+
+| Operation | Language and action | USD charged | Seconds |
+| --- | --- | ---: | ---: |
+| 223 | A Short Hike, Traditional Chinese revision | 0.001049175 | 49.188309 |
+| 224 | Independent review, accepted | 0.000606425 | 17.896721 |
+| 225 | Cities: Skylines II, English revision | 0.000342175 | 17.499838 |
+| 226 | Independent review, accepted | 0.000326425 | 18.067047 |
+
+The confirmation page reset during operation 225. A new connection
+found one undelivered reservation. The same operation continued after
+verification. A separate read timed out without a usable SQLSTATE.
+Its cause remains unknown.
+
+Each Web edition matched the downloaded PDF. Both kept the other 33
+paragraphs unchanged. In A Short Hike the first comparison on page 9
+uses F30 and F42–F44 to compare documented features. It gives no
+similarity ranking and leaves commercial substitution unproven by
+these materials. In Cities the first strengths paragraph on page 5
+attributes the praise to one player's view of the latest update.
+F22 leads to the Steam comment on page 17, including why that player
+continued with earlier versions. The five cited destinations matched
+the original texts and URLs on both surfaces.
+
+Across the six editions, all 192 initially visible passages kept their
+wording and source bindings. Twelve passages were restored in the two
+follow-ups. Each corrected edition had one retained destination for
+each of eight repeated groups. The blind first results still stand,
+including the preference for five stages in both Traditional editions.
+
+### Reader checks before delivery
+
+For new six-stage reviews with local correction enabled, an independent
+reviewer may accept a revised personal account in Player feedback themes
+when the original chapter would imply a general claim. The saved Steam
+quotation, speaker label for the actual wording, citation and destination
+must all match. A chapter suggestion in free text cannot move a passage.
+A pending review cannot be projected as a finished edition. Each retained
+passage is checked against its accepted wording, qualifications, credit
+and evidence before projection. Closed studies keep their original ballots.
+
+Offline, all three languages reproduced the missing placement option.
+The corrected fixture kept the other languages unchanged. The PDF on
+page 4 linked to the original on page 7 and back in each language.
+Changing a reviewed passage while retaining the same references failed
+the reading check. These synthetic checks add no paid calls. A fresh
+comparison must still assess reader quality before any default change.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

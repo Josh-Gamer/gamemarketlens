@@ -178,15 +178,31 @@ def can_review_feedback_placement(
     evidence: Row,
     language: ReportLanguage,
     visible_credit: str | None,
+    *,
+    revised_wording: str | None = None,
 ) -> bool:
-    return (
+    if not (
         unit["section"] in {"strengths", "weaknesses_and_player_pain_points"}
-        and bool(visible_credit)
-        and visible_credit == unit.get("source_credits", {}).get(language)
+        and visible_credit
         and any(
             s.section_id == "player_feedback_themes" for s in original.report.sections
         )
         and bound_steam_quote(original, unit, evidence)
+    ):
+        return False
+    if revised_wording is None:
+        expected = unit.get("source_credits", {}).get(language)
+        return isinstance(expected, str) and visible_credit == expected
+    # A paraphrase or translation can change the label, never the speaker.
+    if not isinstance(revised_wording, str) or not revised_wording.strip():
+        return False
+    return visible_credit == credit(
+        unit,
+        evidence,
+        language,
+        {"reading": revised_wording},
+        use_source_statement=True,
+        paraphrased=True,
     )
 
 

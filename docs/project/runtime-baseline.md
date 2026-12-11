@@ -4,6 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 11, 16:53 UTC.** [CI1149](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48818859892)
+passed all five jobs after CI1148 exposed an outdated rejection case
+for the newly assigned operation 223. Render reported `b28fc9ca` live
+on `dep-dce24ppksfps73886hr0`. After SC117 (`r6es0148`), readiness
+returned HTTP 204. A restoration connection failed before its first
+statement without SQLSTATE. The cause remains unknown. Independent
+readback confirmed admission and claiming enabled at queue revision 210,
+six running slots and three model permits. The [two scoped corrections](evidence-grounded-strategic-research.md#two-outstanding-language-decisions)
+closed with four settlements. Production continues on five stages
+and the Python worker.
+
 **December 11, 15:24 UTC.** [CI1147](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48809284913)
 passed all five jobs. Render deployment `dep-dce19ggae00c73fs55ag` reported
 `7bbd16a6` live. Readiness returned HTTP 204. This release distinguishes

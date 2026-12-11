@@ -150,9 +150,12 @@ def _paragraphs(
                     ),
                 )
         return
+    if "review_progress" in editions:
+        raise ValueError("A language review is still in progress.")
     published = editions[arm][language]
     final = proof["final"][language]
     locations = final["locations"]
+    reviewed = final.get("reviewed_sha256")
     passage_vote.check_duplicate_destinations(units, published, locations)
     if units.keys() != locations.keys() or published.keys() != {
         k for k, row in locations.items() if row["action"] == "retain"
@@ -168,9 +171,15 @@ def _paragraphs(
                 evidence,
                 language,
                 unit.get("reader_visible_source_credit"),
+                revised_wording=unit["draft"]
+                if key in final.get("repair", {}).get("accepted", ())
+                else None,
             )
         ):
             raise ValueError("Feedback placement lacks its original source or credit.")
+        if reviewed is not None:
+            if reviewed.get(key) != passage_vote.duplicate_reading_digest(unit):
+                raise ValueError("Paragraph differs from the reviewed reading.")
         if (
             key != unit["unit_id"]
             or locations[key]["section"] != unit["section"]
