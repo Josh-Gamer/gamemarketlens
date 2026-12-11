@@ -869,10 +869,18 @@ def repair_language(
     checked: Row = {}
     invalid: Row = {}
     if work:
+        instruction = final_repair.REVIEW + " " + SYNTHESIS_REVIEW
+        if not replay_sc116:
+            instruction += (
+                " Check which version each judgment concerns and why the speaker's "
+                "view changed. Flag a shift in referent or strength in either "
+                "direction. Check that uncertainty about a comparison has not "
+                "become a categorical denial."
+            )
         checked, invalid = yield from independent(
             node.ordinal + 1,
             work["query"],
-            final_repair.REVIEW + " " + SYNTHESIS_REVIEW,
+            instruction,
             compact=True,
             compare_quote_text=True,
         )

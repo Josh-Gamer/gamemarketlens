@@ -7373,9 +7373,12 @@ survived unchanged. Twelve proposals covered 14 positions. Review accepted
   The comparison lost its unsupported ranking but also its supported points
   of reference. Review 212 required uncertainty about commercial substitution
   to be limited to the available evidence. The paragraph stayed out.
-- Cities English still lost a player's changed view of the first game.
-  Revision 213 removed the invented consensus but diluted strong praise
-  to a preference. Review 214 returned it. Simplified restored the dated
+- Cities English still lost a player's change of view across updates.
+  On page 7 of the five-stage PDF, F22 leads to the Steam text on page 19.
+  The player kept playing earlier versions for lack of an alternative.
+  Their strong praise applied to the latest version of Cities: Skylines II.
+  Revision 213 removed invented consensus but weakened that praise.
+  Review 214 returned it. Simplified restored the dated
   IsThereAnyDeal price and store restrictions (page 9, F38), with redundant
   snapshot details. Traditional restored the IGDB description (page 4, F10)
   and two players' qualified comparison (page 9, F28–F29).

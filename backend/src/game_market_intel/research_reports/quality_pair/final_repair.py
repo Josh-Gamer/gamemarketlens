@@ -43,15 +43,17 @@ def _revision_guidance(targets: Row) -> str:
     guidance = ""
     if any(r["classification"] == "quotation" for r in targets.values()):
         guidance += (
-            " For testimony, follow the cited speaker through each change of view. "
+            " For testimony, match each judgment to the speaker, version and time "
+            "in the cited text. Distinguish updates from different games. Keep the "
+            "reason for an earlier choice separate from a later assessment. "
             "Preserve the force of praise or criticism, including a metaphor or "
             "superlative the speaker actually used. Attribute it to that speaker. "
             "Remove invented consensus without reducing strong praise to a preference."
         )
     if any(r["section"] == "competitor_comparison" for r in targets.values()):
         guidance += (
-            " For comparisons, keep each evidenced point of reference and explain "
-            "the shared feature. Where the evidence cannot establish a ranking or "
+            " For comparisons, keep each supported point of reference, including "
+            "contrasts. Where the evidence cannot establish a ranking or "
             "commercial substitution, state that limit on this evidence. Do not "
             "infer that substitution is impossible. Check both the conclusion and "
             "its rationale and limitations for that error."

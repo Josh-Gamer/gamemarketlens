@@ -451,6 +451,77 @@ def test_repair_preserves_voice_and_uncertainty_without_reopening_sc116(
         )
 
 
+def test_earlier_reason_and_latest_update_keep_distinct_referents() -> None:
+    units, rows, evidence, final = _returned_comparisons()
+    key = "speaker"
+    source = (
+        "I kept playing older builds for lack of alternatives. This update is king."
+    )
+    units[key]["draft"] = evidence["comment"]["statement"] = source
+    rows[key]["draft"] = "I kept playing. The new release is everyone's favourite."
+    proof: Row = {"final": {"en": final}}
+    editions: Row = {"candidate": {"en": {}}}
+    node = replace(
+        cohort_manifest.OPENTTD, start=400, repair_language_finals=True
+    ).nodes[6]
+    flow = cohort_trial.repair_language(
+        "Version history",
+        _original(),
+        "en",
+        node,
+        units,
+        rows,
+        evidence,
+        editions,
+        proof,
+        only=frozenset({key}),
+    )
+    edit = next(flow)
+    prompt = edit.packet.wire["instructions"]
+    assert "version and time" in prompt and "commercial substitution" not in prompt
+    request = json.loads(edit.packet.wire["input"])
+    assert [item["unit_id"] for item in request["units"]] == [key]
+    assert request["units"][0]["evidence"]["comment"]["statement"] == source
+    swapped = "I used to consider the earlier releases king. I now see no alternative."
+    review = flow.send(
+        Answer(
+            edit.packet.fingerprint,
+            "resp_test_swapped",
+            dict(
+                edition_sha256=request["edition_sha256"],
+                changes=[dict(unit_id=key, fields=[dict(field="text", text=swapped)])],
+            ),
+        )
+    )
+    question = json.loads(review.packet.wire["input"])
+    assert "which version each judgment concerns" in review.packet.wire["instructions"]
+    assert question["units"][0]["draft"] == swapped
+    assert question["units"][0]["evidence"]["comment"]["statement"] == source
+    explanation = "Praise concerns the update. Earlier builds lacked alternatives."
+    with pytest.raises(StopIteration):
+        flow.send(
+            Answer(
+                review.packet.fingerprint,
+                "resp_test_return",
+                dict(
+                    edition_sha256=question["edition_sha256"],
+                    decisions={
+                        key: dict(
+                            verdict="revise_missing_qualification",
+                            e=["comment"],
+                            x=explanation,
+                        )
+                    },
+                ),
+            )
+        )
+    assert editions["candidate"]["en"] == {}
+    result = proof["final"]["en"]
+    assert result["locations"][key]["reason"] == explanation
+    assert result["decisions"]["contrast"] == final["decisions"]["contrast"]
+    assert result["repair"]["accepted"] == []
+
+
 def test_no_implicit_recheck_or_unreviewed_publication() -> None:
     first, proof, _ = _run()
     final = proof["final"]["zh-TW"]
