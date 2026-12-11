@@ -134,6 +134,7 @@ def resume(
         work,
         proof,
         only=frozenset(group.targets),
+        replay_sc116=True,
     )
     guard()
     if "repair" not in proof["final"][group.language]:

@@ -7341,32 +7341,51 @@ frozen. Production continues to use five stages.
 
 ### Localized recheck of held-out editions
 
-SC116 prepares a separate three-hour window for C. It binds the request,
-response and validated output hashes of the 14 closed first-edition
-operations. Reconstructing a first edition can read existing responses
-only. It must reproduce each transition and check current ownership,
-session, source permissions and expiry. The English and Simplified
-Chinese A Short Hike editions are outside this recheck.
+SC116 bound the request, response and validated output hashes of 14
+closed first-edition calls. Replaying them verified ownership, session,
+source permissions, expiry and each transition. The isolated migration
+rehearsal preserved 128 tables, 26 simulated settlements and six prior PDF
+claims. Accounting tests rejected 24 binding changes, cross-account and
+expired access. The first editions and blind judgments remain separate.
 
-Only the nine returned Traditional Chinese positions in A Short Hike and
-the one English, one Simplified Chinese and three Traditional Chinese
-positions in Cities are eligible. Each group can use one revision
-(up to USD 0.255076) and one independent review of surviving proposals
-(up to USD 0.242788). The combined ceiling is eight calls and USD 1.991456.
-Count new charges and dispatch-to-settlement intervals separately. Keep
-the original votes, all untouched decisions and both blind judgments.
-No surviving proposal means no review. Returned text stays excluded.
-Each completed pair permits one revised Web view and one matching PDF.
-The original report, prior comparison and default workflow stay in place.
+The three-hour allowance closed after 21 minutes 32 seconds. Each language
+used one revision and one independent review. All eight distinct responses
+settled once. Account and global spending each rose by USD 0.007764675
+against a combined ceiling of USD 1.991456. No active hold remained and
+report counts did not change. Dispatch-to-settlement intervals include
+polling. They totaled 105.918 seconds, excluding time between operations.
 
-The isolated database rejected 24 mutations of the eight operation
-bindings. The migration rehearsal compared 128 tables, including 26
-simulated settlements and six prior PDF claims, across rollback and a
-separately read commit. A separate synthetic run verified eight new
-settlements without a duplicate dispatch, charge or outstanding hold.
-It denied cross-account and expired access. Those permission checks do
-not establish reader quality or delivery. The next checks require the
-actual revised passages, their original citations and downloaded files.
+| Edition | Calls | Additional USD | Seconds | First → revised paragraphs |
+| --- | --- | ---: | ---: | ---: |
+| A Short Hike Traditional | 211–212 | 0.003852600 | 47.667 | 26 → 33 |
+| Cities English | 213–214 | 0.001090000 | 20.619 | 33 → 33 |
+| Cities Simplified | 215–216 | 0.001199975 | 18.252 | 33 → 34 |
+| Cities Traditional | 217–218 | 0.001622100 | 19.380 | 32 → 34 |
+
+All four Web editions matched the delivered PDF digests and text. Checks
+opened 157 distinct evidence cards across the editions and followed 180
+PDF body links programmatically. All 124 previously visible paragraphs
+survived unchanged. Twelve proposals covered 14 positions. Review accepted
+12 positions, including two duplicate pairs, restoring ten distinct passages.
+
+- A Short Hike restored all seven distinct Steam reviews in Traditional
+  Chinese, three in Strengths and four in Weaknesses (pages 5–6, F22–F28).
+  The comparison lost its unsupported ranking but also its supported points
+  of reference. Review 212 required uncertainty about commercial substitution
+  to be limited to the available evidence. The paragraph stayed out.
+- Cities English still lost a player's changed view of the first game.
+  Revision 213 removed the invented consensus but diluted strong praise
+  to a preference. Review 214 returned it. Simplified restored the dated
+  IsThereAnyDeal price and store restrictions (page 9, F38), with redundant
+  snapshot details. Traditional restored the IGDB description (page 4, F10)
+  and two players' qualified comparison (page 9, F28–F29).
+
+Future revisions distinguish attributed intensity from consensus and
+insufficient evidence from a negative conclusion. The sealed SC116 replay
+retains its original requests. Offline tests check the request differences,
+per-passage sources and exclusion after a second return. No new model
+result establishes that either missing paragraph has been recovered.
+The English and Simplified A Short Hike editions were outside this recheck.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

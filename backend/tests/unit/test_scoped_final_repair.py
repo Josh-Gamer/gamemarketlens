@@ -1,6 +1,7 @@
 """Retain first decisions through local repair and independent recheck."""
 
 import json
+from collections.abc import Generator
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
@@ -19,6 +20,7 @@ from game_market_intel.research_reports.quality_pair import (
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
+from game_market_intel.research_reports.quality_pair.workflow import Awaiting
 
 
 def _original() -> JointReportExport:
@@ -295,6 +297,158 @@ def test_after_content_edit_reuse_accepted_siblings_only_recheck_changes(
             == result["first_candidate"]["zh-TW"]["safe"]
         )
         assert sent == _run(change_script=True)[2]
+
+
+def _returned_comparisons() -> tuple[Row, Row, Row, Row]:
+    entries = [
+        (
+            "speaker",
+            "player_feedback_themes",
+            "comment",
+            "I used to dismiss the first game. Now it is king.",
+            "The original is now the undisputed best.",
+        ),
+        (
+            "contrast",
+            "competitor_comparison",
+            "profile",
+            "Both games feature short hikes.",
+            {
+                "text": "These are the closest substitutes.",
+                "limitations": "No sales data.",
+            },
+        ),
+    ]
+    units: Row = {}
+    rows: Row = {}
+    evidence: Row = {}
+    final: Row = dict(decisions={}, locations={}, invalid={})
+    for key, section, ref, source, draft in entries:
+        units[key] = dict(
+            unit_id=key,
+            section=section,
+            classification="quotation" if key == "speaker" else "observation",
+            support=[ref],
+            contrary=[],
+            draft=source,
+        )
+        rows[key] = {**units[key], "draft": draft}
+        evidence[ref] = {"statement": source}
+        if key == "speaker":
+            evidence[ref].update(stream="steam_reviews", kind="player_text")
+            rows[key]["reader_visible_source_credit"] = "One Steam player · translated"
+        final["locations"][key] = {"action": "exclude"}
+        final["decisions"][key] = dict(
+            action="revise",
+            reason="overstatement",
+            explanation="Remove unsupported consensus."
+            if key == "speaker"
+            else "Ranking not supported.",
+            evidence_ids=[ref],
+            duplicate_of=None,
+        )
+    return units, rows, evidence, final
+
+
+@pytest.mark.parametrize("recheck_accepts", [False, True])
+def test_repair_preserves_voice_and_uncertainty_without_reopening_sc116(
+    recheck_accepts: bool,
+) -> None:
+    original = _original()
+    node = replace(
+        cohort_manifest.OPENTTD, start=400, repair_language_finals=True
+    ).nodes[6]
+    units, rows, evidence, final = _returned_comparisons()
+    proof: Row = {"final": {"en": final}}
+    editions: Row = {"candidate": {"en": {}}}
+
+    def open_pair(*, replay: bool) -> Generator[Awaiting, Answer, None]:
+        return cohort_trial.repair_language(
+            "Reader proof",
+            original,
+            "en",
+            node,
+            units,
+            rows,
+            evidence,
+            editions,
+            proof,
+            only=frozenset(rows),
+            replay_sc116=replay,
+        )
+
+    replay = open_pair(replay=True)
+    old = next(replay).packet
+    replay.close()
+    assert (
+        old.fingerprint
+        == "0149e7780129a26727a2414483d3f78e238d49a4bb9f96c1e95332832d0c48a6"
+    )
+    flow = open_pair(replay=False)
+    edit = next(flow)
+    assert edit.packet.wire["input"] == old.wire["input"]
+    assert edit.packet.fingerprint != old.fingerprint
+    instructions = edit.packet.wire["instructions"]
+    assert "Preserve the force" in instructions
+    assert "commercial substitution" in instructions
+    text = "I once dismissed the original. Now it is king to me."
+    contrast = "The two titles both feature short hikes."
+    limit = "These descriptions do not establish whether one could replace the other."
+    reply = dict(
+        edition_sha256=json.loads(edit.packet.wire["input"])["edition_sha256"],
+        changes=[
+            dict(unit_id="speaker", fields=[dict(field="text", text=text)]),
+            dict(
+                unit_id="contrast",
+                fields=[
+                    dict(field="text", text=contrast),
+                    dict(field="limitations", text=limit),
+                ],
+            ),
+        ],
+    )
+    review = flow.send(Answer(edit.packet.fingerprint, "resp_test_rewrite", reply))
+    assert (edit.ordinal, review.ordinal) == (406, 407)
+    check = json.loads(review.packet.wire["input"])
+    proposals = {r["unit_id"]: r for r in check["units"]}
+    assert proposals["speaker"]["draft"] == text
+    assert (
+        proposals["speaker"]["reader_visible_source_credit"]
+        == rows["speaker"]["reader_visible_source_credit"]
+    )
+    assert proposals["contrast"]["draft"] == {"text": contrast, "limitations": limit}
+    assert all(r["previous_reading"] == rows[k]["draft"] for k, r in proposals.items())
+    assert proposals["speaker"]["evidence"] == {"comment": evidence["comment"]}
+    assert proposals["contrast"]["evidence"] == {"profile": evidence["profile"]}
+    verdict = "accept_supported" if recheck_accepts else "revise_missing_qualification"
+    decisions = {
+        key: dict(verdict=verdict, e=row["support"], x="Independent review.")
+        for key, row in proposals.items()
+    }
+    with pytest.raises(StopIteration):
+        flow.send(
+            Answer(
+                review.packet.fingerprint,
+                "resp_test_independent",
+                dict(edition_sha256=check["edition_sha256"], decisions=decisions),
+            )
+        )
+    assert editions["first_candidate"]["en"] == {}
+    assert proof["final"]["en"]["repair"]["first_final"] == final
+    visible = editions["candidate"]["en"]
+    if recheck_accepts:
+        assert visible["speaker"]["draft"] == text
+        assert visible["contrast"]["draft"]["limitations"] == limit
+        assert {k: r["support"] for k, r in visible.items()} == {
+            "speaker": ["comment"],
+            "contrast": ["profile"],
+        }
+    else:
+        assert visible == {}
+        assert all(
+            place["action"] == "exclude"
+            for place in proof["final"]["en"]["locations"].values()
+        )
 
 
 def test_no_implicit_recheck_or_unreviewed_publication() -> None:

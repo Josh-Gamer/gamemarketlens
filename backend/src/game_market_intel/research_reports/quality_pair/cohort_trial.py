@@ -848,11 +848,21 @@ def repair_language(
     proof: Row,
     *,
     only: frozenset[str] | None = None,
+    replay_sc116: bool = False,
 ) -> Generator[Awaiting, Answer, None]:
     """Run at most one registered pair, after every original final has been recorded."""
     final = proof["final"][lang]
     work, audit = yield from final_repair.revise(
-        original, title, lang, node, units, rows, evidence, final, only=only
+        original,
+        title,
+        lang,
+        node,
+        units,
+        rows,
+        evidence,
+        final,
+        only=only,
+        replay_sc116=replay_sc116,
     )
     if not audit:
         return

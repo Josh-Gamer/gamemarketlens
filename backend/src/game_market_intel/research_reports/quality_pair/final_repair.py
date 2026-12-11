@@ -38,6 +38,27 @@ REVIEW = (
 )
 
 
+def _revision_guidance(targets: Row) -> str:
+    """Distinguish a speaker's intensity from consensus, and uncertainty from denial."""
+    guidance = ""
+    if any(r["classification"] == "quotation" for r in targets.values()):
+        guidance += (
+            " For testimony, follow the cited speaker through each change of view. "
+            "Preserve the force of praise or criticism, including a metaphor or "
+            "superlative the speaker actually used. Attribute it to that speaker. "
+            "Remove invented consensus without reducing strong praise to a preference."
+        )
+    if any(r["section"] == "competitor_comparison" for r in targets.values()):
+        guidance += (
+            " For comparisons, keep each evidenced point of reference and explain "
+            "the shared feature. Where the evidence cannot establish a ranking or "
+            "commercial substitution, state that limit on this evidence. Do not "
+            "infer that substitution is impossible. Check both the conclusion and "
+            "its rationale and limitations for that error."
+        )
+    return guidance
+
+
 def _fields(row: Row) -> Row:
     draft = row["draft"]
     if isinstance(draft, str):
@@ -148,6 +169,7 @@ def revise(
     final: Row,
     *,
     only: frozenset[str] | None = None,
+    replay_sc116: bool = False,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     """Replay-safe. The driver owns authorization, time, reservation and settlement."""
     if (
@@ -203,9 +225,10 @@ def revise(
             for u in request["units"]
         ],
     )
-    packet = wire(
-        LANGUAGE_REPAIR + REWRITE, encoded(scope), ReadingPatch, node.output_cap
-    )
+    instructions = LANGUAGE_REPAIR + REWRITE
+    if not replay_sc116:
+        instructions += _revision_guidance(primary)
+    packet = wire(instructions, encoded(scope), ReadingPatch, node.output_cap)
     answer = yield from _ask(node.ordinal, packet)
     corrected = get_corrections(
         scope, base, anchors, ReadingPatch.model_validate_json(encoded(answer.value))
