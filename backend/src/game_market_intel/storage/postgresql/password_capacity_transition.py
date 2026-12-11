@@ -142,6 +142,7 @@ def expand_password_revalidation(
         "gml-security-v113-qualified-feedback",
         "gml-security-v114-literal-feedback",
         "gml-security-v115-blind-editions",
+        "gml-security-v116-after-final",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

@@ -85,6 +85,10 @@ class ReadingCommand(BaseModel):
             "206",
             "207",
             "208",
+            "212",
+            "214",
+            "216",
+            "218",
         ]
         | None
     ) = None
@@ -108,7 +112,11 @@ class ReadingCommand(BaseModel):
             if (
                 self.view not in ("reading", "pdf")
                 or (
-                    (119 <= int(self.ordinal) <= 122 or 148 <= int(self.ordinal) <= 175)
+                    (
+                        119 <= int(self.ordinal) <= 122
+                        or 148 <= int(self.ordinal) <= 175
+                        or int(self.ordinal) >= 212
+                    )
                     and self.arm != "candidate"
                 )
                 or self.confirmation is None

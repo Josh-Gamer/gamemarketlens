@@ -250,6 +250,7 @@ def run(
         credits,
         evidence,
         editions,
+        capture=material.get("recover_language_finals"),
     )
     try:
         step = next(stream)

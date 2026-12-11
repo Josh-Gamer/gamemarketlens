@@ -2,6 +2,30 @@ import { expect, it } from "vitest";
 import { followupOutcome } from "./pairedStudyOutcome";
 
 it.each([
+  [211, 219, "009f0927-d880-5f65-9322-8b472b21bee6", "fd254e64-f159-54ab-982b-027e1c47ad5f"],
+  [213, 220, "0dd62fa0-298d-5ad6-9286-db7446fa27dc", "ef478bf7-9e98-5595-a570-9e85aa038401"],
+  [215, 221, "b0fe5cd5-9219-594e-a1db-2a7476a7aea3", "244c97b3-5a3b-58d3-bc8c-22ceba315942"],
+  [217, 222, "31ca0871-d291-5c37-8fdc-e88030b8c2ff", "970ee49e-0cb7-590a-9f2d-681cf11c20b3"],
+] as const)("binds returned group %i and its single review", (ordinal, preview, operation, finalOp) => {
+  const request_sha256 = "a".repeat(64);
+  const root = "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
+  const prepared = { state: "prepared", ordinal: preview, operation, request_sha256, parent_sha256: root };
+  expect(followupOutcome(prepared)).toBe(true);
+  expect(followupOutcome({ ...prepared, parent_sha256: request_sha256 })).toBe(false);
+  const revision = { ordinal, operation, request_sha256, state: "settled", verdict: "usable",
+    response_sha256: "b".repeat(64), parsed_sha256: "c".repeat(64), next_ordinal: ordinal + 1, actual_nano_usd: 255_076_000 };
+  expect(followupOutcome(revision)).toBe(true);
+  expect(followupOutcome({ ...revision, next_ordinal: null })).toBe(true);
+  expect(followupOutcome({ ...revision, next_ordinal: ordinal + 3 })).toBe(false);
+  expect(followupOutcome({ ...revision, verdict: "invalid" })).toBe(false);
+  const final = { ...revision, ordinal: ordinal + 1, operation: finalOp, actual_nano_usd: 242_788_000, next_ordinal: null };
+  expect(followupOutcome(final)).toBe(true);
+  expect(followupOutcome({ ...final, next_ordinal: ordinal + 2 })).toBe(false);
+  expect(followupOutcome({ ...final, actual_nano_usd: 242_788_001 })).toBe(false);
+  expect(followupOutcome({ ...final, operation })).toBe(false);
+});
+
+it.each([
   [195, 209, "cb248d08-1bc9-52b0-89c4-7f88c1059933", "f25d66028ab8d1a209a1ee47f33b5fd4d263b9b4fc676caae8c1f56aa7a04f93", 236644000],
   [201, 210, "0e7b11a8-317b-5ee6-a614-3cd5ca19698e", "8b271b55b62ade764fe352ac021bad63452a64440df878d2c0293897aec7c4c9", 242788000],
 ] as const)("binds comparison %i to its original and first transition", (ordinal, previewId, operation, request_sha256, cap) => {

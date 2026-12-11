@@ -55,6 +55,7 @@ def deliver(
     wording: dict[str, str] | None = None,
 ) -> Response:
     from game_market_intel.research_reports.quality_pair import (
+        after_final_manifest,
         attribution_finals,
         blind_manifest,
         first_edition_manifest,
@@ -68,7 +69,9 @@ def deliver(
     from game_market_intel.services import first_edition_reading
 
     narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
-    successor = ordinal in remaining_editions.FINALS
+    successor = (
+        ordinal in remaining_editions.FINALS or ordinal in after_final_manifest.FINALS
+    )
     fresh = (
         ordinal in first_edition_manifest.FINALS
         or ordinal in blind_manifest.FINALS

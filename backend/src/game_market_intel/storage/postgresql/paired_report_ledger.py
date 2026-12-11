@@ -12,6 +12,7 @@ from sqlalchemy import text
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
 from game_market_intel.research_reports.quality_pair import (
+    after_final_manifest,
     blind_manifest,
     factorio_comparison,
     factorio_synthesis_finals,
@@ -37,6 +38,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=148, le=150)]
         | Annotated[int, Field(ge=157, le=168)]
         | Annotated[int, Field(ge=195, le=208)]
+        | Annotated[int, Field(ge=211, le=218)]
         | Literal[154, 171, 176, 177, 178, 185, 186, 191, 193]
     )
     operation: UUID
@@ -51,6 +53,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=158, le=168)]
         | Annotated[int, Field(ge=196, le=200)]
         | Annotated[int, Field(ge=202, le=208)]
+        | Literal[212, 214, 216, 218]
         | None
     ) = None
 
@@ -188,6 +191,10 @@ class FollowupLedger(PairedReportLedger):
             if arm != "candidate":
                 raise ValueError("Only the corrected reading is available.")
             mode = "save_feedback_read" if node.ordinal == 154 else "attribution_read"
+        elif node.ordinal in after_final_manifest.FINALS:
+            if arm != "candidate":
+                raise ValueError("Only the repaired language is available.")
+            mode = "after_final_read"
         elif node.ordinal in blind_manifest.FINALS:
             mode = "blind_edition_read"
         elif node.ordinal in remaining_editions.FINALS:
@@ -272,6 +279,7 @@ class FollowupLedger(PairedReportLedger):
             or node in qualified_feedback.NODES
             or node in literal_feedback.NODES
             or node in blind_manifest.NODES
+            or node in after_final_manifest.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

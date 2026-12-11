@@ -90,6 +90,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v113-qualified-feedback",
         "gml-security-v114-literal-feedback",
         "gml-security-v115-blind-editions",
+        "gml-security-v116-after-final",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -108,7 +109,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v115-blind-editions":
+    if profile == "gml-security-v116-after-final":
+        from game_market_intel.storage.postgresql import after_final_catalog
+
+        after_final_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v115-blind-editions":
         from game_market_intel.storage.postgresql import blind_editions_catalog
 
         blind_editions_catalog.admit_catalog(connection)

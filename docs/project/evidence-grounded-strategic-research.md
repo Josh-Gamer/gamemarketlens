@@ -7339,6 +7339,35 @@ from the published text. It does not replace exact receipt replay, paid
 independent checks or delivery of revised editions. The first results stay
 frozen. Production continues to use five stages.
 
+### Localized recheck of held-out editions
+
+SC116 prepares a separate three-hour window for C. It binds the request,
+response and validated output hashes of the 14 closed first-edition
+operations. Reconstructing a first edition can read existing responses
+only. It must reproduce each transition and check current ownership,
+session, source permissions and expiry. The English and Simplified
+Chinese A Short Hike editions are outside this recheck.
+
+Only the nine returned Traditional Chinese positions in A Short Hike and
+the one English, one Simplified Chinese and three Traditional Chinese
+positions in Cities are eligible. Each group can use one revision
+(up to USD 0.255076) and one independent review of surviving proposals
+(up to USD 0.242788). The combined ceiling is eight calls and USD 1.991456.
+Count new charges and dispatch-to-settlement intervals separately. Keep
+the original votes, all untouched decisions and both blind judgments.
+No surviving proposal means no review. Returned text stays excluded.
+Each completed pair permits one revised Web view and one matching PDF.
+The original report, prior comparison and default workflow stay in place.
+
+The isolated database rejected 24 mutations of the eight operation
+bindings. The migration rehearsal compared 128 tables, including 26
+simulated settlements and six prior PDF claims, across rollback and a
+separately read commit. A separate synthetic run verified eight new
+settlements without a duplicate dispatch, charge or outstanding hold.
+It denied cross-account and expired access. Those permission checks do
+not establish reader quality or delivery. The next checks require the
+actual revised passages, their original citations and downloaded files.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

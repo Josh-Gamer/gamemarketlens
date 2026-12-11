@@ -17,6 +17,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
+    after_final_manifest,
     blind_manifest,
     remaining_editions,
 )
@@ -43,7 +44,11 @@ def rebuild_pair(
 ) -> Pair:
     authorize()
     sample: blind_manifest.Original | Sample
-    if ordinal in blind_manifest.FINALS:
+    repair = after_final_manifest.FINALS.get(ordinal)
+    if repair:
+        sample = repair.sample
+        study_root = after_final_manifest.ROOT
+    elif ordinal in blind_manifest.FINALS:
         sample = blind_manifest.FINALS[ordinal]
         study_root = blind_manifest.ROOT
     else:
@@ -56,7 +61,7 @@ def rebuild_pair(
         or sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
     ):
         raise ValueError("Different registered reading.")
-    last = sample.nodes[-1]
+    last = repair.nodes[-1] if repair else sample.nodes[-1]
     with study.factory(owner) as tx:
         history = tx.paired_followup.history(last)
     row = history.settled_self

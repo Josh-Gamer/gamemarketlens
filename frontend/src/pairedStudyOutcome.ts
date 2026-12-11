@@ -111,6 +111,36 @@ const blindOperations = [
 const blindRoot = "351dde0a57a799ab92d43ee32160001d86b7ee82ee3f07fd9b99b360b4165fec";
 const firstRequest = { 195: "f25d66028ab8d1a209a1ee47f33b5fd4d263b9b4fc676caae8c1f56aa7a04f93", 201: "8b271b55b62ade764fe352ac021bad63452a64440df878d2c0293897aec7c4c9" };
 
+const repairOperations = [
+  "009f0927-d880-5f65-9322-8b472b21bee6",
+  "fd254e64-f159-54ab-982b-027e1c47ad5f",
+  "0dd62fa0-298d-5ad6-9286-db7446fa27dc",
+  "ef478bf7-9e98-5595-a570-9e85aa038401",
+  "b0fe5cd5-9219-594e-a1db-2a7476a7aea3",
+  "244c97b3-5a3b-58d3-bc8c-22ceba315942",
+  "31ca0871-d291-5c37-8fdc-e88030b8c2ff",
+  "970ee49e-0cb7-590a-9f2d-681cf11c20b3",
+] as const;
+
+function repairOutcome(value: Record<string, unknown>, ordinal: number) {
+  if (ordinal >= 219) {
+    return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+      value.state === "prepared" && value.operation === repairOperations[(ordinal - 219) * 2] &&
+      hash(value.request_sha256) && value.parent_sha256 === "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
+  }
+  if (value.operation !== repairOperations[ordinal - 211] || !knownFollowupFields(value)) return false;
+  if (value.state === "closed") return true;
+  if (value.state !== "settled") return pendingFollowup(value);
+  const revision = ordinal % 2 === 1;
+  const actual = value.actual_nano_usd;
+  return hash(value.request_sha256) && hash(value.response_sha256) && hash(value.parsed_sha256) &&
+    typeof actual === "number" && Number.isSafeInteger(actual) && actual >= 0 &&
+    actual <= (revision ? 255_076_000 : 242_788_000) &&
+    ((value.verdict === "invalid" && value.next_ordinal === null) ||
+      (value.verdict === "usable" && (value.next_ordinal === null ||
+        (revision && value.next_ordinal === ordinal + 1))));
+}
+
 function blindOutcome(value: Record<string, unknown>, ordinal: number) {
   if (ordinal === 209 || ordinal === 210) {
     const stage = ordinal === 209 ? 195 : 201;
@@ -169,6 +199,9 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 211 && ordinal <= 222) {
+    return repairOutcome(value, ordinal);
+  }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 195 && ordinal <= 210) {
     return blindOutcome(value, ordinal);
   }

@@ -311,6 +311,7 @@ def review_passages(
     field_passages: tuple[str, ...] = (),
     replay_sc97: bool = False,
     corrected_only: bool = False,
+    capture: Row | None = None,
 ) -> Flow:
     """Independently review the supplied, source-bound comparison material."""
     if sample.attribute_critic_analysis and not replay_sc97:
@@ -396,6 +397,7 @@ def review_passages(
             field_passages=field_passages,
             replay_sc97=replay_sc97,
             corrected_only=corrected_only,
+            capture=capture,
         )
     )
 
@@ -415,6 +417,7 @@ def review_after_content(
     field_passages: tuple[str, ...] = (),
     replay_sc97: bool = False,
     corrected_only: bool = False,
+    capture: Row | None = None,
 ) -> Flow:
     """Continue from verified decisions without dispatching another content review."""
     first_review = {"decisions": votes, "errors": invalid}
@@ -813,6 +816,9 @@ def review_after_content(
             "locations": locations,
         }
         editions["candidate"][lang] = result["published"]
+        if capture is not None:
+            # The private replay needs returned readings too. Never add them to a view.
+            capture[lang] = (units, localized, evidence)
     if repair_finals:
         for offset, lang in enumerate(LOCALE):
             yield from repair_language(

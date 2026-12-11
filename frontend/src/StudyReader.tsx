@@ -121,6 +121,10 @@ const remainingEditions = [
   { ordinal: "173", title: "Stardew Valley · Revised passages", language: "en", report: "report-1416c415a7e5" },
   { ordinal: "174", title: "Stardew Valley · 修订段落", language: "zh-CN", report: "report-1416c415a7e5" },
   { ordinal: "175", title: "Stardew Valley · 修訂段落", language: "zh-TW", report: "report-1416c415a7e5" },
+  { ordinal: "212", title: "A Short Hike · 修訂段落", language: "zh-TW", report: "report-257baab15975" },
+  { ordinal: "214", title: "Cities: Skylines II · Revised passages", language: "en", report: "report-dc0326dd4fd6" },
+  { ordinal: "216", title: "Cities: Skylines II · 修订段落", language: "zh-CN", report: "report-dc0326dd4fd6" },
+  { ordinal: "218", title: "Cities: Skylines II · 修訂段落", language: "zh-TW", report: "report-dc0326dd4fd6" },
 ] as const;
 
 const attributionPairs = [

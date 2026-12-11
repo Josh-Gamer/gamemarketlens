@@ -4,6 +4,11 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 11, 12:58 UTC.** [CI1144](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48738578706)
+passed all five applicable jobs. Render showed `915539e6` live on the
+existing service and readiness returned 204. The release contains the
+language repair logic. The closed SC115 study has no further dispatches.
+
 **December 11, 05:56 UTC.** After [CI1143](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48720729084),
 the original Render service resumed on `13d2d069` with SC115 (`r6be0146`)
 and returned HTTP 204. Independent readback confirmed queue revision 206

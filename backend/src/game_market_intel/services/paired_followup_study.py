@@ -15,6 +15,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.quality_pair import (
+    after_final_manifest,
     blind_manifest,
     cohort_manifest,
     corrected_game_manifest,
@@ -98,6 +99,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *first_edition_manifest.NODES,
         *remaining_editions.NODES,
         *blind_manifest.NODES,
+        *after_final_manifest.NODES,
     )
     followup = True
 
@@ -164,6 +166,15 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if (
+            ordinal in after_final_manifest.BY_ORDINAL
+            or ordinal in after_final_manifest.PREVIEWS
+        ):
+            from . import after_final_study
+
+            return after_final_study.resume(
+                self, owner, deadline, lookup, authorize, editions, ordinal
+            )
         if ordinal in blind_manifest.BY_ORDINAL or ordinal in blind_manifest.PREVIEWS:
             from . import blind_study
 
@@ -685,6 +696,10 @@ class PairedFollowupStudy(PairedReportStudy):
                 preview=preview,
             )
         previews = {
+            **{
+                i: (g.nodes[0], after_final_manifest.ROOT)
+                for i, g in after_final_manifest.PREVIEWS.items()
+            },
             209: (blind_manifest.HIKE.nodes[0], blind_manifest.ROOT),
             210: (blind_manifest.DRAFT, blind_manifest.ROOT),
             **{
@@ -737,6 +752,7 @@ class PairedFollowupStudy(PairedReportStudy):
             ordinal in first_edition_manifest.BY_ORDINAL
             or ordinal in remaining_editions.BY_ORDINAL
             or ordinal in blind_manifest.BY_ORDINAL
+            or ordinal in after_final_manifest.BY_ORDINAL
             or valley_review_manifest.SAMPLE.start <= ordinal < 99
         ):
             result = super().run(owner, ordinal, ticket, authorize)

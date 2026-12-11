@@ -19,6 +19,7 @@ class ComparisonCache:
 
     def __init__(self) -> None:
         from game_market_intel.research_reports.quality_pair import (
+            after_final_manifest,
             attribution_finals,
             blind_manifest,
             first_edition_manifest,
@@ -35,6 +36,7 @@ class ComparisonCache:
                 *attribution_finals.FINALS,
                 *scope.BY_ORDINAL,
                 *remaining_passages.FINALS,
+                *after_final_manifest.FINALS,
                 *blind_manifest.FINALS,
                 *first_edition_manifest.FINALS,
                 *remaining_editions.FINALS,
@@ -49,6 +51,7 @@ class ComparisonCache:
                 ("candidate",)
                 if n in valley_passage_repair.READINGS
                 or n == save_feedback_final.FINAL.node.ordinal
+                or n in after_final_manifest.FINALS
                 or n in remaining_editions.FINALS
                 or n in remaining_passages.FINALS
                 or n in attribution_finals.FINALS

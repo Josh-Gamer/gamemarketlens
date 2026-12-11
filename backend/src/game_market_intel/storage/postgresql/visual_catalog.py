@@ -150,6 +150,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v113-qualified-feedback'::text",
         "SELECT 'gml-security-v114-literal-feedback'::text",
         "SELECT 'gml-security-v115-blind-editions'::text",
+        "SELECT 'gml-security-v116-after-final'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -217,6 +218,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v113-qualified-feedback'::text",
                 "SELECT 'gml-security-v114-literal-feedback'::text",
                 "SELECT 'gml-security-v115-blind-editions'::text",
+                "SELECT 'gml-security-v116-after-final'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )
