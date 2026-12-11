@@ -95,7 +95,9 @@ class NewsEventPresentation(Closed):
     @model_validator(mode="after")
     def verified_event_wording(self) -> Self:
         require_event_wording(self.event)
-        self.review_reason.require_bound_numbers(event_calendar_tokens(self.event))
+        self.review_reason.require_review_numbers(
+            event_calendar_tokens(self.event), tuple(q.text for q in self.event.quotes)
+        )
         if self.relation_omitted and (
             self.subject_review is None or self.event.relation != "none"
         ):

@@ -194,6 +194,10 @@ def review_news_draft(
         records=ordered,
         draft=draft,
         review=review,
+        review_number_rule="quoted-half-price-v1"
+        if subjects
+        and any(row.reason.mentions_half_price() for row in review.decisions)
+        else None,
         roles=(
             researcher,
             NewsRoleReceipt(

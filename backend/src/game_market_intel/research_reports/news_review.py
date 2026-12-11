@@ -163,6 +163,11 @@ class NewsEventArtifact(Closed):
     )
     draft: NewsEventDraft
     review: NewsSemanticReview | NewsEventReview
+    # Older strategy receipts fingerprint the original event projection.
+    # Omitting this rule on read preserves those inputs and their exact bytes.
+    review_number_rule: Literal["quoted-half-price-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     roles: tuple[NewsRoleReceipt, NewsRoleReceipt]
     _utc = field_validator("generated_at")(utc)
 
@@ -189,9 +194,14 @@ class NewsEventArtifact(Closed):
         excluded: set[str] = set()
         for event in events:
             try:
-                decisions[event.event_id].reason.require_bound_numbers(
-                    event_calendar_tokens(event)
-                )
+                reason = decisions[event.event_id].reason
+                dates = event_calendar_tokens(event)
+                if self.review_number_rule is None:
+                    reason.require_bound_numbers(dates)
+                else:
+                    reason.require_review_numbers(
+                        dates, tuple(q.text for q in event.quotes)
+                    )
             except ValueError:
                 excluded.add(event.event_id)
         while True:
@@ -241,6 +251,7 @@ class NewsEventArtifact(Closed):
         )
         if (
             semantic != bool(self.subjects)
+            or (not semantic and self.review_number_rule is not None)
             or semantic != isinstance(self.review, NewsSemanticReview)
             or (
                 not semantic

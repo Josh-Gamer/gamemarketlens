@@ -2312,6 +2312,21 @@ refusal. Separate reconciliation lock warnings remain unassigned; none is used
 as the cause of this model-output rejection. New calls use separately frozen
 bounds under the user's standing approval, never the closed trial window.
 
+### Quoted half-price discounts in event review — December 11
+
+The saved Steam excerpt and English review reason for A Short Hike event 11
+both say 50% off. Both Chinese reasons express the same discount as 五折.
+A new named-subject review can compare 五折, 半价 or 半價 to one explicit
+50% discount in the English reason and that event's own quoted evidence.
+The comparison leaves stored wording, role hashes and the guard on other
+quantities and dates intact. The optional `quoted-half-price-v1` rule pins
+this interpretation to new reviews. Older artifacts keep their original
+selection so existing strategy input hashes remain reproducible.
+
+The historical run remains partial. It also lost one draft to a date
+quotation mismatch and four proposals to relevance review. Replaying the
+review does not reissue calls, rewrite the saved report or grant a success.
+
 ### Production web receipt connection — November4
 
 After CI919/Live, A's normal Celeste request a3630dc3-ed4b-4d8b-96fc-617b5ed29427
