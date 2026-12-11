@@ -118,7 +118,7 @@ def test_closed_study_delivers_only_the_bound_language_and_receipts(
     app.replay_parents.side_effect = lambda *args: PairedReportStudy.replay_parents(
         app, *args
     )
-    lookups = []
+    lookups: list[str] = []
 
     def grant() -> datetime:
         if drift == "revoked" and lookups:
