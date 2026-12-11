@@ -22,6 +22,7 @@ class ComparisonCache:
             after_final_manifest,
             attribution_finals,
             blind_manifest,
+            edition_scope_manifest,
             first_edition_manifest,
             remaining_editions,
             remaining_passages,
@@ -37,6 +38,7 @@ class ComparisonCache:
                 *scope.BY_ORDINAL,
                 *remaining_passages.FINALS,
                 *after_final_manifest.FINALS,
+                *edition_scope_manifest.FINALS,
                 *blind_manifest.FINALS,
                 *first_edition_manifest.FINALS,
                 *remaining_editions.FINALS,
@@ -52,6 +54,7 @@ class ComparisonCache:
                 if n in valley_passage_repair.READINGS
                 or n == save_feedback_final.FINAL.node.ordinal
                 or n in after_final_manifest.FINALS
+                or n in edition_scope_manifest.FINALS
                 or n in remaining_editions.FINALS
                 or n in remaining_passages.FINALS
                 or n in attribution_finals.FINALS

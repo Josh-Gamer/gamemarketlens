@@ -19,6 +19,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     after_final_manifest,
     blind_manifest,
+    edition_scope_manifest,
     remaining_editions,
 )
 from game_market_intel.research_reports.quality_pair import (
@@ -44,10 +45,13 @@ def rebuild_pair(
 ) -> Pair:
     authorize()
     sample: blind_manifest.Original | Sample
-    repair = after_final_manifest.FINALS.get(ordinal)
+    current = edition_scope_manifest.FINALS.get(ordinal)
+    repair = current or after_final_manifest.FINALS.get(ordinal)
     if repair:
         sample = repair.sample
-        study_root = after_final_manifest.ROOT
+        study_root = (
+            edition_scope_manifest.ROOT if current else after_final_manifest.ROOT
+        )
     elif ordinal in blind_manifest.FINALS:
         sample = blind_manifest.FINALS[ordinal]
         study_root = blind_manifest.ROOT

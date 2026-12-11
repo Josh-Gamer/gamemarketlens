@@ -849,6 +849,7 @@ def repair_language(
     *,
     only: frozenset[str] | None = None,
     replay_sc116: bool = False,
+    proposals: Row | None = None,
 ) -> Generator[Awaiting, Answer, None]:
     """Run at most one registered pair, after every original final has been recorded."""
     final = proof["final"][lang]
@@ -888,5 +889,7 @@ def repair_language(
         units, rows, final, work.get("proposed", {}), checked, invalid, audit
     )
     editions.setdefault("first_candidate", {})[lang] = editions["candidate"][lang]
+    if proposals is not None:
+        proposals.update(work.get("proposed", {}))
     editions["candidate"][lang] = published
     proof["final"][lang] = updated

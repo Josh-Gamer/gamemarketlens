@@ -6,9 +6,12 @@ it.each([
   [213, 220, "0dd62fa0-298d-5ad6-9286-db7446fa27dc", "ef478bf7-9e98-5595-a570-9e85aa038401"],
   [215, 221, "b0fe5cd5-9219-594e-a1db-2a7476a7aea3", "244c97b3-5a3b-58d3-bc8c-22ceba315942"],
   [217, 222, "31ca0871-d291-5c37-8fdc-e88030b8c2ff", "970ee49e-0cb7-590a-9f2d-681cf11c20b3"],
+  [223, 227, "0cb75960-2da1-5d6e-a1f5-16607373ad74", "de55f426-a794-5714-ba31-3e11c9979bf1"],
+  [225, 228, "e1674148-9715-5c66-8db2-76ef67709606", "1225d0cc-e714-561b-9054-44fd3f4a3b86"],
 ] as const)("binds returned group %i and its single review", (ordinal, preview, operation, finalOp) => {
   const request_sha256 = "a".repeat(64);
-  const root = "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
+  const root = ordinal >= 223 ? "810915d4b8d639e51fa65efa5e2622b877d11642a041097d6126bedf38903be5" :
+    "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
   const prepared = { state: "prepared", ordinal: preview, operation, request_sha256, parent_sha256: root };
   expect(followupOutcome(prepared)).toBe(true);
   expect(followupOutcome({ ...prepared, parent_sha256: request_sha256 })).toBe(false);

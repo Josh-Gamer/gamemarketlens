@@ -79,6 +79,7 @@ ApplicationCapability = Literal[
     "literal_feedback",
     "blind_editions",
     "after_final",
+    "edition_scope",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -214,6 +215,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v114-literal-feedback", ("literal_feedback",)),
     ("gml-security-v115-blind-editions", ("blind_editions",)),
     ("gml-security-v116-after-final", ("after_final",)),
+    ("gml-security-v117-edition-scope", ("edition_scope",)),
 )
 
 

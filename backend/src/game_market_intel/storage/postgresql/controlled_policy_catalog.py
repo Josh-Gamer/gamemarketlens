@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v116-after-final":
+    if profile == "gml-security-v117-edition-scope":
+        from game_market_intel.storage.postgresql import edition_scope_catalog
+
+        edition_scope_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v116-after-final":
         from game_market_intel.storage.postgresql import after_final_catalog
 
         after_final_catalog.admit_catalog(connection)

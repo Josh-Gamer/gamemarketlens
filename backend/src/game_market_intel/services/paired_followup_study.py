@@ -20,6 +20,7 @@ from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     corrected_game_manifest,
     corrected_game_trial,
+    edition_scope_manifest,
     factorio_manifest,
     first_edition_manifest,
     hollow_final_manifest,
@@ -100,6 +101,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *remaining_editions.NODES,
         *blind_manifest.NODES,
         *after_final_manifest.NODES,
+        *edition_scope_manifest.NODES,
     )
     followup = True
 
@@ -166,6 +168,15 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if (
+            ordinal in edition_scope_manifest.BY_ORDINAL
+            or ordinal in edition_scope_manifest.PREVIEWS
+        ):
+            from . import edition_scope_study
+
+            return edition_scope_study.resume(
+                self, owner, deadline, lookup, authorize, editions, ordinal
+            )
         if (
             ordinal in after_final_manifest.BY_ORDINAL
             or ordinal in after_final_manifest.PREVIEWS
@@ -697,6 +708,10 @@ class PairedFollowupStudy(PairedReportStudy):
             )
         previews = {
             **{
+                i: (g.nodes[0], edition_scope_manifest.ROOT)
+                for i, g in edition_scope_manifest.PREVIEWS.items()
+            },
+            **{
                 i: (g.nodes[0], after_final_manifest.ROOT)
                 for i, g in after_final_manifest.PREVIEWS.items()
             },
@@ -753,6 +768,7 @@ class PairedFollowupStudy(PairedReportStudy):
             or ordinal in remaining_editions.BY_ORDINAL
             or ordinal in blind_manifest.BY_ORDINAL
             or ordinal in after_final_manifest.BY_ORDINAL
+            or ordinal in edition_scope_manifest.BY_ORDINAL
             or valley_review_manifest.SAMPLE.start <= ordinal < 99
         ):
             result = super().run(owner, ordinal, ticket, authorize)

@@ -14,6 +14,7 @@ from game_market_intel.research_reports.model_execution import ModelExecutionObs
 from game_market_intel.research_reports.quality_pair import (
     after_final_manifest,
     blind_manifest,
+    edition_scope_manifest,
     factorio_comparison,
     factorio_synthesis_finals,
     first_edition_manifest,
@@ -39,6 +40,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=157, le=168)]
         | Annotated[int, Field(ge=195, le=208)]
         | Annotated[int, Field(ge=211, le=218)]
+        | Annotated[int, Field(ge=223, le=226)]
         | Literal[154, 171, 176, 177, 178, 185, 186, 191, 193]
     )
     operation: UUID
@@ -53,7 +55,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=158, le=168)]
         | Annotated[int, Field(ge=196, le=200)]
         | Annotated[int, Field(ge=202, le=208)]
-        | Literal[212, 214, 216, 218]
+        | Literal[212, 214, 216, 218, 224, 226]
         | None
     ) = None
 
@@ -195,6 +197,10 @@ class FollowupLedger(PairedReportLedger):
             if arm != "candidate":
                 raise ValueError("Only the repaired language is available.")
             mode = "after_final_read"
+        elif node.ordinal in edition_scope_manifest.FINALS:
+            if arm != "candidate":
+                raise ValueError("Only the repaired language is available.")
+            mode = "edition_scope_read"
         elif node.ordinal in blind_manifest.FINALS:
             mode = "blind_edition_read"
         elif node.ordinal in remaining_editions.FINALS:
@@ -280,6 +286,7 @@ class FollowupLedger(PairedReportLedger):
             or node in literal_feedback.NODES
             or node in blind_manifest.NODES
             or node in after_final_manifest.NODES
+            or node in edition_scope_manifest.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

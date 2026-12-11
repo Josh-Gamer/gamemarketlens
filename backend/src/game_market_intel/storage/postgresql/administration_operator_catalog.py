@@ -154,6 +154,7 @@ def admit_operator_administration_catalog(
     literal_feedback: bool = False,
     blind_editions: bool = False,
     after_final: bool = False,
+    edition_scope: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -248,12 +249,18 @@ def admit_operator_administration_catalog(
                 literal_feedback,
                 blind_editions,
                 after_final,
+                edition_scope,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if after_final:
+    if edition_scope:
+        from game_market_intel.storage.postgresql import edition_scope_catalog
+
+        catalog = edition_scope_catalog
+        expected = edition_scope_catalog.FULL_SHA256
+    elif after_final:
         from game_market_intel.storage.postgresql import after_final_catalog
 
         catalog = after_final_catalog

@@ -64,6 +64,7 @@ class BffStrategyRuntime:
     literal_feedback: bool = False
     blind_editions: bool = False
     after_final: bool = False
+    edition_scope: bool = False
 
     def execute(
         self,

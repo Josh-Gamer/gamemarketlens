@@ -58,6 +58,7 @@ def deliver(
         after_final_manifest,
         attribution_finals,
         blind_manifest,
+        edition_scope_manifest,
         first_edition_manifest,
         remaining_editions,
         remaining_passages,
@@ -70,7 +71,9 @@ def deliver(
 
     narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
     successor = (
-        ordinal in remaining_editions.FINALS or ordinal in after_final_manifest.FINALS
+        ordinal in remaining_editions.FINALS
+        or ordinal in after_final_manifest.FINALS
+        or ordinal in edition_scope_manifest.FINALS
     )
     fresh = (
         ordinal in first_edition_manifest.FINALS

@@ -7390,6 +7390,33 @@ per-passage sources and exclusion after a second return. No new model
 result establishes that either missing paragraph has been recovered.
 The English and Simplified A Short Hike editions were outside this recheck.
 
+### Two outstanding language decisions
+
+SC117 defines a separate, one-use correction for each remaining return.
+The Traditional Chinese comparison can describe what the available game
+descriptions support. They do not establish a similarity ranking or
+whether the games compete for the same purchases. The English review
+must distinguish why one player kept playing earlier versions from their
+strong praise of the latest update. Both statements need their original
+evidence and qualifications.
+
+The study binds C's two saved originals, fourteen first-edition receipts
+and the four earlier revision and review receipts by digest. Replay must
+reproduce the decisions, preserve every accepted passage and find the
+specific outstanding return before proposing a change. Only the returned
+statement may enter one revision and one independent review. The ledger
+allows at most four calls over three hours, USD 0.255076 per revision and
+USD 0.242788 per review, USD 0.995728 total. Each accepted edition allows
+one scoped Web reading and one PDF. No new research, collection, library
+publication or change of default is included.
+
+The isolated registration test carried forward 22 earlier settlements,
+settled four synthetic calls, rejected foreign and expired access and
+left no reservation. Its first startup exposed a missing return after
+checking the SC117 password catalog. The matching branch now exits and
+a mismatched catalog still fails. These results leave the hosted reading
+and actual charges to be checked separately from the first editions.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

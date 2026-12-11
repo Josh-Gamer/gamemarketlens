@@ -61,6 +61,8 @@ def resume(
     authorize: Callable[[], None],
     editions: ReportData,
     ordinal: int,
+    *,
+    proposals: ReportData | None = None,
 ) -> Flow:
     preview = ordinal in batch.PREVIEWS
     group = (batch.PREVIEWS if preview else batch.BY_ORDINAL)[ordinal]
@@ -135,6 +137,7 @@ def resume(
         proof,
         only=frozenset(group.targets),
         replay_sc116=True,
+        proposals=proposals,
     )
     guard()
     if "repair" not in proof["final"][group.language]:

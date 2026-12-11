@@ -122,13 +122,26 @@ const repairOperations = [
   "970ee49e-0cb7-590a-9f2d-681cf11c20b3",
 ] as const;
 
+const editionScopeOperations = [
+  "0cb75960-2da1-5d6e-a1f5-16607373ad74",
+  "de55f426-a794-5714-ba31-3e11c9979bf1",
+  "e1674148-9715-5c66-8db2-76ef67709606",
+  "1225d0cc-e714-561b-9054-44fd3f4a3b86",
+] as const;
+
 function repairOutcome(value: Record<string, unknown>, ordinal: number) {
-  if (ordinal >= 219) {
+  const scoped = ordinal >= 223;
+  const first = scoped ? 223 : 211;
+  const preview = scoped ? 227 : 219;
+  const operations = scoped ? editionScopeOperations : repairOperations;
+  if (ordinal >= preview) {
+    const root = scoped ? "810915d4b8d639e51fa65efa5e2622b877d11642a041097d6126bedf38903be5" :
+      "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
     return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
-      value.state === "prepared" && value.operation === repairOperations[(ordinal - 219) * 2] &&
-      hash(value.request_sha256) && value.parent_sha256 === "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
+      value.state === "prepared" && value.operation === operations[(ordinal - preview) * 2] &&
+      hash(value.request_sha256) && value.parent_sha256 === root;
   }
-  if (value.operation !== repairOperations[ordinal - 211] || !knownFollowupFields(value)) return false;
+  if (value.operation !== operations[ordinal - first] || !knownFollowupFields(value)) return false;
   if (value.state === "closed") return true;
   if (value.state !== "settled") return pendingFollowup(value);
   const revision = ordinal % 2 === 1;
@@ -199,7 +212,7 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
-  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 211 && ordinal <= 222) {
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 211 && ordinal <= 228) {
     return repairOutcome(value, ordinal);
   }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 195 && ordinal <= 210) {

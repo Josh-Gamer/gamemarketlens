@@ -1070,6 +1070,7 @@ class BffApplicationResources:
                     literal_feedback="literal_feedback" in capabilities,
                     blind_editions="blind_editions" in capabilities,
                     after_final="after_final" in capabilities,
+                    edition_scope="edition_scope" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

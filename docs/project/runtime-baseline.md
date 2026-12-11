@@ -4,6 +4,13 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 11, 15:24 UTC.** [CI1147](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48809284913)
+passed all five jobs. Render deployment `dep-dce19ggae00c73fs55ag` reported
+`7bbd16a6` live. Readiness returned HTTP 204. This release distinguishes
+a player's views about different updates and preserves evidence limits
+in comparisons. SC116 and the five-stage Python default remain in effect
+at this observation. No new paid outcome follows from deployment alone.
+
 **December 11, 14:09 UTC.** [CI1145](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48791465359)
 passed all five jobs. After SC116 (`r6af0147`), the original Render
 service resumed on `7eb39d42` and returned HTTP 204. Independent reads
