@@ -212,10 +212,11 @@ def test_saved_self_link_exclusion_keeps_original_and_accounting(
     assert (case.value.to_bytes(), case.evidence.after.model_dump_json()) == before
 
 
-@pytest.mark.parametrize("kind", ["source", "subject", "target", "cycle"])
+@pytest.mark.parametrize("kind", ["source", "subject", "target", "cross-cycle"])
 def test_self_link_cannot_mask_other_hard_failures(kind: str) -> None:
     source = record()
     forbidden = record(gid="99002", model_text=False)
+    other = record(gid="99003", subject="reference")
     draft, _ = self_linked((source,))
     invalid = draft.events[1]
     events = draft.events
@@ -243,17 +244,15 @@ def test_self_link_cannot_mask_other_hard_failures(kind: str) -> None:
                 related_event_id="cycle-b",
             ),
             event(
-                source,
+                other,
                 event_id="cycle-b",
                 relation="revision",
                 related_event_id="cycle-a",
             ),
         )
-    with pytest.raises(
-        ValueError, match="owner, subject or purpose|same-subject|cycles"
-    ):
+    with pytest.raises(ValueError, match="owner, subject or purpose|same-subject"):
         event_review_input(
-            (source, forbidden),
+            (source, forbidden, other),
             draft.model_copy(update={"events": events}),
             owner_user_id=OWNER,
             product_request_id=REQUEST,

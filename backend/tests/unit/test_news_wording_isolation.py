@@ -219,7 +219,7 @@ def test_invalid_wording_is_local_with_original_audit_and_review_manifest(
 
 
 @pytest.mark.parametrize("kind", ["subject", "source", "target", "cycle"])
-def test_local_numeric_failure_cannot_hide_hard_binding_failures(kind: str) -> None:
+def test_numeric_failure_with_bad_bindings_or_no_survivor_stops(kind: str) -> None:
     forbidden = record(gid="99002", model_text=False)
     records = (record(), forbidden)
     draft, _ = isolated(records)
@@ -246,9 +246,12 @@ def test_local_numeric_failure_cannot_hide_hard_binding_failures(kind: str) -> N
         )
     invalid = invalid.model_copy(update=changes)
     draft = draft.model_copy(update={"events": (draft.events[0], invalid)})
-    with pytest.raises(
-        ValueError, match="owner, subject or purpose|same-subject|cycles"
-    ):
+    expected = (
+        "Supported news event candidates are unavailable"
+        if kind == "cycle"
+        else "owner, subject or purpose|same-subject"
+    )
+    with pytest.raises(ValueError, match=expected):
         event_review_input(
             records,
             draft,

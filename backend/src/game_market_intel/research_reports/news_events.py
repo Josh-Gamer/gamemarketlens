@@ -184,6 +184,14 @@ class EventSelfRelationUnavailable(EventCandidateUnavailable):
     """A candidate cannot establish a duplicate or revision relation to itself."""
 
 
+class EventCycleUnavailable(EventCandidateUnavailable):
+    """Every path entering a same-subject cycle is unusable for review."""
+
+    def __init__(self, affected: set[str]) -> None:
+        super().__init__("Event relations cannot contain cycles.")
+        self.affected = frozenset(affected)
+
+
 class EventDateUnavailable(EventCandidateUnavailable):
     """A candidate's date phrase cannot support its proposed normalization."""
 
@@ -256,6 +264,7 @@ def validate_event_candidates(
         raise ValueError("Duplicate event candidate identity.")
     quote_unavailable = False
     self_relation_unavailable = False
+    cyclic_paths: set[str] = set()
     date_unavailable = False
     wording_unavailable = False
     for event in events:
@@ -305,12 +314,17 @@ def validate_event_candidates(
                 if indexed[previous].related_event_id == previous:
                     self_relation_unavailable = True
                     break
-                raise ValueError("Event relations cannot contain cycles.")
+                # Every event has at most one outgoing edge. The entire
+                # path depends on this cycle. Still check all later bindings.
+                cyclic_paths.update(seen)
+                break
             seen.add(previous)
             related = indexed.get(previous)
             if related is None:
                 raise ValueError("Event relation target is unavailable.")
             previous = related.related_event_id
+    if cyclic_paths:
+        raise EventCycleUnavailable(cyclic_paths)
     if self_relation_unavailable:
         raise EventSelfRelationUnavailable(
             "Event relations cannot refer to themselves."
@@ -333,7 +347,7 @@ def reviewable_event_candidates(
     synthetic: bool,
     now: datetime,
 ) -> tuple[NewsEventCandidate, ...]:
-    """Isolate bad quotes, dates, self-relations and their dependent candidates.
+    """Isolate unusable evidence, cyclic relations and dependent candidates.
 
     Draft shape is not an accepted relation: self-links stay in the original
     output for audit but cannot reach review or publication. Remaining events
@@ -351,15 +365,16 @@ def reviewable_event_candidates(
             now=now,
         )
 
-    # Validate every original source binding first. A local quote/date/self-link
-    # defect cannot hide custody, source ownership, foreign targets or cycles.
+    # The full graph must pass ownership, purpose and target checks first.
+    excluded = {row.event_id for row in events if row.related_event_id == row.event_id}
     try:
         validate(events)
+    except EventCycleUnavailable as cycle:
+        excluded.update(cycle.affected)
     except EventCandidateUnavailable:
         pass
     else:
         return events
-    excluded = {row.event_id for row in events if row.related_event_id == row.event_id}
     for event in events:
         if event.event_id in excluded:
             continue
