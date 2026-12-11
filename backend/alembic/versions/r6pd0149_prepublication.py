@@ -2,9 +2,8 @@
 
 from collections.abc import Sequence
 
-from game_market_intel.storage.postgresql.prepublication_catalog import admit_catalog
-
 from alembic import op
+from game_market_intel.storage.postgresql.prepublication_catalog import admit_catalog
 from game_market_intel.storage.postgresql.prepublication_upgrade import install
 
 revision: str = "r6pd0149"
