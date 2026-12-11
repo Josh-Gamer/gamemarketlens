@@ -170,6 +170,7 @@ def admit_administration_principal(
         "gml-security-v117-edition-scope",
         "gml-security-v118-first-delivery",
         "gml-security-v119-reading-history",
+        "gml-security-v120-closed-edition-reading",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -264,6 +265,7 @@ def admit_administration_principal(
         "gml-security-v117-edition-scope",
         "gml-security-v118-first-delivery",
         "gml-security-v119-reading-history",
+        "gml-security-v120-closed-edition-reading",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -328,6 +330,7 @@ def admit_administration_principal(
         "gml-security-v117-edition-scope",
         "gml-security-v118-first-delivery",
         "gml-security-v119-reading-history",
+        "gml-security-v120-closed-edition-reading",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

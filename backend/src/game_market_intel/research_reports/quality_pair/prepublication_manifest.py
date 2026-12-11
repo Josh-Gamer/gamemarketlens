@@ -49,6 +49,11 @@ def following(ordinal: int) -> tuple[int, ...]:
 
 
 PREVIEWS = {247: blind_manifest.HIKE, 248: blind_manifest.CITIES}
+# Separate delivery of the nine settled ballots from the closed first reading.
+REDELIVERY_SAMPLE = blind_manifest.HIKE
+REDELIVERY_TERMINAL = 237
+REDELIVERY_CHAIN = "850af0a82a6aa16bc6d0950c3005018170b7743720332b25086d8dc0822cc8af"
+
 MAXIMUM_NANO_USD = 4_443_912_000
 ROOT = canonical_sha256(
     [

@@ -7517,8 +7517,22 @@ The isolated role replay read the receipt chain from 231 through 237 using
 the original nine settlements. It made no further review call. Across both
 simulated games, six Web/PDF claim pairs matched, all 26 prior settlements
 were preserved, and independent reads found no additional charge or active
-hold. The migration preserves the original deadlines. Hosted Web/PDF delivery
-and the six blinded comparisons remain open.
+hold. Production SC119 then passed independent catalog and ledger readback.
+The original deadline had elapsed before the fix reached production.
+
+The separate A Short Hike delivery grant binds C's saved original, three
+language editions and the ordered hashes of all nine settled receipts. The
+operator can open one three-hour window. Each language can claim one candidate
+Web edition and its matching PDF. The original financial window stays closed.
+The reader checks the grant and source retention while replaying existing
+receipts. The database records the edition, session-bound claim, file digest and
+byte count. It stores no additional report body.
+
+The isolated PostgreSQL 18 run exercised three Web/PDF pairs. Independent reads
+verified all three file receipts, preserved the original claims and fee ledgers,
+and found zero new dispatches or held risk. Another account, a different edition
+or ticket, a changed PDF and an expired grant were denied. A second opening
+was rejected. Hosted downloads and the six blinded comparisons remain open.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

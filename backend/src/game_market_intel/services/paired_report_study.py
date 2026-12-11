@@ -397,26 +397,41 @@ class PairedReportStudy:
             editions,
             ordinal=node.ordinal,
         )
-        pending: Awaiting | None = next(flow)
-        for row in history.parents:
-            node = self.node_for(row.ordinal)
-            if (
-                row.verdict == "invalid"
-                or node.operation != row.operation
-                or pending is None
-                or row.ordinal != pending.ordinal
-                or row.request != pending.packet.fingerprint
-            ):
-                raise ValueError("Study predecessor differs.")
-            answer = self.receipt_answer(node, row, history.deadline, lookup, authorize)
-            decision, pending, _ = advance(
-                flow, pending, answer, followup=self.followup
-            )
-            if decision != row.verdict or (
-                self.followup
-                and row.next_ordinal != (pending.ordinal if pending else None)
-            ):
-                raise ValueError("Previously settled transition changed.")
-        if pending is None:
-            raise ValueError("Study finished.")
-        return flow, pending
+        return self.replay_parents(flow, history, history.deadline, lookup, authorize)
+
+    def replay_parents(
+        self,
+        flow: Flow,
+        history: History,
+        deadline: datetime,
+        lookup: OpenAIResponseLookup,
+        authorize: Callable[[], None],
+    ) -> tuple[Flow, Awaiting]:
+        """Rebuild a generator exclusively from its bound, settled predecessors."""
+        try:
+            pending: Awaiting | None = next(flow)
+            for row in history.parents:
+                node = self.node_for(row.ordinal)
+                if (
+                    row.verdict == "invalid"
+                    or node.operation != row.operation
+                    or pending is None
+                    or row.ordinal != pending.ordinal
+                    or row.request != pending.packet.fingerprint
+                ):
+                    raise ValueError("Study predecessor differs.")
+                answer = self.receipt_answer(node, row, deadline, lookup, authorize)
+                decision, pending, _ = advance(
+                    flow, pending, answer, followup=self.followup
+                )
+                if decision != row.verdict or (
+                    self.followup
+                    and row.next_ordinal != (pending.ordinal if pending else None)
+                ):
+                    raise ValueError("Previously settled transition changed.")
+            if pending is None:
+                raise ValueError("Study finished.")
+            return flow, pending
+        except BaseException:
+            flow.close()
+            raise

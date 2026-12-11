@@ -158,8 +158,17 @@ def deliver(
                     authorize,
                     wording,
                 )
-            rebuild = first_edition_reading.rebuild_pair if fresh else rebuild_pair
-            return rebuild(
+            if fresh:
+                return first_edition_reading.rebuild_pair(
+                    study,
+                    owner,
+                    ordinal,
+                    deadline,
+                    OpenAIResponseLookup(client),
+                    authorize,
+                    check_delivery=permit,
+                )
+            return rebuild_pair(
                 study, owner, ordinal, deadline, OpenAIResponseLookup(client), authorize
             )
 

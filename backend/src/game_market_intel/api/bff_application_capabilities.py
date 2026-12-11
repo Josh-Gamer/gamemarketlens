@@ -219,6 +219,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v117-edition-scope", ("edition_scope",)),
     ("gml-security-v118-first-delivery", ("prepublication",)),
     ("gml-security-v119-reading-history", ()),
+    ("gml-security-v120-closed-edition-reading", ()),
 )
 
 

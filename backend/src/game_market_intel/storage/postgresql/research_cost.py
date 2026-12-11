@@ -157,6 +157,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v117-edition-scope",
             "gml-security-v118-first-delivery",
             "gml-security-v119-reading-history",
+            "gml-security-v120-closed-edition-reading",
         )
 
     def retain_root_input(

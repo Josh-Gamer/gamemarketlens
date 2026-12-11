@@ -94,6 +94,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v117-edition-scope",
         "gml-security-v118-first-delivery",
         "gml-security-v119-reading-history",
+        "gml-security-v120-closed-edition-reading",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -112,7 +113,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v119-reading-history":
+    if profile == "gml-security-v120-closed-edition-reading":
+        from game_market_intel.storage.postgresql import closed_edition_reading_catalog
+
+        closed_edition_reading_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v119-reading-history":
         from game_market_intel.storage.postgresql import prepublication_history_catalog
 
         prepublication_history_catalog.admit_catalog(connection)

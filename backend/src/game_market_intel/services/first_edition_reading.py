@@ -29,11 +29,37 @@ from game_market_intel.research_reports.quality_pair import (
 from game_market_intel.research_reports.quality_pair.cohort_manifest import Sample
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.storage.postgresql.paired_report_ledger import History
 
 from .cohort_study import ValleyWork
 from .paired_followup_study import PairedFollowupStudy
 from .paired_report_study import advance
 from .scoped_reading_cache import Pair
+
+
+def _sealed_parents(history: History) -> None:
+    terminal = history.settled_self
+    if not history.stopped or terminal is None:
+        raise ValueError("Missing closed language-review history.")
+    rows = (*history.parents, terminal)
+    seal = canonical_sha256(
+        [
+            [
+                r.ordinal,
+                str(r.operation),
+                r.request,
+                r.observation,
+                r.parsed,
+                r.verdict,
+                r.next_ordinal,
+            ]
+            for r in rows
+        ]
+    )
+    if seal != prepublication_manifest.REDELIVERY_CHAIN or len(
+        {r.response for r in rows}
+    ) != len(rows):
+        raise ValueError("Different closed language-review history.")
 
 
 def rebuild_pair(
@@ -43,6 +69,8 @@ def rebuild_pair(
     deadline: datetime,
     lookup: OpenAIResponseLookup,
     authorize: Callable[[], None],
+    *,
+    check_delivery: Callable[[], datetime] | None = None,
 ) -> Pair:
     authorize()
     sample: blind_manifest.Original | Sample
@@ -77,7 +105,17 @@ def rebuild_pair(
         )
     with study.factory(owner) as tx:
         history = tx.paired_followup.history(last)
-        if before_delivery is not None:
+        redelivery = (
+            history.stopped
+            and before_delivery == prepublication_manifest.REDELIVERY_SAMPLE
+        )
+        if redelivery:
+            if check_delivery is None:
+                raise ValueError("A new read-only delivery permit is required.")
+            last = study.node_for(prepublication_manifest.REDELIVERY_TERMINAL)
+            history = tx.paired_followup.history(last)
+            _sealed_parents(history)
+        elif before_delivery is not None:
             while (
                 history.settled_self and history.settled_self.next_ordinal is not None
             ):
@@ -103,10 +141,11 @@ def rebuild_pair(
                     raise ValueError("Different first-delivery window.")
                 history = successor
     row = history.settled_self
-    expires = min(deadline, history.deadline)
+    # A separate read-only permit sets the delivery deadline for a closed study.
+    expires = deadline if redelivery else min(deadline, history.deadline)
     if (
         history.owner != owner
-        or history.stopped
+        or history.stopped != redelivery
         or not history.response_bound
         or not history.report_id
         or sha256(history.report_id.encode()).hexdigest() != sample.report_hash
@@ -121,11 +160,24 @@ def rebuild_pair(
 
     def guard() -> None:
         authorize()
-        if datetime.now(UTC) >= expires:
+        current_end = (
+            min(expires, check_delivery()) if redelivery and check_delivery else expires
+        )
+        if datetime.now(UTC) >= current_end:
             raise ValueError("First edition expired during replay.")
 
     work = ValleyWork()
-    flow, pending = study._restore(last, history, lookup, guard, work)
+    if redelivery:
+        guard()
+        preview = next(
+            i
+            for i, sample in prepublication_manifest.PREVIEWS.items()
+            if sample == before_delivery
+        )
+        flow = study.initial_flow(owner, expires, lookup, guard, work, ordinal=preview)
+        flow, pending = study.replay_parents(flow, history, expires, lookup, guard)
+    else:
+        flow, pending = study._restore(last, history, lookup, guard, work)
     try:
         if pending.ordinal != last.ordinal or pending.packet.fingerprint != row.request:
             raise ValueError("Different terminal ballot.")
