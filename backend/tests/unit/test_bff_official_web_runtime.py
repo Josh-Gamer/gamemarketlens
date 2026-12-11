@@ -300,4 +300,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v116-after-final",
         "gml-security-v117-edition-scope",
         "gml-security-v118-first-delivery",
+        "gml-security-v119-reading-history",
     }

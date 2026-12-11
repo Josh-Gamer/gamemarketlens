@@ -205,6 +205,7 @@ def diagnostic_stage(phase: str) -> None:
 
 
 _RESULT_REASONS = {
+    "First edition has no available terminal receipt.": "study_terminal_unavailable",
     "Missing the earlier review of a scoped alternate.": "earlier_review_missing",
     "Cannot bind the omitted passage to its content review.": "earlier_review_mismatch",
     "Earlier language reading has different source evidence.": "prior_source_mismatch",

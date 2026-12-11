@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 132
+    assert len(profiles) == 133
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -90,6 +90,14 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     )
     edition_scope = "gml-security-v117-edition-scope"
     prepublication = "gml-security-v118-first-delivery"
+    reading_history = "gml-security-v119-reading-history"
+    assert reading_history in profiles
+    assert application_capabilities(reading_history) == application_capabilities(
+        prepublication
+    )
+    # The successor changes the validated receipt projection only. Its entire
+    # public capability set is checked against the predecessor above.
+    profiles = profiles - {reading_history}
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
     )

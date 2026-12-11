@@ -34,6 +34,10 @@ REFERENCE = "11111111-1111-4111-8111-111111111111"
             "critic_band_mismatch",
         ),
         ("Critic opinion failed its bounded trust filter.", "critic_opinion_filter"),
+        (
+            "First edition has no available terminal receipt.",
+            "study_terminal_unavailable",
+        ),
         (PRIVATE, "unclassified"),
     ],
 )

@@ -7492,8 +7492,33 @@ initially expected the predecessor catalog and stopped before a reservation.
 With the expected catalog corrected, two simulated reports used eight of
 eighteen registered operations, including one revision and review. Independent
 ledger reads found no extra dispatch or charge and no remaining hold.
-Six pairs of reading and download claims matched. Reader quality and actual
-fees for this comparison still require hosted evidence.
+Six pairs of simulated reading and download claims matched.
+
+C's first hosted game, A Short Hike, used nine calls. The English,
+Simplified Chinese and Traditional Chinese finals cost USD 0.021533275
+together. Each language then used one local revision and one independent
+review. The nine settled charges totalled USD 0.028417575. The account and
+shared ledgers both returned to zero active reservations. Cities: Skylines II
+had no reservation or dispatch. The closed window and the previous blind
+judgments are retained.
+
+The first English Web opening and its same-ticket retry returned HTTP 503.
+The server recorded a validation failure after 499 ms and 438 ms respectively.
+The three reading grants were active, and no Web or PDF claim was consumed.
+The installed claim function omitted the current operation's settlement from
+the history used by the reader. The application therefore could not follow
+the Traditional Chinese final through the conditional corrections to the
+terminal receipt. The isolated database reproduced both the granted reading
+permission and the absent receipts with the same nine-stage path.
+
+The successor migration limits the receipt projection to settled operations on
+the original owner's completed language-review path during its reading window.
+The isolated role replay read the receipt chain from 231 through 237 using
+the original nine settlements. It made no further review call. Across both
+simulated games, six Web/PDF claim pairs matched, all 26 prior settlements
+were preserved, and independent reads found no additional charge or active
+hold. The migration preserves the original deadlines. Hosted Web/PDF delivery
+and the six blinded comparisons remain open.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
