@@ -56,6 +56,7 @@ def deliver(
 ) -> Response:
     from game_market_intel.research_reports.quality_pair import (
         attribution_finals,
+        blind_manifest,
         first_edition_manifest,
         remaining_editions,
         remaining_passages,
@@ -68,7 +69,11 @@ def deliver(
 
     narrowed = ordinal == save_feedback_final.FINAL.node.ordinal
     successor = ordinal in remaining_editions.FINALS
-    fresh = ordinal in first_edition_manifest.FINALS or successor
+    fresh = (
+        ordinal in first_edition_manifest.FINALS
+        or ordinal in blind_manifest.FINALS
+        or successor
+    )
     repaired = ordinal in farm.READINGS
     if repaired:
         node = farm.FINAL.node

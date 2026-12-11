@@ -152,6 +152,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v112-factorio-comparison",
             "gml-security-v113-qualified-feedback",
             "gml-security-v114-literal-feedback",
+            "gml-security-v115-blind-editions",
         )
 
     def retain_root_input(

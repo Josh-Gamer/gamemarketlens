@@ -209,6 +209,7 @@ def password_catalog_snapshot(
         "gml-security-v112-factorio-comparison",
         "gml-security-v113-qualified-feedback",
         "gml-security-v114-literal-feedback",
+        "gml-security-v115-blind-editions",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -563,7 +564,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v114-literal-feedback":
+    if revision == "gml-security-v115-blind-editions":
+        from game_market_intel.storage.postgresql import blind_editions_catalog
+
+        blind_editions_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v114-literal-feedback":
         from game_market_intel.storage.postgresql import literal_feedback_catalog
 
         literal_feedback_catalog.admit_catalog(connection)

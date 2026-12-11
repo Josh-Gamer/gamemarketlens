@@ -99,14 +99,58 @@ const remainingOperations = [
   "30fab989-7ed3-5a5a-abf9-bfa8e55a2d71", "78f43663-95ec-5ae5-8307-f73e4e43133c",
 ] as const;
 
+const blindOperations = [
+  "cb248d08-1bc9-52b0-89c4-7f88c1059933", "61f5e350-7e26-55c9-aa94-1102f96bf9ec",
+  "f23deee2-07c0-5053-8f9f-81a5d7372b8d", "2510fdc3-e285-5bf8-a463-57f302fea035",
+  "a54adede-c544-576b-99f0-17e09a520e6a", "6e2f2671-debb-5303-ba02-d8aa0e95d258",
+  "0e7b11a8-317b-5ee6-a614-3cd5ca19698e", "dfd72938-b1e9-53d1-8b32-1a9a69c2a541",
+  "d76deabd-244d-5935-9f5d-f083dbb5eeda", "d1e06ef8-6376-59a2-890b-6bc0e2ea96c4",
+  "b7403edf-1093-51ea-bd16-bfe153323d16", "07dec947-fa11-5106-a107-b51744f142f3",
+  "c837fdf3-edd5-5d80-a423-887db78c30ff", "e0bc1dc8-96c7-5e7a-a42e-7d91ab5bc1ea",
+] as const;
+const blindRoot = "351dde0a57a799ab92d43ee32160001d86b7ee82ee3f07fd9b99b360b4165fec";
+const firstRequest = { 195: "f25d66028ab8d1a209a1ee47f33b5fd4d263b9b4fc676caae8c1f56aa7a04f93", 201: "8b271b55b62ade764fe352ac021bad63452a64440df878d2c0293897aec7c4c9" };
+
+function blindOutcome(value: Record<string, unknown>, ordinal: number) {
+  if (ordinal === 209 || ordinal === 210) {
+    const stage = ordinal === 209 ? 195 : 201;
+    return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+      value.state === "prepared" && value.operation === blindOperations[stage - 195] &&
+      value.request_sha256 === firstRequest[stage] && value.parent_sha256 === blindRoot;
+  }
+  if (value.operation !== blindOperations[ordinal - 195]) return false;
+  if ((ordinal === 195 || ordinal === 201) && value.state !== "closed" && value.request_sha256 !== firstRequest[ordinal]) return false;
+  if (ordinal === 201 || ordinal === 202) {
+    if (!knownFollowupFields(value)) return false;
+    if (value.state === "closed") return true;
+    if (value.state !== "settled") return pendingFollowup(value);
+    const actual = value.actual_nano_usd;
+    return hash(value.request_sha256) && hash(value.response_sha256) && hash(value.parsed_sha256) &&
+      typeof actual === "number" && Number.isSafeInteger(actual) && actual >= 0 &&
+      actual <= (ordinal === 201 ? 242_788_000 : 236_644_000) &&
+      ((value.verdict === "invalid" && value.next_ordinal === null) ||
+        (value.verdict === "usable" && value.next_ordinal === ordinal + 1));
+  }
+  const start = ordinal < 201 ? 195 : 203;
+  return cohortOutcome(value, ordinal, start, blindOperations.slice(start - 195, start - 195 + 6));
+}
+
+function knownFollowupFields(value: Record<string, unknown>) {
+  return Object.keys(value).every(key =>
+    ["state", "ordinal", "operation", "request_sha256", "response_sha256", "parsed_sha256",
+      "provider_status", "verdict", "next_ordinal", "actual_nano_usd"].includes(key));
+}
+
+function pendingFollowup(value: Record<string, unknown>) {
+  return hash(value.request_sha256) && ["reserved", "bound", "already_invoked",
+    "unknown_dispatch", "usage_unknown", "unattributed_response"].includes(String(value.state));
+}
+
 function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: number, operations: readonly string[]) {
   const step = ordinal - start;
-  if (value.operation !== operations[step] || !Object.keys(value).every(key =>
-    ["state", "ordinal", "operation", "request_sha256", "response_sha256", "parsed_sha256",
-      "provider_status", "verdict", "next_ordinal", "actual_nano_usd"].includes(key))) return false;
+  if (value.operation !== operations[step] || !knownFollowupFields(value)) return false;
   if (value.state === "closed") return true;
-  if (value.state !== "settled") return hash(value.request_sha256) && ["reserved", "bound", "already_invoked",
-    "unknown_dispatch", "usage_unknown", "unattributed_response"].includes(String(value.state));
+  if (value.state !== "settled") return pendingFollowup(value);
   if (!hash(value.response_sha256) || !hash(value.parsed_sha256) || !["usable", "invalid"].includes(String(value.verdict))) return false;
   // The last node can return its ledger binding without repeating the supplier read.
   if (!("request_sha256" in value) && !("actual_nano_usd" in value)) {
@@ -125,6 +169,9 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 195 && ordinal <= 210) {
+    return blindOutcome(value, ordinal);
+  }
   if (typeof ordinal === "number" && ((ordinal >= 111 && ordinal <= 126) || (ordinal >= 148 && ordinal <= 155) || ordinal === 171 || ordinal === 172 || (ordinal >= 176 && ordinal <= 194))) return scopedFinalOutcome(value, ordinal);
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 94 && ordinal <= 99) {
     return cohortOutcome(value, ordinal, 94, valleyTrial.operations);

@@ -17,9 +17,13 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
+    blind_manifest,
+    remaining_editions,
+)
+from game_market_intel.research_reports.quality_pair import (
     first_edition_manifest as manifest,
 )
-from game_market_intel.research_reports.quality_pair import remaining_editions
+from game_market_intel.research_reports.quality_pair.cohort_manifest import Sample
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
 from game_market_intel.research_reports.report_language import ReportLanguage
 
@@ -38,8 +42,14 @@ def rebuild_pair(
     authorize: Callable[[], None],
 ) -> Pair:
     authorize()
-    batch = remaining_editions if ordinal in remaining_editions.FINALS else manifest
-    sample = batch.FINALS[ordinal]
+    sample: blind_manifest.Original | Sample
+    if ordinal in blind_manifest.FINALS:
+        sample = blind_manifest.FINALS[ordinal]
+        study_root = blind_manifest.ROOT
+    else:
+        batch = remaining_editions if ordinal in remaining_editions.FINALS else manifest
+        sample = batch.FINALS[ordinal]
+        study_root = batch.ROOT
     language = study.node_for(ordinal).language
     if (
         language not in ("en", "zh-CN", "zh-TW")
@@ -86,7 +96,7 @@ def rebuild_pair(
     original = JointReportExport.model_validate_json(material.canonical)
     root = canonical_sha256(
         [
-            batch.ROOT,
+            study_root,
             sample.original,
             [[p.request, p.observation, p.parsed] for p in (*history.parents, row)],
         ]

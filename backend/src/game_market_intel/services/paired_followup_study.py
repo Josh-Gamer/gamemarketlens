@@ -15,6 +15,7 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.quality_pair import (
+    blind_manifest,
     cohort_manifest,
     corrected_game_manifest,
     corrected_game_trial,
@@ -96,6 +97,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *valley_review_manifest.NODES,
         *first_edition_manifest.NODES,
         *remaining_editions.NODES,
+        *blind_manifest.NODES,
     )
     followup = True
 
@@ -162,6 +164,12 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if ordinal in blind_manifest.BY_ORDINAL or ordinal in blind_manifest.PREVIEWS:
+            from . import blind_study
+
+            return blind_study.resume(
+                self, owner, deadline, authorize, editions, ordinal
+            )
         sample = (
             cohort_manifest.BY_ORDINAL.get(ordinal)
             or first_edition_manifest.BY_ORDINAL.get(ordinal)
@@ -677,6 +685,8 @@ class PairedFollowupStudy(PairedReportStudy):
                 preview=preview,
             )
         previews = {
+            209: (blind_manifest.HIKE.nodes[0], blind_manifest.ROOT),
+            210: (blind_manifest.DRAFT, blind_manifest.ROOT),
             **{
                 i: (s.nodes[0], remaining_editions.ROOT)
                 for i, s in remaining_editions.PREVIEWS.items()
@@ -726,6 +736,7 @@ class PairedFollowupStudy(PairedReportStudy):
         if (
             ordinal in first_edition_manifest.BY_ORDINAL
             or ordinal in remaining_editions.BY_ORDINAL
+            or ordinal in blind_manifest.BY_ORDINAL
             or valley_review_manifest.SAMPLE.start <= ordinal < 99
         ):
             result = super().run(owner, ordinal, ticket, authorize)

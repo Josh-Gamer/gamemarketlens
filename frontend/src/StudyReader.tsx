@@ -103,6 +103,12 @@ const firstEditionPairs = [
   { ordinal: "142", title: "Stardew Valley", language: "en", report: "report-1416c415a7e5" },
   { ordinal: "143", title: "Stardew Valley", language: "zh-CN", report: "report-1416c415a7e5" },
   { ordinal: "144", title: "Stardew Valley", language: "zh-TW", report: "report-1416c415a7e5" },
+  { ordinal: "198", title: "A Short Hike", language: "en", report: "report-257baab15975" },
+  { ordinal: "199", title: "A Short Hike", language: "zh-CN", report: "report-257baab15975" },
+  { ordinal: "200", title: "A Short Hike", language: "zh-TW", report: "report-257baab15975" },
+  { ordinal: "206", title: "Cities: Skylines II", language: "en", report: "report-dc0326dd4fd6" },
+  { ordinal: "207", title: "Cities: Skylines II", language: "zh-CN", report: "report-dc0326dd4fd6" },
+  { ordinal: "208", title: "Cities: Skylines II", language: "zh-TW", report: "report-dc0326dd4fd6" },
 ] as const;
 
 const remainingEditions = [

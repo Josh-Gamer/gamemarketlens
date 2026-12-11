@@ -62,6 +62,7 @@ class BffStrategyRuntime:
     factorio_comparison: bool = False
     qualified_feedback: bool = False
     literal_feedback: bool = False
+    blind_editions: bool = False
 
     def execute(
         self,

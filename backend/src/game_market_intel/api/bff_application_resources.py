@@ -1068,6 +1068,7 @@ class BffApplicationResources:
                     factorio_comparison="factorio_comparison" in capabilities,
                     qualified_feedback="qualified_feedback" in capabilities,
                     literal_feedback="literal_feedback" in capabilities,
+                    blind_editions="blind_editions" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

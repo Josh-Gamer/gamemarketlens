@@ -20,6 +20,7 @@ class ComparisonCache:
     def __init__(self) -> None:
         from game_market_intel.research_reports.quality_pair import (
             attribution_finals,
+            blind_manifest,
             first_edition_manifest,
             remaining_editions,
             remaining_passages,
@@ -34,6 +35,7 @@ class ComparisonCache:
                 *attribution_finals.FINALS,
                 *scope.BY_ORDINAL,
                 *remaining_passages.FINALS,
+                *blind_manifest.FINALS,
                 *first_edition_manifest.FINALS,
                 *remaining_editions.FINALS,
                 *valley_passage_repair.READINGS,

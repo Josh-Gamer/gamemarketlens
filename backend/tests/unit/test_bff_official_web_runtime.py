@@ -296,4 +296,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v112-factorio-comparison",
         "gml-security-v113-qualified-feedback",
         "gml-security-v114-literal-feedback",
+        "gml-security-v115-blind-editions",
     }

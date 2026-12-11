@@ -7252,14 +7252,32 @@ Steam comments and the store description. English Web checks matched the
 fact, source, locator and text length. The two Chinese Web checks and all
 three PDF files also have saved source-text and URL fingerprints.
 
-The next blind comparison is fixed in advance to **A Short Hike** and
-**Cities: Skylines II**. Neither title informed the review rules. The first
-tests whether a concise account keeps distinctive details. The second tests
-whether the report distinguishes different player experiences, release
-contexts and numerical measures. Actual evidence availability is still
-unknown. Neither title had a saved report in the three libraries checked.
-Keep the same rules for both and record any missing coverage without
-substituting a more favorable title.
+### Held-out first editions
+
+**A Short Hike** and **Cities: Skylines II** were selected before collection.
+Neither title informed the editorial rules. The first tests whether a concise
+account keeps distinctive details. The second tests whether the report
+distinguishes player experiences, release contexts and numerical measures.
+
+The comparison binds both workflows to C's original report and three saved
+language receipts per title. A Short Hike reuses 37 claims and six approved
+findings. Both versions exclude restricted commercial inputs. Cities uses
+36 claims and a single shared strategy draft. Its five-stage review filters
+the baseline only. Historical gaps stay visible and no event replay supplies
+new evidence to either arm.
+
+SC115 limits this comparison to three hours, 14 possible calls and USD
+3.377528 of cumulative reservations. Each language and workflow has one
+Web and one PDF claim per title. The account, site and risk ceilings remain
+unchanged. A missing input, mismatched receipt or unresolved dispatch stops
+further calls. The two titles cannot exchange review decisions or charges.
+The first rehearsal allowed the second title to reserve funds after the
+first title's last review. It now requires all six prior PDF delivery
+receipts. The isolated migration preserved 26 settlements and six PDF
+claims. The accounting replay settled 12 synthetic calls, skipped two and
+checked 12 Web and 12 PDF receipts, with no duplicate charge or residual
+hold. Hosted comparison remains pending.
+
 For each language, judge the two first editions blind using identical inputs,
 then check the cited wording, attribution, numbers and qualifications on the
 Web and in the downloaded PDF. Record the workflow identities after the blind

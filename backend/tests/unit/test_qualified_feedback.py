@@ -172,4 +172,4 @@ def test_fixed_operation_and_original_qualification(
     monkeypatch.setattr(batch, "WORDING", canonical_sha256("full"))
     assert _wording(192, "parent\nfull") == {"narrowed": "parent", "complete": "full"}
     with pytest.raises(ValueError):
-        StudyCommand.model_validate({"ordinal": "195", "experiment": "followup"})
+        StudyCommand.model_validate({"ordinal": "211", "experiment": "followup"})

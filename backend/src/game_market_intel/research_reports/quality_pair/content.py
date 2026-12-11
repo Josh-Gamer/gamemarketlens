@@ -27,6 +27,7 @@ from game_market_intel.research_reports.report_language import (
 )
 from game_market_intel.research_reports.strategy_contract import StrategyBundle
 from game_market_intel.research_reports.strategy_contract import fingerprint as sha
+from game_market_intel.research_reports.strategy_news_bundle import NewsStrategyBundle
 from game_market_intel.research_reports.strategy_numeric_facts import NumericTemplate
 from game_market_intel.research_reports.strategy_semantic_artifact import (
     review_draft,
@@ -126,7 +127,7 @@ def claim_unit(claim: JointClaim) -> Row:
 
 def input_packet(
     original: JointReportExport,
-    bundle: CompetitionBundle | StrategyBundle,
+    bundle: CompetitionBundle | StrategyBundle | NewsStrategyBundle,
     synthesis: PreparedSynthesis,
     now: datetime,
     lineage: list[list[Any]],

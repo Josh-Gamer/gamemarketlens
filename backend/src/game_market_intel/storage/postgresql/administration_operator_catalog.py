@@ -152,6 +152,7 @@ def admit_operator_administration_catalog(
     factorio_comparison: bool = False,
     qualified_feedback: bool = False,
     literal_feedback: bool = False,
+    blind_editions: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -244,12 +245,18 @@ def admit_operator_administration_catalog(
                 factorio_comparison,
                 qualified_feedback,
                 literal_feedback,
+                blind_editions,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if literal_feedback:
+    if blind_editions:
+        from game_market_intel.storage.postgresql import blind_editions_catalog
+
+        catalog = blind_editions_catalog
+        expected = blind_editions_catalog.FULL_SHA256
+    elif literal_feedback:
         from game_market_intel.storage.postgresql import literal_feedback_catalog
 
         catalog = literal_feedback_catalog

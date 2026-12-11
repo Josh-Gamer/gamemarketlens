@@ -8,6 +8,12 @@ import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import StudyReader, { wordingLabel } from "./StudyReader";
 import QuoteStudyResult from "./QuoteStudyResult";
 
+const strategyStage = {
+  en: ["Shared strategy draft", "Independent strategy review"],
+  "zh-CN": ["共用战略草稿", "独立战略审查"],
+  "zh-TW": ["共用策略草稿", "獨立策略審查"],
+};
+
 const cohortStage = {
   en: ["Content review", "Targeted revision", "Independent re-review", "English final", "Simplified Chinese final", "Traditional Chinese final"],
   "zh-CN": ["内容首审", "定向改写", "独立复审", "英文终审", "简体终审", "繁体终审"],
@@ -97,7 +103,7 @@ export default function QualityStudy({ account, paired = false, followup = false
   const [ordinal, setOrdinal] = useState(followup || valleyQuotes ? "0" : "1");
   const [passageText, setPassageText] = useState("");
   const [verifiedPassages, setVerifiedPassages] = useState(false);
-  const needsWording = followup && ((Number(ordinal) >= 148 && Number(ordinal) <= 155) || ordinal === "171" || ordinal === "172" || Number(ordinal) >= 185);
+  const needsWording = followup && ((Number(ordinal) >= 148 && Number(ordinal) <= 155) || ordinal === "171" || ordinal === "172" || (Number(ordinal) >= 185 && Number(ordinal) <= 194));
   const [wording, setWording] = useState("");
   const transferPassages = valleyQuotes && !returnedQuotes;
   const passages = transferPassages ? readQuotePassages(passageText) : null;
@@ -180,7 +186,15 @@ export default function QualityStudy({ account, paired = false, followup = false
         setOrdinal(e.target.value); setWording(""); setState(null); setResult(""); setConfirmation("");
         setPublication(undefined); setCopyNote("");
       }}>{valleyQuotes && <option value="0">{previewLabel}</option>}{valleyQuotes && stageIds.map(id =>
-        <option key={id} value={id} disabled={!verifiedPassages}>{id} · {cohortStage[language][id - (returnedQuotes ? 105 : 100)]}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
+        <option key={id} value={id} disabled={!verifiedPassages}>{id} · {cohortStage[language][id - (returnedQuotes ? 105 : 100)]}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["A Short Hike", "Cities: Skylines II"].map((game, i) => <optgroup key={game} label={game}>
+        <option value={209 + i}>{209 + i} · {t.preview}</option>
+        {i === 1 && strategyStage[language].map((label, j) =>
+          <option key={201 + j} value={201 + j}>{201 + j} · {label}</option>)}
+        {cohortStage[language].map((label, step) => {
+          const stage = (i === 0 ? 195 : 203) + step;
+          return <option key={stage} value={stage}>{stage} · {label}</option>;
+        })}
+      </optgroup>)}{followup && ["OpenTTD", "Factorio", "Stardew Valley"].map((game, i) => <optgroup key={game} label={game}>
         <option value={91 + i}>{t.preview}</option>
         {Array.from({ length: 6 }, (_, step) => {
           const stage = 73 + i * 6 + step;
@@ -229,7 +243,7 @@ export default function QualityStudy({ account, paired = false, followup = false
       </optgroup>}</select></label>
       {needsWording && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording}
         disabled={busy || state === "reserved"} onChange={e => { setWording(e.target.value); setState(null); }} /></label>}
-      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [182, 183, 184, 189, 190].includes(Number(ordinal)) ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181, 187, 188, 192, 194].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [182, 183, 184, 189, 190].includes(Number(ordinal)) ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181, 187, 188, 192, 194, 209, 210].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>
