@@ -50,6 +50,7 @@ def review_packet(
         raise ValueError("Shorter wording refers to an absent review item.")
     fields: dict[str, Any] = {}
     bound = []
+    has_profile_comparison = False
     for index, unit in enumerate(items):
         key = unit["unit_id"]
         refs = tuple(dict.fromkeys([*unit["support"], *unit["contrary"]]))
@@ -66,6 +67,9 @@ def review_packet(
         )
         if independent_passages:
             vote_type = passage_vote.PassageVote
+            if compact and unit.get("comparison_basis") == "game_descriptions":
+                vote_type = passage_vote.ProfileComparisonVote
+                has_profile_comparison = True
         evidence_field = Field(alias="e") if compact or independent_passages else ...
         single: Any = create_model(
             f"Single{index}",
@@ -169,6 +173,16 @@ def review_packet(
         prompt += (
             " Use a for action, r for reason, x for a brief explanation, e for "
             "the exact evidence IDs and d only for an offered duplicate target."
+        )
+    if has_profile_comparison:
+        prompt += (
+            " For individual game descriptions, grade the actual conclusion's "
+            "ordering and commercial substitution separately. Descriptions can "
+            "support specific contrasts in play. Naming a closer or closest game "
+            "requires a stated common comparison criterion and support for the order. "
+            "Feature differences establish neither substitution nor its absence. "
+            "Check the conclusion even if the rationale or limitations are cautious. "
+            "Return unsupported assertions for a narrower analysis."
         )
     cap = language_final.OUTPUT_TOKENS if compact else 8192
     return wire(prompt, encoded(material), schema, cap), material

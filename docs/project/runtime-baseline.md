@@ -4,6 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 11, 22:25 UTC.** [CI1155](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48883479391)
+passed all five jobs for `a7bfc883`. After SC120 (`r6rd0151`), the
+restored Render service reported the same commit live and readiness HTTP
+204. An independent connection read admission and claiming enabled at
+queue revision 216, six product slots, three model permits and zero active
+risk. C's three [A Short Hike reading receipts](evidence-grounded-strategic-research.md#first-deliveries-on-the-two-saved-originals)
+used a separate delivery window that has since closed. Production still
+uses five stages and the Python worker.
+
 **December 11, 16:53 UTC.** [CI1149](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48818859892)
 passed all five jobs after CI1148 exposed an outdated rejection case
 for the newly assigned operation 223. Render reported `b28fc9ca` live

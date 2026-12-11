@@ -16,6 +16,7 @@ def sample(original: blind_manifest.Original, count: int) -> Sample:
         original.sample(count),
         first_language_ordinal=FIRST_LANGUAGE[original],
         repair_language_finals=True,
+        final_reading_version=1,
     )
 
 

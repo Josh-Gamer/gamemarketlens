@@ -32,6 +32,13 @@ class PassageVote(_Closed):
     explanation: str = Field(alias="x", min_length=1, max_length=400)
 
 
+class ProfileComparisonVote(PassageVote):
+    """Grade the actual conclusion separately from the supporting game descriptions."""
+
+    ordering: Literal["feature_contrast_or_unknown", "unsupported_relative_rank"]
+    substitution: Literal["unestablished_or_unclaimed", "asserts_market_relationship"]
+
+
 class FeedbackPlacement(_Closed):
     """Accept the exact attributed reading in Player feedback themes."""
 
@@ -134,11 +141,24 @@ def expand(validated: Row) -> Row:
             action, reason = "accept", "supported"
         else:
             action, reason = vote["verdict"].split("_", 1)
+        explanation = vote["x"]
+        if action == "accept" and "ordering" in vote:
+            unsupported = []
+            if vote["ordering"] == "unsupported_relative_rank":
+                unsupported.append("the relative ranking")
+            if vote["substitution"] == "asserts_market_relationship":
+                unsupported.append("the claim about commercial substitution")
+            if unsupported:
+                action, reason = "revise", "overstatement"
+                explanation = (
+                    "Retain the supported feature contrasts. The cited descriptions "
+                    "do not establish " + " or ".join(unsupported) + "."
+                )
         decisions[key] = {
             "action": action,
             "reason": reason,
             "evidence_ids": vote["e"],
-            "explanation": vote["x"],
+            "explanation": explanation,
             "duplicate_of": None,
         }
     return {"edition_sha256": validated["edition_sha256"], "decisions": decisions}

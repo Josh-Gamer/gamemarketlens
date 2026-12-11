@@ -28,6 +28,8 @@ class Sample:
     compare_quote_text: bool = True
     repair_language_finals: bool = True
     first_language_ordinal: int | None = None
+    # Version 1 replays the original language-final packets and patch validation.
+    final_reading_version: int = 2
 
     @property
     def nodes(self) -> tuple[Node, ...]:

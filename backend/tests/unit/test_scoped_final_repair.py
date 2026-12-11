@@ -213,7 +213,7 @@ def _run(
                 fields = [
                     dict(
                         field="text",
-                        text="全新規模 99。" if wrong_number else "全新規模。",
+                        text="全新規模 99。\n" if wrong_number else "全新規模。\n",
                     )
                 ]
             reply["changes"] = [dict(unit_id=next(iter(items)), fields=fields)]

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 from typing import Any
+from unicodedata import category
 
 from pydantic import Field
 
@@ -359,11 +360,21 @@ def repair_input(
     ), sources
 
 
+def _trim_display_padding(text: str) -> str:
+    trimmed = text.strip()
+    if trimmed != text and any(c != "\n" and category(c) == "Cc" for c in text):
+        # Leave control characters visible to the original translation validator.
+        return text
+    return trimmed
+
+
 def get_corrections(
     request: Row,
     original: Row,
     sources: dict[tuple[str, str], TranslationSource],
     changes: ReadingPatch,
+    *,
+    trim_layout: bool = False,
 ) -> Row | None:
     if changes.edition_sha256 != request["edition_sha256"]:
         raise ValueError("Another revision.")
@@ -384,7 +395,11 @@ def get_corrections(
             continue
         try:
             fields = {
-                f.field: restored(sources[key, f.field], f.text) for f in row.fields
+                f.field: restored(
+                    sources[key, f.field],
+                    _trim_display_padding(f.text) if trim_layout else f.text,
+                )
+                for f in row.fields
             }
         except ValueError:
             continue

@@ -172,6 +172,7 @@ def revise(
     *,
     only: frozenset[str] | None = None,
     replay_sc116: bool = False,
+    final_reading_version: int = 1,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     """Replay-safe. The driver owns authorization, time, reservation and settlement."""
     if (
@@ -233,7 +234,11 @@ def revise(
     packet = wire(instructions, encoded(scope), ReadingPatch, node.output_cap)
     answer = yield from _ask(node.ordinal, packet)
     corrected = get_corrections(
-        scope, base, anchors, ReadingPatch.model_validate_json(encoded(answer.value))
+        scope,
+        base,
+        anchors,
+        ReadingPatch.model_validate_json(encoded(answer.value)),
+        trim_layout=final_reading_version == 2,
     )
     proposed = {}
     if corrected:
@@ -273,6 +278,7 @@ def revise(
             },
             evidence,
             lang,
+            check_comparison=final_reading_version == 2,
         )
         for key, row in proposed.items()
     ]

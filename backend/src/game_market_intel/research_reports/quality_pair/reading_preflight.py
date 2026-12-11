@@ -107,6 +107,29 @@ def prepare(
     return prepared
 
 
-def annotate(row: Row, evidence: Row, lang: ReportLanguage) -> Row:
+def annotate(
+    row: Row, evidence: Row, lang: ReportLanguage, *, check_comparison: bool = False
+) -> Row:
     checks = script_checks(row, evidence, lang)
-    return {**row, "script_hints": checks} if checks else row
+    annotated = {**row, "script_hints": checks} if checks else row
+    if not check_comparison or row.get("section") != "competitor_comparison":
+        return annotated
+    refs = row["support"] + row["contrary"]
+    subjects: set[str] = set()
+    for ref in refs:
+        record = evidence[ref]
+        subject = record.get("subject_id")
+        if not (
+            isinstance(subject, str)
+            and ref == f"e-profile-{subject}-summary"
+            and record.get("evidence_id") == ref
+            and record.get("source_id") == f"s-profile-{subject}"
+            and record.get("original_fact_id") == "profile-summary"
+            and record.get("locator") == "/profile/summary"
+            and record.get("attribution") == "IGDB"
+        ):
+            return annotated
+        subjects.add(subject)
+    if len(subjects) < 2:
+        return annotated
+    return {**annotated, "comparison_basis": "game_descriptions"}

@@ -772,7 +772,13 @@ def review_after_content(
             if repair_finals:
                 final_instruction += " " + reading_preflight.CHECKS
                 possible = [
-                    reading_preflight.annotate(row, evidence, lang) for row in possible
+                    reading_preflight.annotate(
+                        row,
+                        evidence,
+                        lang,
+                        check_comparison=sample.final_reading_version == 2,
+                    )
+                    for row in possible
                 ]
             query = decision_input(
                 sample.title, first["edition_sha256"], possible, evidence
@@ -840,6 +846,7 @@ def review_after_content(
                 editions,
                 proof,
                 review_feedback_placement=sample.review_feedback_placement,
+                final_reading_version=sample.final_reading_version,
             )
     del editions["review_progress"]
     return editions, proof
@@ -860,6 +867,7 @@ def repair_language(
     replay_sc116: bool = False,
     review_feedback_placement: bool = False,
     proposals: Row | None = None,
+    final_reading_version: int = 1,
 ) -> Generator[Awaiting, Answer, None]:
     """Run at most one registered pair, after every original final has been recorded."""
     final = proof["final"][lang]
@@ -874,6 +882,7 @@ def repair_language(
         final,
         only=only,
         replay_sc116=replay_sc116,
+        final_reading_version=final_reading_version,
     )
     if not audit:
         return

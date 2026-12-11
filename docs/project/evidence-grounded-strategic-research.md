@@ -7532,7 +7532,50 @@ The isolated PostgreSQL 18 run exercised three Web/PDF pairs. Independent reads
 verified all three file receipts, preserved the original claims and fee ledgers,
 and found zero new dispatches or held risk. Another account, a different edition
 or ticket, a changed PDF and an expired grant were denied. A second opening
-was rejected. Hosted downloads and the six blinded comparisons remain open.
+was rejected. SC120 then delivered all three A Short Hike editions to C.
+Each downloaded PDF matched its language's Web edition and its registered
+digest and byte count. All body links reached the corresponding evidence
+on both surfaces. The delivery window closed with zero new paid calls.
+
+| A Short Hike | Five-stage paragraphs / links | Six-stage paragraphs / links | Reader result |
+| --- | ---: | ---: | --- |
+| English | 43 / 62 | 34 / 53 | Preferred the shorter report. It kept all seven individual Steam accounts and qualified the competitor comparisons. |
+| Simplified Chinese | 43 / 62 | 33 / 52 | Neither preferred. The dated GOG listing disappeared from the pricing section, and the competitor ranking exceeded the evidence. |
+| Traditional Chinese | 43 / 62 | 34 / 53 | Preferred the organization. The competitor ranking and conclusion about substitution still exceeded the evidence. |
+
+All seven player comments retained a body location and a link to their
+original evidence in each language. In Simplified Chinese, one appeared
+in weaknesses and player pain points and six in player feedback themes.
+In English and Traditional Chinese all seven appeared in player feedback
+themes. Each five-stage edition cited 47 distinct evidence items. Six
+stages cited 47 in English and Traditional Chinese and 46 in Simplified
+Chinese. The A/B observations were recorded before revealing the pair
+labels. The reviewer had already inspected these games and editions.
+
+The Simplified Chinese language final (230) returned the historical GOG
+listing for qualification. Revision 234 kept all five protected anchors
+but ended with one layout character. The translation validator rejected
+the field before independent review 235. Removing that character alone
+passed the original source and anchor checks. This replay establishes
+why the paragraph was absent. Its corrected wording still requires an
+independent decision before publication.
+
+Both Chinese language finals (230 and 231) accepted the competition
+conclusion. Four separate IGDB descriptions support comparisons of the
+games' features. They do not establish which game is closer overall or
+whether the games substitute for each other commercially. Both five-stage
+Chinese editions shared this problem. The separately reviewed Traditional
+Chinese correction in SC117 remains a distinct, accepted result.
+
+For new reviews, a corrected display field may discard outer spacing
+before the existing translation validation. The independent language
+review of a comparison supported solely by individual IGDB summaries
+assesses the ranking and commercial substitution separately. A finding
+of unsupported scope returns that passage for narrowing and independent
+review. Historical packets retain their original validation and decisions.
+These changes have isolated regression coverage. The hosted first results
+above and the production five-stage default remain the basis for comparison.
+Cities had no dispatch in the closed batch.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
