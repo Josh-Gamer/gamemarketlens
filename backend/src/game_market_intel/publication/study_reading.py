@@ -343,6 +343,21 @@ def as_publication(
                         references=p.opposing,
                     )
                 )
+        if (
+            section.key == "executive_summary"
+            and not blocks
+            and any(other.paragraphs for other in reading.sections)
+        ):
+            sections.append(
+                PublicationSection(
+                    key=section.key,
+                    title=words(language, "Reading guide", "阅读指引", "閱讀指引"),
+                    blocks=(),
+                    status="chapter_guide",
+                    limitation=None,
+                )
+            )
+            continue
         sections.append(
             PublicationSection(
                 key=section.key,

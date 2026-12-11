@@ -800,6 +800,12 @@ class _Layout:
             "Read the complete Executive summary in chapter 01 for "
             "findings with their full qualifications."
         )
+        if self.p.sections[0].status == "chapter_guide":
+            fallback = {
+                "en": "Open the reading guide to find the analysis and its sources.",
+                "zh-CN": "打开阅读指引，按主题查看分析和出处。",
+                "zh-TW": "開啟閱讀指引，依主題查看分析和出處。",
+            }[self.p.report_language or "en"]
         fallback_height = len(_lines(fallback, WIDTH, 10)) * 14.6 + 8
         remaining = self.y - scope_top - 12 - metric_height
         compact_metrics = bool(brief_metrics) and remaining < fallback_height
@@ -893,7 +899,13 @@ class _Layout:
                 )
             status_y = top - 22 - len(rows) * 14
             self.line(
-                self.copy(
+                {
+                    "en": "Browse by topic",
+                    "zh-CN": "按主题阅读",
+                    "zh-TW": "依主題閱讀",
+                }[self.p.report_language or "en"]
+                if section.status == "chapter_guide"
+                else self.copy(
                     "Supplier estimates and coverage"
                     if section.key == COMMERCIAL_CHAPTER
                     else "Geography and language coverage"
@@ -1046,6 +1058,20 @@ class _Layout:
             ):
                 self.ensure(TOP - BOTTOM)
             self.heading(section.title, key=section.key, number=f"{i:02d}")
+            if (
+                section.key == "executive_summary"
+                and section.status == "chapter_guide"
+                and not section.blocks
+            ):
+                for chapter_number, item in enumerate(self.p.sections, 1):
+                    if item.blocks:
+                        self.paragraph(
+                            f"{chapter_number:02d}  {item.title}",
+                            color=self.accent,
+                            destination=item.key,
+                            after=6,
+                        )
+                continue
             strategy_section(self, section.key)
             commercial_section(self, section.key)
             audience_section(self, section.key)

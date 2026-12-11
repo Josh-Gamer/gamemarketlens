@@ -42,6 +42,7 @@ class Original:
             (),
             self.analysis_seal or self.first,
             count,
+            repair_language_finals=False,
         )
 
 

@@ -4,6 +4,15 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+**December 11, 05:56 UTC.** After [CI1143](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48720729084),
+the original Render service resumed on `13d2d069` with SC115 (`r6be0146`)
+and returned HTTP 204. Independent readback confirmed queue revision 206
+with admission and claiming enabled, 20 unfinished requests, six running
+tasks, a 30-minute queue wait and three model permits. The
+[held-out comparison](evidence-grounded-strategic-research.md#held-out-first-editions)
+closed after 14 settlements. The production default remains five stages
+on the Python worker.
+
 **December 10, 17:23 UTC.** After [CI1137](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48596370990),
 the original Render service resumed on `a9ca0705` with SC113 (`r6qf0144`)
 and returned HTTP 204. Independent reads matched all 128 protected tables.

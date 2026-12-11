@@ -7,11 +7,13 @@ from ..joint_report import JointReportExport
 from ..report_language import ReportLanguage
 from . import (
     cohort_estimates,
+    final_repair,
     finding_revision,
     language_final,
     localized_quote_review,
     passage_vote,
     quote_comparison_v1,
+    reading_preflight,
     saved_game_credit,
 )
 from .cohort_manifest import OPENTTD, VALLEY, Sample
@@ -21,6 +23,7 @@ from .corrected_game_trial import LOW_SPEC
 from .edition_review import decision_input, final_locations, review_packet
 from .editions import LOCALE, finding_readings, localized_fact_fields
 from .followup_review import partition_checked_votes
+from .graph import Node
 from .openttd_trial import FactorioRevisions
 from .saved_estimate import FINDING
 from .saved_trial import _ask, _edited_readings
@@ -711,10 +714,20 @@ def review_after_content(
             else:
                 excluded[key] = vote["explanation"]
 
+    repair_finals = (
+        sample.repair_language_finals and not replay_sc97 and not corrected_only
+    )
+    final_readings: Row = {}
     for idx, lang in enumerate(LOCALE, sample.start + 3):
         localized = {k: {**u, "draft": readings[k][lang]} for k, u in units.items()}
         for key, label in credits[lang].items():
             localized[key]["reader_visible_source_credit"] = label
+        if repair_finals:
+            localized = {
+                key: reading_preflight.prepare(original, row, evidence, lang)
+                for key, row in localized.items()
+            }
+            final_readings[lang] = localized
         omissions = {
             **excluded,
             **language_exclusions[lang],
@@ -753,6 +766,11 @@ def review_after_content(
                     row.get("reader_visible_source_credit"),
                 )
             }
+            if repair_finals:
+                final_instruction += " " + reading_preflight.CHECKS
+                possible = [
+                    reading_preflight.annotate(row, evidence, lang) for row in possible
+                ]
             query = decision_input(
                 sample.title, first["edition_sha256"], possible, evidence
             )
@@ -795,5 +813,56 @@ def review_after_content(
             "locations": locations,
         }
         editions["candidate"][lang] = result["published"]
+    if repair_finals:
+        for offset, lang in enumerate(LOCALE):
+            yield from repair_language(
+                sample.title,
+                original,
+                lang,
+                sample.nodes[6 + offset * 2],
+                units,
+                final_readings[lang],
+                evidence,
+                editions,
+                proof,
+            )
     del editions["review_progress"]
     return editions, proof
+
+
+def repair_language(
+    title: str,
+    original: JointReportExport,
+    lang: ReportLanguage,
+    node: Node,
+    units: Row,
+    rows: Row,
+    evidence: Row,
+    editions: Row,
+    proof: Row,
+    *,
+    only: frozenset[str] | None = None,
+) -> Generator[Awaiting, Answer, None]:
+    """Run at most one registered pair, after every original final has been recorded."""
+    final = proof["final"][lang]
+    work, audit = yield from final_repair.revise(
+        original, title, lang, node, units, rows, evidence, final, only=only
+    )
+    if not audit:
+        return
+    checked: Row = {}
+    invalid: Row = {}
+    if work:
+        checked, invalid = yield from independent(
+            node.ordinal + 1,
+            work["query"],
+            final_repair.REVIEW + " " + SYNTHESIS_REVIEW,
+            compact=True,
+            compare_quote_text=True,
+        )
+    published, updated = final_repair.merge(
+        units, rows, final, work.get("proposed", {}), checked, invalid, audit
+    )
+    editions.setdefault("first_candidate", {})[lang] = editions["candidate"][lang]
+    editions["candidate"][lang] = published
+    proof["final"][lang] = updated

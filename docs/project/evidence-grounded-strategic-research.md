@@ -7276,15 +7276,68 @@ first title's last review. It now requires all six prior PDF delivery
 receipts. The isolated migration preserved 26 settlements and six PDF
 claims. The accounting replay settled 12 synthetic calls, skipped two and
 checked 12 Web and 12 PDF receipts, with no duplicate charge or residual
-hold. Hosted comparison remains pending.
+hold.
 
-For each language, judge the two first editions blind using identical inputs,
-then check the cited wording, attribution, numbers and qualifications on the
-Web and in the downloaded PDF. Record the workflow identities after the blind
-judgment, together with cost, elapsed time and any subsequent repairs. A
-repeated language regression requires a targeted correction and another
-check against the same inputs. The five-stage default continues during
-this work.
+C completed the first comparison on December 11. All 14 receipts
+(195–208) settled once. The independent account and site reads found
+no activity from these reservations after closure. Cumulative reservations
+were USD 3.377528, actual model charges USD 0.069644575. No new collection
+or report generation was part of this comparison.
+
+| Title | English | Simplified Chinese | Traditional Chinese |
+| --- | --- | --- | --- |
+| A Short Hike | Six preferred, 43 to 34 paragraphs | Six preferred, 43 to 34 | Five preferred, 43 to 26 |
+| Cities: Skylines II | Six preferred, 43 to 33 | Six preferred, 43 to 33 | Five preferred, 43 to 32 |
+
+The six judgments were recorded with shuffled labels before revealing the
+mapping. A single editorial reviewer saw some delivery metadata during
+the first English check, so this was not a fully blinded panel. All 12 Web
+views matched the version and wording of their downloaded PDF. Across the
+views 497 distinct citation targets were opened. The PDF check resolved
+620 body links programmatically to the corresponding facts, source URLs
+and text fingerprints. Visual sampling covered three body pages per file.
+In both games English and Simplified preserved a destination for all eight
+duplicate groups. Traditional preserved seven of eight. Fewer paragraphs
+alone did not establish better coverage.
+
+- A Short Hike reused nine prior receipts. Six additional operations cost
+  USD 0.032849050 and totaled 253.822 seconds from dispatch to settlement.
+  This measures the incremental trial on already reviewed material. The
+  stored Traditional edition repeated seven Simplified Steam reviews at
+  eight positions. All were present, so the coverage check passed. Content
+  review 195 accepted them. Final 200 returned the eight for script and
+  the comparison for an unsupported similarity ranking. The comparison
+  can describe how each game's activities differ. The supplied descriptions
+  do not measure their relative similarity.
+- Cities reused six prior operations. The shared strategy draft cost
+  USD 0.004444175 and took 162.968 seconds. The five-stage review cost
+  USD 0.003029800 in 31.116 seconds. Six-stage work cost USD 0.029321550
+  in 370.734 seconds, an increase of USD 0.026291750 and 339.618 seconds.
+  These sums include settlement polling, not end-user elapsed time. Review
+  203 accepted five affected positions. Final 206 returned an intensifier
+  that turned one player's enthusiasm into apparent consensus. Final 207
+  returned a dated price finding missing the IsThereAnyDeal credit. Final
+  208 returned two copies of stronger-than-source IGDB wording and a
+  comparison that confused a lack of matched measurements with a lack of
+  first-game comparisons. Two players did compare the games.
+
+In both cases the shared revision had already run. There was no route to
+correct a later language return. New comparisons can request one localized
+patch and one independent check per affected language. Reviews see script
+hints, not automated script conversions. Names and verbatim sources remain
+intact. A historical price credit requires a single verified source. Identical
+returned copies share a proposed edit but receive separate placement votes.
+A failed recheck stays excluded. Deduplication runs again over accepted
+paragraphs with their original references. A study PDF with no separate
+summary links to the chapters that contain text.
+
+An offline replay used the existing Web/PDF passages, source fingerprints
+and bound dispositions. Twelve editorial proposals covered 14 positions
+across four title and language pairs. Recheck answers were simulated. The replay
+used baseline finding wording where the first rejected wording was absent
+from the published text. It does not replace exact receipt replay, paid
+independent checks or delivery of revised editions. The first results stay
+frozen. Production continues to use five stages.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

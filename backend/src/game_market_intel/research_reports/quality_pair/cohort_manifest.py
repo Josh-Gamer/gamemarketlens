@@ -26,11 +26,12 @@ class Sample:
     review_localized_findings: bool = True
     preserve_synthesis: bool = True
     compare_quote_text: bool = True
+    repair_language_finals: bool = True
 
     @property
     def nodes(self) -> tuple[Node, ...]:
         n = self.start
-        return (
+        first = (
             Node(n, "candidate", "content_review", None, None, None),
             Node(n + 1, "candidate", "content_revision", None, n, "revise"),
             Node(n + 2, "candidate", "content_review", None, n + 1, "patched"),
@@ -38,6 +39,30 @@ class Sample:
                 Node(n + i, "candidate", "final_review", lang, None, None)
                 for i, lang in enumerate(LANGUAGES, 3)
             ),
+        )
+        if not self.repair_language_finals:
+            return first
+        return first + tuple(
+            node
+            for i, lang in enumerate(LANGUAGES)
+            for node in (
+                Node(
+                    n + 6 + i * 2,
+                    "candidate",
+                    "language_revision",
+                    lang,
+                    n + 3 + i,
+                    "revise",
+                ),
+                Node(
+                    n + 7 + i * 2,
+                    "candidate",
+                    "final_review",
+                    lang,
+                    n + 6 + i * 2,
+                    "patched",
+                ),
+            )
         )
 
 
@@ -50,6 +75,7 @@ OPENTTD = Sample(
     openttd_manifest.NODES[:4],
     "9c0a40d238bee4ea3745b6d1c25c7825f5710f9ff64426aaca833789d3e3ef89",
     28,
+    repair_language_finals=False,
     bind_duplicate_readings=False,
     review_localized_quotes=False,
     review_feedback_placement=False,
@@ -67,6 +93,7 @@ FACTORIO = Sample(
     factorio_manifest.NODES[:5],
     "073c26e0ce164e0005cef7f7774ef156f7c61c28d3c72d31ddfade6819a87c3a",
     40,
+    repair_language_finals=False,
     bind_duplicate_readings=False,
     review_localized_quotes=False,
     review_feedback_placement=False,
@@ -84,6 +111,7 @@ VALLEY = Sample(
     saved_manifest.NODES[:2],
     "877996208c825059e81ab8f1d79bf3d19fcd47cf7c2050ccda126bcaee33b4bb",
     29,
+    repair_language_finals=False,
     bind_duplicate_readings=False,
     review_localized_quotes=False,
     review_feedback_placement=False,

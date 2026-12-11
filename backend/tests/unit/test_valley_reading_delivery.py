@@ -152,6 +152,7 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
     assert row.supporting == (fact.key,)
     assert fact.text == result.evidence[fact.key]["statement"]
     publication = as_publication(result.canonical, original, reading, NOW)
+    assert publication.sections[0].status == "chapter_guide"
     if linked_appendix:
         publication = type(publication).model_validate(
             publication.model_dump()
@@ -165,6 +166,8 @@ def test_web_paragraph_credit_details_and_original_resolve_in_download(
     artifact.write_bytes(render_pdf(publication, AssetBundle()))
     doc = PdfReader(artifact)
     text = ["".join(p.extract_text().split()) for p in doc.pages]
+    title = "".join(publication.sections[0].title.split())
+    assert any(title in page for page in text)
     body = next(i for i, page in enumerate(text) if "".join(row.text.split()) in page)
     assert "".join(row.credit.split()) in text[body]
     assert "".join(row.details[0].text.split()) in text[body]
