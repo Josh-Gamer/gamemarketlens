@@ -20,6 +20,7 @@ from game_market_intel.research_reports.quality_pair import (
     after_final_manifest,
     blind_manifest,
     edition_scope_manifest,
+    hike_reading_repair,
     prepublication_manifest,
     remaining_editions,
 )
@@ -76,7 +77,11 @@ def rebuild_pair(
     sample: blind_manifest.Original | Sample
     current = edition_scope_manifest.FINALS.get(ordinal)
     repair = current or after_final_manifest.FINALS.get(ordinal)
-    if repair:
+    amendment = ordinal in hike_reading_repair.READINGS
+    if amendment:
+        sample = blind_manifest.HIKE
+        study_root = hike_reading_repair.ROOT
+    elif repair:
         sample = repair.sample
         study_root = (
             edition_scope_manifest.ROOT if current else after_final_manifest.ROOT
@@ -91,13 +96,19 @@ def rebuild_pair(
         batch = remaining_editions if ordinal in remaining_editions.FINALS else manifest
         sample = batch.FINALS[ordinal]
         study_root = batch.ROOT
-    language = study.node_for(ordinal).language
+    language = (
+        hike_reading_repair.READINGS[ordinal]
+        if amendment
+        else study.node_for(ordinal).language
+    )
     if (
         language not in ("en", "zh-CN", "zh-TW")
         or sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
     ):
         raise ValueError("Different registered reading.")
     last = repair.nodes[-1] if repair else sample.nodes[-1]
+    if amendment:
+        last = hike_reading_repair.NODES[-1]
     before_delivery = prepublication_manifest.FINALS.get(ordinal)
     if before_delivery is not None:
         last = study.node_for(

@@ -23,6 +23,7 @@ from game_market_intel.research_reports.quality_pair import (
     edition_scope_manifest,
     factorio_manifest,
     first_edition_manifest,
+    hike_reading_repair,
     hollow_final_manifest,
     hollow_knight_manifest,
     hollow_repair_manifest,
@@ -104,6 +105,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *after_final_manifest.NODES,
         *edition_scope_manifest.NODES,
         *prepublication_manifest.NODES,
+        *hike_reading_repair.NODES,
     )
     followup = True
 
@@ -170,6 +172,12 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
+        if ordinal in (*hike_reading_repair.ORDINALS, hike_reading_repair.PREVIEW):
+            from . import hike_reading_study
+
+            return hike_reading_study.resume(
+                self, owner, deadline, lookup, authorize, editions, ordinal
+            )
         if (
             ordinal in prepublication_manifest.BY_ORDINAL
             or ordinal in prepublication_manifest.PREVIEWS
@@ -718,6 +726,10 @@ class PairedFollowupStudy(PairedReportStudy):
                 preview=preview,
             )
         previews = {
+            hike_reading_repair.PREVIEW: (
+                hike_reading_repair.NODES[0],
+                hike_reading_repair.ROOT,
+            ),
             **{
                 i: (
                     self.node_for(prepublication_manifest.FIRST_LANGUAGE[s]),
@@ -781,7 +793,10 @@ class PairedFollowupStudy(PairedReportStudy):
                     }
                 finally:
                     flow.close()
-        if ordinal in prepublication_manifest.BY_ORDINAL:
+        if (
+            ordinal in prepublication_manifest.BY_ORDINAL
+            or ordinal in hike_reading_repair.ORDINALS
+        ):
             result = self._run(
                 owner, ordinal, ticket, authorize, cohort_study.ValleyWork()
             )

@@ -174,14 +174,18 @@ function firstDeliveryOutcome(value: Record<string, unknown>, ordinal: number) {
   return [3, 5, 7].some(i => start + i > ordinal && value.next_ordinal === start + i);
 }
 
-function repairOutcome(value: Record<string, unknown>, ordinal: number) {
-  const scoped = ordinal >= 223;
-  const first = scoped ? 223 : 211;
-  const preview = scoped ? 227 : 219;
-  const operations = scoped ? editionScopeOperations : repairOperations;
+const repairGrants = {
+  afterFinal: { first: 211, preview: 219, operations: repairOperations,
+    root: "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc", reviewRequired: false },
+  editionScope: { first: 223, preview: 227, operations: editionScopeOperations,
+    root: "810915d4b8d639e51fa65efa5e2622b877d11642a041097d6126bedf38903be5", reviewRequired: false },
+  savedReading: { first: 249, preview: 251, operations: ["aa56134a-dedd-59b7-9a99-1dc9cb8867cd", "ac42a116-e041-5c84-a19e-f7cf4ad2f55a"],
+    root: "46fe5a4bdf57f55ea8dff8e6ca049a667453070750995e08a9992d185e33cf3d", reviewRequired: true },
+} as const;
+
+function repairOutcome(value: Record<string, unknown>, ordinal: number, grant: typeof repairGrants[keyof typeof repairGrants]) {
+  const { first, preview, operations, root } = grant;
   if (ordinal >= preview) {
-    const root = scoped ? "810915d4b8d639e51fa65efa5e2622b877d11642a041097d6126bedf38903be5" :
-      "95ae5a2cac360100caea9c2a92184cad68f7a8c683afcb6edb930d4f3ad060bc";
     return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
       value.state === "prepared" && value.operation === operations[(ordinal - preview) * 2] &&
       hash(value.request_sha256) && value.parent_sha256 === root;
@@ -195,7 +199,7 @@ function repairOutcome(value: Record<string, unknown>, ordinal: number) {
     typeof actual === "number" && Number.isSafeInteger(actual) && actual >= 0 &&
     actual <= (revision ? 255_076_000 : 242_788_000) &&
     ((value.verdict === "invalid" && value.next_ordinal === null) ||
-      (value.verdict === "usable" && (value.next_ordinal === null ||
+      (value.verdict === "usable" && ((value.next_ordinal === null && (!revision || !grant.reviewRequired)) ||
         (revision && value.next_ordinal === ordinal + 1))));
 }
 
@@ -257,11 +261,14 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 249 && ordinal <= 251) {
+    return repairOutcome(value, ordinal, repairGrants.savedReading);
+  }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 229 && ordinal <= 248) {
     return firstDeliveryOutcome(value, ordinal);
   }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 211 && ordinal <= 228) {
-    return repairOutcome(value, ordinal);
+    return repairOutcome(value, ordinal, ordinal >= 223 ? repairGrants.editionScope : repairGrants.afterFinal);
   }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 195 && ordinal <= 210) {
     return blindOutcome(value, ordinal);

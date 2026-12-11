@@ -3,6 +3,27 @@ import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 
 const h = "a".repeat(64);
 
+describe("saved Chinese reading correction", () => {
+  const first = "aa56134a-dedd-59b7-9a99-1dc9cb8867cd", last = "ac42a116-e041-5c84-a19e-f7cf4ad2f55a";
+  const settled = { state: "settled", ordinal: 249, operation: first, verdict: "usable",
+    request_sha256: "a".repeat(64), response_sha256: "b".repeat(64), parsed_sha256: "c".repeat(64),
+    actual_nano_usd: 255_076_000, next_ordinal: 250 };
+  it("keeps the price review due even if the comparison revision withdraws", () => {
+    expect(followupOutcome(settled)).toBe(true);
+    expect(followupOutcome({ ...settled, next_ordinal: null })).toBe(false);
+    expect(followupOutcome({ ...settled, actual_nano_usd: 255_076_001 })).toBe(false);
+    const completed = { ...settled, ordinal: 250, operation: last, actual_nano_usd: 242_788_000, next_ordinal: null };
+    expect(followupOutcome(completed)).toBe(true);
+    expect(followupOutcome({ ...completed, actual_nano_usd: 242_788_001 })).toBe(false);
+  });
+  it("recognizes the preview only with its fixed operation and scope", () => {
+    const quoted = { state: "prepared", ordinal: 251, operation: first, request_sha256: "d".repeat(64), parent_sha256: "46fe5a4bdf57f55ea8dff8e6ca049a667453070750995e08a9992d185e33cf3d" };
+    expect(followupOutcome(quoted)).toBe(true);
+    expect(followupOutcome({ ...quoted, operation: last })).toBe(false);
+    expect(followupOutcome({ ...quoted, parent_sha256: "0".repeat(64) })).toBe(false);
+  });
+});
+
 describe("bounded reviews before first delivery", () => {
   const vote = { state: "settled", ordinal: 231, operation: "8c4057be-f717-59d8-bc86-3f8e468b73f3",
     parsed_sha256: "a".repeat(64), response_sha256: "b".repeat(64),

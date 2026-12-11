@@ -5,10 +5,12 @@ import hashlib
 import json
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from io import BytesIO
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 from uuid import UUID
 
 import pytest
@@ -18,6 +20,7 @@ from starlette.requests import Request
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api import bff_quality_study as route
+from game_market_intel.api import bff_scoped_reading as scoped
 from game_market_intel.api import bff_study_reading as delivery
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
@@ -28,6 +31,7 @@ from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.publication.study_reading import as_publication, project_reading
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair import (
+    hike_reading_repair,
     passage_vote,
     saved_manifest,
     valley_review_manifest,
@@ -37,6 +41,7 @@ from game_market_intel.research_reports.quality_pair.content import (
 )
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.services.cohort_study import ValleyReadings
+from game_market_intel.services.scoped_reading_cache import ComparisonCache
 from tools.verification.publication_fixtures import NOW, canonical
 
 
@@ -346,6 +351,118 @@ class FakeStudy:
         if self.deny_release:
             raise SessionAuthorizationRequired()
         return self.deadline
+
+
+@pytest.mark.parametrize(("ordinal", "language"), [(249, "zh-TW"), (250, "zh-CN")])
+def test_chinese_amendment_returns_the_language_and_evidence_shown_on_the_web(
+    ordinal: int,
+    language: ReportLanguage,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original, source = material()
+    original = original.model_copy(
+        update={
+            "report": original.report.model_copy(
+                update={"report_id": hike_reading_repair.HIKE.report}
+            )
+        }
+    )
+    raw = original.model_dump_json().encode()
+
+    def project(arm: Any) -> Any:
+        return project_reading(
+            original,
+            hashlib.sha256(raw).hexdigest(),
+            arm,
+            language,
+            source.editions,
+            source.proof,
+            source.units,
+            source.evidence,
+            study_root=hike_reading_repair.ROOT,
+        )
+
+    end = datetime.now(UTC) + timedelta(minutes=5)
+    baseline, candidate = project("baseline"), project("candidate")
+    app = MagicMock()
+    app.node_for.return_value = next(
+        n for n in hike_reading_repair.NODES if n.ordinal == ordinal
+    )
+    app.comparison_cache = ComparisonCache()
+    app.comparison_cache.pairs[ordinal] = (raw, baseline, candidate, end)
+    ledger = app.factory.return_value.__enter__.return_value.paired_followup
+    permit = ledger.scoped_reading_permit
+    permit.return_value = SimpleNamespace(allowed=True, deadline=end)
+    engine = PdfEngine()
+    monkeypatch.setattr(
+        engine, "render", lambda pub, *_args, **_kwargs: render_pdf(pub, AssetBundle())
+    )
+    runtime = cast(Any, SimpleNamespace(pdf=engine))
+
+    def deliver(pdf: bool, digest: str | None, lang: str = language) -> Any:
+        return scoped.deliver(
+            runtime,
+            app,
+            UUID(int=1),
+            UUID(int=2),
+            UUID(int=3),
+            ordinal,
+            "candidate",
+            lang,
+            pdf,
+            digest,
+            lambda: None,
+            end,
+        )
+
+    other = "zh-TW" if language == "zh-CN" else "zh-CN"
+    with pytest.raises(ValueError, match="registered language"):
+        deliver(False, None, other)
+    permit.assert_not_called()
+    web = deliver(False, None)
+    shown = json.loads(web.body)["data"]
+    version = web.headers["X-GML-Reviewed-Edition"]
+    assert shown["language"] == language and version == shown["edition_sha256"]
+    assert deliver(True, "0" * 64).status_code == 409
+    pdf = deliver(True, version)
+    assert pdf.status_code == 200 and pdf.headers["X-GML-Reviewed-Edition"] == version
+    assert hashlib.sha256(pdf.body).hexdigest() == pdf.headers["X-GML-PDF-SHA256"]
+    doc = PdfReader(BytesIO(pdf.body))
+    (paragraph,) = [p for chapter in shown["sections"] for p in chapter["paragraphs"]]
+    (evidence,) = shown["evidence"]
+    assert paragraph["supporting"] == [evidence["key"]]
+    contents = ["".join(page.extract_text().split()) for page in doc.pages]
+    body = next(
+        i
+        for i, page in enumerate(contents)
+        if "".join(paragraph["text"].split()) in page
+    )
+    appendix = next(
+        i
+        for i, page in enumerate(contents)
+        if "".join(evidence["text"].split()) in page
+    )
+    assert body != appendix
+    assert any(
+        link.get_object().get("/Dest", [None])[0]
+        == doc.pages[appendix].indirect_reference
+        for link in doc.pages[body].get("/Annots", [])
+    )
+    assert any(
+        link.get_object().get("/A", {}).get("/URI") == evidence["source_url"]
+        for link in doc.pages[appendix].get("/Annots", [])
+    )
+    assert [
+        (c.args[2], c.args[3]) for c in permit.call_args_list if c.args[2] != "check"
+    ] == [("web", version), ("pdf", version), ("finish", version)]
+    app.comparison_cache.pairs[ordinal] = (
+        raw,
+        baseline,
+        candidate.model_copy(update={"language": other}),
+        end,
+    )
+    with pytest.raises(ValueError, match="permitted edition"):
+        deliver(False, None)
 
 
 def test_protected_download_binds_displayed_version_and_rechecks_release(

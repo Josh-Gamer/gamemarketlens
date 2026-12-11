@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v120-closed-edition-reading":
+    if profile == "gml-security-v121-saved-reading-amendment":
+        from game_market_intel.storage.postgresql import saved_reading_amendment_catalog
+
+        saved_reading_amendment_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v120-closed-edition-reading":
         from game_market_intel.storage.postgresql import closed_edition_reading_catalog
 
         closed_edition_reading_catalog.admit_catalog(connection)

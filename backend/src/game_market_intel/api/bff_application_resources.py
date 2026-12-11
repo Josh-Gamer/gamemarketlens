@@ -1072,6 +1072,7 @@ class BffApplicationResources:
                     after_final="after_final" in capabilities,
                     edition_scope="edition_scope" in capabilities,
                     prepublication="prepublication" in capabilities,
+                    saved_reading_amendment="saved_reading_amendment" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

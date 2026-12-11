@@ -60,6 +60,7 @@ def deliver(
         blind_manifest,
         edition_scope_manifest,
         first_edition_manifest,
+        hike_reading_repair,
         prepublication_manifest,
         remaining_editions,
         remaining_passages,
@@ -76,6 +77,7 @@ def deliver(
         or ordinal in after_final_manifest.FINALS
         or ordinal in edition_scope_manifest.FINALS
         or ordinal in prepublication_manifest.FINALS
+        or ordinal in hike_reading_repair.READINGS
     )
     fresh = (
         ordinal in first_edition_manifest.FINALS
@@ -96,8 +98,13 @@ def deliver(
             or scope.BY_ORDINAL[ordinal]
         )
         node = final.node
+    registered_language = (
+        farm.READINGS[ordinal]
+        if repaired
+        else hike_reading_repair.READINGS.get(ordinal, node.language)
+    )
     if (
-        (farm.READINGS[ordinal] if repaired else node.language) != language
+        registered_language != language
         or (
             repaired
             or narrowed
@@ -174,6 +181,13 @@ def deliver(
 
     raw, baseline, candidate, keep_until = study.comparison_cache.pair(ordinal, load)
     reading = baseline if arm == "baseline" else candidate
+    if reading.language != language or reading.arm != arm:
+        raise ValueError("Cached reading differs from the permitted edition.")
+    if (
+        ordinal in hike_reading_repair.READINGS
+        and reading.report_id != hike_reading_repair.HIKE.report
+    ):
+        raise ValueError("Cached reading belongs to another original.")
 
     def release() -> datetime:
         end = min(permit(), keep_until)

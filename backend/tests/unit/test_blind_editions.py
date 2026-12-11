@@ -75,7 +75,7 @@ def test_frozen_trial_and_limits() -> None:
         with pytest.raises(ValueError):
             s.sample(s.claims + 17)
     with pytest.raises(ValidationError):
-        StudyCommand.model_validate(dict(ordinal="249", experiment="followup"))
+        StudyCommand.model_validate(dict(ordinal="252", experiment="followup"))
 
 
 @pytest.mark.parametrize("ordinal", range(195, 211))

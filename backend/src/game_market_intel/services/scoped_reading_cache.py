@@ -24,6 +24,7 @@ class ComparisonCache:
             blind_manifest,
             edition_scope_manifest,
             first_edition_manifest,
+            hike_reading_repair,
             prepublication_manifest,
             remaining_editions,
             remaining_passages,
@@ -41,6 +42,7 @@ class ComparisonCache:
                 *after_final_manifest.FINALS,
                 *edition_scope_manifest.FINALS,
                 *prepublication_manifest.FINALS,
+                *hike_reading_repair.READINGS,
                 *blind_manifest.FINALS,
                 *first_edition_manifest.FINALS,
                 *remaining_editions.FINALS,
@@ -58,6 +60,7 @@ class ComparisonCache:
                 or n in after_final_manifest.FINALS
                 or n in edition_scope_manifest.FINALS
                 or n in prepublication_manifest.FINALS
+                or n in hike_reading_repair.READINGS
                 or n in remaining_editions.FINALS
                 or n in remaining_passages.FINALS
                 or n in attribution_finals.FINALS

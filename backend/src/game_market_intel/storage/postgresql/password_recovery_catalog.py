@@ -215,6 +215,7 @@ def password_catalog_snapshot(
         "gml-security-v118-first-delivery",
         "gml-security-v119-reading-history",
         "gml-security-v120-closed-edition-reading",
+        "gml-security-v121-saved-reading-amendment",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -569,7 +570,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v120-closed-edition-reading":
+    if revision == "gml-security-v121-saved-reading-amendment":
+        from game_market_intel.storage.postgresql import saved_reading_amendment_catalog
+
+        saved_reading_amendment_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v120-closed-edition-reading":
         from game_market_intel.storage.postgresql import closed_edition_reading_catalog
 
         closed_edition_reading_catalog.admit_catalog(connection)

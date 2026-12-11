@@ -7577,6 +7577,24 @@ These changes have isolated regression coverage. The hosted first results
 above and the production five-stage default remain the basis for comparison.
 Cities had no dispatch in the closed batch.
 
+#### Correcting the saved Chinese readings
+
+The Simplified Chinese follow-up binds the same original and evidence to two
+operations for C. It recovers the settled GOG wording from revision 234.
+Only the competition paragraph goes to revision. The independent final reviews
+the recovered price and any revised competition paragraph. A return excludes
+the affected paragraph and preserves the earlier decision for audit. Traditional
+Chinese reuses the exact comparison accepted in 224 when its four source
+records, publication permissions and wording still match.
+
+The operator opens one three-hour window and binds the first request digest
+once. Preview alone reserves no money. The two maximum reservations are
+USD 0.255076 and USD 0.242788. Each Chinese reading has one Web and one
+matching PDF delivery within the same window. The English reading and all
+historical charges remain available. Local tests cover a restarted revision,
+changed evidence or receipt, and body-to-source links in both Chinese PDFs.
+Hosted settlement and both amended downloads require their own readbacks.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

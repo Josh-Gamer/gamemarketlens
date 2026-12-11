@@ -422,6 +422,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v118-first-delivery",
                     "gml-security-v119-reading-history",
                     "gml-security-v120-closed-edition-reading",
+                    "gml-security-v121-saved-reading-amendment",
                 }
             ):
                 raise PersistenceValidationError()
@@ -612,6 +613,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v118-first-delivery",
             "gml-security-v119-reading-history",
             "gml-security-v120-closed-edition-reading",
+            "gml-security-v121-saved-reading-amendment",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -848,6 +850,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v118-first-delivery",
                         "gml-security-v119-reading-history",
                         "gml-security-v120-closed-edition-reading",
+                        "gml-security-v121-saved-reading-amendment",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1178,6 +1181,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v118-first-delivery",
                     "gml-security-v119-reading-history",
                     "gml-security-v120-closed-edition-reading",
+                    "gml-security-v121-saved-reading-amendment",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1379,6 +1383,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v118-first-delivery",
             "gml-security-v119-reading-history",
             "gml-security-v120-closed-edition-reading",
+            "gml-security-v121-saved-reading-amendment",
         }:
             return None
         return self._product_change(
