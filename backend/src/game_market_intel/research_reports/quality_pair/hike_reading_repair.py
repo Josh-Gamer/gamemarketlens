@@ -95,6 +95,8 @@ def traditional(
     donor: Row,
     prior: Row,
     donor_evidence: Row,
+    *,
+    reviewed_proposals: Row | None = None,
 ) -> tuple[Row, Row]:
     current = _base(final, published, evidence, 231)
     text, vote = reading_amendment.accepted_reading(
@@ -104,6 +106,7 @@ def traditional(
         prior,
         evidence,
         donor_evidence,
+        reviewed_proposals=reviewed_proposals,
         expected_wording=WORDINGS[224],
         expected_evidence=EVIDENCE,
     )

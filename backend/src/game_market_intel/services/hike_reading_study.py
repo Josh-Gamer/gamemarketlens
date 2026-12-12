@@ -155,6 +155,8 @@ def resume(
     proof, price = _restore_closed(
         study, owner, deadline, lookup, guard, work, 247, base_history
     )
+    reviewed_proposals: ReportData = {}
+    donor.material["recover_edition_proposals"] = reviewed_proposals
     previous, _ = _restore_closed(
         study, owner, deadline, lookup, guard, donor, 227, donor_history
     )
@@ -181,6 +183,7 @@ def resume(
         prior_candidate["zh-TW"],
         previous["final"]["zh-TW"],
         donor.material["evidence"],
+        reviewed_proposals=reviewed_proposals,
     )
     units, localized, evidence = observed["zh-CN"]
     candidate["zh-CN"], proof["final"]["zh-CN"] = yield from repair.simplified(

@@ -136,6 +136,7 @@ def accepted_reading(
     *,
     expected_wording: str,
     expected_evidence: str,
+    reviewed_proposals: Row | None = None,
 ) -> tuple[Row, Row]:
     """Reuse the exact accepted wording with its verified evidence."""
     refs = source["support"] + source["contrary"]
@@ -143,6 +144,18 @@ def accepted_reading(
         raise ValueError("Missing or repeated source for a prior reading.")
     records = {ref: current_evidence[ref] for ref in refs}
     vote = donor_final["decisions"][key]
+    if "reviewed_sha256" in donor_final:
+        digest = passage_vote.duplicate_reading_digest(proposal)
+        wording_bound = donor_final["reviewed_sha256"].get(key) == digest
+    else:
+        # Older reviews bind the proposal through the replayed independent request.
+        audit = donor_final.get("repair", {})
+        wording_bound = (
+            reviewed_proposals is not None
+            and reviewed_proposals.get(key) == proposal
+            and key in audit.get("accepted", ())
+            and vote == audit.get("decisions", {}).get(key)
+        )
     if (
         source["unit_id"] != key
         or proposal["unit_id"] != key
@@ -151,8 +164,7 @@ def accepted_reading(
         or donor_final["locations"][key]
         != {"action": "retain", "section": proposal["section"]}
         or canonical_sha256(proposal["draft"]) != expected_wording
-        or donor_final["reviewed_sha256"].get(key)
-        != passage_vote.duplicate_reading_digest(proposal)
+        or not wording_bound
         or canonical_sha256(records) != expected_evidence
         or any(
             records[r] != donor_evidence[r]

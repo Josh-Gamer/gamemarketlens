@@ -322,6 +322,65 @@ def test_traditional_prior_is_bound_to_exact_wording_source_and_retained_destina
         )
 
 
+def test_legacy_donor_requires_the_replayed_independently_accepted_proposal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rows, evidence, published, current = material()
+    prior = deepcopy(current)
+    del prior["reviewed_sha256"]
+    prior["decisions"][C] = vote(["peer"], returned=True)
+    prior["locations"][C] = {"action": "exclude", "reason": "Narrow the claim."}
+    revised = {**rows[C], "draft": "可比較遊戲設計。現有資料無法證實商業替代關係。"}
+    reviewed = {C: revised}
+    donor, checked = final_repair.merge(
+        rows,
+        rows,
+        prior,
+        reviewed,
+        {C: vote(["peer"])},
+        {},
+        {"requested": [C], "withdrawn": []},
+    )
+    original_proof = deepcopy(checked)
+    monkeypatch.setitem(repair.WORDINGS, 231, canonical_sha256(published[C]["draft"]))
+    monkeypatch.setitem(repair.WORDINGS, 224, canonical_sha256(revised["draft"]))
+    monkeypatch.setattr(
+        repair, "EVIDENCE", canonical_sha256({"peer": evidence["peer"]})
+    )
+
+    def reuse(historical: Row, replayed: Row | None) -> Row:
+        kept, _ = repair.traditional(
+            rows,
+            rows,
+            evidence,
+            published,
+            current,
+            donor,
+            historical,
+            evidence,
+            reviewed_proposals=replayed,
+        )
+        return kept
+
+    assert reuse(checked, deepcopy(reviewed)) == {**published, C: revised}
+    assert checked == original_proof and "reviewed_sha256" not in checked
+    for wrong in (
+        None,
+        {},
+        {C: {**revised, "draft": "Other wording"}},
+        {C: {**revised, "reader_visible_source_credit": "Another author"}},
+        {C: {**revised, "support": ["another"]}},
+    ):
+        with pytest.raises(ValueError, match="Prior decision"):
+            reuse(checked, wrong)
+    changes: tuple[Row, ...] = ({"accepted": []}, {"decisions": {C: vote(["other"])}})
+    for change in changes:
+        with pytest.raises(ValueError, match="Prior decision"):
+            reuse({**checked, "repair": {**checked["repair"], **change}}, reviewed)
+    with pytest.raises(ValueError, match="Prior decision"):
+        reuse({**checked, "reviewed_sha256": {C: "0" * 64}}, reviewed)
+
+
 def test_dispatch_entry_requires_live_owner_and_closed_history_before_lookup(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

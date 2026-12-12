@@ -7593,7 +7593,14 @@ USD 0.255076 and USD 0.242788. Each Chinese reading has one Web and one
 matching PDF delivery within the same window. The English reading and all
 historical charges remain available. Local tests cover a restarted revision,
 changed evidence or receipt, and body-to-source links in both Chinese PDFs.
-Hosted settlement and both amended downloads require their own readbacks.
+On December 12 the signed-in preview returned HTTP 503 after 28.3 seconds
+while replaying existing receipts. A fresh ledger read after closure found
+both operations unreserved and undispatched, with no change in cost. The
+server recorded a validation failure without the exception type. Offline
+replay identified a missing per-paragraph digest in the older Traditional
+review format. The reader verifies that legacy paragraph against the proposal
+reconstructed from the original independent review request, its acceptance and
+the retained sources. Hosted settlement and both amended downloads remain open.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

@@ -177,6 +177,7 @@ def resume(
         stage,
         current_proof,
         only=frozenset(group.targets),
+        proposals=work.material.get("recover_edition_proposals"),
     )
     guard()
     now = stage["candidate"][lang]
