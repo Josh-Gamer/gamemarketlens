@@ -105,8 +105,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *after_final_manifest.NODES,
         *edition_scope_manifest.NODES,
         *prepublication_manifest.NODES,
-        *hike_reading_repair.NODES,
-        *hike_reading_repair.CONTINUATION,
+        *hike_reading_repair.ALL_NODES,
     )
     followup = True
 

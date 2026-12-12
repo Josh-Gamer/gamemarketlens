@@ -146,6 +146,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v120-closed-edition-reading",
         "gml-security-v121-saved-reading-amendment",
         "gml-security-v122-reading-continuation",
+        "gml-security-v123-verified-reading",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

@@ -64,13 +64,35 @@ CONTINUATION = (
 CONTINUATION_ROOT = canonical_sha256(
     [ROOT, "unused-preview-continuation", [str(n.operation) for n in CONTINUATION]]
 )
-WINDOWS = {PREVIEW: (NODES, ROOT), 254: (CONTINUATION, CONTINUATION_ROOT)}
+# The second grant stopped before binding. Its successor requires the exact
+# request reconstructed from the two closed chains after destination checks.
+VERIFIED_REQUEST = "ceca048b5133fc7bc66002dc209cc2af71f8544d823e46c1a699a5ecfdd0ac73"
+VERIFIED = (
+    replace(NODES[0], ordinal=255),
+    replace(NODES[1], ordinal=256, gate=255),
+)
+VERIFIED_ROOT = canonical_sha256(
+    [
+        CONTINUATION_ROOT,
+        "verified-merged-reading",
+        VERIFIED_REQUEST,
+        [str(n.operation) for n in VERIFIED],
+    ]
+)
+WINDOWS = {
+    PREVIEW: (NODES, ROOT),
+    254: (CONTINUATION, CONTINUATION_ROOT),
+    257: (VERIFIED, VERIFIED_ROOT),
+}
 BY_CASE = {n.ordinal: window for window in WINDOWS.values() for n in window[0]}
+ALL_NODES = tuple(n for nodes, _ in WINDOWS.values() for n in nodes)
 READINGS: dict[int, ReportLanguage] = {
     249: "zh-TW",
     250: "zh-CN",
     252: "zh-TW",
     253: "zh-CN",
+    255: "zh-TW",
+    256: "zh-CN",
 }
 
 RETURN = (

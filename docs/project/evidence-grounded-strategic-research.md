@@ -7622,6 +7622,21 @@ speaker. The original evidence and identity stay attached to the copy. A
 changed destination or citation still stops the amendment. This check applies
 before any new publication. The historical first deliveries remain unchanged.
 
+The verified reading candidate binds the Simplified amendment to the exact
+request reconstructed from that replay. Both preceding pairs must be closed
+without a bound request or charge. The new pair allows one Simplified revision
+and one independent review within three hours, with a combined maximum hold
+of USD 0.497864. The Traditional comparison reuses its accepted review.
+Neither an unbound preview nor an earlier closed pair can fund a dispatch.
+
+An isolated startup check caught a fall-through into the older password
+catalog after the current catalog had passed. The current check now returns
+on success and still propagates any catalog mismatch. With synthetic receipts
+the two settlements reconciled across the account, site and day ledgers.
+Migration and rollback exercised 128 protected relations, including historical
+fees and reading claims. Hosted billing and the two Chinese reading checks
+remain separate acceptance steps.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

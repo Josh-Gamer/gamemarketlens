@@ -8,20 +8,21 @@ from game_market_intel.storage.postgresql import password_recovery_catalog as ca
 from game_market_intel.storage.postgresql import report_family_catalog as report_catalog
 
 
-def test_market_revision_returns_after_its_own_password_catalog_check() -> None:
-    from game_market_intel.storage.postgresql import market_version_catalog
+@pytest.mark.parametrize("profile", ["market", "verified"])
+def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
+    from game_market_intel.storage.postgresql import (
+        market_version_catalog,
+        verified_reading_catalog,
+    )
 
+    target = market_version_catalog if profile == "market" else verified_reading_catalog
     connection = MagicMock()
-    with patch.object(market_version_catalog, "admit_catalog") as exact:
-        catalog.admit_password_catalog(
-            connection, revision=market_version_catalog.CONTRACT
-        )
+    with patch.object(target, "admit_catalog") as exact:
+        catalog.admit_password_catalog(connection, revision=target.CONTRACT)
         exact.assert_called_once_with(connection)
-        exact.side_effect = ValueError("Changed market catalog")
-        with pytest.raises(ValueError, match="Changed market catalog"):
-            catalog.admit_password_catalog(
-                connection, revision=market_version_catalog.CONTRACT
-            )
+        exact.side_effect = ValueError("Changed catalog")
+        with pytest.raises(ValueError, match="Changed catalog"):
+            catalog.admit_password_catalog(connection, revision=target.CONTRACT)
     connection.execute.assert_not_called()
 
 

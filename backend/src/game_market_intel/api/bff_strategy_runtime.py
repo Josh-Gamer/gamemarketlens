@@ -68,6 +68,7 @@ class BffStrategyRuntime:
     prepublication: bool = False
     saved_reading_amendment: bool = False
     reading_continuation: bool = False
+    verified_reading: bool = False
 
     def execute(
         self,

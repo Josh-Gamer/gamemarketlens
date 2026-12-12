@@ -83,6 +83,7 @@ ApplicationCapability = Literal[
     "prepublication",
     "saved_reading_amendment",
     "reading_continuation",
+    "verified_reading",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -224,6 +225,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v120-closed-edition-reading", ()),
     ("gml-security-v121-saved-reading-amendment", ("saved_reading_amendment",)),
     ("gml-security-v122-reading-continuation", ("reading_continuation",)),
+    ("gml-security-v123-verified-reading", ("verified_reading",)),
 )
 
 

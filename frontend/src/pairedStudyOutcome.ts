@@ -183,6 +183,8 @@ const repairGrants = {
     root: "46fe5a4bdf57f55ea8dff8e6ca049a667453070750995e08a9992d185e33cf3d", reviewRequired: true },
   savedReadingContinuation: { first: 252, preview: 254, operations: ["81b65bd5-539c-5361-b56e-0e8e6a218259", "d9e71fc5-3c75-564d-8f80-075f230bb944"],
     root: "470ca0717bbe580fdb1865bdbe1e15b6d390c1188f22280517310015780d9426", reviewRequired: true },
+  verifiedReading: { first: 255, preview: 257, operations: ["af60042a-61a2-56bb-9af5-2ab98fb05a36", "9ad5f48c-4a9e-5b15-ae78-3c47f995a968"],
+    root: "a2ee48732a84f1b7f743b5eec294532e552b83496f4389c9c41deac96f8fb629", reviewRequired: true },
 } as const;
 
 function repairOutcome(value: Record<string, unknown>, ordinal: number, grant: typeof repairGrants[keyof typeof repairGrants]) {
@@ -263,7 +265,11 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
-  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 249 && ordinal <= 254) {
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 249 && ordinal <= 257) {
+    if (ordinal >= 255) {
+      if (ordinal === 257 && value.request_sha256 !== "ceca048b5133fc7bc66002dc209cc2af71f8544d823e46c1a699a5ecfdd0ac73") return false;
+      return repairOutcome(value, ordinal, repairGrants.verifiedReading);
+    }
     return repairOutcome(value, ordinal, ordinal < 252 ? repairGrants.savedReading : repairGrants.savedReadingContinuation);
   }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 229 && ordinal <= 248) {

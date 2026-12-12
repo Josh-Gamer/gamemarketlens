@@ -44,7 +44,9 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=211, le=218)]
         | Annotated[int, Field(ge=223, le=226)]
         | Annotated[int, Field(ge=229, le=246)]
-        | Literal[154, 171, 176, 177, 178, 185, 186, 191, 193, 249, 250, 252, 253]
+        | Literal[
+            154, 171, 176, 177, 178, 185, 186, 191, 193, 249, 250, 252, 253, 255, 256
+        ]
     )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -60,7 +62,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=202, le=208)]
         | Annotated[int, Field(ge=230, le=237)]
         | Annotated[int, Field(ge=239, le=246)]
-        | Literal[212, 214, 216, 218, 224, 226, 250, 253]
+        | Literal[212, 214, 216, 218, 224, 226, 250, 253, 256]
         | None
     ) = None
 
@@ -206,7 +208,7 @@ class FollowupLedger(PairedReportLedger):
             if arm != "candidate":
                 raise ValueError("Only the repaired language is available.")
             mode = "edition_scope_read"
-        elif node in (*hike_reading_repair.NODES, *hike_reading_repair.CONTINUATION):
+        elif node in hike_reading_repair.ALL_NODES:
             if arm != "candidate":
                 raise ValueError("Only the amended Chinese reading is available.")
             mode = "hike_amendment_read"
@@ -301,7 +303,7 @@ class FollowupLedger(PairedReportLedger):
             or node in after_final_manifest.NODES
             or node in edition_scope_manifest.NODES
             or node in prepublication_manifest.NODES
-            or node in (*hike_reading_repair.NODES, *hike_reading_repair.CONTINUATION)
+            or node in hike_reading_repair.ALL_NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()
