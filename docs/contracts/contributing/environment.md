@@ -18,10 +18,105 @@ credentials, so diagnosis does not require repeated credential entry.
 Connection establishment is separate from SQL statement timeouts, lock waits,
 provider requests and image-preparation deadlines. This rule does not widen those
 limits, production service contracts, test timeouts or request/preparation budgets.
-Preserve fresh credentials only in the approved task process and retention window
-when diagnosing an authorized retry; do not write or display them. Check unknown
-mutation outcomes before replay, retain prior attempts, and release credentials
-at normal closure or the approved cutoff. No automatic retries or quota resets.
+Preserve existing time-limited inputs only in their originally approved process
+and retention window. Release them on closure or cutoff. Never extend an old
+window. Keep earlier failures and unknowns. No automatic retries or quota resets.
+
+### Dedicated database window
+
+Goal 2 section 13.4 applies to newly opened dedicated sessions. The operator
+controls the lifetime of three independent direct logins. A session grants no
+operation rights. Before a migration check the [recovery receipt and its
+limits](../../project/custody.md#sc124-historical-recovery-for-sc125).
+
+In a dedicated Windows PowerShell at the verified worktree root, use the
+usual interpreter preflight. The trusted launcher first checks the active
+Goal, project and branch mapping in the Neon control plane, deployed
+compatibility, role boundaries, safety and fee evidence. It pins the reviewed
+non-secret JSON plan bytes by SHA-256. Supply the absolute plan path and
+digest from that review in the same trusted session. Do not accept an
+untrusted plan with a self-provided checksum.
+
+```powershell
+& .\backend\.venv\Scripts\python.exe -I -B .\backend\tools\database_window.py $planPath $reviewedSha256
+```
+
+1. The [plan reader](../../../backend/tools/database_plan.py) accepts the
+   exact shape in [the synthetic manifest](../../../backend/tests/unit/test_database_plan.py).
+   Use `GameMarketLens/Goal-2`, `neon-production`, `independent-readback`,
+   the pinned revision and contract, the allowed role list, UTC start and
+   end, zero mutations and provider calls, and distinct SHA-256 references
+   to mapping, safety and fee evidence. The target has project and branch
+   IDs, the direct host, database and three distinct login names. No URLs,
+   passwords, pooler or project API key. Keep this plan and its exclusive
+   audit file in the restricted evidence directory outside Git. Use a clean
+   process without PG overrides, Tcl library overrides or TLS key logs.
+2. Choose the connection wait before entering a URL. For 20, 25 or 30 seconds
+   select the measured cause and retain the supporting timing. Use 15 when
+   there is no such observation. Select Migration, Operator or Owner and enter
+   its direct URL only in the masked field the first time. Protect the desktop
+   and avoid clipboard history, recording, debuggers and crash dumps.
+3. Press Enter in the masked field. The process checks the scope, purpose,
+   target, role and time bounds and issues a single-use ticket internally.
+   A ticket does not consume the Goal authorization. No approval checkbox
+   is involved. The independent read lasts at most 100 seconds or the
+   remaining approved window, whichever is shorter. That deadline does
+   not expire the stored logins. Subsequent authorized operations may reuse
+   them in the same window. Leave a loaded role's URL field empty when
+   requesting a fresh read or a manual reconnect. Each uses a new TLS
+   connection with certificate verification and channel binding.
+4. The [readback](../../../backend/tools/database_readback.py) checks the
+   server, login, transaction, role privileges and SC125 marker. Migration
+   and Owner also verify the Alembic revision. Operator uses the catalog
+   marker without asking for additional grants. Owner checks audit visibility
+   across the 158 protected relations. All three run read-only and roll back.
+   Revisit those pins at schema changes. These checks cover neither full
+   catalog fingerprints nor row conservation. The operator must independently
+   attest the branch mapping. The database connection verifies the pinned
+   endpoint, database and login.
+5. Record the safe outcome, stage timings and available SQLSTATE. The window shows transient diagnostics.
+   The journal retains the ticket, scope hash, role, step, outcome and time. Unobserved causes stay unknown, including
+   slow connections without compute-start evidence. After a recoverable
+   setup failure, diagnose and explicitly request a fresh connection if
+   authorized. Cancel stops one operation. Authentication rejection drops
+   that role. Clear a revoked role immediately. **清除并关闭**, Escape, closing
+   the window or ending the launching shell ends reuse. There is no fixed
+   session expiry, background credential broker, secret export or recovery
+   after process exit. Mutable buffers are cleared on release. Python, Tk
+   and driver copies cannot be guaranteed to be physically overwritten.
+   Use only a trusted local account and machine.
+
+The GUI accepts no SQL, plugins or writes. The
+[migration coordinator](../../../backend/tools/database_migration.py) runs
+a separate, fixed sequence for reviewed in-process adapters. The current
+SC124 to SC125 registration is isolated only. Never replay it in production.
+For a directly necessary new transition, pin its approved deployment,
+old and new catalog pairs, exact ACL expectations, recovery applicability,
+fee and safety records, compatibility evidence and control projections.
+Register its reviewed environment and adapter in code. Verify all three
+roles and their actual target on fresh connections. Keep Owner strictly
+read-only. Normalize only individually verified control and audit changes.
+The trusted adapter owns transactional preimage checks, SQL and lock
+timeouts, drain evidence, service changes and independent platform readback.
+
+Use one stable restricted journal directory per project. Before pausing,
+the coordinator claims the branch, database and revision exclusively,
+then checks the controls, drain, quiescence, upgrade, conservation, service
+and restoration in order. A lost response stops writes and requests one
+fresh read. A new permit cannot clear the claim. Reconcile missing terminal
+records with actual durable state before any further action. Do not relocate
+or remove the claim to replay a write. For a separately admitted writer,
+[WriteFence.once](../../../backend/tools/database_diagnostics.py) guards
+send and commit inside one operation. A driver acknowledgement still needs
+independent readback.
+
+Run `tests/unit/test_database_session.py` and `tests/unit/test_database_plan.py`
+under the verified backend pytest environment. On Windows also use synthetic inputs to check normal close,
+callback failure, abrupt exit and closing the launching PowerShell through
+the venv redirector. Run the fixed SQL separately in isolated task PostgreSQL
+with two fresh connections per matching role and all six wrong-role pairs.
+Verify the before and after protected snapshots. Offline tests do not establish
+production TLS latency, real provider behavior or production adoption.
 
 ### Automatic Codex Environment dependency ownership
 

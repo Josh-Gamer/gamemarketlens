@@ -1,0 +1,307 @@
+"""Ordered migration coordinator for reviewed, in-process adapters only.
+
+No SQL, secrets, workflow steps or service commands come from a request.
+Each adapter owns its independent connection, identity and catalog queries,
+transaction timeouts, and durable evidence. No production revision is armed
+by installing this module.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Protocol
+from uuid import UUID
+
+from tools.database_diagnostics import Denied, Outcome, Role, Stage, diagnose
+from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, digest
+from tools.database_session import Target
+
+
+@dataclass(frozen=True)
+class Catalog:
+    revision: str
+    contract: str
+    full: str
+    compact: str
+    access: str
+
+    @property
+    def pins(self) -> tuple[str, str, str, str]:
+        return self.revision, self.contract, self.full, self.compact
+
+
+def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
+    """Only the isolated fixture is registered. SC125 is already live."""
+    from game_market_intel.storage.postgresql import (
+        coverage_editions_catalog as new,
+    )
+    from game_market_intel.storage.postgresql import (
+        reading_recovery_catalog as old,
+    )
+
+    return (
+        environment == "isolated"
+        and before.pins
+        == (old.REVISION, old.CONTRACT, old.FULL_SHA256, old.COMPACT_SHA256)
+        and after.pins
+        == (new.REVISION, new.CONTRACT, new.FULL_SHA256, new.COMPACT_SHA256)
+    )
+
+
+@dataclass(frozen=True)
+class Upgrade:
+    before: Catalog
+    after: Catalog
+    deployment: str
+    recovery: str
+    paused_controls: str
+    compatibility: str
+    plan: str
+
+    def validate(self, authority: Authority) -> None:
+        scope = authority.scope
+        if (
+            not _admitted(scope.environment, self.before, self.after)
+            or scope.purpose is not Purpose.MIGRATE
+            or set(scope.roles) != set(Role)
+            or (scope.revision, scope.contract)
+            != (self.before.revision, self.before.contract)
+            or self.before.revision == self.after.revision
+            or self.before.contract == self.after.contract
+            or scope.safety_receipt != digest(asdict(self))
+            or not all(
+                checksum(s)
+                for s in (
+                    self.recovery,
+                    self.compatibility,
+                    self.plan,
+                    self.deployment,
+                    self.before.full,
+                    self.before.compact,
+                    self.before.access,
+                    self.after.full,
+                    self.after.compact,
+                    self.after.access,
+                )
+            )
+        ):
+            raise Denied
+
+
+@dataclass(frozen=True)
+class Observation:
+    connection: UUID
+    target_hash: str
+    role: Role
+    catalog: Catalog
+    deployment: str
+    controls: str
+    protected: str
+    fees: str
+    history: str
+    audit: str
+    pending: int
+    risk: int
+    clients: int
+    online: bool
+    worker_ready: bool
+
+
+class Adapter(Protocol):
+    """Only reviewed code may implement these ports.
+
+    An observation is a new role-checked, read-only transaction. The hashes
+    cover normalized projections with separately verified expected changes.
+    The writer must recheck the exact preimage under its own lock and consume
+    the durable operation ID. It must return only after commit acknowledgement.
+    Service actions require independently verified platform readback.
+    """
+
+    async def observe(self, role: Role, until: datetime) -> Observation: ...
+
+    async def change(
+        self, action: str, ticket: UUID, previous: Observation, until: datetime
+    ) -> None: ...
+
+
+@dataclass(frozen=True)
+class Receipt:
+    scope: str
+    before: str
+    after: str
+    protected: str
+    history: str
+    fees: str
+    connections: int
+
+
+class Coordinator:
+    """One bounded run, including conservation and restoration of prior controls."""
+
+    def __init__(
+        self,
+        target: Target,
+        authority: Authority,
+        plan: Upgrade,
+        adapter: Adapter,
+    ) -> None:
+        plan.validate(authority)
+        self._target = target
+        self._auth = authority
+        self._plan = plan
+        self._adapter = adapter
+        self._paused = plan.paused_controls
+        self._seen: set[UUID] = set()
+        self._started = False
+        self.uncertain: str | None = None
+        self.last_read: Observation | None = None
+
+    def _issue(self, step: str, seconds: int) -> tuple[UUID, datetime]:
+        end = datetime.now(UTC) + timedelta(seconds=seconds)
+        ticket = self._auth.issue(
+            self._target, UPGRADE_ROLES[step], Purpose.MIGRATE, end, step
+        )
+        return ticket, end
+
+    async def _observe(self, step: str) -> Observation:
+        ticket, until = self._issue(step, 100)
+        role = UPGRADE_ROLES[step]
+        try:
+            async with asyncio.timeout_at(
+                asyncio.get_running_loop().time()
+                + (until - datetime.now(UTC)).total_seconds()
+            ):
+                row = await self._adapter.observe(role, until)
+            if (
+                datetime.now(UTC) >= until
+                or row.connection in self._seen
+                or not isinstance(row.connection, UUID)
+                or row.role is not role
+                or row.target_hash != self._auth.scope.target_hash
+                or row.deployment != self._plan.deployment
+                or row.risk != 0
+                or min(row.clients, row.pending) < 0
+                or not all(
+                    checksum(h)
+                    for h in (
+                        row.protected,
+                        row.history,
+                        row.fees,
+                        row.audit,
+                        row.controls,
+                    )
+                )
+            ):
+                raise Denied
+        except (Exception, asyncio.CancelledError) as exc:
+            self._auth.finish(ticket, diagnose(exc, Stage.READ)[0])
+            raise Denied from None
+        self._seen.add(row.connection)
+        self.last_read = row
+        self._auth.finish(ticket, Outcome.OK)
+        return row
+
+    async def _change(self, step: str, row: Observation) -> None:
+        if self.uncertain is not None:
+            raise Denied
+        seconds = 180 if step in {"suspend", "resume"} else 100
+        ticket, until = self._issue(step, seconds)
+        self.uncertain = step
+        try:
+            async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
+                await self._adapter.change(step, ticket, row, until)
+            if datetime.now(UTC) >= until:
+                raise Denied
+        except (Exception, asyncio.CancelledError):
+            self._auth.finish(ticket, Outcome.UNKNOWN)
+            # Independent inspection only. Do not infer commit or reissue.
+            await self._observe("reconcile")
+            raise Denied from None
+        self._auth.finish(ticket, Outcome.ACK)
+        self.uncertain = None
+
+    async def _require(
+        self,
+        step: str,
+        baseline: Observation,
+        catalog: Catalog,
+        controls: str,
+        online: bool,
+    ) -> Observation:
+        row = await self._observe(step)
+        if (
+            row.catalog != catalog
+            or row.controls != controls
+            or row.online is not online
+            or row.worker_ready is not online
+            or row.pending
+            or (not online and row.clients)
+            or (row.protected, row.history, row.fees)
+            != (baseline.protected, baseline.history, baseline.fees)
+            or (
+                controls == baseline.controls
+                and step in ("controls", "precheck")
+                and row.audit != baseline.audit
+            )
+            or (step in ("drain", "switches") and row.audit == baseline.audit)
+        ):
+            raise Denied
+        return row
+
+    async def run(self) -> Receipt:
+        if self._started:
+            raise Denied
+        self._started = True
+        self._plan.validate(self._auth)
+        old, new = self._plan.before, self._plan.after
+        initial = await self._observe("baseline")
+        prior = initial.controls
+        paused = self._paused
+        if (
+            initial.catalog != old
+            or initial.online is not True
+            or initial.worker_ready is not True
+            or initial.pending
+            or initial.fees != self._auth.scope.fee_receipt
+            or prior == paused
+            or not checksum(paused)
+        ):
+            raise Denied
+        await self._require("precheck", initial, old, prior, True)
+        controls = await self._require("controls", initial, old, prior, True)
+        # Reserve sufficient time before changing intake. Never roll this
+        # reservation forward on a slow deploy, lost connection or restart.
+        if (self._auth.scope.valid_until - datetime.now(UTC)).total_seconds() < 1460:
+            raise Denied
+        self._auth.claim_upgrade(self._target, new.revision)
+        await self._change("pause", controls)
+        drained = await self._require("drain", initial, old, paused, True)
+        await self._change("suspend", drained)
+        quiet = await self._require("quiescent", initial, old, paused, False)
+        if quiet.audit != drained.audit:
+            raise Denied
+        await self._change("upgrade", quiet)
+        check = await self._require("postcheck", initial, new, paused, False)
+        verified = await self._require("conservation", initial, new, paused, False)
+        if check.audit != quiet.audit or verified.audit != quiet.audit:
+            raise Denied
+        await self._change("resume", verified)
+        ready = await self._require("readiness", initial, new, paused, True)
+        if ready.audit != verified.audit:
+            raise Denied
+        await self._change("restore", ready)
+        switches = await self._require("switches", initial, new, prior, True)
+        final = await self._require("final", initial, new, prior, True)
+        if final.audit != switches.audit or final.audit == ready.audit:
+            raise Denied
+        return Receipt(
+            self._auth.scope.key,
+            digest({**asdict(initial), "connection": initial.connection.hex}),
+            digest({**asdict(final), "connection": final.connection.hex}),
+            final.protected,
+            final.history,
+            final.fees,
+            len(self._seen),
+        )

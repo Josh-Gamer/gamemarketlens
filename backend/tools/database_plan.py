@@ -1,0 +1,294 @@
+"""Typed authority for a trusted, digest-pinned Goal 2 preflight.
+
+The digest pins reviewed bytes. It is not a signature or a source of authority.
+Only the operator's trusted foreground launcher supplies the initial pin.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from enum import StrEnum
+from pathlib import Path
+from typing import TYPE_CHECKING
+from uuid import UUID, uuid4
+
+from tools.database_diagnostics import Denied, Outcome, Role
+
+if TYPE_CHECKING:
+    from tools.database_session import Target
+
+
+class Purpose(StrEnum):
+    """Supported operations require code review."""
+
+    READ = "independent-readback"
+    MIGRATE = "compatible-upgrade"
+
+
+UPGRADE_ROLES = {
+    "baseline": Role.OWNER,
+    "precheck": Role.MIGRATION,
+    "controls": Role.OPERATOR,
+    "pause": Role.OPERATOR,
+    "drain": Role.OWNER,
+    "suspend": Role.OPERATOR,
+    "quiescent": Role.OWNER,
+    "upgrade": Role.MIGRATION,
+    "postcheck": Role.MIGRATION,
+    "conservation": Role.OWNER,
+    "resume": Role.OPERATOR,
+    "readiness": Role.OWNER,
+    "restore": Role.OPERATOR,
+    "switches": Role.OPERATOR,
+    "final": Role.OWNER,
+    "reconcile": Role.OWNER,
+}
+
+
+def digest(value: object) -> str:
+    data = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()
+
+
+def checksum(value: str) -> bool:
+    return bool(re.fullmatch("[0-9a-f]{64}", value)) and len(set(value)) > 1
+
+
+@dataclass(frozen=True, repr=False)
+class Scope:
+    goal: str
+    environment: str
+    target_hash: str
+    purpose: Purpose
+    revision: str
+    contract: str
+    roles: tuple[Role, ...]
+    mapping_receipt: str
+    safety_receipt: str
+    fee_receipt: str
+    valid_from: datetime
+    valid_until: datetime
+
+    @property
+    def key(self) -> str:
+        return digest(
+            {
+                **vars(self),
+                "valid_from": self.valid_from.isoformat(),
+                "valid_until": self.valid_until.isoformat(),
+            }
+        )
+
+    def check(
+        self, target: Target, role: Role, purpose: Purpose, until: datetime
+    ) -> None:
+        now = datetime.now(UTC)
+        proofs = (self.mapping_receipt, self.safety_receipt, self.fee_receipt)
+        if (
+            self.goal != "GameMarketLens/Goal-2"
+            or self.environment not in ("neon-production", "isolated")
+            or self.target_hash != digest(vars(target))
+            or not isinstance(role, Role)
+            or role not in self.roles
+            or len(set(self.roles)) != len(self.roles)
+            or not all(isinstance(r, Role) for r in self.roles)
+            or self.purpose is not purpose
+            or len(set(proofs)) != 3
+            or not all(map(checksum, proofs))
+            or any(
+                t.tzinfo is not UTC for t in (self.valid_from, self.valid_until, until)
+            )
+            or not self.valid_from <= now < until <= self.valid_until
+        ):
+            raise Denied
+
+
+@dataclass(frozen=True)
+class Event:
+    ticket: UUID
+    role: Role
+    action: str
+    outcome: Outcome | None
+    at: datetime
+
+
+class Authority:
+    """Issuance and consumption happen together immediately before dispatch."""
+
+    def __init__(self, scope: Scope, journal: Path | None = None) -> None:
+        self.scope = scope
+        self._key = scope.key
+        self._pid = os.getpid()
+        self._revoked = False
+        self._journal = journal
+        self.events: list[Event] = []
+        self._open: dict[UUID, tuple[Role, str]] = {}
+        if journal is not None:
+            with journal.open("xb"):
+                pass
+        elif scope.environment != "isolated":
+            raise Denied
+
+    def revoke(self) -> None:
+        """Stop issuing new operations without losing in-flight evidence."""
+        self._revoked = True
+
+    def claim_upgrade(self, target: Target, revision: str) -> None:
+        """Reserve once per target and revision across plans and process restarts."""
+        if (
+            self._revoked
+            or self.scope.purpose is not Purpose.MIGRATE
+            or not self._journal
+            or self._pid != os.getpid()
+            or self.scope.key != self._key
+        ):
+            raise Denied
+        if digest(vars(target)) != self.scope.target_hash:
+            raise Denied
+        key = digest(
+            [
+                self.scope.environment,
+                target.project,
+                target.branch,
+                target.database,
+                revision,
+            ]
+        )
+        path = self._journal.with_name(f"{key}.upgrade")
+        try:
+            with path.open("xb", buffering=0) as stream:
+                stream.write(self._key.encode("ascii"))
+                os.fsync(stream.fileno())
+        except FileExistsError:
+            raise Denied from None
+
+    def _record(self, event: Event) -> None:
+        self.events.append(event)
+        if self._journal:
+            data = json.dumps(
+                {
+                    "scope": self._key,
+                    "ticket": event.ticket.hex,
+                    "role": event.role,
+                    "operation": event.action,
+                    "result": event.outcome or "issued",
+                    "utc": event.at.isoformat(),
+                },
+                sort_keys=True,
+            )
+            with self._journal.open("ab", buffering=0) as stream:
+                raw = (data + "\n").encode("ascii")
+                if stream.write(raw) != len(raw):
+                    raise Denied
+                os.fsync(stream.fileno())
+
+    def issue(
+        self, target: Target, role: Role, purpose: Purpose, until: datetime, action: str
+    ) -> UUID:
+        if (
+            self._revoked
+            or self._pid != os.getpid()
+            or self._key != self.scope.key
+            or not re.fullmatch("[a-z_]{3,30}", action)
+        ):
+            raise Denied
+        self.scope.check(target, role, purpose, until)
+        if (
+            purpose is Purpose.READ
+            and action != "readback"
+            or purpose is Purpose.MIGRATE
+            and UPGRADE_ROLES.get(action) is not role
+        ):
+            raise Denied
+        ticket = uuid4()
+        self._record(Event(ticket, role, action, None, datetime.now(UTC)))
+        self._open[ticket] = (role, action)
+        return ticket
+
+    def finish(self, ticket: UUID, outcome: Outcome) -> None:
+        if ticket not in self._open or not isinstance(outcome, Outcome):
+            raise Denied
+        role, action = self._open.pop(ticket)
+        self._record(Event(ticket, role, action, outcome, datetime.now(UTC)))
+
+
+def _unique(items: list[tuple[str, object]]) -> dict[str, object]:
+    data = dict(items)
+    if len(items) != len(data):
+        raise Denied
+    return data
+
+
+def launch(path: Path, pin: str) -> tuple[Target, Authority]:
+    """Consume one preflight once, before accepting any URL. Never poll files."""
+    from game_market_intel.storage.postgresql.coverage_editions_catalog import (
+        CONTRACT,
+        REVISION,
+    )
+    from tools.database_session import Target
+
+    if (
+        not path.is_absolute()
+        or path.is_symlink()
+        or not path.is_file()
+        or path.suffix != ".json"
+        or path.stat().st_size > 8192
+        or not checksum(pin)
+    ):
+        raise Denied
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin:
+        raise Denied
+    plan = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique)
+    fields = {
+        "target",
+        "goal",
+        "environment",
+        "purpose",
+        "roles",
+        "revision",
+        "contract",
+        "mapping_receipt",
+        "safety_receipt",
+        "fee_receipt",
+        "from_utc",
+        "until_utc",
+        "provider_calls",
+        "mutations",
+    }
+    if (
+        set(plan) != fields
+        or plan["environment"] != "neon-production"
+        or plan["purpose"] != Purpose.READ
+        or plan["revision"] != REVISION
+        or plan["contract"] != CONTRACT
+        or any(
+            type(plan[k]) is not int or plan[k] != 0
+            for k in ("provider_calls", "mutations")
+        )
+    ):
+        raise Denied
+    target = Target(**plan["target"])
+    scope = Scope(
+        plan["goal"],
+        plan["environment"],
+        digest(vars(target)),
+        Purpose.READ,
+        plan["revision"],
+        plan["contract"],
+        tuple(Role(r) for r in plan["roles"]),
+        plan["mapping_receipt"],
+        plan["safety_receipt"],
+        plan["fee_receipt"],
+        datetime.fromisoformat(plan["from_utc"]),
+        datetime.fromisoformat(plan["until_utc"]),
+    )
+    if not scope.roles:
+        raise Denied
+    scope.check(target, scope.roles[0], Purpose.READ, scope.valid_until)
+    return target, Authority(scope, path.with_name(f"{pin}.audit.jsonl"))

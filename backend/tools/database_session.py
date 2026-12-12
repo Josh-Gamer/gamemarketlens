@@ -1,0 +1,289 @@
+"""One process, one attested Neon target, one fresh connection per read."""
+
+from __future__ import annotations
+
+import asyncio
+import ipaddress
+import os
+import re
+import socket
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from enum import StrEnum
+from time import monotonic
+from urllib.parse import unquote
+from weakref import WeakSet
+
+import certifi
+import psycopg
+
+from tools.database_diagnostics import Denied, Outcome, Role, Stage, Trace, diagnose
+from tools.database_plan import Authority, Purpose, digest
+from tools.database_readback import CONTRACT, REVISION, readback
+
+
+class Reason(StrEnum):
+    DEFAULT = "default"
+    CONNECT = "measured_connect"
+    TLS = "measured_tls"
+    WAKE = "observed_wake"
+
+
+@dataclass(frozen=True, repr=False)
+class Target:
+    project: str
+    branch: str
+    host: str
+    database: str
+    migration: str
+    operator: str
+    owner: str
+
+    def __post_init__(self) -> None:
+        logins = {self.login(role) for role in Role}
+        if (
+            len(logins) != 3
+            or not re.fullmatch(r"[a-z0-9-]{3,80}", self.project)
+            or not re.fullmatch(r"br-[a-z0-9-]{3,80}", self.branch)
+            or not re.fullmatch(
+                r"ep-[a-z0-9-]{3,60}(?:\.[a-z0-9-]{1,63}){1,5}\.neon\.tech", self.host
+            )
+            or "pooler" in self.host
+            or any(
+                not re.fullmatch("[a-z_][a-z_0-9]{0,62}", s)
+                for s in (*logins, self.database)
+            )
+        ):
+            raise Denied
+
+    def login(self, role: Role) -> str:
+        return {
+            Role.MIGRATION: self.migration,
+            Role.OPERATOR: self.operator,
+            Role.OWNER: self.owner,
+        }[role]
+
+
+@dataclass(frozen=True, repr=False, eq=False)
+class Permit:
+    target: Target
+    role: Role
+    until: datetime
+    wait: int = 15
+    reason: Reason = Reason.DEFAULT
+    _end: float = field(init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.role, Role)
+            or self.until.tzinfo is not UTC
+            or type(self.wait) is not int
+            or self.wait not in (15, 20, 25, 30)
+            or not isinstance(self.reason, Reason)
+            or (self.wait == 15) != (self.reason is Reason.DEFAULT)
+        ):
+            raise Denied
+        object.__setattr__(self, "_end", monotonic() + self._remaining())
+
+    def _remaining(self) -> float:
+        return (self.until - datetime.now(UTC)).total_seconds()
+
+    def remaining(self) -> float:
+        return min(self._remaining(), self._end - monotonic())
+
+
+def _password(target: Target, role: Role, url: str) -> bytearray:
+    # Do not feed secrets into urlsplit's process-wide cache or libpq's DSN
+    # parser. Reconstruct the connection from the independently bound target.
+    match = re.fullmatch(
+        r"postgres(?:ql)?://"
+        + re.escape(target.login(role))
+        + r":((?:[A-Za-z0-9._~!$&'()*+,=;-]|%[0-9A-Fa-f]{2})+)@"
+        + re.escape(target.host)
+        + r"(?::5432)?/"
+        + re.escape(target.database)
+        + r"(?:\?([^#]+))?",
+        url,
+    )
+    if not match:
+        raise Denied
+    seen: set[str] = set()
+    for item in match[2].split("&") if match[2] else ():
+        key = item.partition("=")[0]
+        if key in seen or item not in (
+            "sslmode=require",
+            "sslmode=verify-full",
+            "channel_binding=require",
+        ):
+            raise Denied
+        seen.add(key)
+    try:
+        value = unquote(match[1], errors="strict")
+    except UnicodeError:
+        raise Denied from None
+    if not value.isprintable() or len(value) > 1024:
+        raise Denied
+    return bytearray(value, "utf-8")
+
+
+async def _address(host: str, environment: str) -> str:
+    if environment != "neon-production":
+        raise Denied
+    rows = await asyncio.get_running_loop().getaddrinfo(
+        host, 5432, type=socket.SOCK_STREAM
+    )
+    if not rows or not all(ipaddress.ip_address(r[4][0]).is_global for r in rows):
+        raise Denied
+    # One address so libpq cannot multiply connect_timeout across addresses.
+    return str(rows[0][4][0])
+
+
+async def _open(
+    permit: Permit, address: str, value: bytearray
+) -> psycopg.AsyncConnection[tuple[object, ...]]:
+    target = permit.target
+    return await psycopg.AsyncConnection.connect(
+        host=target.host,
+        hostaddr=address,
+        port=5432,
+        dbname=target.database,
+        user=target.login(permit.role),
+        password=value.decode(),
+        connect_timeout=permit.wait,
+        sslmode="verify-full",
+        sslrootcert=certifi.where(),
+        sslcertmode="disable",
+        gssencmode="disable",
+        channel_binding="require",
+        passfile=os.devnull,
+        application_name="gml-independent-readback",
+        autocommit=True,
+        options="-c default_transaction_read_only=on -c search_path=pg_catalog "
+        "-c statement_timeout=10000 -c lock_timeout=1500 "
+        "-c idle_in_transaction_session_timeout=12000 -c transaction_timeout=70000",
+    )
+
+
+class Session:
+    """No broker, external command source, credential getter or connection pool."""
+
+    def __init__(self, target: Target, authority: Authority) -> None:
+        scope = authority.scope
+        if (
+            scope.target_hash != digest(vars(target))
+            or scope.purpose is not Purpose.READ
+            or (scope.revision, scope.contract) != (REVISION, CONTRACT)
+        ):
+            raise Denied
+        self._authority = authority
+        self._pid = os.getpid()
+        self._target = target
+        self._values: dict[Role, bytearray] = {}
+        self._active: asyncio.Task[object] | None = None
+        self._closed = False
+        self._used: WeakSet[Permit] = WeakSet()
+
+    def __getstate__(self) -> None:
+        raise Denied
+
+    def _check(self) -> None:
+        if os.getpid() != self._pid or self._closed:
+            raise Denied
+
+    def loaded(self, role: Role) -> bool:
+        self._check()
+        return role in self._values
+
+    def supply(self, role: Role, url: str) -> None:
+        self._check()
+        if self._active or not isinstance(role, Role) or role in self._values:
+            raise Denied
+        if role not in self._authority.scope.roles:
+            raise Denied
+        password = _password(self._target, role, url)
+        if any(password == other for other in self._values.values()):
+            password[:] = bytes(len(password))
+            raise Denied
+        self._values[role] = password
+
+    def cancel(self) -> None:
+        if self._active:
+            self._active.cancel()
+
+    def forget(self, role: Role) -> None:
+        self.cancel()
+        self._discard(role)
+
+    def _discard(self, role: Role) -> None:
+        value = self._values.pop(role, None)
+        if value is not None:
+            value[:] = bytes(len(value))
+
+    def close(self) -> None:
+        self._closed = True
+        self._authority.revoke()
+        self.cancel()
+        for role in Role:
+            self._discard(role)
+
+    async def run(self, permit: Permit) -> str:
+        self._check()
+        if (
+            permit.target is not self._target
+            or self._active
+            or permit.role not in self._values
+            or permit in self._used
+            or any(k.upper().startswith("PG") for k in os.environ)
+            or psycopg.pq.version() < 180000
+        ):
+            raise Denied
+        ticket = self._authority.issue(
+            self._target, permit.role, Purpose.READ, permit.until, "readback"
+        )
+        self._active = asyncio.current_task()
+        trace = Trace(permit.role, permit.wait)
+        self._used.add(permit)
+        result, code = Outcome.OK, "-"
+        try:
+            if permit.remaining() <= permit.wait:
+                raise TimeoutError
+            async with asyncio.timeout(permit.remaining()):
+                trace.enter(Stage.DNS)
+                async with asyncio.timeout(permit.wait):
+                    address = await _address(
+                        self._target.host, self._authority.scope.environment
+                    )
+                    self._check()
+                    trace.enter(Stage.CONNECT)
+                    db = await _open(permit, address, self._values[permit.role])
+                try:
+                    self._check()
+                    info = db.info
+                    if (
+                        not db.pgconn.ssl_in_use
+                        or info.host != self._target.host
+                        or info.hostaddr != address
+                        or info.port != 5432
+                        or info.dbname != self._target.database
+                        or info.user != self._target.login(permit.role)
+                        or info.transaction_status != psycopg.pq.TransactionStatus.IDLE
+                    ):
+                        raise Denied
+                    if permit.remaining() <= 0:
+                        raise TimeoutError
+                    await readback(db, permit.role, trace)
+                finally:
+                    await db.close()
+            if permit.remaining() <= 0:
+                raise TimeoutError
+        except (Exception, asyncio.CancelledError) as exc:
+            if isinstance(exc, TimeoutError) and permit.remaining() <= 0:
+                result, code = Outcome.WINDOW, "-"
+            else:
+                result, code = diagnose(exc, trace.stage)
+            if result is Outcome.AUTH:
+                self._discard(permit.role)
+        finally:
+            self._active = None
+        self._authority.finish(ticket, result)
+        return f"{ticket.hex[:10]} {permit.reason} " + trace.finish(result, code)
