@@ -238,7 +238,7 @@ def revise(
         base,
         anchors,
         ReadingPatch.model_validate_json(encoded(answer.value)),
-        trim_layout=final_reading_version == 2,
+        trim_layout=final_reading_version in (2, 3),
     )
     proposed = {}
     if corrected:
@@ -278,10 +278,14 @@ def revise(
             },
             evidence,
             lang,
-            check_comparison=final_reading_version == 2,
+            check_comparison=final_reading_version in (2, 3),
         )
         for key, row in proposed.items()
     ]
+    if final_reading_version == 3:
+        items = [
+            {**row, "source_reading": units[row["unit_id"]]["draft"]} for row in items
+        ]
     recheck = decision_input(
         title,
         canonical_sha256([scope["edition_sha256"], answer.value, lang]),

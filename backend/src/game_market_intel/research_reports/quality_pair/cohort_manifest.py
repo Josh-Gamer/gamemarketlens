@@ -28,8 +28,9 @@ class Sample:
     compare_quote_text: bool = True
     repair_language_finals: bool = True
     first_language_ordinal: int | None = None
-    # Version 1 replays the original language-final packets and patch validation.
-    final_reading_version: int = 2
+    # Closed trials retain their ballot and patch protocols. New finals bind
+    # their reading decisions to the common evidence checklist.
+    final_reading_version: int = 3
 
     @property
     def nodes(self) -> tuple[Node, ...]:
@@ -79,6 +80,7 @@ OPENTTD = Sample(
     openttd_manifest.NODES[:4],
     "9c0a40d238bee4ea3745b6d1c25c7825f5710f9ff64426aaca833789d3e3ef89",
     28,
+    final_reading_version=2,
     repair_language_finals=False,
     bind_duplicate_readings=False,
     review_localized_quotes=False,
@@ -97,6 +99,7 @@ FACTORIO = Sample(
     factorio_manifest.NODES[:5],
     "073c26e0ce164e0005cef7f7774ef156f7c61c28d3c72d31ddfade6819a87c3a",
     40,
+    final_reading_version=2,
     repair_language_finals=False,
     bind_duplicate_readings=False,
     review_localized_quotes=False,
@@ -115,6 +118,7 @@ VALLEY = Sample(
     saved_manifest.NODES[:2],
     "877996208c825059e81ab8f1d79bf3d19fcd47cf7c2050ccda126bcaee33b4bb",
     29,
+    final_reading_version=2,
     repair_language_finals=False,
     bind_duplicate_readings=False,
     review_localized_quotes=False,

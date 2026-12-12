@@ -15,6 +15,7 @@ from . import (
     language_final,
     localized_quote_review,
     passage_vote,
+    reading_coverage,
 )
 from .content import Row, edition, subset_evidence
 from .core import Answer, Packet, encoded, wire
@@ -51,6 +52,13 @@ def review_packet(
     fields: dict[str, Any] = {}
     bound = []
     has_profile_comparison = False
+    # Apply the same obligation to alternative placements and shorter readings.
+    coverage: dict[str, Any] = {}
+    if compact and independent_passages and any("source_reading" in u for u in items):
+        if not all("source_reading" in u for u in items):
+            raise ValueError("Incomplete language checklist.")
+        coverage["coverage"] = (reading_coverage.Coverage, Field(alias="c"))
+        instruction += reading_coverage.CHECKS
     for index, unit in enumerate(items):
         key = unit["unit_id"]
         refs = tuple(dict.fromkeys([*unit["support"], *unit["contrary"]]))
@@ -75,6 +83,7 @@ def review_packet(
             f"Single{index}",
             __base__=vote_type,
             evidence_ids=(list[evidence_enum], evidence_field),
+            **coverage,
         )
         if feedback_placements and key in feedback_placements:
             unit = {**unit, "alternative_section": "player_feedback_themes"}
@@ -83,6 +92,7 @@ def review_packet(
                     f"FeedbackPlacement{index}",
                     __base__=passage_vote.FeedbackPlacement,
                     evidence_ids=(list[evidence_enum], Field(alias="e")),
+                    **coverage,
                 )
         if (
             independent_passages
@@ -114,6 +124,7 @@ def review_packet(
                     f"Standalone{index}",
                     __base__=localized_quote_review.StandaloneAcceptance,
                     evidence_ids=(list[evidence_enum], Field(alias="e")),
+                    **coverage,
                 )
         if choices:
             targets = Enum(  # type: ignore[misc]  # Verified duplicate locations.

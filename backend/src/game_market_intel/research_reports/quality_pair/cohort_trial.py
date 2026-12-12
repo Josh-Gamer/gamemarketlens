@@ -13,6 +13,7 @@ from . import (
     localized_quote_review,
     passage_vote,
     quote_comparison_v1,
+    reading_coverage,
     reading_preflight,
     saved_game_credit,
 )
@@ -120,11 +121,17 @@ def independent(
         reply = yield from _ask(ordinal, packet)
         answer = reply.value
     votes, errors = partition_checked_votes(packet.validate(answer), material)
+    if compact and not replay_sc97:
+        for key, decision in votes.items():
+            if "c" in checked["decisions"][key]:
+                reading_coverage.assess(decision, checked["decisions"][key]["c"])
     if feedback_placements:
         for row in material["units"]:
             key = row["unit_id"]
-            if key in votes and checked["decisions"][key]["verdict"] == (
-                "accept_in_player_feedback"
+            if (
+                key in votes
+                and votes[key]["action"] == "accept"
+                and checked["decisions"][key]["verdict"] == "accept_in_player_feedback"
             ):
                 votes[key]["feedback_placement_sha256"] = passage_vote.placement_digest(
                     row, row["section"]
@@ -199,7 +206,12 @@ def common_material(
         {}
         if replay_sc97
         else saved_game_credit.review_credits(
-            original, units, evidence, attribute_critic_analysis=attribute_analysis
+            original,
+            units,
+            evidence,
+            attribute_critic_analysis=attribute_analysis,
+            include_store=sample.repair_language_finals
+            and sample.final_reading_version == 3,
         )
     )
     for lang in languages:
@@ -427,6 +439,16 @@ def review_after_content(
         "independent_review": {},
         "final": {},
     }
+    repair_finals = (
+        sample.repair_language_finals and not replay_sc97 and not corrected_only
+    )
+    checklist = (
+        reading_coverage.checklist(units, evidence)
+        if repair_finals and sample.final_reading_version == 3
+        else None
+    )
+    if checklist is not None:
+        proof["checklist"] = checklist
     if field_passages:
         proof["split_units"] = {FINDING: list(field_passages)}
     editions.update(review_progress=proof, candidate={})
@@ -717,9 +739,6 @@ def review_after_content(
             else:
                 excluded[key] = vote["explanation"]
 
-    repair_finals = (
-        sample.repair_language_finals and not replay_sc97 and not corrected_only
-    )
     final_readings: Row = {}
     for final_node, lang in zip(sample.nodes[3:6], LOCALE, strict=True):
         localized = {k: {**u, "draft": readings[k][lang]} for k, u in units.items()}
@@ -776,10 +795,15 @@ def review_after_content(
                         row,
                         evidence,
                         lang,
-                        check_comparison=sample.final_reading_version == 2,
+                        check_comparison=sample.final_reading_version in (2, 3),
                     )
                     for row in possible
                 ]
+                if checklist is not None:
+                    possible = [
+                        {**row, "source_reading": units[row["unit_id"]]["draft"]}
+                        for row in possible
+                    ]
             query = decision_input(
                 sample.title, first["edition_sha256"], possible, evidence
             )
@@ -800,7 +824,11 @@ def review_after_content(
                 feedback_placements=placements,
             )
             for key, alternative in approved_alternatives[lang].items():
-                if decisions.get(key, {}).get("wording_verdict") == "accept_standalone":
+                vote = decisions.get(key, {})
+                if (
+                    vote.get("action") == "accept"
+                    and vote.get("wording_verdict") == "accept_standalone"
+                ):
                     localized[key]["draft"] = alternative
         result = final_locations(
             units, localized, {**carried, **decisions}, {**omissions, **final_errors}
@@ -829,6 +857,11 @@ def review_after_content(
                 for key, vote in decisions.items()
                 if vote["action"] == "accept"
             }
+        if checklist is not None:
+            final = proof["final"][lang]
+            final["coverage"] = reading_coverage.reconcile(
+                checklist, result["published"], final
+            )
         editions["candidate"][lang] = result["published"]
         if capture is not None:
             # The private replay needs returned readings too. Never add them to a view.
@@ -847,6 +880,14 @@ def review_after_content(
                 proof,
                 review_feedback_placement=sample.review_feedback_placement,
                 final_reading_version=sample.final_reading_version,
+            )
+    if checklist is not None:
+        if reading_coverage.checklist(units, evidence) != checklist:
+            raise ValueError("Source checklist changed during language review.")
+        for lang in LOCALE:
+            final = proof["final"][lang]
+            final["coverage"] = reading_coverage.reconcile(
+                checklist, editions["candidate"][lang], final
             )
     del editions["review_progress"]
     return editions, proof

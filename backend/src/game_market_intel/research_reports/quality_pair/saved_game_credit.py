@@ -2,7 +2,7 @@
 
 import json
 
-from game_market_intel.publication.reader import critic_owner
+from game_market_intel.publication.reader import critic_owner, offer_owner
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
 
@@ -58,6 +58,7 @@ def review_credits(
     evidence: Row,
     *,
     attribute_critic_analysis: bool = False,
+    include_store: bool = False,
 ) -> dict[str, tuple[str, str, str]]:
     """Attribute reviewed passages only through the sources bound to this report."""
     credits = {}
@@ -80,6 +81,25 @@ def review_credits(
                     for field in ("source_id", "stream", "kind", "locator")
                 )
             ):
+                continue
+            if include_store and fact.stream == "itad" and fact.kind == "offer":
+                pricing = original.pricing
+                offer = offer_owner(original, fact)
+                stores = {(61, "Steam"), (35, "GOG")}
+                if (
+                    not pricing
+                    or not offer
+                    or fact.statement != evidence[ref].get("statement")
+                    or (offer.shop.id, offer.shop.name) not in stores
+                ):
+                    raise ValueError("Historical offer lacks a verified store.")
+                context = f"{offer.shop.name} · {pricing.binding.country}"
+                en, cn, tw = _NAMES["itad"]
+                credits[key] = (
+                    f"{en} · {context}",
+                    f"{cn} · {context}",
+                    f"{tw} · {context}",
+                )
                 continue
             outlet = critic_owner(original, fact)
             if outlet is None:

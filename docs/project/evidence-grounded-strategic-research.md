@@ -7655,15 +7655,72 @@ pair. This grants no repeat dispatch or extension. The isolated accounting
 run first stopped because the fixture still installed SC123. With the
 correct catalog it rejected a foreign owner and changed bindings, settled
 both simulated receipts once, and reconciled account, site and day totals.
-Live settlement, reader content and each actual download need independent
-evidence.
+On December 12 CI 1164 passed for `814c7a83`. SC124 restored the original
+intake and claiming settings, with 128 protected relations unchanged and
+readiness 204. An unresponsive tab produced no observed preview. The
+independent read still found both slots untouched. A fresh preview matched
+the request. C recovered the bound revision after the page reset. Each
+receipt settled once across account, site and day totals with no remaining
+reservation.
 
-After both games, compare each language against one source-backed list of
-distinct testimony, analytical relationships, qualifications, prices and
-metrics. Verify every merged or moved claim at its final paragraph and
-original citation. Record exclusions and send only unexplained gaps to
-local revision and independent re-review. Keep the first deliveries separate
-from corrected copies before testing on titles withheld from rule design.
+| Operation | Actual USD | Dispatch to settlement |
+| --- | ---: | ---: |
+| 258 Simplified comparison revision | 0.000801425 | 34.973348 s |
+| 259 Independent review including the historical GOG offer | 0.000773300 | 29.625299 s |
+
+The combined USD 0.001574725 includes no new collection. The 64.598647
+seconds sum both receipt intervals, including polling. The full window
+ran from 07:56 to 08:14 UTC.
+
+The two Chinese Web readings matched their downloaded PDFs. Each retained
+seven individual player accounts, 34 paragraphs, 47 distinct original
+destinations and 53 PDF links. Simplified page 9 recovered the US GOG
+offer at USD 4.79 against USD 7.99, 40% off on December 4 at 06:47 UTC
+(F01 to page 14). Both page 10 comparisons cite F30 and F42–44 on pages
+19, 21 and 22. They describe play differences without ranking the games
+or claiming market substitution. Traditional reused the accepted wording
+from 224. English reused 229. The English and Traditional offer rows still
+rely on surrounding text to identify stores. Different observation times
+leave any overlap unverified.
+
+For Cities the existing amended pairs were rechecked. English 226 retains
+the player's distinction between versions on page 5 (F22 to 17). Simplified
+216 identifies the historical ITAD Steam price on page 9 (F38 to 19).
+Traditional 218 retains the IGDB positioning on page 4 (F10 to 14) and
+qualifies the two individual comparisons on page 9 (F28–29 to 17–18).
+Operations 238–246 had no reservations or dispatches. These corrections
+cannot establish a second first-pass result.
+
+Across six editions the independent check covered 204 paragraphs, 291
+PDF links and 255 Web destinations. Each omitted baseline location matched
+one retained location by original text and URL fingerprints. Matching
+citations alone cannot establish that the wording retained every claim.
+
+### Common checks before a new first delivery
+
+New six-stage language finals use a single checklist bound to each original
+claim, source record and evidence role. The reviewer checks the visible
+paragraph's meaning, scope and figures against the original and its sources.
+A supported omission or distortion overrides a positive vote. Only eligible
+returned passages enter the existing single language correction and
+independent recheck. Rejected changes keep their reasons. The first decision
+and corrected version remain separate. Each merge must point directly to
+an accepted paragraph with equivalent original and reviewed wording,
+speaker, limits and citations. Web and PDF projection rechecks the final
+locations against that inventory. New paired editions label both arms'
+individual historical offers with their verified shop and market.
+
+Isolated checks exercised lost meaning, missing qualifications, another
+rejection after correction, changed evidence and the two shops in three
+languages. The original fixture lacked a complete translation. The shop
+test uses the typed offer renderer for each language and checks both
+publication projections. It does not provide new hosted evidence.
+
+The next comparison fixes **Baba Is You** and **Frostpunk 2** before
+collection. The former tests concise puzzle descriptions and distinct
+player accounts. The latter tests comparisons, qualifications and numerical
+evidence. Neither title contributed to these rules. Compare first deliveries
+before examining corrections. Production continues to use five stages.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

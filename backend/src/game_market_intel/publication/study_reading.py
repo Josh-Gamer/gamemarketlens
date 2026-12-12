@@ -25,6 +25,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     passage_vote,
+    reading_coverage,
     saved_game_credit,
 )
 from game_market_intel.research_reports.quality_pair.cohort_estimates import (
@@ -156,6 +157,14 @@ def _paragraphs(
     final = proof["final"][language]
     locations = final["locations"]
     reviewed = final.get("reviewed_sha256")
+    if "checklist" in proof or "coverage" in final:
+        inventory = reading_coverage.checklist(
+            units, saved_game_credit.critic_review_evidence(original, evidence)
+        )
+        if inventory != proof.get("checklist") or final.get(
+            "coverage"
+        ) != reading_coverage.reconcile(inventory, published, final):
+            raise ValueError("Rendered edition differs from its content checklist.")
     passage_vote.check_duplicate_destinations(units, published, locations)
     if units.keys() != locations.keys() or published.keys() != {
         k for k, row in locations.items() if row["action"] == "retain"
