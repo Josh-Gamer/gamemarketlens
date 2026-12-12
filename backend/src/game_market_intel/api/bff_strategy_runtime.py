@@ -69,6 +69,7 @@ class BffStrategyRuntime:
     saved_reading_amendment: bool = False
     reading_continuation: bool = False
     verified_reading: bool = False
+    reading_recovery: bool = False
 
     def execute(
         self,

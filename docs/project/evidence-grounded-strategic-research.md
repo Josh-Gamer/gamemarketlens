@@ -7634,8 +7634,36 @@ catalog after the current catalog had passed. The current check now returns
 on success and still propagates any catalog mismatch. With synthetic receipts
 the two settlements reconciled across the account, site and day ledgers.
 Migration and rollback exercised 128 protected relations, including historical
-fees and reading claims. Hosted billing and the two Chinese reading checks
-remain separate acceptance steps.
+fees and reading claims.
+
+CI 1163 passed for `dd73be6d`. SC123 committed on December 12 and the
+resumed service returned 204. The independent read found the original
+admission and claiming settings restored, no active hold and all 128
+protected relations unchanged. At 07:05 UTC the browser reported a network
+failure while waiting for response headers on the signed-in preview. An
+earlier 503 preceded the window. The available service logs did not establish
+delivery for the later request. The closing ledger read found no binding,
+reservation, invocation or cost change on either 255 or 256.
+
+The recovery requires all three earlier pairs to have stopped without a
+binding or reservation. It keeps the same input digest and gives C one
+revision and one independent review under new operation IDs 258 and 259.
+The three-hour limit and USD 0.497864 maximum are unchanged. The preview
+cannot dispatch. If its response is lost, one more read-only check within
+the same deadline requires an independent read confirming an untouched
+pair. This grants no repeat dispatch or extension. The isolated accounting
+run first stopped because the fixture still installed SC123. With the
+correct catalog it rejected a foreign owner and changed bindings, settled
+both simulated receipts once, and reconciled account, site and day totals.
+Live settlement, reader content and each actual download need independent
+evidence.
+
+After both games, compare each language against one source-backed list of
+distinct testimony, analytical relationships, qualifications, prices and
+metrics. Verify every merged or moved claim at its final paragraph and
+original citation. Record exclusions and send only unexplained gaps to
+local revision and independent re-review. Keep the first deliveries separate
+from corrected copies before testing on titles withheld from rule design.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

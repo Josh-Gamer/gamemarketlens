@@ -8,7 +8,24 @@ describe("saved Chinese reading correction", () => {
   const settled = { state: "settled", ordinal: 249, operation: first, verdict: "usable",
     request_sha256: "a".repeat(64), response_sha256: "b".repeat(64), parsed_sha256: "c".repeat(64),
     actual_nano_usd: 255_076_000, next_ordinal: 250 };
-  it("checks the replayed preview and both independently bound operations", () => {
+  it("keeps a lost preview separate from the unspent recovery pair", () => {
+    const operation = "06741c5d-71f3-5457-a464-762f1949a5b5";
+    const request_sha256 = "ceca048b5133fc7bc66002dc209cc2af71f8544d823e46c1a699a5ecfdd0ac73";
+    const preview = { state: "prepared", ordinal: 260, operation, request_sha256,
+      parent_sha256: "80ca2c6a6a5a3ff972b515bcef51917df6762217e683a7ac5bce32974f2c86f2" };
+    expect(followupOutcome(preview)).toBe(true);
+    expect(followupOutcome({ ...preview, request_sha256: h })).toBe(false);
+    expect(followupOutcome({ ...preview, ordinal: 257 })).toBe(false);
+    const revision = { ...settled, ordinal: 258, operation, request_sha256, next_ordinal: 259 };
+    expect(followupOutcome(revision)).toBe(true);
+    expect(followupOutcome({ ...revision, next_ordinal: 256 })).toBe(false);
+    const final = { ...settled, ordinal: 259, operation: "448e5ae6-fc53-5350-9b1e-bf4ff4d30dc1",
+      actual_nano_usd: 242_788_000, next_ordinal: null };
+    expect(followupOutcome(final)).toBe(true);
+    expect(followupOutcome({ ...final, ordinal: 256 })).toBe(false);
+    expect(followupOutcome({ ...final, actual_nano_usd: 242_788_001 })).toBe(false);
+  });
+  it("checks the earlier verified preview and both bound operations", () => {
     const preview = { state: "prepared", ordinal: 257, operation: "af60042a-61a2-56bb-9af5-2ab98fb05a36",
       request_sha256: "ceca048b5133fc7bc66002dc209cc2af71f8544d823e46c1a699a5ecfdd0ac73",
       parent_sha256: "a2ee48732a84f1b7f743b5eec294532e552b83496f4389c9c41deac96f8fb629" };

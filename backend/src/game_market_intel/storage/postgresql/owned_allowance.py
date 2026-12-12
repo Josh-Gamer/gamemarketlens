@@ -118,6 +118,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v121-saved-reading-amendment",
         "gml-security-v122-reading-continuation",
         "gml-security-v123-verified-reading",
+        "gml-security-v124-reading-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

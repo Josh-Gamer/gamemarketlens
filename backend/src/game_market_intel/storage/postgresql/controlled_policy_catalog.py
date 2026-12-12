@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v123-verified-reading":
+    if profile == "gml-security-v124-reading-recovery":
+        from game_market_intel.storage.postgresql import reading_recovery_catalog
+
+        reading_recovery_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v123-verified-reading":
         from game_market_intel.storage.postgresql import verified_reading_catalog
 
         verified_reading_catalog.admit_catalog(connection)

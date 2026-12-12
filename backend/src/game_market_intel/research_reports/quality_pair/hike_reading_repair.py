@@ -79,10 +79,19 @@ VERIFIED_ROOT = canonical_sha256(
         [str(n.operation) for n in VERIFIED],
     ]
 )
+# A lost preview response must not reopen the stopped grant or change its input.
+RECOVERY = (
+    replace(NODES[0], ordinal=258),
+    replace(NODES[1], ordinal=259, gate=258),
+)
+RECOVERY_ROOT = canonical_sha256(
+    [VERIFIED_ROOT, "unbound-preview-recovery", [str(n.operation) for n in RECOVERY]]
+)
 WINDOWS = {
     PREVIEW: (NODES, ROOT),
     254: (CONTINUATION, CONTINUATION_ROOT),
     257: (VERIFIED, VERIFIED_ROOT),
+    260: (RECOVERY, RECOVERY_ROOT),
 }
 BY_CASE = {n.ordinal: window for window in WINDOWS.values() for n in window[0]}
 ALL_NODES = tuple(n for nodes, _ in WINDOWS.values() for n in nodes)
@@ -93,6 +102,8 @@ READINGS: dict[int, ReportLanguage] = {
     253: "zh-CN",
     255: "zh-TW",
     256: "zh-CN",
+    258: "zh-TW",
+    259: "zh-CN",
 }
 
 RETURN = (

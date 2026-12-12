@@ -8,14 +8,19 @@ from game_market_intel.storage.postgresql import password_recovery_catalog as ca
 from game_market_intel.storage.postgresql import report_family_catalog as report_catalog
 
 
-@pytest.mark.parametrize("profile", ["market", "verified"])
+@pytest.mark.parametrize("profile", ["market", "verified", "recovery"])
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         market_version_catalog,
+        reading_recovery_catalog,
         verified_reading_catalog,
     )
 
-    target = market_version_catalog if profile == "market" else verified_reading_catalog
+    target = {
+        "market": market_version_catalog,
+        "verified": verified_reading_catalog,
+        "recovery": reading_recovery_catalog,
+    }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
         catalog.admit_password_catalog(connection, revision=target.CONTRACT)

@@ -161,6 +161,7 @@ def admit_operator_administration_catalog(
     reading_amendment: bool = False,
     reading_continuation: bool = False,
     verified_reading: bool = False,
+    reading_recovery: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -262,12 +263,18 @@ def admit_operator_administration_catalog(
                 reading_amendment,
                 reading_continuation,
                 verified_reading,
+                reading_recovery,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if verified_reading:
+    if reading_recovery:
+        from game_market_intel.storage.postgresql import reading_recovery_catalog
+
+        catalog = reading_recovery_catalog
+        expected = reading_recovery_catalog.FULL_SHA256
+    elif verified_reading:
         from game_market_intel.storage.postgresql import verified_reading_catalog
 
         catalog = verified_reading_catalog

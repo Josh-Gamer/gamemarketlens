@@ -103,6 +103,8 @@ class ReadingCommand(BaseModel):
             "253",
             "255",
             "256",
+            "258",
+            "259",
         ]
         | None
     ) = None

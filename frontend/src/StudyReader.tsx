@@ -132,6 +132,8 @@ const remainingEditions = [
   { ordinal: "231", title: "A Short Hike", language: "zh-TW", report: "report-257baab15975" },
   { ordinal: "255", title: "A Short Hike · 修訂版同類遊戲比較 (255)", language: "zh-TW", report: "report-257baab15975" },
   { ordinal: "256", title: "A Short Hike · 修订版价格与同类游戏比较 (256)", language: "zh-CN", report: "report-257baab15975" },
+  { ordinal: "258", title: "A Short Hike · 修訂版同類遊戲比較 (258)", language: "zh-TW", report: "report-257baab15975" },
+  { ordinal: "259", title: "A Short Hike · 修订版价格与同类游戏比较 (259)", language: "zh-CN", report: "report-257baab15975" },
   { ordinal: "252", title: "A Short Hike · 修訂版同類遊戲比較 (252)", language: "zh-TW", report: "report-257baab15975" },
   { ordinal: "253", title: "A Short Hike · 修订版价格与同类游戏比较 (253)", language: "zh-CN", report: "report-257baab15975" },
   { ordinal: "249", title: "A Short Hike · 修訂版同類遊戲比較", language: "zh-TW", report: "report-257baab15975" },

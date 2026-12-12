@@ -188,6 +188,9 @@ export default function QualityStudy({ account, paired = false, followup = false
       }}>{valleyQuotes && <option value="0">{previewLabel}</option>}{valleyQuotes && stageIds.map(id =>
         <option key={id} value={id} disabled={!verifiedPassages}>{id} · {cohortStage[language][id - (returnedQuotes ? 105 : 100)]}</option>)}{followup && <option value="0">{t.preview}</option>}{followup && <option value="63">{t.finalsPreview}</option>}{followup && <option value="71">{t.simplifiedPreview}</option>}{followup && <option value="69">{t.traditionalPreview}</option>}{followup && <option value="67">{t.repairPreview}</option>}{Array.from({ length: valleyQuotes ? 0 : followup ? 62 : paired ? 22 : 17 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}{followup && [64, 65, 66, 68, 70, 72].map(i => <option key={i} value={i}>{i}</option>)}{followup && ["A Short Hike", "Cities: Skylines II"].map((game, i) => <optgroup key={game} label={game}>
         {i === 0 && <>
+          <option value={260}>260 · zh-CN · {t.preview}</option>
+          <option value={258}>258 · zh-CN · {cohortStage[language][1]}</option>
+          <option value={259}>259 · zh-CN · {cohortStage[language][2]}</option>
           <option value={257}>257 · zh-CN · {t.preview}</option>
           <option value={255}>255 · zh-CN · {cohortStage[language][1]}</option>
           <option value={256}>256 · zh-CN · {cohortStage[language][2]}</option>
@@ -273,7 +276,7 @@ export default function QualityStudy({ account, paired = false, followup = false
       </optgroup>}</select></label>
       {needsWording && <label>{wordingLabel[language]} <textarea autoComplete="off" spellCheck={false} maxLength={512} value={wording}
         disabled={busy || state === "reserved"} onChange={e => { setWording(e.target.value); setState(null); }} /></label>}
-      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [182, 183, 184, 189, 190].includes(Number(ordinal)) ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181, 187, 188, 192, 194, 209, 210, 219, 220, 221, 222, 227, 228, 247, 248, 251, 254, 257].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
+      <button type="submit" disabled={busy || (transferPassages && !passages) || (needsWording && !wording.trim())}>{valleyQuotes ? (ordinal === "0" ? previewLabel : t.reserve) : [182, 183, 184, 189, 190].includes(Number(ordinal)) ? publicationLabels[language].prepare : [91, 92, 93, 100, 115, 116, 117, 118, 123, 124, 125, 126, 145, 146, 147, 151, 152, 153, 155, 169, 170, 172, 179, 180, 181, 187, 188, 192, 194, 209, 210, 219, 220, 221, 222, 227, 228, 247, 248, 251, 254, 257, 260].includes(Number(ordinal)) ? t.preview : ordinal === "71" ? t.simplifiedPreview : ordinal === "69" ? t.traditionalPreview : ordinal === "67" ? t.repairPreview : ordinal === "63" ? t.finalsPreview : ordinal === "0" ? t.preview : t.reserve}</button>
       {state === "reserved" && <>
         <label>{t.proof} <input type="password" autoComplete="off" value={confirmation}
           maxLength={36} onChange={e => setConfirmation(e.target.value)} /></label>
