@@ -7606,6 +7606,22 @@ their original rows and grants C two new operation IDs with the same per-call
 limits. C checks the original receipts before the operator can bind the new
 request. Settlement and both amended downloads require independent readbacks.
 
+The second preview also returned HTTP 503. The server classified the failure
+as validation without identifying the paragraph. The independent closing read
+found both continuation operations untouched and all three budget balances
+unchanged. Replaying the 19 existing receipts reproduced a placement failure
+after the Traditional comparison itself passed. Eight corrections had been
+accepted in that edition. One player account was merged into an equivalent
+retained paragraph. Replaying its earlier translation made it appear to be
+a separate paragraph when amending the comparison.
+
+Replaying the accepted corrections restored every earlier destination. The
+amendment now checks the retained paragraph against the merged location and
+the independent review digest before recovering that copy's wording and
+speaker. The original evidence and identity stay attached to the copy. A
+changed destination or citation still stops the amendment. This check applies
+before any new publication. The historical first deliveries remain unchanged.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

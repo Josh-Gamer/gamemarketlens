@@ -7,6 +7,45 @@ from .content import Row
 from .edition_review import final_locations
 
 
+def _reviewed_readings(units: Row, localized: Row, published: Row, final: Row) -> Row:
+    """Recover accepted corrections folded into another body paragraph."""
+    locations = final["locations"]
+    passage_vote.check_duplicate_destinations(units, published, locations)
+    readings = {**localized, **published}
+    audit = final.get("repair", {})
+    for key in audit.get("accepted", ()):
+        if key in published:
+            continue
+        place = locations[key]
+        vote = final["decisions"].get(key)
+        if (
+            place["action"] != "duplicate"
+            or not vote
+            or vote["action"] != "accept"
+            or vote["reason"] != "supported"
+            or vote["duplicate_of"] is not None
+            or vote != audit["decisions"].get(key)
+        ):
+            raise ValueError("Missing reviewed copy or retained paragraph.")
+        # Localized rows precede repair. Restore only the wording and speaker
+        # bound to both the independent decision and the retained destination.
+        target = published[place["retained"]]
+        copy = {**localized[key], "draft": target["draft"]}
+        credit = "reader_visible_source_credit"
+        if credit in target:
+            copy[credit] = target[credit]
+        digest = passage_vote.duplicate_reading_digest(copy)
+        refs = copy["support"] + copy["contrary"]
+        if (
+            digest != place.get("reading_sha256")
+            or digest != final["reviewed_sha256"].get(key)
+            or sorted(vote["evidence_ids"]) != sorted(refs)
+        ):
+            raise ValueError("Merged correction differs from its independent review.")
+        readings[key] = copy
+    return readings
+
+
 def apply_decisions(
     language: ReportLanguage,
     units: Row,
@@ -34,7 +73,7 @@ def apply_decisions(
     locations = final["locations"]
     decisions = dict(final["decisions"])
     digests = dict(final["reviewed_sha256"])
-    readings = {**localized, **published}
+    readings = _reviewed_readings(units, localized, published, final)
     accepted: list[str] = []
     exclusions = {
         k: final["invalid"].get(k) or place.get("reason", "No independent acceptance.")

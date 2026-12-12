@@ -385,6 +385,82 @@ def test_legacy_donor_requires_the_replayed_independently_accepted_proposal(
         reuse({**checked, "reviewed_sha256": {C: "0" * 64}}, reviewed)
 
 
+def test_amending_comparison_keeps_one_independently_corrected_player_account() -> None:
+    units, _, _, first = material()
+    units["other"]["section"] = "player_feedback_themes"
+    units["copy"] = {**units["other"], "unit_id": "copy", "section": "weaknesses"}
+    rows = deepcopy(units)
+    revisions: Row = {}
+    for key in ("other", "copy"):
+        rows[key]["draft"] = "Every player agrees."
+        first["decisions"][key] = vote(["game"], returned=True)
+        first["locations"][key] = {"action": "exclude", "reason": "Narrow scope."}
+        first["reviewed_sha256"].pop(key, None)
+        revisions[key] = {
+            **rows[key],
+            "draft": "I liked the short sessions.",
+            "reader_visible_source_credit": "One Steam player (translated)",
+        }
+    published, final = final_repair.merge(
+        units,
+        rows,
+        first,
+        revisions,
+        {k: vote(["game"]) for k in revisions},
+        {},
+        {"requested": list(revisions), "withdrawn": []},
+    )
+    for key, row in revisions.items():
+        final["reviewed_sha256"][key] = passage_vote.duplicate_reading_digest(row)
+    before = deepcopy((rows, published, final))
+    change = {**rows[C], "draft": "可比較玩法，無法確認是否能互相替代。"}
+
+    def apply(body: Row, prior: Row) -> tuple[Row, Row]:
+        return reading_amendment.apply_decisions(
+            "zh-TW",
+            units,
+            rows,
+            body,
+            prior,
+            {C: change},
+            {C: vote(["peer"])},
+            {},
+            basis={},
+        )
+
+    visible, amended = apply(published, final)
+    assert visible == {C: change, "other": revisions["other"]}
+    assert amended["locations"]["copy"] == {
+        "action": "duplicate",
+        "retained": "other",
+        "section": "player_feedback_themes",
+        "reading_sha256": final["reviewed_sha256"]["copy"],
+    }
+    assert before == (rows, published, final)
+
+    for delta in (
+        {"draft": "A different reading."},
+        {"reader_visible_source_credit": "The publisher"},
+        {"support": ["peer"]},
+    ):
+        with pytest.raises(ValueError):
+            apply({**published, "other": {**revisions["other"], **delta}}, final)
+    for field in ("digest", "vote", "location", "target", "scope"):
+        changed = deepcopy(final)
+        if field == "digest":
+            changed["reviewed_sha256"].pop("copy")
+        elif field == "vote":
+            changed["repair"]["decisions"]["copy"] = vote(["peer"])
+        elif field == "location":
+            changed["locations"]["copy"].pop("reading_sha256")
+        elif field == "target":
+            changed["locations"]["copy"]["retained"] = "absent"
+        else:
+            changed["repair"]["accepted"].remove("copy")
+        with pytest.raises(ValueError):
+            apply(published, changed)
+
+
 def test_dispatch_entry_requires_live_owner_and_closed_history_before_lookup(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
