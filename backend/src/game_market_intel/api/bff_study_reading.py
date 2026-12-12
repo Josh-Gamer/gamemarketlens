@@ -105,6 +105,12 @@ class ReadingCommand(BaseModel):
             "256",
             "258",
             "259",
+            "265",
+            "266",
+            "267",
+            "277",
+            "278",
+            "279",
         ]
         | None
     ) = None
@@ -131,7 +137,7 @@ class ReadingCommand(BaseModel):
                     (
                         119 <= int(self.ordinal) <= 122
                         or 148 <= int(self.ordinal) <= 175
-                        or int(self.ordinal) >= 212
+                        or 212 <= int(self.ordinal) <= 259
                     )
                     and self.arm != "candidate"
                 )

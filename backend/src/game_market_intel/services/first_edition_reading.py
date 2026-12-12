@@ -19,6 +19,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import (
     after_final_manifest,
     blind_manifest,
+    coverage_manifest,
     edition_scope_manifest,
     hike_reading_repair,
     prepublication_manifest,
@@ -89,6 +90,9 @@ def rebuild_pair(
     elif ordinal in prepublication_manifest.FINALS:
         sample = prepublication_manifest.FINALS[ordinal]
         study_root = prepublication_manifest.ROOT
+    elif ordinal in coverage_manifest.FINALS:
+        sample = coverage_manifest.FINALS[ordinal]
+        study_root = coverage_manifest.ROOT
     elif ordinal in blind_manifest.FINALS:
         sample = blind_manifest.FINALS[ordinal]
         study_root = blind_manifest.ROOT
@@ -109,11 +113,15 @@ def rebuild_pair(
     last = repair.nodes[-1] if repair else sample.nodes[-1]
     if amendment:
         last = hike_reading_repair.BY_CASE[ordinal][0][-1]
-    before_delivery = prepublication_manifest.FINALS.get(ordinal)
+    checked = coverage_manifest.FINALS.get(ordinal)
+    before_delivery = checked or prepublication_manifest.FINALS.get(ordinal)
     if before_delivery is not None:
-        last = study.node_for(
-            prepublication_manifest.FIRST_LANGUAGE[before_delivery] + 2
+        first = (
+            checked.start + 3
+            if checked
+            else prepublication_manifest.FIRST_LANGUAGE[before_delivery]
         )
+        last = study.node_for(first + 2)
     with study.factory(owner) as tx:
         history = tx.paired_followup.history(last)
         redelivery = (
@@ -143,7 +151,11 @@ def rebuild_pair(
                     or previous.verdict != "usable"
                     or next_ordinal is None
                     or next_ordinal
-                    not in prepublication_manifest.following(last.ordinal)
+                    not in (
+                        coverage_manifest.following(last.ordinal)
+                        if checked
+                        else prepublication_manifest.following(last.ordinal)
+                    )
                 ):
                     raise ValueError("Invalid path to the completed language reviews.")
                 last = study.node_for(next_ordinal)

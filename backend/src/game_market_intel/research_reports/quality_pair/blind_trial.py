@@ -19,7 +19,7 @@ from ..strategy_semantic_units import (
     prepare_synthesis,
 )
 from . import blind_manifest as batch
-from . import cohort_trial, prepublication_manifest
+from . import cohort_trial, coverage_manifest, prepublication_manifest
 from .content import Row, edition, input_packet, word_fields
 from .core import Answer, encoded, wire
 from .editions import LOCALE, base_readings, make_reading
@@ -27,10 +27,20 @@ from .saved_trial import _ask
 from .workflow import Awaiting
 
 
-def retained_input(artifact: SemanticArtifact, now: datetime) -> NewsStrategyBundle:
+def retained_input(
+    artifact: SemanticArtifact,
+    now: datetime,
+    *,
+    expected_findings: int = 6,
+    omit_commercial: tuple[str, ...] = (),
+) -> NewsStrategyBundle:
     """The old commercial grant does not authorize sending those metrics again."""
     saved = artifact.bundle
-    if not isinstance(saved, NewsStrategyBundle) or len(artifact.accepted) != 6:
+    if (
+        not isinstance(saved, NewsStrategyBundle)
+        or not 1 <= expected_findings <= 16
+        or len(artifact.accepted) != expected_findings + len(omit_commercial)
+    ):
         raise ValueError("Different saved review.")
     saved.require_retained(now)
     limited = NewsStrategyBundle.model_validate(
@@ -49,8 +59,25 @@ def retained_input(artifact: SemanticArtifact, now: datetime) -> NewsStrategyBun
         or limited.news != saved.news
     ):
         raise ValueError("Original noncommercial material changed.")
+    if omit_commercial:
+        commercial = {
+            row.evidence_id
+            for group in saved.commercial_materials(
+                now=saved.news.completed_at, check=lambda: None
+            )
+            for row in group.evidence
+        }
+        affected = sorted(
+            item.finding_id
+            for item in artifact.accepted
+            if commercial.intersection((*item.supports, *item.counterevidence))
+        )
+        if tuple(affected) != omit_commercial:
+            raise ValueError("The original commercial dependencies changed.")
     catalog = build_numeric_catalog(limited, now=now)
     for finding in artifact.accepted:
+        if finding.finding_id in omit_commercial:
+            continue
         bound = set(finding.supports + finding.counterevidence)
         for word in (
             finding.text,
@@ -179,12 +206,27 @@ def run(
         raise ValueError("Incomplete or changed common inputs.")
     bundle: StrategyBundle | NewsStrategyBundle
     lineage: list[list[object]]
-    if spec == batch.HIKE and artifact is not None:
-        bundle = retained_input(artifact, now)
+    if artifact is not None:
+        if spec == batch.HIKE:
+            bundle = retained_input(artifact, now)
+        elif (
+            isinstance(spec, coverage_manifest.CoverageOriginal)
+            and spec in coverage_manifest.SAMPLES
+        ):
+            bundle = retained_input(
+                artifact,
+                now,
+                expected_findings=spec.findings,
+                omit_commercial=spec.omitted,
+            )
+        else:
+            raise ValueError("Unregistered native analysis.")
         draft = artifact.synthesis
         accepted = {f.finding_id for f in artifact.accepted}
+        if isinstance(spec, coverage_manifest.CoverageOriginal):
+            accepted.difference_update(spec.omitted)
         lineage = [["bound", spec.analysis_seal]]
-    elif spec == batch.CITIES and artifact is None:
+    elif spec == batch.CITIES:
         bundle = scope
         draft, accepted, lineage = yield from _shared_draft(scope, now)
     else:

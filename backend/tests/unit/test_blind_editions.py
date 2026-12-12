@@ -74,13 +74,13 @@ def test_frozen_trial_and_limits() -> None:
         assert cfg.review_localized_quotes and cfg.review_localized_findings
         with pytest.raises(ValueError):
             s.sample(s.claims + 17)
-    for ordinal in ("252", "253", "254", "255", "256", "257", "258", "259", "260"):
+    for ordinal in map(str, range(252, 287)):
         command = StudyCommand.model_validate(
             dict(ordinal=ordinal, experiment="followup")
         )
         assert command.ordinal == ordinal
     with pytest.raises(ValidationError):
-        StudyCommand.model_validate(dict(ordinal="261", experiment="followup"))
+        StudyCommand.model_validate(dict(ordinal="287", experiment="followup"))
 
 
 @pytest.mark.parametrize("ordinal", range(195, 211))

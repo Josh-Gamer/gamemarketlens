@@ -58,6 +58,7 @@ def deliver(
         after_final_manifest,
         attribution_finals,
         blind_manifest,
+        coverage_manifest,
         edition_scope_manifest,
         first_edition_manifest,
         hike_reading_repair,
@@ -82,6 +83,7 @@ def deliver(
     fresh = (
         ordinal in first_edition_manifest.FINALS
         or ordinal in blind_manifest.FINALS
+        or ordinal in coverage_manifest.FINALS
         or successor
     )
     repaired = ordinal in farm.READINGS

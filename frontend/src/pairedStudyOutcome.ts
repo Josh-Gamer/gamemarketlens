@@ -264,9 +264,71 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
     step < 5 && value.next_ordinal === ordinal + 1;
 }
 
+const coverageRoot = "d1aa176fe28d1c9123f91f38505afcfa2f5acc19ec0bd4782b08aa60f10d6980";
+const coverageGrants = [
+  { first: 262, preview: 261, request: "da7db1ffe48b4cad9481aaf633ac1e53c20a672994303f2a4377274a0e8c5c1c", operations: [
+    "373e561f-f791-58e1-8fbf-7976da9f90cd",
+    "5dfdf9ba-1f00-569d-8443-57e7fc348c35",
+    "481c05a2-c175-580b-b705-48d74e325cdc",
+    "3bb91c7b-ccca-5756-b2cc-8c241329e864",
+    "73161083-ccad-58ea-9a97-4fb24fb40132",
+    "4491c8a5-b8a1-580f-931e-54cf8f90cbee",
+    "699a37b1-32e9-58e9-be79-493236fee53f",
+    "9a584818-6259-58c7-9f4d-f21d0f8454b1",
+    "4119328f-5746-529d-80e5-1209e527b392",
+    "0d1f7a89-e448-586a-89ff-24940c0138b9",
+    "d433bc44-b436-58fa-b78e-d5fcc74c0c16",
+    "9aa3ab7a-4eb2-5475-b82a-6856e9aad3aa",
+  ] },
+  { first: 274, preview: 286, request: "ebd369b266baf57c6a50b98524cbe747678ba355d1be2f0a80be2248f8171560", operations: [
+    "33d05999-2106-55c6-b71a-49cb9e939919",
+    "1f099d5f-5688-5608-8e2f-475d3b103a11",
+    "849dc189-ae78-5985-ae5a-7a5dbbb31a6a",
+    "92ebdd3a-8902-5e68-884d-532f42b042b3",
+    "152e7202-bc53-5906-82fc-cb2b917adae8",
+    "695599b7-98d7-5dd0-a613-b572abcaee4b",
+    "b28f14cc-697e-5ebe-9b6a-5a64a0062c42",
+    "40c43fee-4ef1-568f-bdb9-fd526d321c33",
+    "de24f8f8-97f5-5ff6-af32-8904f75e58a1",
+    "0a54b75b-91d2-5a41-952a-871c6ba819a6",
+    "82e6fe1d-aeaf-5fa6-a142-33f3ed39564a",
+    "0da76ff3-7178-5a78-ad4c-202dd11ed616",
+  ] },
+];
+
+function coverageOutcome(value: Record<string, unknown>, ordinal: number) {
+  const grant = coverageGrants.find(g => ordinal === g.preview || (g.first <= ordinal && ordinal < g.first + 12));
+  if (!grant) return false;
+  if (ordinal === grant.preview) {
+    return keys(value, ["state", "ordinal", "operation", "request_sha256", "parent_sha256"]) &&
+      value.state === "prepared" && value.operation === grant.operations[0] &&
+      value.request_sha256 === grant.request && value.parent_sha256 === coverageRoot;
+  }
+  const step = ordinal - grant.first;
+  if (value.operation !== grant.operations[step] || !knownFollowupFields(value)) return false;
+  if (value.state === "closed") return true;
+  if (step === 0 && value.request_sha256 !== grant.request) return false;
+  if (value.state !== "settled") return pendingFollowup(value);
+  const actual = value.actual_nano_usd;
+  const revision = [6, 8, 10].includes(step);
+  const cap = step < 3 ? [236_644_000, 247_396_000, 236_644_000][step] : revision ? 255_076_000 : 242_788_000;
+  if (!hash(value.request_sha256) || !hash(value.response_sha256) || !hash(value.parsed_sha256) ||
+    typeof actual !== "number" || !Number.isSafeInteger(actual) || actual < 0 || actual > cap) return false;
+  const next = value.next_ordinal;
+  if (value.verdict === "invalid") return next === null;
+  if (value.verdict !== "usable") return false;
+  if (step === 0) return next === ordinal + 1 || next === ordinal + 3;
+  if (step < 5) return next === ordinal + 1;
+  if (next === null || (revision && next === ordinal + 1)) return true;
+  return [6, 8, 10].some(i => i > step && next === grant.first + i);
+}
+
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 261 && ordinal <= 286) {
+    return coverageOutcome(value, ordinal);
+  }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 249 && ordinal <= 260) {
     if (ordinal >= 255) {
       if ((ordinal === 257 || ordinal === 260) && value.request_sha256 !== "ceca048b5133fc7bc66002dc209cc2af71f8544d823e46c1a699a5ecfdd0ac73") return false;

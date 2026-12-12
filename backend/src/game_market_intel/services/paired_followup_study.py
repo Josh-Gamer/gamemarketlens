@@ -20,6 +20,7 @@ from game_market_intel.research_reports.quality_pair import (
     cohort_manifest,
     corrected_game_manifest,
     corrected_game_trial,
+    coverage_manifest,
     edition_scope_manifest,
     factorio_manifest,
     first_edition_manifest,
@@ -106,6 +107,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *edition_scope_manifest.NODES,
         *prepublication_manifest.NODES,
         *hike_reading_repair.ALL_NODES,
+        *coverage_manifest.NODES,
     )
     followup = True
 
@@ -208,7 +210,12 @@ class PairedFollowupStudy(PairedReportStudy):
             return after_final_study.resume(
                 self, owner, deadline, lookup, authorize, editions, ordinal
             )
-        if ordinal in blind_manifest.BY_ORDINAL or ordinal in blind_manifest.PREVIEWS:
+        if (
+            ordinal in blind_manifest.BY_ORDINAL
+            or ordinal in blind_manifest.PREVIEWS
+            or ordinal in coverage_manifest.BY_ORDINAL
+            or ordinal in coverage_manifest.PREVIEWS
+        ):
             from . import blind_study
 
             return blind_study.resume(
@@ -730,6 +737,10 @@ class PairedFollowupStudy(PairedReportStudy):
             )
         previews = {
             **{
+                number: (original.nodes[0], coverage_manifest.ROOT)
+                for number, original in coverage_manifest.PREVIEWS.items()
+            },
+            **{
                 number: (nodes[0], root)
                 for number, (nodes, root) in hike_reading_repair.WINDOWS.items()
             },
@@ -799,6 +810,7 @@ class PairedFollowupStudy(PairedReportStudy):
         if (
             ordinal in prepublication_manifest.BY_ORDINAL
             or ordinal in hike_reading_repair.BY_CASE
+            or ordinal in coverage_manifest.BY_ORDINAL
         ):
             result = self._run(
                 owner, ordinal, ticket, authorize, cohort_study.ValleyWork()

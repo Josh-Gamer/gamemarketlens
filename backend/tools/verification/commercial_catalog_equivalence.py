@@ -1,15 +1,19 @@
 """Independent raw-catalog to compact-row digest parity on installed PostgreSQL."""
 
 import json
+from typing import Any
 
 from sqlalchemy import text
+from sqlalchemy.engine import Connection, Engine
 
 from game_market_intel.storage.postgresql.commercial_product_catalog import (
     admit_commercial_catalog,
 )
 
 
-def verify(connection, full, compact):
+def verify(
+    connection: Connection, full: dict[str, Any], compact: dict[str, Any]
+) -> None:
     raw = full["catalog"]
     arrays = {name for name, value in raw.items() if type(value) is list}
     assert arrays == {
@@ -39,7 +43,7 @@ def verify(connection, full, compact):
     }
 
 
-def reject_body_change(admin):
+def reject_body_change(admin: Engine) -> None:
     with admin.connect() as connection:
         transaction = connection.begin()
         definition = connection.scalar(

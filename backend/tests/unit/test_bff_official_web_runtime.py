@@ -306,4 +306,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v122-reading-continuation",
         "gml-security-v123-verified-reading",
         "gml-security-v124-reading-recovery",
+        "gml-security-v125-coverage-editions",
     }

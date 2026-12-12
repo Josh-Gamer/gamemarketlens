@@ -70,6 +70,7 @@ class BffStrategyRuntime:
     reading_continuation: bool = False
     verified_reading: bool = False
     reading_recovery: bool = False
+    coverage_editions: bool = False
 
     def execute(
         self,

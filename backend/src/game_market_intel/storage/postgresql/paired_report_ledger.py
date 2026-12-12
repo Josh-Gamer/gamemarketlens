@@ -14,6 +14,7 @@ from game_market_intel.research_reports.model_execution import ModelExecutionObs
 from game_market_intel.research_reports.quality_pair import (
     after_final_manifest,
     blind_manifest,
+    coverage_manifest,
     edition_scope_manifest,
     factorio_comparison,
     factorio_synthesis_finals,
@@ -46,6 +47,7 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=229, le=246)]
         | Literal[154, 171, 176, 177, 178, 185, 186, 191, 193]
         | Literal[249, 250, 252, 253, 255, 256, 258, 259]
+        | Annotated[int, Field(ge=262, le=285)]
     )
     operation: UUID
     request: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -62,6 +64,8 @@ class Parent(BaseModel):
         | Annotated[int, Field(ge=230, le=237)]
         | Annotated[int, Field(ge=239, le=246)]
         | Literal[212, 214, 216, 218, 224, 226, 250, 253, 256, 259]
+        | Annotated[int, Field(ge=263, le=273)]
+        | Annotated[int, Field(ge=275, le=285)]
         | None
     ) = None
 
@@ -217,6 +221,8 @@ class FollowupLedger(PairedReportLedger):
             mode = "prepublication_read"
         elif node.ordinal in blind_manifest.FINALS:
             mode = "blind_edition_read"
+        elif node.ordinal in coverage_manifest.FINALS:
+            mode = "coverage_read"
         elif node.ordinal in remaining_editions.FINALS:
             if arm != "candidate":
                 raise ValueError("Only the newly reviewed edition is available.")
@@ -303,6 +309,7 @@ class FollowupLedger(PairedReportLedger):
             or node in edition_scope_manifest.NODES
             or node in prepublication_manifest.NODES
             or node in hike_reading_repair.ALL_NODES
+            or node in coverage_manifest.NODES
         ):
             return self._fixed_policy(39, POSTREVIEW_POLICY)
         return self.policy()

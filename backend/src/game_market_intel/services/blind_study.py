@@ -9,7 +9,10 @@ from uuid import UUID
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair import blind_manifest as batch
-from game_market_intel.research_reports.quality_pair import blind_trial
+from game_market_intel.research_reports.quality_pair import (
+    blind_trial,
+    coverage_manifest,
+)
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
 from game_market_intel.research_reports.quality_review_manifest import (
     OWNER_SHA256,
@@ -92,10 +95,18 @@ def resume(
     before_delivery: bool = False,
 ) -> Flow:
     authorize()
-    preview = ordinal in batch.PREVIEWS
-    if before_delivery and not preview:
-        raise ValueError("A closed batch cannot dispatch new language reviews.")
-    spec = (batch.PREVIEWS if preview else batch.BY_ORDINAL)[ordinal]
+    if ordinal in coverage_manifest.PREVIEWS or ordinal in coverage_manifest.BY_ORDINAL:
+        if before_delivery:
+            raise ValueError("This study needs its own receipts.")
+        preview = ordinal in coverage_manifest.PREVIEWS
+        spec: batch.Original = (
+            coverage_manifest.PREVIEWS if preview else coverage_manifest.BY_ORDINAL
+        )[ordinal]
+    else:
+        preview = ordinal in batch.PREVIEWS
+        if before_delivery and not preview:
+            raise ValueError("A closed batch cannot dispatch new language reviews.")
+        spec = (batch.PREVIEWS if preview else batch.BY_ORDINAL)[ordinal]
     if (
         sha256(str(owner).encode()).hexdigest() != OWNER_SHA256
         or datetime.now(UTC) >= deadline

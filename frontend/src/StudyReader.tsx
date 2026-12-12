@@ -109,6 +109,12 @@ const firstEditionPairs = [
   { ordinal: "206", title: "Cities: Skylines II", language: "en", report: "report-dc0326dd4fd6" },
   { ordinal: "207", title: "Cities: Skylines II", language: "zh-CN", report: "report-dc0326dd4fd6" },
   { ordinal: "208", title: "Cities: Skylines II", language: "zh-TW", report: "report-dc0326dd4fd6" },
+  { ordinal: "265", title: "Baba Is You", language: "en", report: "report-d0beb2198c0d" },
+  { ordinal: "266", title: "Baba Is You", language: "zh-CN", report: "report-d0beb2198c0d" },
+  { ordinal: "267", title: "Baba Is You", language: "zh-TW", report: "report-d0beb2198c0d" },
+  { ordinal: "277", title: "Frostpunk 2", language: "en", report: "report-ed90aecc3bbf" },
+  { ordinal: "278", title: "Frostpunk 2", language: "zh-CN", report: "report-ed90aecc3bbf" },
+  { ordinal: "279", title: "Frostpunk 2", language: "zh-TW", report: "report-ed90aecc3bbf" },
 ] as const;
 
 const remainingEditions = [

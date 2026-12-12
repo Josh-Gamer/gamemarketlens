@@ -1076,6 +1076,7 @@ class BffApplicationResources:
                     reading_continuation="reading_continuation" in capabilities,
                     verified_reading="verified_reading" in capabilities,
                     reading_recovery="reading_recovery" in capabilities,
+                    coverage_editions="coverage_editions" in capabilities,
                 )
             products = None
             if self._daily_product_schema:

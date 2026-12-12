@@ -245,9 +245,90 @@ def test_reader_accepts_only_the_opted_in_redelivery_flag(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("coverage", [False, True])
+def test_coverage_reading_checks_catalog_before_delivery(
+    key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch, coverage: bool
+) -> None:
+    from starlette.responses import Response
+
+    from game_market_intel.api import bff_scoped_reading
+    from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+
+    reader = Mock(return_value=Response(status_code=200))
+    monkeypatch.setattr(bff_scoped_reading, "deliver", reader)
+    service = Mock(spec=PairedFollowupStudy)
+
+    class Memory(ReportMemory):
+        async def build(
+            self, transport: ProtocolTransport, **changes: Any
+        ) -> BffReportHistoryRuntime:
+            return await super().build(
+                transport,
+                strategy=BffStrategyRuntime(
+                    Mock(),
+                    Mock(),
+                    paired_followup=service,
+                    scoped_reading=True,
+                    remaining_finals=True,
+                    first_editions=True,
+                    attribution_finals=True,
+                    save_feedback=True,
+                    remaining_editions=True,
+                    blind_editions=True,
+                    after_final=True,
+                    edition_scope=True,
+                    prepublication=True,
+                    saved_reading_amendment=True,
+                    reading_continuation=True,
+                    verified_reading=True,
+                    reading_recovery=True,
+                    coverage_editions=coverage,
+                ),
+                **changes,
+            )
+
+    async def run() -> None:
+        memory = Memory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            monkeypatch.setattr(
+                bff_quality_study,
+                "OWNER_SHA256",
+                hashlib.sha256(str(owner).encode()).hexdigest(),
+            )
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            for ordinal, language in (("259", "zh-CN"), ("265", "en")):
+                web = {
+                    "view": "reading",
+                    "ordinal": ordinal,
+                    "language": language,
+                    "arm": "candidate",
+                    "confirmation": "925b2470-efb2-4314-bddd-94485bc3e920",
+                }
+                pdf = {**web, "view": "pdf", "edition_sha256": "c" * 64}
+                for body in (web, pdf):
+                    reader.reset_mock()
+                    response = await client.post(
+                        "/api/v1/quality-study", json=body, headers=headers
+                    )
+                    if ordinal == "259" or coverage:
+                        assert response.status_code == 200
+                        reader.assert_called_once()
+                        assert reader.call_args.args[5] == int(ordinal)
+                    else:
+                        reader.assert_not_called()
+                        assert response.status_code == 403
+                        assert response.json()["errors"][0]["code"] == "forbidden"
+            service.run.assert_not_called()
+
+    asyncio.run(run())
+
+
 def test_study_requires_account_csrf_and_fixed_command(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Check account binding before dispatching a study command."""
     study = Mock()
     paired = Mock()
     endpoint = "/api/v1/quality-study"

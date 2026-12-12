@@ -7722,6 +7722,40 @@ player accounts. The latter tests comparisons, qualifications and numerical
 evidence. Neither title contributed to these rules. Compare first deliveries
 before examining corrections. Production continues to use five stages.
 
+### SC125 isolated acceptance
+
+The December 12 candidate adds two fixed previews and 24 conditional
+operations for the saved originals. A settled language final originally
+failed to reopen at the end of its chain. The corrected claim checks the
+same study, owner, batch, window, reviewed result and three reading grants.
+The first catalog pins rejected that change. Both fingerprints now match
+the inspected definitions. Replaying a read neither dispatches nor charges.
+
+The protected application started on SC124 and SC125. An eligible synthetic
+reader initially saw HTTP 503 for a new edition on SC124. The route now
+returns 403 before Web or PDF delivery and retains the old route. The
+integration regression uses a simulated delivery service. Separate isolated
+publication verified the two arms in three languages, including merge
+targets, exclusions, evidence roles and 36 links across 52 PDF pages.
+These fixtures do not establish the semantic accuracy of real reports.
+
+Independent simulated invoices matched account, site and original UTC
+day entries. Unknown cost remained reserved. Cancellation, paid failure,
+partial save and completion together counted three paid attempts and one
+success. The database migration maintainer owns the isolated regression
+in `backend/tools/verification/coverage_editions_postgresql.py`. Invoke
+`verify(migration)` on a fresh, quiescent task SC124 fixture with the
+restricted migration engine. It verifies the upgrade and rollback. A
+separate committed upgrade and independent readback preserved all rows
+in 158 tables, including synthetic paid history in the seeded case.
+
+Deploy the compatible application on SC124 first. Verify readiness and all
+workers before the separate, drained upgrade from `r6rr0155` to `r6ce0156`.
+An isolated startup failure left the service unready and data unchanged.
+A fresh process with corrected configuration recovered on SC125. After a
+committed upgrade keep intake closed on failure and recover forward.
+Do not downgrade or automatically reopen a study.
+
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
 responsibilities are not closed by this work.

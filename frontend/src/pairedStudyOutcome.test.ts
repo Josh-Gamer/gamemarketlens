@@ -3,6 +3,32 @@ import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
 
 const h = "a".repeat(64);
 
+describe.each([
+  [261, 262, "373e561f-f791-58e1-8fbf-7976da9f90cd", "da7db1ffe48b4cad9481aaf633ac1e53c20a672994303f2a4377274a0e8c5c1c", "4491c8a5-b8a1-580f-931e-54cf8f90cbee"],
+  [286, 274, "33d05999-2106-55c6-b71a-49cb9e939919", "ebd369b266baf57c6a50b98524cbe747678ba355d1be2f0a80be2248f8171560", "695599b7-98d7-5dd0-a613-b572abcaee4b"],
+] as const)("held-out first reading preview %i", (preview, start, operation, request, final) => {
+  it("requires a single matching source, request and operation", () => {
+    const prepared = { ordinal: preview, state: "prepared", operation, request_sha256: request,
+      parent_sha256: "d1aa176fe28d1c9123f91f38505afcfa2f5acc19ec0bd4782b08aa60f10d6980" };
+    expect(followupOutcome(prepared)).toBe(true);
+    expect(followupOutcome({ ...prepared, request_sha256: h })).toBe(false);
+    expect(followupOutcome({ ...prepared, parent_sha256: h })).toBe(false);
+    expect(followupOutcome({ ...prepared, ordinal: preview === 261 ? 286 : 261 })).toBe(false);
+  });
+  it("isolates the repair path and enforces the registered amount", () => {
+    const first = { ordinal: start, state: "settled", operation, request_sha256: request,
+      response_sha256: h, parsed_sha256: h, actual_nano_usd: 236_644_000, verdict: "usable", next_ordinal: start + 3 };
+    expect(followupOutcome(first)).toBe(true);
+    expect(followupOutcome({ ...first, next_ordinal: start + 2 })).toBe(false);
+    expect(followupOutcome({ ...first, actual_nano_usd: 236_644_001 })).toBe(false);
+    const last = { ...first, ordinal: start + 5, operation: final, next_ordinal: start + 8, actual_nano_usd: 242_788_000 };
+    expect(followupOutcome(last)).toBe(true);
+    expect(followupOutcome({ ...last, operation })).toBe(false);
+    expect(followupOutcome({ ...last, next_ordinal: start + 9 })).toBe(false);
+    expect(followupOutcome({ ...last, next_ordinal: null })).toBe(true);
+  });
+});
+
 describe("saved Chinese reading correction", () => {
   const first = "aa56134a-dedd-59b7-9a99-1dc9cb8867cd", last = "ac42a116-e041-5c84-a19e-f7cf4ad2f55a";
   const settled = { state: "settled", ordinal: 249, operation: first, verdict: "usable",

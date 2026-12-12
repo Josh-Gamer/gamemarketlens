@@ -219,6 +219,7 @@ def password_catalog_snapshot(
         "gml-security-v122-reading-continuation",
         "gml-security-v123-verified-reading",
         "gml-security-v124-reading-recovery",
+        "gml-security-v125-coverage-editions",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -573,7 +574,12 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v124-reading-recovery":
+    if revision == "gml-security-v125-coverage-editions":
+        from game_market_intel.storage.postgresql import coverage_editions_catalog
+
+        coverage_editions_catalog.admit_catalog(connection)
+        return
+    elif revision == "gml-security-v124-reading-recovery":
         from game_market_intel.storage.postgresql import reading_recovery_catalog
 
         reading_recovery_catalog.admit_catalog(connection)
