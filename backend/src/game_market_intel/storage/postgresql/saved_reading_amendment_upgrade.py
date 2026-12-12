@@ -7,22 +7,38 @@ from sqlalchemy.engine import Connection
 
 from game_market_intel.research_reports.quality_pair import hike_reading_repair as batch
 from game_market_intel.research_reports.quality_pair.blind_manifest import CITIES, HIKE
-
-from . import closed_edition_reading_catalog as prior
-from . import closed_edition_reading_upgrade as closed
-from . import edition_scope_upgrade as scope
-from . import prepublication_upgrade as first
-from .administration_upgrade import PASSWORD_HELPERS, QUIESCENT
-from .after_final_upgrade import PARENTS as SEALED_PARENTS
-from .blind_editions_upgrade import owned
-from .factorio_synthesis_upgrade import extend_checks
-from .model_capacity_upgrade import QUEUE_QUIESCENT
-from .postreview_upgrade import CLAIM, CONTROL, RECEIPT
-from .private_research_upgrade import replace_once
-from .product_queue_upgrade import PRODUCTS_QUIESCENT
-from .source_schedule_upgrade import body
-from .strategy_timing_upgrade import BOUND_WORK
-from .valley_quote_review_upgrade import _replace_count
+from game_market_intel.storage.postgresql import closed_edition_reading_catalog as prior
+from game_market_intel.storage.postgresql import (
+    closed_edition_reading_upgrade as closed,
+)
+from game_market_intel.storage.postgresql import edition_scope_upgrade as scope
+from game_market_intel.storage.postgresql import prepublication_upgrade as first
+from game_market_intel.storage.postgresql.administration_upgrade import (
+    PASSWORD_HELPERS,
+    QUIESCENT,
+)
+from game_market_intel.storage.postgresql.after_final_upgrade import (
+    PARENTS as SEALED_PARENTS,
+)
+from game_market_intel.storage.postgresql.blind_editions_upgrade import owned
+from game_market_intel.storage.postgresql.factorio_synthesis_upgrade import (
+    extend_checks,
+)
+from game_market_intel.storage.postgresql.model_capacity_upgrade import QUEUE_QUIESCENT
+from game_market_intel.storage.postgresql.postreview_upgrade import (
+    CLAIM,
+    CONTROL,
+    RECEIPT,
+)
+from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
+from game_market_intel.storage.postgresql.product_queue_upgrade import (
+    PRODUCTS_QUIESCENT,
+)
+from game_market_intel.storage.postgresql.source_schedule_upgrade import body
+from game_market_intel.storage.postgresql.strategy_timing_upgrade import BOUND_WORK
+from game_market_intel.storage.postgresql.valley_quote_review_upgrade import (
+    _replace_count,
+)
 
 CONTRACT = "gml-security-v121-saved-reading-amendment"
 SLOTS = "249,250"
