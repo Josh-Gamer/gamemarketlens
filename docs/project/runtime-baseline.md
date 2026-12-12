@@ -4,6 +4,39 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC125 production adoption
+
+**December 12, 2026, 18:31 UTC.** [CI1166](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48989990412)
+passed all five jobs for `952bcf319765d063d13407bd0af0ab07a042ba14`.
+The [compatible build](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcemeh8u01pc73dednag)
+ran first on SC124. The [historical recovery receipt](custody.md#sc124-historical-recovery-for-sc125)
+covers that predecessor and the pre-migration ledger checks. Queue revision
+225 closed admission and claiming and the site cost switch was disabled.
+Two retained unfinished recovery observations had expired, lost authority
+and matched settled jobs and receipts. The first suspended check found 14
+idle clients and stopped before DDL. They drained without termination.
+Independent reads confirmed zero other clients and no pending work.
+
+At 18:27:00 UTC a single transaction advanced `r6rr0155` to `r6ce0156`,
+`gml-security-v125-coverage-editions`. Fresh connections verified the
+[full and compact catalogs](../../backend/src/game_market_intel/storage/postgresql/coverage_editions_catalog.py),
+function bodies, grants, roles, ACLs and forced RLS. All 158 relation
+projections matched across the upgrade, including 151 reports, 58 artifacts,
+seven reviewed editions, fee history and audit. The prior SC41 disposition
+continues to preserve unknown usage. Do not downgrade or replay.
+
+The [resumed service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcep4geq1p3s73f94g6g)
+reported the same commit live, a fresh joint-trial boot, durable submission,
+worker startup and HTTP 204. The fee scanner advanced. Independent reads
+confirmed queue revision 226 with the prior limits, admission, claiming
+and site cost switch restored. Account and site totals matched at
+1,616,745,385 spent and 216,000,000 assessed USD nanos, with no active work
+or holds. All 43 original UTC day rows were preserved. Readiness again
+returned 204 at 18:31:58. No new study or reading window opened. Five stages
+and the Python orchestrator remain the production defaults.
+
+### Earlier adoption records
+
 **December 11, 22:25 UTC.** [CI1155](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48883479391)
 passed all five jobs for `a7bfc883`. After SC120 (`r6rd0151`), the
 restored Render service reported the same commit live and readiness HTTP

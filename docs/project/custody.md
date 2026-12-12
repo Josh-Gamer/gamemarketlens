@@ -119,6 +119,47 @@ The four earlier Neon deletion operations have closed condition C and **unknown 
 
 The September26 typed-absence acceptance created one author-controlled, zero-allowance test identity through normal registration. Its separately approved custody deadline is2026-10-03T16:00:00Z; new minimal mail/receipts expire2026-09-30T16:00:00Z. Later disposition requires explicit scope; there is no automatic deletion or renewal. The private email/subject/owner mapping is not retained here. Durable security observations keep their security-record contract, and none of these dates extends an older object's custody.
 
+## SC124 historical recovery for SC125
+
+The project owner holds recovery responsibility. The verified local receipt is
+`GML-SC125-RCV-20261212T170300Z`, assembly 2, in the SC125 delivery evidence
+under `verified/`. Its JSON SHA-256 is
+`bc9fcefb5eb662b3c0a3059ff6b43058722f07bb4abbd1d39b022d141ebf6ca8`.
+Use the paired offline verifier and restricted evidence directory. The first
+assembly omitted the later parent observation and failed verification.
+
+On December 12 UTC, the requested 17:03:00 and observed 17:02:49 at
+`0/1E2271F8` failed strict timestamp equality. The owner accepted a separate
+data-equivalence test for this drill. Both times fall between the first
+parent read ending 17:02:25 and the second starting 17:03:15. Write counters,
+catalog and row versions, access and audit checks and reconciliation of later
+scheduler and identity activity corroborate the stable interval. Two fresh
+read-only restore connections matched both parent reads across SC124, both
+catalog fingerprints, roles, ACLs, forced RLS, all 158 business relations
+(30,262 rows in non-secret projections), report history and all fee ledgers.
+The SC41 unknown remains unknown. The service retained its default production
+branch. Automatic expiry at 18:03:52 led to completed timeline deletion at
+18:04:46. Independent branch and compute lists confirmed removal. Readiness
+returned 204. The incremental cloud invoice remains unconfirmed.
+
+Before migration, record whether a passed receipt covers the current changes,
+recovery window, access, protected inventory, fee history and recovery risks.
+Reuse applicable evidence without another copy. Reassess material changes
+and unsupported recovery cases. This test does not establish a general time
+tolerance, off-project restore, later data coverage or permission to overwrite
+subsequent events. Retain the strict result and require independent evidence
+of stability and equivalence for any separately allowed time discrepancy.
+
+When a new drill is necessary, cover the bounded copy, compute budget,
+read-only checks, early removal, expiry fallback and independent cleanup
+checks together in the approval. Set a one-hour expiry by default. After
+saving sanitized results and closing sessions, verify the exact dedicated
+non-default child, parent and compute IDs, no users, dependents or shared
+resources. Within the approved scope, remove it promptly. Verify absence,
+production identity and health, record the result and continue. For uncertain
+outcomes, inspect read-only and verify expiry instead of repeating deletion.
+Retain evidence without credentials or a standing data copy.
+
 ## Future disposition boundary
 
 Before an authorized disposition, resolve fresh UTC, exact object identity and authority, scope of copies/backups/receipts, desired action and required evidence. If live access is not authorized, preserve unknown existence and action status. No automatic reminder, TTL worker, deletion, retention extension, copy, restore or new backup is created by this document.
