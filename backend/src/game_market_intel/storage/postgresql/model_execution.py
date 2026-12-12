@@ -114,6 +114,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v119-reading-history",
                 "gml-security-v120-closed-edition-reading",
                 "gml-security-v121-saved-reading-amendment",
+                "gml-security-v122-reading-continuation",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

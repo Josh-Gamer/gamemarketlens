@@ -8,6 +8,15 @@ describe("saved Chinese reading correction", () => {
   const settled = { state: "settled", ordinal: 249, operation: first, verdict: "usable",
     request_sha256: "a".repeat(64), response_sha256: "b".repeat(64), parsed_sha256: "c".repeat(64),
     actual_nano_usd: 255_076_000, next_ordinal: 250 };
+  it("binds the continuation to its own two operations and requires the final", () => {
+    const revision = { ...settled, ordinal: 252, operation: "81b65bd5-539c-5361-b56e-0e8e6a218259", next_ordinal: 253 };
+    expect(followupOutcome(revision)).toBe(true);
+    expect(followupOutcome({ ...revision, operation: first })).toBe(false);
+    expect(followupOutcome({ ...revision, next_ordinal: null })).toBe(false);
+    const final = { ...revision, ordinal: 253, operation: "d9e71fc5-3c75-564d-8f80-075f230bb944", next_ordinal: null, actual_nano_usd: 242_788_000 };
+    expect(followupOutcome(final)).toBe(true);
+    expect(followupOutcome({ ...final, actual_nano_usd: 242_788_001 })).toBe(false);
+  });
   it("keeps the price review due even if the comparison revision withdraws", () => {
     expect(followupOutcome(settled)).toBe(true);
     expect(followupOutcome({ ...settled, next_ordinal: null })).toBe(false);

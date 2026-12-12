@@ -303,4 +303,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v119-reading-history",
         "gml-security-v120-closed-edition-reading",
         "gml-security-v121-saved-reading-amendment",
+        "gml-security-v122-reading-continuation",
     }

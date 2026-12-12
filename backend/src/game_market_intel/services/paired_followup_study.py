@@ -106,6 +106,7 @@ class PairedFollowupStudy(PairedReportStudy):
         *edition_scope_manifest.NODES,
         *prepublication_manifest.NODES,
         *hike_reading_repair.NODES,
+        *hike_reading_repair.CONTINUATION,
     )
     followup = True
 
@@ -172,7 +173,10 @@ class PairedFollowupStudy(PairedReportStudy):
         ordinal: int = 1,
     ) -> Flow:
         authorize()
-        if ordinal in (*hike_reading_repair.ORDINALS, hike_reading_repair.PREVIEW):
+        if (
+            ordinal in hike_reading_repair.BY_CASE
+            or ordinal in hike_reading_repair.WINDOWS
+        ):
             from . import hike_reading_study
 
             return hike_reading_study.resume(
@@ -726,10 +730,10 @@ class PairedFollowupStudy(PairedReportStudy):
                 preview=preview,
             )
         previews = {
-            hike_reading_repair.PREVIEW: (
-                hike_reading_repair.NODES[0],
-                hike_reading_repair.ROOT,
-            ),
+            **{
+                number: (nodes[0], root)
+                for number, (nodes, root) in hike_reading_repair.WINDOWS.items()
+            },
             **{
                 i: (
                     self.node_for(prepublication_manifest.FIRST_LANGUAGE[s]),
@@ -795,7 +799,7 @@ class PairedFollowupStudy(PairedReportStudy):
                     flow.close()
         if (
             ordinal in prepublication_manifest.BY_ORDINAL
-            or ordinal in hike_reading_repair.ORDINALS
+            or ordinal in hike_reading_repair.BY_CASE
         ):
             result = self._run(
                 owner, ordinal, ticket, authorize, cohort_study.ValleyWork()

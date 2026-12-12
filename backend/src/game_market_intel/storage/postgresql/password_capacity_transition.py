@@ -148,6 +148,7 @@ def expand_password_revalidation(
         "gml-security-v119-reading-history",
         "gml-security-v120-closed-edition-reading",
         "gml-security-v121-saved-reading-amendment",
+        "gml-security-v122-reading-continuation",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

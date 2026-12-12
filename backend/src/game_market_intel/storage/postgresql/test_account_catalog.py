@@ -133,6 +133,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v119-reading-history'::text",
         "SELECT 'gml-security-v120-closed-edition-reading'::text",
         "SELECT 'gml-security-v121-saved-reading-amendment'::text",
+        "SELECT 'gml-security-v122-reading-continuation'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

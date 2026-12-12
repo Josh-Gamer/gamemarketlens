@@ -89,6 +89,7 @@ def material() -> tuple[Row, Row, Row, Row]:
         "revoked",
         "restart",
         "changed_receipt",
+        "continuation",
     ],
 )
 def test_same_archived_price_one_new_revision_and_one_independent_final(
@@ -137,13 +138,16 @@ def test_same_archived_price_one_new_revision_and_one_independent_final(
     finally:
         old.close()
     guard = Mock()
-    run = repair.simplified(original, rows, rows, evidence, pub, final, settled, guard)
+    nodes = repair.CONTINUATION if outcome == "continuation" else repair.NODES
+    run = repair.simplified(
+        original, rows, rows, evidence, pub, final, settled, guard, nodes=nodes
+    )
     if outcome == "wrong_receipt":
         with pytest.raises(ValueError, match="settled price"):
             next(run)
         return
     step = next(run)
-    assert step.ordinal == 249 and [
+    assert step.ordinal == nodes[0].ordinal and [
         r["unit_id"] for r in json.loads(step.packet.wire["input"])["units"]
     ] == [C]
     if outcome == "revoked":
@@ -241,7 +245,7 @@ def test_same_archived_price_one_new_revision_and_one_independent_final(
         assert lookup.retrieve.call_count == 1
         assert lookup.retrieve.call_args.args[0] == revision.response_id
         factory.assert_not_called()
-    assert step.ordinal == 250
+    assert step.ordinal == nodes[1].ordinal
     packet = json.loads(step.packet.wire["input"])
     offered = {r["unit_id"]: r for r in packet["units"]}
     assert offered[P]["draft"] == price and set(offered) == (
@@ -267,7 +271,7 @@ def test_same_archived_price_one_new_revision_and_one_independent_final(
         )
     visible, proof = done.value.value
     assert visible[P]["draft"] == price and (C in visible) == (
-        outcome in ("accept", "restart")
+        outcome in ("accept", "restart", "continuation")
     )
     if C in visible:
         assert visible[C]["draft"] == revised
@@ -395,7 +399,7 @@ def test_dispatch_entry_requires_live_owner_and_closed_history_before_lookup(
     until = datetime.now(UTC) + timedelta(minutes=5)
     ledger = factory.return_value.__enter__.return_value.paired_followup
     lookup = Mock()
-    for slot in (*repair.ORDINALS, repair.PREVIEW):
+    for slot in (*repair.BY_CASE, *repair.WINDOWS):
         with pytest.raises(ValueError, match="live grant"):
             next(study.initial_flow(owner, until, lookup, Mock(), {}, ordinal=slot))
     ledger.history.side_effect = [

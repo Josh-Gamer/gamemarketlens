@@ -7600,7 +7600,11 @@ server recorded a validation failure without the exception type. Offline
 replay identified a missing per-paragraph digest in the older Traditional
 review format. The reader verifies that legacy paragraph against the proposal
 reconstructed from the original independent review request, its acceptance and
-the retained sources. Hosted settlement and both amended downloads remain open.
+the retained sources. A separate continuation can open only if both earlier
+operations closed before request binding, reservation or dispatch. It keeps
+their original rows and grants C two new operation IDs with the same per-call
+limits. C checks the original receipts before the operator can bind the new
+request. Settlement and both amended downloads require independent readbacks.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

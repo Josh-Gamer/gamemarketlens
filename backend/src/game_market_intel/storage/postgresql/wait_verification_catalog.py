@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v121-saved-reading-amendment":
+    if profile == "gml-security-v122-reading-continuation":
+        from game_market_intel.storage.postgresql import reading_continuation_catalog
+
+        reading_continuation_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v121-saved-reading-amendment":
         from game_market_intel.storage.postgresql import saved_reading_amendment_catalog
 
         saved_reading_amendment_catalog.admit_catalog(connection)

@@ -1,6 +1,7 @@
 """Two Chinese readings of C's saved A Short Hike. No new collection or first review."""
 
 from collections.abc import Callable, Generator
+from dataclasses import replace
 from hashlib import sha256
 
 from ..joint_report import JointReportExport
@@ -37,7 +38,6 @@ NODES = (
 )
 ORDINALS = tuple(node.ordinal for node in NODES)
 PREVIEW = 251
-READINGS: dict[int, ReportLanguage] = {249: "zh-TW", 250: "zh-CN"}
 DONOR_PINS = (
     "6c74f3a4f7dc69b3edb299b5cd27745697486ddd142a290b71ba3b1d8d48ea05",
     "0ab90619a4a3d60ad2c5c0182ba5de9db276262959f44f8a970803ea5efd50bf",
@@ -55,6 +55,24 @@ ROOT = canonical_sha256(
         [[n.ordinal, str(n.operation), n.output_cap, n.reserve] for n in NODES],
     ]
 )
+# The first preview stopped before either operation acquired a reservation.
+# Its operation IDs remain addressable and are never reused for a new grant.
+CONTINUATION = (
+    replace(NODES[0], ordinal=252),
+    replace(NODES[1], ordinal=253, gate=252),
+)
+CONTINUATION_ROOT = canonical_sha256(
+    [ROOT, "unused-preview-continuation", [str(n.operation) for n in CONTINUATION]]
+)
+WINDOWS = {PREVIEW: (NODES, ROOT), 254: (CONTINUATION, CONTINUATION_ROOT)}
+BY_CASE = {n.ordinal: window for window in WINDOWS.values() for n in window[0]}
+READINGS: dict[int, ReportLanguage] = {
+    249: "zh-TW",
+    250: "zh-CN",
+    252: "zh-TW",
+    253: "zh-CN",
+}
+
 RETURN = (
     "Compare the documented game features and their differences. These individual "
     "profiles establish neither an overall ranking nor commercial substitution "
@@ -136,6 +154,8 @@ def simplified(
     final: Row,
     settled_price: Answer,
     authorize: Callable[[], None],
+    *,
+    nodes: tuple[Node, Node] = NODES,
 ) -> Generator[Awaiting, Answer, tuple[Row, Row]]:
     authorize()
     if original.report.report_id != HIKE.report:
@@ -197,7 +217,7 @@ def simplified(
         original,
         HIKE.title,
         "zh-CN",
-        NODES[0],
+        nodes[0],
         units,
         {COMPARISON: current},
         evidence,
@@ -230,7 +250,7 @@ def simplified(
     query = decision_input(HIKE.title, canonical_sha256(basis), items, evidence)
     authorize()
     votes, invalid = yield from cohort_trial.independent(
-        NODES[1].ordinal,
+        nodes[1].ordinal,
         query,
         final_repair.REVIEW,
         compact=True,

@@ -181,6 +181,8 @@ const repairGrants = {
     root: "810915d4b8d639e51fa65efa5e2622b877d11642a041097d6126bedf38903be5", reviewRequired: false },
   savedReading: { first: 249, preview: 251, operations: ["aa56134a-dedd-59b7-9a99-1dc9cb8867cd", "ac42a116-e041-5c84-a19e-f7cf4ad2f55a"],
     root: "46fe5a4bdf57f55ea8dff8e6ca049a667453070750995e08a9992d185e33cf3d", reviewRequired: true },
+  savedReadingContinuation: { first: 252, preview: 254, operations: ["81b65bd5-539c-5361-b56e-0e8e6a218259", "d9e71fc5-3c75-564d-8f80-075f230bb944"],
+    root: "470ca0717bbe580fdb1865bdbe1e15b6d390c1188f22280517310015780d9426", reviewRequired: true },
 } as const;
 
 function repairOutcome(value: Record<string, unknown>, ordinal: number, grant: typeof repairGrants[keyof typeof repairGrants]) {
@@ -193,7 +195,7 @@ function repairOutcome(value: Record<string, unknown>, ordinal: number, grant: t
   if (value.operation !== operations[ordinal - first] || !knownFollowupFields(value)) return false;
   if (value.state === "closed") return true;
   if (value.state !== "settled") return pendingFollowup(value);
-  const revision = ordinal % 2 === 1;
+  const revision = (ordinal - first) % 2 === 0;
   const actual = value.actual_nano_usd;
   return hash(value.request_sha256) && hash(value.response_sha256) && hash(value.parsed_sha256) &&
     typeof actual === "number" && Number.isSafeInteger(actual) && actual >= 0 &&
@@ -261,8 +263,8 @@ function cohortOutcome(value: Record<string, unknown>, ordinal: number, start: n
 export function followupOutcome(value: unknown): value is PairedStatus {
   if (!(record(value) && uuid(value.operation))) return false;
   const ordinal = value.ordinal;
-  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 249 && ordinal <= 251) {
-    return repairOutcome(value, ordinal, repairGrants.savedReading);
+  if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 249 && ordinal <= 254) {
+    return repairOutcome(value, ordinal, ordinal < 252 ? repairGrants.savedReading : repairGrants.savedReadingContinuation);
   }
   if (typeof ordinal === "number" && Number.isInteger(ordinal) && ordinal >= 229 && ordinal <= 248) {
     return firstDeliveryOutcome(value, ordinal);

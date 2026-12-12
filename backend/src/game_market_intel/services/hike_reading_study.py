@@ -132,12 +132,12 @@ def resume(
     guard()
     with study.factory(owner) as tx:
         ledger = tx.paired_followup
-        preview = ordinal == repair.PREVIEW
-        if not preview and ordinal not in repair.ORDINALS:
+        preview = ordinal in repair.WINDOWS
+        window = repair.WINDOWS.get(ordinal) or repair.BY_CASE.get(ordinal)
+        if window is None:
             raise ValueError("Unknown reading amendment stage.")
-        current = ledger.history(
-            study.node_for(repair.NODES[0].ordinal if preview else ordinal)
-        )
+        nodes, _ = window
+        current = ledger.history(nodes[0] if preview else study.node_for(ordinal))
         if (
             current.owner != owner
             or current.stopped
@@ -195,6 +195,7 @@ def resume(
         proof["final"]["zh-CN"],
         price,
         guard,
+        nodes=nodes,
     )
     guard()
     limits = [v for v in (work.retain_until, donor.retain_until) if v is not None]

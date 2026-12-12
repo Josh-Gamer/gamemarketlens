@@ -80,7 +80,7 @@ def rebuild_pair(
     amendment = ordinal in hike_reading_repair.READINGS
     if amendment:
         sample = blind_manifest.HIKE
-        study_root = hike_reading_repair.ROOT
+        _, study_root = hike_reading_repair.BY_CASE[ordinal]
     elif repair:
         sample = repair.sample
         study_root = (
@@ -108,7 +108,7 @@ def rebuild_pair(
         raise ValueError("Different registered reading.")
     last = repair.nodes[-1] if repair else sample.nodes[-1]
     if amendment:
-        last = hike_reading_repair.NODES[-1]
+        last = hike_reading_repair.BY_CASE[ordinal][0][-1]
     before_delivery = prepublication_manifest.FINALS.get(ordinal)
     if before_delivery is not None:
         last = study.node_for(

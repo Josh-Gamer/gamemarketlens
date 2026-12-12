@@ -2,11 +2,14 @@
 
 # Previous functions are matched literally; their old accounting and grants stay in place.
 # ruff: noqa: E501
+from collections.abc import Callable
+
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from game_market_intel.research_reports.quality_pair import hike_reading_repair as batch
 from game_market_intel.research_reports.quality_pair.blind_manifest import CITIES, HIKE
+from game_market_intel.research_reports.quality_pair.graph import Node
 from game_market_intel.storage.postgresql import closed_edition_reading_catalog as prior
 from game_market_intel.storage.postgresql import (
     closed_edition_reading_upgrade as closed,
@@ -210,10 +213,36 @@ def receipt_definition(source: str) -> str:
 
 
 def install(c: Connection) -> None:
+    install_pair(
+        c,
+        prior.admit_catalog,
+        prior.CONTRACT,
+        CONTRACT,
+        batch.NODES,
+        batch.ROOT,
+        control_definition,
+        claim_definition,
+        receipt_definition,
+    )
+
+
+def install_pair(
+    c: Connection,
+    admit_previous: Callable[[Connection], None],
+    previous_contract: str,
+    contract: str,
+    nodes: tuple[Node, Node],
+    root: str,
+    control: Callable[[str], str],
+    claim: Callable[[str], str],
+    receipt: Callable[[str], str],
+) -> None:
+    first_case, last_case = (n.ordinal for n in nodes)
+    slots = f"{first_case},{last_case}"
     sql = c.exec_driver_sql
     sql("SET LOCAL lock_timeout='3s'")
     sql("SET LOCAL statement_timeout='10s'")
-    prior.admit_catalog(c)
+    admit_previous(c)
     sql("SET LOCAL ROLE gmi_auth_function_owner")
     sql("SELECT pg_advisory_xact_lock(18417,1)")
     sql("SELECT pg_advisory_xact_lock(18413,14)")
@@ -233,29 +262,29 @@ def install(c: Connection) -> None:
         (replacement_reading ? 'opened' AND NOT replacement_reading ? 'stopped'))""").scalar_one():
         raise ValueError("A reading window is open.")
     definitions = [
-        control_definition(body(c, CONTROL)),
-        claim_definition(body(c, CLAIM)),
-        receipt_definition(body(c, RECEIPT)),
+        control(body(c, CONTROL)),
+        claim(body(c, CLAIM)),
+        receipt(body(c, RECEIPT)),
         *(
-            replace_once(body(c, sig), prior.CONTRACT, CONTRACT)
+            replace_once(body(c, sig), previous_contract, contract)
             for sig in (*PASSWORD_HELPERS, "security_contract_version()")
         ),
     ]
     sql("SET LOCAL ROLE gmi_schema_owner")
     fixed = " OR ".join(
-        f"(ordinal={n.ordinal} AND operation_id='{n.operation}'::uuid AND arm='{n.arm}' AND purpose='{n.role}' AND language='{n.language}' AND output_cap={n.output_cap} AND due_units={n.reserve} AND edition_hash='{batch.ROOT}')"
-        for n in batch.NODES
+        f"(ordinal={n.ordinal} AND operation_id='{n.operation}'::uuid AND arm='{n.arm}' AND purpose='{n.role}' AND language='{n.language}' AND output_cap={n.output_cap} AND due_units={n.reserve} AND edition_hash='{root}')"
+        for n in nodes
     )
     extend_checks(
         c,
         "paired_followup_cases",
-        "ordinal BETWEEN 249 AND 250",
+        f"ordinal BETWEEN {first_case} AND {last_case}",
         {
             "paired_followup_cases_ordinal_check": "true",
-            "paired_followup_cases_check": "next_ordinal IS NULL OR (ordinal=249 AND verdict='usable' AND next_ordinal=250)",
+            "paired_followup_cases_check": f"next_ordinal IS NULL OR (ordinal={first_case} AND verdict='usable' AND next_ordinal={last_case})",
             "paired_followup_cases_check1": fixed,
             "paired_followup_reading_claims": replace_once(
-                scope._reading_shape(), scope.FINALS, SLOTS
+                scope._reading_shape(), scope.FINALS, slots
             ),
         },
     )
