@@ -134,8 +134,26 @@ class Authority:
         elif scope.environment != "isolated":
             raise Denied
 
+    def successor(self, target: Target, pin: str) -> Authority:
+        """Only a fresh same-scope plan in this journal directory can take over."""
+        if (
+            self._revoked
+            or self._pid != os.getpid()
+            or self.scope.key != self._key
+            or self.scope.target_hash != digest(vars(target))
+            or self.scope.purpose is not Purpose.READ
+            or self._open
+            or not self._journal
+            or not checksum(pin)
+        ):
+            raise Denied
+        path = self._journal.with_name(f"{pin}.json")
+        _, following = launch(path, pin, prior=self.scope)
+        self.revoke()
+        return following
+
     def revoke(self) -> None:
-        """Stop issuing new operations without losing in-flight evidence."""
+        """Stop issuing new operations and preserve in-flight evidence."""
         self._revoked = True
 
     def claim_upgrade(self, target: Target, revision: str) -> None:
@@ -224,8 +242,10 @@ def _unique(items: list[tuple[str, object]]) -> dict[str, object]:
     return data
 
 
-def launch(path: Path, pin: str) -> tuple[Target, Authority]:
-    """Consume one preflight once, before accepting any URL. Never poll files."""
+def launch(
+    path: Path, pin: str, *, prior: Scope | None = None
+) -> tuple[Target, Authority]:
+    """Consume one pinned read plan. Never poll files or accept secret inputs."""
     from game_market_intel.storage.postgresql.coverage_editions_catalog import (
         CONTRACT,
         REVISION,
@@ -288,7 +308,20 @@ def launch(path: Path, pin: str) -> tuple[Target, Authority]:
         datetime.fromisoformat(plan["from_utc"]),
         datetime.fromisoformat(plan["until_utc"]),
     )
-    if not scope.roles:
+    if not scope.roles or (
+        prior is not None
+        and (
+            prior.environment != scope.environment
+            or prior.target_hash != scope.target_hash
+            or prior.goal != scope.goal
+            or prior.purpose != scope.purpose
+            or prior.roles != scope.roles
+            or prior.revision != scope.revision
+            or prior.contract != scope.contract
+            or prior.valid_from >= scope.valid_from
+            or prior.key == scope.key
+        )
+    ):
         raise Denied
-    scope.check(target, scope.roles[0], Purpose.READ, scope.valid_until)
+    scope.check(target, scope.roles[0], scope.purpose, scope.valid_until)
     return target, Authority(scope, path.with_name(f"{pin}.audit.jsonl"))

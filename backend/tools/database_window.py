@@ -218,10 +218,18 @@ class Window:
         ttk.Button(box, text="清除此角色", command=self.forget).grid(row=12, column=2)
         self.loaded = ttk.Label(box, text="未保存凭据")
         self.loaded.grid(row=13, columnspan=3, sticky="w")
-        ttk.Label(
+        self.deadline = ttk.Label(box)
+        self.deadline.grid(row=14, columnspan=3, sticky="w")
+        self.show_deadline()
+        ttk.Label(box, text="后续只读计划 SHA-256").grid(row=15, column=0, sticky="w")
+        self.pin = ttk.Entry(
             box,
-            text=f"本计划截止 UTC    {authority.scope.valid_until:%Y-%m-%d %H:%M:%S}",
-        ).grid(row=14, columnspan=3, sticky="w")
+            exportselection=False,
+            validate="key",
+            validatecommand=(root.register(self.valid_pin), "%P"),
+        )
+        self.pin.grid(row=15, column=1, sticky="ew")
+        ttk.Button(box, text="载入已核计划", command=self.adopt).grid(row=15, column=2)
         self.start = ttk.Button(box, text="只读核验或手动重连", command=self.run)
         self.start.grid(row=16, column=0, sticky="w", pady=10)
         ttk.Button(box, text="取消本次操作", command=self.cancel).grid(row=16, column=1)
@@ -235,10 +243,33 @@ class Window:
     def plain(value: str) -> bool:
         return len(value) <= 253 and not any(c in value for c in "/@?%")
 
-    def _failed(self, *_: object) -> None:
+    @staticmethod
+    def valid_pin(value: str) -> bool:
+        return len(value) <= 64 and all(c in "0123456789abcdef" for c in value)
+
+    def show_deadline(self) -> None:
+        end = self.authority.scope.valid_until
+        self.deadline.configure(text=f"本计划截止 UTC    {end:%Y-%m-%d %H:%M:%S}")
+
+    def adopt(self) -> None:
+        if not self.session or self.pending or self.entry.get():
+            self.note("请等待操作结束，并清空未提交的登录输入。")
+            return
+        try:
+            self.authority = self.session.adopt(self.pin.get())
+        except (Denied, ValueError, OSError, TypeError, KeyError, RecursionError):
+            self.note("计划未切换。请核对目标、范围、有效期和已核对的摘要。")
+        else:
+            self.show_deadline()
+            self.note("已切换只读计划。未连接数据库，已载入角色保留。")
+        finally:
+            self.pin.delete(0, tk.END)
+
+    def _failed(self, *_args: object) -> None:
         self.stop()
 
     def note(self, text: str) -> None:
+        """Display only local status messages and redacted diagnostic codes."""
         self.events.configure(state="normal")
         self.events.insert("end", f"{datetime.now(UTC):%H:%M:%S} UTC    {text}\n")
         self.events.see("end")

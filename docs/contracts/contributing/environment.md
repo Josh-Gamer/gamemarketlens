@@ -63,8 +63,20 @@ untrusted plan with a self-provided checksum.
    remaining approved window, whichever is shorter. That deadline does
    not expire the stored logins. Subsequent authorized operations may reuse
    them in the same window. Leave a loaded role's URL field empty when
-   requesting a fresh read or a manual reconnect. Each uses a new TLS
+   requesting a fresh read or a manual reconnect. Each uses a fresh TLS
    connection with certificate verification and channel binding.
+
+   If the entire read plan expires, leave the window open. After rechecking
+   Goal authority, target, role mapping and the current safety and fee evidence,
+   place the next reviewed plan in the same restricted journal directory as
+   `<sha256>.json`. Supply only its independently verified lowercase digest in
+   **后续只读计划 SHA-256** and use **载入已核计划**. The in-process equivalent is
+   `Session.adopt(pin)`. The new plan must start later and preserve the exact
+   target, environment, role list, purpose, revision and contract. In-flight,
+   revoked, closed and previously consumed plans cannot be used for this switch.
+   Switching consumes no login, performs no database operation and retires
+   outstanding permits from the prior plan. No directory watcher or external
+   command channel is enabled. Keep the original login fields masked.
 4. The [readback](../../../backend/tools/database_readback.py) checks the
    server, login, transaction, role privileges and SC125 marker. Migration
    and Owner also verify the Alembic revision. Operator uses the catalog

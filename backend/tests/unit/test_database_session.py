@@ -172,6 +172,81 @@ def test_window_outlives_tasks(
     assert tuple(tmp_path.iterdir()) == ()
 
 
+def test_supersede_expired_read_plan_without_reentering_roles(
+    connections: list[Database], tmp_path: Path
+) -> None:
+    import hashlib
+    import json
+
+    def plan(**updates: object) -> str:
+        scope = authority().scope
+        record = {
+            "goal": scope.goal,
+            "environment": "neon-production",
+            "purpose": scope.purpose,
+            "target": vars(TARGET),
+            "roles": scope.roles,
+            "revision": scope.revision,
+            "contract": scope.contract,
+            "mapping_receipt": scope.mapping_receipt,
+            "safety_receipt": scope.safety_receipt,
+            "fee_receipt": scope.fee_receipt,
+            "from_utc": scope.valid_from.isoformat(),
+            "until_utc": scope.valid_until.isoformat(),
+            "mutations": 0,
+            "provider_calls": 0,
+            **updates,
+        }
+        raw = json.dumps(record).encode("utf-8")
+        pin = hashlib.sha256(raw).hexdigest()
+        (tmp_path / f"{pin}.json").write_bytes(raw)
+        return pin
+
+    now = datetime.now(UTC)
+    expired = replace(
+        authority().scope,
+        environment="neon-production",
+        valid_from=now - timedelta(hours=2),
+        valid_until=now - timedelta(minutes=2),
+    )
+    old = Authority(expired, tmp_path / "old.audit.jsonl")
+    session = Session(TARGET, old)
+    for role in Role:
+        session.supply(role, url(role))
+    with pytest.raises(Denied):
+        asyncio.run(session.run(permit(M)))
+    for pin in (
+        "../untrusted",
+        plan(target=vars(replace(TARGET, branch="br-unrelated"))),
+        plan(roles=[A]),
+        plan(mutations=1),
+        plan(purpose=Purpose.MIGRATE),
+        plan(from_utc=expired.valid_from.isoformat()),
+    ):
+        with pytest.raises(Denied):
+            session.adopt(pin)
+    assert not connections
+    stale = permit(M)
+    pin = plan()
+    active = session.adopt(pin)
+    assert not connections and not active.events
+    with pytest.raises(Denied):
+        asyncio.run(session.run(stale))
+    with pytest.raises(Denied):
+        session.adopt(pin)
+    with pytest.raises(Denied):
+        old.successor(TARGET, plan())
+    for role in Role:
+        assert session.loaded(role)
+        assert "verified" in asyncio.run(session.run(permit(role)))
+    assert len(active.events) == 6 and len(connections) == 3
+    assert all(db.closed for db in connections)
+    assert all(b"simulated" not in p.read_bytes() for p in tmp_path.iterdir())
+    session.close()
+    with pytest.raises(Denied):
+        session.adopt(plan())
+
+
 @pytest.mark.parametrize("limit", [730, 900])
 def test_long_operation(
     limit: int, connections: list[Database], monkeypatch: pytest.MonkeyPatch

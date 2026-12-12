@@ -72,6 +72,7 @@ class Permit:
     wait: int = 15
     reason: Reason = Reason.DEFAULT
     _end: float = field(init=False)
+    _created: float = field(default_factory=monotonic, init=False)
 
     def __post_init__(self) -> None:
         if (
@@ -182,6 +183,16 @@ class Session:
         self._active: asyncio.Task[object] | None = None
         self._closed = False
         self._used: WeakSet[Permit] = WeakSet()
+        self._switched = float("-inf")
+
+    def adopt(self, pin: str) -> Authority:
+        """Recheck a separately reviewed plan without exposing any loaded role."""
+        self._check()
+        if self._active:
+            raise Denied
+        self._authority = self._authority.successor(self._target, pin)
+        self._switched = monotonic()
+        return self._authority
 
     def __getstate__(self) -> None:
         raise Denied
@@ -233,6 +244,7 @@ class Session:
             or self._active
             or permit.role not in self._values
             or permit in self._used
+            or permit._created <= self._switched
             or any(k.upper().startswith("PG") for k in os.environ)
             or psycopg.pq.version() < 180000
         ):

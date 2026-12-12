@@ -7754,7 +7754,42 @@ workers before the separate, drained upgrade from `r6rr0155` to `r6ce0156`.
 An isolated startup failure left the service unready and data unchanged.
 A fresh process with corrected configuration recovered on SC125. After a
 committed upgrade keep intake closed on failure and recover forward.
-Do not downgrade or automatically reopen a study.
+Do not downgrade or automatically reopen a study. The subsequent
+[production adoption](runtime-baseline.md#sc125-production-adoption)
+records the actual transition.
+
+### Restricted shared-content compiler
+
+The first implementation of [claim-evidence-v1](../../backend/src/game_market_intel/research_reports/quality_pair/claim_graph.py)
+consumes the server's eligible content packet and the saved joint original.
+The caller must reconstruct any supplemental strategy evidence and approved
+selection from the authorized original bundle. A model cannot supply a catalog.
+Each placement binds its claim, ordered supporting and contrary records,
+subjects, relation, assumptions, confidence, field values and premise versions.
+A changed premise invalidates dependent claims and recommendations. A new
+evidence set needs a new compilation. Local revision keeps the source roles,
+quote and parent immutable.
+
+The [review](../../backend/src/game_market_intel/research_reports/quality_pair/claim_review.py)
+checks a source span per reference and an assessment per field. Historical
+offers use the actual shop, market, timestamp and localized typed offer.
+Identical premise IDs alone cannot merge conclusions. The compiler retains
+one direct destination per exact meaning and preserves strategic synthesis.
+Current source families cannot establish substitution, shared audiences,
+commercial rivalry or market rank. A conflicting assessment goes to review.
+An omission or duplicate vote cannot serve as its own exclusion proof.
+
+The [revision workflow](../../backend/src/game_market_intel/research_reports/quality_pair/claim_revision.py)
+limits the shared edit, adjudication and each language repair to one pass.
+The [publisher](../../backend/src/game_market_intel/research_reports/quality_pair/claim_editions.py)
+requires all three finals when anything is publishable. An unresolved return
+withholds its impact set across editions. No surviving claim means failure.
+A partial first visible edition remains separate from any follow-up.
+Synthetic [regressions](../../backend/tests/unit/test_claim_editions.py)
+exercise the saved reader and publication objects. These checks cannot
+establish that a reviewer judged meaning correctly. They do not demonstrate
+actual downloaded output, durable execution, live model quality or product
+adoption. Historical ballots and the five-stage default are unchanged.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
