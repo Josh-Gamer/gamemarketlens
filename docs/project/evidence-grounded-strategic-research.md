@@ -7963,15 +7963,47 @@ status separate from the delivery outcome of a comparison. An archived
 translation without matched upstream receipts cannot establish a control.
 Do not regenerate it.
 
-The restricted `experiment_blind` preparation step covers complete first
-deliveries only. Check all three saved readings against the approved
-evidence and the frozen criteria. Give each reviewer a fresh side order,
-packet ID and codebook. Only the screened text projection is eligible for
-separate clearance. It contains both sides in all three languages and the
-full approved evidence inventory, including unused evidence. Keep the
-mapping, version pins, raw responses and all votes in private custody.
-A content filter cannot certify anonymity, independence or permission to
-send data. The module has no transport. The offline tests simulate replies.
+### Independent review rounds
+
+[Review preparation](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_blind.py)
+screens the text projection and checks cited passages against the full
+approved intersection. Keep the correspondence, responses, explanations
+and publication proofs in restricted custody. A text filter cannot establish
+rights, provider isolation or anonymity. Assess identifying style, source
+terms, redaction, capacity and retention independently before dispatch.
+
+[Reconstruct the panel](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
+from ordered sample freezes, current custody, separately sealed original
+materials, two reviewers and a distinct adjudicator. Preserve a fresh
+private random nonce per request so a restart reproduces the same packet.
+Check the entire prefix against independently stored requests, settlements
+and response identities. Never resubmit to recover a missing receipt.
+Seal first-delivery votes and required adjudications across the entire
+batch before reviewing any diagnostics. Partial delivery keeps the full
+denominator. Failure to deliver earns zero. Record absent language finals
+without issuing review calls for them.
+
+For diagnostics, the first ordered result covers the original wording,
+including passages returned during review. The second covers the actual
+automatic correction for the language being assessed. Unchanged siblings
+give alignment context. Without a correction, require an empty side and a
+tie, with no denominator for that side. Keep any separate later repair
+outside both rounds. None of these scores replace the first delivery.
+
+The [response adapter](../../backend/src/game_market_intel/services/experiment_review.py)
+pins the [instructions](../../backend/src/game_market_intel/research_reports/providers/prompts/experiment_review_v1.txt),
+schema, settings and amount before use. It prepares one synchronous text
+request without history, tools, background execution or response storage.
+Provider retention remains a separate check. The ordinary research
+request contract still requires its original storage and background
+settings. Attribute known charges even for rejected replies. Keep unknown
+amounts reserved. This adapter cannot dispatch or authorize a request.
+
+Run the [round tests](../../backend/tests/unit/test_experiment_rounds.py)
+and [wire tests](../../backend/tests/unit/test_experiment_review.py) with
+the focused experiment and cost suites. The synthetic checks cover
+separate versions and review contexts. They do not establish database
+isolation between reviewers, live independence or ledger settlement.
 
 `experiment_scoring` requires the same two reviewers for all languages
 and samples. Each scores both sides in full. Keep automation separate.

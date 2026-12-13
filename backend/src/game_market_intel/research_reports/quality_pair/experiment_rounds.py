@@ -1,0 +1,398 @@
+"""Reconstruct a private two-round review from sealed inputs and settled votes.
+
+Only Packet.body goes to an approved reviewer. The nonce, codebook, provider
+receipt, assessment text and other reviews stay in restricted custody. This
+reducer cannot grant access, attest provider independence or authorize spend.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from secrets import token_hex
+from typing import Literal
+from uuid import UUID
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.publication.copy import chapter_title
+from game_market_intel.publication.study_reading import (
+    Paragraph,
+    Section,
+    StudyReading,
+    _evidence,
+    _paragraph,
+)
+
+from ..joint_report import JointReportExport
+from ..model_recovery import canonical_sha256 as digest
+from ..report_language import ReportLanguage
+from ..strategy_contract import Hash
+from .claim_editions import Final
+from .claim_graph import Frozen
+from .content import Row
+from .editions import LOCALE
+from .experiment_batch import Batch
+from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
+from .experiment_freeze import Custody, Freeze, Triple
+from .experiment_replay import FixedMaterial
+from .experiment_scoring import Assignment, Pair, Presentation, Ruling
+from .experiment_stream import Inputs
+
+type Round = Literal["first_visible", "raw"]
+
+
+def _draft(original: JointReportExport, packet: Row, final: Final) -> _Draft:
+    """Include returned wording even when it could not be published."""
+    lang = final.language
+    units = {u["unit_id"]: u for u in packet["units"]}
+    chapters: dict[str, list[Paragraph]] = {
+        s.section_id: [] for s in original.report.sections
+    }
+    refs: list[str] = []
+    for item in final.readings:
+        unit = units[item.unit_id]
+        p = _paragraph(item.unit_id, unit, item.draft, item.credit, lang)
+        chapters[unit["section"]].append(p)
+        refs.extend((*p.supporting, *p.opposing))
+    return _Draft(
+        lang,
+        tuple(
+            Section(
+                key=s.section_id,
+                title=chapter_title(lang, s.section_id, s.title),
+                paragraphs=tuple(chapters[s.section_id]),
+            )
+            for s in original.report.sections
+        ),
+        _evidence(original, refs, packet["evidence"], lang),
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class Case:
+    plan: Freeze
+    inputs: Inputs
+    custody: Custody
+    criteria: tuple[str, ...]
+    material: bytes
+    checksum: Hash
+
+    @property
+    def key(self) -> Hash:
+        return digest([self.plan.key, self.checksum])
+
+    def restore(self, at: datetime) -> FixedMaterial:
+        self.plan.verify(self.inputs, self.custody, expected=self.plan.key, at=at)
+        saved = FixedMaterial.restore(self.material, self.checksum, self.inputs.spec)
+        audit = saved.result.audit
+        if (
+            saved.canonical != self.inputs.canonical
+            or saved.baseline != self.inputs.baseline
+            or audit is None
+            or audit.first.packet != self.inputs.packet
+            or (audit.revised or audit.first).packet["evidence"]
+            != self.inputs.packet["evidence"]
+            or tuple(map(digest, self.criteria))
+            != tuple(u.criterion for u in self.plan.inventory)
+        ):
+            raise ValueError("Missing original, changed evidence or rubric.")
+        return saved
+
+
+@dataclass(frozen=True, repr=False)
+class _Texts:
+    base: tuple[StudyReading | _Draft, ...]
+    other: tuple[StudyReading | _Draft, ...]
+    base_pin: Hash
+    other_pin: Hash
+    statuses: tuple[Outcome, Outcome]
+
+
+def _texts(saved: FixedMaterial, stage: Round, lang: ReportLanguage) -> _Texts | None:
+    result = saved.result
+    delivery = result.delivery
+    idx = tuple(LOCALE).index(lang)
+    if stage == "first_visible":
+        visible = delivery.first_visible
+        if visible is None:
+            return _Texts(
+                saved.baseline,
+                (),
+                result.spec.baseline[idx],
+                digest([delivery.raw.proof_sha256, lang, "failed"]),
+                ("delivered", "failed"),
+            )
+        return _Texts(
+            saved.baseline,
+            visible.readings,
+            result.spec.baseline[idx],
+            digest(visible.readings[idx].model_dump(mode="json")),
+            ("delivered", "partial" if visible.state == "partial" else "delivered"),
+        )
+    audit = result.audit
+    if audit is None:
+        raise ValueError("No independent originals.")
+    if not audit.finals:
+        return None
+    original = JointReportExport.model_validate_json(saved.canonical)
+    packet = (audit.revised or audit.first).packet
+    raw = tuple(_draft(original, packet, f) for f in audit.finals)
+    initial = audit.finals[idx].review.material_sha256
+    replacements = {f.language: f for f in audit.corrections}
+    if lang not in replacements:
+        return _Texts(
+            raw,
+            (),
+            initial,
+            digest([initial, lang, "not_applicable"]),
+            ("delivered", "not_applicable"),
+        )
+    # Context is aligned to the actual revision. Unchanged sibling languages
+    # are references only and do not acquire an automatic score.
+    updated = tuple(
+        _draft(original, packet, replacements.get(f.language, f)) for f in audit.finals
+    )
+    return _Texts(
+        raw,
+        updated,
+        initial,
+        replacements[lang].review.material_sha256,
+        ("delivered", "delivered"),
+    )
+
+
+class Receipt(Frozen):
+    """Verify the settlement binding separately with the approved ledger."""
+
+    nonce: Hash
+    request: Hash
+    context: Hash
+    accounting: Hash
+    response: Response
+    sealed: Hash
+
+
+@dataclass(frozen=True, repr=False)
+class Request:
+    sample: UUID
+    ordinal: int
+    nonce: Hash
+    packet: Packet
+    previous: Hash
+
+    @property
+    def key(self) -> Hash:
+        return digest(
+            [self.previous, str(self.sample), self.ordinal, self.nonce, self.packet.key]
+        )
+
+    def record(
+        self,
+        plan: Freeze,
+        reply: Response,
+        *,
+        context: Hash,
+        accounting: Hash,
+        expected: Hash,
+    ) -> Receipt:
+        if expected != self.key:
+            raise ValueError("Different requested ballot.")
+        vote = self.packet.seal(plan, reply, expected=self.packet.key, context=context)
+        return Receipt(
+            nonce=self.nonce,
+            request=self.key,
+            context=context,
+            accounting=accounting,
+            response=reply,
+            sealed=vote.key,
+        )
+
+
+@dataclass(frozen=True, repr=False)
+class Result:
+    sample: UUID
+    language: ReportLanguage
+    stage: Round
+    # For round two the ordered scores are the original and the correction.
+    # No language final means no paid review and no invented ballot.
+    pair: Pair | None
+
+
+@dataclass(frozen=True, repr=False)
+class Progress:
+    next_vote: Request | None
+    results: tuple[Result, ...]
+    skipped: tuple[tuple[UUID, int], ...]
+    root: Hash
+
+
+@dataclass(frozen=True, repr=False)
+class Panel:
+    batch: Batch
+    cases: tuple[Case, ...]
+    reviewers: Triple
+    opened: datetime
+
+    @property
+    def key(self) -> Hash:
+        return digest(
+            [
+                "sealed-panel-v1",
+                self.batch.key,
+                [case.key for case in self.cases],
+                self.reviewers,
+                self.opened.isoformat(),
+            ]
+        )
+
+    def _check(self, expected: Hash, at: datetime) -> tuple[FixedMaterial, ...]:
+        require_utc(self.opened)
+        require_utc(at)
+        b = self.batch.validate_caps()
+        if (
+            self.key != expected
+            or not b.opens <= self.opened <= at < b.closes
+            or (at - self.opened).total_seconds() >= b.rules.max_seconds
+            or len(self.reviewers) != 3
+            or len(set(self.reviewers)) != 3
+            or len(self.cases) != len(b.selections)
+            or len({case.plan.declaration.subject_sha256 for case in self.cases})
+            != len(self.cases)
+        ):
+            raise ValueError("Invalid panel, roster or review window.")
+        restored = []
+        for case, selection in zip(self.cases, b.selections, strict=True):
+            if (
+                case.inputs.spec.sample != selection.sample
+                or case.custody.owner != b.owner
+                or case.plan.rules != b.rules
+                or case.custody.original_scope != selection.scope
+                or not b.opens <= case.plan.at <= self.opened
+                or case.plan.deadline > b.closes
+            ):
+                raise ValueError("Foreign sample or expired scope.")
+            restored.append(case.restore(at))
+        return tuple(restored)
+
+    def advance(
+        self,
+        history: tuple[Receipt, ...],
+        *,
+        expected: Hash,
+        at: datetime,
+        nonce: Hash | None = None,
+    ) -> Progress:
+        """Only proceed past a round after every decision in that round is sealed."""
+        materials = self._check(expected, at)
+        root = expected
+        results: list[Result] = []
+        skipped: list[tuple[UUID, int]] = []
+        seen: set[str] = set()
+        cursor = 0
+        stages: tuple[Round, ...] = ("first_visible", "raw")
+        for n, stage in enumerate(stages):
+            for case, saved in zip(self.cases, materials, strict=True):
+                sample = case.inputs.spec.sample
+                for idx, lang in enumerate(LOCALE):
+                    start = 1 + (n * len(LOCALE) + idx) * 3
+                    texts = _texts(saved, stage, lang)
+                    if texts is None:
+                        skipped.extend((sample, start + i) for i in range(3))
+                        results.append(Result(sample, lang, stage, None))
+                        continue
+                    votes: list[Sealed] = []
+                    for offset, who in enumerate(self.reviewers):
+                        if offset == 2 and not Pair(
+                            votes[0].audit, votes[1].audit
+                        ).needs_ruling(case.plan):
+                            skipped.append((sample, start + offset))
+                            break
+                        current = history[cursor] if cursor < len(history) else None
+                        seed = (
+                            current.nonce
+                            if current
+                            else (nonce if nonce is not None else token_hex(32))
+                        )
+                        if (
+                            seed in seen
+                            or len(seed) != 64
+                            or any(c not in "0123456789abcdef" for c in seed)
+                        ):
+                            raise ValueError("Invalid or reused review nonce.")
+                        seen.add(seed)
+                        ask = _request(
+                            case, texts, stage, lang, who, start + offset, seed, root
+                        )
+                        if not current:
+                            return Progress(ask, tuple(results), tuple(skipped), root)
+                        if (
+                            current.request != ask.key
+                            or len({current.context, current.accounting} - seen) != 2
+                        ):
+                            raise ValueError(
+                                "Foreign, repeated or out-of-order review."
+                            )
+                        seen.update((current.context, current.accounting))
+                        vote = ask.packet.seal(
+                            case.plan,
+                            current.response,
+                            expected=ask.packet.key,
+                            context=current.context,
+                        )
+                        if vote.key != current.sealed:
+                            raise ValueError("Changed sealed vote.")
+                        root = digest([root, current.model_dump(mode="json")])
+                        cursor += 1
+                        votes.append(vote)
+                    first, second = votes[0].audit, votes[1].audit
+                    ruling = (
+                        Ruling(
+                            (first.ballot.key, second.ballot.key),
+                            votes[2].audit,
+                            digest(votes[2].response.reason),
+                        )
+                        if len(votes) == 3
+                        else None
+                    )
+                    pair = Pair(first, second, ruling)
+                    pair.read(case.plan)
+                    results.append(Result(sample, lang, stage, pair))
+        if cursor != len(history):
+            raise ValueError("Unexpected extra review.")
+        return Progress(None, tuple(results), tuple(skipped), root)
+
+
+def _request(
+    case: Case,
+    texts: _Texts,
+    stage: Round,
+    lang: ReportLanguage,
+    who: Hash,
+    ordinal: int,
+    nonce: Hash,
+    root: Hash,
+) -> Request:
+    swap = int(digest(["side-v1", nonce])[:2], 16) % 2 == 1
+    assignment = Assignment(
+        Presentation(
+            freeze=case.plan.key,
+            language=lang,
+            stage=stage,
+            reviewer=who,
+            left=texts.other_pin if swap else texts.base_pin,
+            right=texts.base_pin if swap else texts.other_pin,
+        ),
+        "left" if swap else "right",
+    )
+    packet = _mask(
+        case.plan,
+        case.inputs,
+        case.custody,
+        assignment,
+        case.criteria,
+        texts.base,
+        texts.other,
+        texts.statuses,
+        nonce,
+    )
+    return Request(case.inputs.spec.sample, ordinal, nonce, packet, root)

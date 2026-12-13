@@ -248,6 +248,17 @@ class Pair:
             for v in (self.first, self.second)
         )
 
+    def needs_ruling(self, plan: Freeze) -> bool:
+        """Only compare two independently complete votes before requesting a third."""
+        _, _, reverse = self.first.read(plan)
+        _, _, other = self.second.read(plan)
+        return (
+            self.first.outcome() != self.second.outcome()
+            or reverse != other
+            or (self.first.ballot.preference == "tie")
+            != (self.second.ballot.preference == "tie")
+        )
+
     def read(self, plan: Freeze) -> tuple[Summary, Summary, bool]:
         a = self.first.assignment.display
         seen = set()
@@ -270,12 +281,7 @@ class Pair:
 
         left, right, reverse = check(self.first)
         _, _, other = check(self.second)
-        disagree = (
-            self.first.outcome() != self.second.outcome()
-            or reverse != other
-            or (self.first.ballot.preference == "tie")
-            != (self.second.ballot.preference == "tie")
-        )
+        disagree = self.needs_ruling(plan)
         if disagree or self.ruling:
             if not self.ruling or self.ruling.votes != (
                 self.first.ballot.key,

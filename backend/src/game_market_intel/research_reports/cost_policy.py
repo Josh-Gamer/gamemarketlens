@@ -223,6 +223,22 @@ class ResearchCostPolicy(BaseModel):
         )
 
     def check_request(self, stage: CostStage, request: dict[str, object]) -> None:
+        self._check_text_request(stage, request, blind=False)
+
+    def check_blind_request(self, request: dict[str, object]) -> None:
+        """Separate synchronous review only. No stored or background responses."""
+        if (
+            self.model != LUNA_MODEL
+            or self.bound_method != "responses-max-input-v1"
+            or self.synthesis_output != 32_768
+            or "metadata" not in request
+        ):
+            raise ResearchCostUnavailable()
+        self._check_text_request("synthesis", request, blind=True)
+
+    def _check_text_request(
+        self, stage: CostStage, request: dict[str, object], *, blind: bool
+    ) -> None:
         self.check_execution()
         correlation = {"metadata"} if "metadata" in request else set()
         if correlation:
@@ -290,9 +306,9 @@ class ResearchCostPolicy(BaseModel):
             | expected_reasoning
             | correlation
             or request["model"] != self.model
-            or request["store"] is not WEBSITE_RESPONSE_STORAGE
+            or request["store"] is not (False if blind else WEBSITE_RESPONSE_STORAGE)
             or request["stream"] is not False
-            or request["background"] is not True
+            or request["background"] is not (not blind)
             or request["truncation"] != "disabled"
             or request["service_tier"] != "default"
             or request["tools"] != []

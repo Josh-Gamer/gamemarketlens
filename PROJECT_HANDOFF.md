@@ -42,7 +42,8 @@ product integration and a change of default as separate decisions.
   custody. Capacity was observed at one point. Preserve historical discovery
   failures and check actual unresolved operations per supplier at dispatch.
   [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
-  and [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations)
+  [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations)
+  and [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
   have offline evidence only. No live sample has been acquired or admitted.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live

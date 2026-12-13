@@ -1,4 +1,4 @@
-"""Private first-delivery ballot preparation. No client, grant or publication.
+"""Private preparation for two review rounds. No client, grant or publication.
 
 Only a cleared text projection may leave custody. The assignment, codebook,
 ballots and reasons stay private. Mechanical screening is not rights clearance.
@@ -16,7 +16,12 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from game_market_intel.publication.study_reading import StudyReading, _evidence
+from game_market_intel.publication.study_reading import (
+    Evidence,
+    Section,
+    StudyReading,
+    _evidence,
+)
 
 from ..joint_report import JointReportExport
 from ..model_recovery import canonical_sha256 as digest
@@ -48,8 +53,28 @@ def _text(value: str) -> str:
     return value
 
 
-def _code() -> str:
-    return token_hex(10)
+type Outcome = Literal["delivered", "partial", "failed", "missing", "not_applicable"]
+
+
+@dataclass(frozen=True, repr=False)
+class _Draft:
+    """A private projection of actual wording, never a publishable edition."""
+
+    language: ReportLanguage
+    sections: tuple[Section, ...]
+    evidence: tuple[Evidence, ...]
+
+
+class _Codes:
+    """Fresh private nonce per reviewer. Replay only with the same private seal."""
+
+    def __init__(self, nonce: Hash) -> None:
+        self.nonce = nonce
+        self.index = 0
+
+    def issue(self) -> str:
+        self.index += 1
+        return digest(["blind-v1", self.nonce, self.index])[:20]
 
 
 def _excerpt(value: str, offer: bool) -> str:
@@ -112,6 +137,7 @@ class Packet:
     units: tuple[str, ...]
     # Canonical text only. Never serialize this object as model input.
     body: str
+    outcomes: tuple[Outcome, Outcome] = ("delivered", "delivered")
 
     @property
     def key(self) -> str:
@@ -122,6 +148,11 @@ class Packet:
                 self.code,
                 self.units,
                 self.body,
+                *(
+                    ()
+                    if self.outcomes == ("delivered", "delivered")
+                    else (self.outcomes,)
+                ),
             ]
         )
 
@@ -138,11 +169,17 @@ class Packet:
         ):
             raise ValueError("Unbound or incomplete assessment.")
 
-        def marks(values: tuple[Rating, ...]) -> Marks:
+        def marks(values: tuple[Rating, ...], outcome: Outcome) -> Marks:
+            if outcome in ("failed", "missing", "not_applicable"):
+                if values or reply.preference != "tie":
+                    raise ValueError(
+                        "No ballot items or preference for an absent side."
+                    )
+                return Marks(outcome=outcome, items=())
             if tuple(r.code for r in values) != self.units:
                 raise ValueError("Reviewer must independently rate every unit.")
             return Marks(
-                outcome="delivered",
+                outcome=outcome,
                 items=tuple(
                     Mark(
                         unit=u.key,
@@ -161,8 +198,8 @@ class Packet:
                 presentation=p.key,
                 kind="model",
                 independence=context,
-                left=marks(reply.left),
-                right=marks(reply.right),
+                left=marks(reply.left, self.outcomes[0]),
+                right=marks(reply.right, self.outcomes[1]),
                 preference=reply.preference,
             ),
         )
@@ -170,7 +207,12 @@ class Packet:
         return Sealed(audit, reply, expected)
 
 
-def _reading(r: StudyReading, refs: dict[str, str], prices: dict[str, str]) -> Row:
+def _reading(
+    r: StudyReading | _Draft,
+    refs: dict[str, str],
+    prices: dict[str, str],
+    tickets: _Codes,
+) -> Row:
     def cite(keys: tuple[str, ...]) -> list[str]:
         if not set(keys) <= refs.keys():
             raise ValueError("Unapproved reference.")
@@ -183,7 +225,7 @@ def _reading(r: StudyReading, refs: dict[str, str], prices: dict[str, str]) -> R
                 "title": _text(s.title),
                 "paragraphs": [
                     {
-                        "id": _code(),
+                        "id": tickets.issue(),
                         "text": _excerpt(
                             p.text, any(prices.get(k) == p.text for k in p.supporting)
                         ),
@@ -238,6 +280,35 @@ def first_packet(
         control=inputs.spec.baseline[idx],
         candidate=pins[idx],
     )
+    return _mask(
+        plan,
+        inputs,
+        custody,
+        assignment,
+        criteria,
+        baseline,
+        candidate,
+        ("delivered", "delivered"),
+        token_hex(32),
+    )
+
+
+def _mask(
+    plan: Freeze,
+    inputs: Inputs,
+    custody: Custody,
+    assignment: Assignment,
+    criteria: tuple[str, ...],
+    baseline: tuple[StudyReading | _Draft, ...],
+    candidate: tuple[StudyReading | _Draft, ...],
+    statuses: tuple[Outcome, Outcome],
+    nonce: Hash,
+) -> Packet:
+    if tuple(map(digest, criteria)) != tuple(u.criterion for u in plan.inventory):
+        raise ValueError("Changed scoring criteria.")
+    tickets = _Codes(nonce)
+    language = assignment.display.language
+    reviewer = assignment.display.reviewer
     original = JointReportExport.model_validate_json(inputs.canonical)
     records = inputs.packet["evidence"]
     sources = {s.source_id: s.canonical_url for s in original.report.source_records}
@@ -257,15 +328,17 @@ def first_packet(
         and row.get("locator") == f.locator
         and row.get("statement") == f.statement
     }
-    refs = {key: _code() for key in sorted(records)}
+    refs = {key: tickets.issue() for key in sorted(records)}
     if len(set(refs.values())) != len(refs):
         raise ValueError("Ambiguous reference code.")
     evidence = []
-    for lang, old, new in zip(LOCALE, baseline, candidate, strict=True):
+    for lang in LOCALE:
         # Include the entire approved intersection, including evidence omitted
         # by both arms. Reader metadata and live URLs are never forwarded.
         facts = {e.key: e for e in _evidence(original, refs, records, lang)}
-        for reading in (old, new):
+        for reading in (*baseline, *candidate):
+            if reading.language != lang:
+                continue
             cited = {
                 k
                 for s in reading.sections
@@ -294,8 +367,8 @@ def first_packet(
                 ],
             }
         )
-    codes = tuple(_code() for _ in criteria)
-    code = _code()
+    codes = tuple(tickets.issue() for _ in criteria)
+    code = tickets.issue()
     if len(set((*codes, code, *refs.values()))) != len(codes) + 1 + len(refs):
         raise ValueError("Overlapping identifiers.")
     left, right = (
@@ -306,7 +379,7 @@ def first_packet(
     public = {
         "packet": code,
         "language": language,
-        "subject": _text(baseline[0].game_title),
+        "subject": _text(inputs.baseline[0].game_title),
         "rubric": [
             {
                 "id": key,
@@ -319,8 +392,8 @@ def first_packet(
             for key, u, text in zip(codes, plan.inventory, criteria, strict=True)
         ],
         "evidence": evidence,
-        "left": [_reading(r, refs, prices) for r in left],
-        "right": [_reading(r, refs, prices) for r in right],
+        "left": [_reading(r, refs, prices, tickets) for r in left],
+        "right": [_reading(r, refs, prices, tickets) for r in right],
     }
     body = json.dumps(public, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     if len(body.encode("utf-8")) > 800000 or any(
@@ -334,4 +407,10 @@ def first_packet(
         )
     ):
         raise ValueError("Oversize or unmasked review.")
-    return Packet(assignment, code, codes, body)
+    return Packet(
+        assignment,
+        code,
+        codes,
+        body,
+        (statuses[1], statuses[0]) if assignment.candidate == "left" else statuses,
+    )
