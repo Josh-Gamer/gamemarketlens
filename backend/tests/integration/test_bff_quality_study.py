@@ -378,6 +378,41 @@ def test_restricted_study_requires_session_csrf_and_specific_host(
                     await client.post(endpoint, json=body | extra, headers=headers)
                 ).status_code == 400
             controlled.handle.assert_not_called()
+            reading = {
+                "experiment": body["experiment"],
+                "registration": body["registration"],
+                "expected": "b" * 64,
+                "lane": "1",
+                "arm": "candidate",
+                "language": "zh-TW",
+                "view": "reading",
+            }
+            for extra in (
+                {"action": "read"},
+                {"view": "pdf"},
+                {"language": "raw"},
+                {"lane": "0"},
+                {"ordinal": "1"},
+                {"confirmation": str(owner)},
+            ):
+                assert (
+                    await client.post(endpoint, json=reading | extra, headers=headers)
+                ).status_code == 400
+            assert (
+                await client.post(endpoint, json=reading, headers=SAME_ORIGIN)
+            ).status_code == 403
+            controlled.bind.assert_not_called()
+            controlled.bind.side_effect = PermissionError("hidden-sentinel")
+            for selected in (
+                reading,
+                reading | {"view": "pdf", "edition_sha256": "c" * 64},
+            ):
+                rejected = await client.post(endpoint, json=selected, headers=headers)
+                assert rejected.status_code == 403
+                assert "hidden-sentinel" not in rejected.text
+                assert controlled.bind.call_args.args[0] == owner
+            assert controlled.bind.call_count == 2
+            controlled.handle.assert_not_called()
 
             def answer(
                 command: Any,

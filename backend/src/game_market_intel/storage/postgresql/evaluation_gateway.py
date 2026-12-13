@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from game_market_intel.storage.postgresql import (
     evaluation_attestation,
+    evaluation_publication,
     evaluation_terms,
 )
 from game_market_intel.storage.postgresql.evaluation_admission import CONTROL
@@ -61,6 +62,14 @@ _ROUTES = (
         "bytea",
         "(SELECT decode(a.pin,'hex')||a.document FROM gmi.evaluation_attestations a "
         "WHERE a.ticket=p_task AND a.prior=p_head)",
+    ),
+    _Route(
+        "delivery",
+        _TICKET + ",p_head text,p_subject uuid,p_pair text,p_arm text,"
+        "p_language text,p_edition text,p_purpose text",
+        "timestamptz",
+        "gmi.evaluation_delivery(p_owner,p_study,p_task,p_bound,p_head,"
+        "p_subject,p_pair,p_arm,p_language,p_edition,p_purpose)",
     ),
     _Route(
         "claim",
@@ -195,6 +204,7 @@ def definitions() -> str:
     return (
         evaluation_attestation.gateway()
         + evaluation_terms.gateway()
+        + evaluation_publication.internal()
         + "".join(_route(r) for r in _ROUTES)
         + f"""
 CREATE FUNCTION gmi.study_snapshot(

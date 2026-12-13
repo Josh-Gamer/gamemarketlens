@@ -17,7 +17,7 @@ from game_market_intel.research_reports.controlled_research import (
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_control import Command, Control, View
-from game_market_intel.services.experiment_deployment import Identity, Runtime
+from game_market_intel.services.experiment_deployment import Identity, Runtime, Study
 from game_market_intel.services.experiment_permissions import REQUIRED
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
@@ -48,14 +48,13 @@ class Host:
                 raise RuntimeError("Cannot close model transport.")
             close()
 
-    def handle(
+    def bind(
         self,
-        command: Command,
         owner: UUID,
         session: UUID,
         authorize: Callable[[], None],
         cancelled: Callable[[], bool],
-    ) -> dict[str, object]:
+    ) -> Study:
         config = self.config
         if (
             not owner.int
@@ -80,7 +79,17 @@ class Host:
             self.clock,
             False,
         )
-        study = runtime.bind(config.manifest, config.registration)
+        return runtime.bind(config.manifest, config.registration)
+
+    def handle(
+        self,
+        command: Command,
+        owner: UUID,
+        session: UUID,
+        authorize: Callable[[], None],
+        cancelled: Callable[[], bool],
+    ) -> dict[str, object]:
+        study = self.bind(owner, session, authorize, cancelled)
         result = self.control.execute(
             study, command, resources=self.resources, client=self._open
         )
@@ -88,7 +97,7 @@ class Host:
         if cancelled():
             raise PermissionError("Request disconnected.")
         if isinstance(result, View):
-            return dict(
+            progress: dict[str, object] = dict(
                 status=result.phase,
                 lane=result.lane,
                 ticket=str(result.ticket) if result.ticket else None,
@@ -96,6 +105,9 @@ class Host:
                 head=result.head,
                 contacts=result.contacts,
             )
+            if result.phase == "complete":
+                progress["subjects"] = len(study.bridge.registration.targets)
+            return progress
         return {"status": result}
 
 

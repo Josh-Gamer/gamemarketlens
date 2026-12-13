@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { AccountSession } from "./accountSession";
+import { ControlledReader } from "./StudyReader";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { command, identifier, seal, type Instruction, type Position } from "./studyProgress";
 import styles from "./study-commands.module.css";
@@ -83,7 +84,7 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   const summary = phase === "enter" ? t.enterState : phase === "inventory" ? t.inventoryState :
     phase === "advance" ? t.advanceState : phase ? t[phase] : "";
   const note = busy ? pausing ? t.stopping : t.active : status === "observed" ? summary : t[status];
-  return <section className={styles.study} aria-labelledby="controlled-title">
+  return <><section className={styles.study} aria-labelledby="controlled-title">
     <h2 id="controlled-title">{t.heading}</h2>
     <label>{t.registration}
       <input maxLength={64} autoComplete="off" spellCheck={false} disabled={!!busy} value={registration}
@@ -126,5 +127,8 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       setPausing(true);
       message.current?.focus();
     }}>{t.stop}</button>}
-  </section>;
+  </section>
+    {!busy && status === "observed" && position?.status === "complete" && !!position.subjects &&
+      <ControlledReader account={account} registration={registration} expected={position.cursor} subjects={position.subjects} />}
+  </>;
 }

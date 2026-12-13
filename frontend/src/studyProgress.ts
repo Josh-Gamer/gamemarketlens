@@ -9,6 +9,7 @@ export interface Position {
   cursor: string;
   head: string | null;
   contacts: number;
+  subjects?: number;
 }
 type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" };
 export type Instruction =
@@ -20,7 +21,9 @@ export const seal = (v: unknown): v is string => typeof v === "string" && /^[a-f
 export const identifier = (v: unknown): v is string => uuid(v) && /[1-9a-f]/.test(v);
 
 function position(v: unknown): v is Position {
-  if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts"]) ||
+  const complete = typeof v === "object" && v !== null && "status" in v && v.status === "complete";
+  if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts", ...(complete ? ["subjects"] : [])]) ||
+    (complete && (typeof v.subjects !== "number" || !Number.isInteger(v.subjects) || v.subjects < 1 || v.subjects > 64)) ||
     typeof v.lane !== "number" || !Number.isInteger(v.lane) || v.lane < 0 || v.lane > 64 ||
     typeof v.contacts !== "number" || !Number.isInteger(v.contacts) || v.contacts < 0 || v.contacts > 64 * 731 ||
     typeof v.status !== "string" || !["enter", "advance", "inventory", "blocked", "complete"].includes(v.status) ||

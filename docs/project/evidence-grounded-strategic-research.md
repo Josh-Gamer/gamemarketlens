@@ -8529,6 +8529,24 @@ resubmit to find out whether a command worked. The offline browser checks
 used synthetic responses. Hosted execution and restricted reading still
 require independent verification.
 
+### Reading the first delivery
+
+After the panel seals and accounting is complete, the [reader](../../frontend/src/StudyReader.tsx)
+can select a registered sample, arm and report language in the authorized
+session. [Selection](../../backend/src/game_market_intel/services/experiment_publication.py)
+restores the frozen baseline or first visible candidate with its evidence.
+A partial delivery stays partial. Unpublished text, review packets and
+later repairs stay outside this view.
+
+[Delivery](../../backend/src/game_market_intel/api/bff_study_publication.py)
+rechecks access and both journal heads. A PDF consumes its one claim
+before rendering. Confirm it before sending bytes. On a lost reply, stop
+and check the record. Never submit the same export to test for success.
+The browser checks the sample, position, edition and PDF digest. Evidence
+of a claim, a rendered file and a file saved by the browser are separate.
+Offline acceptance used synthetic data and does not demonstrate hosted
+delivery.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

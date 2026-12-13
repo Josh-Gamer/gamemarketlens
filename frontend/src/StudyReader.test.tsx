@@ -11,6 +11,7 @@ import { BffTransport } from "./bffTransport";
 import { JOINT_SECTIONS } from "./jointReport";
 import { envelopeGuard, HISTORY_ERRORS } from "./bffWire";
 import QualityStudy from "./QualityStudy";
+import StudyCommands from "./StudyCommands";
 import StudyReader, { ScopedStudyReader, StudyRedelivery } from "./StudyReader";
 import type { ReportLanguage } from "./reportLanguage";
 import { STUDY_REDELIVERY_DIGEST, type StudyArm } from "./reportLanguageSelection";
@@ -49,6 +50,78 @@ const accounts: AccountSession[] = [];
 afterEach(() => {
   act(() => accounts.splice(0).forEach(a => a.dispose())); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals();
 });
+
+it.each(["matching", "subject", "position", "edition", "file", "export-subject", "export-position"])(
+  "binds the closed study to its first visible edition and one download (%s)", async scenario => {
+    const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+    accounts.push(account);
+    vi.stubGlobal("crypto", webcrypto);
+    vi.stubGlobal("URL", class extends URL { static createObjectURL = () => "blob:controlled"; static revokeObjectURL = vi.fn(); });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const registration = "1".repeat(64), expected = "a".repeat(64);
+    const binding = { experiment: "controlled-pair-v1", registration, expected, lane: "2", language: "zh-TW", arm: "candidate" };
+    const value = reading("candidate", "zh-TW");
+    const requests: string[] = [];
+    vi.stubGlobal("fetch", async (route: string, init: RequestInit) => {
+      if (route === "/api/v1/session") return sessionReply();
+      expect(route).toBe("/api/v1/quality-study");
+      expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe(csrf);
+      const body = JSON.parse(String(init.body));
+      requests.push(body.action ?? body.view);
+      if (body.action === "read") return jsonReply({ status: "complete", lane: 0, cursor: expected, subjects: 2,
+        head: "c".repeat(64), ticket: "00000000-0000-0000-0000-000000000001", contacts: 45 });
+      const headers = { "X-GML-Study-Lane": "2", "X-GML-Study-Position": expected, "X-GML-Reviewed-Edition": value.edition_sha256 };
+      if (body.view === "reading") {
+        expect(body).toEqual({ ...binding, view: "reading" });
+        const response = jsonReply(value, new Date(Date.now() + 60_000).toISOString());
+        for (const [key, v] of Object.entries(headers)) response.headers.set(key, v);
+        if (scenario === "subject") response.headers.set("X-GML-Study-Lane", "1");
+        if (scenario === "position") response.headers.set("X-GML-Study-Position", "c".repeat(64));
+        if (scenario === "edition") response.headers.set("X-GML-Reviewed-Edition", expected);
+        return response;
+      }
+      expect(body).toEqual({ ...binding, view: "pdf", edition_sha256: value.edition_sha256 });
+      const bytes = new TextEncoder().encode("%PDF-1.7 Synthetic");
+      const digest = Buffer.from(await webcrypto.subtle.digest("SHA-256", bytes)).toString("hex");
+      if (scenario === "export-subject") headers["X-GML-Study-Lane"] = "1";
+      if (scenario === "export-position") headers["X-GML-Study-Position"] = "d".repeat(64);
+      return new Response(bytes, { headers: { ...caches, ...headers, "Content-Type": "application/pdf",
+        "Content-Length": String(bytes.length), "Content-Disposition": 'attachment; filename="GameMarketLens-' + report + '.pdf"',
+        "X-GML-PDF-SHA256": scenario === "file" ? expected : digest } });
+    });
+    await act(async () => {
+      render(<AccountSessionProvider account={account}><StudyCommands account={account} /></AccountSessionProvider>);
+    });
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: registration } });
+    fireEvent.click(screen.getByText("Check status"));
+    fireEvent.change(await screen.findByLabelText("Study sample"), { target: { value: "2" } });
+    fireEvent.change(screen.getByLabelText("Edition"), { target: { value: "candidate" } });
+    fireEvent.change(screen.getByLabelText("Report language"), { target: { value: "zh-TW" } });
+    expect(requests).toEqual(["read"]);
+    fireEvent.click(screen.getByText("Open edition"));
+    if (["subject", "position", "edition"].includes(scenario)) {
+      await screen.findByText("暫時無法開啟此版本。");
+      expect(screen.queryByText(sampleText["zh-TW"])).toBeNull();
+      expect(requests).toEqual(["read", "reading"]);
+      return;
+    }
+    const cite = await screen.findByRole("button", { name: "來源 1 · Steam" });
+    fireEvent.click(cite);
+    expect(await screen.findByText("My game lagged.")).toBeVisible();
+    fireEvent.click(screen.getByText("返回正文"));
+    expect(cite).toHaveFocus();
+    const download = screen.getByText(downloadName["zh-TW"]).closest("button")!;
+    fireEvent.click(download);
+    fireEvent.click(download);
+    await screen.findByText(scenario === "matching" ? /Download requested/ : /could not be delivered/);
+    expect(download).toBeDisabled();
+    expect(click).toHaveBeenCalledTimes(scenario === "matching" ? 1 : 0);
+    expect(requests).toEqual(["read", "reading", "pdf"]);
+    fireEvent.change(screen.getByLabelText("Study sample"), { target: { value: "1" } });
+    expect(screen.queryByText(sampleText["zh-TW"])).toBeNull();
+    expect(requests).toHaveLength(3);
+  }
+);
 
 it("keeps the preflight separate from the six bounded stages", () => {
   const operation = "2f12984b-c5de-5d89-88e1-27577e1eddac", request = "7".repeat(64);

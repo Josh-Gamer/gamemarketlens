@@ -7,9 +7,9 @@ import { privateImageExpiry } from "./privateImageExpiry";
 import { productPending, productRequestId, productStatusEnvelope, type ProductStatus } from "./researchProductStatus";
 import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
-import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
+import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ControlledDelivery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
-import { csrfToken, reportId, isReportCursor, keys, utc, uuid, envelopeGuard, HISTORY_ERRORS,
+import { csrfToken, reportId, isReportCursor, keys, record, utc, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
 export interface RequestPermit {
@@ -44,6 +44,18 @@ export const staleRequest = () => new DOMException("Request is no longer current
 export function requireCurrent(permit: RequestPermit, signal?: AbortSignal): void {
   if (!permit.current() || signal?.aborted) throw staleRequest();
 }
+function studyBinding(v: unknown): v is ControlledDelivery {
+  return keys(v, ["registration", "expected", "lane", "experiment"]) && v.experiment === "controlled-pair-v1" &&
+    typeof v.registration === "string" && /^[a-f0-9]{64}$/.test(v.registration) &&
+    typeof v.expected === "string" && /^[a-f0-9]{64}$/.test(v.expected) &&
+    typeof v.lane === "string" && /^([1-9]|[1-5][0-9]|6[0-4])$/.test(v.lane);
+}
+
+function matchesStudy(headers: Headers, binding: ControlledDelivery): boolean {
+  return headers.get("X-GML-Study-Position") === binding.expected &&
+    headers.get("X-GML-Study-Lane") === binding.lane;
+}
+
 function privateResponseCache(headers: Headers): boolean {
   if (headers.get("Cache-Control") !== "no-store" ||
       headers.get("CDN-Cache-Control") !== "no-store" || headers.has("Age")) return false;
@@ -350,8 +362,18 @@ export class BffTransport {
       // Search/prepare receive the bounded 120/300-second source result plus
       // 15 seconds for delivery. This does not renew source or session deadlines.
       // Ordinary reads retain their existing independent response limits.
-      const pairedReading = operation === "studyReading" && typeof options.body === "object" &&
-        options.body !== null && "ordinal" in options.body;
+      const reading = operation === "studyReading" && record(options.body) && options.body;
+      let controlled: ControlledDelivery | undefined;
+      if (reading && "experiment" in reading && reading.experiment === "controlled-pair-v1") {
+        if (!keys(reading, ["view", "arm", "language", "registration", "expected", "lane", "experiment"]) ||
+            reading.view !== "reading" || !isReportLanguage(reading.language) ||
+            (reading.arm !== "baseline" && reading.arm !== "candidate")) throw new Error("Invalid study request.");
+        const { experiment, registration, expected, lane } = reading;
+        const scope = { experiment, registration, expected, lane };
+        if (!studyBinding(scope)) throw new Error("Missing study binding.");
+        controlled = scope;
+      }
+      const pairedReading = controlled || (reading && "ordinal" in reading);
       const deadline = productId !== undefined ? 1_830_000 : pairedReading ? 180_000 :
         operation === "search" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
@@ -365,7 +387,7 @@ export class BffTransport {
             if (!privateResponseCache(response.headers) || !keys(value, ["data", "errors", "warnings", "expires_at"]) ||
                 !utc(value.expires_at)) throw new Error("Invalid private reading response.");
             const envelope = { data: value.data, errors: value.errors, warnings: value.warnings };
-            if (!guard(envelope) || !envelope.data || (pairedReading && (
+            if (!guard(envelope) || !envelope.data || (controlled && !matchesStudy(response.headers, controlled)) || (pairedReading && (
               typeof envelope.data !== "object" || !("edition_sha256" in envelope.data) ||
               envelope.data.edition_sha256 !== response.headers.get("X-GML-Reviewed-Edition")))) {
               throw new Error("Invalid reading projection.");
@@ -493,6 +515,10 @@ export class BffTransport {
     this.#verifyOrigin();
     const study = typeof selection === "object" && "study" in selection ? selection : null;
     const pdfOnly = study?.redelivery === "pdf-only";
+    const controlled = study && "controlled" in study ? study.controlled : undefined;
+    if (controlled !== undefined && (!studyBinding(controlled) || !study || "pair" in study || "redelivery" in study)) {
+      throw new Error("Invalid controlled export.");
+    }
     if ((pdfOnly ? id !== undefined : !reportId(id)) || !csrfToken(permit.csrf)) {
       throw new Error("A valid PDF selection and current session are required.");
     }
@@ -515,7 +541,7 @@ export class BffTransport {
     try {
       const path = study ? specs.studyReading[1] : `/api/v1/reports/${id}/pdf` + query;
       const body = study ? JSON.stringify({ view: pdfOnly ? "redelivery_pdf_only" : "pdf", arm: study.study, language: study.language,
-        edition_sha256: study.digest, ...(study.redelivery === true ? { redelivery: true } : {}),
+        edition_sha256: study.digest, ...controlled, ...(study.redelivery === true ? { redelivery: true } : {}),
         ...("pair" in study && study.pair && { ordinal: study.pair.ordinal, confirmation: study.pair.confirmation, ...(study.pair.wording && { wording: study.pair.wording }) }) }) : "{}";
       return await exchange("pdf", path, {
         method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
@@ -538,7 +564,8 @@ export class BffTransport {
         // Fetch exposes decoded bytes. Content-Length on a coded response describes the transfer.
         const encoding = response.headers.get("Content-Encoding");
         const declaredBytes = response.headers.get("Content-Length");
-        const pairedPdf = !!(study && "pair" in study && study.pair);
+        const pairedPdf = !!controlled || !!(study && "pair" in study && study.pair);
+        if (controlled && !matchesStudy(response.headers, controlled)) throw new Error("Different study export.");
         const compareLength = !(pdfOnly || pairedPdf) ||
           (declaredBytes !== null && (!encoding || encoding.toLowerCase() === "identity"));
         const expectedEdition = reviewed?.digest ?? study?.digest;

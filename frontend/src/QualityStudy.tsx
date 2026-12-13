@@ -1,8 +1,8 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { AccountSession } from "./accountSession";
 import { sealPublication } from "./sealPublication";
-import { followupOutcome, pairedOutcome } from "./pairedStudyOutcome";
-import { readQuotePassages, valleyQuoteOutcome } from "./valleyQuoteOutcome";
+import { followupOutcome, pairedOutcome, type PairedStatus } from "./pairedStudyOutcome";
+import { readQuotePassages, valleyQuoteOutcome, type QuoteStatus } from "./valleyQuoteOutcome";
 import { envelopeGuard, HISTORY_ERRORS, keys, record, uuid } from "./bffWire";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import StudyReader, { wordingLabel } from "./StudyReader";
@@ -133,8 +133,8 @@ export default function QualityStudy({ account, paired = false, followup = false
       setConfirmation("");
       const guard = valleyQuotes ? valleyQuoteOutcome : followup ? followupOutcome : paired ? pairedOutcome : outcome;
       const endpoint = valleyQuotes ? "valleyQuoteStudy" : experiment ? "pairedStudy" : "qualityStudy";
-      const reply = await account.transport.request(endpoint, envelopeGuard(guard, HISTORY_ERRORS),
-        permit, { body });
+      const reply = await account.transport.request(endpoint,
+        envelopeGuard<Outcome | PairedStatus | QuoteStatus>(guard, HISTORY_ERRORS), permit, { body });
       if (!permit.current()) return;
       if (!reply.ok || reply.data.ordinal !== Number(ordinal) ||
           (valleyQuotes && reply.data.state === "preview" && (!("next_ordinal" in reply.data) ||

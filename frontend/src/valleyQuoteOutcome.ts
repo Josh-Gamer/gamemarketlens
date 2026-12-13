@@ -78,7 +78,7 @@ export interface QuotePassage {
   reading: string | null; source_credit: string | null;
   source_fallback: { text: string; language: string; source_url: string; source_locator: string } | null;
 }
-interface QuoteStatus {
+export interface QuoteStatus {
   state: string; ordinal: number; operation?: string; decisions?: QuotePassage[]; passages?: QuotePassage[];
 }
 

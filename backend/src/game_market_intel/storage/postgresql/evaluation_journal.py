@@ -5,7 +5,10 @@ append a document. Callers verify release, ownership, source rights and
 lineage independently. A content digest is not an authorization.
 """
 
-from game_market_intel.storage.postgresql import evaluation_attestation
+from game_market_intel.storage.postgresql import (
+    evaluation_attestation,
+    evaluation_publication,
+)
 from game_market_intel.storage.postgresql.evaluation_source_journal import _protect
 
 CLAIM = "evaluation_claim(uuid,uuid,text,uuid)"
@@ -45,6 +48,7 @@ CREATE TABLE gmi.evaluation_entries (
 );
 {_protect("evaluation_entries")}
 {evaluation_attestation.storage()}
+{evaluation_publication.storage()}
 
 CREATE FUNCTION gmi.evaluation_tip(task uuid)
 RETURNS text LANGUAGE sql VOLATILE SECURITY INVOKER SET search_path=pg_catalog

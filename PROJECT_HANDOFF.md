@@ -50,9 +50,9 @@ product integration and a change of default as separate decisions.
   details and receipt materials outside Git.
 - **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review),
   [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory) and
-  [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
-  used development fixtures. The [account controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) cannot enable a study on the adopted schema.
-  Connect restricted reading and verify catalog, rights, isolation, recovery, deployment, limits and closure.
+  [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
+  The adopted schema keeps [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) and [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery) closed.
+  Verify the compatible catalog, rights, isolation, recovery, deployment, limits, hosted delivery and closure.
   Keep unknown fees held. Prove reuse on a new synthetic declaration after the implementation freezes.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from

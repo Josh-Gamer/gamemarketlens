@@ -38,6 +38,9 @@ from game_market_intel.research_reports.quality_pair import (
 )
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
 from game_market_intel.services.experiment_control import Command as ControlledCommand
+from game_market_intel.services.experiment_publication import (
+    Selection as StudySelection,
+)
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
 
@@ -94,7 +97,7 @@ def _wording(ordinal: int, text: str) -> dict[str, str]:
 
 async def _study_command(
     request: Request, length: int | None
-) -> ReadingCommand | StudyCommand | ControlledCommand:
+) -> ReadingCommand | StudyCommand | ControlledCommand | StudySelection:
     body = await common.bounded_body(
         request,
         length,
@@ -123,6 +126,8 @@ async def _study_command(
     )
     try:
         if body.get("experiment") == "controlled-pair-v1":
+            if "view" in body:
+                return StudySelection.model_validate(body)
             return ControlledCommand.model_validate(body)
         command: ReadingCommand | StudyCommand
         if "view" in body:
@@ -237,6 +242,7 @@ async def quality_study_request(
         | QuoteCommand
         | ReturnedQuoteCommand
         | ControlledCommand
+        | StudySelection
     )
     if valley_quotes:
         from game_market_intel.api.bff_research_http_common import (
@@ -304,11 +310,28 @@ async def quality_study_request(
                 ):
                     raise SessionAuthorizationRequired()
 
-            if isinstance(command, ControlledCommand):
+            if isinstance(command, (ControlledCommand, StudySelection)):
                 host = strategy.controlled_study
                 if host is None:
                     return safe_report_error(403, "forbidden")
                 try:
+                    if isinstance(command, StudySelection):
+                        from game_market_intel.api.bff_study_publication import deliver
+
+                        study_session = host.bind(
+                            context.user_id,
+                            context.session_id,
+                            authorize,
+                            cancelled.is_set,
+                        )
+                        return deliver(
+                            runtime,
+                            study_session,
+                            command,
+                            authorize,
+                            cancelled,
+                            min(context.idle_expires_at, context.absolute_expires_at),
+                        )
                     progress = host.handle(
                         command,
                         context.user_id,
@@ -585,7 +608,7 @@ async def quality_study_request(
         except Exception as error:
             return strategy_failure(error)
 
-    if isinstance(command, ControlledCommand) or (
+    if isinstance(command, (ControlledCommand, StudySelection)) or (
         isinstance(command, ReadingCommand)
         and delivery_id is None
         and not (command.ordinal is not None and command.view == "pdf")

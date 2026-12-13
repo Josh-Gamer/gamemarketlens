@@ -7,7 +7,7 @@ import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { UiLanguageScope, UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
-import { isReportLanguage, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type PairDelivery, type StudyArm } from "./reportLanguageSelection";
+import { isReportLanguage, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ControlledDelivery, type PairDelivery, type StudyArm } from "./reportLanguageSelection";
 import { ReportTime } from "./presentation/ReportTime";
 import { useReportDownload } from "./reportWorkflow";
 import { type StudyReading, studyReadingGuard } from "./studyReading";
@@ -45,6 +45,40 @@ export default function StudyReader({ account }: { account: AccountSession }) {
     </div>
     {opened && <UiLanguageScope language={language}><ReadEdition key={language + arm}
       account={account} language={language} arm={arm} /></UiLanguageScope>}
+  </section>;
+}
+
+export function ControlledReader({ account, registration, expected, subjects }: {
+  account: AccountSession; registration: string; expected: string; subjects: number;
+}) {
+  const language = useWebsiteLanguage();
+  const t = copy[language];
+  const subject = { en: "Study sample", "zh-CN": "实验样本", "zh-TW": "實驗樣本" }[language];
+  const [lane, setLane] = useState("1");
+  const [arm, setArm] = useState<StudyArm>("baseline");
+  const [locale, setLocale] = useState<ReportLanguage>(language);
+  const [selected, setSelected] = useState<ControlledDelivery>();
+  return <section className={styles.result} aria-label={t.title}>
+    <h3>{t.title}</h3>
+    <div className={styles.actions}>
+      <label>{subject} <select value={lane} onChange={e => {
+        setSelected(undefined);
+        setLane(e.target.value);
+      }}>{Array.from({ length: subjects }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+      <label>{t.version} <select value={arm} onChange={e => {
+        setSelected(undefined);
+        setArm(e.target.value === "candidate" ? "candidate" : "baseline");
+      }}><option value="baseline">{t.baseline}</option><option value="candidate">{t.candidate}</option></select></label>
+      <label>{t.language} <select value={locale} onChange={e => {
+        setSelected(undefined);
+        if (isReportLanguage(e.target.value)) setLocale(e.target.value);
+      }}>{Object.entries(REPORT_LANGUAGE_NAMES).map(([k, name]) => <option key={k} value={k} lang={k}>{name}</option>)}</select></label>
+      {!selected && <Button onClick={() => setSelected({
+        experiment: "controlled-pair-v1", registration, expected, lane
+      })}>{t.open}</Button>}
+    </div>
+    {selected && <UiLanguageScope language={locale}><ReadEdition key={lane + arm + locale}
+      account={account} language={locale} arm={arm} controlled={selected} /></UiLanguageScope>}
   </section>;
 }
 
@@ -195,8 +229,9 @@ export function ScopedStudyReader({ account, candidateOnly = false, firstEdition
   </section>;
 }
 
-function ReadEdition({ account, language, arm, pair, redelivery = false, active = true }: {
-  account: AccountSession; language: ReportLanguage; arm: StudyArm; pair?: Selected; redelivery?: boolean; active?: boolean;
+function ReadEdition({ account, language, arm, pair, controlled, redelivery = false, active = true }: {
+  account: AccountSession; language: ReportLanguage; arm: StudyArm; pair?: Selected; controlled?: ControlledDelivery;
+  redelivery?: boolean; active?: boolean;
 }) {
   const t = copy[language];
   const [reading, setReading] = useState<{ body: StudyReading; expiry: StudyReadingExpiry } | "expired" | null>();
@@ -233,7 +268,7 @@ function ReadEdition({ account, language, arm, pair, redelivery = false, active 
         const permit = account.lease();
         const reply = await account.transport.request("studyReading",
           envelopeGuard(studyReadingGuard(arm, language), HISTORY_ERRORS), permit,
-          { body: { view: "reading", arm, language, ...(redelivery ? { redelivery: true } : {}),
+          { body: { view: "reading", arm, language, ...controlled, ...(redelivery ? { redelivery: true } : {}),
             ...(pair && { ordinal: pair.ordinal, confirmation: pair.confirmation, ...(pair.wording && { wording: pair.wording }) }) }, signal: controller.signal });
         if (controller.signal.aborted || !permit.current()) return;
         account.observeFailure(reply, permit);
@@ -246,7 +281,7 @@ function ReadEdition({ account, language, arm, pair, redelivery = false, active 
     }
     void load();
     return () => { controller.abort(); unregister(); };
-  }, [account, language, arm, pair, attempt, active, redelivery]);
+  }, [account, language, arm, pair, controlled, attempt, active, redelivery]);
   if (!active) return null;
   if (reading === "expired" || (reading && remaining(reading.expiry) <= 0)) {
     const text = { en: "The reading window has ended.", "zh-CN": "本次阅读时间已结束。", "zh-TW": "本次閱讀時間已結束。" };
@@ -255,14 +290,17 @@ function ReadEdition({ account, language, arm, pair, redelivery = false, active 
   if (!reading) return <div lang={language}>
     <p role="status">{reading === null ? t.unavailable : t.loading}</p>
     {reading === null && !redelivery && <Button onClick={() => setAttempt(i => i + 1)}>{t.retry}</Button>}</div>;
-  return <Passages reading={reading.body} expiry={reading.expiry} redelivery={redelivery} pair={pair} />;
+  return <Passages reading={reading.body} expiry={reading.expiry} redelivery={redelivery} pair={pair} controlled={controlled} />;
 }
 
 function remaining(expiry: StudyReadingExpiry) {
   return Math.min(expiry.utcMs - Date.now(), expiry.monotonicMs - performance.now());
 }
 
-function Passages({ reading, expiry, redelivery, pair }: { reading: StudyReading; expiry: StudyReadingExpiry; redelivery: boolean; pair?: PairDelivery }) {
+function Passages({ reading, expiry, redelivery, pair, controlled }: {
+  reading: StudyReading; expiry: StudyReadingExpiry; redelivery: boolean; pair?: PairDelivery; controlled?: ControlledDelivery;
+}) {
+  const single = redelivery || !!controlled;
   const { language, arm } = reading, t = copy[language];
   const siteLanguage = useWebsiteLanguage(), deliveryCopy = redeliveryCopy[siteLanguage];
   const [delivery, setDelivery] = useState<"ready" | "preparing" | "requested" | "failed">("ready");
@@ -282,18 +320,18 @@ function Passages({ reading, expiry, redelivery, pair }: { reading: StudyReading
   }
   return <Card component="article" className={styles.result} lang={language} aria-labelledby="study-reading-title">
     <h2 ref={title} tabIndex={-1} id="study-reading-title">{reading.game_title} · {t[arm]}</h2>
-    <Button disabled={download.busy || (redelivery && delivery !== "ready")} onClick={async () => {
-      if (redelivery) {
+    <Button disabled={download.busy || (single && delivery !== "ready")} onClick={async () => {
+      if (single) {
         if (sent.current) return;
         sent.current = true;
         setDelivery("preparing");
       }
       const requested = await download.start("pdf", "GameMarketLens-" + reading.report_id + ".pdf", "", undefined,
-        { study: arm, language, reportId: reading.report_id, digest: reading.edition_sha256, ...(redelivery ? { redelivery: true } : {}), ...(pair && { pair }) });
-      if (redelivery) setDelivery(requested ? "requested" : "failed");
+        { study: arm, language, reportId: reading.report_id, digest: reading.edition_sha256, ...(redelivery ? { redelivery: true } : {}), ...(pair && { pair }), ...(controlled && { controlled }) });
+      if (single) setDelivery(requested ? "requested" : "failed");
     }}>{t.pdf}</Button>
-    {redelivery && delivery !== "ready" && <p role="status" lang={siteLanguage}>{deliveryCopy[delivery]}</p>}
-    {!redelivery && download.note && <p role="status"><UiText text={download.note} /></p>}
+    {single && delivery !== "ready" && <p role="status" lang={siteLanguage}>{deliveryCopy[delivery]}</p>}
+    {!single && download.note && <p role="status"><UiText text={download.note} /></p>}
     {reading.sections.filter(s => s.paragraphs.length).map(section =>
       <section key={section.key} className={styles.section} data-study-section={section.key}>
         <h3>{section.title}</h3>{section.paragraphs.map(p => <article key={p.unit_id} data-study-paragraph={p.unit_id}>

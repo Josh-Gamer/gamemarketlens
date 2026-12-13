@@ -19,8 +19,14 @@ export interface PairDelivery {
   wording?: string;
   confirmation: string;
 }
+export interface ControlledDelivery {
+  experiment: "controlled-pair-v1";
+  registration: string;
+  expected: string;
+  lane: string;
+}
 export type StudyPdfSelection = typeof STUDY_PDF_ONLY |
-  { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true; pair?: PairDelivery };
+  { study: StudyArm; language: ReportLanguage; reportId: string; digest: string; redelivery?: true; pair?: PairDelivery; controlled?: ControlledDelivery };
 export type ReportPdfSelection = ReportLanguageSelection | "original" | { reviewed: ReportLanguage; digest: string } | StudyPdfSelection;
 
 export interface ReportLanguageSelection {

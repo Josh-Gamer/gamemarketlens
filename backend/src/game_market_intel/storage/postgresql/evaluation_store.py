@@ -35,6 +35,7 @@ type Method = Literal[
     "enter",
     "authorized",
     "attested",
+    "delivery",
     "claim",
     "renew",
     "turn",
