@@ -148,13 +148,6 @@ class Window:
         self.session: Session | None = None
         self.pending: asyncio.Task[str] | None = None
         self.closed = False
-        root.title(
-            "GameMarketLens  ·  Goal 3  ·  两项历史存档元数据  ·  Owner 只读"
-            if authority.scope.purpose is Purpose.ARCHIVE
-            else "GameMarketLens  ·  Goal 3  ·  两项原件与来源许可  ·  Owner 只读"
-            if authority.scope.purpose is Purpose.ORIGIN
-            else "GameMarketLens  ·  数据库独立只读核验"
-        )
         root.protocol("WM_DELETE_WINDOW", self.stop)
         root.bind("<Escape>", lambda _: self.stop())
         root.report_callback_exception = self._failed
@@ -254,8 +247,17 @@ class Window:
         return len(value) <= 64 and all(c in "0123456789abcdef" for c in value)
 
     def show_deadline(self) -> None:
-        end = self.authority.scope.valid_until
-        self.deadline.configure(text=f"本计划截止 UTC    {end:%Y-%m-%d %H:%M:%S}")
+        scope = self.authority.scope
+        self.root.title(
+            "GameMarketLens  ·  Goal 3  ·  两项历史存档元数据  ·  Owner 只读"
+            if scope.purpose is Purpose.ARCHIVE
+            else "GameMarketLens  ·  Goal 3  ·  两项原件与来源许可  ·  Owner 只读"
+            if scope.purpose is Purpose.ORIGIN
+            else "GameMarketLens  ·  数据库独立只读核验"
+        )
+        self.deadline.configure(
+            text=f"截止 UTC  {scope.valid_until:%Y-%m-%d %H:%M:%S}  {scope.purpose}"
+        )
 
     def adopt(self) -> None:
         if not self.session or self.pending or self.entry.get():

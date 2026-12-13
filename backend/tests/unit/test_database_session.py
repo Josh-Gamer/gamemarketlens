@@ -377,6 +377,139 @@ def test_supersede_expired_read_plan_without_reentering_roles(
         session.adopt(plan())
 
 
+def test_reviewed_owner_handoff(
+    tmp_path: Path,
+    connections: list[Database],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import hashlib
+    import json
+    from unittest.mock import AsyncMock
+
+    from tools import database_origin, database_readback
+    from tools.database_archive import BATCH, CHECKS
+    from tools.database_plan import launch
+
+    now = datetime.now(UTC)
+    base = {
+        "environment": "neon-production",
+        "goal": "GameMarketLens/Goal-3",
+        "roles": [A],
+        "purpose": Purpose.ARCHIVE,
+        "batch_sha256": BATCH,
+        "revision": REVISION,
+        "contract": CONTRACT,
+        "target": vars(TARGET),
+        "mapping_receipt": digest("mapping"),
+        "fee_receipt": digest("fees"),
+        "safety_receipt": digest("metadata review"),
+        "from_utc": (now - timedelta(minutes=5)).isoformat(),
+        "until_utc": (now + timedelta(hours=1)).isoformat(),
+        "provider_calls": 0,
+        "mutations": 0,
+    }
+
+    def write(**updates: object) -> str:
+        raw = json.dumps({**base, **updates}).encode()
+        pin = hashlib.sha256(raw).hexdigest()
+        (tmp_path / f"{pin}.json").write_bytes(raw)
+        return pin
+
+    initial = write()
+    _, old = launch(tmp_path / f"{initial}.json", initial)
+    session = Session(TARGET, old)
+    session.supply(A, url(A))
+    archive = AsyncMock(return_value=((True,) * len(CHECKS),) * 2)
+    origin = AsyncMock(return_value=((True,) * len(database_origin.ORIGIN_CHECKS),) * 2)
+    monkeypatch.setattr(database_readback, "inspect_archive", archive)
+    monkeypatch.setattr(database_origin, "inspect_origin", origin)
+    ticket = permit(A)
+    assert "verified" in asyncio.run(session.run(ticket))
+    archive.assert_awaited_once_with(connections[0], A)
+    origin.assert_not_awaited()
+    review = {
+        "purpose": Purpose.ORIGIN,
+        "safety_receipt": digest("separate review of origin access"),
+        "from_scope_sha256": old.scope.key,
+        "from_utc": (now - timedelta(minutes=2)).isoformat(),
+    }
+    pin = write(**review)
+    with pytest.raises(Denied):
+        launch(tmp_path / f"{pin}.json", pin)
+    for overrides in (
+        {"from_scope_sha256": digest("wrong predecessor")},
+        {"safety_receipt": base["safety_receipt"]},
+        {"safety_receipt": base["fee_receipt"]},
+        {"goal": "GameMarketLens/Goal-2"},
+        {"roles": [A, OP]},
+        {"environment": "isolated"},
+        {"purpose": Purpose.READ},
+        {"purpose": Purpose.MIGRATE},
+        {"target": vars(replace(TARGET, owner="different"))},
+        {"target": vars(replace(TARGET, host="ep-other.test.neon.tech"))},
+        {"target": vars(replace(TARGET, project="other"))},
+        {"target": vars(replace(TARGET, database="other"))},
+        {"target": vars(replace(TARGET, branch="br-other"))},
+        {"batch_sha256": digest("other batch")},
+        {"from_utc": base["from_utc"]},
+        {"until_utc": now.isoformat()},
+        {"mutations": 1},
+        {"provider_calls": 1},
+    ):
+        with pytest.raises(Denied):
+            session.adopt(write(**{**review, **overrides}))
+    with pytest.raises(Denied):
+        session.adopt(
+            write(**{k: v for k, v in review.items() if k != "from_scope_sha256"})
+        )
+    busy = old.issue(TARGET, A, Purpose.ARCHIVE, old.scope.valid_until, "archive")
+    with pytest.raises(Denied):
+        session.adopt(pin)
+    old.finish(busy, Outcome.DENIED)
+    assert not old.revoked and len(list(tmp_path.glob("*.audit.jsonl"))) == 1
+    stale = permit(A)
+    active = session.adopt(pin)
+    assert old.revoked and not active.events and session.loaded(A)
+    assert len(connections) == 1
+    for token in (ticket, stale, permit(OP)):
+        with pytest.raises(Denied):
+            asyncio.run(session.run(token))
+    with pytest.raises(Denied):
+        old.issue(TARGET, A, Purpose.ARCHIVE, old.scope.valid_until, "archive")
+    with pytest.raises(Denied):
+        active.finish(busy, Outcome.DENIED)
+    with pytest.raises(Denied):
+        active.issue(TARGET, A, Purpose.ORIGIN, active.scope.valid_until, "archive")
+    with pytest.raises(Denied):
+        session.supply(OP, url(OP))
+    assert "verified" in asyncio.run(session.run(permit(A)))
+    assert len(set(connections)) == 2
+    assert all(
+        db.closed
+        and db.statements[0].endswith("READ ONLY")
+        and db.statements[-1] == "ROLLBACK"
+        for db in connections
+    )
+    origin.assert_awaited_once_with(connections[-1], A)
+    assert archive.await_count == 1
+    for key, auth, action in ((initial, old, "archive"), (pin, active, "origin")):
+        log = (tmp_path / f"{key}.audit.jsonl").read_text(encoding="ascii")
+        events = list(map(json.loads, log.splitlines()))
+        assert {row["operation"] for row in events} == {action}
+        assert {row["scope"] for row in events} == {auth.scope.key}
+        assert TARGET.host not in log and "simulated" not in log
+    with pytest.raises(Denied):
+        session.adopt(
+            write(from_utc=now.isoformat(), from_scope_sha256=active.scope.key)
+        )
+    active.revoke()
+    with pytest.raises(Denied):
+        session.adopt(write(from_utc=now.isoformat(), purpose=Purpose.ORIGIN))
+    with pytest.raises(Denied):
+        asyncio.run(session.run(permit(A)))
+    assert len(connections) == 2
+
+
 @pytest.mark.parametrize("limit", [730, 900])
 def test_long_operation(
     limit: int, connections: list[Database], monkeypatch: pytest.MonkeyPatch

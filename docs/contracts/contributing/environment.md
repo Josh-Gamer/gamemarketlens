@@ -73,7 +73,9 @@ untrusted plan with a self-provided checksum.
    `<sha256>.json`. Supply only its independently verified lowercase digest in
    **后续只读计划 SHA-256** and use **载入已核计划**. The in-process equivalent is
    `Session.adopt(pin)`. The new plan must start later and preserve the exact
-   goal, target, environment, role list, purpose, revision and contract.
+   goal, target (including every login), environment, role list, batch,
+   revision and contract. Keep the same purpose except for the single
+   independently reviewed transition below.
    Goal 3 also has a separate `paired-receipts-v1` purpose. It requires
    only Owner, the exact manifest `batch_sha256` from the
    [metadata query](../../../backend/tools/database_archive.py) and explicit
@@ -89,16 +91,28 @@ untrusted plan with a self-provided checksum.
 
    A separate `paired-origin-v1` plan requires the same fixed batch, Owner
    and zero-call, zero-mutation limits plus explicit access to the two saved
-   originals, editions, analyses and applicable source permissions. Use a new
-   reviewed session. A metadata session cannot switch purposes. The
+   originals, editions, analyses and applicable source permissions. The
    [origin check](../../../backend/tools/database_origin.py) validates bytes
    in memory. After rollback and close only two rows of `ORIGIN_CHECKS`
    booleans enter the restricted journal. These checks establish neither
    provider response availability nor independent input lineage, current
    experiment rights, freshness of the holdout or permission to dispatch.
 
-   A new goal needs a separately reviewed session. In-flight, revoked,
-   closed and previously consumed plans cannot be used for this switch.
+   To move from metadata to originals in a trusted session that supports
+   both, independently review the origin plan and pin its bytes. Include
+   `from_scope_sha256` equal to the active metadata plan's `Scope.key`
+   (the journal's scope digest) and a new `safety_receipt` for the explicit
+   original-access decision. Check its contents and provenance separately.
+   A digest alone confers no rights. This field is forbidden for standalone
+   plans and same-purpose renewal. Only this direction between these two
+   fixed Owner audits is allowed. Confirm the updated window purpose and
+   deadline before requesting a fresh independent read. The old operation
+   and its tickets confer no access to the new query.
+
+   A new goal, process or unsupported transition requires a separately
+   reviewed session. Do not transfer credentials or hot-patch a running
+   window. In-flight, revoked, closed and previously consumed plans cannot
+   be used for this switch.
    Switching consumes no login, performs no database operation and retires
    outstanding permits from the prior plan. No directory watcher or external
    command channel is enabled. Keep the original login fields masked.

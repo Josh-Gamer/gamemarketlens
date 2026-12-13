@@ -237,7 +237,10 @@ class Session:
         raise Denied
 
     def _check(self) -> None:
-        if os.getpid() != self._pid or self._closed:
+        if self._closed or os.getpid() != self._pid:
+            raise Denied
+        if self._authority.revoked:
+            self.close()
             raise Denied
 
     def loaded(self, role: Role) -> bool:
@@ -424,6 +427,7 @@ class Session:
                     inventory = await readback(db, permit.role, trace, purpose)
                 finally:
                     await db.close()
+            self._check()
             if permit.remaining() <= 0:
                 raise TimeoutError
         except (Exception, asyncio.CancelledError) as exc:

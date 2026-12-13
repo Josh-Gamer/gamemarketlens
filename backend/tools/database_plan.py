@@ -160,8 +160,12 @@ class Authority:
         elif scope.environment != "isolated":
             raise Denied
 
+    @property
+    def revoked(self) -> bool:
+        return self._revoked
+
     def successor(self, target: Target, pin: str) -> Authority:
-        """Only a fresh same-scope plan in this journal directory can take over."""
+        """Adopt only an independently pinned successor from this directory."""
         if (
             self._revoked
             or self._pid != os.getpid()
@@ -408,8 +412,24 @@ def launch(
         "provider_calls",
         "mutations",
     }
-    if plan.get("purpose") in tuple(PAIRED):
+    if plan.get("purpose") in PAIRED:
         fields.add("batch_sha256")
+    # A fresh origin review must name the exact metadata authority. A new
+    # timestamp, a different purpose string or the old evidence alone never
+    # authorizes access to protected bytes. No other transition is registered.
+    if prior is not None and prior.purpose != plan.get("purpose"):
+        fields.add("from_scope_sha256")
+        if (
+            prior.purpose is not Purpose.ARCHIVE
+            or plan.get("purpose") != Purpose.ORIGIN
+            or prior.goal != "GameMarketLens/Goal-3"
+            or prior.roles != (Role.OWNER,)
+            or prior.batch_sha256 != BATCH
+            or plan.get("from_scope_sha256") != prior.key
+            or plan.get("safety_receipt")
+            in (prior.safety_receipt, prior.mapping_receipt, prior.fee_receipt)
+        ):
+            raise Denied
     if (
         set(plan) != fields
         or plan["environment"] != "neon-production"
@@ -444,7 +464,6 @@ def launch(
             prior.environment != scope.environment
             or prior.target_hash != scope.target_hash
             or prior.goal != scope.goal
-            or prior.purpose != scope.purpose
             or prior.batch_sha256 != scope.batch_sha256
             or prior.roles != scope.roles
             or prior.revision != scope.revision

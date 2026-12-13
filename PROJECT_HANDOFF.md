@@ -29,15 +29,16 @@ product integration and a change of default as separate decisions.
   Keep past studies for regression. Preserve first deliveries, partial results,
   unresolved exclusions and later repairs as distinct evidence. Never tune
   against held-out material or regenerate a missing historical control.
-- **Current blocker.** The bounded metadata check found the two historical
-  records. It did not establish recoverable supplier originals, historical
-  execution versions, present reuse rights or identical upstream material.
+- **Current blocker.** The two bounded audits found the historical records
+  and verified the stored originals, editions, analyses and cited root facts.
+  Supplier originals, historical execution versions, full experiment reuse
+  rights and identical upstream material remain separate gates.
   The [read-only tools](docs/contracts/contributing/environment.md#dedicated-database-window)
   separate metadata from original integrity checks. Do not infer one from
   the other or record protected material in the repository.
 - **Next action.** Reconcile the latest controlled receipts before any new
-  read. Verify original bytes, model observations, effective permissions,
-  retention, unseen status and the common evidence intersection. Mark an
+  read. Reuse applicable byte checks. Verify model observations, effective
+  permissions, retention, unseen status and the evidence intersection. Mark an
   unprovable pair ineligible. A reference commit cannot prove a past run.
   Require independent authorization, revocation, settlement and closure
   before live execution. Keep unknown fees reserved pending reconciliation.
