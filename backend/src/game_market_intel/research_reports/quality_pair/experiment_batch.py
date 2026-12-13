@@ -92,13 +92,22 @@ class Selection(Frozen):
     unseen: Hash
 
 
-class Batch(Frozen):
-    version: Literal["new-control-v1"]
+class Pending(Frozen):
+    """The declaration precedes both provider identity resolution and results."""
+
+    sample: UUID
+    target: Hash
+    steam: int = Field(strict=True, gt=0, le=4294967295)
+    evidence_rights: Hash
+    unseen: Hash
+
+
+class _Envelope[T: Pending | Selection](Frozen):
     owner: UUID
     rules: Rules
     approval: Hash
     quote: Hash
-    selections: tuple[Selection, ...] = Field(min_length=1, max_length=64)
+    selections: tuple[T, ...] = Field(min_length=1, max_length=64)
     opens: datetime
     closes: datetime
     research_nano: int = Field(strict=True, gt=0)
@@ -126,9 +135,7 @@ class Batch(Frozen):
             not all(i.int for i in ids)
             or len(ids) != n + 2
             or self.quote != quote_key()
-            or len({s.igdb for s in self.selections}) != n
             or len({s.steam for s in self.selections}) != n
-            or len({s.scope for s in self.selections}) != n
             or self.research_nano != n * research
             or self.review_nano != n * review
             or self.total_nano != self.research_nano + self.review_nano
@@ -170,12 +177,97 @@ class Batch(Frozen):
             status = sources[name]
             n = len(self.selections)
             if (
-                status.no_overage is not True
+                type(status.requests) is not int
+                or type(status.response_bytes) is not int
+                or status.no_overage is not True
                 or status.unresolved is not False
                 or status.requests < n * len(amounts)
                 or status.response_bytes < n * sum(amounts)
             ):
                 raise ValueError("Unconfirmed source capacity.")
+
+
+class Order(_Envelope[Pending]):
+    """Independent whole-study pins before the first source call."""
+
+    version: Literal["serial-control-v1"]
+
+    @model_validator(mode="after")
+    def distinct(self) -> Self:
+        if len({s.target for s in self.selections}) != len(self.selections):
+            raise ValueError("Repeated declaration.")
+        return self
+
+    def require_prefix(
+        self,
+        resolved: tuple[Selection, ...],
+        *,
+        expected: str,
+        owner: UUID,
+        at: datetime,
+    ) -> None:
+        """Require the exact ordered prefix read independently from custody."""
+        require_utc(at)
+        self.validate_caps()
+        n = len(resolved)
+        if (
+            self.key != expected
+            or self.owner != owner
+            or not self.opens <= at < self.closes
+            or n > len(self.selections)
+            or len({s.igdb for s in resolved}) != n
+            or len({s.scope for s in resolved}) != n
+        ):
+            raise ValueError("Unrelated or expired sample order.")
+        for p, s in zip(self.selections[:n], resolved, strict=True):
+            if (p.sample, p.steam, p.unseen, p.evidence_rights) != (
+                s.sample,
+                s.steam,
+                s.unseen,
+                s.evidence_rights,
+            ):
+                raise ValueError("Changed selection or use.")
+
+    def complete(
+        self,
+        resolved: tuple[Selection, ...],
+        *,
+        expected: str,
+        owner: UUID,
+        at: datetime,
+    ) -> Batch:
+        self.require_prefix(resolved, expected=expected, owner=owner, at=at)
+        if len(resolved) != len(self.selections):
+            raise ValueError("Not all targets resolved.")
+        return Batch(
+            version="new-control-v1",
+            owner=self.owner,
+            approval=self.approval,
+            rules=self.rules,
+            quote=self.quote,
+            selections=resolved,
+            opens=self.opens,
+            closes=self.closes,
+            research_nano=self.research_nano,
+            review_nano=self.review_nano,
+            total_nano=self.total_nano,
+        )
+
+
+class Batch(_Envelope[Selection]):
+    """A bound set with confirmed provider identifiers."""
+
+    version: Literal["new-control-v1"]
+
+    @model_validator(mode="after")
+    def distinct(self) -> Self:
+        n = len(self.selections)
+        if (
+            len({s.igdb for s in self.selections}) != n
+            or len({s.scope for s in self.selections}) != n
+        ):
+            raise ValueError("Repeated selection.")
+        return self
 
     def verify_collection(
         self, data: Collection, *, expected: str, collection_key: str, at: datetime

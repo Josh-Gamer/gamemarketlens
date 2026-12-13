@@ -8005,10 +8005,55 @@ before candidate admission and evaluation. Preserve the exact source and
 response records in approved custody. Never replace lost observations with
 new calls, later editions or synthetic material.
 
-These are offline checks. They do not supply the trusted pins, provider
-authorization, real identity and rights verification, durable one-use
-dispatch records, independent votes or permission to publish. Keep live
-access closed until the applicable service and database gates pass.
+### Serial admission and source observations
+
+The [target declaration](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_target.py)
+contains the version, sample, approved name and store identifier. The order
+pins the entire budget and selection sequence before lookup. Require separate
+evidence of prior use, permitted purposes and the base game. Reconcile the
+confirmed provider candidate, exact store cross-reference and the single
+price acquisition before binding the remaining streams. A later sample can
+remain unresolved while its predecessor runs. Only the trusted service can
+provide the prior closed records, grants, snapshots and current revocations.
+
+The [collection adapter](../../backend/src/game_market_intel/services/experiment_collection.py)
+uses the existing joint projections and receipt accounting. Reuse the quote
+in the four-stream report. Match every operation against the
+[request schedule](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_sources.py).
+Record the identity lookup separately. Profile slots belong to specific
+references. Unused slots cannot extend the plan or pay for retries.
+
+The [journal definitions](../../backend/src/game_market_intel/storage/postgresql/evaluation_source_journal.py)
+are internal and have no production installer or application grant.
+A source dispatch must also pass the existing shared turn and quota checks
+in the same transaction. Require an explicit true result and a confirmed
+commit before use. Unobserved attempts stay occupied across restarts. Only
+the exact outstanding token cleanup can proceed after a stop.
+
+Run the focused unit cases for experiment targets, sources, collection,
+batch coverage and ordinary joint reports. The
+[isolated probe](../../backend/tools/verification/experiment_source_probe.py)
+generates a script for a fresh, empty PostgreSQL 18.7 test container.
+From the backend directory use the verified interpreter with
+`-B -m tools.verification.experiment_source_probe`. Pipe its ASCII output
+only to the following offline container using a locally verified image.
+Use LF input or strip carriage returns in the container on Windows.
+
+```sh
+docker run --rm --pull=never --network none --user postgres --read-only \
+  --cap-drop ALL --security-opt no-new-privileges --memory=512m --cpus=1 \
+  --pids-limit=128 --tmpfs /var/lib/postgresql:rw,mode=1777,size=192m \
+  --tmpfs /tmp:rw,mode=1777,size=16m --entrypoint /bin/sh -i postgres:18.7 \
+  -c 'tr -d "\r" | timeout 65 /bin/sh -eu'
+```
+
+Check the exit code, each assertion group and removal of the test instance.
+This probe uses substitutes for membership, password status and historical
+supplier uncertainty. It covers internal access, order, limits, cleanup,
+concurrent occupation and independent readback. It does not establish the
+complete application transaction, deployed database permissions, supplier
+approval, independent ballots or live readiness. Keep live access closed
+until the applicable service and database gates pass.
 
 ### Evaluation rules for the next decision
 

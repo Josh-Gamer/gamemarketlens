@@ -86,7 +86,10 @@ from game_market_intel.sources.igdb_game_profile import (
 from game_market_intel.sources.itad_prices import ItadPriceSource, ItadSourceError
 from game_market_intel.sources.itad_projection import ItadSnapshot
 from game_market_intel.sources.joint_igdb_identity import JointIgdbIdentityAdapter
-from game_market_intel.sources.joint_transport import JointSourceTransport
+from game_market_intel.sources.joint_transport import (
+    JointSourceTransport,
+    JointTransportReceipt,
+)
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticCriticSource,
     OpenCriticSnapshot,
@@ -399,8 +402,33 @@ def _outcome(
     grant: UUID | None = None,
     manifest: UUID,
 ) -> SourceOutcome:
-    receipt = transport.receipt if transport is not None else None
-    excluded = transport is None or reason in {
+    return receipt_outcome(
+        stream,
+        reason,
+        requested=requested,
+        collected=collected,
+        receipt=transport.receipt if transport is not None else None,
+        started=started,
+        ended=ended,
+        grant=grant,
+        manifest=manifest,
+    )
+
+
+def receipt_outcome(
+    stream: Stream,
+    reason: OutcomeReason,
+    *,
+    requested: bool,
+    collected: JointCollected | None = None,
+    receipt: JointTransportReceipt | None = None,
+    started: datetime | None = None,
+    ended: datetime | None = None,
+    grant: UUID | None = None,
+    manifest: UUID,
+) -> SourceOutcome:
+    """Normalize just-collected and independently accounted observations."""
+    excluded = receipt is None or reason in {
         "identity_conflict",
         "binding_unverified",
     }
