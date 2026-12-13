@@ -52,6 +52,7 @@ from game_market_intel.storage.postgresql.daily_product import (
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
 )
+from game_market_intel.storage.postgresql.evaluation_store import EvaluationStore
 from game_market_intel.storage.postgresql.gamalytic_collection import (
     PostgresqlGamalyticCollectionRepository,
 )
@@ -633,8 +634,17 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
+    def evaluation(self) -> EvaluationStore:
+        """Current authorized study only. No operation on construction."""
+        return EvaluationStore(
+            self._terminal_session(),
+            self._owner_user_id,
+            self._assert_repository_active,
+        )
+
+    @property
     def quality_study(self) -> PostgresqlQualityStudy:
-        """The original 17-case trial."""
+        """Original 17-case trial."""
         return PostgresqlQualityStudy(
             self._terminal_session(),
             self._owner_user_id,

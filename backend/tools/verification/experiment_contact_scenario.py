@@ -4,6 +4,33 @@ Production never simulates a prefix or changes a lease. Slot two uses
 a synthetic history of 29 earlier GETs to test the exact cutoff.
 """
 
+_SNAPSHOT = """
+DO $isolation$
+DECLARE item text; who uuid:=md5('owner')::uuid;
+BEGIN
+    FOREACH item IN ARRAY
+        ARRAY['owner','batch','seal','release','member','session'] LOOP
+        BEGIN
+            IF item='member' THEN PERFORM set_config('test.member','no',true); END IF;
+            IF item='session' THEN PERFORM set_config('test.active','no',true); END IF;
+            PERFORM * FROM gmi.evaluation_snapshot(
+                CASE WHEN item='owner' THEN gen_random_uuid() ELSE who END,
+                CASE WHEN item='batch' THEN gen_random_uuid()
+                    ELSE md5('study')::uuid END,
+                CASE WHEN item='seal' THEN repeat('e',64) ELSE '##SEAL##' END,
+                CASE WHEN item='release' THEN repeat('f',40) ELSE repeat('c',40) END);
+        EXCEPTION WHEN no_data_found OR raise_exception THEN CONTINUE;
+        END;
+        RAISE EXCEPTION 'wrong snapshot %',item;
+    END LOOP;
+END
+$isolation$;
+SELECT 'fixture-snapshot '||jsonb_build_array(section,lane_no,item_no,info,
+    encode(body,'hex'))::text FROM gmi.evaluation_snapshot(md5('owner')::uuid,
+    md5('study')::uuid,'##SEAL##',repeat('c',40));
+SELECT 'private snapshot, account, scope, session and release checks passed';
+"""
+
 _HELPERS = """
 CREATE FUNCTION public.visit(verb text,i int,j int,denied bool DEFAULT false,
     bad text DEFAULT '') RETURNS void LANGUAGE plpgsql AS $test$
@@ -148,6 +175,10 @@ def extend(template: str) -> str:
     )
     for old, new in (
         (
+            "SELECT public.tick('prepare',2);",
+            _SNAPSHOT + "\nSELECT public.tick('prepare',2);",
+        ),
+        (
             "CREATE FUNCTION public.compete()",
             _HELPERS + "\nCREATE FUNCTION public.compete()",
         ),
@@ -170,6 +201,12 @@ SELECT public.visit('done',3,0);
 SELECT public.visit('settle',3,0);
 DO $proof$
 BEGIN
+    BEGIN
+        PERFORM * FROM gmi.evaluation_snapshot(md5('owner')::uuid,
+            md5('study')::uuid,'##SEAL##',repeat('c',40));
+        RAISE EXCEPTION 'snapshot after withdrawal';
+    EXCEPTION WHEN no_data_found THEN NULL;
+    END;
     IF (SELECT count(*) FROM gmi.evaluation_risk_checks)<>10 OR
         (SELECT count(*) FROM gmi.evaluation_risk_checks
             WHERE reason='admit' AND ordinary=1000 AND exposure+9=effective

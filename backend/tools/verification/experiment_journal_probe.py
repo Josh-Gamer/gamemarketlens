@@ -284,7 +284,9 @@ READBACK
 """
 
 
-def probe(*, contacts: bool = False) -> bytes:
+def probe(*, contacts: bool = False, gateway: bool = False) -> bytes:
+    if gateway:
+        contacts = True
     prefix, marker, _ = _TEST.partition("-- The following synthetic position")
     start = "CREATE TABLE public.positions"
     end = "CREATE FUNCTION public.fixture"
@@ -297,14 +299,17 @@ def probe(*, contacts: bool = False) -> bytes:
     ddl = evaluation_journal.definitions() + evaluation_actions.definitions()
     tables = 17
     if contacts:
-        from game_market_intel.storage.postgresql import evaluation_contacts
+        from game_market_intel.storage.postgresql import (
+            evaluation_contacts,
+            evaluation_snapshot,
+        )
         from tools.verification.experiment_contact_scenario import extend
 
         template = extend(template)
-        ddl += evaluation_contacts.definitions()
+        ddl += evaluation_contacts.definitions() + evaluation_snapshot.definitions()
         tables += 1
     case = (
-        template.replace("##DDL##", ddl)
+        template.replace("##DDL##", "##DDL##" if gateway else ddl)
         .replace("##AUDIT##", audit.replace("<>15", f"<>{tables}"))
         .replace("##SLOTS##", _PROBE[_PROBE.index(start) : _PROBE.index(end)])
     )
@@ -318,12 +323,17 @@ def probe(*, contacts: bool = False) -> bytes:
         .replace(":approval", "'" + record.order.approval + "'")
     )
     case = case.replace("##PROJECTION##", projection)
-    return scenario(
-        record, prefix + case.replace("##APPROVAL##", record.order.approval)
-    )
+    case = case.replace("##APPROVAL##", record.order.approval)
+    if gateway:
+        from tools.verification.experiment_gateway_scenario import install
+
+        return scenario(record, install(prefix, case, ddl))
+    return scenario(record, prefix + case)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in ([], ["--contacts"]) or sys.stdout.isatty():
+    if sys.argv[1:] not in ([], ["--contacts"], ["--gateway"]) or sys.stdout.isatty():
         raise SystemExit("Use an empty offline test container.")
-    sys.stdout.buffer.write(probe(contacts=bool(sys.argv[1:])))
+    sys.stdout.buffer.write(
+        probe(contacts=bool(sys.argv[1:]), gateway=sys.argv[1:] == ["--gateway"])
+    )

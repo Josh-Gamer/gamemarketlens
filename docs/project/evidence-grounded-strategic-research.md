@@ -8275,6 +8275,35 @@ to both journal probe and audit commands. The [scenario](../../backend/tools/ver
 uses a synthetic prior query history for the upper bound. The two exercises
 cover separate layers and do not establish deployment or provider access.
 
+### Restricted worker transactions
+
+The [gateway definitions](../../backend/src/game_market_intel/storage/postgresql/evaluation_gateway.py)
+separate operator decisions from authenticated workers. Use the existing
+[owner transaction](../../backend/src/game_market_intel/storage/postgresql/evaluation_store.py)
+with an independently pinned [approval](../../backend/src/game_market_intel/services/experiment_bridge.py).
+Recheck owner, trial, registration, release, budget, day authority and
+review configuration before use. One command commits once. Reopen the
+transaction for readback. If a commit is uncertain, inspect its effects
+before deciding what remains permissible. Preserve outstanding liabilities
+after revocation. Never expose internal results to ordinary readers.
+
+A [single database statement](../../backend/src/game_market_intel/storage/postgresql/evaluation_snapshot.py)
+supplies the working snapshot. The [reader](../../backend/src/game_market_intel/services/experiment_snapshot.py)
+checks packet bytes, ordered tickets, operation heads, cost checks and
+observed contacts. Compare with separately retained custody digests.
+Authorization to inspect internal material ends with the active study.
+A later audit needs its own approved scope.
+
+Run the [transaction tests](../../backend/tests/unit/test_experiment_bridge.py).
+Use the disconnected journal probe with `--gateway`, then run
+[the independent audit](../../backend/tools/verification/experiment_snapshot_audit.py)
+on its private synthetic log. In a separate disposable database the prior
+catalog matched both fingerprints. A missing policy blocked admission.
+The positive case used a synthetic policy digest, mandate and source
+allowances with an extended queue constraint. It covered registration
+through lease readback and withdrawal without a charge. It does not
+establish a production migration, live source permission or full execution.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

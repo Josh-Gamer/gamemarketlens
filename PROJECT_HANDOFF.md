@@ -36,24 +36,24 @@ product integration and a change of default as separate decisions.
   and all historical charges. The checks retained digests without the
   shared request and reply bodies or a reproducible strategic input.
   Historical lookup allowances are exhausted. Do not repeat or regenerate.
-- **New comparison.** The two replacements passed the bounded local and
-  checks. Both remain unused. Restrict identities and receipts. Retain past
-  discovery failures. Recheck capacity and unresolved work at dispatch.
+- **New comparison.** The replacements passed local and production metadata
+  checks. Both remain unused. Restrict identities and receipts. Preserve past
+  discovery failures and recheck outstanding risk and capacity at dispatch.
   [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
   [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations),
   [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds),
   [ledger](docs/project/evidence-grounded-strategic-research.md#comparing-the-three-balances),
   [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation),
   [journal](docs/project/evidence-grounded-strategic-research.md#restricted-execution-journal),
-  [replay](docs/project/evidence-grounded-strategic-research.md#reconstructing-the-next-operation)
-  and [contact checks](docs/project/evidence-grounded-strategic-research.md#confirming-model-contacts) have isolated or offline evidence.
+  [replay](docs/project/evidence-grounded-strategic-research.md#reconstructing-the-next-operation),
+  [contact](docs/project/evidence-grounded-strategic-research.md#confirming-model-contacts) and [storage](docs/project/evidence-grounded-strategic-research.md#restricted-worker-transactions) checks are isolated or offline.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Connect the restricted worker to storage and source quotas.
-  Check authority, rights, targets, review isolation, recovery, deployment
-  closure and daily limits. Keep unknown fees held.
+- **Next action.** Bind enrollment and source permits to the approved worker.
+  Verify the catalog, rights, targets, review isolation, recovery, deployment,
+  daily limits and closure. Keep unknown fees held.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

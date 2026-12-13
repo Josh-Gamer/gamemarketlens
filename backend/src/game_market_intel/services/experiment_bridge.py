@@ -1,0 +1,332 @@
+"""Drive a restricted study through the normal owner transaction boundary.
+
+The service owns the approval, account session and release proof. Never
+construct an Approval from an incoming browser request or a packet itself.
+No retries, implicit approval, external I/O inside a transaction or new
+provider dispatch from a previously recorded creation.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID, uuid4
+
+from pydantic import Field
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.model_execution import ModelExecutionObservation
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.content import Row
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_freeze import (
+    Rules,
+    Triple,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Journal,
+    Ticket,
+)
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Checkpoint,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services import experiment_review, experiment_transmission
+from game_market_intel.services.experiment_sequence import Admission, State, Statement
+from game_market_intel.services.experiment_snapshot import Snapshot
+from game_market_intel.storage.postgresql.evaluation_store import (
+    EvaluationStore,
+    Method,
+    Scope,
+)
+
+
+class Transaction(Protocol):
+    @property
+    def evaluation(self) -> EvaluationStore: ...
+    def commit(self) -> None: ...
+
+
+type Factory = Callable[[UUID], AbstractContextManager[Transaction]]
+
+
+@dataclass(frozen=True, repr=False)
+class Approval:
+    scope: Scope
+    trial: UUID
+    order: Hash
+    budget: Hash
+    day: Hash | None
+    rules: Rules
+    reviewers: Triple
+
+    def match(self, packet: Registration, release: str) -> None:
+        for reviewer in self.reviewers:
+            _pin(reviewer)
+        if (
+            packet.seal != self.scope.seal
+            or packet.trial != self.trial
+            or packet.scope != self.order
+            or packet.order.owner != self.scope.owner
+            or packet.order.rules.study != self.scope.study
+            or packet.order.rules != self.rules
+            or self.rules.review_protocol != experiment_review.protocol()
+            or self.scope.release != release
+            or packet.deployment != release
+            or self.budget != packet.budget.key
+            or self.day
+            != (packet.budget.daily.receipt if packet.budget.daily else None)
+            or len(self.reviewers) != 3
+            or len(set(self.reviewers)) != 3
+        ):
+            raise ValueError("Not the authorized study.")
+
+    def check(self, packet: Registration, at: datetime, release: str) -> None:
+        require_utc(at)
+        self.match(packet, release)
+        packet.require_current(
+            at=at,
+            expected=self.scope.seal,
+            review=self.rules.review_protocol,
+            control_config=self.rules.control_config,
+            candidate_config=self.rules.candidate_config,
+            control=self.rules.control,
+            candidate=self.rules.candidate,
+        )
+
+
+class Lease(Frozen):
+    permit: UUID = Field(repr=False)
+    fence: int = Field(ge=1, strict=True)
+    until: datetime
+    head: Hash
+
+
+def _pin(value: object) -> str:
+    if (
+        type(value) is not str
+        or len(value) != 64
+        or set(value) - set("0123456789abcdef")
+    ):
+        raise ValueError("Missing committed head.")
+    return value
+
+
+@dataclass(frozen=True, repr=False)
+class Bridge:
+    factory: Factory
+    registration: Registration
+    approval: Approval
+    policy: ResearchCostPolicy
+    release: Callable[[], str]
+    authorize: Callable[[], None]
+    clock: Callable[[], datetime]
+
+    def current(self) -> None:
+        self.authorize()
+        self.approval.check(self.registration, self.clock(), self.release())
+        self.policy.check_execution()
+
+    def apply(self, method: Method, *args: object) -> object:
+        if method in {"seen", "complete", "release"}:
+            # Authority for recording prior liabilities is distinct from
+            # authority for a fresh dispatch. Still require the owner session.
+            self.authorize()
+            self.approval.match(self.registration, self.release())
+        else:
+            self.current()
+        scope = self.approval.scope
+        with self.factory(scope.owner) as tx:
+            result = tx.evaluation.apply(scope, method, args)
+            tx.commit()
+        return result
+
+    def register(self) -> None:
+        if self.apply("register", self.registration.pack()) is not True:
+            raise ValueError("Registration not confirmed.")
+
+    def snapshot(self) -> Snapshot:
+        self.current()
+        auth = self.approval
+        with self.factory(auth.scope.owner) as tx:
+            data = tx.evaluation.frames(auth.scope)
+        return Snapshot.read(
+            self.registration,
+            data,
+            self.policy,
+            seal=auth.scope.seal,
+            budget=auth.budget,
+            day=auth.day,
+        )
+
+    def restore(self, statement: Statement) -> tuple[Snapshot, State]:
+        snapshot = self.snapshot()
+        return snapshot, snapshot.reconstruct(
+            self.registration,
+            statement,
+            self.policy,
+            self.approval.reviewers,
+            withdrawn=False,
+        )
+
+    def enter(self, state: State, permission: UUID, ticket: UUID) -> Ticket:
+        if (
+            state.registration != self.registration
+            or state.reviewers != self.approval.reviewers
+            or not isinstance(state.next_step, Admission)
+            or not ticket.int
+            or not permission.int
+        ):
+            raise ValueError("Wrong enrollment.")
+        started = self.clock()
+        bound = state.binding(started)
+        until = self.apply("enter", ticket, bound, permission, started)
+        if not isinstance(until, datetime):
+            raise ValueError("Missing deadline.")
+        actual = Ticket(
+            ticket=ticket,
+            lane=state.next_step.lane,
+            binding=bound,
+            opens=started,
+            deadline=until,
+            stopped=None,
+        )
+        actual.schedule(self.registration.order)
+        return actual
+
+    def claim(self, ticket: Ticket, head: Hash) -> Worker:
+        agent = uuid4()
+        raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
+        lease = Lease.model_validate_json(json.dumps(raw, allow_nan=False))
+        require_utc(lease.until)
+        if (
+            lease.head != head
+            or not lease.permit.int
+            or ticket.stopped is not None
+            or not self.clock() < lease.until <= ticket.deadline
+        ):
+            raise ValueError("Lease mismatch.")
+        return Worker(self, ticket, agent, lease)
+
+
+@dataclass(frozen=True, repr=False)
+class Worker:
+    bridge: Bridge
+    ticket: Ticket
+    agent: UUID
+    lease: Lease
+
+    @property
+    def target(self) -> tuple[UUID, str]:
+        return self.ticket.ticket, self.ticket.binding
+
+    def args(self, head: Hash) -> tuple[object, ...]:
+        if self.bridge.clock() >= self.lease.until:
+            raise ValueError("Expired lease.")
+        return (*self.target, self.agent, self.lease.fence, self.lease.permit, head)
+
+    def read(self) -> Journal:
+        snapshot = self.bridge.snapshot()
+        s = snapshot.slices[-1]
+        if s.ticket != self.ticket:
+            raise ValueError("Ticket changed.")
+        reg = self.bridge.registration
+        return Journal.read(
+            reg.order,
+            s.ticket,
+            s.entries,
+            s.records,
+            head=s.head,
+            expected=reg.scope,
+            policy=self.bridge.policy,
+        )
+
+    def prepare(self, action: Action) -> str:
+        p = action.proposal
+        if action.kind != ("skip" if p.request is None else "prepare"):
+            raise ValueError("Not a proposal.")
+        p.check(self.bridge.policy)
+        return _pin(
+            self.bridge.apply(
+                "prepare",
+                *self.args(action.head),
+                p.operation,
+                p.sample,
+                p.position,
+                p.slot,
+                p.proof,
+                p.checksum,
+                p.content,
+            )
+        )
+
+    def checkpoint(self, step: Checkpoint) -> str:
+        return _pin(
+            self.bridge.apply(
+                "checkpoint", *self.args(step.head), step.kind, step.proof, step.payload
+            )
+        )
+
+    def issue(self, action: Action, attempt: int, identifier: UUID) -> str:
+        return _pin(
+            self.bridge.apply(
+                "contact",
+                *self.args(action.head),
+                action.proposal.operation,
+                attempt,
+                identifier,
+            )
+        )
+
+    def confirm(
+        self, action: Action, attempt: int, identifier: UUID
+    ) -> experiment_transmission.Confirmation:
+        result = self.bridge.apply(
+            "confirm",
+            *self.args(action.head),
+            action.proposal.operation,
+            attempt,
+            identifier,
+        )
+        return experiment_transmission.Confirmation.model_validate_json(
+            json.dumps(result, allow_nan=False)
+        )
+
+    def seen(
+        self, action: Action, identifier: UUID, remote: ModelExecutionObservation
+    ) -> None:
+        if (
+            self.bridge.apply(
+                "seen",
+                *self.target,
+                action.proposal.operation,
+                action.head,
+                identifier,
+                remote.model_dump(mode="json"),
+            )
+            is not True
+        ):
+            raise ValueError("Unconfirmed binding.")
+
+    def complete(
+        self, action: Action, identifier: UUID, bill: Row, document: bytes
+    ) -> str:
+        return _pin(
+            self.bridge.apply(
+                "complete",
+                *self.target,
+                action.proposal.operation,
+                action.head,
+                identifier,
+                bill,
+                document,
+            )
+        )

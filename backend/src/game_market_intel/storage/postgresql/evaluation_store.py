@@ -1,0 +1,92 @@
+"""Parameter-only calls on an existing authenticated unit of work.
+
+No connection factory, operation selection by the end user or transaction
+retry. Only the reviewed typed functions can be invoked. Never surface
+database errors, parameters or private snapshot data in a product response.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
+
+
+@dataclass(frozen=True, repr=False)
+class Scope:
+    owner: UUID
+    study: UUID
+    seal: str
+    release: str
+
+
+type Method = Literal[
+    "register",
+    "enter",
+    "claim",
+    "checkpoint",
+    "prepare",
+    "contact",
+    "confirm",
+    "seen",
+    "complete",
+    "release",
+]
+type Frame = tuple[str, int, int, dict[str, object], bytes | None]
+
+
+def _query(name: str, types: tuple[str, ...]) -> str:
+    params = ",".join(f"CAST(:a{i} AS {field})" for i, field in enumerate(types))
+    return f"SELECT * FROM gmi.study_{name}({params})"
+
+
+_SCOPE = ("uuid", "uuid", "text", "text")
+_FIELDS = {
+    route.name: (*_SCOPE, *(pair.split()[1] for pair in route.fields.split(",")))
+    for route in _ROUTES
+}
+_SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
+_SNAPSHOT = text(_query("snapshot", _SCOPE))
+
+
+class EvaluationStore:
+    def __init__(
+        self, session: Session, owner: UUID, active: Callable[[], None]
+    ) -> None:
+        self._session = session
+        self._owner = owner
+        self._active = active
+
+    def _bind(self, scope: Scope) -> tuple[UUID, UUID, str, str]:
+        self._active()
+        if self._owner != scope.owner or not scope.owner.int or not scope.study.int:
+            raise ValueError("Wrong study owner.")
+        return scope.owner, scope.study, scope.seal, scope.release
+
+    def frames(self, scope: Scope) -> tuple[Frame, ...]:
+        args = self._bind(scope)
+        result = self._session.execute(
+            _SNAPSHOT, {f"a{i}": v for i, v in enumerate(args)}
+        )
+        return tuple(
+            (tag, lane, idx, info, body) for tag, lane, idx, info, body in result
+        )
+
+    def apply(self, scope: Scope, method: Method, values: tuple[object, ...]) -> object:
+        args = (*self._bind(scope), *values)
+        if method not in _FIELDS or len(args) != len(_FIELDS[method]):
+            raise ValueError("No matching worker operation.")
+        params = {
+            f"a{i}": json.dumps(arg, allow_nan=False, separators=(",", ":"))
+            if field == "jsonb"
+            else arg
+            for i, (field, arg) in enumerate(zip(_FIELDS[method], args, strict=True))
+        }
+        return self._session.execute(_SQL[method], params).scalar_one()
