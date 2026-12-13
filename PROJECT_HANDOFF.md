@@ -39,19 +39,17 @@ product integration and a change of default as separate decisions.
 - **New comparison.** The replacements passed local and production metadata
   checks. Both remain unused. Restrict identities and receipts. Preserve past
   discovery failures and recheck outstanding risk and capacity at dispatch.
-  [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
-  [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations),
-  [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds),
-  [ledger](docs/project/evidence-grounded-strategic-research.md#comparing-the-three-balances),
-  [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation),
-  [journal](docs/project/evidence-grounded-strategic-research.md#restricted-execution-journal),
-  [replay](docs/project/evidence-grounded-strategic-research.md#reconstructing-the-next-operation),
-  [contact](docs/project/evidence-grounded-strategic-research.md#confirming-model-contacts), [storage](docs/project/evidence-grounded-strategic-research.md#restricted-worker-transactions) and [source turns](docs/project/evidence-grounded-strategic-research.md#approved-enrollment-and-source-turns) have isolated or offline evidence.
+  See the [study protocol](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
+  for the common inputs, source checks, accounting and recovery rules.
+  [Independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
+  and [initial collection](docs/project/evidence-grounded-strategic-research.md#collecting-the-initial-evidence)
+  have offline or isolated evidence only.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Bind the source adapters and execute the full synthetic study.
+- **Next action.** Connect the strategic comparison sources and continue the
+  durable study through independent review, reconciliation and closure.
   Verify the catalog, rights, targets, review isolation, recovery, deployment,
   daily limits and closure. Keep unknown fees held.
 - **Decision evidence.** Freeze versions, operations, independent scoring

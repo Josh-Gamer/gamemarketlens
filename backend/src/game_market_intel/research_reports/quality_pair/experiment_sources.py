@@ -244,10 +244,15 @@ def check_root(
     intake: Intake,
     expected_intake: str,
     at: datetime,
+    synthetic: bool = False,
 ) -> None:
     """Require the exact independent lookup and all four streams before extraction."""
     batch.verify_collection(
-        data, expected=expected_batch, collection_key=expected_collection, at=at
+        data,
+        expected=expected_batch,
+        collection_key=expected_collection,
+        at=at,
+        synthetic=synthetic,
     )
     intake.check(batch, data, trace, expected=expected_intake, at=at)
 
@@ -265,6 +270,7 @@ def check_strategy(
     intake: Intake,
     expected_intake: str,
     at: datetime,
+    synthetic: bool = False,
 ) -> None:
     """Recheck both sets together before the only strategic draft request."""
     check_root(
@@ -276,6 +282,7 @@ def check_strategy(
         intake=intake,
         expected_intake=expected_intake,
         at=at,
+        synthetic=synthetic,
     )
     trace.verify_target(batch, data)
     bundle = custody.captured

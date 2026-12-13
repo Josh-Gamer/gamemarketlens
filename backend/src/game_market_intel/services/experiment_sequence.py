@@ -145,6 +145,7 @@ def reconstruct(
     reviewers: Triple,
     *,
     withdrawn: bool,
+    synthetic: bool = False,
 ) -> State:
     """Read all lanes in order. Never carry a grant over to the next lane."""
     order = reg.order
@@ -228,7 +229,7 @@ def reconstruct(
             )
             break
         if ticket.lane:
-            result = prep.decide(reg, journal, selections, policy)
+            result = prep.decide(reg, journal, selections, policy, synthetic=synthetic)
             if not isinstance(result, Case):
                 step = result
                 continue

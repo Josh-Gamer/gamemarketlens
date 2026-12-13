@@ -57,6 +57,8 @@ class Root(Frozen):
         journal: Journal,
         prior: tuple[Selection, ...],
         at: datetime,
+        *,
+        synthetic: bool = False,
     ) -> Batch:
         ticket = journal.ticket
         order = registration.order
@@ -93,8 +95,11 @@ class Root(Frozen):
             intake=self.intake,
             expected_intake=self.intake.key,
             at=at,
+            synthetic=synthetic,
         )
-        self.collection.resolve(expected=self.collection.key, deadline=order.closes)
+        self.collection.resolve(
+            expected=self.collection.key, deadline=order.closes, synthetic=synthetic
+        )
         return batch
 
 
@@ -113,6 +118,8 @@ class Strategic(Frozen):
         original: JointReportExport,
         at: datetime,
         deadline: datetime,
+        *,
+        synthetic: bool = False,
     ) -> None:
         sources.check_strategy(
             batch,
@@ -126,8 +133,11 @@ class Strategic(Frozen):
             intake=root.intake,
             expected_intake=root.intake.key,
             at=at,
+            synthetic=synthetic,
         )
-        self.data.validate_original(original, expected=self.data.key, deadline=deadline)
+        self.data.validate_original(
+            original, expected=self.data.key, deadline=deadline, synthetic=synthetic
+        )
 
 
 class Rubric(Frozen):
@@ -251,6 +261,8 @@ def decide(
     journal: Journal,
     prior: tuple[Selection, ...],
     policy: ResearchCostPolicy,
+    *,
+    synthetic: bool = False,
 ) -> Need | Action | Checkpoint | Case:
     """Pure historical reconstruction. The service verifies current authority anew."""
     ticket = journal.ticket
@@ -273,13 +285,15 @@ def decide(
         return Need("collection", journal.head, lookup)
     root = Root.model_validate_json(marks[0].content)
     _check(marks[0], root.key)
-    batch = root.check(registration, journal, prior, marks[0].recorded)
+    batch = root.check(
+        registration, journal, prior, marks[0].recorded, synthetic=synthetic
+    )
     data = root.collection
     answers: list[Answer] = []
     original = replay(
         journal,
         data.sample,
-        data.root(expected=data.key, deadline=order.closes),
+        data.root(expected=data.key, deadline=order.closes, synthetic=synthetic),
         policy,
         1,
         2,
@@ -294,7 +308,9 @@ def decide(
     root_at = journal.steps[1].completed
     if root_at is None or strategy.data.captured.collected_at < root_at:
         raise ValueError("Strategic collection predates the shared report.")
-    strategy.check(batch, root, original, marks[1].recorded, order.closes)
+    strategy.check(
+        batch, root, original, marks[1].recorded, order.closes, synthetic=synthetic
+    )
     settled = replay(
         journal,
         data.sample,
@@ -305,6 +321,7 @@ def decide(
             expected_collection=data.key,
             expected_strategy=strategy.data.key,
             deadline=order.closes,
+            synthetic=synthetic,
         ),
         policy,
         3,
@@ -340,6 +357,7 @@ def decide(
             expected_collection=data.key,
             expected_strategy=strategy.data.key,
             deadline=order.closes,
+            synthetic=synthetic,
             prior=rubric.prior,
             expected_prior=rubric.prior.key,
             expected_batch=order.key,

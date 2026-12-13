@@ -87,6 +87,7 @@ from game_market_intel.sources.itad_prices import ItadPriceSource, ItadSourceErr
 from game_market_intel.sources.itad_projection import ItadSnapshot
 from game_market_intel.sources.joint_igdb_identity import JointIgdbIdentityAdapter
 from game_market_intel.sources.joint_transport import (
+    CollectorTransport,
     JointSourceTransport,
     JointTransportReceipt,
 )
@@ -140,7 +141,7 @@ class JointCollectorResources:
         self,
         scope: JointScope,
         stream: Stream,
-        transport: JointSourceTransport,
+        transport: CollectorTransport,
         *,
         one_root: JointOneRootAuthorization | None = None,
         auxiliary_conflicts: bool = False,

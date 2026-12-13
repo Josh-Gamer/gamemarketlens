@@ -112,13 +112,16 @@ BEGIN
     THEN RAISE EXCEPTION 'Unbound operation'; END IF;
 
     IF source_name='igdb' AND stage_name<>'token' THEN
+        -- Losing the token observation commit leaves an unknown, even if
+        -- the caller still has the token to revoke. Only allow cleanup
+        -- against that exact issued slot, never validation or a query.
         SELECT c.issued INTO STRICT started
             FROM gmi.evaluation_source_calls c
-            JOIN gmi.evaluation_source_results r USING(permit)
+            LEFT JOIN gmi.evaluation_source_results r USING(permit)
             WHERE c.sample=sample_id AND c.binding=scope_hash
                 AND c.slot=pos-CASE stage_name WHEN 'validate' THEN 1
                     WHEN 'games' THEN 2 ELSE 3 END
-                AND r.status=200 AND r.complete;
+                AND ((r.status=200 AND r.complete) OR (cleanup AND r.permit IS NULL));
         IF t>=started+interval '24 seconds'
         THEN RAISE EXCEPTION 'Token group expired'; END IF;
     END IF;

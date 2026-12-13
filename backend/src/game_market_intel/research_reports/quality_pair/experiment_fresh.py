@@ -165,7 +165,12 @@ class StrategyCustody(Frozen):
         return digest(self.model_dump(mode="json"))
 
     def validate_original(
-        self, original: JointReportExport, *, expected: str, deadline: datetime
+        self,
+        original: JointReportExport,
+        *,
+        expected: str,
+        deadline: datetime,
+        synthetic: bool = False,
     ) -> None:
         require_utc(self.at)
         require_utc(deadline)
@@ -180,7 +185,8 @@ class StrategyCustody(Frozen):
         if (
             self.key != expected
             or self.at >= deadline
-            or bundle.base.synthetic
+            or type(synthetic) is not bool
+            or bundle.base.synthetic is not synthetic
             or bundle.collected_at > self.at
             or len(scope.subjects) != 1
             or scope.platform != "Windows"
@@ -189,7 +195,7 @@ class StrategyCustody(Frozen):
             or set(live) != used
             or {p.stream: p.original_use_version for p in self.grants} != live
             or any(
-                p.synthetic
+                p.synthetic is not synthetic
                 or not p.storage
                 or not p.display
                 or not p.export
@@ -201,7 +207,7 @@ class StrategyCustody(Frozen):
         for item in bundle.all_profiles:
             item.use.authorize(item.content.profile.source_game_id, self.at)
             if (
-                item.use.synthetic
+                item.use.synthetic is not synthetic
                 or not item.use.display
                 or not item.use.export
                 or item.use.expires_at <= deadline
@@ -211,7 +217,7 @@ class StrategyCustody(Frozen):
             snapshot = history.snapshot
             snapshot.use.authorize(snapshot.request, self.at)
             if (
-                snapshot.use.synthetic
+                snapshot.use.synthetic is not synthetic
                 or not snapshot.use.display
                 or not snapshot.use.export
                 or snapshot.use.expires_at <= deadline
@@ -277,6 +283,7 @@ def shared(
     expected_collection: str,
     expected_strategy: str,
     deadline: datetime,
+    synthetic: bool = False,
 ) -> Generator[
     Awaiting, core.Answer, tuple[Prepared, tuple[core.Answer, core.Answer, core.Answer]]
 ]:
@@ -285,9 +292,15 @@ def shared(
         raise ValueError("Unbound strategic collection.")
     one, two = root
     original = _resume(
-        collection.root(expected=expected_collection, deadline=deadline), 1, root
+        collection.root(
+            expected=expected_collection, deadline=deadline, synthetic=synthetic
+        ),
+        1,
+        root,
     )
-    custody.validate_original(original, expected=expected_strategy, deadline=deadline)
+    custody.validate_original(
+        original, expected=expected_strategy, deadline=deadline, synthetic=synthetic
+    )
     bundle, now = custody.captured, custody.at
     strategy, raw = yield from submit(3, strategy_request(bundle, now))
     common = (one, two, strategy)
@@ -379,6 +392,7 @@ def control(
     expected_prior: str,
     expected_batch: str,
     at: datetime,
+    synthetic: bool = False,
 ) -> Generator[Awaiting, core.Answer, Inputs]:
     """Check the frozen evidence and lineage before step four."""
     prepared, common = _resume(
@@ -389,6 +403,7 @@ def control(
             expected_collection=expected_collection,
             expected_strategy=expected_strategy,
             deadline=deadline,
+            synthetic=synthetic,
         ),
         3,
         (upstream[2],),

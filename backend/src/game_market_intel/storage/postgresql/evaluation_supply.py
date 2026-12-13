@@ -16,12 +16,17 @@ from game_market_intel.storage.postgresql.evaluation_schedule import groups
 from game_market_intel.storage.postgresql.evaluation_source_journal import _values
 
 COMMON = "uuid,uuid,text,uuid,bigint,uuid,text"
-RENEW = f"evaluation_renew({COMMON})"
+RENEW = f"evaluation_renew({COMMON},uuid)"
 TURN = f"evaluation_turn({COMMON},uuid,integer,text,text,integer)"
 ISSUE = f"evaluation_issue_source({COMMON},uuid,integer,text,uuid)"
 CLOSE = "evaluation_source_result(uuid,uuid,text,uuid,integer,integer,boolean)"
 ROUTES = (
-    _Route("renew", _LEASE, "jsonb", f"gmi.evaluation_renew({_COMMON})"),
+    _Route(
+        "renew",
+        _LEASE + ",p_next uuid",
+        "jsonb",
+        f"gmi.evaluation_renew({_COMMON},p_next)",
+    ),
     _Route(
         "source_trace",
         _TICKET,
@@ -73,7 +78,8 @@ def _turn() -> str:
 -- Rotate a live lease between commands. Do not extend a source turn,
 -- contact, ticket, approval window, operation or pending response deadline.
 CREATE FUNCTION gmi.evaluation_renew(
-    who uuid,task uuid,bound text,agent uuid,gen bigint,token uuid,expected text
+    who uuid,task uuid,bound text,agent uuid,gen bigint,token uuid,expected text,
+    successor uuid
 ) RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY INVOKER
 SET search_path=pg_catalog,gmi,pg_temp AS $renew$
 BEGIN
@@ -84,7 +90,8 @@ BEGIN
     UPDATE gmi.evaluation_leases SET until_at=clock_timestamp()
         WHERE ticket=task AND until_at>clock_timestamp();
     IF NOT FOUND THEN RAISE EXCEPTION 'Expired worker'; END IF;
-    RETURN gmi.evaluation_claim(who,task,bound,agent);
+    -- The common claim guard requires a new journal identity.
+    RETURN gmi.evaluation_claim(who,task,bound,successor);
 END
 $renew$;
 REVOKE ALL ON FUNCTION gmi.{RENEW} FROM PUBLIC;

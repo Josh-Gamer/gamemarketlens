@@ -70,7 +70,9 @@ BEGIN
         WHERE ticket=task AND binding=bound FOR UPDATE;
     SELECT * INTO l FROM gmi.evaluation_leases WHERE ticket=task FOR UPDATE;
     stamp:=clock_timestamp();
-    IF l.until_at>stamp OR gmi.evaluation_active(who,task,bound) IS DISTINCT FROM true
+    IF l.until_at>stamp OR l.worker=agent
+       OR EXISTS (SELECT FROM gmi.evaluation_entries WHERE ticket=task AND worker=agent)
+       OR gmi.evaluation_active(who,task,bound) IS DISTINCT FROM true
     THEN RAISE EXCEPTION 'Not claimable'; END IF;
     token:=gen_random_uuid();
     expiry:=least(t.deadline,stamp+interval '60 seconds');

@@ -43,8 +43,18 @@ class JointTransportReceipt:
     failure: JointStop | JointMissing | SessionAuthorizationRequired | None = None
 
 
-class JointSourceTransport(httpx.AsyncBaseTransport):
-    """Adapters may sanitize exceptions; the independent failure receipt survives."""
+class CollectorTransport(httpx.AsyncBaseTransport):
+    """Only collectors that explicitly opt in can request website metadata."""
+
+    include_http_candidates = False
+
+    @property
+    def official_site_metadata(self) -> bool:
+        return False
+
+
+class JointSourceTransport(CollectorTransport):
+    """Keep the independent failure receipt when adapters sanitize exceptions."""
 
     def __init__(
         self,

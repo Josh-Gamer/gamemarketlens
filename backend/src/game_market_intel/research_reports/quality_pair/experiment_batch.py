@@ -279,7 +279,13 @@ class Batch(_Envelope[Selection]):
         return self
 
     def verify_collection(
-        self, data: Collection, *, expected: str, collection_key: str, at: datetime
+        self,
+        data: Collection,
+        *,
+        expected: str,
+        collection_key: str,
+        at: datetime,
+        synthetic: bool = False,
     ) -> None:
         """Verify the actual collection before the first shared model request."""
         require_utc(at)
@@ -313,4 +319,4 @@ class Batch(_Envelope[Selection]):
             )
         ):
             raise ValueError("Unapproved fresh target or unresolved collection.")
-        data.resolve(expected=collection_key, deadline=self.closes)
+        data.resolve(expected=collection_key, deadline=self.closes, synthetic=synthetic)

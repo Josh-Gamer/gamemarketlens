@@ -262,8 +262,11 @@ class Worker:
         return (*self.target, self.agent, self.lease.fence, self.lease.permit, head)
 
     def renew(self, head: Hash) -> Worker:
-        raw = self.bridge.apply("renew", *self.args(head))
-        new = self.bridge._worker(self.ticket, head, self.agent, raw)
+        successor = uuid4()
+        if successor == self.agent:
+            raise ValueError("Repeated lease identity.")
+        raw = self.bridge.apply("renew", *self.args(head), successor)
+        new = self.bridge._worker(self.ticket, head, successor, raw)
         if (
             new.lease.fence != self.lease.fence + 1
             or new.lease.permit == self.lease.permit

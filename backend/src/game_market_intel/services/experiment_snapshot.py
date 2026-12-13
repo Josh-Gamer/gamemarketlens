@@ -317,9 +317,17 @@ class Snapshot:
         reviewers: Triple,
         *,
         withdrawn: bool,
+        synthetic: bool = False,
     ) -> State:
+        """The isolated test host opts in. Never infer mode from saved input."""
         if self.ordinary != statement.ordinary:
             raise ValueError("Different day policies.")
         return reconstruct(
-            reg, self.slices, statement, policy, reviewers, withdrawn=withdrawn
+            reg,
+            self.slices,
+            statement,
+            policy,
+            reviewers,
+            withdrawn=withdrawn,
+            synthetic=synthetic,
         )

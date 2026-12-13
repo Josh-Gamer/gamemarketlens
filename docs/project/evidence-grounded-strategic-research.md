@@ -8334,6 +8334,25 @@ driver failed to parse. A later SQL definition failed during installation.
 Keep those failures with the corrected runs. Supplier adapters, the full
 comparison and migration require separate acceptance.
 
+### Collecting the initial evidence
+
+The [acquisition service](../../backend/src/game_market_intel/services/experiment_acquisition.py)
+resolves the approved identity, uses one price lookup and collects the
+joint evidence. Its [transport](../../backend/src/game_market_intel/services/experiment_transport.py)
+checks the exact source request and bounded reply. Keep a failed token
+receipt unresolved even when its separate cleanup succeeds. Bind the trace
+to the selected sample before checkpointing the common evidence.
+
+Run the [collector tests](../../backend/tests/unit/test_experiment_acquisition.py).
+A disconnected PostgreSQL run exposed a repeated worker identity when
+reconstructing the first reservation. Each lease now has a fresh identity.
+The database also refuses reuse of a current or journaled identity.
+Fresh reads verified a released unsent reservation and, separately, two
+mock invoices against account, site and original UTC day postings. The
+ordinary reader rejected synthetic input. The isolated reconstruction
+required explicit opt-in. These checks end before strategic collection.
+They do not establish full comparison, live access or migration readiness.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and
