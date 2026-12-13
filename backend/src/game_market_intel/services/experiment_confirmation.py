@@ -1,0 +1,50 @@
+"""Read authoritative decisions on fresh authenticated transactions.
+
+These methods can neither propose nor sign a placement review. The runtime
+verifies the operator's exact bytes and independently rebuilds the rubric.
+A lost or ambiguous operator response always requires readback before action.
+"""
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_bridge import Bridge
+from game_market_intel.services.experiment_witness import Receipt
+
+
+@dataclass(frozen=True, repr=False)
+class Confirmations:
+    bridge: Bridge
+
+    def active(self, registration: Hash, ticket: Ticket) -> None:
+        self.bridge.current()
+        ticket.schedule(self.bridge.registration.order)
+        if (
+            registration != self.bridge.approval.scope.seal
+            or ticket.stopped is not None
+            or not ticket.opens <= self.bridge.clock() < ticket.deadline
+            or self.bridge.apply("authorized", ticket.ticket, ticket.binding)
+            is not True
+        ):
+            raise PermissionError("Inactive or unrelated study permission.")
+
+    def receipt(
+        self, registration: Hash, ticket: UUID, binding: Hash, head: Hash
+    ) -> tuple[bytes, Hash]:
+        if registration != self.bridge.approval.scope.seal:
+            raise PermissionError("Different study.")
+        value = self.bridge.apply("attested", ticket, binding, head)
+        if type(value) is not bytes or not 32 < len(value) <= 524320:
+            raise PermissionError("Missing operator confirmation.")
+        pin = value[:32].hex()
+        body = value[32:]
+        saved = Receipt.read(body, pin)
+        if (
+            saved.registration != registration
+            or saved.ticket != ticket
+            or saved.review.head != head
+        ):
+            raise PermissionError("Unrelated operator confirmation.")
+        return body, pin

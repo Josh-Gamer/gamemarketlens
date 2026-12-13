@@ -8,19 +8,25 @@ No entry point here admits a study, creates an approval, or dispatches a call.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from hashlib import sha256
 from typing import Literal, Protocol, Self
 from uuid import UUID
 
 from pydantic import Field
 
+from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair import experiment_inventory as inv
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    Need,
     Root,
     Strategic,
+)
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Checkpoint,
 )
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -38,12 +44,54 @@ from game_market_intel.services.experiment_statement import independent
 
 
 class Receipt(Frozen):
-    version: Literal["paired-reviewed-inventory-v1"]
+    version: Literal["paired-reviewed-inventory-v2"]
     registration: Hash
     ticket: UUID
     root: Hash
     review: Review = Field(repr=False)
     approval: Hash
+    frozen: datetime
+    proof: Hash
+    checksum: Hash
+
+    @classmethod
+    def prepare(
+        cls,
+        registration: Hash,
+        scope: Attestation,
+        material: Material,
+        review: Review,
+        *,
+        expected: Hash,
+        at: datetime,
+        deadline: datetime,
+    ) -> Self:
+        """A proposal for independent confirmation. No database write or permission."""
+        require_utc(at)
+        approved = material.approve(
+            scope, review, expected=expected, at=at, deadline=deadline
+        )
+        mark = inv.inventory(
+            Need("inventory", material.head, material.data),
+            material.root,
+            material.strategy,
+            approved,
+            expected=approved.key,
+            batch=scope.lookup.order,
+            at=at,
+            deadline=deadline,
+        )
+        return cls(
+            version="paired-reviewed-inventory-v2",
+            registration=registration,
+            ticket=material.root.collection.run,
+            root=material.root.key,
+            review=review,
+            approval=approved.key,
+            frozen=at,
+            proof=mark.proof,
+            checksum=sha256(mark.payload).hexdigest(),
+        )
 
     @classmethod
     def read(cls, raw: bytes, expected: Hash) -> Self:
@@ -54,6 +102,7 @@ class Receipt(Frozen):
         ):
             raise ValueError("Missing or different review.")
         value = cls.model_validate_json(raw)
+        require_utc(value.frozen)
         if value.model_dump_json().encode() != raw:
             raise ValueError("Noncanonical review.")
         return value
@@ -65,7 +114,7 @@ class Authority(Protocol):
         ...
 
     def receipt(
-        self, registration: Hash, ticket: UUID, head: Hash
+        self, registration: Hash, ticket: UUID, binding: Hash, head: Hash
     ) -> tuple[bytes, Hash]:
         """Fetch approved bytes and an independently authenticated digest."""
         ...
@@ -188,7 +237,9 @@ class Witness:
         scope.restore(root)
         seal = self.roster.registration
         ticket = root.collection.run
-        receipt = Receipt.read(*self.authority.receipt(seal, ticket, head))
+        receipt = Receipt.read(
+            *self.authority.receipt(seal, ticket, root.intake.lookup.key, head)
+        )
         review = receipt.review
         if (
             receipt.registration != seal
@@ -207,7 +258,7 @@ class Witness:
 
     def inventory(
         self, root: Root, strategy: Strategic, data: Prepared, head: Hash
-    ) -> tuple[inv.Approval, Hash]:
+    ) -> Checkpoint:
         self.current()
         if (
             not self.ticket.lane
@@ -224,6 +275,28 @@ class Witness:
             at=self.bridge.clock(),
             deadline=self.bridge.registration.order.closes,
         )
-        if verified.key != proof.approval:
+        if verified.key != proof.approval or self._receipt(root, head) != proof:
             raise ValueError("Different pre-arm denominator or rights.")
-        return verified, proof.approval
+        if (
+            not self.ticket.opens
+            <= proof.frozen
+            <= self.bridge.clock()
+            < self.ticket.deadline
+        ):
+            raise ValueError("Invalid review time.")
+        mark = inv.inventory(
+            Need("inventory", head, data),
+            root,
+            strategy,
+            verified,
+            expected=proof.approval,
+            batch=self.bridge.registration.scope,
+            at=proof.frozen,
+            deadline=self.bridge.registration.order.closes,
+        )
+        if (
+            mark.proof != proof.proof
+            or sha256(mark.payload).hexdigest() != proof.checksum
+        ):
+            raise ValueError("Different frozen inventory.")
+        return mark

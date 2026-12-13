@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from game_market_intel.storage.postgresql import evaluation_attestation
 from game_market_intel.storage.postgresql.evaluation_admission import CONTROL
 
 
@@ -44,6 +45,19 @@ _ROUTES = (
         _TICKET + ",p_permission uuid,p_started timestamptz",
         "timestamptz",
         "gmi.evaluation_enter(p_owner,p_study,p_seal,p_permission,p_task,p_bound,p_started)",
+    ),
+    _Route(
+        "authorized",
+        _TICKET,
+        "boolean",
+        "gmi.evaluation_active(p_owner,p_task,p_bound)",
+    ),
+    _Route(
+        "attested",
+        _TICKET + ",p_head text",
+        "bytea",
+        "(SELECT decode(a.pin,'hex')||a.document FROM gmi.evaluation_attestations a "
+        "WHERE a.ticket=p_task AND a.prior=p_head)",
     ),
     _Route(
         "claim",
@@ -176,7 +190,8 @@ GRANT EXECUTE ON FUNCTION gmi.{route.signature} TO gmi_authenticated_runtime;
 
 def definitions() -> str:
     return (
-        "".join(_route(r) for r in _ROUTES)
+        evaluation_attestation.gateway()
+        + "".join(_route(r) for r in _ROUTES)
         + f"""
 CREATE FUNCTION gmi.study_snapshot(
     p_owner uuid,p_study uuid,p_seal text,p_release text

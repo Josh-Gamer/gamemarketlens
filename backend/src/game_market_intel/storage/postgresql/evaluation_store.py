@@ -33,6 +33,8 @@ type Method = Literal[
     "stage",
     "register",
     "enter",
+    "authorized",
+    "attested",
     "claim",
     "renew",
     "turn",

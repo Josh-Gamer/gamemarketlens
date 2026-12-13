@@ -8436,6 +8436,30 @@ two review rounds and closure. The source of external approvals was
 simulated. The hosted authority, independent production readback and
 fresh sample exercise remain separate acceptance items.
 
+### Confirming the inventory
+
+After the third shared answer, an independent custodian reviews the
+placements, dependencies, evidence and criteria. The
+[operator](../../backend/src/game_market_intel/storage/postgresql/evaluation_attestation.py)
+checks the proposed receipt against the reviewed digest and confirms the
+specific release, registration, ticket and journal head. Preserve the
+decision even after withdrawal. If confirmation is uncertain, read back
+the original decision before considering another operation.
+
+The [worker](../../backend/src/game_market_intel/services/experiment_confirmation.py)
+reads the decision through the original authenticated session. Reconstruct
+the exact rubric at the approved time using the
+[independent checks](../../backend/src/game_market_intel/services/experiment_witness.py).
+The database also requires the confirmed predecessor, proof and bytes
+before accepting the inventory. A decision cannot open a lane or authorize
+a model request.
+
+An isolated run with synthetic material and database roles rejected an
+ordinary session signing a decision, six mismatches, a repeat confirmation,
+a missing receipt and a changed checkpoint. Both arms and review finished
+after independent readback. The placement decisions used a fixture. This
+does not demonstrate production authority or real editorial review.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

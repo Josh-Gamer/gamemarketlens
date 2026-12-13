@@ -56,7 +56,7 @@ class Witness(Protocol):
     def authorize(self, state: State) -> None: ...
     def inventory(
         self, root: Root, strategy: Strategic, data: Prepared, head: str
-    ) -> tuple[scoring.Approval, str]: ...
+    ) -> Checkpoint: ...
     def approved(self, root: Root, head: str) -> str: ...
 
 
@@ -176,7 +176,7 @@ class Supervisor:
             if not ticket.opens <= self.bridge.clock() < ticket.deadline:
                 raise ValueError("Ticket outside the approved window.")
 
-        check()
+        await execute(check)
         index = 0
         if isinstance(step, Action) and step.kind in ("bound", "reserved"):
             ordinal = attempt(snap, step, self.bridge.clock())
@@ -192,7 +192,7 @@ class Supervisor:
         else:
             worker = await execute(lambda: prior.renew(journal.head))
         self.worker = worker
-        check()
+        await execute(check)
         if isinstance(step, Action):
             if step.kind in ("prepare", "skip"):
                 await execute(lambda: worker.prepare(step))
@@ -220,7 +220,7 @@ class Supervisor:
             mark = await self._collect(state, journal, step, worker)
         else:
             mark = step
-        check()
+        await execute(check)
         current = self.worker
         await execute(lambda: current.checkpoint(mark))
         return "closed" if mark.kind in ("pair", "review") else "recorded"
@@ -228,7 +228,7 @@ class Supervisor:
     async def _collect(
         self, state: State, journal: Journal, step: Need, worker: Worker
     ) -> Checkpoint:
-        sources = self.witness.sources(state)
+        sources = await self.executor.run(lambda: self.witness.sources(state))
         runner = Acquisition(worker, step.head, self.executor, self.resources, sources)
         if step.kind == "collection" and isinstance(step.source, Lookup):
             result = await runner.root(step.source, state.selections)
@@ -249,18 +249,7 @@ class Supervisor:
         if step.kind != "inventory" or not isinstance(step.source, Prepared):
             raise ValueError("Unknown input requirement.")
         strategy = Strategic.model_validate_json(journal.checkpoints[1].content)
-        approval, expected = self.witness.inventory(
-            root, strategy, step.source, step.head
-        )
-        if self.witness.approved(root, step.head) != expected:
-            raise ValueError("Missing independent inventory seal.")
-        return scoring.inventory(
-            step,
-            root,
-            strategy,
-            approval,
-            expected=expected,
-            batch=state.registration.scope,
-            at=self.bridge.clock(),
-            deadline=state.registration.order.closes,
+        data = step.source
+        return await self.executor.run(
+            lambda: self.witness.inventory(root, strategy, data, step.head)
         )

@@ -109,12 +109,15 @@ def test_reject_injected_or_noncanonical_placement_review() -> None:
         links=(Link(unit_id="claim-one", relation="observation", depends_on=()),),
     )
     receipt = Receipt(
-        version="paired-reviewed-inventory-v1",
+        version="paired-reviewed-inventory-v2",
         registration="6" * 64,
         ticket=uuid4(),
         root="7" * 64,
         review=review,
         approval="8" * 64,
+        frozen=NOW,
+        proof="9" * 64,
+        checksum="a" * 64,
     )
     data = receipt.model_dump_json().encode()
     pin = sha256(data).hexdigest()

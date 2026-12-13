@@ -42,6 +42,11 @@ BEGIN
     IF required IS NULL OR cnt<>required OR cnt<>(
         SELECT count(*) FROM gmi.evaluation_positions WHERE ticket=task)
     THEN RAISE EXCEPTION 'Not a completed prefix'; END IF;
+    IF tag='inventory' AND NOT EXISTS (
+        SELECT FROM gmi.evaluation_attestations a
+        WHERE a.ticket=task AND a.prior=expected AND a.proof=evaluation_checkpoint.proof
+          AND a.checksum=encode(sha256(payload),'hex'))
+    THEN RAISE EXCEPTION 'Different or absent inventory endorsement'; END IF;
     IF tag IN ('collection','strategy') THEN
         IF EXISTS (SELECT FROM gmi.evaluation_source_calls c
                 LEFT JOIN gmi.evaluation_source_results x USING(permit)
