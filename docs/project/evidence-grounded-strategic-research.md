@@ -8383,6 +8383,33 @@ This exercise covers neither fresh sample portability nor independent
 human review. Verify actual display, Evidence links and downloaded PDF
 separately. Hosted access, live outcomes and adoption remain unverified.
 
+### Source custody for a paired study
+
+Bind the [license](../../backend/src/game_market_intel/services/experiment_permissions.py)
+to the account, trial, study, decision, target, prior use check and term
+digest before lookup. Check the private versions, existing strategy policy,
+included source allowances and separate rights for both arms, blind review,
+adjudication, display, export and retention. Use the intersection. Price
+history and offers contribute permitted metrics only. The approved private
+projections use the existing manual retention policy. Execution still has
+a finite deadline. Recheck actual remaining capacity at dispatch.
+
+The [custodian](../../backend/src/game_market_intel/services/experiment_custody.py)
+requires an independent main game decision in addition to provider identity,
+the exact store mapping and release and parent checks. Bind only the four
+requested streams. Preserve the provider authorization references and the
+individual dispatch permits separately. Reconstruct the first seven
+observations and match the manifest, selected license and references on
+readback. Continue to check the complete trace through the study protocol.
+
+In [synthetic tests](../../backend/tests/unit/test_experiment_custody.py),
+ambiguous identity stopped before prices, revocation stopped new collection
+and altered authority failed both during collection and after restore.
+A disconnected PostgreSQL exercise used synthetic terms through review
+and closure. Its approval source was a fixture. Production requires a fresh
+authenticated policy read and independent confirmation of each applicable
+permit, evidence item and account. No authority comes from these tests.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

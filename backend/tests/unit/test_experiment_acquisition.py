@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
@@ -21,6 +22,7 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_batch import Order
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.quality_pair.experiment_target import (
@@ -143,11 +145,21 @@ class Sources:
 
 
 def setup(
-    monkeypatch: pytest.MonkeyPatch, *, unknown: bool = False
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    unknown: bool = False,
+    authorize: Callable[[Target, Order], str] | None = None,
 ) -> tuple[Acquisition, Lookup, Sources, list[int]]:
     provider = Sources()
-    target, lookup, prior, _, _ = declared()
-    order = order_for(target, prior)
+    target, lookup, identity_trace, _, _ = declared()
+    order = order_for(target, identity_trace)
+    if authorize is not None:
+        rights = authorize(target, order)
+        sample = order.selections[0].model_copy(update={"evidence_rights": rights})
+        order = order.model_copy(update={"selections": (sample, *order.selections[1:])})
+        lookup = Lookup.start(
+            order, target, (), expected=order.key, owner=order.owner, at=lookup.opens
+        )
     bridge, _, _ = service()
     reg = bridge.registration.model_copy(
         update={"order": order, "scope": order.key, "targets": (target,)}
