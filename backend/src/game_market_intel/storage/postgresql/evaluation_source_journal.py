@@ -64,6 +64,7 @@ CREATE TABLE gmi.evaluation_source_calls (
     slot integer NOT NULL,
     binding text NOT NULL,
     issued timestamptz NOT NULL CHECK(isfinite(issued)),
+    issued_tx xid8 NOT NULL DEFAULT pg_current_xact_id(),
     UNIQUE(sample,slot),
     FOREIGN KEY(sample,slot,binding)
         REFERENCES gmi.evaluation_source_plan(sample,slot,binding)
@@ -180,7 +181,7 @@ BEGIN
            OR (pos>17 AND stage_name='token' AND
                 (SELECT count(*) FROM gmi.evaluation_source_calls
                  WHERE sample=sample_id AND slot<pos)<>pos-1)
-           OR (pos IN (15,16) AND NOT EXISTS (
+           OR (pos IN (10,11,12,13,15,16) AND NOT EXISTS (
                 SELECT FROM gmi.evaluation_source_calls
                 WHERE sample=sample_id AND slot=pos-1 AND binding=scope_hash))
            OR (pos=41 AND NOT EXISTS (

@@ -8304,6 +8304,36 @@ allowances with an extended queue constraint. It covered registration
 through lease readback and withdrawal without a charge. It does not
 establish a production migration, live source permission or full execution.
 
+### Approved enrollment and source turns
+
+Keep the [deployment mandate](../../backend/src/game_market_intel/services/experiment_enrollment.py)
+outside the user request. Match its digest to an independent approval.
+[Staging](../../backend/src/game_market_intel/storage/postgresql/evaluation_enrollment.py)
+only deposits the exact registration. Operator proposal, owner registration
+and permission for each lane remain distinct. Bind the optional independent
+day limit to the approved owner and batch. Preserve existing daily exposure,
+the cumulative budget and all narrower limits across UTC midnight.
+
+The [collector](../../backend/src/game_market_intel/services/experiment_supply.py)
+uses the [shared scheduler](../../backend/src/game_market_intel/storage/postgresql/evaluation_schedule.py).
+The [source commands](../../backend/src/game_market_intel/storage/postgresql/evaluation_supply.py)
+check the authenticated ticket, current turn and existing allowance.
+Require room for token cleanup before starting. Commit each permit before
+sending. Leave an unconfirmed call occupied and never dispatch it again.
+Record late results and allow cleanup only for the original token group.
+Read the [receipts](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_sources.py)
+back for the exact sample before saving its collection. Preserve incomplete
+attempts. A permit alone cannot prove a supplier response or its contents.
+
+Run the [enrollment](../../backend/tests/unit/test_experiment_enrollment.py)
+and [turn tests](../../backend/tests/unit/test_experiment_supply.py).
+Separate disconnected database checks use synthetic rights, policy digest
+and observations. They exercise the worker queue, ordinary entry refusal,
+insufficient cleanup capacity, withdrawal and accounting. An early test
+driver failed to parse. A later SQL definition failed during installation.
+Keep those failures with the corrected runs. Supplier adapters, the full
+comparison and migration require separate acceptance.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

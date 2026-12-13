@@ -34,9 +34,18 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    Root,
+    Strategic,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
     Checkpoint,
+)
+from game_market_intel.research_reports.quality_pair.experiment_sources import (
+    CALLS,
+    Attempt,
+    Trace,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_review, experiment_transmission
@@ -136,7 +145,23 @@ class Bridge:
         self.policy.check_execution()
 
     def apply(self, method: Method, *args: object) -> object:
-        if method in {"seen", "complete", "release"}:
+        if method == "stage":
+            raise ValueError("An independent deployment mandate is required.")
+        if (
+            method in {"seen", "complete", "release", "source_result", "source_trace"}
+            or (
+                method == "turn"
+                and len(args) == 11
+                and args[-2] in ("cancel", "finish")
+            )
+            or (
+                method == "supply"
+                and len(args) == 10
+                and type(args[7]) is int
+                and 1 <= args[7] <= len(CALLS)
+                and CALLS[args[7] - 1].stage == "revoke"
+            )
+        ):
             # Authority for recording prior liabilities is distinct from
             # authority for a fresh dispatch. Still require the owner session.
             self.authorize()
@@ -205,6 +230,9 @@ class Bridge:
     def claim(self, ticket: Ticket, head: Hash) -> Worker:
         agent = uuid4()
         raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
+        return self._worker(ticket, head, agent, raw)
+
+    def _worker(self, ticket: Ticket, head: Hash, agent: UUID, raw: object) -> Worker:
         lease = Lease.model_validate_json(json.dumps(raw, allow_nan=False))
         require_utc(lease.until)
         if (
@@ -232,6 +260,16 @@ class Worker:
         if self.bridge.clock() >= self.lease.until:
             raise ValueError("Expired lease.")
         return (*self.target, self.agent, self.lease.fence, self.lease.permit, head)
+
+    def renew(self, head: Hash) -> Worker:
+        raw = self.bridge.apply("renew", *self.args(head))
+        new = self.bridge._worker(self.ticket, head, self.agent, raw)
+        if (
+            new.lease.fence != self.lease.fence + 1
+            or new.lease.permit == self.lease.permit
+        ):
+            raise ValueError("Unconfirmed worker rotation.")
+        return new
 
     def read(self) -> Journal:
         snapshot = self.bridge.snapshot()
@@ -268,7 +306,50 @@ class Worker:
             )
         )
 
+    def trace(self, *, strategy: bool = False) -> Trace:
+        order = self.bridge.registration.order
+        if not 1 <= self.ticket.lane <= len(order.selections):
+            raise ValueError("Not a research lane.")
+        raw = self.bridge.apply("source_trace", *self.target)
+        if not isinstance(raw, list) or len(raw) > len(CALLS):
+            raise ValueError("Invalid source ledger.")
+        attempts = []
+        prev = 0
+        for row in raw:
+            if not isinstance(row, dict):
+                raise ValueError("Invalid source row.")
+            slot = row.get("slot")
+            if type(slot) is not int or not prev < slot <= len(CALLS):
+                raise ValueError("Unexpected source order.")
+            prev = slot
+            proof = {k: v for k, v in row.items() if k != "slot"}
+            proof["call"] = CALLS[slot - 1].model_dump(mode="json")
+            item = Attempt.model_validate_json(json.dumps(proof, allow_nan=False))
+            if strategy == (slot > 16):
+                attempts.append(item)
+        return Trace(
+            version="paired-source-receipts-v1",
+            owner=order.owner,
+            study=order.rules.study,
+            sample=order.selections[self.ticket.lane - 1].sample,
+            approval=order.approval,
+            receipts=tuple(attempts),
+        )
+
     def checkpoint(self, step: Checkpoint) -> str:
+        if step.kind in ("collection", "strategy"):
+            record = (
+                Root.model_validate_json(step.payload)
+                if step.kind == "collection"
+                else Strategic.model_validate_json(step.payload)
+            )
+            if (
+                record.key != step.proof
+                or record.trace != self.trace(strategy=step.kind == "strategy")
+                or not record.trace.receipts
+                or not all(r.confirmed for r in record.trace.receipts)
+            ):
+                raise ValueError("Unreconciled source receipts.")
         return _pin(
             self.bridge.apply(
                 "checkpoint", *self.args(step.head), step.kind, step.proof, step.payload

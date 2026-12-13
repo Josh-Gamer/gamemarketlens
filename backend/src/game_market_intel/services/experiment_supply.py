@@ -1,0 +1,219 @@
+"""One approved supplier turn per bounded collector.
+
+The collector, not a browser, supplies the bound request projection. It
+must check its own exact URL, headers and request body before issue. No
+HTTP client, retry, credential or stored source response lives here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from datetime import datetime
+from time import monotonic
+from uuid import UUID, uuid4
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.quality_pair.experiment_sources import (
+    CALLS,
+    Call,
+    group,
+)
+from game_market_intel.services.durable_source_scheduler import DurableSourceScheduler
+from game_market_intel.services.experiment_bridge import Worker
+from game_market_intel.services.research_report_execution import (
+    ResearchReportSyncExecutor,
+)
+from game_market_intel.source_scheduling import (
+    SourceTurnResult,
+    SourceWork,
+    TurnAction,
+    current_source_turn,
+)
+
+
+def _stamp(value: object) -> datetime:
+    if not isinstance(value, datetime):
+        raise ValueError("Missing source confirmation.")
+    require_utc(value)
+    return value
+
+
+@dataclass(frozen=True, repr=False)
+class Permit:
+    identity: UUID
+    call: Call
+    issued: datetime
+
+
+@dataclass(repr=False)
+class Supply:
+    worker: Worker
+    head: str
+    proof: str
+    first: int
+    executor: ResearchReportSyncExecutor
+    deadline: float
+    _work: SourceWork = field(init=False)
+    _scheduler: DurableSourceScheduler = field(init=False)
+    _attempted: set[int] = field(default_factory=set, init=False)
+    _outstanding: dict[UUID, Permit] = field(default_factory=dict, init=False)
+    _ok: set[int] = field(default_factory=set, init=False)
+    _used: bool = field(default=False, init=False)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.first) is not int
+            or not 1 <= self.first <= len(CALLS)
+            or not self.worker.ticket.lane
+            or len(self.proof) != 64
+            or set(self.proof) - set("0123456789abcdef")
+            or (self.first == 1 and self.proof != self.worker.ticket.binding)
+        ):
+            raise ValueError("Wrong source binding.")
+        call = CALLS[self.first - 1]
+        start, _, seconds = group(call)
+        if start != self.first:
+            raise ValueError("Not a source group.")
+        self._scheduler = DurableSourceScheduler(self._command, self.executor)
+        self._work = SourceWork(
+            self.worker.bridge.approval.scope.owner,
+            uuid4(),
+            call.provider,
+            "experiment",
+            self.deadline,
+            seconds,
+            self.worker.ticket.ticket,
+            f"study-{start}",
+        )
+        self._work.validate()
+
+    def _command(self, work: SourceWork, action: TurnAction) -> SourceTurnResult:
+        if work != self._work:
+            raise ValueError("Wrong turn.")
+        ms = max(0, int((work.deadline - monotonic()) * 1000))
+        args = self._args(action in ("cancel", "finish"))
+        raw = self.worker.bridge.apply(
+            "turn", *args, work.request, self.first, self.proof, action, ms
+        )
+        if (
+            type(raw) is not dict
+            or set(raw) - {"outcome", "remaining_ms"}
+            or type(raw.get("outcome")) is not str
+            or (
+                raw.get("remaining_ms") is not None
+                and type(raw["remaining_ms"]) is not int
+            )
+        ):
+            raise ValueError("Invalid source grant.")
+        return SourceTurnResult(raw["outcome"], raw.get("remaining_ms"))
+
+    def _args(self, cleanup: bool) -> tuple[object, ...]:
+        if cleanup:
+            w = self.worker
+            return (*w.target, w.agent, w.lease.fence, w.lease.permit, self.head)
+        return self.worker.args(self.head)
+
+    def require_dispatch(self) -> None:
+        work = self._work
+        self._scheduler.require_dispatch(
+            work.owner, work.provider, requests=(work.request,)
+        )
+        if current_source_turn(work.owner) != work.request:
+            raise ValueError("Inactive source turn.")
+
+    async def issue(self, stage: str, maximum: int) -> Permit:
+        """A timeout or missing commit confirmation is never a dispatch permit."""
+        self.require_dispatch()
+        _, last, _ = group(CALLS[self.first - 1])
+        matches = [
+            i for i in range(self.first, last + 1) if CALLS[i - 1].stage == stage
+        ]
+        if len(matches) != 1 or type(maximum) is not int:
+            raise ValueError("Wrong source step.")
+        slot = matches[0]
+        call = CALLS[slot - 1]
+        cleanup = call.stage == "revoke"
+        if (
+            call.maximum != maximum
+            or slot in self._attempted
+            or (cleanup and self.first not in self._attempted)
+            or (
+                not cleanup
+                and (
+                    last in self._attempted
+                    or self._attempted != self._ok
+                    or slot != self.first + len(self._ok)
+                )
+            )
+        ):
+            raise ValueError("Unconfirmed or repeated source step.")
+        self._attempted.add(slot)
+        identity = uuid4()
+
+        def reserve() -> datetime:
+            return _stamp(
+                self.worker.bridge.apply(
+                    "supply",
+                    *self._args(cleanup),
+                    self._work.request,
+                    slot,
+                    self.proof,
+                    identity,
+                )
+            )
+
+        issued = await self.executor.run(reserve)
+        self.require_dispatch()
+        permit = Permit(identity, call, issued)
+        self._outstanding[identity] = permit
+        return permit
+
+    async def observe(
+        self, permit: Permit, status: int, received: int, complete: bool
+    ) -> datetime:
+        """Only HTTP evidence can close a permit. Keep missing observations open."""
+        if (
+            self._outstanding.get(permit.identity) != permit
+            or type(status) is not int
+            or not 100 <= status <= 599
+            or type(received) is not int
+            or not 0 <= received <= permit.call.maximum
+            or type(complete) is not bool
+        ):
+            raise ValueError("Invalid source observation.")
+        del self._outstanding[permit.identity]
+
+        def record() -> datetime:
+            return _stamp(
+                self.worker.bridge.apply(
+                    "source_result",
+                    *self.worker.target,
+                    permit.identity,
+                    status,
+                    received,
+                    complete,
+                )
+            )
+
+        at = await self.executor.run(record)
+        if at < permit.issued:
+            raise ValueError("Out-of-order observation.")
+        if complete and status == 200:
+            self._ok.add(CALLS.index(permit.call) + 1)
+        return at
+
+    async def run[T](self, collect: Callable[[], Awaitable[T]]) -> T:
+        if self._used:
+            raise ValueError("No source turn replay.")
+        self._used = True
+        work = self._work
+        seconds = (self.worker.lease.until - self.worker.bridge.clock()).total_seconds()
+        if not monotonic() < work.deadline <= monotonic() + min(120, seconds):
+            raise ValueError("Turn exceeds lease.")
+        async with self._scheduler.turn(work):
+            result = await collect()
+            _, last, _ = group(CALLS[self.first - 1])
+            if self._ok != set(range(self.first, last + 1)) or self._outstanding:
+                raise ValueError("Incomplete source collection.")
+            return result

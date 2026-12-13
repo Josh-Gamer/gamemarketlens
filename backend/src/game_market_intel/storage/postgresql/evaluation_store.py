@@ -17,6 +17,8 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
+from game_market_intel.storage.postgresql.evaluation_supply import ROUTES
+from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 
 
 @dataclass(frozen=True, repr=False)
@@ -28,9 +30,15 @@ class Scope:
 
 
 type Method = Literal[
+    "stage",
     "register",
     "enter",
     "claim",
+    "renew",
+    "turn",
+    "supply",
+    "source_result",
+    "source_trace",
     "checkpoint",
     "prepare",
     "contact",
@@ -49,8 +57,11 @@ def _query(name: str, types: tuple[str, ...]) -> str:
 
 _SCOPE = ("uuid", "uuid", "text", "text")
 _FIELDS = {
-    route.name: (*_SCOPE, *(pair.split()[1] for pair in route.fields.split(",")))
-    for route in _ROUTES
+    **{
+        route.name: (*_SCOPE, *(pair.split()[1] for pair in route.fields.split(",")))
+        for route in (*_ROUTES, *ROUTES)
+    },
+    "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
@@ -83,6 +94,8 @@ class EvaluationStore:
         args = (*self._bind(scope), *values)
         if method not in _FIELDS or len(args) != len(_FIELDS[method]):
             raise ValueError("No matching worker operation.")
+        if method == "supply":
+            bind_source_turn(self._session, self._owner)
         params = {
             f"a{i}": json.dumps(arg, allow_nan=False, separators=(",", ":"))
             if field == "jsonb"

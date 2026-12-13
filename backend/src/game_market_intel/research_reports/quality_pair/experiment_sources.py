@@ -18,6 +18,7 @@ from game_market_intel.identity.transport import IdentityStage
 from game_market_intel.sources.itad_projection import ItadBinding
 
 from ..competition_plan import CAPS
+from ..joint_contract import STREAM_SECONDS
 from ..model_recovery import canonical_sha256 as digest
 from ..strategy_contract import Hash
 from .claim_graph import Frozen
@@ -97,6 +98,26 @@ def schedule(references: int) -> tuple[Call, ...]:
         *(c for g in range(2, 3 + references) for c in igdb(g)),
         itad[3],
     )
+
+
+# One turn per token cycle, price read, store or bounded review collection.
+# These are the existing joint and competition service intervals, including
+# their completion margin. All IGDB cycles include their cleanup.
+GROUPS = (
+    (1, 4, 24),
+    (14, 16, STREAM_SECONDS["itad"] + 4),
+    (5, 8, STREAM_SECONDS["igdb"] + 4),
+    (9, 9, STREAM_SECONDS["steam_store"] + 4),
+    (10, 13, STREAM_SECONDS["steam_reviews"] + 4),
+    *((n, n + 3, 24) for n in range(17, 41, 4)),
+    (41, 41, 12),
+)
+CALLS = schedule(5)
+
+
+def group(call: Call) -> tuple[int, int, int]:
+    position = CALLS.index(call) + 1
+    return next(g for g in GROUPS if g[0] <= position <= g[1])
 
 
 class Attempt(Frozen):
