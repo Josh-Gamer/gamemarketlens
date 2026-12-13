@@ -194,17 +194,38 @@ class Audit:
             return right, left, self.ballot.preference == "right"
         return left, right, self.ballot.preference == "left"
 
+    def ordered(self) -> tuple[Marks, Marks]:
+        if self.assignment.candidate == "left":
+            return self.ballot.right, self.ballot.left
+        return self.ballot.left, self.ballot.right
+
     def outcome(self) -> str:
         # Different rationale references alone do not change the grade.
-        left, right = self.ballot.left, self.ballot.right
-        if self.assignment.candidate == "left":
-            left, right = right, left
         return digest(
-            [
-                [m.outcome, [(i.unit, i.points, i.retained, i.errors) for i in m.items]]
-                for m in (left, right)
-            ]
+            [[m.outcome, [_grade(i) for i in m.items]] for m in self.ordered()]
         )
+
+
+def _grade(item: Mark) -> tuple[str, int, bool, tuple[Error, ...]]:
+    return item.unit, item.points, item.retained, tuple(sorted(item.errors))
+
+
+def _resolve(plan: Freeze, stage: Stage, a: Marks, b: Marks, third: Marks) -> Summary:
+    # Delivery state comes from custody. It is never a majority decision.
+    if a.outcome != b.outcome or third.outcome != a.outcome:
+        raise ValueError("Conflicting delivery evidence.")
+    selected = []
+    for first, second, judge in zip(a.items, b.items, third.items, strict=True):
+        x, y, z = map(_grade, (first, second, judge))
+        if x == y:
+            if x[-1] != z[-1]:
+                raise ValueError("Resolve the conflicting critical finding.")
+            selected.append(first)
+        elif z == x or z == y:
+            selected.append(judge)
+        else:
+            raise ValueError("No independent resolution of the disputed unit.")
+    return Marks(outcome=a.outcome, items=tuple(selected)).scores(plan, stage)
 
 
 @dataclass(frozen=True)
@@ -219,6 +240,13 @@ class Pair:
     first: Audit
     second: Audit
     ruling: Ruling | None = None
+
+    @property
+    def roster(self) -> frozenset[tuple[str, str]]:
+        return frozenset(
+            (v.assignment.display.reviewer, v.ballot.kind)
+            for v in (self.first, self.second)
+        )
 
     def read(self, plan: Freeze) -> tuple[Summary, Summary, bool]:
         a = self.first.assignment.display
@@ -256,7 +284,17 @@ class Pair:
                 raise ValueError("Missing independent adjudication.")
             if not disagree:
                 raise ValueError("Cannot replace agreeing votes.")
-            left, right, against = check(self.ruling.adjudicator)
+            judge = self.ruling.adjudicator
+            _, _, against = check(judge)
+            left, right = (
+                _resolve(plan, a.stage, first, second, third)
+                for first, second, third in zip(
+                    self.first.ordered(),
+                    self.second.ordered(),
+                    judge.ordered(),
+                    strict=True,
+                )
+            )
             reverse = reverse or against
         return left, right, reverse or other
 
@@ -288,6 +326,7 @@ class Comparison:
         guard = self.checks
         if (
             not guard.all_clear
+            or any(pair.roster != self.pairs[0].roster for pair in self.pairs)
             or guard.freeze != self.plan.key
             or guard.expected_citations != guard.verified_citations
             or guard.elapsed_ms > 1000 * self.plan.rules.max_seconds
@@ -329,4 +368,5 @@ def request_expansion(
     batch_risk(
         tuple(r.plan for r in results), approved_nano=budget, prior_unresolved_nano=0
     )
-    return all(r.improved() for r in results)
+    roster = results[0].pairs[0].roster
+    return all(r.pairs[0].roster == roster and r.improved() for r in results)

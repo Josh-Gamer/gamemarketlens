@@ -7950,15 +7950,25 @@ status separate from the delivery outcome of a comparison. An archived
 translation without matched upstream receipts cannot establish a control.
 Do not regenerate it.
 
-`experiment_scoring` removes arm metadata from the authorized reading,
-randomizes sides, retains distinct stage and language identities and checks
-two independent ballots. Preserve the private side key and all original
-votes. A disagreement requires a separate adjudicator. A reverse preference
-still counts after adjudication. Missing delivery scores zero on the fixed
-denominator. An inapplicable intermediate stage earns no score. Only the
-verified first editions can support a request to expand. The unit tests
-exercise synthetic ballots only. No held-out sample, paid review or
-production adoption is established by these checks.
+The restricted `experiment_blind` preparation step covers complete first
+deliveries only. Check all three saved readings against the approved
+evidence and the frozen criteria. Give each reviewer a fresh side order,
+packet ID and codebook. Only the screened text projection is eligible for
+separate clearance. It contains both sides in all three languages and the
+full approved evidence inventory, including unused evidence. Keep the
+mapping, version pins, raw responses and all votes in private custody.
+A content filter cannot certify anonymity, independence or permission to
+send data. The module has no transport. The offline tests simulate replies.
+
+`experiment_scoring` requires the same two reviewers for all languages
+and samples. Each scores both sides in full. Keep automation separate.
+For disagreements use a fresh independent adjudicator. Preserve agreement
+on individual units and keep conflicting critical findings or conflicting
+delivery evidence unresolved. A reverse preference still counts. Missing
+delivery scores zero on the fixed denominator. An inapplicable intermediate
+stage earns no score. Only verified first editions can support a request
+to expand. Verify the original and revised texts separately. The software
+does not establish real independent review, sample use or adoption.
 
 ### Evaluation rules for the next decision
 

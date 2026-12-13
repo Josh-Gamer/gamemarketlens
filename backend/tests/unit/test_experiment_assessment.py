@@ -309,6 +309,46 @@ def comparison(plan: Freeze) -> Comparison:
     )
 
 
+def test_judge_cannot_replace_agreed_units_or_hide_new_errors() -> None:
+    plan, _ = freeze(offers(), uuid4(), NOW)
+    first = vote(plan, "en", "one")
+    second = vote(plan, "en", "two", points=1)
+    judge = vote(plan, "en", "three")
+    side = judge.assignment.candidate
+    original = getattr(judge.ballot, side)
+    agreed, disputed = original.items
+
+    def adjudicate(mark: Mark) -> Pair:
+        alternative = original.model_copy(update={"items": (mark, disputed)})
+        third = replace(
+            judge, ballot=judge.ballot.model_copy(update={side: alternative})
+        )
+        return Pair(
+            first,
+            second,
+            Ruling(
+                (first.ballot.key, second.ballot.key), third, digest("private reason")
+            ),
+        )
+
+    downgraded = agreed.model_copy(update={"points": 1})
+    assert adjudicate(downgraded).read(plan) == first.read(plan)
+    issue = agreed.model_copy(
+        update={"points": 0, "errors": ("fabrication",), "retained": False}
+    )
+    with pytest.raises(ValueError):
+        adjudicate(issue).read(plan)
+
+
+def test_primary_reviewers_cannot_split_a_language() -> None:
+    plan, _ = freeze(offers(), uuid4(), NOW)
+    trial = comparison(plan)
+    en, cn, tw = trial.pairs
+    new = vote(plan, "zh-CN", "substitute")
+    split = replace(trial, pairs=(en, replace(cn, second=new), tw))
+    assert not split.improved()
+
+
 def test_all_pairs_and_languages_gate_expansion() -> None:
     first, _ = freeze(independent(), uuid4(), NOW)
     inputs = offers()
