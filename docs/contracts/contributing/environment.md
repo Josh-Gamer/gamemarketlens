@@ -171,7 +171,12 @@ production TLS latency, real provider behavior or production adoption.
 
 ### Automatic Codex Environment dependency ownership
 
-The tracked automatic Codex Environment Setup is the normal and exclusive owner
+Use the platform-specific bodies in the [tracked Environment](../../../.codex/environments/environment.toml).
+On Windows resolve `setup.win32.script` and `cleanup.win32.script` via TOML.
+The generic slots are empty. Parsing the bodies does not execute them or
+establish successful lifecycle dispatch.
+
+Automatic Codex Environment Setup is the normal and exclusive owner
 of worktree-local Python, frontend, and WebExtension dependency preparation.
 Setup creates or repairs the current worktree `backend/.venv`, installs the
 editable Python development environment from `backend/`, and runs lockfile-fixed
@@ -207,7 +212,7 @@ slice or when the user explicitly authorizes one task-specific recovery. Such a
 one-time recovery must be reported as manual and is never evidence that automatic
 Setup or client lifecycle dispatch passed.
 
-The native-Git loopback recovery authority above is Git-only. Its discovered or
+The [loopback recovery authority](git-network-recovery.md) applies only to Git. Its discovered or
 validated endpoint must never be reused for Environment Setup, npm, pip, or any
 other dependency operation.
 
@@ -221,8 +226,8 @@ Environment diff, and do not ignore it because a UI generated it or add the
 file to `.gitignore`.
 
 Use the supported Codex Environment UI as the preferred generation mechanism.
-Any direct manual follow-up edit must follow the Mandatory Windows exact-edit
-protocol above; never hand-rebuild the whole file or perform unrelated
+Direct edits must follow the [Windows exact-edit protocol](windows-exact-edits.md).
+Never hand-rebuild the whole file or perform unrelated
 formatting or newline normalization. Before accepting a change, check
 successful TOML parsing, the complete Git diff, UTF-8 without BOM, required LF,
 final LF, no trailing whitespace, and absence of secrets.
@@ -285,8 +290,8 @@ A validation-only worktree may be detached at the expected exact commit.
 Detached HEAD is not a blocker when HEAD matches that commit, the worktree is
 clean, and its independent path is not the primary checkout. Do not force the
 same feature branch to be checked out in multiple worktrees for acceptance.
-This validation exception is distinct from `Codex worktree branch preparation`
-below.
+Keep this exception separate from
+[branch preparation](git-delivery.md#codex-worktree-branch-preparation).
 
 ### Action context, evidence reporting, and follow-through
 
@@ -300,9 +305,10 @@ injection, UI-terminal Ctrl+C behavior, and task-end automatic Cleanup were not
 independently verified. Never describe exact-body evidence as Action UI
 evidence.
 
-Acceptance remains subject to `Change and Git discipline` below. For an
-explicitly approved slice that permits repository changes, the automatic
-delivery authorization above governs branch, commit, merge, push, pull-request,
+Apply [Git discipline](git-delivery.md#change-and-git-discipline).
+For expressly approved repository changes the
+[delivery envelope](authority-and-approval.md#automatic-delivery-authorization-for-explicitly-approved-slices)
+governs branch, commit, merge, push, pull-request,
 tag, and Release authority. Read-only and zero-repository-write instructions
 override that envelope, and discussion or inspection alone grants no Git action.
 Update documentation under the existing documentation policy only when developer

@@ -28,7 +28,8 @@ Normative contributor rules, relocated without removing conditions or exceptions
   For frontend suite selection, use the retained-report rule below; backend,
   extension and explicit phase acceptance gates keep their own scope.
   Additional final static checks, including a repeated `git diff --check`,
-  follow the general proportional rule below and are not automatically required
+  follow the [proportional review rule](windows-exact-edits.md#general-proportional-cleanup-and-final-static-review)
+  and are not automatically required
   when they add no necessary evidence. This does not waive required test gates.
 - A pure Markdown slice may omit runtime gates only when no source, frontend,
   tests, dependencies, config, data, assets, command contract, report/export
@@ -44,7 +45,14 @@ Normative contributor rules, relocated without removing conditions or exceptions
 
 ### Local feedback and CI acceptance ownership
 
-Before verification, record the changed owners, focused regression commands and
+A failed or incomplete gate blocks dependent delivery. Apply the
+[failure rules](verification-failures.md#bounded-execution-and-evidence-preserving-failure-handling)
+to preserve the original result, correct authorized defects and reverify.
+For CI, retain the failed run and exact SHA. Distinguish a justified transient
+rerun from a new fix requiring its own checks. Never reuse an earlier green
+commit as proof for changed code.
+
+Before verification record the changed owners, focused regression commands and
 any checks that CI cannot provide. For ordinary approved maintenance, local work
 owns worktree/interpreter/Setup health, formatting/linting, affected type checks
 and focused regressions. Actual material CI owns the complete offline backend,
@@ -173,35 +181,30 @@ historical G18F acceptance is neither rerun nor superseded by this scheduling ch
 
 ### Main CI and existing-origin deployment
 
-[G18L](../operations/phase_6g_g18l_check_gated_deploy.md) owns the minimal `GMI CI` workflow
-and its single `Required offline checks` job. Every main push receives an uncapped
-whole-push scope check. Only root AGENTS, PROJECT_HANDOFF, PROJECT_PHASE_CONTEXT,
-README and `docs/**` are documentation exclusions; backend README, dependencies,
-locks, workflow and Render configuration remain business inputs. Keep these exact
-exclusions aligned with Render build filters. Documentation gate success is not
-new business acceptance. [G18L.3](../operations/phase_6g_g18l_3_backend_frontend_ci.md)
-supersedes the G18L.1/G18L.2 finite internal-backend allowlist for future pushes.
-Canonical `backend/**` business inputs, alone or with ordinary documents, retain
-full backend CI and skip all six frontend installation/typecheck/test/build
-steps. This includes backend API/session/services/export, CLI/verifiers, package
-metadata, dependencies, migrations and tests. Backend README remains a business
-input. Five exact browser/CI owners retain frontend `test:all`:
-`backend/src/game_market_intel/api/web_bundle.py`,
-`backend/tests/unit/test_web_bundle.py`,
-`backend/src/game_market_intel/sources/steam_store_browser_capsule.py`,
-`backend/tools/verification/ci_contract.py` and
-`backend/tests/unit/test_ci_contract.py`.
-Frontend dependencies/configuration, workflow/Render configuration, unknown or
-noncanonical business paths and mixed frontend/backend changes retain
-`test:all`. The finite report leaves retain the reports group when no other business scope
-is mixed in; retired legacy paths/deletions are unknown paths and retain test:all.
-Empty/unknown scope and workflow_dispatch retain the full baseline. Whole-push
-rename/delete coverage, extension scheduling and required-step validation remain
-unchanged. A skipped frontend gate is not frontend compatibility acceptance;
-explicit complete acceptance requirements and historical results still apply.
-Scope exclusions and required step outcomes are validated explicitly; failure, cancellation or missing work
-must never qualify a business deployment. Hosted bootstrap/activation and current
-switch state are distinct facts in the phase and status records.
+[G18L](../operations/phase_6g_g18l_check_gated_deploy.md) and
+[G18L.3](../operations/phase_6g_g18l_3_backend_frontend_ci.md) preserve
+deployment history. Use the [actual workflow](../../../.github/workflows/ci.yml)
+for predecessor preflight, backend checks and pytest groups, frontend and
+extension checks, and the final `Required offline checks` verdict.
+
+The [scope classifier](../../../backend/tools/verification/ci_contract.py)
+owns exact paths and outcomes. Use `is_document`, `classify` and `job_scope`
+on the uncapped whole push, including both sides of renames and deletions.
+Align Render exclusions with the documentation set. A docs-only result
+establishes no new business acceptance. Backend README is a business input.
+
+- Ordinary canonical backend-only business changes retain full backend CI.
+  `BACKEND_FRONTEND_PATHS` adds full frontend checks for listed owners.
+  Within backend-only changes, only its `CI_CONTROL_PATHS` subset also
+  schedules the extension. Do not infer one gate from the other.
+- Non-backend business paths also schedule the extension. Only a business
+  set entirely in `REPORT_LEAVES` selects the reports group. Mixed changes,
+  frontend dependencies, configuration and unknown frontend paths retain
+  full frontend coverage. Empty or unavailable scope and manual dispatch
+  keep the full baseline. Respect predecessor escalation and rerun rules.
+- Check job results, required steps, original scope and SHA. Skipped checks
+  do not prove compatibility. Cancellation, failure or missing required work
+  cannot qualify a deployment. Verify actual deployment independently.
 
 This is the existing personal portfolio service only. Keep Blueprint Auto Sync,
 PR previews, public registration and research closed. CI has no production secrets,
@@ -231,8 +234,11 @@ remain explicit. Any accidental provider activity is a hard stop, not a warning.
 Isolation must not remove or disable normal user-configured OpenAI product behavior.
 
 Canonical commands when the respective local gate is required, subject to the
-verification-owner policy and interpreter preflight below. This is not a default
-instruction to duplicate CI's complete suites. Resolve the current worktree's
+verification owner, [Setup](environment.md#automatic-codex-environment-dependency-ownership),
+[exact interpreter](python-authority.md), [child isolation](verification-failures.md)
+and [external pytest and mypy directories](browser-and-temp-verification.md#external-pytest-and-mypy-directories).
+Resolve cache and basetemp variables before invoking either tool. Avoid
+duplicating complete CI suites by default. Resolve the current worktree's
 backend and run the selected Python gates from `backend/`:
 
 ```powershell

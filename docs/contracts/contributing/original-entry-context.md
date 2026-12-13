@@ -37,7 +37,8 @@ checkpoint below.
    report-only changes use reports; legacy changes use legacy plus compatibility;
    shared/configuration changes and complete version acceptance use the full suite.
 
-The complete active rules are below. Detailed phase narratives and capability
+The [active rule index](../../../AGENTS.md) supersedes this historical entry.
+Detailed phase narratives and capability
 checkpoints are preserved in [PROJECT_PHASE_CONTEXT.md](../../../PROJECT_PHASE_CONTEXT.md).
 Read the affected sections and linked phase authorities when a task touches their
 scope, source, security, custody or acceptance contracts. Moving those records

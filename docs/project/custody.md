@@ -2,7 +2,7 @@
 
 Status: retained obligations, consolidated from the [latest account-error record](../contracts/identity/phase_6g_r5_account_error_semantics.md), [performance record](../contracts/operations/phase_6g_r5_1_render_performance.md), [independent revalidation](../contracts/reports/phase_6g_r5_independent_revalidation.md) and original source records. This is a readable index, not a new retention authorization. No private custody object was inspected to prepare the original index. The later [authorized A report disposition](report-disposition-2026-09-25.md) inspected only normal report-management UI metadata and deleted the five named active reports; independent copies/receipts/backups were not inspected.
 
-Fresh UTC at task start: **2026-09-25T15:22:45Z**. All six deadlines below were still future then. Fresh delivery-time classification is recorded in PROJECT_HANDOFF; this start observation must not be silently refreshed. At or after a deadline write “deadline reached; disposition requires confirmation”, never automatically deleted or extended.
+Fresh UTC at task start: **2026-09-25T15:22:45Z**. All six deadlines below were still future then. Keep this start observation separate from the [historical delivery record](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md). This register owns custody evidence. Verify any later disposition against its exact receipt. At or after a deadline write “deadline reached; disposition requires confirmation”, never automatically deleted or extended.
 
 | Exact object / original scope | Original deadline UTC | Owner evidence |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ The four older closed-condition-C operations were not queried or deleted.
 | Receipt group / object | Deadline UTC | This slice's result and reason |
 | --- | --- | --- |
 | Two independent Reviews receipt exports |2026-09-25T16:00:00Z|Expired; **not executed / identity-location unresolved**. Custody and the original task did not provide two exact local file paths; the original task said temporary controls were removed. The author replied “好像没有本地文件了”. This is uncertain absence, not fresh filesystem proof or a deletion by this slice. No broad scan/content reread/inbox action.|
-| R5 finite recovery/revalidation/capacity/performance private evidence |2026-09-26T16:00:00Z|Not due at12:14Z; retain original deadline. No early deletion, reminder or waiting for expiry. Final handoff checks time again.|
+| R5 finite recovery/revalidation/capacity/performance private evidence |2026-09-26T16:00:00Z|Not due at12:14Z; retain original deadline. No early deletion, reminder or waiting for expiry. Delivery-time checks are separate historical observations.|
 | ITAD independent receipts |2026-09-27T16:00:00Z|Not due; untouched|
 | Registration mail/bounded receipts |2026-09-28T16:00:00Z|Not due; untouched|
 | GPT-6 and old OC approved copies/receipts |2026-09-30T16:00:00Z|Not due; untouched|

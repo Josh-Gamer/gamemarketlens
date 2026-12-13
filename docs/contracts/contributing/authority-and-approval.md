@@ -13,7 +13,8 @@ Repository authority is resolved in this order:
 
 1. GitHub pushed `main` at an explicitly resolved commit SHA.
 2. This file for stable contributor and coding-agent rules.
-3. [PROJECT_HANDOFF.md](../../../PROJECT_HANDOFF.md) for current operational state.
+3. [Current work](../../../PROJECT_HANDOFF.md#current-work) for priorities and
+   [runtime baseline](../../project/runtime-baseline.md) for adopted facts.
 4. [docs/history/milestone_history.md](../../history/milestone_history.md) for
    completed milestone and original planning history.
 5. Current public, architecture, planning, source, test, and runtime files for
@@ -140,34 +141,34 @@ authorization.
 
 #### Read-only and zero-repository-write overrides
 
-A narrower prompt always wins. Treat any of the following as prohibiting all
-repository writes for the task unless the user later explicitly replaces that
-instruction: `read-only`, `no repository writes`, `no branch`,
-`no commit`, `no merge`, `no push`, review-only without a
-repository artifact, a conversation-only product-direction review, a checkpoint
-that requests only a decision or
-recommendation, or a request to discuss first and approve implementation later.
-Do not create a document, branch, commit, merge, or push merely because a
-read-only review is non-runtime.
+Apply the user's most restrictive applicable instruction. `read-only` and
+`no repository writes` bar edits, generated files, staging, ref updates
+(including fetch), branch changes, commits, merges, pushes and platform writes.
+Use non-mutating inspection such as `git --no-optional-locks status` and, when
+allowed, `git ls-remote`. Review without an approved repository artifact,
+conversation-only decisions and requests to discuss first grant no writes.
 
-```text
-explicitly approved docs-only implementation
--> automatic Git delivery
+For an independently authorized change, apply each narrower restriction to
+the named action and any step that depends on it.
 
-read-only product review
--> zero repository writes
-```
+- `no push` bars remote pushes. Do not publish through another path.
+- `no commit` bars commits. Do not deliver uncommitted edits.
+- `no merge` bars merges including fast-forwards. Do not move main another way.
+- `no branch` bars branch creation and switching. Use only an already
+  authorized checkout and respect any wider ban on branch changes.
 
-Other explicit narrowing such as `local implementation only`, `PR-only`,
+A prohibition never grants any other write. Intersect it with the actual
+positive scope. For example, editing a local draft with no push does not
+authorize committing it. Stop before an ambiguous or prohibited action.
+Honor `local implementation only`, `commit-only`, `push-only`, `PR-only`,
 `direct-main-only`, `no tag`, `no Release`, `draft Release only`, `tag-only`,
-`Release-only`, or `no status correction` also wins and must be honored
-literally.
+`Release-only` and `no status correction` literally.
 
 #### Non-runtime class boundaries
 
 Docs-only, planning-only, and governance slices may use automatic commit, merge,
 and push only when the approved scope allows repository changes. Use
-proportional Markdown review under the general final-static-review rule below;
+the [proportional static review](windows-exact-edits.md#general-proportional-cleanup-and-final-static-review) and
 do not make a redundant final static batch an automatic delivery prerequisite.
 Report omitted checks as omitted, never passed, do not present planning as
 runtime capability, and do not record a runtime milestone before it ships.
@@ -176,8 +177,8 @@ Test-only slices may use automatic Git delivery but must not change production
 behavior under that label. Do not delete or skip tests, add retries, reduce
 assertions, or weaken worker or configuration contracts to obtain a pass.
 Local test-timeout adjustments must follow the cost-first, measured-budget
-exception under Bounded execution and evidence-preserving failure handling below.
-A failed required test gate remains a stop condition.
+[exception for measured test waits](verification-failures.md#bounded-execution-and-evidence-preserving-failure-handling).
+A failed required test gate blocks dependent delivery.
 
 Diagnostic-only Git delivery does not authorize credentials, `.env` access,
 provider-console access, live requests, external uploads, private artifacts,
@@ -192,23 +193,28 @@ authority alignment. A conversation-only decision creates no repository write.
 
 #### Stop conditions, Environment exception, and tool authority
 
-Automatic delivery authorization never removes stop conditions. Stop on moved
-GitHub `main`; authority mismatch; a dirty tree or unrelated user changes;
-branch or worktree conflict; failed required verification; an incomplete
-mandatory browser gate; an incomplete mandatory real-Chrome `200%` gate;
-non-fast-forward merge; rejected push; remote divergence; an existing tag whose
-target conflicts; conflicting Release metadata; login, MFA, or permission
-blockers; scope expansion; secret or private-data risk; missing explicit
-credential or live-provider scope; or user narrowing or revocation. Do not use
-delivery authority to bypass failed tests, authority reconciliation, approved
-scope, or a safety boundary.
+A failed or incomplete mandatory gate, including browser and real Chrome
+`200%` acceptance, blocks dependent delivery, deployment and pass claims.
+Preserve the first outcome. Within the approved scope, diagnose ordinary
+defects, fix them and reverify under [failure handling](verification-failures.md).
+No second approval is needed for that work. Continue independent authorized
+tasks. If the gate cannot be met safely, report the unresolved blocker.
+
+Stop the affected operation on a moved main, dirty tree or unrelated changes,
+authority, branch or worktree conflict, divergence, non-fast-forward merge,
+rejected push, tag target or Release conflict, login, MFA or permission
+blocker, scope expansion, narrowing or revocation. Stop on secret, fee or
+private-data risk, missing live or credential authority or an unknown mutation
+outcome. Preserve evidence, avoid replay and reconcile only by authorized
+means. Resume only after the conflict or risk is resolved and the gate passes.
+Never bypass a denial or expand scope to obtain a pass.
 
 The execution-affecting `.codex/environments/environment.toml` validation rule
 remains independent. The automatic envelope does not authorize an additional
 config-only validation commit solely to validate an Environment change unless
 that Environment change is itself explicitly listed inside the approved slice.
 
-The tool and safety boundaries below remain unchanged. Coding agents never use
+[Tool authority](git-delivery.md#github-cli-native-git-connector-and-computer-use-authority) still applies. Never use
 `gh`; native Git owns fetches, refs, branches, commits, ancestry, fast-forward
 merges, pushes, annotated tags, trees, blobs, diffs, status, and worktrees. The
 GitHub connector is preferred for supported read-only platform state. Computer

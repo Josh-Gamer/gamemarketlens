@@ -208,8 +208,11 @@ browser-chrome evidence. Real-zoom status never overrides a failed mandatory
 reflow, keyboard, focus, dialog, or functional gate; any such mandatory failure
 remains a blocker.
 
-After the worktree-local interpreter preflight above, establish the external
-pytest and mypy temp boundary before running either tool:
+### External pytest and mypy directories
+
+For backend work, complete the [worktree interpreter checks](python-authority.md)
+and [child isolation](verification-failures.md#bounded-execution-and-evidence-preserving-failure-handling)
+before running either tool. Establish the external temp boundary as follows.
 
 1. Resolve the candidate parent dynamically from `[IO.Path]::GetTempPath()`.
 2. Resolve it to an absolute local path and prove that it is outside this
@@ -240,7 +243,8 @@ Assign the verified unique children to `$FocusedBaseTemp`, `$FullBaseTemp`,
 ```
 
 The hostile command owns only checked-in synthetic non-secret values for the
-seven provider variables above, removes them in a `finally` block, and must pass
+[seven provider variables](verification-selection.md#tests-and-quality-gates),
+removes them in a `finally` block, and must pass
 without a network/OpenAI guard trigger. Do not reuse another slice's pytest
 basetemp or mypy cache directory.
 

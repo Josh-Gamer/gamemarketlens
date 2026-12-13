@@ -3723,9 +3723,11 @@ gml-commercial-restart-a20e64ec6fc8/checkpoint.json SHA256
 This closes these two saved-boundary restart cases, not in-flight unknown-call
 or product/phase-deadline OS-kill acceptance, the earlier uncaptured lock blocker,
 new commercial Web/PDF acceptance or final whole-plan demand. At this safe
-checkpoint, the [five prior capacity follow-ups](queue-fairness-capacity.md#required-follow-up-before-expanding-c)
-take precedence over further C expansion. No new Git/CI, production change or
-live call occurred; C remains inactive.
+checkpoint, five prior capacity follow-ups took precedence over further C
+expansion. The [dated capacity evidence](queue-fairness-capacity.md#remaining-boundary-and-safe-checkpoint)
+records the related cohort limits. The original five-item anchor is unavailable.
+Do not infer closure of all five from the cohort. No new Git/CI, production
+change or live call occurred at this checkpoint. C remained inactive.
 These functional checks do not establish Starter capacity or an upgrade need.
 Missing headers cannot imply a supplier quota refund.
 
@@ -7972,7 +7974,16 @@ does not establish real independent review, sample use or adoption.
 
 ### Evaluation rules for the next decision
 
-Pin the deployed five-stage implementation and the restricted six-stage
+Use the [runtime baseline](runtime-baseline.md) for adoption and
+[custody register](custody.md) for retention and recovery. This section
+owns comparison requirements. A recorded study confers no live authority.
+Separate registration, execution, review, release and revocation. Check
+subjects, versioned originals, allowed uses, expiry and unseen history
+before admission. Require a batch-specific account, operation and cost
+envelope. Reconcile shared costs once across account, site and original UTC
+day. Preserve reservations for unknown outcomes without redispatch.
+
+Pin the actual deployed five-stage implementation and restricted six-stage
 candidate before any live decision. Keep the seven historical games for
 regression. Keep Baba Is You and Frostpunk 2 unseen. Do not regenerate
 baselines. In a fixed-input comparison, require identical upstream receipts
@@ -7985,8 +7996,12 @@ before review. Count supported facts, judgments, recommendations, unique
 comments, valid merges with a surviving destination, false exclusions,
 contradictions and broken or misleading citations. Verify qualifiers,
 attribution, counterevidence and agreement across languages and downloads.
-Blind reviewers to arm and adjudicate disagreements separately. Preserve
-partial and failed results. Never credit later corrections to first delivery.
+Give two independent reviewers anonymized arms in separately randomized
+order. Require complete scores from each before disclosing other votes.
+Keep raw ballots and separate adjudication. Record program checks, model
+reviews and human assessments separately. Preserve partial and failed results.
+Score the original review, automatic revision, first visible delivery and
+later repair separately. Compare first deliveries without repair credit.
 Stop for an unapproved input, permission or custody gap, unknown charge,
 budget breach, ambiguous identity or new critical error in any language.
 Record latency, actual charges and maximum exposure for each attempt.

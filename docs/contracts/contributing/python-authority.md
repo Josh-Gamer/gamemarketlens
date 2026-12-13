@@ -42,7 +42,9 @@ approved scope, authorization for a config-only local validation commit, and
 fresh-worktree acceptance. These rules do not authorize a change to
 `.codex/environments/environment.toml`.
 
-For platform constraints and safe failure handling, read
+Before pytest or mypy use [external directories](browser-and-temp-verification.md#external-pytest-and-mypy-directories)
+and [provider isolation](verification-selection.md#tests-and-quality-gates).
+For platform constraints and failure handling, read
 [verification failures](verification-failures.md). For Vitest execution, read
 [the Vitest owner](vitest-processes.md#canonical-frontend-execution); Python
 authority does not define a separate frontend runner contract.

@@ -47,7 +47,8 @@ approved delivery contract or is separately explicit in the task scope.
 Typical eligible actions are reading live Release state when the connector has
 no Release interface, creating or editing a draft or published GitHub Release,
 and publishing a Release. Annotated tags remain native-Git actions and require
-the executable tag specification above. Computer Use cannot bypass GitHub login,
+the [executable specification](authority-and-approval.md#automatic-delivery-authorization-for-explicitly-approved-slices).
+Computer Use cannot bypass GitHub login,
 MFA, or repository permissions; stop and ask the user to handle an unmet login,
 MFA, or permission requirement. Preserve the user's unrelated browser windows
 and tabs, operate only the approved repository and platform action, and do not
@@ -101,7 +102,9 @@ approved new-worktree workflow.
 - Preserve user-authored work in a dirty tree. Inspect status before editing and
   stop on unrelated changes that overlap the task.
 - An explicitly approved slice that permits repository changes carries the
-  automatic delivery envelope above. For non-runtime work, an explicit request
+  [delivery envelope](authority-and-approval.md#automatic-delivery-authorization-for-explicitly-approved-slices)
+  subject to [narrower limits](authority-and-approval.md#read-only-and-zero-repository-write-overrides).
+  For non-runtime work, an explicit request
   to modify, implement, add, align, or deliver a repository artifact satisfies
   the activation rule. Discussion, inspection, and read-only scopes do not.
 - Use fast-forward merges only for direct delivery. Do not create unapproved
@@ -109,9 +112,12 @@ approved new-worktree workflow.
 - Do not create, move, delete, recreate, or push a tag unless the approved slice
   is Release-qualified and supplies the exact executable specification, or the
   task separately authorizes that exact tag action.
-- Stop on every stop condition listed above, including a dirty tree, unexpected
-  detached state, branch divergence, failed verification, moved remote baseline,
-  rejected push, remote divergence, or non-fast-forward merge.
+- Follow the [stop conditions](authority-and-approval.md#stop-conditions-environment-exception-and-tool-authority).
+  Halt Git delivery on a dirty tree, unexpected detached state, divergence,
+  moved main, rejected push or non-fast-forward merge. Failed or incomplete
+  checks block dependent delivery. Preserve the failure, correct authorized
+  defects and reverify. After a failed CI run, an in-scope corrective commit
+  may follow local verification and fresh Git checks. Verify its own CI.
 - Status documents record only facts that already happened. Never claim merge,
   push, tag, or status-correction state before the action succeeds.
 - Never invent a commit SHA or preclaim CI, deployment or acceptance. Resolve
@@ -129,7 +135,8 @@ local feature branch -> verified material commit -> fast-forward main -> push
 
 A selected pull-request path uses its approved remote branch and merge strategy;
 do not also directly deliver the same material commit or create a PR afterward.
-A scope-limited tag/Release still follows its executable specification below.
+A scope-limited tag or Release still requires the
+[approved specification](authority-and-approval.md#automatic-delivery-authorization-for-explicitly-approved-slices).
 
 [Documentation maintenance](documentation-review.md) owns current snapshots,
 evidence placement and milestone criteria. Ordinary edits need neither a new
@@ -139,7 +146,7 @@ re-upload is implied.
 ### Release follow-through and partial completion
 
 A complete Release follow-through is executable only when the selected delivery
-contract is Release-qualified and supplies the exact specification above. It
+contract is Release-qualified and supplies the exact tag and Release details. It
 uses this sequence:
 
 ```text
@@ -162,8 +169,9 @@ action-by-action reauthorization once the Release-qualified executable
 specification exists. Read-only and zero-repository-write instructions still
 override the envelope. The sequence defines completion but does not make an
 underspecified slice Release-qualified; when required details are absent, make
-no tag or Release write and use the exact missing-contract report sentence
-above. If the user limits authority to `tag-only`, `Release-only`, `create-only`,
+no tag or Release write and use the exact
+[missing-contract sentence](authority-and-approval.md#automatic-delivery-authorization-for-explicitly-approved-slices).
+If the user limits authority to `tag-only`, `Release-only`, `create-only`,
 `draft Release only`, `no-docs-follow-through`, or another narrower scope, honor
 that scope literally. Complete Release follow-through includes the compact post-
 release authority sync.

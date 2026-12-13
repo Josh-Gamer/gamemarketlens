@@ -6,7 +6,16 @@ Normative contributor rules, relocated without removing conditions or exceptions
 
 ### Bounded execution and evidence-preserving failure handling
 
-Isolation, the correct toolchain, exact authorized Setup, observable exit codes,
+Follow [authority and stop conditions](authority-and-approval.md#stop-conditions-environment-exception-and-tool-authority).
+A failed or missing mandatory check blocks dependent delivery. Retain its
+original scope, version, observations and safe diagnostics. For ordinary
+in-scope failures, diagnose, repair without weakening protection, then run
+the applicable gates on the corrected material. Keep failed, skipped and
+unknown outcomes alongside the new result. Continue independent authorized
+work. Stop unsafe operations and report unresolved gates. No retry of a
+denied action or uncertain write follows from repair authority.
+
+Isolation, correct toolchain, exact authorized Setup, observable exit codes,
 substantive acceptance and evidence preservation are requirements. A new generic
 external runner is not a default prerequisite for a few bounded operations.
 Prefer the accepted repository-owned verifier/command, then a verified exact

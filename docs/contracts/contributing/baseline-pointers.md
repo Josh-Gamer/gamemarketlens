@@ -4,8 +4,10 @@ Normative contributor rules, relocated without removing conditions or exceptions
 
 ## Current baseline pointer
 
-Current product/runtime state and approval status:
-[PROJECT_HANDOFF.md](../../../PROJECT_HANDOFF.md).
+Read [current work](../../../PROJECT_HANDOFF.md#current-work) for priorities and
+open gates. The [runtime baseline](../../project/runtime-baseline.md) owns
+adopted versions and dated operational observations. Verify live state when
+required and authorized. Only the current user scope grants permission.
 
 Historical milestones and original MVP planning:
 [docs/history/milestone_history.md](../../history/milestone_history.md).
