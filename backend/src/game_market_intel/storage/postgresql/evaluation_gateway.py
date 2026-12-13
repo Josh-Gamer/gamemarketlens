@@ -9,7 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from game_market_intel.storage.postgresql import evaluation_attestation
+from game_market_intel.storage.postgresql import (
+    evaluation_attestation,
+    evaluation_terms,
+)
 from game_market_intel.storage.postgresql.evaluation_admission import CONTROL
 
 
@@ -191,6 +194,7 @@ GRANT EXECUTE ON FUNCTION gmi.{route.signature} TO gmi_authenticated_runtime;
 def definitions() -> str:
     return (
         evaluation_attestation.gateway()
+        + evaluation_terms.gateway()
         + "".join(_route(r) for r in _ROUTES)
         + f"""
 CREATE FUNCTION gmi.study_snapshot(

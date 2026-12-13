@@ -49,9 +49,9 @@ product integration and a change of default as separate decisions.
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
 - **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review),
-  [source custody](docs/project/evidence-grounded-strategic-research.md#source-custody-for-a-paired-study) and
-  [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory)
-  used development fixtures. Connect hosted registration, worker and restricted readback.
+  [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory) and
+  [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
+  used development fixtures. Connect the protected application and restricted reader.
   Check catalog, rights, targets, review isolation, recovery, deployment, daily limits and closure.
   Keep unknown fees held. Prove reuse on a new synthetic declaration after the implementation freezes.
 - **Decision evidence.** Freeze versions, operations, independent scoring

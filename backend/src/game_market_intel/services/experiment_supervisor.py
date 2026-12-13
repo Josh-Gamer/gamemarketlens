@@ -98,6 +98,20 @@ def attempt(snapshot: Snapshot, action: Action, now: datetime) -> int | None:
     return len(events)
 
 
+def verify_inventories(state: State, witness: Witness) -> None:
+    """Check independent approvals before admission as well as execution."""
+    for journal in state.journals:
+        if journal.ticket.lane and len(journal.checkpoints) >= 3:
+            first, second, third = journal.checkpoints[:3]
+            root = Root.model_validate_json(first.content)
+            scoring.verify_saved(
+                root,
+                Strategic.model_validate_json(second.content),
+                third,
+                expected=witness.approved(root, third.prior),
+            )
+
+
 @dataclass(repr=False)
 class Supervisor:
     bridge: Bridge
@@ -128,16 +142,7 @@ class Supervisor:
             withdrawn=False,
             synthetic=self.isolated,
         )
-        for journal in state.journals:
-            if journal.ticket.lane and len(journal.checkpoints) >= 3:
-                first, second, third = journal.checkpoints[:3]
-                root = Root.model_validate_json(first.content)
-                scoring.verify_saved(
-                    root,
-                    Strategic.model_validate_json(second.content),
-                    third,
-                    expected=self.witness.approved(root, third.prior),
-                )
+        verify_inventories(state, self.witness)
         return snapshot, state
 
     async def step(self) -> Status:

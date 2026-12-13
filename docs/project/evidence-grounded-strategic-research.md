@@ -8460,6 +8460,33 @@ a missing receipt and a changed checkpoint. Both arms and review finished
 after independent readback. The placement decisions used a fixture. This
 does not demonstrate production authority or real editorial review.
 
+### Binding a study to a deployment
+
+The [study service](../../backend/src/game_market_intel/services/experiment_deployment.py)
+accepts a versioned manifest and a separate registration. The host obtains
+the authorized manifest digest, authenticated identity, trial and actual
+release independently. The manifest binds each license, the budget,
+the daily decision if present, the ordered subjects and the reviewers.
+Missing or changed approval stops new work. Registration, operator decisions
+and admission for each lane remain separate operations. Resume only the
+specific active ticket after verifying the journal and confirmed inventories.
+
+Recheck the [source terms](../../backend/src/game_market_intel/storage/postgresql/evaluation_terms.py)
+under the authenticated account. Only the four relevant streams, retention
+and three allowances are in the private projection. Account references,
+plans and permission references use digests except for public inapplicable
+values. Check these terms against the active uniform policy and the
+[source licenses](../../backend/src/game_market_intel/services/experiment_permissions.py).
+Do not treat the digest as independent proof of permission. Changes stop
+new work without dropping liability for a previous dispatch.
+
+An isolated development run reloaded the manifest for registration, research,
+panel admission and results. It rejected a different caller, trial, session,
+withdrawn digest, changed terms and a premature panel. Its simulated sources,
+policy and ballots establish neither deployment authority nor sample quality.
+A hosted session, recovery after process loss and independent sample reuse
+require their own evidence.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

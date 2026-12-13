@@ -91,6 +91,26 @@ class EvaluationStore:
             raise ValueError("Wrong study owner.")
         return scope.owner, scope.study, scope.seal, scope.release
 
+    def terms(self, trial: UUID) -> tuple[bytes, bytes]:
+        self._active()
+        if not trial.int or not self._owner.int:
+            raise ValueError("Missing study identity.")
+        policy, access = self._session.execute(
+            text(
+                "SELECT gmi.read_uniform_research_policy(:owner),"
+                "gmi.study_terms(:owner,:trial)"
+            ),
+            {"owner": self._owner, "trial": trial},
+        ).one()
+        if (
+            type(policy) is not bytes
+            or type(access) is not bytes
+            or not 0 < len(policy) <= 65536
+            or not 0 < len(access) <= 32768
+        ):
+            raise PermissionError("Study terms unavailable.")
+        return policy, access
+
     def frames(self, scope: Scope) -> tuple[Frame, ...]:
         args = self._bind(scope)
         result = self._session.execute(

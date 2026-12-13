@@ -1,0 +1,216 @@
+"""Server-owned enrollment and recovery for any supported paired study.
+
+The host authenticates a registered session on every call. It obtains the
+expected manifest digest and active release independently of the restricted
+bytes. No digest, release proof, account identity or session callback comes
+from a browser command. No method selects another lane automatically.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from hashlib import sha256
+from typing import Literal, Self
+from uuid import UUID
+
+from pydantic import Field
+
+from game_market_intel.research_reports.controlled_research import (
+    calibrated_cost_policy,
+)
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_bridge import Bridge, Factory
+from game_market_intel.services.experiment_confirmation import Confirmations
+from game_market_intel.services.experiment_enrollment import Mandate
+from game_market_intel.services.experiment_permissions import License, Terms
+from game_market_intel.services.experiment_sequence import Admission, State
+from game_market_intel.services.experiment_snapshot import Snapshot
+from game_market_intel.services.experiment_statement import independent
+from game_market_intel.services.experiment_supervisor import (
+    Client,
+    Supervisor,
+    verify_inventories,
+)
+from game_market_intel.services.experiment_witness import Roster, Witness
+from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.research_report_execution import (
+    ResearchReportSyncExecutor,
+)
+
+
+class Manifest(Frozen):
+    version: Literal["controlled-deployment-v1"]
+    mandate: Mandate = Field(repr=False)
+    licenses: tuple[License, ...] = Field(min_length=1, max_length=64, repr=False)
+
+    @classmethod
+    def read(cls, raw: bytes, *, expected: Hash) -> Self:
+        if (
+            type(raw) is bytes
+            and 0 < len(raw) <= 262144
+            and sha256(raw).hexdigest() == expected
+        ):
+            try:
+                result = cls.model_validate_json(raw)
+                if result.model_dump_json().encode() == raw:
+                    return result
+            except ValueError:
+                pass
+        raise ValueError("Invalid controlled deployment.")
+
+
+@dataclass(frozen=True, repr=False)
+class Identity:
+    owner: UUID
+    session: UUID
+    trial: UUID
+    release: str
+
+
+@dataclass(frozen=True, repr=False)
+class Runtime:
+    """Bindings supplied by the protected host, never request parameters."""
+
+    identity: Callable[[], Identity]
+    approved: Callable[[], Hash | None]
+    terms: Callable[[], Terms] | None
+    factory: Factory
+    cost: ResearchCostPolicy
+    clock: Callable[[], datetime]
+    isolated: bool
+
+    def _permissions(self, caller: Identity) -> Terms:
+        if self.terms is not None:
+            if self.isolated is not True:
+                raise PermissionError("Private terms require database verification.")
+            return self.terms()
+        with self.factory(caller.owner) as tx:
+            return Terms.read(*tx.evaluation.terms(caller.trial))
+
+    def bind(self, configuration: bytes, registration: bytes) -> Study:
+        caller = self.identity()
+        digest = self.approved()
+        if (
+            type(self.isolated) is not bool
+            or not caller.session.int
+            or not digest
+            or self.cost != calibrated_cost_policy(synthetic=self.cost.synthetic)
+            or (self.cost.synthetic and not self.isolated)
+        ):
+            raise PermissionError("Study deployment unavailable.")
+        manifest = Manifest.read(configuration, expected=digest)
+        mandate = manifest.mandate
+        if (caller.owner, caller.trial, caller.release) != (
+            mandate.owner,
+            mandate.trial,
+            mandate.deployment,
+        ):
+            raise PermissionError("Unrelated enrollment.")
+        packet = Registration.restore(
+            registration,
+            seal=mandate.seal,
+            owner=caller.owner,
+            trial=caller.trial,
+            deployment=caller.release,
+            scope=mandate.scope,
+        )
+        # Derive the inner pin only from the independently authenticated
+        # configuration. The registration cannot supply either expected digest.
+        inner = sha256(mandate.model_dump_json().encode()).hexdigest()
+        proof = mandate.check(
+            packet, expected=inner, at=self.clock(), release=caller.release
+        )
+        terms = self._permissions(caller)
+        policy_pin = terms.key
+
+        def authorize() -> None:
+            if self.identity() != caller:
+                raise PermissionError("Changed study session or deployment.")
+
+        def permit() -> None:
+            if self.approved() != digest or self._permissions(caller).key != policy_pin:
+                raise PermissionError("Study withdrawn or terms changed.")
+
+        bridge = Bridge(
+            self.factory,
+            packet,
+            proof,
+            self.cost,
+            lambda: caller.release,
+            authorize,
+            self.clock,
+            permit,
+        )
+        roster = Roster.bind(bridge, terms, manifest.licenses, synthetic=self.isolated)
+        return Study(bridge, roster, mandate, inner)
+
+
+@dataclass(frozen=True, repr=False)
+class Study:
+    bridge: Bridge
+    roster: Roster
+    mandate: Mandate
+    inner: Hash
+
+    def stage(self) -> None:
+        self.mandate.stage(self.bridge, expected=self.inner)
+
+    def register(self) -> None:
+        self.bridge.register()
+
+    def _witness(self, ticket: Ticket) -> Witness:
+        return Witness(self.bridge, self.roster, ticket, Confirmations(self.bridge))
+
+    def read(self) -> tuple[Snapshot, State]:
+        b = self.bridge
+        snapshot = b.snapshot()
+        statement = independent(b, snapshot)
+        state = snapshot.reconstruct(
+            b.registration,
+            statement,
+            b.policy,
+            b.approval.reviewers,
+            withdrawn=False,
+            synthetic=self.roster.synthetic,
+        )
+        if state.journals:
+            verify_inventories(state, self._witness(state.journals[-1].ticket))
+        b.current()
+        return snapshot, state
+
+    def enter(self, *, lane: int, permission: UUID, ticket: UUID) -> Ticket:
+        _, state = self.read()
+        if type(lane) is not int or state.next_step != Admission(lane):
+            raise PermissionError("Not the next separately permitted lane.")
+        return self.bridge.enter(state, permission, ticket)
+
+    def resume(
+        self,
+        *,
+        ticket: UUID,
+        executor: ResearchReportSyncExecutor,
+        resources: JointCollectorResources,
+        client: Client,
+    ) -> Supervisor:
+        _, state = self.read()
+        if not state.journals or state.journals[-1].ticket.ticket != ticket:
+            raise PermissionError("Different execution ticket.")
+        witness = self._witness(state.journals[-1].ticket)
+        witness.authorize(state)
+        isolated = self.roster.synthetic
+        if (
+            resources.synthetic is not isolated
+            or (resources.transport_factory is not None) != isolated
+        ):
+            raise PermissionError("Unapproved study environment.")
+        return Supervisor(
+            self.bridge, executor, resources, witness, client, isolated=isolated
+        )

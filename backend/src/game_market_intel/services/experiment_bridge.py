@@ -138,9 +138,14 @@ class Bridge:
     release: Callable[[], str]
     authorize: Callable[[], None]
     clock: Callable[[], datetime]
+    # A deployment may withdraw permission for new work independently of
+    # session authentication. Prior liabilities still use the latter.
+    permit: Callable[[], None] | None = None
 
     def current(self) -> None:
         self.authorize()
+        if self.permit is not None:
+            self.permit()
         self.approval.check(self.registration, self.clock(), self.release())
         self.policy.check_execution()
 

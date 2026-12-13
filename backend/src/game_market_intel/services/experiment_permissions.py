@@ -43,6 +43,14 @@ REQUIRED: tuple[Stream, ...] = ("igdb", "steam_store", "steam_reviews", "itad")
 PROVIDERS: tuple[Provider, ...] = ("igdb", "steam", "itad")
 
 
+class _Projection(Frozen):
+    private: tuple[TrialSourceUse, ...] = Field(min_length=4, max_length=4, repr=False)
+    retention: Literal["until_manual_deletion"]
+    allowances: tuple[TrialSourceAllowance, ...] = Field(
+        min_length=3, max_length=3, repr=False
+    )
+
+
 class License(Frozen):
     """Independent, preapproved receipt for one target and its comparison data."""
 
@@ -78,6 +86,31 @@ class Terms:
     private: tuple[TrialSourceUse, ...]
     retention: Literal["until_manual_deletion"]
     allowances: tuple[TrialSourceAllowance, ...]
+
+    @classmethod
+    def read(cls, policy: bytes, access: bytes) -> Terms:
+        if (
+            type(policy) is bytes
+            and 0 < len(policy) <= 65536
+            and type(access) is bytes
+            and 0 < len(access) <= 32768
+        ):
+            try:
+                uniform = UniformResearchPolicy.model_validate_json(policy)
+                projection = _Projection.model_validate_json(access)
+                if (
+                    tuple(u.stream for u in projection.private) == REQUIRED
+                    and tuple(a.provider for a in projection.allowances) == PROVIDERS
+                ):
+                    return cls(
+                        uniform,
+                        projection.private,
+                        projection.retention,
+                        projection.allowances,
+                    )
+            except ValueError:
+                pass
+        raise ValueError("Invalid protected research terms.")
 
     @property
     def key(self) -> str:
