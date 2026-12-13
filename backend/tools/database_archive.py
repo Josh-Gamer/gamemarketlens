@@ -102,13 +102,21 @@ SELECT (SELECT count(*)=1 FROM original),
 """
 
 
-def checked(rows: Inventory) -> Inventory:
+def checked(rows: Inventory, action: str = "archive") -> Inventory:
+    if action == "origin":
+        from tools.database_origin import ORIGIN_CHECKS
+
+        width = len(ORIGIN_CHECKS)
+    elif action == "archive":
+        width = len(CHECKS)
+    else:
+        raise Denied
     if (
         type(rows) is not tuple
         or len(rows) != 2
         or any(
             type(row) is not tuple
-            or len(row) != len(CHECKS)
+            or len(row) != width
             or any(type(value) is not bool for value in row)
             for row in rows
         )

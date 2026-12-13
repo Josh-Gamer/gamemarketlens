@@ -151,6 +151,8 @@ class Window:
         root.title(
             "GameMarketLens  ·  Goal 3  ·  两项历史存档元数据  ·  Owner 只读"
             if authority.scope.purpose is Purpose.ARCHIVE
+            else "GameMarketLens  ·  Goal 3  ·  两项原件与来源许可  ·  Owner 只读"
+            if authority.scope.purpose is Purpose.ORIGIN
             else "GameMarketLens  ·  数据库独立只读核验"
         )
         root.protocol("WM_DELETE_WINDOW", self.stop)

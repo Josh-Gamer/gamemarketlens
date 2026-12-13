@@ -194,6 +194,65 @@ def test_paired_receipt_result_after_rollback_only(
         assert event.outcome not in (Outcome.OK, Outcome.INCOMPLETE)
 
 
+@pytest.mark.parametrize("rollback", [True, False])
+def test_origin_publishes_only_flags_after_rollback(
+    connections: list[Database],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    rollback: bool,
+) -> None:
+    from tools import database_origin
+    from tools.database_archive import BATCH
+
+    journal = tmp_path / "origin.jsonl"
+    scope = replace(
+        authority().scope,
+        goal="GameMarketLens/Goal-3",
+        roles=(A,),
+        purpose=Purpose.ORIGIN,
+        batch_sha256=BATCH,
+    )
+    auth = Authority(scope, journal)
+    session = Session(TARGET, auth)
+    session.supply(A, url(A))
+    width = len(database_origin.ORIGIN_CHECKS)
+    calls: list[Role] = []
+
+    async def recover(db: Database, role: Role) -> tuple[tuple[bool, ...], ...]:
+        assert role is A and db is connections[0] and not db.closed
+        assert "ROLLBACK" not in db.statements
+        calls.append(role)
+        return ((True,) * width,) * 2
+
+    previous = Database.execute
+
+    async def execute(
+        self: Database, sql: str, params: tuple[object, ...] = ()
+    ) -> Database:
+        if sql == "ROLLBACK" and not rollback:
+            raise ConnectionError(MARKER)
+        return await previous(self, sql, params)
+
+    monkeypatch.setattr(database_origin, "inspect_origin", recover)
+    monkeypatch.setattr(Database, "execute", execute)
+    result = asyncio.run(session.run(permit(A)))
+    session.close()
+    assert calls == [A] and len(connections) == 1 and connections[0].closed
+    data = journal.read_text()
+    assert MARKER not in data + result and "report-" not in data + result
+    assert len(auth.events) == 2 and auth.events[0].inventory is None
+    event = auth.events[1]
+    assert event.action == "origin"
+    if rollback:
+        assert connections[0].statements[-1] == "ROLLBACK"
+        assert event.inventory == ((True,) * width,) * 2
+        assert event.outcome is Outcome.OK
+    else:
+        assert event.inventory is None and '"inventory"' not in data
+        assert event.outcome not in (Outcome.OK, Outcome.INCOMPLETE)
+        assert "ROLLBACK" not in connections[0].statements
+
+
 def test_window_outlives_tasks(
     connections: list[Database],
     monkeypatch: pytest.MonkeyPatch,

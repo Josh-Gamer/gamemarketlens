@@ -20,7 +20,7 @@ import certifi
 import psycopg
 
 from tools.database_diagnostics import Denied, Outcome, Role, Stage, Trace, diagnose
-from tools.database_plan import Authority, Purpose, Scope, digest
+from tools.database_plan import PAIRED, Authority, Purpose, Scope, digest
 from tools.database_readback import CONTRACT, REVISION, readback
 
 if TYPE_CHECKING:
@@ -182,7 +182,7 @@ class Session:
         if scope.target_hash != digest(vars(target)):
             raise Denied
         if upgrade is None:
-            if scope.purpose not in (Purpose.READ, Purpose.ARCHIVE) or (
+            if scope.purpose not in (Purpose.READ, *PAIRED) or (
                 scope.revision,
                 scope.contract,
             ) != (REVISION, CONTRACT):
@@ -381,13 +381,13 @@ class Session:
         ):
             raise Denied
         purpose = self._authority.scope.purpose
-        archive = purpose is Purpose.ARCHIVE
+        paired = purpose in PAIRED
         ticket = self._authority.issue(
             self._target,
             permit.role,
             purpose,
             permit.until,
-            "archive" if archive else "readback",
+            PAIRED.get(purpose, "readback"),
         )
         inventory = None
         self._active = asyncio.current_task()
@@ -421,7 +421,7 @@ class Session:
                         raise Denied
                     if permit.remaining() <= 0:
                         raise TimeoutError
-                    inventory = await readback(db, permit.role, trace, archive)
+                    inventory = await readback(db, permit.role, trace, purpose)
                 finally:
                     await db.close()
             if permit.remaining() <= 0:
@@ -437,7 +437,7 @@ class Session:
             self._active = None
         if result is not Outcome.OK:
             inventory = None
-        elif archive:
+        elif paired:
             if inventory is None:
                 result = Outcome.DENIED
             elif not all(map(all, inventory)):

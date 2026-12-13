@@ -29,7 +29,11 @@ class Purpose(StrEnum):
 
     READ = "independent-readback"
     ARCHIVE = "paired-receipts-v1"
+    ORIGIN = "paired-origin-v1"
     MIGRATE = "compatible-upgrade"
+
+
+PAIRED = {Purpose.ARCHIVE: "archive", Purpose.ORIGIN: "origin"}
 
 
 UPGRADE_ROLES = {
@@ -106,12 +110,12 @@ class Scope:
                 or (self.goal == "GameMarketLens/Goal-3" and purpose is Purpose.READ)
                 or (
                     self.goal == "GameMarketLens/Goal-3"
-                    and purpose is Purpose.ARCHIVE
+                    and purpose in PAIRED
                     and self.roles == (Role.OWNER,)
                 )
             )
             or not isinstance(purpose, Purpose)
-            or self.batch_sha256 != (BATCH if purpose is Purpose.ARCHIVE else None)
+            or self.batch_sha256 != (BATCH if purpose in PAIRED else None)
             or self.environment not in ("neon-production", "isolated")
             or self.target_hash != digest(vars(target))
             or not isinstance(role, Role)
@@ -163,7 +167,7 @@ class Authority:
             or self._pid != os.getpid()
             or self.scope.key != self._key
             or self.scope.target_hash != digest(vars(target))
-            or self.scope.purpose not in (Purpose.READ, Purpose.ARCHIVE)
+            or self.scope.purpose not in (Purpose.READ, *PAIRED)
             or self._open
             or not self._journal
             or not checksum(pin)
@@ -288,8 +292,8 @@ class Authority:
         if (
             purpose is Purpose.READ
             and action != "readback"
-            or purpose is Purpose.ARCHIVE
-            and (action != "archive" or role is not Role.OWNER)
+            or purpose in PAIRED
+            and (action != PAIRED[purpose] or role is not Role.OWNER)
             or purpose is Purpose.MIGRATE
             and UPGRADE_ROLES.get(action) is not role
             and not (
@@ -345,13 +349,13 @@ class Authority:
             raise Denied
         role, action, _ = self._open[ticket]
         if inventory is not None:
-            if action != "archive" or role is not Role.OWNER:
+            if action != PAIRED.get(self.scope.purpose) or role is not Role.OWNER:
                 raise Denied
-            complete = all(map(all, checked(inventory)))
+            complete = all(map(all, checked(inventory, action)))
             if outcome is not (Outcome.OK if complete else Outcome.INCOMPLETE):
                 raise Denied
         elif outcome is Outcome.INCOMPLETE or (
-            action == "archive" and outcome is Outcome.OK
+            action in PAIRED.values() and outcome is Outcome.OK
         ):
             raise Denied
         del self._open[ticket]
@@ -404,12 +408,12 @@ def launch(
         "provider_calls",
         "mutations",
     }
-    if plan.get("purpose") == Purpose.ARCHIVE:
+    if plan.get("purpose") in tuple(PAIRED):
         fields.add("batch_sha256")
     if (
         set(plan) != fields
         or plan["environment"] != "neon-production"
-        or plan["purpose"] not in (Purpose.READ, Purpose.ARCHIVE)
+        or plan["purpose"] not in (Purpose.READ, *PAIRED)
         or plan["revision"] != REVISION
         or plan["contract"] != CONTRACT
         or any(

@@ -86,6 +86,17 @@ untrusted plan with a self-provided checksum.
    no inventory. Neither result grants access to artifact text, proves
    recoverable replies, establishes novelty or confers permission to reuse
    data. Verify these and the actual control version separately.
+
+   A separate `paired-origin-v1` plan requires the same fixed batch, Owner
+   and zero-call, zero-mutation limits plus explicit access to the two saved
+   originals, editions, analyses and applicable source permissions. Use a new
+   reviewed session. A metadata session cannot switch purposes. The
+   [origin check](../../../backend/tools/database_origin.py) validates bytes
+   in memory. After rollback and close only two rows of `ORIGIN_CHECKS`
+   booleans enter the restricted journal. These checks establish neither
+   provider response availability nor independent input lineage, current
+   experiment rights, freshness of the holdout or permission to dispatch.
+
    A new goal needs a separately reviewed session. In-flight, revoked,
    closed and previously consumed plans cannot be used for this switch.
    Switching consumes no login, performs no database operation and retires

@@ -14,6 +14,7 @@ from game_market_intel.storage.postgresql.coverage_editions_catalog import (
 )
 from tools.database_archive import Inventory, inspect_archive
 from tools.database_diagnostics import Denied, Role, Stage, Trace
+from tools.database_plan import Purpose
 
 _SESSION: LiteralString = """
 SELECT current_user = session_user AND current_role = session_user
@@ -77,7 +78,7 @@ async def readback(
     db: psycopg.AsyncConnection[tuple[object, ...]],
     role: Role,
     trace: Trace,
-    archive: bool = False,
+    purpose: Purpose = Purpose.READ,
 ) -> Inventory | None:
     async def require(sql: LiteralString, *params: object) -> None:
         cursor = await db.execute(sql, params)
@@ -99,7 +100,16 @@ async def readback(
     await require(_MARKER, CONTRACT)
     if role is not Role.OPERATOR:
         await require(_REVISION, REVISION)
-    result = await inspect_archive(db, role) if archive else None
+    if purpose is Purpose.ORIGIN:
+        from tools.database_origin import inspect_origin
+
+        result = await inspect_origin(db, role)
+    elif purpose is Purpose.ARCHIVE:
+        result = await inspect_archive(db, role)
+    elif purpose is Purpose.READ:
+        result = None
+    else:
+        raise Denied
     trace.enter(Stage.ROLLBACK)
     await db.execute("ROLLBACK")
     if db.info.transaction_status is not psycopg.pq.TransactionStatus.IDLE:
