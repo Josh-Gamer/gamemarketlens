@@ -8484,8 +8484,34 @@ An isolated development run reloaded the manifest for registration, research,
 panel admission and results. It rejected a different caller, trial, session,
 withdrawn digest, changed terms and a premature panel. Its simulated sources,
 policy and ballots establish neither deployment authority nor sample quality.
-A hosted session, recovery after process loss and independent sample reuse
-require their own evidence.
+Recovery after process loss and independent sample reuse still need evidence.
+
+### Protected study commands
+
+The [protected endpoint](../../backend/src/game_market_intel/api/bff_quality_study.py)
+keeps historical access checks for earlier studies. A separate versioned
+request selects the [study host](../../backend/src/game_market_intel/api/bff_study_host.py).
+It requires the exact adopted study profile, a private trial with the queue
+enabled, closed public signup and the approved source and model transports.
+The existing coverage profile alone leaves this route to new studies closed.
+
+The restricted startup configuration takes a separate approved manifest digest
+(`GMI_BFF_STUDY_SHA256`), canonical manifest (`GMI_BFF_STUDY_MANIFEST`) and
+registration (`GMI_BFF_STUDY_REGISTRATION`). Verify the platform release
+(`RENDER_GIT_COMMIT`) against the approved deployment. Keep these materials out
+of the repository. Configuration alone cannot grant an operator decision.
+
+Use one [command](../../backend/src/game_market_intel/services/experiment_control.py)
+per authenticated same-origin request. Stage and register separately. Read the
+current position before entering a lane, advancing one step or confirming the
+inventory. Bind the instruction to that position and the appropriate ticket.
+An uncertain response requires independent readback. Do not replay it.
+The host retains only a short worker lease between steps.
+
+The development database run checked the command sequence and rejection of
+stale positions. Separate HTTP tests used a simulated host and included denial
+without the host, origin or CSRF checks. A hosted session and restricted
+delivery still require independent tests.
 
 ### Evaluation rules for the next decision
 

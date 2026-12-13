@@ -325,6 +325,92 @@ def test_coverage_reading_checks_catalog_before_delivery(
     asyncio.run(run())
 
 
+def test_restricted_study_requires_session_csrf_and_specific_host(
+    key: rsa.RSAPrivateKey,
+) -> None:
+    endpoint = "/api/v1/quality-study"
+    body = {
+        "experiment": "controlled-pair-v1",
+        "registration": "a" * 64,
+        "action": "read",
+    }
+    controlled = Mock()
+    legacy = Mock()
+
+    class Memory(ReportMemory):
+        async def build(
+            self, transport: ProtocolTransport, **changes: Any
+        ) -> BffReportHistoryRuntime:
+            return await super().build(
+                transport,
+                strategy=BffStrategyRuntime(
+                    Mock(), Mock(), quality_study=legacy, controlled_study=controlled
+                ),
+                **changes,
+            )
+
+    async def run() -> None:
+        memory = Memory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            assert (
+                await client.post(endpoint, json=body, headers=SAME_ORIGIN)
+            ).status_code == 403
+            assert (
+                await client.post(
+                    endpoint,
+                    json=body,
+                    headers={**headers, "Origin": "https://other.invalid"},
+                )
+            ).status_code == 403
+            for extra in (
+                {"permission": None},
+                {"action": "enter"},
+                {"action": "inventory"},
+                {"action": "advance", "expected": "b" * 64},
+                {"experiment": "followup"},
+                {"ordinal": "0"},
+                {"owner": str(owner)},
+            ):
+                assert (
+                    await client.post(endpoint, json=body | extra, headers=headers)
+                ).status_code == 400
+            controlled.handle.assert_not_called()
+
+            def answer(
+                command: Any,
+                subject: Any,
+                session: Any,
+                verify: Any,
+                cancelled: Any,
+            ) -> dict[str, str]:
+                assert subject == owner and session.int
+                assert command.action == "read" and not cancelled()
+                verify()
+                return {"status": "complete"}
+
+            controlled.handle.side_effect = answer
+            response = await client.post(endpoint, json=body, headers=headers)
+            assert response.status_code == 200
+            secure(response)
+            assert response.json()["data"] == {"status": "complete"}
+            controlled.handle.assert_called_once()
+            for error, code in ((PermissionError, 403), (TimeoutError, 503)):
+                controlled.handle.side_effect = error("sensitive-sentinel")
+                response = await client.post(endpoint, json=body, headers=headers)
+                assert response.status_code == code
+                assert "sensitive-sentinel" not in response.text
+                secure(response)
+            assert (
+                await client.post(endpoint, json={"ordinal": "1"}, headers=headers)
+            ).status_code == 403
+            legacy.run.assert_not_called()
+
+    asyncio.run(run())
+
+
 def test_study_requires_account_csrf_and_fixed_command(
     key: rsa.RSAPrivateKey, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -351,6 +437,14 @@ def test_study_requires_account_csrf_and_fixed_command(
         async with report_client(memory, provider) as client:
             owner, csrf = await signed_in(client, provider)
             headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            disabled = {
+                "experiment": "controlled-pair-v1",
+                "registration": "a" * 64,
+                "action": "read",
+            }
+            assert (
+                await client.post(endpoint, json=disabled, headers=headers)
+            ).status_code == 403
             body = {"ordinal": "1"}
             assert (
                 await client.post(endpoint, json=body, headers=headers)

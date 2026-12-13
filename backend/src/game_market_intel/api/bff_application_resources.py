@@ -1032,6 +1032,37 @@ class BffApplicationResources:
                     )
                     if price_refresh is not None:
                         owned.own(price_refresh.aclose)
+                controlled_study = None
+                if (
+                    config.study_deployment is not None
+                    and trial_config is not None
+                    and trial_config.version == "private-research-v2"
+                    and config.product_queue_enabled
+                    and self._product_queue_schema
+                    and config.joint_key_source is not None
+                    and self._factories.model_client is _create_model_client
+                    and not self._factories.joint_synthetic
+                    and self._factories.joint_transport is None
+                ):
+                    from game_market_intel.api.bff_study_host import host_if_adopted
+                    from game_market_intel.services.experiment_permissions import (
+                        REQUIRED,
+                    )
+
+                    study_keys = config.joint_key_source
+                    controlled_study = host_if_adopted(
+                        config.study_deployment,
+                        profiles=profiles,
+                        trial=trial_config.trial_id,
+                        factory=strategy_uow,
+                        clock=self._factories.utc_clock,
+                        resources=JointCollectorResources(
+                            tuple(k for k in REQUIRED if study_keys.configured(k)),
+                            igdb_credentials=study_keys.igdb,
+                            itad_key=study_keys.itad,
+                        ),
+                        client=strategy_client,
+                    )
                 strategy = BffStrategyRuntime(
                     strategy_service,
                     strategy_client,
@@ -1083,6 +1114,7 @@ class BffApplicationResources:
                     verified_reading="verified_reading" in capabilities,
                     reading_recovery="reading_recovery" in capabilities,
                     coverage_editions="coverage_editions" in capabilities,
+                    controlled_study=controlled_study,
                 )
             products = None
             if self._daily_product_schema:

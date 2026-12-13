@@ -13,6 +13,7 @@ from typing import Any, cast
 
 from pydantic import SecretStr
 
+from game_market_intel.api import bff_study_config
 from game_market_intel.api.bff_administration_config import (
     ADMINISTRATION_KEYS,
     AdministrationConfiguration,
@@ -102,6 +103,7 @@ INPUT_LIMITS = {
 }
 BFF_CONFIGURATION_KEYS = (
     *INPUT_LIMITS,
+    *bff_study_config.FIELDS,
     "GMI_BFF_RESEARCH_MODE",
     *RETIRED_RESEARCH_KEYS,
     "GMI_BFF_ITAD_API_KEY",
@@ -363,6 +365,7 @@ class BffApplicationConfiguration:
     product_queue_enabled: bool = False
     pdf_render_seconds: int = 12
     official_web_log_account_sha256: str | None = None
+    study_deployment: bff_study_config.Deployment | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -582,6 +585,14 @@ def load_bff_application_configuration(
             product_queue_enabled=queue_enabled,
             pdf_render_seconds=pdf_render_seconds,
             official_web_log_account_sha256=log_account,
+            study_deployment=(
+                bff_study_config.Deployment.load(source)
+                if controlled is not None
+                and controlled.mode == "joint_trial"
+                and queue_enabled
+                and not public_signup
+                else None
+            ),
             saved_visual=visual,
             visual_keys=JointKeySource(source) if visual is not None else None,
             joint_key_source=(

@@ -145,22 +145,28 @@ class Supervisor:
         verify_inventories(state, self.witness)
         return snapshot, state
 
-    async def step(self) -> Status:
+    async def step(
+        self, *, verify: Callable[[Snapshot, State], None] | None = None
+    ) -> Status:
         """Stop on ambiguity. The host must inspect a new snapshot after any failure."""
         if self._busy or self._stopped:
             raise ValueError("Worker is occupied or stopped.")
         self._busy = True
         self._stopped = True
         try:
-            outcome = await self._advance()
+            outcome = await self._advance(verify)
             self._stopped = outcome not in {"recorded", "answered", "pending", "wait"}
             return outcome
         finally:
             self._busy = False
 
-    async def _advance(self) -> Status:
+    async def _advance(
+        self, verify: Callable[[Snapshot, State], None] | None
+    ) -> Status:
         execute = self.executor.run
         snap, state = await execute(self.read)
+        if verify is not None:
+            verify(snap, state)
         step = state.next_step
         if isinstance(step, Reviewed):
             return "complete"

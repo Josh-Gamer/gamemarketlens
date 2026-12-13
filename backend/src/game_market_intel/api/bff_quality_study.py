@@ -37,6 +37,7 @@ from game_market_intel.research_reports.quality_pair import (
     valley_passage_repair,
 )
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
+from game_market_intel.services.experiment_control import Command as ControlledCommand
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
 
@@ -93,7 +94,7 @@ def _wording(ordinal: int, text: str) -> dict[str, str]:
 
 async def _study_command(
     request: Request, length: int | None
-) -> ReadingCommand | StudyCommand:
+) -> ReadingCommand | StudyCommand | ControlledCommand:
     body = await common.bounded_body(
         request,
         length,
@@ -109,12 +110,20 @@ async def _study_command(
                 "edition_sha256",
                 "redelivery",
                 "wording",
+                "action",
+                "registration",
+                "lane",
+                "permission",
+                "ticket",
+                "expected",
             }
         ),
         true_field="redelivery",
         longer_field="wording",
     )
     try:
+        if body.get("experiment") == "controlled-pair-v1":
+            return ControlledCommand.model_validate(body)
         command: ReadingCommand | StudyCommand
         if "view" in body:
             command = ReadingCommand.model_validate(body)
@@ -222,7 +231,13 @@ async def quality_study_request(
     *,
     valley_quotes: bool = False,
 ) -> Response:
-    command: ReadingCommand | StudyCommand | QuoteCommand | ReturnedQuoteCommand
+    command: (
+        ReadingCommand
+        | StudyCommand
+        | QuoteCommand
+        | ReturnedQuoteCommand
+        | ControlledCommand
+    )
     if valley_quotes:
         from game_market_intel.api.bff_research_http_common import (
             read_body,
@@ -272,11 +287,7 @@ async def quality_study_request(
             if isinstance(context, Response):
                 return context
             strategy = runtime.strategy
-            if (
-                strategy is None
-                or hashlib.sha256(str(context.user_id).encode()).hexdigest()
-                != OWNER_SHA256
-            ):
+            if strategy is None:
                 return safe_report_error(403, "forbidden")
 
             def authorize() -> None:
@@ -293,6 +304,34 @@ async def quality_study_request(
                 ):
                     raise SessionAuthorizationRequired()
 
+            if isinstance(command, ControlledCommand):
+                host = strategy.controlled_study
+                if host is None:
+                    return safe_report_error(403, "forbidden")
+                try:
+                    progress = host.handle(
+                        command,
+                        context.user_id,
+                        context.session_id,
+                        authorize,
+                        cancelled.is_set,
+                    )
+                except PermissionError:
+                    return safe_report_error(403, "forbidden")
+                except (SessionAuthorizationRequired, ReportAuthorizationResponse):
+                    raise
+                except Exception:
+                    return safe_report_error(503, "service_unavailable")
+                return JSONResponse(
+                    {"data": progress, "errors": [], "warnings": []},
+                    headers=dict(common.SECURITY_HEADERS),
+                )
+
+            if (
+                hashlib.sha256(str(context.user_id).encode()).hexdigest()
+                != OWNER_SHA256
+            ):
+                return safe_report_error(403, "forbidden")
             if isinstance(command, ReadingCommand) and command.ordinal is not None:
                 from game_market_intel.api import bff_scoped_reading
 
@@ -546,7 +585,7 @@ async def quality_study_request(
         except Exception as error:
             return strategy_failure(error)
 
-    if (
+    if isinstance(command, ControlledCommand) or (
         isinstance(command, ReadingCommand)
         and delivery_id is None
         and not (command.ordinal is not None and command.view == "pdf")

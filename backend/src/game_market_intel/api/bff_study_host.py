@@ -1,0 +1,123 @@
+"""Protected study adapter. The ordinary product never calls this service."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import datetime
+from uuid import UUID
+
+from openai import OpenAI
+
+from game_market_intel.api.bff_study_config import Deployment
+from game_market_intel.research_reports.controlled_research import (
+    calibrated_cost_policy,
+)
+from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.services.experiment_bridge import Factory
+from game_market_intel.services.experiment_control import Command, Control, View
+from game_market_intel.services.experiment_deployment import Identity, Runtime
+from game_market_intel.services.experiment_permissions import REQUIRED
+from game_market_intel.services.experiment_transmission import Responses
+from game_market_intel.services.joint_game_evidence import JointCollectorResources
+
+PROFILE = "gml-security-v126-controlled-pairs"
+
+
+@dataclass(frozen=True, repr=False)
+class Host:
+    config: Deployment
+    trial: UUID
+    factory: Factory
+    clock: Callable[[], datetime]
+    resources: JointCollectorResources
+    client: Callable[[], OpenAIClient]
+    control: Control = field(default_factory=Control, init=False)
+
+    @contextmanager
+    def _open(self) -> Iterator[Responses]:
+        client = self.client()
+        try:
+            if not isinstance(client, OpenAI) or client.max_retries != 0:
+                raise PermissionError("Unapproved model transport.")
+            yield Responses(client)
+        finally:
+            close = getattr(client, "close", None)
+            if not callable(close):
+                raise RuntimeError("Cannot close model transport.")
+            close()
+
+    def handle(
+        self,
+        command: Command,
+        owner: UUID,
+        session: UUID,
+        authorize: Callable[[], None],
+        cancelled: Callable[[], bool],
+    ) -> dict[str, object]:
+        config = self.config
+        if (
+            not owner.int
+            or not session.int
+            or not self.trial.int
+            or cancelled()
+            or self.resources.synthetic
+            or self.resources.transport_factory is not None
+        ):
+            raise PermissionError("No protected study.")
+
+        def identity() -> Identity:
+            authorize()
+            return Identity(owner, session, self.trial, config.release)
+
+        runtime = Runtime(
+            identity,
+            lambda: None if cancelled() else config.pin,
+            None,
+            self.factory,
+            calibrated_cost_policy(),
+            self.clock,
+            False,
+        )
+        study = runtime.bind(config.manifest, config.registration)
+        result = self.control.execute(
+            study, command, resources=self.resources, client=self._open
+        )
+        authorize()
+        if cancelled():
+            raise PermissionError("Request disconnected.")
+        if isinstance(result, View):
+            return dict(
+                status=result.phase,
+                lane=result.lane,
+                ticket=str(result.ticket) if result.ticket else None,
+                cursor=result.cursor,
+                head=result.head,
+                contacts=result.contacts,
+            )
+        return {"status": result}
+
+
+def host_if_adopted(
+    config: Deployment | None,
+    *,
+    profiles: set[str],
+    trial: UUID,
+    factory: Factory,
+    clock: Callable[[], datetime],
+    resources: JointCollectorResources,
+    client: Callable[[], OpenAIClient],
+) -> Host | None:
+    if (
+        profiles != {PROFILE}
+        or config is None
+        or not trial.int
+        or resources.synthetic
+        or resources.transport_factory is not None
+        or resources.configured_streams != REQUIRED
+        or resources.igdb_credentials is None
+        or resources.itad_key is None
+    ):
+        return None
+    return Host(config, trial, factory, clock, resources, client)

@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from uuid import UUID
 
+from game_market_intel.api.bff_study_host import Host
 from game_market_intel.api.request_diagnostics import diagnostic_provider_response
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
@@ -71,6 +72,7 @@ class BffStrategyRuntime:
     verified_reading: bool = False
     reading_recovery: bool = False
     coverage_editions: bool = False
+    controlled_study: Host | None = None
 
     def execute(
         self,
