@@ -8194,6 +8194,38 @@ Its separate prior-day fixture exercises the cost predicate, without a
 clock change. It does not establish a live midnight transition or a full
 new-sample comparison.
 
+### Restricted execution journal
+
+The [lease and journal](../../backend/src/game_market_intel/storage/postgresql/evaluation_journal.py)
+record each worker generation, the ticket binding and an ordered chain of
+private documents. Use a new worker identity on takeover. Only the current
+holder may checkpoint or start work against the current head. Keep permits,
+documents, reviewer nonces and provider identifiers inside restricted custody.
+
+The [internal commands](../../backend/src/game_market_intel/storage/postgresql/evaluation_actions.py)
+pair a request with its reservation and record the actual dispatching
+worker in a separate transaction. Read back the commit before sending.
+A dispatch marker records liability even if transport fails. Never resend
+from that marker. Verify the existing response against its binding before
+settling. A late settlement cannot reopen a stopped ticket. Release only a
+demonstrably unsent, stopped or expired reservation.
+
+Use the [independent reader](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_journal.py)
+with the authorized ticket, ordered entries, account statement and expected
+head from one consistent snapshot. Reconcile the whole batch separately.
+A verified prefix does not grant permission or establish the quality of
+a reply, semantic validity of a checkpoint or eligibility to skip a call.
+
+Run the [journal tests](../../backend/tests/unit/test_experiment_journal.py).
+Follow the isolated ledger procedure with the [lease probe](../../backend/tools/verification/experiment_journal_probe.py)
+as `tools.verification.experiment_journal_probe`. Supply that synthetic
+transcript on stdin to [the audit](../../backend/tools/verification/experiment_journal_audit.py)
+as `tools.verification.experiment_journal_audit`. It checks three synthetic
+requests, expiry, takeover, an uncertain dispatch, revocation and late
+settlement. The fixture uses the registration probe's substitutes, fixed
+test documents and simulated source observations. These definitions remain
+internal. No migration, public grant or live execution follows from the probe.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

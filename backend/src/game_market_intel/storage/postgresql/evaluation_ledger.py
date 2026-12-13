@@ -12,11 +12,10 @@ from game_market_intel.research_reports.quality_pair.experiment_batch import (
     output_caps,
 )
 from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
-
-from . import evaluation_budget
-from .evaluation_source_journal import _protect
-from .quality_study_commands import CLAIM_SQL
-from .quality_study_schema import CONSUME_HOLD
+from game_market_intel.storage.postgresql import evaluation_budget
+from game_market_intel.storage.postgresql.evaluation_source_journal import _protect
+from game_market_intel.storage.postgresql.quality_study_commands import CLAIM_SQL
+from game_market_intel.storage.postgresql.quality_study_schema import CONSUME_HOLD
 
 
 def _study(start: str, end: str) -> str:

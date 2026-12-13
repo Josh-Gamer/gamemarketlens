@@ -12,9 +12,8 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_batch import quote_key
 from game_market_intel.research_reports.quality_pair.experiment_freeze import pricing
 from game_market_intel.research_reports.quality_pair.experiment_protocol import MAXIMUM
-
-from .cost_input_schema import OPERATOR_GUARD
-from .evaluation_source_journal import _protect
+from game_market_intel.storage.postgresql.cost_input_schema import OPERATOR_GUARD
+from game_market_intel.storage.postgresql.evaluation_source_journal import _protect
 
 CONTROL = (
     "evaluation_control(uuid,uuid,uuid,uuid,text,text,text,integer,timestamptz,text)"

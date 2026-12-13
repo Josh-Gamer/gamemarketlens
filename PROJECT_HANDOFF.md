@@ -44,15 +44,15 @@ product integration and a change of default as separate decisions.
   [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
   [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations),
   [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds),
-  [ledger](docs/project/evidence-grounded-strategic-research.md#comparing-the-three-balances)
-  and [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation)
-  have offline or isolated evidence. Neither live sample has been acquired.
+  [ledger](docs/project/evidence-grounded-strategic-research.md#comparing-the-three-balances),
+  [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation)
+  and [journal](docs/project/evidence-grounded-strategic-research.md#restricted-execution-journal) have offline or isolated checks. Both samples remain unused.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Integrate custody and execution with the internal gates.
-  Test retention, revocation, review isolation, recovery and closed deployment.
+- **Next action.** Wire semantic replay and provider dispatch to the journal.
+  Verify current authority, review isolation, recovery and closed deployment.
   Recheck rights, targets, quotas and daily protection. Keep unknown fees held.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
