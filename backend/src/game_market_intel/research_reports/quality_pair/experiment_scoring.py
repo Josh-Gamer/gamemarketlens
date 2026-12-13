@@ -1,0 +1,332 @@
+"""Blind paired scoring. This reducer cannot authorize expansion or adoption."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from fractions import Fraction
+from secrets import randbits
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
+
+from game_market_intel.publication.study_reading import StudyReading
+
+from ..model_recovery import canonical_sha256 as digest
+from ..report_language import ReportLanguage
+from ..strategy_contract import Hash, Key
+from .claim_graph import Frozen
+from .content import Row
+from .editions import LOCALE
+from .experiment_freeze import Dimension, Freeze, Triple, batch_risk
+
+type Stage = Literal["raw", "automatic", "first_visible", "repair"]
+type Side = Literal["left", "right"]
+type Error = Literal[
+    "reversal",
+    "number_or_limit",
+    "lost_feedback",
+    "contradiction",
+    "fabrication",
+    "missed_counterevidence",
+    "unsupported_commercial",
+    "material_miscitation",
+]
+
+
+class Presentation(Frozen):
+    freeze: Hash
+    language: ReportLanguage
+    stage: Stage
+    # Digests of the blinded packages. The package producer keeps the key private.
+    left: Hash
+    right: Hash
+    reviewer: Hash
+
+    @property
+    def key(self) -> str:
+        return digest(self.model_dump(mode="json"))
+
+
+@dataclass(frozen=True, repr=False)
+class Assignment:
+    display: Presentation
+    candidate: Side
+
+    @property
+    def editions(self) -> tuple[Hash, Hash]:
+        d = self.display
+        return (d.left, d.right) if self.candidate == "left" else (d.right, d.left)
+
+
+def blinded_reading(reader: StudyReading, *, expected: Hash) -> Row:
+    """Only after authorized retrieval. Keep the edition binding outside the packet."""
+    data = reader.model_dump(mode="json")
+    if digest(data) != expected:
+        raise ValueError("Different reading.")
+    return {k: data[k] for k in ("game_title", "language", "sections", "evidence")}
+
+
+def blind(
+    plan: Freeze,
+    language: ReportLanguage,
+    stage: Stage,
+    reviewer: Hash,
+    *,
+    control: Hash,
+    candidate: Hash,
+) -> Assignment:
+    left = bool(randbits(1))
+    display = Presentation(
+        freeze=plan.key,
+        language=language,
+        stage=stage,
+        reviewer=reviewer,
+        left=candidate if left else control,
+        right=control if left else candidate,
+    )
+    return Assignment(display, "left" if left else "right")
+
+
+class Mark(Frozen):
+    unit: Key
+    points: int = Field(ge=0, le=2)
+    retained: bool
+    errors: tuple[Error, ...]
+    # Private pointers to placements, omissions, rationale and evidence checks.
+    rationale: Hash
+
+    @model_validator(mode="after")
+    def shape(self) -> Self:
+        if (self.errors and self.points != 0) or (self.retained and self.points == 0):
+            raise ValueError("A major error cannot earn credit.")
+        return self
+
+
+class Marks(Frozen):
+    outcome: Literal["delivered", "partial", "failed", "missing", "not_applicable"]
+    items: tuple[Mark, ...]
+
+    def scores(self, plan: Freeze, stage: Stage) -> Summary:
+        if self.outcome == "not_applicable":
+            if self.items or stage == "first_visible":
+                raise ValueError("First delivery is always in the denominator.")
+            return Summary(0, 0, 0, 0, (), (), self.outcome)
+        units = plan.inventory
+        failed = self.outcome in ("failed", "missing")
+        if failed:
+            if self.items:
+                raise ValueError("No credit without delivery.")
+        elif tuple(i.unit for i in self.items) != tuple(u.key for u in units):
+            raise ValueError("Changed scoring denominator.")
+        dimensions = []
+        retained = 0
+        names: tuple[Dimension, ...] = (
+            "fact",
+            "feedback",
+            "judgment",
+            "recommendation",
+            "language",
+            "delivery",
+        )
+        for name in names:
+            points = sum(
+                i.points
+                for i, u in zip(self.items, units, strict=not failed)
+                if u.dimension == name
+            )
+            dimensions.append(
+                (name, points, 2 * sum(u.dimension == name for u in units))
+            )
+        for item, unit in zip(self.items, units, strict=not failed):
+            if unit.important and item.retained:
+                retained += 1
+        return Summary(
+            sum(i.points for i in self.items),
+            2 * len(units),
+            retained,
+            sum(u.important for u in units),
+            tuple(dimensions),
+            tuple(e for i in self.items for e in i.errors),
+            self.outcome,
+        )
+
+
+@dataclass(frozen=True)
+class Summary:
+    points: int
+    denominator: int
+    retained: int
+    important: int
+    dimensions: tuple[tuple[str, int, int], ...]
+    errors: tuple[Error, ...]
+    outcome: str
+
+    @property
+    def score(self) -> Fraction | None:
+        return Fraction(self.points, self.denominator) if self.denominator else None
+
+
+class Ballot(Frozen):
+    presentation: Hash
+    kind: Literal["human", "model", "automatic"]
+    independence: Hash
+    left: Marks
+    right: Marks
+    preference: Literal["left", "right", "tie"]
+
+    @property
+    def key(self) -> str:
+        return digest(self.model_dump(mode="json"))
+
+
+@dataclass(frozen=True)
+class Audit:
+    assignment: Assignment
+    ballot: Ballot
+
+    def read(self, plan: Freeze) -> tuple[Summary, Summary, bool]:
+        p = self.assignment.display
+        if p.freeze != plan.key or self.ballot.presentation != p.key:
+            raise ValueError("Foreign vote.")
+        left = self.ballot.left.scores(plan, p.stage)
+        right = self.ballot.right.scores(plan, p.stage)
+        if self.assignment.candidate == "left":
+            return right, left, self.ballot.preference == "right"
+        return left, right, self.ballot.preference == "left"
+
+    def outcome(self) -> str:
+        # Different rationale references alone do not change the grade.
+        left, right = self.ballot.left, self.ballot.right
+        if self.assignment.candidate == "left":
+            left, right = right, left
+        return digest(
+            [
+                [m.outcome, [(i.unit, i.points, i.retained, i.errors) for i in m.items]]
+                for m in (left, right)
+            ]
+        )
+
+
+@dataclass(frozen=True)
+class Ruling:
+    votes: tuple[Hash, Hash]
+    adjudicator: Audit
+    reason: Hash
+
+
+@dataclass(frozen=True)
+class Pair:
+    first: Audit
+    second: Audit
+    ruling: Ruling | None = None
+
+    def read(self, plan: Freeze) -> tuple[Summary, Summary, bool]:
+        a = self.first.assignment.display
+        seen = set()
+        independent = set()
+
+        def check(vote: Audit) -> tuple[Summary, Summary, bool]:
+            p = vote.assignment.display
+            if (
+                p.reviewer in seen
+                or vote.ballot.independence in independent
+                or p.language != a.language
+                or p.stage != a.stage
+                or vote.assignment.editions != self.first.assignment.editions
+                or vote.ballot.kind == "automatic"
+            ):
+                raise ValueError("Incomparable, automated or repeated blind vote.")
+            seen.add(p.reviewer)
+            independent.add(vote.ballot.independence)
+            return vote.read(plan)
+
+        left, right, reverse = check(self.first)
+        _, _, other = check(self.second)
+        disagree = (
+            self.first.outcome() != self.second.outcome()
+            or reverse != other
+            or (self.first.ballot.preference == "tie")
+            != (self.second.ballot.preference == "tie")
+        )
+        if disagree or self.ruling:
+            if not self.ruling or self.ruling.votes != (
+                self.first.ballot.key,
+                self.second.ballot.key,
+            ):
+                raise ValueError("Missing independent adjudication.")
+            if not disagree:
+                raise ValueError("Cannot replace agreeing votes.")
+            left, right, against = check(self.ruling.adjudicator)
+            reverse = reverse or against
+        return left, right, reverse or other
+
+
+class Checks(Frozen):
+    freeze: Hash
+    control_first: Triple
+    candidate_first: Triple
+    ledger_audit: Hash
+    custody_audit: Hash
+    recovery_audit: Hash
+    security_audit: Hash
+    reading_audit: Hash
+    all_clear: bool
+    expected_citations: int = Field(gt=0)
+    verified_citations: int = Field(ge=0)
+    elapsed_ms: int = Field(gt=0)
+    actual_nano: int = Field(ge=0)
+    outstanding_nano: int = Field(ge=0)
+
+
+@dataclass(frozen=True)
+class Comparison:
+    plan: Freeze
+    pairs: tuple[Pair, Pair, Pair]
+    checks: Checks
+
+    def improved(self) -> bool:
+        guard = self.checks
+        if (
+            not guard.all_clear
+            or guard.freeze != self.plan.key
+            or guard.expected_citations != guard.verified_citations
+            or guard.elapsed_ms > 1000 * self.plan.rules.max_seconds
+            or guard.outstanding_nano
+            or guard.actual_nano > self.plan.rules.max_per_sample
+        ):
+            return False
+        better = False
+        for lang, pair, control, candidate in zip(
+            LOCALE, self.pairs, guard.control_first, guard.candidate_first, strict=True
+        ):
+            if pair.first.assignment.editions != (candidate, control):
+                raise ValueError("Votes do not match the verified first editions.")
+            p = pair.first.assignment.display
+            if p.language != lang or p.stage != "first_visible":
+                raise ValueError("Need the three original first deliveries.")
+            old, new, reverse = pair.read(self.plan)
+            if (
+                reverse
+                or old.errors
+                or new.errors
+                or old.outcome != "delivered"
+                or new.outcome != "delivered"
+                or new.points < old.points
+                or new.retained < old.retained
+                or not new.important
+            ):
+                return False
+            better |= new.points > old.points
+        return better
+
+
+def request_expansion(
+    results: tuple[Comparison, ...], *, frozen: tuple[Hash, ...], budget: int
+) -> bool:
+    """Evidence for a separate user decision. No adoption flag exists here."""
+    if len(results) < 2 or tuple(r.plan.key for r in results) != frozen:
+        return False
+    batch_risk(
+        tuple(r.plan for r in results), approved_nano=budget, prior_unresolved_nano=0
+    )
+    return all(r.improved() for r in results)

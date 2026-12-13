@@ -1,7 +1,12 @@
 """Unknown-at-registration results, isolated server custody and independent billing."""
 
+import json
+from datetime import UTC, datetime
 from time import sleep
 
+from game_market_intel.research_reports.controlled_research import (
+    calibrated_cost_policy,
+)
 from game_market_intel.research_reports.quality_pair.experiment_execution import (
     advance_execution,
 )
@@ -10,8 +15,11 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Observation,
     Stream,
 )
+from game_market_intel.services.experiment_responses import dispatched
 from game_market_intel.storage.postgresql import experiment_registration as registry
-from tests.unit.test_experiment_stream import independent, offers, respond
+from tests.unit.test_experiment_assessment import freeze
+from tests.unit.test_experiment_responses import response
+from tests.unit.test_experiment_stream import independent, offers
 from tools.verification.automatic_plan_pg import transaction
 from tools.verification.experiment_cases import (
     balances,
@@ -32,10 +40,13 @@ class Active(Lab):
         inputs = Inputs.restore(data["material"].encode(), data["sha256"], run.spec)
         replies = tuple(Observation.model_validate(x) for x in data["replies"])
         self.stream = Stream.resume(inputs, replies, run)
+        self.lease = claim.lease
+        self.plan.verify(inputs, self.custody, expected=self.pin, at=datetime.now(UTC))
         return claim
 
     def prepare(self, claim, request):
         run = claim.snapshot.run
+        self.plan.check_grant(self.custody, run.grant, datetime.now(UTC))
         msg = self.body(claim) | dict(
             head=run.head, input=request.pin if request else None
         )
@@ -43,8 +54,25 @@ class Active(Lab):
 
     def invoke(self, op, request):
         assert op.operation_id not in self.calls
-        assert self.read().run.history[-1].state == "unknown"
-        return respond(self.stream, request, self.mode)
+        run = self.read().run
+        assert run.history[-1].state == "unknown"
+        invocation = dispatched(
+            self.stream, run, self.lease, datetime.now(UTC), calibrated_cost_policy()
+        )
+        assert invocation.op == op and invocation.task.request == request
+        raw = response(self.stream, invocation, self.mode)
+        receipt = invocation.observe(raw)
+        assert receipt.state == ("invalid" if self.mode == "invalid" else "answered")
+        assert receipt.body is not None
+        self.receipt = receipt
+        return receipt.body
+
+    def invoice(self, op, step):
+        bill = super().invoice(op, step)
+        assert self.receipt.remote.binding.operation_id == op.operation_id
+        assert self.receipt.actual == self.calls[op.operation_id][0]
+        assert bill == json.loads(self.receipt.bill_json)
+        return bill
 
     def bind(self, claim, op, record, result):
         invoice = self.invoice(op, result)
@@ -84,11 +112,15 @@ def cases(task, admin, migration, runtime, proofs):
     before = old_state(admin)
 
     def enroll(inputs):
+        plan, custody = freeze(inputs, proof.owner, datetime.now(UTC))
+        pin = plan.key
         with migration.begin() as c:
             wire = inventory(c, task, proof.owner, inputs)
         with transaction(runtime, proof) as s:
             record = registry.register(s, proof.owner, wire)
         option = propose(record)
+        assert record.declaration == plan.declaration
+        plan.check_grant(custody, option.grant, datetime.now(UTC))
 
         def issue():
             with runtime.operator_engine.begin() as c:
@@ -111,6 +143,7 @@ def cases(task, admin, migration, runtime, proofs):
                 set(row[1]) == {"material_sha256"} and row[2] == [] and row[3] is None
             )
         trial = Active(runtime, proof, grant)
+        trial.plan, trial.custody, trial.pin = plan, custody, pin
         trial.enter()
         return trial
 
@@ -172,6 +205,8 @@ def cases(task, admin, migration, runtime, proofs):
                 def takeover():
                     worker = Active(runtime, proof, original.grant)
                     worker.calls = original.calls
+                    worker.plan = original.plan
+                    worker.custody, worker.pin = original.custody, original.pin
                     worker.mode = mode
                     worker.interrupt = False
                     return worker, worker.resume()

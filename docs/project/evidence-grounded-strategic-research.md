@@ -7915,6 +7915,51 @@ acceptance plan. The test installer must never run against a hosted database.
 Use the existing recovery, migration and independent readback gates for any
 necessary catalog change.
 
+### Closed candidate and predeclared comparison
+
+The restricted Python worker has a structured Responses adapter for its
+candidate operations. It has no network client, production route or grant
+issuer. The request uses the current typed packet, sources, field inventory
+and authorized revision scope. The versioned prompt and schema cover
+shared assessment, edits, rechecks, language work and adjudication. Review
+receipts bind each source excerpt and field to the saved wording. Model
+prose cannot replace server-owned offers. A terminal bad answer with known
+usage is chargeable. An unbound response or missing usage keeps the risk
+open. Queued observations need lookup by the original response identity.
+
+The isolated execution check in
+`tools.verification.experiment_pg.verify(task, execution=True)` now runs the
+wire adapter, compares its usage with independent simulated invoices, and
+checks the frozen sample on registration and resume. In a disposable local
+PostgreSQL 18.7 database the seven scenarios produced four sealed results,
+one invalid answer, one revocation before dispatch and one unresolved
+dispatch. The 36 settled calls cost 7,695,600 simulated USD nanos together.
+A further 236,644,000 remained held. Takeover after a lost acknowledgement
+preserved the observed answer. The two SC125 fingerprints and the absence
+of dynamic commands were checked before the isolated extension. The test
+supplies synthetic custody and a separate pin in memory. Hosted persistence
+of that pin, supplier receipts and permission decisions remains unverified.
+
+For an archived control, `experiment_freeze` compares the exact original,
+three common receipts, control editions, source uses, expiry, versioned
+rules and independent inventory against trusted custody. The inputs to this
+check must come from restricted records. A digest alone cannot establish
+ownership, unseen status or reviewer independence. Use the same inventory
+in each language. Keep evidence exclusions and the source report's partial
+status separate from the delivery outcome of a comparison. An archived
+translation without matched upstream receipts cannot establish a control.
+Do not regenerate it.
+
+`experiment_scoring` removes arm metadata from the authorized reading,
+randomizes sides, retains distinct stage and language identities and checks
+two independent ballots. Preserve the private side key and all original
+votes. A disagreement requires a separate adjudicator. A reverse preference
+still counts after adjudication. Missing delivery scores zero on the fixed
+denominator. An inapplicable intermediate stage earns no score. Only the
+verified first editions can support a request to expand. The unit tests
+exercise synthetic ballots only. No held-out sample, paid review or
+production adoption is established by these checks.
+
 ### Evaluation rules for the next decision
 
 Pin the deployed five-stage implementation and the restricted six-stage
