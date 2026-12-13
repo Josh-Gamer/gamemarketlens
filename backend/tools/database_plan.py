@@ -1,4 +1,4 @@
-"""Typed authority for a trusted, digest-pinned Goal 2 preflight.
+"""Typed authority for trusted, digest-pinned database preflights.
 
 The digest pins reviewed bytes. It is not a signature or a source of authority.
 Only the operator's trusted foreground launcher supplies the initial pin.
@@ -95,7 +95,11 @@ class Scope:
         now = datetime.now(UTC)
         proofs = (self.mapping_receipt, self.safety_receipt, self.fee_receipt)
         if (
-            self.goal != "GameMarketLens/Goal-2"
+            not (
+                self.goal == "GameMarketLens/Goal-2"
+                or self.goal == "GameMarketLens/Goal-3"
+                and purpose is Purpose.READ
+            )
             or self.environment not in ("neon-production", "isolated")
             or self.target_hash != digest(vars(target))
             or not isinstance(role, Role)
@@ -206,6 +210,7 @@ class Authority:
         """Reserve once per target and revision across plans and process restarts."""
         if (
             self._revoked
+            or self.scope.goal != "GameMarketLens/Goal-2"
             or self.scope.purpose is not Purpose.MIGRATE
             or not self._journal
             or self._pid != os.getpid()

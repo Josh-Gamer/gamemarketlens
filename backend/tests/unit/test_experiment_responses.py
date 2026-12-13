@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import pytest
@@ -28,8 +29,13 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Stream,
 )
 from game_market_intel.services.experiment_responses import Invocation, dispatched
-from tests.unit.test_experiment_protocol import NOW, start
-from tests.unit.test_experiment_stream import independent, offers, respond
+
+if TYPE_CHECKING:
+    from test_experiment_protocol import NOW, start
+    from test_experiment_stream import independent, offers, respond
+else:
+    from tests.unit.test_experiment_protocol import NOW, start
+    from tests.unit.test_experiment_stream import independent, offers, respond
 
 
 def simulated(stream: Stream, task: Candidate, mode: str) -> Row:

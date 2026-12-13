@@ -43,7 +43,8 @@ untrusted plan with a self-provided checksum.
 
 1. The [plan reader](../../../backend/tools/database_plan.py) accepts the
    exact shape in [the synthetic manifest](../../../backend/tests/unit/test_database_plan.py).
-   Use `GameMarketLens/Goal-2`, `neon-production`, `independent-readback`,
+   Use the exact authorized goal (`GameMarketLens/Goal-2` or
+   `GameMarketLens/Goal-3`), `neon-production`, `independent-readback`,
    the pinned revision and contract, the allowed role list, UTC start and
    end, zero mutations and provider calls, and distinct SHA-256 references
    to mapping, safety and fee evidence. The target has project and branch
@@ -72,8 +73,11 @@ untrusted plan with a self-provided checksum.
    `<sha256>.json`. Supply only its independently verified lowercase digest in
    **后续只读计划 SHA-256** and use **载入已核计划**. The in-process equivalent is
    `Session.adopt(pin)`. The new plan must start later and preserve the exact
-   target, environment, role list, purpose, revision and contract. In-flight,
-   revoked, closed and previously consumed plans cannot be used for this switch.
+   goal, target, environment, role list, purpose, revision and contract.
+   Goal 3 permits only this fixed readback in the current launcher. It
+   cannot invoke the isolated Goal 2 upgrade or inspect study contents.
+   A new goal needs a separately reviewed session. In-flight, revoked,
+   closed and previously consumed plans cannot be used for this switch.
    Switching consumes no login, performs no database operation and retires
    outstanding permits from the prior plan. No directory watcher or external
    command channel is enabled. Keep the original login fields masked.

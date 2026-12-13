@@ -172,8 +172,9 @@ def test_window_outlives_tasks(
     assert tuple(tmp_path.iterdir()) == ()
 
 
+@pytest.mark.parametrize("goal", ["GameMarketLens/Goal-2", "GameMarketLens/Goal-3"])
 def test_supersede_expired_read_plan_without_reentering_roles(
-    connections: list[Database], tmp_path: Path
+    connections: list[Database], tmp_path: Path, goal: str
 ) -> None:
     import hashlib
     import json
@@ -181,7 +182,7 @@ def test_supersede_expired_read_plan_without_reentering_roles(
     def plan(**updates: object) -> str:
         scope = authority().scope
         record = {
-            "goal": scope.goal,
+            "goal": goal,
             "environment": "neon-production",
             "purpose": scope.purpose,
             "target": vars(TARGET),
@@ -205,6 +206,7 @@ def test_supersede_expired_read_plan_without_reentering_roles(
     now = datetime.now(UTC)
     expired = replace(
         authority().scope,
+        goal=goal,
         environment="neon-production",
         valid_from=now - timedelta(hours=2),
         valid_until=now - timedelta(minutes=2),
@@ -219,6 +221,11 @@ def test_supersede_expired_read_plan_without_reentering_roles(
         "../untrusted",
         plan(target=vars(replace(TARGET, branch="br-unrelated"))),
         plan(roles=[A]),
+        plan(
+            goal="GameMarketLens/Goal-2"
+            if goal.endswith("3")
+            else "GameMarketLens/Goal-3"
+        ),
         plan(mutations=1),
         plan(purpose=Purpose.MIGRATE),
         plan(from_utc=expired.valid_from.isoformat()),

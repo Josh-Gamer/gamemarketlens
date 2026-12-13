@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timedelta
 from fractions import Fraction
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 import pytest
@@ -41,8 +42,13 @@ from game_market_intel.research_reports.quality_pair.experiment_scoring import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.research_reports.report_language import ReportLanguage
-from tests.unit.test_experiment_protocol import NOW, start
-from tests.unit.test_experiment_stream import independent, offers
+
+if TYPE_CHECKING:
+    from test_experiment_protocol import NOW, start
+    from test_experiment_stream import independent, offers
+else:
+    from tests.unit.test_experiment_protocol import NOW, start
+    from tests.unit.test_experiment_stream import independent, offers
 
 
 def freeze(inputs: Inputs, owner: UUID, at: datetime) -> tuple[Freeze, Custody]:

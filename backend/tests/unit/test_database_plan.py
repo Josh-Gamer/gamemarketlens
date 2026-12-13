@@ -104,9 +104,22 @@ def manifest() -> dict[str, object]:
     }
 
 
-def test_launch_scope(tmp_path: Path) -> None:
+def test_goal_three_cannot_issue_upgrade_permits(tmp_path: Path) -> None:
+    reviewed = replace(scope(), goal="GameMarketLens/Goal-3")
+    auth = Authority(reviewed, tmp_path / "upgrade.jsonl")
+    with pytest.raises(Denied):
+        auth.claim_upgrade(TARGET, new.REVISION)
+    assert not list(tmp_path.glob("*.upgrade"))
+    for action, role in UPGRADE_ROLES.items():
+        with pytest.raises(Denied):
+            auth.issue(TARGET, role, Purpose.MIGRATE, reviewed.valid_until, action)
+    assert not auth.events
+
+
+@pytest.mark.parametrize("goal", ["GameMarketLens/Goal-2", "GameMarketLens/Goal-3"])
+def test_launch_scope(tmp_path: Path, goal: str) -> None:
     path = tmp_path / "reviewed.json"
-    raw = json.dumps(manifest()).encode()
+    raw = json.dumps({**manifest(), "goal": goal}).encode()
     path.write_bytes(raw)
     pin = hashlib.sha256(raw).hexdigest()
     with pytest.raises(Denied):
