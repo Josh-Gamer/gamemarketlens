@@ -7942,7 +7942,18 @@ of dynamic commands were checked before the isolated extension. The test
 supplies synthetic custody and a separate pin in memory. Hosted persistence
 of that pin, supplier receipts and permission decisions remains unverified.
 
-For an archived control, `experiment_freeze` compares the exact original,
+For archived controls, first verify the original run and lawful access.
+The restricted [archive comparison](../../backend/src/game_market_intel/services/experiment_archive.py)
+takes two independent trusted pins, server-reconstructed packets and seven
+retrieved replies in memory. It checks operation grouping, exact requests,
+whole-response observations, parsed answers and individual settlements
+against the three upstream and four control receipts. Count the upstream
+subtotal once. A missing body or differing observation blocks comparison.
+This offline check does not fetch data, establish rights, identify the
+deployed build, transfer funds or grant admission. Verify those facts
+independently and keep originals outside ordinary reader projections.
+
+For each control, `experiment_freeze` compares the exact original,
 three common receipts, control editions, source uses, expiry, versioned
 rules and independent inventory against trusted custody. The inputs to this
 check must come from restricted records. A digest alone cannot establish
