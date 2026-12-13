@@ -8353,6 +8353,36 @@ ordinary reader rejected synthetic input. The isolated reconstruction
 required explicit opt-in. These checks end before strategic collection.
 They do not establish full comparison, live access or migration readiness.
 
+### Supervised comparison and review
+
+The [comparison collector](../../backend/src/game_market_intel/services/experiment_comparison.py)
+uses the observed discovery order, the existing screening decisions and up
+to five eligible profiles. It requests price history for the target only.
+Restoration checks the selection, exclusions and cutoff. The
+[scoring inventory](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_inventory.py)
+binds the prior evidence, dependencies and questions to the approved study,
+sample and journal position before the arms diverge. Repeated projections
+of one observation share a unit. Separate stores can quote the same amount.
+
+The [supervisor](../../backend/src/game_market_intel/services/experiment_supervisor.py)
+reconstructs one transition at a time. It requires the host to confirm
+custody, authorization and the expected inventory digest. A new lane
+requires a fresh decision. Preserve uncertain dispatch and settlement.
+
+An isolated PostgreSQL run used a development sample, fixture permissions
+and simulated sources and models. Research produced 14 charges and nine
+skips. Reusing its permission failed at the unique study and lane constraint.
+An independent read found no new ticket or job. Separate review admission
+produced six language and round results with 13 ballots including one
+adjudication and five skips. All 27 charges matched the simulator and
+account, site and original day entries. Both queue jobs finished and no
+ticket remained open. Earlier probes had assumed all research slots would
+incur charges and expected a different refusal code. Keep both failures.
+
+This exercise covers neither fresh sample portability nor independent
+human review. Verify actual display, Evidence links and downloaded PDF
+separately. Hosted access, live outcomes and adoption remain unverified.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

@@ -78,6 +78,23 @@ class Acquisition:
     resources: JointCollectorResources
     custody: Custodian
 
+    async def reserve_turn(
+        self, first: int, proof: str, check: Callable[[], None], end: float
+    ) -> Supply:
+        check()
+        self.worker = await self.executor.run(lambda: self.worker.renew(self.head))
+        remaining = (
+            self.worker.lease.until - self.worker.bridge.clock()
+        ).total_seconds()
+        return Supply(
+            self.worker,
+            self.head,
+            proof,
+            first,
+            self.executor,
+            min(end, monotonic() + remaining - 0.5),
+        )
+
     async def turn[T](
         self,
         stream: Stream,
@@ -91,19 +108,7 @@ class Acquisition:
         steam: int | None = None,
         scope: JointScope | None = None,
     ) -> T:
-        check()
-        self.worker = await self.executor.run(lambda: self.worker.renew(self.head))
-        remaining = (
-            self.worker.lease.until - self.worker.bridge.clock()
-        ).total_seconds()
-        gate = Supply(
-            self.worker,
-            self.head,
-            proof,
-            first,
-            self.executor,
-            min(end, monotonic() + remaining - 0.5),
-        )
+        gate = await self.reserve_turn(first, proof, check, end)
         resources = self.resources
 
         def validate() -> None:

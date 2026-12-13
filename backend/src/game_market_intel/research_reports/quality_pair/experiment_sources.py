@@ -15,8 +15,13 @@ from pydantic import Field
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.identity.transport import IdentityStage
+from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
 from game_market_intel.sources.itad_projection import ItadBinding
 
+from ..competition_bundle import (
+    CandidateDecision,
+    automatic_candidate_decision,
+)
 from ..competition_plan import CAPS
 from ..joint_contract import STREAM_SECONDS
 from ..model_recovery import canonical_sha256 as digest
@@ -257,6 +262,25 @@ def check_root(
     intake.check(batch, data, trace, expected=expected_intake, at=at)
 
 
+def comparison_decisions(
+    discovery: RetainedCompetitiveProfile,
+    profiles: tuple[RetainedCompetitiveProfile, ...],
+) -> tuple[CandidateDecision, ...]:
+    candidates = discovery.content.candidates
+    if tuple(p.content.profile.source_game_id for p in profiles) != tuple(
+        row.igdb_id for row in candidates[:5]
+    ):
+        raise ValueError("Different profile order or incomplete discovery.")
+    return tuple(automatic_candidate_decision(discovery, p) for p in profiles) + tuple(
+        CandidateDecision(
+            igdb_id=item.igdb_id,
+            role=None,
+            reason="Outside the first five profiles in provider order.",
+        )
+        for item in candidates[5:]
+    )
+
+
 def check_strategy(
     batch: Batch,
     data: Collection,
@@ -292,6 +316,8 @@ def check_strategy(
         or custody.key != expected_strategy
         or not data.generated <= bundle.collected_at <= custody.at <= at
         or not bundle.discovery
+        or bundle.decisions != comparison_decisions(bundle.discovery, bundle.profiles)
+        or scope.as_of != data.generated
         or len(bundle.histories) != 1
         or scope.recent_days != 30
         or scope.history_days != 365
@@ -305,6 +331,7 @@ def check_strategy(
         or str(binding.igdb_id) != ids.get("igdb")
         or str(binding.steam_app_id) != ids.get("steam_store")
         or binding.itad_id != ids.get("itad")
+        or request.window_end != data.generated
         or request.window_end - request.window_start != timedelta(days=365)
         or not 0 <= request.baseline_lookback_days <= 30
     ):

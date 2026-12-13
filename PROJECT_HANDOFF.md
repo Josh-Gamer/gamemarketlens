@@ -48,10 +48,11 @@ product integration and a change of default as separate decisions.
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Connect the strategic comparison sources and continue the
-  durable study through independent review, reconciliation and closure.
-  Verify the catalog, rights, targets, review isolation, recovery, deployment,
-  daily limits and closure. Keep unknown fees held.
+- **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review)
+  used a development fixture. Bind authorized custody and independent receipts
+  to the hosted worker. Verify the catalog, rights, targets, review isolation,
+  recovery, deployment, daily limits and closure. Keep unknown fees held.
+  Prove reuse on a fresh synthetic declaration after the implementation freezes.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF
