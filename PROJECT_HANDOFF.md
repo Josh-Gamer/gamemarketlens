@@ -51,8 +51,8 @@ product integration and a change of default as separate decisions.
 - **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review),
   [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory) and
   [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
-  used development fixtures. The [application commands](docs/project/evidence-grounded-strategic-research.md#protected-study-commands) remain closed on the adopted schema.
-  Connect the restricted reader. Verify catalog, rights, isolation, recovery, deployment, limits and closure.
+  used development fixtures. The [account controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) cannot enable a study on the adopted schema.
+  Connect restricted reading and verify catalog, rights, isolation, recovery, deployment, limits and closure.
   Keep unknown fees held. Prove reuse on a new synthetic declaration after the implementation freezes.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from

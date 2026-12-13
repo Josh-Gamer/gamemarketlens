@@ -1,0 +1,100 @@
+import type { AccountSession } from "./accountSession";
+import { envelopeGuard, HISTORY_ERRORS, keys, uuid, type Guard } from "./bffWire";
+
+type Phase = "enter" | "advance" | "inventory" | "blocked" | "complete";
+export interface Position {
+  status: Phase;
+  lane: number;
+  ticket: string | null;
+  cursor: string;
+  head: string | null;
+  contacts: number;
+}
+type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" };
+export type Instruction =
+  | { action: "stage" | "register" | "read" }
+  | { action: "enter"; position: Position; permission: string }
+  | { action: "inventory" | "advance"; position: Position };
+
+export const seal = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
+export const identifier = (v: unknown): v is string => uuid(v) && /[1-9a-f]/.test(v);
+
+function position(v: unknown): v is Position {
+  if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts"]) ||
+    typeof v.lane !== "number" || !Number.isInteger(v.lane) || v.lane < 0 || v.lane > 64 ||
+    typeof v.contacts !== "number" || !Number.isInteger(v.contacts) || v.contacts < 0 || v.contacts > 64 * 731 ||
+    typeof v.status !== "string" || !["enter", "advance", "inventory", "blocked", "complete"].includes(v.status) ||
+    !seal(v.cursor) || (v.status === "complete" && v.lane !== 0) || (v.status === "inventory" && v.lane === 0)) return false;
+  if (v.status === "enter" && v.lane === 1) return v.ticket === null && v.head === null && v.contacts === 0;
+  return identifier(v.ticket) && seal(v.head);
+}
+
+const receipt = (v: unknown): v is Receipt => keys(v, ["status"]) && typeof v.status === "string" &&
+  ["recorded", "wait", "answered", "pending", "closed"].includes(v.status);
+
+export async function command(
+  account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
+  report: (value: Position) => void, stopping: () => boolean
+): Promise<"staged" | "stopped" | "observed"> {
+  if (!seal(registration)) throw new Error("Invalid registration.");
+  const permit = account.lease();
+  const current = () => {
+    if (signal.aborted || !permit.current()) throw new Error("Study session ended.");
+  };
+  async function send<T>(fields: Record<string, string>, guard: Guard<T>) {
+    current();
+    const body = { experiment: "controlled-pair-v1", registration, ...fields };
+    const response = await account.transport.request("pairedStudy", envelopeGuard(guard, HISTORY_ERRORS),
+      permit, { body, signal });
+    current();
+    if (!response.ok) throw new Error("Study result unconfirmed.");
+    return response.data;
+  }
+  const observe = async () => {
+    const value = await send({ action: "read" }, position);
+    report(value);
+    return value;
+  };
+  const action = instruction.action;
+  if (!("position" in instruction)) {
+    if (action === "read") { await observe(); return "observed"; }
+    if ((await send({ action }, receipt)).status !== "recorded") throw new Error("No confirmation.");
+    if (action === "stage") return "staged";
+    await observe();
+    return "observed";
+  }
+  let active = instruction.position;
+  if (active.status !== action || !position(active)) throw new Error("Wrong phase.");
+  if (instruction.action === "enter") {
+    const permission = instruction.permission;
+    if (!identifier(permission)) throw new Error("Missing permission.");
+    const ticket = crypto.randomUUID();
+    const admitted = await send({ action, permission, ticket, lane: String(active.lane), expected: active.cursor }, receipt);
+    if (admitted.status !== "recorded") throw new Error("Admission unconfirmed.");
+    const next = await observe();
+    if (next.ticket !== ticket || next.lane !== active.lane || next.status !== "advance") throw new Error("Ticket changed.");
+    return "observed";
+  }
+
+  // Continue only after an acknowledged transition and a fresh, different position.
+  // A receipt for a scheduled retrieval never permits a second model submission.
+  const seen = new Set<string>();
+  for (let step = 0; step < 1024; step++) {
+    current();
+    if (stopping()) return "stopped";
+    const { ticket, cursor } = active;
+    if (!identifier(ticket) || seen.has(cursor)) throw new Error("Stale position.");
+    seen.add(cursor);
+    const result = await send({ action, ticket, expected: cursor }, receipt);
+    if (action === "inventory" && result.status !== "recorded") throw new Error("No inventory receipt.");
+    if (result.status === "pending" && !stopping()) await new Promise(resolve => setTimeout(resolve, 2100));
+    const next = await observe();
+    if (stopping() || result.status === "wait") return "stopped";
+    if (action === "inventory" || result.status === "closed" || next.status !== "advance") return "observed";
+    if (active.ticket !== next.ticket || active.lane !== next.lane || next.contacts < active.contacts) {
+      throw new Error("Study binding changed.");
+    }
+    active = next;
+  }
+  return "stopped";
+}

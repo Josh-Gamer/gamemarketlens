@@ -8508,10 +8508,26 @@ inventory. Bind the instruction to that position and the appropriate ticket.
 An uncertain response requires independent readback. Do not replay it.
 The host retains only a short worker lease between steps.
 
-The development database run checked the command sequence and rejection of
-stale positions. Separate HTTP tests used a simulated host and included denial
-without the host, origin or CSRF checks. A hosted session and restricted
-delivery still require independent tests.
+The development database run checked the command sequence and rejected
+stale positions. Separate HTTP tests used a simulated host and denied
+requests without the host, correct origin or CSRF token.
+
+### Controlled comparison on the account page
+
+The [account panel](../../frontend/src/StudyCommands.tsx) on the private
+`/account?quality-study=controlled` route takes a registration digest. Opening
+the page submits nothing. Read an existing study before proceeding. For a
+new plan, submit it once and wait for the independent operator decision
+before registration. Entering an approved window and running it require
+separate actions. Keep all approval details out of the URL.
+
+The [client](../../frontend/src/studyProgress.ts) checks each receipt and reads
+the new position before continuing. Pause lets the current step finish.
+A different window or scoring approval requires another explicit action.
+On uncertain outcomes stop and verify the journal independently. Never
+resubmit to find out whether a command worked. The offline browser checks
+used synthetic responses. Hosted execution and restricted reading still
+require independent verification.
 
 ### Evaluation rules for the next decision
 

@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from "react";
+import type { AccountSession } from "./accountSession";
+import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
+import { command, identifier, seal, type Instruction, type Position } from "./studyProgress";
+import styles from "./study-commands.module.css";
+
+const labels = {
+  en: {
+    heading: "Controlled comparison", registration: "Registration digest (SHA-256)", stage: "Submit plan",
+    register: "Register approved plan", read: "Check status", permission: "Operator decision ID",
+    enter: "Open approved window", inventory: "Apply approved scoring list", advance: "Run this window",
+    stop: "Pause after this step", stopping: "Finishing the current step", contacts: "Model contacts",
+    active: "Checking this step", stopped: "Paused. Check status before continuing.",
+    staged: "Plan submitted. Registration requires separate approval.",
+    error: "Result unconfirmed. Check the record independently before any further action.",
+    invalid: "Enter 64 lowercase hexadecimal characters.", study: "Research", panel: "Blind review",
+    hint: "Running a window may incur charges. It stops at a new approval or a change of window.",
+    start: "Use a new plan only once. For an existing registration, check its status.",
+    enterState: "Awaiting permission", inventoryState: "Awaiting scoring list", advanceState: "Ready",
+    blocked: "Stopped for verification", complete: "Review recorded"
+  },
+  "zh-CN": {
+    heading: "受控对照实验", registration: "登记摘要（SHA-256）", stage: "提交计划", register: "登记已批准的计划",
+    read: "核对状态", permission: "操作方批准编号", enter: "开启获准时段", inventory: "应用已批准的评分清单",
+    advance: "执行当前时段", stop: "本步完成后暂停", stopping: "正在完成当前步骤", contacts: "模型请求及查询次数",
+    active: "正在核对本步", stopped: "已暂停。请先核对状态再继续。", staged: "已提交计划。登记前须另行批准。",
+    error: "结果未确认。请先独立核对记录，再决定下一步。", invalid: "请输入 64 位小写十六进制字符。",
+    study: "研究", panel: "独立盲评", hint: "执行可能产生费用。遇到新审批或时段切换时会停下。",
+    start: "新计划只提交一次。已有登记请先核对状态。", enterState: "等待授权", inventoryState: "等待评分清单",
+    advanceState: "可以执行", blocked: "已停止，待核查", complete: "已记录评审结果"
+  },
+  "zh-TW": {
+    heading: "受控對照實驗", registration: "登記摘要（SHA-256）", stage: "提交計畫", register: "登記已核准的計畫",
+    read: "核對狀態", permission: "操作方核准編號", enter: "開啟獲准時段", inventory: "套用已核准的評分清單",
+    advance: "執行目前時段", stop: "完成這一步後暫停", stopping: "正在完成目前步驟", contacts: "模型請求及查詢次數",
+    active: "正在核對這一步", stopped: "已暫停。請先核對狀態再繼續。", staged: "已提交計畫。登記前須另行核准。",
+    error: "結果尚未確認。請先獨立核對記錄，再決定下一步。", invalid: "請輸入 64 位小寫十六進位字元。",
+    study: "研究", panel: "獨立盲評", hint: "執行可能產生費用。需要新核准或切換時段時會停止。",
+    start: "新計畫只提交一次。已有登記請先核對狀態。", enterState: "等待授權", inventoryState: "等待評分清單",
+    advanceState: "可以執行", blocked: "已停止，待核查", complete: "已記錄評審結果"
+  }
+};
+
+export default function StudyCommands({ account }: { account: AccountSession }) {
+  const t = labels[useWebsiteLanguage()];
+  const [registration, setRegistration] = useState("");
+  const [permission, setPermission] = useState("");
+  const [position, setPosition] = useState<Position>();
+  const [status, setStatus] = useState<"start" | "staged" | "stopped" | "observed" | "error">("start");
+  const [busy, setBusy] = useState<Instruction["action"]>();
+  const [pausing, setPausing] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const stop = useRef(false);
+  const message = useRef<HTMLParagraphElement>(null);
+  useEffect(() => () => { request.current?.abort(); }, []);
+
+  const valid = seal(registration);
+  async function run(instruction: Instruction) {
+    if (!valid || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    stop.current = false;
+    setPausing(false);
+    setPermission("");
+    setBusy(instruction.action);
+    setPosition(undefined);
+    message.current?.focus();
+    try {
+      const outcome = await command(account, registration, instruction, controller.signal, setPosition, () => stop.current);
+      if (!controller.signal.aborted) setStatus(outcome);
+    } catch {
+      if (!controller.signal.aborted) { setPosition(undefined); setStatus("error"); }
+    } finally {
+      if (!controller.signal.aborted) {
+        request.current = null;
+        setBusy(undefined);
+      }
+    }
+  }
+
+  const phase = position?.status;
+  const progress = position && (position.lane === 0 ? t.panel : t.study + " " + position.lane);
+  const summary = phase === "enter" ? t.enterState : phase === "inventory" ? t.inventoryState :
+    phase === "advance" ? t.advanceState : phase ? t[phase] : "";
+  const note = busy ? pausing ? t.stopping : t.active : status === "observed" ? summary : t[status];
+  return <section className={styles.study} aria-labelledby="controlled-title">
+    <h2 id="controlled-title">{t.heading}</h2>
+    <label>{t.registration}
+      <input maxLength={64} autoComplete="off" spellCheck={false} disabled={!!busy} value={registration}
+        aria-invalid={!!registration && !valid} aria-describedby="study-note"
+        onChange={event => {
+          setRegistration(event.target.value.trim());
+          setPosition(undefined);
+          setPermission("");
+          setStatus("start");
+        }} />
+    </label>
+    <p id="study-note" ref={message} tabIndex={-1} role="status">
+      {registration && !valid ? t.invalid : note}
+      {position && <span>{progress} · {t.contacts} {position.contacts}</span>}
+    </p>
+    <div className={styles.commands}>
+      <button type="button" disabled={!valid || !!busy} onClick={() => void run({ action: "read" })}>{t.read}</button>
+      {!busy && status === "start" &&
+        <button type="button" disabled={!valid} onClick={() => void run({ action: "stage" })}>{t.stage}</button>}
+      {!busy && (status === "start" || status === "staged") &&
+        <button type="button" disabled={!valid} onClick={() => void run({ action: "register" })}>{t.register}</button>}
+    </div>
+    {!busy && status === "observed" && position && phase === "enter" && <>
+      <label>{t.permission}
+        <input type="password" autoComplete="off" maxLength={36} value={permission}
+          onChange={event => setPermission(event.target.value)} />
+      </label>
+      <button type="button" disabled={!identifier(permission)}
+        onClick={() => void run({ action: "enter", position, permission })}>{t.enter}</button>
+    </>}
+    {!busy && status === "observed" && position && phase === "inventory" &&
+      <button type="button" onClick={() => void run({ action: "inventory", position })}>{t.inventory}</button>}
+    {!busy && status === "observed" && position && phase === "advance" && <>
+      <p id="study-cost">{t.hint}</p>
+      <button type="button" aria-describedby="study-cost"
+        onClick={() => void run({ action: "advance", position })}>{t.advance}</button>
+    </>}
+    {busy === "advance" && <button type="button" disabled={pausing} onClick={() => {
+      stop.current = true;
+      setPausing(true);
+      message.current?.focus();
+    }}>{t.stop}</button>}
+  </section>;
+}

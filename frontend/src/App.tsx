@@ -19,6 +19,7 @@ import {
 } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
 import QualityStudy from "./QualityStudy";
+import StudyCommands from "./StudyCommands";
 import { ScopedStudyReader, StudyPdfOnly, StudyRedelivery } from "./StudyReader";
 import { AdministrationProvider } from "./AdministrationContext";
 import shellStyles from "./styles/app-shell.module.css";
@@ -186,6 +187,8 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}
   >
     {destination === "overview" && <OverviewPage />}
+    {destination === "account" && ready && account && location.search === "?quality-study=controlled" &&
+      <StudyCommands key={epoch} account={account} />}
     {destination === "account" && ready && account && ["?quality-study=1", "?quality-study=paired", "?quality-study=followup"].includes(location.search) &&
       <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} followup={location.search === "?quality-study=followup"} />}
     {destination === "account" && ready && account && ["?quality-study=paired-reading", "?quality-study=remaining-reading", "?quality-study=first-editions", "?quality-study=attribution-reading", "?quality-study=remaining-editions"].includes(location.search) &&

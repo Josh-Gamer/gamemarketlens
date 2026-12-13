@@ -1,0 +1,58 @@
+.study {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 44rem;
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--gmi-color-border);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.study :is(h2, p) {
+  margin: 0;
+}
+
+.study label {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 0.5rem;
+}
+
+.study input {
+  width: 100%;
+  min-width: 0;
+  font-family: monospace;
+}
+
+.study :is(input, button) {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  box-sizing: border-box;
+}
+
+.study button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.study span {
+  display: block;
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.study :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}

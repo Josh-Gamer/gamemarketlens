@@ -1,0 +1,142 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { AccountSession } from "./accountSession";
+import { BffTransport } from "./bffTransport";
+import StudyCommands from "./StudyCommands";
+
+const registration = "e".repeat(64);
+const ticket = "00000000-0000-0000-0000-000000000001";
+const permission = "00000000-0000-0000-0000-000000000002";
+const csrf = "c1.test." + "c".repeat(43);
+const initial = { status: "enter", lane: 1, cursor: "a".repeat(64), ticket: null, head: null, contacts: 0 };
+const ready = { ...initial, status: "advance", cursor: "b".repeat(64), ticket, head: "c".repeat(64) };
+const recorded = { status: "recorded" };
+const accounts: AccountSession[] = [];
+afterEach(() => act(() => accounts.splice(0).forEach(account => account.dispose())));
+
+async function setup(...steps: unknown[]) {
+  const calls: Record<string, string>[] = [];
+  const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: [], errors: [] }),
+    { headers: { "Content-Type": "application/json" } });
+  vi.stubGlobal("fetch", async (url: RequestInfo, init: RequestInit) => {
+    if (String(url) === "/api/v1/session") {
+      const date = (offset: number) => new Date(Date.now() + offset).toISOString();
+      return json({ authenticated: true, csrf_token: csrf, session: { session_id: permission,
+        created_at: date(-1000), last_seen_at: date(0), idle_expires_at: date(1800000), absolute_expires_at: date(14400000) } });
+    }
+    const body = JSON.parse(String(init.body));
+    calls.push(body);
+    expect(String(url)).toBe("/api/v1/quality-study");
+    expect(init.credentials).toBe("same-origin");
+    expect(init.cache).toBe("no-store");
+    expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe(csrf);
+    expect(body).toMatchObject({ registration, experiment: "controlled-pair-v1" });
+    const next = steps.shift();
+    return json(typeof next === "function" ? await next(calls) : next);
+  });
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+  accounts.push(account);
+  await account.check();
+  const { unmount } = render(<StudyCommands account={account} />);
+  const digest = screen.getByRole("textbox");
+  fireEvent.change(digest, { target: { value: "bad" } });
+  expect(screen.getByRole("status")).toHaveTextContent("64 lowercase");
+  expect(screen.getByText("Submit plan")).toBeDisabled();
+  fireEvent.change(digest, { target: { value: registration } });
+  expect(calls).toHaveLength(0);
+  return { calls, unmount, account };
+}
+
+const click = async (text: string) => { fireEvent.click(await screen.findByText(text)); };
+const start = async () => { await click("Check status"); await click("Run this window"); };
+
+it("separates the plan, registration, operator decision and the first dispatch", async () => {
+  const { calls } = await setup(recorded, recorded, initial, recorded,
+    (log: Record<string, string>[]) => ({ ...ready, ticket: log[3].ticket }));
+  await click("Submit plan");
+  await screen.findByText(/Plan submitted/);
+  expect(screen.queryByText("Submit plan")).toBeNull();
+  await click("Register approved plan");
+  const input = await screen.findByLabelText("Operator decision ID");
+  expect(screen.getByText("Open approved window")).toBeDisabled();
+  fireEvent.change(input, { target: { value: permission } });
+  await click("Open approved window");
+  await screen.findByText("Run this window");
+  expect(calls.map(c => c.action)).toEqual(["stage", "register", "read", "enter", "read"]);
+  expect(calls[3]).toMatchObject({ permission, expected: initial.cursor, lane: "1" });
+  expect(calls[3].ticket).toMatch(/^[a-f0-9-]{36}$/);
+  expect(calls[3].ticket).not.toBe(permission);
+  expect(screen.queryByDisplayValue(permission)).toBeNull();
+  expect(screen.getByRole("status")).toHaveFocus();
+});
+
+it("binds each step to a fresh position, stops for inventory and waits before resuming", async () => {
+  const moved = { ...ready, cursor: "d".repeat(64), contacts: 1 };
+  const inventory = { ...moved, cursor: "f".repeat(64), status: "inventory" };
+  const { calls } = await setup(ready, recorded, moved, { status: "answered" }, inventory,
+    recorded, { ...moved, cursor: "1".repeat(64) });
+  await start();
+  await click("Apply approved scoring list");
+  await screen.findByText("Run this window");
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "advance", "read", "inventory", "read"]);
+  expect(calls.filter(c => c.expected).map(c => [c.ticket, c.expected])).toEqual([
+    [ticket, ready.cursor], [ticket, moved.cursor], [ticket, inventory.cursor]
+  ]);
+});
+
+it.each([
+  [{ status: "unknown" }, null], [{ status: "invalid" }, null], [{ status: "failed" }, null],
+  [{ status: "recorded", text: "restricted" }, null],
+  [recorded, ready], [recorded, { ...ready, ticket: permission, cursor: initial.cursor }],
+  [recorded, { ...ready, lane: 2, cursor: initial.cursor }], [recorded, { ...ready, ticket: null }],
+  [recorded, { ...ready, cursor: initial.cursor, text: "restricted" }]
+])("stops on ambiguity, stale state and unrelated replies %#", async (receipt, next) => {
+  const { calls } = await setup(ready, receipt, next);
+  await start();
+  await screen.findByText(/Result unconfirmed/);
+  expect(screen.queryByText(/restricted|Run this window|Submit plan/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(next ? ["read", "advance", "read"] : ["read", "advance"]);
+});
+
+function pendingStep() {
+  let resolve!: (receipt: typeof recorded) => void;
+  const promise = new Promise<typeof recorded>(done => { resolve = done; });
+  return { resolve, promise };
+}
+
+it("does not continue on a wait or across a closed window", async () => {
+  const { calls } = await setup(ready, { status: "wait" }, ready, ready, { status: "closed" },
+    { ...ready, status: "enter", lane: 0, cursor: initial.cursor });
+  await start();
+  await screen.findByText(/Paused/);
+  expect(screen.queryByText("Run this window")).toBeNull();
+  await start();
+  await screen.findByLabelText("Operator decision ID");
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "read", "advance", "read"]);
+});
+
+it("stops before another command when paused", async () => {
+  const pending = pendingStep();
+  const { calls } = await setup(ready, () => pending.promise, { ...ready, cursor: initial.cursor });
+  await start();
+  await waitFor(() => expect(calls).toHaveLength(2));
+  await click("Pause after this step");
+  pending.resolve(recorded);
+  await screen.findByText(/Paused/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(screen.queryByText("Run this window")).toBeNull();
+});
+
+it.each(["session", "route"])("does not resume across a %s boundary", async kind => {
+  const pending = pendingStep();
+  const { calls, unmount, account } = await setup(ready, () => pending.promise);
+  await start();
+  await waitFor(() => expect(calls).toHaveLength(2));
+  await act(async () => {
+    if (kind === "route") unmount(); else account.invalidate("Stopped");
+    pending.resolve(recorded);
+    await pending.promise;
+  });
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+});
