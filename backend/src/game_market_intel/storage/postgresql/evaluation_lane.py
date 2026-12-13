@@ -186,6 +186,8 @@ BEGIN
     THEN RAISE EXCEPTION 'Insufficient study coverage'; END IF;
     INSERT INTO gmi.evaluation_tickets VALUES(
         task,study_id,k,bound,started,finish,NULL);
+    PERFORM gmi.evaluation_risk(who,task,NULL,'admit',
+        roster.review+CASE WHEN k=0 THEN 0 ELSE roster.research/n*(n-k+1) END);
     INSERT INTO gmi.model_queue(kind,operation_id,owner_user_id,session_id,
         credential_digest,session_policy,state,deadline)
         VALUES('experiment',task,who,

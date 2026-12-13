@@ -12,7 +12,7 @@ from game_market_intel.research_reports.quality_pair.experiment_batch import (
     output_caps,
 )
 from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
-from game_market_intel.storage.postgresql import evaluation_budget
+from game_market_intel.storage.postgresql import evaluation_budget, evaluation_risk
 from game_market_intel.storage.postgresql.evaluation_source_journal import _protect
 from game_market_intel.storage.postgresql.quality_study_commands import CLAIM_SQL
 from game_market_intel.storage.postgresql.quality_study_schema import CONSUME_HOLD
@@ -167,6 +167,8 @@ $bal$;
 REVOKE ALL ON FUNCTION gmi.evaluation_balances(uuid,date) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION gmi.evaluation_balances(uuid,date) TO gmi_auth_function_owner;
 
+{evaluation_risk.definitions()}
+
 CREATE FUNCTION gmi.evaluation_money(
     p_owner uuid,p_ticket uuid,p_binding text,p_op uuid,p_pin text,a text,b jsonb
 ) RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER
@@ -285,6 +287,7 @@ BEGIN
 {confirm}
             UPDATE gmi.evaluation_holds SET dispatched=stamp,
                 transition_xid=pg_current_xact_id() WHERE operation=p_op;
+            PERFORM gmi.evaluation_risk(p_owner,p_ticket,p_op,'dispatch',due);
             RETURN true;
         END IF;
         IF r.operation IS NOT NULL OR b<>jsonb_build_object('request',v.request)
@@ -293,6 +296,7 @@ BEGIN
 {reserve}
         INSERT INTO gmi.evaluation_holds
             VALUES(p_op,d,stamp,sid,gen_random_uuid(),NULL,NULL);
+        PERFORM gmi.evaluation_risk(p_owner,p_ticket,p_op,'reserve',due);
         delta:=due; moved:=1; reason:='reserve';
     ELSE
         -- A stopped or expired grant still owns its earlier liabilities.

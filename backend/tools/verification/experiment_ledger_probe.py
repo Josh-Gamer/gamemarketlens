@@ -96,7 +96,7 @@ DECLARE r text;
 BEGIN
   IF (SELECT count(*) FROM pg_class WHERE relnamespace='gmi'::regnamespace
      AND relname LIKE 'evaluation_%' AND relkind='r'
-     AND relrowsecurity AND relforcerowsecurity)<>10
+     AND relrowsecurity AND relforcerowsecurity)<>11
      THEN RAISE EXCEPTION 'rls'; END IF;
   FOREACH r IN ARRAY ARRAY['gmi_operator_runtime','gmi_authenticated_runtime'] LOOP
     IF EXISTS (SELECT FROM pg_proc WHERE pronamespace='gmi'::regnamespace

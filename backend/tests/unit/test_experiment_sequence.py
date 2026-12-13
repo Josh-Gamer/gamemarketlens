@@ -13,6 +13,7 @@ from game_market_intel.research_reports.controlled_research import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
+from game_market_intel.research_reports.quality_pair.experiment_risk import Check
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.services.experiment_sequence import (
     Admission,
@@ -55,7 +56,44 @@ def first() -> Slice:
         deadline=NOW + timedelta(hours=3),
         stopped=None,
     )
-    return Slice(ticket, (), (), head)
+    day = REG.budget.daily
+    assert day
+    check = Check(
+        ticket=ticket.ticket,
+        operation=None,
+        reason="admit",
+        checked=NOW,
+        policy_id="synthetic",
+        ordinary=500,
+        day_receipt=day.receipt,
+        effective=day.nano,
+        owner_limit=REG.order.total_nano + 4,
+        site_limit=REG.order.total_nano + 6,
+        exposure=REG.order.total_nano,
+        balances=((1, 1, 2, 0), (2, 2, 2, 0), (1, 7, 1)),
+    )
+    return Slice(ticket, (), (), head, (check,))
+
+
+def test_require_independent_gate_evidence_before_returning_the_next_step() -> None:
+    lane = first()
+    (check,) = lane.checks
+    for invalid in (
+        (),
+        (check, check),
+        (check.model_copy(update={"day_receipt": None}),),
+        (check.model_copy(update={"effective": check.effective + 1}),),
+        (check.model_copy(update={"checked": lane.ticket.deadline}),),
+        (check.model_copy(update={"ticket": uuid4()}),),
+        (check.model_copy(update={"reason": "dispatch"}),),
+        (check.model_copy(update={"owner_limit": REG.order.total_nano + 3}),),
+        (check.model_copy(update={"site_limit": REG.order.total_nano + 5}),),
+        (check.model_copy(update={"balances": (*check.balances[:2], (1, 7, 2))}),),
+    ):
+        with pytest.raises(ValueError):
+            restore(replace(lane, checks=invalid))
+    with pytest.raises(ValueError):
+        restore(lane, terms=replace(PINS, ordinary={uuid4(): 100}))
 
 
 def test_resumption_does_not_supply_missing_inputs_or_open_another_lane() -> None:

@@ -92,7 +92,7 @@ DECLARE role_name text; exposed text;
 BEGIN
   IF (SELECT count(*) FROM pg_class WHERE relnamespace='gmi'::regnamespace
       AND relname LIKE 'evaluation_%' AND relkind='r'
-      AND relrowsecurity AND relforcerowsecurity)<>14
+      AND relrowsecurity AND relforcerowsecurity)<>15
   THEN RAISE EXCEPTION 'incomplete RLS'; END IF;
   FOREACH role_name IN ARRAY ARRAY['reviewer','gmi_authenticated_runtime'] LOOP
     SELECT string_agg(proname,',') INTO exposed FROM pg_proc

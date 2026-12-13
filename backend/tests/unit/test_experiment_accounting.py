@@ -210,7 +210,26 @@ def test_sql_keeps_the_schedule_and_restricted_projection() -> None:
             policy.input_ceiling * policy.input_rate + cap * policy.output_rate == due
         )
         assert f"({n},{cap},{due}::bigint)" in sql
-    assert sql.count("FORCE ROW LEVEL SECURITY") == 6
+    tables = (
+        "rosters",
+        "tickets",
+        "positions",
+        "holds",
+        "results",
+        "postings",
+        "risk_checks",
+    )
+    assert sql.count("CREATE TABLE gmi.evaluation_") == len(tables)
+    assert sql.count("FORCE ROW LEVEL SECURITY") == len(tables)
+    for table in tables:
+        name = "gmi.evaluation_" + table
+        assert sql.count(f"ALTER TABLE {name} ENABLE ROW LEVEL SECURITY;") == 1
+        assert sql.count(f"ALTER TABLE {name} FORCE ROW LEVEL SECURITY;") == 1
+        assert sql.count(f"REVOKE ALL ON {name} FROM PUBLIC;") == 1
+    assert (
+        "GRANT SELECT, INSERT ON gmi.evaluation_risk_checks TO gmi_auth_function_owner;"
+        in sql
+    )
     assert "SECURITY DEFINER" not in sql
     assert "GRANT EXECUTE" in sql and "gmi_authenticated_runtime" not in sql
     assert "gmi_operator_runtime" not in sql

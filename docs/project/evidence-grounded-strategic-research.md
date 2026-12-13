@@ -8248,6 +8248,33 @@ These replay separate synthetic prefixes using a simulated projection.
 The PostgreSQL lease probe covers persistence separately. Neither exercise
 establishes a complete hosted run or a new sample acceptance.
 
+### Confirming model contacts
+
+The [risk records](../../backend/src/game_market_intel/storage/postgresql/evaluation_risk.py)
+preserve ordinary and effective ceilings, versions, prior assessments and
+the three balances at admission, reservation, dispatch and the last check
+before sending. [Reconcile the records](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_risk.py)
+against the independent mandate, original UTC day, posting and batch scope.
+At admission require coverage of remaining maximum exposure. Once reserved,
+the balance already includes the hold. Keep prior usage and assessments.
+
+The [contact journal](../../backend/src/game_market_intel/storage/postgresql/evaluation_contacts.py)
+admits one creation per operation. Check the committed permit separately.
+For a stored research response, require a fresh pending observation with
+the exact response binding before each spaced status query. Stop at the
+earliest applicable time or count limit. No status queries for blind votes.
+No observed answer, a timeout or an ambiguous commit leaves the risk held.
+Never use a dispatch marker to recreate a send. Independently verify late
+outcomes and settle once, even after withdrawal.
+
+Use the [bounded sender](../../backend/src/game_market_intel/services/experiment_transmission.py)
+only with the dedicated research client, current authority and the verified
+next operation. Its [tests](../../backend/tests/unit/test_experiment_transmission.py)
+use an in-memory interface. For isolated storage checks add `--contacts`
+to both journal probe and audit commands. The [scenario](../../backend/tools/verification/experiment_contact_scenario.py)
+uses a synthetic prior query history for the upper bound. The two exercises
+cover separate layers and do not establish deployment or provider access.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

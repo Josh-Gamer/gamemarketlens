@@ -19,7 +19,11 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Kind,
     Ticket,
 )
-from game_market_intel.storage.postgresql import evaluation_actions, evaluation_journal
+from game_market_intel.storage.postgresql import (
+    evaluation_actions,
+    evaluation_contacts,
+    evaluation_journal,
+)
 from tools.verification.experiment_journal_audit import fixture
 from tools.verification.experiment_journal_probe import probe
 
@@ -202,3 +206,21 @@ def test_disconnected_generation_only() -> None:
         assert "gmi_authenticated_runtime" not in ddl
         assert "gmi_operator_runtime" not in ddl
         assert "GRANT EXECUTE" in ddl and "TO PUBLIC" not in ddl
+
+
+def test_scoped_contacts_have_no_direct_public_or_runtime_grant() -> None:
+    script = probe(contacts=True).decode("ascii")
+    ddl = evaluation_contacts.definitions()
+    assert script.count(ddl) == 1 and "##" not in script
+    assert script.startswith("set -eu") and script.endswith("READBACK\n")
+    assert ddl.count("CREATE FUNCTION gmi.evaluation_") == 4
+    assert ddl.count("REVOKE ALL ON FUNCTION") == 4
+    assert ddl.count("GRANT EXECUTE ON FUNCTION") == 4
+    assert ddl.count("TO gmi_auth_function_owner;") == 5
+    assert "ALTER TABLE gmi.evaluation_contacts FORCE ROW LEVEL SECURITY;" in ddl
+    assert "SECURITY DEFINER" not in ddl and "TO PUBLIC" not in ddl
+    assert "gmi_authenticated_runtime" not in ddl and "gmi_operator_runtime" not in ddl
+    assert "ordinal BETWEEN 0 AND 30" in ddl
+    assert "prior.received+interval '2 seconds'>stamp" in ddl
+    assert "v.slot>23" in ddl
+    assert "gmi.evaluation_risk(who,task,op,'confirm',amount)" in ddl

@@ -27,6 +27,10 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Request,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_risk import (
+    Check,
+    reconcile,
+)
 from tools.verification.experiment_admission_probe import registration
 from tools.verification.experiment_ledger_audit import _id
 
@@ -66,7 +70,7 @@ def fixture(i: int) -> tuple[Request, Reply]:
     return req, reply
 
 
-def check(lines: list[str]) -> str:
+def check(lines: list[str], *, contacts: bool = False) -> str:
     def data(prefix: str) -> list[str]:
         return [s.removeprefix(prefix).strip() for s in lines if s.startswith(prefix)]
 
@@ -132,6 +136,34 @@ def check(lines: list[str]) -> str:
             }
         )
         pins.append(expected.binding())
+    if contacts:
+        gates = tuple(Check.model_validate_json(line) for line in data("fixture-risk "))
+
+        def verify(items: tuple[Check, ...]) -> dict[UUID, int]:
+            return reconcile(
+                record.order,
+                record.budget,
+                ticket,
+                rows,
+                items,
+                seal=record.budget.key,
+                day_receipt=record.budget.daily.receipt
+                if record.budget.daily
+                else None,
+            )
+
+        if len(gates) != 10 or verify(gates) != {r.operation: 500000000 for r in rows}:
+            raise ValueError("Wrong independent risk readback.")
+        for index, g in enumerate(gates):
+            missing = (*gates[:index], *gates[index + 1 :])
+            changed = g.model_copy(update={"effective": g.effective + 1})
+            for variant in (missing, (*gates[:index], changed, *gates[index + 1 :])):
+                try:
+                    verify(variant)
+                except ValueError:
+                    continue
+                raise ValueError("Missing or changed cost gate accepted.")
+        print("10 independent cost gates, 20 missing or altered checks rejected")
     totals = audit_budget(
         record.order,
         rows,
@@ -149,9 +181,9 @@ def check(lines: list[str]) -> str:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 1 or sys.stdin.isatty():
+    if sys.argv[1:] not in ([], ["--contacts"]) or sys.stdin.isatty():
         raise SystemExit("Supply the isolated probe transcript on stdin.")
     print(
         "11 entries, 3 attributed settlements, 45000 nanos, no residual hold",
-        check(sys.stdin.readlines()),
+        check(sys.stdin.readlines(), contacts=bool(sys.argv[1:])),
     )

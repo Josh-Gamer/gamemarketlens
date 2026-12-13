@@ -284,21 +284,28 @@ READBACK
 """
 
 
-def probe() -> bytes:
+def probe(*, contacts: bool = False) -> bytes:
     prefix, marker, _ = _TEST.partition("-- The following synthetic position")
     start = "CREATE TABLE public.positions"
     end = "CREATE FUNCTION public.fixture"
     if not marker or _PROBE.count(start) != 1 or _PROBE.count(end) != 1:
         raise ValueError("Offline fixture changed.")
     audit = prefix[prefix.index("DO $audit$") : prefix.index("-- Only the disposable")]
-    if audit.count("<>14") != 1:
+    if audit.count("<>15") != 1:
         raise ValueError("Review the expected table count.")
+    template = _CASE
+    ddl = evaluation_journal.definitions() + evaluation_actions.definitions()
+    tables = 17
+    if contacts:
+        from game_market_intel.storage.postgresql import evaluation_contacts
+        from tools.verification.experiment_contact_scenario import extend
+
+        template = extend(template)
+        ddl += evaluation_contacts.definitions()
+        tables += 1
     case = (
-        _CASE.replace(
-            "##DDL##",
-            evaluation_journal.definitions() + evaluation_actions.definitions(),
-        )
-        .replace("##AUDIT##", audit.replace("<>14", "<>16"))
+        template.replace("##DDL##", ddl)
+        .replace("##AUDIT##", audit.replace("<>15", f"<>{tables}"))
         .replace("##SLOTS##", _PROBE[_PROBE.index(start) : _PROBE.index(end)])
     )
     record = registration(datetime.now(UTC))
@@ -317,6 +324,6 @@ def probe() -> bytes:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 1 or sys.stdout.isatty():
+    if sys.argv[1:] not in ([], ["--contacts"]) or sys.stdout.isatty():
         raise SystemExit("Use an empty offline test container.")
-    sys.stdout.buffer.write(probe())
+    sys.stdout.buffer.write(probe(contacts=bool(sys.argv[1:])))

@@ -36,6 +36,10 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     Checkpoint,
 )
+from game_market_intel.research_reports.quality_pair.experiment_risk import (
+    Check,
+    reconcile,
+)
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     Case,
     Panel,
@@ -51,6 +55,7 @@ class Slice:
     entries: tuple[Entry, ...]
     records: tuple[Record, ...]
     head: Hash
+    checks: tuple[Check, ...]
 
 
 @dataclass(frozen=True, repr=False)
@@ -163,6 +168,21 @@ def reconstruct(
         )
         for s in slices
     )
+    ordinary = {
+        operation: amount
+        for lane in slices
+        for operation, amount in reconcile(
+            order,
+            reg.budget,
+            lane.ticket,
+            lane.records,
+            lane.checks,
+            seal=statement.budget,
+            day_receipt=statement.day,
+        ).items()
+    }
+    if ordinary != statement.ordinary:
+        raise ValueError("Different origin-day policy.")
     totals = audit_budget(
         order,
         tuple(r for s in slices for r in s.records),
