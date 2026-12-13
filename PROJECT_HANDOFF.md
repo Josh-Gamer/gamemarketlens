@@ -41,19 +41,19 @@ product integration and a change of default as separate decisions.
   observations. Keep sample identities and approval receipts in restricted
   custody. Capacity was observed at one point. Preserve historical discovery
   failures and check actual unresolved operations per supplier at dispatch.
-  [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
-  [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations)
-  and [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
-  have offline evidence only. No live sample has been acquired or admitted.
+  [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
+  [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations),
+  [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds),
+  [ledger](docs/project/evidence-grounded-strategic-research.md#comparing-the-three-balances)
+  and [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation)
+  have offline or isolated evidence. Neither live sample has been acquired.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Complete the restricted service and durable transaction
-  paths in isolation. Verify revocation, retention, independent review,
-  settlement, recovery and closed deployment before live use. Recheck
-  target bindings, versioned rights, shared quotas and three balances.
-  Keep unknown fees reserved pending reconciliation.
+- **Next action.** Integrate custody and execution with the internal gates.
+  Test retention, revocation, review isolation, recovery and closed deployment.
+  Recheck rights, targets, quotas and daily protection. Keep unknown fees held.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

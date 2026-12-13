@@ -8087,6 +8087,113 @@ complete application transaction, deployed database permissions, supplier
 approval, independent ballots or live readiness. Keep live access closed
 until the applicable service and database gates pass.
 
+### Comparing the three balances
+
+The [internal ledger](../../backend/src/game_market_intel/storage/postgresql/evaluation_ledger.py)
+uses the study reservation and confirmation checks, the existing settlement
+rates and the original UTC day for each hold. The two research arms share
+their first three operations. The authenticated owner and the operator
+cannot access these tables or invoke the accounting functions directly.
+This module does not install a migration, grant access, issue permits or
+decide which conditional work is needed.
+
+Each new position needs an independent custody decision. Reserve, dispatch,
+response binding and settlement use separate committed transactions. A
+stopped task can release an unsent hold. A dispatched operation without
+a verified amount keeps its hold and blocks further dispatch. A known
+charge still settles for an invalid reply or a stopped task. Do not add
+account, site and daily balances together.
+
+In an authorized read-only UTC transaction, compare the
+[restricted statement](../../backend/src/game_market_intel/storage/postgresql/evaluation_statement.py)
+with independently pinned operations using the
+[accounting checks](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_accounting.py).
+Reprice each bill and verify all three before and after balances, assessed
+amounts and active counts. Verify the ordered prefix and known dispatches
+even when a complete study is unavailable. A matched financial prefix
+alone does not certify completion or the underlying study decisions.
+
+Run the [accounting tests](../../backend/tests/unit/test_experiment_accounting.py)
+and use the same offline container procedure as for the source checks
+above with `tools.verification.experiment_ledger_probe`. Save its complete
+synthetic output outside the checkout and pipe it to the verified backend
+interpreter with `-B -m tools.verification.experiment_ledger_audit`.
+The [database probe](../../backend/tools/verification/experiment_ledger_probe.py)
+checks foreign policy rejection and substitutes isolated fixtures for
+the positive policy, queue, membership, session, allowance and risk checks.
+The [independent computation](../../backend/tools/verification/experiment_ledger_audit.py)
+uses the fixture schedule, model usage and recorded timestamps. This
+evidence concerns the isolated ledger. It does not prove production
+eligibility, actual supplier charges or reviewer independence.
+
+### Registration and independent activation
+
+The [registration packet](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_admission.py)
+contains ordered declarations, the trial, build and order. Review its exact
+bytes and the separate scope digest. Restore from those independent pins
+and compare both builds, both configurations and the review protocol.
+A restored packet remains readable for authorized audit after expiry.
+Registration contains no generated report, assessment or expected result.
+
+The [internal commands](../../backend/src/game_market_intel/storage/postgresql/evaluation_admission.py)
+distinguish a proposed packet, owner registration and an independent
+operator decision for each research window or the final review window.
+Stopping also disables unconsumed decisions. It never deletes a packet,
+forgives a pending cost or prevents settlement of a verified late charge.
+The [queue check](../../backend/src/game_market_intel/storage/postgresql/evaluation_lane.py)
+requires the matching decision, current session and active policy. Verify
+remaining research and review ceilings and the full outstanding source
+schedule against separate balances before occupying a ticket. Check each
+actual request again when acquiring its permit.
+
+Run the [registration tests](../../backend/tests/unit/test_experiment_admission.py)
+and the [disconnected database probe](../../backend/tools/verification/experiment_admission_probe.py)
+as for the ledger, substituting `tools.verification.experiment_admission_probe`.
+The probe uses two pending synthetic declarations and a separate database
+login for the operator. It checks the first ticket, rejection of premature
+later work, loss of eligibility after reservation, removal of authority,
+preservation of an uncertain dispatch and one late settlement. The probe
+uses a synthetic account mandate, session, policy, membership, provider
+state, quota, queue and allowance. The model risk function uses synthetic
+balances. The probe injects an internal position to test withdrawal.
+This evidence does not cover a complete worker run, adoption of a new
+catalog or live permissions.
+
+### Controlled experiment budgets
+
+Include the owner, batch, ordered samples, receipt and UTC-day ceiling in
+each [versioned budget](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_budget.py)
+alongside the total, research and review ceilings. Declare per-sample limits
+for shared work, control, candidate review, language delivery, resolution
+and both blind rounds. Each of the 41 positions also has a ceiling. The
+quoted maximum for a position still applies. A tighter budget can stop a
+later request. Never move an unused allowance to another operation.
+
+Review the configuration with the batch decision. Keep the independent
+mandate in restricted custody. Catalog installation supplies no mandate.
+The exact packet, account, study, trial, expiry, budget and operator
+decision must agree. Only the reviewed enrollment path under the schema
+owner can insert mandate data. The application and operator have no table
+access. Revocation fences the active roster, including after eligibility
+loss. Do not restore authority by reusing an old decision.
+
+The [internal cost checks](../../backend/src/game_market_intel/storage/postgresql/evaluation_budget.py)
+require the ordinary policy read. Without separate day authority the
+ordinary ceiling remains. For an approved day rule, count all prior spent,
+held and assessed amounts on the same UTC day, including unrelated work.
+Recheck at admission, reservation and dispatch. A new day never resets the
+study or any sublimit. Preserve original-day settlement and held unknowns.
+Reconcile with `audit_budget`, supplying the independently verified budget
+digest, applicable day receipt and ordinary policy observations.
+
+Run the [budget tests](../../backend/tests/unit/test_experiment_budget.py)
+and [second budget probe](../../backend/tools/verification/experiment_budget_probe.py)
+using the disconnected procedure with `tools.verification.experiment_budget_probe`.
+It changes synthetic limits, checks a rejection and reads back postings.
+Its separate prior-day fixture exercises the cost predicate, without a
+clock change. It does not establish a live midnight transition or a full
+new-sample comparison.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

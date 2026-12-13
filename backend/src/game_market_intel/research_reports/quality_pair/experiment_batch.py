@@ -47,8 +47,17 @@ def source_limits() -> dict[Provider, tuple[int, ...]]:
     }
 
 
+def output_caps() -> tuple[int, ...]:
+    """Caps in the same order as the per-operation price schedule."""
+    return (
+        tuple(n.output_cap for n in NODES[:7])
+        + tuple(s.node.output_cap for s in SLOTS)
+        + (_BLIND_OUTPUT,) * (2 * len(LOCALE) * 3)
+    )
+
+
 def charges() -> tuple[int, ...]:
-    """Shared three, control four, independent candidate, then two review rounds."""
+    """Shared three, control four, independent candidate, then both review rounds."""
     upstream = tuple(n.reserve for n in NODES[:7])
     candidate = tuple(s.node.reserve for s in SLOTS)
     inputs, outputs = max(LUNA_LONG_RATES[:3]), LUNA_LONG_RATES[3]
