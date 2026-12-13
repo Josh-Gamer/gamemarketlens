@@ -34,6 +34,7 @@ from game_market_intel.research_reports.strategy_semantic_artifact import (
 from game_market_intel.research_reports.strategy_semantic_units import (
     DraftReview,
     DraftSynthesis,
+    PreparedSynthesis,
     prepare_review,
     prepare_synthesis,
 )
@@ -123,6 +124,63 @@ def projection(
     )
 
 
+def control_steps(
+    original: JointReportExport,
+    bundle: CompetitionBundle,
+    now: datetime,
+    draft: PreparedSynthesis,
+    lineage: list[list[Any]],
+    editions: Row,
+) -> Generator[Awaiting, Answer, tuple[Row, Row, Row]]:
+    """Run the four independent control steps from a verified shared draft."""
+    visible = semantic_input(bundle, now=now)
+    prepared: Row = review_draft(draft)
+    full, withheld = input_packet(original, bundle, draft, now, lineage)
+    all_units = {u["unit_id"]: u for u in full["units"]}
+    words = {row["finding_id"]: word_fields(row) for row in prepared["findings"]}
+    q = wire(
+        _prompt("strategy_review", "v2"),
+        encoded({**visible, "draft": prepared}),
+        DraftReview,
+        8192,
+    )
+    _, judgments = yield from submit(4, q)
+    review = prepare_review(judgments, draft, bundle, now=now)
+    approved = {d.finding_id for d in review.decisions}
+    control = {k: u for k, u in all_units.items() if k not in words or k in approved}
+    editions.update(baseline={}, candidate={})
+    proofs: Row = {
+        "shared": lineage,
+        "original_sha256": bundle.base.scope.subjects[0].original_sha256,
+        "pre_review_exclusions": withheld,
+        "baseline": dict(
+            proposed=len(draft.findings),
+            received=len(judgments.decisions),
+            validated=len(review.decisions),
+            excluded=[x.unit_id for x in review.excluded],
+        ),
+        "candidate": {},
+    }
+    for i, lang in enumerate(LOCALE, 5):
+        p = required(lambda: translation(original, lang, []))
+        a, _ = yield from submit(i, p)
+        version = translation(original, lang, [a])
+        published = base_readings(original, version, lang, legacy_metric_blocks=True)
+        editions["baseline"][lang] = make_reading(
+            original,
+            control,
+            words,
+            lang,
+            published,
+            {},
+            p,
+            version.untranslated_unit_ids,
+            legacy_metric_blocks=True,
+        )
+
+    return full, words, proofs
+
+
 def process(
     seed: Seed,
     captured: CompetitionBundle,
@@ -153,51 +211,12 @@ def process(
     draft = prepare_synthesis(raw, bundle, now=now)
     if not draft.findings:
         raise ValueError("No validated strategic proposal to review.")
-    prepared: Row = review_draft(draft)
-    full, withheld = input_packet(original, bundle, draft, now, lineage)
-    all_units = {u["unit_id"]: u for u in full["units"]}
-    words = {row["finding_id"]: word_fields(row) for row in prepared["findings"]}
-    q = wire(
-        _prompt("strategy_review", "v2"),
-        encoded({**visible, "draft": prepared}),
-        DraftReview,
-        8192,
-    )
-    _, judgments = yield from submit(4, q)
-    review = prepare_review(judgments, draft, bundle, now=now)
-    approved = {d.finding_id for d in review.decisions}
-    control = {k: u for k, u in all_units.items() if k not in words or k in approved}
     if editions is None:
         editions = {}
-    editions.update(baseline={}, candidate={})
-    proofs: Row = {
-        "shared": lineage,
-        "original_sha256": bundle.base.scope.subjects[0].original_sha256,
-        "pre_review_exclusions": withheld,
-        "baseline": dict(
-            proposed=len(draft.findings),
-            received=len(judgments.decisions),
-            validated=len(review.decisions),
-            excluded=[x.unit_id for x in review.excluded],
-        ),
-        "candidate": {},
-    }
-    for i, lang in enumerate(LOCALE, 5):
-        p = required(lambda: translation(original, lang, []))
-        a, _ = yield from submit(i, p)
-        version = translation(original, lang, [a])
-        published = base_readings(original, version, lang, legacy_metric_blocks=True)
-        editions["baseline"][lang] = make_reading(
-            original,
-            control,
-            words,
-            lang,
-            published,
-            {},
-            p,
-            version.untranslated_unit_ids,
-            legacy_metric_blocks=True,
-        )
+    full, words, proofs = yield from control_steps(
+        original, bundle, now, draft, lineage, editions
+    )
+    all_units = {u["unit_id"]: u for u in full["units"]}
 
     def ask(
         i: int, information: Row, prompt: str, structure: type[BaseModel], cap: int

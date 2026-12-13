@@ -7980,8 +7980,35 @@ on individual units and keep conflicting critical findings or conflicting
 delivery evidence unresolved. A reverse preference still counts. Missing
 delivery scores zero on the fixed denominator. An inapplicable intermediate
 stage earns no score. Only verified first editions can support a request
-to expand. Verify the original and revised texts separately. The software
-does not establish real independent review, sample use or adoption.
+to expand. Verify the original and revised texts separately. Independent
+review, sample use and adoption each need separate operational evidence.
+
+### Fresh controls and common inputs
+
+For a new comparison, use a separate approval and unseen sample record.
+The [batch check](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_batch.py)
+quotes the common work once, the independent control, the candidate and
+two rounds of review. Reserve each possible adjudication separately.
+Check exposure against each net balance. Count authorization, validation
+and revocation for each IGDB query in addition to the business request.
+Verify response limits, source observations, unresolved risks and the
+actual provider quotas before use. A quote cannot reserve funds or grant
+permission.
+
+The [fresh control](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_fresh.py)
+rebuilds normalized evidence in source order. Reconstruct the root from
+two stored answers before requesting the strategic draft. Seal the common
+input, exclusions, dependencies, permitted evidence and scoring inventory
+before running either arm. For control review and three translations,
+consume the three existing answers locally. Recheck the original inventory
+before candidate admission and evaluation. Preserve the exact source and
+response records in approved custody. Never replace lost observations with
+new calls, later editions or synthetic material.
+
+These are offline checks. They do not supply the trusted pins, provider
+authorization, real identity and rights verification, durable one-use
+dispatch records, independent votes or permission to publish. Keep live
+access closed until the applicable service and database gates pass.
 
 ### Evaluation rules for the next decision
 
@@ -7996,7 +8023,8 @@ day. Preserve reservations for unknown outcomes without redispatch.
 
 Pin the actual deployed five-stage implementation and restricted six-stage
 candidate before any live decision. Keep the seven historical games for
-regression. Keep Baba Is You and Frostpunk 2 unseen. Do not regenerate
+regression. Preserve the historical holdout status of Baba Is You and
+Frostpunk 2 separately from their eligibility for pairing. Do not regenerate
 baselines. In a fixed-input comparison, require identical upstream receipts
 and use the evidence intersection eligible for review, display and export.
 Report losses outside it separately. A normal-product evaluation includes

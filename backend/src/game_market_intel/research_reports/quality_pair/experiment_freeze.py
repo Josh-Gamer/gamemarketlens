@@ -23,7 +23,7 @@ from ..cost_policy import (
 from ..model_recovery import canonical_sha256 as digest
 from ..quality_review_manifest import POSTREVIEW_POLICY
 from ..strategy_contract import Hash, Key
-from .claim_graph import Frozen
+from .claim_graph import Frozen, Graph
 from .experiment_candidate import PROMPT_SHA256
 from .experiment_intake import Declaration
 from .experiment_protocol import MAXIMUM, PLAN, SLOTS, Grant
@@ -111,6 +111,37 @@ class EvidenceUse(Frozen):
             raise ValueError("Evidence is outside the joint use window.")
 
 
+def evidence_key(record: Frozen) -> str:
+    """Stable cross-process order for the two arms' set-valued rights."""
+    data = record.model_dump(mode="json")
+    for row in data["evidence"]:
+        for arm in ("control", "candidate"):
+            row[arm].sort()
+    return digest(data)
+
+
+def check_inventory(
+    graph: Graph,
+    evidence: tuple[EvidenceUse, ...],
+    inventory: tuple[Unit, ...],
+    deadline: datetime,
+) -> None:
+    """Use the same evidence and rubric checks before and after control delivery."""
+    rights = {x.key: x.record for x in evidence}
+    if len(rights) != len(evidence) or rights != {
+        f.evidence: f.record_sha256 for f in graph.facts
+    }:
+        raise ValueError("Joint evidence inventory differs.")
+    for item in evidence:
+        item.check(deadline)
+    if len({x.key for x in inventory}) != len(inventory):
+        raise ValueError("Repeated scoring unit.")
+    for unit in inventory:
+        refs = unit.supporting + unit.contrary
+        if len(set(refs)) != len(refs) or not set(refs) <= rights.keys():
+            raise ValueError("Rubric refers to unapproved evidence.")
+
+
 class Custody(Frozen):
     owner: UUID
     subject: Hash
@@ -131,11 +162,7 @@ class Custody(Frozen):
     @property
     def key(self) -> str:
         # Stable cross-process order for set-valued rights.
-        data = self.model_dump(mode="json")
-        for row in data["evidence"]:
-            for arm in ("control", "candidate"):
-                row[arm].sort()
-        return digest(data)
+        return evidence_key(self)
 
 
 class Freeze(Frozen):
@@ -176,19 +203,7 @@ class Freeze(Frozen):
             or receipt.candidate_seen
         ):
             raise ValueError("Unpaired, stale or already consumed material.")
-        rights = {x.key: x.record for x in receipt.evidence}
-        if len(rights) != len(receipt.evidence) or rights != {
-            f.evidence: f.record_sha256 for f in inputs.graph().facts
-        }:
-            raise ValueError("Joint evidence inventory differs.")
-        for item in receipt.evidence:
-            item.check(self.deadline)
-        if len({x.key for x in self.inventory}) != len(self.inventory):
-            raise ValueError("Repeated scoring unit.")
-        for unit in self.inventory:
-            refs = unit.supporting + unit.contrary
-            if len(set(refs)) != len(refs) or not set(refs) <= rights.keys():
-                raise ValueError("Rubric refers to unapproved evidence.")
+        check_inventory(inputs.graph(), receipt.evidence, self.inventory, self.deadline)
 
     def check_grant(self, receipt: Custody, grant: Grant, at: datetime) -> None:
         grant.require_active(at)

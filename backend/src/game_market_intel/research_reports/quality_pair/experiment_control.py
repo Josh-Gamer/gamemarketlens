@@ -13,7 +13,7 @@ from .claim_graph import Link
 from .content import Row
 from .core import Answer
 from .editions import LOCALE
-from .experiment_input import reconstruct
+from .experiment_input import Prepared, reconstruct
 from .experiment_protocol import Spec
 from .experiment_stream import Inputs, Strategy
 from .material import Material
@@ -29,7 +29,6 @@ def pair_inputs(
     sample: UUID,
 ) -> Inputs:
     prepared = reconstruct(fixed, common)
-    graph = prepared.compile(links)
     editions: Row = {}
     flow = process(
         fixed.seed, fixed.captured, fixed.now, fixed.protocol, editions=editions
@@ -49,6 +48,26 @@ def pair_inputs(
             raise ValueError("Unequal paired evidence or upstream lineage.")
     finally:
         flow.close()
+    return assemble(prepared, common, controls, editions, links, study, sample)
+
+
+def assemble(
+    prepared: Prepared,
+    common: tuple[Answer, Answer, Answer],
+    controls: tuple[Answer, Answer, Answer, Answer],
+    editions: Row,
+    links: tuple[Link, ...],
+    study: UUID,
+    sample: UUID,
+) -> Inputs:
+    """Project only the independent control made by the verified workflow."""
+    replies = (*common, *controls)
+    if (
+        len({a.response_id for a in replies if a.response_id}) != 7
+        or editions["candidate"]
+    ):
+        raise ValueError("Control needs independent observations.")
+    graph = prepared.compile(links)
     pins = [
         digest([i, a.request_hash, a.response_id, fingerprint(a.value)])
         for i, a in enumerate(replies, 1)

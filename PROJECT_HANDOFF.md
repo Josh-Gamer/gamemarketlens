@@ -29,23 +29,29 @@ product integration and a change of default as separate decisions.
   Keep past studies for regression. Preserve first deliveries, partial results,
   unresolved exclusions and later repairs as distinct evidence. Never tune
   against held-out material or regenerate a missing historical control.
-- **Historical controls.** Both archived sets passed original integrity
-  checks and the fourteen selected provider observations matched. One
-  selected English edition followed a partial first delivery. Preserve both.
-  The earlier response timed out. The follow-up verified its database
-  binding and closed before any further provider request. Consult the
-  restricted receipt before continuing. Do not score the later edition as
-  a first delivery. Check the actual version, joint rights and common input.
+- **Historical controls.** The two archived controls cannot be paired
+  under the available custody. Fourteen observations matched. After one
+  timeout and an interrupted check, a separate receipt verified the earlier
+  partial English edition. Preserve both editions, the unresolved omission
+  and all historical charges. The checks retained digests without the
+  shared request and reply bodies or a reproducible strategic input.
+  Historical lookup allowances are exhausted. Do not repeat or regenerate.
+- **New comparison.** The two replacements passed the bounded local and
+  account metadata screen, including resolution of the previously unlinked
+  observations. Keep sample identities and approval receipts in restricted
+  custody. Capacity was observed at one point. Preserve historical discovery
+  failures and check actual unresolved operations per supplier at dispatch.
+  The [fresh input checks](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
+  are offline only. No live sample has been acquired or admitted.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Reconcile the latest controlled receipts before any new
-  read. Reuse applicable byte checks. Verify model observations, effective
-  permissions, retention, unseen status and the evidence intersection. Mark an
-  unprovable pair ineligible. A reference commit cannot prove a past run.
-  Require independent authorization, revocation, settlement and closure
-  before live execution. Keep unknown fees reserved pending reconciliation.
+- **Next action.** Complete the restricted service and durable transaction
+  paths in isolation. Verify revocation, retention, independent review,
+  settlement, recovery and closed deployment before live use. Recheck
+  target bindings, versioned rights, shared quotas and three balances.
+  Keep unknown fees reserved pending reconciliation.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF
