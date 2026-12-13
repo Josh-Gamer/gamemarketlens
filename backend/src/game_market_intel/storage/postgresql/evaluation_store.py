@@ -48,6 +48,7 @@ type Method = Literal[
     "release",
 ]
 type Frame = tuple[str, int, int, dict[str, object], bytes | None]
+type ReceiptFrame = tuple[str, int, int, dict[str, object], str | None]
 
 
 def _query(name: str, types: tuple[str, ...]) -> str:
@@ -65,6 +66,13 @@ _FIELDS = {
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+# Verify a second observation without retransmitting report bodies, votes or
+# provider response identifiers. The original authenticated gate still applies.
+_RECEIPTS = text(
+    "SELECT section,lane_no,item_no,info,encode(sha256(body),'hex') FROM ("
+    + _query("snapshot", _SCOPE)
+    + ") AS receipts"
+)
 
 
 class EvaluationStore:
@@ -88,6 +96,15 @@ class EvaluationStore:
         )
         return tuple(
             (tag, lane, idx, info, body) for tag, lane, idx, info, body in result
+        )
+
+    def receipts(self, scope: Scope) -> tuple[ReceiptFrame, ...]:
+        args = self._bind(scope)
+        result = self._session.execute(
+            _RECEIPTS, {f"a{i}": v for i, v in enumerate(args)}
+        )
+        return tuple(
+            (tag, lane, index, meta, proof) for tag, lane, index, meta, proof in result
         )
 
     def apply(self, scope: Scope, method: Method, values: tuple[object, ...]) -> object:

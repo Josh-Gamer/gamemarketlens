@@ -8410,6 +8410,32 @@ and closure. Its approval source was a fixture. Production requires a fresh
 authenticated policy read and independent confirmation of each applicable
 permit, evidence item and account. No authority comes from these tests.
 
+### Independent worker checks
+
+Bind the [worker](../../backend/src/game_market_intel/services/experiment_witness.py)
+to the current registration, authenticated session, approved roster and
+specific research or review ticket. Only the active research lane can
+collect. Before either arm starts, review the shared draft placements,
+their evidence roles and dependencies. The
+[evidence inventory](../../backend/src/game_market_intel/services/experiment_evidence.py)
+checks individual rights against the original records and approved
+comparison projections. Include excluded units in the upstream digest.
+Keep the approved review bytes separate from the authenticated digest.
+The journal and reconstructed inventory must agree with that decision.
+
+The [second transaction](../../backend/src/game_market_intel/services/experiment_statement.py)
+uses the existing restricted reader to fetch fresh metadata and server
+digests. Match the earlier bytes, tickets, entries, contacts, positions,
+risk checks and postings before advancing. A discrepancy stops the
+worker. This compares two observations of the application ledger. Actual
+supplier usage still requires its own reconciliation.
+
+An isolated development run verified 29 evidence references, 39 criteria,
+a rejected stale statement, a changed review with the original digest,
+two review rounds and closure. The source of external approvals was
+simulated. The hosted authority, independent production readback and
+fresh sample exercise remain separate acceptance items.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

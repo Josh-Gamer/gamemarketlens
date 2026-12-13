@@ -45,7 +45,13 @@ from game_market_intel.services.research_report_execution import (
 )
 
 
-class Witness(Custodian, Rights, Protocol):
+class Sources(Custodian, Rights, Protocol):
+    """Available only on a currently authorized research ticket."""
+
+
+class Witness(Protocol):
+    def matches(self, bridge: Bridge, isolated: bool) -> bool: ...
+    def sources(self, state: State) -> Sources: ...
     def statement(self, snapshot: Snapshot) -> Statement: ...
     def authorize(self, state: State) -> None: ...
     def inventory(
@@ -108,6 +114,7 @@ class Supervisor:
         b = self.bridge
         if (
             type(self.isolated) is not bool
+            or self.witness.matches(b, self.isolated) is not True
             or self.resources.synthetic is not self.isolated
             or (self.resources.transport_factory is not None) != self.isolated
         ):
@@ -221,9 +228,8 @@ class Supervisor:
     async def _collect(
         self, state: State, journal: Journal, step: Need, worker: Worker
     ) -> Checkpoint:
-        runner = Acquisition(
-            worker, step.head, self.executor, self.resources, self.witness
-        )
+        sources = self.witness.sources(state)
+        runner = Acquisition(worker, step.head, self.executor, self.resources, sources)
         if step.kind == "collection" and isinstance(step.source, Lookup):
             result = await runner.root(step.source, state.selections)
             self.worker = runner.worker
@@ -232,9 +238,7 @@ class Supervisor:
             )
         root = Root.model_validate_json(journal.checkpoints[0].content)
         if step.kind == "strategy":
-            supplement = await compare(
-                runner, step, root, state.selections, self.witness
-            )
+            supplement = await compare(runner, step, root, state.selections, sources)
             self.worker = runner.worker
             return Checkpoint(
                 "strategy",

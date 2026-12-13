@@ -38,6 +38,7 @@ def test_no_implicit_admission_or_credential_request() -> None:
     bridge.register()
     auth = bridge.approval
     witness = Mock(spec=Witness)
+    witness.matches.side_effect = lambda b, isolated: b is bridge and isolated is False
     witness.statement.return_value = Statement(
         auth.scope.seal, auth.budget, auth.day, {}, ()
     )

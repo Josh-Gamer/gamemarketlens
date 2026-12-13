@@ -62,12 +62,11 @@ class Case:
         return result
 
 
-def sample(monkeypatch: pytest.MonkeyPatch) -> Case:
-    run, need, root, mock, _ = prepared(monkeypatch)
-    strategy = asyncio.run(compare(run, need, root, (), mock))
+def draft(
+    root: Root, need: Need, strategy: Strategic, end: datetime
+) -> tuple[Prepared, tuple[Link, ...]]:
     first, second, original = upstream(root)
     assert original == need.source
-    end = run.worker.bridge.registration.order.closes
     flow = shared(
         root.collection,
         strategy.data,
@@ -121,6 +120,14 @@ def sample(monkeypatch: pytest.MonkeyPatch) -> Case:
         )
         for x in source.packet["units"]
     )
+    return source, links
+
+
+def sample(monkeypatch: pytest.MonkeyPatch) -> Case:
+    run, need, root, mock, _ = prepared(monkeypatch)
+    strategy = asyncio.run(compare(run, need, root, (), mock))
+    end = run.worker.bridge.registration.order.closes
+    source, links = draft(root, need, strategy, end)
     graph = source.compile(links)
     evidence = tuple(
         EvidenceUse.model_validate(
