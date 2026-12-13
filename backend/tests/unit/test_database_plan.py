@@ -104,7 +104,61 @@ def manifest() -> dict[str, object]:
     }
 
 
-def test_goal_three_cannot_issue_upgrade_permits(tmp_path: Path) -> None:
+def test_receipt_scope_is_not_an_upgrade_or_generic_read(tmp_path: Path) -> None:
+    from tools.database_archive import BATCH, CHECKS
+
+    path = tmp_path / "archive.json"
+    plan = {
+        **manifest(),
+        "goal": "GameMarketLens/Goal-3",
+        "purpose": Purpose.ARCHIVE,
+        "batch_sha256": BATCH,
+    }
+
+    def pin(**changes: object) -> str:
+        raw = json.dumps({**plan, **changes}).encode()
+        path.write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    for key, value in (
+        ("goal", "GameMarketLens/Goal-2"),
+        ("roles", [Role.OPERATOR]),
+        ("roles", [Role.OWNER, Role.MIGRATION]),
+        ("batch_sha256", digest("wrong pair")),
+        ("provider_calls", 1),
+        ("mutations", 1),
+        ("purpose", Purpose.READ),
+    ):
+        with pytest.raises(Denied):
+            launch(path, pin(**{key: value}))
+    with pytest.raises(Denied):
+        launch(
+            path,
+            pin(),
+            prior=replace(scope(), goal="GameMarketLens/Goal-3", purpose=Purpose.READ),
+        )
+    target, auth = launch(path, pin())
+    until = auth.scope.valid_until
+    for purpose, action in [
+        (Purpose.READ, "readback"),
+        (Purpose.ARCHIVE, "readback"),
+        (Purpose.ARCHIVE, "upgrade"),
+        (Purpose.MIGRATE, "final"),
+    ]:
+        with pytest.raises(Denied):
+            auth.issue(target, Role.OWNER, purpose, until, action)
+    ticket = auth.issue(target, Role.OWNER, Purpose.ARCHIVE, until, "archive")
+    for rows in (None, (), ((True,),), ((False,) * len(CHECKS),) * 2):
+        with pytest.raises(Denied):
+            auth.finish(ticket, Outcome.OK, inventory=rows)
+    auth.finish(ticket, Outcome.OK, inventory=((True,) * len(CHECKS),) * 2)
+    with pytest.raises(Denied):
+        auth.finish(ticket, Outcome.DENIED)
+
+
+def test_goal_three_cannot_issue_upgrade_permits(
+    tmp_path: Path,
+) -> None:
     reviewed = replace(scope(), goal="GameMarketLens/Goal-3")
     auth = Authority(reviewed, tmp_path / "upgrade.jsonl")
     with pytest.raises(Denied):

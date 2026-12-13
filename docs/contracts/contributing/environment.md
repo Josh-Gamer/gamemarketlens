@@ -74,8 +74,18 @@ untrusted plan with a self-provided checksum.
    **后续只读计划 SHA-256** and use **载入已核计划**. The in-process equivalent is
    `Session.adopt(pin)`. The new plan must start later and preserve the exact
    goal, target, environment, role list, purpose, revision and contract.
-   Goal 3 permits only this fixed readback in the current launcher. It
-   cannot invoke the isolated Goal 2 upgrade or inspect study contents.
+   Goal 3 also has a separate `paired-receipts-v1` purpose. It requires
+   only Owner, the exact manifest `batch_sha256` from the
+   [metadata query](../../../backend/tools/database_archive.py) and explicit
+   approval for both archived samples. Keep all zero-call and zero-mutation
+   requirements. Neither plan can switch to the other or invoke an upgrade.
+   The archive plan checks stored metadata only after the independent
+   identity, revision and contract checks. Its restricted journal adds two
+   rows of booleans in manifest and `CHECKS` order after rollback and close.
+   Missing evidence returns `metadata_incomplete`. A failed read supplies
+   no inventory. Neither result grants access to artifact text, proves
+   recoverable replies, establishes novelty or confers permission to reuse
+   data. Verify these and the actual control version separately.
    A new goal needs a separately reviewed session. In-flight, revoked,
    closed and previously consumed plans cannot be used for this switch.
    Switching consumes no login, performs no database operation and retires

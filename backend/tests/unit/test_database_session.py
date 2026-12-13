@@ -130,6 +130,70 @@ def connections(monkeypatch: pytest.MonkeyPatch) -> list[Database]:
     return calls
 
 
+@pytest.mark.parametrize("variant", ["complete", "missing", "wrong_type", "rollback"])
+def test_paired_receipt_result_after_rollback_only(
+    connections: list[Database],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    variant: str,
+) -> None:
+    from tools.database_archive import BATCH, CHECKS
+
+    journal = tmp_path / "receipts.jsonl"
+    scope = replace(
+        authority().scope,
+        goal="GameMarketLens/Goal-3",
+        roles=(A,),
+        purpose=Purpose.ARCHIVE,
+        batch_sha256=BATCH,
+    )
+    auth = Authority(scope, journal)
+    session = Session(TARGET, auth)
+    with pytest.raises(Denied):
+        session.supply(OP, url(OP))
+    session.supply(A, url(A))
+    seen = 0
+
+    async def rows(self: Database) -> list[tuple[object, ...]]:
+        nonlocal seen
+        if "WITH original AS" not in self.statements[-1]:
+            return [(True,)]
+        seen += 1
+        if variant == "wrong_type":
+            return [(MARKER,) * len(CHECKS)]
+        return [(variant != "missing" or seen == 1,) + (True,) * (len(CHECKS) - 1)]
+
+    original = Database.execute
+
+    async def execute(
+        self: Database, sql: str, params: tuple[object, ...] = ()
+    ) -> Database:
+        if sql == "ROLLBACK" and variant == "rollback":
+            raise ConnectionError(MARKER)
+        return await original(self, sql, params)
+
+    monkeypatch.setattr(Database, "execute", execute)
+    monkeypatch.setattr(Database, "fetchall", rows)
+    result = asyncio.run(session.run(permit(A)))
+    session.close()
+    assert len(connections) == 1 and connections[0].closed
+    data = journal.read_text()
+    assert MARKER not in data + result and "report-" not in data + result
+    assert len(auth.events) == 2 and auth.events[0].inventory is None
+    event = auth.events[-1]
+    assert event.action == "archive"
+    if variant in ("complete", "missing"):
+        assert seen == 2 and connections[0].statements[-1] == "ROLLBACK"
+        assert event.inventory and event.inventory[1][0] is (variant == "complete")
+        assert event.outcome is (
+            Outcome.OK if variant == "complete" else Outcome.INCOMPLETE
+        )
+        assert '"inventory"' in data
+    else:
+        assert event.inventory is None and '"inventory"' not in data
+        assert event.outcome not in (Outcome.OK, Outcome.INCOMPLETE)
+
+
 def test_window_outlives_tasks(
     connections: list[Database],
     monkeypatch: pytest.MonkeyPatch,

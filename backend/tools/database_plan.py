@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
+from tools.database_archive import BATCH, Inventory, checked
 from tools.database_diagnostics import Denied, Outcome, Role
 
 if TYPE_CHECKING:
@@ -27,6 +28,7 @@ class Purpose(StrEnum):
     """Supported operations require code review."""
 
     READ = "independent-readback"
+    ARCHIVE = "paired-receipts-v1"
     MIGRATE = "compatible-upgrade"
 
 
@@ -78,6 +80,7 @@ class Scope:
     fee_receipt: str
     valid_from: datetime
     valid_until: datetime
+    batch_sha256: str | None = None
 
     @property
     def key(self) -> str:
@@ -96,10 +99,19 @@ class Scope:
         proofs = (self.mapping_receipt, self.safety_receipt, self.fee_receipt)
         if (
             not (
-                self.goal == "GameMarketLens/Goal-2"
-                or self.goal == "GameMarketLens/Goal-3"
-                and purpose is Purpose.READ
+                (
+                    self.goal == "GameMarketLens/Goal-2"
+                    and purpose in (Purpose.READ, Purpose.MIGRATE)
+                )
+                or (self.goal == "GameMarketLens/Goal-3" and purpose is Purpose.READ)
+                or (
+                    self.goal == "GameMarketLens/Goal-3"
+                    and purpose is Purpose.ARCHIVE
+                    and self.roles == (Role.OWNER,)
+                )
             )
+            or not isinstance(purpose, Purpose)
+            or self.batch_sha256 != (BATCH if purpose is Purpose.ARCHIVE else None)
             or self.environment not in ("neon-production", "isolated")
             or self.target_hash != digest(vars(target))
             or not isinstance(role, Role)
@@ -124,6 +136,7 @@ class Event:
     action: str
     outcome: Outcome | None
     at: datetime
+    inventory: Inventory | None = None
 
 
 class Authority:
@@ -150,7 +163,7 @@ class Authority:
             or self._pid != os.getpid()
             or self.scope.key != self._key
             or self.scope.target_hash != digest(vars(target))
-            or self.scope.purpose is not Purpose.READ
+            or self.scope.purpose not in (Purpose.READ, Purpose.ARCHIVE)
             or self._open
             or not self._journal
             or not checksum(pin)
@@ -247,6 +260,11 @@ class Authority:
                     "operation": event.action,
                     "result": event.outcome or "issued",
                     "utc": event.at.isoformat(),
+                    **(
+                        {"inventory": event.inventory}
+                        if event.inventory is not None
+                        else {}
+                    ),
                 },
                 sort_keys=True,
             )
@@ -270,6 +288,8 @@ class Authority:
         if (
             purpose is Purpose.READ
             and action != "readback"
+            or purpose is Purpose.ARCHIVE
+            and (action != "archive" or role is not Role.OWNER)
             or purpose is Purpose.MIGRATE
             and UPGRADE_ROLES.get(action) is not role
             and not (
@@ -318,11 +338,24 @@ class Authority:
             raise Denied
         return ticket, action
 
-    def finish(self, ticket: UUID, outcome: Outcome) -> None:
+    def finish(
+        self, ticket: UUID, outcome: Outcome, *, inventory: Inventory | None = None
+    ) -> None:
         if ticket not in self._open or not isinstance(outcome, Outcome):
             raise Denied
-        role, action, _ = self._open.pop(ticket)
-        self._record(Event(ticket, role, action, outcome, datetime.now(UTC)))
+        role, action, _ = self._open[ticket]
+        if inventory is not None:
+            if action != "archive" or role is not Role.OWNER:
+                raise Denied
+            complete = all(map(all, checked(inventory)))
+            if outcome is not (Outcome.OK if complete else Outcome.INCOMPLETE):
+                raise Denied
+        elif outcome is Outcome.INCOMPLETE or (
+            action == "archive" and outcome is Outcome.OK
+        ):
+            raise Denied
+        del self._open[ticket]
+        self._record(Event(ticket, role, action, outcome, datetime.now(UTC), inventory))
 
 
 def _unique(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -371,10 +404,12 @@ def launch(
         "provider_calls",
         "mutations",
     }
+    if plan.get("purpose") == Purpose.ARCHIVE:
+        fields.add("batch_sha256")
     if (
         set(plan) != fields
         or plan["environment"] != "neon-production"
-        or plan["purpose"] != Purpose.READ
+        or plan["purpose"] not in (Purpose.READ, Purpose.ARCHIVE)
         or plan["revision"] != REVISION
         or plan["contract"] != CONTRACT
         or any(
@@ -388,7 +423,7 @@ def launch(
         plan["goal"],
         plan["environment"],
         digest(vars(target)),
-        Purpose.READ,
+        Purpose(plan["purpose"]),
         plan["revision"],
         plan["contract"],
         tuple(Role(r) for r in plan["roles"]),
@@ -397,6 +432,7 @@ def launch(
         plan["fee_receipt"],
         datetime.fromisoformat(plan["from_utc"]),
         datetime.fromisoformat(plan["until_utc"]),
+        plan.get("batch_sha256"),
     )
     if not scope.roles or (
         prior is not None
@@ -405,6 +441,7 @@ def launch(
             or prior.target_hash != scope.target_hash
             or prior.goal != scope.goal
             or prior.purpose != scope.purpose
+            or prior.batch_sha256 != scope.batch_sha256
             or prior.roles != scope.roles
             or prior.revision != scope.revision
             or prior.contract != scope.contract

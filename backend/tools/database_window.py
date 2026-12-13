@@ -25,7 +25,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.database_diagnostics import Denied, Role
-from tools.database_plan import Authority, launch
+from tools.database_plan import Authority, Purpose, launch
 from tools.database_session import (
     Permit,
     Reason,
@@ -148,7 +148,11 @@ class Window:
         self.session: Session | None = None
         self.pending: asyncio.Task[str] | None = None
         self.closed = False
-        root.title("GameMarketLens  ·  数据库独立只读核验")
+        root.title(
+            "GameMarketLens  ·  Goal 3  ·  两项历史存档元数据  ·  Owner 只读"
+            if authority.scope.purpose is Purpose.ARCHIVE
+            else "GameMarketLens  ·  数据库独立只读核验"
+        )
         root.protocol("WM_DELETE_WINDOW", self.stop)
         root.bind("<Escape>", lambda _: self.stop())
         root.report_callback_exception = self._failed

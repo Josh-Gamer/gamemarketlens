@@ -33,6 +33,7 @@ class Stage(StrEnum):
 
 class Outcome(StrEnum):
     OK = "verified"
+    INCOMPLETE = "metadata_incomplete"
     ACK = "driver_ack"
     DENIED = "denied"
     TIMEOUT = "connection_timeout"

@@ -182,7 +182,7 @@ class Session:
         if scope.target_hash != digest(vars(target)):
             raise Denied
         if upgrade is None:
-            if scope.purpose is not Purpose.READ or (
+            if scope.purpose not in (Purpose.READ, Purpose.ARCHIVE) or (
                 scope.revision,
                 scope.contract,
             ) != (REVISION, CONTRACT):
@@ -380,9 +380,16 @@ class Session:
             or psycopg.pq.version() < 180000
         ):
             raise Denied
+        purpose = self._authority.scope.purpose
+        archive = purpose is Purpose.ARCHIVE
         ticket = self._authority.issue(
-            self._target, permit.role, Purpose.READ, permit.until, "readback"
+            self._target,
+            permit.role,
+            purpose,
+            permit.until,
+            "archive" if archive else "readback",
         )
+        inventory = None
         self._active = asyncio.current_task()
         trace = Trace(permit.role, permit.wait)
         self._used.add(permit)
@@ -414,7 +421,7 @@ class Session:
                         raise Denied
                     if permit.remaining() <= 0:
                         raise TimeoutError
-                    await readback(db, permit.role, trace)
+                    inventory = await readback(db, permit.role, trace, archive)
                 finally:
                     await db.close()
             if permit.remaining() <= 0:
@@ -428,5 +435,12 @@ class Session:
                 self._discard(permit.role)
         finally:
             self._active = None
-        self._authority.finish(ticket, result)
+        if result is not Outcome.OK:
+            inventory = None
+        elif archive:
+            if inventory is None:
+                result = Outcome.DENIED
+            elif not all(map(all, inventory)):
+                result = Outcome.INCOMPLETE
+        self._authority.finish(ticket, result, inventory=inventory)
         return f"{ticket.hex[:10]} {permit.reason} " + trace.finish(result, code)

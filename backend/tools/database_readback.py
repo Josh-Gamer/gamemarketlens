@@ -1,4 +1,4 @@
-"""Fixed GML readback. No free SQL, writes, account data or role changes."""
+"""Fixed GML readback. Optional separately scoped receipt presence only."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from game_market_intel.storage.postgresql.coverage_editions_catalog import (
 from game_market_intel.storage.postgresql.coverage_editions_catalog import (
     REVISION as REVISION,
 )
+from tools.database_archive import Inventory, inspect_archive
 from tools.database_diagnostics import Denied, Role, Stage, Trace
 
 _SESSION: LiteralString = """
@@ -73,8 +74,11 @@ FROM public.gmi_alembic_version
 
 
 async def readback(
-    db: psycopg.AsyncConnection[tuple[object, ...]], role: Role, trace: Trace
-) -> None:
+    db: psycopg.AsyncConnection[tuple[object, ...]],
+    role: Role,
+    trace: Trace,
+    archive: bool = False,
+) -> Inventory | None:
     async def require(sql: LiteralString, *params: object) -> None:
         cursor = await db.execute(sql, params)
         if await cursor.fetchall() != [(True,)]:
@@ -95,7 +99,9 @@ async def readback(
     await require(_MARKER, CONTRACT)
     if role is not Role.OPERATOR:
         await require(_REVISION, REVISION)
+    result = await inspect_archive(db, role) if archive else None
     trace.enter(Stage.ROLLBACK)
     await db.execute("ROLLBACK")
-    if db.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
-        raise Denied
+    if db.info.transaction_status is not psycopg.pq.TransactionStatus.IDLE:
+        raise Denied()
+    return result
