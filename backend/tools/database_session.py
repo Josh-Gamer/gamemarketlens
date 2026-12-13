@@ -7,6 +7,7 @@ import ipaddress
 import os
 import re
 import socket
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -22,6 +23,7 @@ import psycopg
 from tools.database_diagnostics import Denied, Outcome, Role, Stage, Trace, diagnose
 from tools.database_plan import PAIRED, Authority, Purpose, Scope, digest
 from tools.database_readback import CONTRACT, REVISION, readback
+from tools.project_credentials import _use
 
 if TYPE_CHECKING:
     from tools.database_migration import Receipt, Upgrade
@@ -176,7 +178,12 @@ class Session:
     """No broker, external command source, credential getter or connection pool."""
 
     def __init__(
-        self, target: Target, authority: Authority, *, upgrade: Upgrade | None = None
+        self,
+        target: Target,
+        authority: Authority,
+        *,
+        upgrade: Upgrade | None = None,
+        use_vault: bool = False,
     ) -> None:
         scope = authority.scope
         if scope.target_hash != digest(vars(target)):
@@ -203,6 +210,10 @@ class Session:
             ):
                 raise Denied
             upgrade.validate(authority)
+        if use_vault and scope.environment != "neon-production" and upgrade is None:
+            raise Denied
+        self._vault = use_vault
+        self._blocked: set[Role] = set()
         self._upgrade = upgrade
         self._connected: set[UUID] = set()
         self.connect_traces: list[str] = []
@@ -249,7 +260,12 @@ class Session:
 
     def supply(self, role: Role, url: str) -> None:
         self._check()
-        if self._active or not isinstance(role, Role) or role in self._values:
+        if (
+            self._vault
+            or self._active
+            or not isinstance(role, Role)
+            or role in self._values
+        ):
             raise Denied
         if role not in self._authority.scope.roles:
             raise Denied
@@ -259,12 +275,22 @@ class Session:
             raise Denied
         self._values[role] = password
 
+    def _access(self, role: Role) -> AbstractContextManager[bytearray]:
+        self._check()
+        if self._active is not asyncio.current_task() or role in self._blocked:
+            raise Denied
+        if self._vault:
+            return _use(self._target, role)
+        return nullcontext(self._values[role])
+
     def cancel(self) -> None:
         if self._active:
             self._active.cancel()
 
     def forget(self, role: Role) -> None:
         self.cancel()
+        if self._vault:
+            self._blocked.add(role)
         self._discard(role)
 
     def _discard(self, role: Role) -> None:
@@ -288,7 +314,8 @@ class Session:
         if (
             plan is None
             or self._active
-            or set(self._values) != set(Role)
+            or self._blocked
+            or (not self._vault and set(self._values) != set(Role))
             or any(k.upper().startswith("PG") for k in os.environ)
         ):
             raise Denied
@@ -320,7 +347,9 @@ class Session:
             role: Role, until: datetime
         ) -> psycopg.Connection[tuple[object, ...]]:
             self._check()
-            if self._active is not asyncio.current_task() or role not in self._values:
+            if self._active is not asyncio.current_task() or (
+                not self._vault and role not in self._values
+            ):
                 raise Denied
             ticket, step = self._authority.in_flight(target, role, until)
             if (
@@ -337,28 +366,30 @@ class Session:
             try:
                 # Only the attested loopback fixture. Never use a Neon endpoint
                 # or the production connector in the offline namespace.
-                connection = psycopg.connect(
-                    host="127.0.0.1",
-                    hostaddr="127.0.0.1",
-                    port=5432,
-                    user=target.login(role),
-                    dbname=target.database,
-                    password=self._values[role].decode(),
-                    connect_timeout=wait,
-                    passfile=os.devnull,
-                    options=(
-                        "-c statement_timeout=10000 -c lock_timeout=1500 "
-                        "-c idle_in_transaction_session_timeout=12000 "
-                        "-c transaction_timeout=70000 -c search_path=pg_catalog,public "
-                        "-c default_transaction_read_only="
-                        + ("off" if writing else "on")
-                    ),
-                )
+                with self._access(role) as password:
+                    connection = psycopg.connect(
+                        host="127.0.0.1",
+                        hostaddr="127.0.0.1",
+                        port=5432,
+                        user=target.login(role),
+                        dbname=target.database,
+                        password=password.decode(),
+                        connect_timeout=wait,
+                        passfile=os.devnull,
+                        options=(
+                            "-c statement_timeout=10000 -c lock_timeout=1500 "
+                            "-c idle_in_transaction_session_timeout=12000 "
+                            "-c transaction_timeout=70000 "
+                            "-c search_path=pg_catalog,public "
+                            "-c default_transaction_read_only="
+                            + ("off" if writing else "on")
+                        ),
+                    )
             except (psycopg.Error, OSError) as exc:
                 outcome, state = diagnose(exc, Stage.CONNECT)
                 self.connect_traces.append(f"{reason} " + trace.finish(outcome, state))
                 if outcome is Outcome.AUTH:
-                    self._discard(role)
+                    self.forget_after_authentication(role)
                 raise Denied from None
             self.connect_traces.append(f"{reason} " + trace.finish(Outcome.OK, "-"))
             return connection
@@ -370,13 +401,19 @@ class Session:
         finally:
             self._active = None
 
+    def forget_after_authentication(self, role: Role) -> None:
+        if self._vault:
+            self._blocked.add(role)
+        self._discard(role)
+
     async def run(self, permit: Permit) -> str:
         self._check()
         if (
             self._upgrade is not None
             or permit.target is not self._target
             or self._active
-            or permit.role not in self._values
+            or permit.role in self._blocked
+            or (not self._vault and permit.role not in self._values)
             or permit in self._used
             or permit._created <= self._switched
             or any(k.upper().startswith("PG") for k in os.environ)
@@ -408,7 +445,11 @@ class Session:
                     )
                     self._check()
                     trace.enter(Stage.CONNECT)
-                    db = await _open(permit, address, self._values[permit.role])
+                    self._authority.scope.check(
+                        self._target, permit.role, purpose, permit.until
+                    )
+                    with self._access(permit.role) as password:
+                        db = await _open(permit, address, password)
                 try:
                     self._check()
                     info = db.info
@@ -436,7 +477,7 @@ class Session:
             else:
                 result, code = diagnose(exc, trace.stage)
             if result is Outcome.AUTH:
-                self._discard(permit.role)
+                self.forget_after_authentication(permit.role)
         finally:
             self._active = None
         if result is not Outcome.OK:

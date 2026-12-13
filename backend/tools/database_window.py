@@ -198,7 +198,7 @@ class Window:
         self.reason.current(0)
         self.reason.grid(row=10, column=1, sticky="w")
         ttk.Label(
-            box, text="3    选择角色，首次输入该角色直连 URL。仅保留在此窗口。"
+            box, text="3    选择已授权角色。每次连接按计划从本机凭据管理器取用。"
         ).grid(row=11, columnspan=3, sticky="w", pady=6)
         self.role = ttk.Combobox(
             box,
@@ -208,15 +208,9 @@ class Window:
         )
         self.role.current(0)
         self.role.grid(row=12, column=0, sticky="w")
-        self.role.bind("<<ComboboxSelected>>", lambda _: self.reset_input())
-        self.entry = ttk.Entry(box, show="*", exportselection=False)
-        self.entry.bind("<Return>", lambda _: self.run())
-        self.entry.grid(row=12, column=1, sticky="ew")
-        self.entry.bind("<<Copy>>", lambda _: "break")
-        self.entry.bind("<<Cut>>", lambda _: "break")
-        ttk.Button(box, text="清除此角色", command=self.forget).grid(row=12, column=2)
-        self.loaded = ttk.Label(box, text="未保存凭据")
-        self.loaded.grid(row=13, columnspan=3, sticky="w")
+        ttk.Button(box, text="本窗口禁用此角色", command=self.forget).grid(
+            row=12, column=2
+        )
         self.deadline = ttk.Label(box)
         self.deadline.grid(row=14, columnspan=3, sticky="w")
         self.show_deadline()
@@ -232,11 +226,11 @@ class Window:
         self.start = ttk.Button(box, text="只读核验或手动重连", command=self.run)
         self.start.grid(row=16, column=0, sticky="w", pady=10)
         ttk.Button(box, text="取消本次操作", command=self.cancel).grid(row=16, column=1)
-        ttk.Button(box, text="清除并关闭", command=self.stop).grid(row=16, column=2)
+        ttk.Button(box, text="结束会话", command=self.stop).grid(row=16, column=2)
         self.events = tk.Text(box, width=82, height=8, state="disabled", wrap="word")
         self.events.grid(row=17, columnspan=3, sticky="ew", pady=2)
-        self.session = Session(target, authority)
-        self.note("输入对应角色的直连 URL 后按回车。每次操作自动核对范围。")
+        self.session = Session(target, authority, use_vault=True)
+        self.note("仅在本机凭据管理窗口初始化或轮换。这里不会要求输入凭据。")
 
     @staticmethod
     def plain(value: str) -> bool:
@@ -260,8 +254,8 @@ class Window:
         )
 
     def adopt(self) -> None:
-        if not self.session or self.pending or self.entry.get():
-            self.note("请等待操作结束，并清空未提交的登录输入。")
+        if not self.session or self.pending:
+            self.note("请等待操作结束。")
             return
         try:
             self.authority = self.session.adopt(self.pin.get())
@@ -269,7 +263,7 @@ class Window:
             self.note("计划未切换。请核对目标、范围、有效期和已核对的摘要。")
         else:
             self.show_deadline()
-            self.note("已切换只读计划。未连接数据库，已载入角色保留。")
+            self.note("已切换只读计划。未连接数据库，未读取凭据。")
         finally:
             self.pin.delete(0, tk.END)
 
@@ -283,22 +277,15 @@ class Window:
         self.events.see("end")
         self.events.configure(state="disabled")
 
-    def reset_input(self) -> None:
-        self.entry.delete(0, tk.END)
-        if self.session:
-            roles = [r.value for r in Role if self.session.loaded(r)]
-            self.loaded.configure(text="窗口内已载入    " + ("   ".join(roles) or "无"))
-
     def forget(self) -> None:
         if self.session:
             self.session.forget(Role(self.role.get()))
-            self.reset_input()
+            self.note("此角色已在本会话中禁用。本机条目保持不变。")
 
     def cancel(self) -> None:
         if self.pending:
             self.pending.cancel()
-        self.reset_input()
-        self.note("本次操作已取消。已载入角色仍可按授权复用。")
+        self.note("本次操作已取消。本机条目保持不变。")
 
     def run(self) -> None:
         if not self.session or self.pending:
@@ -318,17 +305,11 @@ class Window:
             )
             if permit.remaining() <= permit.wait:
                 raise Denied
-            if self.entry.get():
-                self.session.supply(role, self.entry.get())
-            if not self.session.loaded(role):
-                raise Denied
             self.pending = asyncio.create_task(self.session.run(permit))
             self.start.configure(state="disabled")
             self.note(f"{role}    独立只读连接    {permit.wait}s    {permit.reason}")
         except (Denied, ValueError):
-            self.note("未连接。请核对授权、UTC 截止时间、等待依据及该角色的输入。")
-        finally:
-            self.reset_input()
+            self.note("未连接。请核对授权、UTC 截止时间和等待依据。")
 
     def update(self) -> None:
         if self.pending and self.pending.done():
@@ -340,7 +321,6 @@ class Window:
                 self.note("denied")
             self.pending = None
             self.start.configure(state="normal")
-            self.reset_input()
         self.root.update()
 
     def stop(self) -> None:

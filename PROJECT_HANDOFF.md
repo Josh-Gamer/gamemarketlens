@@ -29,13 +29,17 @@ product integration and a change of default as separate decisions.
   Keep past studies for regression. Preserve first deliveries, partial results,
   unresolved exclusions and later repairs as distinct evidence. Never tune
   against held-out material or regenerate a missing historical control.
-- **Current blocker.** The two bounded audits found the historical records
-  and verified the stored originals, editions, analyses and cited root facts.
-  Supplier originals, historical execution versions, full experiment reuse
-  rights and identical upstream material remain separate gates.
-  The [read-only tools](docs/contracts/contributing/environment.md#dedicated-database-window)
-  separate metadata from original integrity checks. Do not infer one from
-  the other or record protected material in the repository.
+- **Historical controls.** Both archived sets passed original integrity
+  checks and the fourteen selected provider observations matched. One
+  selected English edition followed a partial first delivery. Preserve both.
+  The earlier response timed out. The follow-up verified its database
+  binding and closed before any further provider request. Consult the
+  restricted receipt before continuing. Do not score the later edition as
+  a first delivery. Check the actual version, joint rights and common input.
+- **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
+  and the applicable independently reviewed plans. Local storage and live
+  authentication have separate evidence. Keep all private mapping, access
+  details and receipt materials outside Git.
 - **Next action.** Reconcile the latest controlled receipts before any new
   read. Reuse applicable byte checks. Verify model observations, effective
   permissions, retention, unseen status and the evidence intersection. Mark an

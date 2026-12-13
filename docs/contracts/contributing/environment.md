@@ -22,12 +22,64 @@ Preserve existing time-limited inputs only in their originally approved process
 and retention window. Release them on closure or cutoff. Never extend an old
 window. Keep earlier failures and unknowns. No automatic retries or quota resets.
 
+### Local Windows credentials
+
+After the normal interpreter preflight, use the
+[masked manager](../../../backend/tools/credential_window.py) from the verified
+worktree. It makes no database or provider requests. The trusted launcher
+checks the project mapping and obtains its SHA-256 independently. Keep that
+mapping outside Git in the restricted operator directory. It has exactly four
+fields. Set `version` to `GameMarketLens/credentials/v1`, `environment` to
+`neon-production` and `provider` to `original-project-responses-read`, and
+include the reviewed read plan's exact `target` object as the fourth field.
+No passwords, URLs or API keys belong in it.
+
+```powershell
+& .\backend\.venv\Scripts\python.exe -I -B .\backend\tools\credential_window.py $mappingPath $mappingSha256
+```
+
+- Initialize only missing entries. Select a database role and enter the exact
+  direct URL in the masked field. The manager validates host, login, database
+  and permitted options before storing only the bound password. For Responses
+  confirm the original project and a restricted read-only project key in the
+  provider console. The local format check cannot attest server permissions.
+  Never enter an admin, generation or Neon API key here.
+- Each [WinCred entry](../../../backend/tools/project_credentials.py) uses
+  `CRED_TYPE_GENERIC` and `CRED_PERSIST_LOCAL_MACHINE` with a distinct role
+  under the full target digest. This is the current Windows user on this
+  machine. Other code running as the same user can access generic credentials.
+  Use a trusted account, desktop and installation. Do not capture input,
+  use clipboard history, collect dumps or enable HTTP diagnostics. The tool
+  has no credential list, plaintext export, file or environment fallback.
+- Local status verifies storage and format only. Replace one entry after
+  rotation or confirmed invalidation. Clear one or all four only on explicit
+  instruction. Local clearing cannot revoke an issued remote key. Retry no
+  operation on a lost acknowledgement. Stop using revoked grants immediately.
+  Recheck non-secret status if a management action is interrupted.
+- Closing a window ends its active use. Stored entries survive restarts,
+  plan changes, expired tickets, timeouts and task boundaries. Every new use
+  needs its own live project, role, purpose, sample and operation authority.
+  An older memory-only window cannot transfer secrets or adopt storage.
+  Do not read secret values from an existing process or prior input.
+- [HistoryAudit](../../../backend/tools/response_history.py) is the trusted
+  operator entry for a separately reviewed historical binding or supplement.
+  Supply the verified target, a `HistoryPlan`, its independently approved pin
+  and the stable private journal directory. Validate the actual grant, prior
+  sends, holder, reviewed edition, exact settlement digest and deadline before
+  calling `run`. Use `revoke` to stop subsequent steps. A database plan alone
+  cannot supply this approval. The [fixed lookup](../../../backend/tools/history_binding.py)
+  uses a fresh Owner read-only transaction. Only after rollback and close may
+  the tool issue one reply GET and one input GET for the bound observation.
+  Keep the exclusive journal, including interrupted requests. No pagination,
+  retries, redirects, model creation or automatic restart. Review prior
+  requests against the approved batch limit before any new operation. Never
+  reload, modify or repurpose a previous one-shot launcher.
+
 ### Dedicated database window
 
-Goal 2 section 13.4 applies to newly opened dedicated sessions. The operator
-controls the lifetime of three independent direct logins. A session grants no
-operation rights. Before a migration check the [recovery receipt and its
-limits](../../project/custody.md#sc124-historical-recovery-for-sc125).
+Use [local Windows credentials](#local-windows-credentials) for newly launched
+approved operations. A session grants no operation rights. Before a migration
+check the [recovery receipt and its limits](../../project/custody.md#sc124-historical-recovery-for-sc125).
 
 In a dedicated Windows PowerShell at the verified worktree root, use the
 usual interpreter preflight. The trusted launcher first checks the active
@@ -54,18 +106,17 @@ untrusted plan with a self-provided checksum.
    process without PG overrides, Tcl library overrides or TLS key logs.
 2. Choose the connection wait before entering a URL. For 20, 25 or 30 seconds
    select the measured cause and retain the supporting timing. Use 15 when
-   there is no such observation. Select Migration, Operator or Owner and enter
-   its direct URL only in the masked field the first time. Protect the desktop
-   and avoid clipboard history, recording, debuggers and crash dumps.
-3. Press Enter in the masked field. The process checks the scope, purpose,
-   target, role and time bounds and issues a single-use ticket internally.
+   there is no such observation. Select an authorized role. Initialize only
+   that role if missing, using the separate local manager.
+3. Choose **只读核验或手动重连**. The process checks scope, purpose, target,
+   role and time bounds and issues a single-use ticket before vault access.
    A ticket does not consume the Goal authorization. No approval checkbox
    is involved. The independent read lasts at most 100 seconds or the
    remaining approved window, whichever is shorter. That deadline does
-   not expire the stored logins. Subsequent authorized operations may reuse
-   them in the same window. Leave a loaded role's URL field empty when
-   requesting a fresh read or a manual reconnect. Each uses a fresh TLS
-   connection with certificate verification and channel binding.
+   not expire stored entries. Each authorized operation uses a fresh TLS
+   connection with certificate verification and channel binding. The read
+   window uses `Session(..., use_vault=True)`. A missing entry or unavailable
+   store stops the operation. Diagnose before any new manually requested read.
 
    If the entire read plan expires, leave the window open. After rechecking
    Goal authority, target, role mapping and the current safety and fee evidence,
@@ -115,7 +166,7 @@ untrusted plan with a self-provided checksum.
    be used for this switch.
    Switching consumes no login, performs no database operation and retires
    outstanding permits from the prior plan. No directory watcher or external
-   command channel is enabled. Keep the original login fields masked.
+   command channel is enabled. This window takes no secret input.
 4. The [readback](../../../backend/tools/database_readback.py) checks the
    server, login, transaction, role privileges and SC125 marker. Migration
    and Owner also verify the Alembic revision. Operator uses the catalog
@@ -129,13 +180,12 @@ untrusted plan with a self-provided checksum.
    The journal retains the ticket, scope hash, role, step, outcome and time. Unobserved causes stay unknown, including
    slow connections without compute-start evidence. After a recoverable
    setup failure, diagnose and explicitly request a fresh connection if
-   authorized. Cancel stops one operation. Authentication rejection drops
-   that role. Clear a revoked role immediately. **清除并关闭**, Escape, closing
-   the window or ending the launching shell ends reuse. There is no fixed
-   session expiry, background credential broker, secret export or recovery
-   after process exit. Mutable buffers are cleared on release. Python, Tk
-   and driver copies cannot be guaranteed to be physically overwritten.
-   Use only a trusted local account and machine.
+   authorized. Cancel stops one operation. Authentication rejection blocks
+   the role for this session. Verify revocation or rotation before a new
+   authorized session. **本窗口禁用此角色** blocks further use of that role.
+   **结束会话**, Escape, closing the window or ending the launching shell
+   terminates current use. Mutable working buffers are cleared on release.
+   Python, Tk and driver copies cannot be guaranteed physically overwritten.
 
 The GUI accepts no SQL, plugins or writes. The
 [migration coordinator](../../../backend/tools/database_migration.py) runs
@@ -174,7 +224,8 @@ reviewed time window only for identical scope before any change. It never
 renews a ticket or removes a durable upgrade claim. Close the session to
 revoke further use.
 
-Run `tests/unit/test_database_session.py`, `tests/unit/test_database_plan.py`
+Run `tests/unit/test_project_credentials.py`, `tests/unit/test_database_session.py`,
+`tests/unit/test_database_plan.py`
 and `tests/unit/test_database_upgrade_session.py` in the verified backend
 pytest environment. On Windows also use synthetic inputs to check normal close,
 callback failure, abrupt exit and closing the launching PowerShell through
