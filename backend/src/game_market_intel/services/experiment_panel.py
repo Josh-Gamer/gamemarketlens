@@ -1,0 +1,180 @@
+"""Persistent blind rounds. No ballot history or nonce goes into the wire.
+
+Checkpoints and proposals stay internal. Only a separate confirmed dispatch
+can release the request envelope. Unknown charges and failed ballots stop
+this path, including after a worker restart.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from secrets import token_hex
+from uuid import uuid5
+
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.core import encoded
+from game_market_intel.research_reports.quality_pair.experiment_batch import charges
+from game_market_intel.research_reports.quality_pair.experiment_blind import Response
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Journal,
+    Request,
+)
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Checkpoint,
+    Proposal,
+    answered,
+    compare,
+)
+from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    Panel,
+    Progress,
+    Receipt,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_review import _checked_call, protocol
+
+
+@dataclass(frozen=True, repr=False)
+class Reviewed:
+    history: tuple[Receipt, ...]
+    assessment: Progress
+
+
+def _start(panel: Panel) -> bytes:
+    return encoded(
+        dict(
+            version="paired-panel-v1",
+            batch=panel.batch.key,
+            reviewers=panel.reviewers,
+            opened=panel.opened.isoformat(),
+            cases=[x.key for x in panel.cases],
+        )
+    ).encode()
+
+
+def _finish(panel: Panel, result: Reviewed) -> bytes:
+    return encoded(
+        dict(
+            version="paired-review-v1",
+            panel=panel.key,
+            root=result.assessment.root,
+            ballots=[vote.model_dump(mode="json") for vote in result.history],
+            skipped=[[str(s), i] for s, i in result.assessment.skipped],
+        )
+    ).encode()
+
+
+def _recover(journal: Journal) -> tuple[tuple[Receipt, ...], Hash]:
+    votes = []
+    nonce = token_hex(32)
+    for step in journal.steps:
+        request = step.request
+        if request is None:
+            continue
+        if not request.nonce:
+            raise ValueError("Missing review nonce.")
+        if step.state != "done":
+            nonce = request.nonce
+            break
+        reply = answered(step)
+        if not reply.review_seal:
+            raise ValueError("Missing sealed rating.")
+        votes.append(
+            Receipt(
+                nonce=request.nonce,
+                request=step.ledger.pin,
+                context=digest(["private-context-v1", reply.remote.response_id]),
+                accounting=step.ledger.binding(),
+                response=Response.model_validate_json(encoded(reply.value)),
+                sealed=reply.review_seal,
+            )
+        )
+    return tuple(votes), nonce
+
+
+def advance(
+    panel: Panel, journal: Journal, policy: ResearchCostPolicy
+) -> Checkpoint | Action | Reviewed:
+    """Reconstruct votes, outcomes and required arbitration in frozen order."""
+    ticket = journal.ticket
+    pinned = ticket.binding
+    batch = panel.batch
+    if (
+        ticket.lane != 0
+        or ticket.opens != panel.opened
+        or ticket.deadline > batch.closes
+        or pinned != panel.key
+        or batch.rules.review_protocol != protocol()
+    ):
+        raise ValueError("Unapproved review panel.")
+    payload = _start(panel)
+    marks = journal.checkpoints
+    if not marks:
+        if ticket.stopped is not None:
+            raise ValueError("Closed panel.")
+        panel.advance((), expected=pinned, at=panel.opened)
+        return Checkpoint("panel", journal.head, pinned, payload)
+    if (
+        marks[0].kind != "panel"
+        or marks[0].content != payload
+        or marks[0].evidence != pinned
+    ):
+        raise ValueError("Different panel contents.")
+    history, nonce = _recover(journal)
+    final, verified = panel.inspect(
+        history, expected=pinned, at=panel.opened, nonce=nonce
+    )
+    cursor = 0
+    root = pinned
+    sequence = (
+        (s.sample, ordinal)
+        for start in (1, 10)
+        for s in batch.selections
+        for ordinal in range(start, start + 9)
+    )
+    for pos, (sample, ordinal) in enumerate(sequence, 1):
+        op = uuid5(ticket.ticket, f"blind-v1/{pos}")
+        req: Request | None = None
+        if (sample, ordinal) in final.skipped:
+            proof = digest(["panel-no-call-v1", pinned, str(sample), ordinal, root])
+        else:
+            ask = verified[cursor] if cursor < len(verified) else final.next_vote
+            if not ask or (ask.sample, ask.ordinal, ask.previous) != (
+                sample,
+                ordinal,
+                root,
+            ):
+                raise ValueError("Wrong anonymous review position.")
+            call = _checked_call(panel, ask, op, charges()[22 + ordinal], policy)
+            req = Request(nonce=ask.nonce, envelope=call.envelope())
+            proof = ask.key
+        proposed = Proposal(op, sample, pos, ordinal + 23, proof, req)
+        step = compare(journal, proposed, policy)
+        if isinstance(step, Action):
+            return step
+        if req:
+            if cursor >= len(history):
+                raise ValueError("Missing receipt.")
+            root = digest([root, history[cursor].model_dump(mode="json")])
+            cursor += 1
+    if cursor != len(history) or root != final.root:
+        raise ValueError("Inconsistent blind results.")
+    if final.next_vote or len(history) + len(final.skipped) != len(journal.steps):
+        raise ValueError("Incomplete review.")
+    result = Reviewed(history, final)
+    report = _finish(panel, result)
+    if len(marks) == 1:
+        if ticket.stopped is not None:
+            raise ValueError("Unsealed panel.")
+        return Checkpoint("review", journal.head, final.root, report)
+    if (
+        len(marks) != 2
+        or marks[1].kind != "review"
+        or marks[1].evidence != final.root
+        or marks[1].content != report
+        or ticket.stopped is None
+    ):
+        raise ValueError("Changed review closure.")
+    return result

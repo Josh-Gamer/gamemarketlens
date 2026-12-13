@@ -8226,6 +8226,28 @@ settlement. The fixture uses the registration probe's substitutes, fixed
 test documents and simulated source observations. These definitions remain
 internal. No migration, public grant or live execution follows from the probe.
 
+### Reconstructing the next operation
+
+The [sequence reader](../../backend/src/game_market_intel/services/experiment_sequence.py)
+checks the registration, ordered private journals and independently pinned
+budget. It computes one next step. Reconstruct collection, shared inputs and
+the frozen rubric before replaying the control and candidate. Use the
+original request and decision path to check every conditional skip.
+A completed research ticket can supply a case for the common panel.
+Opening another ticket still requires independent authority.
+
+For a dispatched operation, [inspect the observation](../../backend/src/game_market_intel/services/experiment_observation.py)
+against the reconstructed request. Keep the response binding separate
+from settlement. Preserve an unresolved charge on missing proof. A review
+reply also needs the seal for its exact ballot. Neither a reconstructed
+operation nor a verified response permits another send.
+
+Run the [research and ballot tests](../../backend/tests/unit/test_experiment_progress.py)
+and [admission tests](../../backend/tests/unit/test_experiment_sequence.py).
+These replay separate synthetic prefixes using a simulated projection.
+The PostgreSQL lease probe covers persistence separately. Neither exercise
+establishes a complete hosted run or a new sample acceptance.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

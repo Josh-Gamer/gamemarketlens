@@ -37,23 +37,23 @@ product integration and a change of default as separate decisions.
   shared request and reply bodies or a reproducible strategic input.
   Historical lookup allowances are exhausted. Do not repeat or regenerate.
 - **New comparison.** The two replacements passed the bounded local and
-  account metadata screen, including resolution of the previously unlinked
-  observations. Keep sample identities and approval receipts in restricted
-  custody. Capacity was observed at one point. Preserve historical discovery
-  failures and check actual unresolved operations per supplier at dispatch.
+  account checks, including the formerly unlinked observations. Restrict
+  identities and receipts. Keep past discovery failures. Recheck supplier
+  capacity and unresolved operations at dispatch.
   [Fresh controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
   [source checks](docs/project/evidence-grounded-strategic-research.md#serial-admission-and-source-observations),
   [review rounds](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds),
   [ledger](docs/project/evidence-grounded-strategic-research.md#comparing-the-three-balances),
-  [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation)
-  and [journal](docs/project/evidence-grounded-strategic-research.md#restricted-execution-journal) have offline or isolated checks. Both samples remain unused.
+  [admission](docs/project/evidence-grounded-strategic-research.md#registration-and-independent-activation),
+  [journal](docs/project/evidence-grounded-strategic-research.md#restricted-execution-journal)
+  and [semantic replay](docs/project/evidence-grounded-strategic-research.md#reconstructing-the-next-operation) have offline or isolated checks. Both samples remain unused.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   and the applicable independently reviewed plans. Local storage and live
   authentication have separate evidence. Keep all private mapping, access
   details and receipt materials outside Git.
-- **Next action.** Wire semantic replay and provider dispatch to the journal.
-  Verify current authority, review isolation, recovery and closed deployment.
-  Recheck rights, targets, quotas and daily protection. Keep unknown fees held.
+- **Next action.** Integrate restricted storage, queue permits and dispatch.
+  Check authority, rights, targets, review isolation, recovery, deployment
+  closure and daily limits. Keep unknown fees held.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

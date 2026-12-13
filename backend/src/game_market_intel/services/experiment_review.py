@@ -194,6 +194,20 @@ def prepare(
         or type(reserved) is not int
     ):
         raise ValueError("No matching review slot.")
+    return _checked_call(panel, ask, operation, reserved, policy)
+
+
+def _checked_call(
+    panel: Panel,
+    ask: Request,
+    operation: UUID,
+    reserved: int,
+    policy: ResearchCostPolicy,
+) -> ReviewCall:
+    """Only use after the panel's independent request reconstruction."""
+    request = ask.key
+    if not operation.int or type(reserved) is not int:
+        raise ValueError("Invalid review operation.")
     plan = next(
         case.plan for case in panel.cases if case.inputs.spec.sample == ask.sample
     )

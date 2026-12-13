@@ -182,11 +182,14 @@ class Reply(Frozen):
     remote: ModelExecutionObservation = Field(repr=False)
     bill: Row = Field(repr=False)
     value: Row | None = Field(repr=False)
+    review_seal: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
 
     def check(self, row: Record, binding: ModelRequestBinding) -> None:
         obs = self.remote
         if (
             not obs.terminal
+            or (self.review_seal is not None)
+            != (row.slot >= 24 and row.state == "answered")
             or obs.binding != binding
             or sha256(obs.response_id.encode("ascii")).hexdigest() != row.response
             or self.bill != row.bill
@@ -206,6 +209,7 @@ class Step:
     request: Request | None
     sent: Entry | None
     reply: Reply | None
+    completed: datetime | None
 
     @property
     def state(self) -> Literal["reserved", "unknown", "bound", "failed", "done"]:
@@ -265,7 +269,7 @@ class _Cursor:
             skip = self.take("skip", pos)
             if skip.content != r.pin.encode("ascii") or skip.evidence != r.pin:
                 raise ValueError("Unrelated no-call.")
-            return Step(r, skip, None, None, None)
+            return Step(r, skip, None, None, None, skip.recorded)
         before = self.take("request", pos)
         request = Request.model_validate_json(before.content)
         if (
@@ -287,6 +291,7 @@ class _Cursor:
             ):
                 raise ValueError("Wrong dispatch.")
         reply = None
+        completed = None
         if r.state in ("answered", "invalid"):
             document = self.take("response", pos)
             reply = Reply.model_validate_json(document.content)
@@ -297,7 +302,8 @@ class _Cursor:
             ):
                 raise ValueError("Changed response.")
             reply.check(r, binding)
-        return Step(r, before, request, sent, reply)
+            completed = document.recorded
+        return Step(r, before, request, sent, reply, completed)
 
 
 @dataclass(frozen=True, repr=False)

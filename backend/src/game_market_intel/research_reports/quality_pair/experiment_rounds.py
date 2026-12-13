@@ -283,6 +283,18 @@ class Panel:
         nonce: Hash | None = None,
     ) -> Progress:
         """Only proceed past a round after every decision in that round is sealed."""
+        return self.inspect(history, expected=expected, at=at, nonce=nonce)[0]
+
+    def inspect(
+        self,
+        history: tuple[Receipt, ...],
+        *,
+        expected: Hash,
+        at: datetime,
+        nonce: Hash | None = None,
+    ) -> tuple[Progress, tuple[Request, ...]]:
+        """Also return the verified private requests for a single-pass audit."""
+        verified: list[Request] = []
         materials = self._check(expected, at)
         root = expected
         results: list[Result] = []
@@ -324,7 +336,9 @@ class Panel:
                             case, texts, stage, lang, who, start + offset, seed, root
                         )
                         if not current:
-                            return Progress(ask, tuple(results), tuple(skipped), root)
+                            return Progress(
+                                ask, tuple(results), tuple(skipped), root
+                            ), tuple(verified)
                         if (
                             current.request != ask.key
                             or len({current.context, current.accounting} - seen) != 2
@@ -341,6 +355,7 @@ class Panel:
                         )
                         if vote.key != current.sealed:
                             raise ValueError("Changed sealed vote.")
+                        verified.append(ask)
                         root = digest([root, current.model_dump(mode="json")])
                         cursor += 1
                         votes.append(vote)
@@ -359,7 +374,7 @@ class Panel:
                     results.append(Result(sample, lang, stage, pair))
         if cursor != len(history):
             raise ValueError("Unexpected extra review.")
-        return Progress(None, tuple(results), tuple(skipped), root)
+        return Progress(None, tuple(results), tuple(skipped), root), tuple(verified)
 
 
 def _request(
