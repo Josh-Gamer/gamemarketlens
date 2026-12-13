@@ -19,7 +19,9 @@ from game_market_intel.publication.engine import PdfEngine
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_protocol import SLOTS
 from tests.unit.test_experiment_delivery import fixture
-from tools.verification.experiment_pg import Lab, enroll
+from tests.unit.test_experiment_input import reconstructed_sample
+from tools.verification.experiment_intake_cases import admission, apply, frozen
+from tools.verification.experiment_pg import Lab, inventory
 
 
 def denied(call, *states):
@@ -169,11 +171,11 @@ def check_release(lab, other):
 
     def check(owner, gid, head):
         assert owner == lab.proof.owner and gid == lab.grant.grant_id
-        return datetime.fromisoformat(lab.call("authorize", dict(head=head)))
+        return lab.store.authorize(owner, gid, head)
 
     def claim_pdf(owner, gid, sha):
         assert (owner, gid) == (lab.proof.owner, lab.grant.grant_id)
-        lab.call("pdf", dict(edition=sha))
+        lab.store.claim_pdf(owner, gid, sha)
 
     def release(cmd):
         return deliver(
@@ -213,21 +215,21 @@ def cases(task, admin, migration, runtime, proofs):
     original = old_state(admin)
     first_owner, other = proofs
 
-    def register(proof=first_owner, *, partial=False, seconds=240, approved=None):
-        pair = approved or fixture(partial=partial)
-        data = pair.run.spec.model_dump_json()
+    def register(proof=first_owner, *, partial=False, seconds=240):
+        sample = frozen(fixture(partial=partial))
         with migration.begin() as c:
-            grant = enroll(c, task, proof.owner, data, pair, seconds)
-        return Lab(runtime, proof, grant)
+            wire = inventory(c, task, proof.owner, sample)
+        return apply(runtime, proof, wire, seconds)
 
     with admin.connect() as c:
         assert (
             c.exec_driver_sql(
                 "SELECT count(*) FROM pg_class WHERE relnamespace="
-                "'gmi'::regnamespace AND relname IN ('lab_events','lab_runs') "
+                "'gmi'::regnamespace AND relname IN "
+                "('lab_events','lab_runs','experiment_samples') "
                 "AND relrowsecurity AND relforcerowsecurity"
             ).scalar_one()
-            == 2
+            == 3
         )
     for engine in (
         runtime.operator_engine,
@@ -235,7 +237,7 @@ def cases(task, admin, migration, runtime, proofs):
         runtime.pre_auth_engine,
     ):
         with engine.connect() as c:
-            for table in ("lab_runs", "lab_events"):
+            for table in ("lab_runs", "lab_events", "experiment_samples"):
                 assert not c.scalar(
                     text(
                         "SELECT has_table_privilege(:t,"
@@ -246,19 +248,25 @@ def cases(task, admin, migration, runtime, proofs):
                 denied(lambda: c.exec_driver_sql("SELECT 1 FROM gmi." + table), "42501")
                 c.rollback()
     print("OK forced RLS and direct privilege denials")
-    pair = fixture()
-    lab = register(approved=pair)
+    pair = reconstructed_sample()
+    lab = admission(
+        task,
+        admin,
+        migration,
+        runtime,
+        proofs,
+        pair,
+        frozen(fixture()),
+        denied,
+        race,
+        balances,
+    )
     assert original[1][0] > 0 and original[2][0] > 0
     sibling = register(other, partial=True)
     denied(lambda: lab.call("restore", {}, operator=True))
     assert lab.grant.spec_sha256 != sibling.grant.spec_sha256
     with migration.begin() as c:
-        denied(  # Duplicate grant, even under a new identifier.
-            lambda p=pair: enroll(
-                c, task, lab.proof.owner, p.run.spec.model_dump_json(), p
-            ),
-            "23505",
-        )
+        denied(lambda p=pair: inventory(c, task, lab.proof.owner, p), "23505")
         c.rollback()
     denied(lambda: lab.call("read", proof=other), "42501")
     denied(lambda: lab.call("read", operator=True), "42501")
@@ -390,8 +398,9 @@ def cases(task, admin, migration, runtime, proofs):
     sleep(2.1)
     denied(trial.take)
     denied(lambda: trial.exchange(claim, "dispatch", op, key))
-    trial.call("cancel")
+    stopped = trial.store.cancel()
     saved = trial.read()
+    assert stopped == saved
     saved.closure.verify(saved.run, (), disposition="unresolved")
     assert reconcile(admin, trial, base) == (0, SLOTS[0].node.reserve)
     unchanged = old_state(admin)

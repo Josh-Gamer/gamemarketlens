@@ -104,8 +104,25 @@ class BffResearchObservation:
             },
         )
 
+    def fixed_input_closed(self) -> None:
+        """Separate startup evidence, outside the ordered product event stream."""
+        self._sink(
+            json.dumps(
+                {
+                    "receipt": "fixed-input-boundary-v1",
+                    "boot": self._boot,
+                    "utc": datetime.now(UTC).isoformat(),
+                    "catalog": "gml-security-v125-coverage-editions",
+                    "principals_checked": 3,
+                    "sample_registration": "closed",
+                    "experiment_execution": "closed",
+                },
+                separators=(",", ":"),
+            )
+        )
+
     def product_queue_started(self) -> None:
-        """Startup wiring only; claims, limits and paid acceptance are separate."""
+        """Report product worker wiring independently from admission."""
         self._emit(
             "product_queue_started",
             {"durable_submission": True, "worker_started": True},

@@ -28,6 +28,9 @@ from game_market_intel.research_reports.quality_pair.experiment_input import (
     reproduce,
 )
 from game_market_intel.research_reports.quality_pair.experiment_protocol import Spec
+from game_market_intel.research_reports.quality_pair.experiment_replay import (
+    FixedMaterial,
+)
 from game_market_intel.research_reports.quality_pair.material import material
 from game_market_intel.research_reports.quality_pair.workflow import process
 
@@ -93,7 +96,7 @@ def replies() -> tuple[core.Answer, core.Answer, core.Answer]:
     return one, two, three
 
 
-def test_six_stage_input_uses_the_same_validated_first_three_results() -> None:
+def reconstructed_sample() -> FixedMaterial:
     fixed = material()
     answers = replies()
     first, second, third = answers
@@ -200,7 +203,18 @@ def test_six_stage_input_uses_the_same_validated_first_three_results() -> None:
         reconstruct(
             fixed, (first, second, replace(third, response_id=first.response_id))
         )
-    with pytest.raises(ValueError, match="strategic"):
-        reconstruct(
-            fixed, (first, second, replace(third, request_hash=second.request_hash))
-        )
+    for wrong in (first, second):
+        with pytest.raises(ValueError, match="strategic"):
+            reconstruct(
+                fixed, (first, second, replace(third, request_hash=wrong.request_hash))
+            )
+    english, simplified, traditional = baseline
+    return FixedMaterial(
+        canonical=shared.canonical,
+        baseline=(english, simplified, traditional),
+        result=outcome,
+    )
+
+
+def test_six_stage_input_uses_the_same_validated_first_three_results() -> None:
+    assert reconstructed_sample().result.delivery.raw.state == "complete"

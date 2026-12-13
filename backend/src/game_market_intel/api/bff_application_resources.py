@@ -555,6 +555,12 @@ class BffApplicationResources:
                 elif config.password_revalidation is not None:
                     raise RuntimeError("Independent password schema unavailable.")
                 stage = "database acquisition"
+            # All three successful SC125 admissions include the negative
+            # registry check. No application factory supplies an experiment
+            # dispatcher or any independent control credential.
+            if profiles == {"gml-security-v125-coverage-editions"}:
+                if self._observation is not None:
+                    self._observation.fixed_input_closed()
             if config.password_recovery is not None:
                 stage = "password database admission"
                 recovery = config.password_recovery

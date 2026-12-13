@@ -1598,6 +1598,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     != _FUNCTION_SIGNATURES[name]
                 ):
                     raise BffDatabaseAdmissionError()
+            if product_execution_profile == "gml-security-v125-coverage-editions":
+                from game_market_intel.storage.postgresql import experiment_registration
+
+                experiment_registration.require_closed(connection)
             return (
                 product_execution_profile
                 if daily_product_profile

@@ -7842,9 +7842,46 @@ positions matched Evidence. Six real downloads matched the BFF hashes,
 text and citation destinations. These checks cover engineering mechanics.
 Quality improvement, real experimental admission and adoption remain open.
 
+### Dynamic sample registration and closed deployment
+
+The [sample declaration](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_intake.py)
+is canonical versioned JSON up to 4096 bytes. The trusted custodian
+reconstructs the subject and descriptor from the original and verifies the
+material digest, evidence, graph, upstream replies, workflow, operation plan
+and control editions. One owner, study and sample identify a registration.
+The [registry](../../backend/src/game_market_intel/storage/postgresql/experiment_registration.py)
+matches the authenticated owner to that immutable inventory. Repeating the
+same registration returns its original receipt. No ticket, invocation,
+hold, charge or edition exists at this point.
+
+A separate operator transaction can reject the registration or issue one
+time-limited grant for its exact digest, owner, policy, cost ceiling and
+operations. The [transaction adapter](../../backend/src/game_market_intel/storage/postgresql/experiment_store.py)
+uses the authenticated unit of work. Confirmation and observations still
+require independent authority. The [candidate SQL](../../backend/tools/verification/experiment_registration_sql.py)
+is exercised by the same isolated verification entry above. Two distinct
+synthetic subject, original, evidence and graph identities shared one plan,
+one schema and the same permission and recovery tests. The unapproved and
+revoked cases could neither execute nor consume funds or publish.
+
+SC125 has no dynamic registration or execution capability. On startup
+the application checks all three admitted principals for absence of these
+commands and relations. The separate `fixed-input-boundary-v1` receipt
+records this check for a matching SC125 boot. Existing study readers and
+five-stage product jobs retain their previous contracts. No live grant can
+be issued by registering data, changing a setting or naming a workflow.
+
+Before any real registration, independently decide the target samples,
+custody and retention, exact candidate, current quotes, budget and allowed
+operations. Require a separately reviewed catalog and role design, rollback
+or forward recovery, a validated provider binding and a closed-to-open
+acceptance plan. The test installer must never run against a hosted database.
+Use the existing recovery, migration and independent readback gates for any
+necessary catalog change.
+
 ### Evaluation rules for the next decision
 
-Freeze the deployed five-stage implementation and the restricted six-stage
+Pin the deployed five-stage implementation and the restricted six-stage
 candidate before any live decision. Keep the seven historical games for
 regression. Keep Baba Is You and Frostpunk 2 unseen. Do not regenerate
 baselines. In a fixed-input comparison, require identical upstream receipts

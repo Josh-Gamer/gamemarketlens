@@ -9,10 +9,9 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import UTC, timedelta
-from hashlib import sha256
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from uuid import UUID, uuid4, uuid5
+from uuid import UUID, uuid4
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -20,29 +19,34 @@ from sqlalchemy.orm import Session
 from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
+from game_market_intel.research_reports.quality_pair.experiment_intake import (
+    Authorization,
+    Declaration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_protocol import (
     MAXIMUM,
     PLAN,
     SLOTS,
     Grant,
-    Spec,
 )
 from game_market_intel.research_reports.quality_pair.experiment_replay import (
     FixedMaterial,
 )
-from game_market_intel.research_reports.quality_pair.experiment_worker import (
-    Claim,
-    Snapshot,
-    advance,
-)
+from game_market_intel.research_reports.quality_pair.experiment_worker import advance
 from game_market_intel.research_reports.quality_review_manifest import POSTREVIEW_POLICY
 from game_market_intel.storage.postgresql import coverage_editions_catalog as schema
+from game_market_intel.storage.postgresql.experiment_store import COMMAND as CALL
+from game_market_intel.storage.postgresql.experiment_store import (
+    ExperimentStore,
+    binding,
+)
 from tools.verification import postgresql_foundation as pg
 from tools.verification.automatic_plan_fixture import prepare
 from tools.verification.automatic_plan_pg import transaction
 from tools.verification.controlled_policy_cases import APPLY, READ, parameters
 from tools.verification.daily_product_pipeline_setup import configure_local_cost
 from tools.verification.experiment_command import COMMAND
+from tools.verification.experiment_registration_sql import DECIDE, INVENTORY, REGISTER
 from tools.verification.experiment_schema import HASH, TABLES
 from tools.verification.offline_isolation import (
     attest_offline_cli_guards,
@@ -51,10 +55,9 @@ from tools.verification.offline_isolation import (
 from tools.verification.product_job_endpoint_cases import CONFIGURE
 from tools.verification.r6_browser_database import database, namespace_suffix
 
-CALL = text("SELECT gmi.lab_command(:owner,:id,:a,CAST(:b AS jsonb))")
-
 
 def setup(runtime, proofs):
+    """Apply the isolated operator controls via their published entry points."""
     op = runtime.operator_engine
     with Session(op) as s:
         args = dict(limit=10_000_000_000, concurrent=2, enabled=False)
@@ -127,10 +130,11 @@ def install(c, task):
     sql = c.exec_driver_sql
     sql("SET LOCAL ROLE gmi_schema_owner")
     sql(TABLES)
+    sql(INVENTORY)
     sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
     sql("SET LOCAL ROLE gmi_auth_function_owner")
-    sql(HASH, execution_options={"no_parameters": True})
-    sql(COMMAND, execution_options={"no_parameters": True})
+    for statement in (HASH, REGISTER, DECIDE, COMMAND):
+        sql(statement, execution_options={"no_parameters": True})
     sql(
         "REVOKE ALL ON FUNCTION gmi.lab_compact(jsonb),gmi.lab_digest(jsonb),"
         "gmi.lab_command(uuid,uuid,text,jsonb) FROM PUBLIC"
@@ -144,90 +148,70 @@ def install(c, task):
     sql("RESET ROLE")
 
 
-def enroll(c, task, owner, declaration, approved, seconds=240):
-    """Fixture-side grant issued once, independently of the authenticated role."""
+def inventory(c, task, owner, saved: FixedMaterial):
+    """Simulate existing authorized custody. No registration, grant or ticket."""
     check_target(c, task)
-    spec = Spec.model_validate_json(declaration)
-    replay = approved.result
-    replay.verify(approved.run)
+    item = Declaration.from_custody(saved)
+    replay = saved.result
     visible = replay.delivery.first_visible
-    if (
-        spec != replay.spec
-        or not visible
-        or visible.state not in ("complete", "partial")
-    ):
-        raise ValueError("Unapproved fixed inputs.")
-    approved.closure.verify(
-        approved.run,
-        replay.editions,
-        disposition="completed" if visible.state == "complete" else "partial",
-    )
-    now = c.scalar(text("SELECT clock_timestamp()")).astimezone(UTC)
-    grant = Grant(
-        grant_id=uuid4(),
-        owner=owner,
-        spec_sha256=spec.root,
-        plan_sha256=PLAN,
-        policy_revision=39,
-        pricing_sha256=POSTREVIEW_POLICY,
-        budget=MAXIMUM,
-        opened=now,
-        deadline=now + timedelta(seconds=seconds),
-        revoked=None,
-        closed=None,
-    )
-    plan = []
-    for slot, step in zip(SLOTS, replay.steps, strict=True):
-        plan.append(
-            dict(
-                id=str(uuid5(grant.grant_id, f"{grant.binding}/{slot.ordinal}")),
-                slot=slot.model_dump(mode="json"),
-                cap=slot.node.output_cap,
-                due=slot.node.reserve,
-                input=step.input_sha256 if step else None,
-                output=step.output_sha256 if step else None,
-                decision=step.decision if step else "skipped",
-            )
+    assert visible is not None
+    plan = [
+        dict(
+            slot=slot.model_dump(mode="json"),
+            cap=slot.node.output_cap,
+            due=slot.node.reserve,
+            input=step.input_sha256 if step else None,
+            output=step.output_sha256 if step else None,
+            decision=step.decision if step else "skipped",
         )
-    material = (
-        FixedMaterial(
-            canonical=approved.canonical, baseline=approved.baseline, result=replay
-        )
-        .model_dump_json()
-        .encode()
-    )
-    checksum = sha256(material).hexdigest()
-    FixedMaterial.restore(material, checksum, spec)
+        for slot, step in zip(SLOTS, replay.steps, strict=True)
+    ]
     publication = dict(
-        material_sha256=checksum,
-        status=approved.closure.status,
+        material_sha256=item.material_sha256,
+        status="completed" if visible.state == "complete" else "partial",
         readings=[r.model_dump(mode="json") for r in replay.editions],
-        pdf=[r.edition_sha256 for r in (*approved.baseline, *visible.readings)],
+        pdf=[r.edition_sha256 for r in (*saved.baseline, *visible.readings)],
     )
     c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
     c.execute(
         text(
-            "INSERT INTO gmi.lab_runs(id,owner_id,spec,admission,plan,"
-            "binding,publication,deadline,head,material) "
-            "VALUES(:id,:owner,CAST(:s AS jsonb),"
-            "CAST(:g AS jsonb),CAST(:p AS jsonb),:binding,"
-            "CAST(:pub AS jsonb),:deadline,:head,:material)"
+            "INSERT INTO gmi.experiment_samples(owner_id,declaration,digest,"
+            "valid_until,plan,publication,material) VALUES(:owner,CAST(:data AS jsonb),"
+            ":digest,clock_timestamp()+interval '20 minutes',CAST(:plan AS jsonb),"
+            "CAST(:pub AS jsonb),:material)"
         ),
         dict(
-            id=grant.grant_id,
             owner=owner,
-            s=spec.model_dump_json(),
-            g=grant.model_dump_json(),
-            p=json.dumps(plan),
-            binding=grant.binding,
+            data=item.model_dump_json(),
+            digest=item.key,
+            plan=json.dumps(plan),
             pub=json.dumps(publication),
-            deadline=grant.deadline,
-            head=spec.root,
-            material=material,
+            material=saved.model_dump_json().encode(),
         ),
     )
     c.exec_driver_sql("RESET ROLE")
-    return grant
+    return item.model_dump_json().encode()
+
+
+def propose(record, seconds=240):
+    now = datetime.now(UTC)
+    return Authorization(
+        registration_id=record.registration_id,
+        declaration_sha256=record.declaration.key,
+        grant=Grant(
+            grant_id=uuid4(),
+            owner=record.owner,
+            spec_sha256=record.declaration.spec.root,
+            plan_sha256=PLAN,
+            policy_revision=39,
+            pricing_sha256=POSTREVIEW_POLICY,
+            budget=MAXIMUM,
+            opened=now,
+            deadline=now + timedelta(seconds=seconds),
+            revoked=None,
+            closed=None,
+        ),
+    )
 
 
 class Lab:
@@ -236,6 +220,7 @@ class Lab:
         self.proof = proof
         self.grant = grant
         self.approved = None
+        self.store = ExperimentStore(lambda: transaction(runtime, proof), grant)
         self.calls = {}
 
     def restore(self, body, spec):
@@ -258,35 +243,21 @@ class Lab:
             return s.scalar(CALL, args)
 
     def read(self):
-        return Snapshot.model_validate_json(json.dumps(self.call("read")))
+        return self.store.read()
 
     def enter(self):
-        self.call("enter", dict(binding=self.grant.binding))
+        return self.store.enter()
 
     def take(self):
-        raw = self.call("take", dict(binding=self.grant.binding))
-        lease = Claim.model_validate_json(json.dumps(raw))
-        self.restore(self.body(lease), lease.snapshot.run.spec)
+        lease = self.store.take()
+        self.restore(binding(lease), lease.snapshot.run.spec)
         return lease
 
-    def body(self, claim, op=None):
-        body = dict(permit=claim.permit.get_secret_value(), fence=claim.lease.fence)
-        if op:
-            body["operation"] = op.model_dump(mode="json")
-        return body
+    body = staticmethod(binding)
 
     def exchange(self, claim, action, op, key):
-        body = self.body(claim, op)
-        if key:
-            body["confirmation"] = str(key)
-        if action == "publish":
-            body.update(
-                head=claim.snapshot.run.head,
-                readings=[
-                    r.model_dump(mode="json") for r in self.approved.result.editions
-                ],
-            )
-        return Snapshot.model_validate_json(json.dumps(self.call(action, body)))
+        editions = self.approved.result.editions if action == "publish" else ()
+        return self.store.exchange(claim, action, op, key, editions=editions)
 
     def confirm(self, claim, op):
         return UUID(self.call("confirm", self.body(claim, op), operator=True))
@@ -341,6 +312,7 @@ def verify(task: UUID):
     if not __debug__:
         raise RuntimeError("Assertions required.")
     from tools.verification.experiment_cases import cases
+    from tools.verification.experiment_intake_cases import closed
 
     name = "gmi-r6-" + task.hex[:12]
     namespace_suffix(name, task)
@@ -364,9 +336,10 @@ def verify(task: UUID):
                     schema_preparation=deploy,
                     approved_costs=True,
                 )
+                closed(runtime)
                 with migration.begin() as c:
                     install(c, task)
-                print("OK isolated SC125 catalog before lab extension", flush=True)
+                print("OK both SC125 fingerprints before lab extension", flush=True)
                 setup(runtime, proofs)
                 cases(task, admin, migration, runtime, proofs)
             finally:
