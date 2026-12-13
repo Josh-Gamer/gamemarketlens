@@ -7787,9 +7787,84 @@ withholds its impact set across editions. No surviving claim means failure.
 A partial first visible edition remains separate from any follow-up.
 Synthetic [regressions](../../backend/tests/unit/test_claim_editions.py)
 exercise the saved reader and publication objects. These checks cannot
-establish that a reviewer judged meaning correctly. They do not demonstrate
-actual downloaded output, durable execution, live model quality or product
-adoption. Historical ballots and the five-stage default are unchanged.
+establish that a reviewer judged meaning correctly. Historical ballots and
+the five-stage default are unchanged.
+
+### Fixed-input experiments in isolation
+
+The [declaration](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_protocol.py)
+identifies a study, sample, original, evidence, claim graph, three upstream
+receipts and three control editions. A declaration confers no authority.
+The [input adapter](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_input.py)
+reconstructs extraction, synthesis and strategic reasoning from bound replies.
+The [replay](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_replay.py)
+binds one shared review, three language realizations and three independent
+finals to those inputs. One shared revision and recheck, one adjudication and
+one revision and recheck per language are conditional. A skipped step has a
+linked zero-call receipt. Original finals, automatic changes, first delivery
+and separate later experiments keep distinct identities. Events retain their
+own review path.
+
+The [worker](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_worker.py)
+runs only against the separately provisioned synthetic authority. To repeat
+the [SQL cases](../../backend/tools/verification/experiment_cases.py), use
+the [R6 namespace bootstrap](../../backend/tools/verification/r6_browser_database.py)
+with an empty PostgreSQL 18.7
+cluster, no egress, no published ports, no Docker socket, and the backend test
+environment as UID 10001. Use the same fresh task UUID for the namespace,
+database suffix and `python -m tools.verification.experiment_pg <task-uuid>`
+from the backend. No URL or provider is accepted. The
+[fixture](../../backend/tools/verification/experiment_pg.py) first checks
+both SC125 fingerprints. Its [tables](../../backend/tools/verification/experiment_schema.py)
+and [command](../../backend/tools/verification/experiment_command.py) are
+exclusive to that disposable database. No production migration, new HTTP
+route, new study window or live experiment grant is included.
+
+The fixture pins the allowed replay and synthetic prices independently of
+the request. The existing model FIFO keeps a ready permit while a fenced
+worker advances one bounded run. The original account, site and UTC day own
+each reservation and settlement. After a lost acknowledgement read the
+committed state. Reclaim an expired worker only with the matching session.
+Settle a bound observation once. Never redispatch an unknown invocation or
+refund it as undispatched. A stop can release an uninvoked reservation.
+The lab retains outstanding exposure and the audit trail on closure.
+Publication and PDF claims are single-use. Only authorized editions reach
+the [reading adapter](../../backend/src/game_market_intel/api/bff_experiment_reading.py).
+
+Two declarations used the same SQL and worker. The complete and partial
+fixtures settled seven and nine synthetic invoices. Two contenders raced
+for the permit, reservation, invocation, settlement and publication. Tests
+covered pre-dispatch and bound-observation takeover, lost acknowledgements,
+revocation, expiry, wrong principal, changed inputs, duplicate submission,
+retained unknown cost and conservation of prior reports. Separately, the
+local React reader opened six synthetic editions in Chrome. All 48 citation
+positions matched Evidence. Six real downloads matched the BFF hashes,
+text and citation destinations. These checks cover engineering mechanics.
+Quality improvement, real experimental admission and adoption remain open.
+
+### Evaluation rules for the next decision
+
+Freeze the deployed five-stage implementation and the restricted six-stage
+candidate before any live decision. Keep the seven historical games for
+regression. Keep Baba Is You and Frostpunk 2 unseen. Do not regenerate
+baselines. In a fixed-input comparison, require identical upstream receipts
+and use the evidence intersection eligible for review, display and export.
+Report losses outside it separately. A normal-product evaluation includes
+collection, eligibility, queue time, recovery and failed deliveries.
+
+Score each language and edition independently against an inventory fixed
+before review. Count supported facts, judgments, recommendations, unique
+comments, valid merges with a surviving destination, false exclusions,
+contradictions and broken or misleading citations. Verify qualifiers,
+attribution, counterevidence and agreement across languages and downloads.
+Blind reviewers to arm and adjudicate disagreements separately. Preserve
+partial and failed results. Never credit later corrections to first delivery.
+Stop for an unapproved input, permission or custody gap, unknown charge,
+budget breach, ambiguous identity or new critical error in any language.
+Record latency, actual charges and maximum exposure for each attempt.
+Expand only after stable improvement without a language regression and
+a separate sample, price, budget and admission decision. Keep five stages
+unless an independent adoption decision follows real evaluation.
 
 G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
 generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release

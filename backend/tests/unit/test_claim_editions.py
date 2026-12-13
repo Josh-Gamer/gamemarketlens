@@ -6,10 +6,15 @@ from copy import deepcopy
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
-from game_market_intel.publication.study_reading import as_publication
+from game_market_intel.publication.study_reading import (
+    StudyReading,
+    as_publication,
+    project_reading,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import claim_review as review
@@ -40,6 +45,8 @@ from game_market_intel.research_reports.quality_pair.content import (
     source_record,
 )
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
+from game_market_intel.research_reports.quality_pair.experiment_protocol import Spec
+from game_market_intel.research_reports.quality_pair.experiment_replay import replay
 from game_market_intel.research_reports.quality_pair.material import material
 from game_market_intel.research_reports.report_language import ReportLanguage
 
@@ -465,4 +472,104 @@ def test_no_unreviewed_number_or_sibling_repair() -> None:
     with pytest.raises(ValueError, match="exceeds"):
         finish(RAW, accepted, before, corrections=(sibling,))
     repaired = finish(RAW, accepted, before, corrections=(en,))
-    assert repaired.automatic and repaired.automatic.state == "complete"
+    assert repaired.automatic is not None and repaired.automatic.state == "complete"
+
+
+def paired(
+    packet: Row, graph: Graph, finals: tuple[Final, ...]
+) -> tuple[Spec, tuple[StudyReading, ...]]:
+    """Only synthetic saved passages. Never rebuild a hosted baseline."""
+    units = {u["unit_id"]: u for u in packet["units"]}
+    references = []
+    for f in finals:
+        readings = [
+            dict(
+                unit_id=r.unit_id,
+                reading=r.draft,
+                reader_visible_source_credit=r.credit,
+                fact_ids=units[r.unit_id]["support"] + units[r.unit_id]["contrary"],
+            )
+            for r in f.readings
+            if r.unit_id.startswith("claim-")
+        ]
+        assert readings
+        arm = edition(language=f.language, units=readings)
+        references.append(
+            project_reading(
+                ORIGINAL,
+                SHA,
+                "baseline",
+                f.language,
+                {"baseline": {f.language: arm}},
+                {},
+                units,
+                packet["evidence"],
+                study_root=digest("synthetic-baseline"),
+            )
+        )
+    en, cn, tw = (digest(r.model_dump(mode="json")) for r in references)
+    return Spec(
+        protocol="fixed-input-v1",
+        workflow="claim-editions-v1",
+        executor="restricted-replay-v1",
+        study=uuid4(),
+        sample=uuid4(),
+        report_id=ORIGINAL.report.report_id,
+        original_sha256=SHA,
+        evidence_sha256=digest(packet["evidence"]),
+        graph_sha256=graph.sha256,
+        upstream=(digest("fixture-extract"), digest("synthesis"), digest("strategy")),
+        baseline=(en, cn, tw),
+    ), tuple(references)
+
+
+def test_replay_authenticates_saved_artifacts_and_unresolved_objections() -> None:
+    packet, links, graph, shared, finals = sample()
+    first = inspect_content(RAW, packet, links, shared)
+    spec, base = paired(packet, graph, finals)
+    complete = replay(RAW, spec, first, base, spec.upstream, finals)
+    assert len(complete.editions) == 6
+    assert sum(s is not None for s in complete.steps) == 7
+    with pytest.raises(ValueError, match="changed"):
+        replay(RAW, spec, first, base[::-1], spec.upstream, finals)
+    with pytest.raises(ValueError, match="changed"):
+        replay(RAW + b" ", spec, first, base, spec.upstream, finals)
+    with pytest.raises(ValueError, match="changed"):
+        replay(RAW, spec, first, base, (digest("unbound"), *spec.upstream[1:]), finals)
+    tw = finals[-1]
+    key = next(r.unit_id for r in tw.readings if "GOG" in r.credit)
+    dispute = replace(tw, review=change(tw.review, key, action="unsupported"))
+    challenged = (*finals[:2], dispute)
+    initial = finish(RAW, first, challenged)
+    with pytest.raises(ValueError, match="adjudication"):
+        replay(RAW, spec, first, base, spec.upstream, challenged)
+    check = ballot(graph, packet, (key,))
+    rejected = change(check, key, action="unsupported")
+    partial = replay(
+        RAW,
+        spec,
+        first,
+        base,
+        spec.upstream,
+        challenged,
+        adjudication=SecondLook(initial.raw.proof_sha256, rejected),
+    )
+    assert partial.delivery.raw.state == "partial"
+    assert partial.steps[9] and partial.steps[9].decision == "returned"
+    assert not any(partial.steps[10:])
+    assert partial.editions[:3] == complete.editions[:3]
+    assert partial.editions[3:] != complete.editions[3:]
+    restored = replay(
+        RAW,
+        spec,
+        first,
+        base,
+        spec.upstream,
+        challenged,
+        adjudication=SecondLook(initial.raw.proof_sha256, check),
+        corrections=(tw,),
+    )
+    assert all(restored.steps[-2:])
+    assert restored.delivery.raw.state == "partial"
+    assert restored.delivery.first_visible == complete.delivery.raw
+    assert restored.delivery.trace_sha256 != complete.delivery.trace_sha256
