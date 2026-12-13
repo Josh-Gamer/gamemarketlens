@@ -53,7 +53,11 @@ def advance(
     grant = run.grant
     now = datetime.now(UTC)
     claim.lease.check(grant, now)
-    if claim.snapshot.closure or not claim.permit.get_secret_value():
+    if (
+        run.spec.executor != "restricted-replay-v1"
+        or claim.snapshot.closure
+        or not claim.permit.get_secret_value()
+    ):
         raise ValueError("Inactive claim.")
     pending = run.history[-1] if run.pending else None
     prefix = (

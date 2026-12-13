@@ -43,6 +43,8 @@ CREATE TABLE gmi.lab_runs (
     material bytea NOT NULL CHECK(octet_length(material) BETWEEN 1 AND 4194304
         AND encode(sha256(material),'hex')=publication->>'material_sha256'),
     release_key uuid, release_until timestamptz,
+    replies jsonb NOT NULL DEFAULT '[]' CHECK(jsonb_array_length(replies)<=16),
+    sealed bytea CHECK(octet_length(sealed) BETWEEN 1 AND 4194304),
     head text NOT NULL, history jsonb NOT NULL DEFAULT '[]', pending jsonb,
     worker uuid, fence integer NOT NULL DEFAULT 0, until_at timestamptz, permit uuid,
     confirmation uuid, account_day date, reserved bigint NOT NULL DEFAULT 0,
@@ -69,7 +71,7 @@ ALTER TABLE gmi.lab_events FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON gmi.lab_runs,gmi.lab_events FROM PUBLIC;
 GRANT SELECT,INSERT ON gmi.lab_runs,gmi.lab_events TO gmi_auth_function_owner;
 GRANT UPDATE(head,history,pending,worker,fence,until_at,permit,confirmation,account_day,reserved,
-    observation,closure,closed,revoked,release_key,release_until)
+    observation,closure,closed,revoked,release_key,release_until,plan,replies,sealed,publication)
     ON gmi.lab_runs TO gmi_auth_function_owner;
 CREATE POLICY lab_internal ON gmi.lab_runs TO gmi_auth_function_owner USING(true) WITH CHECK(true);
 CREATE POLICY lab_append ON gmi.lab_events TO gmi_auth_function_owner USING(true) WITH CHECK(true);
@@ -106,15 +108,17 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
 SET search_path=pg_catalog,gmi,pg_temp SET timezone='UTC' AS $f$
 DECLARE
     r gmi.lab_runs%ROWTYPE; ticket gmi.model_queue%ROWTYPE; stamp timestamptz; d date;
-    operator_only boolean:=a IN ('confirm','observe','revoke','expire','fail','restore');
+    operator_only boolean:=a IN ('confirm','observe','revoke','expire','fail','restore','prepare','seal');
+    streaming boolean;
     sid uuid; cred bytea; policy text; ver text; limits jsonb; due bigint; amount bigint;
     n integer; item jsonb; op jsonb; pin text; entry jsonb; output text; verdict text;
     event_data jsonb; status text; receipt jsonb; finish boolean:=false; snapshot jsonb;
 BEGIN
     IF a IS NULL OR a NOT IN ('read','enter','take','reserve','confirm','dispatch','observe',
-        'settle','skip','cancel','revoke','publish','expire','fail','authorize','pdf','access','restore')
+        'settle','skip','cancel','revoke','publish','expire','fail','authorize','pdf','access','restore','prepare','seal')
         OR p_id IS NULL OR p_owner IS NULL OR b IS NULL OR jsonb_typeof(b)<>'object'
-        OR octet_length(b::text)>4096 THEN RAISE EXCEPTION 'Invalid command'; END IF;
+        OR octet_length(b::text)>(CASE a WHEN 'seal' THEN 8388608 WHEN 'observe' THEN 1048576 ELSE 4096 END)
+    THEN RAISE EXCEPTION 'Invalid command'; END IF;
     IF operator_only THEN
         IF NOT pg_has_role(session_user,'gmi_operator_runtime','member') THEN
             RAISE EXCEPTION 'Operator required' USING ERRCODE='42501'; END IF;
@@ -133,6 +137,10 @@ BEGIN
         IF sid IS NULL OR cred IS NULL OR policy IS NULL THEN RAISE EXCEPTION 'No session'; END IF;
     END IF;
     SELECT * INTO STRICT r FROM gmi.lab_runs WHERE id=p_id AND owner_id=p_owner FOR UPDATE;
+    streaming:=r.spec->>'executor'='restricted-execution-v1';
+    IF (a IN ('prepare','seal') AND streaming IS DISTINCT FROM true)
+        OR (a='observe' AND streaming IS DISTINCT FROM true AND octet_length(b::text)>4096)
+    THEN RAISE EXCEPTION 'Not an execution'; END IF;
     SELECT * INTO ticket FROM gmi.model_queue WHERE kind='experiment' AND operation_id=p_id AND owner_user_id=p_owner FOR UPDATE;
     stamp:=clock_timestamp(); d:=stamp::date;
     IF stamp<(r.admission->>'opened')::timestamptz OR (NOT operator_only AND ticket.operation_id IS NOT NULL AND
@@ -149,7 +157,14 @@ BEGIN
         THEN RAISE EXCEPTION 'No custody permit'; END IF;
         UPDATE gmi.lab_runs SET release_key=NULL,release_until=NULL WHERE id=r.id;
         INSERT INTO gmi.lab_events(id,action,fence,head) VALUES(r.id,a,r.fence,r.head);
-        RETURN jsonb_build_object('material',convert_from(r.material,'UTF8'),'sha256',r.publication->>'material_sha256');
+        IF streaming AND r.closed IS NULL THEN
+            RETURN jsonb_build_object('material',convert_from(r.material,'UTF8'),
+                'sha256',r.publication->>'material_sha256','replies',r.replies);
+        END IF;
+        IF streaming THEN
+            RETURN jsonb_build_object('material',convert_from(r.sealed,'UTF8'),'sha256',r.publication->>'sealed_sha256');
+        END IF;
+        RETURN jsonb_build_object('sha256',r.publication->>'material_sha256','material',convert_from(r.material,'UTF8'));
     ELSIF a IN ('authorize','pdf','access') THEN
         IF r.closed IS NULL OR r.revoked IS NOT NULL OR r.closure->>'status' NOT IN ('completed','partial')
             OR stamp>=r.deadline OR ticket.state IS DISTINCT FROM 'finished'

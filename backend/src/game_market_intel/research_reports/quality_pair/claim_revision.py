@@ -164,6 +164,19 @@ def finish(
     )
     if initial.graph != shared.graph:
         raise ValueError("Different shared content revision.")
+    allowed = repair_scope(shared, finals, initial, adjudication)
+    return _apply(
+        canonical, shared, finals, initial, allowed, adjudication, corrections
+    )
+
+
+def repair_scope(
+    shared: SharedPass,
+    finals: tuple[Final, ...],
+    initial: Delivery,
+    adjudication: SecondLook | None,
+) -> dict[ReportLanguage, frozenset[str]]:
+    """Each language may repair only its own returns outside blocked subgraphs."""
     keys = shared.retained
     allowed: dict[ReportLanguage, frozenset[str]] = {}
     disputed: set[str] = set()
@@ -182,7 +195,25 @@ def finish(
     blocked = _resolve(
         shared.graph, shared.ballot, shared.packet, appeal, initial, adjudication
     )
-    updates = {f.language: f for f in corrections}
+    return {lang: keys_for_lang - blocked for lang, keys_for_lang in allowed.items()}
+
+
+def _apply(
+    canonical: bytes,
+    shared: SharedPass,
+    finals: tuple[Final, ...],
+    initial: Delivery,
+    allowed: dict[ReportLanguage, frozenset[str]],
+    adjudication: SecondLook | None,
+    corrections: tuple[Final, ...],
+) -> FirstDelivery:
+    links = tuple(c.link for c in shared.graph.claims)
+    appeal = tuple(
+        k
+        for k in shared.retained
+        if any(i.unit_id == k and i.route == "shared" for i in initial.issues)
+    )
+    updates = {item.language: item for item in corrections}
     if len(updates) != len(corrections) or not updates.keys() <= allowed.keys():
         raise ValueError("An independent final can only be amended once.")
     for prior in finals:
@@ -190,7 +221,7 @@ def finish(
         if lang not in updates:
             continue
         patch = updates[lang]
-        permitted = allowed[lang] - blocked
+        permitted = allowed[lang]
         if not permitted or patch == prior:
             raise ValueError("No authorized language correction.")
         _check_recheck(prior, patch, permitted)

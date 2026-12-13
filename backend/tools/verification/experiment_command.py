@@ -2,11 +2,12 @@
 
 # ruff: noqa: E501
 from tools.verification.experiment_schema import CONFIRM, CONSUME_HOLD, GUARD, RESERVE
+from tools.verification.experiment_stream_sql import OBSERVE, STAGE
 
 COMMAND = (
     GUARD
+    + STAGE
     + """
-            n:=jsonb_array_length(r.history); item:=r.plan->n;
             IF a='publish' THEN
                 IF n<>16 OR r.pending IS NOT NULL OR r.publication->>'status' NOT IN ('completed','partial')
                     OR b-ARRAY['permit','fence']<>jsonb_build_object('head',r.head,'readings',r.publication->'readings')
@@ -18,8 +19,11 @@ COMMAND = (
                 pin:=coalesce(item->>'input',gmi.lab_digest(jsonb_build_array(r.head,'not-required',n+1)));
                 op:=jsonb_build_object('slot',item->'slot','operation_id',item->'id','grant_sha256',r.binding,
                     'parent_sha256',r.head,'input_sha256',pin);
-                IF b->'operation' IS DISTINCT FROM op OR
-                    (r.pending IS NOT NULL AND r.pending->'operation' IS DISTINCT FROM op)
+"""
+    + OBSERVE
+    + """
+                IF b->'operation' IS DISTINCT FROM op
+                    OR (r.pending IS NOT NULL AND r.pending->'operation' IS DISTINCT FROM op)
                     OR b-ARRAY['permit','fence','operation'] IS DISTINCT FROM (CASE a
                         WHEN 'dispatch' THEN jsonb_build_object('confirmation',b->'confirmation')
                         WHEN 'observe' THEN jsonb_build_object('bill',b->'bill','output',item->'output')
@@ -95,7 +99,7 @@ COMMAND = (
         END IF;
     END IF;
     IF a<>'read' THEN
-        IF NOT operator_only AND a NOT IN ('enter','take','cancel') AND clock_timestamp()>=r.until_at THEN
+        IF (NOT operator_only OR a='observe') AND a NOT IN ('enter','take','cancel') AND clock_timestamp()>=r.until_at THEN
             RAISE EXCEPTION 'Expired fence'; END IF;
         IF finish THEN
             r.closed:=stamp; r.permit:=NULL; r.confirmation:=NULL;

@@ -122,8 +122,22 @@ or remove the claim to replay a write. For a separately admitted writer,
 send and commit inside one operation. A driver acknowledgement still needs
 independent readback.
 
-Run `tests/unit/test_database_session.py` and `tests/unit/test_database_plan.py`
-under the verified backend pytest environment. On Windows also use synthetic inputs to check normal close,
+For the [isolated session rehearsal](../../../backend/tools/verification/session_upgrade.py)
+use the [fresh PostgreSQL namespace](../../project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)
+and run `python -m tools.verification.session_upgrade <task-uuid>` from the
+backend. Use only the task's synthetic roles. This fixed in-process adapter
+requires a migration plan, exact loopback namespace and offline guards.
+It cannot run through the read-only GUI. The same Session holds all three
+inputs across preflight, Operator changes, the registered upgrade, fresh
+read-only Owner audits, conservation checks and restoration. Hosting is
+simulated. After an expired preflight, `adopt_rehearsal` accepts a separately
+reviewed time window only for identical scope before any change. It never
+renews a ticket or removes a durable upgrade claim. Close the session to
+revoke further use.
+
+Run `tests/unit/test_database_session.py`, `tests/unit/test_database_plan.py`
+and `tests/unit/test_database_upgrade_session.py` in the verified backend
+pytest environment. On Windows also use synthetic inputs to check normal close,
 callback failure, abrupt exit and closing the launching PowerShell through
 the venv redirector. Run the fixed SQL separately in isolated task PostgreSQL
 with two fresh connections per matching role and all six wrong-role pairs.

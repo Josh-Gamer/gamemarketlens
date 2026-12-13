@@ -27,7 +27,7 @@ from .graph import Node
 class Spec(Frozen):
     protocol: Literal["fixed-input-v1"]
     workflow: Literal["claim-editions-v1"]
-    executor: Literal["restricted-replay-v1"]
+    executor: Literal["restricted-replay-v1", "restricted-execution-v1"]
     study: UUID
     sample: UUID
     report_id: str = Field(pattern=r"^report-[0-9a-f]{12}$")
@@ -72,7 +72,32 @@ type Purpose = Literal[
     "language_revision",
     "language_recheck",
 ]
-type Decision = Literal["usable", "returned", "disputed", "invalid", "skipped"]
+type Decision = Literal[
+    "usable",
+    "returned",
+    "disputed",
+    "invalid",
+    "skipped",
+    "repair-0",
+    "repair-1",
+    "repair-2",
+    "repair-3",
+    "repair-4",
+    "repair-5",
+    "repair-6",
+    "repair-7",
+]
+# Bits follow LOCALE. Only an independent adjudication can issue this decision.
+REPAIRS: tuple[Decision, ...] = (
+    "repair-0",
+    "repair-1",
+    "repair-2",
+    "repair-3",
+    "repair-4",
+    "repair-5",
+    "repair-6",
+    "repair-7",
+)
 type State = Literal["reserved", "unknown", "bound", "settled", "released"]
 
 
@@ -255,7 +280,11 @@ def _required(history: tuple[Receipt, ...]) -> bool:
     if i == 9:
         return any(history[n].decision == "disputed" for n in (4, 6, 8))
     if i >= 10:
-        verdict = history[4 + 2 * ((i - 10) // 2)].decision
+        lang = (i - 10) // 2
+        decision = history[9].decision
+        if decision in REPAIRS:
+            return bool(REPAIRS.index(decision) & (1 << lang))
+        verdict = history[4 + 2 * lang].decision
         if verdict == "disputed":
             return history[9].decision == "usable"
         return verdict == "returned"
@@ -270,7 +299,14 @@ def _verify_step(
     history: tuple[Receipt, ...], row: Receipt, parent: str, slot: Slot
 ) -> None:
     skip = skip_input(parent, slot)
-    if not _required(history):
+    if row.decision in REPAIRS:
+        if slot.purpose != "adjudication" or any(
+            REPAIRS.index(row.decision) & (1 << i)
+            and history[4 + 2 * i].decision not in ("returned", "disputed")
+            for i in range(3)
+        ):
+            raise ValueError("Invalid language repair scope.")
+    if _required(history) is False:
         if (
             row.decision != "skipped"
             or row.operation.input_sha256 != skip

@@ -23,6 +23,7 @@ from ..strategy_contract import Hash
 from .claim_graph import Frozen
 from .experiment_protocol import MAXIMUM, PLAN, SLOTS, Grant, Spec
 from .experiment_replay import FixedMaterial
+from .experiment_stream import Inputs
 
 
 class Declaration(Frozen):
@@ -42,8 +43,35 @@ class Declaration(Frozen):
         return item
 
     @classmethod
+    def for_execution(cls, inputs: Inputs) -> Self:
+        """Only trusted fixed inputs. No output, verdict, candidate or grant."""
+        wire = inputs.model_dump_json().encode()
+        checksum = sha256(wire).hexdigest()
+        Inputs.restore(wire, checksum, inputs.spec)
+        original = JointReportExport.model_validate_json(inputs.canonical)
+        if original.report.report_id != inputs.spec.report_id:
+            raise ValueError("Different original.")
+        return cls(
+            version="experiment-sample-v1",
+            subject_sha256=digest(
+                [
+                    original.report.research_object.model_dump(mode="json"),
+                    original.descriptor.model_dump(mode="json"),
+                ]
+            ),
+            material_sha256=checksum,
+            plan_sha256=PLAN,
+            spec=inputs.spec,
+        )
+
+    @classmethod
     def from_custody(cls, saved: FixedMaterial) -> Self:
-        """Build the independent registration expectation from verified artifacts."""
+        """Register a previously completed fixed replay only."""
+        if (
+            saved.result.spec.executor != "restricted-replay-v1"
+            or saved.result.audit is None
+        ):
+            raise ValueError("A new execution requires input-only inventory.")
         wire = saved.model_dump_json().encode()
         spec = saved.result.spec
         checksum = sha256(wire).hexdigest()

@@ -11,18 +11,25 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
 from time import monotonic
+from typing import TYPE_CHECKING
 from urllib.parse import unquote
+from uuid import UUID
 from weakref import WeakSet
 
 import certifi
 import psycopg
 
 from tools.database_diagnostics import Denied, Outcome, Role, Stage, Trace, diagnose
-from tools.database_plan import Authority, Purpose, digest
+from tools.database_plan import Authority, Purpose, Scope, digest
 from tools.database_readback import CONTRACT, REVISION, readback
+
+if TYPE_CHECKING:
+    from tools.database_migration import Receipt, Upgrade
 
 
 class Reason(StrEnum):
+    """Reason for the independently measured setup budget."""
+
     DEFAULT = "default"
     CONNECT = "measured_connect"
     TLS = "measured_tls"
@@ -168,14 +175,37 @@ async def _open(
 class Session:
     """No broker, external command source, credential getter or connection pool."""
 
-    def __init__(self, target: Target, authority: Authority) -> None:
+    def __init__(
+        self, target: Target, authority: Authority, *, upgrade: Upgrade | None = None
+    ) -> None:
         scope = authority.scope
-        if (
-            scope.target_hash != digest(vars(target))
-            or scope.purpose is not Purpose.READ
-            or (scope.revision, scope.contract) != (REVISION, CONTRACT)
-        ):
+        if scope.target_hash != digest(vars(target)):
             raise Denied
+        if upgrade is None:
+            if scope.purpose is not Purpose.READ or (
+                scope.revision,
+                scope.contract,
+            ) != (REVISION, CONTRACT):
+                raise Denied
+        else:
+            from tools.database_migration import Upgrade
+
+            if (
+                type(upgrade) is not Upgrade
+                or scope.environment != "isolated"
+                or target.project != "isolated"
+                or target.host != "ep-example.test.neon.tech"
+                or not re.fullmatch("gmi_g16w_[a-f0-9]{12}", target.database)
+                or target.branch != "br-" + target.database[-12:]
+                or target.migration != "gmi_g16k_migration_" + target.database[-12:]
+                or target.operator != "gmi_g16k_operator_" + target.database[-12:]
+                or target.owner != "gmi_g16w_admin_" + target.database[-12:]
+            ):
+                raise Denied
+            upgrade.validate(authority)
+        self._upgrade = upgrade
+        self._connected: set[UUID] = set()
+        self.connect_traces: list[str] = []
         self._authority = authority
         self._pid = os.getpid()
         self._target = target
@@ -185,8 +215,17 @@ class Session:
         self._used: WeakSet[Permit] = WeakSet()
         self._switched = float("-inf")
 
+    def adopt_rehearsal(self, scope: Scope, pin: str) -> Authority:
+        """A separately authorized preflight. Never refresh the current permit."""
+        self._check()
+        if self._active or self._upgrade is None:
+            raise Denied
+        self._upgrade.validate(self._authority)
+        self._authority = self._authority.next_rehearsal(self._target, scope, pin)
+        return self._authority
+
     def adopt(self, pin: str) -> Authority:
-        """Recheck a separately reviewed plan without exposing any loaded role."""
+        """Switch read plans without exposing any loaded role."""
         self._check()
         if self._active:
             raise Denied
@@ -237,10 +276,102 @@ class Session:
         for role in Role:
             self._discard(role)
 
+    async def migrate(self, wait: int = 15, reason: Reason = Reason.DEFAULT) -> Receipt:
+        """One fixed local rehearsal. No caller-provided adapter or SQL."""
+        from tools.database_migration import Coordinator
+
+        self._check()
+        plan = self._upgrade
+        if (
+            plan is None
+            or self._active
+            or set(self._values) != set(Role)
+            or any(k.upper().startswith("PG") for k in os.environ)
+        ):
+            raise Denied
+        plan.validate(self._authority)
+        target = self._target
+        Permit(target, Role.OWNER, self._authority.scope.valid_until, wait, reason)
+        from tools.verification.offline_isolation import attest_offline_cli_guards
+
+        attest_offline_cli_guards()
+        # The fixed harness has its own test-only dependency tree.
+        if TYPE_CHECKING:
+            from collections.abc import Callable
+
+            from tools.database_migration import Adapter
+
+            FixtureAdapter: Callable[
+                [
+                    Target,
+                    Authority,
+                    Upgrade,
+                    Callable[[Role, datetime], psycopg.Connection[tuple[object, ...]]],
+                ],
+                Adapter,
+            ]
+        else:
+            from tools.verification.session_upgrade import FixtureAdapter
+
+        def connect(
+            role: Role, until: datetime
+        ) -> psycopg.Connection[tuple[object, ...]]:
+            self._check()
+            if self._active is not asyncio.current_task() or role not in self._values:
+                raise Denied
+            ticket, step = self._authority.in_flight(target, role, until)
+            if (
+                ticket in self._connected
+                or (until - datetime.now(UTC)).total_seconds() <= wait
+            ):
+                raise Denied
+            self._connected.add(ticket)
+            writing = step in ("pause", "restore", "upgrade")
+            if writing and role is Role.OWNER:
+                raise Denied
+            trace = Trace(role, wait)
+            trace.enter(Stage.CONNECT)
+            try:
+                # Only the attested loopback fixture. Never use a Neon endpoint
+                # or the production connector in the offline namespace.
+                connection = psycopg.connect(
+                    host="127.0.0.1",
+                    hostaddr="127.0.0.1",
+                    port=5432,
+                    user=target.login(role),
+                    dbname=target.database,
+                    password=self._values[role].decode(),
+                    connect_timeout=wait,
+                    passfile=os.devnull,
+                    options=(
+                        "-c statement_timeout=10000 -c lock_timeout=1500 "
+                        "-c idle_in_transaction_session_timeout=12000 "
+                        "-c transaction_timeout=70000 -c search_path=pg_catalog,public "
+                        "-c default_transaction_read_only="
+                        + ("off" if writing else "on")
+                    ),
+                )
+            except (psycopg.Error, OSError) as exc:
+                outcome, state = diagnose(exc, Stage.CONNECT)
+                self.connect_traces.append(f"{reason} " + trace.finish(outcome, state))
+                if outcome is Outcome.AUTH:
+                    self._discard(role)
+                raise Denied from None
+            self.connect_traces.append(f"{reason} " + trace.finish(Outcome.OK, "-"))
+            return connection
+
+        self._active = asyncio.current_task()
+        try:
+            adapter = FixtureAdapter(target, self._authority, plan, connect)
+            return await Coordinator(target, self._authority, plan, adapter).run()
+        finally:
+            self._active = None
+
     async def run(self, permit: Permit) -> str:
         self._check()
         if (
-            permit.target is not self._target
+            self._upgrade is not None
+            or permit.target is not self._target
             or self._active
             or permit.role not in self._values
             or permit in self._used

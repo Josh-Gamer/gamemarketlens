@@ -148,9 +148,8 @@ def install(c, task):
     sql("RESET ROLE")
 
 
-def inventory(c, task, owner, saved: FixedMaterial):
+def _saved_inventory(saved: FixedMaterial):
     """Simulate existing authorized custody. No registration, grant or ticket."""
-    check_target(c, task)
     item = Declaration.from_custody(saved)
     replay = saved.result
     visible = replay.delivery.first_visible
@@ -172,6 +171,25 @@ def inventory(c, task, owner, saved: FixedMaterial):
         readings=[r.model_dump(mode="json") for r in replay.editions],
         pdf=[r.edition_sha256 for r in (*saved.baseline, *visible.readings)],
     )
+    return item, plan, publication
+
+
+def inventory(c, task, owner, saved):
+    """Input inventory and historical replay are separate registration sources."""
+    check_target(c, task)
+    if isinstance(saved, FixedMaterial):
+        item, plan, publication = _saved_inventory(saved)
+    else:
+        item = Declaration.for_execution(saved)
+        plan = [
+            dict(
+                slot=s.model_dump(mode="json"),
+                cap=s.node.output_cap,
+                due=s.node.reserve,
+            )
+            for s in SLOTS
+        ]
+        publication = dict(material_sha256=item.material_sha256)
     c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
     c.execute(
         text(
@@ -308,11 +326,15 @@ class Lab:
         return claim.model_copy(update={"snapshot": saved})
 
 
-def verify(task: UUID):
+def verify(task: UUID, *, execution: bool = False):
     if not __debug__:
         raise RuntimeError("Assertions required.")
-    from tools.verification.experiment_cases import cases
     from tools.verification.experiment_intake_cases import closed
+
+    if execution:
+        from tools.verification.experiment_stream_cases import cases
+    else:
+        from tools.verification.experiment_cases import cases
 
     name = "gmi-r6-" + task.hex[:12]
     namespace_suffix(name, task)
@@ -347,4 +369,6 @@ def verify(task: UUID):
 
 
 if __name__ == "__main__":
-    verify(UUID(sys.argv[1]))
+    if len(sys.argv) > 2 and sys.argv[2:] != ["--execution"]:
+        raise ValueError("Unsupported verification mode.")
+    verify(UUID(sys.argv[1]), execution=len(sys.argv) == 3)

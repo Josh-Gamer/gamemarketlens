@@ -49,6 +49,11 @@ UPGRADE_ROLES = {
     "reconcile": Role.OWNER,
 }
 
+_SUPPORT_READS = {
+    "catalog_read": Role.MIGRATION,
+    "audit_read": Role.OWNER,
+}
+
 
 def digest(value: object) -> str:
     data = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -127,7 +132,7 @@ class Authority:
         self._revoked = False
         self._journal = journal
         self.events: list[Event] = []
-        self._open: dict[UUID, tuple[Role, str]] = {}
+        self._open: dict[UUID, tuple[Role, str, datetime]] = {}
         if journal is not None:
             with journal.open("xb"):
                 pass
@@ -152,8 +157,49 @@ class Authority:
         self.revoke()
         return following
 
+    def next_rehearsal(self, target: Target, scope: Scope, pin: str) -> Authority:
+        """Accept a reviewed replacement time window before any operational change."""
+        from dataclasses import replace
+
+        if (
+            self._revoked
+            or self._pid != os.getpid()
+            or not self._journal
+            or self._open
+            or self.scope.key != self._key
+            or self.scope.environment != "isolated"
+            or self.scope.purpose is not Purpose.MIGRATE
+            or any(
+                e.action
+                not in {
+                    "baseline",
+                    "precheck",
+                    "controls",
+                    "catalog_read",
+                    "audit_read",
+                }
+                for e in self.events
+            )
+            or type(scope) is not Scope
+            or scope.key != pin
+            or scope.valid_from <= self.scope.valid_from
+            or scope.valid_until <= self.scope.valid_until
+            or replace(
+                scope,
+                valid_from=self.scope.valid_from,
+                valid_until=self.scope.valid_until,
+            )
+            != self.scope
+        ):
+            raise Denied
+        for role in Role:
+            scope.check(target, role, Purpose.MIGRATE, scope.valid_until)
+        successor = Authority(scope, self._journal.with_name(f"{pin}.jsonl"))
+        self.revoke()
+        return successor
+
     def revoke(self) -> None:
-        """Stop issuing new operations and preserve in-flight evidence."""
+        """Preserve open evidence while refusing every new operation."""
         self._revoked = True
 
     def claim_upgrade(self, target: Target, revision: str) -> None:
@@ -221,17 +267,56 @@ class Authority:
             and action != "readback"
             or purpose is Purpose.MIGRATE
             and UPGRADE_ROLES.get(action) is not role
+            and not (
+                self.scope.environment == "isolated"
+                and _SUPPORT_READS.get(action) is role
+                and len(self._open) == 1
+                and next(iter(self._open.values()))[1]
+                in {
+                    "baseline",
+                    "precheck",
+                    "controls",
+                    "drain",
+                    "quiescent",
+                    "postcheck",
+                    "conservation",
+                    "readiness",
+                    "switches",
+                    "final",
+                    "reconcile",
+                }
+                and until == next(iter(self._open.values()))[2]
+            )
         ):
             raise Denied
         ticket = uuid4()
         self._record(Event(ticket, role, action, None, datetime.now(UTC)))
-        self._open[ticket] = (role, action)
+        self._open[ticket] = (role, action, until)
         return ticket
+
+    def in_flight(
+        self, target: Target, role: Role, until: datetime
+    ) -> tuple[UUID, str]:
+        """Bound context for the reviewed in-process migration adapter only."""
+        self.scope.check(target, role, Purpose.MIGRATE, until)
+        if (
+            self._revoked
+            or self._pid != os.getpid()
+            or self.scope.key != self._key
+            or self.scope.environment != "isolated"
+            or not self._open
+        ):
+            raise Denied
+        ticket = next(reversed(self._open))
+        bound, action, deadline = self._open[ticket]
+        if bound is not role or until != deadline:
+            raise Denied
+        return ticket, action
 
     def finish(self, ticket: UUID, outcome: Outcome) -> None:
         if ticket not in self._open or not isinstance(outcome, Outcome):
             raise Denied
-        role, action = self._open.pop(ticket)
+        role, action, _ = self._open.pop(ticket)
         self._record(Event(ticket, role, action, outcome, datetime.now(UTC)))
 
 

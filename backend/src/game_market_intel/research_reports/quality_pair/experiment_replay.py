@@ -15,19 +15,23 @@ from game_market_intel.publication.study_reading import StudyReading
 from ..joint_report import JointReportExport
 from ..model_recovery import canonical_sha256 as digest
 from ..report_language import ReportLanguage
+from ..strategy_contract import Hash
 from . import claim_review
 from .claim_editions import Final
 from .claim_graph import Frozen
 from .claim_revision import (
     FirstDelivery,
+    Followup,
     SecondLook,
     SharedPass,
     finish,
     inspect_content,
     repair_request,
+    repair_scope,
 )
 from .editions import LOCALE
 from .experiment_protocol import (
+    REPAIRS,
     SLOTS,
     Decision,
     Purpose,
@@ -45,12 +49,25 @@ class Result:
     decision: Decision
 
 
+class ReviewArchive(Frozen):
+    """Private evidence. Never part of a StudyReading or public BFF response."""
+
+    first: SharedPass
+    revised: SharedPass | None
+    finals: tuple[Final, ...]
+    ruling: SecondLook | None
+    corrections: tuple[Final, ...]
+
+
 @dataclass(frozen=True)
 class Replay:
+    """A complete bounded trace, or a legacy read-only projection."""
+
     spec: Spec
     delivery: FirstDelivery
     steps: tuple[Result | None, ...]
     editions: tuple[ReadingEdition, ...]
+    audit: ReviewArchive | None = None
 
     def verify(self, run: Run, *, complete: bool = True) -> None:
         if run.spec != self.spec or (complete and len(run.history) != len(self.steps)):
@@ -89,10 +106,54 @@ class FixedMaterial(Frozen):
             or sha256(saved.canonical).hexdigest() != spec.original_sha256
             or tuple(digest(r.model_dump(mode="json")) for r in saved.baseline)
             != spec.baseline
-            or saved.model_dump_json().encode() != wire
         ):
             raise ValueError("Unbound experiment material.")
+        audit = saved.result.audit
+        if audit is None:
+            legacy = saved.model_dump_json(exclude={"result": {"audit"}}).encode()
+            if legacy != wire:
+                raise ValueError("Unbound legacy projection.")
+            return saved
+        rebuilt = replay(
+            saved.canonical,
+            spec,
+            audit.first,
+            saved.baseline,
+            spec.upstream,
+            audit.finals,
+            revised=audit.revised,
+            adjudication=audit.ruling,
+            corrections=audit.corrections,
+        )
+        if saved.model_dump_json().encode() != wire or rebuilt != saved.result:
+            raise ValueError("Unbound review archive.")
         return saved
+
+
+class FollowupRef(Frozen):
+    """Two immutable custody objects, never a replacement of the first run."""
+
+    first: Spec
+    later: Spec
+    first_sha256: Hash
+    later_sha256: Hash
+    trace_sha256: Hash
+
+    def restore(
+        self, original: bytes, repair: bytes
+    ) -> tuple[FixedMaterial, FixedMaterial]:
+        if self.first.study == self.later.study or self.first != self.later.model_copy(
+            update={"study": self.first.study, "sample": self.first.sample}
+        ):
+            raise ValueError("Expected a separate experiment on the same inputs.")
+        prior = FixedMaterial.restore(original, self.first_sha256, self.first)
+        follow = FixedMaterial.restore(repair, self.later_sha256, self.later)
+        if prior.result.audit is None or follow.result.audit is None:
+            raise ValueError("Both review archives are required.")
+        Followup(self.trace_sha256, follow.result.delivery).separate(
+            prior.result.delivery
+        )
+        return prior, follow
 
 
 def _validate_inputs(
@@ -126,6 +187,27 @@ def _validate_inputs(
         != first
     ):
         raise ValueError("First content pass was not reconstructed.")
+
+
+def ruling_decision(
+    shared: SharedPass,
+    finals: tuple[Final, ...],
+    delivery: FirstDelivery,
+    ruling: SecondLook,
+) -> Decision:
+    allowed = repair_scope(shared, finals, delivery.raw, ruling)
+    denied = claim_review.assess(
+        shared.graph,
+        shared.packet["evidence"],
+        tuple(v.unit_id for v in ruling.review.decisions),
+        ruling.review,
+    )
+    if not denied:
+        return "usable"
+    mask = sum(1 << i for i, lang in enumerate(LOCALE) if allowed[lang])
+    if not mask and not any(i.route == "language" for i in delivery.raw.issues):
+        return "returned"
+    return REPAIRS[mask]
 
 
 def replay(
@@ -216,20 +298,16 @@ def replay(
     } & set(shared.retained)
     if disputes and not adjudication:
         raise ValueError("Missing independent adjudication.")
-    unresolved = False
+    permitted = repair_scope(shared, finals, delivery.raw, adjudication)
     if adjudication:
         ruling = adjudication.review
         affected = tuple(k for k in shared.retained if k in disputes)
-        unresolved = bool(
-            claim_review.assess(
-                shared.graph, shared.packet["evidence"], affected, ruling
-            )
-        )
+        decision = ruling_decision(shared, finals, delivery, adjudication)
         record(
             "adjudication",
             [delivery.raw.proof_sha256, affected],
             ruling.model_dump(mode="json"),
-            "returned" if unresolved else "usable",
+            decision,
         )
     for f in finals:
         lang = f.language
@@ -251,7 +329,7 @@ def replay(
             "disputed" if objections else "returned" if issues else "usable",
             lang,
         )
-        if not issues or (objections and unresolved):
+        if not permitted[lang]:
             if lang in changed:
                 raise ValueError("No authorized revision for this language.")
             continue
@@ -296,4 +374,11 @@ def replay(
             )
             for r in (*baseline, *delivery.first_visible.readings)
         )
-    return Replay(spec, delivery, steps, editions)
+    audit = ReviewArchive(
+        first=first,
+        revised=revised,
+        finals=finals,
+        ruling=adjudication,
+        corrections=corrections,
+    )
+    return Replay(spec, delivery, steps, editions, audit)

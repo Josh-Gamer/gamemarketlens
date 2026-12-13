@@ -7862,7 +7862,43 @@ require independent authority. The [candidate SQL](../../backend/tools/verificat
 is exercised by the same isolated verification entry above. Two distinct
 synthetic subject, original, evidence and graph identities shared one plan,
 one schema and the same permission and recovery tests. The unapproved and
-revoked cases could neither execute nor consume funds or publish.
+revoked cases could neither execute nor consume funds or publish. The
+original replay fixture already had its candidate results. It did not
+establish execution from inputs alone.
+
+For the input-only path, run
+`python -m tools.verification.experiment_pg <task-uuid> --execution` in a
+**fresh** namespace using the isolation procedure above. Register only the
+fixed original, eligible facts, upstream receipts, versions, control
+editions and bounded plan. The [control adapter](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_control.py)
+stops the existing workflow after the five-stage editions. It checks the
+common packets and evidence before the candidate has answered. The
+[worker](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_execution.py)
+claims a separate grant and requests a simulated reply only after the
+dispatch record commits. The [stream](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_stream.py)
+reconstructs each next request from the committed prefix. Decisions, skips
+and publication follow the observed replies. A fresh claimant revalidates
+the bound material and cannot redispatch an unknown invocation.
+
+Repair eligibility follows the remaining objections and their dependent
+claims per language. A ruling can permit one language and withhold another.
+The restricted [review archive](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_replay.py)
+binds the original passages, ballots, graph, shared ruling and corrections.
+Reconstruct the original and automatic outcomes before exposing only the
+permitted edition. A follow-up reference binds a separate study and both
+immutable materials to the first trace. Legacy projections without those
+originals remain historical reads and cannot supply missing proof.
+
+Seven isolated input-only registrations had no saved candidate outputs.
+Three completed, one published a partial result, one failed, one was
+cancelled and one retained its unknown cost. Thirty-six observed calls
+settled across account, site and original UTC day. Four publications
+matched independently restored material. The independent control and
+candidate used the same three synthetic upstream receipts. In Chrome,
+all 93 citation positions across their six readings opened the matching
+Evidence entries. Six downloaded PDFs matched the served bytes, text and
+citation destinations. These synthetic checks do not measure language
+quality or select a winning arm.
 
 SC125 has no dynamic registration or execution capability. On startup
 the application checks all three admitted principals for absence of these
