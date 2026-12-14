@@ -8326,6 +8326,29 @@ and the disconnected gateway probe. In a disposable full database also
 test withdrawal during a send, a delayed reply, altered proof fields,
 duplicate settlement, denied full reads and all three balance changes.
 
+### Changing samples under a frozen protocol
+
+Freeze the runner, both workflows, catalog, authorization rules, rates,
+test harness and evaluation protocol before selecting a fresh synthetic
+case. Change only the versioned sample, external fixtures, permissions
+and limits. Recheck each artifact digest and both catalog fingerprints.
+Run registration and independent approval, collect the common facts,
+seal the inventory, execute both arms, review and read the results,
+compare each charge across the three balances and close access. Reject
+foreign samples, unapproved changes and exhausted budgets. A code change
+during adaptation requires a fresh case after another freeze.
+
+The restricted switch record for `bb739b69` covers two disconnected
+PostgreSQL runs under the same synthetic policy. The alternate declaration
+changed the daily, study, research, review, phase and item ceilings. Each
+run settled 14 research calls and 13 review calls. Fourteen positions
+were skipped at no cost. A separate lost connection retained the original
+hold until a matching late answer settled once after withdrawal. The
+formal policy denied the simulated request before the identical fixture
+was initialized in each database. Preserve that difference. The six
+reading projections and their export claims establish neither a browser
+download nor supplier quality or live admission.
+
 ### Approved enrollment and source turns
 
 Keep the [deployment mandate](../../backend/src/game_market_intel/services/experiment_enrollment.py)

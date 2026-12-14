@@ -9,8 +9,11 @@ by installing this module.
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import inspect
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Protocol
 from uuid import UUID
 
@@ -33,13 +36,30 @@ class Catalog:
 
 
 def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
-    """Only the isolated fixture is registered. SC125 is already live."""
+    """Register the forward pair separately from the older isolated exercise."""
     from game_market_intel.storage.postgresql import (
         coverage_editions_catalog as new,
     )
     from game_market_intel.storage.postgresql import (
         reading_recovery_catalog as old,
     )
+
+    if environment == "neon-production":
+        from game_market_intel.storage.postgresql import (
+            evaluation_catalog as next_catalog,
+        )
+
+        return before.pins == (
+            new.REVISION,
+            new.CONTRACT,
+            new.FULL_SHA256,
+            new.COMPACT_SHA256,
+        ) and after.pins == (
+            next_catalog.REVISION,
+            next_catalog.CONTRACT,
+            next_catalog.FULL_SHA256,
+            next_catalog.COMPACT_SHA256,
+        )
 
     return (
         environment == "isolated"
@@ -64,6 +84,7 @@ class Upgrade:
         scope = authority.scope
         if (
             not _admitted(scope.environment, self.before, self.after)
+            or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
             or set(scope.roles) != set(Role)
             or (scope.revision, scope.contract)
@@ -126,6 +147,29 @@ class Adapter(Protocol):
     ) -> None: ...
 
 
+def adapter_pin(adapter: Adapter) -> str:
+    """Bind both methods to one reviewed, regular file in the trusted launcher.
+
+    The caller checks dependencies and pins the source before importing it.
+    This extra check detects a different adapter at the time of use.
+    """
+    cls = type(adapter)
+    path = inspect.getsourcefile(cls)
+    if not path or not Path(path).is_absolute() or Path(path).is_symlink():
+        raise Denied
+    for method in (adapter.observe, adapter.change):
+        if (
+            not inspect.ismethod(method)
+            or method.__self__ is not adapter
+            or inspect.getsourcefile(method) != path
+            or not inspect.iscoroutinefunction(method)
+        ):
+            raise Denied
+    return digest(
+        [cls.__qualname__, hashlib.sha256(Path(path).read_bytes()).hexdigest()]
+    )
+
+
 @dataclass(frozen=True)
 class Receipt:
     scope: str
@@ -146,8 +190,35 @@ class Coordinator:
         authority: Authority,
         plan: Upgrade,
         adapter: Adapter,
+        *,
+        scope_pin: str | None = None,
     ) -> None:
         plan.validate(authority)
+        if authority.scope.controlled_upgrade:
+            if (
+                scope_pin is None
+                or type(plan) is not Upgrade
+                or plan.plan != adapter_pin(adapter)
+                or not checksum(plan.paused_controls)
+                or len(
+                    {
+                        plan.recovery,
+                        plan.compatibility,
+                        plan.deployment,
+                        plan.plan,
+                        plan.paused_controls,
+                        plan.before.access,
+                        plan.after.access,
+                        authority.scope.mapping_receipt,
+                        authority.scope.fee_receipt,
+                    }
+                )
+                != 9
+            ):
+                raise Denied
+            authority._register_controlled(target, scope_pin)
+        elif scope_pin is not None:
+            raise Denied
         self._target = target
         self._auth = authority
         self._plan = plan
@@ -254,7 +325,20 @@ class Coordinator:
         if self._started:
             raise Denied
         self._started = True
+        try:
+            return await self._sequence()
+        finally:
+            # Even a successful observation can fail its subsequent comparison.
+            # No remaining permit survives the end of a production run.
+            if self._auth.scope.controlled_upgrade:
+                self._auth.revoke()
+
+    async def _sequence(self) -> Receipt:
         self._plan.validate(self._auth)
+        if self._auth.scope.controlled_upgrade and self._plan.plan != adapter_pin(
+            self._adapter
+        ):
+            raise Denied
         old, new = self._plan.before, self._plan.after
         initial = await self._observe("baseline")
         prior = initial.controls

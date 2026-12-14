@@ -189,8 +189,22 @@ untrusted plan with a self-provided checksum.
 
 The GUI accepts no SQL, plugins or writes. The
 [migration coordinator](../../../backend/tools/database_migration.py) runs
-a separate, fixed sequence for reviewed in-process adapters. The current
-SC124 to SC125 registration is isolated only. Never replay it in production.
+a separate, fixed sequence for reviewed in-process adapters. The SC124
+to SC125 registration is isolated only. Never replay it in production.
+
+The only production pair in this coordinator is SC125 to SC126. A trusted
+local launcher must verify the fixed adapter and all dependencies before
+import, supply a separately reviewed scope digest and keep the plan and
+its restricted journal outside Git. Bind the exact target, all three roles,
+the validity window, deployment, recovery assessment, control, fee and
+access projections and the two catalog pairs. Bind the adapter class and
+source with `adapter_pin` in the plan. The coordinator checks this again
+before use. A digest alone grants no authority. Neither a credential nor
+a GUI plan can start the transition. The [plan tests](../../../backend/tests/unit/test_database_plan.py)
+use a fake adapter, including failed comparisons after successful reads.
+The coordinator revokes the production plan on exit. The claim survives
+revocation. Reconcile any incomplete run before further action.
+
 For a directly necessary new transition, pin its approved deployment,
 old and new catalog pairs, exact ACL expectations, recovery applicability,
 fee and safety records, compatibility evidence and control projections.

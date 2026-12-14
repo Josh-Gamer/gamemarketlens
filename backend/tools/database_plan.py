@@ -87,6 +87,22 @@ class Scope:
     batch_sha256: str | None = None
 
     @property
+    def controlled_upgrade(self) -> bool:
+        from game_market_intel.storage.postgresql import (
+            coverage_editions_catalog as predecessor,
+        )
+
+        return (
+            self.goal == "GameMarketLens/Goal-3"
+            and self.environment == "neon-production"
+            and self.purpose is Purpose.MIGRATE
+            and (self.revision, self.contract)
+            == (predecessor.REVISION, predecessor.CONTRACT)
+            and self.roles == tuple(Role)
+            and self.batch_sha256 is None
+        )
+
+    @property
     def key(self) -> str:
         return digest(
             {
@@ -107,6 +123,7 @@ class Scope:
                     self.goal == "GameMarketLens/Goal-2"
                     and purpose in (Purpose.READ, Purpose.MIGRATE)
                 )
+                or self.controlled_upgrade
                 or (self.goal == "GameMarketLens/Goal-3" and purpose is Purpose.READ)
                 or (
                     self.goal == "GameMarketLens/Goal-3"
@@ -152,6 +169,10 @@ class Authority:
         self._pid = os.getpid()
         self._revoked = False
         self._journal = journal
+        self._registered = False
+        self._claimed = False
+        self._progress: list[str] = []
+        self._failed = False
         self.events: list[Event] = []
         self._open: dict[UUID, tuple[Role, str, datetime]] = {}
         if journal is not None:
@@ -227,17 +248,74 @@ class Authority:
         """Preserve open evidence while refusing every new operation."""
         self._revoked = True
 
+    def _register_controlled(self, target: Target, pin: str) -> None:
+        """Called only by the fixed coordinator after checking code and plan pins."""
+        self.scope.check(target, Role.OWNER, Purpose.MIGRATE, self.scope.valid_until)
+        if (
+            self._registered
+            or self.events
+            or self._open
+            or self._revoked
+            or not self._journal
+            or self._pid != os.getpid()
+            or not self.scope.controlled_upgrade
+            or self._key != self.scope.key
+            or self._key != pin
+        ):
+            raise Denied
+        self._registered = True
+
+    def _controlled_step(self, action: str) -> None:
+        if not self._registered:
+            raise Denied
+        if action in _SUPPORT_READS:
+            # The enclosing observation, role and deadline are checked by issue.
+            return
+        if self._open:
+            raise Denied
+        if action == "reconcile":
+            if not self.events or self.events[-1].outcome is not Outcome.UNKNOWN:
+                raise Denied
+            return
+        ordered = tuple(step for step in UPGRADE_ROLES if step != "reconcile")
+        position = len(self._progress)
+        if (
+            self._failed
+            or position >= len(ordered)
+            or ordered[position] != action
+            or self._claimed != (position >= ordered.index("pause"))
+        ):
+            raise Denied
+
     def claim_upgrade(self, target: Target, revision: str) -> None:
         """Reserve once per target and revision across plans and process restarts."""
         if (
             self._revoked
-            or self.scope.goal != "GameMarketLens/Goal-2"
+            or (
+                self.scope.goal != "GameMarketLens/Goal-2"
+                and not self.scope.controlled_upgrade
+            )
             or self.scope.purpose is not Purpose.MIGRATE
             or not self._journal
             or self._pid != os.getpid()
             or self.scope.key != self._key
         ):
             raise Denied
+        if self.scope.controlled_upgrade:
+            from game_market_intel.storage.postgresql.evaluation_catalog import REVISION
+
+            self.scope.check(
+                target, Role.MIGRATION, Purpose.MIGRATE, self.scope.valid_until
+            )
+            if (
+                revision != REVISION
+                or not self._registered
+                or self._claimed
+                or self._open
+                or self._failed
+                or self._progress != ["baseline", "precheck", "controls"]
+            ):
+                raise Denied
         if digest(vars(target)) != self.scope.target_hash:
             raise Denied
         key = digest(
@@ -256,6 +334,7 @@ class Authority:
                 os.fsync(stream.fileno())
         except FileExistsError:
             raise Denied from None
+        self._claimed = True
 
     def _record(self, event: Event) -> None:
         self.events.append(event)
@@ -293,6 +372,8 @@ class Authority:
         ):
             raise Denied
         self.scope.check(target, role, purpose, until)
+        if self.scope.controlled_upgrade:
+            self._controlled_step(action)
         if (
             purpose is Purpose.READ
             and action != "readback"
@@ -301,7 +382,7 @@ class Authority:
             or purpose is Purpose.MIGRATE
             and UPGRADE_ROLES.get(action) is not role
             and not (
-                self.scope.environment == "isolated"
+                (self.scope.environment == "isolated" or self.scope.controlled_upgrade)
                 and _SUPPORT_READS.get(action) is role
                 and len(self._open) == 1
                 and next(iter(self._open.values()))[1]
@@ -336,7 +417,10 @@ class Authority:
             self._revoked
             or self._pid != os.getpid()
             or self.scope.key != self._key
-            or self.scope.environment != "isolated"
+            or not (
+                self.scope.environment == "isolated"
+                or (self.scope.controlled_upgrade and self._registered)
+            )
             or not self._open
         ):
             raise Denied
@@ -362,8 +446,20 @@ class Authority:
             action in PAIRED.values() and outcome is Outcome.OK
         ):
             raise Denied
+        if self.scope.controlled_upgrade and ticket != next(reversed(self._open)):
+            raise Denied
         del self._open[ticket]
         self._record(Event(ticket, role, action, outcome, datetime.now(UTC), inventory))
+        if self.scope.controlled_upgrade:
+            expected = (
+                Outcome.ACK
+                if action in {"pause", "suspend", "upgrade", "resume", "restore"}
+                else Outcome.OK
+            )
+            if outcome is not expected or action == "reconcile":
+                self._failed = True
+            elif action not in _SUPPORT_READS:
+                self._progress.append(action)
 
 
 def _unique(items: list[tuple[str, object]]) -> dict[str, object]:

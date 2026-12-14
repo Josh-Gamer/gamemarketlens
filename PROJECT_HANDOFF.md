@@ -52,8 +52,8 @@ product integration and a change of default as separate decisions.
   [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
   The adopted schema keeps [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) and [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery) closed.
   The [candidate catalog](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-catalog) passed isolated migration.
-  Verify [late charges](docs/project/evidence-grounded-strategic-research.md#settlement-after-withdrawal) and retain unknowns.
-  Check recovery, rights, limits, hosting, closure and reuse with a new synthetic declaration.
+  [Changing samples](docs/project/evidence-grounded-strategic-research.md#changing-samples-under-a-frozen-protocol) and late charges passed in isolation.
+  Check the [migration plan](docs/contracts/contributing/environment.md#local-windows-credentials), recovery, hosting, custody and limits before admission.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

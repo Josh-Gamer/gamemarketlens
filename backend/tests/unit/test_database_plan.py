@@ -16,10 +16,19 @@ from game_market_intel.storage.postgresql import (
     coverage_editions_catalog as new,
 )
 from game_market_intel.storage.postgresql import (
+    evaluation_catalog as controlled,
+)
+from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
 from tools.database_diagnostics import Denied, Outcome, Role
-from tools.database_migration import Catalog, Coordinator, Observation, Upgrade
+from tools.database_migration import (
+    Catalog,
+    Coordinator,
+    Observation,
+    Upgrade,
+    adapter_pin,
+)
 from tools.database_plan import (
     UPGRADE_ROLES,
     Authority,
@@ -156,7 +165,7 @@ def test_receipt_scope_is_not_an_upgrade_or_generic_read(tmp_path: Path) -> None
         auth.finish(ticket, Outcome.DENIED)
 
 
-def test_goal_three_cannot_issue_upgrade_permits(
+def test_goal_three_cannot_issue_old_upgrade_permits(
     tmp_path: Path,
 ) -> None:
     reviewed = replace(scope(), goal="GameMarketLens/Goal-3")
@@ -285,6 +294,153 @@ class Fixture:
             self.row = replace(self.row, controls=ACTIVE, audit=digest(action))
         if self.fault == action:
             raise ConnectionResetError("lost-ack")
+
+
+class Transition(Fixture):
+    """Exercise admission and failure sequencing without any live role or key."""
+
+    def __init__(self, fault: str = "") -> None:
+        super().__init__(fault)
+        self.row = replace(self.row, catalog=AFTER)
+        self.support: list[str] = []
+
+    async def observe(self, role: Role, until: datetime) -> Observation:
+        _, step = self.auth.in_flight(TARGET, role, until)
+        if role is not Role.OWNER:
+            with pytest.raises(Denied):
+                self.auth.issue(TARGET, role, Purpose.MIGRATE, until, "audit_read")
+            audit = self.auth.issue(
+                TARGET, Role.OWNER, Purpose.MIGRATE, until, "audit_read"
+            )
+            self.support.append(step)
+            assert self.auth.in_flight(TARGET, Role.OWNER, until) == (
+                audit,
+                "audit_read",
+            )
+            self.auth.finish(audit, Outcome.OK)
+        return await super().observe(role, until)
+
+    async def change(
+        self, action: str, ticket: UUID, previous: Observation, until: datetime
+    ) -> None:
+        assert (ticket, action) == self.auth.in_flight(
+            TARGET, UPGRADE_ROLES[action], until
+        )
+        with pytest.raises(Denied):
+            self.auth.issue(TARGET, Role.OWNER, Purpose.MIGRATE, until, "audit_read")
+        if action == "upgrade":
+            self.writes.append(action)
+            self.row = replace(self.row, catalog=NEXT)
+            if self.fault == action:
+                raise ConnectionResetError("lost-ack")
+            return
+        await super().change(action, ticket, previous, until)
+
+    def bind(self, path: Path, plan: Upgrade) -> Authority:
+        selected = replace(
+            scope(),
+            goal="GameMarketLens/Goal-3",
+            environment="neon-production",
+            revision=new.REVISION,
+            contract=new.CONTRACT,
+            safety_receipt=digest(asdict(plan)),
+        )
+        self.auth = Authority(selected, path)
+        return self.auth
+
+
+NEXT = Catalog(
+    controlled.REVISION,
+    controlled.CONTRACT,
+    controlled.FULL_SHA256,
+    controlled.COMPACT_SHA256,
+    digest("restricted study access"),
+)
+
+
+def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
+    fixture = Transition()
+    plan = replace(PLAN, before=AFTER, after=NEXT, plan=adapter_pin(fixture))
+    auth = fixture.bind(tmp_path / "direct.jsonl", plan)
+    with pytest.raises(Denied):
+        auth.claim_upgrade(TARGET, NEXT.revision)
+    for action, role in UPGRADE_ROLES.items():
+        with pytest.raises(Denied):
+            auth.issue(TARGET, role, Purpose.MIGRATE, auth.scope.valid_until, action)
+    with pytest.raises(Denied):
+        Coordinator(TARGET, auth, plan, fixture)
+    with pytest.raises(Denied):
+        Coordinator(TARGET, auth, plan, fixture, scope_pin=digest("wrong"))
+    with pytest.raises(Denied):
+        Coordinator(
+            replace(TARGET, branch="br-other"),
+            auth,
+            plan,
+            fixture,
+            scope_pin=auth.scope.key,
+        )
+    for n, other in enumerate(
+        (
+            PLAN,
+            replace(plan, plan=digest("modified adapter")),
+            replace(plan, after=replace(NEXT, compact=AFTER.compact)),
+            replace(plan, before=replace(AFTER, full=NEXT.full)),
+            replace(plan, recovery=plan.deployment),
+        )
+    ):
+        rejected = fixture.bind(tmp_path / f"bad-{n}.jsonl", other)
+        with pytest.raises(Denied):
+            Coordinator(TARGET, rejected, other, fixture, scope_pin=rejected.scope.key)
+        assert not rejected.events
+    assert not fixture.writes and not list(tmp_path.glob("*.upgrade"))
+
+
+@pytest.mark.parametrize("fault", ["", "peer", "upgrade", "restore"])
+def test_sc126_exact_order_before_single_claim(tmp_path: Path, fault: str) -> None:
+    fixture = Transition(fault)
+    plan = replace(PLAN, before=AFTER, after=NEXT, plan=adapter_pin(fixture))
+    auth = fixture.bind(tmp_path / "first.jsonl", plan)
+    run = Coordinator(TARGET, auth, plan, fixture, scope_pin=auth.scope.key)
+    with pytest.raises(Denied):
+        Coordinator(TARGET, auth, plan, fixture, scope_pin=auth.scope.key)
+    with pytest.raises(Denied):
+        auth.issue(
+            TARGET, Role.OPERATOR, Purpose.MIGRATE, auth.scope.valid_until, "pause"
+        )
+    with pytest.raises(Denied):
+        auth.claim_upgrade(TARGET, NEXT.revision)
+    if not fault:
+        receipt = asyncio.run(run.run())
+        assert receipt.connections == 10
+        assert fixture.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
+        assert fixture.support == ["precheck", "controls", "postcheck", "switches"]
+        assert (
+            fixture.row.controls == ACTIVE
+            and fixture.row.online
+            and fixture.row.catalog == NEXT
+        )
+    else:
+        with pytest.raises(Denied):
+            asyncio.run(run.run())
+        if fault == "peer":
+            assert fixture.writes == ["pause", "suspend"]
+        else:
+            assert fixture.writes[-1] == fault and fixture.writes.count(fault) == 1
+            assert run.uncertain == fault and auth.events[-1].action == "reconcile"
+            assert fixture.reads[-1] is Role.OWNER
+    assert auth.revoked
+    with pytest.raises(Denied):
+        auth.issue(
+            TARGET, Role.MIGRATION, Purpose.MIGRATE, auth.scope.valid_until, "upgrade"
+        )
+    assert len(list(tmp_path.glob("*.upgrade"))) == 1
+    later = Transition()
+    other = later.bind(tmp_path / "next.jsonl", plan)
+    with pytest.raises(Denied):
+        asyncio.run(
+            Coordinator(TARGET, other, plan, later, scope_pin=other.scope.key).run()
+        )
+    assert not later.writes
 
 
 def test_complete_flow(tmp_path: Path) -> None:
