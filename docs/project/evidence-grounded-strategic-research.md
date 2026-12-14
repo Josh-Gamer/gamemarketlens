@@ -8803,6 +8803,32 @@ synthetic authority. The archive adapter is isolated. No live admission,
 production schema, source lock or [pre-model handover](#reconciling-a-new-study-window)
 changes through this mechanism.
 
+### Pricing an interrupted study with settled research
+
+An empty destination ledger cannot establish remaining funds. The
+[read-only cost review](../../backend/src/game_market_intel/services/experiment_carry.py)
+reconciles two settled common operations with their original account, site
+and UTC-day postings. It binds the incident, original charge ledger, both
+registration seals, sample order, operation IDs and residual budget. Keep
+the old ledger intact. Never copy postings or relabel answers as skips.
+
+Under the same quote, reduce both the lifetime total and the research
+ceiling by the verified charges. Keep tighter proposed limits. Require
+separate fresh authority for a daily override. Check each new position
+against both the remaining budget and the combined spend. A per-sample
+phase includes its own prior charges only. Use the actual current-day
+balance including other use, holds and assessments. A new UTC day
+does not reset any cumulative limit.
+
+A trusted reader must supply the reviewed digest and independent current
+ledger head. A missing row, stale cursor, unsettled attempt or reused
+operation blocks the next position. [Tests](../../backend/tests/unit/test_experiment_carry.py)
+cover cross-day accounting and the complete position order. This review
+cannot enable execution or permit use of expired evidence. The existing
+production roster still counts one study at a time. A live continuation
+requires separately approved material rights, unique durable references
+and enforcement at admission, reservation, dispatch and confirmation.
+
 ### Independent release eligibility
 
 Plan for issuer verification and count its requests separately within

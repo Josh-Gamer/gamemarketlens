@@ -102,8 +102,25 @@ class Budget(Frozen):
         ):
             raise ValueError("Foreign or unapproved budget.")
 
+    def after_research(self, settled: int) -> Self:
+        """Quote a suffix against an already verified research debit.
+
+        Never apply this to the books or UTC day. A phase limit is per sample,
+        so its check still needs the original positions in the combined view.
+        """
+        if type(settled) is not int or settled < 0:
+            raise ValueError("Invalid historical charge.")
+        return type(self).model_validate(
+            {
+                **self.model_dump(),
+                "total": self.total - settled,
+                "research": self.research - settled,
+            }
+        )
+
     def check(
         self,
+        # Include settled positions from all earlier UTC days.
         prior: tuple[tuple[UUID, int, int], ...],
         *,
         sample: UUID,

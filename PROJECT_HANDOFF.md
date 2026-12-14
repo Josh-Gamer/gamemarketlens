@@ -83,7 +83,9 @@ product integration and a change of default as separate decisions.
   The isolated Steam route excludes historical IGDB inputs too. Keeping the
   two old answers would retain their IGDB dependency. See the restricted
   A2 scope for separate processing rights, comparison discovery, historical
-  pricing and input equivalence. No new protocol or live execution is approved.
+  pricing and input equivalence. The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
+  deducts the two settled charges once and rejects a stale ledger head.
+  This is a planning check only. The original protocol remains closed.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with independently reviewed plans. Keep mappings, access details and
   receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)

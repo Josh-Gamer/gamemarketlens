@@ -206,6 +206,38 @@ def audit_budget(
     return result
 
 
+def checked_position(
+    order: Order, position: tuple[UUID, int], raw: Record, key: Hash, latest: datetime
+) -> Record:
+    """One operation bound to a known position, custody pin and order."""
+    record = Record.model_validate_json(raw.model_dump_json())
+    if (
+        (record.issued is not None and record.issued < latest)
+        or (record.sample, record.slot) != position
+        or record.binding() != key
+        or not record.operation.int
+        or record.owner != order.owner
+        or record.study != order.rules.study
+        or record.approval != order.approval
+        or any(
+            t is not None and not order.opens <= t < order.closes
+            for t in (record.issued, record.dispatched)
+        )
+    ):
+        raise ValueError("Out of sequence, expired or unbound operation.")
+    return record
+
+
+def positions(order: Order) -> tuple[tuple[UUID, int], ...]:
+    """Canonical study order, including conditional research and panel positions."""
+    return tuple(
+        (s.sample, i)
+        for first, stop in ((1, 24), (24, 33), (33, 42))
+        for s in order.selections
+        for i in range(first, stop)
+    )
+
+
 def audit(
     order: Order,
     records: tuple[Record, ...],
@@ -217,12 +249,7 @@ def audit(
     """Reconcile any actual prefix, including stoppage with an unknown liability."""
     order.validate_caps()
     policy.check_execution()
-    schedule = tuple(
-        (s.sample, i)
-        for first, stop in ((1, 24), (24, 33), (33, 42))
-        for s in order.selections
-        for i in range(first, stop)
-    )
+    schedule = positions(order)
     if (
         order.key != expected
         or len(records) > len(schedule)
@@ -236,22 +263,9 @@ def audit(
     stopped = False
     latest = order.opens
     for idx, (raw, key) in enumerate(zip(records, custody, strict=True)):
-        record = Record.model_validate_json(raw.model_dump_json())
-        if (
-            stopped
-            or (record.issued is not None and record.issued < latest)
-            or (record.sample, record.slot) != schedule[idx]
-            or record.binding() != key
-            or not record.operation.int
-            or record.owner != order.owner
-            or record.study != order.rules.study
-            or record.approval != order.approval
-            or any(
-                t is not None and not order.opens <= t < order.closes
-                for t in (record.issued, record.dispatched)
-            )
-        ):
-            raise ValueError("Out of sequence, expired or unbound operation.")
+        if stopped:
+            raise ValueError("Operation follows an unsettled position.")
+        record = checked_position(order, schedule[idx], raw, key, latest)
         outstanding, charged = record.reconcile(policy)
         latest = record.dispatched or record.issued or latest
         held += outstanding
