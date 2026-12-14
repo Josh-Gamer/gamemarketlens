@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -31,17 +31,15 @@ _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
 )
 
 
-@contextmanager
-def _study_checks(action: str) -> Iterator[None]:
-    if action not in {"advance", "inventory"}:
-        yield
-        return
-    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="study-check") as pool:
-        token = _CHECKS.set(pool)
-        try:
-            yield
-        finally:
-            _CHECKS.reset(token)
+def _study_checks(action: str) -> ExitStack:
+    """Preserve immutable source exceptions while joining the password worker."""
+    stack = ExitStack()
+    if action in {"advance", "inventory"}:
+        pool = stack.enter_context(
+            ThreadPoolExecutor(max_workers=1, thread_name_prefix="study-check")
+        )
+        stack.callback(_CHECKS.reset, _CHECKS.set(pool))
+    return stack
 
 
 def study_revalidation(check: Callable[[UUID], None]) -> Callable[[UUID], None]:

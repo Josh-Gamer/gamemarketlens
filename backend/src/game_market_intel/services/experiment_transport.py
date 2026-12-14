@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Callable
+from contextlib import nullcontext
 
 import httpx
 
@@ -26,10 +27,44 @@ from game_market_intel.research_reports.joint_contract import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_sources import CALLS
 from game_market_intel.services.experiment_supply import Supply
+from game_market_intel.services.experiment_timing import Budget, Wire
+from game_market_intel.source_scheduling import SOURCE_TURN
+from game_market_intel.sources.igdb_game_profile import (
+    GAMES_TIMEOUT_SECONDS,
+    OVERALL_TIMEOUT_SECONDS,
+    REVOKE_TIMEOUT_SECONDS,
+    TOKEN_TIMEOUT_SECONDS,
+    VALIDATE_TIMEOUT_SECONDS,
+)
 from game_market_intel.sources.itad_prices import bounded_json
 from game_market_intel.sources.itad_projection import as_object, valid_uuid
 from game_market_intel.sources.joint_request_boundary import request_boundary
 from game_market_intel.sources.joint_transport import CollectorTransport
+
+PROFILE_LIMITS = Budget(
+    overall=OVERALL_TIMEOUT_SECONDS,
+    cleanup=REVOKE_TIMEOUT_SECONDS,
+    stages=(
+        ("token", TOKEN_TIMEOUT_SECONDS),
+        ("validate", VALIDATE_TIMEOUT_SECONDS),
+        ("games", GAMES_TIMEOUT_SECONDS),
+    ),
+)
+
+
+def _expiry(data: bytes, start: float, stage: str) -> float:
+    """Shorten only. Full response and client validation stay with the adapter."""
+    try:
+        payload = json.loads(data.decode("utf-8"))
+        ttl = payload.get("expires_in") if isinstance(payload, dict) else None
+        if type(ttl) is int and ttl > 0:
+            if stage == "validate" and payload.get("scopes") not in (None, []):
+                return start
+            return start + min(ttl, PROFILE_LIMITS.overall)
+    except (ValueError, RecursionError):
+        pass
+    # Do not discard the response needed by the adapter for revocation.
+    return start
 
 
 def _identity(request: httpx.Request, query: bytes) -> str:
@@ -158,6 +193,7 @@ class StudyTransport(CollectorTransport):
         self._price_id: str | None = None
         self._lock = asyncio.Lock()
         self._closed = False
+        self._expires: float | None = None
         self._inner = (
             mock
             if mock is not None
@@ -207,34 +243,90 @@ class StudyTransport(CollectorTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         async with self._lock:
             key, maximum = self._bound(request)
-            request.headers["Accept-Encoding"] = "identity"
-            if key != "revoke":
-                self._check()
-            permit = await self._gate.issue(key, maximum)
-            if key != "revoke":
-                self._check()
-            self._gate.require_dispatch()
-            response = await self._inner.handle_async_request(request)
-            try:
-                data = await _read(response, maximum)
-            finally:
-                await response.aclose()
-            status = response.status_code
-            try:
-                await self._gate.observe(permit, status, len(data), True)
-            except Exception:
-                # Do not discard an acquired token before its one cleanup.
-                # The failed receipt blocks every business step and completion.
-                if key != "token" or status != 200:
-                    raise
-            if key == "lookup" and status == 200:
-                result = as_object(bounded_json(data))
-                if result.get("found") is not True:
-                    raise JointStop("identity_conflict")
-                self._price_id = valid_uuid(as_object(result["game"])["id"])
-            return httpx.Response(
-                status,
-                headers=response.headers,
-                stream=httpx.ByteStream(data),
-                request=request,
+            timer = self._gate.timing
+            cleanup = key == "revoke"
+            with timer.measure("cleanup") if cleanup else nullcontext():
+                return await self._exchange(request, key, maximum)
+
+    async def _exchange(
+        self, request: httpx.Request, key: str, maximum: int
+    ) -> httpx.Response:
+        timer = self._gate.timing
+        start = timer.clock()
+        profile = 17 <= self._gate.first <= 37 and key != "revoke"
+        turn = SOURCE_TURN.get()
+        if turn is None:
+            raise JointStop("internal_contract")
+        timer.slot = next(
+            n
+            for n in range(self._gate.first, self._gate.first + 4)
+            if CALLS[n - 1].stage == key
+        )
+        request.headers["Accept-Encoding"] = "identity"
+        if key != "revoke":
+            self._check()
+        if "trace" in request.extensions:
+            raise JointStop("internal_contract")
+        if profile:
+            timer.remaining(
+                PROFILE_LIMITS,
+                key,
+                start,
+                turn.deadline,
+                issued=False,
+                valid_until=self._expires,
             )
+        permit = await self._gate.issue(key, maximum)
+        if key != "revoke":
+            self._check()
+        self._gate.require_dispatch()
+        limit = (
+            timer.remaining(
+                PROFILE_LIMITS,
+                key,
+                start,
+                turn.deadline,
+                issued=True,
+                valid_until=self._expires,
+            )
+            if profile
+            else None
+        )
+        wire = Wire(timer)
+        request.extensions["trace"] = wire.trace
+        try:
+            with timer.measure("network"):
+                async with asyncio.timeout(limit):
+                    response = await self._inner.handle_async_request(request)
+                    try:
+                        data = await _read(response, maximum)
+                    finally:
+                        await response.aclose()
+        except BaseException as exc:
+            wire.finish(exc)
+            raise
+        finally:
+            request.extensions.pop("trace", None)
+        wire.finish(None)
+        status = response.status_code
+        if profile and status == 200 and key in ("token", "validate"):
+            expires = _expiry(data, start, key)
+            self._expires = min(self._expires or expires, expires)
+        try:
+            await self._gate.observe(permit, status, len(data), True)
+        except Exception:
+            # Keep a received token available for its one mandatory cleanup.
+            # An unconfirmed observation still blocks all other work.
+            if key != "token" or status != 200:
+                raise
+        if key == "lookup" and status == 200:
+            result = as_object(bounded_json(data))
+            if result.get("found") is not True:
+                raise JointStop("identity_conflict")
+            self._price_id = valid_uuid(as_object(result["game"])["id"])
+        return httpx.Response(
+            status,
+            headers=response.headers,
+            stream=httpx.ByteStream(data),
+            request=request,
+        )

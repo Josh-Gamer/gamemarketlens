@@ -1,0 +1,238 @@
+"""Bounded turn measurements. No payloads, URLs, credentials, identities or errors."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
+from contextvars import ContextVar, Token
+from dataclasses import dataclass, field
+from math import isfinite
+from time import monotonic
+from types import TracebackType
+from typing import Literal
+
+import httpx
+
+type Phase = Literal[
+    "schedule",
+    "connect",
+    "tls",
+    "headers",
+    "body",
+    "permit",
+    "permit_sql",
+    "permit_commit",
+    "network",
+    "history_span",
+    "record",
+    "result_sql",
+    "result_commit",
+    "cleanup",
+    "release",
+    "withheld",
+]
+type Outcome = Literal["ok", "timeout", "cancelled", "transport", "failed"]
+type Sample = tuple[int, Phase, int, Outcome]
+type Sink = Callable[[tuple[Sample, ...]], None]
+_SINK: ContextVar[Sink | None] = ContextVar("study_timing", default=None)
+_ACTIVE: ContextVar[Timing | None] = ContextVar("study_turn", default=None)
+_TRACE: dict[str, Phase] = {
+    "connection.connect_tcp": "connect",
+    "connection.start_tls": "tls",
+    "http11.receive_response_headers": "headers",
+    "http11.receive_response_body": "body",
+    "http2.receive_response_headers": "headers",
+    "http2.receive_response_body": "body",
+}
+
+
+@dataclass(frozen=True)
+class Budget:
+    """A host can tighten a stage but never increase the adapter's limits."""
+
+    overall: float
+    cleanup: float
+    stages: tuple[tuple[str, float], ...]
+    minimum_network: float = 0.5
+    minimum_record: float = 0.1
+
+    def __post_init__(self) -> None:
+        if (
+            not self.stages
+            or len(dict(self.stages)) != len(self.stages)
+            or not all(name for name, _ in self.stages)
+            or not all(
+                isfinite(n) and n > 0
+                for n in (
+                    self.overall,
+                    self.cleanup,
+                    self.minimum_network,
+                    self.minimum_record,
+                    *(s for _, s in self.stages),
+                )
+            )
+            or self.cleanup >= self.overall
+        ):
+            raise ValueError("Invalid source stage limits.")
+
+
+@dataclass
+class Wire:
+    """Consume only fixed event names. Never inspect HTTP trace payloads."""
+
+    timer: Timing
+    pending: dict[Phase, float] = field(default_factory=dict, init=False)
+
+    async def trace(self, name: str, info: object) -> None:
+        prefix, _, event = name.rpartition(".")
+        phase = _TRACE.get(prefix)
+        if phase is None:
+            return
+        if event == "started":
+            self.pending[phase] = self.timer.clock()
+        elif event == "complete" and phase in self.pending:
+            self.timer.append(phase, self.pending.pop(phase), "ok")
+
+    def finish(self, error: BaseException | None) -> None:
+        # HTTPX maps lower-level exceptions at the transport boundary.
+        for phase, start in self.pending.items():
+            self.timer.append(phase, start, outcome(error) if error else "failed")
+        self.pending.clear()
+
+
+def outcome(error: BaseException | None) -> Outcome:
+    if error is None:
+        return "ok"
+    if isinstance(error, asyncio.CancelledError):
+        return "cancelled"
+    if isinstance(error, (TimeoutError, httpx.TimeoutException)):
+        return "timeout"
+    if isinstance(error, httpx.TransportError):
+        return "transport"
+    return "failed"
+
+
+@dataclass
+class _Scope[T]:
+    """Explicit exits preserve frozen source exceptions, including tracebacks."""
+
+    key: ContextVar[T | None]
+    value: T
+    token: Token[T | None] = field(init=False)
+
+    def __enter__(self) -> None:
+        self.token = self.key.set(self.value)
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.key.reset(self.token)
+
+
+def monitor(sink: Sink) -> AbstractContextManager[None]:
+    return _Scope(_SINK, sink)
+
+
+@dataclass
+class _Measure:
+    timer: Timing
+    phase: Phase
+    start: float = field(init=False)
+
+    def __enter__(self) -> None:
+        self.start = self.timer.clock()
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.timer.append(self.phase, self.start, outcome(error))
+
+
+class _Turn(_Scope["Timing"]):
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        super().__exit__(kind, error, tb)
+        sink = _SINK.get()
+        if sink is not None:
+            try:
+                sink(tuple(self.value.samples))
+            except Exception:
+                # Diagnostics cannot change a completed operation.
+                pass
+
+
+@dataclass
+class Timing:
+    slot: int
+    clock: Callable[[], float] = monotonic
+    samples: list[Sample] = field(default_factory=list, init=False)
+    started: float | None = None
+
+    def append(self, phase: Phase, start: float, outcome: Outcome) -> None:
+        if len(self.samples) < 48:
+            elapsed = max(0, int((self.clock() - start) * 1000))
+            self.samples.append((self.slot, phase, elapsed, outcome))
+
+    def measure(self, phase: Phase) -> AbstractContextManager[None]:
+        return _Measure(self, phase)
+
+    def turn(self) -> AbstractContextManager[None]:
+        return _Turn(_ACTIVE, self)
+
+    def remaining(
+        self,
+        limits: Budget,
+        stage: str,
+        start: float,
+        deadline: float,
+        *,
+        issued: bool,
+        valid_until: float | None = None,
+    ) -> float:
+        """Additional inner limit for profile work. Outer caps remain authoritative.
+
+        Reserve the full revocation stage. Budget at least one more local
+        round trip for the receipt using elapsed permit time as a proxy.
+        This is a refusal bound, never a guarantee of a provider response.
+        """
+        now = self.clock()
+        if (
+            stage not in dict(limits.stages)
+            or (valid_until is not None and not isfinite(valid_until))
+            or self.started is None
+            or not self.started <= start <= now
+            or not isfinite(deadline)
+        ):
+            raise ValueError("Invalid profile timing scope.")
+        end = min(
+            deadline - limits.cleanup,
+            self.started + limits.overall - limits.cleanup,
+            start + dict(limits.stages)[stage],
+            deadline if valid_until is None else valid_until,
+        )
+        reserve = (
+            max(limits.minimum_record, now - start)
+            if issued
+            else 2 * limits.minimum_record
+        )
+        remaining = end - now - reserve
+        if remaining < limits.minimum_network:
+            self.append("withheld", now, "timeout")
+            raise TimeoutError("Insufficient profile time before dispatch.")
+        return remaining
+
+
+def transaction(phase: Phase) -> AbstractContextManager[None]:
+    timer = _ACTIVE.get()
+    return nullcontext() if timer is None else timer.measure(phase)

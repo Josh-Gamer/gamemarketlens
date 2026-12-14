@@ -40,6 +40,7 @@ from game_market_intel.research_reports.strategy_inputs import (
 )
 from game_market_intel.services.experiment_acquisition import Acquisition
 from game_market_intel.services.experiment_supply import Permit
+from game_market_intel.services.experiment_timing import outcome
 from game_market_intel.services.experiment_transport import StudyTransport
 from game_market_intel.sources.competitive_snapshots import (
     CompetitiveProfileUse,
@@ -125,19 +126,25 @@ async def _history(
         raise JointStop("use_policy")
     gate = await run.reserve_turn(41, request.sha256, check, end)
     permit: Permit | None = None
+    started: float | None = None
 
     async def before(value: HistoryRequest) -> None:
-        nonlocal permit
+        nonlocal permit, started
         if value != request or permit is not None:
             raise JointStop("identity_conflict")
         check()
         permit = await gate.issue("history", HISTORY_BYTES)
         check()
         gate.require_dispatch()
+        started = gate.timing.clock()
 
     async def after(status: int, size: int, complete: bool) -> None:
-        if permit is None:
+        nonlocal started
+        if permit is None or started is None:
             raise JointStop("internal_contract")
+        # Includes the collector's request preparation and response checks.
+        gate.timing.append("history_span", started, "ok" if complete else "failed")
+        started = None
         await gate.observe(permit, status, size, complete)
 
     async def collect() -> HistorySnapshot:
@@ -148,13 +155,18 @@ async def _history(
             not use.synthetic and transport is not None
         ):
             raise JointStop("internal_contract")
-        return await ItadHistorySource(
-            key(),
-            before_dispatch=before,
-            on_response=after,
-            utc_clock=run.worker.bridge.clock,
-            transport=transport,
-        ).acquire(request, use)
+        try:
+            return await ItadHistorySource(
+                key(),
+                before_dispatch=before,
+                on_response=after,
+                utc_clock=run.worker.bridge.clock,
+                transport=transport,
+            ).acquire(request, use)
+        except BaseException as exc:
+            if started is not None:
+                gate.timing.append("history_span", started, outcome(exc))
+            raise
 
     result = await gate.run(collect)
     return await run.confirm(41, request.sha256, HistorySnapshot, result, check)

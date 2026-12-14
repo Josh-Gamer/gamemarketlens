@@ -54,6 +54,7 @@ from game_market_intel.services import experiment_review, experiment_transmissio
 from game_market_intel.services.experiment_observation import Match, Observation
 from game_market_intel.services.experiment_sequence import Admission, State, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
+from game_market_intel.services.experiment_timing import transaction
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
     Frame,
@@ -188,8 +189,15 @@ class Bridge:
             self.current()
         scope = self.approval.scope
         with self.factory(scope.owner) as tx:
-            result = tx.evaluation.apply(scope, method, args)
-            tx.commit()
+            if method not in ("supply", "source_result"):
+                result = tx.evaluation.apply(scope, method, args)
+                tx.commit()
+            else:
+                permit = method == "supply"
+                with transaction("permit_sql" if permit else "result_sql"):
+                    result = tx.evaluation.apply(scope, method, args)
+                with transaction("permit_commit" if permit else "result_commit"):
+                    tx.commit()
         return result
 
     def register(self) -> None:

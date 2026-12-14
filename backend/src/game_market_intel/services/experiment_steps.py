@@ -67,7 +67,7 @@ def subset(trace: Trace, *starts: int) -> Trace:
     )
 
 
-def _verify(w: Worker, doc: Document, trace: Trace, at: datetime) -> None:
+def verify_checkpoint(w: Worker, doc: Document, trace: Trace, at: datetime) -> None:
     reg = w.bridge.registration
     target = reg.targets[w.ticket.lane - 1]
     first, last, _ = group(CALLS[doc.slot - 1])
@@ -176,7 +176,7 @@ class Steps:
                 context="0" * 64,
             )
             doc = doc.model_copy(update={"context": _context(w, doc)})
-            _verify(w, doc, trace, w.bridge.clock())
+            verify_checkpoint(w, doc, trace, w.bridge.clock())
             encoded = doc.pack()
             if Document.model_validate_json(encoded) != doc:
                 raise JointStop("internal_contract")
@@ -212,7 +212,7 @@ class Steps:
             or (encoded is not None and raw != encoded)
         ):
             raise JointStop("identity_conflict")
-        _verify(w, stored, trace, w.bridge.clock())
+        verify_checkpoint(w, stored, trace, w.bridge.clock())
         self.pending.discard(first)
         self.last = stored.captured
         return stored.data

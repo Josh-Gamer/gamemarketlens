@@ -42,6 +42,7 @@ from game_market_intel.services.experiment_control import Command as ControlledC
 from game_market_intel.services.experiment_publication import (
     Selection as StudySelection,
 )
+from game_market_intel.services.experiment_timing import monitor
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 
 _OBSERVATION = BffResearchObservation()
@@ -335,13 +336,14 @@ async def quality_study_request(
                             cancelled,
                             min(context.idle_expires_at, context.absolute_expires_at),
                         )
-                    progress = host.handle(
-                        command,
-                        context.user_id,
-                        context.session_id,
-                        authorize,
-                        cancelled.is_set,
-                    )
+                    with monitor(_OBSERVATION.study_timing):
+                        progress = host.handle(
+                            command,
+                            context.user_id,
+                            context.session_id,
+                            authorize,
+                            cancelled.is_set,
+                        )
                 except (SessionAuthorizationRequired, ReportAuthorizationResponse):
                     raise
                 except Exception as error:

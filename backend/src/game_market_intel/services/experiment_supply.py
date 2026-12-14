@@ -8,6 +8,7 @@ HTTP client, retry, credential or stored source response lives here.
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from datetime import datetime
 from time import monotonic
@@ -21,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
 )
 from game_market_intel.services.durable_source_scheduler import DurableSourceScheduler
 from game_market_intel.services.experiment_bridge import Worker
+from game_market_intel.services.experiment_timing import Timing, outcome
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -54,6 +56,7 @@ class Supply:
     first: int
     executor: ResearchReportSyncExecutor
     deadline: float
+    timing: Timing = field(init=False)
     _work: SourceWork = field(init=False)
     _scheduler: DurableSourceScheduler = field(init=False)
     _attempted: set[int] = field(default_factory=set, init=False)
@@ -76,6 +79,7 @@ class Supply:
         if start != self.first:
             raise ValueError("Not a source group.")
         self._scheduler = DurableSourceScheduler(self._command, self.executor)
+        self.timing = Timing(self.first)
         self._work = SourceWork(
             self.worker.bridge.approval.scope.owner,
             uuid4(),
@@ -93,9 +97,11 @@ class Supply:
             raise ValueError("Wrong turn.")
         ms = max(0, int((work.deadline - monotonic()) * 1000))
         args = self._args(action in ("cancel", "finish"))
-        raw = self.worker.bridge.apply(
-            "turn", *args, work.request, self.first, self.proof, action, ms
-        )
+        end = action in ("cancel", "finish")
+        with self.timing.measure("release") if end else nullcontext():
+            raw = self.worker.bridge.apply(
+                "turn", *args, work.request, self.first, self.proof, action, ms
+            )
         if (
             type(raw) is not dict
             or set(raw) - {"outcome", "remaining_ms"}
@@ -163,9 +169,11 @@ class Supply:
                 )
             )
 
-        issued = await self.executor.run(reserve)
+        self.timing.slot = slot
+        with self.timing.measure("permit"):
+            stamped = await self.executor.run(reserve)
         self.require_dispatch()
-        permit = Permit(identity, call, issued)
+        permit = Permit(identity, call, stamped)
         self._outstanding[identity] = permit
         return permit
 
@@ -196,7 +204,8 @@ class Supply:
                 )
             )
 
-        at = await self.executor.run(record)
+        with self.timing.measure("record"):
+            at = await self.executor.run(record)
         if at < permit.issued:
             raise ValueError("Out-of-order observation.")
         if complete and status == 200:
@@ -211,9 +220,20 @@ class Supply:
         seconds = (self.worker.lease.until - self.worker.bridge.clock()).total_seconds()
         if not monotonic() < work.deadline <= monotonic() + min(120, seconds):
             raise ValueError("Turn exceeds lease.")
-        async with self._scheduler.turn(work):
-            result = await collect()
-            _, last, _ = group(CALLS[self.first - 1])
-            if self._ok != set(range(self.first, last + 1)) or self._outstanding:
-                raise ValueError("Incomplete source collection.")
-            return result
+        timer = self.timing
+        with timer.turn():
+            waiting = timer.clock()
+            try:
+                async with self._scheduler.turn(work):
+                    timer.append("schedule", waiting, "ok")
+                    timer.started = timer.clock()
+                    result = await collect()
+                    _, last, _ = group(CALLS[self.first - 1])
+                    expected = set(range(self.first, last + 1))
+                    if self._ok != expected or self._outstanding:
+                        raise ValueError("Incomplete source collection.")
+                    return result
+            except BaseException as exc:
+                if timer.started is None:
+                    timer.append("schedule", waiting, outcome(exc))
+                raise

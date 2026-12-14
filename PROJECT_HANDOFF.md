@@ -36,33 +36,36 @@ product integration and a change of default as separate decisions.
   and all historical charges. The checks retained digests without the
   shared request and reply bodies or a reproducible strategic input.
   Historical lookup allowances are exhausted. Do not repeat or regenerate.
-- **Live comparison.** Both new samples passed metadata checks. Neither
-  has a common research input, model dispatch, first delivery or review.
-  Keep the [study protocol](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
-  and [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
-  separate from live acceptance.
-- **Four withdrawn plans.** The first 503 preceded any lease. After
-  the session fix the next 503 followed four successful HTTP contacts
-  without a usable identity. Its cause is unknown. After
-  [SC127 adoption](docs/project/runtime-baseline.md#sc127-production-adoption)
-  the third plan saved an identity from four more contacts. The
-  [checkpoint](docs/project/evidence-grounded-strategic-research.md#recovering-an-interrupted-source-turn)
-  survived withdrawal. Release validation stopped on unknown status.
-  The fourth plan passed eligibility with separate [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility).
-  Four projections survived a 302 on the first review. The new manifest
-  had inherited the old transport. The redirect target remains unknown.
-  Independent reads confirmed withdrawal and zero model charges. The
-  study configuration was removed and the closed deployment checked.
-- **Goal 3 recovery (§6.1.5–7).** See restricted PAIR-02 fourth-window
-  and quota receipt, release proof and prior recovery decision. Count
-  21 collection contacts and six official checks. No qualification
-  lookups remain. Keep the original statuses and all four plans closed.
-  Batch-specific recovery superseded the one-retry and one-renewal limits.
-  Before a [replacement](docs/project/evidence-grounded-strategic-research.md#reconciling-a-new-study-window)
-  verify [review protocol selection](docs/project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up),
-  deployment, prior closures, remaining capacity, rights, time, credit
-  and fresh independent authorization. Never transfer a source projection
-  across tickets or repeat a successful delivery.
+- **Live comparison.** Both new samples passed metadata checks. The
+  first has a base collection and two settled upstream answers. Neither
+  has complete common inputs, paired first deliveries or [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
+  The second has not started. Keep both arms, all languages and the
+  [frozen controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs).
+- **Withdrawn plans.** The first 503 preceded a lease. The next followed
+  four successful contacts without a recoverable identity, cause unknown.
+  After [SC127 adoption](docs/project/runtime-baseline.md#sc127-production-adoption)
+  four more contacts produced a durable identity with unknown release
+  status. Separate [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility)
+  supported the fourth plan. Four projections survived a 302 on the
+  legacy review protocol. The redirect target is unknown. Preserve all
+  21 contacts, six eligibility checks and zero model charges there.
+- **Fifth plan closed.** The new protocol returned all four review
+  strata. Five projections and 16 successful contacts preceded an
+  unobserved comparison token permit. Account for it and its full cycle
+  separately. No competing profile was obtained. The two paid answers
+  and original three books were independently checked. Withdrawal,
+  queue cancellation, configuration removal and closed deployment were
+  verified. These do not settle the missing grant or prove its cause.
+- **Goal 3 recovery (§6.1.5–9).** See restricted PAIR-02 fifth-window
+  receipt and inquiry. No eligibility lookups remain. Keep all five
+  windows closed. Prior retry and renewal counts were superseded.
+  Follow [source incident review](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
+  before considering any replacement. Hold the affected trial, preserve
+  the two answers, and never issue a replacement grant as a probe.
+  The pre-model [handover](docs/project/evidence-grounded-strategic-research.md#reconciling-a-new-study-window)
+  cannot resume paid history. Independent external evidence and a
+  reviewed continuation that preserves existing charges and inputs are
+  still required. No credential changes or external contact were made.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with independently reviewed plans. Keep mappings, access details and
   receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)

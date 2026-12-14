@@ -8699,7 +8699,22 @@ plan confers no authority. The replacement path refuses reusable work,
 completed inputs, model dispatch, fees, outstanding risk and unknowns.
 Preserve first deliveries. Never repeat calls to improve results.
 [Recovery tests](../../backend/tests/unit/test_experiment_recovery.py)
-exercise refusal, backoff, cumulative limits and closure evidence.
+cover refusal, backoff, cumulative limits and closure evidence.
+
+For pre-model planning, [allocation](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_capacity.py)
+counts spent contacts, verification, the full remaining path after eligible
+transfers, and a separately justified recovery reserve. Record the previous
+ceiling, scope and reason. Count every started authentication group including
+its cleanup exposure. Never use an internal allocation to exceed external
+quotas, permissions, time or spending limits.
+
+The restricted [handover](../../backend/src/game_market_intel/services/experiment_handover.py)
+checks independent authorization, original and current rights, protocol,
+trace, freshness, pinned content and recorded origin for each base group.
+Preserve original timestamps. The [isolated cases](../../backend/tests/unit/test_experiment_handover.py)
+exercise a custodian journal with a single claim and independent readback.
+An uncertain claim blocks collection. This adapter does not install a
+durable cross-ticket store in SC127 or cover post-dispatch continuation.
 
 New study manifests must bind the
 [Web API review protocol](../contracts/sources/phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md#october24-compatible-web-api-amendment).
@@ -8708,7 +8723,51 @@ A 302 left the review group incomplete. Preserve the failed contact and
 earlier checkpoints. Never follow a redirect or switch protocols under
 that grant. [Custody tests](../../backend/tests/unit/test_experiment_custody.py)
 check all four strata, refusal after a redirect and independent recovery
-of a saved legacy root without granting new collection.
+of a saved legacy root without authorizing a new collection.
+
+### Reviewing an unobserved app grant
+
+Use the [turn measurements](../../backend/src/game_market_intel/services/experiment_timing.py)
+to distinguish scheduling, committed permits, HTTP work, recording and
+cleanup. SQL and commit measurements are nested in permit and record.
+Connection, TLS, response headers and body are subintervals of network time
+when exposed by the [HTTPX trace interface](https://www.python-httpx.org/advanced/extensions/).
+A connection may be reused. An absent event is unknown. The separate history
+span includes collector work. Cleanup includes its own permit, exchange
+and recording. Do not sum overlapping intervals or infer a provider delay
+from two wall-clock timestamps. Logs contain fixed labels and monotonic
+durations. HTTP metadata and bodies stay out of diagnostics.
+
+For comparison profiles the [adapter](../../backend/src/game_market_intel/services/experiment_transport.py)
+keeps the [existing limits](../contracts/sources/selected_igdb_game_profile_automatic_report_contract.md).
+It checks the smaller of the stage, turn, profile and credential deadlines,
+protects revocation time, and reserves a receipt interval based on measured
+permit latency. Insufficient time withholds the call. A committed permit
+still requires reconciliation. Validate the app identity and enforce the
+earlier lifetime. Continue using one app grant per cycle. Cross-group reuse
+conflicts with the per-group authorization and revocation journal. Reuse
+eligible source results first. Do not cache credentials or weaken cleanup.
+
+No permit, a denied request, an observed token, a lost reply, an unknown
+issuance and a confirmed revocation have different evidence. Only the
+provider or an independently complete transport record can establish
+non-issuance. An issued token needs verified invalidation or expiry.
+[Twitch validation](https://dev.twitch.tv/docs/authentication/validate-tokens/)
+and [revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/)
+require the actual token. Never infer invalidity from a restart, timeout,
+secret rotation, assumed lifetime or successful later issuance.
+
+The [restricted verifier](../../backend/src/game_market_intel/services/experiment_incident.py)
+accepts only an independently authenticated application, permit, coverage
+interval, evidence reference and review bound to a withdrawn first-lane
+comparison. It rechecks prior confirmations and the settled model prefix,
+including original UTC days, before and after an append. The archive must
+enforce uniqueness and authorization at commit. An ambiguous commit requires
+a fresh read. Preserve the unknown observation and all existing answers.
+[Fault tests](../../backend/tests/unit/test_experiment_incident.py) use
+synthetic attestations. No external finding creates an HTTP receipt, grants
+access or overrides the trial lock. A new paid continuation requires a
+separately reviewed path, independent admission and fresh ledger checks.
 
 ### Independent release eligibility
 

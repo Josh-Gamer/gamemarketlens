@@ -21,6 +21,7 @@ from game_market_intel.research_reports.joint_contract import (
     StopReason,
     Stream,
 )
+from game_market_intel.services.experiment_timing import Outcome, Phase, Sample
 from game_market_intel.sources.failure_diagnostics import (
     source_failure_location,
     source_failure_trace,
@@ -182,13 +183,33 @@ class BffResearchObservation:
             },
         )
 
+    def study_timing(self, samples: tuple[Sample, ...]) -> None:
+        """Only fixed phase labels, slot numbers, monotonic durations and outcomes."""
+        if not 0 < len(samples) <= 48 or any(
+            type(slot) is not int
+            or not 1 <= slot <= 41
+            or type(ms) is not int
+            or not 0 <= ms <= 3600000
+            or type(phase) is not str
+            or phase not in get_args(Phase.__value__)
+            or type(outcome) is not str
+            or outcome not in get_args(Outcome.__value__)
+            for slot, phase, ms, outcome in samples
+        ):
+            raise ValueError("Invalid turn timing.")
+        self._emit("study_turn_ms", {"samples": samples})
+
     def study_failure(self, error: Exception) -> None:
-        """Best effort only. Never format an exception or include its inputs."""
+        """Never format an exception or include its inputs."""
         try:
             from game_market_intel.identity.igdb import IgdbProjectionError
             from game_market_intel.identity.models import IdentityErrorCategory
             from game_market_intel.identity.service import IdentityServiceError
             from game_market_intel.research_reports.joint_contract import JointStop
+            from game_market_intel.sources.igdb_game_profile import (
+                IgdbGameProfileErrorCategory,
+                IgdbGameProfileSourceError,
+            )
 
             reason = "unknown"
             projection: str | None = None
@@ -206,6 +227,11 @@ class BffResearchObservation:
                         if type(code) is str and code in _PROJECTION_CODES
                         else "projection"
                     )
+            elif isinstance(error, IgdbGameProfileSourceError):
+                if type(error.category) is str and error.category in get_args(
+                    IgdbGameProfileErrorCategory
+                ):
+                    reason = error.category
             elif isinstance(error, JointStop):
                 if type(error.reason) is str and error.reason in get_args(StopReason):
                     reason = error.reason

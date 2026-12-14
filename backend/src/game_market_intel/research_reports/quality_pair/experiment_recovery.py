@@ -164,8 +164,8 @@ class Recovery(Frozen):
     def inventory(history: tuple[Closure, ...]) -> str:
         return digest([prior.model_dump(mode="json") for prior in history])
 
-    def require(self, reg: Registration) -> Contacts:
-        """Fail closed on incomplete history or any already productive run."""
+    def review_history(self, reg: Registration) -> None:
+        """Check provenance and exposure for both kinds of recovery planning."""
         order = reg.order
         notices = [t.notice for t in reg.targets if t.notice is not None]
         if (
@@ -198,8 +198,8 @@ class Recovery(Frozen):
                 or not prior.opened < prior.stopped <= order.opens
                 or previous is not None
                 and prior.opened < previous
-                or prior.reusable
                 or prior.retained > prior.usage.business
+                or (prior.reusable and not prior.retained)
                 or prior.completed_inputs
                 or prior.dispatches
                 or prior.posted
@@ -231,7 +231,13 @@ class Recovery(Frozen):
                 or seen.intersection((self.correction, self.validation))
             ):
                 raise ValueError("Independent correction and verification required.")
-        path = schedule(order.rules.maximum_comparisons)
+
+    def require(self, reg: Registration) -> Contacts:
+        """The original host accepts only a fresh path without transfers."""
+        self.review_history(reg)
+        if any(prior.reusable for prior in self.history):
+            raise ValueError("A transfer requires independent requalification.")
+        path = schedule(reg.order.rules.maximum_comparisons)
         count = len(reg.targets)
         cycles = sum(c.stage == "token" for c in path) * count
         groups = sum(p.usage.groups for p in self.history) + cycles
