@@ -1,0 +1,52 @@
+"""Pin the scoped SC126 revision and its independent task-PG regression."""
+
+import re
+from unittest.mock import Mock
+
+import pytest
+from alembic.script import ScriptDirectory
+from sqlalchemy.engine import Connection
+
+from game_market_intel.api.bff_study_host import PROFILE
+from game_market_intel.storage.postgresql import evaluation_catalog as catalog
+from game_market_intel.storage.postgresql.evaluation_upgrade import install
+from tools.verification import evaluation_postgresql as acceptance
+from tools.verification import postgresql_foundation as pg
+
+
+def test_controlled_comparison_revision_and_regression() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6cp0157")
+    assert revision is not None
+    assert revision.revision == acceptance.candidate.REVISION
+    assert revision.down_revision == acceptance.prior.REVISION == "r6ce0156"
+    assert revision.module.install is install
+    assert revision.module.verify_upgrade is catalog.verify_upgrade
+    assert PROFILE == catalog.CONTRACT
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
+def test_full_and_compact_catalog_sentinels() -> None:
+    def bounds(sql: str) -> list[int]:
+        return [int(i) for i in re.findall(r"(?<=LIMIT )\d+\b", sql)]
+
+    assert bounds(catalog.CATALOG_SQL) == list(catalog.LIMITS)
+    assert bounds(catalog.FUNCTION_NAMES_SQL) == [catalog.FUNCTION_LIMIT]
+    assert bounds(catalog.RELATIONS_SQL) == [catalog.RELATION_LIMIT]
+    assert bounds(catalog.COMPACT_SQL) == [
+        catalog.RELATION_LIMIT,
+        catalog.FUNCTION_LIMIT,
+        catalog.TRIGGER_LIMIT,
+        *catalog.LIMITS,
+    ]
+    for digest in (catalog.COMPACT_SHA256, catalog.FULL_SHA256):
+        assert re.fullmatch("[a-f0-9]{64}", digest)
+    assert catalog.COMPACT_SHA256 != catalog.FULL_SHA256
+    connection = Mock(spec=Connection)
+    connection.execute.return_value.scalar_one.return_value = {
+        "function_count": catalog.FUNCTION_LIMIT,
+        "snapshot": {},
+    }
+    with pytest.raises(ValueError, match="oversized"):
+        catalog.admit_catalog(connection)

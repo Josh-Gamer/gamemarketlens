@@ -196,6 +196,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "gml-security-v123-verified-reading",
         "gml-security-v124-reading-recovery",
         "gml-security-v125-coverage-editions",
+        "gml-security-v126-controlled-pairs",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
@@ -312,6 +313,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 verified_reading=revision == "gml-security-v123-verified-reading",
                 reading_recovery=revision == "gml-security-v124-reading-recovery",
                 coverage_editions=revision == "gml-security-v125-coverage-editions",
+                controlled_pairs=revision == "gml-security-v126-controlled-pairs",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -1060,6 +1062,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v123-verified-reading",
         "gml-security-v124-reading-recovery",
         "gml-security-v125-coverage-editions",
+        "gml-security-v126-controlled-pairs",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

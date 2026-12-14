@@ -8547,6 +8547,31 @@ of a claim, a rendered file and a file saved by the browser are separate.
 Offline acceptance used synthetic data and does not demonstrate hosted
 delivery.
 
+### Controlled comparison catalog
+
+The candidate [SC126 migration](../../backend/alembic/versions/r6cp0157_controlled_pairs.py)
+extends SC125 with empty study tables. It grants the authenticated backend
+specific operations and the independent operator two decisions covering
+enrollment, execution, withdrawal and inventory review. It grants neither
+principal direct table access. The existing model queue and source scheduler
+carry study work. Migration creates no sample, policy override or permit.
+
+The migration maintainer runs the [task database regression](../../backend/tools/verification/evaluation_postgresql.py)
+on a fresh, quiescent SC125 fixture. Verify both catalog digests, their
+independent equivalence, rollback and a separate committed upgrade. Read
+the result through a new connection. Compare every old row, verify the new
+tables are empty, and check role permissions, forced row security and
+application startup before and after. The isolated upgrade preserved all
+158 original tables and added 20 empty tables. Never use the simulated
+policy or fixture login grants in a hosted deployment.
+
+Deploy compatible code first. Recheck the recovery receipt, drain work,
+preserve balances and unknowns, and verify the actual deployment and schema
+before opening any approved window. The adapter startup receipt distinguishes
+a closed adapter from a configured one. Confirm each authorization and final
+withdrawal in the database independently. Use a compatible forward build
+for recovery. Never downgrade a database containing study history.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

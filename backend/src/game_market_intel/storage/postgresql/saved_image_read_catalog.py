@@ -199,6 +199,7 @@ def install(connection: Connection) -> None:
         "gml-security-v123-verified-reading",
         "gml-security-v124-reading-recovery",
         "gml-security-v125-coverage-editions",
+        "gml-security-v126-controlled-pairs",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

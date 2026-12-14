@@ -121,8 +121,24 @@ class BffResearchObservation:
             )
         )
 
+    def comparison_adapter(self, *, configured: bool) -> None:
+        """Only the application binding. No inference about a database permit."""
+        self._sink(
+            json.dumps(
+                {
+                    "receipt": "controlled-pair-boundary-v1",
+                    "boot": self._boot,
+                    "utc": datetime.now(UTC).isoformat(),
+                    "catalog": "gml-security-v126-controlled-pairs",
+                    "principals_checked": 3,
+                    "adapter": "configured" if configured else "closed",
+                },
+                separators=(",", ":"),
+            )
+        )
+
     def product_queue_started(self) -> None:
-        """Report product worker wiring independently from admission."""
+        """Report the product worker separately from admission."""
         self._emit(
             "product_queue_started",
             {"durable_submission": True, "worker_started": True},

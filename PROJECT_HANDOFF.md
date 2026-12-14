@@ -45,14 +45,14 @@ product integration and a change of default as separate decisions.
   and [initial collection](docs/project/evidence-grounded-strategic-research.md#collecting-the-initial-evidence)
   have offline or isolated evidence only.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
-  and the applicable independently reviewed plans. Local storage and live
-  authentication have separate evidence. Keep all private mapping, access
-  details and receipt materials outside Git.
+  with independently reviewed plans. Check storage and live authentication
+  separately. Keep mappings, access details and receipt materials outside Git.
 - **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review),
   [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory) and
   [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
   The adopted schema keeps [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) and [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery) closed.
-  Verify the compatible catalog, rights, isolation, recovery, deployment, limits, hosted delivery and closure.
+  The [candidate catalog](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-catalog) passed isolated migration.
+  Verify recovery, rights, deployment, limits, hosted delivery and closure.
   Keep unknown fees held. Prove reuse on a new synthetic declaration after the implementation freezes.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from

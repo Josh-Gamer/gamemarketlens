@@ -1116,6 +1116,12 @@ class BffApplicationResources:
                     coverage_editions="coverage_editions" in capabilities,
                     controlled_study=controlled_study,
                 )
+            if profiles == {"gml-security-v126-controlled-pairs"}:
+                if self._observation is not None:
+                    self._observation.comparison_adapter(
+                        configured=strategy is not None
+                        and strategy.controlled_study is not None
+                    )
             products = None
             if self._daily_product_schema:
                 from game_market_intel.api.bff_product_runtime import BffProductRuntime

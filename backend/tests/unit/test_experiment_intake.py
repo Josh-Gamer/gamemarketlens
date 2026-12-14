@@ -105,18 +105,21 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
     require_closed(probe)
 
 
-@pytest.mark.parametrize("current", [False, True])
+@pytest.mark.parametrize(
+    "profile",
+    [
+        "gml-security-v124-reading-recovery",
+        "gml-security-v125-coverage-editions",
+        "gml-security-v126-controlled-pairs",
+    ],
+)
 def test_closed_receipt_follows_three_matching_admissions(
-    current: bool, monkeypatch: pytest.MonkeyPatch
+    profile: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     probe = ResourceProbe(monkeypatch)
     messages: list[str] = []
     observer = BffResearchObservation(messages.append)
-    profile = (
-        "gml-security-v125-coverage-editions"
-        if current
-        else "gml-security-v124-reading-recovery"
-    )
+    current = profile == "gml-security-v125-coverage-editions"
 
     def admit(engine: Engine, category: str) -> str:
         assert not messages
@@ -153,3 +156,11 @@ def test_closed_receipt_follows_three_matching_admissions(
         row = events[0]
         assert row["catalog"] == profile and row["principals_checked"] == 3
         assert row["sample_registration"] == row["experiment_execution"] == "closed"
+
+    adapters = [json.loads(m) for m in messages if "controlled-pair-boundary-v1" in m]
+    assert len(adapters) == int(profile == "gml-security-v126-controlled-pairs")
+    if adapters:
+        assert adapters[0]["adapter"] == "closed"
+        assert adapters[0]["principals_checked"] == 3
+        assert adapters[0]["catalog"] == profile
+        assert "experiment_execution" not in adapters[0]

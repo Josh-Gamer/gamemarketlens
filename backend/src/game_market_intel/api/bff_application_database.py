@@ -377,9 +377,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     controlled_policy_catalog,
                 )
 
-                return controlled_policy_catalog.admit_administration_version(
+                admitted = controlled_policy_catalog.admit_administration_version(
                     connection
                 )
+                if admitted in {
+                    "gml-security-v125-coverage-editions",
+                    "gml-security-v126-controlled-pairs",
+                }:
+                    from game_market_intel.storage.postgresql import (
+                        experiment_registration,
+                    )
+
+                    experiment_registration.require_closed(connection)
+                return admitted
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
                 RECOVERY_TABLE,
             )
