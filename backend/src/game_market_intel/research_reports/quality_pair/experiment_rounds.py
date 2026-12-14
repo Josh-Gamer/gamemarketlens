@@ -31,7 +31,7 @@ from .claim_editions import Final
 from .claim_graph import Frozen
 from .content import Row
 from .editions import LOCALE
-from .experiment_batch import Batch
+from .experiment_batch import Batch, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
 from .experiment_replay import FixedMaterial
@@ -226,9 +226,21 @@ class Progress:
     root: Hash
 
 
+class SteamSubject(Pending):
+    """An independently bound native original has no IGDB identifier."""
+
+    scope: Hash
+
+
+class SteamReview(_Envelope[SteamSubject]):
+    """Isolated ballot roster only. Never a source or model dispatch ticket."""
+
+    version: Literal["steam-review-v1"]
+
+
 @dataclass(frozen=True, repr=False)
-class Panel:
-    batch: Batch
+class _Rounds[T: Batch | SteamReview]:
+    batch: T
     cases: tuple[Case, ...]
     reviewers: Triple
     opened: datetime
@@ -261,7 +273,8 @@ class Panel:
         ):
             raise ValueError("Invalid panel, roster or review window.")
         restored = []
-        for case, selection in zip(self.cases, b.selections, strict=True):
+        roster: tuple[Selection | SteamSubject, ...] = b.selections
+        for case, selection in zip(self.cases, roster, strict=True):
             if (
                 case.inputs.spec.sample != selection.sample
                 or case.custody.owner != b.owner
@@ -375,6 +388,36 @@ class Panel:
         if cursor != len(history):
             raise ValueError("Unexpected extra review.")
         return Progress(None, tuple(results), tuple(skipped), root), tuple(verified)
+
+
+@dataclass(frozen=True, repr=False)
+class Panel(_Rounds[Batch]):
+    """Require the original four-stream roster for the live dispatcher."""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.batch, Batch):
+            raise ValueError("A production panel requires the original batch.")
+
+
+class SteamPanel(_Rounds[SteamReview]):
+    """Keep synthetic native originals outside the production dispatch path."""
+
+    def _check(self, expected: Hash, at: datetime) -> tuple[FixedMaterial, ...]:
+        if not isinstance(self.batch, SteamReview):
+            raise ValueError("A native review requires its own roster.")
+        materials = super()._check(expected, at)
+        for saved, subject in zip(materials, self.batch.selections, strict=True):
+            original = JointReportExport.model_validate_json(saved.canonical)
+            scope = original.descriptor.scope
+            if (
+                scope.research_object.canonical_source != "Steam"
+                or scope.research_object.canonical_source_id != str(subject.steam)
+                or scope.sha256 != subject.scope
+                or original.igdb_projection is not None
+                or not all(r.synthetic for r in original.report.source_records)
+            ):
+                raise ValueError("Different or live original on the synthetic roster.")
+        return materials
 
 
 def _request(

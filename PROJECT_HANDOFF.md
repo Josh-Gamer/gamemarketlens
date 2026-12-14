@@ -63,10 +63,22 @@ product integration and a change of default as separate decisions.
   No probing, reissue, new trial or paid replay. Separate
   [incident findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
   from [independent risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
-  The isolated checks confer no production rights. Comparison research
-  needs the affected application. The original source window has expired.
-  A paid continuation still needs independently verified custody, unique
-  linkage and a reviewed production path. Keep the affected trial on hold.
+  The competition step still needs the shared application. The acquisition
+  window and ticket expired. New collection changes the paid inputs.
+- **Goal 3 supplier recovery (§6.1.12).** Check
+  [IGDB availability by feature](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability)
+  first. Earlier successful lookup and profile receipts precede the missing
+  grant. Ordinary functions lack current business verification. Keep item 17
+  unknown. Secret replacement alone cannot settle it. Require a complete
+  application inventory and independent clearance before new business.
+  The restricted Goal-3-igdb-recovery receipt separates synthetic tests,
+  actual service health and the closed study. Do not rotate or probe.
+- **Goal 3 source isolation (§6.1.11).** Preserve ordinary limited reports.
+  [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs)
+  require full evidence, basic reference screening and one common freeze.
+  The isolated Steam route excludes historical IGDB inputs too. Keeping the
+  two old answers would retain their IGDB dependency. Neither a new protocol
+  nor live execution is approved. See the restricted decision record.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with independently reviewed plans. Keep mappings, access details and
   receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
@@ -84,15 +96,19 @@ The project owner scheduled deeper competitor research for Goal 4 on
 2026-12-14. The current comparison retains its three-profile limit per
 game, shared inputs, both arms, three languages and independent review.
 
-Once source permissions allow, test discovery of 15–30 candidates per
-game and retain about 6–12 distinct comparisons based on relevance,
+Once source permissions allow, automate discovery across multiple sources.
+Verify identity, platform and edition across sources, deduplicate candidates
+and record evidence conflicts and their resolution before tiered selection.
+Test discovery of 15–30 candidates per game and retain about 6–12 distinct
+comparisons based on relevance,
 evidence quality and diversity. Explore 3–5 direct competitors, 2–3
 adjacent games or substitutes, 2–3 business model and pricing references,
 and 1–2 contrasting cases. These are design targets. Allow overlapping
 roles, deduplicate and report gaps when evidence is scarce. Record reasons
 for selection and exclusion. Use permitted price histories, player
-feedback and commercial evidence to distinguish similar experiences from
-demonstrated market competition.
+feedback and commercial evidence to test commercial comparability. Distinguish
+similar experiences from demonstrated market competition. Preserve explicit
+uncertainty when a competing explanation cannot be ruled out.
 
 ## Current state and next steps
 

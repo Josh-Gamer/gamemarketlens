@@ -8824,9 +8824,72 @@ receipt and ledger. [Eligibility tests](../../backend/tests/unit/test_experiment
 cover these decisions. The application consumes prechecked records and
 has no authority to browse or spend additional quota.
 
+### Application grants and feature availability
+
+Use the [feature register](../../backend/src/game_market_intel/services/experiment_availability.py)
+to distinguish an operation's measured outcome from permission for another.
+Track lookup, identity, profile, image, ordinary research, discovery, reference
+and study independently. Bind deployment, worker, application, credential
+revision, subject, rights, limits and operation by opaque references. A
+success needs separate issue, validation, business, cleanup and accounting
+receipts. Preserve stale and unknown history across deployments. A later
+success cannot erase an unresolved incident.
+
+The [application journal](../../backend/src/game_market_intel/services/experiment_authentication.py)
+models one grant per independently authorized business operation. A trusted
+host must pin the register, serialize all consumers on the same application,
+commit each transition against the prior head and read it back before acting.
+Reserve the full lifecycle, cleanup time and quota. Recheck admission, expiry,
+existing incidents and concurrent capacity before dispatch. A lost response
+or commit acknowledgement requires independent reconciliation. Never replay
+the permit. After dispatch, preserve the cleanup obligation even if new work
+is withdrawn. Block the next shared operation pending a bound independent
+finding. This isolated coordinator does not replace production authorization,
+collect credentials, enable token sharing or change the live source lock.
+
+The [IGDB limits](https://api-docs.igdb.com/) cover active tokens and
+business traffic separately. Budget active, in-flight, reserved and unknown
+grants across every environment, including overlapping deployments. Never
+force older grants out by exceeding capacity. [Twitch app registration](https://dev.twitch.tv/docs/authentication/register-app/)
+describes replacement of the old secret. It does not certify disposition
+of an unobserved grant. [Validation](https://dev.twitch.tv/docs/authentication/validate-tokens/)
+and [revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/)
+require the specific token. Preserve the original observation and append
+independent evidence. A rotation, supplier test and live recovery each
+require separate applicable authority.
+
+### Source capabilities and fixed pairs
+
+[Versioned profiles](../../backend/src/game_market_intel/services/experiment_capabilities.py)
+bind identity, release, store, reviews, prices, history and comparisons to
+individual grants, dependencies and validity windows. Select only among
+reviewed combinations for the same subject before the first contact,
+reservation or freeze. Pin the common rubric and register. Reject implicit
+substitution. Preserve each confirmed result. Unknown work requires a
+complete incident inventory before separating independent steps. Follow
+the existing ordinary collector's error and identity rules. Its limited
+coverage output cannot qualify a fixed pair missing required evidence.
+
+The original profile retains the four-stream collector and its IGDB
+comparison requirement. The [isolated native adapter](../../backend/src/game_market_intel/services/experiment_native.py)
+requires an independently verified Steam identity, a bound issuer record,
+store evidence, review strata, native ITAD binding and price history.
+Screen reviewed, fact-backed Steam metadata before opening up to three
+eligible Steam-only references. Reject IGDB-derived originals, expired
+rights, wrong bindings and missing evidence. Keeping earlier IGDB-based
+answers would still carry that dependency.
+
+Freeze once for both arms. Keep receipts, eligible evidence, controls,
+first delivery, revision history and assessment units bound to the same
+case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
+with separate custody validation. The native route accepts only synthetic
+material and has no live registration, billing or rollout authority.
+A new real combination requires reviewed rights, capacity, admission,
+custody, budget and explicit protocol approval.
+
 ### Evaluation rules for the next decision
 
-Use the [runtime baseline](runtime-baseline.md) for adoption and
+Use the [runtime baseline](runtime-baseline.md) for adopted state and
 [custody register](custody.md) for retention and recovery. This section
 owns comparison requirements. A recorded study confers no live authority.
 Separate registration, execution, review, release and revocation. Check
