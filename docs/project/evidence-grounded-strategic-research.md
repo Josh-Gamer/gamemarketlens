@@ -8886,9 +8886,21 @@ The [PostgreSQL register](../../backend/tools/verification/experiment_turn_pg.py
 is for isolation tests only. Two processes contended for one turn and only
 one reached the simulated transport. A lost commit acknowledgement, changed
 review or retiring deployment prevented dispatch in the tested interleavings.
-These checks do not demonstrate fleet coverage, certify available capacity or
-fence an already admitted sender. Every live consumer must observe the same
-controls. Keep unresolved senders in the drain until independently reconciled.
+The [isolated register](../../backend/tools/verification/experiment_turn_pg.py)
+excludes competing writers and senders while the final, time-bounded
+handoff rechecks the independent receipt. No transaction spans transport.
+A lost session can drop the lock. The outstanding marker must still count
+as in flight across withdrawal, replacement and restart until independently
+reconciled. This test cannot establish production fleet coverage or capacity.
+
+In [ordinary identity discovery](../../backend/src/game_market_intel/api/bff_trial_identity.py),
+a received token whose observation was interrupted may reach only the
+original owner's cleanup path, after the source lock is released. Require
+the existing independent cleanup permit and deadline. Never resume the
+query, transfer the value or repeat the cleanup. A refusal or ambiguous
+outcome stays unresolved. An invalid or non-200 revocation response uses
+the existing unconfirmed finish, retaining the full reservation. Reading
+response bytes alone must never release provider exclusion.
 
 The [IGDB limits](https://api-docs.igdb.com/) cover active tokens and
 business traffic separately. Budget active, in-flight, reserved and unknown

@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import timedelta
 from threading import Lock
@@ -64,10 +65,22 @@ class Memory:
         )
         self.turn = gate.Turn(self, subject, register())
         self.lock = Lock()
+        self.egress = Lock()
         self.after: Callable[[], None] | None = None
         self.sent = 0
 
+    @asynccontextmanager
+    async def handoff(self, application: str) -> AsyncIterator[gate.Snapshot]:
+        if not self.egress.acquire(blocking=False):
+            raise gate.Unconfirmed()
+        try:
+            yield self.read(application)
+        finally:
+            self.egress.release()
+
     def change(self, **controls: Any) -> None:
+        if self.egress.locked():
+            raise gate.Unconfirmed()
         c = self.state.control
         updated = c.model_copy(update={**controls, "revision": c.revision + 1})
         self.state = self.state.model_copy(update={"control": updated})
@@ -82,6 +95,8 @@ class Memory:
     ) -> gate.Snapshot:
         assert self.state.journal.application == application
         with self.lock:
+            if self.egress.locked():
+                raise gate.Unconfirmed()
             confirmed = self.state = decide(self.state)
             if self.after:
                 self.after()
@@ -304,7 +319,70 @@ def test_late_resume_retains_marker_without_sending(
     assert store.state == marker and store.sent == prior
 
 
+@pytest.mark.parametrize("stage", ["issuing", "validating", "querying", "revoking"])
+@pytest.mark.parametrize("fault", ["scope", "withdrawal", "read"])
+def test_change_after_independent_confirmation_stops_handoff(
+    monkeypatch: pytest.MonkeyPatch, stage: auth.Send, fault: str
+) -> None:
+    store = Memory()
+    for phase in PATH[: PATH.index(stage)]:
+        store.advance(phase)
+        if phase == "granted":
+            store.seal()
+    prior = store.sent
+    read = store.read
+    calls = 0
+
+    def interrupt(application: str) -> gate.Snapshot:
+        nonlocal calls
+        calls += 1
+        confirmed = read(application)
+        if calls == 1:
+            if fault == "scope":
+                store.change(assignment=digest("retired"))
+            elif fault == "withdrawal":
+                store.change(cleanup=False)
+        elif fault == "read":
+            raise TimeoutError(SYNTHETIC)
+        return confirmed
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "read", interrupt)
+        with pytest.raises(gate.Unconfirmed) as caught:
+            store.advance(stage)
+    assert SYNTHETIC not in str(caught.value).encode()
+    marker = store.state
+    assert marker.journal.events[-1].phase == stage
+    assert marker.control.remaining == 3 - prior
+    with pytest.raises(gate.Unconfirmed):
+        store.advance(stage)
+    assert store.state == marker and store.sent == prior
+
+
+def test_handoff_excludes_a_competing_cut_and_always_releases() -> None:
+    store = Memory()
+    store.advance("reserved")
+    turn = store.turn
+
+    async def handoff() -> int:
+        await asyncio.sleep(0)
+        with pytest.raises(gate.Unconfirmed):
+            store.change(enabled=False)
+        with pytest.raises(gate.Unconfirmed):
+            async with store.handoff(turn.application):
+                pytest.fail("second sender admitted")
+        return await store.send()
+
+    result = asyncio.run(
+        turn.perform(store.state.key, "issuing", digest("one send"), handoff)
+    )
+    assert result == 1 and not store.egress.locked()
+    store.change(enabled=False)
+    assert store.state.journal.events[-1].phase == "issuing"
+
+
 def test_structurally_invalid_history_cannot_prove_closure() -> None:
+    """Reject a forged tail before checking cleanup."""
     rev = register()
     book = simulate(empty(), mandate(1, rev), rev, *PATH)
     events = book.events

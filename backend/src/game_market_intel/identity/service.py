@@ -9,7 +9,7 @@ import time
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass, field
-from typing import Any, Literal, NoReturn
+from typing import Any, Literal, NoReturn, Protocol, runtime_checkable
 
 from pydantic import ValidationError
 
@@ -115,8 +115,22 @@ class IdentityServiceError(_IdentityServiceErrorFields):
     """Keep error fields frozen while allowing traceback updates on context exit."""
 
 
+@runtime_checkable
+class _ObservedTokenTransport(Protocol):
+    """Optional handoff when a durable observation fails after a reply."""
+
+    async def acquire_observed_token(
+        self,
+        client_id: str,
+        client_secret: str,
+        *,
+        timeout_seconds: float,
+        interrupted: Callable[[IdentityHttpResponse], None],
+    ) -> IdentityHttpResponse: ...
+
+
 class IdentityResolverService:
-    """Resolve one volatile identity while owning the process guard and latch."""
+    """Resolve one volatile identity under the process guard and latch."""
 
     def __init__(
         self,
@@ -207,13 +221,48 @@ class IdentityResolverService:
         credentials: IdentityCredentials,
         deadline: float,
     ) -> str:
+        # Only this acquisition owns the transient response. Cleanup runs
+        # outside the provider lock under the original overall deadline.
+        orphan: list[IdentityHttpResponse] = []
         try:
-            response = await self._call_stage(
-                lambda timeout: self._transport.acquire_app_token(
+            return await self._request_token(credentials, deadline, orphan.append)
+        except (asyncio.CancelledError, IdentityServiceError) as error:
+            if orphan:
+                try:
+                    token = self._trusted_token(orphan.pop())
+                    await self._revoke_with_cancellation_cleanup(
+                        credentials, token, deadline
+                    )
+                except IdentityServiceError:
+                    if not isinstance(error, asyncio.CancelledError):
+                        raise
+            raise
+        finally:
+            orphan.clear()
+
+    async def _request_token(
+        self,
+        credentials: IdentityCredentials,
+        deadline: float,
+        interrupted: Callable[[IdentityHttpResponse], None],
+    ) -> str:
+        def acquire(timeout: float) -> Awaitable[IdentityHttpResponse]:
+            if isinstance(self._transport, _ObservedTokenTransport):
+                return self._transport.acquire_observed_token(
                     credentials.client_id,
                     credentials.client_secret,
                     timeout_seconds=timeout,
-                ),
+                    interrupted=interrupted,
+                )
+            return self._transport.acquire_app_token(
+                credentials.client_id,
+                credentials.client_secret,
+                timeout_seconds=timeout,
+            )
+
+        try:
+            response = await self._call_stage(
+                acquire,
                 deadline=deadline,
                 stage_cap=TOKEN_TIMEOUT_SECONDS,
             )
@@ -251,6 +300,9 @@ class IdentityResolverService:
         if response.status_code != 200:
             _validate_response_bytes(response, TOKEN_RESPONSE_BYTES)
             _raise_http_failure("token", response.status_code)
+        return self._trusted_token(response)
+
+    def _trusted_token(self, response: IdentityHttpResponse) -> str:
         try:
             _validate_response_bytes(response, TOKEN_RESPONSE_BYTES)
             payload = _json_payload(response)
@@ -385,8 +437,7 @@ class IdentityResolverService:
                 deadline=deadline,
                 stage_cap=REVOKE_TIMEOUT_SECONDS,
             )
-            _validate_response_bytes(response, REVOKE_RESPONSE_BYTES)
-            if response.status_code != 200:
+            if not confirmed_revocation(response):
                 raise IdentityTransportResponseInvalidError
         except asyncio.CancelledError:
             self._latch()
@@ -544,6 +595,15 @@ def _validate_response_bytes(response: IdentityHttpResponse, cap: int) -> None:
             "An upstream identity response exceeded its byte limit.",
             502,
         )
+
+
+def confirmed_revocation(response: IdentityHttpResponse) -> bool:
+    """Use one acceptance rule at the durable and in-memory boundaries."""
+    try:
+        _validate_response_bytes(response, REVOKE_RESPONSE_BYTES)
+    except IdentityServiceError:
+        return False
+    return response.status_code == 200
 
 
 def _json_payload(response: IdentityHttpResponse) -> Any:

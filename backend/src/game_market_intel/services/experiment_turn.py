@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from time import monotonic
@@ -100,7 +101,16 @@ class Snapshot(Frozen):
 
 class Register(Protocol):
     def read(self, application: Hash) -> Snapshot:
-        """A new independently observed transaction with the store clock."""
+        """Independent transaction with the store clock."""
+        ...
+
+    def handoff(self, application: Hash) -> AbstractAsyncContextManager[Snapshot]:
+        """Serialize with withdrawal and replacement at the final egress boundary.
+
+        A prior change must be seen, and a later one must treat this marker as
+        in flight. Keep the exclusion until the sender stops, without an open
+        database transaction. An unavailable egress fence must deny the turn.
+        """
         ...
 
     def commit(
@@ -305,5 +315,27 @@ class Turn:
         budget = (deadline - seen.at).total_seconds() - elapsed
         if not (elapsed >= 0 and budget > 0):
             raise Unconfirmed("Time exhausted after readback. Preserve the marker.")
-        async with asyncio.timeout(budget):
-            return await send()
+        # This is a single controller handoff. The register fences control
+        # changes while handing work to the sender, including scheduling lag.
+        # A read followed by an unguarded callback would leave a race.
+        started = False
+        try:
+            async with asyncio.timeout(budget):
+                async with self.register.handoff(self.application) as live:
+                    elapsed = monotonic() - start
+                    remaining = (deadline - live.at).total_seconds() - elapsed
+                    if (
+                        live.at < seen.at
+                        or live != seen.model_copy(update={"at": live.at})
+                        or Snapshot.model_validate_json(live.model_dump_json()) != live
+                        or not (elapsed >= 0 and remaining > 0)
+                    ):
+                        raise Unconfirmed()
+                    async with asyncio.timeout(remaining):
+                        started = True
+                        return await send()
+        except Exception:
+            if started:
+                raise
+            raise Unconfirmed("Dispatch handoff not confirmed.") from None
+        raise Unconfirmed("Missing dispatch outcome.")

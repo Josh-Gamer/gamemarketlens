@@ -70,22 +70,22 @@ product integration and a change of default as separate decisions.
   Use the [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability)
   and restricted IGDB decision record. Do not repeat the historical sweep.
   A verified upper bound or a fenced release can replace a per-token list.
-  The owner has no other historical counts. See the restricted R2-Q review
-  for a drain assessment. No production clearance or custody permission.
-  No retained comparison item in the checked directory was in term. Keep
-  both paid originals. Check separate rights before any new comparison.
-  The isolated PostgreSQL turn test admitted one of two competing processes.
-  The read-only summary now separates an opening balance from later requests
-  and checks the same fleet and journal across drain and capacity evidence.
-  A drained fleet alone cannot establish headroom. Live enforcement across
-  all callers, independent clearance and administrator access remain open.
+  No eligible managed token was identified. See the restricted R2-Q
+  independent review and supplement for the holder's account of supplier
+  guidance. Bounded impact remains a design option. No risk acceptance,
+  production clearance or live custody permission. The isolated sender
+  fence and discovery cleanup tests cover interrupted observations,
+  cancellation and unconfirmed revocation. Fleet-wide enforcement,
+  independent clearance and administrator access remain open.
 - **Goal 3 source isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs)
   require full evidence, basic reference screening and one common freeze.
   The isolated Steam route excludes historical IGDB inputs too. Keeping the
-  two old answers would retain their IGDB dependency. See the restricted
-  A2 scope for separate processing rights, comparison discovery, historical
-  pricing and input equivalence. The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
+  two old answers would retain their IGDB dependency. The restricted A2
+  reference sheet records permission for a new purpose only. Bind each
+  original, retention and expiry before use. No checked comparison item
+  remains in term. Separate candidate discovery from permissions,
+  historical pricing and input equivalence. The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   deducts the two settled charges once and rejects a stale ledger head.
   This is a planning check only. The original protocol remains closed.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)

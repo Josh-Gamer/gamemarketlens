@@ -14,9 +14,11 @@ from game_market_intel.api.bff_source_scope import IdentitySourceScope
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
+from game_market_intel.identity.service import confirmed_revocation
 from game_market_intel.identity.transport import (
     IdentityHttpResponse,
     IdentityTransport,
+    IdentityTransportResponseInvalidError,
     IdentityTransportUpstreamError,
 )
 from game_market_intel.identity.wikidata_transport import (
@@ -178,6 +180,21 @@ class TrialIdentityTransport:
                 if stage == "token":
                     self.token_possible = True
                 response = await call()
+                if stage == "revoke" and (
+                    not isinstance(response, IdentityHttpResponse)
+                    or not confirmed_revocation(response)
+                ):
+                    # A durable observation of this step releases provider
+                    # exclusion. Finish without confirmation on any failure.
+                    self.failed = True
+                    if response.status_code in (401, 403):
+                        raise JointStop("source_permission")
+                    if (
+                        response.status_code == 429
+                        and result.get("remaining_requests") == 0
+                    ):
+                        raise JointStop("quota_exhausted")
+                    raise IdentityTransportResponseInvalidError
             except BaseException:
                 # Credential-free Wikidata failures consume the full reserved
                 # allowance; they need no uncertain-token quarantine.
@@ -195,7 +212,7 @@ class TrialIdentityTransport:
                     )
                 )
                 raise
-            await await_worker(
+            observed = await await_worker(
                 partial(
                     self.admission.discovery,
                     self.owner,
@@ -205,7 +222,10 @@ class TrialIdentityTransport:
                     maximum_bytes=len(response.body),
                 )
             )
+            if observed != {"outcome": "completed"}:
+                raise JointStop("dispatch_unknown")
             if stage == "revoke" and response.status_code == 200:
+                # An HTTP result without the matching receipt is uncertain.
                 self.revoked = True
             if stage == "token" and response.status_code in (400, 401, 403):
                 self.token_possible = False
@@ -238,18 +258,53 @@ class TrialIdentityTransport:
                 if provider == "wikidata":
                     raise WikidataTransportUpstreamError from error
                 raise IdentityTransportUpstreamError from error
-            self.failure = error
+            # Preserve the classification without retaining response frames.
+            self.failure = (
+                JointStop(error.reason)
+                if isinstance(error, JointStop)
+                else SessionAuthorizationRequired()
+            )
             raise
 
     async def acquire_app_token(
         self, client_id: str, client_secret: str, *, timeout_seconds: float
     ) -> IdentityHttpResponse:
-        return await self._call(
-            "token",
-            lambda: self.transport.acquire_app_token(
-                client_id, client_secret, timeout_seconds=timeout_seconds
-            ),
+        return await self.acquire_observed_token(
+            client_id, client_secret, timeout_seconds=timeout_seconds, interrupted=None
         )
+
+    async def acquire_observed_token(
+        self,
+        client_id: str,
+        client_secret: str,
+        *,
+        timeout_seconds: float,
+        interrupted: Callable[[IdentityHttpResponse], None] | None,
+    ) -> IdentityHttpResponse:
+        """Return an orphan only to the current resolver's cleanup path."""
+        received: IdentityHttpResponse | None = None
+
+        async def request() -> IdentityHttpResponse:
+            nonlocal received
+            received = await self.transport.acquire_app_token(
+                client_id, client_secret, timeout_seconds=timeout_seconds
+            )
+            return received
+
+        try:
+            return await self._call("token", request)
+        except (Exception, asyncio.CancelledError):
+            # _call has released its lock. A completed response does not
+            # establish a committed observation or allow new business.
+            if received is not None and received.status_code == 200:
+                self.failed = True
+                if self.failure is None:
+                    self.failure = JointStop("dispatch_unknown")
+                if interrupted is not None:
+                    interrupted(received)
+            raise
+        finally:
+            received = None
 
     async def validate_app_token(
         self, token: str, *, timeout_seconds: float

@@ -6,12 +6,16 @@ Controller writes and crash injection belong to the separate test harness.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+import asyncio
+from collections.abc import AsyncIterator, Callable
+from contextlib import ExitStack, asynccontextmanager
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import Connection, Engine, text
+from sqlalchemy import Connection, Engine, create_engine, text
+from sqlalchemy.pool import NullPool
 
+from game_market_intel.api.bff_http_common import await_owned
 from game_market_intel.services.experiment_authentication import (
     Event,
     Journal,
@@ -59,6 +63,28 @@ class IsolatedRegister:
                 ordinal int NOT NULL, receipt text NOT NULL, event text NOT NULL,
                 PRIMARY KEY(application, ordinal), UNIQUE(application, receipt))"""
             )
+            c.exec_driver_sql(
+                """CREATE FUNCTION grant_fixture.guard_turn() RETURNS trigger
+                LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF TG_OP='UPDATE' AND NEW.application<>OLD.application THEN
+                        RAISE EXCEPTION 'Application replacement denied.';
+                    END IF;
+                    IF NOT pg_try_advisory_xact_lock(hashtextextended(
+                        CASE WHEN TG_OP='DELETE' THEN OLD.application
+                        ELSE NEW.application END, 0)) THEN
+                        RAISE EXCEPTION 'Grant handoff in progress.';
+                    END IF;
+                    IF TG_OP='DELETE' THEN RETURN OLD; END IF;
+                    RETURN NEW;
+                END $$"""
+            )
+            for relation in ("live", "fact"):
+                c.exec_driver_sql(
+                    "CREATE TRIGGER fence BEFORE INSERT OR UPDATE OR DELETE "
+                    f"ON grant_fixture.{relation} FOR EACH ROW "
+                    "EXECUTE FUNCTION grant_fixture.guard_turn()"
+                )
 
     @staticmethod
     def _load(c: Connection, app: str, *, locked: bool) -> Snapshot:
@@ -93,7 +119,49 @@ class IsolatedRegister:
             raise ValueError("Control or history changed.")
         return state
 
+    @asynccontextmanager
+    async def handoff(self, application: str) -> AsyncIterator[Snapshot]:
+        """Synthetic sender only. A dedicated session owns the fence.
+
+        Never pool this connection. Cancellation drains acquisition and
+        close. A lost session releases the lock but cannot retract a durable
+        send marker. No open transaction spans the simulated transport.
+        """
+        stack = ExitStack()
+
+        def acquire() -> Snapshot:
+            if self.admin.url.host != "127.0.0.1" or self.admin.url.port != 5432:
+                raise PermissionError("Expected the isolated fixture.")
+            engine = create_engine(
+                self.admin.url,
+                poolclass=NullPool,
+                hide_parameters=True,
+                connect_args={"connect_timeout": 3},
+            )
+            stack.callback(engine.dispose)
+            c = stack.enter_context(engine.connect())
+            c.exec_driver_sql("SET LOCAL statement_timeout = '2s'")
+            c.exec_driver_sql("SET LOCAL lock_timeout = '1s'")
+            self._check(c)
+            acquired = c.scalar(
+                text("SELECT pg_try_advisory_lock(hashtextextended(:app, 0))"),
+                {"app": application},
+            )
+            if acquired is not True:
+                raise PermissionError("Another sender owns this application.")
+            live = self._load(c, application, locked=False)
+            c.commit()
+            return live
+
+        try:
+            yield await await_owned(lambda: asyncio.to_thread(acquire))
+        finally:
+            await await_owned(
+                lambda: asyncio.to_thread(stack.close), check_cancelled=False
+            )
+
     def read(self, application: str) -> Snapshot:
+        """Read through a separate transaction before the egress handoff."""
         with self.admin.connect() as c:
             c.exec_driver_sql(
                 "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
