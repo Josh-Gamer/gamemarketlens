@@ -55,20 +55,59 @@ class Observation:
             "request": self.action.proposal.checksum,
         }
 
-    def settlement(self, journal: Journal) -> tuple[Row, bytes]:
+    def proof(self, final: str | None = None) -> Row:
+        """Only terminal answers already held by the original worker are eligible."""
+        p = self.action.proposal
+        reply = self.document
+        if (
+            self.state not in ("invalid", "answered")
+            or self.actual is None
+            or reply is None
+            or reply.remote != self.remote
+            or not self.remote.terminal
+            or p.operation != self.remote.binding.operation_id
+            or p.checksum is None
+        ):
+            raise ValueError("Missing terminal contact.")
+        return {
+            "sample": str(p.sample),
+            "slot": p.slot,
+            "position": p.position,
+            "pin": p.proof,
+            "request": p.checksum,
+            "response": sha256(self.remote.response_id.encode()).hexdigest(),
+            "status": self.remote.status,
+            "reply": self.remote.response_sha256,
+            "settlement": None
+            if final is None
+            else {
+                "head": final,
+                "state": self.state,
+                "evidence": sha256(reply.model_dump_json().encode()).hexdigest(),
+                "amount": self.actual,
+            },
+        }
+
+    def settlement(self, journal: Journal | Match) -> tuple[Row, bytes]:
         """Require a fresh independent read of the committed response binding."""
-        row = journal.steps[-1].ledger
+        if isinstance(journal, Match):
+            journal.verify(self, None)
+        else:
+            row = journal.steps[-1].ledger
+            if (
+                self.action.head != journal.head
+                or row.operation != self.remote.binding.operation_id
+                or row.request != self.action.proposal.checksum
+                or row.response != sha256(self.remote.response_id.encode()).hexdigest()
+                or journal.steps[-1].state != "bound"
+            ):
+                raise ValueError("Missing confirmed binding or terminal bill.")
         reply = self.document
         if (
             self.state not in ("invalid", "answered")
             or reply is None
             or self.actual is None
             or reply.remote != self.remote
-            or self.action.head != journal.head
-            or row.operation != self.remote.binding.operation_id
-            or row.request != self.action.proposal.checksum
-            or row.response != sha256(self.remote.response_id.encode()).hexdigest()
-            or journal.steps[-1].state != "bound"
         ):
             raise ValueError("Missing confirmed binding or terminal bill.")
         content = reply.model_dump_json().encode()
@@ -83,6 +122,20 @@ class Observation:
             },
             content,
         )
+
+
+@dataclass(frozen=True, repr=False)
+class Match:
+    """Exact affirmative receipt from a separate authenticated transaction."""
+
+    head: str
+    proof: Row
+
+    def verify(self, observation: Observation, final: str | None) -> None:
+        if self.head != observation.action.head or self.proof != observation.proof(
+            final
+        ):
+            raise ValueError("Contact proof differs.")
 
 
 def inspect(

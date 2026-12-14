@@ -16,14 +16,14 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 )
 
 REVISION = "r6cp0157"
-FULL_SHA256 = "6ce5cc42324ded204d212d36cd8b59aee9ea170d8d587b03b1372931501c43d4"
-COMPACT_SHA256 = "c6110581c2fd49466b0016ccdca756af339a2482d91a49d6b5aa64edae1ead8b"
+FULL_SHA256 = "1c0ec18aa337ae9aa5e67114a167f0293da40311ce3d69e9c93259293d635deb"
+COMPACT_SHA256 = "62a8938453c1b5f39a8ba9ebe35218f230a7d70f32e7136098f69246d057dab2"
 
 # Each bound leaves exactly one sentinel for an unexpected entry.
 LIMITS = prior.LIMITS._replace(
-    tables=179, columns=1539, constraints=2943, indexes=371, policies=346, functions=559
+    tables=179, columns=1539, constraints=2943, indexes=371, policies=346, functions=560
 )
-FUNCTION_LIMIT = 558
+FUNCTION_LIMIT = 559
 RELATION_LIMIT = 549
 TRIGGER_LIMIT = base.TRIGGER_LIMIT
 

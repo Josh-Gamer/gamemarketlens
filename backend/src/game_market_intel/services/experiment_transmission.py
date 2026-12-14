@@ -102,6 +102,12 @@ class Port(Protocol):
     def seen(
         self, action: Action, identifier: UUID, remote: ModelExecutionObservation
     ) -> None: ...
+    def receipt(
+        self,
+        identifier: UUID,
+        result: experiment_observation.Observation,
+        final: str | None,
+    ) -> Journal | experiment_observation.Match: ...
     def complete(
         self, action: Action, identifier: UUID, bill: Row, document: bytes
     ) -> str: ...
@@ -246,8 +252,10 @@ def _once(
     port.seen(sending, identifier, result.remote)
     if result.state == "unknown" or (attempt == 30 and result.state == "pending"):
         return "unknown"
-    confirmed = port.read()
-    if (
+    confirmed = port.receipt(identifier, result, None)
+    if isinstance(confirmed, experiment_observation.Match):
+        confirmed.verify(result, None)
+    elif (
         confirmed.ticket.ticket != after.ticket.ticket
         or confirmed.ticket.binding != after.ticket.binding
         or confirmed.head != head
@@ -261,8 +269,10 @@ def _once(
         return "pending"
     bill, document = result.settlement(confirmed)
     final = port.complete(sending, identifier, bill, document)
-    settled = port.read()
-    if (
+    settled = port.receipt(identifier, result, final)
+    if isinstance(settled, experiment_observation.Match):
+        settled.verify(result, final)
+    elif (
         settled.ticket.ticket != after.ticket.ticket
         or settled.head != final
         or settled.ticket.binding != after.ticket.binding

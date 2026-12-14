@@ -23,13 +23,13 @@ BEGIN
         n:=n+1;
         IF NOT fn.prosecdef OR fn.proowner<>'gmi_auth_function_owner'::regrole
            OR has_function_privilege('gmi_authenticated_runtime',fn.oid,'EXECUTE')
-                IS DISTINCT FROM (fn.proname<>'study_decide')
+                IS DISTINCT FROM (fn.proname NOT IN ('study_decide','study_endorse'))
            OR has_function_privilege('reviewer',fn.oid,'EXECUTE')
-                IS DISTINCT FROM (fn.proname='study_decide')
+                IS DISTINCT FROM (fn.proname IN ('study_decide','study_endorse'))
            OR has_function_privilege('public',fn.oid,'EXECUTE')
         THEN RAISE EXCEPTION 'Gateway authority differs'; END IF;
     END LOOP;
-    IF n<>12 OR has_schema_privilege('gmi_auth_function_owner','gmi','CREATE')
+    IF n<>18 OR has_schema_privilege('gmi_auth_function_owner','gmi','CREATE')
     THEN RAISE EXCEPTION 'Incomplete or excessive grant'; END IF;
 END
 $verify$;
@@ -65,14 +65,30 @@ SET ROLE gmi_auth_function_owner;
 
 def install(prefix: str, case: str, ddl: str) -> str:
     """Move the same private DDL before the synthetic action sequence."""
-    if len(gateway.WORKER) != 11:
+    if len(gateway.WORKER) != 15 or {s.partition("(")[0] for s in gateway.WORKER} != {
+        "study_register",
+        "study_enter",
+        "study_authorized",
+        "study_attested",
+        "study_delivery",
+        "study_claim",
+        "study_checkpoint",
+        "study_prepare",
+        "study_contact",
+        "study_confirm",
+        "study_seen",
+        "study_matches",
+        "study_complete",
+        "study_release",
+        "study_snapshot",
+    }:
         raise ValueError("Wrong expected worker API.")
     count = prefix.count("AND relrowsecurity AND relforcerowsecurity)<>15")
     if count != 1:
         raise ValueError("Incomplete internal posture audit.")
     prefix = prefix.replace(
         "AND relrowsecurity AND relforcerowsecurity)<>15",
-        "AND relrowsecurity AND relforcerowsecurity)<>18",
+        "AND relrowsecurity AND relforcerowsecurity)<>20",
     )
     marker = "RESET ROLE;\nCREATE ROLE reviewer LOGIN;"
     prefix = _replace(

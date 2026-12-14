@@ -36,6 +36,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Proposal,
     compare,
 )
+from game_market_intel.services.experiment_observation import Match, Observation
 from game_market_intel.services.experiment_transmission import (
     Confirmation,
     Responses,
@@ -158,6 +159,40 @@ class Server:
         )
         if self.fault == "seen":
             raise TimeoutError
+
+    def receipt(
+        self, identifier: UUID, result: Observation, final: str | None
+    ) -> Journal | Match:
+        if self.fault not in {
+            "closed",
+            "different",
+            "wrong_cost",
+            "wrong_contact",
+            "lost_proof",
+        }:
+            return self.read()
+        assert self.issued[-1] == identifier and self.observed[-1] == result.remote
+        if self.fault == "lost_proof":
+            raise TimeoutError
+        row = self.s.rows[0]
+        proof = result.proof(final)
+        assert proof["request"] == row.request and proof["response"] == row.response
+        if final is None:
+            assert not row.state and proof["settlement"] is None
+            if self.fault == "different":
+                proof["request"] = "c" * 64
+        else:
+            assert proof["settlement"] == dict(
+                head=self.s.tip,
+                state=row.state,
+                amount=row.consumed,
+                evidence=row.evidence,
+            )
+            if self.fault == "wrong_cost":
+                proof["settlement"]["amount"] += 1
+        return Match(
+            "a" * 64 if self.fault == "wrong_contact" else result.action.head, proof
+        )
 
     def complete(
         self, action: Action, identifier: UUID, bill: Row, document: bytes
@@ -300,6 +335,20 @@ def test_single_charge_readback_after_ambiguous_settlement(fault: str) -> None:
     assert api.invoke(api.action) == ("unknown" if fault == "settle" else expected)
     step = api.read().steps[0]
     assert step.ledger.state == expected and step.ledger.consumed == 15000
+    assert api.invoke(api.action) == "unknown"
+    assert api.calls == ["POST"]
+
+
+@pytest.mark.parametrize(
+    "fault", ["closed", "different", "wrong_cost", "wrong_contact", "lost_proof"]
+)
+def test_closed_study_requires_independent_exact_contact_proofs(fault: str) -> None:
+    api = Server(fault)
+    assert api.invoke(api.action) == ("answered" if fault == "closed" else "unknown")
+    record = api.read().steps[0].ledger
+    paid = fault in {"closed", "wrong_cost"}
+    assert record.consumed == (15000 if paid else None)
+    assert len(record.postings) == (2 if paid else 1)
     assert api.invoke(api.action) == "unknown"
     assert api.calls == ["POST"]
 

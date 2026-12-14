@@ -17,6 +17,7 @@ from typing import Protocol
 from uuid import UUID, uuid4
 
 from pydantic import Field
+from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
@@ -49,6 +50,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_review, experiment_transmission
+from game_market_intel.services.experiment_observation import Match, Observation
 from game_market_intel.services.experiment_sequence import Admission, State, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.storage.postgresql.evaluation_store import (
@@ -153,7 +155,15 @@ class Bridge:
         if method == "stage":
             raise ValueError("An independent deployment mandate is required.")
         if (
-            method in {"seen", "complete", "release", "source_result", "source_trace"}
+            method
+            in {
+                "seen",
+                "matches",
+                "complete",
+                "release",
+                "source_result",
+                "source_trace",
+            }
             or (
                 method == "turn"
                 and len(args) == 11
@@ -404,6 +414,42 @@ class Worker:
             is not True
         ):
             raise ValueError("Unconfirmed binding.")
+
+    def receipt(
+        self, identifier: UUID, result: Observation, final: str | None
+    ) -> Journal | Match:
+        """Never reopen a withdrawn study for settlement of an earlier contact."""
+        if self.bridge.clock() >= self.ticket.deadline:
+            return self.match(identifier, result, final)
+        try:
+            return self.read()
+        except DBAPIError as exc:
+            # SELECT INTO STRICT finds no active roster after a stop. No
+            # automatic recovery after transport, identity or commit errors.
+            if getattr(exc.orig, "sqlstate", None) != "P0002":
+                raise
+        except PermissionError:
+            # A lost dispatch permission leaves the original liability.
+            # apply() still authenticates the same session and deployment.
+            pass
+        return self.match(identifier, result, final)
+
+    def match(self, identifier: UUID, result: Observation, final: str | None) -> Match:
+        proof = result.proof(final)
+        action = result.action
+        if (
+            self.bridge.apply(
+                "matches",
+                *self.target,
+                action.proposal.operation,
+                action.head,
+                identifier,
+                proof,
+            )
+            is not True
+        ):
+            raise ValueError("Contact not independently confirmed.")
+        return Match(action.head, proof)
 
     def complete(
         self, action: Action, identifier: UUID, bill: Row, document: bytes

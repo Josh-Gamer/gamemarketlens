@@ -47,6 +47,7 @@ type Method = Literal[
     "contact",
     "confirm",
     "seen",
+    "matches",
     "complete",
     "release",
 ]

@@ -37,6 +37,45 @@ _CONTACT = _LEASE + ",p_op uuid,p_attempt integer,p_contact uuid"
 _OUTCOME = _TICKET + ",p_op uuid,p_head text,p_contact uuid"
 _COMMON = "p_owner,p_task,p_bound,p_agent,p_epoch,p_token,p_head"
 _CHECK = "p_owner,p_task,p_bound,p_op,p_head,p_contact"
+# Only a yes/no check against one already known, independently committed contact.
+# No returned rows, user material, provider IDs, amounts or new dispatch rights.
+_MATCH = """
+EXISTS (
+    SELECT FROM gmi.evaluation_contacts c
+    JOIN gmi.evaluation_holds h USING(operation)
+    JOIN gmi.evaluation_positions v USING(operation)
+    JOIN gmi.evaluation_tickets t USING(ticket)
+    JOIN gmi.evaluation_rosters r USING(study)
+    JOIN gmi.evaluation_entries d ON d.ticket=t.ticket AND d.position=v.position
+        AND d.kind='dispatch' AND d.head=c.head AND d.evidence=v.pin
+    LEFT JOIN gmi.evaluation_results x ON x.operation=v.operation
+    LEFT JOIN gmi.evaluation_entries e ON e.ticket=t.ticket AND e.position=v.position
+        AND e.kind='response' AND e.prior=d.head
+    LEFT JOIN gmi.evaluation_postings s ON s.operation=v.operation AND s.reason='settle'
+    WHERE t.study=p_study AND t.ticket=p_task AND t.binding=p_bound
+      AND r.owner_id=p_owner AND h.dispatched IS NOT NULL AND h.response_id IS NOT NULL
+      AND c.operation=p_op AND c.contact=p_contact AND c.head=p_head
+      AND c.checked IS NOT NULL AND c.received IS NOT NULL
+      AND c.transition_xid<>pg_current_xact_id()
+      AND c.status NOT IN ('queued','in_progress')
+      AND NOT EXISTS(SELECT FROM gmi.evaluation_contacts later
+                     WHERE later.operation=p_op AND later.ordinal>c.ordinal)
+      AND p_proof=jsonb_build_object(
+          'sample',v.sample,'slot',v.slot,'position',v.position,'pin',v.pin,
+          'request',v.request,'response',encode(sha256(convert_to(h.response_id,'UTF8')),'hex'),
+          'status',c.status,'reply',c.fingerprint,
+          'settlement',CASE WHEN x.state IS NULL THEN NULL ELSE jsonb_build_object(
+              'head',e.head,'state',x.state,'evidence',x.evidence,
+              'amount',x.consumed) END)
+      AND ((x.operation IS NULL AND e.head IS NULL AND s.operation IS NULL
+           AND gmi.evaluation_tip(t.ticket)=p_head)
+       OR (x.state IN ('answered','invalid') AND e.checksum=x.evidence
+           AND e.evidence=x.evidence AND s.spent_change=x.consumed
+           AND s.account_day=h.account_day AND s.held_change<0
+           AND e.xmin<>pg_current_xact_id()::xid))
+)
+"""
+
 _ROUTES = (
     _Route(
         "register",
@@ -108,6 +147,13 @@ _ROUTES = (
         _OUTCOME + ",p_observation jsonb",
         "boolean",
         f"gmi.evaluation_seen({_CHECK},p_observation)",
+        True,
+    ),
+    _Route(
+        "matches",
+        _OUTCOME + ",p_proof jsonb",
+        "boolean",
+        _MATCH,
         True,
     ),
     _Route(

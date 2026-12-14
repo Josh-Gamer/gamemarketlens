@@ -8304,6 +8304,28 @@ allowances with an extended queue constraint. It covered registration
 through lease readback and withdrawal without a charge. It does not
 establish a production migration, live source permission or full execution.
 
+### Settlement after withdrawal
+
+A stopped study denies the full snapshot. A terminal answer may arrive
+after the operator stops the study, while the original authenticated worker
+still holds the response. The [worker](../../backend/src/game_market_intel/services/experiment_bridge.py)
+checks the exact contact in a fresh transaction before settlement and
+the resulting receipt in another transaction afterwards. The restricted
+match returns only a boolean. It binds the original session, deployment,
+study, sample, ticket, request, response digest and journal head.
+After payment it also binds the amount, state, document digest, new head
+and original UTC day posting. The operator cannot use this check to read
+an answer. The normal active path still verifies the complete journal.
+
+Keep uncertain charges held. Never replay a contact, binding or settlement
+after an ambiguous write. Investigate independently. A missing response or
+lost authentication can leave a liability unresolved. A receipt grants no
+further dispatch, retrieval, report access or permission to reopen a study.
+Run the [transport regressions](../../backend/tests/unit/test_experiment_transmission.py)
+and the disconnected gateway probe. In a disposable full database also
+test withdrawal during a send, a delayed reply, altered proof fields,
+duplicate settlement, denied full reads and all three balance changes.
+
 ### Approved enrollment and source turns
 
 Keep the [deployment mandate](../../backend/src/game_market_intel/services/experiment_enrollment.py)

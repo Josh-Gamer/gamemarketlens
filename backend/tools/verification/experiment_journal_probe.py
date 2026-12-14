@@ -297,7 +297,8 @@ def probe(*, contacts: bool = False, gateway: bool = False) -> bytes:
         raise ValueError("Review the expected table count.")
     template = _CASE
     ddl = evaluation_journal.definitions() + evaluation_actions.definitions()
-    tables = 17
+    # The journal includes inventory endorsements and export receipts.
+    tables = 19
     if contacts:
         from game_market_intel.storage.postgresql import (
             evaluation_contacts,
