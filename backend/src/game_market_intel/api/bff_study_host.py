@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
@@ -23,6 +26,42 @@ from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 
 PROFILE = "gml-security-v126-controlled-pairs"
+_CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
+    "study_password_checks", default=None
+)
+
+
+@contextmanager
+def _study_checks(action: str) -> Iterator[None]:
+    if action not in {"advance", "inventory"}:
+        yield
+        return
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix="study-check") as pool:
+        token = _CHECKS.set(pool)
+        try:
+            yield
+        finally:
+            _CHECKS.reset(token)
+
+
+def study_revalidation(check: Callable[[UUID], None]) -> Callable[[UUID], None]:
+    """Join each synchronous password check before the supervisor can proceed."""
+
+    def validate(owner: UUID) -> None:
+        pool = _CHECKS.get()
+        if pool is None:
+            return check(owner)
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return check(owner)
+        # The gateway owns a separate Runner. Preserve this call's exact session
+        # and deadline, without propagating the executor into its own worker.
+        context = copy_context()
+        context.run(_CHECKS.set, None)
+        pool.submit(context.run, check, owner).result()
+
+    return validate
 
 
 @dataclass(frozen=True, repr=False)
@@ -90,9 +129,10 @@ class Host:
         cancelled: Callable[[], bool],
     ) -> dict[str, object]:
         study = self.bind(owner, session, authorize, cancelled)
-        result = self.control.execute(
-            study, command, resources=self.resources, client=self._open
-        )
+        with _study_checks(command.action):
+            result = self.control.execute(
+                study, command, resources=self.resources, client=self._open
+            )
         authorize()
         if cancelled():
             raise PermissionError("Request disconnected.")

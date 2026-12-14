@@ -8415,8 +8415,13 @@ of one observation share a unit. Separate stores can quote the same amount.
 
 The [supervisor](../../backend/src/game_market_intel/services/experiment_supervisor.py)
 reconstructs one transition at a time. It requires the host to confirm
-custody, authorization and the expected inventory digest. A new lane
-requires a fresh decision. Preserve uncertain dispatch and settlement.
+custody, authorization and the expected inventory digest. During an advance
+or inventory step, the [study host](../../backend/src/game_market_intel/api/bff_study_host.py)
+waits for each password check to finish. If the supervisor loop is running,
+a single worker for that command runs the gateway with the calling session
+and its original deadline. A refusal still blocks progress. No decision
+is cached. A new lane requires a fresh decision. Preserve uncertain
+dispatch and settlement.
 
 An isolated PostgreSQL run used a development sample, fixture permissions
 and simulated sources and models. Research produced 14 charges and nine

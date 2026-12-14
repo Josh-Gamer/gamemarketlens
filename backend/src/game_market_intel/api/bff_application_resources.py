@@ -580,7 +580,7 @@ class BffApplicationResources:
                 )
                 owned.own(self._password_gateway.aclose)
                 engines.append(receiver_engine)
-            revalidate = None
+            revalidate: Callable[[UUID], None] | None = None
             if config.password_revalidation is not None:
                 stage = "independent password database admission"
                 independent = config.password_revalidation
@@ -610,6 +610,10 @@ class BffApplicationResources:
                 )
                 owned.own_client(check)
                 revalidate = check.ensure
+                if config.study_deployment is not None:
+                    from game_market_intel.api.bff_study_host import study_revalidation
+
+                    revalidate = study_revalidation(revalidate)
             self._queue_revalidate = revalidate
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
