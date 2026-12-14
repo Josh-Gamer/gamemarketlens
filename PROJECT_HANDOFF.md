@@ -74,13 +74,16 @@ product integration and a change of default as separate decisions.
   for a drain assessment. No production clearance or custody permission.
   No retained comparison item in the checked directory was in term. Keep
   both paid originals. Check separate rights before any new comparison.
-  Finish application-wide enforcement and administrator visibility separately.
+  The isolated PostgreSQL turn test admitted one of two competing processes.
+  Live enforcement across all callers, independent clearance and administrator
+  visibility remain open. A drained fleet alone cannot establish headroom.
 - **Goal 3 source isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs)
   require full evidence, basic reference screening and one common freeze.
   The isolated Steam route excludes historical IGDB inputs too. Keeping the
-  two old answers would retain their IGDB dependency. Neither a new protocol
-  nor live execution is approved. See the restricted decision record.
+  two old answers would retain their IGDB dependency. See the restricted
+  A2 scope for separate processing rights, comparison discovery, historical
+  pricing and input equivalence. No new protocol or live execution is approved.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with independently reviewed plans. Keep mappings, access details and
   receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)

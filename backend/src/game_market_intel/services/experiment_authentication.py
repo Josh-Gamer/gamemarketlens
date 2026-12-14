@@ -8,9 +8,9 @@ the transition before dispatch. A lost acknowledgement never grants a retry.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Literal, Self, TypeGuard
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -51,6 +51,11 @@ _TRANSITIONS: dict[Phase, tuple[Phase, ...]] = {
 _TERMINAL = ("closed", "cancelled", "rejected")
 _DISPATCH = ("issuing", "validating", "querying")
 _HTTP = (*_DISPATCH, "revoking")
+type Send = Literal["issuing", "validating", "querying", "revoking"]
+
+
+def is_request(phase: Phase) -> TypeGuard[Send]:
+    return phase in _HTTP
 
 
 class Mandate(Frozen):
@@ -86,6 +91,53 @@ class Journal(Frozen):
     application: Hash
     events: tuple[Event, ...]
 
+    @model_validator(mode="after")
+    def ordered(self) -> Self:
+        """Reject torn or spliced histories before trusting even a closed tail."""
+        seen: set[Hash] = set()
+        mandates: set[Hash] = set()
+        operations: set[Hash] = set()
+        last: Event | None = None
+        expiry = None
+        for event in self.events:
+            require_utc(event.at)
+            if (
+                event.receipt in seen
+                or "0" * 64 in (event.mandate, event.operation, event.receipt)
+                or last is not None
+                and event.at < last.at
+            ):
+                raise ValueError("Invalid grant history.")
+            if event.phase == "reserved":
+                if (
+                    event.operation in operations
+                    or event.mandate in mandates
+                    or last is not None
+                    and last.phase not in (*_TERMINAL, "unknown")
+                ):
+                    raise ValueError("Overlapping or repeated reservation.")
+                operations.add(event.operation)
+                mandates.add(event.mandate)
+                expiry = None
+            elif (
+                last is None
+                or last.operation != event.operation
+                or last.mandate != event.mandate
+                or event.phase not in _TRANSITIONS.get(last.phase, ())
+            ):
+                raise ValueError("Incomplete grant history.")
+            until = event.valid_until
+            if (event.phase in ("granted", "validated")) != (until is not None):
+                raise ValueError("Missing or unexpected lifetime.")
+            if until is not None:
+                require_utc(until)
+                if until <= event.at or expiry is not None and until > expiry:
+                    raise ValueError("Invalid or extended grant lifetime.")
+                expiry = until
+            seen.add(event.receipt)
+            last = event
+        return self
+
     @property
     def key(self) -> Hash:
         return digest(self.model_dump(mode="json"))
@@ -112,9 +164,23 @@ def _independently_resolved(journal: Journal, review: Review) -> bool:
     return True
 
 
+def dispatch_deadline(
+    mandate: Mandate, review: Review, rows: tuple[Event, ...]
+) -> datetime:
+    """New work must leave time for cleanup under every applicable limit."""
+    if review.capacity is None:
+        raise PermissionError("No application capacity evidence.")
+    return min(
+        mandate.until,
+        review.expires,
+        review.capacity.expires,
+        *(e.valid_until for e in rows if e.valid_until is not None),
+    ) - timedelta(seconds=mandate.cleanup_seconds)
+
+
 def transition(
     journal: Journal,
-    mandate: Mandate,  # Single business operation.
+    mandate: Mandate,
     event: Event,
     *,
     previous: Hash,
@@ -175,21 +241,14 @@ def transition(
             ceiling=ceiling,
         )
         # A fresh operation has no measurement. This is not a health assertion.
-        reserve = timedelta(seconds=mandate.cleanup_seconds)
         if (
             not _independently_resolved(journal, review)
             or (state.state, state.constraints)
             != ("unverified", ("business-unverified",))
             or review.authority != mandate.admission
-            or not mandate.opens <= at < min(mandate.until, review.expires) - reserve
-            or not review.capacity
-            or review.capacity.expires <= at + reserve
+            or not mandate.opens <= at < dispatch_deadline(mandate, review, rows)
             or type(remaining) is not int
             or remaining < len(_HTTP) - sum(e.phase in _HTTP for e in rows)
-            or any(
-                e.valid_until is not None and e.valid_until <= at + reserve
-                for e in rows
-            )
         ):
             raise PermissionError("No current grant, time or reserved capacity.")
     if phase == "revoking" and (

@@ -8844,8 +8844,25 @@ existing incidents and concurrent capacity before dispatch. A lost response
 or commit acknowledgement requires independent reconciliation. Never replay
 the permit. After dispatch, preserve the cleanup obligation even if new work
 is withdrawn. Block the next shared operation pending a bound independent
-finding. This isolated coordinator does not replace production authorization,
-collect credentials, enable token sharing or change the live source lock.
+finding. Production authorization, token handling and the live source lock
+remain separate controls.
+
+The [turn coordinator](../../backend/src/game_market_intel/services/experiment_turn.py)
+binds a single account and consumer to the inventory, deployment generation
+and reviewed assignment. A dispatch spends its allowance before transmission.
+Commit once under the application lock, release the transaction, then compare
+the independent read with the intended transition. Validation and business
+also require a matching time-limited custody receipt. Charge scheduling delay
+against the remaining time. A late or unconfirmed dispatch keeps its marker
+and cannot be inherited by another sender. Track cleanup separately.
+
+The [PostgreSQL register](../../backend/tools/verification/experiment_turn_pg.py)
+is for isolation tests only. Two processes contended for one turn and only
+one reached the simulated transport. A lost commit acknowledgement, changed
+review or retiring deployment prevented dispatch in the tested interleavings.
+These checks do not demonstrate fleet coverage, certify available capacity or
+fence an already admitted sender. Every live consumer must observe the same
+controls. Keep unresolved senders in the drain until independently reconciled.
 
 The [IGDB limits](https://api-docs.igdb.com/) cover active tokens and
 business traffic separately. Budget active, in-flight, reserved and unknown
