@@ -66,6 +66,22 @@ product integration and a change of default as separate decisions.
   per language. Report fixed-input results separately from ordinary product
   acceptance, including omissions, failed deliveries and recovery costs.
 
+### Goal 4 — Strategic Research Product Completion
+
+The project owner scheduled deeper competitor research for Goal 4 on
+2026-12-14. The current comparison retains its three-profile limit per
+game, shared inputs, both arms, three languages and independent review.
+
+Once source permissions allow, test discovery of 15–30 candidates per
+game and retain about 6–12 distinct comparisons based on relevance,
+evidence quality and diversity. Explore 3–5 direct competitors, 2–3
+adjacent games or substitutes, 2–3 business model and pricing references,
+and 1–2 contrasting cases. These are design targets. Allow overlapping
+roles, deduplicate and report gaps when evidence is scarce. Record reasons
+for selection and exclusion. Use permitted price histories, player
+feedback and commercial evidence to distinguish similar experiences from
+demonstrated market competition.
+
 ## Current state and next steps
 
 For a resumed task, read the latest user scope and available native objective.
