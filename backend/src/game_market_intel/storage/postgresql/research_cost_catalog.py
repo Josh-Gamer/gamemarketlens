@@ -289,6 +289,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v125-coverage-editions",
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
+        "gml-security-v128-application-lookup",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

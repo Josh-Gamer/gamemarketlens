@@ -1,4 +1,4 @@
-"""Run verify on SC125 or verify_checkpoints on a quiescent SC126 task DB.
+"""Exercise one approved migration on a quiescent SC125, SC126 or SC127 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -12,6 +12,7 @@ from sqlalchemy.engine import Connection, Engine
 from alembic import command
 from game_market_intel.storage.postgresql import coverage_editions_catalog as prior
 from game_market_intel.storage.postgresql import evaluation_catalog as candidate
+from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
@@ -19,7 +20,15 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 from tools.verification import postgresql_foundation as pg
 from tools.verification.commercial_catalog_equivalence import verify as verify_parity
 
-__all__ = ["candidate", "prior", "recovery", "verify", "verify_checkpoints"]
+__all__ = [
+    "candidate",
+    "lookup",
+    "prior",
+    "recovery",
+    "verify",
+    "verify_checkpoints",
+    "verify_lookup",
+]
 
 
 def _check(connection: Connection, contract: ModuleType) -> None:
@@ -40,8 +49,16 @@ def verify_checkpoints(migration: Engine) -> None:
     _exercise(migration, candidate, recovery)
 
 
+def verify_lookup(migration: Engine) -> None:
+    _exercise(migration, recovery, lookup)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
-    if (before, after) not in ((prior, candidate), (candidate, recovery)):
+    if (before, after) not in (
+        (prior, candidate),
+        (candidate, recovery),
+        (recovery, lookup),
+    ):
         raise ValueError("Unexpected revision pair.")
     if not __debug__:
         raise RuntimeError("Assertions are required.")

@@ -45,19 +45,19 @@ Keep registration, dispatch and publication closed pending separate clearance.
   shared-app plan expired. Recollection changes the paid inputs.
 - **Supplier (§6.1.12).** Keep item 17 unknown with its full occupancy.
   Apply [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability).
-  See restricted IGDB and R2-Q reviews and supplement. No eligible managed
-  token or current business proof. Do not repeat historical sweeps. Consider
-  a verified bound, fenced release or independently reviewed bounded impact.
-  Archive ID and store agree. The publisher confirms Windows for the base
-  game. Preserve owner attribution separately from independent review.
-  The isolated lookup requires the original grant and a separate decision.
-  Verify Render overlap, drain, custody and both build reviews. No live turn.
+  Restricted R2-Q reviews found no eligible managed token or current business
+  proof. No repeat sweeps. Check headroom or independently bound the impact.
+  ID, store and publisher support the Windows base game. Keep attribution.
+  [SC128](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
+  adds a dormant order and cleanup register. Test the exact host and restricted
+  migration, then verify production overlap, drain, custody and both independent
+  build reviews. No live turn. Do not infer clearance from a compatible boot.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.
-  A2 retains that dependency. Restricted reference permission needs original
-  pins and deadlines. All checked comparisons expired. The restricted project
-  nominations need identity, rights, screening and price cutoff checks.
+  A2 keeps historical IGDB. Seven metadata pins match. Exclude expired material.
+  Two of six nominations need review. Verify rights, retention, price cutoff
+  and the shared evidence set. No new study authority.
   The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   counts both settlements once and rejects stale heads. No production restart.
 - Use [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)

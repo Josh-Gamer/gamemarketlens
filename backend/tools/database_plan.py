@@ -91,6 +91,7 @@ class Scope:
         from game_market_intel.storage.postgresql import (
             coverage_editions_catalog,
             evaluation_catalog,
+            lookup_catalog,
             source_checkpoint_catalog,
         )
 
@@ -102,6 +103,10 @@ class Scope:
                 controlled.REVISION,
                 controlled.CONTRACT,
             ): source_checkpoint_catalog.REVISION,
+            (
+                source_checkpoint_catalog.REVISION,
+                source_checkpoint_catalog.CONTRACT,
+            ): lookup_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

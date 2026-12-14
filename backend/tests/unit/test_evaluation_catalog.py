@@ -8,9 +8,12 @@ import pytest
 from alembic.script import ScriptDirectory
 from sqlalchemy.engine import Connection
 
-from game_market_intel.api.bff_study_host import PROFILE
+from game_market_intel.api.bff_study_host import LOOKUP_PROFILE, PROFILE
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
 from game_market_intel.storage.postgresql.evaluation_upgrade import install
+from game_market_intel.storage.postgresql.lookup_upgrade import (
+    install as install_lookup,
+)
 from game_market_intel.storage.postgresql.source_checkpoint_upgrade import (
     install as install_checkpoints,
 )
@@ -46,7 +49,22 @@ def test_checkpoint_revision_and_regression() -> None:
         revision.module.downgrade()
 
 
-@pytest.mark.parametrize("catalog", [acceptance.candidate, acceptance.recovery])
+def test_reviewed_lookup_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6al0159")
+    assert revision is not None
+    assert revision.revision == acceptance.lookup.REVISION
+    assert revision.down_revision == acceptance.recovery.REVISION
+    assert revision.module.install is install_lookup
+    assert revision.module.verify_upgrade is acceptance.lookup.verify_upgrade
+    assert LOOKUP_PROFILE == acceptance.lookup.CONTRACT
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
+@pytest.mark.parametrize(
+    "catalog", [acceptance.candidate, acceptance.recovery, acceptance.lookup]
+)
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:
     def bounds(sql: str) -> list[int]:
         return [int(i) for i in re.findall(r"(?<=LIMIT )\d+\b", sql)]

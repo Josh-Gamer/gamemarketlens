@@ -1123,6 +1123,7 @@ class BffApplicationResources:
             if profiles in (
                 {"gml-security-v126-controlled-pairs"},
                 {"gml-security-v127-source-checkpoints"},
+                {"gml-security-v128-application-lookup"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

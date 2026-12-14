@@ -384,6 +384,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v125-coverage-editions",
                     "gml-security-v126-controlled-pairs",
                     "gml-security-v127-source-checkpoints",
+                    "gml-security-v128-application-lookup",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

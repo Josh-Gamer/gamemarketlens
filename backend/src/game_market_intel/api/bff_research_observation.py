@@ -127,7 +127,8 @@ class BffResearchObservation:
         if catalog not in {
             "gml-security-v126-controlled-pairs",
             "gml-security-v127-source-checkpoints",
-        } or (configured and catalog != "gml-security-v127-source-checkpoints"):
+            "gml-security-v128-application-lookup",
+        } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
             json.dumps(

@@ -178,6 +178,7 @@ def admit_administration_principal(
         "gml-security-v125-coverage-editions",
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
+        "gml-security-v128-application-lookup",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -280,6 +281,7 @@ def admit_administration_principal(
         "gml-security-v125-coverage-editions",
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
+        "gml-security-v128-application-lookup",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -352,6 +354,7 @@ def admit_administration_principal(
         "gml-security-v125-coverage-editions",
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
+        "gml-security-v128-application-lookup",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

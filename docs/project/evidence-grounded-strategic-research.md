@@ -8962,6 +8962,37 @@ Retain every unconfirmed marker. Require real host and deployment checks
 and both final opinions before live use. The isolated register grants
 no production authority.
 
+#### Single lookup custody
+
+The [SC128 migration](../../backend/alembic/versions/r6al0159_application_lookup.py)
+and [rollback check](../../backend/tools/verification/evaluation_postgresql.py)
+add one dormant grant register. Run `verify_lookup` on a quiescent SC127
+offline task database. Verify the committed pair on another connection
+including all application principals, exact catalog fingerprints, surviving
+source and cost history and empty new tables. Production adoption is separate.
+
+An [archived comparison permit](../../backend/src/game_market_intel/services/experiment_archive_grant.py)
+can supply the original exposure when the independent reviewer verifies
+account, deployment, incident and configuration continuity. Its two opening
+markers describe one unresolved reservation. Never synthesize a prior grant,
+drop an unknown, replace a historical duty or register a second order.
+Only the operator can enroll or withdraw. Only the bound discovery session
+can advance this order. Keep other suppliers and ordinary discovery separate.
+The [dispatch function](../../backend/src/game_market_intel/storage/postgresql/lookup_dispatch.py)
+uses the existing search turn and allowance. Confirm every committed permit
+before sending. Check authorization again under the exclusive sender lock.
+Bound requests by the earliest source lease, parent, approval, provider and
+custody limits. Reserve cleanup separately even after business withdrawal.
+A response to a revoke request requires affirmative confirmation before
+the source ledger may count it as observed.
+
+The [custody gateway](../../backend/src/game_market_intel/storage/postgresql/lookup_custody.py)
+accepts a short authenticated ciphertext. Separate fresh receiver and cleanup
+capabilities from the encryption key. Read only at sealing or a unique
+recovery claim. Bind each observation to the exact order. Confirm erasure
+and independent key disposal. Local erasure cannot settle issuer uncertainty.
+Keep all references, review attestations and operational receipts restricted.
+
 Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
 for independent review only. Check the opening bound against every unresolved
 issue marker at the cut. A late unknown belongs to its original issue time.

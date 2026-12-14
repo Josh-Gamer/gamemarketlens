@@ -23,6 +23,8 @@ if TYPE_CHECKING:
     from test_experiment_quiescence import AFTER, fleet, proposal
     from test_experiment_slot_evidence import incident
     from test_experiment_turn import Memory
+
+    from game_market_intel.services.experiment_archive_grant import ArchivedGrant
 else:
     from tests.unit.test_experiment_authentication import PATH, mandate
     from tests.unit.test_experiment_availability import END, register
@@ -37,10 +39,15 @@ def ready(
     attributed: bool = False,
     late: bool = False,
     conflict: str = "",
+    archived: ArchivedGrant | None = None,
+    account: UUID = UUID(int=1),
 ) -> tuple[Memory, exact.Release]:
-    prior = incident()
+    prior = incident() if archived is None else archived.opening()
     obs, interval, case = proposal()
-    account = UUID(int=1)
+    if archived:
+        obs = obs.model_copy(update={"journal": prior.key})
+        interval = interval.model_copy(update={"journal": prior.key})
+        case = case.model_copy(update={"incident": prior.events[-1].receipt})
     purpose = "exact-windows-base-lookup-v1"
     identity = digest("independent synthetic identity")
     original = mandate(1, register())
@@ -162,7 +169,7 @@ def ready(
         decision=decision,
         population=fleet(),
         baseline=prior,
-        original=original,
+        original=archived or original,
         observation=obs,
         interval=interval,
         case=case,

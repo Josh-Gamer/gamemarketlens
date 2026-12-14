@@ -19,6 +19,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 
+from .experiment_archive_grant import ArchivedGrant
 from .experiment_authentication import Journal, Mandate, is_request
 from .experiment_availability import Review
 from .experiment_quiescence import (
@@ -70,7 +71,7 @@ class Release(Frozen):
     decision: Decision
     population: Population
     baseline: Journal
-    original: Mandate
+    original: Mandate | ArchivedGrant
     observation: Observation
     interval: Interval
     case: Alternative
@@ -128,6 +129,29 @@ class Release(Frozen):
             *(e.receipt for e in prior.events),
             *(risk.evidence for risk in review.exposures),
         }
+        if isinstance(self.original, ArchivedGrant):
+            origin = self.original
+            proof = origin.evidence
+            origin.verify(at)
+            references = {proof.statement, proof.review, proof.key}
+            channel = (
+                {issuer.statement, issuer.key}
+                if isinstance(issuer, Attribution)
+                else {issuer}
+            )
+            if (
+                references.intersection(channel)
+                or references.intersection(evidence)
+                or origin.opening() != prior
+                or origin.account != case.account
+                or proof.owner != d.owner
+                or proof.reviewer != case.security_reviewer
+                or proof.verified > d.approved
+                or proof.until < d.until
+                or origin.stopped > self.observation.starts
+            ):
+                raise PermissionError("Unbound legacy liability or owner evidence.")
+            evidence.update((proof.key, proof.statement, proof.review, origin.scope))
         if isinstance(issuer, Attribution):
             if issuer.owner != d.owner or issuer.recorded > d.approved:
                 raise PermissionError("Unverified attribution at decision time.")
@@ -193,14 +217,23 @@ class Release(Frozen):
         grant = review.exposures[0]
         old = next(e for e in self.baseline.events if e.phase == "unknown")
         original = self.original
-        source = original.binding
+        if isinstance(original, ArchivedGrant):
+            provider = digest("igdb")
+            operation = original.operation
+            application = original.evidence.application
+            credential = original.evidence.credential
+        else:
+            provider = original.binding.provider
+            operation = original.binding.operation
+            application = original.binding.application
+            credential = original.binding.credential
         if (
             original.key != old.mandate
-            or source.operation != old.operation
-            or source.application != cap.application
-            or source.provider != ticket.binding.provider
-            or source.credential != ticket.binding.credential
-            or source.operation == ticket.binding.operation
+            or operation != old.operation
+            or application != cap.application
+            or provider != ticket.binding.provider
+            or credential != ticket.binding.credential
+            or operation == ticket.binding.operation
             or original.ticket == ticket.ticket
             or original.quota == ticket.quota
             or grant.event != old.receipt
@@ -216,8 +249,8 @@ class Release(Frozen):
             != {
                 Dependency(resource="operation", identity=old.operation),
                 Dependency(resource="application", identity=cap.application),
-                Dependency(resource="provider", identity=source.provider),
-                Dependency(resource="credential", identity=source.credential),
+                Dependency(resource="provider", identity=provider),
+                Dependency(resource="credential", identity=credential),
             }
         ):
             raise PermissionError("Unreviewed dependency or uncontrolled incident.")

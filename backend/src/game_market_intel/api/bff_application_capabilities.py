@@ -88,6 +88,7 @@ ApplicationCapability = Literal[
     "coverage_editions",
     "controlled_pairs",
     "source_checkpoints",
+    "application_lookup",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -234,6 +235,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v125-coverage-editions", ("coverage_editions",)),
     ("gml-security-v126-controlled-pairs", ("controlled_pairs",)),
     ("gml-security-v127-source-checkpoints", ("source_checkpoints",)),
+    ("gml-security-v128-application-lookup", ("application_lookup",)),
 )
 
 

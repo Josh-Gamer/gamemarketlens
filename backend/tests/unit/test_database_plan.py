@@ -19,6 +19,9 @@ from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
 from game_market_intel.storage.postgresql import (
+    lookup_catalog as lookup,
+)
+from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
 from game_market_intel.storage.postgresql import (
@@ -368,6 +371,13 @@ RECOVERY = Catalog(
     checkpoint.COMPACT_SHA256,
     digest("restricted source projections"),
 )
+LOOKUP = Catalog(
+    lookup.REVISION,
+    lookup.CONTRACT,
+    lookup.FULL_SHA256,
+    lookup.COMPACT_SHA256,
+    digest("restricted discovery and cleanup"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -412,7 +422,9 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("fault", ["", "peer", "upgrade", "restore"])
-@pytest.mark.parametrize("before,after", [(AFTER, NEXT), (NEXT, RECOVERY)])
+@pytest.mark.parametrize(
+    "before,after", [(AFTER, NEXT), (NEXT, RECOVERY), (RECOVERY, LOOKUP)]
+)
 def test_exact_order_before_single_claim(
     tmp_path: Path, fault: str, before: Catalog, after: Catalog
 ) -> None:

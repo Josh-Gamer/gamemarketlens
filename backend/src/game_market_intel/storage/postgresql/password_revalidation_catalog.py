@@ -327,6 +327,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v125-coverage-editions",
                 "gml-security-v126-controlled-pairs",
                 "gml-security-v127-source-checkpoints",
+                "gml-security-v128-application-lookup",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

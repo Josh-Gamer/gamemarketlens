@@ -26,6 +26,7 @@ from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 
 PROFILE = "gml-security-v127-source-checkpoints"
+LOOKUP_PROFILE = "gml-security-v128-application-lookup"
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
     "study_password_checks", default=None
 )
@@ -160,7 +161,7 @@ def host_if_adopted(
     client: Callable[[], OpenAIClient],
 ) -> Host | None:
     if (
-        profiles != {PROFILE}
+        profiles not in ({PROFILE}, {LOOKUP_PROFILE})
         or config is None
         or not trial.int
         or resources.synthetic

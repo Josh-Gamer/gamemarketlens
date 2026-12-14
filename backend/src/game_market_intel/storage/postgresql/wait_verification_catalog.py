@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v127-source-checkpoints":
+    if profile == "gml-security-v128-application-lookup":
+        from game_market_intel.storage.postgresql import lookup_catalog
+
+        lookup_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v127-source-checkpoints":
         from game_market_intel.storage.postgresql import source_checkpoint_catalog
 
         source_checkpoint_catalog.admit_catalog(connection)
