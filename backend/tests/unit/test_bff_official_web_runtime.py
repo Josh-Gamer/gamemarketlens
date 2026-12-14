@@ -308,4 +308,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v124-reading-recovery",
         "gml-security-v125-coverage-editions",
         "gml-security-v126-controlled-pairs",
+        "gml-security-v127-source-checkpoints",
     }
