@@ -42,6 +42,7 @@ from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 
 from .experiment_capabilities import Capability, Plan, Register, evaluate
+from .experiment_directory import rank
 
 STEAM: tuple[Stream, ...] = ("steam_store", "steam_reviews")
 # The frozen Steam-to-ITAD mapping skips the lookup. Detail and prices remain.
@@ -198,12 +199,7 @@ class Originals(Frozen):
                 raise ValueError("Unreviewed or duplicate comparison index.")
             ids.add(str(ref.steam))
             scores[ref.report_id] = len(wanted.intersection(ref.features))
-        ranked = sorted(scores, key=lambda k: (-scores[k], k))
-        if not scores[ranked[0]]:
-            raise ValueError("No comparable Steam evidence.")
-        return tuple(
-            (k, scores[k], i < 3 and scores[k] > 0) for i, k in enumerate(ranked)
-        )
+        return rank(scores)
 
     def select(self, plan: Plan, at: datetime) -> tuple[tuple[str, int, bool], ...]:
         require_utc(at)

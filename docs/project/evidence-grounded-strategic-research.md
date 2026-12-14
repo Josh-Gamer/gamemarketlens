@@ -8913,6 +8913,19 @@ require the specific token. Preserve the original observation. Append any
 independent evidence. A rotation, supplier test and live recovery each
 require separate applicable authority.
 
+When history is incomplete, evaluate the impact of losing every prior
+grant independently of the slot count. A single normal exact lookup may
+be assessed without an opening count if independently verified supplier
+guidance covers that case and all conditions are met. Exclude known
+saturation, reusable grants, unresolved security issues, shared business
+dependencies, in-flight requests and late arrivals. Require a continuous
+fleet fence and independent security and compatibility evidence. Limit the
+proposal to one new issue, validation, query and cleanup within ten minutes,
+with no retries or additional spend. Count up to one additional unknown.
+Reassess on any change. This alternative estimates consequences only.
+It cannot change a historical finding, issue a permit, establish capacity
+or replace separate risk acceptance and production authorization.
+
 Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
 for independent review only. Check the opening bound against every unresolved
 issue marker at the cut. A late unknown belongs to its original issue time.
@@ -8922,8 +8935,8 @@ matched release of a distinct pre-cut grant verified active under continuous
 exclusion. A release must agree with any recorded grant and revocation. Count
 its opening slot once even with both receipts. Include all consumers, retiring
 workers and late arrivals. Reject conflicting evidence or a full bound.
-An idle service alone proves no spare capacity. A numerical margin confers
-no dispatch authority. A [drain assessment](../../backend/src/game_market_intel/services/experiment_quiescence.py)
+An idle service alone proves no spare capacity. A numerical margin cannot
+authorize dispatch. The [drain assessment](../../backend/src/game_market_intel/services/experiment_quiescence.py)
 also requires each worker and deployment to acknowledge the same fence,
 including reservations, pending cleanup and late arrivals. The combined
 readback requires the same deployment set, journal, time interval and fence.
@@ -8967,9 +8980,16 @@ eligible Steam-only references. Reject IGDB-derived originals, expired
 rights, wrong bindings and missing evidence. Keeping earlier IGDB-based
 answers would still carry that dependency.
 
-Freeze once for both arms. Keep receipts, eligible evidence, controls,
-first delivery, revision history and assessment units bound to the same
-case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
+The [directory check](../../backend/src/game_market_intel/services/experiment_directory.py)
+separates discovery from reference use. Pin a reviewed method, purpose,
+target, cutoff and feature criteria before intake. Accept a project list,
+offline directory, approved index or permitted store nominations under
+the same checks. Review each identity, rights and dated facts separately.
+Rank positive overlaps by count and break ties by ID. Record exclusions.
+A list grants no retrieval, storage, dispatch or publication permission.
+
+Freeze once for both arms. Bind the receipts, eligible evidence, controls,
+first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
 with separate custody validation. The native route accepts only synthetic
 material and has no live registration, billing or rollout authority.
 A new real combination requires reviewed rights, capacity, admission,

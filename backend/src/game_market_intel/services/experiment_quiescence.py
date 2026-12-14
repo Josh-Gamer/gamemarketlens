@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Annotated, Literal, get_args
 
-from pydantic import Field
+from pydantic import Field, StrictBool
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -20,7 +20,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_authentication import Journal
-from .experiment_availability import Feature
+from .experiment_availability import Binding, Feature
 from .experiment_slot_evidence import Estimate, Interval, estimate
 
 type Count = Annotated[int, Field(strict=True, ge=0)] | None
@@ -283,4 +283,146 @@ def readback(
         other_unknown=impact.unknown_operations
         - unresolved["issuing"]
         - unresolved["revoking"],
+    )
+
+
+class Alternative(Frozen):
+    """Reviewed impact evidence for exactly one ordinary lookup, never a permit.
+
+    A trusted reader supplies current, independently verified attestation pins.
+    A holder's account alone may scope the question but cannot fill in the
+    issuer, conditions, safety or deployment compatibility receipts.
+    """
+
+    version: Literal["one-lookup-impact-v1"]
+    request: Binding
+    account: Hash
+    incident: Hash
+    drain: Hash
+    inventory: Hash
+    security_reviewer: Hash
+    compatibility_reviewer: Hash
+    issuer: Hash | None
+    applicability: Hash | None
+    security: Hash | None
+    compatibility: Hash | None
+    no_reusable_grant: StrictBool
+    known_full: StrictBool
+    outstanding_security_risk: StrictBool
+    withdrawn: StrictBool
+    expires: datetime
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+
+class Consequences(Frozen):
+    """Conservative assumptions for independent decision, no release authority."""
+
+    proposal: Hash
+    through: datetime
+    expires: datetime
+    old_operations_at_risk: int
+    unresolved: int
+    possible_invalidations: int
+    additional_unknown: int
+    maximum_http: int
+
+
+def alternative(
+    population: Population,
+    journal: Journal,
+    observation: Observation,
+    interval: Interval,
+    case: Alternative,
+    *,
+    expected: Hash,
+    current: Hash,
+    deployments: Hash,
+    exclusive: Hash,
+    head: Hash,
+    at: datetime,
+) -> Consequences:
+    """Assess an unknown opening balance without claiming spare capacity.
+
+    The independent register pins both the proposed scope and its current
+    evidence. Any change invalidates the assessment, including new traffic.
+    The ordinary dispatch and historical incident checks remain in force.
+    """
+    require_utc(case.expires)
+    result = readback(
+        population,
+        journal,
+        observation,
+        interval,
+        pinned=case.drain,
+        capacity_pin=case.inventory,
+        deployments=deployments,
+        exclusive=exclusive,
+        head=head,
+        at=at,
+        ceiling=25,
+    )
+    request = case.request
+    reviewers = {case.security_reviewer, case.compatibility_reviewer}
+    evidence = (case.issuer, case.applicability, case.security, case.compatibility)
+    unknown = tuple(e for e in journal.events if e.phase == "unknown")
+    route = request.environment, request.deployment, request.worker
+    null = "0" * 64
+    until = min(case.expires, interval.until, observation.until)
+    if (
+        Alternative.model_validate_json(case.model_dump_json()) != case
+        or case.key != current
+        or request.key != expected
+        or request.feature != "lookup"
+        or request.application != journal.application
+        or request.extra
+        or not any(
+            route == (m.environment, m.deployment, m.worker)
+            and request.feature in m.features
+            and any(
+                a.consumer == m.key and a.state == "fenced"
+                for a in observation.acknowledgements
+            )
+            for m in population.members
+        )
+        or request.operation in {e.operation for e in journal.events}
+        or len(unknown) != 1
+        or unknown[0].receipt != case.incident
+        or result.issue_unknown != 1
+        or result.impact.dependent_operations != 0
+        or result.capacity is None
+        or result.capacity.blockers != ("no-upper-bound",)
+        or any(
+            n != 0
+            for n in (
+                interval.later_issues,
+                interval.in_flight,
+                interval.reservations,
+                interval.dependents,
+            )
+        )
+        or len(reviewers) != 2
+        or reviewers.intersection((observation.executor, interval.executor))
+        or None in evidence
+        or len(set(evidence)) != len(evidence)
+        or null in (case.account, *reviewers, *evidence)
+        or null in request.model_dump().values()
+        or not case.no_reusable_grant
+        or case.known_full
+        or case.outstanding_security_risk
+        or case.withdrawn
+        or at >= until
+    ):
+        raise PermissionError("Insufficient evidence for a bounded impact review.")
+    return Consequences(
+        proposal=current,
+        through=result.through,
+        expires=until,
+        old_operations_at_risk=0,
+        unresolved=result.impact.unknown_operations,
+        possible_invalidations=25,
+        additional_unknown=1,
+        maximum_http=4,
     )

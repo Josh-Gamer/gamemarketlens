@@ -206,8 +206,18 @@ rejected push, tag target or Release conflict, login, MFA or permission
 blocker, scope expansion, narrowing or revocation. Stop on secret, fee or
 private-data risk, missing live or credential authority or an unknown mutation
 outcome. Preserve evidence, avoid replay and reconcile only by authorized
-means. Resume only after the conflict or risk is resolved and the gate passes.
-Never bypass a denial or expand scope to obtain a pass.
+means. Resume the affected action only after the conflict is resolved or
+its risk is controlled under the applicable gate. Never bypass a denial or
+expand scope to obtain a pass.
+
+Apply the [common boundaries](../../../AGENTS.md#common-boundaries) to recovery.
+Identify the blocked action and the dependency that makes it unsafe. State
+what evidence would change the decision and how to obtain it within scope.
+If a project check cannot be met, compare alternative controls against the
+same worst credible outcome. Document the review, authority, verification,
+expiry and conditions that reinstate the hold. Keep the original unknown.
+An equivalent check cannot waive a supplier limit, user restriction or
+required safety approval. Continue unrelated authorized work.
 
 The execution-affecting `.codex/environments/environment.toml` validation rule
 remains independent. The automatic envelope does not authorize an additional

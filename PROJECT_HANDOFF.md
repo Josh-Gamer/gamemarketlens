@@ -2,169 +2,109 @@
 
 ## Read this first
 
-This rolling snapshot points to the owners of operating facts and evidence.
-Start with [task rules](AGENTS.md) and the section below. Use the
-[docs index](docs/README.md) only for affected topics.
+Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.md) by topic.
 
 ## Current work
 
 ### Acceptance by workstream
 
-The current work concerns **research quality and adoption**. Preserve the
-ordinary workflow while testing whether an alternative helps readers. Treat
-product integration and a change of default as separate decisions.
+Goal 3 tests research quality. Preserve the default. Decide integration and
+default changes separately. Verify pushed main against the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
+Keep registration, dispatch and publication closed pending separate clearance.
 
-- **Operational baseline.** Check the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate)
-  and actual pushed main. A successful schema adoption does not authorize
-  experiment access. Keep registration, dispatch and publication closed unless
-  each is separately in scope and its prerequisites are met.
-- **Engineering evidence.** The [isolated experiments](docs/project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)
-  and [dynamic intake](docs/project/evidence-grounded-strategic-research.md#dynamic-sample-registration-and-closed-deployment)
-  cover synthetic inputs, durable execution, recovery and accounting within
-  their recorded limits. Preserve the corrected evidence for independent
-  language objections, execution-time replies, original review custody,
-  role separation and independent workflow arms. No live preference follows.
-- **Next comparison.** Use the [closed candidate](docs/project/evidence-grounded-strategic-research.md#closed-candidate-and-predeclared-comparison)
+- [isolated experiments](docs/project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation) and
+  [dynamic intake](docs/project/evidence-grounded-strategic-research.md#dynamic-sample-registration-and-closed-deployment) cover
+  synthetic execution, recovery and accounting. Keep the corrected evidence
+  for language objections, runtime replies, original reviews, roles and arms.
+- Apply the [closed candidate](docs/project/evidence-grounded-strategic-research.md#closed-candidate-and-predeclared-comparison)
   and [evaluation rules](docs/project/evidence-grounded-strategic-research.md#evaluation-rules-for-the-next-decision).
-  Keep past studies for regression. Preserve first deliveries, partial results,
-  unresolved exclusions and later repairs as distinct evidence. Never tune
-  against held-out material or regenerate a missing historical control.
-- **Historical controls.** The two archived controls cannot be paired
-  under the available custody. Fourteen observations matched. After one
-  timeout and an interrupted check, a separate receipt verified the earlier
-  partial English edition. Preserve both editions, the unresolved omission
-  and all historical charges. The checks retained digests without the
-  shared request and reply bodies or a reproducible strategic input.
-  Historical lookup allowances are exhausted. Do not repeat or regenerate.
-- **Live comparison.** Both new samples passed metadata checks. The
-  first has a base collection and two settled upstream answers. Neither
-  has complete common inputs, paired first deliveries or [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
-  The second has not started. Keep both arms, all languages and the
-  [frozen controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs).
-- **Withdrawn plans.** The first 503 preceded a lease. The next followed
-  four successful contacts without a recoverable identity, cause unknown.
+  Preserve first deliveries, omissions, partial results and later repairs.
+  No tuning on held-out material or rebuilding controls.
+- The historical pair lacks reproducible input bodies. Fourteen observations
+  matched. After a timeout and an interruption the earlier partial English
+  edition was verified. Keep both versions, digests and charges. No GETs remain.
+- Both replacement samples passed metadata checks. Neither has common inputs,
+  paired first deliveries or [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
+  The second is untouched. Preserve the [frozen controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs).
+  Freeze exposures, scoring and stops. Separate checks, ballots and adjudication.
+  Verify Web, Evidence and downloaded PDF per language. Report failures and costs.
+- Keep all five windows closed. The first 503 preceded a lease. The next
+  followed four contacts without recoverable identity. Cause unknown.
   After [SC127 adoption](docs/project/runtime-baseline.md#sc127-production-adoption)
-  four more contacts produced a durable identity with unknown release
-  status. Separate [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility)
-  supported the fourth plan. Four projections survived a 302 on the
-  legacy review protocol. The redirect target is unknown. Preserve all
-  21 contacts, six eligibility checks and zero model charges there.
-- **Fifth plan closed.** The new protocol returned all four review
-  strata. Five projections and 16 successful contacts preceded an
-  unobserved comparison token permit. Account for it and its full cycle
-  separately. No competing profile was obtained. The two paid answers
-  and original three books were independently checked. Withdrawal,
-  queue cancellation, configuration removal and closed deployment were
-  verified. These do not settle the missing grant or prove its cause.
-- **Goal 3 recovery (§6.1.5–10).** Keep all five windows closed. Prior
-  retry and renewal counts were superseded. No eligibility lookups remain.
-  See the restricted PAIR-02 fifth-window, egress and lineage receipts.
-  Preserve the unknown application grant, all usage and both paid answers.
-  No probing, reissue, new trial or paid replay. Separate
-  [incident findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
+  four more yielded an identity with unknown release. [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility)
+  supported plan four. Four projections survived a 302 with unknown target.
+  Keep 21 contacts, six eligibility checks (exhausted) and zero model charges.
+- Plan five collected four review strata and five projections. After 16
+  successful contacts, the comparison grant went unobserved. No profile.
+  Two paid answers, three books, withdrawal, queue cancellation, configuration
+  removal and closed deployment were checked. Retain the entire grant cycle.
+- **Recovery (§6.1.5–10).** Preserve the restricted PAIR-02 lineage and egress
+  receipts. Distinguish [incident findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
   from [independent risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
-  The competition step still needs the shared application. The acquisition
-  window and ticket expired. New collection changes the paid inputs.
-- **Goal 3 supplier recovery (§6.1.12).** Keep item 17 unknown and charged
-  against capacity. No current ordinary business result was established.
-  Use the [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability)
-  and restricted IGDB decision record. Do not repeat the historical sweep.
-  A verified upper bound or a fenced release can replace a per-token list.
-  No eligible managed token was identified. See the restricted R2-Q
-  independent review and supplement for the holder's account of supplier
-  guidance. Bounded impact remains a design option. No risk acceptance,
-  production clearance or live custody permission. The isolated sender
-  fence and discovery cleanup tests cover interrupted observations,
-  cancellation and unconfirmed revocation. Fleet-wide enforcement,
-  independent clearance and administrator access remain open.
-- **Goal 3 source isolation (§6.1.11).** Preserve ordinary limited reports.
-  [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs)
-  require full evidence, basic reference screening and one common freeze.
-  The isolated Steam route excludes historical IGDB inputs too. Keeping the
-  two old answers would retain their IGDB dependency. The restricted A2
-  reference sheet records permission for a new purpose only. Bind each
-  original, retention and expiry before use. No checked comparison item
-  remains in term. Separate candidate discovery from permissions,
-  historical pricing and input equivalence. The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  deducts the two settled charges once and rejects a stale ledger head.
-  This is a planning check only. The original protocol remains closed.
-- **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
-  with independently reviewed plans. Keep mappings, access details and
-  receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
-  before using [account controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page)
+  Retry counts were superseded. No probing, reissue or paid replay. The old
+  shared-app plan expired. Recollection changes the paid inputs.
+- **Supplier (§6.1.12).** Keep item 17 unknown with its full occupancy.
+  Apply [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability).
+  See restricted IGDB and R2-Q reviews and supplement. No eligible managed
+  token or current business proof. Do not repeat historical sweeps. Consider
+  a verified bound, fenced release or independently reviewed bounded impact.
+  The conditional decision awaits production exclusion and both final reviews
+  on the execution build. Archive ID and store agree. Windows pricing does
+  not prove Windows main game. Isolated sender and cleanup checks cover
+  cancellation and unknown revocation. No dispatch or live custody clearance.
+- **Isolation (§6.1.11).** Preserve ordinary limited reports.
+  [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
+  evidence and a common freeze. Isolated Steam excludes even historical IGDB.
+  A2 retains that dependency. Restricted reference permission needs original
+  pins and deadlines. All checked comparisons expired. Directory screening
+  is isolated. Verify real rights, price cutoffs and input equivalence.
+  The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
+  counts both settlements once and rejects stale heads. No production restart.
+- Use [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
+  with reviewed plans. Keep receipts, mappings and access details outside Git.
+  Check [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
+  before [account controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page)
   or [restricted reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
-- **Decision evidence.** Freeze versions, operations, independent scoring
-  units, exposure and stopping rules before use. Separate blind ballots from
-  program checks and adjudication. Verify Web, Evidence and downloaded PDF
-  per language. Report fixed-input results separately from ordinary product
-  acceptance, including omissions, failed deliveries and recovery costs.
 
 ### Goal 4 — Strategic Research Product Completion
 
-The project owner scheduled deeper competitor research for Goal 4 on
-2026-12-14. The current comparison retains its three-profile limit per
-game, shared inputs, both arms, three languages and independent review.
-
-Once source permissions allow, automate discovery across multiple sources.
-Verify identity, platform and edition across sources, deduplicate candidates
-and record evidence conflicts and their resolution before tiered selection.
-Test discovery of 15–30 candidates per game and retain about 6–12 distinct
-comparisons based on relevance,
-evidence quality and diversity. Explore 3–5 direct competitors, 2–3
-adjacent games or substitutes, 2–3 business model and pricing references,
-and 1–2 contrasting cases. These are design targets. Allow overlapping
-roles, deduplicate and report gaps when evidence is scarce. Record reasons
-for selection and exclusion. Use permitted price histories, player
-feedback and commercial evidence to test commercial comparability. Distinguish
-similar experiences from demonstrated market competition. Preserve explicit
-uncertainty when a competing explanation cannot be ruled out.
+Owner decision of 2026-12-14. Goal 3 retains three references at most per
+game, both arms, common inputs, three languages and independent review.
+In Goal 4, with permission, discover across sources, reconcile identity,
+edition and platform, deduplicate and document conflicts and selection.
+Test 15–30 candidates and 6–12 comparisons per game for relevance, evidence
+and diversity. Explore 3–5 direct rivals, 2–3 substitutes or adjacent games,
+2–3 pricing or business references and 1–2 counterexamples. Allow overlap.
+Report gaps, exclusions and uncertainty. Use permitted price histories,
+player feedback and commercial evidence to distinguish similar experiences
+from proven market competition.
 
 ## Current state and next steps
 
-For a resumed task, read the latest user scope and available native objective.
-Recover the assigned tree and its unfinished changes. Check live main against
-the material SHA and locate its actual CI and applicable deployment evidence.
-Compare version, inputs, authority, environment, coverage and time before
-reusing a receipt. Preserve exclusions, failed attempts and uncertainty.
-Resolve any pending operation independently before continuing. Never replay
-an unknown write or carry historical approval into a new task.
+Check latest user scope, native objective, assigned tree, unfinished changes,
+material SHA, actual CI and deployment. Check inputs, authority, version,
+environment, coverage and time before reuse. Never replay an unknown write.
+Preserve failures and resolve pending outcomes independently.
 
-Consult only the affected owner.
-
-- [Runtime](docs/project/runtime-baseline.md) records adopted schema, access,
-  sessions and dated hosting facts. The [Render runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current)
-  covers configuration, deployment checks and restoration.
-- [Custody](docs/project/custody.md) owns deadlines, incidents and recovery
-  applicability. [Operations](docs/operations/README.md) and
-  [cost recovery](docs/project/model-cost-recovery.md) cover reconciliation.
-- [Source support](docs/product/source-support.md) owns supplier limits.
-  [Responsibilities](docs/project/responsibilities.md) preserves ongoing
-  account, product, strategic, queue, release and public-readiness duties.
-  Use the [feature map](docs/architecture/overview.md) for code navigation.
+- [Runtime](docs/project/runtime-baseline.md) and [Render runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current) own
+  platform facts and deployment. See [Custody](docs/project/custody.md) for retention and recovery,
+  [Operations](docs/operations/README.md) and [cost recovery](docs/project/model-cost-recovery.md) for reconciliation.
+- [Source support](docs/product/source-support.md), [Responsibilities](docs/project/responsibilities.md)
+  and the [feature map](docs/architecture/overview.md) cover suppliers, continuing duties and code.
 - The [preceding workstream record](https://github.com/Josh-Gamer/gamemarketlens/blob/b7997b218d6c4d58ecd9f4dd87f3c1b9e82add1d/PROJECT_HANDOFF.md#L7-L1059)
-  retains the account and reader matrix, original limitations, failure and
-  recovery history, protected drafts and superseded priorities. Its dated
-  instructions do not determine which branch to resume. For unavailable
-  sources use the [repository fallback](docs/contracts/contributing/repository-sources.md).
+  preserves matrices, failures and protected drafts. Ignore stale instructions.
+  Use [repository fallback](docs/contracts/contributing/repository-sources.md) for unavailable sources.
 
 ## Open constraints and historical evidence
 
-Read only the history relevant to the affected migration, permissions, fees,
-recovery, sources or audit. Necessary constraints still bind. Do not interpret
-a historical status as current adoption or a dated approval as fresh authority.
-
-Custody expiry is neither deletion nor extension permission. Unknown deadlines,
-platform terminal states, missing original responses, failed/unrun acceptance
-and earlier credential-incident uncertainties remain at their topic owners.
-This entry's earlier detailed custody and joint checkpoint statements are
-preserved in the [exact preceding handoff](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md).
-No retained object was inspected, deleted or newly accepted by this edit.
-
-G17AH remains the sole34-row/DA authority. G17AG amended-byte final regression
-remains **OMITTED BY USER — NOT PASSED**; generic proof scheduled=0, no sixth
-generic native proof. Full public/joint/human/recovery/Release acceptance is not
-closed; consult the [responsibility register](docs/project/responsibilities.md)
-for the affected duty. Verify task status in its original execution context.
+Prior approvals do not carry over. Unknown deadlines, platform states,
+missing originals and credential incidents remain with their owners.
+Expiry permits neither deletion nor extension.
+See the [exact preceding handoff](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md).
+G17AH owns all 34 rows and DA. G17AG amended-byte final regression remains
+**OMITTED BY USER — NOT PASSED**. Generic proof scheduled=0. No sixth proof.
+Public, joint, human, recovery and Release gates remain open. See the
+[responsibility register](docs/project/responsibilities.md) and original execution records.
 
 ## Historical navigation and compatibility
 

@@ -180,8 +180,121 @@ def test_joint_readback_keeps_gaps_and_refuses_mixed_evidence() -> None:
             summary(book, row, current.model_copy(update=delta))
 
 
+def proposal() -> tuple[cuts.Observation, Interval, cuts.Alternative]:
+    book = incident()
+    row = observe(fleet(), book)
+    a, b = row.acknowledgements
+    row = row.model_copy(
+        update={"acknowledgements": (a.model_copy(update={"state": "fenced"}), b)}
+    )
+    window = interval(row).model_copy(update={"upper_at_cut": None})
+    node = fleet().members[0]
+    request = mandate(2, register()).binding.model_copy(
+        update={
+            "feature": "lookup",
+            "deployment": node.deployment,
+            "environment": node.environment,
+            "worker": node.worker,
+        }
+    )
+    trial = cuts.Alternative(
+        version="one-lookup-impact-v1",
+        request=request,
+        account=digest("one entitled account"),
+        incident=book.events[-1].receipt,
+        drain=row.key,
+        inventory=window.key,
+        security_reviewer=digest("security"),
+        compatibility_reviewer=digest("compatibility"),
+        issuer=digest("independent channel review"),
+        applicability=digest("scope including any restrictions"),
+        security=digest("credential and recovery safeguards"),
+        compatibility=digest("exact route verified"),
+        no_reusable_grant=True,
+        known_full=False,
+        outstanding_security_risk=False,
+        withdrawn=False,
+        expires=END,
+    )
+    return row, window, trial
+
+
+def consequence(
+    row: cuts.Observation,
+    window: Interval,
+    trial: cuts.Alternative,
+    *,
+    pin: str | None = None,
+) -> cuts.Consequences:
+    return cuts.alternative(
+        fleet(),
+        incident(),
+        row,
+        window,
+        trial,
+        expected=proposal()[2].request.key,
+        current=pin or trial.key,
+        deployments=fleet().key,
+        exclusive=digest("one interval"),
+        head=incident().key,
+        at=AFTER,
+    )
+
+
+def test_equivalent_evidence_estimates_impact_without_clearing_the_hold() -> None:
+    row, window, trial = proposal()
+    before = incident()
+    result = consequence(row, window, trial)
+    assert result.old_operations_at_risk == 0 and result.unresolved == 1
+    assert result.possible_invalidations == 25
+    assert result.additional_unknown == 1 and result.maximum_http == 4
+    assert result.proposal == trial.key and result.expires == END
+    current = summary(before, row, window)
+    assert current.capacity and current.capacity.minimum_free is None
+    policy = register()
+    with pytest.raises(PermissionError):
+        simulate(before, mandate(2, policy), policy, "reserved", at=AFTER)
+    assert before == incident()
+
+
+def test_no_self_review_rebinding_or_new_evidence_without_reassessment() -> None:
+    row, window, trial = proposal()
+    for delta in (
+        {"issuer": None},
+        {"applicability": None},
+        {"security": None},
+        {"compatibility": None},
+        {"security_reviewer": row.executor},
+        {"compatibility_reviewer": trial.security_reviewer},
+        {"applicability": trial.issuer},
+        {"incident": digest("other event")},
+        {"known_full": True},
+        {"no_reusable_grant": False},
+        {"withdrawn": True},
+        {"outstanding_security_risk": True},
+        {"expires": AFTER},
+        {"request": trial.request.model_copy(update={"subject": digest("other")})},
+    ):
+        with pytest.raises(PermissionError):
+            consequence(row, window, trial.model_copy(update=delta))
+    with pytest.raises(PermissionError):
+        consequence(row, window, trial, pin=digest("revoked"))
+    with pytest.raises(ValueError):
+        consequence(row.model_copy(update={"anomaly": True}), window, trial)
+
+
+@pytest.mark.parametrize(
+    "key", ("later_issues", "in_flight", "reservations", "dependents", "upper_at_cut")
+)
+def test_unknown_history_exception_cannot_hide_current_occupations(key: str) -> None:
+    row, window, trial = proposal()
+    changed = window.model_copy(update={key: 25 if key == "upper_at_cut" else 1})
+    with pytest.raises(PermissionError):
+        consequence(row, changed, trial.model_copy(update={"inventory": changed.key}))
+
+
 def test_verified_fence_does_not_settle_the_incident_or_permit_issue() -> None:
-    """A clear fleet and an unresolved incident can coexist."""
+    """Even a clear fleet does not resolve an incident."""
     journal = incident()
     row = observe(fleet(), journal)
     result = evaluate(row)
