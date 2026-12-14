@@ -234,6 +234,7 @@ async def compare(
     raw = original.model_dump_json().encode()
     identifier = original.report.report_id
     grants = rights.grants(root)
+    maximum = batch.rules.maximum_comparisons
     live = {u.stream: u.version for u in data.descriptor.scope.use_versions}
     if (
         len(grants) != len(live)
@@ -310,7 +311,7 @@ async def compare(
     end = monotonic() + ACQUISITION_SECONDS
 
     async def profile(number: int) -> RetainedCompetitiveProfile:
-        if number in authorized or len(authorized) >= 6:
+        if number in authorized or len(authorized) >= 1 + maximum:
             raise JointStop("identity_conflict")
         first = 17 + 4 * len(authorized)
         use = rights.profile(root, number)
@@ -322,12 +323,14 @@ async def compare(
         discovery = await profile(root.selected.igdb)
         candidates = discovery.content.candidates
         profiles = []
-        for candidate in candidates[:5]:
+        for candidate in candidates[:maximum]:
             profiles.append(await profile(candidate.igdb_id))
-        decisions = comparison_decisions(discovery, tuple(profiles))
+        decisions = comparison_decisions(discovery, tuple(profiles), maximum)
         snapshot = await _history(run, request, history, check, end)
         check()
         limits = ["Profile similarity cannot prove competition or relative pricing."]
+        if maximum < 5:
+            limits.append(f"The approved comparison profile limit is {maximum}.")
         if sum(d.role is not None for d in decisions) < 5:
             limits.append("Fewer than five qualified comparisons were established.")
         trace = await run.executor.run(lambda: run.worker.trace(strategy=True))

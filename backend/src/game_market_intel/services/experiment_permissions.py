@@ -174,7 +174,7 @@ class Terms:
             or policy.expires_at is not None
             and policy.expires_at < expires
             or policy.source_charge != "explicitly-included-no-incremental-charge"
-            or policy.maximum_comparisons < 5
+            or policy.maximum_comparisons < order.rules.maximum_comparisons
             or policy.history_days < 365
             or policy.baseline_lookback_days < 30
             or tuple(a.provider for a in self.allowances) != PROVIDERS

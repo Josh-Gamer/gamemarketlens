@@ -193,10 +193,12 @@ class Consent:
 
 
 def ready(
-    monkeypatch: pytest.MonkeyPatch, fault: str = ""
+    monkeypatch: pytest.MonkeyPatch, fault: str = "", *, maximum: int = 5
 ) -> tuple[Acquisition, Custodian, Sources, list[int]]:
     consent = Consent(fault)
-    run, lookup, provider, issued = setup(monkeypatch, authorize=consent)
+    run, lookup, provider, issued = setup(
+        monkeypatch, authorize=consent, maximum=maximum
+    )
     reg = run.worker.bridge.registration
     target = reg.targets[0]
     if fault == "target":
@@ -245,6 +247,22 @@ def test_source_rights_must_intersect(
         ValueError, match="Unrelated license|Insufficient|Missing|Invalid comparison"
     ):
         ready(monkeypatch, fault)
+
+
+def test_profile_limit_is_part_of_the_mandate(monkeypatch: pytest.MonkeyPatch) -> None:
+    run, _, _, issued = ready(monkeypatch, "profile", maximum=4)
+    order = run.worker.bridge.registration.order.validate_caps()
+    assert not issued and order.rules.maximum_comparisons == 4
+    legacy = order.rules.model_dump(mode="json")
+    assert legacy.pop("maximum_comparisons") == 4
+    native = order.rules.model_dump(exclude={"maximum_comparisons"})
+    rules = type(order.rules).model_validate(native)
+    assert rules.maximum_comparisons == 5 and rules.key == digest(legacy)
+    assert rules.model_dump(mode="json") == legacy
+    assert order.model_copy(update={"rules": rules}).key != order.key
+    for bad in (True, 0, -1, 6, 5.0, "3"):
+        with pytest.raises(ValueError):
+            type(rules).model_validate({**native, "maximum_comparisons": bad})
 
 
 def test_complete_binding_and_recovery(monkeypatch: pytest.MonkeyPatch) -> None:

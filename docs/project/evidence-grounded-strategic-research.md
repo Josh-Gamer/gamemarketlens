@@ -8401,9 +8401,13 @@ They do not establish full comparison, live access or migration readiness.
 ### Supervised comparison and review
 
 The [comparison collector](../../backend/src/game_market_intel/services/experiment_comparison.py)
-uses the observed discovery order, the existing screening decisions and up
-to five eligible profiles. It requests price history for the target only.
-Restoration checks the selection, exclusions and cutoff. The
+uses the observed discovery order and the existing screening decisions.
+Bind a limit of one to five comparison profiles in the study rules before
+approval. Older mandates specify five by default. Reject a plan above the
+active policy limit, even if discovery might return fewer candidates.
+Collect exactly the available prefix up to the approved limit. Record all
+remaining exclusions and request price history for the target only.
+Restoration checks the same limit, selection, exclusions and cutoff. The
 [scoring inventory](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_inventory.py)
 binds the prior evidence, dependencies and questions to the approved study,
 sample and journal position before the arms diverge. Repeated projections

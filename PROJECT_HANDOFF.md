@@ -52,7 +52,10 @@ product integration and a change of default as separate decisions.
   [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
   [Production adoption](docs/project/runtime-baseline.md#sc126-production-adoption) restored ordinary service with the study closed.
   [Changing samples](docs/project/evidence-grounded-strategic-research.md#changing-samples-under-a-frozen-protocol) and late charges passed in isolation.
-  Recheck hosting, custody, limits and account eligibility before enabling the
+  A read-only preflight rejected five comparison profiles under the active
+  policy. No intake or dispatch followed. Bind the permitted profile count
+  in a fresh plan and verify the deployed collector and recovery path.
+  Recheck credit expiry, custody and account eligibility before enabling the
   [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) or restricted [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from

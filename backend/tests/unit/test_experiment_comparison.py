@@ -167,9 +167,9 @@ def upstream(root: Root) -> tuple[core.Answer, core.Answer, JointReportExport]:
 
 
 def prepared(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, maximum: int = 5
 ) -> tuple[Acquisition, Need, Root, Comparisons, list[int]]:
-    run, lookup, provider, issued = setup(monkeypatch)
+    run, lookup, provider, issued = setup(monkeypatch, maximum=maximum)
     root = asyncio.run(run.root(lookup, ()))
     run.head = digest("after joint synthesis")
     run.worker = replace(
@@ -181,16 +181,17 @@ def prepared(
 
 
 @pytest.mark.parametrize("count", [0, 1, 7])
+@pytest.mark.parametrize("maximum", [1, 3, 5])
 def test_discovery_receipts_and_history(
-    monkeypatch: pytest.MonkeyPatch, count: int
+    monkeypatch: pytest.MonkeyPatch, count: int, maximum: int
 ) -> None:
-    run, need, root, mock, issued = prepared(monkeypatch)
+    run, need, root, mock, issued = prepared(monkeypatch, maximum)
     mock.cap = count
     saved = asyncio.run(compare(run, need, root, (), mock))
     restored = Strategic.model_validate_json(saved.model_dump_json())
     assert restored == saved
     bundle = restored.data.captured
-    n = min(5, count)
+    n = min(maximum, count)
     assert mock.ids == [1950, *range(2101, 2101 + n)]
     assert len(bundle.decisions) == count and len(bundle.profiles) == n
     if count:
@@ -251,14 +252,20 @@ def test_failed_history_stays_occupied(monkeypatch: pytest.MonkeyPatch) -> None:
     assert issued.count(41) == mock.history_count == 1
 
 
-@pytest.mark.parametrize("change", ["order", "cutoff", "exclusion"])
+@pytest.mark.parametrize("change", ["order", "cutoff", "exclusion", "short", "extra"])
+@pytest.mark.parametrize("maximum", [3, 5])
 def test_recheck_comparison_after_restart(
-    monkeypatch: pytest.MonkeyPatch, change: str
+    monkeypatch: pytest.MonkeyPatch, change: str, maximum: int
 ) -> None:
-    run, need, root, mock, _ = prepared(monkeypatch)
+    run, need, root, mock, _ = prepared(monkeypatch, maximum)
+    mock.cap = 7
     saved = asyncio.run(compare(run, need, root, (), mock))
     bundle = saved.data.captured
-    if change == "order":
+    if change == "short":
+        bundle = bundle.model_copy(update={"profiles": bundle.profiles[:-1]})
+    elif change == "extra":
+        bundle = bundle.model_copy(update={"profiles": bundle.profiles * 2})
+    elif change == "order":
         bundle = bundle.model_copy(
             update={"profiles": tuple(reversed(bundle.profiles))}
         )

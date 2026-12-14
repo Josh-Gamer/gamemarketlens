@@ -148,15 +148,20 @@ def setup(
     monkeypatch: pytest.MonkeyPatch,
     *,
     unknown: bool = False,
+    maximum: int = 5,
     authorize: Callable[[Target, Order], str] | None = None,
 ) -> tuple[Acquisition, Lookup, Sources, list[int]]:
     provider = Sources()
     target, lookup, identity_trace, _, _ = declared()
     order = order_for(target, identity_trace)
+    if maximum != 5:
+        rules = order.rules.model_copy(update={"maximum_comparisons": maximum})
+        order = order.model_copy(update={"rules": rules}).validate_caps()
     if authorize is not None:
         rights = authorize(target, order)
         sample = order.selections[0].model_copy(update={"evidence_rights": rights})
         order = order.model_copy(update={"selections": (sample, *order.selections[1:])})
+    if authorize is not None or maximum != 5:
         lookup = Lookup.start(
             order, target, (), expected=order.key, owner=order.owner, at=lookup.opens
         )

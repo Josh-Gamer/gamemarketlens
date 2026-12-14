@@ -64,6 +64,14 @@ class Rules(Frozen):
     quote: Hash
     max_seconds: int = Field(gt=0, le=10800)
     max_per_sample: int
+    # Preserve the canonical bytes of existing five-profile mandates.
+    maximum_comparisons: int = Field(
+        default=5,
+        strict=True,
+        ge=1,
+        le=5,
+        exclude_if=lambda value: type(value) is int and value == 5,
+    )
 
     @model_validator(mode="after")
     def pins(self) -> Self:

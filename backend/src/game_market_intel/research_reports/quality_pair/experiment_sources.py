@@ -265,19 +265,23 @@ def check_root(
 def comparison_decisions(
     discovery: RetainedCompetitiveProfile,
     profiles: tuple[RetainedCompetitiveProfile, ...],
+    maximum: int,
 ) -> tuple[CandidateDecision, ...]:
+    if type(maximum) is not int or not 1 <= maximum <= 5:
+        raise ValueError("Invalid comparison profile limit.")
     candidates = discovery.content.candidates
     if tuple(p.content.profile.source_game_id for p in profiles) != tuple(
-        row.igdb_id for row in candidates[:5]
+        row.igdb_id for row in candidates[:maximum]
     ):
         raise ValueError("Different profile order or incomplete discovery.")
+    cutoff = (
+        "Outside the first five profiles in provider order."
+        if maximum == 5
+        else f"Outside the approved first {maximum} profiles in provider order."
+    )
     return tuple(automatic_candidate_decision(discovery, p) for p in profiles) + tuple(
-        CandidateDecision(
-            igdb_id=item.igdb_id,
-            role=None,
-            reason="Outside the first five profiles in provider order.",
-        )
-        for item in candidates[5:]
+        CandidateDecision(igdb_id=item.igdb_id, role=None, reason=cutoff)
+        for item in candidates[maximum:]
     )
 
 
@@ -316,7 +320,10 @@ def check_strategy(
         or custody.key != expected_strategy
         or not data.generated <= bundle.collected_at <= custody.at <= at
         or not bundle.discovery
-        or bundle.decisions != comparison_decisions(bundle.discovery, bundle.profiles)
+        or bundle.decisions
+        != comparison_decisions(
+            bundle.discovery, bundle.profiles, batch.rules.maximum_comparisons
+        )
         or scope.as_of != data.generated
         or len(bundle.histories) != 1
         or scope.recent_days != 30
