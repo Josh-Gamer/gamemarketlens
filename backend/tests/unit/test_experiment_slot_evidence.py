@@ -117,7 +117,120 @@ def test_omitted_or_competing_interest_cannot_clear_a_fence(field: str) -> None:
         measure(updated, pin=row.key)
 
 
+@pytest.mark.parametrize("separate_release", (False, True))
+def test_later_issues_cannot_mask_omitted_pre_cut_risk(
+    separate_release: bool,
+) -> None:
+    row = proof()
+    # One historical unknown, an optional distinct live grant, and 24
+    # subsequent issues. Neither the later issues nor the distinct release
+    # may pay for the omitted historical risk.
+    incomplete = row.model_copy(
+        update={
+            "upper_at_cut": int(separate_release),
+            "later_issues": 24,
+            "release": row.release if separate_release else None,
+        }
+    )
+    with pytest.raises(ValueError):
+        measure(incomplete)
+    complete = incomplete.model_copy(update={"upper_at_cut": 1 + int(separate_release)})
+    assert measure(complete).blockers == ("no-spare-slot",)
+    one_less = complete.model_copy(update={"later_issues": 23})
+    assert measure(one_less).minimum_free == 1
+
+
+def test_original_issue_time_owns_a_late_unknown_at_the_cut() -> None:
+    row = proof()
+    prior = incident()
+    sent = prior.events[1].model_copy(update={"at": row.since})
+    tail = prior.events[-1].model_copy(update={"at": row.through})
+    book = Journal(application=prior.application, events=(prior.events[0], sent, tail))
+    missing = row.model_copy(
+        update={
+            "journal": book.key,
+            "upper_at_cut": 0,
+            "later_issues": 24,
+            "release": None,
+        }
+    )
+    with pytest.raises(ValueError):
+        measure(missing, journal=book)
+    later = sent.model_copy(update={"at": row.since + timedelta(seconds=1)})
+    following = Journal(
+        application=prior.application, events=(prior.events[0], later, tail)
+    )
+    fresh = missing.model_copy(update={"journal": following.key})
+    assert measure(fresh, journal=following).minimum_free == 1
+
+
+def test_one_matched_operation_is_counted_and_released_once() -> None:
+    row = proof()
+    assert row.release
+    review = register()
+    ticket = mandate(3, review)
+    progress = simulate(
+        empty(), ticket, review, "reserved", "issuing", "granted", "cleanup"
+    )
+    sent = simulate(progress, ticket, review, "revoking", at=row.release.cleared)
+    book = simulate(sent, ticket, review, "closed", at=row.through)
+    release = row.release.model_copy(update={"operation": ticket.binding.operation})
+    matched = row.model_copy(
+        update={"journal": book.key, "release": release, "upper_at_cut": 1}
+    )
+    result = measure(matched, journal=book)
+    assert result.maximum_occupied == 0 and result.minimum_free == 25
+    pending = matched.model_copy(update={"journal": progress.key})
+    with pytest.raises(ValueError):
+        measure(pending, journal=progress)
+    too_early = release.model_copy(update={"issued": NOW - timedelta(seconds=1)})
+    with pytest.raises(ValueError):
+        measure(matched.model_copy(update={"release": too_early}), journal=book)
+    late = simulate(progress, ticket, review, "revoking", "closed", at=row.through)
+    with pytest.raises(ValueError):
+        measure(matched.model_copy(update={"journal": late.key}), journal=late)
+    wrong = release.model_copy(update={"confirmed": progress.events[1].receipt})
+    with pytest.raises(ValueError):
+        measure(matched.model_copy(update={"release": wrong}), journal=book)
+    early = simulate(progress, ticket, review, "revoking", "closed")
+    with pytest.raises(ValueError):
+        measure(matched.model_copy(update={"journal": early.key}), journal=early)
+
+
+def test_supplied_ceiling_and_foreign_receipt_cannot_create_capacity() -> None:
+    row = proof()
+    assert row.release
+    borrowed = row.release.model_copy(
+        update={"confirmed": incident().events[-1].receipt}
+    )
+    with pytest.raises(ValueError):
+        measure(row.model_copy(update={"release": borrowed}))
+    with pytest.raises(ValueError):
+        slots.estimate(
+            row,
+            incident(),
+            current=row.key,
+            deployments=row.deployment_set,
+            exclusive=row.fence,
+            at=row.through,
+            ceiling=26,
+        )
+
+
+def test_a_cancelled_reservation_cannot_be_a_released_grant() -> None:
+    """Confirm that the candidate had an actual grant."""
+    row = proof()
+    review = register()
+    book = simulate(empty(), mandate(2, review), review, "reserved", "cancelled")
+    assert row.release
+    invalid = row.release.model_copy(update={"operation": book.events[0].operation})
+    conflict = row.model_copy(update={"journal": book.key, "release": invalid})
+    with pytest.raises(ValueError):
+        measure(conflict, journal=book)
+
+
 def test_early_wrong_or_implicit_release_is_not_usable() -> None:
+    """Old receipts and receipts borrowed from the incident cannot free a slot."""
     row = proof()
     release = row.release
     assert release

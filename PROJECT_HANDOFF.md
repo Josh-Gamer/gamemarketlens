@@ -75,8 +75,10 @@ product integration and a change of default as separate decisions.
   No retained comparison item in the checked directory was in term. Keep
   both paid originals. Check separate rights before any new comparison.
   The isolated PostgreSQL turn test admitted one of two competing processes.
-  Live enforcement across all callers, independent clearance and administrator
-  visibility remain open. A drained fleet alone cannot establish headroom.
+  The read-only summary now separates an opening balance from later requests
+  and checks the same fleet and journal across drain and capacity evidence.
+  A drained fleet alone cannot establish headroom. Live enforcement across
+  all callers, independent clearance and administrator access remain open.
 - **Goal 3 source isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs)
   require full evidence, basic reference screening and one common freeze.

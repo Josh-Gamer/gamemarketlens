@@ -8902,18 +8902,24 @@ independent evidence. A rotation, supplier test and live recovery each
 require separate applicable authority.
 
 Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
-for independent review only. A verified upper bound at a cut must include
-historical unknowns. Alternatively, start at the supplier ceiling and deduct
-one independently matched release of a distinct pre-cut grant verified active
-under continuous exclusion. Account for subsequent issues, late arrivals,
-reservations and all consumers including retiring workers. Reject stale
-evidence, gaps, conflicting counts, unretired dependencies or a full bound.
+for independent review only. Check the opening bound against every unresolved
+issue marker at the cut. A late unknown belongs to its original issue time.
+Subsequent issues and reservations cannot cover a missing opening balance.
+Alternatively, start at the supplier ceiling and deduct one independently
+matched release of a distinct pre-cut grant verified active under continuous
+exclusion. A release must agree with any recorded grant and revocation. Count
+its opening slot once even with both receipts. Include all consumers, retiring
+workers and late arrivals. Reject conflicting evidence or a full bound.
 An idle service alone proves no spare capacity. A numerical margin confers
 no dispatch authority. A [drain assessment](../../backend/src/game_market_intel/services/experiment_quiescence.py)
 also requires each worker and deployment to acknowledge the same fence,
-including reservations, pending cleanup and late arrivals. Even a proven
-absence of old business dependencies leaves the historical risk and slot
-requirement intact. Hold new shared work pending independent clearance.
+including reservations, pending cleanup and late arrivals. The combined
+readback requires the same deployment set, journal, time interval and fence.
+It counts the application journal once across workers and reports permission
+markers separately from observed results. It withholds capacity on a failed
+drain. The summary neither grants access nor confirms live availability.
+Keep historical risk and capacity checks after a drain. Hold new shared work
+pending independent clearance.
 
 The [isolated custody adapter](../../backend/src/game_market_intel/services/experiment_token_custody.py)
 uses a separate short-lived key, authenticated encryption and a single

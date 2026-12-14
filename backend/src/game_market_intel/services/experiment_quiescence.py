@@ -7,7 +7,9 @@ Even complete quiescence leaves prior issuance and free capacity unresolved.
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timedelta
+from itertools import pairwise
 from typing import Annotated, Literal, get_args
 
 from pydantic import Field
@@ -19,6 +21,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_authentication import Journal
 from .experiment_availability import Feature
+from .experiment_slot_evidence import Estimate, Interval, estimate
 
 type Count = Annotated[int, Field(strict=True, ge=0)] | None
 
@@ -184,12 +187,100 @@ def review(
         v not in ("closed", "rejected", "cancelled", "unknown") for v in last.values()
     ):
         blockers.add("journal-pending")
+    # Each operation can have at most one terminal event.
+    unknowns = sum(e.phase == "unknown" for e in journal.events)
     return Impact(
         features=len(features),
         workers=len(identities),
-        unknown_operations=len(
-            {e.operation for e in journal.events if e.phase == "unknown"}
-        ),
+        unknown_operations=unknowns,
         dependent_operations=None if blockers else 0,
         constraints=tuple(sorted(blockers)),
+    )
+
+
+class ApplicationReadback(Frozen):
+    """One controller journal, irrespective of how many workers observe it.
+
+    Markers count durable permissions, including sends with no known result.
+    They cannot establish network traffic, available service or live tokens.
+    """
+
+    through: datetime
+    impact: Impact
+    capacity: Estimate | None
+    issue_markers: int
+    grants: int
+    validations: int
+    business_results: int
+    revocation_markers: int
+    closed: int
+    issue_unknown: int
+    revocation_unknown: int
+    other_unknown: int
+
+
+def readback(
+    population: Population,
+    journal: Journal,
+    observation: Observation,
+    interval: Interval,
+    *,
+    pinned: Hash,
+    capacity_pin: Hash,
+    deployments: Hash,
+    exclusive: Hash,
+    head: Hash,
+    at: datetime,
+    ceiling: int,
+) -> ApplicationReadback:
+    """Combine two independent attestations without issuing a decision."""
+    impact = review(
+        population,
+        journal,
+        observation,
+        pinned=pinned,
+        deployments=deployments,
+        exclusive=exclusive,
+        head=head,
+        at=at,
+    )
+    if (
+        interval.since != observation.starts
+        or interval.through != observation.through
+        or interval.audit == observation.monitoring
+        or interval.executor == observation.reviewer
+        or interval.reviewer == observation.executor
+    ):
+        raise ValueError("A common cut and distinct attestations are required.")
+    capacity = estimate(
+        interval,
+        journal,
+        current=capacity_pin,
+        deployments=deployments,
+        exclusive=exclusive,
+        at=at,
+        ceiling=ceiling,
+    )
+    counts = Counter(e.phase for e in journal.events)
+    # Journal validates the complete transition sequence before this scan.
+    unresolved = Counter(
+        previous.phase
+        for previous, event in pairwise(journal.events)
+        if event.phase == "unknown"
+    )
+    return ApplicationReadback(
+        through=observation.through,
+        impact=impact,
+        capacity=None if impact.constraints else capacity,
+        issue_markers=counts["issuing"],
+        grants=counts["granted"],
+        validations=counts["validated"],
+        business_results=counts["observed"],
+        revocation_markers=counts["revoking"],
+        closed=counts["closed"],
+        issue_unknown=unresolved["issuing"],
+        revocation_unknown=unresolved["revoking"],
+        other_unknown=impact.unknown_operations
+        - unresolved["issuing"]
+        - unresolved["revoking"],
     )

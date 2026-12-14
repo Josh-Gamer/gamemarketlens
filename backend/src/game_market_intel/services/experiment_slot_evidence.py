@@ -67,6 +67,47 @@ class Estimate(Frozen):
     blockers: tuple[str, ...]
 
 
+def _cut(book: Journal, since: datetime, released: Release | None) -> tuple[int, int]:
+    """Disjoint issue cohorts. A missing outcome keeps its original cohort."""
+    prior: set[Hash] = set()
+    later = 0
+    for event in book.events:
+        if event.at <= since:
+            if event.phase == "issuing":
+                prior.add(event.operation)
+            elif event.phase in ("closed", "rejected"):
+                prior.discard(event.operation)
+        elif event.phase == "issuing":
+            later += 1
+    if released is not None:
+        op = released.operation
+        history = {e.phase: e for e in book.events if e.operation == op}
+        if history:
+            issue = history.get("issuing")
+            grant = history.get("granted")
+            revoke = history.get("revoking")
+            closed = history.get("closed")
+            if (
+                op not in prior
+                or issue is None
+                or grant is None
+                or revoke is None
+                or closed is None
+                or not issue.at <= released.issued <= grant.at
+                or not revoke.at <= released.cleared <= closed.at
+                or any(
+                    e.valid_until is not None
+                    and released.verified_active >= e.valid_until
+                    for e in history.values()
+                )
+            ):
+                raise ValueError("Release conflicts with recorded lifecycle.")
+        # A matching journal entry and an independent confirmation concern
+        # one grant. A separate verified grant occupied its own slot at cut.
+        prior.add(op)
+    return len(prior), later
+
+
 def estimate(
     interval: Interval,
     register: Journal,
@@ -77,12 +118,12 @@ def estimate(
     at: datetime,
     ceiling: int,
 ) -> Estimate:
-    """Check a current, continuously fenced interval, retaining old uncertainty."""
+    """Check the cut and all subsequent increments independently."""
     for instant in (interval.since, interval.through, interval.until, at):
         require_utc(instant)
     if (
         type(ceiling) is not int
-        or ceiling <= 0
+        or not 1 <= ceiling <= 25
         or Interval.model_validate_json(interval.model_dump_json()) != interval
         or Journal.model_validate_json(register.model_dump_json()) != register
         or interval.key != current
@@ -119,8 +160,14 @@ def estimate(
 
     upper = interval.upper_at_cut
     released = interval.release
-    if upper is not None and upper > ceiling:
-        raise ValueError("Contradictory capacity.")
+    prior, issued = _cut(register, interval.since, released)
+    if (
+        prior > ceiling
+        or upper is not None
+        and not prior <= upper <= ceiling
+        or interval.later_issues < issued
+    ):
+        raise ValueError("Journal contradicts capacity at or after the cut.")
     if released is not None:
         for instant in (released.issued, released.verified_active, released.cleared):
             require_utc(instant)
@@ -141,10 +188,17 @@ def estimate(
                 <= interval.through
             )
             or any(
-                e.operation == released.operation and e.phase == "unknown"
+                e.receipt in receipts
+                and (
+                    e.operation != released.operation
+                    or (e.receipt, e.phase)
+                    not in (
+                        (released.validated, "validated"),
+                        (released.confirmed, "closed"),
+                    )
+                )
                 for e in register.events
             )
-            or upper == 0
         ):
             raise ValueError("Unusable release evidence.")
         # One distinct active grant issued before the cut. Never deduct another
@@ -164,10 +218,7 @@ def estimate(
     later = interval.later_issues
     occupied = upper + later + interval.in_flight + interval.reservations
     unknown = sum(phase == "unknown" for phase in last.values())
-    issued = sum(
-        e.phase == "issuing" and e.at > interval.since for e in register.events
-    )
-    if occupied < unknown + pending or later < issued:
+    if occupied < unknown + pending:
         raise ValueError("Journal contradicts independent counts.")
     blocks = []
     if pending or interval.in_flight or interval.reservations or interval.dependents:

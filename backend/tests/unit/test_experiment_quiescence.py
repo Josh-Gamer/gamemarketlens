@@ -10,15 +10,16 @@ import pytest
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services import experiment_quiescence as cuts
 from game_market_intel.services.experiment_authentication import Journal
+from game_market_intel.services.experiment_slot_evidence import Interval
 
 if TYPE_CHECKING:
-    from test_experiment_authentication import empty, mandate, simulate
+    from test_experiment_authentication import PATH, empty, mandate, simulate
     from test_experiment_availability import END, NOW, register
-    from test_experiment_slot_evidence import incident
+    from test_experiment_slot_evidence import incident, proof
 else:
-    from tests.unit.test_experiment_authentication import empty, mandate, simulate
+    from tests.unit.test_experiment_authentication import PATH, empty, mandate, simulate
     from tests.unit.test_experiment_availability import END, NOW, register
-    from tests.unit.test_experiment_slot_evidence import incident
+    from tests.unit.test_experiment_slot_evidence import incident, proof
 
 AFTER = NOW + timedelta(seconds=3)
 
@@ -95,7 +96,92 @@ def evaluate(
     )
 
 
+def interval(row: cuts.Observation) -> Interval:
+    return proof().model_copy(
+        update={
+            "deployment_set": row.population,
+            "journal": row.journal,
+            "fence": row.fence,
+            "through": row.through,
+            "release": None,
+            "upper_at_cut": 24,
+        }
+    )
+
+
+def summary(
+    book: Journal, row: cuts.Observation, capacity: Interval
+) -> cuts.ApplicationReadback:
+    return cuts.readback(
+        fleet(),
+        book,
+        row,
+        capacity,
+        pinned=row.key,
+        capacity_pin=capacity.key,
+        deployments=fleet().key,
+        exclusive=digest("one interval"),
+        head=book.key,
+        at=AFTER,
+        ceiling=25,
+    )
+
+
+@pytest.mark.parametrize("length", (2, 3, 5, 8, 9))
+def test_one_canonical_journal_across_workers_and_restarts(length: int) -> None:
+    authority = register()
+    first = mandate(1, authority)
+    book = simulate(empty(), first, authority, *PATH[:length])
+    if length < 9:
+        book = simulate(book, first, authority, "unknown")
+    row = observe(fleet(), book)
+    capacity = interval(row)
+    result = summary(book, row, capacity)
+    restarted = Journal.model_validate_json(book.model_dump_json())
+    assert summary(restarted, row, capacity) == result
+    assert result.impact.workers == 2 and result.impact.features == 8
+    assert result.issue_markers == 1
+    assert result.grants == int(length >= 3)
+    assert result.validations == int(length >= 5)
+    assert result.business_results == int(length >= 7)
+    assert result.revocation_markers == int(length >= 8)
+    assert result.closed == int(length == 9)
+    assert result.issue_unknown == int(length == 2)
+    assert result.revocation_unknown == int(length == 8)
+    assert result.other_unknown == int(length in (3, 5))
+    assert result.impact.unknown_operations == int(length < 9)
+    assert result.capacity and result.capacity.minimum_free == 1
+    assert book.application not in result.model_dump_json()
+    assert all(e.receipt not in result.model_dump_json() for e in book.events)
+
+
+def test_joint_readback_keeps_gaps_and_refuses_mixed_evidence() -> None:
+    book = incident()
+    row = observe(fleet(), book)
+    current = interval(row)
+    unknown = summary(book, row, current.model_copy(update={"upper_at_cut": None}))
+    assert unknown.capacity and unknown.capacity.minimum_free is None
+    assert unknown.issue_unknown == 1
+    missing = row.model_copy(update={"acknowledgements": row.acknowledgements[:1]})
+    partial = summary(book, missing, current)
+    assert partial.capacity is None and partial.impact.constraints == ("incomplete",)
+    assert partial.issue_unknown == 1
+    for delta in (
+        {"journal": empty().key},
+        {"through": row.through - timedelta(seconds=1)},
+        {"since": NOW},
+        {"audit": row.monitoring},
+        {"reviewer": row.executor},
+        {"executor": row.reviewer},
+        {"deployment_set": digest("mixed epochs")},
+        {"fence": digest("another fence")},
+    ):
+        with pytest.raises(ValueError):
+            summary(book, row, current.model_copy(update=delta))
+
+
 def test_verified_fence_does_not_settle_the_incident_or_permit_issue() -> None:
+    """A clear fleet and an unresolved incident can coexist."""
     journal = incident()
     row = observe(fleet(), journal)
     result = evaluate(row)
