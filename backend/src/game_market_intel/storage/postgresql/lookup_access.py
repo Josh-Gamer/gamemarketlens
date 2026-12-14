@@ -1,6 +1,6 @@
 """Release the exact discovery parent after a terminal, reconciled journal."""
 
-from .lookup_gateway import FENCE
+from game_market_intel.storage.postgresql.lookup_gateway import FENCE
 
 FINISH = "lookup_finish(uuid,text,text,integer)"
 

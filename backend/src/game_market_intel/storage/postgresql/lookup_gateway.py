@@ -7,12 +7,14 @@ that owns these tables invokes them only for the independently bound order.
 
 from sqlalchemy.engine import Connection
 
-from .cost_input_schema import OPERATOR_GUARD
-from .lookup_ledger import PIN, ZERO
-from .private_research_upgrade import replace_once
-from .source_permit_bindings import DISCOVERY_SIGNATURE
-from .source_schedule_upgrade import body
-from .source_unknown_scope import SIGNATURE
+from game_market_intel.storage.postgresql.cost_input_schema import OPERATOR_GUARD
+from game_market_intel.storage.postgresql.lookup_ledger import PIN, ZERO
+from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
+from game_market_intel.storage.postgresql.source_permit_bindings import (
+    DISCOVERY_SIGNATURE,
+)
+from game_market_intel.storage.postgresql.source_schedule_upgrade import body
+from game_market_intel.storage.postgresql.source_unknown_scope import SIGNATURE
 
 
 def _private(c: Connection, sig: str, name: str) -> str:

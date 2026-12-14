@@ -1,6 +1,6 @@
 """Closed application lookup inventory. No direct runtime table permissions."""
 
-from .evaluation_source_journal import _protect
+from game_market_intel.storage.postgresql.evaluation_source_journal import _protect
 
 # Reference an existing unresolved permit. A new ticket never replaces it.
 # The incident is unique even after withdrawal, cleanup or expiry.

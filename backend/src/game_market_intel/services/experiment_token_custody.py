@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
-from typing import Literal, Protocol
+from hashlib import sha256
+from typing import Literal, Protocol, runtime_checkable
 from uuid import UUID
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -37,7 +38,7 @@ type Stage = Literal[
     "uncertain",
     "destroyed",
 ]
-type Purpose = Literal["receive", "cleanup", "destroy"]
+type Purpose = Literal["receive", "cleanup", "observe", "destroy"]
 
 
 class Scope(Frozen):
@@ -64,6 +65,24 @@ class Envelope:
     nonce: bytes
     ciphertext: bytes
 
+    @property
+    def commitment(self) -> Hash:
+        return sha256(self.nonce + self.ciphertext).hexdigest()
+
+
+@runtime_checkable
+class CellReader(Protocol):
+    def fetch(self, scope: Scope, worker: Hash) -> Envelope:
+        """Retrieve only after an independently confirmed seal or takeover."""
+        ...
+
+
+@runtime_checkable
+class EmergencyRegistration(Protocol):
+    def prepare_emergency(self, scope: Scope, worker: Hash) -> None:
+        """Confirm cleanup authority before taking the claim timestamp."""
+        ...
+
 
 @dataclass(frozen=True)
 class State:
@@ -71,6 +90,7 @@ class State:
     until: datetime
     history: tuple[Fact, ...]
     held: Envelope | None = field(default=None, repr=False)
+    commitment: Hash | None = None
 
     @property
     def stage(self) -> Stage:
@@ -163,7 +183,7 @@ class Custodian:
         ):
             raise CustodyUnavailable()
         ticket = scope.mandate
-        if purpose != "destroy" and not ticket.opens <= now < ticket.until:
+        if purpose in ("receive", "cleanup") and not ticket.opens <= now < ticket.until:
             raise CustodyUnavailable()
         return now
 
@@ -179,6 +199,13 @@ class Custodian:
         proof: Hash | None = None,
     ) -> State:
         now = self._time(scope, purpose)
+        if purpose == "observe" and (
+            stage not in ("revoked", "uncertain")
+            or not prior
+            or prior.stage != "revoking"
+            or prior.history[-1].worker != self.worker
+        ):
+            raise CustodyUnavailable()
         if prior and (
             prior.scope != scope.key
             or prior.until != until
@@ -200,9 +227,24 @@ class Custodian:
             # A revocation handoff cannot be inferred from an identical write.
             if stage in ("recovering", "revoking"):
                 raise CustodyUnavailable() from None
+        if isinstance(self.store, CellReader):
+            pin = prior.commitment if prior and stage != "destroyed" else None
+            proposed = replace(
+                proposed, held=None, commitment=held.commitment if held else pin
+            )
         if self.store.read(scope.key) != proposed:
             raise CustodyUnavailable()
         return proposed
+
+    def _open(self, scope: Scope, state: State) -> Envelope:
+        if isinstance(self.store, CellReader):
+            cell = self.store.fetch(scope, self.worker)
+            if state.held is not None or cell.commitment != state.commitment:
+                raise CustodyUnavailable()
+            return cell
+        if not state.held:
+            raise CustodyUnavailable()
+        return state.held
 
     def receive(
         self, scope: Scope, journal: Journal, token: bytes, expires: datetime
@@ -241,11 +283,9 @@ class Custodian:
                 if self._time(scope, "receive") + reserve >= until:
                     raise CustodyUnavailable()
                 # Verify the readback with the issue-bound key before proceeding.
+                cell = self._open(scope, saved)
                 if (
-                    not saved.held
-                    or cipher.decrypt(
-                        saved.held.nonce, saved.held.ciphertext, _aad(scope.key, until)
-                    )
+                    cipher.decrypt(cell.nonce, cell.ciphertext, _aad(scope.key, until))
                     != token
                 ):
                     raise CustodyUnavailable()
@@ -258,7 +298,16 @@ class Custodian:
                     current = self._append(
                         scope, pending, until, "unavailable", "receive"
                     )
-                if current and current.stage in ("unavailable", "sealed"):
+                if (
+                    current
+                    and current.stage in ("unavailable", "sealed")
+                    and current.scope == pending.scope
+                    and current.until == pending.until
+                    and current.history[:-1] == pending.history
+                    and current.history[-1].worker == self.worker
+                ):
+                    if isinstance(self.store, EmergencyRegistration):
+                        self.store.prepare_emergency(scope, self.worker)
                     self._revoke(scope, current, token)
         except Exception:
             pass
@@ -286,7 +335,7 @@ class Custodian:
             claimed,
             state.until,
             "revoked" if receipt else "uncertain",
-            "cleanup",
+            "observe",
             proof=receipt,
             held=state.held,
         )
@@ -333,7 +382,9 @@ class Custodian:
                 return state
             if now >= state.until or state.stage == "revoked":
                 return self._destroy(scope, state)
-            if state.stage != "sealed" or state.held is None:
+            if state.stage != "sealed" or (
+                state.held is None and state.commitment is None
+            ):
                 raise CustodyUnavailable()
             if self._time(scope, "cleanup") >= state.until:
                 raise CustodyUnavailable()
@@ -342,9 +393,10 @@ class Custodian:
             )
             if self._time(scope, "cleanup") >= state.until:
                 raise CustodyUnavailable()
+            cell = self._open(scope, claimed)
             cipher = _checked(self.keys.recover(scope.key, self.worker))
             value = cipher.decrypt(
-                state.held.nonce, state.held.ciphertext, _aad(scope.key, state.until)
+                cell.nonce, cell.ciphertext, _aad(scope.key, state.until)
             )
             return self._revoke(scope, claimed, value)
         except Exception:

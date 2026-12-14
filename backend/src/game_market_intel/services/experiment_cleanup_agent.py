@@ -57,26 +57,29 @@ class _Cell:
         self._closed = False
         self._value: bytes | None = None
 
-    def _require(self, scope: Hash) -> None:
+    def _require(self, scope: Hash, now: datetime) -> None:
         if (
             self._closed
             or self._scope != scope
-            or self._clock() >= self._until
+            or now >= self._until
             or monotonic() >= self.end
         ):
             raise CustodyUnavailable()
 
     def create(self, scope: Hash, until: datetime) -> bytes:
+        # A remote clock must never delay the timer's destruction lock.
+        now = self._clock()
         with self._guard:
-            self._require(scope)
+            self._require(scope, now)
             if until != self._until or self._value is not None:
                 raise CustodyUnavailable()
             self._value = os.urandom(32)
             return self._value
 
     def recover(self, scope: Hash, worker: Hash) -> bytes:
+        now = self._clock()
         with self._guard:
-            self._require(scope)
+            self._require(scope, now)
             if worker != self._worker or not self._value:
                 raise CustodyUnavailable()
             return self._value
@@ -178,7 +181,11 @@ class Agent:
             raise CustodyUnavailable()
         disposed = state.stage == "destroyed"
         if disposed:
-            if state.held is not None or not self._cell.closed():
+            if (
+                state.held is not None
+                or state.commitment is not None
+                or not self._cell.closed()
+            ):
                 raise CustodyUnavailable()
             self._timer.cancel()
         elif self._cell.closed() or self._clock() >= self._until:

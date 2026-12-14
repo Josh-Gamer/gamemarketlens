@@ -1,0 +1,146 @@
+"""Runtime side of the SC128 order. No enrollment or operator credentials."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
+from uuid import uuid4
+
+from sqlalchemy import Connection, Engine, text
+from sqlalchemy.orm import Session
+
+from game_market_intel.authentication.business_session import (
+    BusinessSessionAuthorization,
+    authorization_scope,
+)
+from game_market_intel.services.experiment_authentication import is_request
+from game_market_intel.services.experiment_turn import Snapshot, Unconfirmed
+from game_market_intel.services.lookup_snapshot import Inspection, Manifest
+from game_market_intel.storage.postgresql.password_authorization import (
+    bind_transaction_authorization,
+)
+
+_ARGS = ":request,:assignment,:clearance"
+
+
+@dataclass(frozen=True, repr=False)
+class Store:
+    engine: Engine
+    proof: BusinessSessionAuthorization
+    manifest: Manifest
+
+    def __post_init__(self) -> None:
+        self.manifest.verify()
+        if (
+            self.engine.dialect.name != "postgresql"
+            or "-pooler" in (self.engine.url.host or "")
+            or self.engine.echo
+            or not self.engine.hide_parameters
+            or self.proof.owner != self.manifest.order.owner_id
+            or self.proof.admission_deadline < self.manifest.order.deadline
+        ):
+            raise PermissionError("Direct scoped session required.")
+
+    @contextmanager
+    def transaction(self, connection: Connection | None = None) -> Iterator[Session]:
+        try:
+            with (
+                authorization_scope(self.proof),
+                Session(connection if connection is not None else self.engine) as s,
+                s.begin(),
+            ):
+                bind_transaction_authorization(s, self.proof.owner)
+                s.execute(
+                    text("SELECT set_config('app.source_turn_id',:turn,true)"),
+                    {"turn": str(self.manifest.turn)},
+                )
+                yield s
+            return
+        except Exception:
+            pass
+        raise Unconfirmed("Lookup transaction unconfirmed.")
+
+    def query(self, s: Session, action: str, **args: object) -> object:
+        order = self.manifest.order
+        return s.scalar(
+            text(action),
+            dict(
+                request=order.request,
+                assignment=order.assignment,
+                clearance=order.clearance,
+                **args,
+            ),
+        )
+
+    def inspect(self, s: Session) -> Inspection:
+        raw = self.query(s, f"SELECT CAST(gmi.lookup_read({_ARGS}) AS text)")
+        if not isinstance(raw, str):
+            raise Unconfirmed()
+        return self.manifest.inspect(raw)
+
+    def current(self) -> Inspection:
+        with self.transaction() as s:
+            return self.inspect(s)
+
+    def commit(
+        self, decide: Callable[[Snapshot], Snapshot], received: int | None
+    ) -> Snapshot:
+        """SQL rechecks the ordinal and permission under the withdrawal lock."""
+        with self.transaction() as s:
+            view = self.inspect(s)
+            before = self.manifest.snapshot(view)
+            after = decide(before)
+            event = after.journal.events[-1]
+            sent = is_request(event.phase)
+            if (
+                after.journal.events[:-1] != before.journal.events
+                or after.journal.application != before.journal.application
+                or event.at != before.at
+                or event.operation != self.manifest.order.operation
+                or event.mandate != self.manifest.order.mandate
+                or (received is not None and type(received) is not int)
+                or self.query(
+                    s,
+                    f"SELECT gmi.lookup_record({_ARGS},:n,:phase,:receipt,"
+                    ":stamp,:until,:permit,:received)",
+                    n=len(view.facts),
+                    phase=event.phase,
+                    receipt=event.receipt,
+                    stamp=event.at,
+                    until=event.valid_until,
+                    permit=uuid4() if sent else None,
+                    received=received,
+                )
+                is not True
+            ):
+                raise Unconfirmed()
+            return after
+
+    @contextmanager
+    def fence(self) -> Iterator[Snapshot]:
+        """One unpooled backend. Commit the inspection before any provider I/O."""
+        with self.engine.connect() as c:
+            # Never return a session carrying a session lock to the pool.
+            c.detach()
+            with self.transaction(c) as s:
+                if s.scalar(text("SELECT pg_try_advisory_lock(18413,15)")) is not True:
+                    raise Unconfirmed()
+                snapshot = self.manifest.snapshot(self.inspect(s))
+            if c.in_transaction():
+                raise Unconfirmed()
+            yield snapshot
+
+    def finish(self) -> bool:
+        """Record the parent outcome. The caller still owns source turn release."""
+        with self.transaction() as s:
+            view = self.inspect(s)
+            result = self.query(
+                s, f"SELECT gmi.lookup_finish({_ARGS},:n)", n=len(view.facts)
+            )
+            if type(result) is not bool:
+                raise Unconfirmed()
+        parent = self.current().parent
+        if not parent.closed or parent.failed is not (not result):
+            raise Unconfirmed()
+        return result

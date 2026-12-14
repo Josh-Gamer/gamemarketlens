@@ -49,9 +49,9 @@ Keep registration, dispatch and publication closed pending separate clearance.
   proof. No repeat sweeps. Check headroom or independently bound the impact.
   ID, store and publisher support the Windows base game. Keep attribution.
   [SC128](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
-  adds a dormant order and cleanup register. Test the exact host and restricted
-  migration, then verify production overlap, drain, custody and both independent
-  build reviews. No live turn. Do not infer clearance from a compatible boot.
+  remains dormant. Keep the failed package-boundary CI and verify its repair.
+  Check the actual host, migration, overlap, drain, custody and both independent
+  build reviews. A compatible boot alone cannot authorize a live turn.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.

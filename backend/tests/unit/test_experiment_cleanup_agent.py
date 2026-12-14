@@ -156,8 +156,44 @@ def test_status_failure_never_exposes_registry_diagnostics(
     assert host.cleanup().destroyed
 
 
+@pytest.mark.parametrize("operation", ("create", "recover"))
+def test_blocked_clock_does_not_hold_the_key_past_expiry(
+    monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    rig = Rig()
+    host = launch(rig)
+    cell = host._cell
+    key = rig.scope.key
+    if operation == "recover":
+        host.receive(SYNTHETIC)
+    entered, release = Event(), Event()
+
+    def stalled() -> Any:
+        entered.set()
+        assert release.wait(5)
+        return rig.store.now
+
+    monkeypatch.setattr(cell, "_clock", stalled)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        if operation == "recover":
+            pending = pool.submit(cell.recover, key, NEXT)
+        else:
+            pending = pool.submit(cell.create, key, rig.scope.mandate.until)
+        try:
+            assert entered.wait(2)
+            rig.store.now = rig.scope.mandate.until
+            pool.submit(host._expire).result(timeout=2)
+            assert cell.closed()
+        finally:
+            release.set()
+        with pytest.raises(CustodyUnavailable):
+            pending.result(timeout=2)
+    assert rig.sink.calls == 0
+    host._timer.cancel()
+
+
 def test_expiry_without_a_worker_never_contacts_the_provider() -> None:
-    # Earlier expiry must win even if the worker never returns.
+    # The earlier expiry must win even if the worker never returns.
     rig = Rig()
     store = rig.store
     signal = Event()

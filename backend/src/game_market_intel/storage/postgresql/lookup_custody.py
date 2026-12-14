@@ -1,6 +1,6 @@
 """Short encrypted cell for the exact admitted session, never a token cache."""
 
-from .lookup_gateway import FENCE
+from game_market_intel.storage.postgresql.lookup_gateway import FENCE
 
 CUSTODY = (
     "lookup_custody(uuid,text,text,integer,text,text,bytea,text,"

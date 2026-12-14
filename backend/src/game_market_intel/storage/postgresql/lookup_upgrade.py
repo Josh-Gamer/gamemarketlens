@@ -3,7 +3,7 @@
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
-from . import (
+from game_market_intel.storage.postgresql import (
     lookup_access,
     lookup_custody,  # Single-operation cell only.
     lookup_dispatch,
@@ -11,13 +11,18 @@ from . import (
     lookup_gateway,
     lookup_ledger,
 )
-from . import source_checkpoint_catalog as prior
-from .administration_upgrade import PASSWORD_HELPERS, QUIESCENT
-from .model_capacity_upgrade import QUEUE_QUIESCENT
-from .private_research_upgrade import replace_once
-from .product_queue_upgrade import PRODUCTS_QUIESCENT
-from .source_schedule_upgrade import body
-from .strategy_timing_upgrade import BOUND_WORK
+from game_market_intel.storage.postgresql import source_checkpoint_catalog as prior
+from game_market_intel.storage.postgresql.administration_upgrade import (
+    PASSWORD_HELPERS,
+    QUIESCENT,
+)
+from game_market_intel.storage.postgresql.model_capacity_upgrade import QUEUE_QUIESCENT
+from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
+from game_market_intel.storage.postgresql.product_queue_upgrade import (
+    PRODUCTS_QUIESCENT,
+)
+from game_market_intel.storage.postgresql.source_schedule_upgrade import body
+from game_market_intel.storage.postgresql.strategy_timing_upgrade import BOUND_WORK
 
 CONTRACT = "gml-security-v128-application-lookup"
 

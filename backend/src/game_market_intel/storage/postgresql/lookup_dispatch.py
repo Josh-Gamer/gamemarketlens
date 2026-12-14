@@ -1,8 +1,20 @@
 """SQL handoff. The existing discovery permit is the only quota mutation."""
 
-from game_market_intel.services.experiment_authentication import _TRANSITIONS
+from game_market_intel.storage.postgresql.lookup_gateway import FENCE
 
-from .lookup_gateway import FENCE
+# Freeze this migration's directed edges. Service changes must never change
+# historical DDL. The runtime transition contract is checked in regression.
+EDGES = {
+    "reserved": ("issuing", "cancelled"),
+    "issuing": ("granted", "rejected", "unknown"),
+    "granted": ("validating", "cleanup", "unknown"),
+    "validating": ("validated", "cleanup", "unknown"),
+    "validated": ("querying", "cleanup", "unknown"),
+    "querying": ("observed", "cleanup", "unknown"),
+    "observed": ("revoking", "unknown"),
+    "cleanup": ("revoking", "unknown"),
+    "revoking": ("closed", "unknown"),
+}
 
 RECORD = (
     "lookup_record(uuid,text,text,integer,text,text,"
@@ -12,9 +24,7 @@ RECORD = (
 
 def dispatch() -> str:
     edges = ",\n".join(
-        f"('{old}','{new}')"
-        for old, following in _TRANSITIONS.items()
-        for new in following
+        f"('{old}','{new}')" for old, following in EDGES.items() for new in following
     )
     return f"""
 CREATE FUNCTION gmi.lookup_record(

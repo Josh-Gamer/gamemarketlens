@@ -8991,7 +8991,22 @@ accepts a short authenticated ciphertext. Separate fresh receiver and cleanup
 capabilities from the encryption key. Read only at sealing or a unique
 recovery claim. Bind each observation to the exact order. Confirm erasure
 and independent key disposal. Local erasure cannot settle issuer uncertainty.
-Keep all references, review attestations and operational receipts restricted.
+Keep the references, review attestations and operational receipts restricted.
+
+Run the [package boundary](../../backend/tests/unit/test_postgresql_foundation.py)
+and [transition parity](../../backend/tests/unit/test_lookup_register.py) checks
+together. CI 1224 caught a relative import. Keep versioned DDL independent
+of runtime services and verify both fingerprints after any import repair.
+The [register](../../backend/src/game_market_intel/api/bff_lookup_register.py)
+binds the order and application-wide handoff to a direct connection. End the
+inspection transaction before I/O. Release the session lock by closing that
+connection. A later withdrawal can stop new work but cannot recall a send.
+The [keeper adapter](../../backend/src/game_market_intel/api/bff_lookup_vault.py)
+binds a seal to the ciphertext digest. Commit emergency cleanup permission
+before dating a claim. A late observation may record an existing claim only.
+Never take a remote clock reading under the key destruction lock. Verify the
+parent and source turn independently after disposal. These adapters alone
+cannot open a live route or prove service recovery.
 
 Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
 for independent review only. Check the opening bound against every unresolved

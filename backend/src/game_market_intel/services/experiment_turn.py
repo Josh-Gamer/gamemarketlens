@@ -87,6 +87,19 @@ class Control(Frozen):
     remaining: int = Field(strict=True, ge=0, le=4)
     ceiling: int = Field(strict=True, ge=1, le=25)
     seal: Seal | None
+    source_end: datetime | None = None
+
+    @staticmethod
+    def business_open(phase: Phase) -> bool:
+        """A source permit becoming settled never re-enables terminal work."""
+        return phase in (
+            "reserved",
+            "issuing",
+            "granted",
+            "validating",
+            "validated",
+            "querying",
+        )
 
 
 class Snapshot(Frozen):
@@ -164,6 +177,11 @@ class Turn:
             != self.assignment
         ):
             raise PermissionError("Stale state, wrong consumer or changed assignment.")
+        if limits.source_end is not None and (send or phase == "reserved"):
+            require_utc(limits.source_end)
+            reserve = 0 if phase == "revoking" else ticket.cleanup_seconds
+            if clock + timedelta(seconds=reserve) >= limits.source_end:
+                raise PermissionError("Source lease exhausted.")
         if phase in ("reserved", "issuing", "validating", "querying"):
             authority = self.review.key
             if self.release is not None:
@@ -208,11 +226,23 @@ class Turn:
             remaining=limits.remaining,
             release=self.release,
         )
+        end = limits.source_end
+        enabled = limits.enabled
+        if end is not None:
+            if until is not None:
+                end = min(end, until)
+            enabled = (
+                enabled
+                and Control.business_open(phase)
+                and clock + timedelta(seconds=ticket.cleanup_seconds) < end
+            )
         return Snapshot(
             journal=following,
             control=limits.model_copy(
                 update={
                     "revision": limits.revision + 1,
+                    "enabled": enabled,
+                    "source_end": end,
                     "remaining": limits.remaining - int(send),
                 }
             ),
@@ -343,6 +373,11 @@ class Turn:
             deadline = self._cleanup_deadline(seen)
             if seal:
                 deadline = min(deadline, seal.until)
+        if seen.control.source_end is not None:
+            reserve = timedelta(
+                seconds=0 if phase == "revoking" else ticket.cleanup_seconds
+            )
+            deadline = min(deadline, seen.control.source_end - reserve)
         # A suspended event loop can resume long after the independent read.
         # Charge the whole wait against the observed remaining time.
         elapsed = monotonic() - start
