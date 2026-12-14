@@ -82,8 +82,10 @@ class Attestation:
                 for e in i.external_ids
             )
         ]
+        if not matches:
+            raise ValueError("Missing store binding.")
         if len(matches) != 1:
-            raise ValueError("Ambiguous or missing title binding.")
+            raise ValueError("Ambiguous title binding.")
         candidate = matches[0]
         if candidate.entity_class != "main/base game" and (
             candidate.entity_class != "unknown"

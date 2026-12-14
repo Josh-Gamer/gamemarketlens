@@ -11,6 +11,7 @@ from starlette.responses import JSONResponse, Response
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.bff_strategy import (
     ReportAuthorizationResponse,
     authorize_strategy,
@@ -42,6 +43,8 @@ from game_market_intel.services.experiment_publication import (
     Selection as StudySelection,
 )
 from game_market_intel.services.paired_followup_study import PairedFollowupStudy
+
+_OBSERVATION = BffResearchObservation()
 
 
 class StudyCommand(BaseModel):
@@ -339,11 +342,13 @@ async def quality_study_request(
                         authorize,
                         cancelled.is_set,
                     )
-                except PermissionError:
-                    return safe_report_error(403, "forbidden")
                 except (SessionAuthorizationRequired, ReportAuthorizationResponse):
                     raise
-                except Exception:
+                except Exception as error:
+                    if isinstance(command, ControlledCommand):
+                        _OBSERVATION.study_failure(error)
+                    if isinstance(error, PermissionError):
+                        return safe_report_error(403, "forbidden")
                     return safe_report_error(503, "service_unavailable")
                 return JSONResponse(
                     {"data": progress, "errors": [], "warnings": []},

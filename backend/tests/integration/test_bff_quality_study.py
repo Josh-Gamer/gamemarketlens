@@ -432,12 +432,21 @@ def test_restricted_study_requires_session_csrf_and_specific_host(
             secure(response)
             assert response.json()["data"] == {"status": "complete"}
             controlled.handle.assert_called_once()
-            for error, code in ((PermissionError, 403), (TimeoutError, 503)):
-                controlled.handle.side_effect = error("sensitive-sentinel")
-                response = await client.post(endpoint, json=body, headers=headers)
-                assert response.status_code == code
-                assert "sensitive-sentinel" not in response.text
-                secure(response)
+            from unittest.mock import patch
+
+            records: list[str] = []
+            with patch.object(bff_quality_study._OBSERVATION, "_sink", records.append):
+                for error, code in ((PermissionError, 403), (TimeoutError, 503)):
+                    controlled.handle.side_effect = error("sensitive-sentinel")
+                    response = await client.post(endpoint, json=body, headers=headers)
+                    assert response.status_code == code
+                    assert "sensitive-sentinel" not in response.text
+                    assert "study_failure" not in response.text
+                    secure(response)
+            assert len(records) == 2
+            assert '"reason":"permission"' in records[0]
+            assert '"reason":"timeout"' in records[1]
+            assert all("sensitive-sentinel" not in record for record in records)
             assert (
                 await client.post(endpoint, json={"ordinal": "1"}, headers=headers)
             ).status_code == 403

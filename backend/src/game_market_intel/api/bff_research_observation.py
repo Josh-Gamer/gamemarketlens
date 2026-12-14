@@ -177,6 +177,51 @@ class BffResearchObservation:
             },
         )
 
+    def study_failure(self, error: Exception) -> None:
+        """Best effort only. Never format an exception or include its inputs."""
+        try:
+            from game_market_intel.identity.igdb import IgdbProjectionError
+            from game_market_intel.identity.models import IdentityErrorCategory
+            from game_market_intel.identity.service import IdentityServiceError
+            from game_market_intel.research_reports.joint_contract import JointStop
+
+            reason = "unknown"
+            projection: str | None = None
+            if isinstance(error, IdentityServiceError):
+                category = error.category
+                if type(category) is str and category in get_args(
+                    IdentityErrorCategory
+                ):
+                    reason = category
+                cause = error.__cause__
+                if isinstance(cause, IgdbProjectionError):
+                    code = cause.code
+                    projection = (
+                        code
+                        if type(code) is str and code in _PROJECTION_CODES
+                        else "projection"
+                    )
+            elif isinstance(error, JointStop):
+                if type(error.reason) is str and error.reason in get_args(StopReason):
+                    reason = error.reason
+            elif isinstance(error, PermissionError):
+                reason = "permission"
+            elif isinstance(error, TimeoutError):
+                reason = "timeout"
+            elif isinstance(error, ValueError):
+                reason = "validation"
+            self._emit(
+                "study_failure",
+                {
+                    "reason": reason,
+                    "projection": projection,
+                    "locations": source_failure_trace(error),
+                },
+            )
+        except Exception:
+            # A failed observation must not replace the original HTTP refusal.
+            return
+
     def trial_preparation_stop(
         self, phase: str, reason: StopReason, *, check: str | None = None
     ) -> None:

@@ -52,14 +52,21 @@ product integration and a change of default as separate decisions.
   [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
   [Production adoption](docs/project/runtime-baseline.md#sc126-production-adoption) restored ordinary service with the study closed.
   [Changing samples](docs/project/evidence-grounded-strategic-research.md#changing-samples-under-a-frozen-protocol) and late charges passed in isolation.
-  After binding the permitted comparison count, the first live plan was
-  registered. Its first advance returned 503. Independent reads showed no
-  lease, source plan, checkpoint, model contact or charge. The plan was
-  withdrawn, its configuration removed and closed service verified.
-  Preserve the failed window. Verify the session check fix in isolation
-  and on the deployed build. Before any replacement, recheck the closed
-  predecessor, remaining time, credits, custody and eligibility for the
+  Preserve both withdrawn windows. The first 503 preceded any lease or
+  source plan. After the session fix, the next 503 followed four completed
+  identity contacts including authentication and cleanup. Independent reads
+  found no usable result, shared input, model contact or charge. Both
+  configurations were removed and closed service verified. The second cause
+  remains unknown. Check the restricted identity-stop receipt, prior usage,
+  remaining time, credits, authority and custody before using the
   [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) or restricted [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
+- **Goal 3 source recovery (§6.1.5).** Require independently readable,
+  scoped and expiring structured checkpoints for approved acquisitions.
+  Test restarts, interrupted writes, concurrent recovery, integrity and
+  account, batch, sample, rights and cost isolation with synthetic sources.
+  Reconcile evidence, calls and all three ledgers against uninterrupted
+  execution. Transport receipts alone cannot recover a result. Keep this
+  gate separate from diagnostics and any specifically authorized reacquisition.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

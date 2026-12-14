@@ -8423,6 +8423,15 @@ and its original deadline. A refusal still blocks progress. No decision
 is cached. A new lane requires a fresh decision. Preserve uncertain
 dispatch and settlement.
 
+A rejected controlled command can emit a server-side `study_failure`
+receipt with an allowlisted reason, identity projection category and
+bounded code locations. Match these locations to the deployed revision.
+Keep the original exception, provider data, credentials and candidate
+fields out of logs and the HTTP response. An absent diagnostic leaves
+the cause unknown. A completed HTTP receipt alone cannot authorize a
+new request or restore an identity. Read durable state independently
+before deciding which step, if any, may proceed.
+
 An isolated PostgreSQL run used a development sample, fixture permissions
 and simulated sources and models. Research produced 14 charges and nine
 skips. Reusing its permission failed at the unique study and lane constraint.

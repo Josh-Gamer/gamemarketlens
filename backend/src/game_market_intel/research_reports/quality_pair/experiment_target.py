@@ -241,20 +241,24 @@ class SelectionProof(Frozen):
             or item.candidate_id
             != candidate_selection_id(target.request(), item.source_game_id)
             or item.source_game_id != item.identity_provenance.source_game_id
-            or item.canonical_title.casefold() != target.title.casefold()
             or not item.identity_provenance.entity_url
-            or "PC (Microsoft Windows)" not in item.platforms
-            or item.entity_class not in ("main/base game", "unknown")
-            or item.entity_status != "released"
-            or context.version_title
-            or context.parent_game
-            or context.version_parent
-            or {i.uid for i in item.external_ids if i.source.casefold() == "steam"}
-            != {str(target.steam)}
-            or sum(c.source_game_id == item.source_game_id for c in found.candidates)
-            != 1
         ):
-            raise ValueError("Different game, edition or cross-source identity.")
+            raise ValueError("Different game identity or provenance.")
+        if item.canonical_title.casefold() != target.title.casefold():
+            raise ValueError("Different game title.")
+        if "PC (Microsoft Windows)" not in item.platforms:
+            raise ValueError("Different game platform.")
+        if item.entity_class not in ("main/base game", "unknown"):
+            raise ValueError("Different game class.")
+        if item.entity_status != "released":
+            raise ValueError("Unconfirmed game release.")
+        if context.version_title or context.parent_game or context.version_parent:
+            raise ValueError("Different game edition.")
+        stores = {i.uid for i in item.external_ids if i.source.casefold() == "steam"}
+        if stores != {str(target.steam)}:
+            raise ValueError("Conflicting store identity.")
+        if sum(c.source_game_id == item.source_game_id for c in found.candidates) != 1:
+            raise ValueError("Repeated source identity.")
         return item
 
     def resolve(
