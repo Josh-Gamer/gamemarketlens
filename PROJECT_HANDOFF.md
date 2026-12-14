@@ -36,31 +36,33 @@ product integration and a change of default as separate decisions.
   and all historical charges. The checks retained digests without the
   shared request and reply bodies or a reproducible strategic input.
   Historical lookup allowances are exhausted. Do not repeat or regenerate.
-- **Live comparison.** Both new samples passed metadata checks. The
-  first identity has been queried twice. Neither sample has a common
-  research input, model dispatch, first delivery or review. Keep the
-  [study protocol](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
+- **Live comparison.** Both new samples passed metadata checks. Neither
+  has a common research input, model dispatch, first delivery or review.
+  Keep the [study protocol](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
   and [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
   separate from live acceptance.
-- **Three withdrawn plans.** The first 503 preceded any lease. After
+- **Four withdrawn plans.** The first 503 preceded any lease. After
   the session fix the next 503 followed four successful HTTP contacts
   without a usable identity. Its cause is unknown. After
   [SC127 adoption](docs/project/runtime-baseline.md#sc127-production-adoption)
   the third plan saved an identity from four more contacts. The
   [checkpoint](docs/project/evidence-grounded-strategic-research.md#recovering-an-interrupted-source-turn)
   survived withdrawal. Release validation stopped on unknown status.
-  Independent reads confirmed closure and zero model charges. The study
-  configuration was removed and the closed deployment checked.
-- **Goal 3 recovery (§6.1.5–7).** Consult restricted PAIR-02 recovery
-  decision and release proof. Batch-specific recovery superseded the
-  one-retry and one-renewal limits. Keep all old tickets withdrawn.
-  Count eight historical contacts and six official checks. No further
-  qualification lookups remain. Preserve the original status and check
-  [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility)
-  separately. The [replacement window](docs/project/evidence-grounded-strategic-research.md#reconciling-a-new-study-window)
-  requires verified repair, deployment, prior closures, actual remaining
-  capacity, rights, time, credit and fresh independent authorization.
-  Do not transfer a source projection across tickets.
+  The fourth plan passed eligibility with separate [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility).
+  Four projections survived a 302 on the first review. The new manifest
+  had inherited the old transport. The redirect target remains unknown.
+  Independent reads confirmed withdrawal and zero model charges. The
+  study configuration was removed and the closed deployment checked.
+- **Goal 3 recovery (§6.1.5–7).** See restricted PAIR-02 fourth-window
+  and quota receipt, release proof and prior recovery decision. Count
+  21 collection contacts and six official checks. No qualification
+  lookups remain. Keep the original statuses and all four plans closed.
+  Batch-specific recovery superseded the one-retry and one-renewal limits.
+  Before a [replacement](docs/project/evidence-grounded-strategic-research.md#reconciling-a-new-study-window)
+  verify [review protocol selection](docs/project/evidence-grounded-strategic-research.md#october24-bounded-source-follow-up),
+  deployment, prior closures, remaining capacity, rights, time, credit
+  and fresh independent authorization. Never transfer a source projection
+  across tickets or repeat a successful delivery.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with independently reviewed plans. Keep mappings, access details and
   receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)

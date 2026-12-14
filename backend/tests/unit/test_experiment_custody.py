@@ -269,8 +269,21 @@ def test_complete_binding_and_recovery(monkeypatch: pytest.MonkeyPatch) -> None:
     run, guard, provider, issued = ready(monkeypatch)
     root = asyncio.run(run.root(guard.scope.lookup, ()))
     assert len(issued) == 16
-    assert len(root.intake.manifest.scope.bindings) == 4
-    assert not root.intake.manifest.scope.use_versions[-1].model_text
+    scope = root.intake.manifest.scope
+    assert len(scope.bindings) == 4
+    assert not scope.use_versions[-1].model_text
+    assert (
+        scope.review_strata
+        == "english_schinese_positive_negative_first20_keep4_web_api_v1"
+    )
+    assert [r for r in provider.data.requests if r[0] == "steam_reviews"] == [
+        ("steam_reviews", "GET", "/IUserReviewsService/GetAppReviews/v1/")
+    ] * 4
+    assert provider.data.store.review_arrivals == [
+        f"steam.reviews.{language}.{polarity}"
+        for language in ("english", "schinese")
+        for polarity in ("positive", "negative")
+    ]
     saved = Root.model_validate_json(root.model_dump_json())
     restored = Custodian(guard.scope, guard.clock, guard.active)
     assert restored.scope.restore(saved).steam_app_id == guard.scope.target.steam
@@ -321,6 +334,40 @@ def test_independent_review_and_grant_binding(monkeypatch: pytest.MonkeyPatch) -
     with pytest.raises(ValueError, match="Selection already"):
         guard.select(intake.lookup, intake.target, root.trace, intake.found)
     assert len(issued) == 16
+
+
+def test_legacy_review_root_restores_but_cannot_be_sealed_as_new(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run, guard, provider, issued = ready(monkeypatch)
+    with monkeypatch.context() as old:
+        old.setattr(
+            "game_market_intel.services.experiment_custody._CURRENT_REVIEWS",
+            "english_schinese_positive_negative_first20_keep4_v1",
+        )
+        root = asyncio.run(run.root(guard.scope.lookup, ()))
+    saved = Root.model_validate_json(root.model_dump_json())
+    assert [r for r in provider.data.requests if r[0] == "steam_reviews"] == [
+        ("steam_reviews", "GET", f"/appreviews/{guard.scope.target.steam}")
+    ] * 4
+    before = list(provider.data.requests)
+    assert guard.scope.restore(saved).steam_app_id == guard.scope.target.steam
+    with pytest.raises(ValueError, match="Intake differs"):
+        guard.seal(saved.intake)
+    assert len(issued) == 16 and provider.data.requests == before
+
+
+def test_review_redirect_stops_before_second_contact(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run, guard, provider, issued = ready(monkeypatch)
+    provider.data.failures["steam_reviews"] = 302
+    with pytest.raises(ValueError, match="Unconfirmed or repeated source step"):
+        asyncio.run(run.root(guard.scope.lookup, ()))
+    assert issued == [1, 2, 3, 4, 14, 15, 16, *range(5, 11)]
+    assert [r for r in provider.data.requests if r[0] == "steam_reviews"] == [
+        ("steam_reviews", "GET", "/IUserReviewsService/GetAppReviews/v1/")
+    ]
 
 
 def test_early_stop(monkeypatch: pytest.MonkeyPatch) -> None:

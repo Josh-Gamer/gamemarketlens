@@ -8701,6 +8701,15 @@ Preserve first deliveries. Never repeat calls to improve results.
 [Recovery tests](../../backend/tests/unit/test_experiment_recovery.py)
 exercise refusal, backoff, cumulative limits and closure evidence.
 
+New study manifests must bind the
+[Web API review protocol](../contracts/sources/phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md#october24-compatible-web-api-amendment).
+A missing selection previously sent an experiment to the legacy endpoint.
+A 302 left the review group incomplete. Preserve the failed contact and
+earlier checkpoints. Never follow a redirect or switch protocols under
+that grant. [Custody tests](../../backend/tests/unit/test_experiment_custody.py)
+check all four strata, refusal after a redirect and independent recovery
+of a saved legacy root without granting new collection.
+
 ### Independent release eligibility
 
 Plan for issuer verification and count its requests separately within

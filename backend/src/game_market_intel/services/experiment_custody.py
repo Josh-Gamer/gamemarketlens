@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from typing import Final
 from uuid import UUID, uuid5
 
 from pydantic import AnyHttpUrl
@@ -44,6 +45,8 @@ from game_market_intel.services.experiment_permissions import REQUIRED, Permissi
 from game_market_intel.sources.competitive_snapshots import CompetitiveProfileUse
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
 from game_market_intel.sources.itad_projection import ItadBinding, ItadSnapshot
+
+_CURRENT_REVIEWS: Final = "english_schinese_positive_negative_first20_keep4_web_api_v1"
 
 
 @dataclass(frozen=True, repr=False)
@@ -128,6 +131,8 @@ class Attestation:
         trace: Trace,
         proof: SelectionProof,
         at: datetime,
+        *,
+        archived: JointScope | None = None,
     ) -> JointIdentityManifest:
         self.check()
         binding = prices.binding
@@ -173,6 +178,7 @@ class Attestation:
             requested_streams=REQUIRED,
             bindings=bindings,
             use_versions=self.permissions.uses,
+            review_strata=archived.review_strata if archived else _CURRENT_REVIEWS,
             locale="en",
         )
         return JointIdentityManifest(
@@ -185,14 +191,21 @@ class Attestation:
             expires_at=self.lookup.closes,
         )
 
-    def certify(self, intake: Intake, trace: Trace, prices: ItadSnapshot) -> str:
+    def certify(
+        self,
+        intake: Intake,
+        trace: Trace,
+        prices: ItadSnapshot,
+        *,
+        archived: JointScope | None = None,
+    ) -> str:
         calls = schedule(0)
         first = trace.model_copy(
             update={"receipts": tuple(r for r in trace.receipts if r.call in calls[:4])}
         )
         proof, item = self.resolve(first, intake.found, intake.decision.at)
         approved = self.identify(
-            item, prices, trace, proof, intake.manifest.verified_at
+            item, prices, trace, proof, intake.manifest.verified_at, archived=archived
         )
         record = Intake(
             target=self.target,
@@ -234,8 +247,9 @@ class Attestation:
                 )
             }
         )
-        self.certify(root.intake, trace, prices)
         data = root.collection
+        # Rebuild the saved protocol and its exact hash only for a completed root.
+        self.certify(root.intake, trace, prices, archived=data.descriptor.scope)
         refs = self.permissions.references()
         obtained = tuple(o for o in data.outcomes if o.requested)
         if (
