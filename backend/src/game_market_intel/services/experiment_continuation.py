@@ -1,0 +1,251 @@
+"""One new research lane may cite an immutable, paid common prefix.
+
+The restricted host reconstructs the original with experiment_paid.inspect
+and reads rights separately. No content, fresh source permit, balance
+adjustment or capability to dispatch is conveyed by a reference.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal, Protocol
+from uuid import UUID
+
+from pydantic import Field, StrictBool
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_carry import Suffix, check_next, quote
+from .experiment_handover import ROOT
+from .experiment_incident import Incident, Readback
+from .experiment_paid import Prefix
+
+_EMPTY = "0" * 64
+
+
+class Use(Frozen):
+    """One independently reviewed original and its original retention end."""
+
+    kind: Literal["projection", "settled"]
+    position: int = Field(strict=True, gt=0)
+    original: Hash
+    permission: Hash
+    purposes: Literal[
+        "both-arms-blind-adjudication-restricted-display-export-retention-v1"
+    ]
+    valid_from: datetime
+    right_end: datetime
+    retention_end: datetime
+    withdrawn: StrictBool
+
+
+class References(Frozen):
+    version: Literal["completed-prefix-v1"]
+    carry: Hash
+    ticket: UUID
+    prefix: Hash
+    protocol: Hash
+    common: Hash
+    directory: Hash
+    cutoff: datetime
+    opens: datetime
+    closes: datetime
+    uses: tuple[Use, ...] = Field(min_length=7, max_length=7)
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+
+@dataclass(frozen=True, repr=False)
+class Current:
+    """Authenticated inputs from the archive, reviewer and new worker.
+
+    The approval covers the exact reference set, input freeze, version
+    compatibility and one destination. Read all pins again on every step.
+    A revoked or invalid approval yields no current view.
+    """
+
+    prior: Readback
+    suffix: Suffix
+    prefix: Prefix
+    projections: tuple[Hash, ...]
+    approved: Hash
+    protocol: Hash
+    common: Hash
+    directory: Hash
+    cutoff: datetime
+    ticket: UUID
+    deadline: datetime
+    operation: UUID
+    sample: UUID
+    slot: int
+    used: int
+    ordinary: int
+
+
+class Claim(Frozen):
+    event: Hash
+    batch: Hash
+    link: Hash
+    destination: Hash
+    ticket: UUID
+    operations: tuple[UUID, UUID]
+    head: Hash
+    operation: UUID
+    sample: UUID
+    slot: int = Field(strict=True, ge=3, le=41)
+    until: datetime
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+
+def prepare(event: Incident, link: References, current: Current) -> Claim:
+    """Review completed work. Never extend a source checkpoint's freshness."""
+    view = current.prior
+    suffix = current.suffix
+    prefix = current.prefix
+    target = suffix.target
+    first = target.targets[0].sample
+    for stamp in (
+        link.cutoff,
+        link.opens,
+        link.closes,
+        current.cutoff,
+        current.deadline,
+        prefix.fresh_until,
+    ):
+        require_utc(stamp)
+    proof = quote(event, view, target, batch=event.batch)
+    if (
+        References.model_validate_json(link.model_dump_json()) != link
+        or link.key != current.approved
+        or link.carry != proof.key
+        or link.protocol != current.protocol
+        or link.common != current.common
+        or link.directory != current.directory
+        or link.cutoff != current.cutoff
+        or not event.closure.opened <= link.cutoff <= event.issued
+        or _EMPTY in (link.protocol, link.common, link.directory)
+        or not current.ticket.int
+        or current.ticket != link.ticket
+        or current.ticket == prefix.ticket
+        or not target.order.opens <= link.opens <= view.now < link.closes
+        or not link.closes <= current.deadline <= target.order.closes
+        or current.sample != first
+        or any(r.sample != first for r in suffix.records)
+        or link.prefix != prefix.key
+        or prefix.incident != event.key
+        or not prefix.ticket.int
+        or not event.closure.opened < prefix.fresh_until
+        or _EMPTY in prefix.model_dump().values()
+        or prefix.operations != proof.operations
+        or prefix.postings != digest([r.model_dump(mode="json") for r in view.records])
+        or len(current.projections) != len(ROOT)
+    ):
+        raise PermissionError("Unbound continuation, price cutoff or common inputs.")
+    expected = [
+        ("projection", pos, pin)
+        for pos, pin in zip(sorted(ROOT), current.projections, strict=True)
+    ] + [("settled", r.slot, r.binding()) for r in view.records]
+    if (
+        [(r.kind, r.position, r.original) for r in link.uses] != expected
+        or len({r.original for r in link.uses}) != len(expected)
+        or len({r.permission for r in link.uses}) != len(expected)
+    ):
+        raise PermissionError("Missing, changed or duplicated original.")
+    for row in link.uses:
+        for stamp in (row.valid_from, row.right_end, row.retention_end):
+            require_utc(stamp)
+        if (
+            row.withdrawn
+            or _EMPTY in (row.original, row.permission)
+            or row.valid_from > link.opens
+            or link.closes > min(row.right_end, row.retention_end)
+        ):
+            raise PermissionError("An original is outside its permitted use.")
+    check_next(
+        event,
+        view,
+        suffix,
+        batch=event.batch,
+        reviewed=link.carry,
+        head=suffix.head,
+        operation=current.operation,
+        sample=first,
+        slot=current.slot,
+        day_used=current.used,
+        ordinary=current.ordinary,
+    )
+    return Claim(
+        event=event.key,
+        batch=event.batch,
+        link=link.key,
+        destination=target.seal,
+        ticket=current.ticket,
+        operations=proof.operations,
+        head=suffix.head,
+        operation=current.operation,
+        sample=first,
+        slot=current.slot,
+        until=min(link.closes, view.until),
+    )
+
+
+class Host(Protocol):
+    """Internal boundary. No public API or authority from request parameters."""
+
+    def read(self) -> Current:
+        """Fresh independent read of all bindings, live grants, time and books."""
+        ...
+
+    def reserve(self, claim: Claim) -> bool:
+        """Lock and recheck current state. Atomically bind both old operations
+        to one destination, insert one unique position per head and slot.
+        No outbound calls or monetary postings. Conflicts cannot grant access.
+        """
+        ...
+
+    def read_claim(self, claim: Claim) -> Claim | None: ...
+
+    def advance(self, claim: Claim) -> Hash:
+        """Only the existing worker may consume the claim. Recheck live rights,
+        head and expiry under its fence, using its normal dispatch and billing.
+        """
+        ...
+
+    def read_result(self, claim: Claim) -> Hash | None: ...
+
+
+class Unconfirmed(RuntimeError):
+    """Inspect durable state independently. Never replay an uncertain turn."""
+
+
+def resume(event: Incident, link: References, host: Host) -> Hash:
+    """One scheduler step. A previously committed claim cannot trigger a send."""
+    claim = prepare(event, link, host.read())
+    try:
+        if not host.reserve(claim):
+            raise Unconfirmed()
+        if host.read_claim(claim) != claim:
+            raise Unconfirmed()
+        if prepare(event, link, host.read()) != claim:
+            raise Unconfirmed()
+        receipt = host.advance(claim)
+        if (
+            receipt == _EMPTY
+            or not re.fullmatch("[a-f0-9]{64}", receipt)
+            or host.read_result(claim) != receipt
+        ):
+            raise Unconfirmed()
+        return receipt
+    except Exception:
+        pass
+    raise Unconfirmed("Read the continuation position before any further work.")

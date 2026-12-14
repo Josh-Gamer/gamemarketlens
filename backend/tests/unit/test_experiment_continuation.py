@@ -1,0 +1,219 @@
+"""Completed references occupy their original positions. No provider access."""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field, replace
+from datetime import timedelta
+from threading import Lock
+from uuid import uuid4
+
+import pytest
+from test_experiment_carry import closed_prefix, following, ledger
+
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.services.experiment_continuation import (
+    Claim,
+    Current,
+    References,
+    Unconfirmed,
+    Use,
+    prepare,
+    resume,
+)
+from game_market_intel.services.experiment_incident import Incident
+from game_market_intel.services.experiment_paid import Prefix
+
+
+def ready() -> tuple[Incident, References, Current]:
+    event, view, proof, suffix = closed_prefix()
+    order = suffix.target.order
+    prefix = Prefix(
+        incident=event.key,
+        ticket=uuid4(),
+        operations=proof.operations,
+        collection=digest("trace"),
+        journal=digest("journal"),
+        output=digest("original"),
+        contacts=digest("polls"),
+        postings=digest([r.model_dump(mode="json") for r in view.records]),
+        rights=digest("original authority"),
+        evaluation=digest("prior evaluation"),
+        fresh_until=event.issued + timedelta(seconds=60),
+    )
+    positions = (1, 5, 9, 10, 14)
+    projections = tuple(digest(i) for i in positions)
+    rows = [("projection", i, digest(i)) for i in positions] + [
+        ("settled", r.slot, r.binding()) for r in view.records
+    ]
+    uses = tuple(
+        Use(
+            kind="settled" if k == "settled" else "projection",
+            position=n,
+            original=pin,
+            permission=digest(["new purpose", pin]),
+            purposes="both-arms-blind-adjudication-restricted-display-export-retention-v1",
+            valid_from=order.opens,
+            right_end=order.closes,
+            retention_end=order.closes,
+            withdrawn=False,
+        )
+        for k, n, pin in rows
+    )
+    link = References(
+        version="completed-prefix-v1",
+        carry=proof.key,
+        ticket=uuid4(),
+        prefix=prefix.key,
+        protocol=digest("new protocol"),
+        common=digest("two arms same input"),
+        directory=digest("screened and frozen"),
+        cutoff=view.trace.receipts[13].issued,
+        opens=order.opens,
+        closes=order.opens + timedelta(hours=1),
+        uses=uses,
+    )
+    current = Current(
+        view,
+        suffix,
+        prefix,
+        projections,
+        link.key,
+        link.protocol,
+        link.common,
+        link.directory,
+        link.cutoff,
+        link.ticket,
+        order.opens + timedelta(hours=1),
+        uuid4(),
+        suffix.target.targets[0].sample,
+        3,
+        0,
+        0,
+    )
+    return event, link, current
+
+
+@dataclass
+class Worker:
+    current: Current
+    fault: str = ""
+    claim: Claim | None = None
+    result: str | None = None
+    sends: int = 0
+    guard: Lock = field(default_factory=Lock)
+
+    def read(self) -> Current:
+        return self.current
+
+    def reserve(self, claim: Claim) -> bool:
+        with self.guard:
+            if self.claim is not None:
+                return False
+            self.claim = claim
+            if self.fault == "commit":
+                raise TimeoutError
+            if self.fault == "withdraw":
+                self.current = replace(self.current, approved=digest("revoked"))
+            return True
+
+    def read_claim(self, claim: Claim) -> Claim | None:
+        return None if self.fault == "read" else self.claim
+
+    def advance(self, claim: Claim) -> str:
+        assert claim == self.claim and claim.slot == 3
+        self.sends += 1
+        self.result = digest([claim.key, "answer"])
+        if self.fault == "send":
+            raise TimeoutError
+        return self.result
+
+    def read_result(self, claim: Claim) -> str | None:
+        return None if self.fault == "result" else self.result
+
+
+def test_single_claim_and_closed_books_across_a_restart() -> None:
+    event, link, current = ready()
+    host = Worker(current)
+    assert current.prefix.fresh_until < link.opens
+    assert event.closure.unknown == 1
+    original = current.prior.records
+
+    def step(_: int) -> str | None:
+        try:
+            return resume(event, link, host)
+        except Unconfirmed:
+            return None
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(step, range(2)))
+    assert host.sends == 1 and host.result and results.count(host.result) == 1
+    assert host.claim and host.claim.operations == current.prefix.operations
+    assert host.claim.until == current.prior.until
+    assert current.prior.records == original
+    third = following(current.suffix, 1, 3)
+    fourth = replace(
+        current,
+        suffix=ledger(current.suffix, third),
+        slot=4,
+        operation=uuid4(),
+    )
+    assert prepare(event, link, fourth).head != host.claim.head
+    with pytest.raises(PermissionError):
+        prepare(event, link, replace(fourth, slot=3))
+
+
+@pytest.mark.parametrize("fault", ["commit", "read", "withdraw", "send", "result"])
+def test_unknown_acknowledgement_does_not_restart_a_dispatch(fault: str) -> None:
+    event, link, current = ready()
+    host = Worker(current, fault)
+    with pytest.raises(Unconfirmed):
+        resume(event, link, host)
+    assert host.claim is not None
+    again = Worker(current, claim=host.claim)
+    with pytest.raises(Unconfirmed):
+        resume(event, link, again)
+    assert not again.sends and host.sends == int(fault in ("send", "result"))
+
+
+@pytest.mark.parametrize("index", range(7))
+def test_every_use_is_checked_even_with_a_new_review_pin(index: int) -> None:
+    event, link, current = ready()
+    for change in (
+        {"withdrawn": True},
+        {"right_end": current.prior.now},
+        {"retention_end": current.prior.now},
+        {"valid_from": current.prior.now},
+        {"original": digest("other")},
+        {"permission": "0" * 64},
+    ):
+        rows = list(link.uses)
+        rows[index] = rows[index].model_copy(update=change)
+        changed = link.model_copy(update={"uses": tuple(rows)})
+        with pytest.raises(PermissionError):
+            prepare(event, changed, replace(current, approved=changed.key))
+
+
+def test_changed_material_old_operations_and_over_limit_rejected() -> None:
+    event, link, current = ready()
+    for wrong in (
+        replace(current, projections=current.projections[::-1]),
+        replace(current, cutoff=current.prior.now),
+        replace(current, sample=uuid4()),
+        replace(current, ticket=current.prefix.ticket),
+        replace(current, ticket=uuid4()),
+        replace(current, operation=current.prefix.operations[1]),
+        replace(current, slot=1),
+        replace(current, slot=2),
+        replace(current, slot=4),
+        replace(current, common=digest("different inputs")),
+        replace(current, directory=digest("another directory")),
+        replace(current, protocol=digest("different protocol")),
+        replace(current, used=10**15),
+        replace(current, deadline=current.prior.now),
+        replace(current, approved=digest("withdrawn")),
+    ):
+        host = Worker(wrong)
+        with pytest.raises((PermissionError, ValueError)):
+            resume(event, link, host)
+        assert host.claim is None and not host.sends

@@ -298,8 +298,27 @@ class Custodian:
             raise CustodyUnavailable()
         return self._append(scope, state, state.until, "destroyed", "destroy")
 
+    def expire(self, scope: Scope) -> State:
+        """Timer-only disposal. Never contact the supplier, even on clock skew."""
+        try:
+            now = self._time(scope, "destroy")
+            state = self.store.read(scope.key)
+            if (
+                not state
+                or state.scope != scope.key
+                or state.until > scope.mandate.until
+                or now < max(state.until, state.history[-1].at)
+            ):
+                raise CustodyUnavailable()
+            if state.stage == "destroyed":
+                return state
+            return self._destroy(scope, state)
+        except Exception:
+            pass
+        raise CustodyUnavailable()
+
     def recover(self, scope: Scope) -> State:
-        """Take over cleanup only. Never reissue, replay or infer revocation."""
+        """Take over cleanup alone. Never reissue or infer revocation."""
         try:
             now = self._time(scope, "destroy")
             state = self.store.read(scope.key)

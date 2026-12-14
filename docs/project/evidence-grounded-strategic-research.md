@@ -8828,6 +8828,16 @@ cannot enable execution or permit use of expired evidence. The existing
 production roster still counts one study at a time. A live continuation
 requires separately approved material rights, unique durable references
 and enforcement at admission, reservation, dispatch and confirmation.
+The [continuation worker](../../backend/src/game_market_intel/services/experiment_continuation.py)
+checks five completed projections and two paid positions against the new
+protocol. The restricted host must independently reconstruct the original
+requests and answers and attest the exact common freeze, directory and
+historical price cutoff. Check each new use against both rights and
+retention. Never extend the interrupted collection or enter positions one
+and two again. Commit both references together, bind one destination and
+claim only the next position. An ambiguous claim or result requires fresh
+readback. The worker interface supplies no database privileges, live queue
+route or permission to replace an unavailable material.
 
 ### Independent release eligibility
 
@@ -8974,8 +8984,16 @@ No activation, release or custody change follows from deploying this code.
 The [isolated custody adapter](../../backend/src/game_market_intel/services/experiment_token_custody.py)
 uses a separate short-lived key, authenticated encryption and a single
 cleanup claim. Resolve lost acknowledgements by independent readback.
-Local destruction, even on expiry, cannot establish revocation. The adapter
-has no production key service, new storage permission or sharing mandate.
+Local destruction, even on expiry, cannot establish revocation.
+The [single-operation keeper](../../backend/src/game_market_intel/services/experiment_cleanup_agent.py)
+owns one volatile key inside a separate trusted process. A host may expose
+only receipt, cleanup and status operations. Keep the encrypted cell
+separate. Bind the earliest deadline before receipt. Independent expiry
+can only discard the key and retire the cell. The successor must be fenced
+to cleanup and consume the original revocation allowance. Require a fresh
+read to confirm disposal. Loss of the keeper or machine leaves the outcome
+unconfirmed. Drain before planned replacement. This does not establish
+cross-deployment recovery, physical erasure or authority to use a live key.
 Keep administrator reporting separate from approval and supplier actions.
 
 For comparisons, reconstruct one immutable source attestation per check,

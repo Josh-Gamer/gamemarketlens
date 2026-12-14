@@ -50,14 +50,14 @@ Keep registration, dispatch and publication closed pending separate clearance.
   a verified bound, fenced release or independently reviewed bounded impact.
   Archive ID and store agree. The publisher confirms Windows for the base
   game. Preserve owner attribution separately from independent review.
-  A boot hold covers one process. Verify production exclusion and obtain
-  both final reviews on the execution build. No dispatch or live custody.
+  Verify overlapping Render boots, drain and one sender. Both final reviews
+  must cover the exact build. Limited custody is conditional. No live turn.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.
   A2 retains that dependency. Restricted reference permission needs original
-  pins and deadlines. All checked comparisons expired. Directory screening
-  is isolated. Verify real rights, price cutoffs and input equivalence.
+  pins and deadlines. All checked comparisons expired. The restricted project
+  nominations need identity, rights, screening and price cutoff checks.
   The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   counts both settlements once and rejects stale heads. No production restart.
 - Use [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
