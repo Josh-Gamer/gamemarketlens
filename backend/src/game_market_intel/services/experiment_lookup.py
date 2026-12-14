@@ -1,0 +1,223 @@
+"""Bounded impact for one independently released exact lookup.
+
+The trusted controller authenticates the owner and independent reviewers,
+validates the named build and publishes the release digest under the live
+application fence. Any change to monitoring, permissions, the population or
+evidence must withdraw that digest before handoff. Input data is no authority.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from typing import Literal
+from uuid import UUID
+
+from pydantic import Field, StrictBool
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_authentication import Journal, Mandate, is_request
+from .experiment_availability import Review
+from .experiment_quiescence import (
+    Alternative,
+    Attribution,
+    Observation,
+    Population,
+    alternative,
+)
+from .experiment_slot_evidence import Interval
+from .research_risk import Dependency
+
+_NULL = "0" * 64
+
+
+class Decision(Frozen):
+    """Separate records for accepting impact and permitting one normal request."""
+
+    purpose: Literal["exact-windows-base-lookup-v1"]
+    game: int = Field(strict=True, gt=0)
+    identity_proof: Hash
+    account: UUID
+    assignment: Hash
+    generation: Hash
+    mandate: Hash
+    impact: Hash
+    executor: Hash
+    owner: Hash
+    acceptance: Hash
+    permission: Hash
+    custody: Hash
+    monitoring: Hash
+    approved: datetime
+    until: datetime
+    withdrawn: StrictBool
+    old_grants_at_risk: Literal[25]
+    additional_unknown: Literal[1]
+    max_http: Literal[4]
+    maximum_nano: int = Field(strict=True, ge=0, le=0)
+
+    @property
+    def subject(self) -> Hash:
+        return digest([self.purpose, self.game, self.identity_proof])
+
+
+class Release(Frozen):
+    """Recompute the frozen cut, then check the only permitted journal suffix."""
+
+    decision: Decision
+    population: Population
+    baseline: Journal
+    original: Mandate
+    observation: Observation
+    interval: Interval
+    case: Alternative
+
+    @property
+    def key(self) -> Hash:
+        return digest(["reviewed-single-lookup-v1", self.model_dump(mode="json")])
+
+    def check(
+        self,
+        journal: Journal,
+        ticket: Mandate,
+        review: Review,
+        at: datetime,
+        ceiling: int,
+        remaining: int,
+    ) -> None:
+        d, case, prior = self.decision, self.case, self.baseline
+        for stamp in (d.approved, d.until, at):
+            require_utc(stamp)
+        result = alternative(
+            self.population,
+            prior,
+            self.observation,
+            self.interval,
+            case,
+            expected=ticket.binding.key,
+            current=case.key,
+            deployments=self.population.key,
+            exclusive=d.generation,
+            head=prior.key,
+            at=at,
+        )
+        actors = {case.security_reviewer, case.compatibility_reviewer, d.owner}
+        controls = (d.acceptance, d.permission, d.custody, d.monitoring)
+        issuer = case.issuer
+        evidence = {
+            case.security,
+            case.compatibility,
+            case.applicability,
+            case.incident,
+            case.key,
+            case.inventory,
+            case.drain,
+            d.identity_proof,
+            d.impact,
+            self.observation.monitoring,
+            self.interval.audit,
+            self.original.key,
+            self.original.ticket,
+            self.original.admission,
+            self.original.quota,
+            ticket.ticket,
+            ticket.quota,
+            *(e.receipt for e in prior.events),
+            *(risk.evidence for risk in review.exposures),
+        }
+        if isinstance(issuer, Attribution):
+            if issuer.owner != d.owner or issuer.recorded > d.approved:
+                raise PermissionError("Unverified attribution at decision time.")
+            evidence.update((issuer.key, issuer.statement))
+        else:
+            evidence.add(issuer)
+        if (
+            Release.model_validate_json(self.model_dump_json()) != self
+            or d.withdrawn
+            or not d.account.int
+            or _NULL in d.model_dump().values()
+            or len(actors) != 3
+            or actors.intersection(
+                (d.executor, self.observation.executor, self.interval.executor)
+            )
+            or d.executor in (self.observation.reviewer, self.interval.reviewer)
+            or len(set(controls)) != len(controls)
+            or set(controls).intersection(evidence)
+            or d.mandate != ticket.key
+            or d.executor != ticket.binding.worker
+            or d.permission != ticket.admission
+            or d.subject != ticket.binding.subject
+            or case.account != digest(str(d.account))
+            or d.impact != digest(result.model_dump(mode="json"))
+            or not result.through <= d.approved <= ticket.opens <= at
+            or not ticket.until <= d.until <= result.expires
+            or d.until - d.approved > timedelta(minutes=10)
+            or result.unresolved != 1
+        ):
+            raise PermissionError("Unbound independent lookup decision.")
+        suffix = journal.events[len(prior.events) :]
+        if (
+            journal.events[: len(prior.events)] != prior.events
+            or any(
+                e.mandate != ticket.key
+                or e.operation != ticket.binding.operation
+                or not ticket.opens <= e.at < ticket.until
+                for e in suffix
+            )
+            or remaining != d.max_http - sum(is_request(e.phase) for e in suffix)
+            or ceiling != d.old_grants_at_risk
+        ):
+            raise PermissionError("Changed application history or request allowance.")
+        self._risks(review, ticket)
+
+    def _risks(self, review: Review, ticket: Mandate) -> None:
+        cap = review.capacity
+        if (
+            not cap
+            or cap.maximum != 25
+            or cap.active is not None
+            or cap.unknown != 1
+            or cap.pending != 0
+            or cap.reserved != 0
+            or cap.application != self.population.application
+            or cap.inventory != self.interval.key
+            or cap.verified != self.interval.through
+            or cap.expires != self.interval.until
+            or review.expires < ticket.until
+            or len(review.exposures) != 1
+        ):
+            raise PermissionError("Missing, additional or changed capacity evidence.")
+        grant = review.exposures[0]
+        old = next(e for e in self.baseline.events if e.phase == "unknown")
+        original = self.original
+        source = original.binding
+        if (
+            original.key != old.mandate
+            or source.operation != old.operation
+            or source.application != cap.application
+            or source.provider != ticket.binding.provider
+            or source.credential != ticket.binding.credential
+            or source.operation == ticket.binding.operation
+            or original.ticket == ticket.ticket
+            or original.quota == ticket.quota
+            or grant.event != old.receipt
+            or grant.kind != "credential-grant"
+            or grant.resolution != "unresolved"
+            or grant.finding is not None
+            or grant.consequence != "bounded"
+            or not grant.controlled
+            or grant.sensitive
+            or grant.maximum_nano != 0
+            or grant.isolation != self.observation.fence
+            or set(grant.impacted)
+            != {
+                Dependency(resource="operation", identity=old.operation),
+                Dependency(resource="application", identity=cap.application),
+                Dependency(resource="provider", identity=source.provider),
+                Dependency(resource="credential", identity=source.credential),
+            }
+        ):
+            raise PermissionError("Unreviewed dependency or uncontrolled incident.")

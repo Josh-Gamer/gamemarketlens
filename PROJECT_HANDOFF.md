@@ -50,8 +50,8 @@ Keep registration, dispatch and publication closed pending separate clearance.
   a verified bound, fenced release or independently reviewed bounded impact.
   Archive ID and store agree. The publisher confirms Windows for the base
   game. Preserve owner attribution separately from independent review.
-  Verify overlapping Render boots, drain and one sender. Both final reviews
-  must cover the exact build. Limited custody is conditional. No live turn.
+  The isolated lookup requires the original grant and a separate decision.
+  Verify Render overlap, drain, custody and both build reviews. No live turn.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.

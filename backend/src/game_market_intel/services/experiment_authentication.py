@@ -8,7 +8,7 @@ the transition before dispatch. A lost acknowledgement never grants a retry.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Literal, Self, TypeGuard
+from typing import TYPE_CHECKING, Literal, Self, TypeGuard
 
 from pydantic import Field, model_validator
 
@@ -19,6 +19,9 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_availability import Binding, Review, assess
 from .research_risk import Dependency
+
+if TYPE_CHECKING:
+    from .experiment_lookup import Release
 
 type Phase = Literal[
     "reserved",
@@ -188,6 +191,7 @@ def transition(
     review: Review,
     ceiling: int,
     remaining: int,
+    release: Release | None = None,
 ) -> Journal:
     """Produce a candidate successor, never send, confirm or retry a request."""
     target = mandate.binding
@@ -241,11 +245,25 @@ def transition(
             ceiling=ceiling,
         )
         # A fresh operation has no measurement. This is not a health assertion.
+        if release is None:
+            if not _independently_resolved(journal, review) or (
+                state.state,
+                state.constraints,
+            ) != ("unverified", ("business-unverified",)):
+                raise PermissionError("Unresolved grant or insufficient capacity.")
+        else:
+            # This changes neither the historical incident nor the generic
+            # classifier. Only a separate pinned one-lookup release can qualify.
+            from .experiment_lookup import Release
+
+            if type(release) is not Release or (state.state, state.constraints) != (
+                "unverified",
+                ("business-unverified", "capacity", "incident"),
+            ):
+                raise PermissionError("Unrecognized lookup exception.")
+            release.check(journal, mandate, review, at, ceiling, remaining)
         if (
-            not _independently_resolved(journal, review)
-            or (state.state, state.constraints)
-            != ("unverified", ("business-unverified",))
-            or review.authority != mandate.admission
+            review.authority != mandate.admission
             or not mandate.opens <= at < dispatch_deadline(mandate, review, rows)
             or type(remaining) is not int
             or remaining < len(_HTTP) - sum(e.phase in _HTTP for e in rows)

@@ -34,6 +34,7 @@ from .experiment_authentication import (
     transition,
 )
 from .experiment_availability import Review
+from .experiment_lookup import Release
 from .experiment_quiescence import Consumer
 from .experiment_token_custody import MAX_HOLD, Scope
 
@@ -133,6 +134,7 @@ class Turn:
     register: Register
     assignment: Assignment
     review: Review
+    release: Release | None = None
 
     @property
     def application(self) -> Hash:
@@ -162,14 +164,31 @@ class Turn:
             != self.assignment
         ):
             raise PermissionError("Stale state, wrong consumer or changed assignment.")
-        if phase in ("reserved", "issuing", "validating", "querying") and (
-            not limits.enabled or not limits.cleanup or limits.review != self.review.key
-        ):
-            raise PermissionError("New work or cleanup is not covered.")
+        if phase in ("reserved", "issuing", "validating", "querying"):
+            authority = self.review.key
+            if self.release is not None:
+                release = self.release
+                d = release.decision
+                if (
+                    d.assignment != self.assignment.key
+                    or d.account != self.assignment.account
+                    or d.generation != self.assignment.generation
+                    or release.population.key != self.assignment.fleet
+                    or self.assignment.consumer not in release.population.members
+                ):
+                    raise PermissionError("Unbound single-lookup worker.")
+                authority = release.key
+            if not limits.enabled or not limits.cleanup or limits.review != authority:
+                raise PermissionError("New work or cleanup is not covered.")
         if phase == "revoking" and not limits.cleanup:
             raise PermissionError("No current cleanup authority.")
         if phase in ("validating", "querying"):
-            self._sealed(view)
+            self._sealed(view, cleanup=False)
+        if phase == "revoking":
+            if limits.seal is not None:
+                self._sealed(view, cleanup=True)
+            if clock >= self._cleanup_deadline(view):
+                raise PermissionError("Cleanup deadline exceeded.")
         event = Event(
             operation=ticket.binding.operation,
             mandate=ticket.key,
@@ -187,6 +206,7 @@ class Turn:
             review=self.review,
             ceiling=limits.ceiling,
             remaining=limits.remaining,
+            release=self.release,
         )
         return Snapshot(
             journal=following,
@@ -199,7 +219,18 @@ class Turn:
             at=clock,
         )
 
-    def _sealed(self, view: Snapshot) -> None:
+    def _cleanup_deadline(self, view: Snapshot) -> datetime:
+        """Emergency cleanup after failed sealing still has a hard deadline."""
+        ticket = self.assignment.ticket
+        rows = [e for e in view.journal.events if e.mandate == ticket.key]
+        (issue,) = (e for e in rows if e.phase == "issuing")
+        return min(
+            ticket.until,
+            issue.at + MAX_HOLD,
+            *(e.valid_until for e in rows if e.valid_until is not None),
+        )
+
+    def _sealed(self, view: Snapshot, *, cleanup: bool) -> None:
         ticket = self.assignment.ticket
         issue = [
             e
@@ -213,10 +244,11 @@ class Turn:
             account=self.assignment.account, mandate=ticket, issue=issue[0].receipt
         )
         require_utc(seal.until)
+        reserve = 0 if cleanup else ticket.cleanup_seconds
         if (
             seal.scope != scope.key
             or seal.until > min(ticket.until, issue[0].at + MAX_HOLD)
-            or view.at + timedelta(seconds=ticket.cleanup_seconds) >= seal.until
+            or view.at + timedelta(seconds=reserve) >= seal.until
         ):
             raise PermissionError("Unbound or expiring custody.")
 
@@ -307,8 +339,10 @@ class Turn:
             if seal and phase != "issuing":
                 reserve = timedelta(seconds=ticket.cleanup_seconds)
                 deadline = min(deadline, seal.until - reserve)
-        elif seal:
-            deadline = min(deadline, seal.until)
+        else:
+            deadline = self._cleanup_deadline(seen)
+            if seal:
+                deadline = min(deadline, seal.until)
         # A suspended event loop can resume long after the independent read.
         # Charge the whole wait against the observed remaining time.
         elapsed = monotonic() - start

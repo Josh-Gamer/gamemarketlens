@@ -8939,8 +8939,28 @@ fleet fence and independent security and compatibility evidence. Limit the
 proposal to one new issue, validation, query and cleanup within ten minutes,
 with no retries or additional spend. Count up to one additional unknown.
 Reassess on any change. This alternative estimates consequences only.
-It cannot change a historical finding, issue a permit, establish capacity
-or replace separate risk acceptance and production authorization.
+It cannot change a historical finding or establish capacity.
+
+A [single lookup decision](../../backend/src/game_market_intel/services/experiment_lookup.py)
+requires the original mandate bound to the unresolved operation. Verify
+the same application, provider and credential reference. Never reconstruct
+a missing original from the prospective ticket. Independently authenticate
+the exact account and base game, caller, build, fleet, fence, observation,
+owner decision, independent opinions, limits and single business permit.
+Pin the entire release in the live controller before reserving a turn.
+An attributed statement must predate or coincide with approval. Neither
+that statement nor other supporting evidence can stand in for acceptance.
+Keep the ordinary classifier and unresolved capacity constraint intact.
+
+Only a trusted register may hold the release. Withdraw its digest under
+the same sender fence on any change, including a monitor failure. Recheck
+it before each dispatch. Refuse any other journal suffix or quota change.
+A current cleanup grant remains separate. Check any existing seal against
+the original issue and earliest deadline. A failed seal still permits
+the original holder to perform a single authorized emergency cleanup.
+Retain every unconfirmed marker. Require real host and deployment checks
+and both final opinions before live use. The isolated register grants
+no production authority.
 
 Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
 for independent review only. Check the opening bound against every unresolved
