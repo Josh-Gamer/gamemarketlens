@@ -8662,8 +8662,8 @@ allowance. Continue only at the next unsent group.
 Keep an unresolved dispatch occupied. A confirmed response without a valid
 projection cannot recover a result. Stop on missing or altered material,
 revocation, expiry or a different binding. Preserve the liability, including
-late settlement on the original UTC day. Require a separate decision to
-reacquire anything. Never reopen a closed ticket.
+late settlement on the original UTC day. Reacquisition requires explicit
+batch authority and a reconciled allowance. Never reopen a closed ticket.
 
 Run the [fault tests](../../backend/tests/unit/test_experiment_steps.py).
 The migration maintainer also runs `verify_checkpoints(migration)` from the
@@ -8677,6 +8677,50 @@ identity or authentication. Both collection checkpoints reconstructed exactly.
 The uninterrupted and interrupted synthetic runs each settled 27 charges
 with identical account, site and original-day totals. This exercise covers
 simulated suppliers and model responses only.
+
+### Reconciling a new study window
+
+The [recovery contract](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_recovery.py)
+limits automatic backoff to transient failures of fresh read transactions.
+Check authorization and remaining time between attempts. A disconnect
+after dispatch requires independent reconciliation. Hold integrity,
+permission and unknown outcomes. For deterministic failures require
+the correction and its separate verification before continuation.
+
+Prefer an eligible checkpoint on the current ticket. For a replacement,
+pin the independent closure of every prior window to the restricted
+deployment manifest. Confirm withdrawal, non-overlap, sample order,
+account, trial, protocol, limits and all prior usage. Recheck versions,
+custody, prices, available credit and account, site and UTC day ledgers.
+Reserve capacity for the full remaining source path including authentication,
+cleanup and eligibility checks. Validate each new lane and overall duration
+independently. Register again and issue separate permissions. A closed
+plan confers no authority. The replacement path refuses reusable work,
+completed inputs, model dispatch, fees, outstanding risk and unknowns.
+Preserve first deliveries. Never repeat calls to improve results.
+[Recovery tests](../../backend/tests/unit/test_experiment_recovery.py)
+exercise refusal, backoff, cumulative limits and closure evidence.
+
+### Independent release eligibility
+
+Plan for issuer verification and count its requests separately within
+the cumulative source and cost limits. Check structured evidence first.
+When the release status is unknown, the controlled selector automatically
+checks the [approved issuer record](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_release.py).
+Keep the original classification. A past date alone proves no release.
+Obtain and review official evidence within scope before sealing the
+deployment. Bind the receipt to the account, approval, study, sample,
+title, main game, store mapping, Windows release date and validity period.
+Use a developer or publisher announcement or an authorized official
+store record. Reuse verified evidence without another lookup. Never
+include the qualification pages in model inputs or blind assessment.
+
+Reject missing or expired authority, insufficient evidence, ambiguous
+mappings, conflicting statuses or dates, early access, beta, other editions,
+add-ons and other platforms. Require independent verification of the
+receipt and ledger. [Eligibility tests](../../backend/tests/unit/test_experiment_release.py)
+cover these decisions. The application consumes prechecked records and
+has no authority to browse or spend additional quota.
 
 ### Evaluation rules for the next decision
 

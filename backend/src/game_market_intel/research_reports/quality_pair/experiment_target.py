@@ -28,6 +28,7 @@ from ..strategy_contract import Hash
 from .claim_graph import Frozen
 from .experiment_batch import Batch, Order, Selection, charges
 from .experiment_fresh import Collection
+from .experiment_release import ReleaseNotice
 from .experiment_sources import Trace, schedule
 
 
@@ -36,6 +37,24 @@ class Target(Frozen):
     sample: UUID
     title: str = Field(min_length=1, max_length=200, repr=False)
     steam: int = Field(strict=True, gt=0, le=4294967295)
+    # Omitting the new receipt preserves every existing target and order pin.
+    notice: ReleaseNotice | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    def check_notice(
+        self,
+        owner: UUID,
+        study: UUID,
+        approval: Hash,
+        opens: datetime,
+        closes: datetime,
+    ) -> None:
+        if self.notice is not None:
+            subject = ReleaseNotice.binding(
+                owner, study, approval, self.sample, self.title, self.steam
+            )
+            self.notice.require(subject, approval, opens, closes)
 
     @classmethod
     def parse(cls, wire: bytes) -> Self:
@@ -158,7 +177,9 @@ class Lookup(Frozen):
     ) -> None:
         for stamp in (at, self.opens, self.closes):
             require_utc(stamp)
-        Target.parse(target.model_dump_json().encode())
+        if Target.parse(target.model_dump_json().encode()) != target:
+            raise ValueError("Changed target.")
+        target.check_notice(owner, self.study, self.approval, self.opens, self.closes)
         if (
             self.key != expected
             or self.owner != owner
@@ -180,6 +201,10 @@ class SelectionProof(Frozen):
     issued: Hash
     candidate: Hash
     main_game_basis: Hash
+    # Present only when the approved independent record was needed.
+    release_receipt: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     at: datetime
     revoked: bool = Field(strict=True)
     prior_use: bool = Field(strict=True)
@@ -250,7 +275,12 @@ class SelectionProof(Frozen):
             raise ValueError("Different game platform.")
         if item.entity_class not in ("main/base game", "unknown"):
             raise ValueError("Different game class.")
-        if item.entity_status != "released":
+        if target.notice is not None:
+            target.notice.verify_status(item)
+        if item.entity_status == "released":
+            if self.release_receipt is not None:
+                raise ValueError("Unexpected secondary release decision.")
+        elif target.notice is None or self.release_receipt != target.notice.receipt:
             raise ValueError("Unconfirmed game release.")
         if context.version_title or context.parent_game or context.version_parent:
             raise ValueError("Different game edition.")

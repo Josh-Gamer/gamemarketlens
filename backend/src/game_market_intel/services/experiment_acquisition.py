@@ -28,6 +28,9 @@ from game_market_intel.research_reports.joint_contract import (
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_batch import Selection
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Root
+from game_market_intel.research_reports.quality_pair.experiment_release import (
+    ScreenedIdentity,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.quality_pair.experiment_target import (
     Intake,
@@ -202,6 +205,7 @@ class Acquisition:
             resolver = IdentityResolverService(
                 HttpxIgdbIdentityTransport(transport=transport),
                 credentials(),
+                adapter=ScreenedIdentity(target.steam) if target.notice else None,
                 utc_clock=lambda: clock().timestamp(),
             )
             return (await resolver.resolve(target.request())).data

@@ -4,6 +4,33 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC127 production adoption
+
+**December 14, 2026, 07:07 UTC.** Two obsolete test expectations failed
+in CI 1208. [CI 1209](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49227247441)
+passed for `7521b332dc35ff16ce17b8da181253df28b662e5`.
+The [compatible instance](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcfp1du7bikc73aok61g)
+ran on SC126 first. Revision 229 paused intake and claiming. The site
+cost switch was disabled. After drain and suspension, a single commit
+at 07:01 UTC advanced `r6cp0157` to `r6sp0158`,
+`gml-security-v127-source-checkpoints`.
+
+Independent reads verified the [full and compact fingerprints](../../backend/src/game_market_intel/storage/postgresql/source_checkpoint_catalog.py),
+functions, grants, roles, ACLs and forced row security on 21 study tables.
+The new projection table was empty. Direct application table access
+remained denied. All 33 rows across the prior 20 study tables matched.
+Across the 158 earlier tables the count rose from 30,310 to 30,312
+with two control events. All 151 reports, seven editions, three ledgers,
+withdrawals and historical unknowns were preserved.
+
+The [same build](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcfp9e8m7kps73f65a80)
+verified three principals and a closed study adapter. Durable submission,
+worker startup, fee scanning and readiness (204) were observed. Independent
+checks confirmed restored controls at revision 230. Restricted receipt
+`Goal-3-SC127-adoption` records ten observations. Reassess recovery
+coverage for actual study projections. The earlier historical exercise
+did not recover those objects. Ordinary defaults remain five stages and Python.
+
 ### SC126 production adoption
 
 **December 14, 2026, 02:06 UTC.** [CI 1203](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49191397083)

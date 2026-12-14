@@ -50,6 +50,13 @@ class Registration(Frozen):
             raise ValueError("Wrong registration scope.")
         for target, pending in zip(self.targets, order.selections, strict=True):
             checked = Target.parse(target.model_dump_json().encode())
+            checked.check_notice(
+                order.owner,
+                order.rules.study,
+                order.approval,
+                order.opens,
+                order.closes,
+            )
             if (checked.sample, checked.key, checked.steam) != (
                 pending.sample,
                 pending.target,

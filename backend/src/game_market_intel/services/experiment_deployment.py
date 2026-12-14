@@ -26,6 +26,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_recovery import Recovery
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_bridge import Bridge, Factory
 from game_market_intel.services.experiment_confirmation import Confirmations
@@ -50,6 +51,9 @@ class Manifest(Frozen):
     version: Literal["controlled-deployment-v1"]
     mandate: Mandate = Field(repr=False)
     licenses: tuple[License, ...] = Field(min_length=1, max_length=64, repr=False)
+    recovery: Recovery | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @classmethod
     def read(cls, raw: bytes, *, expected: Hash) -> Self:
@@ -128,7 +132,13 @@ class Runtime:
         proof = mandate.check(
             packet, expected=inner, at=self.clock(), release=caller.release
         )
+        recovery = manifest.recovery
+        if recovery is not None:
+            recovery.require(packet)
+        elif any(target.notice for target in packet.targets):
+            raise PermissionError("Separate verification allocation required.")
         terms = self._permissions(caller)
+        observation_seconds = recovery.read_seconds if recovery else 0
         policy_pin = terms.key
 
         def authorize() -> None:
@@ -148,6 +158,7 @@ class Runtime:
             authorize,
             self.clock,
             permit,
+            observation_seconds,
         )
         roster = Roster.bind(bridge, terms, manifest.licenses, synthetic=self.isolated)
         return Study(bridge, roster, mandate, inner)

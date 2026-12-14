@@ -100,6 +100,11 @@ class Attestation:
             issued=trace.key,
             candidate=digest(candidate.model_dump(mode="json")),
             main_game_basis=grant.main_game,
+            release_receipt=(
+                target.notice.receipt
+                if target.notice and candidate.entity_status == "unknown"
+                else None
+            ),
             at=at,
             revoked=False,
             prior_use=False,

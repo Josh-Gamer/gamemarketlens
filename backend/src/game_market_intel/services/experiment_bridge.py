@@ -43,6 +43,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     Checkpoint,
 )
+from game_market_intel.research_reports.quality_pair.experiment_recovery import observe
 from game_market_intel.research_reports.quality_pair.experiment_sources import (
     CALLS,
     Attempt,
@@ -55,6 +56,7 @@ from game_market_intel.services.experiment_sequence import Admission, State, Sta
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
+    Frame,
     Method,
     Scope,
 )
@@ -143,6 +145,7 @@ class Bridge:
     # A deployment may withdraw permission for new work independently of
     # session authentication. Prior liabilities still use the latter.
     permit: Callable[[], None] | None = None
+    observation_seconds: int = 0
 
     def current(self) -> None:
         self.authorize()
@@ -196,8 +199,20 @@ class Bridge:
     def snapshot(self) -> Snapshot:
         self.current()
         auth = self.approval
-        with self.factory(auth.scope.owner) as tx:
-            data = tx.evaluation.frames(auth.scope)
+
+        def frames() -> tuple[Frame, ...]:
+            with self.factory(auth.scope.owner) as tx:
+                return tx.evaluation.frames(auth.scope)
+
+        if self.observation_seconds:
+            data = observe(
+                frames,
+                self.current,
+                lambda: (self.registration.order.closes - self.clock()).total_seconds(),
+                self.observation_seconds,
+            )
+        else:
+            data = frames()
         return Snapshot.read(
             self.registration,
             data,

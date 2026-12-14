@@ -36,38 +36,36 @@ product integration and a change of default as separate decisions.
   and all historical charges. The checks retained digests without the
   shared request and reply bodies or a reproducible strategic input.
   Historical lookup allowances are exhausted. Do not repeat or regenerate.
-- **New comparison.** The replacements passed local and production metadata
-  checks. Both remain unused. Restrict identities and receipts. Preserve past
-  discovery failures and recheck outstanding risk and capacity at dispatch.
-  See the [study protocol](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
-  for the common inputs, source checks, accounting and recovery rules.
-  [Independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
-  and [initial collection](docs/project/evidence-grounded-strategic-research.md#collecting-the-initial-evidence)
-  have offline or isolated evidence only.
+- **Live comparison.** Both new samples passed metadata checks. The
+  first identity has been queried twice. Neither sample has a common
+  research input, model dispatch, first delivery or review. Keep the
+  [study protocol](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
+  and [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds)
+  separate from live acceptance.
+- **Three withdrawn plans.** The first 503 preceded any lease. After
+  the session fix the next 503 followed four successful HTTP contacts
+  without a usable identity. Its cause is unknown. After
+  [SC127 adoption](docs/project/runtime-baseline.md#sc127-production-adoption)
+  the third plan saved an identity from four more contacts. The
+  [checkpoint](docs/project/evidence-grounded-strategic-research.md#recovering-an-interrupted-source-turn)
+  survived withdrawal. Release validation stopped on unknown status.
+  Independent reads confirmed closure and zero model charges. The study
+  configuration was removed and the closed deployment checked.
+- **Goal 3 recovery (§6.1.5–7).** Consult restricted PAIR-02 recovery
+  decision and release proof. Batch-specific recovery superseded the
+  one-retry and one-renewal limits. Keep all old tickets withdrawn.
+  Count eight historical contacts and six official checks. No further
+  qualification lookups remain. Preserve the original status and check
+  [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility)
+  separately. The [replacement window](docs/project/evidence-grounded-strategic-research.md#reconciling-a-new-study-window)
+  requires verified repair, deployment, prior closures, actual remaining
+  capacity, rights, time, credit and fresh independent authorization.
+  Do not transfer a source projection across tickets.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
-  with independently reviewed plans. Check storage and live authentication
-  separately. Keep mappings, access details and receipt materials outside Git.
-- **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review),
-  [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory) and
-  [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
-  [Production adoption](docs/project/runtime-baseline.md#sc126-production-adoption) restored ordinary service with the study closed.
-  [Changing samples](docs/project/evidence-grounded-strategic-research.md#changing-samples-under-a-frozen-protocol) and late charges passed in isolation.
-  Preserve both withdrawn windows. The first 503 preceded any lease or
-  source plan. After the session fix, the next 503 followed four completed
-  identity contacts including authentication and cleanup. Independent reads
-  found no usable result, shared input, model contact or charge. Both
-  configurations were removed and closed service verified. The second cause
-  remains unknown. Check the restricted identity-stop receipt, prior usage,
-  remaining time, credits, authority and custody before using the
-  [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) or restricted [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
-- **Goal 3 source recovery (§6.1.5).** The [SC127 candidate](docs/project/evidence-grounded-strategic-research.md#recovering-an-interrupted-source-turn)
-  recovered an identity after process exit in disconnected PostgreSQL.
-  Interruption and control runs settled the same totals. These are synthetic
-  checks. Verify actual CI, compatible deployment, recovery coverage,
-  migration, independent readback and closure before live admission.
-  Keep the two old plans withdrawn. Count all four contacts and use the
-  restricted time and recovery decision for any new window. Never retry a
-  failed reacquisition. Retain evidence of denied, skipped and unknown work.
+  with independently reviewed plans. Keep mappings, access details and
+  receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
+  before using [account controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page)
+  or [restricted reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF
