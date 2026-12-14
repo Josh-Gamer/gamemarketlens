@@ -50,10 +50,10 @@ product integration and a change of default as separate decisions.
 - **Next action.** The [supervised run](docs/project/evidence-grounded-strategic-research.md#supervised-comparison-and-review),
   [operator confirmation](docs/project/evidence-grounded-strategic-research.md#confirming-the-inventory) and
   [deployment checks](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) used fixtures.
-  The adopted schema keeps [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) and [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery) closed.
-  The [candidate catalog](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-catalog) passed isolated migration.
+  [Production adoption](docs/project/runtime-baseline.md#sc126-production-adoption) restored ordinary service with the study closed.
   [Changing samples](docs/project/evidence-grounded-strategic-research.md#changing-samples-under-a-frozen-protocol) and late charges passed in isolation.
-  Check the [migration plan](docs/contracts/contributing/environment.md#local-windows-credentials), recovery, hosting, custody and limits before admission.
+  Recheck hosting, custody, limits and account eligibility before enabling the
+  [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) or restricted [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

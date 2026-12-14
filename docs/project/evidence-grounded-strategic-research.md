@@ -8594,8 +8594,8 @@ delivery.
 
 ### Controlled comparison catalog
 
-The candidate [SC126 migration](../../backend/alembic/versions/r6cp0157_controlled_pairs.py)
-extends SC125 with empty study tables. It grants the authenticated backend
+The [SC126 migration](../../backend/alembic/versions/r6cp0157_controlled_pairs.py)
+adds empty study tables to SC125. It grants the authenticated backend
 specific operations and the independent operator two decisions covering
 enrollment, execution, withdrawal and inventory review. It grants neither
 principal direct table access. The existing model queue and source scheduler

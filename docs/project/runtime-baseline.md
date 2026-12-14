@@ -4,6 +4,37 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC126 production adoption
+
+**December 14, 2026, 02:06 UTC.** [CI 1203](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49191397083)
+passed for `d4ca3381901d225da1ef633fc9db7565fecec0ac`. The
+[compatible deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcfkhuqfngtc73fimaqg)
+started on SC125. The [prior exercise](custody.md#sc124-historical-recovery-for-sc125)
+covered the existing data classes and recovery method. It does not establish
+recovery of the new study tables. Reassess before reuse.
+
+Queue revision 227 paused admission and claiming. The site cost switch
+was disabled. The first suspended check found other clients and stopped
+before any upgrade ticket. A fresh read confirmed they drained. The operator
+retained the original claim, reconciled completed steps and checked quiescence
+again within the original window. At 02:00:44 UTC a single transaction advanced
+`r6ce0156` to `r6cp0157`, `gml-security-v126-controlled-pairs`.
+Independent connections verified both [catalog fingerprints](../../backend/src/game_market_intel/storage/postgresql/evaluation_catalog.py),
+function definitions, ACLs, grants, roles and forced row security. All 158
+prior table projections matched across the upgrade. The 20 new tables were
+empty. No ordinary application role received direct access.
+
+The [resumed instance](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcfkset6e07s73d3tbj0)
+ran the same build. It checked three principals and reported a closed
+study adapter, durable submission and worker startup. The fee scanner
+advanced. Independent reads confirmed revision 228 restored all prior
+controls and limits. Only two queue events were added. The 151 reports,
+seven reading editions, account and site totals, 43 UTC day rows and
+historical unknowns were preserved. No active jobs or holds remained.
+Readiness returned 204 at 02:06:32 UTC. Receipt
+`GML-SC126-20261214T020044Z` covers this transition only. Five stages
+and Python remain the ordinary defaults.
+
 ### SC125 production adoption
 
 **December 12, 2026, 18:31 UTC.** [CI1166](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/48989990412)
