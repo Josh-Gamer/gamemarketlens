@@ -56,16 +56,17 @@ product integration and a change of default as separate decisions.
   and original three books were independently checked. Withdrawal,
   queue cancellation, configuration removal and closed deployment were
   verified. These do not settle the missing grant or prove its cause.
-- **Goal 3 recovery (§6.1.5–9).** See restricted PAIR-02 fifth-window
-  receipt and inquiry. No eligibility lookups remain. Keep all five
-  windows closed. Prior retry and renewal counts were superseded.
-  Follow [source incident review](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
-  before considering any replacement. Hold the affected trial, preserve
-  the two answers, and never issue a replacement grant as a probe.
-  The pre-model [handover](docs/project/evidence-grounded-strategic-research.md#reconciling-a-new-study-window)
-  cannot resume paid history. Independent external evidence and a
-  reviewed continuation that preserves existing charges and inputs are
-  still required. No credential changes or external contact were made.
+- **Goal 3 recovery (§6.1.5–10).** Keep all five windows closed. Prior
+  retry and renewal counts were superseded. No eligibility lookups remain.
+  See the restricted PAIR-02 fifth-window, egress and lineage receipts.
+  Preserve the unknown application grant, all usage and both paid answers.
+  No probing, reissue, new trial or paid replay. Separate
+  [incident findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
+  from [independent risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
+  The isolated checks confer no production rights. Comparison research
+  needs the affected application. The original source window has expired.
+  A paid continuation still needs independently verified custody, unique
+  linkage and a reviewed production path. Keep the affected trial on hold.
 - **Local operations.** Use the [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with independently reviewed plans. Keep mappings, access details and
   receipt materials outside Git. Recheck [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)

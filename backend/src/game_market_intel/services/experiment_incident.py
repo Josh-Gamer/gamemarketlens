@@ -102,12 +102,7 @@ class Archive(Protocol):
 
 
 def check(event: Incident, finding: Finding, view: Readback) -> None:
-    closed = event.closure
-    reg = view.registration
-    order = reg.order
     for stamp in (
-        closed.opened,
-        closed.stopped,
         event.issued,
         event.failed,
         finding.covers_from,
@@ -138,11 +133,32 @@ def check(event: Incident, finding: Finding, view: Readback) -> None:
         and finding.effective < event.failed
     ):
         raise PermissionError("Unapproved or incomplete external evidence.")
+    check_history(event, view)
+
+
+def check_history(event: Incident, view: Readback) -> None:
+    """Verify the unresolved history without asserting any issuer finding."""
+    closed = event.closure
+    reg = view.registration
+    order = reg.order
+    for stamp in (
+        closed.opened,
+        closed.stopped,
+        event.issued,
+        event.failed,
+        view.now,
+        view.until,
+    ):
+        require_utc(stamp)
     trace = view.trace
     receipts = trace.receipts
     slot = event.slot
     if (
-        closed.lineage != lineage(reg)
+        Incident.model_validate_json(event.model_dump_json()) != event
+        or event.key != view.incident
+        or "0" * 64 in (event.application, event.batch, closed.readback)
+        or not event.issued <= event.failed <= view.now < view.until
+        or closed.lineage != lineage(reg)
         or closed.study != order.rules.study
         or closed.seal != reg.seal
         or closed.opened != order.opens

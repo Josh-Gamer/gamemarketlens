@@ -8766,8 +8766,42 @@ enforce uniqueness and authorization at commit. An ambiguous commit requires
 a fresh read. Preserve the unknown observation and all existing answers.
 [Fault tests](../../backend/tests/unit/test_experiment_incident.py) use
 synthetic attestations. No external finding creates an HTTP receipt, grants
-access or overrides the trial lock. A new paid continuation requires a
-separately reviewed path, independent admission and fresh ledger checks.
+access or overrides the trial lock. Paid continuation also requires
+independent admission, fresh ledger checks and a reviewed execution path.
+
+### Independent risk acceptance
+
+Use the [risk policy](../../backend/src/game_market_intel/services/research_risk.py)
+with a fresh, complete register of open and resolved incidents. Verify
+affected identities, credentials, applications, providers, source material,
+samples, accounts, studies and actions. Unrelated authorized work needs
+evidence of separation. Hold any dependent action with unbounded impact,
+suspected exposure, unresolved charges or writes, unsafe replay or
+unverified data. Zero incremental cost cannot establish containment.
+
+The host must authenticate the register, individual permits and decisions.
+Only the user or their explicit independent delegate can accept bounded
+residual risk after separate review. Bind the original record, remaining
+uncertainty, alternatives, limits, allowed and forbidden actions, controls,
+monitoring and deadline. Keep the executor, reviewer and accountable owner
+distinct. Recheck every use. Invalidate on withdrawal, expiry, new evidence
+or scope change. Preserve the original unknown and full risk occupancy.
+Never infer a provider finding, repeat permission or new spending authority.
+
+The [trial review](../../backend/src/game_market_intel/services/experiment_risk.py)
+requires an atomic append-only archive with unique associations and fresh
+independent readback on ambiguous commit. A separate
+[paid history check](../../backend/src/game_market_intel/services/experiment_paid.py)
+verifies original projections, exact model requests, answers, postings,
+rights and versions. The original acquisition deadline still binds.
+An accepted association cannot execute a step or extend a lease. A new
+business query through the same affected application still depends on its
+grant. Other providers cannot supply that comparison by implication.
+[Policy tests](../../backend/tests/unit/test_research_risk.py) and
+[trial tests](../../backend/tests/unit/test_experiment_risk.py) use
+synthetic authority. The archive adapter is isolated. No live admission,
+production schema, source lock or [pre-model handover](#reconciling-a-new-study-window)
+changes through this mechanism.
 
 ### Independent release eligibility
 
