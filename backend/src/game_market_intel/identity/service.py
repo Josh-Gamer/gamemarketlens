@@ -13,6 +13,7 @@ from typing import Any, Literal, NoReturn, Protocol, runtime_checkable
 
 from pydantic import ValidationError
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.identity.igdb import IgdbIdentityAdapter, IgdbProjectionError
 from game_market_intel.identity.models import (
     MAX_PROJECTED_RESPONSE_BYTES,
@@ -72,8 +73,10 @@ _CLEANUP_UNCERTAIN_MESSAGE = (
     "Token cleanup could not be confirmed. No identity candidates were published, "
     "and lookup is disabled until the backend process is restarted."
 )
+_MAINTENANCE_MESSAGE = "IGDB access is paused for maintenance."
 _AGGREGATE_SAFE_ERROR_MESSAGES = frozenset(
     {
+        _MAINTENANCE_MESSAGE,
         _TOKEN_LATCHED_MESSAGE,
         _TOKEN_TIMEOUT_MESSAGE,
         _TOKEN_UPSTREAM_MESSAGE,
@@ -170,7 +173,14 @@ class IdentityResolverService:
                     _TOKEN_LATCHED_MESSAGE,
                     503,
                 )
+            if igdb_maintenance.issuance.held():
+                raise IdentityServiceError(
+                    "identity_configuration",
+                    _MAINTENANCE_MESSAGE,
+                    503,
+                )
             if self._credentials is None:
+                # Local maintenance does not establish a credential failure.
                 raise IdentityServiceError(
                     "identity_configuration",
                     (

@@ -11,6 +11,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.research_reports.automatic_collection_plan import (
     append_candidate_receipts,
 )
@@ -142,10 +143,21 @@ class CollectionTransactions(Transactions):
 
 @pytest.mark.parametrize("lost_append", [False, True])
 @pytest.mark.parametrize("history_status", [200, 400])
+@pytest.mark.parametrize(
+    ("held", "lost_release"), [(False, False), (True, False), (True, True)]
+)
 def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
     lost_append: bool,
     history_status: int,
+    held: bool,
+    lost_release: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    if held:
+        policy = igdb_maintenance.IssuanceHold()
+        policy.bind("d" * 64)
+        monkeypatch.setattr(igdb_maintenance, "issuance", policy)
+
     async def run() -> None:
         db = CollectionTransactions(lost_append=lost_append)
         adapter = db.adapter()
@@ -179,19 +191,45 @@ def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
             check=db.check,
             candidate_expansion=adapter,
         )
-        if lost_append:
+        if lost_release:
+
+            def lose_release_ack() -> None:
+                if db.events[-2][0] == "source_release":
+                    db.fail_commit = "after"
+
+            db.before_commit = lose_release_ack
             with pytest.raises(ResearchCostUncertain):
                 await task
-            assert profiles.called == [100] and not calls
+            assert not profiles.called and not calls
+            assert [event[0] for event in db.events].count("source_release") == 1
+            assert not any(row[0] == "source_dispatch" for row in db.events)
+            assert db.current.receipt.state == "failed"
+        elif lost_append:
+            with pytest.raises(ResearchCostUncertain):
+                await task
+            assert profiles.called == ([] if held else [100]) and not calls
             assert db.current.receipt.state == "failed"
             assert all(
                 row.state == "released"
                 for row in db.current.receipt.collection_receipts
                 if row.call not in initial.plan.calls[:4]
             )
+        elif held:
+            result = await task
+            assert profiles.called == [] and len(calls) == 1
+            assert result.base == base and result.discovery is None
+            assert not result.profiles and not result.decisions
+            assert bool(result.histories) == (history_status == 200)
+            assert any("maintenance" in row for row in result.limitations)
+            assert all(
+                row.state == "settled"
+                for row in db.current.receipt.collection_receipts
+                if row.call.stage == "history"
+            )
         else:
             result = await task
-            assert profiles.called == [100, 101, 102, 103] and len(calls) == 1
+            assert profiles.called == [100, 101, 102, 103]
+            assert len(calls) == 1
             assert result.base == base and result.discovery
             assert bool(result.histories) == (history_status == 200)
             if history_status == 400:
@@ -200,8 +238,16 @@ def test_graph_waits_for_phase_commit_and_does_not_reacquire_target(
             assert all(
                 row.state == "settled" for row in db.current.receipt.collection_receipts
             )
-        assert db.strategy.append_automatic_phase.call_count == 1
-        assert db.current.receipt.automatic_budget == initial.automatic_budget
+        if held:
+            target = [
+                row
+                for row in db.current.receipt.collection_receipts
+                if row.call.stage != "history"
+            ]
+            assert len(target) == 4 and all(r.state == "released" for r in target)
+            assert all(r.observation is None for r in target)
+        assert db.strategy.append_automatic_phase.call_count == int(not lost_release)
+        assert initial.automatic_budget == db.current.receipt.automatic_budget
         assert db.current.receipt.deadline_at == initial.deadline_at
         assert scheduler.state.active == scheduler.state.waiting == 0
         assert not db.open and db.operation.execution

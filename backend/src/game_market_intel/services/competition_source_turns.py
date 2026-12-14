@@ -139,6 +139,36 @@ class CompetitionSourceTurns:
         work.validate()
         return work
 
+    async def skip_target(self, igdb_id: int) -> None:
+        """Acknowledge only the unused discovery calls before an empty append."""
+        self._check()
+        step = f"igdb-{igdb_id}"
+        plan = self._plan
+        if (
+            self._acquiring
+            or self._profiles_closed
+            or self._profiles_expanded
+            or not plan.supports_collection_lifecycle
+            or len(plan.profiles) != 1
+            or plan.profiles[0].igdb_id != igdb_id
+            or step not in self._remaining
+        ):
+            raise ResearchCostUnavailable()
+        calls = tuple(row for row in plan.calls if row.stage != "history")
+        if tuple((row.call_id, row.stage) for row in calls) != tuple(
+            (f"{step}-{stage}", stage)
+            for stage in ("token", "validate", "games", "revoke")
+        ):
+            raise ResearchCostUnavailable()
+        self._acquiring = True
+        try:
+            for call in calls:
+                self._check()
+                await self._accounting.transition(call, "released")
+            self._remaining.pop(step)
+        finally:
+            self._acquiring = False
+
     def append_profiles(self, plan: CompetitionPlan) -> None:
         """Adopt an acknowledged candidate inventory without resetting timing.
 

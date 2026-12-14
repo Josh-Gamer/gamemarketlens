@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 
 import httpx
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.publication.assets import IgdbPresentationAssets, VisualAdmission
 from game_market_intel.publication.web_images import WebImage, WebPresentation
 from game_market_intel.research_reports.joint_contract import JointIdentityManifest
@@ -88,7 +89,11 @@ class PreparedVisualDelivery:
             cached = self._cache.get(key)
             if cached is not None:
                 return cached if cached.manifest == manifest else None
-            if key in self._active or len(self._active) >= 2:
+            if (
+                igdb_maintenance.issuance.held()
+                or key in self._active
+                or len(self._active) >= 2
+            ):
                 return None
             self._active.add(key)
         claim = uuid4()

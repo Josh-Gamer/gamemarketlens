@@ -268,6 +268,7 @@ async def wiki_bindings(
                     "identity_source_queue_busy": "source_queue_busy",
                     "identity_source_wait_expired": "source_wait_expired",
                     "identity_timeout": "timeout",
+                    "identity_configuration": "not_configured",
                     "identity_rate_limited": "transient_rate_limit",
                     "identity_authentication": "provider_permission",
                     "identity_response_invalid": "invalid_upstream_response",

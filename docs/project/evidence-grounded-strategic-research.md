@@ -8915,8 +8915,14 @@ require separate applicable authority.
 
 When history is incomplete, evaluate the impact of losing every prior
 grant independently of the slot count. A single normal exact lookup may
-be assessed without an opening count if independently verified supplier
-guidance covers that case and all conditions are met. Exclude known
+be assessed without an opening count when an independent reviewer finds
+the exact case compatible with supplier rules and all conditions hold.
+Use a verified source or an audited statement by the responsible owner
+identifying the application, date, channel, question, reply and limitations.
+Keep the latter's unverified provenance explicit in the impact record and
+risk decision. A statement from the executor, duplicated as its own review,
+withdrawn or contradicted cannot qualify. Preserve the original decision
+history. Obtain a separate applicability opinion. Exclude known
 saturation, reusable grants, unresolved security issues, shared business
 dependencies, in-flight requests and late arrivals. Require a continuous
 fleet fence and independent security and compatibility evidence. Limit the
@@ -8943,8 +8949,27 @@ readback requires the same deployment set, journal, time interval and fence.
 It counts the application journal once across workers and reports permission
 markers separately from observed results. It withholds capacity on a failed
 drain. The summary neither grants access nor confirms live availability.
-Keep historical risk and capacity checks after a drain. Hold new shared work
-pending independent clearance.
+Keep historical risk and capacity checks after a drain. Require independent
+clearance for any new shared work.
+
+The Render entry can bind a [process hold](../../backend/src/game_market_intel/igdb_maintenance.py)
+before building the service. Only an approved maintenance deployment may
+set `GMI_RENDER_IGDB_HOLD` to the non-secret control SHA-256 in lowercase.
+Absence preserves existing policy. A malformed value stops startup. The
+`igdb_issuance_policy` event identifies a single boot by its deployment and
+instance context. Compare its reference to the SHA-256 of the ASCII prefix
+`igdb-hold-v1:` followed by the control digest. A held process rejects new
+grant, validation and game requests. Existing cleanup authority still applies.
+Do not consume image claims on cache misses. Retain permitted cached views
+and independent evidence including price history. Required comparisons and
+fixed pairs with missing evidence still cannot pass.
+
+This control cannot admit a special sender. Independently account for old
+and overlapping instances, other launchers, pending work and later entrants.
+Treat unobserved consumers as gaps. To lift a hold after verified closure,
+restore the prior deployment setting under maintenance authority, replace
+the process and read back both the policy event and actual service state.
+No activation, release or custody change follows from deploying this code.
 
 The [isolated custody adapter](../../backend/src/game_market_intel/services/experiment_token_custody.py)
 uses a separate short-lived key, authenticated encryption and a single

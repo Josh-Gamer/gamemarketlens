@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.research_reports.competition_bundle import (
     CandidateDecision,
     CompetitionBundle,
@@ -191,7 +192,13 @@ async def _collect_competition(
 
     if target_id in uses:
         assert target_id is not None
-        discovery = await acquire_profile(target_id)
+        if igdb_maintenance.issuance.held():
+            await accounting.require_known()
+            if candidate_expansion is not None:
+                await turns.skip_target(target_id)
+            limitations.append("IGDB maintenance prevented competitive discovery.")
+        else:
+            discovery = await acquire_profile(target_id)
     if candidate_expansion is not None:
         await accounting.require_known()
         expanded = await candidate_expansion.freeze(discovery)

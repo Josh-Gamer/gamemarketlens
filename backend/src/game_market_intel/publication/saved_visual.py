@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 import httpx
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.publication.assets import (
     AssetBundle,
     IgdbPresentationAssets,
@@ -208,6 +209,11 @@ class VisualPreparation:
             raise ValueError("Image preparation outcome could not be confirmed.")
 
     def _prepare(self) -> AssetBundle:
+        if igdb_maintenance.issuance.held():
+            return AssetBundle(
+                status="No game images: IGDB maintenance.",
+                stopped_after="dispatch_denied",
+            )
         deadline = 20 + time.monotonic()
         with visual_step("claim"):
             self.consumed = self.owner.admission.check(

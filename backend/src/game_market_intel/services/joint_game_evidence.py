@@ -13,6 +13,7 @@ from uuid import UUID, uuid5
 import httpx
 from pydantic import SecretStr
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     current_authorization,
@@ -670,7 +671,9 @@ class JointGameEvidenceService:
                 reason = exclusions[stream]
             elif stream not in bindings:
                 reason = "binding_absent"
-            elif stream not in self._resources.configured_streams:
+            elif stream not in self._resources.configured_streams or (
+                stream == "igdb" and igdb_maintenance.issuance.held()
+            ):
                 reason = "not_configured"
             elif (
                 use is None

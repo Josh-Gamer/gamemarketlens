@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.identity.models import normalize_bounded_text
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import (
@@ -830,7 +831,14 @@ class IgdbGameProfileSourceService:
                     "before another run.",
                     503,
                 )
+            if igdb_maintenance.issuance.held():
+                raise IgdbGameProfileSourceError(
+                    "identity_configuration",
+                    "IGDB access is paused for maintenance.",
+                    503,
+                )
             if self._credentials is None:
+                # Local maintenance does not establish a credential failure.
                 raise IgdbGameProfileSourceError(
                     "identity_configuration",
                     "Selected-game IGDB source access is not configured. Set both "

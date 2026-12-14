@@ -18,6 +18,7 @@ from uuid import UUID
 import httpx
 from PIL import Image, ImageOps
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.publication.visual_diagnostics import visual_event, visual_step
 
 AssetKind = Literal["artwork", "cover", "screenshot"]
@@ -396,6 +397,11 @@ class IgdbPresentationAssets:
             owner_user_id,
         ):
             return AssetBundle()
+        if igdb_maintenance.issuance.held():
+            return AssetBundle(
+                status="No game images: IGDB maintenance.",
+                stopped_after="dispatch_denied",
+            )
         with self._guard:
             if self._used:
                 return AssetBundle(

@@ -48,10 +48,10 @@ Keep registration, dispatch and publication closed pending separate clearance.
   See restricted IGDB and R2-Q reviews and supplement. No eligible managed
   token or current business proof. Do not repeat historical sweeps. Consider
   a verified bound, fenced release or independently reviewed bounded impact.
-  The conditional decision awaits production exclusion and both final reviews
-  on the execution build. Archive ID and store agree. Windows pricing does
-  not prove Windows main game. Isolated sender and cleanup checks cover
-  cancellation and unknown revocation. No dispatch or live custody clearance.
+  Archive ID and store agree. The publisher confirms Windows for the base
+  game. Preserve owner attribution separately from independent review.
+  A boot hold covers one process. Verify production exclusion and obtain
+  both final reviews on the execution build. No dispatch or live custody.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.

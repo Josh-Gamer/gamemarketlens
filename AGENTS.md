@@ -27,8 +27,17 @@ Read the current request first. For continuing work read
   and continue authorized independent tasks. Verified equivalent controls
   require applicable independent safety and compatibility review and
   authorization. Preserve security, privacy, cost, audit and quality gates.
+- Preserve existing business capabilities. Test affected paths under the
+  same conditions before and after shared supplier, authorization, cache,
+  maintenance or failure changes. Retain counterexamples as regressions.
+  Isolate independent sources. Preserve limited ordinary reports and require
+  complete evidence for fixed pairs. Check image claims, permitted cache
+  hits, Web and downloaded PDF separately where affected. Distinguish
+  simulated, isolated and live evidence. Explain approved restrictions and
+  verify unaffected paths. Fix and retest regressions before accepting
+  affected work. Continue independent tasks.
 - Report implementation, acceptance, CI, deployment and adoption separately.
-  Preserve failures, omissions and unknowns.
+  Keep failures, omissions and unknowns visible.
 
 ## MUST READ by task domain
 

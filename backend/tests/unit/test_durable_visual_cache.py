@@ -13,6 +13,7 @@ from uuid import UUID
 import httpx
 import pytest
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.publication.durable_visual_codec import (
     MAX_CACHE_BYTES,
     decode_bundle,
@@ -70,9 +71,12 @@ def test_v2_windows_do_not_expand_acquisition_or_v1() -> None:
 
 @pytest.mark.parametrize("first_use", ["web", "pdf"])
 @pytest.mark.parametrize("manual", [False, True])
+@pytest.mark.parametrize("held", [False, True])
 def test_rebuild_and_current_session_release_without_new_network(
     first_use: str,
     manual: bool,
+    held: bool,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     c = durable_config()
     if manual:
@@ -141,6 +145,10 @@ def test_rebuild_and_current_session_release_without_new_network(
     calls = tuple(scenario.calls)
     assert scenario.calls.count("metadata") == 2 and scenario.calls.count("cdn") == 6
     clock[0] = NOW + timedelta(days=3650 if manual else 2)
+    if held:
+        policy = igdb_maintenance.IssuanceHold()
+        policy.bind("a" * 64)
+        monkeypatch.setattr(igdb_maintenance, "issuance", policy)
     rebuilt = owner()
     try:
         for use in order:

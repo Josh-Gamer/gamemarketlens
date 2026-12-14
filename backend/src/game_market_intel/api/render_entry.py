@@ -13,6 +13,7 @@ from pydantic import SecretStr
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
 from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
@@ -251,7 +252,9 @@ def prepare_render_app(
 def main() -> None:
     try:
         port = render_port(os.environ.get("PORT", "10000"))
+        policy = igdb_maintenance.issuance.bind(os.environ.get("GMI_RENDER_IGDB_HOLD"))
         app = prepare_render_app(os.environ)
+        print(policy, flush=True)
     except ValueError:
         print("Render preparation configuration invalid.", file=sys.stderr)
         raise SystemExit(2) from None

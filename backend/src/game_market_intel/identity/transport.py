@@ -8,6 +8,8 @@ from typing import Literal, Protocol, TypedDict
 
 import httpx
 
+from game_market_intel import igdb_maintenance
+
 TOKEN_URL = "https://id.twitch.tv/oauth2/token"
 VALIDATE_URL = "https://id.twitch.tv/oauth2/validate"
 GAMES_URL = "https://api.igdb.com/v4/games"
@@ -122,7 +124,11 @@ class HttpxIgdbIdentityTransport:
         data: dict[str, str] | None = None,
         content: str | None = None,
     ) -> IdentityHttpResponse:
+        # New work stops before observers. Do not obstruct authorized cleanup.
+        if stage != "revoke" and igdb_maintenance.issuance.held():
+            raise IdentityTransportUpstreamError("IGDB access paused locally.")
         cap = _STAGE_CAPS[stage]
+
         try:
             async with httpx.AsyncClient(
                 **self._transport_options,

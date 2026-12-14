@@ -257,7 +257,44 @@ def test_equivalent_evidence_estimates_impact_without_clearing_the_hold() -> Non
     assert before == incident()
 
 
-def test_no_self_review_rebinding_or_new_evidence_without_reassessment() -> None:
+def test_owner_statement_retains_uncertainty_and_needs_independent_review() -> None:
+    row, window, trial = proposal()
+    note = cuts.Attribution(
+        basis="owner-attributed-email-v1",
+        application=trial.request.application,
+        owner=digest("project owner"),
+        recorded=AFTER - timedelta(minutes=1),
+        statement=digest("one ordinary request with unknown inventory"),
+        withdrawn=False,
+        conditions="no-additional-conditions",
+    )
+    case = trial.model_copy(update={"issuer": note})
+    assert consequence(row, window, trial).unverified_origin is None
+    report = consequence(row, window, case)
+    assert report.unverified_origin == note.key
+    assert report.unresolved == report.additional_unknown == 1
+    assert case.key != trial.key
+    with pytest.raises(PermissionError):
+        consequence(row, window, case, pin=trial.key)
+    for change in (
+        {"application": digest("another application")},
+        {"withdrawn": True},
+        {"owner": row.executor},
+        {"owner": trial.security_reviewer},
+        {"owner": trial.compatibility_reviewer},
+        {"recorded": AFTER + timedelta(seconds=1)},
+    ):
+        changed = note.model_copy(update=change)
+        with pytest.raises(PermissionError):
+            consequence(row, window, case.model_copy(update={"issuer": changed}))
+    for duplicate in (None, note.statement, note.key):
+        with pytest.raises(PermissionError):
+            consequence(
+                row, window, case.model_copy(update={"applicability": duplicate})
+            )
+
+
+def test_separate_reviewers_and_live_bindings_are_still_required() -> None:
     row, window, trial = proposal()
     for delta in (
         {"issuer": None},

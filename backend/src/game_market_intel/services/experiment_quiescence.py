@@ -286,12 +286,27 @@ def readback(
     )
 
 
-class Alternative(Frozen):
-    """Reviewed impact evidence for exactly one ordinary lookup, never a permit.
+class Attribution(Frozen):
+    """An accountable project owner's statement, without a verified original."""
 
-    A trusted reader supplies current, independently verified attestation pins.
-    A holder's account alone may scope the question but cannot fill in the
-    issuer, conditions, safety or deployment compatibility receipts.
+    basis: Literal["owner-attributed-email-v1"]
+    application: Hash
+    owner: Hash
+    recorded: datetime
+    statement: Hash
+    withdrawn: StrictBool
+    conditions: Literal["no-additional-conditions"]
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+
+class Alternative(Frozen):
+    """Assess one lookup. No authority to release it.
+
+    A trusted reader pins a verified source receipt or the distinct owner
+    statement. Neither can replace the independent applicability opinion.
     """
 
     version: Literal["one-lookup-impact-v1"]
@@ -302,7 +317,7 @@ class Alternative(Frozen):
     inventory: Hash
     security_reviewer: Hash
     compatibility_reviewer: Hash
-    issuer: Hash | None
+    issuer: Hash | Attribution | None
     applicability: Hash | None
     security: Hash | None
     compatibility: Hash | None
@@ -327,7 +342,8 @@ class Consequences(Frozen):
     unresolved: int
     possible_invalidations: int
     additional_unknown: int
-    maximum_http: int
+    maximum_http: Literal[4]
+    unverified_origin: Hash | None
 
 
 def alternative(
@@ -366,11 +382,25 @@ def alternative(
     )
     request = case.request
     reviewers = {case.security_reviewer, case.compatibility_reviewer}
-    evidence = (case.issuer, case.applicability, case.security, case.compatibility)
+    attribution = case.issuer if isinstance(case.issuer, Attribution) else None
+    issuer = attribution.key if attribution else case.issuer
+    evidence = (issuer, case.applicability, case.security, case.compatibility)
     unknown = tuple(e for e in journal.events if e.phase == "unknown")
     route = request.environment, request.deployment, request.worker
     null = "0" * 64
+    if attribution:
+        require_utc(attribution.recorded)
+        if (
+            attribution.owner in (null, observation.executor, interval.executor)
+            or attribution.owner in reviewers
+            or attribution.application != journal.application
+            or attribution.recorded > at
+            or attribution.withdrawn
+            or attribution.statement in (null, *evidence)
+        ):
+            raise PermissionError("Unbound or revoked owner attribution.")
     until = min(case.expires, interval.until, observation.until)
+    # Approval, applicability and deployment review remain independent.
     if (
         Alternative.model_validate_json(case.model_dump_json()) != case
         or case.key != current
@@ -425,4 +455,5 @@ def alternative(
         possible_invalidations=25,
         additional_unknown=1,
         maximum_http=4,
+        unverified_origin=attribution.key if attribution else None,
     )
