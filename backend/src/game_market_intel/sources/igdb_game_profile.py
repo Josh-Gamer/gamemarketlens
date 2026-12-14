@@ -207,10 +207,14 @@ class ProjectedIgdbGameProfile:
 
 
 @dataclass(frozen=True)
-class IgdbGameProfileSourceError(Exception):
+class _IgdbGameProfileSourceErrorFields(Exception):
     category: IgdbGameProfileErrorCategory
     message: str
     status_code: int
+
+
+class IgdbGameProfileSourceError(_IgdbGameProfileSourceErrorFields):
+    """Keep error fields frozen while allowing traceback updates on context exit."""
 
 
 class IgdbGameProfileProjectionError(ValueError):

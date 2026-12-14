@@ -35,6 +35,10 @@ from game_market_intel.services.experiment_permissions import (
     License,
     Terms,
 )
+from game_market_intel.services.experiment_supply import Supply
+from game_market_intel.services.experiment_timing import Sample, Timing, monitor
+from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
+from game_market_intel.sources.itad_projection import ItadBinding
 from game_market_intel.storage.postgresql.joint_registry import JointPermissionSnapshot
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceAllowance,
@@ -302,11 +306,39 @@ def test_complete_binding_and_recovery(monkeypatch: pytest.MonkeyPatch) -> None:
     assert len(result.trace.receipts) == 25 and len(set(issued)) == 41
     assert result.data.grants == guard.scope.permissions.grants
     request = result.data.captured.histories[0].snapshot.request
+    numbers = tuple(mock.ids)
+    individual = (
+        restored.grants(saved),
+        restored.history(saved, request),
+        tuple(restored.profile(saved, n) for n in numbers),
+    )
+    original = Attestation.restore
+    rebuilt = 0
+
+    def track(attestation: Attestation, data: Root) -> ItadBinding:
+        nonlocal rebuilt
+        rebuilt += 1
+        return original(attestation, data)
+
+    monkeypatch.setattr(Attestation, "restore", track)
+    assert restored.comparison_rights(saved, request, numbers) == individual
+    assert rebuilt == 1
+    assert restored.comparison_rights(saved, request, numbers) == individual
+    assert rebuilt == 2
     with pytest.raises(ValueError, match="Different history"):
         restored.history(
             saved, request.model_copy(update={"baseline_lookback_days": 1})
         )
-    provider.revoked = True
+
+    def withdraw_after_validation(attestation: Attestation, data: Root) -> ItadBinding:
+        verified = original(attestation, data)
+        provider.revoked = True
+        return verified
+
+    monkeypatch.setattr(Attestation, "restore", withdraw_after_validation)
+    with pytest.raises(PermissionError):
+        restored.comparison_rights(saved, request, numbers)
+    assert provider.revoked
     with pytest.raises(PermissionError):
         restored.grants(saved)
     assert len(issued) == 41
@@ -370,7 +402,67 @@ def test_review_redirect_stops_before_second_contact(
     ]
 
 
+@pytest.mark.parametrize("delay_ms", (100, 250))
+def test_last_profile_permission_latency_preserves_cleanup(
+    monkeypatch: pytest.MonkeyPatch, delay_ms: int
+) -> None:
+    run, guard, provider, issued = ready(monkeypatch, maximum=3)
+    root = asyncio.run(run.root(guard.scope.lookup, ()))
+    assert len(issued) == 16
+    run.head = digest("after joint synthesis")
+    run.worker = replace(
+        run.worker, lease=run.worker.lease.model_copy(update={"head": run.head})
+    )
+    mock = Comparisons(provider)
+    run.resources = replace(run.resources, transport_factory=mock.transport)
+    original, authority = Supply.__post_init__, guard.active
+    turns: list[Timing] = []
+    checks = 0
+
+    def track(supply: Supply) -> None:
+        original(supply)
+        if supply.first == 29:
+            timer = supply.timing
+            turns.append(timer)
+            # Only add time to the inner budget. Keep real checks, network and
+            # lease deadlines in place. No supplier, sleep or permit shortcut.
+            base = timer.clock()
+            timer.clock = lambda: base + checks * delay_ms / 1000
+
+    def active() -> Attestation:
+        nonlocal checks
+        current = authority()
+        if turns and turns[-1].slot == 30:
+            checks += 1
+        return current
+
+    monkeypatch.setattr(Supply, "__post_init__", track)
+    monkeypatch.setattr(guard, "active", active)
+    observed: list[Sample] = []
+    step = Need("strategy", run.head, upstream(root)[2])
+    with monitor(observed.extend):
+        if delay_ms == 100:
+            asyncio.run(compare(run, step, root, (), guard))
+            assert len(set(issued)) == len(issued) == 33
+            assert len(mock.ids) == 4
+            assert issued.count(31) == issued.count(41) == 1
+        else:
+            with pytest.raises(IgdbGameProfileSourceError) as error:
+                asyncio.run(compare(run, step, root, (), guard))
+            assert error.value.category == "source_timeout"
+            assert 31 not in issued and 41 not in issued
+            assert not any(n == 30 and p == "network" for n, p, _, _ in observed)
+            assert (30, "withheld", 0, "timeout") in observed
+    assert checks == 6
+    assert issued.count(29) == issued.count(30) == issued.count(32) == 1
+    assert (
+        sum(n == 32 and p == "network" and out == "ok" for n, p, _, out in observed)
+        == 1
+    )
+
+
 def test_early_stop(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Revocation or ambiguous binding must stop before dependent calls."""
     run, guard, provider, issued = ready(monkeypatch)
     provider.revoked = True
     with pytest.raises(PermissionError):

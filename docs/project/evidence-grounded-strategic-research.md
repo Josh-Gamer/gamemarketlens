@@ -8854,9 +8854,36 @@ force older grants out by exceeding capacity. [Twitch app registration](https://
 describes replacement of the old secret. It does not certify disposition
 of an unobserved grant. [Validation](https://dev.twitch.tv/docs/authentication/validate-tokens/)
 and [revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/)
-require the specific token. Preserve the original observation and append
+require the specific token. Preserve the original observation. Append any
 independent evidence. A rotation, supplier test and live recovery each
 require separate applicable authority.
+
+Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
+for independent review only. A verified upper bound at a cut must include
+historical unknowns. Alternatively, start at the supplier ceiling and deduct
+one independently matched release of a distinct pre-cut grant verified active
+under continuous exclusion. Account for subsequent issues, late arrivals,
+reservations and all consumers including retiring workers. Reject stale
+evidence, gaps, conflicting counts, unretired dependencies or a full bound.
+An idle service alone proves no spare capacity. A numerical margin confers
+no dispatch authority. A [drain assessment](../../backend/src/game_market_intel/services/experiment_quiescence.py)
+also requires each worker and deployment to acknowledge the same fence,
+including reservations, pending cleanup and late arrivals. Even a proven
+absence of old business dependencies leaves the historical risk and slot
+requirement intact. Hold new shared work pending independent clearance.
+
+The [isolated custody adapter](../../backend/src/game_market_intel/services/experiment_token_custody.py)
+uses a separate short-lived key, authenticated encryption and a single
+cleanup claim. Resolve lost acknowledgements by independent readback.
+Local destruction, even on expiry, cannot establish revocation. The adapter
+has no production key service, new storage permission or sharing mandate.
+Keep administrator reporting separate from approval and supplier actions.
+
+For comparisons, reconstruct one immutable source attestation per check,
+with fresh authority checks before and after reconstruction. Verify each
+individual use and expiry. Do not cache rights between dispatches. Preserve
+the actual failure and cause through session cleanup. A pre-send deadline
+refusal differs from a dispatched request with no confirmed response.
 
 ### Source capabilities and fixed pairs
 

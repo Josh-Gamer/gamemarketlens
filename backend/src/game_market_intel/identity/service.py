@@ -104,11 +104,15 @@ class IdentityServiceResult:
 
 
 @dataclass(frozen=True)
-class IdentityServiceError(Exception):
+class _IdentityServiceErrorFields(Exception):
     category: IdentityErrorCategory
     message: str
     status_code: int
     field: str | None = None
+
+
+class IdentityServiceError(_IdentityServiceErrorFields):
+    """Keep error fields frozen while allowing traceback updates on context exit."""
 
 
 class IdentityResolverService:

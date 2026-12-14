@@ -39,6 +39,7 @@ from game_market_intel.research_reports.strategy_inputs import (
     build_bundle,
 )
 from game_market_intel.services.experiment_acquisition import Acquisition
+from game_market_intel.services.experiment_custody import Custodian
 from game_market_intel.services.experiment_supply import Permit
 from game_market_intel.services.experiment_timing import outcome
 from game_market_intel.services.experiment_transport import StudyTransport
@@ -293,13 +294,21 @@ async def compare(
 
     def check() -> None:
         active()
-        if rights.grants(root) != grants or rights.history(root, request) != history:
+        if type(rights) is Custodian and rights is run.custody:
+            current, prices_use, profiles = rights.comparison_rights(
+                root, request, tuple(authorized)
+            )
+        else:
+            current = rights.grants(root)
+            prices_use = rights.history(root, request)
+            profiles = tuple(rights.profile(root, n) for n in authorized)
+        if current != grants or prices_use != history:
             raise JointStop("use_policy")
         history.authorize(request, clock())
         if not history.model_metrics:
             raise JointStop("use_policy")
-        for number, use in authorized.items():
-            if rights.profile(root, number) != use or not use.model_text:
+        for (number, use), fresh in zip(authorized.items(), profiles, strict=True):
+            if fresh != use or not use.model_text:
                 raise JointStop("use_policy")
             use.authorize(number, clock())
         uses: tuple[CompetitiveProfileUse | HistoryUse, ...] = (

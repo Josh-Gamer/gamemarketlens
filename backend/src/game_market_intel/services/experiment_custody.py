@@ -358,8 +358,30 @@ class Custodian:
     def profile(self, root: Root, number: int) -> CompetitiveProfileUse:
         return self._rights(root).profile.profile(number)
 
-    def history(self, root: Root, request: HistoryRequest) -> HistoryUse:
+    def comparison_rights(
+        self, root: Root, request: HistoryRequest, numbers: tuple[int, ...]
+    ) -> tuple[
+        tuple[StrategySourceGrant, ...],
+        HistoryUse,
+        tuple[CompetitiveProfileUse, ...],
+    ]:
+        """Reconstruct once per check, with live authority reads on both sides.
+
+        All outputs derive from the same immutable attestation. Recheck current
+        authority after reconstruction. Nothing survives this dispatch boundary.
+        """
+        scope = self.scope
+        history = self.history(root, request)
+        allowed = scope.permissions
+        profiles = tuple(allowed.profile.profile(n) for n in numbers)
         self.check(root.intake.lookup, root.intake.target, self.clock())
+        if self.scope is not scope:
+            raise ValueError("Source attestation changed during verification.")
+        return allowed.grants, history, profiles
+
+    def history(self, root: Root, request: HistoryRequest) -> HistoryUse:
+        intake = root.intake
+        self.check(intake.lookup, intake.target, self.clock())
         if (
             request.binding != self.scope.restore(root)
             or request.window_end != root.collection.generated

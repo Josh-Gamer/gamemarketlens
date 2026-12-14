@@ -65,14 +65,16 @@ product integration and a change of default as separate decisions.
   from [independent risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
   The competition step still needs the shared application. The acquisition
   window and ticket expired. New collection changes the paid inputs.
-- **Goal 3 supplier recovery (§6.1.12).** Check
-  [IGDB availability by feature](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability)
-  first. Earlier successful lookup and profile receipts precede the missing
-  grant. Ordinary functions lack current business verification. Keep item 17
-  unknown. Secret replacement alone cannot settle it. Require a complete
-  application inventory and independent clearance before new business.
-  The restricted Goal-3-igdb-recovery receipt separates synthetic tests,
-  actual service health and the closed study. Do not rotate or probe.
+- **Goal 3 supplier recovery (§6.1.12).** Keep item 17 unknown and charged
+  against capacity. No current ordinary business result was established.
+  Use the [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability)
+  and restricted IGDB decision record. Do not repeat the historical sweep.
+  A verified upper bound or a fenced release can replace a per-token list.
+  The owner has no other historical counts. See the restricted R2-Q review
+  for a drain assessment. No production clearance or custody permission.
+  No retained comparison item in the checked directory was in term. Keep
+  both paid originals. Check separate rights before any new comparison.
+  Finish application-wide enforcement and administrator visibility separately.
 - **Goal 3 source isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs)
   require full evidence, basic reference screening and one common freeze.
