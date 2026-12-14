@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from time import monotonic
 from typing import Protocol
@@ -20,7 +20,6 @@ from game_market_intel.identity.models import IdentityCandidate, IdentityResolve
 from game_market_intel.identity.service import IdentityResolverService
 from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
 from game_market_intel.research_reports.joint_contract import (
-    ACQUISITION_SECONDS,
     JointIdentityManifest,
     JointScope,
     JointStop,
@@ -37,13 +36,11 @@ from game_market_intel.research_reports.quality_pair.experiment_target import (
     Target,
 )
 from game_market_intel.services.experiment_bridge import Worker
-from game_market_intel.services.experiment_collection import capture
+from game_market_intel.services.experiment_collection import Projected, capture, project
+from game_market_intel.services.experiment_steps import Result, Steps, subset
 from game_market_intel.services.experiment_supply import Supply
 from game_market_intel.services.experiment_transport import StudyTransport
-from game_market_intel.services.joint_game_evidence import (
-    JointCollectorResources,
-    Projection,
-)
+from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -77,6 +74,26 @@ class Acquisition:
     executor: ResearchReportSyncExecutor
     resources: JointCollectorResources
     custody: Custodian
+    steps: Steps = field(default_factory=Steps, init=False)
+
+    async def start(self, *, strategy: bool) -> float:
+        return await self.executor.run(
+            lambda: self.steps.start(self.worker, self.head, strategy=strategy)
+        )
+
+    async def confirm[T: Result](
+        self,
+        first: int,
+        proof: str,
+        expected: type[T],
+        value: T | None,
+        check: Callable[[], None],
+    ) -> T:
+        return await self.executor.run(
+            lambda: self.steps.confirm(
+                self.worker, first, proof, expected, value, check
+            )
+        )
 
     async def reserve_turn(
         self, first: int, proof: str, check: Callable[[], None], end: float
@@ -95,7 +112,7 @@ class Acquisition:
             min(end, monotonic() + remaining - 0.5),
         )
 
-    async def turn[T](
+    async def turn[T: Result](
         self,
         stream: Stream,
         first: int,
@@ -103,11 +120,14 @@ class Acquisition:
         check: Callable[[], None],
         collect: Callable[[StudyTransport], Awaitable[T]],
         *,
+        expected: type[T],
         end: float,
         query: str | None = None,
         steam: int | None = None,
         scope: JointScope | None = None,
     ) -> T:
+        if self.steps.reuse(first):
+            return await self.confirm(first, proof, expected, None, check)
         gate = await self.reserve_turn(first, proof, check, end)
         resources = self.resources
 
@@ -135,7 +155,8 @@ class Acquisition:
             finally:
                 await transport.close_owned()
 
-        return await gate.run(perform)
+        value = await gate.run(perform)
+        return await self.confirm(first, proof, expected, value, validate)
 
     async def root(self, lookup: Lookup, prior: tuple[Selection, ...]) -> Root:
         w = self.worker
@@ -173,8 +194,7 @@ class Acquisition:
             self.custody.check(lookup, target, now)
 
         check()
-        if (await self.executor.run(w.trace)).receipts:
-            raise JointStop("dispatch_unknown")
+        remaining = await self.start(strategy=False)
         credentials = r.igdb_credentials
         key = r.itad_key
 
@@ -186,18 +206,19 @@ class Acquisition:
             )
             return (await resolver.resolve(target.request())).data
 
-        end = monotonic() + ACQUISITION_SECONDS
-        async with asyncio.timeout(ACQUISITION_SECONDS):
+        end = monotonic() + remaining
+        async with asyncio.timeout(remaining):
             found = await self.turn(
                 "igdb",
                 1,
                 lookup.key,
                 check,
                 identify,
+                expected=IdentityResolveData,
                 end=end,
                 query=build_igdb_query(target.request()),
             )
-            first = await self.executor.run(self.worker.trace)
+            first = subset(await self.executor.run(self.worker.trace), 1)
             decision, expected = self.custody.select(lookup, target, first, found)
 
             def choice() -> IdentityCandidate:
@@ -230,9 +251,16 @@ class Acquisition:
                 )
 
             prices = await self.turn(
-                "itad", 14, expected, verified, quote, end=end, steam=target.steam
+                "itad",
+                14,
+                expected,
+                verified,
+                quote,
+                expected=ItadSnapshot,
+                end=end,
+                steam=target.steam,
             )
-            trace = await self.executor.run(self.worker.trace)
+            trace = subset(await self.executor.run(self.worker.trace), 1, 14)
             manifest, pin, grants = self.custody.manifest(
                 lookup, item, prices, trace, decision
             )
@@ -280,10 +308,12 @@ class Acquisition:
                 ):
                     raise JointStop("use_policy")
 
-            values: dict[Stream, Projection] = {"itad": prices}
+            values: dict[Stream, ItadSnapshot | Projected] = {"itad": prices}
 
-            async def projection(transport: StudyTransport) -> Projection:
-                return await r.collect(scope, stream, transport)
+            async def projection(transport: StudyTransport) -> Projected:
+                raw = await r.collect(scope, stream, transport)
+                approved()
+                return project(intake, stream, raw, synthetic=r.synthetic)
 
             for stream, slot in zip(required[:3], (5, 9, 10), strict=True):
                 values[stream] = await self.turn(
@@ -292,6 +322,7 @@ class Acquisition:
                     selected.scope,
                     approved,
                     projection,
+                    expected=Projected,
                     end=end,
                     scope=scope,
                 )
@@ -308,7 +339,7 @@ class Acquisition:
                 expected_batch=batch.key,
                 expected_trace=receipts.key,
                 run=ticket.ticket,
-                at=clock(),
+                at=self.steps.finished(),
             )
             return Root(
                 intake=intake, selected=selected, trace=receipts, collection=data

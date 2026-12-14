@@ -138,6 +138,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v124-reading-recovery'::text",
         "SELECT 'gml-security-v125-coverage-editions'::text",
         "SELECT 'gml-security-v126-controlled-pairs'::text",
+        "SELECT 'gml-security-v127-source-checkpoints'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

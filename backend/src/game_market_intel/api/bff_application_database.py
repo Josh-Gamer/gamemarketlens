@@ -383,6 +383,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if admitted in {
                     "gml-security-v125-coverage-editions",
                     "gml-security-v126-controlled-pairs",
+                    "gml-security-v127-source-checkpoints",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

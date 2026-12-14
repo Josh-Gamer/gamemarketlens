@@ -87,17 +87,30 @@ class Scope:
     batch_sha256: str | None = None
 
     @property
-    def controlled_upgrade(self) -> bool:
+    def successor(self) -> str | None:
         from game_market_intel.storage.postgresql import (
-            coverage_editions_catalog as predecessor,
+            coverage_editions_catalog,
+            evaluation_catalog,
+            source_checkpoint_catalog,
         )
 
+        coverage = coverage_editions_catalog
+        controlled = evaluation_catalog
+        return {
+            (coverage.REVISION, coverage.CONTRACT): controlled.REVISION,
+            (
+                controlled.REVISION,
+                controlled.CONTRACT,
+            ): source_checkpoint_catalog.REVISION,
+        }.get((self.revision, self.contract))
+
+    @property
+    def controlled_upgrade(self) -> bool:
         return (
             self.goal == "GameMarketLens/Goal-3"
             and self.environment == "neon-production"
             and self.purpose is Purpose.MIGRATE
-            and (self.revision, self.contract)
-            == (predecessor.REVISION, predecessor.CONTRACT)
+            and self.successor is not None
             and self.roles == tuple(Role)
             and self.batch_sha256 is None
         )
@@ -302,13 +315,11 @@ class Authority:
         ):
             raise Denied
         if self.scope.controlled_upgrade:
-            from game_market_intel.storage.postgresql.evaluation_catalog import REVISION
-
             self.scope.check(
                 target, Role.MIGRATION, Purpose.MIGRATE, self.scope.valid_until
             )
             if (
-                revision != REVISION
+                revision != self.scope.successor
                 or not self._registered
                 or self._claimed
                 or self._open

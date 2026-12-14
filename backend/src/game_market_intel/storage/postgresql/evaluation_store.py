@@ -18,6 +18,9 @@ from sqlalchemy.orm import Session
 
 from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
 from game_market_intel.storage.postgresql.evaluation_supply import ROUTES
+from game_market_intel.storage.postgresql.source_checkpoint import (
+    ROUTES as PROJECTIONS,
+)
 from game_market_intel.storage.postgresql.source_queue import bind_source_turn
 
 
@@ -42,6 +45,8 @@ type Method = Literal[
     "supply",
     "source_result",
     "source_trace",
+    "source_save",
+    "source_read",
     "checkpoint",
     "prepare",
     "contact",
@@ -64,7 +69,7 @@ _SCOPE = ("uuid", "uuid", "text", "text")
 _FIELDS = {
     **{
         route.name: (*_SCOPE, *(pair.split()[1] for pair in route.fields.split(",")))
-        for route in (*_ROUTES, *ROUTES)
+        for route in (*_ROUTES, *ROUTES, *PROJECTIONS)
     },
     "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),
 }

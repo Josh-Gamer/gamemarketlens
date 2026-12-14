@@ -6,6 +6,8 @@ authorization or model call occurs while sealing or checking the collection.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -103,12 +105,43 @@ def _observation(
     )
 
 
+@dataclass(frozen=True, repr=False)
+class Projected:
+    """Only approved publication facts and the independently matched cross-ID."""
+
+    row: JointCollected
+    steam: int | None
+    igdb: int | None
+
+
+def project(
+    intake: Intake, stream: Stream, value: Projection, *, synthetic: bool
+) -> Projected:
+    scope = intake.manifest.scope
+    use = next(u for u in scope.use_versions if u.stream == stream)
+    if not (use.storage and use.display and use.export):
+        raise JointStop("use_policy")
+    steam = igdb = None
+    if stream == "igdb":
+        if not isinstance(value, CriticBoundIgdbProfile):
+            raise JointStop("identity_conflict")
+        steam = value.steam_app_id
+        igdb = value.source_game_id
+        if (
+            steam != intake.target.steam
+            or str(igdb) != scope.research_object.canonical_source_id
+        ):
+            raise JointStop("identity_conflict")
+    row = project_joint_source(scope, stream, value, use, synthetic=synthetic)
+    return Projected(row, steam, igdb)
+
+
 def capture(
     intake: Intake,
     batch: Batch,
     trace: Trace,
     resources: JointCollectorResources,
-    values: dict[Stream, Projection],
+    values: Mapping[Stream, Projection | Projected],
     grants: dict[Stream, UUID],
     *,
     expected_intake: str,
@@ -145,14 +178,7 @@ def capture(
         )
     ):
         raise JointStop("use_policy")
-    profile = values["igdb"]
-    price = values["itad"]
-    if (
-        not isinstance(profile, CriticBoundIgdbProfile)
-        or profile.steam_app_id != intake.target.steam
-        or str(profile.source_game_id) != scope.research_object.canonical_source_id
-        or not isinstance(price, ItadSnapshot)
-    ):
+    if not isinstance(values["itad"], ItadSnapshot):
         raise JointStop("identity_conflict")
     rows: list[JointCollected] = []
     outcomes: list[SourceOutcome] = []
@@ -167,9 +193,18 @@ def capture(
                 )
             )
             continue
-        row = project_joint_source(
-            scope, stream, values[stream], uses[stream], synthetic=resources.synthetic
+        value = values[stream]
+        piece = (
+            value
+            if isinstance(value, Projected)
+            else project(intake, stream, value, synthetic=resources.synthetic)
         )
+        if stream == "igdb" and (
+            piece.steam != intake.target.steam
+            or str(piece.igdb) != scope.research_object.canonical_source_id
+        ):
+            raise JointStop("identity_conflict")
+        row = piece.row
         rows.append(row)
         outcomes.append(
             _observation(

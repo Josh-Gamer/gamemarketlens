@@ -1,6 +1,7 @@
 """Pin the scoped SC126 revision and its independent task-PG regression."""
 
 import re
+from types import ModuleType
 from unittest.mock import Mock
 
 import pytest
@@ -10,6 +11,9 @@ from sqlalchemy.engine import Connection
 from game_market_intel.api.bff_study_host import PROFILE
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
 from game_market_intel.storage.postgresql.evaluation_upgrade import install
+from game_market_intel.storage.postgresql.source_checkpoint_upgrade import (
+    install as install_checkpoints,
+)
 from tools.verification import evaluation_postgresql as acceptance
 from tools.verification import postgresql_foundation as pg
 
@@ -22,12 +26,28 @@ def test_controlled_comparison_revision_and_regression() -> None:
     assert revision.down_revision == acceptance.prior.REVISION == "r6ce0156"
     assert revision.module.install is install
     assert revision.module.verify_upgrade is catalog.verify_upgrade
-    assert PROFILE == catalog.CONTRACT
+    assert catalog.CONTRACT == "gml-security-v126-controlled-pairs"
+    assert PROFILE == "gml-security-v127-source-checkpoints"
+    assert PROFILE not in {catalog.CONTRACT, acceptance.prior.CONTRACT}
     with pytest.raises(RuntimeError, match="Retain"):
         revision.module.downgrade()
 
 
-def test_full_and_compact_catalog_sentinels() -> None:
+def test_checkpoint_revision_and_regression() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6sp0158")
+    assert revision is not None
+    assert revision.revision == acceptance.recovery.REVISION
+    assert revision.down_revision == catalog.REVISION == "r6cp0157"
+    assert revision.module.install is install_checkpoints
+    assert revision.module.verify_upgrade is acceptance.recovery.verify_upgrade
+    assert PROFILE == acceptance.recovery.CONTRACT
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
+@pytest.mark.parametrize("catalog", [acceptance.candidate, acceptance.recovery])
+def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:
     def bounds(sql: str) -> list[int]:
         return [int(i) for i in re.findall(r"(?<=LIMIT )\d+\b", sql)]
 

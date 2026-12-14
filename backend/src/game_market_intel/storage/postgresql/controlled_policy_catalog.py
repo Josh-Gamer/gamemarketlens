@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v126-controlled-pairs":
+    if profile == "gml-security-v127-source-checkpoints":
+        from game_market_intel.storage.postgresql import source_checkpoint_catalog
+
+        source_checkpoint_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v126-controlled-pairs":
         from game_market_intel.storage.postgresql import evaluation_catalog
 
         evaluation_catalog.admit_catalog(connection)

@@ -251,6 +251,13 @@ class Attestation:
         return rows[0].binding
 
 
+def _completed(trace: Trace, now: datetime) -> datetime:
+    times = [r.observed for r in trace.receipts if r.observed is not None]
+    if not times or len(times) != len(trace.receipts) or max(times) > now:
+        raise ValueError("Unconfirmed source time.")
+    return max(times)
+
+
 @dataclass(repr=False)
 class Custodian:
     scope: Attestation
@@ -281,7 +288,10 @@ class Custodian:
         self.check(lookup, target, at)
         if self._first is not None:
             raise ValueError("Selection already made.")
-        self._first = self.scope.resolve(trace, found, at)
+        # Repeat the same proof after a restart. Authorization above always
+        # uses the present clock, never the historical observation time.
+        observed = _completed(trace, at)
+        self._first = self.scope.resolve(trace, found, observed)
         proof = self._first[0]
         return proof, proof.key
 
@@ -297,7 +307,10 @@ class Custodian:
         self.check(lookup, self.scope.target, at)
         if self._first != (proof, candidate) or self._observed is not None:
             raise ValueError("No distinct approved selection.")
-        result = self.scope.identify(candidate, prices, trace, proof, at)
+        verified = max(_completed(trace, at), prices.retrieved_at)
+        if verified > at:
+            raise ValueError("Unconfirmed price time.")
+        result = self.scope.identify(candidate, prices, trace, proof, verified)
         self._observed = trace, prices
         return (
             result,

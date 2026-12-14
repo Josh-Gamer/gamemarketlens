@@ -60,13 +60,14 @@ product integration and a change of default as separate decisions.
   remains unknown. Check the restricted identity-stop receipt, prior usage,
   remaining time, credits, authority and custody before using the
   [controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page) or restricted [reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
-- **Goal 3 source recovery (§6.1.5).** Require independently readable,
-  scoped and expiring structured checkpoints for approved acquisitions.
-  Test restarts, interrupted writes, concurrent recovery, integrity and
-  account, batch, sample, rights and cost isolation with synthetic sources.
-  Reconcile evidence, calls and all three ledgers against uninterrupted
-  execution. Transport receipts alone cannot recover a result. Keep this
-  gate separate from diagnostics and any specifically authorized reacquisition.
+- **Goal 3 source recovery (§6.1.5).** The [SC127 candidate](docs/project/evidence-grounded-strategic-research.md#recovering-an-interrupted-source-turn)
+  recovered an identity after process exit in disconnected PostgreSQL.
+  Interruption and control runs settled the same totals. These are synthetic
+  checks. Verify actual CI, compatible deployment, recovery coverage,
+  migration, independent readback and closure before live admission.
+  Keep the two old plans withdrawn. Count all four contacts and use the
+  restricted time and recovery decision for any new window. Never retry a
+  failed reacquisition. Retain evidence of denied, skipped and unknown work.
 - **Decision evidence.** Freeze versions, operations, independent scoring
   units, exposure and stopping rules before use. Separate blind ballots from
   program checks and adjudication. Verify Web, Evidence and downloaded PDF

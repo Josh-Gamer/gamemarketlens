@@ -8635,6 +8635,49 @@ a closed adapter from a configured one. Confirm each authorization and final
 withdrawal in the database independently. Use a compatible forward build
 for recovery. Never downgrade a database containing study history.
 
+### Recovering an interrupted source turn
+
+SC127 adds [restricted source checkpoints](../../backend/alembic/versions/r6sp0158_source_checkpoints.py)
+to an idle SC126 database. Quiesce workers and retain all old studies,
+including withdrawn ones. The migration creates one empty table with forced
+row security. The authenticated application gains two fenced functions for
+saving and reading one projection. It receives no direct table access.
+The new application keeps the study adapter closed on SC126.
+
+The [collector](../../backend/src/game_market_intel/services/experiment_steps.py)
+records a validated identity before selection. Subsequent groups retain the
+permitted price, game, store, review, comparison and history projections.
+Never save tokens, raw replies or fields excluded from the approved use.
+Apply the original retention policy. A checkpoint grants no new use or time.
+
+Verify the active session, owner, release, registration, source rights, ticket,
+sample, journal head, slot, receipt digest and data integrity. Commit the
+projection once, then read it in a separate transaction. After a lost
+acknowledgement require an identical independent read. A replacement worker
+must acquire a fresh lease. Reconstruct selection from the original evidence
+times and revalidate authority at the current time. Count elapsed time from
+the original calls within each collection period. A new worker gets no new
+allowance. Continue only at the next unsent group.
+
+Keep an unresolved dispatch occupied. A confirmed response without a valid
+projection cannot recover a result. Stop on missing or altered material,
+revocation, expiry or a different binding. Preserve the liability, including
+late settlement on the original UTC day. Require a separate decision to
+reacquire anything. Never reopen a closed ticket.
+
+Run the [fault tests](../../backend/tests/unit/test_experiment_steps.py).
+The migration maintainer also runs `verify_checkpoints(migration)` from the
+[task database regression](../../backend/tools/verification/evaluation_postgresql.py)
+on a quiescent SC126 fixture. Compare both catalogs and rollback, then use
+a separate committed upgrade to check every prior row, permissions, startup,
+worker recovery and closure. A disconnected process exit after identity
+commit left four confirmed contacts and one intact projection. A competing
+claim failed until lease expiry. A successor recovered without repeating
+identity or authentication. Both collection checkpoints reconstructed exactly.
+The uninterrupted and interrupted synthetic runs each settled 27 charges
+with identical account, site and original-day totals. This exercise covers
+simulated suppliers and model responses only.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adoption and

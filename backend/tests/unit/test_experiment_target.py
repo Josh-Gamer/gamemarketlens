@@ -43,10 +43,14 @@ else:
     from tests.unit.test_joint_game_evidence import NOW, OWNER, manifest, scope
 
 
-def order_for(target: Target, first: Trace) -> Order:
-    other = Target(
+def other_target() -> Target:
+    return Target(
         version="paired-target-v1", sample=UUID(int=456), title="Other", steam=75
     )
+
+
+def order_for(target: Target, first: Trace) -> Order:
+    other = other_target()
     declaration = tuple(
         Pending(
             sample=t.sample,

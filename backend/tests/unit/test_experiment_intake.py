@@ -111,6 +111,7 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
         "gml-security-v124-reading-recovery",
         "gml-security-v125-coverage-editions",
         "gml-security-v126-controlled-pairs",
+        "gml-security-v127-source-checkpoints",
     ],
 )
 def test_closed_receipt_follows_three_matching_admissions(
@@ -158,7 +159,13 @@ def test_closed_receipt_follows_three_matching_admissions(
         assert row["sample_registration"] == row["experiment_execution"] == "closed"
 
     adapters = [json.loads(m) for m in messages if "controlled-pair-boundary-v1" in m]
-    assert len(adapters) == int(profile == "gml-security-v126-controlled-pairs")
+    assert len(adapters) == int(
+        profile
+        in {
+            "gml-security-v126-controlled-pairs",
+            "gml-security-v127-source-checkpoints",
+        }
+    )
     if adapters:
         assert adapters[0]["adapter"] == "closed"
         assert adapters[0]["principals_checked"] == 3

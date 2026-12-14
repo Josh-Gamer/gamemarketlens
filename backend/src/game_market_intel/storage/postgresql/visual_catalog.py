@@ -161,6 +161,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v124-reading-recovery'::text",
         "SELECT 'gml-security-v125-coverage-editions'::text",
         "SELECT 'gml-security-v126-controlled-pairs'::text",
+        "SELECT 'gml-security-v127-source-checkpoints'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -239,6 +240,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v124-reading-recovery'::text",
                 "SELECT 'gml-security-v125-coverage-editions'::text",
                 "SELECT 'gml-security-v126-controlled-pairs'::text",
+                "SELECT 'gml-security-v127-source-checkpoints'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

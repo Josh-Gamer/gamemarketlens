@@ -25,7 +25,7 @@ from game_market_intel.services.experiment_permissions import REQUIRED
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 
-PROFILE = "gml-security-v126-controlled-pairs"
+PROFILE = "gml-security-v127-source-checkpoints"
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
     "study_password_checks", default=None
 )

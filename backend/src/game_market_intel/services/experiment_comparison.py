@@ -16,10 +16,7 @@ from game_market_intel.research_reports.competition_bundle import (
     CompetitionBundle,
     SubjectHistory,
 )
-from game_market_intel.research_reports.joint_contract import (
-    ACQUISITION_SECONDS,
-    JointStop,
-)
+from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_batch import Selection
@@ -108,6 +105,7 @@ async def _profile(
         digest(use.model_dump(mode="json")),
         check,
         acquire,
+        expected=RetainedCompetitiveProfile,
         end=end,
         query=adapter.build_query(number),
     )
@@ -120,8 +118,10 @@ async def _history(
     check: Callable[[], None],
     end: float,
 ) -> HistorySnapshot:
+    if run.steps.reuse(41):
+        return await run.confirm(41, request.sha256, HistorySnapshot, None, check)
     key = run.resources.itad_key
-    if key is None:
+    if not key:
         raise JointStop("use_policy")
     gate = await run.reserve_turn(41, request.sha256, check, end)
     permit: Permit | None = None
@@ -156,7 +156,8 @@ async def _history(
             transport=transport,
         ).acquire(request, use)
 
-    return await gate.run(collect)
+    result = await gate.run(collect)
+    return await run.confirm(41, request.sha256, HistorySnapshot, result, check)
 
 
 async def compare(
@@ -226,9 +227,7 @@ async def compare(
         at=clock(),
         synthetic=r.synthetic,
     )
-    if (await run.executor.run(w.trace)) != root.trace or (
-        await run.executor.run(lambda: w.trace(strategy=True))
-    ).receipts:
+    if (await run.executor.run(w.trace)) != root.trace:
         raise JointStop("dispatch_unknown")
 
     raw = original.model_dump_json().encode()
@@ -308,7 +307,8 @@ async def compare(
             ):
                 raise JointStop("use_policy")
 
-    end = monotonic() + ACQUISITION_SECONDS
+    remaining = await run.start(strategy=True)
+    end = monotonic() + remaining
 
     async def profile(number: int) -> RetainedCompetitiveProfile:
         if number in authorized or len(authorized) >= 1 + maximum:
@@ -319,7 +319,7 @@ async def compare(
         check()
         return await _profile(run, use, first, check, end)
 
-    async with asyncio.timeout(ACQUISITION_SECONDS):
+    async with asyncio.timeout(remaining):
         discovery = await profile(root.selected.igdb)
         candidates = discovery.content.candidates
         profiles = []
@@ -336,7 +336,7 @@ async def compare(
         trace = await run.executor.run(lambda: run.worker.trace(strategy=True))
         bundle = CompetitionBundle(
             base=base,
-            collected_at=clock(),
+            collected_at=run.steps.finished(),
             discovery=discovery,
             decisions=decisions,
             profiles=tuple(profiles),
@@ -352,7 +352,7 @@ async def compare(
                 version="paired-strategy-v1",
                 collection=data.key,
                 proof=trace.key,
-                at=clock(),
+                at=run.steps.finished(),
                 captured=bundle,
                 grants=grants,
             ),

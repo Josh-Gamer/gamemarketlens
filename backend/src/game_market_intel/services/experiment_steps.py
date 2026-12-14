@@ -1,0 +1,223 @@
+"""Recover only committed, policy-bound projections of complete source turns."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from hashlib import sha256
+from typing import Literal
+from uuid import UUID
+
+from pydantic import Field
+from sqlalchemy.exc import DBAPIError
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.identity.models import IdentityResolveData
+from game_market_intel.research_reports.joint_contract import (
+    ACQUISITION_SECONDS,
+    JointStop,
+)
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_sources import (
+    CALLS,
+    Trace,
+    group,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_bridge import Worker
+from game_market_intel.services.experiment_collection import Projected
+from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
+from game_market_intel.sources.itad_history_contract import HistorySnapshot
+from game_market_intel.sources.itad_projection import ItadSnapshot
+
+type Result = (
+    IdentityResolveData
+    | ItadSnapshot
+    | Projected
+    | RetainedCompetitiveProfile
+    | HistorySnapshot
+)
+
+
+class Document(Frozen):
+    version: Literal["paired-source-step-v1"] = "paired-source-step-v1"
+    ticket: UUID
+    sample: UUID
+    prior: Hash
+    slot: int = Field(strict=True, ge=1, le=41)
+    binding: Hash
+    receipts: Hash
+    captured: datetime
+    data: Result = Field(repr=False)
+    context: Hash
+
+    def pack(self) -> bytes:
+        body = self.model_dump_json(warnings="error").encode()
+        if not 0 < len(body) <= 4194304:
+            raise ValueError("Unexpected source checkpoint size.")
+        return body
+
+
+def subset(trace: Trace, *starts: int) -> Trace:
+    calls = {call for n in starts for call in CALLS[n - 1 : group(CALLS[n - 1])[1]]}
+    return trace.model_copy(
+        update={"receipts": tuple(r for r in trace.receipts if r.call in calls)}
+    )
+
+
+def _verify(w: Worker, doc: Document, trace: Trace, at: datetime) -> None:
+    reg = w.bridge.registration
+    target = reg.targets[w.ticket.lane - 1]
+    first, last, _ = group(CALLS[doc.slot - 1])
+    require_utc(doc.captured)
+    require_utc(at)
+    if (
+        doc.slot != first
+        or doc.ticket != w.ticket.ticket
+        or doc.prior != w.lease.head
+        or w.ticket.stopped is not None
+        or not w.ticket.opens <= doc.captured <= at < w.ticket.deadline
+        or trace.sample != doc.sample
+        or doc.sample != target.sample
+        or trace.owner != reg.order.owner
+        or trace.study != reg.order.rules.study
+        or trace.approval != reg.order.approval
+        or doc.context != _context(w, doc)
+    ):
+        raise JointStop("identity_conflict")
+    evidence = subset(trace, first)
+    evidence.compare(
+        CALLS[first - 1 : last],
+        expected=doc.receipts,
+        bindings=(doc.binding,) * (last - first + 1),
+        seen=set(),
+        start=w.ticket.opens,
+        end=doc.captured,
+    )
+    if at >= min(r.issued for r in trace.receipts) + timedelta(
+        seconds=ACQUISITION_SECONDS
+    ):
+        raise JointStop("deadline")
+
+
+def _context(w: Worker, doc: Document) -> str:
+    reg = w.bridge.registration
+    return digest(
+        [
+            reg.seal,
+            reg.targets[w.ticket.lane - 1].key,
+            doc.model_dump(mode="json", exclude={"context"}, warnings="error"),
+        ]
+    )
+
+
+@dataclass(repr=False)
+class Steps:
+    """One command only. A successor must reload with its own fenced lease."""
+
+    prior: str = ""
+    pending: set[int] = field(default_factory=set)
+    visited: set[int] = field(default_factory=set)
+    last: datetime | None = None
+
+    def start(self, w: Worker, head: str, *, strategy: bool) -> float:
+        if self.prior == head or not w.ticket.lane or head != w.lease.head:
+            raise JointStop("dispatch_unknown")
+        self.prior = head
+        self.visited.clear()
+        self.last = None
+        trace = w.trace(strategy=strategy)
+        self.pending = {group(r.call)[0] for r in trace.receipts}
+        if not self.pending:
+            return ACQUISITION_SECONDS
+        if any(not r.confirmed for r in trace.receipts):
+            raise JointStop("dispatch_unknown")
+        elapsed = (
+            w.bridge.clock() - min(r.issued for r in trace.receipts)
+        ).total_seconds()
+        if not 0 <= elapsed < ACQUISITION_SECONDS:
+            raise JointStop("deadline")
+        return ACQUISITION_SECONDS - elapsed
+
+    def reuse(self, first: int) -> bool:
+        if first in self.visited or (self.pending and first not in self.pending):
+            raise JointStop("dispatch_unknown")
+        self.visited.add(first)
+        return first in self.pending
+
+    def confirm[T: Result](
+        self,
+        w: Worker,
+        first: int,
+        proof: str,
+        expected: type[T],
+        value: T | None,
+        check: Callable[[], None],
+    ) -> T:
+        """Each apply opens an independent unit of work. Never repeat a write."""
+        check()
+        args = (*w.args(self.prior), first, proof)
+        trace = w.trace(strategy=first > 16)
+        encoded = None
+        if value is not None:
+            if first in self.pending or type(value) is not expected:
+                raise JointStop("identity_conflict")
+            doc = Document(
+                ticket=w.ticket.ticket,
+                sample=trace.sample,
+                prior=self.prior,
+                slot=first,
+                binding=proof,
+                receipts=subset(trace, first).key,
+                captured=w.bridge.clock(),
+                data=value,
+                context="0" * 64,
+            )
+            doc = doc.model_copy(update={"context": _context(w, doc)})
+            _verify(w, doc, trace, w.bridge.clock())
+            encoded = doc.pack()
+            if Document.model_validate_json(encoded) != doc:
+                raise JointStop("internal_contract")
+            check()
+            try:
+                saved = w.bridge.apply("source_save", *args, encoded)
+            except (ConnectionError, TimeoutError, DBAPIError) as exc:
+                if isinstance(exc, DBAPIError) and not exc.connection_invalidated:
+                    raise
+                # Unknown outcome. Only a byte-identical independent read can
+                # establish success. Never retry the insert or the provider.
+                check()
+                raw = w.bridge.apply("source_read", *args)
+                if type(raw) is not bytes or raw != encoded:
+                    raise JointStop("dispatch_unknown") from None
+            else:
+                if saved != sha256(encoded).digest():
+                    raise JointStop("dispatch_unknown")
+                raw = w.bridge.apply("source_read", *args)
+        else:
+            if first not in self.pending:
+                raise JointStop("dispatch_unknown")
+            raw = w.bridge.apply("source_read", *args)
+        check()
+        if type(raw) is not bytes or not 0 < len(raw) <= 4194304:
+            raise JointStop("dispatch_unknown")
+        stored = Document.model_validate_json(raw)
+        if (
+            stored.slot != first
+            or stored.binding != proof
+            or not isinstance(stored.data, expected)
+            or raw != stored.pack()
+            or (encoded is not None and raw != encoded)
+        ):
+            raise JointStop("identity_conflict")
+        _verify(w, stored, trace, w.bridge.clock())
+        self.pending.discard(first)
+        self.last = stored.captured
+        return stored.data
+
+    def finished(self) -> datetime:
+        if self.pending or self.last is None:
+            raise JointStop("dispatch_unknown")
+        return self.last

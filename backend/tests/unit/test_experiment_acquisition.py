@@ -43,11 +43,11 @@ from tools.verification.joint_fixtures import JointFixtures
 
 if TYPE_CHECKING:
     from test_experiment_bridge import service
-    from test_experiment_target import declared, order_for
+    from test_experiment_target import declared, order_for, other_target
     from test_joint_game_evidence import NOW, RUN, manifest, scope
 else:
     from tests.unit.test_experiment_bridge import service
-    from tests.unit.test_experiment_target import declared, order_for
+    from tests.unit.test_experiment_target import declared, order_for, other_target
     from tests.unit.test_joint_game_evidence import NOW, RUN, manifest, scope
 
 STREAMS: tuple[Stream, ...] = ("igdb", "steam_store", "steam_reviews", "itad")
@@ -166,11 +166,25 @@ def setup(
             order, target, (), expected=order.key, owner=order.owner, at=lookup.opens
         )
     bridge, _, _ = service()
+    budget = bridge.registration.budget.quoted(
+        order, daily=bridge.registration.budget.daily
+    )
     reg = bridge.registration.model_copy(
-        update={"order": order, "scope": order.key, "targets": (target,)}
+        update={
+            "order": order,
+            "scope": order.key,
+            "targets": (target, other_target()),
+            "budget": budget,
+        }
     )
     pin = replace(
-        bridge.approval, scope=replace(bridge.approval.scope, owner=order.owner)
+        bridge.approval,
+        scope=replace(
+            bridge.approval.scope,
+            owner=order.owner,
+            study=order.rules.study,
+            seal=reg.seal,
+        ),
     )
     wire = replace(bridge, registration=reg, clock=lambda: provider.at, approval=pin)
     ticket = Ticket(
@@ -192,11 +206,20 @@ def setup(
     receipts: dict[int, dict[str, object]] = {}
     issued: list[int] = []
     identities = [worker.agent]
+    documents: dict[tuple[object, ...], bytes] = {}
 
     def commit(self: Bridge, method: str, *args: object) -> object:
         assert args[:2] == worker.target
-        if method in ("renew", "turn", "supply"):
+        if method in ("renew", "turn", "supply", "source_read", "source_save"):
             assert args[2] == identities[-1] and args[3] == len(identities)
+        if method == "source_read":
+            return documents[args[5:]]
+        if method == "source_save":
+            from hashlib import sha256
+
+            assert args[5:8] not in documents and isinstance(args[-1], bytes)
+            documents[args[5:8]] = args[-1]
+            return sha256(args[-1]).digest()
         if method == "renew":
             assert isinstance(args[3], int) and len(args) == 7
             assert (

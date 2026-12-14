@@ -1,26 +1,28 @@
-"""Run verify(migration) against a quiescent SC125 task database.
+"""Run verify on SC125 or verify_checkpoints on a quiescent SC126 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
-connection. This check always rolls back, even on success.
+connection. These checks always roll back, even on success.
 """
+
+from types import ModuleType
 
 from sqlalchemy.engine import Connection, Engine
 
 from alembic import command
 from game_market_intel.storage.postgresql import coverage_editions_catalog as prior
 from game_market_intel.storage.postgresql import evaluation_catalog as candidate
+from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
 from tools.verification import postgresql_foundation as pg
 from tools.verification.commercial_catalog_equivalence import verify as verify_parity
 
-__all__ = ["candidate", "prior", "verify"]
+__all__ = ["candidate", "prior", "recovery", "verify", "verify_checkpoints"]
 
 
-def _check(connection: Connection, *, installed: bool) -> None:
-    contract = candidate if installed else prior
+def _check(connection: Connection, contract: ModuleType) -> None:
     assert pg._current_revision(connection) == (contract.REVISION,)
     full = contract.snapshot(connection)
     compact = contract.snapshot(connection, compact=True)
@@ -31,7 +33,16 @@ def _check(connection: Connection, *, installed: bool) -> None:
 
 
 def verify(migration: Engine) -> None:
-    """Run the real revision, including its own admission, and roll it back."""
+    _exercise(migration, prior, candidate)
+
+
+def verify_checkpoints(migration: Engine) -> None:
+    _exercise(migration, candidate, recovery)
+
+
+def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
+    if (before, after) not in ((prior, candidate), (candidate, recovery)):
+        raise ValueError("Unexpected revision pair.")
     if not __debug__:
         raise RuntimeError("Assertions are required.")
     database = migration.url.database or ""
@@ -49,9 +60,9 @@ def verify(migration: Engine) -> None:
             ).one()
             if tuple(identity) != (database, login, login):
                 raise ValueError("Unexpected task database or role.")
-            _check(connection, installed=False)
-            command.upgrade(pg._alembic_config(connection), candidate.REVISION)
-            _check(connection, installed=True)
+            _check(connection, before)
+            command.upgrade(pg._alembic_config(connection), after.REVISION)
+            _check(connection, after)
             transaction.rollback()
     with migration.connect() as connection:
-        _check(connection, installed=False)
+        _check(connection, before)

@@ -121,15 +121,20 @@ class BffResearchObservation:
             )
         )
 
-    def comparison_adapter(self, *, configured: bool) -> None:
+    def comparison_adapter(self, *, catalog: str, configured: bool) -> None:
         """Only the application binding. No inference about a database permit."""
+        if catalog not in {
+            "gml-security-v126-controlled-pairs",
+            "gml-security-v127-source-checkpoints",
+        } or (configured and catalog != "gml-security-v127-source-checkpoints"):
+            raise ValueError("Unexpected study capability.")
         self._sink(
             json.dumps(
                 {
                     "receipt": "controlled-pair-boundary-v1",
                     "boot": self._boot,
                     "utc": datetime.now(UTC).isoformat(),
-                    "catalog": "gml-security-v126-controlled-pairs",
+                    "catalog": catalog,
                     "principals_checked": 3,
                     "adapter": "configured" if configured else "closed",
                 },

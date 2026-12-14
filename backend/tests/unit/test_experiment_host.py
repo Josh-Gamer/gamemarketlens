@@ -77,7 +77,14 @@ def test_closed_before_catalog_and_no_client_for_wrong_caller_or_cancellation() 
         )
 
     previous = "gml-security-v125-coverage-editions"
-    for inactive in (set(), {previous}, {previous, PROFILE}):
+    legacy = "gml-security-v126-controlled-pairs"
+    for inactive in (
+        set(),
+        {previous},
+        {previous, PROFILE},
+        {legacy},
+        {legacy, PROFILE},
+    ):
         assert create(inactive, sources) is None
     for bad in (
         replace(sources, synthetic=True),

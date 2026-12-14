@@ -21,6 +21,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
+from game_market_intel.storage.postgresql import (
+    source_checkpoint_catalog as checkpoint,
+)
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_migration import (
     Catalog,
@@ -330,19 +333,21 @@ class Transition(Fixture):
             self.auth.issue(TARGET, Role.OWNER, Purpose.MIGRATE, until, "audit_read")
         if action == "upgrade":
             self.writes.append(action)
-            self.row = replace(self.row, catalog=NEXT)
+            self.row = replace(self.row, catalog=self.successor)
             if self.fault == action:
                 raise ConnectionResetError("lost-ack")
             return
         await super().change(action, ticket, previous, until)
 
     def bind(self, path: Path, plan: Upgrade) -> Authority:
+        self.row = replace(self.row, catalog=plan.before)
+        self.successor = plan.after
         selected = replace(
             scope(),
             goal="GameMarketLens/Goal-3",
             environment="neon-production",
-            revision=new.REVISION,
-            contract=new.CONTRACT,
+            revision=plan.before.revision,
+            contract=plan.before.contract,
             safety_receipt=digest(asdict(plan)),
         )
         self.auth = Authority(selected, path)
@@ -355,6 +360,13 @@ NEXT = Catalog(
     controlled.FULL_SHA256,
     controlled.COMPACT_SHA256,
     digest("restricted study access"),
+)
+RECOVERY = Catalog(
+    checkpoint.REVISION,
+    checkpoint.CONTRACT,
+    checkpoint.FULL_SHA256,
+    checkpoint.COMPACT_SHA256,
+    digest("restricted source projections"),
 )
 
 
@@ -383,7 +395,11 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (
             PLAN,
             replace(plan, plan=digest("modified adapter")),
+            replace(plan, after=RECOVERY),
+            replace(plan, before=NEXT, after=replace(RECOVERY, full=NEXT.full)),
+            replace(plan, before=RECOVERY, after=NEXT),
             replace(plan, after=replace(NEXT, compact=AFTER.compact)),
+            replace(plan, after=replace(NEXT, compact=BEFORE.compact)),
             replace(plan, before=replace(AFTER, full=NEXT.full)),
             replace(plan, recovery=plan.deployment),
         )
@@ -396,9 +412,12 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("fault", ["", "peer", "upgrade", "restore"])
-def test_sc126_exact_order_before_single_claim(tmp_path: Path, fault: str) -> None:
+@pytest.mark.parametrize("before,after", [(AFTER, NEXT), (NEXT, RECOVERY)])
+def test_exact_order_before_single_claim(
+    tmp_path: Path, fault: str, before: Catalog, after: Catalog
+) -> None:
     fixture = Transition(fault)
-    plan = replace(PLAN, before=AFTER, after=NEXT, plan=adapter_pin(fixture))
+    plan = replace(PLAN, before=before, after=after, plan=adapter_pin(fixture))
     auth = fixture.bind(tmp_path / "first.jsonl", plan)
     run = Coordinator(TARGET, auth, plan, fixture, scope_pin=auth.scope.key)
     with pytest.raises(Denied):
@@ -408,7 +427,7 @@ def test_sc126_exact_order_before_single_claim(tmp_path: Path, fault: str) -> No
             TARGET, Role.OPERATOR, Purpose.MIGRATE, auth.scope.valid_until, "pause"
         )
     with pytest.raises(Denied):
-        auth.claim_upgrade(TARGET, NEXT.revision)
+        auth.claim_upgrade(TARGET, after.revision)
     if not fault:
         receipt = asyncio.run(run.run())
         assert receipt.connections == 10
@@ -417,7 +436,7 @@ def test_sc126_exact_order_before_single_claim(tmp_path: Path, fault: str) -> No
         assert (
             fixture.row.controls == ACTIVE
             and fixture.row.online
-            and fixture.row.catalog == NEXT
+            and fixture.row.catalog == after
         )
     else:
         with pytest.raises(Denied):

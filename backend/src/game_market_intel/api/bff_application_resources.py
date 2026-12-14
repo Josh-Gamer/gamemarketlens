@@ -1120,11 +1120,15 @@ class BffApplicationResources:
                     coverage_editions="coverage_editions" in capabilities,
                     controlled_study=controlled_study,
                 )
-            if profiles == {"gml-security-v126-controlled-pairs"}:
+            if profiles in (
+                {"gml-security-v126-controlled-pairs"},
+                {"gml-security-v127-source-checkpoints"},
+            ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(
+                        catalog=next(iter(profiles)),
                         configured=strategy is not None
-                        and strategy.controlled_study is not None
+                        and strategy.controlled_study is not None,
                     )
             products = None
             if self._daily_product_schema:

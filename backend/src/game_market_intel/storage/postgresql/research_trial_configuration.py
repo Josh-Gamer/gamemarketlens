@@ -222,6 +222,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v124-reading-recovery",
             "gml-security-v125-coverage-editions",
             "gml-security-v126-controlled-pairs",
+            "gml-security-v127-source-checkpoints",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:
