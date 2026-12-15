@@ -86,6 +86,7 @@ def test_prepare_retains_only_accounted_verified_native_title(case: str) -> None
         BffTrialResearch,
         SimpleNamespace(
             require_owner=lambda owner: None,
+            reviewed_search=None,
             configuration=ResearchTrialConfiguration(
                 version="private-research-v2",
                 trial_id=policy.TRIAL,

@@ -110,6 +110,7 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
     monkeypatch.setattr(runtime_module, "discover_bindings", discover)
     value = SimpleNamespace(
         require_owner=lambda owner: None,
+        reviewed_search=None,
         configuration=ResearchTrialConfiguration(
             version="private-research-v2",
             trial_id=policy.TRIAL,
