@@ -153,15 +153,21 @@ def _serve(peer: socket.socket, cleaner: Cleaner) -> None:
 
 
 def _connect(peer: socket.socket) -> Engine:
+    from .render_entry import CA_BUNDLE
+
     url = parse_postgresql_url(SecretStr(_read(peer, 8192).decode("utf8")))
     if (
         not url.host
         or not url.host.endswith(".neon.tech")
         or "-pooler" in url.host
         or url.query.get("sslmode") != "verify-full"
+        or "sslrootcert" in url.query
     ):
         raise Unconfirmed()
-    return create_postgresql_engine(url)
+    # The sterile child has no PGSSLROOTCERT. Use the same trusted root as
+    # the Render parent without inheriting its environment or a caller's CA.
+    pinned = url.update_query_dict({"sslrootcert": CA_BUNDLE})
+    return create_postgresql_engine(pinned)
 
 
 def _host(peer: socket.socket) -> None:

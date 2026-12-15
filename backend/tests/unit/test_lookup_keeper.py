@@ -34,6 +34,56 @@ def test_child_inherits_only_the_explicit_socket_descriptor(
     assert peer.fileno() == -1
 
 
+def test_child_pins_the_render_root_without_inheriting_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.api.render_entry import CA_BUNDLE
+
+    factory = Mock()
+    monkeypatch.setattr(keeper, "create_postgresql_engine", factory)
+    monkeypatch.setenv("PGSSLROOTCERT", "untrusted")
+    peer, sender = socket.socketpair()
+    with peer, sender:
+        peer.settimeout(1)
+        keeper._send(
+            sender,
+            b"postgresql+psycopg://fixture@fixture.neon.tech/sample"
+            b"?sslmode=verify-full&connect_timeout=6",
+        )
+        assert keeper._connect(peer) is factory.return_value
+    factory.assert_called_once()
+    url = factory.call_args.args[0]
+    assert url.host == "fixture.neon.tech"
+    assert url.query == {
+        "sslrootcert": CA_BUNDLE,
+        "sslmode": "verify-full",
+        "connect_timeout": "6",
+    }
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        b"fixture.neon.tech/sample?sslmode=require",
+        b"fixture-pooler.neon.tech/sample?sslmode=verify-full",
+        b"fixture.invalid/sample?sslmode=verify-full",
+        b"fixture.neon.tech/sample?sslmode=verify-full&sslrootcert=untrusted",
+    ],
+)
+def test_child_rejects_wrong_target_or_tls_profile(
+    monkeypatch: pytest.MonkeyPatch, address: bytes
+) -> None:
+    factory = Mock()
+    monkeypatch.setattr(keeper, "create_postgresql_engine", factory)
+    peer, sender = socket.socketpair()
+    with peer, sender:
+        peer.settimeout(1)
+        keeper._send(sender, b"postgresql+psycopg://fixture@" + address)
+        with pytest.raises(Unconfirmed):
+            keeper._connect(peer)
+    factory.assert_not_called()
+
+
 def test_peer_requires_seal_then_positive_disposal_once() -> None:
     first, second = socket.socketpair()
     with first, second:

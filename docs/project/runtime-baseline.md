@@ -4,6 +4,33 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC128 production adoption
+
+**December 15, 2026, 00:58 UTC.** [CI 1227](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49429447501)
+passed on `44ddf287d4195a2e1456a736c1e76acff4335cd8` after a Linux type
+failure in CI 1226. The [compatible service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcg8pnnlot8c73enc840)
+ran on SC127. Intake, claiming and research spending paused at queue
+revision 231. After drain and suspension the only upgrade committed at
+00:53 UTC, advancing `r6sp0158` to `r6al0159` and
+`gml-security-v128-application-lookup`.
+
+Independent connections verified the [catalog fingerprints](../../backend/src/game_market_intel/storage/postgresql/lookup_catalog.py),
+three empty forced-RLS tables, seven scoped routines, roles and ACLs.
+Direct runtime table access remained denied. Quiescent checks matched 158
+prior tables and 210 rows in 21 study tables, including the original unknown
+and both settlements. All 151 reports and seven editions were retained.
+The earlier recovery receipt covers the common procedure. Reassess its
+scope for populated study and lookup data before future migrations.
+
+The [resumed deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcg8vnon74is73dvh8rg)
+reported three principals, a closed study adapter, durable submission and
+worker startup. Render reported Live with the configured readiness path.
+Final readback confirmed restored controls at revision 232, fee scanning
+and all five studies closed. Restricted receipt `Goal-3-SC128-adoption`
+records the transition. The subsequent held boot declined child admission
+before enrollment. [Ordinary startup](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcg988kipgvc73er4ndg)
+was restored at 01:13 UTC. Supplier availability remains unverified.
+
 ### SC127 production adoption
 
 **December 14, 2026, 07:07 UTC.** Two obsolete test expectations failed

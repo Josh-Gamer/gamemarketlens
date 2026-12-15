@@ -47,11 +47,11 @@ Keep registration, dispatch and publication closed pending separate clearance.
   Apply [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability).
   R2-Q found no reusable token. Keep the Windows base identity evidence.
   Avoid repeat sweeps. Verify headroom or independently bound the impact.
-  [SC128](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
-  remains dormant. Preserve CI 1224 and the 1225 repair. The dedicated host
-  passed an isolated turn with synthetic HTTP. Verify the compatible deployment,
-  migration, held boot and drain across overlapping instances. Require both
-  independent final opinions on the exact build before the one approved lookup.
+  [SC128 is adopted](docs/project/runtime-baseline.md#sc128-production-adoption).
+  Keep CI 1224–1227 and the held boot refusal. Verify child TLS,
+  [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and drain across deployments.
+  Require both independent final opinions before a single approved lookup.
+  Match the protected page receipt to the order and independent ledger.
   Verify revocation, disposal and closure separately from ordinary availability.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
