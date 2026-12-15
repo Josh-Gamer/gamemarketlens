@@ -12,10 +12,14 @@ from game_market_intel.identity.discovery_priority import source_identity_reques
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.identity.game_matches import GameIdentityMatchService
 from game_market_intel.identity.models import NameIdentityRequest
-from game_market_intel.identity.service import IdentityResolverService
+from game_market_intel.identity.service import (
+    IdentityResolverService,
+    IdentityServiceResult,
+)
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.identity.wikidata import (
     WikidataIdentityService,
+    WikidataIdentityServiceError,
     WikidataMatchEnrichment,
 )
 
@@ -25,6 +29,51 @@ if TYPE_CHECKING:
 else:
     from tests.unit import test_game_identity as igdb
     from tests.unit import test_game_identity_matches as matches
+
+
+@pytest.mark.parametrize(
+    "scenario", ["quick", "slow", "conflict", "error", "alias", "hints"]
+)
+def test_bound_name_does_not_turn_into_an_id(scenario: str) -> None:
+    title = "Assassin's Creed Mirage" if scenario == "alias" else "Synthetic Orbit"
+    request = GameIdentityMatchResolveRequest(
+        game_name=title,
+        language="zh-CN" if scenario == "hints" else "en",
+        platform="Windows" if scenario == "hints" else None,
+        region="US" if scenario == "hints" else None,
+        release_or_edition="Base" if scenario == "hints" else None,
+    )
+    ids = ("501", "502") if scenario == "conflict" else ("501",)
+    wiki = matches._FakeWikidataService(
+        matches._wikidata_result(
+            matches._wikidata_candidate("Q501", title, "video game"),
+            requested_language=request.language,
+            match_enrichments=(
+                matches._wikidata_enrichment(
+                    "Q501", titles=(title,), igdb_game_ids=ids
+                ),
+            ),
+        ),
+        delay=0.25 if scenario == "slow" else 0.0,
+    )
+    if scenario == "error":
+        wiki.error = WikidataIdentityServiceError("identity_timeout", "private", 503)
+    seen: list[object] = []
+
+    class Names:
+        async def resolve(self, request: object) -> IdentityServiceResult:
+            seen.append(request)
+            return matches._igdb_result(matches._igdb_candidate(501, title))
+
+    service = GameIdentityMatchService(
+        Names(),
+        cast(WikidataIdentityService, wiki),
+        name_only=True,
+    )
+    found = asyncio.run(service.resolve(request)).data
+    assert seen == [NameIdentityRequest(mode="name", **request.model_dump())]
+    assert wiki.calls == 1 and any(r.provider == "igdb" for r in found.provider_records)
+    assert found.metadata.agent_call_count == found.metadata.report_request_count == 0
 
 
 class QueryTransport(igdb.FakeIdentityTransport):

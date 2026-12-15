@@ -4,6 +4,38 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC129 production adoption
+
+**December 15, 2026, 08:01 UTC.** [CI 1234](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49487340648)
+passed on `b3789cc4aee9a885f6ae0331d725f9fc67e73187`. The [compatible build](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcget1p42hec738ql4jg)
+started on SC128 with three principals, a durable queue, worker and closed
+experiment adapter. The preceding attempt on `11dc5a98` stopped during the write
+without a recorded SQLSTATE. Independent readback proved no commit and
+restored controls at revision 234. [Isolated diagnosis](../contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
+reproduced transaction expiry under added latency. The first production
+trigger remains unknown. A later pre-write baseline stopped on account
+revalidation. The next read matched one administrative read and one successful
+refresh, verified both prior histories and retained the new records.
+
+Intake, claims and spending paused at revision 235. After drain, suspension
+and zero peer connections the new plan committed `r6al0159` → `r6pt0160`,
+`gml-security-v129-provider-turns`. Fifty cursor calls took 37.935 seconds
+through precommit including identity, then COMMIT took 0.909 seconds. The
+70-second transaction limit stayed in effect.
+
+Fresh connections verified [both catalog fingerprints](../../backend/src/game_market_intel/storage/postgresql/provider_catalog.py),
+roles, grants, ACLs, RLS and six empty protected tables. The 158 prior tables,
+21 study tables and three lookup tables reconciled, including 151 reports,
+seven editions, 210 study rows, the original unknown and both settlements.
+The [resumed deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcgf5m4ipgvc73fdqm8g)
+reported SC129, three principals, a closed adapter, durable submission and
+worker startup. Render reported Live at 07:58:44. Two readbacks confirmed
+the original three flags at revision 236 and the two expected audit events.
+Restricted receipt `Goal-3-SC129-adoption-b3789cc4` binds diagnosis, recovery,
+migration and closure. Reassess coverage before reuse with populated provider
+tables. [Standing discovery](../product/source-support.md#standing-discovery-authority)
+still requires independent approval and runtime evidence.
+
 ### SC128 production adoption
 
 **December 15, 2026, 00:58 UTC.** [CI 1227](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49429447501)

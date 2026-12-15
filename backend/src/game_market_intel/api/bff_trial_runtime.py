@@ -234,6 +234,7 @@ class BffTrialResearch:
                     ),
                 ),
                 igdb_only=not window.private_access,
+                name_only=reviewed is not None,
                 wikidata_alias_service=(
                     WikidataIdentityService(
                         TrialWikidataIdentityClient(

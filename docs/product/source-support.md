@@ -220,7 +220,7 @@ sources and prior failure records.
 
 ### Standing discovery authority
 
-The [SC129 candidate](../../backend/alembic/versions/r6pt0160_provider_turn.py)
+The [SC129 migration](../../backend/alembic/versions/r6pt0160_provider_turn.py)
 adds a closed-by-default path for ordinary IGDB operations. The existing
 single-use order stays closed. Verify the new migration with
 `tools.verification.evaluation_postgresql.verify_provider` on an isolated
@@ -252,7 +252,9 @@ incremental cost. Preserve separate service totals and prior unknowns.
 [Name search](../../backend/src/game_market_intel/api/bff_provider_search.py)
 binds the normalized request and ranking hints, then verifies the digest
 of the ordered candidate IDs against the committed observation after cleanup.
-Preserve ambiguity. A name grant cannot issue an exact-ID request.
+Preserve ambiguity. Under a reviewed name grant, keep the original title
+and hints even if a local alias or a fast Wikidata result supplies a unique
+ID. Preserve explicit exact-ID and ordinary discovery behavior elsewhere.
 Explicit exact scopes require separately reviewed identities. Overlapping
 draws, stale evidence, a changed risk, an unresolved predecessor or
 unconfirmed revocation stop the affected path. Independent cleanup keeps
@@ -283,8 +285,8 @@ history when its own permissions allow. Only a confirmed response with
 settled accounting and confirmed cleanup can establish a known refusal.
 Do not turn a failed draw into a successful predecessor.
 
-SC129 remains unadopted. The purpose-bound candidate replaces the discovery
-preview before installation. Compare both fingerprints against the
+[Production adopted SC129](../project/runtime-baseline.md#sc129-production-adoption)
+with empty scopes. Compare both fingerprints against the
 [matching catalog](../../backend/src/game_market_intel/storage/postgresql/provider_catalog.py).
 If an earlier preview is installed, stop for reconciliation. Revision alone
 cannot establish compatibility. Never replay the upgrade over a preview.

@@ -200,7 +200,9 @@ class GameIdentityMatchService:
         igdb_only: bool = False,
         wikidata_alias_service: WikidataIdentityService | None = None,
         source_deadline: float | None = None,
+        name_only: bool = False,
     ) -> None:
+        self._name_only = name_only
         self._source_deadline = source_deadline
         self._identity_service = identity_service
         self._wikidata_identity_service = wikidata_identity_service
@@ -241,24 +243,27 @@ class GameIdentityMatchService:
                 self._resolve_wikidata(wikidata_request),
                 name="g11a-wikidata-identity",
             )
-        # One IGDB query inside the same deadline and durable allowance. Prefer
-        # an exact, source-linked identity over a search window full of updates.
-        # This narrows discovery, never selects a report or merges by name alone.
-        reviewed = reviewed_title_request(
-            NameIdentityRequest(
-                mode="name",
-                game_name=request.game_name,
-                release_or_edition=request.release_or_edition,
+        # A name-only draw cannot be converted to a catalog ID or a title
+        # suggested by an independent source. Preserve the submitted hints.
+        if self._name_only:
+            search = self._resolve_igdb(
+                igdb_request.model_copy(update={"game_name": request.game_name})
             )
-        )
-        tasks["igdb"] = asyncio.create_task(
-            self._resolve_igdb(reviewed, branch="reviewed_title_id")
-            if reviewed is not None
-            else self._resolve_igdb_with_names(igdb_request, tasks["wikidata"])
-            if "wikidata" in tasks
-            else self._resolve_igdb(igdb_request),
-            name="g11a-igdb-identity",
-        )
+        else:
+            reviewed = reviewed_title_request(
+                NameIdentityRequest(
+                    mode="name",
+                    game_name=request.game_name,
+                    release_or_edition=request.release_or_edition,
+                )
+            )
+            if reviewed is not None:
+                search = self._resolve_igdb(reviewed, branch="reviewed_title_id")
+            elif "wikidata" in tasks:
+                search = self._resolve_igdb_with_names(igdb_request, tasks["wikidata"])
+            else:
+                search = self._resolve_igdb(igdb_request)
+        tasks["igdb"] = asyncio.create_task(search, name="g11a-igdb-identity")
         pending: set[asyncio.Task[_ProviderAttempt]] = set()
         try:
             _, pending = await asyncio.wait(set(tasks.values()), timeout=budget)

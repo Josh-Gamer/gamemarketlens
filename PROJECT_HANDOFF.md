@@ -11,10 +11,12 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
 
-- **IGDB (§6.1.12).** [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) restored and verified.
-  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain boot and connection failures.
-  [SC129](docs/product/source-support.md#standing-discovery-authority) stopped before commit.
-  Keep the [recovery evidence](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
+- **IGDB (§6.1.12).** [SC129](docs/project/runtime-baseline.md#sc129-production-adoption) adopted with empty scopes.
+  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
+  [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
+  [Name discovery](docs/product/source-support.md#standing-discovery-authority) needs trusted startup,
+  an atomic check before either source, independent observations and final reviews.
+  No ordinary live draw yet. Preserve exact search and independent sources.
   Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
   Require independent review and authorization before new business. No repeat log sweeps.
@@ -24,38 +26,24 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Review two of six nominees, rights, retention, price cutoff and shared evidence.
   Exclude expired plans and material. [Reconcile both charges once](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research).
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
-  Preserve restricted lineage and egress records. Two 503s, identity loss,
-  unknown release and a 302 with unknown target preceded the fifth run.
-  Keep the 21 contacts, six exhausted checks and [release evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility).
-  Four review strata, five projections and 16 successful contacts preceded item 17.
-  Retain the full cycle, two answers, three ledgers and verified shutdown. No profile.
+  Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
+  lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
   Distinguish [findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
   from [risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
   Prior retry counts were superseded. No probing, substitution or replay.
-- **Evidence.** Keep [isolated results](docs/project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)
-  and [dynamic intake](docs/project/evidence-grounded-strategic-research.md#dynamic-sample-registration-and-closed-deployment)
-  corrections. Apply the [candidate](docs/project/evidence-grounded-strategic-research.md#closed-candidate-and-predeclared-comparison).
-  Historical inputs remain incomplete after 14 matches and a verified
-  earlier partial English edition following timeout and interruption. Retain versions,
-  digests and charges. No GETs remain. The replacement pair passed metadata checks.
-  Neither has frozen inputs, both deliveries or [blind votes](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
-  Preserve the untouched second game. Apply the [freeze](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
-  and [rubric](docs/project/evidence-grounded-strategic-research.md#evaluation-rules-for-the-next-decision).
-  No tuning or baseline rebuild. Separate first delivery, gaps, repairs, checks, votes and arbitration.
-  Verify Web, Evidence and downloaded PDF per language. Preserve failures and costs.
-- Use [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
-  with reviewed plans. Keep receipts, mappings and access details outside Git.
-  Check [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
-  before [account controls](docs/project/evidence-grounded-strategic-research.md#controlled-comparison-on-the-account-page)
-  or [restricted reading](docs/project/evidence-grounded-strategic-research.md#reading-the-first-delivery).
+- **Evidence.** Preserve [corrections and historical limits](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L34-L50).
+  No prior GETs remain. No tuning or baseline rebuild. Protect the untouched second game.
+  Neither replacement has [frozen inputs](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs), both deliveries
+  or [blind votes](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
+  Separate first delivery, gaps, repairs, faults, costs, checks, votes and arbitration.
+  Verify Web, Evidence and downloaded PDF per language. Use [reviewed plans](docs/contracts/contributing/environment.md#local-windows-credentials).
+  Keep restricted evidence outside Git. Verify [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) before execution.
 
 ### Goal 4 — Strategic Research Product Completion
 
-Goal 3 keeps both arms, shared inputs, three languages, independent review
-and at most three references per game. Stop until Goal 4 is authorized.
-First refactor overlapping responsibilities across modules and remove redundant
-code. Audit capacity by use across transport, parsing, storage, queues, grants
-and cumulative budgets. Check for downstream truncation and duplicate metering.
+Goal 3 keeps shared inputs, both arms, three languages, independent review and ≤3 references per game.
+Await Goal 4 authorization. First simplify overlapping modules and remove redundant code.
+Audit transport, parsing, storage, queues, grants and budgets for truncation and double counting.
 Preserve old grants and versions. Track usable calls, actual cost, latency,
 response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent
 behavior, isolated faults, complex multilingual and multiplatform games, bundles,
@@ -74,9 +62,27 @@ exact limits and overflow. Track evidence use, languages and omissions.
 | Steam News / IGDB image metadata | Each 256 → 512 KiB |
 | Steam News defaults / IGDB final search results | 5 → 10 each. Keep news and search working limits of 20 |
 
-Keep cost, concurrency, provider rate, image file, Wikidata entity and model
-output token limits unchanged.
-Then expand research. With permission, reconcile identity, edition and platform
+Keep limits for cost, concurrency, supplier rates, image files, Wikidata entities and model output tokens.
+
+#### Game search quality
+
+Baseline search during refactoring. After phase one, reuse identity, aliases, retrieval and
+edition checks with deduplication for competitors. Keep permissions, uses and accounting separate.
+
+1. Accept names, Steam URLs/AppIDs, IGDB URLs/IDs and Wikidata QIDs directly. Clarify ambiguous numbers.
+2. Preserve input and edition. Track sources and confidence for EN, ZH-CN/TW, JA, KO, regional names, abbreviations, nicknames, width, punctuation and Roman/Arabic numerals.
+3. Reuse isolated evaluations for fuzzy and spelling suggestions. Require user confirmation and independent verification.
+4. Group base, remake, remaster, edition, DLC, expansion, bundle and update. Honor explicit intent.
+5. Show local/original names, type, year, platform, developer, source, rationale and eligibility. Show only licensed covers.
+6. Filter returned candidates first by year, platform, developer/publisher, genre, edition and release state.
+7. Show sources progressively without changing selections. Distinguish empty, unchecked, unavailable and conflicting. Verify before binding.
+8. Test ≥100 games and ≥300 queries. Target ≥98% canonical top-one, ≥95% multilingual alias and ≥90% typo top-five,
+   zero wrong auto-bindings or base/DLC merges, 100% independent recall under one-source failure.
+   Record strata, denominators, ambiguities and negatives. Separate isolation from production.
+
+#### Competitor research
+
+With permission, reconcile identity, edition and platform
 across sources. Deduplicate and document conflicts, exclusions and uncertainty.
 Test 15–30 candidates and 6–12 comparisons per game for relevance, evidence
 and diversity. Allow overlap among 3–5 rivals, 2–3 substitutes or adjacent
@@ -90,14 +96,8 @@ material SHA, actual CI and deployment. Check inputs, authority, version,
 environment, coverage and time before reuse. Never replay an unknown write.
 Preserve failures and resolve pending outcomes independently.
 
-- [Runtime](docs/project/runtime-baseline.md) and [Render runbook](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current) own
-  platform facts and deployment. See [Custody](docs/project/custody.md) for retention and recovery,
-  [Operations](docs/operations/README.md) and [cost recovery](docs/project/model-cost-recovery.md) for reconciliation.
-- [Source support](docs/product/source-support.md), [Responsibilities](docs/project/responsibilities.md)
-  and the [feature map](docs/architecture/overview.md) cover suppliers, continuing duties and code.
-- The [preceding workstream record](https://github.com/Josh-Gamer/gamemarketlens/blob/b7997b218d6c4d58ecd9f4dd87f3c1b9e82add1d/PROJECT_HANDOFF.md#L7-L1059)
-  preserves matrices, failures and protected drafts. Ignore stale instructions.
-  Use [repository fallback](docs/contracts/contributing/repository-sources.md) for unavailable sources.
+- [Platform](docs/project/deployment-documentation-maintenance.md#independent-render-configuration--current), [custody](docs/project/custody.md), [operations](docs/operations/README.md) and [cost recovery](docs/project/model-cost-recovery.md).
+- [Preserved matrices and drafts](https://github.com/Josh-Gamer/gamemarketlens/blob/b7997b218d6c4d58ecd9f4dd87f3c1b9e82add1d/PROJECT_HANDOFF.md#L7-L1059) confer no authority. Use [repository fallback](docs/contracts/contributing/repository-sources.md).
 
 ## Open constraints and historical evidence
 
