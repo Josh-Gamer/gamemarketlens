@@ -9,6 +9,7 @@ from sqlalchemy import text
 
 from game_market_intel.identity.service import confirmed_revocation
 from game_market_intel.identity.transport import IdentityHttpResponse
+from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_cleanup_agent import Agent, Status
 from game_market_intel.services.experiment_token_custody import (
@@ -88,6 +89,14 @@ class Cleaner:
             raise CustodyUnavailable()
         confirmed = True
         try:
+            if grant.elapsed_ms is not None:
+                # grant() only hands off a complete HTTP 200 after validation.
+                channel.measures["issuing"] = CollectionObservation(
+                    status_code=200,
+                    received_bytes=grant.received,
+                    body_complete=True,
+                    elapsed_ms=grant.elapsed_ms,
+                )
             channel.record("granted", grant.received, grant.lifetime)
         except Exception:
             # Read back an uncertain commit for cleanup only. No second write.

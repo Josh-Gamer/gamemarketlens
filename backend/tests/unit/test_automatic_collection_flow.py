@@ -23,7 +23,10 @@ from game_market_intel.research_reports.collection_receipt import (
     CollectionState,
 )
 from game_market_intel.research_reports.competition_receipt import collection_unresolved
-from game_market_intel.research_reports.cost_policy import ResearchCostUncertain
+from game_market_intel.research_reports.cost_policy import (
+    ResearchCostUnavailable,
+    ResearchCostUncertain,
+)
 from game_market_intel.services.competition_collection import collect_competition
 from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.services.source_scheduler import SourceScheduler
@@ -139,6 +142,82 @@ class CollectionTransactions(Transactions):
         )
         self.pending = replace(self.current, receipt=receipt)
         return receipt
+
+
+@pytest.mark.parametrize(
+    "discovery,references", [(False, True), (True, False), (True, True)]
+)
+def test_scoped_automatic_append_rechecks_authority_and_keeps_history(
+    discovery: bool, references: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    policy = igdb_maintenance.IssuanceHold()
+    policy.bind("9" * 64)
+    monkeypatch.setattr(igdb_maintenance, "issuance", policy)
+
+    async def run() -> None:
+        db = CollectionTransactions(lost_append=False)
+        adapter = db.adapter()
+        initial = db.current.receipt
+        profiles, scheduler = ProfileFixture(), SourceScheduler()
+        reviewed = Mock()
+        profiles.reviewed = reviewed
+
+        def allowed(*, reference: bool) -> bool:
+            assert not db.open
+            phase = db.current.receipt
+            live = adapter.provider_binding(initial.run_id, phase.plan)
+            assert live == phase.binding_sha256
+            if reference:
+                assert phase.binding_sha256 != initial.binding_sha256
+                with pytest.raises(ResearchCostUnavailable):
+                    adapter.provider_binding(initial.run_id, initial.plan)
+            return references if reference else discovery
+
+        reviewed.available.side_effect = allowed
+        base, request, _ = setup(maximum=db.execution.policy.maximum_comparisons)
+        calls: list[httpx.Request] = []
+
+        def handle(request: httpx.Request) -> httpx.Response:
+            assert not db.open
+            calls.append(request)
+            return httpx.Response(200, json=[])
+
+        result = await collect_competition(
+            request,
+            base,
+            initial.plan,
+            adapter,
+            profiles=profiles,
+            history=CompetitiveHistorySource(
+                SecretStr("synthetic-history"),
+                transport=httpx.MockTransport(handle),
+                utc_clock=lambda: NOW,
+            ),
+            history_subjects={initial.plan.histories[0].request.sha256: "subject-0"},
+            source_gate=SourceAcquisitionGate(scheduler=scheduler),
+            operation=initial.run_id,
+            source_deadline=asyncio.get_running_loop().time() + 600,
+            clock=lambda: NOW,
+            check=db.check,
+            candidate_expansion=adapter,
+        )
+        assert len(calls) == 1 and result.histories
+        expected = [100] if discovery else []
+        if references and discovery:
+            expected.extend([101, 102, 103])
+        assert profiles.called == expected
+        assert reviewed.available.call_count == (4 if discovery else 1)
+        for row in db.current.receipt.collection_receipts:
+            if row.call.stage == "history" or any(
+                row.call.call_id.startswith(f"igdb-{n}-") for n in profiles.called
+            ):
+                assert row.state == "settled"
+            else:
+                assert row.state == "released" and row.observation is None
+        assert db.strategy.append_automatic_phase.call_count == 1
+        assert scheduler.state.active == scheduler.state.waiting == 0
+
+    asyncio.run(run())
 
 
 @pytest.mark.parametrize("lost_append", [False, True])

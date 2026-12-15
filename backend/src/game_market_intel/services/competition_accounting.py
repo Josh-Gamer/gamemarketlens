@@ -69,6 +69,13 @@ class CompetitionCollectionAccounting:
         self._report, self._binding, self._plan = report_id, binding, plan
         self._operation, self._check = operation, check
 
+    def provider_binding(self, operation: UUID, plan: CompetitionPlan) -> str:
+        """Read the current fixed or durably expanded phase, never an old pin."""
+        if operation != self._operation.operation_id or plan != self._plan:
+            raise ResearchCostUnavailable()
+        self._check()
+        return self._binding
+
     def require_dispatch(self, call: CollectionCall) -> None:
         if call not in self._plan.calls:
             raise ResearchCostUnavailable()

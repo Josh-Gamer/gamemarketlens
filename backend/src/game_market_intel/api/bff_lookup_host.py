@@ -27,6 +27,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.services.experiment_availability import Review
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.lookup_snapshot import Manifest
+from game_market_intel.sources.igdb_game_profile import _raise_http_failure
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
 
@@ -149,45 +150,56 @@ def _enter(store: Store, trial: UUID) -> None:
         )
         if not isinstance(begin, dict) or begin.get("outcome") != "admitted":
             raise Unconfirmed()
-        entered = store.query(
-            s,
-            "SELECT gmi.source_turn_command(:owner,:turn,:request,"
-            "'igdb',:queue,'primary','enter',90000)",
-            queue="search"
-            if spec.clearance.decision.feature == "lookup"
-            else "prepare",
-            **args,
-        )
-        if not isinstance(entered, dict) or entered.get("outcome") != "running":
-            raise Unconfirmed()
+        if not store.report_owned:
+            entered = store.query(
+                s,
+                "SELECT gmi.source_turn_command(:owner,:turn,:request,"
+                "'igdb',:queue,'primary','enter',90000)",
+                queue="search"
+                if spec.clearance.decision.feature == "lookup"
+                else "prepare",
+                **args,
+            )
+            if not isinstance(entered, dict) or entered.get("outcome") != "running":
+                raise Unconfirmed()
         view = store.inspect(s)
         if view.facts or not view.enabled or not view.cleanup:
             raise Unconfirmed()
 
 
-def _finish(store: Store) -> bool:
+def _finish(store: Store, *, declined: bool = False) -> bool:
     completed = store.finish()
-    with store.transaction() as s:
-        closed = store.query(
-            s,
-            "SELECT gmi.source_turn_command(:owner,:turn,:request,"
-            "'igdb',:queue,'primary','finish',0)",
-            queue=(
-                "search"
-                if store.manifest.clearance.decision.feature == "lookup"
-                else "prepare"
-            ),
-            owner=store.proof.owner,
-            turn=store.manifest.turn,
-        )
-        if not isinstance(closed, dict) or closed.get("outcome") != "closed":
-            raise Unconfirmed()
+    if not store.report_owned:
+        with store.transaction() as s:
+            closed = store.query(
+                s,
+                "SELECT gmi.source_turn_command(:owner,:turn,:request,"
+                "'igdb',:queue,'primary','finish',0)",
+                queue=(
+                    "search"
+                    if store.manifest.clearance.decision.feature == "lookup"
+                    else "prepare"
+                ),
+                owner=store.proof.owner,
+                turn=store.manifest.turn,
+            )
+            if not isinstance(closed, dict) or closed.get("outcome") != "closed":
+                raise Unconfirmed()
     view = store.current()
     return (
-        completed
+        completed is not declined
         and view.parent.closed
-        and view.parent.failed is False
-        and view.parent.turn == "finished"
+        and view.parent.failed is declined
+        and (
+            not declined
+            or (
+                store.report_owned
+                and {r.stage for r in view.facts}
+                >= {"cleanup", "revoked", "destroyed", "closed"}
+                and not any(r.stage in ("unknown", "observed") for r in view.facts)
+            )
+        )
+        and view.parent.turn == ("running" if store.report_owned else "finished")
         and not view.enabled
         and not view.cleanup
         and not view.cell_digest
@@ -259,7 +271,7 @@ class Host:
                 if not active():
                     raise Unconfirmed()
                 if scoped:
-                    store.enroll()
+                    store.enroll(packet.product)
                     if not active():
                         raise Unconfirmed()
                 _enter(store, self.trial)
@@ -274,9 +286,13 @@ class Host:
                 business.run(credentials.client_secret, keeper)
         finally:
             if entered:
-                completed = _finish(store)
+                completed = _finish(store, declined=bool(business.declined))
         if not completed or not active():
             raise Unconfirmed()
+        if business.declined:
+            # Reached only after keeper acknowledgement and independent closure.
+            (status,) = business.declined
+            _raise_http_failure("games", status)
         if packet.product is not None:
             if len(business.projections) != 1 or output is None:
                 raise Unconfirmed()

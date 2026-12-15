@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import ExitStack, asynccontextmanager
 from dataclasses import dataclass
 
+from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.services.experiment_turn import Snapshot, Unconfirmed
 
 from .bff_http_common import await_owned
@@ -19,6 +20,7 @@ class Register:
 
     store: Store
     received: int | None = None
+    observation: CollectionObservation | None = None
 
     def _require(self, application: str) -> None:
         if application != self.store.manifest.order.application:
@@ -32,6 +34,8 @@ class Register:
         self, application: str, decide: Callable[[Snapshot], Snapshot]
     ) -> Snapshot:
         self._require(application)
+        if self.observation is not None:
+            return self.store.commit(decide, self.received, self.observation)
         return self.store.commit(decide, self.received)
 
     @asynccontextmanager

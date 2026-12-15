@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from sqlalchemy import Connection, Engine, text
@@ -14,6 +15,7 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     authorization_scope,
 )
+from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.services.experiment_authentication import is_request
 from game_market_intel.services.experiment_turn import Snapshot, Unconfirmed
 from game_market_intel.services.lookup_snapshot import Inspection, Manifest
@@ -22,6 +24,9 @@ from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
+
+if TYPE_CHECKING:
+    from .bff_provider_query import GameRead
 
 _ARGS = ":request,:assignment,:clearance"
 
@@ -97,13 +102,49 @@ class Store:
             ),
         )
 
-    def enroll(self) -> None:
+    @property
+    def report_owned(self) -> bool:
+        return self.manifest.clearance.decision.use in (
+            "ordinary",
+            "discovery",
+            "reference",
+        )
+
+    def enroll(self, product: GameRead | None = None) -> None:
         """Separate committed draw against an operator-installed scope."""
         if self.contract != PROVIDER:
             raise Unconfirmed()
         release = self.manifest.clearance
         decision = release.decision
         with self.transaction() as s:
+            if self.report_owned:
+                if (
+                    product is None
+                    or product.report_turn() != self.manifest.turn
+                    or product.key != decision.identity_proof
+                    or product.purpose != decision.use
+                ):
+                    raise Unconfirmed()
+                s.execute(
+                    text(
+                        "SELECT set_config('app.provider_parent',:parent,true),"
+                        "set_config('app.provider_grant',:grant_id,true),"
+                        "set_config('app.provider_target',:target,true),"
+                        "set_config('app.provider_binding',:binding,true),"
+                        "set_config('app.provider_sites',:sites,true),"
+                        "set_config('app.provider_http_sites',:http_sites,true)"
+                    ),
+                    {
+                        "parent": str(product.parent),
+                        "target": str(product.target),
+                        "grant_id": str(product.grant) if product.grant else "",
+                        "binding": product.scope.sha256
+                        if product.scope
+                        else product.rights,
+                        "sites": str(product.sites).lower(),
+                        "http_sites": str(product.http_sites).lower(),
+                    },
+                )
             accepted = s.scalar(
                 text(
                     "SELECT gmi.provider_turn_authorize("
@@ -135,7 +176,10 @@ class Store:
             return self.inspect(s)
 
     def commit(
-        self, decide: Callable[[Snapshot], Snapshot], received: int | None
+        self,
+        decide: Callable[[Snapshot], Snapshot],
+        received: int | None,
+        observation: CollectionObservation | None = None,
     ) -> Snapshot:
         """SQL rechecks the ordinal and permission under the withdrawal lock."""
         with self.transaction() as s:
@@ -144,6 +188,13 @@ class Store:
             after = decide(before)
             event = after.journal.events[-1]
             sent = is_request(event.phase)
+            if observation is not None:
+                if sent or observation.received_bytes != received:
+                    raise Unconfirmed()
+                s.execute(
+                    text("SELECT set_config('app.provider_measurement',:value,true)"),
+                    {"value": observation.model_dump_json()},
+                )
             if (
                 after.journal.events[:-1] != before.journal.events
                 or after.journal.application != before.journal.application

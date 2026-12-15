@@ -14,13 +14,16 @@ from game_market_intel.storage.postgresql import (
     lookup_fence,
     lookup_gateway,
     lookup_ledger,
+    provider_accounting,
     provider_authority,
+    provider_report,
 )
 from game_market_intel.storage.postgresql.cost_input_schema import OPERATOR_GUARD
 from game_market_intel.storage.postgresql.evaluation_source_journal import _protect
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
 from game_market_intel.storage.postgresql.source_permit_bindings import (
     DISCOVERY_SIGNATURE,
+    JOINT_SIGNATURE,
 )
 from game_market_intel.storage.postgresql.source_schedule_upgrade import body
 
@@ -62,6 +65,7 @@ CREATE TABLE gmi.provider_turn_reviews (
     subject integer,
     use_case text NOT NULL,
     period_start timestamptz NOT NULL,
+{provider_report.REVIEW_COLUMNS}
     UNIQUE(execution_permit,subject)
 );
 {_protect("provider_turn_reviews")}
@@ -78,22 +82,11 @@ def _private(c: Connection, sig: str) -> str:
     return _namespace(ddl + f";\nREVOKE ALL ON FUNCTION gmi.{sig} FROM PUBLIC;\n")
 
 
-def _queue(sql: str, expected: int) -> str:
-    """Bind the preparation queue and its real parent deadline on every read."""
-    if sql.count("'search'") != expected:
-        raise ValueError("Unexpected discovery queue binding.")
-    return sql.replace(
-        "'search'",
-        "(CASE WHEN current_setting('app.provider_use',true) IN ('name','exact')"
-        " THEN 'search' ELSE 'prepare' END)",
-    )
-
-
 def _binding() -> str:
     # Both processes derive this tuple from the checked release, never from
     # client-supplied settings. A review hash alone cannot grant a permit.
     sql = replace_once(
-        _queue(_namespace(lookup_fence.BINDING), 1),
+        provider_report.binding(_namespace(lookup_fence.BINDING)),
         "AND d.admitted_at>=o.authorized",
         """AND d.admitted_at>=o.authorized
         AND EXISTS (SELECT FROM gmi.provider_turn_reviews r
@@ -129,15 +122,23 @@ def functions(c: Connection) -> tuple[str, ...]:
     end = ordinary.index("    IF p_action IN ('observe','finish','close') THEN", start)
     guard = ordinary[start:end]
     return (
-        _private(c, "lookup_other_unknown(uuid,text,uuid)"),
-        _private(c, "lookup_discovery(" + DISCOVERY_SIGNATURE.split("(")[1]),
+        provider_accounting.preview(
+            body(c, JOINT_SIGNATURE.replace("_before_trial", ""))
+        )
+        + ";",
+        provider_accounting.unknown(
+            _private(c, "lookup_other_unknown(uuid,text,uuid)")
+        ),
+        provider_accounting.discovery(
+            _private(c, "lookup_discovery(" + DISCOVERY_SIGNATURE.split("(")[1])
+        ),
         replace_once(ordinary, guard, guard + _namespace(guard)) + ";",
         provider_authority.control(),
-        registration(),
+        provider_report.register(registration()),
         _binding(),
-        _queue(_namespace(lookup_fence.inspection()), 2),
-        _namespace(lookup_dispatch.dispatch()),
-        _queue(_namespace(lookup_custody.custody()), 1),
+        provider_report.inspection(_namespace(lookup_fence.inspection())),
+        provider_accounting.dispatch(_namespace(lookup_dispatch.dispatch())),
+        provider_report.custody(_namespace(lookup_custody.custody())),
         _namespace(lookup_access.finish()),
     )
 

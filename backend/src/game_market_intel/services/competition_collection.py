@@ -138,13 +138,22 @@ async def _collect_competition(
 ) -> CompetitionBundle:
     check()
     plan.require_current(plan.model_plan.owner_user_id, clock())
-    turns = CompetitionSourceTurns(
-        source_gate, plan, operation, source_deadline, accounting, check
-    )
     uses = {row.igdb_id: row for row in plan.profiles}
     target = base.scope.subjects[0].identity
     target_id = (
         int(target.removeprefix("IGDB:")) if target.startswith("IGDB:") else None
+    )
+    turns = CompetitionSourceTurns(
+        source_gate,
+        plan,
+        operation,
+        source_deadline,
+        accounting,
+        check,
+        target=target_id,
+    )
+    reviewed = (
+        profiles.reviewed if isinstance(profiles, CompetitiveProfileSource) else None
     )
     discovery: RetainedCompetitiveProfile | None = None
     retained: list[RetainedCompetitiveProfile] = []
@@ -166,7 +175,10 @@ async def _collect_competition(
             "Automatic expansion permits at most one target and no fixed choices."
         )
 
+    declined = False
+
     async def acquire_profile(igdb_id: int) -> RetainedCompetitiveProfile | None:
+        nonlocal declined
         if profiles is None:
             raise ValueError("Competitive profile service is unavailable.")
         check()
@@ -187,12 +199,17 @@ async def _collect_competition(
             await accounting.require_known()
             if error.category not in {"source_rate_limited", "source_upstream"}:
                 raise
+            declined = reviewed is not None
             limitations.append(f"IGDB:{igdb_id}: {error.category}; no retry.")
             return None
 
     if target_id in uses:
         assert target_id is not None
-        if igdb_maintenance.issuance.held():
+        if (
+            igdb_maintenance.issuance.held()
+            if reviewed is None
+            else not reviewed.available(reference=False)
+        ):
             await accounting.require_known()
             if candidate_expansion is not None:
                 await turns.skip_target(target_id)
@@ -242,8 +259,15 @@ async def _collect_competition(
                 reason = choice.reason if choice else "Not among the explicit choices."
             elif selected_count >= capacity:
                 reason = "The selected comparison limit has been reached."
+            elif declined or (
+                reviewed is not None and not reviewed.available(reference=True)
+            ):
+                await accounting.require_known()
+                reason = "No active permission for this IGDB comparison profile."
             else:
                 profile = await acquire_profile(number)
+                if reviewed is not None:
+                    await accounting.require_known()
                 if profile is None:
                     reason = (
                         "The exact profile was unavailable; no facts were inferred."

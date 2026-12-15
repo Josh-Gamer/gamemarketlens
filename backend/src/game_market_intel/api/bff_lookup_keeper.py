@@ -121,11 +121,15 @@ def _serve(peer: socket.socket, cleaner: Cleaner) -> None:
     _armed(peer, cleaner.channel)
     delivered = False
     try:
-        packet = _read(peer, 4108)
+        use = cleaner.channel.register.store.manifest.clearance.decision.use
+        measured = use in ("discovery", "reference")
+        offset = 16 if measured else 12
+        packet = _read(peer, 4096 + offset)
         seconds, size = struct.unpack("!QI", packet[:12])
-        if not 0 < size <= 8192 or len(packet) <= 12:
+        if not 0 < size <= 8192 or len(packet) <= offset:
             raise Unconfirmed()
-        cleaner.accept(Grant(packet[12:], seconds, size))
+        elapsed = int.from_bytes(packet[12:16], "big") if measured else None
+        cleaner.accept(Grant(packet[offset:], seconds, size, elapsed))
         delivered = True
     except Exception:
         pass
@@ -260,9 +264,10 @@ class Remote:
         if self.accepted or self.finished or not 0 < len(grant.value) <= 4096:
             raise Unconfirmed()
         self.accepted = True
-        _send(
-            self.peer, struct.pack("!QI", grant.lifetime, grant.received) + grant.value
-        )
+        frame = struct.pack("!QI", grant.lifetime, grant.received)
+        if grant.elapsed_ms is not None:
+            frame += struct.pack("!I", grant.elapsed_ms)
+        _send(self.peer, frame + grant.value)
         if _read(self.peer, 6) != b"sealed":
             raise Unconfirmed()
 

@@ -21,6 +21,7 @@ from game_market_intel.sources.competition_history_source import (
 )
 from game_market_intel.sources.competition_profile_source import (
     CompetitiveProfileSource,
+    ReviewedProfiles,
 )
 
 if TYPE_CHECKING:
@@ -35,6 +36,7 @@ def build_competition_product(
     execution_factory: ModelExecutionFactory | None,
     queue: ModelQueue | None,
     source_gate: SourceAcquisitionGate,
+    reviewed: ReviewedProfiles | None = None,
 ) -> OwnedCompetitionProduct | None:
     controlled = config.controlled_research
     if controlled is None or controlled.mode != "joint_trial":
@@ -53,6 +55,7 @@ def build_competition_product(
     # remains latched. Constructing these owners neither reads keys nor calls IO.
     profiles = CompetitiveProfileSource(
         keys.igdb,
+        reviewed=reviewed,
         transport=transport("igdb") if transport is not None else None,
         utc_clock=factories.utc_clock,
         clock=factories.monotonic_clock,

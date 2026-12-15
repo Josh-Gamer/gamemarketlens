@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import gzip
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from time import monotonic
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
 import httpx
 import pytest
@@ -34,6 +36,12 @@ from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
 )
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.source_scheduling import (
+    SOURCE_TURN,
+    SourceDispatch,
+    SourceWaitRejected,
+    SourceWork,
+)
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
@@ -115,6 +123,55 @@ def test_parent_and_standing_grant_both_required(use: Purpose) -> None:
 def test_image_cannot_change_subject_or_query(update: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         GameRead.model_validate(draw("image").model_dump() | update)
+
+
+@pytest.mark.parametrize("purpose", ["ordinary", "discovery", "reference"])
+def test_report_draw_is_bound_to_the_original_live_scheduler_turn(
+    purpose: Purpose,
+) -> None:
+    item = draw(purpose)
+    joint_read = purpose == "ordinary"
+    step = "igdb" if joint_read else f"competition-igdb-{item.game}"
+    name = "igdb" if joint_read else f"competition:igdb-{item.game}"
+    expected = uuid5(item.parent, name)
+    work = SourceWork(
+        item.owner, expected, "igdb", "report", monotonic() + 90, 24, item.parent, step
+    )
+    with pytest.raises(Unconfirmed):
+        item.report_turn()
+    dispatch = SourceDispatch(work, Mock(), monotonic() + 24)
+    token = SOURCE_TURN.set(dispatch)
+    try:
+        if joint_read:
+            with pytest.raises(Unconfirmed):
+                item.report_turn()
+            item = item.model_copy(update={"grant": uuid4()})
+        assert item.report_turn() == expected
+        for change in (
+            {"owner": uuid4()},
+            {"parent": uuid4()},
+            {"grant": None} if joint_read else {"game": item.game + 1},
+        ):
+            with pytest.raises(Unconfirmed):
+                item.model_copy(update=change).report_turn()
+        for changed in (
+            replace(work, provider="itad"),
+            replace(work, step="primary"),
+            replace(work, purpose="prepare"),
+            replace(work, operation=uuid4()),
+            replace(work, request=uuid4()),
+        ):
+            other = SOURCE_TURN.set(SourceDispatch(changed, Mock(), dispatch.deadline))
+            try:
+                with pytest.raises(Unconfirmed):
+                    item.report_turn()
+            finally:
+                SOURCE_TURN.reset(other)
+        dispatch.active = False
+        with pytest.raises(SourceWaitRejected):
+            item.report_turn()
+    finally:
+        SOURCE_TURN.reset(token)
 
 
 def test_joint_use_cannot_outlive_or_cross_the_admitted_scope() -> None:

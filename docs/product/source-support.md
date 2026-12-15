@@ -243,7 +243,9 @@ boundary and the final cutoff. A later draw can start in the next interval
 only after revalidation. The same grant and cumulative tally continue across
 intervals. No automatic extension past the final cutoff is permitted.
 Enrolled attempts consume a draw even when withdrawn before dispatch.
-Each draw requires a full allowance of four requests and 541,696 bytes.
+Reserve four requests per draw. Joint IGDB uses 279,552 bytes including
+a 256 KiB Games response. Other draws require 541,696 bytes of headroom.
+The original operation's smaller response limits continue to apply.
 Issue, validation, query and cleanup each have a single permit at zero
 incremental cost. Preserve separate service totals and prior unknowns.
 
@@ -264,6 +266,22 @@ one recorded purpose. All purposes share the cumulative ceiling. No grant
 can authorize another user's credentials or supply missing parent rights.
 Withdrawing after custody still permits the independent revoke. Unknown
 revocation prevents release even after local destruction.
+
+Report draws reuse the scheduled IGDB turn. The
+[report admission](../../backend/src/game_market_intel/storage/postgresql/provider_report.py)
+checks the current operation, owner, step, deadline and original grant or
+collection plan. The [accounting adapter](../../backend/src/game_market_intel/storage/postgresql/provider_accounting.py)
+pairs observations in one transaction. Keep the original grant usage or
+competition receipts and count each request once against the shared trial.
+The metadata preview grants no permission to dispatch. A claim without its
+original grant, or with an old candidate phase binding, must fail.
+
+Use the target from the selected original even when a fixed plan lists a
+peer first. Verify discovery before taking a peer turn. An unavailable
+reviewed purpose cannot fall back to legacy issuance. Preserve independent
+history when its own permissions allow. Only a confirmed response with
+settled accounting and confirmed cleanup can establish a known refusal.
+Do not turn a failed draw into a successful predecessor.
 
 SC129 remains unadopted. The purpose-bound candidate replaces the discovery
 preview before installation. Compare both fingerprints against the
@@ -297,8 +315,8 @@ Keep a row open until the applicable production checks have passed.
 | Identity selection | Confirm selected ID and source correspondence without changing a name grant | Isolated private BFF prepared and read back two distinct main-game manifests with four calls and six session checks each. Other identities and production remain open |
 | Game detail and release | Exact projection, release evidence and conflict checks | Two isolated typed profile reads include the release timestamp. Parent service open |
 | Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. Actual Web and downloaded PDF remain open |
-| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Target and peer projections each exercised twice. Competition accounting integration open |
-| Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Two isolated projections checked against the joint identity and rights. Parent permits and report delivery open |
+| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Isolated fixed-plan target and peer receipts matched eight observed contacts. Automatic expansion tested with synthetic accounting and separate purpose limits. Actual product job and production open |
+| Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Two consecutive isolated report draws matched the manifest, original grant, scheduler and four shared permit IDs per draw. Full report delivery and production open |
 
 An operator-installed discovery grant alone cannot restore the other entries.
 Keep the original experiment closed and preserve the outstanding issuance risk.

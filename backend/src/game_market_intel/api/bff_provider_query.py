@@ -26,6 +26,8 @@ from game_market_intel.research_reports.joint_contract import JointScope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.source_scheduling import SOURCE_TURN, current_source_turn
 from game_market_intel.sources.igdb_competitive_profile import (
     IgdbCompetitiveProfileAdapter,
 )
@@ -67,6 +69,7 @@ class GameRead(Frozen):
     until: datetime
     game: int = Field(strict=True, gt=0, le=2_147_483_647)
     target: int = Field(strict=True, gt=0, le=2_147_483_647)
+    grant: UUID | None = None
     selected_product: StrictBool = False
     scope: JointScope | None = Field(default=None, repr=False)
     auxiliary: StrictBool = False
@@ -87,6 +90,7 @@ class GameRead(Frozen):
             or self.rights == "0" * 64
             or (self.purpose == "reference") != (self.target != self.game)
             or (self.purpose == "ordinary") != (self.scope is not None)
+            or (self.grant is not None and self.purpose != "ordinary")
             or (self.selected_product and self.purpose != "identity")
             or (
                 self.version != "similar"
@@ -119,6 +123,29 @@ class GameRead(Frozen):
             if end is not None and self.until > end:
                 raise ValueError("Projection outlives its source permission.")
         return self
+
+    def report_turn(self) -> UUID | None:
+        """Never open a second scheduler slot for a report-owned draw."""
+        if self.purpose not in ("ordinary", "discovery", "reference"):
+            return None
+        dispatch = SOURCE_TURN.get()
+        joint = self.purpose == "ordinary"
+        expected = uuid5(
+            self.parent, "igdb" if joint else f"competition:igdb-{self.game}"
+        )
+        if (
+            (joint and self.grant is None)
+            or dispatch is None
+            or dispatch.work.owner != self.owner
+            or current_source_turn(self.owner) != expected
+            or dispatch.work.operation != self.parent
+            or dispatch.work.purpose != "report"
+            or dispatch.work.provider != "igdb"
+            or dispatch.work.step
+            != ("igdb" if joint else f"competition-igdb-{self.game}")
+        ):
+            raise Unconfirmed()
+        return expected
 
     @property
     def request(self) -> UUID:
@@ -186,7 +213,8 @@ class GameRead(Frozen):
             return GAMES_RESPONSE_BYTES
         if self.purpose == "image":
             return assets.METADATA_BYTES
-        return min(GAMES_RESPONSE_BYTES, self._profile().maximum_response_bytes)
+        cap = min(GAMES_RESPONSE_BYTES, self._profile().maximum_response_bytes)
+        return min(cap, 262144) if self.purpose == "ordinary" else cap
 
     def project(self, reply: IdentityHttpResponse, at: datetime) -> Projection:
         require_utc(at)

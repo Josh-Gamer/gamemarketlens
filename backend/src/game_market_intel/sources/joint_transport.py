@@ -104,6 +104,17 @@ class JointSourceTransport(CollectorTransport):
             self._closed = True
             await self._inner.aclose()
 
+    def require_reviewed_turn(self) -> None:
+        if (
+            self._closed
+            or self._stream != "igdb"
+            or self._source_gate is None
+            or not self._source_gate.scheduled
+            or self.receipt.attempts
+        ):
+            raise JointStop("internal_contract")
+        self._require_dispatch()
+
     def _require_dispatch(self) -> None:
         gate = self._source_gate
         if gate is not None:

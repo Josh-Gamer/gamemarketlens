@@ -240,8 +240,13 @@ class Window(Frozen):
                 **host.commitments(),
             }
         )
+        turn = product.report_turn() if product is not None else None
         manifest = replace(
-            source, order=order, assignment=assignment, clearance=release, turn=uuid4()
+            source,
+            order=order,
+            assignment=assignment,
+            clearance=release,
+            turn=turn or uuid4(),
         )
         result = Packet(
             manifest=manifest,

@@ -41,6 +41,7 @@ from game_market_intel.sources.igdb_competitive_profile import (
 )
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
+    ProjectedIgdbGameProfile,
 )
 from game_market_intel.sources.igdb_language_profile import (
     IgdbLanguageProfileAdapter,
@@ -271,7 +272,16 @@ async def _acquire_profile(
             on_custody_uncertain()
     wrapped.require_settled()
     check()
-    use.authorize(use.igdb_id, utc_clock())
+    return retain_profile(plan, use, result, utc_clock())
+
+
+def retain_profile(
+    plan: CompetitionPlan,
+    use: CompetitiveProfileUse,
+    result: ProjectedIgdbGameProfile,
+    now: datetime,
+) -> RetainedCompetitiveProfile | RetainedNewsIdentity | RetainedLanguageProfile:
+    use.authorize(use.igdb_id, now)
     if plan.supports_language_profile:
         if not isinstance(result, LanguageIgdbProfile):
             raise ResearchCostUnavailable()

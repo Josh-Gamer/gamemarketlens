@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Protocol
 
+from game_market_intel.identity import service
 from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.services.experiment_cleanup_agent import Status
@@ -35,6 +36,7 @@ class Business:
     consume: Callable[[], bool] | None = None
     candidates: list[IdentityCandidate] = field(default_factory=list, init=False)
     projections: list[Projection] = field(default_factory=list, init=False)
+    declined: list[int] = field(default_factory=list, init=False)
 
     def _issue(self, secret: str, keeper: Keeper) -> bytes:
         replies: list[IdentityHttpResponse] = []
@@ -51,6 +53,12 @@ class Business:
         if len(replies) != 1:
             raise Unconfirmed()
         value = grant(replies.pop())
+        if self.channel.product is not None and self.channel.product.purpose in (
+            "discovery",
+            "reference",
+        ):
+            issue = self.channel.measures.pop("issuing")
+            value = replace(value, elapsed_ms=issue.elapsed_ms)
         keeper.accept(value)
         if not confirmed:
             raise Unconfirmed()
@@ -77,6 +85,15 @@ class Business:
         result = replies.pop()
         order = channel.register.store.manifest.order
         if channel.product is not None:
+            if channel.product.purpose in ("ordinary", "discovery", "reference") and (
+                result.status_code == 429 or 500 <= result.status_code < 600
+            ):
+                # Only a complete, durably observed Games response qualifies.
+                # The failed draw stays failed even if cleanup later succeeds.
+                service._validate_response_bytes(result, channel.product.cap)
+                channel.record("cleanup", len(result.body))
+                self.declined.append(result.status_code)
+                return
             try:
                 projection = channel.product.project(result, head.at)
             except Exception:

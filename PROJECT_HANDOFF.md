@@ -8,59 +8,41 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 ### Acceptance by workstream
 
-Goal 3 tests research quality. Preserve the default. Decide integration and
-default changes separately. Verify pushed main against the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
-Keep registration, dispatch and publication closed pending separate clearance.
+Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
+Study intake, execution and publication stay closed. Decide defaults separately.
 
-- [isolated experiments](docs/project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation) and
-  [dynamic intake](docs/project/evidence-grounded-strategic-research.md#dynamic-sample-registration-and-closed-deployment) cover
-  synthetic execution, recovery and accounting. Keep the corrected evidence
-  for language objections, runtime replies, original reviews, roles and arms.
-- Apply the [closed candidate](docs/project/evidence-grounded-strategic-research.md#closed-candidate-and-predeclared-comparison)
-  and [evaluation rules](docs/project/evidence-grounded-strategic-research.md#evaluation-rules-for-the-next-decision).
-  Preserve first deliveries, omissions, partial results and later repairs.
-  No tuning on held-out material or rebuilding controls.
-- The historical pair lacks reproducible input bodies. Fourteen observations
-  matched. After a timeout and an interruption the earlier partial English
-  edition was verified. Keep both versions, digests and charges. No GETs remain.
-- Both replacement samples passed metadata checks. Neither has common inputs,
-  paired first deliveries or [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
-  The second is untouched. Preserve the [frozen controls](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs).
-  Freeze exposures, scoring and stops. Separate checks, ballots and adjudication.
-  Verify Web, Evidence and downloaded PDF per language. Report failures and costs.
-- Keep all five windows closed. The first 503 preceded a lease. The next
-  followed four contacts without recoverable identity. Cause unknown.
-  After [SC127 adoption](docs/project/runtime-baseline.md#sc127-production-adoption)
-  four more yielded an identity with unknown release. [issuer evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility)
-  supported plan four. Four projections survived a 302 with unknown target.
-  Keep 21 contacts, six eligibility checks (exhausted) and zero model charges.
-- Plan five collected four review strata and five projections. After 16
-  successful contacts, the comparison grant went unobserved. No profile.
-  Two paid answers, three books, withdrawal, queue cancellation, configuration
-  removal and closed deployment were checked. Retain the entire grant cycle.
-- **Recovery (§6.1.5–10).** Preserve the restricted PAIR-02 lineage and egress
-  receipts. Distinguish [incident findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
-  from [independent risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
-  Retry counts were superseded. No probing, reissue or paid replay. The old
-  shared-app plan expired. Recollection changes the paid inputs.
-- **Supplier (§6.1.12).** Preserve item 17 as unknown at full occupancy.
-  [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) remains adopted.
-  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) closed after one verified lookup.
-  Keep the failed boot and lost preflight connection. Never reuse this order.
-  [SC129](docs/product/source-support.md#standing-discovery-authority) is pre-adoption.
-  Use the purpose-bound catalog. Complete parent accounting and production
-  checks. Keep issuance closed pending independent review and authorization.
-  Track [each entry](docs/product/source-support.md#sc129-acceptance-by-entry),
-  [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
-  and administrator health separately. No repeat log sweeps or trial substitutions.
-- **Isolation (§6.1.11).** Preserve ordinary limited reports.
-  [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
-  evidence and a common freeze. Isolated Steam excludes even historical IGDB.
-  A2 keeps historical IGDB. Seven metadata pins match. Exclude expired material.
-  Two of six nominations need review. Verify rights, retention, price cutoff
-  and the shared evidence set. No new study authority.
-  The [cost review](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  counts both settlements once and rejects stale heads. No production restart.
+- **IGDB (§6.1.12).** [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) is live.
+  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) closed after one lookup. Never reuse that order.
+  Keep the failed boot and lost preflight connection. Item 17 remains unknown at full occupancy.
+  [SC129](docs/product/source-support.md#standing-discovery-authority) awaits adoption. Verify
+  [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), original accounting,
+  [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
+  Independent review and authorization precede new business. No repeat log sweeps.
+- **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
+  [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
+  Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.
+  Review two of six nominees, rights, retention, price cutoff and shared evidence.
+  Exclude expired plans and material. [Reconcile both charges once](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research).
+- **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
+  Preserve restricted lineage and egress records. Two 503s, identity loss,
+  unknown release and a 302 with unknown target preceded the fifth run.
+  Keep the 21 contacts, six exhausted checks and [release evidence](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility).
+  Four review strata, five projections and 16 successful contacts preceded item 17.
+  Retain the full cycle, two answers, three ledgers and verified shutdown. No profile.
+  Distinguish [findings](docs/project/evidence-grounded-strategic-research.md#reviewing-an-unobserved-app-grant)
+  from [risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
+  Prior retry counts were superseded. No probing, substitution or replay.
+- **Evidence.** Keep [isolated results](docs/project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)
+  and [dynamic intake](docs/project/evidence-grounded-strategic-research.md#dynamic-sample-registration-and-closed-deployment)
+  corrections. Apply the [candidate](docs/project/evidence-grounded-strategic-research.md#closed-candidate-and-predeclared-comparison).
+  Historical inputs remain incomplete after 14 matches and a verified
+  earlier partial English edition following timeout and interruption. Retain versions,
+  digests and charges. No GETs remain. The replacement pair passed metadata checks.
+  Neither has frozen inputs, both deliveries or [blind votes](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
+  Preserve the untouched second game. Apply the [freeze](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs)
+  and [rubric](docs/project/evidence-grounded-strategic-research.md#evaluation-rules-for-the-next-decision).
+  No tuning or baseline rebuild. Separate first delivery, gaps, repairs, checks, votes and arbitration.
+  Verify Web, Evidence and downloaded PDF per language. Preserve failures and costs.
 - Use [Windows credential manager](docs/contracts/contributing/environment.md#local-windows-credentials)
   with reviewed plans. Keep receipts, mappings and access details outside Git.
   Check [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment)
@@ -69,16 +51,37 @@ Keep registration, dispatch and publication closed pending separate clearance.
 
 ### Goal 4 — Strategic Research Product Completion
 
-Owner decision of 2026-12-14. Goal 3 retains three references at most per
-game, both arms, common inputs, three languages and independent review.
-In Goal 4, with permission, discover across sources, reconcile identity,
-edition and platform, deduplicate and document conflicts and selection.
+Goal 3 keeps both arms, shared inputs, three languages, independent review
+and at most three references per game. Stop until Goal 4 is authorized.
+First refactor overlapping responsibilities across modules and remove redundant
+code. Audit capacity by use across transport, parsing, storage, queues, grants
+and cumulative budgets. Check for downstream truncation and duplicate metering.
+Preserve old grants and versions. Track usable calls, actual cost, latency,
+response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent
+behavior, isolated faults, complex multilingual and multiplatform games, bundles,
+exact limits and overflow. Track evidence use, languages and omissions.
+
+| Future capacity, never a fill target | Current → Goal 4 |
+| --- | --- |
+| Candidates / comparisons / subjects incl. target | 20/5/6 → 50/12/13 across selection, profiles, histories, plans, metering and delivery |
+| Games per response, configured separately | Joint 256 KiB, name search and language/play v2 512 KiB each → 1 MiB (1,048,576 bytes) each |
+| Joint facts / claims | 64/64 → 128/128 |
+| Facts by IGDB, Wikidata, Steam Store, Steam Reviews, OpenCritic, ITAD | 12/8/8/16/14/6 → 24/12/16/40/24/12 |
+| Steam reviews, EN/ZH-CN × positive/negative | Keep 4 → 10 of ≤20 each, 16 → 40 total. Deduplicate, protect privacy, disclose sampling limits |
+| IGDB list / synopsis / story | 12 → 24 per list, 2,000 → 4,000 characters per text |
+| Steam descriptions / OpenCritic reviews | 4,000 → 8,000 characters combined, check component limits. 10 → 20 reviews |
+| Steam Store / Reviews page / OpenCritic detail and review responses | 1 → 2 MiB / 512 KiB → 1 MiB / 256 KiB → 1 MiB each |
+| Steam News / IGDB image metadata | Each 256 → 512 KiB |
+| Steam News defaults / IGDB final search results | 5 → 10 each. Keep news and search working limits of 20 |
+
+Keep cost, concurrency, provider rate, image file, Wikidata entity and model
+output token limits unchanged.
+Then expand research. With permission, reconcile identity, edition and platform
+across sources. Deduplicate and document conflicts, exclusions and uncertainty.
 Test 15–30 candidates and 6–12 comparisons per game for relevance, evidence
-and diversity. Explore 3–5 direct rivals, 2–3 substitutes or adjacent games,
-2–3 pricing or business references and 1–2 counterexamples. Allow overlap.
-Report gaps, exclusions and uncertainty. Use permitted price histories,
-player feedback and commercial evidence to distinguish similar experiences
-from proven market competition.
+and diversity. Allow overlap among 3–5 rivals, 2–3 substitutes or adjacent
+games, 2–3 pricing or business references and 1–2 counterexamples. Report gaps.
+Use permitted price histories, player feedback and commercial evidence to distinguish similarity from market competition.
 
 ## Current state and next steps
 
@@ -98,14 +101,11 @@ Preserve failures and resolve pending outcomes independently.
 
 ## Open constraints and historical evidence
 
-Prior approvals do not carry over. Unknown deadlines, platform states,
-missing originals and credential incidents remain with their owners.
-Expiry permits neither deletion nor extension.
+Keep unresolved dates, platforms, missing originals and credential incidents. Expiry permits neither deletion nor extension.
 See the [exact preceding handoff](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md).
 G17AH owns all 34 rows and DA. G17AG amended-byte final regression remains
 **OMITTED BY USER — NOT PASSED**. Generic proof scheduled=0. No sixth proof.
-Public, joint, human, recovery and Release gates remain open. See the
-[responsibility register](docs/project/responsibilities.md) and original execution records.
+Public, joint, human, recovery and [Release gates](docs/project/responsibilities.md) remain open.
 
 ## Historical navigation and compatibility
 

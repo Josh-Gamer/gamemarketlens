@@ -7,7 +7,7 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal, cast
+from typing import Literal, Protocol, cast
 from uuid import UUID, uuid5
 
 import httpx
@@ -129,6 +129,20 @@ type Projection = (
 )
 
 
+class ReviewedJointSource(Protocol):
+    def available(self) -> bool: ...
+
+    async def collect(
+        self,
+        run: JointRun,
+        grant: UUID,
+        scope: JointScope,
+        transport: JointSourceTransport,
+        execution: JointExecution,
+        auxiliary: bool,
+    ) -> ProjectedIgdbGameProfile: ...
+
+
 @dataclass(frozen=True, repr=False)
 class JointCollectorResources:
     configured_streams: tuple[Stream, ...]
@@ -137,6 +151,7 @@ class JointCollectorResources:
     itad_key: Callable[[], SecretStr] | None = None
     synthetic: bool = False
     transport_factory: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
+    reviewed_igdb: ReviewedJointSource | None = None
 
     async def collect(
         self,
@@ -665,6 +680,12 @@ class JointGameEvidenceService:
             grant = grants.get(provider)
             use = uses.get(stream)
             reason: OutcomeReason | None = None
+            reviewed = (
+                self._resources.reviewed_igdb
+                if stream == "igdb"
+                and isinstance(self._resources, JointCollectorResources)
+                else None
+            )
             if not requested:
                 reason = "not_requested"
             elif stream in exclusions:
@@ -672,7 +693,14 @@ class JointGameEvidenceService:
             elif stream not in bindings:
                 reason = "binding_absent"
             elif stream not in self._resources.configured_streams or (
-                stream == "igdb" and igdb_maintenance.issuance.held()
+                stream == "igdb"
+                and (
+                    igdb_maintenance.issuance.held()
+                    if reviewed is None
+                    else not reviewed.available()
+                    or self._source_gate is None
+                    or not self._source_gate.scheduled
+                )
             ):
                 reason = "not_configured"
             elif (
@@ -704,6 +732,7 @@ class JointGameEvidenceService:
                             "source",
                             grant=grant,
                             stream=stream,
+                            key="standing-metadata" if reviewed is not None else None,
                         ),
                     )
                 except JointStop as error:
@@ -767,8 +796,19 @@ class JointGameEvidenceService:
                 try:
                     phases[stream] = "collection"
                     async with asyncio.timeout(STREAM_SECONDS[stream]):
+                        if reviewed is not None and self._one_root is not None:
+                            self._one_root.require_scope(scope)
                         value = (
-                            supplement.projection
+                            await reviewed.collect(
+                                run,
+                                grant,
+                                scope,
+                                transport,
+                                execution,
+                                self._auxiliary_conflicts and self._one_root is None,
+                            )
+                            if reviewed is not None
+                            else supplement.projection
                             if stream == "steam_store" and supplement is not None
                             else await self._resources.collect(
                                 scope, stream, transport, one_root=self._one_root

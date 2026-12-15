@@ -6,6 +6,7 @@ import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
+from typing import Protocol
 
 import httpx
 
@@ -15,29 +16,49 @@ from game_market_intel.research_reports.cost_policy import ResearchCostUnavailab
 from game_market_intel.sources.competition_transport import (
     CollectionAccounting,
     _acquire_profile,
+    retain_profile,
 )
 from game_market_intel.sources.competitive_snapshots import (
     CompetitiveProfileUse,
     RetainedCompetitiveProfile,
 )
-from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
+from game_market_intel.sources.igdb_game_profile import (
+    IgdbGameProfileSourceError,
+    ProjectedIgdbGameProfile,
+)
 from game_market_intel.sources.igdb_language_profile import RetainedLanguageProfile
 from game_market_intel.sources.igdb_news_identity import (
     RetainedNewsIdentity,
 )
 
 
+class ReviewedProfiles(Protocol):
+    def available(self, *, reference: bool) -> bool: ...
+
+    async def project(
+        self,
+        plan: CompetitionPlan,
+        use: CompetitiveProfileUse,
+        accounting: CollectionAccounting,
+        check: Callable[[], None],
+    ) -> ProjectedIgdbGameProfile: ...
+
+
 class CompetitiveProfileSource:
     """Keep this service alive with the runtime; never recreate it to clear a latch."""
+
+    reviewed: ReviewedProfiles | None = None
 
     def __init__(
         self,
         credentials: IdentityCredentials | Callable[[], IdentityCredentials],
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        reviewed: ReviewedProfiles | None = None,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
+        self.reviewed = reviewed
         self._credentials, self._transport = credentials, transport
         self._utc, self._clock = utc_clock, clock
         self._guard = threading.Lock()
@@ -110,6 +131,19 @@ class CompetitiveProfileSource:
                     "Competitive token custody is uncertain; collection is disabled.",
                     503,
                 )
+            if self.reviewed is not None:
+                check()
+                plan.require_current(plan.model_plan.owner_user_id, self._utc())
+                if use not in plan.profiles or (
+                    use.synthetic
+                    and not isinstance(self._transport, httpx.MockTransport)
+                ):
+                    raise ResearchCostUnavailable()
+                # The reviewed owner durably latches any custody uncertainty.
+                # A denial or lost acknowledgement cannot enter legacy issuance.
+                result = await self.reviewed.project(plan, use, accounting, check)
+                check()
+                return retain_profile(plan, use, result, self._utc())
             return await _acquire_profile(
                 plan,
                 use,

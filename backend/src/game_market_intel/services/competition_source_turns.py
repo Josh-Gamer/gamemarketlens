@@ -38,7 +38,7 @@ from game_market_intel.sources.igdb_news_identity import (
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 
 
-class _TurnAccounting:
+class TurnAccounting:
     """Only the exact planned calls can dispatch in this provider turn.
 
     Returned observations may still be durably recorded after cancellation.
@@ -52,9 +52,35 @@ class _TurnAccounting:
         work: SourceWork,
         calls: tuple[CollectionCall, ...],
         accounting: CollectionAccounting,
+        target: int | None = None,
     ) -> None:
+        self.target = target
         self._gate, self._work = gate, work
         self._calls, self._accounting = calls, accounting
+
+    def profile_binding(
+        self, plan: CompetitionPlan, use: CompetitiveProfileUse
+    ) -> tuple[UUID, int, str]:
+        from game_market_intel.services.competition_accounting import (
+            CompetitionCollectionAccounting,
+        )
+
+        parent = self._accounting
+        operation = self._work.operation
+        if (
+            not isinstance(parent, CompetitionCollectionAccounting)
+            or operation is None
+            or self.target not in {row.igdb_id for row in plan.profiles}
+            or self.target is None
+            or use not in plan.profiles
+            or self._work.step != f"competition-igdb-{use.igdb_id}"
+            or tuple(row.stage for row in self._calls)
+            != ("token", "validate", "games", "revoke")
+        ):
+            raise ResearchCostUnavailable()
+        for row in self._calls:
+            self.require_dispatch(row)
+        return operation, self.target, parent.provider_binding(operation, plan)
 
     def require_dispatch(self, call: CollectionCall) -> None:
         if call not in self._calls:
@@ -93,7 +119,10 @@ class CompetitionSourceTurns:
         deadline: float,
         accounting: CollectionAccounting,
         check: Callable[[], None],
+        *,
+        target: int | None = None,
     ) -> None:
+        self._target = target
         if not gate.scheduled or type(operation) is not UUID or operation.int == 0:
             raise ResearchCostUnavailable()
         self._gate, self._plan, self._operation = gate, plan, operation
@@ -269,7 +298,9 @@ class CompetitionSourceTurns:
         try:
             async with self._gate.provider(work):
                 self._check()
-                accounting = _TurnAccounting(self._gate, work, calls, self._accounting)
+                accounting = TurnAccounting(
+                    self._gate, work, calls, self._accounting, self._target
+                )
                 if self._plan.supports_language_profile:
                     return await source.acquire_language_profile(
                         self._plan, use, accounting, check=self._check
@@ -299,9 +330,7 @@ class CompetitionSourceTurns:
         try:
             async with self._gate.provider(work):
                 self._check()
-                accounting = _TurnAccounting(
-                    self._gate, work, (call,), self._accounting
-                )
+                accounting = TurnAccounting(self._gate, work, (call,), self._accounting)
                 return await source.acquire(
                     self._plan, history, accounting, check=self._check
                 )

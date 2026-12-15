@@ -37,6 +37,7 @@ from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
 from game_market_intel.api.bff_product_job_operation import BffProductJobOperation
 from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
+from game_market_intel.api.bff_provider_report import ReviewedJoint
 from game_market_intel.api.bff_provider_visual import ImageRead
 from game_market_intel.api.bff_provider_window import Controller, Discovery
 from game_market_intel.api.bff_report_continuation_runtime import (
@@ -951,6 +952,9 @@ class BffApplicationResources:
                     from game_market_intel.api.bff_competition_runtime import (
                         build_competition_product,
                     )
+                    from game_market_intel.api.bff_provider_competition import (
+                        ReviewedCompetition,
+                    )
 
                     competition = build_competition_product(
                         config,
@@ -959,6 +963,9 @@ class BffApplicationResources:
                         strategy_execution,
                         model_queue,
                         self._source_gate,
+                        reviewed=ReviewedCompetition(lambda: self._reviewed_search)
+                        if self._factories.discovery_controller is not None
+                        else None,
                     )
                 news = None
                 if self._news_product_schema:
@@ -1439,6 +1446,9 @@ class BffApplicationResources:
                             itad_key=keys.itad,
                             synthetic=factories.joint_synthetic,
                             transport_factory=factories.joint_transport,
+                            reviewed_igdb=ReviewedJoint(self._reviewed_search)
+                            if self._reviewed_search is not None
+                            else None,
                         ),
                         keys,
                         identity_transport,

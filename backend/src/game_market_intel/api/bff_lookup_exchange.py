@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from time import monotonic_ns
 
 from game_market_intel import igdb_maintenance
 from game_market_intel.identity import service
@@ -28,6 +29,7 @@ from game_market_intel.identity.transport import (
     IdentityHttpResponse,
     IdentityStage,
 )
+from game_market_intel.research_reports.collection_receipt import CollectionObservation
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_authentication import Phase, Send
 from game_market_intel.services.experiment_availability import Review
@@ -49,6 +51,7 @@ class Grant:
     value: bytes
     lifetime: int
     received: int
+    elapsed_ms: int | None = None
 
 
 def grant(reply: IdentityHttpResponse) -> Grant:
@@ -130,11 +133,26 @@ class Exchange:
     client: str
     search: NameIdentityRequest | None = None
     product: GameRead | None = None
+    measures: dict[Send, CollectionObservation] = field(
+        default_factory=dict, init=False
+    )
 
     def _turn(self, received: int | None = None) -> Turn:
         manifest = self.register.store.manifest
+        observation = None
+        if received is not None and manifest.clearance.decision.use in (
+            "discovery",
+            "reference",
+        ):
+            # Each process only sees its own sends, except for the accepted
+            # grant's timing metadata forwarded to the cleanup process.
+            if len(self.measures) != 1:
+                raise Unconfirmed()
+            _, observation = self.measures.popitem()
+            if observation.received_bytes != received:
+                raise Unconfirmed()
         return Turn(
-            replace(self.register, received=received),
+            replace(self.register, received=received, observation=observation),
             manifest.assignment,
             self.review,
             manifest.clearance,
@@ -263,6 +281,7 @@ class Exchange:
                     ready()
 
             wire = Handoff()
+            started = monotonic_ns()
             if phase == "issuing":
                 reply = await wire.acquire_app_token(
                     self.client, value, timeout_seconds=service.TOKEN_TIMEOUT_SECONDS
@@ -283,6 +302,13 @@ class Exchange:
                     self.client, value, timeout_seconds=service.REVOKE_TIMEOUT_SECONDS
                 )
             receive(reply)
+            if decision.use in ("discovery", "reference"):
+                self.measures[phase] = CollectionObservation(
+                    status_code=reply.status_code,
+                    received_bytes=len(reply.body),
+                    body_complete=True,
+                    elapsed_ms=(monotonic_ns() - started) // 1_000_000,
+                )
 
         async def send_once() -> None:
             # Cap the entire stream, including slow chunks. Database time is
