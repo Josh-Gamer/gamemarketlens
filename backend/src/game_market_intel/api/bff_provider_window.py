@@ -27,6 +27,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_quiescence import alternative
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT
+from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
 
 from .bff_joint_config import JointKeySource
 from .bff_lookup_exchange import name_pin
@@ -117,7 +118,7 @@ class Window(Frozen):
         policy = before.decision
         choices = {item.game: item for item in self.identities}
         if (
-            host.contract != CONTRACT
+            host.contract not in (CONTRACT, OBSERVED)
             or host.build != source.order.deployment
             or not request.int
             or request in (source.order.request, source.order.origin)
@@ -306,6 +307,7 @@ class Discovery:
     controller: Host
     observe: Callable[[], Packet]
     active: Callable[[], bool]
+    reserved: tuple[UUID, UUID] | None = None
 
     def run(
         self,
@@ -314,12 +316,21 @@ class Discovery:
         owner: UUID,
         session: UUID,
     ) -> tuple[IdentityCandidate, ...]:
-        if isinstance(game, GameRead):
+        if isinstance(game, GameRead) or not self.active():
             raise Unconfirmed()
+        evidence = self.observe()
+        if self.reserved is not None and (
+            self.reserved != (request, session)
+            or owner != evidence.manifest.order.owner_id
+            or not isinstance(game, NameIdentityRequest)
+            or not evidence.search
+            or name_pin(game) != name_pin(evidence.search)
+        ):
+            raise Unconfirmed()
+        if self.reserved is not None:
+            return self.controller.run(evidence, owner, session, self.active)
         worker = self._worker()
-        packet = self.window.bind(
-            worker, self.observe(), game, request, datetime.now(UTC)
-        )
+        packet = self.window.bind(worker, evidence, game, request, datetime.now(UTC))
         return worker.run(packet, owner, session, self.active)
 
     def read(
@@ -356,7 +367,7 @@ class Discovery:
         return values[0]
 
     def _worker(self) -> Host:
-        if not self.active() or self.controller.contract != CONTRACT:
+        if not self.active() or self.controller.contract not in (CONTRACT, OBSERVED):
             raise Unconfirmed()
         # A fresh one-turn executor and custody key for every draw. Cross-
         # process serialization and replay protection live in PostgreSQL.
@@ -367,5 +378,5 @@ class Discovery:
             template.keys,
             template.engine,
             template.authenticated,
-            contract=CONTRACT,
+            contract=template.contract,
         )

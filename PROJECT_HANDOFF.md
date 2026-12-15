@@ -14,8 +14,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
 - **IGDB (§6.1.12).** [SC129](docs/project/runtime-baseline.md#sc129-production-adoption) adopted with empty scopes.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
-  [Name discovery](docs/product/source-support.md#standing-discovery-authority) needs trusted startup,
-  an atomic check before either source, independent observations and final reviews.
+  [SC130](docs/product/source-support.md#independent-observations-for-ordered-name-searches)
+  requires live build, migration, held boot, drain, both reviews and grant.
   No ordinary live draw yet. Preserve exact search and independent sources.
   Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.

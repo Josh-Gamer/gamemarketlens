@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from contextlib import AbstractAsyncContextManager, nullcontext
+from contextlib import (
+    AbstractAsyncContextManager,
+    AbstractContextManager,
+    ExitStack,
+    nullcontext,
+)
 from functools import partial
 from typing import Literal
 from uuid import UUID, uuid4, uuid5
 
-from game_market_intel.api.bff_http_common import await_worker
+from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_source_scope import IdentitySourceScope
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
@@ -59,6 +64,10 @@ class TrialIdentityTransport:
         self.isolate_provider_failures = isolate_provider_failures
         self.provider_failures: dict[str, OutcomeReason] = {}
         self.source_gate = source_gate
+        self.paired_search: (
+            Callable[[], AbstractContextManager[Callable[[], bool]]] | None
+        ) = None
+        self._paired_steps: set[str] = set()
         self._request_lock = asyncio.Lock()
         self._provider_locks = {"igdb": asyncio.Lock(), "wikidata": asyncio.Lock()}
         self.failed = False
@@ -132,6 +141,17 @@ class TrialIdentityTransport:
         lock = self._provider_locks[provider] if scheduled else self._request_lock
         async with lock:
             self._require_dispatch(stage)
+            if self.paired_search is not None:
+                if (
+                    self.failure is not None
+                    or provider != "wikidata"
+                    or stage not in _CAPS
+                    or stage in self._paired_steps
+                ):
+                    if self.failure is None:
+                        self.failure = JointStop("identity_admission")
+                    raise JointStop("identity_admission")
+                self._paired_steps.add(stage)
             return await self._perform(stage, call)
 
     def _require_dispatch(self, stage: str) -> None:
@@ -176,10 +196,32 @@ class TrialIdentityTransport:
                 raise JointStop("internal_contract")
             self.requests += 1
             try:
-                self._require_dispatch(stage)
-                if stage == "token":
-                    self.token_possible = True
-                response = await call()
+                paired = self.paired_search
+                if paired is None:
+                    self._require_dispatch(stage)
+                    if stage == "token":
+                        self.token_possible = True
+                    response = await call()
+                else:
+                    stack = ExitStack()
+                    try:
+                        try:
+                            active = await await_worker(
+                                lambda: stack.enter_context(paired())
+                            )
+                        except Exception:
+                            raise JointStop("identity_admission") from None
+                        self._require_dispatch(stage)
+                        # No await between local expiry and the handoff. A known
+                        # refusal consumes its permit but leaves no remote risk.
+                        if not active():
+                            raise JointStop("identity_admission")
+                        response = await call()
+                    finally:
+                        await await_owned(
+                            lambda: asyncio.to_thread(stack.close),
+                            check_cancelled=False,
+                        )
                 if stage == "revoke" and (
                     not isinstance(response, IdentityHttpResponse)
                     or not confirmed_revocation(response)

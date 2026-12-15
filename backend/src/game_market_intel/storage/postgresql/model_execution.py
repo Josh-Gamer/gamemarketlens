@@ -122,6 +122,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v127-source-checkpoints",
                 "gml-security-v128-application-lookup",
                 "gml-security-v129-provider-turns",
+                "gml-security-v130-search-observation",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

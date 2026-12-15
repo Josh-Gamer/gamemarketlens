@@ -28,6 +28,7 @@ from game_market_intel.api.bff_report_history_runtime import (
     BffReportHistoryRuntime,
 )
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_search_admission import Gate
 from game_market_intel.api.bff_selected_product_identity import (
     SelectedProductIdentityAdapter,
 )
@@ -133,6 +134,7 @@ class BffTrialResearch:
     discovery_alias_enabled: bool = False
     source_gate: SourceAcquisitionGate = field(default_factory=SourceAcquisitionGate)
     reviewed_search: Discovery | None = None
+    serial_search: Gate | None = None
 
     def require_owner(self, owner: UUID) -> None:
         if (
@@ -214,6 +216,23 @@ class BffTrialResearch:
         )
         async with identity as (resolver, transport):
             reviewed = self.reviewed_search
+            if self.serial_search is not None and self.serial_search.covers(owner):
+                if reviewed is not None or not scheduled or not window.private_access:
+                    raise JointStop("identity_admission")
+                request = request.model_copy(deep=True)
+                try:
+                    reviewed, transport.paired_search = await await_worker(
+                        partial(
+                            self.serial_search.admit,
+                            owner,
+                            self.configuration.trial_id,
+                            transport.operation,
+                            request,
+                        )
+                    )
+                except Exception:
+                    transport.failed = True
+                    raise JointStop("identity_admission") from None
             found = await GameIdentityMatchService(
                 AuthorizedSearch(
                     reviewed,

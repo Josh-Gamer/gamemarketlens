@@ -24,6 +24,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
+from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
 
 if TYPE_CHECKING:
     from .bff_provider_query import GameRead
@@ -41,7 +42,7 @@ class Store:
     def __post_init__(self) -> None:
         self.manifest.verify()
         if (
-            self.contract not in (CONTRACT, PROVIDER)
+            self.contract not in (CONTRACT, PROVIDER, OBSERVED)
             or self.engine.dialect.name != "postgresql"
             or "-pooler" in (self.engine.url.host or "")
             or self.engine.echo
@@ -90,7 +91,7 @@ class Store:
     def query(self, s: Session, action: str, **args: object) -> object:
         order = self.manifest.order
         # Only trusted SQL literals are selected here. No version fallback.
-        if self.contract == PROVIDER:
+        if self.contract in (PROVIDER, OBSERVED):
             action = action.replace("gmi.lookup_", "gmi.provider_turn_")
         return s.scalar(
             text(action),
@@ -112,11 +113,16 @@ class Store:
 
     def enroll(self, product: GameRead | None = None) -> None:
         """Separate committed draw against an operator-installed scope."""
-        if self.contract != PROVIDER:
+        if self.contract not in (PROVIDER, OBSERVED):
             raise Unconfirmed()
         release = self.manifest.clearance
         decision = release.decision
         with self.transaction() as s:
+            if self.contract == OBSERVED and decision.use == "name":
+                s.execute(
+                    text("SELECT set_config('app.search_name_pin',:pin,true)"),
+                    {"pin": decision.identity_proof},
+                )
             if self.report_owned:
                 if (
                     product is None

@@ -30,6 +30,7 @@ from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.sources.igdb_game_profile import _raise_http_failure
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
+from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
 
 from .bff_joint_config import IGDB_KEYS, JointKeySource
 from .bff_lookup_exchange import Exchange, name_pin, result_pin
@@ -251,7 +252,7 @@ class Host:
             or not active()
         ):
             raise Unconfirmed()
-        scoped = self.contract == PROVIDER
+        scoped = self.contract in (PROVIDER, OBSERVED)
         packet.check(self.trial, datetime.now(UTC), scoped=scoped)
         store = Store(self.engine, proof, spec, contract=self.contract)
         if not self.once.acquire(blocking=False):
@@ -270,7 +271,10 @@ class Host:
             ) as keeper:
                 if not active():
                     raise Unconfirmed()
-                if scoped:
+                # On SC130 a serial name draw was already committed and
+                # independently checked before the paired sources split.
+                # _enter still requires that exact database order.
+                if scoped and not (self.contract == OBSERVED and search is not None):
                     store.enroll(packet.product)
                     if not active():
                         raise Unconfirmed()

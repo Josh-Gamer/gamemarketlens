@@ -6,7 +6,7 @@ import asyncio
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from threading import Event
-from uuid import UUID, uuid5
+from uuid import UUID
 
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity.models import (
@@ -30,6 +30,7 @@ from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from .bff_http_common import await_worker
 from .bff_provider_query import GameRead, Selected
 from .bff_provider_window import Discovery
+from .bff_search_admission import search_draw
 from .bff_selected_product_identity import SelectedProductIdentityAdapter
 
 
@@ -152,7 +153,7 @@ class AuthorizedSearch:
 
         query = request.model_copy(deep=True)
         draw = replace(self.discovery, active=active)
-        key = uuid5(self.operation, "reviewed-igdb-search-v1")
+        key = search_draw(self.operation)
         try:
             rows = await await_worker(
                 lambda: draw.run(query, key, self.owner, auth.session),

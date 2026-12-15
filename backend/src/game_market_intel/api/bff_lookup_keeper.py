@@ -37,6 +37,7 @@ from game_market_intel.storage.postgresql.configuration import parse_postgresql_
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
+from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
 
 from .bff_application_database import admit_application_database
 from .bff_lookup_cleanup import Cleaner
@@ -184,6 +185,7 @@ def _host(peer: socket.socket) -> None:
             if admit_application_database(engine, "authenticated") not in (
                 CONTRACT,
                 PROVIDER,
+                OBSERVED,
             ):
                 raise Unconfirmed()
         finally:
@@ -213,7 +215,7 @@ def _host(peer: socket.socket) -> None:
     engine = _connect(peer)
     try:
         contract = admit_application_database(engine, "authenticated")
-        if contract not in (CONTRACT, PROVIDER):
+        if contract not in (CONTRACT, PROVIDER, OBSERVED):
             raise Unconfirmed()
         db = Store(engine, proof, manifest, contract)
         channel = Exchange(Register(db), review, client)

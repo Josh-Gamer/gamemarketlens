@@ -28,6 +28,9 @@ from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
 from game_market_intel.storage.postgresql import (
+    search_catalog as serial,
+)
+from game_market_intel.storage.postgresql import (
     source_checkpoint_catalog as checkpoint,
 )
 from tools.database_diagnostics import Denied, Outcome, Role
@@ -389,6 +392,13 @@ PROVIDER = Catalog(
     provider.COMPACT_SHA256,
     digest("reviewed provider turns"),
 )
+OBSERVATION = Catalog(
+    serial.REVISION,
+    serial.CONTRACT,
+    serial.FULL_SHA256,
+    serial.COMPACT_SHA256,
+    digest("serial search observation"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -435,7 +445,13 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
 @pytest.mark.parametrize("fault", ["", "peer", "upgrade", "restore"])
 @pytest.mark.parametrize(
     "before,after",
-    [(AFTER, NEXT), (NEXT, RECOVERY), (RECOVERY, LOOKUP), (LOOKUP, PROVIDER)],
+    [
+        (AFTER, NEXT),
+        (NEXT, RECOVERY),
+        (RECOVERY, LOOKUP),
+        (LOOKUP, PROVIDER),
+        (PROVIDER, OBSERVATION),
+    ],
 )
 def test_exact_order_before_single_claim(
     tmp_path: Path, fault: str, before: Catalog, after: Catalog

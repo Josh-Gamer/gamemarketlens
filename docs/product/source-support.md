@@ -260,6 +260,40 @@ draws, stale evidence, a changed risk, an unresolved predecessor or
 unconfirmed revocation stop the affected path. Independent cleanup keeps
 its narrow permission. Keep independent source results available.
 
+#### Independent observations for ordered name searches
+
+The [SC130 migration](../../backend/alembic/versions/r6so0161_search_observation.py)
+adds two restricted functions and two empty tables. The migration maintainer
+runs `tools.verification.evaluation_postgresql.verify_search` against a
+quiescent isolated SC129 fixture, then independently verifies the committed
+catalogs, grants, protected rows and closed state. Adoption alone enables
+no searches. Older authorities and spent orders remain unchanged.
+
+For an explicitly ordered pair, install the first observation and scope in
+one Operator transaction. Use only
+[register_observation](../../backend/src/game_market_intel/api/bff_search_channel.py)
+with the independently approved digest. Compare the committed digest on a
+fresh read before proceeding. Keep only commitments and typed evidence.
+Exclude the query, credentials, login proof, raw replies and research text.
+Require a matching held boot commitment on every active instance. Recheck
+that other issuers have drained and neither deployment nor audience changed.
+The service [claims](../../backend/src/game_market_intel/storage/postgresql/search_observation.py)
+the exact account, session, trial, deployment, sequence, name and hints
+before starting either source. A lost acknowledgement cannot reopen a claim.
+
+An independent observer checks the actual first match against the ordered
+result commitment, both providers, all permits, revocation, destruction,
+scheduler release, parent closure and remaining limits. Register a fresh
+second observation more than ten minutes after the first claim within the
+same grant. Never reuse the first observation. A companion send excludes
+both withdrawal commands until its handoff finishes. A conflicting withdrawal
+has not taken effect. Stop new work and verify state independently.
+A known refusal before send consumes the reserved allowance and blocks
+the next draw without quarantining independent Wikidata work. Preserve
+unresolved dispatches and all earlier risk. Close and read back the scope.
+
+#### Product operations and accounting
+
 A product grant enumerates approved purposes. Bind the parent, owner, trial,
 step, active rights, target, selected game and exact projection on each
 [read](../../backend/src/game_market_intel/api/bff_provider_query.py).

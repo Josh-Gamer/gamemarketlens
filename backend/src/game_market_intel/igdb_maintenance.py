@@ -17,8 +17,13 @@ class IssuanceHold:
         self._guard = Lock()
         self._bound = False
         self._proof: str | None = None
+        self._audience: str | None = None
 
-    def bind(self, pin: str | None) -> str:
+    def audience(self) -> str | None:
+        with self._guard:
+            return self._audience
+
+    def bind(self, pin: str | None, *, audience: str | None = None) -> str:
         """A deployment supplies a non-secret control digest or omits the field."""
         if pin is not None and (
             type(pin) is not str
@@ -26,14 +31,22 @@ class IssuanceHold:
             or pin == "0" * 64
         ):
             raise ValueError("Invalid IGDB maintenance reference.")
+        if audience is not None and (
+            pin is None
+            or type(audience) is not str
+            or not re.fullmatch("[0-9a-f]{64}", audience)
+            or audience == "0" * 64
+        ):
+            raise ValueError("Invalid IGDB search audience.")
         proof = (
             hashlib.sha256(b"igdb-hold-v1:" + pin.encode("ascii")).hexdigest()
             if pin is not None
             else None
         )
         with self._guard:
-            if self._bound and self._proof != proof:
+            if self._bound and (self._proof, self._audience) != (proof, audience):
                 raise ValueError("An IGDB policy change needs a new process.")
+            self._audience = audience
             self._proof = proof
             self._bound = True
         return json.dumps(
@@ -50,6 +63,11 @@ class IssuanceHold:
         """Only the exact, already installed hold can match a reviewed cut."""
         with self._guard:
             return self._bound and self._proof is not None and self._proof == reference
+
+    def reference(self) -> str | None:
+        """The public boot commitment. It cannot install or lift the hold."""
+        with self._guard:
+            return self._proof
 
     def held(self) -> bool:
         # A running service that has started ordinary work cannot later claim that it

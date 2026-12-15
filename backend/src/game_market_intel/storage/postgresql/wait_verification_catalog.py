@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v129-provider-turns":
+    if profile == "gml-security-v130-search-observation":
+        from game_market_intel.storage.postgresql import search_catalog
+
+        search_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v129-provider-turns":
         from game_market_intel.storage.postgresql import provider_catalog
 
         provider_catalog.admit_catalog(connection)

@@ -20,6 +20,7 @@ from openai import DefaultHttpxClient, OpenAI
 from openai import __version__ as SDK_VERSION
 from sqlalchemy.engine import URL, Engine
 
+from game_market_intel import igdb_maintenance
 from game_market_intel.administration_recovery_execution import (
     ManualRecoveryLookupFactory,
 )
@@ -49,6 +50,8 @@ from game_market_intel.api.bff_report_history_runtime import (
     build_report_history_bff_runtime,
 )
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_search_admission import Gate
+from game_market_intel.api.bff_search_channel import serial_boot
 from game_market_intel.api.bff_trial_resources import build_trial_direct_runtime
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.authentication.password_revalidation import (
@@ -381,6 +384,7 @@ class BffApplicationResources:
         self._joint_sources: JointSourceAdmission | None = None
         self._trial: ResearchTrialAdmission | None = None
         self._reviewed_search: Discovery | None = None
+        self._serial_search: Gate | None = None
         self._prepared_visual: PreparedVisualDelivery | None = None
         self._trial_schema = False
         self._discovery_alias_schema = False
@@ -1086,6 +1090,23 @@ class BffApplicationResources:
                             )
                         )
 
+                    if igdb_maintenance.issuance.audience() is not None:
+                        if controller is not None:
+                            raise RuntimeError("Conflicting discovery controllers.")
+                        self._serial_search = await await_worker(
+                            partial(
+                                serial_boot,
+                                profiles,
+                                trial_config.trial_id,
+                                config.joint_key_source,
+                                engines[0],
+                                config.databases.authenticated,
+                            )
+                        )
+                if igdb_maintenance.issuance.audience() is not None:
+                    if self._serial_search is None:
+                        raise RuntimeError("Serial name admission unavailable.")
+
                 discovery = self._reviewed_search
                 if discovery is not None and "image" in discovery.window.uses:
                     if isinstance(visual, PrivateSavedVisualDelivery):
@@ -1183,6 +1204,7 @@ class BffApplicationResources:
                 {"gml-security-v127-source-checkpoints"},
                 {"gml-security-v128-application-lookup"},
                 {"gml-security-v129-provider-turns"},
+                {"gml-security-v130-search-observation"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(
@@ -1363,6 +1385,7 @@ class BffApplicationResources:
             self._web_wait_store = None
             self._prepared_visual = None
             self._reviewed_search = None
+            self._serial_search = None
             self._cost_admission = None
             self._joint_sources = None
             self._joint_schema = False
@@ -1471,6 +1494,7 @@ class BffApplicationResources:
                         artwork=self._prepared_visual,
                         discovery_alias_enabled=self._discovery_alias_schema,
                         reviewed_search=self._reviewed_search,
+                        serial_search=self._serial_search,
                         source_gate=self._source_gate,
                     ),
                     self._controlled,

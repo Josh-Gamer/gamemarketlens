@@ -129,6 +129,7 @@ class BffResearchObservation:
             "gml-security-v127-source-checkpoints",
             "gml-security-v128-application-lookup",
             "gml-security-v129-provider-turns",
+            "gml-security-v130-search-observation",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

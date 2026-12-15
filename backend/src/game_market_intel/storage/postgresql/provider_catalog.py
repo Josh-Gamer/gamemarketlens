@@ -112,14 +112,24 @@ FROM canonical
 """
 
 
-def _full_fingerprint(connection: Connection, counts: dict[str, int]) -> str:
-    functions = connection.scalars(text(FUNCTION_NAMES_SQL)).all()
-    relations = [list(row) for row in connection.execute(text(RELATIONS_SQL))]
+def definition_digest(
+    connection: Connection,
+    counts: dict[str, int],
+    *,
+    function_names: str,
+    relations_sql: str,
+    catalog: str,
+    function_limit: int,
+    relation_limit: int,
+    expected_size: int,
+) -> str:
+    functions = connection.scalars(text(function_names)).all()
+    relations = [list(row) for row in connection.execute(text(relations_sql))]
     triggers = [list(row) for row in connection.execute(text(TRIGGERS_SQL))]
     extra = connection.scalar(text(EXTRA_TYPES_SQL))
     if (
-        not 0 < len(functions) < FUNCTION_LIMIT
-        or not 0 < len(relations) < RELATION_LIMIT
+        not 0 < len(functions) < function_limit
+        or not 0 < len(relations) < relation_limit
         or not 0 < len(triggers) < TRIGGER_LIMIT
         or type(extra) is not bool
     ):
@@ -130,7 +140,7 @@ def _full_fingerprint(connection: Connection, counts: dict[str, int]) -> str:
         extra_types=extra,
         triggers=triggers,
     )
-    sql = "WITH raw(value) AS MATERIALIZED (" + CATALOG_SQL + ")" + _CANONICAL
+    sql = "WITH raw(value) AS MATERIALIZED (" + catalog + ")" + _CANONICAL
     fingerprint, size, observed = connection.execute(
         text(sql),
         {
@@ -139,9 +149,22 @@ def _full_fingerprint(connection: Connection, counts: dict[str, int]) -> str:
             "rest": json.dumps(envelope, sort_keys=True, separators=(",", ":"))[1:],
         },
     ).one()
-    if observed != counts or type(fingerprint) is not str or size != 4_574_182:
+    if observed != counts or type(fingerprint) is not str or size != expected_size:
         raise ValueError("Provider catalog dimensions differ.")
     return fingerprint
+
+
+def _full_fingerprint(connection: Connection, counts: dict[str, int]) -> str:
+    return definition_digest(
+        connection,
+        counts,
+        function_names=FUNCTION_NAMES_SQL,
+        relations_sql=RELATIONS_SQL,
+        catalog=CATALOG_SQL,
+        function_limit=FUNCTION_LIMIT,
+        relation_limit=RELATION_LIMIT,
+        expected_size=4_574_182,
+    )
 
 
 def verify_upgrade(connection: Connection) -> None:

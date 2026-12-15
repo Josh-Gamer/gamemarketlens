@@ -36,6 +36,17 @@ Read the current request first. For continuing work read
   simulated, isolated and live evidence. Explain approved restrictions and
   verify unaffected paths. Fix and retest regressions before accepting
   affected work. Continue independent tasks.
+- Self-check routine docs and styling. For ordinary features consider one
+  independent read-only agent by risk. For migrations, permissions, secrets,
+  fees, core refactoring or simplification, research quality architecture,
+  source collection, report generation and major releases, assign two
+  independent read-only agents. Security reviews access, cost, concurrency,
+  revocation and recovery. Compatibility reviews affected paths, isolation,
+  prior data and regressions. Obtain separate opinions. Reuse valid reviews,
+  revisiting only changes and open risks. Report missing reviewers.
+  The lead verifies, fixes, retests and delivers. Keep self-checks, reviews,
+  blind votes, human ratings and production authority distinct. Major
+  releases still require full acceptance.
 - Report implementation, acceptance, CI, deployment and adoption separately.
   Keep failures, omissions and unknowns visible.
 

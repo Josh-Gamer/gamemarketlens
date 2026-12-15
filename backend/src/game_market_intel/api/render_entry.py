@@ -252,7 +252,11 @@ def prepare_render_app(
 def main() -> None:
     try:
         port = render_port(os.environ.get("PORT", "10000"))
-        policy = igdb_maintenance.issuance.bind(os.environ.get("GMI_RENDER_IGDB_HOLD"))
+        pin = os.environ.get("GMI_RENDER_IGDB_HOLD")
+        audience = None
+        if pin is not None and pin.startswith("serial-v1:"):
+            _, pin, audience = pin.split(":")
+        policy = igdb_maintenance.issuance.bind(pin, audience=audience)
         app = prepare_render_app(os.environ)
         print(policy, flush=True)
     except ValueError:
