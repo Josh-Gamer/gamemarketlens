@@ -37,6 +37,7 @@ from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
 from game_market_intel.api.bff_product_job_operation import BffProductJobOperation
 from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
+from game_market_intel.api.bff_provider_window import Controller, Discovery
 from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
     build_report_continuation_runtime,
@@ -281,6 +282,7 @@ class BffApplicationFactories:
     web_presentation: WebPresentation | None = None
     utc_clock: Callable[[], datetime] = _utc_now
     monotonic_clock: Callable[[], float] = monotonic
+    discovery_controller: Controller | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationFactories()"
@@ -376,6 +378,7 @@ class BffApplicationResources:
         self._cost_admission: ResearchCostAdmission | None = None
         self._joint_sources: JointSourceAdmission | None = None
         self._trial: ResearchTrialAdmission | None = None
+        self._reviewed_search: Discovery | None = None
         self._prepared_visual: PreparedVisualDelivery | None = None
         self._trial_schema = False
         self._discovery_alias_schema = False
@@ -661,6 +664,7 @@ class BffApplicationResources:
                     notifications="notifications" in capabilities,
                     web_accounting="official_web_product" in capabilities,
                     risk_inventory="model_followup" in capabilities,
+                    provider_health="provider_turns" in capabilities,
                 )
 
                 def manual_response_lookup() -> tuple[
@@ -1061,6 +1065,19 @@ class BffApplicationResources:
                         )
                     )
 
+                    controller = self._factories.discovery_controller
+                    if controller is not None:
+                        self._reviewed_search = await await_worker(
+                            partial(
+                                controller.connect,
+                                profiles,
+                                trial_config.trial_id,
+                                config.joint_key_source,
+                                engines[0],
+                                config.databases.authenticated,
+                            )
+                        )
+
                 controlled_study = None
                 if (
                     trial_config is not None
@@ -1150,6 +1167,7 @@ class BffApplicationResources:
                 {"gml-security-v126-controlled-pairs"},
                 {"gml-security-v127-source-checkpoints"},
                 {"gml-security-v128-application-lookup"},
+                {"gml-security-v129-provider-turns"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(
@@ -1329,6 +1347,7 @@ class BffApplicationResources:
             self._queue_store = None
             self._web_wait_store = None
             self._prepared_visual = None
+            self._reviewed_search = None
             self._cost_admission = None
             self._joint_sources = None
             self._joint_schema = False
@@ -1433,6 +1452,7 @@ class BffApplicationResources:
                         ),
                         artwork=self._prepared_visual,
                         discovery_alias_enabled=self._discovery_alias_schema,
+                        reviewed_search=self._reviewed_search,
                         source_gate=self._source_gate,
                     ),
                     self._controlled,

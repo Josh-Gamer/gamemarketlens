@@ -22,6 +22,8 @@ from game_market_intel.api.bff_joint_identity import (
     JointSteamCandidate,
 )
 from game_market_intel.api.bff_private_identity import selected_wikidata_binding
+from game_market_intel.api.bff_provider_search import AuthorizedSearch
+from game_market_intel.api.bff_provider_window import Discovery
 from game_market_intel.api.bff_report_history_runtime import (
     BffReportHistoryRuntime,
 )
@@ -130,6 +132,7 @@ class BffTrialResearch:
     artwork: PreparedVisualDelivery | None = None
     discovery_alias_enabled: bool = False
     source_gate: SourceAcquisitionGate = field(default_factory=SourceAcquisitionGate)
+    reviewed_search: Discovery | None = None
 
     def require_owner(self, owner: UUID) -> None:
         if (
@@ -210,8 +213,17 @@ class BffTrialResearch:
             else self.identity(owner)
         )
         async with identity as (resolver, transport):
+            reviewed = self.reviewed_search
             found = await GameIdentityMatchService(
-                resolver,
+                AuthorizedSearch(
+                    reviewed,
+                    owner,
+                    transport.operation,
+                    self.configuration.trial_id,
+                    source_deadline,
+                )
+                if reviewed is not None
+                else resolver,
                 WikidataIdentityService(
                     TrialWikidataIdentityClient(transport, self.wikidata_identity),
                     source_scope=partial(

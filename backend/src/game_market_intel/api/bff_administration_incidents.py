@@ -77,6 +77,7 @@ type IncidentOperation = Literal[
     "admission",
     "attention",
     "summary",
+    "provider-health",
     "acknowledge",
     "acknowledge-attention",
     "recovery-preview",
@@ -255,6 +256,13 @@ def build_administration_incident_router(
                             )
                         )
                     )
+                if operation == "provider-health":
+                    AttentionSummaryQuery.model_validate_json(raw)
+                    return _response(
+                        await common.await_worker(
+                            partial(identity.read_provider_health, metadata)
+                        )
+                    )
                 if operation == "summary":
                     # A passive badge read never submits a recovery request.
                     AttentionSummaryQuery.model_validate_json(raw)
@@ -374,6 +382,9 @@ def build_administration_incident_router(
     async def acknowledge_attention(request: Request) -> Response:
         return await execute(request, "acknowledge-attention")
 
+    async def provider_health(request: Request) -> Response:
+        return await execute(request, "provider-health")
+
     async def summary(request: Request) -> Response:
         return await execute(request, "summary")
 
@@ -444,6 +455,7 @@ def build_administration_incident_router(
         ("notification-status", notification_status),
         ("notification-apply", notification_apply),
         ("summary", summary),
+        ("provider-health", provider_health),
         ("read", read),
         ("timeline", timeline),
         ("state", state),

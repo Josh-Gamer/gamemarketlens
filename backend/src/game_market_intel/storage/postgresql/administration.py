@@ -47,6 +47,7 @@ from game_market_intel.administration_operation_state import (
     IncidentOperationState,
     IncidentStateQuery,
 )
+from game_market_intel.administration_provider_health import ProviderHealth
 from game_market_intel.administration_recovery import (
     ManualRecoveryPreview,
     ManualRecoveryReceipt,
@@ -135,7 +136,13 @@ def _completed(value: object) -> bool:
 
 
 class PostgresqlAdministration:
-    __slots__ = ("_factory", "_notifications", "_web_accounting", "_risk_inventory")
+    __slots__ = (
+        "_factory",
+        "_notifications",
+        "_web_accounting",
+        "_risk_inventory",
+        "_provider_health",
+    )
 
     def __init__(
         self,
@@ -144,17 +151,20 @@ class PostgresqlAdministration:
         notifications: bool = False,
         web_accounting: bool = False,
         risk_inventory: bool = False,
+        provider_health: bool = False,
     ) -> None:
         if (
             type(factory) is not OperatorPostgresqlSessionFactory
             or type(notifications) is not bool
             or type(web_accounting) is not bool
             or type(risk_inventory) is not bool
+            or type(provider_health) is not bool
         ):
             raise PersistenceValidationError()
         self._factory = factory
         self._web_accounting = web_accounting
         self._risk_inventory = risk_inventory
+        self._provider_health = provider_health
         self._notifications = (
             PostgresqlAdministrationNotifications(self._execute)
             if notifications
@@ -389,6 +399,15 @@ class PostgresqlAdministration:
                 request=request.request_id,
             ),
             parse,
+        )
+
+    def read_provider_health(self) -> ProviderHealth:
+        if not self._provider_health:
+            raise PersistenceOperationError()
+        return self._execute(
+            "SELECT gmi.read_administration_provider_health(:owner)",
+            {},
+            lambda value: ProviderHealth.model_validate_json(json.dumps(value)),
         )
 
     def read_attention_summary(self) -> AttentionSummary:

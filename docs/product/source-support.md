@@ -218,6 +218,76 @@ capacity. Ordinary search, cross-source binding, profiles, images, research
 and comparisons each need their own applicable evidence. Preserve independent
 sources and prior failure records.
 
+### Standing discovery authority
+
+The [SC129 candidate](../../backend/alembic/versions/r6pt0160_provider_turn.py)
+adds a closed-by-default path for ordinary IGDB name search. The existing
+single-use order stays closed. Verify the new migration with
+`tools.verification.evaluation_postgresql.verify_provider` on an isolated
+SC128 fixture. On independent connections check prior rows, both catalog
+fingerprints, role admission and the absence of implicit grants.
+
+An operator can [register and revoke](../../backend/src/game_market_intel/storage/postgresql/provider_authority.py)
+a separate decision for a designated member, the same application and
+incident, a specific build, operation, start, final cutoff, review interval
+and cumulative draw limit. Bind independent security, compatibility, impact,
+execution and isolation records. The operator and authenticated service
+have distinct duties. The provider summary requires administrator assurance
+and observe permission. Missing application-wide inventory leaves capacity
+unknown.
+
+Within that authority, the [controller](../../backend/src/game_market_intel/api/bff_provider_window.py)
+checks a fresh observation for every draw. No browser upload can install it.
+Each lease ends at the earliest of ten minutes, the next approved interval
+boundary and the final cutoff. A later draw can start in the next interval
+only after revalidation. The same grant and cumulative tally continue across
+intervals. No automatic extension past the final cutoff is permitted.
+Enrolled attempts consume a draw even when withdrawn before dispatch.
+Each draw requires a full allowance of four requests and 541,696 bytes.
+Issue, validation, query and cleanup each have a single permit at zero
+incremental cost. Preserve separate service totals and prior unknowns.
+
+[Name search](../../backend/src/game_market_intel/api/bff_provider_search.py)
+binds the normalized request and ranking hints, then verifies the digest
+of the ordered candidate IDs against the committed observation after cleanup.
+Preserve ambiguity. A name grant cannot issue an exact-ID request.
+Explicit exact scopes require separately reviewed identities. Overlapping
+draws, stale evidence, a changed risk, an unresolved predecessor or
+unconfirmed revocation stop the affected path. Independent cleanup keeps
+its narrow permission. Keep independent source results available.
+
+The production controller, operator registration, new business approval and
+actual provider observations require separate evidence. A discovery scope
+confers no profile, image, reference, research or experiment permission.
+
+The [management view](../../frontend/src/AdministrationProviderHealth.tsx)
+reads [protected counts](../../backend/src/game_market_intel/storage/postgresql/provider_summary.py)
+only on expansion or explicit refresh. Discovery permits overlap with
+reviewed operations. Do not add the two. A missing response, a revocation
+request, a confirmed revocation and local destruction are different facts.
+The view covers discovery and study permits, not a full supplier inventory.
+An unsupported schema or lost grant cannot supply those counts.
+
+#### SC129 acceptance by entry
+
+For each entry verify separate purpose and account checks, continuous
+automatic draws across periods, cumulative limits, expiration, withdrawal,
+response loss, independent cleanup, concurrent exclusion, recovery and
+isolation. Record synthetic, deployed and real business evidence separately.
+Keep a row open until the applicable production checks have passed.
+
+| Entry | Evidence required beyond common checks | Current boundary |
+| --- | --- | --- |
+| Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Isolated BFF and PostgreSQL passed five draws across ten minutes with revalidation and cumulative limits. No production grant |
+| Identity selection | Confirm selected ID and source correspondence without changing a name grant | Open |
+| Game detail and release | Exact projection, release evidence and conflict checks | Open |
+| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Open |
+| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Open |
+| Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Open |
+
+An operator-installed discovery grant alone cannot restore the other entries.
+Keep the original experiment closed and preserve the outstanding issuance risk.
+
 ## Source-specific acceptance owners
 
 - [Metadata live evidence](../contracts/reports/phase_6g_r4_live_metadata_reports.md) and [provenance/request-observer correction](../contracts/reports/phase_6g_r4_metadata_evidence_correction.md) retain the original partial request/citation coverage. Later code cannot manufacture earlier receipts.

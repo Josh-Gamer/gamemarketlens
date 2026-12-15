@@ -4,7 +4,7 @@ import { requireCurrent, type BffOperation, type BffReply, type RequestPermit } 
 import type { BffEnvelope, Guard } from "./bffWire";
 
 export type AdministrationOperation = Extract<BffOperation,
-  "administrationAccess" | "administrationSummary" | "administrationIncidents" |
+  "administrationAccess" | "administrationSummary" | "administrationProviderHealth" | "administrationIncidents" |
   "administrationTimeline" | "administrationOperation" | "administrationAdmission" |
   "administrationAttention" | "administrationAcknowledge" | "administrationReauthenticate" |
   "administrationNotifications" | "administrationNotificationState" | "administrationNotificationPrepare" |
@@ -20,7 +20,7 @@ export type AdministrationReadOperation = Exclude<AdministrationOperation,
   "administrationNotificationPrepare" | "administrationNotificationApply" | "administrationWebMoneyRecover" | "administrationWebQuoteApply" |
   "administrationRiskReview">;
 const READ_OPERATIONS = new Set<AdministrationOperation>([
-  "administrationAccess", "administrationSummary", "administrationIncidents",
+  "administrationAccess", "administrationSummary", "administrationProviderHealth", "administrationIncidents",
   "administrationNotifications", "administrationNotificationState", "administrationNotificationStatus",
   "administrationTimeline", "administrationOperation", "administrationAdmission", "administrationAttention",
   "administrationAccounts", "administrationAllowanceRead", "administrationAllowancePreview",

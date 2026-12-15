@@ -49,17 +49,31 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             evaluation_catalog as next_catalog,
         )
         from game_market_intel.storage.postgresql import (
+            lookup_catalog,
+            provider_catalog,
+        )
+        from game_market_intel.storage.postgresql import (
             source_checkpoint_catalog as checkpoint,
         )
 
+        if before.pins == (
+            lookup_catalog.REVISION,
+            lookup_catalog.CONTRACT,
+            lookup_catalog.FULL_SHA256,
+            lookup_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                provider_catalog.REVISION,
+                provider_catalog.CONTRACT,
+                provider_catalog.FULL_SHA256,
+                provider_catalog.COMPACT_SHA256,
+            )
         if before.pins == (
             checkpoint.REVISION,
             checkpoint.CONTRACT,
             checkpoint.FULL_SHA256,
             checkpoint.COMPACT_SHA256,
         ):
-            from game_market_intel.storage.postgresql import lookup_catalog
-
             return after.pins == (
                 lookup_catalog.REVISION,
                 lookup_catalog.CONTRACT,

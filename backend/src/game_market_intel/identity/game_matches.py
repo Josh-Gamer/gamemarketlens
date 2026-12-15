@@ -11,7 +11,7 @@ import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import Literal, cast
+from typing import Literal, Protocol, cast
 
 from pydantic import ValidationError
 
@@ -55,7 +55,6 @@ from game_market_intel.identity.models import (
 from game_market_intel.identity.name_normalization import discovery_search_name
 from game_market_intel.identity.reviewed_title_lookup import reviewed_title_request
 from game_market_intel.identity.service import (
-    IdentityResolverService,
     IdentityServiceError,
     IdentityServiceResult,
     project_identity_service_error_message,
@@ -184,12 +183,18 @@ class _MatchSpec:
     hard_conflict_reason_codes: tuple[str, ...] = ()
 
 
+class IdentityResolver(Protocol):
+    async def resolve(
+        self, request: IdentityResolveRequest
+    ) -> IdentityServiceResult: ...
+
+
 class GameIdentityMatchService:
     """Own one aggregate request without owning either provider transport."""
 
     def __init__(
         self,
-        identity_service: IdentityResolverService,
+        identity_service: IdentityResolver,
         wikidata_identity_service: WikidataIdentityService,
         *,
         igdb_only: bool = False,

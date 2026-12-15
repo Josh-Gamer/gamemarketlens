@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 import pytest
@@ -40,6 +40,7 @@ def ready(
     late: bool = False,
     conflict: str = "",
     archived: ArchivedGrant | None = None,
+    search_proof: str | None = None,
     account: UUID = UUID(int=1),
 ) -> tuple[Memory, exact.Release]:
     prior = incident() if archived is None else archived.opening()
@@ -48,14 +49,19 @@ def ready(
         obs = obs.model_copy(update={"journal": prior.key})
         interval = interval.model_copy(update={"journal": prior.key})
         case = case.model_copy(update={"incident": prior.events[-1].receipt})
-    purpose = "exact-windows-base-lookup-v1"
-    identity = digest("independent synthetic identity")
+    purpose: Literal["exact-windows-base-lookup-v1", "ordinary-name-search-v1"] = (
+        "ordinary-name-search-v1"
+        if search_proof is not None
+        else "exact-windows-base-lookup-v1"
+    )
+    game = None if search_proof is not None else 27
+    identity = search_proof or digest("independent synthetic identity")
     original = mandate(1, register())
     credential = (
         case.request.credential if changed_credential else original.binding.credential
     )
     binding = case.request.model_copy(
-        update={"subject": digest([purpose, 27, identity]), "credential": credential}
+        update={"subject": digest([purpose, game, identity]), "credential": credential}
     )
     if conflict == "drain":
         obs = obs.model_copy(update={"reviewer": binding.worker})
@@ -143,8 +149,8 @@ def ready(
         ticket=ticket,
     )
     decision = exact.Decision(
-        purpose="exact-windows-base-lookup-v1",
-        game=27,
+        purpose=purpose,
+        game=game,
         identity_proof=identity,
         account=account,
         assignment=assignment.key,
@@ -280,6 +286,7 @@ def test_control_requires_explicit_current_permission_and_cut() -> None:
 def test_changed_evidence_or_scope_rejected_even_if_control_republished() -> None:
     store, basis = ready()
     d = basis.decision
+    assert d.game is not None
     for update in (
         {"withdrawn": True},
         {"game": d.game + 1},

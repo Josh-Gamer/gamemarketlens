@@ -63,7 +63,8 @@ def test_reviewed_lookup_revision() -> None:
 
 
 @pytest.mark.parametrize(
-    "catalog", [acceptance.candidate, acceptance.recovery, acceptance.lookup]
+    "catalog",
+    [acceptance.candidate, acceptance.recovery, acceptance.lookup, acceptance.provider],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:
     def bounds(sql: str) -> list[int]:

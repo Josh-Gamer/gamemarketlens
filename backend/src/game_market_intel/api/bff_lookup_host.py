@@ -16,20 +16,22 @@ from hashlib import sha256
 from threading import Lock
 from uuid import UUID
 
-from pydantic import Field, SecretStr
+from pydantic import ConfigDict, Field, SecretStr
 from sqlalchemy import Engine
 
 from game_market_intel import igdb_maintenance
 from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.identity.models import IdentityCandidate, NameIdentityRequest
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.services.experiment_availability import Review
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
+from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
 
 from .bff_joint_config import IGDB_KEYS, JointKeySource
-from .bff_lookup_exchange import Exchange
+from .bff_lookup_exchange import Exchange, name_pin, result_pin
 from .bff_lookup_execute import Business
 from .bff_lookup_keeper import check_admission, launch
 from .bff_lookup_register import Register
@@ -37,7 +39,14 @@ from .bff_lookup_store import Store
 from .bff_study_config import RELEASE
 
 
+class Search(NameIdentityRequest):
+    """Copy all hints before binding or ranking any returned candidates."""
+
+    model_config = ConfigDict(frozen=True)
+
+
 class Packet(Frozen):
+    search: Search | None = Field(default=None, repr=False)
     manifest: Manifest
     review: Review
     title: str = Field(min_length=1, max_length=160, pattern=r"^[^\x00-\x1f\x7f]+$")
@@ -61,11 +70,43 @@ class Packet(Frozen):
             ]
         )
 
-    def check(self, trial: UUID, at: datetime) -> None:
+    def scope_pin(self, trial: UUID) -> str:
+        """Stable across turns under one independently registered scope."""
+        o = self.manifest.order
+        r = self.manifest.clearance
+        return digest(
+            [
+                "reviewed-discovery-scope-v1",
+                str(trial),
+                o.deployment,
+                str(o.owner_id),
+                str(o.origin),
+                o.application,
+                r.decision.permission,
+                r.decision.acceptance,
+                r.case.security,
+                r.case.compatibility,
+            ]
+        )
+
+    def check(self, trial: UUID, at: datetime, *, scoped: bool = False) -> None:
         spec = self.manifest
         spec.verify()
-        hold = sha256(b"igdb-hold-v1:" + self.pin(trial).encode("ascii")).hexdigest()
+        pin = self.scope_pin(trial) if scoped else self.pin(trial)
+        hold = sha256(b"igdb-hold-v1:" + pin.encode("ascii")).hexdigest()
         ticket = spec.assignment.ticket
+        decision = spec.clearance.decision
+        if spec.order.subject is None:
+            if (
+                not scoped
+                or self.search is None
+                or self.search.game_name != self.title
+                or decision.purpose != "ordinary-name-search-v1"
+                or name_pin(self.search) != decision.identity_proof
+            ):
+                raise Unconfirmed()
+        elif self.search is not None:
+            raise Unconfirmed()
         if (
             spec.assignment.generation != hold
             or not igdb_maintenance.issuance.matches(hold)
@@ -138,6 +179,7 @@ class Host:
     executor: bytes = field(default_factory=lambda: os.urandom(32))
     custodian: bytes = field(default_factory=lambda: os.urandom(32))
     once: Lock = field(default_factory=Lock, init=False)
+    contract: str = CONTRACT
 
     def commitments(self) -> dict[str, str]:
         return {
@@ -147,7 +189,7 @@ class Host:
 
     def run(
         self, packet: Packet, owner: UUID, session: UUID, active: Callable[[], bool]
-    ) -> None:
+    ) -> tuple[IdentityCandidate, ...]:
         spec = packet.manifest
         o = spec.order
         proof = current_authorization()
@@ -161,13 +203,16 @@ class Host:
             or not active()
         ):
             raise Unconfirmed()
-        packet.check(self.trial, datetime.now(UTC))
-        store = Store(self.engine, proof, spec)
+        scoped = self.contract == PROVIDER
+        packet.check(self.trial, datetime.now(UTC), scoped=scoped)
+        store = Store(self.engine, proof, spec, contract=self.contract)
         if not self.once.acquire(blocking=False):
             raise Unconfirmed()
         # This boot never offers a second attempt, even after lost admission.
         client = self.keys.client_id()
-        exchange = Exchange(Register(store), packet.review, client)
+        search = packet.search
+        exchange = Exchange(Register(store), packet.review, client, search)
+        business = Business(exchange, packet.title, active)
         entered = completed = False
         try:
             with launch(
@@ -175,23 +220,33 @@ class Host:
             ) as keeper:
                 if not active():
                     raise Unconfirmed()
+                if scoped:
+                    store.enroll()
+                    if not active():
+                        raise Unconfirmed()
                 _enter(store, self.trial)
                 entered = True
                 current = store.current()
                 if not current.enabled or not current.cleanup or current.facts:
                     raise Unconfirmed()
-                packet.check(self.trial, current.at)
+                packet.check(self.trial, current.at, scoped=scoped)
                 credentials = self.keys.igdb()
                 if credentials.client_id != client:
                     raise Unconfirmed()
-                Business(exchange, packet.title, active).run(
-                    credentials.client_secret, keeper
-                )
+                business.run(credentials.client_secret, keeper)
         finally:
             if entered:
                 completed = _finish(store)
         if not completed or not active():
             raise Unconfirmed()
+        if search is None:
+            return ()
+        candidates = tuple(business.candidates)
+        expected = result_pin(o.operation, name_pin(search), candidates)
+        observed = [r.proof for r in store.current().facts if r.stage == "observed"]
+        if observed != [expected] or not active():
+            raise Unconfirmed()
+        return candidates
 
 
 def for_boot(

@@ -113,6 +113,7 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
         "gml-security-v128-application-lookup",
+        "gml-security-v129-provider-turns",
     ],
 )
 def test_closed_receipt_follows_three_matching_admissions(
@@ -166,6 +167,7 @@ def test_closed_receipt_follows_three_matching_admissions(
             "gml-security-v126-controlled-pairs",
             "gml-security-v127-source-checkpoints",
             "gml-security-v128-application-lookup",
+            "gml-security-v129-provider-turns",
         }
     )
     if adapters:

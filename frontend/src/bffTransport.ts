@@ -84,6 +84,7 @@ const specs = {
   allowanceNotices: ["POST", "/api/v1/account/allowance-notices/read", CONTROL, 1024, false],
   allowanceNoticeAcknowledge: ["POST", "/api/v1/account/allowance-notices/acknowledge", SMALL, 1024, false],
   administrationAccess: ["GET", "/api/v1/administration/access", SMALL, 0, false],
+  administrationProviderHealth: ["POST", "/api/v1/administration/incidents/provider-health", SMALL, 1024, false],
   administrationSummary: ["POST", "/api/v1/administration/incidents/summary", SMALL, 1024, false],
   administrationIncidents: ["POST", "/api/v1/administration/incidents/read", SMALL, 1024, false],
   administrationNotifications: ["POST", "/api/v1/administration/incidents/notifications", SMALL, 4096, false],

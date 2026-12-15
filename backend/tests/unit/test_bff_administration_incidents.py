@@ -16,6 +16,7 @@ from game_market_intel.administration_attention import (
     IncidentAttention,
 )
 from game_market_intel.administration_incidents import IncidentAcknowledgement
+from game_market_intel.administration_provider_health import ProviderHealth
 from game_market_intel.api.bff_administration_incidents import INCIDENT_PATH
 from game_market_intel.authentication.business_session import current_authorization
 
@@ -55,7 +56,39 @@ ATTENTION_ACK = AttentionAcknowledgementRequest(
     attention_mask=ATTENTION.attention_mask,
     request_id=ACK.request_id,
 )
+HEALTH = ProviderHealth.model_validate(
+    dict(
+        observed_at=ATTENTION.observed_at,
+        provider="igdb",
+        scheduled=0,
+        complete_inventory=False,
+        capacity_available=None,
+        study=dict(
+            permits=1, missing_or_failed_cleanup=1, last_permit=ATTENTION.observed_at
+        ),
+        discovery=dict(
+            permits=4,
+            issue=1,
+            validate=1,
+            business=1,
+            cleanup=1,
+            unobserved=0,
+            last_permit=ATTENTION.observed_at,
+        ),
+        reviewed=dict(
+            orders=1,
+            withdrawn=0,
+            open=0,
+            cleanup_confirmed=1,
+            destroyed=1,
+            unreconciled=0,
+            unknown=0,
+            latest=ATTENTION.observed_at,
+        ),
+    )
+)
 PAYLOADS = {
+    "provider-health": {},
     "summary": {},
     "read": {},
     "timeline": {"incident_id": str(SUMMARY.incident_id)},
@@ -66,6 +99,7 @@ PAYLOADS = {
     "acknowledge-attention": ATTENTION_ACK.model_dump(mode="json"),
 }
 RESULTS = {
+    "provider-health": HEALTH,
     "summary": AttentionSummary(observed_at=ATTENTION.observed_at, has_unread=True),
     "read": PAGE,
     "timeline": TIMELINE,
@@ -88,7 +122,9 @@ def test_passive_authenticated_request_preserves_binding_and_session(
     monkeypatch: pytest.MonkeyPatch, key: rsa.RSAPrivateKey, operation: str
 ) -> None:
     async def run() -> None:
-        memory, provider, factory = enabled(monkeypatch, key)
+        memory, provider, factory = enabled(
+            monkeypatch, key, provider_health=operation == "provider-health"
+        )
         factory.return_value.scalar.return_value = RESULTS[operation].model_dump(
             mode="json"
         )
@@ -129,7 +165,9 @@ def test_refusal_happens_before_any_operator_work(
     case: str,
 ) -> None:
     async def run() -> None:
-        memory, provider, factory = enabled(monkeypatch, key)
+        memory, provider, factory = enabled(
+            monkeypatch, key, provider_health=operation == "provider-health"
+        )
         async with auth.client_for(memory, provider) as client:
             assert (await auth.login(client, provider)).status_code == 303
             if case != "ordinary":

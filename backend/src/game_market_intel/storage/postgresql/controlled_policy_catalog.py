@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v128-application-lookup":
+    if profile == "gml-security-v129-provider-turns":
+        from game_market_intel.storage.postgresql import provider_catalog
+
+        provider_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v128-application-lookup":
         from game_market_intel.storage.postgresql import lookup_catalog
 
         lookup_catalog.admit_catalog(connection)

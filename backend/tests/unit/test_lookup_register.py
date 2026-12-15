@@ -46,6 +46,8 @@ def manifest(
     origin: UUID,
     executor: str,
     keeper: str,
+    *,
+    search_proof: str | None = None,
 ) -> tuple[Manifest, Review]:
     # Supply the actual fixture identifiers before constructing the approvals.
     event, view, proof = source(patch)
@@ -69,7 +71,9 @@ def manifest(
         "mandate",
         lambda v, r: ticket(v, r).model_copy(update={"cleanup_seconds": 4}),
     )
-    worker, release = lookup.ready(archived=legacy, account=account, attributed=True)
+    worker, release = lookup.ready(
+        archived=legacy, account=account, attributed=True, search_proof=search_proof
+    )
     assignment = worker.turn.assignment
     decision = release.decision
     order = Order(

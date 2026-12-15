@@ -8,6 +8,7 @@ import { AccountMenu } from "./AccountMenu";
 import { BffTransport } from "./bffTransport";
 import { AdministrationProvider } from "./AdministrationContext";
 import AdministrationPage from "./AdministrationPage";
+import { isProviderHealth } from "./administrationProviderWire";
 import {
   ADMIN_INCIDENT, ADMIN_NOW, ADMIN_OWNER, adminAdmission, adminAttention, adminIncident,
   adminJson, adminOperation, adminSession, adminTimeline
@@ -52,6 +53,43 @@ async function expand() {
   fireEvent.click(await screen.findByRole("button", { name: "View incident details" }));
   await executionFees().findByText("Unknown — not zero");
 }
+describe("provider activity", () => {
+  const data = {
+    observed_at: ADMIN_NOW, provider: "igdb", scheduled: 0, complete_inventory: false, capacity_available: null,
+    study: { permits: 5, missing_or_failed_cleanup: 1, last_permit: ADMIN_NOW },
+    discovery: { permits: 4, issue: 1, validate: 1, business: 1, cleanup: 1, unobserved: 0, last_permit: ADMIN_NOW },
+    reviewed: { orders: 1, withdrawn: 0, open: 0, cleanup_confirmed: 1, destroyed: 1,
+      unreconciled: 0, unknown: 0, latest: ADMIN_NOW }
+  };
+  it("reads on demand with no supplier traffic and separates permits from confirmation", async () => {
+    const path = "/api/v1/administration/incidents/provider-health";
+    const { fetcher } = setup(url => url === path ? adminJson(data) : undefined);
+    const toggle = await screen.findByText("Twitch and IGDB activity");
+    const reads = () => fetcher.mock.calls.filter(([url]) => url === path);
+    expect(reads()).toHaveLength(0);
+    fireEvent.click(toggle);
+    const panel = within(await screen.findByRole("region", { name: "Recorded provider activity" }));
+    expect(await panel.findByText(/Application capacity is unknown/)).toBeInTheDocument();
+    expect(panel.getByText("Revocation attempts")).toBeInTheDocument();
+    expect(panel.getByText("Confirmed revocations")).toBeInTheDocument();
+    expect(reads()).toHaveLength(1);
+    const count = fetcher.mock.calls.length;
+    fireEvent.click(panel.getByRole("button", { name: "Refresh status" }));
+    await panel.findByText("Confirmed revocations");
+    expect(fetcher.mock.calls.slice(count).map(([url]) => url)).toEqual([path]);
+    expect(reads().every(([, init]) => init.body === "{}")).toBe(true);
+  });
+  it("rejects extra fields, invented capacity and inconsistent or stale counts", () => {
+    expect(isProviderHealth(data)).toBe(true);
+    for (const patch of [
+      { application: "private" }, { capacity_available: 0 }, { complete_inventory: true },
+      { study: { ...data.study, last_permit: null } },
+      { scheduled: -1 }, { reviewed: { ...data.reviewed, latest: "2099-02-01T00:00:00Z" } },
+      { reviewed: { ...data.reviewed, unreconciled: 1 } }, { discovery: { ...data.discovery, issue: 2 } }
+    ]) expect(isProviderHealth({ ...data, ...patch })).toBe(false);
+  });
+});
+
 describe("protected management incident views", () => {
   it.each([["observe"], ["adjust_allowance", "manual_recovery", "observe"]])(
     "requires purpose-bound confirmation before any protected data read for %j", async (...capabilities) => {

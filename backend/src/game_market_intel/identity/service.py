@@ -567,20 +567,25 @@ class IdentityResolverService:
                 ),
                 502,
             )
-        warnings = (
-            (
-                IdentityServiceWarning(
-                    "identity_no_matches",
-                    (
-                        "IGDB returned no matching identities. Refine the name or "
-                        "enter an exact IGDB ID."
-                    ),
+        return identity_result(data)
+
+
+def identity_result(data: IdentityResolveData) -> IdentityServiceResult:
+    """Present the same warnings for direct and reviewed source turns."""
+    warnings = (
+        (
+            IdentityServiceWarning(
+                "identity_no_matches",
+                (
+                    "IGDB returned no matching identities. Refine the name or "
+                    "enter an exact IGDB ID."
                 ),
-            )
-            if not data.candidates
-            else ()
+            ),
         )
-        return IdentityServiceResult(data=data, warnings=warnings)
+        if not data.candidates
+        else ()
+    )
+    return IdentityServiceResult(data=data, warnings=warnings)
 
 
 def _validate_response_bytes(response: IdentityHttpResponse, cap: int) -> None:

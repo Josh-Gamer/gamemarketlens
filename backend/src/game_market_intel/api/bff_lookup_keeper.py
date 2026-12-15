@@ -36,6 +36,7 @@ from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
+from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
 
 from .bff_application_database import admit_application_database
 from .bff_lookup_cleanup import Cleaner
@@ -176,7 +177,10 @@ def _host(peer: socket.socket) -> None:
     if first_frame == b"check-admission":
         engine = _connect(peer)
         try:
-            if admit_application_database(engine, "authenticated") != CONTRACT:
+            if admit_application_database(engine, "authenticated") not in (
+                CONTRACT,
+                PROVIDER,
+            ):
                 raise Unconfirmed()
         finally:
             engine.dispose()
@@ -204,9 +208,10 @@ def _host(peer: socket.socket) -> None:
         raise Unconfirmed()
     engine = _connect(peer)
     try:
-        db = Store(engine, proof, manifest)
-        if admit_application_database(engine, "authenticated") != CONTRACT:
+        contract = admit_application_database(engine, "authenticated")
+        if contract not in (CONTRACT, PROVIDER):
             raise Unconfirmed()
+        db = Store(engine, proof, manifest, contract)
         channel = Exchange(Register(db), review, client)
         _send(peer, b"ready")
         _serve(peer, Cleaner(channel, first, second))
@@ -290,7 +295,7 @@ def _start(
         or len(second) != 32
         or sha256(first).hexdigest() != order.executor
         or sha256(second).hexdigest() != order.custodian
-        or admit_application_database(store.engine, "authenticated") != CONTRACT
+        or admit_application_database(store.engine, "authenticated") != store.contract
     ):
         raise Unconfirmed()
     session = _Session(

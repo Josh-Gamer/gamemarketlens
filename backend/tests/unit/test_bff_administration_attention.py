@@ -33,6 +33,8 @@ OPERATIONS = ("attention", "acknowledge-attention", "summary")
         ("summary", {"owner_user_id": str(UUID(int=100))}),
         ("summary", {"observed_at": "2026-10-11T00:00:00Z"}),
         ("summary", {"cursor": None}),
+        ("provider-health", {"actor": str(UUID(int=1))}),
+        ("provider-health", {"provider": "igdb"}),
         ("attention", {"owner_user_id": str(UUID(int=100))}),
         ("attention", {"incident_id": str(UUID(int=0))}),
         ("acknowledge-attention", {"owner_user_id": str(UUID(int=100))}),

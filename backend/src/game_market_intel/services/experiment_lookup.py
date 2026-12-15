@@ -9,10 +9,10 @@ evidence must withdraw that digest before handoff. Input data is no authority.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import Field, StrictBool
+from pydantic import Field, StrictBool, model_validator
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -38,8 +38,8 @@ _NULL = "0" * 64
 class Decision(Frozen):
     """Separate records for accepting impact and permitting one normal request."""
 
-    purpose: Literal["exact-windows-base-lookup-v1"]
-    game: int = Field(strict=True, gt=0)
+    purpose: Literal["exact-windows-base-lookup-v1", "ordinary-name-search-v1"]
+    game: int | None = Field(strict=True, gt=0)
     identity_proof: Hash
     account: UUID
     assignment: Hash
@@ -59,6 +59,12 @@ class Decision(Frozen):
     additional_unknown: Literal[1]
     max_http: Literal[4]
     maximum_nano: int = Field(strict=True, ge=0, le=0)
+
+    @model_validator(mode="after")
+    def target(self) -> Self:
+        if (self.game is None) != (self.purpose == "ordinary-name-search-v1"):
+            raise ValueError("Search and exact identity are separate purposes.")
+        return self
 
     @property
     def subject(self) -> Hash:

@@ -1,4 +1,4 @@
-"""Runtime side of the SC128 order. No enrollment or operator credentials."""
+"""Runtime side of independently enrolled, version-pinned discovery."""
 
 from __future__ import annotations
 
@@ -17,9 +17,11 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.services.experiment_authentication import is_request
 from game_market_intel.services.experiment_turn import Snapshot, Unconfirmed
 from game_market_intel.services.lookup_snapshot import Inspection, Manifest
+from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
 
 _ARGS = ":request,:assignment,:clearance"
 
@@ -29,11 +31,13 @@ class Store:
     engine: Engine
     proof: BusinessSessionAuthorization
     manifest: Manifest
+    contract: str = CONTRACT
 
     def __post_init__(self) -> None:
         self.manifest.verify()
         if (
-            self.engine.dialect.name != "postgresql"
+            self.contract not in (CONTRACT, PROVIDER)
+            or self.engine.dialect.name != "postgresql"
             or "-pooler" in (self.engine.url.host or "")
             or self.engine.echo
             or not self.engine.hide_parameters
@@ -51,9 +55,21 @@ class Store:
                 s.begin(),
             ):
                 bind_transaction_authorization(s, self.proof.owner)
+                case = self.manifest.clearance.case
+                decision = self.manifest.clearance.decision
+                reviews = (
+                    case.security or "",
+                    case.compatibility or "",
+                    decision.acceptance,
+                    decision.permission,
+                    decision.generation,
+                )
                 s.execute(
-                    text("SELECT set_config('app.source_turn_id',:turn,true)"),
-                    {"turn": str(self.manifest.turn)},
+                    text(
+                        "SELECT set_config('app.source_turn_id',:turn,true),"
+                        "set_config('app.provider_turn_review',:reviews,true)"
+                    ),
+                    {"turn": str(self.manifest.turn), "reviews": ":".join(reviews)},
                 )
                 yield s
             return
@@ -63,6 +79,9 @@ class Store:
 
     def query(self, s: Session, action: str, **args: object) -> object:
         order = self.manifest.order
+        # Only trusted SQL literals are selected here. No version fallback.
+        if self.contract == PROVIDER:
+            action = action.replace("gmi.lookup_", "gmi.provider_turn_")
         return s.scalar(
             text(action),
             dict(
@@ -72,6 +91,33 @@ class Store:
                 **args,
             ),
         )
+
+    def enroll(self) -> None:
+        """Separate committed draw against an operator-installed scope."""
+        if self.contract != PROVIDER:
+            raise Unconfirmed()
+        release = self.manifest.clearance
+        decision = release.decision
+        with self.transaction() as s:
+            accepted = s.scalar(
+                text(
+                    "SELECT gmi.provider_turn_authorize("
+                    ":request,:origin,:owner_id,:application,:assignment,:clearance,"
+                    ":history,:operation,:mandate,:deployment,:executor,:custodian,"
+                    ":subject,:authorized,:deadline,:cleanup_seconds,"
+                    ":security,:compatibility,:risk,:execution,:isolation)"
+                ),
+                dict(
+                    **self.manifest.order.model_dump(),
+                    security=release.case.security,
+                    compatibility=release.case.compatibility,
+                    risk=decision.acceptance,
+                    execution=decision.permission,
+                    isolation=decision.generation,
+                ),
+            )
+            if accepted is not True:
+                raise Unconfirmed()
 
     def inspect(self, s: Session) -> Inspection:
         raw = self.query(s, f"SELECT CAST(gmi.lookup_read({_ARGS}) AS text)")

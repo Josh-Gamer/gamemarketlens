@@ -1,0 +1,272 @@
+"""Draw a new metered lookup from one independently installed discovery scope.
+
+This is a server-side boundary. No upload or client-supplied review may create
+a window. The controller supplies a fresh observation for every request. SQL
+owns the scope, remaining draws, predecessor closure and withdrawal fence.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+from typing import Literal
+from uuid import UUID, uuid4
+
+from pydantic import Field, SecretStr
+from sqlalchemy import Engine
+
+from game_market_intel import igdb_maintenance
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.identity.models import IdentityCandidate, NameIdentityRequest
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_quiescence import alternative
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.provider_catalog import CONTRACT
+
+from .bff_joint_config import JointKeySource
+from .bff_lookup_exchange import name_pin
+from .bff_lookup_host import Host, Packet, Search
+from .bff_lookup_keeper import check_admission
+from .bff_study_config import RELEASE
+
+
+class Identity(Frozen):
+    game: int = Field(strict=True, gt=0)
+    title: str = Field(min_length=1, max_length=160, pattern=r"^[^\x00-\x1f\x7f]+$")
+    proof: Hash
+
+
+class Window(Frozen):
+    """Controller-verified projection of the grant, never a service credential."""
+
+    pin: Hash
+    authorization: Hash
+    starts: datetime
+    ends: datetime
+    purpose: Literal["name", "exact"]
+    identities: tuple[Identity, ...] = Field(max_length=64)
+    turns: int = Field(strict=True, ge=1, le=2_147_483_647)
+    period_seconds: int = Field(strict=True, ge=1, le=2_147_483_647)
+
+    def lease_end(self, at: datetime) -> datetime:
+        """A fresh draw may cross periods, never extending its predecessor."""
+        for stamp in (self.starts, self.ends, at):
+            require_utc(stamp)
+        if not self.starts <= at < self.ends:
+            raise Unconfirmed()
+        period = timedelta(seconds=self.period_seconds)
+        remaining = period - (at - self.starts) % period
+        return at + min(self.ends - at, remaining, timedelta(minutes=10))
+
+    @property
+    def permission(self) -> str:
+        # The decision must explicitly cover the entire approved list. A
+        # historical single-game signature has a different domain.
+        return digest(
+            [
+                "provider-discovery-permission-v1",
+                self.authorization,
+                self.starts.isoformat(),
+                self.ends.isoformat(),
+                self.purpose,
+                self.period_seconds,
+                self.turns,
+                [item.model_dump(mode="json") for item in self.identities],
+            ]
+        )
+
+    def bind(
+        self,
+        host: Host,
+        evidence: Packet,
+        game: int | str | NameIdentityRequest,
+        request: UUID,
+        at: datetime,
+    ) -> Packet:
+        """Bind request identity without rewriting any reviewer or authority pin."""
+        evidence.check(host.trial, at, scoped=True)
+        source = evidence.manifest
+        before = source.clearance
+        policy = before.decision
+        choices = {item.game: item for item in self.identities}
+        if (
+            host.contract != CONTRACT
+            or host.build != source.order.deployment
+            or not request.int
+            or request in (source.order.request, source.order.origin)
+            or self.authorization == "0" * 64
+            or policy.permission != self.permission
+            or len(choices) != len(self.identities)
+            or self.pin != evidence.scope_pin(host.trial)
+            or not self.starts <= policy.approved <= at < policy.until <= self.ends
+            or policy.until > self.lease_end(policy.approved)
+        ):
+            raise Unconfirmed()
+        operation = digest(["provider-draw-v1", self.pin, str(request)])
+        query = None
+        if self.purpose == "name":
+            if choices:
+                raise Unconfirmed()
+            if isinstance(game, NameIdentityRequest):
+                query = Search.model_validate(game.model_dump())
+            elif type(game) is str:
+                query = Search(mode="name", game_name=game)
+            else:
+                raise Unconfirmed()
+            title = query.game_name
+            decision = policy.model_copy(
+                update={
+                    "purpose": "ordinary-name-search-v1",
+                    "game": None,
+                    "identity_proof": name_pin(query),
+                }
+            )
+        else:
+            if (
+                type(game) is not int
+                or game not in choices
+                or self.turns > len(choices)
+                or choices[game].proof == "0" * 64
+            ):
+                raise Unconfirmed()
+            target = choices[game]
+            title = target.title
+            decision = policy.model_copy(
+                update={
+                    "purpose": "exact-windows-base-lookup-v1",
+                    "game": game,
+                    "identity_proof": target.proof,
+                }
+            )
+        prior = source.assignment.ticket
+        binding = prior.binding.model_copy(
+            update={"operation": operation, "subject": decision.subject}
+        )
+        case = before.case.model_copy(update={"request": binding})
+        impact = alternative(
+            before.population,
+            before.baseline,
+            before.observation,
+            before.interval,
+            case,
+            expected=binding.key,
+            current=case.key,
+            deployments=before.population.key,
+            exclusive=decision.generation,
+            head=before.baseline.key,
+            at=at,
+        )
+        ticket = prior.model_copy(
+            update={
+                "binding": binding,
+                "ticket": digest([prior.ticket, operation]),
+                "quota": digest([prior.quota, operation]),
+            }
+        )
+        assignment = source.assignment.model_copy(update={"ticket": ticket})
+        decision = decision.model_copy(
+            update={
+                "assignment": assignment.key,
+                "mandate": ticket.key,
+                "impact": digest(impact.model_dump(mode="json")),
+            }
+        )
+        release = before.model_copy(update={"case": case, "decision": decision})
+        order = source.order.model_copy(
+            update={
+                "subject": decision.game,
+                "request": request,
+                "assignment": assignment.key,
+                "mandate": ticket.key,
+                "operation": operation,
+                "clearance": release.key,
+                **host.commitments(),
+            }
+        )
+        manifest = replace(
+            source, order=order, assignment=assignment, clearance=release, turn=uuid4()
+        )
+        result = Packet(
+            manifest=manifest, title=title, review=evidence.review, search=query
+        )
+        result.check(host.trial, at, scoped=True)
+        return result
+
+
+@dataclass(frozen=True, repr=False)
+class Controller:
+    """No browser input. A separate controller owns fresh observations."""
+
+    window: Window
+    observe: Callable[[], Packet]
+    active: Callable[[], bool]
+
+    def connect(
+        self,
+        profiles: set[str],
+        trial: UUID,
+        keys: JointKeySource,
+        engine: Engine,
+        authenticated: SecretStr,
+    ) -> Discovery | None:
+        build = keys.source.get(RELEASE, "")
+        expected = sha256(
+            b"igdb-hold-v1:" + self.window.pin.encode("ascii")
+        ).hexdigest()
+        if (
+            profiles != {CONTRACT}
+            or self.window.purpose != "name"
+            or not igdb_maintenance.issuance.matches(expected)
+            or type(build) is not str
+            or re.fullmatch("[0-9a-f]{40}", build) is None
+            or not keys.configured("igdb")
+            or engine.echo
+            or not engine.hide_parameters
+        ):
+            return None
+        try:
+            if not self.active():
+                return None
+            check_admission(authenticated)
+        except Exception:
+            return None
+        host = Host(trial, build, keys, engine, authenticated, contract=CONTRACT)
+        return Discovery(self.window, host, self.observe, self.active)
+
+
+@dataclass(frozen=True, repr=False)
+class Discovery:
+    window: Window
+    controller: Host
+    observe: Callable[[], Packet]
+    active: Callable[[], bool]
+
+    def run(
+        self,
+        game: int | str | NameIdentityRequest,
+        request: UUID,
+        owner: UUID,
+        session: UUID,
+    ) -> tuple[IdentityCandidate, ...]:
+        if not self.active() or self.controller.contract != CONTRACT:
+            raise Unconfirmed()
+        # A fresh one-turn executor and custody key for every draw. Cross-
+        # process serialization and replay protection live in PostgreSQL.
+        template = self.controller
+        worker = Host(
+            template.trial,
+            template.build,
+            template.keys,
+            template.engine,
+            template.authenticated,
+            contract=CONTRACT,
+        )
+        packet = self.window.bind(
+            worker, self.observe(), game, request, datetime.now(UTC)
+        )
+        return worker.run(packet, owner, session, self.active)

@@ -223,6 +223,7 @@ def password_catalog_snapshot(
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
         "gml-security-v128-application-lookup",
+        "gml-security-v129-provider-turns",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -577,6 +578,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v129-provider-turns":
+        from game_market_intel.storage.postgresql import provider_catalog
+
+        provider_catalog.admit_catalog(connection)
+        return
     if revision == "gml-security-v128-application-lookup":
         from game_market_intel.storage.postgresql import lookup_catalog
 

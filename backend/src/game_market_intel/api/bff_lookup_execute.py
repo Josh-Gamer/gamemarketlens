@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
+from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.services.experiment_cleanup_agent import Status
 from game_market_intel.services.experiment_turn import Unconfirmed
 
-from .bff_lookup_exchange import Exchange, Grant, grant, matched, validated
+from .bff_lookup_exchange import Exchange, Grant, discovery, grant, matched, validated
 
 
 class Keeper(Protocol):
@@ -30,6 +31,7 @@ class Business:
     channel: Exchange
     title: str
     active: Callable[[], bool]
+    candidates: list[IdentityCandidate] = field(default_factory=list, init=False)
 
     def _issue(self, secret: str, keeper: Keeper) -> bytes:
         replies: list[IdentityHttpResponse] = []
@@ -71,6 +73,13 @@ class Business:
         )
         result = replies.pop()
         order = channel.register.store.manifest.order
+        if order.subject is None:
+            if channel.search is None:
+                raise Unconfirmed()
+            rows = discovery(result, channel.search, head.at)
+            channel.record("observed", len(result.body), candidates=rows)
+            self.candidates.extend(rows)
+            return
         if not matched(result, order.subject, self.title, head.at):
             channel.record("cleanup", len(result.body))
             raise Unconfirmed()

@@ -310,4 +310,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
         "gml-security-v128-application-lookup",
+        "gml-security-v129-provider-turns",
     }

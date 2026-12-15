@@ -224,6 +224,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v126-controlled-pairs",
             "gml-security-v127-source-checkpoints",
             "gml-security-v128-application-lookup",
+            "gml-security-v129-provider-turns",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

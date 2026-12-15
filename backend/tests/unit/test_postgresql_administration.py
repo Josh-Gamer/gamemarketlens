@@ -43,6 +43,7 @@ def fixture(
     notifications: bool = False,
     web_accounting: bool = False,
     risk_inventory: bool = False,
+    provider_health: bool = False,
 ) -> tuple[PostgresqlAdministration, Mock, MagicMock]:
     session = MagicMock(spec=Session)
     session.__enter__.return_value = session
@@ -53,6 +54,7 @@ def fixture(
         notifications=notifications,
         web_accounting=web_accounting,
         risk_inventory=risk_inventory,
+        provider_health=provider_health,
     )
     return store, factory, session
 

@@ -14,8 +14,12 @@ from datetime import datetime, timedelta
 
 from game_market_intel import igdb_maintenance
 from game_market_intel.identity import service
-from game_market_intel.identity.igdb import project_igdb_candidates
-from game_market_intel.identity.models import IgdbIdIdentityRequest
+from game_market_intel.identity.igdb import build_igdb_query, project_igdb_candidates
+from game_market_intel.identity.models import (
+    IdentityCandidate,
+    IgdbIdIdentityRequest,
+    NameIdentityRequest,
+)
 from game_market_intel.identity.transport import (
     GAMES_RESPONSE_BYTES,
     TOKEN_RESPONSE_BYTES,
@@ -90,11 +94,40 @@ def matched(
     )
 
 
+def name_pin(search: NameIdentityRequest) -> str:
+    return digest(["ordinary-name-search-v1", search.model_dump(mode="json")])
+
+
+def discovery(
+    reply: IdentityHttpResponse, search: NameIdentityRequest, instant: datetime
+) -> tuple[IdentityCandidate, ...]:
+    service._validate_response_bytes(reply, GAMES_RESPONSE_BYTES)
+    if reply.status_code != 200:
+        raise Unconfirmed()
+    return project_igdb_candidates(
+        service._json_payload(reply), search, evaluation_instant=instant.timestamp()
+    )
+
+
+def result_pin(
+    operation: str, query: str, candidates: tuple[IdentityCandidate, ...]
+) -> str:
+    return digest(
+        [
+            "igdb-name-result-v1",
+            operation,
+            query,
+            [[row.source_game_id, row.candidate_id] for row in candidates],
+        ]
+    )
+
+
 @dataclass(frozen=True, repr=False)
 class Exchange:
     register: Register
     review: Review
     client: str
+    search: NameIdentityRequest | None = None
 
     def _turn(self, received: int | None = None) -> Turn:
         manifest = self.register.store.manifest
@@ -113,7 +146,12 @@ class Exchange:
         return digest(["lookup-stage-v1", order.clearance, phase, received])
 
     def record(
-        self, phase: Phase, received: int | None = None, lifetime: int | None = None
+        self,
+        phase: Phase,
+        received: int | None = None,
+        lifetime: int | None = None,
+        *,
+        candidates: tuple[IdentityCandidate, ...] | None = None,
     ) -> Snapshot:
         snapshot = self.read()
         end = None
@@ -127,9 +165,15 @@ class Exchange:
                 self.register.store.manifest.order.deadline,
                 *(row.valid_until for row in prior if row.valid_until is not None),
             )
-        return self._turn(received).record(
-            snapshot.key, phase, self.proof(phase, received), until=end
-        )
+        proof = self.proof(phase, received)
+        if phase == "observed" and self.search is not None:
+            if candidates is None:
+                raise Unconfirmed()
+            order = self.register.store.manifest.order
+            proof = result_pin(order.operation, name_pin(self.search), candidates)
+        elif candidates is not None:
+            raise Unconfirmed()
+        return self._turn(received).record(snapshot.key, phase, proof, until=end)
 
     def send(
         self,
@@ -144,7 +188,26 @@ class Exchange:
         assignment = manifest.assignment
         stage = _STAGES[phase]
         turn = self._turn()
-        lookup = IgdbIdIdentityRequest(mode="igdb_id", igdb_id=manifest.order.subject)
+        subject = manifest.order.subject
+        query = ""
+        if phase != "revoking":
+            if self.search is not None:
+                if (
+                    subject is not None
+                    or name_pin(self.search)
+                    != manifest.clearance.decision.identity_proof
+                ):
+                    raise Unconfirmed()
+                query = build_igdb_query(self.search)
+            elif subject is not None:
+                lookup = IgdbIdIdentityRequest(mode="igdb_id", igdb_id=subject)
+                query = (
+                    f"where id = {lookup.igdb_id};\n"
+                    "fields id,name,game_type.type,platforms.name,version_title,"
+                    "version_parent.name,parent_game.name;\nlimit 1;"
+                )
+            else:
+                raise Unconfirmed()
 
         def ready() -> None:
             if assignment.ticket.binding.feature != "lookup" or (
@@ -180,9 +243,7 @@ class Exchange:
                 reply = await wire.query_games(
                     self.client,
                     value,
-                    f"where id = {lookup.igdb_id};\n"
-                    "fields id,name,game_type.type,platforms.name,version_title,"
-                    "version_parent.name,parent_game.name;\nlimit 1;",
+                    query,
                     timeout_seconds=service.GAMES_TIMEOUT_SECONDS,
                 )
             else:

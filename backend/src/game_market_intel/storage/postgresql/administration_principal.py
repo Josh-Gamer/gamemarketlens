@@ -179,9 +179,12 @@ def admit_administration_principal(
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
         "gml-security-v128-application-lookup",
+        "gml-security-v129-provider-turns",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
+    if profile == "gml-security-v129-provider-turns":
+        signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
         "gml-security-v29-administration-notifications",
         "gml-security-v30-bound-completion",
@@ -282,6 +285,7 @@ def admit_administration_principal(
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
         "gml-security-v128-application-lookup",
+        "gml-security-v129-provider-turns",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -355,6 +359,7 @@ def admit_administration_principal(
         "gml-security-v126-controlled-pairs",
         "gml-security-v127-source-checkpoints",
         "gml-security-v128-application-lookup",
+        "gml-security-v129-provider-turns",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

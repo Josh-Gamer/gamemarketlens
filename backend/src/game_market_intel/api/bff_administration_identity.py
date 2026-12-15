@@ -48,6 +48,7 @@ from game_market_intel.administration_operation_state import (
     IncidentOperationState,
     IncidentStateQuery,
 )
+from game_market_intel.administration_provider_health import ProviderHealth
 from game_market_intel.administration_recovery import (
     ManualRecoveryPreview,
     ManualRecoveryRequest,
@@ -361,6 +362,13 @@ class BffAdministrationIdentity:
         with authorization_scope():
             self._bind_mutation(metadata)
             return self._store.acknowledge_incident(request)
+
+    def read_provider_health(
+        self, metadata: SessionMutationRequestMetadata
+    ) -> ProviderHealth:
+        with authorization_scope():
+            self._bind_mutation(metadata)
+            return self._store.read_provider_health()
 
     def read_attention_summary(
         self, metadata: SessionMutationRequestMetadata

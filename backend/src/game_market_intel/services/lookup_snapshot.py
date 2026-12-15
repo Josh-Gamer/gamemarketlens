@@ -58,7 +58,7 @@ class Order(Frozen):
     executor: Hash
     custodian: Hash
     deployment: str = Field(pattern="^[0-9a-f]{40}$")
-    subject: StrictInt
+    subject: StrictInt | None
     authorized: datetime
     deadline: datetime
     cleanup_seconds: StrictInt

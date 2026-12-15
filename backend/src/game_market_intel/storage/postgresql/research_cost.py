@@ -166,6 +166,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v126-controlled-pairs",
             "gml-security-v127-source-checkpoints",
             "gml-security-v128-application-lookup",
+            "gml-security-v129-provider-turns",
         )
 
     def retain_root_input(
