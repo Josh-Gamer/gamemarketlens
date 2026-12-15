@@ -14,6 +14,26 @@ from game_market_intel.services.experiment_cleanup_agent import Status
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 
+def test_child_inherits_only_the_explicit_socket_descriptor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    launch = Mock()
+    wait = launch.return_value.wait
+    wait.return_value = 0
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr("subprocess.Popen", launch)
+    with keeper._child() as (peer, process):
+        assert process is launch.return_value
+        launch.assert_called_once()
+        options = launch.call_args.kwargs
+        descriptor = options["stdin"]
+        assert type(descriptor) is int and descriptor >= 0
+        assert options["close_fds"] is True and options["env"] == {}
+        assert peer.fileno() >= 0 and descriptor != peer.fileno()
+    wait.assert_called_once_with(timeout=45)
+    assert peer.fileno() == -1
+
+
 def test_peer_requires_seal_then_positive_disposal_once() -> None:
     first, second = socket.socketpair()
     with first, second:

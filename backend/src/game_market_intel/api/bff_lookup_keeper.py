@@ -317,7 +317,7 @@ def _child() -> Iterator[tuple[socket.socket, subprocess.Popen[bytes]]]:
     with local, remote:
         process = subprocess.Popen(
             [sys.executable, "-I", "-B", "-m", __name__],
-            stdin=remote,
+            stdin=remote.fileno(),
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
