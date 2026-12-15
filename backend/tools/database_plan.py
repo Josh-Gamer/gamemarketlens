@@ -21,6 +21,7 @@ from tools.database_archive import BATCH, Inventory, checked
 from tools.database_diagnostics import Denied, Outcome, Role
 
 if TYPE_CHECKING:
+    from tools.database_reconciliation import Reconciliation
     from tools.database_session import Target
 
 
@@ -193,6 +194,7 @@ class Authority:
         self._revoked = False
         self._journal = journal
         self._registered = False
+        self._reconciliation: Reconciliation | None = None
         self._claimed = False
         self._progress: list[str] = []
         self._failed = False
@@ -271,7 +273,9 @@ class Authority:
         """Preserve open evidence while refusing every new operation."""
         self._revoked = True
 
-    def _register_controlled(self, target: Target, pin: str) -> None:
+    def _register_controlled(
+        self, target: Target, pin: str, reconciliation: Reconciliation | None = None
+    ) -> None:
         """Called only by the fixed coordinator after checking code and plan pins."""
         self.scope.check(target, Role.OWNER, Purpose.MIGRATE, self.scope.valid_until)
         if (
@@ -286,6 +290,7 @@ class Authority:
             or self._key != pin
         ):
             raise Denied
+        self._reconciliation = reconciliation
         self._registered = True
 
     def _controlled_step(self, action: str) -> None:
@@ -349,9 +354,15 @@ class Authority:
             ]
         )
         path = self._journal.with_name(f"{key}.upgrade")
+        if self._reconciliation is not None:
+            self._reconciliation.verify(path, self.scope)
+            # Fixed second slot for the same target and revision. No path
+            # component is controlled by the new permit or its evidence.
+            path = self._journal.with_name(f"{key}.reconciled-upgrade")
         try:
             with path.open("xb", buffering=0) as stream:
-                stream.write(self._key.encode("ascii"))
+                if stream.write(self._key.encode("ascii")) != len(self._key):
+                    raise Denied
                 os.fsync(stream.fileno())
         except FileExistsError:
             raise Denied from None

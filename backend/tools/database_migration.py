@@ -19,6 +19,7 @@ from uuid import UUID
 
 from tools.database_diagnostics import Denied, Outcome, Role, Stage, diagnose
 from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, digest
+from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
 
 
@@ -235,6 +236,7 @@ class Coordinator:
         adapter: Adapter,
         *,
         scope_pin: str | None = None,
+        reconciliation: Reconciliation | None = None,
     ) -> None:
         plan.validate(authority)
         if authority.scope.controlled_upgrade:
@@ -259,8 +261,13 @@ class Coordinator:
                 != 9
             ):
                 raise Denied
-            authority._register_controlled(target, scope_pin)
-        elif scope_pin is not None:
+            if reconciliation is not None and (
+                type(reconciliation) is not Reconciliation
+                or plan.recovery != digest(asdict(reconciliation))
+            ):
+                raise Denied
+            authority._register_controlled(target, scope_pin, reconciliation)
+        elif scope_pin is not None or reconciliation is not None:
             raise Denied
         self._target = target
         self._auth = authority

@@ -11,13 +11,13 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
 
-- **IGDB (§6.1.12).** [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) is live.
-  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) closed after one lookup. Never reuse that order.
-  Keep the failed boot and lost preflight connection. Item 17 remains unknown at full occupancy.
-  [SC129](docs/product/source-support.md#standing-discovery-authority) awaits adoption. Verify
-  [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), original accounting,
+- **IGDB (§6.1.12).** [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) restored and verified.
+  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain boot and connection failures.
+  [SC129](docs/product/source-support.md#standing-discovery-authority) stopped before commit.
+  Keep the [recovery evidence](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
+  Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
-  Independent review and authorization precede new business. No repeat log sweeps.
+  Require independent review and authorization before new business. No repeat log sweeps.
 - **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
   [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
   Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.

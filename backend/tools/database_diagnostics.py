@@ -12,6 +12,9 @@ from enum import StrEnum
 from time import monotonic
 
 import psycopg
+from sqlalchemy import event
+from sqlalchemy.engine import Connection
+from sqlalchemy.exc import DBAPIError
 
 
 class Role(StrEnum):
@@ -28,7 +31,12 @@ class Stage(StrEnum):
     READ = "read"
     ROLLBACK = "rollback"
     WRITE = "write"
+    BEFORE = "before_catalog"
+    UPGRADE = "upgrade"
+    AFTER = "after_catalog"
     COMMIT = "commit"
+    RECONCILE = "reconcile"
+    RESTORE = "restore"
 
 
 class Outcome(StrEnum):
@@ -46,6 +54,8 @@ class Outcome(StrEnum):
     AUTH = "authentication"
     PERMISSION = "permission"
     SQL = "sql"
+    STATEMENT = "statement_timeout"
+    LOCK = "lock_timeout"
     UNKNOWN = "unknown"
 
 
@@ -54,13 +64,20 @@ class Denied(Exception):
 
 
 def diagnose(error: BaseException, stage: Stage) -> tuple[Outcome, str]:
+    # Never format the SQLAlchemy wrapper. It can contain SQL and parameters.
+    if isinstance(error, DBAPIError) and isinstance(error.orig, psycopg.Error):
+        error = error.orig
     state = getattr(error, "sqlstate", None)
     code = (
         state if isinstance(state, str) and re.fullmatch("[A-Z0-9]{5}", state) else "-"
     )
     opening = stage in (Stage.CONNECT, Stage.DNS)
     # Some libpq setup failures have no SQLSTATE. Inspect in memory only.
-    detail = str(error).casefold() if isinstance(error, psycopg.Error) else ""
+    detail = (
+        str(error).casefold()
+        if isinstance(error, psycopg.Error) and (opening or code == "-")
+        else ""
+    )
     if isinstance(error, asyncio.CancelledError):
         result = Outcome.CANCELLED
     elif isinstance(error, Denied):
@@ -129,6 +146,18 @@ def diagnose(error: BaseException, stage: Stage) -> tuple[Outcome, str]:
         )
     ):
         result = Outcome.NETWORK
+    elif isinstance(error, psycopg.Error) and (
+        (
+            code == "57014"
+            and error.diag.message_primary
+            == "canceling statement due to statement timeout"
+        )
+        or (
+            code == "55P03"
+            and error.diag.message_primary == "canceling statement due to lock timeout"
+        )
+    ):
+        result = Outcome.STATEMENT if code == "57014" else Outcome.LOCK
     elif not opening and code != "-":
         result = Outcome.SQL
     else:
@@ -143,6 +172,62 @@ class Trace:
     stage: Stage = Stage.PREFLIGHT
     _began: float = field(default_factory=monotonic)
     _times: list[str] = field(default_factory=list)
+    _transaction: tuple[float, float] | None = None
+    _sql_start: float | None = None
+    _samples: dict[Stage, list[int]] = field(default_factory=dict)
+    _probes: int = 0
+    _attached: bool = False
+
+    def watch(self, connection: Connection) -> None:
+        """Count DBAPI cursor calls on this fresh connection, not TCP packets."""
+        if self._attached or connection.in_transaction():
+            raise Denied
+        self._attached = True
+        event.listen(connection, "before_cursor_execute", self._start_call)
+        event.listen(connection, "after_cursor_execute", self._end_call)
+
+    def _start_call(self, *_: object) -> None:
+        self._probes += 1
+        self._sql_start = monotonic()
+
+    def _end_call(self, *_: object) -> None:
+        if self._sql_start is not None:
+            ms = int((monotonic() - self._sql_start) * 1000)
+            self._samples.setdefault(self.stage, []).append(ms)
+            self._sql_start = None
+
+    def _statistics(self) -> list[str]:
+        if not self._attached:
+            return []
+        completed = sum(map(len, self._samples.values()))
+        stats = [f"cursor_calls={self._probes} completed={completed}"]
+        for stage, samples in self._samples.items():
+            values = sorted(samples)
+            count = len(values)
+            p50 = values[(count - 1) // 2]
+            p95 = values[(95 * count - 1) // 100]
+            stats.append(f"{stage}_n_p50_p95_max_ms={count}/{p50}/{p95}/{values[-1]}")
+        return stats
+
+    def begin_transaction(self, seconds: float) -> None:
+        """Call immediately before the driver starts the transaction."""
+        if self._transaction is not None or not 0 < seconds < float("inf"):
+            raise Denied
+        self._transaction = (monotonic(), seconds)
+
+    def require(self, outer: float, reserve: float) -> None:
+        """Use the tighter deadline, without resetting either clock."""
+        if self._transaction is None or not 0 < reserve < outer < float("inf"):
+            raise Denied
+        start, limit = self._transaction
+        elapsed = monotonic() - start
+        left = limit - elapsed
+        self._times.append(
+            f"{self.stage}_tx={int(elapsed * 1000)}ms "
+            f"tx_left={int(left * 1000)}ms outer_left={int(outer * 1000)}ms"
+        )
+        if left <= reserve:
+            raise TimeoutError
 
     def enter(self, stage: Stage) -> None:
         now = monotonic()
@@ -150,11 +235,22 @@ class Trace:
         self.stage, self._began = stage, now
 
     def finish(self, result: Outcome, code: str) -> str:
+        if not re.fullmatch("[A-Z0-9]{5}", code):
+            code = "-"
+        cause = {
+            "25P04": "transaction_timeout",
+            "25P03": "idle_transaction_timeout",
+            "55P03": "lock_timeout" if result is Outcome.LOCK else "lock_not_available",
+            "57014": "statement_timeout"
+            if result is Outcome.STATEMENT
+            else "query_cancelled",
+        }.get(code, result.value)
         self.enter(self.stage)
         sql = self.stage not in (Stage.PREFLIGHT, Stage.DNS, Stage.CONNECT)
         return (
             f"{self.role} wait={self.wait}s {result} SQLSTATE={code} "
-            f"sql_started={sql} " + " ".join(self._times)
+            f"sql_started={sql} stage={self.stage} cause={cause} "
+            + " ".join([*self._times, *self._statistics()])
         )
 
 

@@ -13,6 +13,7 @@ from types import SimpleNamespace
 
 import psycopg
 import pytest
+from sqlalchemy.exc import DBAPIError
 
 from tools import database_session as ops
 from tools.database_diagnostics import (
@@ -629,6 +630,63 @@ def test_diagnostics(
     error: Exception, stage: Stage, expected: Outcome, code: str
 ) -> None:
     assert diagnose(error, stage) == (expected, code)
+
+
+@pytest.mark.parametrize(
+    ("driver", "code"),
+    [
+        (psycopg.errors.TransactionTimeout, "25P04"),
+        (psycopg.errors.QueryCanceled, "57014"),
+        (psycopg.errors.LockNotAvailable, "55P03"),
+    ],
+)
+def test_driver_state_survives_wrapping_without_replay(
+    driver: type[psycopg.Error], code: str
+) -> None:
+    fence = WriteFence(M)
+    trace = Trace(M, 15)
+
+    async def send() -> None:
+        raise DBAPIError(MARKER, (MARKER,), driver(MARKER))
+
+    async def commit() -> None:
+        pytest.fail("must not commit after a write failure")
+
+    result = asyncio.run(fence.once(M, trace, send, commit))
+    assert f"sql SQLSTATE={code}" in result and MARKER not in result
+    assert fence.state is WriteState.IN_DOUBT
+    with pytest.raises(Denied):
+        asyncio.run(fence.once(M, trace, send, commit))
+
+
+def test_time_and_readback_boundaries(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tools import database_diagnostics as measurements
+    from tools.database_reconciliation import Persistence, compare
+
+    now = [1.0]
+    monkeypatch.setattr(measurements, "monotonic", lambda: now[0])
+    trace = Trace(M, 15)
+    trace.enter(Stage.IDENTITY)
+    trace.begin_transaction(70)
+    for stage in (Stage.BEFORE, Stage.UPGRADE, Stage.AFTER):
+        now[0] += 20
+        trace.enter(stage)
+        trace.require(outer=100, reserve=9)
+    with pytest.raises(Denied):
+        trace.begin_transaction(70)
+    with pytest.raises(Denied):
+        trace.require(outer=4, reserve=5)
+    with pytest.raises(TimeoutError):
+        trace.require(outer=30, reserve=10)
+    report = trace.finish(Outcome.WINDOW, MARKER)
+    assert "stage=after_catalog" in report and "tx_left=10000ms" in report
+    assert "outer_left=30000ms" in report and MARKER not in report
+    a, b = digest("before"), digest("after")
+    assert compare(a, a, b) == Persistence.UNCHANGED
+    assert compare(b, a, b) == Persistence.APPLIED
+    assert compare(a, a, a) == Persistence.UNKNOWN
+    assert compare(digest("other"), a, b) == Persistence.UNKNOWN
+    assert compare("", a, b) == Persistence.UNKNOWN
 
 
 def test_no_retry_manual_diagnosis(

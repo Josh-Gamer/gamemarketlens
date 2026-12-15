@@ -1,8 +1,10 @@
 """SC129. Exact inventory for reviewed provider turns and observation."""
 
+import json
 import re
 from typing import Any
 
+from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from game_market_intel.storage.postgresql import lookup_catalog as prior
@@ -67,7 +69,84 @@ def admit_catalog(connection: Connection) -> None:
         raise ValueError("Provider catalog differs.")
 
 
+# Match catalog_fingerprint byte for byte without shipping multi-megabyte
+# function definitions over the migration link. No new database objects.
+_CANONICAL = r"""
+, items AS (
+ SELECT section.key AS name, section.value AS val, jsonb_typeof(section.value) AS kind
+ FROM raw, LATERAL jsonb_each(raw.value) section
+), assembled AS (
+ SELECT name,
+ CASE WHEN kind='array' THEN
+   (SELECT '['||coalesce(string_agg('{'||entry.fields||'}',',' ORDER BY r.pos),'')||']'
+    FROM jsonb_array_elements(val) WITH ORDINALITY AS r(obj,pos)
+    CROSS JOIN LATERAL (
+      SELECT string_agg(to_jsonb(f.key)::text||':'||
+         CASE WHEN jsonb_typeof(f.value)='array' THEN
+          (SELECT '['||coalesce(string_agg(a.element::text,',' ORDER BY a.idx),'')||']'
+           FROM jsonb_array_elements(f.value) WITH ORDINALITY AS a(element,idx))
+          ELSE f.value::text END,',' ORDER BY f.key COLLATE "C") AS fields
+      FROM jsonb_each(r.obj) f
+    ) entry)
+ ELSE val::text END AS fragment
+ FROM items
+), serial AS (
+ SELECT '{"catalog":{'||string_agg(
+         to_jsonb(name)::text||':'||fragment,',' ORDER BY name COLLATE "C")
+     ||'},'||CAST(:rest AS text) AS j FROM assembled
+), canonical AS (
+ SELECT CASE WHEN j COLLATE "C" ~ '[^ -~]' THEN (
+    SELECT string_agg(CASE
+      WHEN ascii(m[1]) BETWEEN 32 AND 126 THEN m[1]
+      WHEN ascii(m[1])<=65535 THEN chr(92)||'u'||lpad(to_hex(ascii(m[1])),4,'0')
+      ELSE chr(92)||'u'||to_hex(55296+((ascii(m[1])-65536)>>10))
+          ||chr(92)||'u'||to_hex(56320+((ascii(m[1])-65536)&1023)) END,'' ORDER BY n)
+    FROM regexp_matches(j COLLATE "C",'[ -~]+|[^ -~]','g') WITH ORDINALITY a(m,n))
+    ELSE j END AS s
+ FROM serial
+)
+SELECT encode(sha256(convert_to(s,'UTF8')),'hex'),octet_length(s),
+       (SELECT jsonb_object_agg(name,jsonb_array_length(val))
+        FROM items WHERE kind='array')
+FROM canonical
+"""
+
+
+def _full_fingerprint(connection: Connection, counts: dict[str, int]) -> str:
+    functions = connection.scalars(text(FUNCTION_NAMES_SQL)).all()
+    relations = [list(row) for row in connection.execute(text(RELATIONS_SQL))]
+    triggers = [list(row) for row in connection.execute(text(TRIGGERS_SQL))]
+    extra = connection.scalar(text(EXTRA_TYPES_SQL))
+    if (
+        not 0 < len(functions) < FUNCTION_LIMIT
+        or not 0 < len(relations) < RELATION_LIMIT
+        or not 0 < len(triggers) < TRIGGER_LIMIT
+        or type(extra) is not bool
+    ):
+        raise ValueError("Invalid provider inventory bounds.")
+    envelope = dict(
+        relations=relations,
+        schema=[list(row) for row in connection.execute(text(SCHEMA_SQL))],
+        extra_types=extra,
+        triggers=triggers,
+    )
+    sql = "WITH raw(value) AS MATERIALIZED (" + CATALOG_SQL + ")" + _CANONICAL
+    fingerprint, size, observed = connection.execute(
+        text(sql),
+        {
+            "functions": list(functions),
+            "tables": [name for name, kind in relations if kind != "i"],
+            "rest": json.dumps(envelope, sort_keys=True, separators=(",", ":"))[1:],
+        },
+    ).one()
+    if observed != counts or type(fingerprint) is not str or size != 4_574_182:
+        raise ValueError("Provider catalog dimensions differ.")
+    return fingerprint
+
+
 def verify_upgrade(connection: Connection) -> None:
-    admit_catalog(connection)
-    if catalog_fingerprint(snapshot(connection)) != FULL_SHA256:
+    compact = snapshot(connection, compact=True)
+    if catalog_fingerprint(compact) != COMPACT_SHA256:
+        raise ValueError("Provider catalog differs.")
+    if _full_fingerprint(connection, compact["catalog"]["counts"]) != FULL_SHA256:
         raise ValueError("Provider definitions differ.")

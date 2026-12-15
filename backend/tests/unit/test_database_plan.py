@@ -46,6 +46,7 @@ from tools.database_plan import (
     digest,
     launch,
 )
+from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
 
 TARGET = Target(
@@ -483,6 +484,117 @@ def test_exact_order_before_single_claim(
             Coordinator(TARGET, other, plan, later, scope_pin=other.scope.key).run()
         )
     assert not later.writes
+
+
+def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> None:
+    # Seed an interrupted attempt and retain its permanent original claim.
+    failed = Transition("upgrade")
+    plan = replace(PLAN, before=LOOKUP, after=PROVIDER, plan=adapter_pin(failed))
+    journal = tmp_path / "initial.jsonl"
+    first = failed.bind(journal, plan)
+    with pytest.raises(Denied):
+        asyncio.run(
+            Coordinator(TARGET, first, plan, failed, scope_pin=first.scope.key).run()
+        )
+    original = next(tmp_path.glob("*.upgrade"))
+    rows = [json.loads(line) for line in journal.read_bytes().splitlines()]
+    prior = first.scope.key
+    restore = digest("independent recovery")
+    when = datetime.now(UTC) - timedelta(hours=2)
+    for i, row in enumerate(rows):
+        # The local issue event can precede the database clock reading.
+        elapsed = i - len(rows) + 2
+        row["utc"] = (when + timedelta(seconds=elapsed)).isoformat()
+    rows[-1]["result"] = "denied"
+
+    def seal(name: str, raw: bytes) -> str:
+        (tmp_path / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    def receipt(key: str, name: str, **changes: object) -> str:
+        active = name == "final"
+        record = dict.fromkeys(
+            "acl roles lookup studies stopped data history grants proof checks".split(),
+            digest("synthetic"),
+        )
+        return seal(
+            f"{key}-{name}.json",
+            json.dumps(
+                {
+                    **record,
+                    "end": (
+                        when
+                        + timedelta(
+                            minutes={"quiescent": 0, "reconcile": 1, "final": 2}[name]
+                        )
+                    ).isoformat(),
+                    "catalog": asdict(LOOKUP),
+                    "peers": [{"peers": 0, "changes": 0}] * 2,
+                    "control": {
+                        "queue": {
+                            "claiming": active,
+                            "accepting": active,
+                            "revision": 2 if active else 1,
+                        },
+                        "cost": {"enabled": active},
+                    },
+                    **changes,
+                }
+            ).encode(),
+        )
+
+    proof = Reconciliation(
+        prior,
+        seal(
+            f"{prior}.audit.jsonl",
+            b"".join(json.dumps(row).encode() + b"\n" for row in rows),
+        ),
+        receipt(prior, "quiescent"),
+        receipt(prior, "reconcile"),
+        restore,
+        receipt(restore, "final"),
+        digest("new decision"),
+        plan.recovery,
+    )
+
+    def attempt(pin: Reconciliation, actual: Reconciliation) -> None:
+        fixture = Transition()
+        candidate = replace(plan, recovery=digest(asdict(pin)))
+        auth = fixture.bind(tmp_path / f"{uuid4()}.jsonl", candidate)
+        try:
+            run = Coordinator(
+                TARGET,
+                auth,
+                candidate,
+                fixture,
+                scope_pin=auth.scope.key,
+                reconciliation=actual,
+            )
+            asyncio.run(run.run())
+        except Denied:
+            assert not fixture.writes
+            raise
+        assert fixture.writes.count("upgrade") == 1
+
+    for change in ("previous", "final", "journal", "decision"):
+        changed = replace(proof, **{change: digest("wrong")})
+        with pytest.raises(Denied):
+            attempt(proof if change == "decision" else changed, changed)
+    for value in (asdict(PROVIDER), {}, {"revision": LOOKUP.revision}):
+        bad = replace(proof, readback=receipt(prior, "reconcile", catalog=value))
+        with pytest.raises(Denied):
+            attempt(bad, bad)
+    past = (when - timedelta(seconds=1)).isoformat()
+    stale = replace(proof, readback=receipt(prior, "reconcile", end=past))
+    with pytest.raises(Denied):
+        attempt(stale, stale)
+    assert receipt(prior, "reconcile") == proof.readback
+    assert not list(tmp_path.glob("*.reconciled-upgrade"))
+    attempt(proof, proof)
+    with pytest.raises(Denied):
+        attempt(proof, proof)
+    assert original.read_bytes() == prior.encode()
+    assert len(list(tmp_path.glob("*.reconciled-upgrade"))) == 1
 
 
 def test_complete_flow(tmp_path: Path) -> None:

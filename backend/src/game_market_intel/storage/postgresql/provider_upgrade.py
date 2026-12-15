@@ -1,6 +1,5 @@
 """SC129. Separate reviewed turns. No business approval at installation."""
 
-from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from game_market_intel.storage.postgresql import lookup_catalog as prior
@@ -35,15 +34,29 @@ SELECT EXISTS (SELECT FROM gmi.lookup_cells WHERE envelope IS NOT NULL)
 def install(c: Connection) -> None:
     """The caller verifies both catalog fingerprints before committing."""
     sql = c.exec_driver_sql
-    sql("SET LOCAL lock_timeout='3s'")
-    sql("SET LOCAL statement_timeout='10s'")
+    # Keep PostgreSQL's per-statement timeouts and lock order. Only fixed,
+    # parameter-free SQL shares a simple-query message across the remote link.
+    options = {"no_parameters": True}
+    sql(
+        "SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='10s'",
+        execution_options=options,
+    )
     prior.admit_catalog(c)
-    sql("SET LOCAL ROLE gmi_auth_function_owner")
-    sql("SELECT pg_advisory_xact_lock(18417,1)")
-    sql("SELECT pg_advisory_xact_lock(18413,14)")
-    sql("SELECT pg_advisory_xact_lock(18413,15)")
-    for guard in (QUIESCENT, BOUND_WORK, PRODUCTS_QUIESCENT, QUEUE_QUIESCENT):
-        c.execute(text(guard))
+    sql(
+        ";\n".join(
+            (
+                "SET LOCAL ROLE gmi_auth_function_owner",
+                "SELECT pg_advisory_xact_lock(18417,1)",
+                "SELECT pg_advisory_xact_lock(18413,14)",
+                "SELECT pg_advisory_xact_lock(18413,15)",
+                QUIESCENT,
+                BOUND_WORK,
+                PRODUCTS_QUIESCENT,
+                QUEUE_QUIESCENT,
+            )
+        ),
+        execution_options=options,
+    )
     if sql(STUDY_GUARD).scalar_one():
         raise ValueError("Open study, unexpected source history or unsettled charge.")
     if sql(ACTIVE).scalar_one():
@@ -56,12 +69,18 @@ def install(c: Connection) -> None:
             for sig in (*PASSWORD_HELPERS, "security_contract_version()")
         ),
     )
-    sql("SET LOCAL ROLE gmi_schema_owner")
-    sql(provider_turn.storage(), execution_options={"no_parameters": True})
-    sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
-    sql("SET LOCAL ROLE gmi_auth_function_owner")
-    for definition in functions:
-        sql(definition, execution_options={"no_parameters": True})
-    sql("SET LOCAL ROLE gmi_schema_owner")
-    sql("REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner")
-    sql("RESET ROLE")
+    sql(
+        ";\n".join(
+            (
+                "SET LOCAL ROLE gmi_schema_owner",
+                provider_turn.storage(),
+                "GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner",
+                "SET LOCAL ROLE gmi_auth_function_owner",
+                *functions,
+                "SET LOCAL ROLE gmi_schema_owner",
+                "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner",
+                "RESET ROLE",
+            )
+        ),
+        execution_options=options,
+    )

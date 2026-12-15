@@ -192,8 +192,8 @@ The GUI accepts no SQL, plugins or writes. The
 a separate, fixed sequence for reviewed in-process adapters. The SC124
 to SC125 registration is isolated only. Never replay it in production.
 
-The only production pair in this coordinator is SC125 to SC126. A trusted
-local launcher must verify the fixed adapter and all dependencies before
+The coordinator admits only explicitly registered, adjacent catalog pairs.
+Its trusted local launcher must verify the fixed adapter and dependencies before
 import, supply a separately reviewed scope digest and keep the plan and
 its restricted journal outside Git. Bind the exact target, all three roles,
 the validity window, deployment, recovery assessment, control, fee and
@@ -224,6 +224,32 @@ or remove the claim to replay a write. For a separately admitted writer,
 [WriteFence.once](../../../backend/tools/database_diagnostics.py) guards
 send and commit inside one operation. A driver acknowledgement still needs
 independent readback.
+
+### Migration timing and interrupted upgrades
+
+Use the same reviewed build and a comparable catalog in a disconnected
+rehearsal. Estimate remote round trips, payload sizes and remaining time
+against observed latency, separately from connection setup. Use the
+[diagnostic trace](../../../backend/tools/database_diagnostics.py) from
+the first transactional statement through identity, preimage, upgrade,
+postimage and commit. Budget the earlier of the transaction and operation
+deadlines. Reserve time for verification and commit, and separate overall
+window time for independent reads and service restoration. Keep statement,
+lock and idle limits. Preserve the original phase, safe cause and SQLSTATE
+when a wrapped driver error supplies one. Never publish its message,
+query or parameters. Cancellation alone does not establish a timeout.
+
+Reconcile on a fresh connection against complete expected state, including
+both catalogs, grants, protected data, control audit, costs and service
+state. Preserve confirmed postimage, confirmed preimage and unresolved
+outcomes separately. Never redispatch a committed or unresolved write.
+For SC128 to SC129 alone, the [reconciliation check](../../../backend/tools/database_reconciliation.py)
+allows one separately reviewed recovery plan following a verified preimage
+and restored controls. The launcher must pin the original claim, journal,
+readbacks, explicit decision, fix, rehearsal and fresh recovery assessment.
+No automatic retry. The original claim and all receipts remain intact.
+The coordinator consumes a distinct, exclusive recovery slot for the same
+target and revision before pausing. Missing or changed evidence stops it.
 
 For the [isolated session rehearsal](../../../backend/tools/verification/session_upgrade.py)
 use the [fresh PostgreSQL namespace](../../project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)
