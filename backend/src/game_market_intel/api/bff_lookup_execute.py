@@ -12,6 +12,7 @@ from game_market_intel.services.experiment_cleanup_agent import Status
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 from .bff_lookup_exchange import Exchange, Grant, discovery, grant, matched, validated
+from .bff_provider_query import Projection
 
 
 class Keeper(Protocol):
@@ -31,7 +32,9 @@ class Business:
     channel: Exchange
     title: str
     active: Callable[[], bool]
+    consume: Callable[[], bool] | None = None
     candidates: list[IdentityCandidate] = field(default_factory=list, init=False)
+    projections: list[Projection] = field(default_factory=list, init=False)
 
     def _issue(self, secret: str, keeper: Keeper) -> bytes:
         replies: list[IdentityHttpResponse] = []
@@ -73,6 +76,15 @@ class Business:
         )
         result = replies.pop()
         order = channel.register.store.manifest.order
+        if channel.product is not None:
+            try:
+                projection = channel.product.project(result, head.at)
+            except Exception:
+                channel.record("cleanup", len(result.body))
+                raise Unconfirmed() from None
+            channel.record("observed", len(result.body), projected=projection)
+            self.projections.append(projection)
+            return
         if order.subject is None:
             if channel.search is None:
                 raise Unconfirmed()
@@ -99,6 +111,12 @@ class Business:
         accepted = False
         try:
             keeper.arm(manifest.order.clearance)
+            # A one-use parent claim must outlive denial of this draw. Consume
+            # only after reservation and sibling readiness, before any I/O.
+            if self.consume is not None and (
+                not self.active() or not keeper.ready() or self.consume() is not True
+            ):
+                raise Unconfirmed()
             self._query(self._issue(secret, keeper), keeper)
             accepted = True
         except Exception:

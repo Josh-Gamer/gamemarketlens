@@ -67,9 +67,14 @@ class Store:
                 s.execute(
                     text(
                         "SELECT set_config('app.source_turn_id',:turn,true),"
-                        "set_config('app.provider_turn_review',:reviews,true)"
+                        "set_config('app.provider_turn_review',:reviews,true),"
+                        "set_config('app.provider_use',:use_case,true)"
                     ),
-                    {"turn": str(self.manifest.turn), "reviews": ":".join(reviews)},
+                    {
+                        "turn": str(self.manifest.turn),
+                        "reviews": ":".join(reviews),
+                        "use_case": decision.use,
+                    },
                 )
                 yield s
             return

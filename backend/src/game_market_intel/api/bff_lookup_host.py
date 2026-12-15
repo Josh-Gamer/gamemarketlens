@@ -36,6 +36,7 @@ from .bff_lookup_execute import Business
 from .bff_lookup_keeper import check_admission, launch
 from .bff_lookup_register import Register
 from .bff_lookup_store import Store
+from .bff_provider_query import GameRead, Projection
 from .bff_study_config import RELEASE
 
 
@@ -47,6 +48,7 @@ class Search(NameIdentityRequest):
 
 class Packet(Frozen):
     search: Search | None = Field(default=None, repr=False)
+    product: GameRead | None = Field(default=None, repr=False)
     manifest: Manifest
     review: Review
     title: str = Field(min_length=1, max_length=160, pattern=r"^[^\x00-\x1f\x7f]+$")
@@ -96,7 +98,23 @@ class Packet(Frozen):
         hold = sha256(b"igdb-hold-v1:" + pin.encode("ascii")).hexdigest()
         ticket = spec.assignment.ticket
         decision = spec.clearance.decision
-        if spec.order.subject is None:
+        if self.product is not None:
+            item = self.product
+            if (
+                not scoped
+                or self.search is not None
+                or item.owner != spec.order.owner_id
+                or item.trial != trial
+                or item.request != spec.order.request
+                or item.game != spec.order.subject
+                or item.purpose != decision.purpose
+                or item.key != decision.identity_proof
+                or at >= item.until
+            ):
+                raise Unconfirmed()
+        elif decision.feature != "lookup":
+            raise Unconfirmed()
+        elif spec.order.subject is None:
             if (
                 not scoped
                 or self.search is None
@@ -112,7 +130,7 @@ class Packet(Frozen):
             or not igdb_maintenance.issuance.matches(hold)
             or not ticket.opens <= at < ticket.until
             or ticket.review != self.review.key
-            or ticket.binding.feature != "lookup"
+            or ticket.binding.feature != decision.feature
         ):
             raise Unconfirmed()
         spec.clearance.check(spec.clearance.baseline, ticket, self.review, at, 25, 4)
@@ -134,7 +152,10 @@ def _enter(store: Store, trial: UUID) -> None:
         entered = store.query(
             s,
             "SELECT gmi.source_turn_command(:owner,:turn,:request,"
-            "'igdb','search','primary','enter',90000)",
+            "'igdb',:queue,'primary','enter',90000)",
+            queue="search"
+            if spec.clearance.decision.feature == "lookup"
+            else "prepare",
             **args,
         )
         if not isinstance(entered, dict) or entered.get("outcome") != "running":
@@ -150,7 +171,12 @@ def _finish(store: Store) -> bool:
         closed = store.query(
             s,
             "SELECT gmi.source_turn_command(:owner,:turn,:request,"
-            "'igdb','search','primary','finish',0)",
+            "'igdb',:queue,'primary','finish',0)",
+            queue=(
+                "search"
+                if store.manifest.clearance.decision.feature == "lookup"
+                else "prepare"
+            ),
             owner=store.proof.owner,
             turn=store.manifest.turn,
         )
@@ -188,13 +214,23 @@ class Host:
         }
 
     def run(
-        self, packet: Packet, owner: UUID, session: UUID, active: Callable[[], bool]
+        self,
+        packet: Packet,
+        owner: UUID,
+        session: UUID,
+        active: Callable[[], bool],
+        *,
+        output: list[Projection] | None = None,
+        consume: Callable[[], bool] | None = None,
     ) -> tuple[IdentityCandidate, ...]:
         spec = packet.manifest
         o = spec.order
         proof = current_authorization()
         if (
             proof is None
+            or (packet.product is None) != (output is None)
+            or (spec.clearance.decision.feature == "image") != (consume is not None)
+            or output
             or proof.owner != owner
             or proof.session != session
             or o.owner_id != owner
@@ -211,8 +247,10 @@ class Host:
         # This boot never offers a second attempt, even after lost admission.
         client = self.keys.client_id()
         search = packet.search
-        exchange = Exchange(Register(store), packet.review, client, search)
-        business = Business(exchange, packet.title, active)
+        exchange = Exchange(
+            Register(store), packet.review, client, search, packet.product
+        )
+        business = Business(exchange, packet.title, active, consume)
         entered = completed = False
         try:
             with launch(
@@ -239,6 +277,16 @@ class Host:
                 completed = _finish(store)
         if not completed or not active():
             raise Unconfirmed()
+        if packet.product is not None:
+            if len(business.projections) != 1 or output is None:
+                raise Unconfirmed()
+            value = business.projections.pop()
+            proof_key = packet.product.receipt(o.operation, value)
+            observed = [r.proof for r in store.current().facts if r.stage == "observed"]
+            if observed != [proof_key] or not active():
+                raise Unconfirmed()
+            output.append(value)
+            return ()
         if search is None:
             return ()
         candidates = tuple(business.candidates)

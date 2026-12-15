@@ -1,9 +1,10 @@
-"""Use a controller-bound draw only for the IGDB side of a name search."""
+"""Separate IGDB draws for discovery and exact server-side selection."""
 
 from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
 from threading import Event
 from uuid import UUID, uuid5
 
@@ -19,9 +20,17 @@ from game_market_intel.identity.service import (
     IdentityServiceResult,
     identity_result,
 )
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.trial_policy import (
+    ResearchTrialWindow,
+    TrialSelection,
+)
+from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 
 from .bff_http_common import await_worker
+from .bff_provider_query import GameRead, Selected
 from .bff_provider_window import Discovery
+from .bff_selected_product_identity import SelectedProductIdentityAdapter
 
 
 @dataclass(frozen=True, repr=False)
@@ -31,6 +40,91 @@ class AuthorizedSearch:
     operation: UUID
     trial: UUID
     deadline: float | None
+
+    async def select(
+        self,
+        selection: TrialSelection,
+        window: ResearchTrialWindow,
+        permissions: TrialPermissions,
+        adapter: SelectedProductIdentityAdapter | None,
+    ) -> IdentityServiceResult:
+        auth = current_authorization()
+        deadline = self.deadline
+        use = tuple(u for u in permissions.use_versions if u.stream == "igdb")
+        if (
+            not auth
+            or auth.owner != self.owner
+            or not self.operation.int
+            or self.discovery.controller.trial != self.trial
+            or window.trial_id != self.trial
+            or window.owner_user_id != self.owner
+            or window.closed
+            or not window.starts_at <= datetime.now(UTC) < window.ends_at
+            or window.private_access != (adapter is not None)
+            or "igdb" not in permissions.providers
+            or "IGDB" not in permissions.canonical_sources
+            or len(use) != 1
+            or not use[0].display
+            or window.retention_until != permissions.retention_until
+            or deadline is None
+            or "identity" not in self.discovery.window.uses
+        ):
+            raise IdentityServiceError(
+                "identity_configuration", "IGDB selection unavailable.", 503
+            )
+        loop = asyncio.get_running_loop()
+        stop = Event()
+        until = min(
+            window.ends_at,
+            permissions.retention_until or window.ends_at,
+            auth.admission_deadline,
+        )
+        try:
+            item = GameRead(
+                purpose="identity",
+                owner=self.owner,
+                trial=self.trial,
+                parent=self.operation,
+                slot=0,
+                game=selection.igdb_id,
+                target=selection.igdb_id,
+                rights=digest(
+                    [
+                        "selected-identity-v1",
+                        selection.model_dump(mode="json"),
+                        use[0].model_dump(mode="json"),
+                    ]
+                ),
+                selected_product=adapter is not None,
+                until=until,
+            )
+
+            def permitted(query: GameRead) -> bool:
+                return query == item and not stop.is_set() and loop.time() < deadline
+
+            result = await await_worker(
+                lambda: self.discovery.read(item, auth.session, permitted),
+                on_cancel=stop.set,
+            )
+            if isinstance(result, Selected) and permitted(item):
+                row = result.candidate
+                data = IdentityResolveData(request_mode="igdb_id", candidates=(row,))
+                if (
+                    row.source_game_id == item.game
+                    and row.identity_provenance.source_game_id == item.game
+                    and len(data.model_dump_json().encode())
+                    <= MAX_PROJECTED_RESPONSE_BYTES
+                ):
+                    if adapter is not None:
+                        adapter.edition_base = result.edition_base
+                        adapter.steam_edition = result.steam_edition
+                        adapter.version_base = result.version_base
+                    return identity_result(data)
+        except Exception:
+            pass
+        raise IdentityServiceError(
+            "identity_upstream", "IGDB selection did not complete.", 503
+        )
 
     async def resolve(self, request: IdentityResolveRequest) -> IdentityServiceResult:
         # A name permission cannot silently become an arbitrary exact lookup.
@@ -42,7 +136,7 @@ class AuthorizedSearch:
             or not auth
             or auth.owner != self.owner
             or not isinstance(request, NameIdentityRequest)
-            or self.discovery.window.purpose != "name"
+            or not self.discovery.window.names
             or not self.operation.int
         ):
             raise IdentityServiceError(

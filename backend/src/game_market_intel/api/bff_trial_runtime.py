@@ -300,10 +300,23 @@ class BffTrialResearch:
                 if selected_adapter is not None
                 else prepare_identity(owner)
             )
+            reviewed_requests = 0
             async with identity_context as (resolver, transport):
-                found = await resolver.resolve(
-                    IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
-                )
+                if self.reviewed_search is not None:
+                    found = await AuthorizedSearch(
+                        self.reviewed_search,
+                        owner,
+                        transport.operation,
+                        self.configuration.trial_id,
+                        source_deadline,
+                    ).select(selected, window, permissions, selected_adapter)
+                    # The product draw is separately metered in the database.
+                    # Report its four confirmed calls once in the user receipt.
+                    reviewed_requests = 4
+                else:
+                    found = await resolver.resolve(
+                        IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
+                    )
             if len(found.data.candidates) != 1:
                 raise JointStop("identity_conflict")
             bundle_proof = None
@@ -558,6 +571,7 @@ class BffTrialResearch:
                 expires_at=manifest.expires_at,
                 fresh_source_requests=(
                     transport.requests
+                    + reviewed_requests
                     + wiki_requests
                     + discovery_requests
                     + bundle_requests

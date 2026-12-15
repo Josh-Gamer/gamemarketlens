@@ -17,11 +17,11 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 )
 
 REVISION = "r6pt0160"
-FULL_SHA256 = "ea730687365b0df64e58406958d852325adc50ff6fb312b1b0430ebc1b9ffa09"
-COMPACT_SHA256 = "43e14bd1d10d681be346dc1094dcdcfc3936b5edd756cbe5442807c593e0f4dd"
+FULL_SHA256 = "b63c06743a6f39c1f6b99a63a661a5249979c3fc48e2fae5303b833b7dd16624"
+COMPACT_SHA256 = "b0079354c016fec1dc8cd586170b55856d3b022c59c96e05d34093d1fd37f34d"
 
 LIMITS = prior.LIMITS._replace(
-    tables=189, columns=1640, constraints=3152, indexes=406, policies=356, functions=588
+    tables=189, columns=1641, constraints=3153, indexes=406, policies=356, functions=588
 )
 FUNCTION_LIMIT = 587
 RELATION_LIMIT = 594

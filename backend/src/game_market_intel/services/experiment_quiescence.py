@@ -309,7 +309,7 @@ class Alternative(Frozen):
     statement. Neither can replace the independent applicability opinion.
     """
 
-    version: Literal["one-lookup-impact-v1"]
+    version: Literal["one-lookup-impact-v1", "one-product-read-v1"]
     request: Binding
     account: Hash
     incident: Hash
@@ -405,7 +405,8 @@ def alternative(
         Alternative.model_validate_json(case.model_dump_json()) != case
         or case.key != current
         or request.key != expected
-        or request.feature != "lookup"
+        or (case.version == "one-lookup-impact-v1") != (request.feature == "lookup")
+        or request.feature == "study"
         or request.application != journal.application
         or request.extra
         or not any(

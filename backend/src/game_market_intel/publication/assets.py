@@ -12,7 +12,7 @@ import warnings
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Literal, Protocol
 from uuid import UUID
 
 import httpx
@@ -239,6 +239,19 @@ def _artwork_priority(current: object, legacy: object) -> int | None:
     return 2 if categories == (None, None) else None
 
 
+def metadata_query(game_id: int) -> str:
+    """Shared by the ordinary and separately reviewed metadata transports."""
+    if type(game_id) is not int or game_id < 1:
+        raise AssetUnavailable()
+    fields = ",".join(
+        f"{name}.{part}"
+        for name in ("artworks", "cover", "screenshots")
+        for part in ("id", "image_id", "width", "height")
+    )
+    fields += ",artworks.image_type.name,artworks.artwork_type.name"
+    return f"fields {fields}; where id = {game_id}; limit 1;"
+
+
 def select_candidates(
     payload: object,
     game_id: int,
@@ -353,6 +366,21 @@ def select_candidates(
     return tuple(sorted(selected, key=lambda item: order[item.kind]))
 
 
+class ReviewedMetadata(Protocol):
+    """Server-injected, independently metered metadata with its own cleanup."""
+
+    def acquire(
+        self,
+        admission: VisualAdmission,
+        current: Callable[[], bool],
+        consume: Callable[[], bool],
+        active: Callable[[], bool],
+        limit: int,
+        prefer_cover: bool,
+        wide: bool,
+    ) -> tuple[_Candidate, ...]: ...
+
+
 @dataclass(repr=False)
 class IgdbPresentationAssets:
     """One admitted preparation, including token/validate/revoke; never retries.
@@ -369,6 +397,8 @@ class IgdbPresentationAssets:
     image_limit: int = field(default=3, kw_only=True)
     prefer_cover: bool = field(default=False, kw_only=True)
     single_wide_hero: bool = field(default=False, kw_only=True)
+    reviewed: ReviewedMetadata | None = field(default=None, kw_only=True)
+    consume: Callable[[], bool] | None = field(default=None, kw_only=True)
     _used: bool = False
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -397,7 +427,9 @@ class IgdbPresentationAssets:
             owner_user_id,
         ):
             return AssetBundle()
-        if igdb_maintenance.issuance.held():
+        if (igdb_maintenance.issuance.held() or self.consume) and not (
+            self.reviewed and self.consume
+        ):
             return AssetBundle(
                 status="No game images: IGDB maintenance.",
                 stopped_after="dispatch_denied",
@@ -497,7 +529,93 @@ class IgdbPresentationAssets:
                     visual_event(stage, "body_received", byte_count=len(body))
                     return bytes(body)
 
+        admission = self.admission
+
+        def download(selected: tuple[_Candidate, ...]) -> None:
+            total = 0
+            with httpx.Client(
+                transport=self.transport,
+                trust_env=False,
+                follow_redirects=False,
+                headers={"Accept-Encoding": "identity"},
+            ) as cdn:
+                for item in selected:
+                    data = read(
+                        cdn,
+                        "GET",
+                        image_url(item.image_id, SIZES[item.kind]),
+                        min(MAX_IMAGE_BYTES, MAX_TOTAL_BYTES - total),
+                        "cdn",
+                    )
+                    total += len(data)
+                    with visual_step("image_validation"):
+                        images.append(
+                            safe_image(
+                                data,
+                                game_id=game_id,
+                                kind=item.kind,
+                                asset_id=item.asset_id,
+                                image_id=item.image_id,
+                                size=SIZES[item.kind],
+                                fetched_at=self.clock(),
+                                use_basis=admission.use_basis,
+                            )
+                        )
+
+        def complete() -> AssetBundle:
+            visual_event(
+                "preparation",
+                "image_ready" if images else "no_image",
+                image_count=len(images),
+            )
+            return AssetBundle(
+                tuple(images),
+                "IGDB presentation images; research coverage is unchanged."
+                if images
+                else "No suitable IGDB image was available.",
+                tuple(counts.items()),
+                cleanup,
+                "complete",
+                last_http_status,
+            )
+
+        def current() -> bool:
+            return (
+                not cancelled.is_set()
+                and time.monotonic() < deadline
+                and admission.permits(
+                    game_id, canonical_sha256, self.clock(), owner_user_id
+                )
+            )
+
         try:
+            if self.reviewed is not None:
+                if not current() or self.consume is None:
+                    raise AssetUnavailable()
+                stopped_after = "reviewed_metadata"
+                selected = self.reviewed.acquire(
+                    admission,
+                    current,
+                    self.consume,
+                    self.dispatch_permitted,
+                    self.image_limit,
+                    self.prefer_cover,
+                    self.single_wide_hero,
+                )
+                # Only a reconciled turn returns. Counts on an interrupted
+                # draw remain with the journal, never inferred from a timeout.
+                for stage in (
+                    "twitch_token",
+                    "twitch_validate",
+                    "metadata",
+                    "twitch_revoke",
+                ):
+                    counts[stage] = 1
+                cleanup = "confirmed"
+                if not current() or not self.dispatch_permitted():
+                    raise AssetUnavailable()
+                download(selected)
+                return complete()
             if (
                 cancelled.is_set()
                 or time.monotonic() >= deadline
@@ -581,12 +699,6 @@ class IgdbPresentationAssets:
                                 or validated["expires_in"] <= 0
                             ):
                                 raise AssetUnavailable()
-                        fields = ",".join(
-                            f"{name}.{part}"
-                            for name in ("artworks", "cover", "screenshots")
-                            for part in ("id", "image_id", "width", "height")
-                        )
-                        fields += ",artworks.image_type.name,artworks.artwork_type.name"
                         raw = read(
                             api,
                             "POST",
@@ -598,7 +710,7 @@ class IgdbPresentationAssets:
                                 "Authorization": "Bearer " + token,
                                 "Content-Type": "text/plain",
                             },
-                            content=f"fields {fields}; where id = {game_id}; limit 1;",
+                            content=metadata_query(game_id),
                         )
                         with visual_step("metadata_validation"):
                             selected = select_candidates(
@@ -607,35 +719,7 @@ class IgdbPresentationAssets:
                                 prefer_cover=self.prefer_cover,
                                 single_wide_hero=self.single_wide_hero,
                             )[: self.image_limit]
-                        total = 0
-                        with httpx.Client(
-                            transport=self.transport,
-                            trust_env=False,
-                            follow_redirects=False,
-                            headers={"Accept-Encoding": "identity"},
-                        ) as cdn:
-                            for item in selected:
-                                data = read(
-                                    cdn,
-                                    "GET",
-                                    image_url(item.image_id, SIZES[item.kind]),
-                                    min(MAX_IMAGE_BYTES, MAX_TOTAL_BYTES - total),
-                                    "cdn",
-                                )
-                                total += len(data)
-                                with visual_step("image_validation"):
-                                    images.append(
-                                        safe_image(
-                                            data,
-                                            game_id=game_id,
-                                            kind=item.kind,
-                                            asset_id=item.asset_id,
-                                            image_id=item.image_id,
-                                            size=SIZES[item.kind],
-                                            fetched_at=self.clock(),
-                                            use_basis=self.admission.use_basis,
-                                        )
-                                    )
+                        download(selected)
                 finally:
                     if token is not None:
                         cleanup = "unknown"
@@ -666,22 +750,10 @@ class IgdbPresentationAssets:
                                 if response.status_code != 200:
                                     raise AssetUnavailable()
                                 cleanup = "confirmed"
-            visual_event(
-                "preparation",
-                "image_ready" if images else "no_image",
-                image_count=len(images),
-            )
-            return AssetBundle(
-                tuple(images),
-                "IGDB presentation images; research coverage is unchanged."
-                if images
-                else "No suitable IGDB image was available.",
-                tuple(counts.items()),
-                cleanup,
-                "complete",
-                last_http_status,
-            )
+            return complete()
         except Exception as error:
+            if stopped_after == "reviewed_metadata" and cleanup != "confirmed":
+                return AssetBundle(cleanup="unknown", stopped_after=stopped_after)
             visual_event("preparation", "failed", error=error)
             # One failed resource path stops preparation. No alternate provider/retry.
             return AssetBundle(

@@ -221,7 +221,7 @@ sources and prior failure records.
 ### Standing discovery authority
 
 The [SC129 candidate](../../backend/alembic/versions/r6pt0160_provider_turn.py)
-adds a closed-by-default path for ordinary IGDB name search. The existing
+adds a closed-by-default path for ordinary IGDB operations. The existing
 single-use order stays closed. Verify the new migration with
 `tools.verification.evaluation_postgresql.verify_provider` on an isolated
 SC128 fixture. On independent connections check prior rows, both catalog
@@ -256,6 +256,21 @@ draws, stale evidence, a changed risk, an unresolved predecessor or
 unconfirmed revocation stop the affected path. Independent cleanup keeps
 its narrow permission. Keep independent source results available.
 
+A product grant enumerates approved purposes. Bind the parent, owner, trial,
+step, active rights, target, selected game and exact projection on each
+[read](../../backend/src/game_market_intel/api/bff_provider_query.py).
+Changing the lease or evidence cannot reopen the same step. Each turn has
+one recorded purpose. All purposes share the cumulative ceiling. No grant
+can authorize another user's credentials or supply missing parent rights.
+Withdrawing after custody still permits the independent revoke. Unknown
+revocation prevents release even after local destruction.
+
+SC129 remains unadopted. The purpose-bound candidate replaces the discovery
+preview before installation. Compare both fingerprints against the
+[matching catalog](../../backend/src/game_market_intel/storage/postgresql/provider_catalog.py).
+If an earlier preview is installed, stop for reconciliation. Revision alone
+cannot establish compatibility. Never replay the upgrade over a preview.
+
 The production controller, operator registration, new business approval and
 actual provider observations require separate evidence. A discovery scope
 confers no profile, image, reference, research or experiment permission.
@@ -279,11 +294,11 @@ Keep a row open until the applicable production checks have passed.
 | Entry | Evidence required beyond common checks | Current boundary |
 | --- | --- | --- |
 | Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Isolated BFF and PostgreSQL passed five draws across ten minutes with revalidation and cumulative limits. No production grant |
-| Identity selection | Confirm selected ID and source correspondence without changing a name grant | Open |
-| Game detail and release | Exact projection, release evidence and conflict checks | Open |
-| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Open |
-| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Open |
-| Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Open |
+| Identity selection | Confirm selected ID and source correspondence without changing a name grant | Isolated private BFF prepared and read back two distinct main-game manifests with four calls and six session checks each. Other identities and production remain open |
+| Game detail and release | Exact projection, release evidence and conflict checks | Two isolated typed profile reads include the release timestamp. Parent service open |
+| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. Actual Web and downloaded PDF remain open |
+| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Target and peer projections each exercised twice. Competition accounting integration open |
+| Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Two isolated projections checked against the joint identity and rights. Parent permits and report delivery open |
 
 An operator-installed discovery grant alone cannot restore the other entries.
 Keep the original experiment closed and preserve the outstanding issuance risk.

@@ -34,8 +34,12 @@ CREATE TABLE gmi.provider_scopes (
     starts timestamptz NOT NULL CHECK(isfinite(starts)),
     deadline timestamptz NOT NULL CHECK(isfinite(deadline) AND deadline>starts),
     period_seconds integer NOT NULL CHECK(period_seconds>0),
-    purpose text NOT NULL CHECK(purpose IN ('exact','name')),
-    subjects integer[] NOT NULL CHECK((purpose='name')=(cardinality(subjects)=0)),
+    purpose text NOT NULL CHECK(purpose IN ('exact','name') OR (
+        purpose LIKE 'product:%' AND length(purpose)<=90
+        AND cardinality(string_to_array(substr(purpose,9),',')) BETWEEN 1 AND 7
+        AND string_to_array(substr(purpose,9),',') <@ ARRAY[
+            'name','identity','profile','image','discovery','reference','ordinary'])),
+    subjects integer[] NOT NULL CHECK((purpose<>'exact')=(cardinality(subjects)=0)),
     turns integer NOT NULL CHECK(turns>0),
     actor text NOT NULL,
     created timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -75,7 +79,10 @@ BEGIN
        OR (p_purpose='exact' AND (array_ndims(p_subjects)<>1
            OR cardinality(p_subjects) NOT BETWEEN 1 AND 64
            OR p_turns>cardinality(p_subjects)))
-       OR (p_purpose='name' AND cardinality(p_subjects)<>0)
+       OR (p_purpose<>'exact' AND cardinality(p_subjects)<>0)
+       OR (p_purpose LIKE 'product:%' AND substr(p_purpose,9) IS DISTINCT FROM
+           (SELECT string_agg(DISTINCT v COLLATE "C",',' ORDER BY v COLLATE "C")
+            FROM unnest(string_to_array(substr(p_purpose,9),',')) u(v)))
        OR (SELECT count(DISTINCT v) FROM unnest(p_subjects) a(v)
            WHERE v>0)<>cardinality(p_subjects)
        OR p_end<=clock_timestamp() OR p_start>clock_timestamp()
@@ -138,8 +145,15 @@ ADMIT = """
            AND a.starts<=p_approved AND p_until<=a.deadline
            AND p_until<=date_bin(make_interval(secs=>a.period_seconds),
                  p_approved,a.starts)+make_interval(secs=>a.period_seconds)
-           AND ((a.purpose='exact' AND p_subject=ANY(a.subjects))
-             OR (a.purpose='name' AND p_subject IS NULL))
+           AND ((a.purpose='exact' AND p_subject=ANY(a.subjects)
+                 AND current_setting('app.provider_use',true)='exact')
+             OR (a.purpose='name' AND p_subject IS NULL
+                 AND current_setting('app.provider_use',true)='name')
+             OR (a.purpose LIKE 'product:%' AND
+                 current_setting('app.provider_use',true)=ANY(
+                     string_to_array(substr(a.purpose,9),','))
+                 AND (current_setting('app.provider_use',true)='name')
+                     = (p_subject IS NULL)))
            AND a.inserted_xid<>pg_current_xact_id()
            AND NOT EXISTS (SELECT FROM gmi.provider_scope_stops
                            WHERE execution_permit=p_execution)

@@ -34,6 +34,7 @@ from game_market_intel.services.experiment_availability import Review
 from game_market_intel.services.experiment_turn import Snapshot, Turn, Unconfirmed
 
 from .bff_lookup_register import Register
+from .bff_provider_query import GameRead, Projection
 
 _STAGES: dict[Send, IdentityStage] = {
     "issuing": "token",
@@ -128,6 +129,7 @@ class Exchange:
     review: Review
     client: str
     search: NameIdentityRequest | None = None
+    product: GameRead | None = None
 
     def _turn(self, received: int | None = None) -> Turn:
         manifest = self.register.store.manifest
@@ -152,6 +154,7 @@ class Exchange:
         lifetime: int | None = None,
         *,
         candidates: tuple[IdentityCandidate, ...] | None = None,
+        projected: Projection | None = None,
     ) -> Snapshot:
         snapshot = self.read()
         end = None
@@ -166,7 +169,15 @@ class Exchange:
                 *(row.valid_until for row in prior if row.valid_until is not None),
             )
         proof = self.proof(phase, received)
-        if phase == "observed" and self.search is not None:
+        if projected is not None:
+            if phase != "observed" or self.product is None or candidates is not None:
+                raise Unconfirmed()
+            proof = self.product.receipt(
+                self.register.store.manifest.order.operation, projected
+            )
+        elif phase == "observed" and self.product is not None:
+            raise Unconfirmed()
+        elif phase == "observed" and self.search is not None:
             if candidates is None:
                 raise Unconfirmed()
             order = self.register.store.manifest.order
@@ -190,8 +201,22 @@ class Exchange:
         turn = self._turn()
         subject = manifest.order.subject
         query = ""
+        decision = manifest.clearance.decision
+        product = self.product
         if phase != "revoking":
-            if self.search is not None:
+            if product is not None:
+                if (
+                    self.search is not None
+                    or product.game != subject
+                    or product.purpose != decision.purpose
+                    or product.request != manifest.order.request
+                    or product.key != decision.identity_proof
+                ):
+                    raise Unconfirmed()
+                query = product.query
+            elif decision.feature != "lookup":
+                raise Unconfirmed()
+            elif self.search is not None:
                 if (
                     subject is not None
                     or name_pin(self.search)
@@ -210,7 +235,7 @@ class Exchange:
                 raise Unconfirmed()
 
         def ready() -> None:
-            if assignment.ticket.binding.feature != "lookup" or (
+            if assignment.ticket.binding.feature != decision.feature or (
                 phase != "revoking"
                 and (
                     not igdb_maintenance.issuance.matches(assignment.generation)
@@ -223,6 +248,13 @@ class Exchange:
             used = False
 
             class Handoff(HttpxIgdbIdentityTransport):
+                _identity_encoding = product is not None
+
+                def _limit(self, expected: IdentityStage) -> int:
+                    if expected == "games" and product is not None:
+                        return product.cap
+                    return super()._limit(expected)
+
                 def _check_stage(self, expected: IdentityStage) -> None:
                     nonlocal used
                     if used or expected != stage:

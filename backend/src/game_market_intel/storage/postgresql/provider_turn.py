@@ -60,6 +60,7 @@ CREATE TABLE gmi.provider_turn_reviews (
     previous uuid NOT NULL UNIQUE CHECK(previous<>request),
     execution_permit text NOT NULL REFERENCES gmi.provider_scopes(execution_permit),
     subject integer,
+    use_case text NOT NULL,
     period_start timestamptz NOT NULL,
     UNIQUE(execution_permit,subject)
 );
@@ -77,16 +78,29 @@ def _private(c: Connection, sig: str) -> str:
     return _namespace(ddl + f";\nREVOKE ALL ON FUNCTION gmi.{sig} FROM PUBLIC;\n")
 
 
+def _queue(sql: str, expected: int) -> str:
+    """Bind the preparation queue and its real parent deadline on every read."""
+    if sql.count("'search'") != expected:
+        raise ValueError("Unexpected discovery queue binding.")
+    return sql.replace(
+        "'search'",
+        "(CASE WHEN current_setting('app.provider_use',true) IN ('name','exact')"
+        " THEN 'search' ELSE 'prepare' END)",
+    )
+
+
 def _binding() -> str:
     # Both processes derive this tuple from the checked release, never from
     # client-supplied settings. A review hash alone cannot grant a permit.
     sql = replace_once(
-        _namespace(lookup_fence.BINDING),
+        _queue(_namespace(lookup_fence.BINDING), 1),
         "AND d.admitted_at>=o.authorized",
         """AND d.admitted_at>=o.authorized
         AND EXISTS (SELECT FROM gmi.provider_turn_reviews r
           JOIN gmi.provider_scopes scope_row USING(execution_permit)
-          WHERE r.request=o.request AND concat_ws(':',scope_row.security_review,
+          WHERE r.request=o.request
+            AND r.use_case=current_setting('app.provider_use',true)
+            AND concat_ws(':',scope_row.security_review,
             scope_row.compatibility_review,scope_row.risk_decision,
             r.execution_permit,scope_row.isolation)
             =current_setting('app.provider_turn_review',true))""",
@@ -121,9 +135,9 @@ def functions(c: Connection) -> tuple[str, ...]:
         provider_authority.control(),
         registration(),
         _binding(),
-        _namespace(lookup_fence.inspection()),
+        _queue(_namespace(lookup_fence.inspection()), 2),
         _namespace(lookup_dispatch.dispatch()),
-        _namespace(lookup_custody.custody()),
+        _queue(_namespace(lookup_custody.custody()), 1),
         _namespace(lookup_access.finish()),
     )
 
@@ -240,7 +254,9 @@ def registration() -> str:
         sql,
         "    RETURN true;\nEND\n$lookup$;",
         """    INSERT INTO gmi.provider_turn_reviews
-        SELECT p_request,p_previous,p_execution,p_subject,
+        SELECT p_request,p_previous,p_execution,
+            CASE WHEN a.purpose='exact' THEN p_subject END,
+            current_setting('app.provider_use',true),
             date_bin(make_interval(secs=>a.period_seconds),p_approved,a.starts)
         FROM gmi.provider_scopes a WHERE a.execution_permit=p_execution;
     IF NOT FOUND THEN RAISE EXCEPTION 'Missing policy'; END IF;

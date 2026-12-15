@@ -47,9 +47,9 @@ Keep registration, dispatch and publication closed pending separate clearance.
   [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) remains adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) closed after one verified lookup.
   Keep the failed boot and lost preflight connection. Never reuse this order.
-  [SC129 discovery](docs/product/source-support.md#standing-discovery-authority)
-  adds a dormant controller and cumulative grants. Keep ordinary issuance
-  closed pending production checks, independent risk review and authorization.
+  [SC129](docs/product/source-support.md#standing-discovery-authority) is pre-adoption.
+  Use the purpose-bound catalog. Complete parent accounting and production
+  checks. Keep issuance closed pending independent review and authorization.
   Track [each entry](docs/product/source-support.md#sc129-acceptance-by-entry),
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
   and administrator health separately. No repeat log sweeps or trial substitutions.

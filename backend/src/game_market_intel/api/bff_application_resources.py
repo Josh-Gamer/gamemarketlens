@@ -37,6 +37,7 @@ from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
 from game_market_intel.api.bff_product_job_operation import BffProductJobOperation
 from game_market_intel.api.bff_product_job_worker import BffProductJobWorker
+from game_market_intel.api.bff_provider_visual import ImageRead
 from game_market_intel.api.bff_provider_window import Controller, Discovery
 from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
@@ -1077,6 +1078,13 @@ class BffApplicationResources:
                                 config.databases.authenticated,
                             )
                         )
+
+                discovery = self._reviewed_search
+                if discovery is not None and "image" in discovery.window.uses:
+                    if isinstance(visual, PrivateSavedVisualDelivery):
+                        visual.reviewed = partial(ImageRead, discovery)
+                    if self._prepared_visual is not None:
+                        self._prepared_visual.reviewed = partial(ImageRead, discovery)
 
                 controlled_study = None
                 if (

@@ -11,7 +11,11 @@ from uuid import UUID, uuid4
 import httpx
 
 from game_market_intel import igdb_maintenance
-from game_market_intel.publication.assets import IgdbPresentationAssets, VisualAdmission
+from game_market_intel.publication.assets import (
+    IgdbPresentationAssets,
+    ReviewedMetadata,
+    VisualAdmission,
+)
 from game_market_intel.publication.web_images import WebImage, WebPresentation
 from game_market_intel.research_reports.joint_contract import JointIdentityManifest
 from game_market_intel.storage.postgresql.preparation_visual_admission import (
@@ -49,6 +53,7 @@ class PreparedVisualDelivery:
         *,
         synthetic: bool = False,
     ) -> None:
+        self.reviewed: Callable[[UUID], ReviewedMetadata] | None = None
         self._synthetic = synthetic
         self.admission, self.credentials = admission, credentials
         self.clock, self.transport = clock, transport
@@ -90,7 +95,7 @@ class PreparedVisualDelivery:
             if cached is not None:
                 return cached if cached.manifest == manifest else None
             if (
-                igdb_maintenance.issuance.held()
+                (igdb_maintenance.issuance.held() and self.reviewed is None)
                 or key in self._active
                 or len(self._active) >= 2
             ):
@@ -99,7 +104,24 @@ class PreparedVisualDelivery:
         claim = uuid4()
         presentation: WebPresentation | None = None
         try:
-            if not self.admission.check(owner, manifest, game, claim, consume=True):
+            consumed = False
+            route = self.reviewed
+
+            def reserve() -> bool:
+                nonlocal consumed
+                if (
+                    consumed
+                    or self._cancelled.is_set()
+                    or cancelled.is_set()
+                    or self.clock() >= ends_at
+                ):
+                    return False
+                consumed = self.admission.check(
+                    owner, manifest, game, claim, consume=True
+                )
+                return consumed
+
+            if route is None and not reserve():
                 return None
 
             def current() -> bool:
@@ -130,12 +152,16 @@ class PreparedVisualDelivery:
                 current,
                 image_limit=1,
                 single_wide_hero=True,
+                reviewed=route(claim) if route else None,
+                consume=reserve if route else None,
             ).prepare(
                 game,
                 manifest.scope.sha256,
                 cancelled,
                 owner_user_id=owner,
             )
+            if not consumed:
+                return None
             if assets.cleanup == "unknown":
                 self.close()
                 return None

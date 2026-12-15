@@ -32,6 +32,7 @@ from .bff_joint_config import JointKeySource
 from .bff_lookup_exchange import name_pin
 from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
+from .bff_provider_query import GameRead, Projection, Purpose
 from .bff_study_config import RELEASE
 
 
@@ -48,7 +49,8 @@ class Window(Frozen):
     authorization: Hash
     starts: datetime
     ends: datetime
-    purpose: Literal["name", "exact"]
+    purpose: Literal["name", "exact", "product"]
+    uses: tuple[Purpose | Literal["name"], ...] = ()
     identities: tuple[Identity, ...] = Field(max_length=64)
     turns: int = Field(strict=True, ge=1, le=2_147_483_647)
     period_seconds: int = Field(strict=True, ge=1, le=2_147_483_647)
@@ -64,6 +66,26 @@ class Window(Frozen):
         return at + min(self.ends - at, remaining, timedelta(minutes=10))
 
     @property
+    def names(self) -> bool:
+        return self.purpose == "name" or (
+            self.purpose == "product" and "name" in self.uses
+        )
+
+    @property
+    def scope_code(self) -> str:
+        if self.purpose == "product":
+            if (
+                not self.uses
+                or self.identities
+                or len(set(self.uses)) != len(self.uses)
+            ):
+                raise Unconfirmed()
+            return "product:" + ",".join(sorted(self.uses))
+        if self.uses:
+            raise Unconfirmed()
+        return self.purpose
+
+    @property
     def permission(self) -> str:
         # The decision must explicitly cover the entire approved list. A
         # historical single-game signature has a different domain.
@@ -73,7 +95,7 @@ class Window(Frozen):
                 self.authorization,
                 self.starts.isoformat(),
                 self.ends.isoformat(),
-                self.purpose,
+                self.scope_code,
                 self.period_seconds,
                 self.turns,
                 [item.model_dump(mode="json") for item in self.identities],
@@ -84,7 +106,7 @@ class Window(Frozen):
         self,
         host: Host,
         evidence: Packet,
-        game: int | str | NameIdentityRequest,
+        game: int | str | NameIdentityRequest | GameRead,
         request: UUID,
         at: datetime,
     ) -> Packet:
@@ -109,7 +131,28 @@ class Window(Frozen):
             raise Unconfirmed()
         operation = digest(["provider-draw-v1", self.pin, str(request)])
         query = None
-        if self.purpose == "name":
+        product = None
+        title: str
+        if self.purpose == "product" and isinstance(game, GameRead):
+            if (
+                game.purpose not in self.uses
+                or game.owner != source.order.owner_id
+                or game.trial != host.trial
+                or game.request != request
+                or game.until <= at
+                or GameRead.model_validate_json(game.model_dump_json()) != game
+            ):
+                raise Unconfirmed()
+            product = game
+            title = game.purpose
+            decision = policy.model_copy(
+                update={
+                    "purpose": game.purpose,
+                    "game": game.game,
+                    "identity_proof": game.key,
+                }
+            )
+        elif self.names:
             if choices:
                 raise Unconfirmed()
             if isinstance(game, NameIdentityRequest):
@@ -145,9 +188,18 @@ class Window(Frozen):
             )
         prior = source.assignment.ticket
         binding = prior.binding.model_copy(
-            update={"operation": operation, "subject": decision.subject}
+            update={
+                "operation": operation,
+                "subject": decision.subject,
+                "feature": decision.feature,
+            }
         )
-        case = before.case.model_copy(update={"request": binding})
+        case = before.case.model_copy(
+            update={
+                "request": binding,
+                "version": "one-product-read-v1" if product else before.case.version,
+            }
+        )
         impact = alternative(
             before.population,
             before.baseline,
@@ -192,7 +244,11 @@ class Window(Frozen):
             source, order=order, assignment=assignment, clearance=release, turn=uuid4()
         )
         result = Packet(
-            manifest=manifest, title=title, review=evidence.review, search=query
+            manifest=manifest,
+            title=title,
+            review=evidence.review,
+            search=query,
+            product=product,
         )
         result.check(host.trial, at, scoped=True)
         return result
@@ -220,7 +276,7 @@ class Controller:
         ).hexdigest()
         if (
             profiles != {CONTRACT}
-            or self.window.purpose != "name"
+            or self.window.purpose not in ("name", "product")
             or not igdb_maintenance.issuance.matches(expected)
             or type(build) is not str
             or re.fullmatch("[0-9a-f]{40}", build) is None
@@ -253,12 +309,54 @@ class Discovery:
         owner: UUID,
         session: UUID,
     ) -> tuple[IdentityCandidate, ...]:
+        if isinstance(game, GameRead):
+            raise Unconfirmed()
+        worker = self._worker()
+        packet = self.window.bind(
+            worker, self.observe(), game, request, datetime.now(UTC)
+        )
+        return worker.run(packet, owner, session, self.active)
+
+    def read(
+        self,
+        query: GameRead,
+        session: UUID,
+        permitted: Callable[[GameRead], bool],
+        *,
+        consume: Callable[[], bool] | None = None,
+    ) -> Projection:
+        """Require the owning source permission in addition to the app fence."""
+
+        def active() -> bool:
+            return (
+                self.active()
+                and datetime.now(UTC) < query.until
+                and permitted(query) is True
+            )
+
+        if (
+            self.window.purpose != "product"
+            or query.purpose not in self.window.uses
+            or not active()
+        ):
+            raise Unconfirmed()
+        worker = self._worker()
+        packet = self.window.bind(
+            worker, self.observe(), query, query.request, datetime.now(UTC)
+        )
+        values: list[Projection] = []
+        worker.run(packet, query.owner, session, active, output=values, consume=consume)
+        if len(values) != 1 or not active():
+            raise Unconfirmed()
+        return values[0]
+
+    def _worker(self) -> Host:
         if not self.active() or self.controller.contract != CONTRACT:
             raise Unconfirmed()
         # A fresh one-turn executor and custody key for every draw. Cross-
         # process serialization and replay protection live in PostgreSQL.
         template = self.controller
-        worker = Host(
+        return Host(
             template.trial,
             template.build,
             template.keys,
@@ -266,7 +364,3 @@ class Discovery:
             template.authenticated,
             contract=CONTRACT,
         )
-        packet = self.window.bind(
-            worker, self.observe(), game, request, datetime.now(UTC)
-        )
-        return worker.run(packet, owner, session, self.active)

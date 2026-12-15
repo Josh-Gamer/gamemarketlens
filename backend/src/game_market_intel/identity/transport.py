@@ -118,6 +118,11 @@ class HttpxIgdbIdentityTransport:
         if stage != "revoke" and igdb_maintenance.issuance.held():
             raise IdentityTransportUpstreamError("IGDB access paused locally.")
 
+    _identity_encoding: bool = False
+
+    def _limit(self, stage: IdentityStage) -> int:
+        return _STAGE_CAPS[stage]
+
     async def _request(
         self,
         stage: IdentityStage,
@@ -130,7 +135,11 @@ class HttpxIgdbIdentityTransport:
         content: str | None = None,
     ) -> IdentityHttpResponse:
         self._check_stage(stage)
-        cap = _STAGE_CAPS[stage]
+        cap = min(_STAGE_CAPS[stage], self._limit(stage))
+        if self._identity_encoding:
+            headers = {**(headers or {}), "Accept-Encoding": "identity"}
+        if type(cap) is not int or cap <= 0:
+            raise IdentityTransportResponseInvalidError
 
         try:
             async with httpx.AsyncClient(
@@ -150,6 +159,14 @@ class HttpxIgdbIdentityTransport:
                     data=data,
                     content=content,
                 ) as response:
+                    if (
+                        self._identity_encoding
+                        and response.headers.get("Content-Encoding", "identity")
+                        .strip()
+                        .lower()
+                        != "identity"
+                    ):
+                        raise IdentityTransportResponseInvalidError
                     content_type = response.headers.get("Content-Type")
                     content_length = response.headers.get("Content-Length")
                     _validate_declared_length(content_length, cap)

@@ -21,7 +21,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_archive_grant import ArchivedGrant
 from .experiment_authentication import Journal, Mandate, is_request
-from .experiment_availability import Review
+from .experiment_availability import Feature, Review
 from .experiment_quiescence import (
     Alternative,
     Attribution,
@@ -38,7 +38,16 @@ _NULL = "0" * 64
 class Decision(Frozen):
     """Separate records for accepting impact and permitting one normal request."""
 
-    purpose: Literal["exact-windows-base-lookup-v1", "ordinary-name-search-v1"]
+    purpose: Literal[
+        "exact-windows-base-lookup-v1",
+        "ordinary-name-search-v1",
+        "identity",
+        "profile",
+        "image",
+        "discovery",
+        "reference",
+        "ordinary",
+    ]
     game: int | None = Field(strict=True, gt=0)
     identity_proof: Hash
     account: UUID
@@ -65,6 +74,24 @@ class Decision(Frozen):
         if (self.game is None) != (self.purpose == "ordinary-name-search-v1"):
             raise ValueError("Search and exact identity are separate purposes.")
         return self
+
+    @property
+    def feature(self) -> Feature:
+        value = self.purpose
+        if (
+            value == "exact-windows-base-lookup-v1"
+            or value == "ordinary-name-search-v1"
+        ):
+            return "lookup"
+        return value
+
+    @property
+    def use(self) -> str:
+        if self.purpose == "ordinary-name-search-v1":
+            return "name"
+        if self.purpose == "exact-windows-base-lookup-v1":
+            return "exact"
+        return self.purpose
 
     @property
     def subject(self) -> Hash:
@@ -179,6 +206,7 @@ class Release(Frozen):
             or d.mandate != ticket.key
             or d.executor != ticket.binding.worker
             or d.permission != ticket.admission
+            or d.feature != ticket.binding.feature
             or d.subject != ticket.binding.subject
             or case.account != digest(str(d.account))
             or d.impact != digest(result.model_dump(mode="json"))

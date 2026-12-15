@@ -16,6 +16,7 @@ from game_market_intel import igdb_maintenance
 from game_market_intel.publication.assets import (
     AssetBundle,
     IgdbPresentationAssets,
+    ReviewedMetadata,
     VisualAdmission,
 )
 from game_market_intel.publication.durable_visual_codec import (
@@ -209,21 +210,30 @@ class VisualPreparation:
             raise ValueError("Image preparation outcome could not be confirmed.")
 
     def _prepare(self) -> AssetBundle:
-        if igdb_maintenance.issuance.held():
+        route = self.owner.reviewed
+        if igdb_maintenance.issuance.held() and route is None:
             return AssetBundle(
                 status="No game images: IGDB maintenance.",
                 stopped_after="dispatch_denied",
             )
         deadline = 20 + time.monotonic()
-        with visual_step("claim"):
-            self.consumed = self.owner.admission.check(
-                self.owner.config,
-                self.use,
-                self.claim,
-                consume=True,
-            )
-        visual_event("claim", "allowed" if self.consumed else "denied")
-        if not self.consumed or not self.active():
+
+        def claim() -> bool:
+            if (
+                self.consumed
+                or not self.active()
+                or time.monotonic() >= deadline
+                or self.cancelled.is_set()
+            ):
+                return False
+            with visual_step("claim"):
+                self.consumed = self.owner.admission.check(
+                    self.owner.config, self.use, self.claim, consume=True
+                )
+            visual_event("claim", "allowed" if self.consumed else "denied")
+            return self.consumed
+
+        if (route is None and not claim()) or not self.active():
             return AssetBundle(status="No game images: visual preparation unavailable.")
 
         def permitted() -> bool:
@@ -248,14 +258,19 @@ class VisualPreparation:
             clock=self.owner.clock,
             dispatch_permitted=permitted,
             prefer_cover=self.use == "web",
+            reviewed=route(self.claim) if route else None,
+            consume=claim if route else None,
         )
-        self.bundle = adapter.prepare(
+        result = adapter.prepare(
             self.game,
             self.digest,
             self.cancelled,
             owner_user_id=self.user,
             preparation_deadline=deadline,
         )
+        if route and not self.consumed:
+            return AssetBundle(stopped_after="dispatch_denied")
+        self.bundle = result
         if self.bundle.images and not self.release_permitted():
             raise ValueError("Visual release unavailable.")
         return self.bundle
@@ -274,7 +289,9 @@ class SavedVisualDelivery:
         transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
         *,
         record_outcomes: bool = False,
+        reviewed: Callable[[UUID], ReviewedMetadata] | None = None,
     ) -> None:
+        self.reviewed = reviewed
         self.record_outcomes = record_outcomes
         self.config, self.admission = config, admission
         self.credentials, self.clock, self.transport = credentials, clock, transport
