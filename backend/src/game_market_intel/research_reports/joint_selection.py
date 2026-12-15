@@ -45,6 +45,15 @@ class NeutralGameSelection(Closed):
 
 class NeutralTrialSelection(NeutralGameSelection):
     language: Literal["en", "zh-CN", "zh-TW"]
+    exclude_ambiguous_igdb: bool = Field(
+        default=False, strict=True, exclude_if=lambda value: not value
+    )
+
+    @model_validator(mode="after")
+    def disputed_edge(self) -> Self:
+        if self.exclude_ambiguous_igdb and self.canonical_source != "Wikidata":
+            raise ValueError("Only a Wikidata selection can exclude this link.")
+        return self
 
 
 class SelectedNeutralResearchRequest(NeutralGameSelection):

@@ -125,6 +125,15 @@ class TrialSelection(Closed):
     selected_title: str = Field(min_length=1, max_length=180)
     language: Literal["en", "zh-CN", "zh-TW"]
     wikidata_qid: str | None = Field(default=None, pattern=r"^Q[1-9][0-9]*$")
+    exclude_ambiguous_wikidata: bool = Field(
+        default=False, strict=True, exclude_if=lambda value: not value
+    )
+
+    def require_selection_scope(self, window: ResearchTrialWindow) -> None:
+        if self.exclude_ambiguous_wikidata and (
+            not window.private_access or self.wikidata_qid is not None
+        ):
+            raise JointStop("identity_admission")
 
 
 def trial_scope(
@@ -149,6 +158,7 @@ def trial_scope(
     Their absence stays visible in requested-versus-bound source coverage.
     """
     window.require_active(window.owner_user_id, now)
+    selection.require_selection_scope(window)
     context = candidate.version_or_parent_context
     url = candidate.identity_provenance.entity_url
     if (
@@ -223,6 +233,13 @@ def trial_scope(
         ("steam", ("steam_store", "steam_reviews")),
         ("wikidata", ("wikidata",)),
     ):
+        if source == "wikidata" and selection.exclude_ambiguous_wikidata:
+            # The selected IGDB identity stands on its own. Neither it nor its
+            # parent may silently reintroduce the disputed discovery edge.
+            exclusions["wikidata"] = BindingExclusion(
+                stream="wikidata", reason="binding_unverified"
+            )
+            continue
         ids, inherited = source_ids(candidate, base_candidate, edition_base, source)
         subject_id = (
             edition_base.igdb_id if inherited and edition_base else selection.igdb_id
@@ -318,6 +335,7 @@ def trial_scope(
                 )
             )
             or binding.stream in present
+            or (binding.stream == "wikidata" and selection.exclude_ambiguous_wikidata)
             or binding.method != "official_cross_id"
             or (binding.stream == "wikidata" and not window.private_access)
             or (binding.stream == "itad" and "steam_store" not in present)

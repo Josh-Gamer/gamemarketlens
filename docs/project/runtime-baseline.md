@@ -4,6 +4,29 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC130 production adoption
+
+**December 15, 2026, UTC.** [CI 1236](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49506558864)
+passed on `46dadd0b49ab17fef647a9c5a4358f7a15468add`. The [compatible service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcggk1lbedkc73ffbimg)
+started on SC129 before intake, claims and spending paused at revision 237.
+After drain and suspension, one transaction advanced `r6pt0160` to `r6so0161`,
+`gml-security-v130-search-observation`. Precommit took 39.658 seconds,
+commit 0.408 seconds. Independent reads matched both catalogs, grants,
+forced RLS and eight empty protected authority tables. The 158 protected
+tables, 21 study tables, three prior lookup tables, 151 reports, seven
+editions and both original settlements reconciled. Item 17 remains unknown.
+
+The [resumed service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcggr4ifngtc73eaejkg)
+reported SC130, three principals, closed experiments, durable submission
+and worker startup. Two reads confirmed original flags at revision 238.
+After the [ordered searches](../product/source-support.md#ordinary-name-search-and-identity-ambiguity),
+the [ordinary service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcghmhrncjis738ssg8g)
+returned at 10:50:11 with the temporary hold removed. The held instance
+exited at 10:52:10. A fresh read confirmed withdrawal and no open draws.
+Restricted receipts `Goal-3-SC130-adoption-46dadd0b` and
+`Goal-3-SC130-name-close-46dadd0b` distinguish migration from later use.
+Reconcile populated observation and provider tables before another upgrade.
+
 ### SC129 production adoption
 
 **December 15, 2026, 08:01 UTC.** [CI 1234](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49487340648)

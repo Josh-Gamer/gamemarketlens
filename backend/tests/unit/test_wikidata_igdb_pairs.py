@@ -10,11 +10,16 @@ from typing import TYPE_CHECKING, Any
 import httpx
 import pytest
 
-from game_market_intel.api.bff_neutral_identity import wiki_bindings
+from game_market_intel.api.bff_neutral_identity import prepare_neutral, wiki_bindings
 from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.identity.wikidata import _match_enrichment_projections
-from game_market_intel.research_reports.joint_contract import JointStop, Stream
+from game_market_intel.research_reports.joint_contract import (
+    JointScope,
+    JointStop,
+    Stream,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.trial_policy import TrialSelection, trial_scope
 from game_market_intel.sources.wikidata_igdb_links import (
     primary_igdb_pair,
     qualified_igdb_pairs,
@@ -173,6 +178,146 @@ def test_context_loss_or_unproved_label_keeps_ambiguity(missing: str) -> None:
     else:
         label = "Synthetic Quest II"
     assert primary_igdb_pair(projection, label) is None
+
+
+def stardew_payload(*, complete: bool) -> dict[str, Any]:
+    # Synthetic statements and QIDs. The production search retained no raw claims.
+    raw = payload()
+    entity = raw["entities"]["Q42"]
+    entity["labels"]["en"]["value"] = "Stardew Valley"
+    entity["aliases"] = {}
+    entity["claims"]["P5794"] = [
+        claim("stardew-valley-collectors-edition", "42895"),
+        claim("stardew-valley" if complete else "another-edition", "17000"),
+    ]
+    return raw
+
+
+@pytest.mark.parametrize("complete", [True, False])
+def test_stardew_distinguishes_provider_rank_from_verified_pairs(
+    complete: bool,
+) -> None:
+    raw = stardew_payload(complete=complete)
+    rows, omitted, _ = _match_enrichment_projections(raw, ("Q42",), "zh-Hans")
+    assert not omitted and set(rows[0].igdb_game_ids) == {"17000", "42895"}
+    base = matches._igdb_candidate(17000, "Stardew Valley", qid="Q42")
+    base = base.model_copy(
+        update={
+            "identity_provenance": base.identity_provenance.model_copy(
+                update={"entity_url": "https://www.igdb.com/games/stardew-valley"}
+            )
+        }
+    )
+    edition = matches._igdb_candidate(
+        42895, "Stardew Valley Collector's Edition", version_parent=17000
+    )
+    wiki = matches._wikidata_result(
+        matches._wikidata_candidate("Q42", "星露谷物语", "video game"),
+        matches._wikidata_candidate(
+            "Q43", "Stardew Valley Character Creator", "video game"
+        ),
+        requested_language="zh-Hans",
+        match_enrichments=rows,
+    )
+    request = matches._request(language="zh-Hans").model_copy(
+        update={"game_name": base.canonical_title}
+    )
+    result = asyncio.run(
+        matches._service(
+            matches._FakeIgdbService(matches._igdb_result(base, edition)),
+            matches._FakeWikidataService(wiki),
+        ).resolve(request)
+    ).data
+    providers = [r for r in result.provider_records if r.provider == "igdb"]
+    assert [r.provider_record_id for r in providers] == [17000, 42895]
+    by_id = {rid: m for m in result.matches for rid in m.member_record_ids}
+    main, other = (by_id[r.record_id] for r in providers)
+    assert main != other
+    if complete:
+        assert main.match_classification == "strong_match"
+        assert main == result.matches[0]
+        assert other.match_classification == "single_source"
+        assert other.capabilities.identity_selectable
+    else:
+        assert result.matches[0].display_title == "Stardew Valley Character Creator"
+        for unresolved in (main, other):
+            assert unresolved.match_classification == "unresolved"
+            assert not unresolved.capabilities.identity_selectable
+            assert not unresolved.hard_conflict_reason_codes
+            assert set(unresolved.ambiguity_reason_codes) == {
+                "multiple_igdb_identifiers_on_wikidata",
+                "one_to_many_identifier_ambiguity",
+            }
+        assert not any(m.match_classification == "strong_match" for m in result.matches)
+
+
+@pytest.mark.parametrize("complete", [False, True])
+def test_stardew_native_wiki_rechecks_game_and_excludes_unproved_edge(
+    monkeypatch: pytest.MonkeyPatch, complete: bool
+) -> None:
+    raw = stardew_payload(complete=complete)
+    monkeypatch.setattr(MultiWiki, "wikidata_payload", lambda self: raw)
+    monkeypatch.setattr(neutral, "Wiki", MultiWiki)
+    admission = neutral.PreparedAdmission()
+    runtime = neutral.runtime(admission, "igdb")
+    selected = neutral.selection().model_copy(
+        update={"selected_title": "Stardew Valley", "exclude_ambiguous_igdb": True}
+    )
+    prepared = asyncio.run(prepare_neutral(runtime, fixtures.OWNER, selected))
+    assert not prepared.report_generated
+    assert prepared.fresh_source_requests == 1
+    assert prepared.bound_streams == ("wikidata",)
+    assert [(e.stream, e.reason) for e in admission.scopes[0].binding_exclusions] == [
+        ("igdb", "binding_unverified")
+    ]
+    raw["entities"]["Q42"]["labels"]["en"]["value"] = "Stardew Valley Expanded"
+    with pytest.raises(JointStop, match="identity_conflict"):
+        asyncio.run(prepare_neutral(runtime, fixtures.OWNER, selected))
+    assert len(admission.scopes) == 1
+
+
+@pytest.mark.parametrize("edition", [False, True])
+def test_stardew_exact_igdb_selection_excludes_disputed_wiki_even_on_refresh(
+    edition: bool,
+) -> None:
+    admission = neutral.PreparedAdmission()
+    number = 42895 if edition else 17000
+    title = "Stardew Valley Collector's Edition" if edition else "Stardew Valley"
+    selected = TrialSelection(
+        igdb_id=number,
+        selected_title=title,
+        language="zh-CN",
+        exclude_ambiguous_wikidata=True,
+    )
+    fresh = matches._igdb_candidate(
+        number, title, qid="Q42", version_parent=17000 if edition else None
+    )
+
+    def prepare(candidate: IdentityCandidate, **changes: Any) -> JointScope:
+        return trial_scope(
+            selected.model_copy(update=changes),
+            candidate,
+            revision=1,
+            now=fixtures.NOW,
+            window=admission.window(fixtures.OWNER),
+            use_versions=(),
+        )
+
+    scope = prepare(fresh)
+    assert scope.research_object.canonical_source_id == str(number)
+    assert [b.stream for b in scope.bindings] == ["igdb"]
+    assert scope.bindings[0].edition == ("selected_edition" if edition else "base_game")
+    assert [(e.stream, e.reason) for e in scope.binding_exclusions] == [
+        ("wikidata", "binding_unverified")
+    ]
+    with pytest.raises(JointStop, match="identity_conflict"):
+        prepare(fresh, selected_title="Stardew Valley Expanded")
+    with pytest.raises(JointStop, match="identity_conflict"):
+        prepare(fresh, igdb_id=999)
+    with pytest.raises(JointStop, match="identity_admission"):
+        prepare(fresh, wikidata_qid="Q42")
+    with pytest.raises(JointStop, match="identity_admission"):
+        selected.require_selection_scope(fixtures.window())
 
 
 def test_search_matches_base_pair_and_preserves_collectors_record() -> None:

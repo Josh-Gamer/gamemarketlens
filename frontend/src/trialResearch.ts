@@ -13,9 +13,11 @@ interface IgdbTrialSelection {
   selected_title: string;
   language: "en" | "zh-CN" | "zh-TW";
   wikidata_qid?: string | null;
+  exclude_ambiguous_wikidata?: true;
 }
 export type TrialSelection = IgdbTrialSelection | {
   canonical_source: "Wikidata" | "Steam"; canonical_source_id: string;
+  exclude_ambiguous_igdb?: true;
   selected_title: string; language: "en" | "zh-CN" | "zh-TW";
 };
 export function isTrialSearch(value: unknown, input: GameIdentityMatchResolveRequest): value is TrialSearch {

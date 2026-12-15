@@ -14,11 +14,18 @@ from pydantic import SecretStr
 from sqlalchemy.engine import Engine
 
 from game_market_intel import igdb_maintenance
-from game_market_intel.api.bff_joint_config import JointKeySource
+from game_market_intel.api import bff_provider_window as provider
+from game_market_intel.api.bff_joint_config import IGDB_KEYS, JointKeySource
 from game_market_intel.api.bff_lookup_exchange import name_pin, result_pin
 from game_market_intel.api.bff_lookup_host import Host, Packet, Search
 from game_market_intel.api.bff_provider_search import AuthorizedSearch
-from game_market_intel.api.bff_provider_window import Discovery, Identity, Window
+from game_market_intel.api.bff_provider_window import (
+    Controller,
+    Discovery,
+    Identity,
+    Window,
+)
+from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     authorization_scope,
@@ -29,6 +36,7 @@ from game_market_intel.identity.wikidata import WikidataIdentityService
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT
+from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
 
 if TYPE_CHECKING:
     import test_experiment_lookup as reviews
@@ -101,6 +109,80 @@ def scope() -> Window:
         turns=7,
         period_seconds=900,
     )
+
+
+@pytest.mark.parametrize("contract", [CONTRACT, OBSERVED])
+def test_product_controller_preserves_installed_contract(
+    monkeypatch: pytest.MonkeyPatch, contract: str
+) -> None:
+    start = datetime.now(UTC)
+    trial = uuid4()
+    build = "a" * 40
+    login = SecretStr("isolated")
+    admission = Mock(return_value=None)
+    monkeypatch.setattr(provider, "check_admission", admission)
+    source = JointKeySource(
+        {RELEASE: build, IGDB_KEYS[0]: "synthetic", IGDB_KEYS[1]: "synthetic"}
+    )
+    engine = Mock(spec=Engine, echo=False, hide_parameters=True)
+    window = scope().model_copy(
+        update={
+            "purpose": "product",
+            "uses": (
+                "identity",
+                "profile",
+                "image",
+                "discovery",
+                "reference",
+                "ordinary",
+            ),
+            "starts": start,
+            "ends": start + timedelta(minutes=30),
+        }
+    )
+    observe = Mock(side_effect=AssertionError("boot must not draw"))
+    active = Mock(return_value=True)
+    controller = Controller(window, observe, active)
+    hold = igdb_maintenance.IssuanceHold()
+    monkeypatch.setattr(igdb_maintenance, "issuance", hold)
+
+    def connect(
+        candidate: Controller, profiles: set[str] | None = None
+    ) -> Discovery | None:
+        return candidate.connect(
+            {contract} if profiles is None else profiles, trial, source, engine, login
+        )
+
+    assert connect(controller) is None
+    hold.bind(window.pin)
+    assert connect(controller, {CONTRACT, OBSERVED}) is None
+    assert connect(controller, set()) is None
+    assert connect(controller, {"other"}) is None
+    active.return_value = False
+    assert connect(controller) is None
+    active.return_value = True
+    admission.assert_not_called()
+    discovery = connect(controller)
+    assert discovery is not None
+    assert discovery.controller.contract == contract
+    assert discovery.controller.trial == trial
+    assert discovery.controller.build == build
+    assert discovery.window == window
+    admission.assert_called_once_with(login)
+    if contract == OBSERVED:
+        for unsupported in (
+            scope(),
+            window.model_copy(update={"uses": ("name", "identity")}),
+            window.model_copy(update={"uses": ()}),
+            window.model_copy(update={"uses": ("image", "image")}),
+        ):
+            assert connect(Controller(unsupported, observe, active)) is None
+    other = igdb_maintenance.IssuanceHold()
+    other.bind(window.pin, audience=digest("serial boot"))
+    monkeypatch.setattr(igdb_maintenance, "issuance", other)
+    assert connect(controller) is None
+    admission.assert_called_once_with(login)
+    observe.assert_not_called()
 
 
 def test_fresh_lease_cannot_renew_the_grant_or_reset_its_terms() -> None:

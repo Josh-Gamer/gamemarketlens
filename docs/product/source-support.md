@@ -292,6 +292,36 @@ A known refusal before send consumes the reserved allowance and blocks
 the next draw without quarantining independent Wikidata work. Preserve
 unresolved dispatches and all earlier risk. Close and read back the scope.
 
+#### Ordinary name search and identity ambiguity
+
+On December 15, [SC130](../project/runtime-baseline.md#sc130-production-adoption)
+served two logged-in name searches 1,170.939768 seconds apart under one
+authorization. Each used four IGDB-related calls and two Wikidata calls.
+Both independent reads confirmed revocation and destruction. The first
+observation could not authorize the second. The grant closed at 12 of 14
+HTTP requests, USD 0, no new unknown. This establishes two ordered draws
+with independent observation, not unattended service or report generation.
+
+Hollow Knight led both lists. For Stardew Valley, IGDB returned the base
+game first. The combined list put Character Creator first and the base game
+fifth. Unresolved links appear below selectable results. Order grants no
+identity. No selection was attempted. Neither raw statements nor the cause
+of that particular ambiguity can be reconstructed from these receipts.
+The [earlier native report](../project/report-language-translations.md#ten-game-findings-and-candidatequantity-correction--october3)
+and [edition fix](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
+are distinct evidence. Thirteen projection, pairing and ordering functions
+match `2446e352` on `46dadd0b`. [Synthetic cases](../../backend/tests/unit/test_wikidata_igdb_pairs.py)
+separate complete pairs from ambiguous links and changes on a fresh read.
+
+For a private search with an ambiguous multi-ID link, verify the chosen
+record by its native ID. Keep the joined match unavailable. Recheck the
+source, title, game type and applicable edition or parent evidence. Exclude
+the disputed opposite source even if its link changes during preparation.
+Block a conflicting primary identity. Other authorized evidence and artwork
+keep their own checks. A limited report needs substantive evidence and
+disclosed gaps. It cannot qualify a fixed-input experiment. This path has
+synthetic coverage only for the new action.
+
 #### Product operations and accounting
 
 A product grant enumerates approved purposes. Bind the parent, owner, trial,
@@ -325,6 +355,7 @@ with empty scopes. Compare both fingerprints against the
 If an earlier preview is installed, stop for reconciliation. Revision alone
 cannot establish compatibility. Never replay the upgrade over a preview.
 
+The product controller accepts a separate product scope on SC130 and rejects a serial audience.
 The production controller, operator registration, new business approval and
 actual provider observations require separate evidence. A discovery scope
 confers no profile, image, reference, research or experiment permission.
@@ -347,7 +378,7 @@ Keep a row open until the applicable production checks have passed.
 
 | Entry | Evidence required beyond common checks | Current boundary |
 | --- | --- | --- |
-| Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Isolated BFF and PostgreSQL passed five draws across ten minutes with revalidation and cumulative limits. No production grant |
+| Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Five isolated draws and [two production names](#ordinary-name-search-and-identity-ambiguity) crossed ten minutes. Grant withdrawn. Further use closed |
 | Identity selection | Confirm selected ID and source correspondence without changing a name grant | Isolated private BFF prepared and read back two distinct main-game manifests with four calls and six session checks each. Other identities and production remain open |
 | Game detail and release | Exact projection, release evidence and conflict checks | Two isolated typed profile reads include the release timestamp. Parent service open |
 | Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. Actual Web and downloaded PDF remain open |

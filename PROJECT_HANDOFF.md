@@ -11,12 +11,15 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
 
-- **IGDB (§6.1.12).** [SC129](docs/project/runtime-baseline.md#sc129-production-adoption) adopted with empty scopes.
+- **IGDB (§6.1.12).** [SC130](docs/project/runtime-baseline.md#sc130-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
-  [SC130](docs/product/source-support.md#independent-observations-for-ordered-name-searches)
-  requires live build, migration, held boot, drain, both reviews and grant.
-  No ordinary live draw yet. Preserve exact search and independent sources.
+  [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
+  completed and closed. Do not replay. Preserve exact search and independent sources.
+  Extend the restricted observation handoff to identity, profiles, images, competitors
+  and joint work with original rights, dynamic targets and previous closure.
+  Keep it closed until isolated acceptance, both reviews and adoption.
+  Risk decisions, custody and actual calls remain separate.
   Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
   Require independent review and authorization before new business. No repeat log sweeps.
@@ -66,6 +69,8 @@ Keep limits for cost, concurrency, supplier rates, image files, Wikidata entitie
 
 #### Game search quality
 
+Keep Stardew Valley as a [fixed regression](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
+for base versus edition, source order, ambiguous links and independent preparation.
 Baseline search during refactoring. After phase one, reuse identity, aliases, retrieval and
 edition checks with deduplication for competitors. Keep permissions, uses and accounting separate.
 

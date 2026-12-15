@@ -280,8 +280,13 @@ class Controller:
         expected = sha256(
             b"igdb-hold-v1:" + self.window.pin.encode("ascii")
         ).hexdigest()
+        # Serial observations have their own claim and pre-dispatch fence.
+        # Only product reads can use the independent controller on SC130.
+        observed = profiles == {OBSERVED}
         if (
-            profiles != {CONTRACT}
+            (not observed and profiles != {CONTRACT})
+            or igdb_maintenance.issuance.audience() is not None
+            or (observed and (self.window.purpose != "product" or self.window.names))
             or self.window.purpose not in ("name", "product")
             or not igdb_maintenance.issuance.matches(expected)
             or type(build) is not str
@@ -292,12 +297,13 @@ class Controller:
         ):
             return None
         try:
-            if not self.active():
+            if not self.active() or not self.window.scope_code:
                 return None
             check_admission(authenticated)
         except Exception:
             return None
-        host = Host(trial, build, keys, engine, authenticated, contract=CONTRACT)
+        contract = OBSERVED if observed else CONTRACT
+        host = Host(trial, build, keys, engine, authenticated, contract=contract)
         return Discovery(self.window, host, self.observe, self.active)
 
 

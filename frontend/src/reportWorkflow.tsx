@@ -409,6 +409,12 @@ export function createReportWorkflow(account: AccountSession | null) {
     prepareTrial: (input: TrialSelection, signal?: AbortSignal) =>
       research("prepareTrial", (value): value is JointIdentity => isJointIdentity(value) &&
         trialSelectionMatches(value.selection, input) &&
+        (!("canonical_source" in input && input.exclude_ambiguous_igdb) ||
+          value.private_access === true && value.bound_streams?.includes("wikidata") === true &&
+          value.binding_exclusions?.some(e => e.stream === "igdb" && e.reason === "binding_unverified") === true) &&
+        (!("igdb_id" in input && input.exclude_ambiguous_wikidata) ||
+          value.private_access === true && value.bound_streams?.includes("igdb") === true &&
+          value.binding_exclusions?.some(e => e.stream === "wikidata" && e.reason === "binding_unverified") === true) &&
         (value.private_access === true || value.trial_ends_at !== null && value.trial_ends_at !== undefined), input, signal),
     inspectNativeSource: (identity: JointIdentity, provider: ReviewProvider, id: string, signal?: AbortSignal) =>
       research("prepareTrial", nativeReviewGuard(identity, provider, id), {

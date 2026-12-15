@@ -1,4 +1,6 @@
 {
+  "Verify {provider} record {id}": "核驗 {provider} 紀錄 {id}",
+  "The link between sources is unclear. Verify this record separately before research.": "跨來源關聯尚不明確。可先單獨核驗這筆紀錄，再決定能否用於研究。",
   "Web artwork": "網頁圖片",
   "PDF artwork": "PDF 圖片",
   "Prepare Web artwork": "準備網頁圖片",

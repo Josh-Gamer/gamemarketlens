@@ -59,9 +59,11 @@ function mount(language: InterfaceLanguage = "en") {
   </InterfaceLanguageProvider>);
 }
 function wire(prepared: Promise<Response>, privateAccess = false, alternatives = false, native = false,
-  sourceReply?: (body: Record<string, unknown>) => Response, language: InterfaceLanguage = "en") {
+  sourceReply?: (body: Record<string, unknown>) => Response, language: InterfaceLanguage = "en",
+  customize?: (search: ReturnType<typeof fixture>["search"]) => void) {
   const data = fixture(privateAccess), requests: { path: string; body: unknown }[] = [];
   data.search.matches.requested_language = language === "zh-CN" ? "zh-Hans" : language === "zh-TW" ? "zh-Hant" : "en";
+  customize?.(data.search);
   if (native) {
     Object.assign(data.search, { canonical_sources: ["IGDB", "Wikidata", "Steam"] });
     const matches = data.search.matches;
@@ -113,6 +115,80 @@ async function select() {
   fireEvent.click(screen.getByRole("button", { name: "Search games" }));
   fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
 }
+function ambiguousSearch(search: ReturnType<typeof fixture>["search"]) {
+  Object.assign(search, { canonical_sources: ["IGDB", "Wikidata"] });
+  const data = search.matches;
+  const base = data.matches[0];
+  data.matches = data.provider_records.map((record, i) => ({
+    ...base, match_id: i ? "gim-111111111111" : "gim-222222222222",
+    match_classification: "unresolved", presentation_group: "secondary",
+    member_record_ids: [record.record_id], match_reason_codes: [], match_explanations: [],
+    ambiguity_reason_codes: ["multiple_igdb_identifiers_on_wikidata", "one_to_many_identifier_ambiguity"],
+    ambiguity_notes: ["One Wikidata record links multiple IGDB game IDs; a unique game or edition match has not been verified."],
+    capabilities: {
+      ...base.capabilities, source_coverage_available: [record.provider], identity_selectable: false,
+      identity_selectability_reason_code: "unresolved_match_not_selectable", runtime_report_supported: false,
+      runtime_report_reason_code: "identity_not_selectable", report_generation_reason_code: "identity_not_selectable",
+      runtime_report_explanation: "This identity is not selectable, so no report route is available.",
+      report_generation_explanation: "This identity is not selectable, so report generation is unavailable."
+    }
+  }));
+}
+
+async function showAmbiguous() {
+  mount();
+  fireEvent.change(await screen.findByRole("textbox", { name: "Game name" }), { target: { value: "Synthetic Lantern" } });
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+  await screen.findByText("Ambiguous and other results");
+  expect(screen.queryByRole("button", { name: /^Select / })).toBeNull();
+}
+
+it.each(["IGDB", "Wikidata"])("rechecks only the chosen %s identity without accepting the disputed pair", async provider => {
+  const identity = fixture(true).identity;
+  if (provider === "IGDB") {
+    identity.binding_exclusions = [{ stream: "wikidata", reason: "binding_unverified" }];
+  } else {
+    identity.selection = { canonical_source: "Wikidata", canonical_source_id: "Q101",
+      selected_title: "Synthetic Lantern", research_object_revision: 17 };
+    identity.bound_streams = ["wikidata"];
+    identity.binding_exclusions = [{ stream: "igdb", reason: "binding_unverified" }];
+  }
+  const requests = wire(Promise.resolve(json(identity)), true, false, false, undefined, "en", ambiguousSearch);
+  await showAmbiguous();
+  expect(screen.queryByRole("button", { name: "Generate report" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: provider === "IGDB" ? "Verify IGDB record 101" : "Verify Wikidata record Q101" }));
+  expect(await screen.findByText("Game identity verified")).toBeVisible();
+  expect(requests.filter(r => r.path.endsWith("/trial/prepare")).map(r => r.body)).toEqual([{
+    selected_title: "Synthetic Lantern", language: "en", ...(provider === "IGDB" ?
+      { igdb_id: 101, exclude_ambiguous_wikidata: true } : { canonical_source: "Wikidata", canonical_source_id: "Q101", exclude_ambiguous_igdb: true })
+  }]);
+  expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
+});
+
+it("does not offer source rechecks for hard conflicts or unapproved sources", async () => {
+  wire(Promise.resolve(json(fixture(true).identity)), true, false, false, undefined, "en", search => {
+    ambiguousSearch(search);
+    Object.assign(search, { canonical_sources: ["IGDB"] });
+    search.matches.matches[1].hard_conflict_reason_codes = ["hard_entity_kind_conflict"];
+  });
+  await showAmbiguous();
+  expect(screen.queryByRole("button", { name: /^Verify .* record / })).toBeNull();
+});
+
+it.each(["IGDB", "Wikidata"])("rejects a %s preparation reply that silently restored the disputed link", async provider => {
+  const identity = fixture(true).identity;
+  const name = provider === "IGDB" ? "Verify IGDB record 101" : "Verify Wikidata record Q101";
+  if (provider === "Wikidata") identity.selection = { canonical_source: "Wikidata", canonical_source_id: "Q101",
+    selected_title: "Synthetic Lantern", research_object_revision: 17 };
+  identity.bound_streams = ["igdb", "wikidata"];
+  wire(Promise.resolve(json(identity)), true, false, false, undefined, "en", ambiguousSearch);
+  await showAmbiguous();
+  fireEvent.click(screen.getByRole("button", { name }));
+  await waitFor(() => expect(screen.getByRole("button", { name })).toBeEnabled());
+  expect(screen.queryByText("Game identity verified")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Generate report" })).toBeNull();
+});
+
 it("prepares the chosen game once, focuses the review and makes no generation request", async () => {
   let complete!: (value: Response) => void;
   const pending = new Promise<Response>(resolve => { complete = resolve; });

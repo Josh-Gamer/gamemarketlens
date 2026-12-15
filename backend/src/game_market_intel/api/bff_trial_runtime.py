@@ -311,6 +311,14 @@ class BffTrialResearch:
             window = await await_worker(partial(self.admission.window, owner))
             window.require_configuration(self.configuration)
             permissions = await await_worker(partial(self.admission.permissions, owner))
+            selected.require_selection_scope(window)
+            if selected.exclude_ambiguous_wikidata:
+                from game_market_intel.api.bff_neutral_identity import admitted
+
+                if "IGDB" not in permissions.canonical_sources or not admitted(
+                    self, permissions, "igdb"
+                ):
+                    raise JointStop("identity_admission")
             phase = "identity"
             selected_adapter = (
                 SelectedProductIdentityAdapter() if window.private_access else None

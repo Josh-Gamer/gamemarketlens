@@ -247,12 +247,24 @@ export function CapabilityRows({ match, joint = false, records, canonicalSources
   </dl>;
 }
 
+function independentRecord(match: GameIdentityMatch, records: ProviderIdentityRecord[], sources: readonly CanonicalSource[]) {
+  const [record] = records;
+  const reasons = match.ambiguity_reason_codes;
+  if (records.length !== 1 || !record || match.match_classification !== "unresolved" ||
+      match.hard_conflict_reason_codes.length || match.game_likeness !== "likely_game" ||
+      !reasons.includes("multiple_igdb_identifiers_on_wikidata") ||
+      !reasons.every(code => code === "multiple_igdb_identifiers_on_wikidata" || code === "one_to_many_identifier_ambiguity") ||
+      !jointRecordSupported(record, sources)) return null;
+  return record;
+}
+
 function MatchCard({
   data,
   match,
   disabled,
   joint,
   canonicalSources,
+  onVerify,
   onSelect
 }: {
   data: GameIdentityMatchResolveData;
@@ -260,12 +272,14 @@ function MatchCard({
   disabled: boolean;
   joint: boolean;
   canonicalSources: readonly CanonicalSource[];
+  onVerify?: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
   onSelect: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
   const reasonId = useId();
   const records = match.member_record_ids.map((recordId) =>
     data.provider_records.find((record) => record.record_id === recordId)!);
+  const independent = joint && onVerify && independentRecord(match, records, canonicalSources);
   const eligible = records.some(record => jointRecordSupported(record, canonicalSources));
   const unsupported = joint && !eligible && records.find(record => record.provider === "igdb" && !jointRecordSupported(record, canonicalSources));
   const selectionReason = !match.capabilities.identity_selectable
@@ -300,7 +314,15 @@ function MatchCard({
           type="button"
           variant="contained"
         ><UiText text={"Select "} />{match.display_title}</Button>}
-        {selectionReason && <p id={reasonId} className={styles.disabledReason}>
+        {independent && onVerify ? <>
+          <Button disabled={disabled} aria-describedby={reasonId} type="button" variant="outlined"
+            onClick={event => onVerify(match, event.currentTarget)}>
+            <UiText text={"Verify {provider} record {id}"} values={{ provider: providerLabel(independent.provider), id: independent.provider_record_id }} />
+          </Button>
+          <p id={reasonId} className={styles.disabledReason}>
+            <UiText text={"The link between sources is unclear. Verify this record separately before research."} />
+          </p>
+        </> : selectionReason && <p id={reasonId} className={styles.disabledReason}>
           <strong><UiText text={"Not available for research. "} /></strong><UiText text={selectionReason} />
         </p>}
       </div>
@@ -381,6 +403,7 @@ export function GameResearchWorkspace({
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
   const [jointReportLanguage, setJointReportLanguage] = useState<ReportLanguage>();
   const [dynamicSelection, setDynamicSelection] = useState(false);
+  const [privateSearch, setPrivateSearch] = useState(false);
   const [canonicalSources, setCanonicalSources] = useState<CanonicalSource[]>(["IGDB"]);
   const [jointReportAvailable, setJointReportAvailable] = useState(false);
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
@@ -556,6 +579,7 @@ export function GameResearchWorkspace({
       }
       const trial = isTrialSearch(nextEnvelope.data, validation.request) ? nextEnvelope.data : null;
       setDynamicSelection(trial !== null);
+      setPrivateSearch(trial?.ends_at === null && trial.canonical_sources !== undefined);
       setCanonicalSources(trial?.canonical_sources ?? ["IGDB"]);
       const legacyData = trial ? trial.matches : nextEnvelope.data as GameIdentityMatchResolveData | null;
       setEnvelope({ ...nextEnvelope, data: legacyData });
@@ -634,6 +658,23 @@ export function GameResearchWorkspace({
       return;
     }
     setAnnouncement({ text: "{title} selected as volatile game identity scope.", values: { title: next.displayTitle } });
+  }
+
+  function verifyRecord(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
+    if (!result || !privateSearch || !dynamicSelection || identityBusy || !workflowCurrent() ||
+        !activeWorkspace.current || !result.matches.includes(match)) return;
+    const records = result.provider_records.filter(record => match.member_record_ids.includes(record.record_id));
+    const record = independentRecord(match, records, canonicalSources);
+    if (!record) return;
+    lastSelectButton.current = trigger;
+    selectionRevision.current += 1;
+    clearReport(true);
+    clearSteamState();
+    setChosenMatchId(match.match_id);
+    const language = result.requested_language === "zh-Hans" ? "zh-CN" : result.requested_language === "zh-Hant" ? "zh-TW" : "en";
+    void prepareTrialSelection(record.provider === "igdb" ?
+      { igdb_id: record.provider_record_id, selected_title: record.display_title, language, exclude_ambiguous_wikidata: true } :
+      { canonical_source: "Wikidata", canonical_source_id: record.provider_record_id, selected_title: record.display_title, language, exclude_ambiguous_igdb: true });
   }
 
   async function prepareTrialSelection(input: TrialSelection): Promise<void> {
@@ -1199,7 +1240,8 @@ export function GameResearchWorkspace({
         <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
       {chosenMatch && <MatchCard data={result} key={chosenMatch.match_id} match={chosenMatch}
-        disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />}
+        disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources}
+        onVerify={privateSearch ? verifyRecord : undefined} onSelect={selectMatch} />}
       <details key={chosenMatch ? `alternatives-${chosenMatch.match_id}` : "all-results"} open={chosenMatch ? undefined : true}
         hidden={!!chosenMatch && primaryMatches.length + secondaryMatches.length === 0}>
         <summary hidden={!chosenMatch}><UiText text={"Other search results ({count})"} values={{ count: primaryMatches.length + secondaryMatches.length }} /></summary>
@@ -1212,7 +1254,8 @@ export function GameResearchWorkspace({
           <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
         </div>
         {secondaryMatches.length ? <div className={styles.matchList}>
-          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
+          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy}
+            joint={dynamicSelection} canonicalSources={canonicalSources} onVerify={privateSearch ? verifyRecord : undefined} onSelect={selectMatch} />)}
         </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
       </details>

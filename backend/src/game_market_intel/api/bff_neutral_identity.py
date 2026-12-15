@@ -183,8 +183,10 @@ async def wiki_bindings(
         if row.igdb_primary_pair is not None
         else None
     )
-    if len(row.igdb_game_ids) > 1 and identity is None:
-        exclusions.append(BindingExclusion(stream="igdb", reason="identity_conflict"))
+    if selected.exclude_ambiguous_igdb or (
+        len(row.igdb_game_ids) > 1 and identity is None
+    ):
+        exclusions.append(BindingExclusion(stream="igdb", reason="binding_unverified"))
     elif identity is not None and admitted(runtime, permissions, "igdb"):
         try:
             async with prepare_identity(owner) as (resolver, igdb_transport):
