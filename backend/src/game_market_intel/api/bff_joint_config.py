@@ -53,9 +53,12 @@ class JointKeySource:
             raise JointStop("source_permission")
         return value
 
+    def client_id(self) -> str:
+        return self._read(IGDB_KEYS[0], 255)
+
     def igdb(self) -> IdentityCredentials:
         return IdentityCredentials(
-            self._read(IGDB_KEYS[0], 255),
+            self.client_id(),
             self._read(IGDB_KEYS[1]),
         )
 

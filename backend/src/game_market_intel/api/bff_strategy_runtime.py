@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from game_market_intel.api.bff_study_host import Host
@@ -18,6 +19,9 @@ from game_market_intel.services.owned_price_refresh import OwnedPriceRefresh
 from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
 from game_market_intel.services.paired_report_study import PairedReportStudy
 from game_market_intel.services.quality_study import OwnedQualityStudy
+
+if TYPE_CHECKING:
+    from game_market_intel.api.bff_lookup_host import Host as LookupHost
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -73,6 +77,7 @@ class BffStrategyRuntime:
     reading_recovery: bool = False
     coverage_editions: bool = False
     controlled_study: Host | None = None
+    exact_lookup: LookupHost | None = None
 
     def execute(
         self,

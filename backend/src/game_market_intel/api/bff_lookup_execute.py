@@ -1,0 +1,123 @@
+"""Single-use business half. Only the keeper may revoke and dispose."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Protocol
+
+from game_market_intel.identity.transport import IdentityHttpResponse
+from game_market_intel.services.experiment_cleanup_agent import Status
+from game_market_intel.services.experiment_turn import Unconfirmed
+
+from .bff_lookup_exchange import Exchange, Grant, grant, matched, validated
+
+
+class Keeper(Protocol):
+    def arm(self, clearance: str) -> None: ...
+
+    def ready(self) -> bool: ...
+
+    def live(self) -> bool: ...
+
+    def accept(self, grant: Grant) -> None: ...
+
+    def complete(self) -> Status: ...
+
+
+@dataclass(frozen=True, repr=False)
+class Business:
+    channel: Exchange
+    title: str
+    active: Callable[[], bool]
+
+    def _issue(self, secret: str, keeper: Keeper) -> bytes:
+        replies: list[IdentityHttpResponse] = []
+        confirmed = True
+        try:
+            self.channel.send(
+                "issuing",
+                secret,
+                active=lambda: self.active() and keeper.ready(),
+                receive=replies.append,
+            )
+        except Exception:
+            confirmed = False
+        if len(replies) != 1:
+            raise Unconfirmed()
+        value = grant(replies.pop())
+        keeper.accept(value)
+        if not confirmed:
+            raise Unconfirmed()
+        return value.value
+
+    def _query(self, token: bytes, keeper: Keeper) -> None:
+        channel = self.channel
+        replies: list[IdentityHttpResponse] = []
+        channel.send(
+            "validating",
+            token.decode("ascii"),
+            active=lambda: self.active() and keeper.live(),
+            receive=replies.append,
+        )
+        validation = replies.pop()
+        lifetime = validated(validation, channel.client)
+        head = channel.record("validated", len(validation.body), lifetime)
+        channel.send(
+            "querying",
+            token.decode("ascii"),
+            active=lambda: self.active() and keeper.live(),
+            receive=replies.append,
+        )
+        result = replies.pop()
+        order = channel.register.store.manifest.order
+        if not matched(result, order.subject, self.title, head.at):
+            channel.record("cleanup", len(result.body))
+            raise Unconfirmed()
+        channel.record("observed", len(result.body))
+
+    def run(self, secret: str, keeper: Keeper) -> Status:
+        channel = self.channel
+        manifest = channel.register.store.manifest
+        before = channel.read()
+        if (
+            not self.title
+            or not self.active()
+            or before.journal != manifest.clearance.baseline
+        ):
+            raise Unconfirmed()
+        channel.record("reserved")
+        accepted = False
+        try:
+            keeper.arm(manifest.order.clearance)
+            self._query(self._issue(secret, keeper), keeper)
+            accepted = True
+        except Exception:
+            pass
+        try:
+            result = keeper.complete()
+            view = channel.register.store.current()
+            state = manifest.snapshot(view)
+            if (
+                accepted
+                and result.destroyed
+                and result.revoked
+                and result.scope == manifest.scope(view).key
+                and not view.cell_digest
+                and state.control.remaining == 0
+                and not state.control.enabled
+                and state.journal.events[-1].phase == "closed"
+                and self.active()
+            ):
+                return result
+        except Exception:
+            pass
+        # This owner has drained its sender. A missing, invalid or lost issue
+        # acknowledgement is never a rejection or permission to try again.
+        last = channel.read().journal.events[-1]
+        if last.mandate == manifest.order.mandate:
+            if last.phase == "reserved":
+                channel.record("cancelled")
+            elif last.phase == "issuing":
+                channel.record("unknown")
+        raise Unconfirmed()

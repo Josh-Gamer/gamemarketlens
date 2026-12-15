@@ -1036,10 +1036,35 @@ class BffApplicationResources:
                     )
                     if price_refresh is not None:
                         owned.own(price_refresh.aclose)
+                exact_lookup = None
+                if (
+                    trial_config is not None
+                    and trial_config.version == "private-research-v2"
+                    and config.product_queue_enabled
+                    and self._product_queue_schema
+                    and config.joint_key_source is not None
+                    and not self._factories.joint_synthetic
+                    and self._factories.joint_transport is None
+                ):
+                    from functools import partial
+
+                    from game_market_intel.api.bff_lookup_host import for_boot
+
+                    exact_lookup = await await_worker(
+                        partial(
+                            for_boot,
+                            profiles,
+                            trial_config.trial_id,
+                            config.joint_key_source,
+                            engines[0],
+                            config.databases.authenticated,
+                        )
+                    )
+
                 controlled_study = None
                 if (
-                    config.study_deployment is not None
-                    and trial_config is not None
+                    trial_config is not None
+                    and config.study_deployment is not None
                     and trial_config.version == "private-research-v2"
                     and config.product_queue_enabled
                     and self._product_queue_schema
@@ -1119,6 +1144,7 @@ class BffApplicationResources:
                     reading_recovery="reading_recovery" in capabilities,
                     coverage_editions="coverage_editions" in capabilities,
                     controlled_study=controlled_study,
+                    exact_lookup=exact_lookup,
                 )
             if profiles in (
                 {"gml-security-v126-controlled-pairs"},

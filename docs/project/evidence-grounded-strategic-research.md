@@ -9005,8 +9005,32 @@ The [keeper adapter](../../backend/src/game_market_intel/api/bff_lookup_vault.py
 binds a seal to the ciphertext digest. Commit emergency cleanup permission
 before dating a claim. A late observation may record an existing claim only.
 Never take a remote clock reading under the key destruction lock. Verify the
-parent and source turn independently after disposal. These adapters alone
-cannot open a live route or prove service recovery.
+parent and source turn independently after disposal. The import repair passed
+CI 1225 on 3a3c0cbd. Its compatible deployment did not enable a lookup.
+
+The [single-use host](../../backend/src/game_market_intel/api/bff_lookup_host.py)
+requires a precommitted target, exact deployment and current session. Only a
+held boot registers the dedicated POST. On SC128, a sterile child checks
+direct application admission before the host announces its two public
+commitments. A failed check keeps this operation unavailable. Do not enroll
+a new order to recover an ambiguous one. The operator binds the reviewed
+manifest after drain, both independent final reviews and effective approval.
+The protected [account form](../../frontend/src/LookupCommand.tsx) accepts
+only a reviewed packet with its SHA-256 filename. Keep that packet out of
+Git. It carries no credentials and cannot confer permission. On failure
+check the journal independently. Never submit again to discover the outcome.
+
+Start the [cleanup process](../../backend/src/game_market_intel/api/bff_lookup_keeper.py)
+before taking the source lease. Recheck admission, arm after reservation and
+verify liveness at handoff. Within the trusted service the child receives
+the authenticated runtime principal and scoped session over a private socket.
+Code limits its actions to this one custody and cleanup. It has no operator
+login or supplier client secret. The admission check receives no user session.
+Owner withdrawal stops business and preserves separately authorized cleanup.
+After an issuer exit, confirm the cleanup journal and the parent independently.
+A missing reply or both processes lost can leave an unresolved charge against
+capacity. No local outcome settles the original incident or certifies unrelated
+features. Keep lifecycle generalization and the health view as separate work.
 
 Use the [capacity estimate](../../backend/src/game_market_intel/services/experiment_slot_evidence.py)
 for independent review only. Check the opening bound against every unresolved

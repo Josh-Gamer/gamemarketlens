@@ -46,8 +46,13 @@ class IssuanceHold:
             separators=(",", ":"),
         )
 
+    def matches(self, reference: str) -> bool:
+        """Only the exact, already installed hold can match a reviewed cut."""
+        with self._guard:
+            return self._bound and self._proof is not None and self._proof == reference
+
     def held(self) -> bool:
-        # A service that has started ordinary work cannot later claim that it
+        # A running service that has started ordinary work cannot later claim that it
         # was fenced at boot. Non-Render entry points have no implicit hold.
         with self._guard:
             self._bound = True

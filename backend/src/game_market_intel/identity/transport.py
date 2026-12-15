@@ -113,6 +113,11 @@ class HttpxIgdbIdentityTransport:
             {} if transport is None else {"transport": transport}
         )
 
+    def _check_stage(self, stage: IdentityStage) -> None:
+        # Ordinary transports cannot acquire, validate or query during a hold.
+        if stage != "revoke" and igdb_maintenance.issuance.held():
+            raise IdentityTransportUpstreamError("IGDB access paused locally.")
+
     async def _request(
         self,
         stage: IdentityStage,
@@ -124,9 +129,7 @@ class HttpxIgdbIdentityTransport:
         data: dict[str, str] | None = None,
         content: str | None = None,
     ) -> IdentityHttpResponse:
-        # New work stops before observers. Do not obstruct authorized cleanup.
-        if stage != "revoke" and igdb_maintenance.issuance.held():
-            raise IdentityTransportUpstreamError("IGDB access paused locally.")
+        self._check_stage(stage)
         cap = _STAGE_CAPS[stage]
 
         try:

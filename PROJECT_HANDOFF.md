@@ -45,13 +45,14 @@ Keep registration, dispatch and publication closed pending separate clearance.
   shared-app plan expired. Recollection changes the paid inputs.
 - **Supplier (§6.1.12).** Keep item 17 unknown with its full occupancy.
   Apply [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability).
-  Restricted R2-Q reviews found no eligible managed token or current business
-  proof. No repeat sweeps. Check headroom or independently bound the impact.
-  ID, store and publisher support the Windows base game. Keep attribution.
+  R2-Q found no reusable token. Keep the Windows base identity evidence.
+  Avoid repeat sweeps. Verify headroom or independently bound the impact.
   [SC128](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
-  remains dormant. Keep the failed package-boundary CI and verify its repair.
-  Check the actual host, migration, overlap, drain, custody and both independent
-  build reviews. A compatible boot alone cannot authorize a live turn.
+  remains dormant. Preserve CI 1224 and the 1225 repair. The dedicated host
+  passed an isolated turn with synthetic HTTP. Verify the compatible deployment,
+  migration, held boot and drain across overlapping instances. Require both
+  independent final opinions on the exact build before the one approved lookup.
+  Verify revocation, disposal and closure separately from ordinary availability.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.

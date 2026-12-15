@@ -112,6 +112,7 @@ type Operation = Literal[
     "market_comparison",
     "quality_study",
     "valley_quotes",
+    "exact_lookup",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -221,7 +222,9 @@ def _metadata(
     report_id = None
     kind: Literal["markdown", "json"] | None = None
     expected_path = "/api/v1/reports"
-    if operation in ("quality_study", "valley_quotes"):
+    if operation == "exact_lookup":
+        expected_path = "/api/v1/quality-study/exact-lookup"
+    elif operation in ("quality_study", "valley_quotes"):
         expected_path = (
             "/api/v1/quality-study/valley-quotes"
             if operation == "valley_quotes"
@@ -264,9 +267,11 @@ def _metadata(
         raise common.RejectedRequest()
     length = common.content_length(
         headers,
-        maximum={"strategy_execute": 16_384, "valley_quotes": 32_768}.get(
-            operation, common.MAX_BODY_BYTES
-        ),
+        maximum={
+            "strategy_execute": 16_384,
+            "valley_quotes": 32_768,
+            "exact_lookup": 65_536,
+        }.get(operation, common.MAX_BODY_BYTES),
     )
     cookies = common.cookie_values(
         fields,
@@ -293,6 +298,7 @@ def _metadata(
         "market_comparison",
         "quality_study",
         "valley_quotes",
+        "exact_lookup",
     )
     if not mutation and (b"content-type" in headers or length not in (None, 0)):
         raise common.RejectedRequest()
@@ -552,6 +558,12 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
+                    if operation == "exact_lookup":
+                        from .bff_lookup_http import exact_lookup
+
+                        return await exact_lookup(
+                            request, runtime, value.metadata, value.content_length
+                        )
                     if operation in ("quality_study", "valley_quotes"):
                         from game_market_intel.api.bff_quality_study import (
                             quality_study_request,
@@ -735,7 +747,18 @@ def build_report_history_router(
         "quality_study",
         "valley_quotes",
     )
-    for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
+    from game_market_intel import igdb_maintenance
+
+    if igdb_maintenance.issuance.held():
+        router.add_api_route(
+            "/api/v1/quality-study/exact-lookup",
+            endpoint("exact_lookup"),
+            methods=["POST"],
+            name="report_exact_lookup",
+            response_model=None,
+        )
+    operations = zip(REPORT_HISTORY_OPERATIONS, names, strict=True)
+    for (method, path), operation in operations:
         router.add_api_route(
             path,
             endpoint(operation),

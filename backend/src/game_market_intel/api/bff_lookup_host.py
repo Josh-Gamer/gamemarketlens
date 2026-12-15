@@ -1,0 +1,230 @@
+"""One precommitted discovery during a deployment-wide IGDB issuance hold.
+
+The submitted packet is a witness. Only the independently committed operator
+order, exact boot and existing authenticated discovery admission confer access.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from hashlib import sha256
+from threading import Lock
+from uuid import UUID
+
+from pydantic import Field, SecretStr
+from sqlalchemy import Engine
+
+from game_market_intel import igdb_maintenance
+from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.services.experiment_availability import Review
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.services.lookup_snapshot import Manifest
+from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
+
+from .bff_joint_config import IGDB_KEYS, JointKeySource
+from .bff_lookup_exchange import Exchange
+from .bff_lookup_execute import Business
+from .bff_lookup_keeper import check_admission, launch
+from .bff_lookup_register import Register
+from .bff_lookup_store import Store
+from .bff_study_config import RELEASE
+
+
+class Packet(Frozen):
+    manifest: Manifest
+    review: Review
+    title: str = Field(min_length=1, max_length=160, pattern=r"^[^\x00-\x1f\x7f]+$")
+
+    def pin(self, trial: UUID) -> str:
+        """All these public commitments can be fixed before the held boot."""
+        o = self.manifest.order
+        return digest(
+            [
+                "exact-lookup-boot-v1",
+                str(trial),
+                o.deployment,
+                str(o.owner_id),
+                str(o.origin),
+                str(o.request),
+                str(self.manifest.turn),
+                o.application,
+                o.subject,
+                self.title,
+                self.manifest.clearance.decision.identity_proof,
+            ]
+        )
+
+    def check(self, trial: UUID, at: datetime) -> None:
+        spec = self.manifest
+        spec.verify()
+        hold = sha256(b"igdb-hold-v1:" + self.pin(trial).encode("ascii")).hexdigest()
+        ticket = spec.assignment.ticket
+        if (
+            spec.assignment.generation != hold
+            or not igdb_maintenance.issuance.matches(hold)
+            or not ticket.opens <= at < ticket.until
+            or ticket.review != self.review.key
+            or ticket.binding.feature != "lookup"
+        ):
+            raise Unconfirmed()
+        spec.clearance.check(spec.clearance.baseline, ticket, self.review, at, 25, 4)
+
+
+def _enter(store: Store, trial: UUID) -> None:
+    """No queue or partial admission. Roll back both commands on mismatch."""
+    spec = store.manifest
+    with store.transaction() as s:
+        args = dict(owner=store.proof.owner, trial=trial, turn=spec.turn)
+        begin = store.query(
+            s,
+            "SELECT gmi.research_trial_discovery_command(:owner,:trial,"
+            ":request,'begin',NULL,NULL,NULL,NULL)",
+            **args,
+        )
+        if not isinstance(begin, dict) or begin.get("outcome") != "admitted":
+            raise Unconfirmed()
+        entered = store.query(
+            s,
+            "SELECT gmi.source_turn_command(:owner,:turn,:request,"
+            "'igdb','search','primary','enter',90000)",
+            **args,
+        )
+        if not isinstance(entered, dict) or entered.get("outcome") != "running":
+            raise Unconfirmed()
+        view = store.inspect(s)
+        if view.facts or not view.enabled or not view.cleanup:
+            raise Unconfirmed()
+
+
+def _finish(store: Store) -> bool:
+    completed = store.finish()
+    with store.transaction() as s:
+        closed = store.query(
+            s,
+            "SELECT gmi.source_turn_command(:owner,:turn,:request,"
+            "'igdb','search','primary','finish',0)",
+            owner=store.proof.owner,
+            turn=store.manifest.turn,
+        )
+        if not isinstance(closed, dict) or closed.get("outcome") != "closed":
+            raise Unconfirmed()
+    view = store.current()
+    return (
+        completed
+        and view.parent.closed
+        and view.parent.failed is False
+        and view.parent.turn == "finished"
+        and not view.enabled
+        and not view.cleanup
+        and not view.cell_digest
+        and all(row.stage != "withdrawn" for row in view.facts)
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class Host:
+    trial: UUID
+    build: str
+    keys: JointKeySource
+    engine: Engine
+    authenticated: SecretStr
+    executor: bytes = field(default_factory=lambda: os.urandom(32))
+    custodian: bytes = field(default_factory=lambda: os.urandom(32))
+    once: Lock = field(default_factory=Lock, init=False)
+
+    def commitments(self) -> dict[str, str]:
+        return {
+            "executor": sha256(self.executor).hexdigest(),
+            "custodian": sha256(self.custodian).hexdigest(),
+        }
+
+    def run(
+        self, packet: Packet, owner: UUID, session: UUID, active: Callable[[], bool]
+    ) -> None:
+        spec = packet.manifest
+        o = spec.order
+        proof = current_authorization()
+        if (
+            proof is None
+            or proof.owner != owner
+            or proof.session != session
+            or o.owner_id != owner
+            or o.deployment != self.build
+            or self.commitments() != dict(executor=o.executor, custodian=o.custodian)
+            or not active()
+        ):
+            raise Unconfirmed()
+        packet.check(self.trial, datetime.now(UTC))
+        store = Store(self.engine, proof, spec)
+        if not self.once.acquire(blocking=False):
+            raise Unconfirmed()
+        # This boot never offers a second attempt, even after lost admission.
+        client = self.keys.client_id()
+        exchange = Exchange(Register(store), packet.review, client)
+        entered = completed = False
+        try:
+            with launch(
+                exchange, self.executor, self.custodian, self.authenticated
+            ) as keeper:
+                if not active():
+                    raise Unconfirmed()
+                _enter(store, self.trial)
+                entered = True
+                current = store.current()
+                if not current.enabled or not current.cleanup or current.facts:
+                    raise Unconfirmed()
+                packet.check(self.trial, current.at)
+                credentials = self.keys.igdb()
+                if credentials.client_id != client:
+                    raise Unconfirmed()
+                Business(exchange, packet.title, active).run(
+                    credentials.client_secret, keeper
+                )
+        finally:
+            if entered:
+                completed = _finish(store)
+        if not completed or not active():
+            raise Unconfirmed()
+
+
+def for_boot(
+    profiles: set[str],
+    trial: UUID,
+    keys: JointKeySource,
+    engine: Engine,
+    authenticated: SecretStr,
+) -> Host | None:
+    build = keys.source.get(RELEASE, "")
+    if (
+        profiles != {CONTRACT}
+        or not igdb_maintenance.issuance.held()
+        or type(build) is not str
+        or re.fullmatch("[0-9a-f]{40}", build) is None
+        or not all(k in keys.source for k in IGDB_KEYS)
+    ):
+        return None
+    try:
+        if engine.echo or not engine.hide_parameters:
+            raise Unconfirmed()
+        check_admission(authenticated)
+    except Exception:
+        print('{"event":"lookup_boot","admitted":false}', flush=True)
+        return None
+    ready = Host(trial, build, keys, engine, authenticated)
+    print(
+        json.dumps(
+            dict(
+                event="lookup_boot", build=build, admitted=True, **ready.commitments()
+            ),
+            separators=(",", ":"),
+        ),
+        flush=True,
+    )
+    return ready
