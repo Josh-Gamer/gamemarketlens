@@ -11,7 +11,7 @@ from uuid import UUID
 import httpx
 from sqlalchemy.engine import Engine
 
-from game_market_intel.publication.assets import ReviewedMetadata
+from game_market_intel.publication.assets import ReviewedRoute
 from game_market_intel.publication.saved_image_read import SavedImageRead
 from game_market_intel.publication.saved_visual import (
     SavedVisualDelivery,
@@ -41,7 +41,7 @@ class PrivateSavedVisualDelivery:
         *,
         durable_artwork: bool = False,
     ) -> None:
-        self.reviewed: Callable[[UUID], ReviewedMetadata] | None = None
+        self.reviewed: ReviewedRoute | None = None
         self.durable_artwork = durable_artwork
         self.admission, self.credentials, self.clock = admission, credentials, clock
         self.engine, self.transport = engine, transport

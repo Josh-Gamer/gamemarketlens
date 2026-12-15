@@ -22,6 +22,9 @@ from game_market_intel.storage.postgresql import (
     lookup_catalog as lookup,
 )
 from game_market_intel.storage.postgresql import (
+    product_observation_catalog as product,
+)
+from game_market_intel.storage.postgresql import (
     provider_catalog as provider,
 )
 from game_market_intel.storage.postgresql import (
@@ -399,6 +402,13 @@ OBSERVATION = Catalog(
     serial.COMPACT_SHA256,
     digest("serial search observation"),
 )
+PRODUCT = Catalog(
+    product.REVISION,
+    product.CONTRACT,
+    product.FULL_SHA256,
+    product.COMPACT_SHA256,
+    digest("restricted product observation"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -422,6 +432,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             fixture,
             scope_pin=auth.scope.key,
         )
+    candidate = replace(plan, before=OBSERVATION, after=PRODUCT)
     for n, other in enumerate(
         (
             PLAN,
@@ -432,6 +443,12 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             replace(plan, after=replace(NEXT, compact=AFTER.compact)),
             replace(plan, after=replace(NEXT, compact=BEFORE.compact)),
             replace(plan, before=replace(AFTER, full=NEXT.full)),
+            replace(plan, before=PROVIDER, after=PRODUCT),
+            replace(plan, before=PRODUCT, after=OBSERVATION),
+            replace(candidate, before=replace(OBSERVATION, full=PROVIDER.full)),
+            replace(candidate, before=replace(OBSERVATION, compact=PROVIDER.compact)),
+            replace(candidate, after=replace(PRODUCT, full=PROVIDER.full)),
+            replace(candidate, after=replace(PRODUCT, compact=PROVIDER.compact)),
             replace(plan, recovery=plan.deployment),
         )
     ):
@@ -451,6 +468,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (RECOVERY, LOOKUP),
         (LOOKUP, PROVIDER),
         (PROVIDER, OBSERVATION),
+        (OBSERVATION, PRODUCT),
     ],
 )
 def test_exact_order_before_single_claim(

@@ -168,6 +168,7 @@ def admit_operator_administration_catalog(
     application_lookup: bool = False,
     provider_turns: bool = False,
     search_observation: bool = False,
+    product_observation: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -276,12 +277,18 @@ def admit_operator_administration_catalog(
                 application_lookup,
                 provider_turns,
                 search_observation,
+                product_observation,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if search_observation:
+    if product_observation:
+        from game_market_intel.storage.postgresql import product_observation_catalog
+
+        catalog = product_observation_catalog
+        expected = product_observation_catalog.FULL_SHA256
+    elif search_observation:
         from game_market_intel.storage.postgresql import search_catalog
 
         catalog = search_catalog

@@ -24,6 +24,7 @@ from game_market_intel.sources.competition_history_source import (
 )
 from game_market_intel.sources.competition_profile_source import (
     CompetitiveProfileSource,
+    ProfileUnavailable,
 )
 from game_market_intel.sources.competition_transport import CollectionAccounting
 from game_market_intel.sources.competitive_snapshots import (
@@ -184,19 +185,24 @@ class CompetitionSourceTurns:
         ):
             raise ResearchCostUnavailable()
         calls = tuple(row for row in plan.calls if row.stage != "history")
+        self._acquiring = True
+        try:
+            await self._release_profile(step, calls)
+            self._remaining.pop(step)
+        finally:
+            self._acquiring = False
+
+    async def _release_profile(
+        self, step: str, calls: tuple[CollectionCall, ...]
+    ) -> None:
         if tuple((row.call_id, row.stage) for row in calls) != tuple(
             (f"{step}-{stage}", stage)
             for stage in ("token", "validate", "games", "revoke")
         ):
             raise ResearchCostUnavailable()
-        self._acquiring = True
-        try:
-            for call in calls:
-                self._check()
-                await self._accounting.transition(call, "released")
-            self._remaining.pop(step)
-        finally:
-            self._acquiring = False
+        for call in calls:
+            self._check()
+            await self._accounting.transition(call, "released")
 
     def append_profiles(self, plan: CompetitionPlan) -> None:
         """Adopt an acknowledged candidate inventory without resetting timing.
@@ -301,17 +307,25 @@ class CompetitionSourceTurns:
                 accounting = TurnAccounting(
                     self._gate, work, calls, self._accounting, self._target
                 )
-                if self._plan.supports_language_profile:
-                    return await source.acquire_language_profile(
+                try:
+                    if self._plan.supports_language_profile:
+                        return await source.acquire_language_profile(
+                            self._plan, use, accounting, check=self._check
+                        )
+                    elif self._plan.supports_news_identity:
+                        return await source.acquire_news_identity(
+                            self._plan, use, accounting, check=self._check
+                        )
+                    return await source.acquire(
                         self._plan, use, accounting, check=self._check
                     )
-                elif self._plan.supports_news_identity:
-                    return await source.acquire_news_identity(
-                        self._plan, use, accounting, check=self._check
-                    )
-                return await source.acquire(
-                    self._plan, use, accounting, check=self._check
-                )
+                except ProfileUnavailable:
+                    if source.reviewed is None:
+                        raise ResearchCostUnavailable() from None
+                    # Exit normally so a lost scheduler close cannot be hidden
+                    # by the pre-claim refusal. Release only this unused turn.
+            await self._release_profile(f"igdb-{use.igdb_id}", calls)
+            raise ProfileUnavailable()
         finally:
             self._remaining.pop(f"igdb-{use.igdb_id}", None)
             self._acquiring = False

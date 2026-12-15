@@ -26,8 +26,13 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_quiescence import alternative
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.product_observation_catalog import (
+    CONTRACT as PRODUCT,
+)
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT
-from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
+from game_market_intel.storage.postgresql.search_catalog import (
+    CONTRACT as OBSERVED,
+)
 
 from .bff_joint_config import JointKeySource
 from .bff_lookup_exchange import name_pin
@@ -55,6 +60,9 @@ class Window(Frozen):
     identities: tuple[Identity, ...] = Field(max_length=64)
     turns: int = Field(strict=True, ge=1, le=2_147_483_647)
     period_seconds: int = Field(strict=True, ge=1, le=2_147_483_647)
+
+    def in_period(self) -> bool:
+        return self.starts <= datetime.now(UTC) < self.ends
 
     def lease_end(self, at: datetime) -> datetime:
         """A fresh draw may cross periods, never extending its predecessor."""
@@ -118,7 +126,7 @@ class Window(Frozen):
         policy = before.decision
         choices = {item.game: item for item in self.identities}
         if (
-            host.contract not in (CONTRACT, OBSERVED)
+            host.contract not in (CONTRACT, OBSERVED, PRODUCT)
             or host.build != source.order.deployment
             or not request.int
             or request in (source.order.request, source.order.origin)
@@ -267,6 +275,31 @@ class Controller:
     window: Window
     observe: Callable[[], Packet]
     active: Callable[[], bool]
+    require_product_claim: bool = False
+
+    @classmethod
+    def from_product_hold(cls, raw: str) -> Controller:
+        """Parse a public scope commitment. Only the SQL channel supplies evidence."""
+        from .bff_product_channel import _fence
+
+        try:
+            if len(raw.encode()) > 2048:
+                raise Unconfirmed()
+            window = Window.model_validate_json(raw)
+            if raw != window.model_dump_json() or not window.scope_code:
+                raise Unconfirmed()
+            window.lease_end(window.starts)
+            expected = _fence(window)
+        except Exception:
+            raise ValueError("Invalid product scope.") from None
+
+        def no_local_evidence() -> Packet:
+            raise Unconfirmed()
+
+        def active() -> bool:
+            return igdb_maintenance.issuance.matches(expected)
+
+        return cls(window, no_local_evidence, active, require_product_claim=True)
 
     def connect(
         self,
@@ -281,12 +314,13 @@ class Controller:
             b"igdb-hold-v1:" + self.window.pin.encode("ascii")
         ).hexdigest()
         # Serial observations have their own claim and pre-dispatch fence.
-        # Only product reads can use the independent controller on SC130.
-        observed = profiles == {OBSERVED}
+        # On SC131 the service must also claim each product observation in SQL.
+        restricted = profiles in ({OBSERVED}, {PRODUCT})
         if (
-            (not observed and profiles != {CONTRACT})
+            (self.require_product_claim and profiles != {PRODUCT})
+            or (not restricted and profiles != {CONTRACT})
             or igdb_maintenance.issuance.audience() is not None
-            or (observed and (self.window.purpose != "product" or self.window.names))
+            or (restricted and (self.window.purpose != "product" or self.window.names))
             or self.window.purpose not in ("name", "product")
             or not igdb_maintenance.issuance.matches(expected)
             or type(build) is not str
@@ -302,9 +336,24 @@ class Controller:
             check_admission(authenticated)
         except Exception:
             return None
-        contract = OBSERVED if observed else CONTRACT
+        (contract,) = profiles
         host = Host(trial, build, keys, engine, authenticated, contract=contract)
-        return Discovery(self.window, host, self.observe, self.active)
+
+        def active() -> bool:
+            # The hold may be installed before its start and outlive its grant.
+            return self.active() and (contract != PRODUCT or self.window.in_period())
+
+        return Discovery(
+            self.window,
+            host,
+            self.observe,
+            active,
+            product_hold=self.active if contract == PRODUCT else None,
+        )
+
+
+class NoProductObservation(Unconfirmed):
+    """A refusal before any claim, never a failed draw or lost confirmation."""
 
 
 @dataclass(frozen=True, repr=False)
@@ -314,6 +363,7 @@ class Discovery:
     observe: Callable[[], Packet]
     active: Callable[[], bool]
     reserved: tuple[UUID, UUID] | None = None
+    product_hold: Callable[[], bool] | None = None
 
     def run(
         self,
@@ -349,22 +399,30 @@ class Discovery:
     ) -> Projection:
         """Require the owning source permission in addition to the app fence."""
 
+        def parent_active() -> bool:
+            return datetime.now(UTC) < query.until and permitted(query) is True
+
         def active() -> bool:
-            return (
-                self.active()
-                and datetime.now(UTC) < query.until
-                and permitted(query) is True
-            )
+            return self.active() and parent_active()
 
         if (
             self.window.purpose != "product"
             or query.purpose not in self.window.uses
-            or not active()
+            or not parent_active()
         ):
             raise Unconfirmed()
         worker = self._worker()
+        if worker.contract == PRODUCT:
+            from .bff_product_channel import Unavailable, take
+
+            try:
+                evidence = take(worker, self.window, query, session)
+            except Unavailable:
+                raise NoProductObservation() from None
+        else:
+            evidence = self.observe()
         packet = self.window.bind(
-            worker, self.observe(), query, query.request, datetime.now(UTC)
+            worker, evidence, query, query.request, datetime.now(UTC)
         )
         values: list[Projection] = []
         worker.run(packet, query.owner, session, active, output=values, consume=consume)
@@ -373,7 +431,18 @@ class Discovery:
         return values[0]
 
     def _worker(self) -> Host:
-        if not self.active() or self.controller.contract not in (CONTRACT, OBSERVED):
+        if self.controller.contract not in (CONTRACT, OBSERVED, PRODUCT):
+            raise Unconfirmed()
+        if not self.active():
+            # A thread-pool wait can outlive the grant. Only the still-installed
+            # product hold can classify this local refusal, strictly before take.
+            if (
+                self.controller.contract == PRODUCT
+                and self.product_hold is not None
+                and self.product_hold()
+                and datetime.now(UTC) >= self.window.ends
+            ):
+                raise NoProductObservation()
             raise Unconfirmed()
         # A fresh one-turn executor and custody key for every draw. Cross-
         # process serialization and replay protection live in PostgreSQL.

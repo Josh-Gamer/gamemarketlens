@@ -93,6 +93,7 @@ class Scope:
             coverage_editions_catalog,
             evaluation_catalog,
             lookup_catalog,
+            product_observation_catalog,
             provider_catalog,
             search_catalog,
             source_checkpoint_catalog,
@@ -118,6 +119,10 @@ class Scope:
                 provider_catalog.REVISION,
                 provider_catalog.CONTRACT,
             ): search_catalog.REVISION,
+            (
+                search_catalog.REVISION,
+                search_catalog.CONTRACT,
+            ): product_observation_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

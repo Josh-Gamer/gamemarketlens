@@ -125,6 +125,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v128-application-lookup",
         "gml-security-v129-provider-turns",
         "gml-security-v130-search-observation",
+        "gml-security-v131-product-observation",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

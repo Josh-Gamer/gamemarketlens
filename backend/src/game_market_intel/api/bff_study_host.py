@@ -29,6 +29,7 @@ PROFILE = "gml-security-v127-source-checkpoints"
 LOOKUP_PROFILE = "gml-security-v128-application-lookup"
 PROVIDER_PROFILE = "gml-security-v129-provider-turns"
 SEARCH_PROFILE = "gml-security-v130-search-observation"
+PRODUCT_PROFILE = "gml-security-v131-product-observation"
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
     "study_password_checks", default=None
 )
@@ -164,7 +165,13 @@ def host_if_adopted(
 ) -> Host | None:
     if (
         profiles
-        not in ({PROFILE}, {LOOKUP_PROFILE}, {PROVIDER_PROFILE}, {SEARCH_PROFILE})
+        not in (
+            {PROFILE},
+            {LOOKUP_PROFILE},
+            {PROVIDER_PROFILE},
+            {SEARCH_PROFILE},
+            {PRODUCT_PROFILE},
+        )
         or config is None
         or not trial.int
         or resources.synthetic

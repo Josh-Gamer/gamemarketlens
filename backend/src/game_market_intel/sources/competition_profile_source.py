@@ -32,6 +32,10 @@ from game_market_intel.sources.igdb_news_identity import (
 )
 
 
+class ProfileUnavailable(RuntimeError):
+    """A reviewed profile had no observation and made no provider request."""
+
+
 class ReviewedProfiles(Protocol):
     def available(self, *, reference: bool) -> bool: ...
 

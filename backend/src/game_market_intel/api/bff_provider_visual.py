@@ -10,6 +10,7 @@ from game_market_intel.authentication.business_session import current_authorizat
 from game_market_intel.publication.assets import (
     AssetUnavailable,
     VisualAdmission,
+    VisualChannel,
     _Candidate,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -22,6 +23,8 @@ from .bff_provider_window import Discovery
 class ImageRead:
     discovery: Discovery
     claim: UUID
+    permit: UUID
+    channel: VisualChannel
 
     def acquire(
         self,
@@ -38,6 +41,7 @@ class ImageRead:
             not auth
             or auth.owner != admission.owner_user_id
             or not self.claim.int
+            or admission.consumer != ("web" if wide else self.channel)
             or not current()
         ):
             raise AssetUnavailable()
@@ -56,6 +60,9 @@ class ImageRead:
             images=limit,
             prefer_cover=prefer_cover,
             wide=wide,
+            visual_permit=self.permit,
+            visual_channel=self.channel,
+            visual_proof=admission.canonical_sha256,
         )
         claimed = False
 

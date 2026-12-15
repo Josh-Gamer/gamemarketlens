@@ -9,7 +9,11 @@ from threading import Event
 from uuid import UUID
 
 from game_market_intel.authentication.business_session import current_authorization
-from game_market_intel.research_reports.joint_contract import JointScope, JointStop
+from game_market_intel.research_reports.joint_contract import (
+    JointMissing,
+    JointScope,
+    JointStop,
+)
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.joint_execution import JointExecution
@@ -22,7 +26,7 @@ from game_market_intel.storage.postgresql.joint_sources import JointRun
 
 from .bff_http_common import await_worker
 from .bff_provider_query import GameRead
-from .bff_provider_window import Discovery
+from .bff_provider_window import Discovery, NoProductObservation
 
 
 @dataclass(frozen=True, repr=False)
@@ -106,6 +110,11 @@ class ReviewedJoint:
             receipt = transport.receipt
             receipt.attempts = receipt.dispatches = receipt.responses = 4
             raise
+        except NoProductObservation:
+            execution.check()
+            if transport.receipt.attempts:
+                raise JointStop("dispatch_unknown") from None
+            raise JointMissing("provider_permission") from None
         except Unconfirmed:
             # An incomplete handoff cannot certify zero calls or partial evidence.
             raise JointStop("dispatch_unknown") from None

@@ -21,7 +21,12 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
-from game_market_intel.storage.postgresql.search_catalog import CONTRACT
+from game_market_intel.storage.postgresql.product_observation_catalog import (
+    CONTRACT as PRODUCT,
+)
+from game_market_intel.storage.postgresql.search_catalog import (
+    CONTRACT as CONTRACT,
+)
 
 from .bff_joint_config import JointKeySource
 from .bff_lookup_host import Host
@@ -176,7 +181,7 @@ def serial_boot(
     build = keys.source.get(RELEASE, "")
     fence = hold.reference()
     if (
-        profiles != {CONTRACT}
+        profiles not in ({CONTRACT}, {PRODUCT})
         or fence is None
         or not trial.int
         or type(build) is not str
@@ -187,7 +192,8 @@ def serial_boot(
     ):
         raise Unconfirmed()
     check_admission(authenticated)
-    host = Host(trial, build, keys, engine, authenticated, contract=CONTRACT)
+    (contract,) = profiles
+    host = Host(trial, build, keys, engine, authenticated, contract=contract)
     channel = Channel(engine, fence)
     gate = Gate(host, channel.take, channel.current, audience, channel.barrier)
     pin = digest(["serial-search-boot-v1", fence, audience, build, str(trial)])

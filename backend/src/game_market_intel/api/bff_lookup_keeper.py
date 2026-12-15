@@ -36,6 +36,9 @@ from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
+from game_market_intel.storage.postgresql.product_observation_catalog import (
+    CONTRACT as PRODUCT,
+)
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
 from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
 
@@ -47,6 +50,7 @@ from .bff_lookup_store import Store
 
 _MANIFEST = TypeAdapter(Manifest)
 _STATUS = TypeAdapter(Status)
+_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT)
 _MAXIMUM = 131072
 
 
@@ -182,11 +186,7 @@ def _host(peer: socket.socket) -> None:
     if first_frame == b"check-admission":
         engine = _connect(peer)
         try:
-            if admit_application_database(engine, "authenticated") not in (
-                CONTRACT,
-                PROVIDER,
-                OBSERVED,
-            ):
+            if admit_application_database(engine, "authenticated") not in _CATALOGS:
                 raise Unconfirmed()
         finally:
             engine.dispose()
@@ -215,7 +215,7 @@ def _host(peer: socket.socket) -> None:
     engine = _connect(peer)
     try:
         contract = admit_application_database(engine, "authenticated")
-        if contract not in (CONTRACT, PROVIDER, OBSERVED):
+        if contract not in _CATALOGS:
             raise Unconfirmed()
         db = Store(engine, proof, manifest, contract)
         channel = Exchange(Register(db), review, client)

@@ -13,7 +13,7 @@ import httpx
 from game_market_intel import igdb_maintenance
 from game_market_intel.publication.assets import (
     IgdbPresentationAssets,
-    ReviewedMetadata,
+    ReviewedRoute,
     VisualAdmission,
 )
 from game_market_intel.publication.web_images import WebImage, WebPresentation
@@ -53,7 +53,7 @@ class PreparedVisualDelivery:
         *,
         synthetic: bool = False,
     ) -> None:
-        self.reviewed: Callable[[UUID], ReviewedMetadata] | None = None
+        self.reviewed: ReviewedRoute | None = None
         self._synthetic = synthetic
         self.admission, self.credentials = admission, credentials
         self.clock, self.transport = clock, transport
@@ -152,7 +152,9 @@ class PreparedVisualDelivery:
                 current,
                 image_limit=1,
                 single_wide_hero=True,
-                reviewed=route(claim) if route else None,
+                reviewed=route(claim, manifest.manifest_id, "prepared")
+                if route
+                else None,
                 consume=reserve if route else None,
             ).prepare(
                 game,

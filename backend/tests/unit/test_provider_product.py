@@ -71,7 +71,10 @@ def draw(use: Purpose) -> GameRead:
         owner=uuid4(),
         trial=uuid4(),
         parent=uuid4(),
-        slot=1,
+        slot=0 if use == "image" else 1,
+        visual_permit=uuid4() if use == "image" else None,
+        visual_channel="pdf" if use == "image" else None,
+        visual_proof="a" * 64 if use == "image" else None,
         rights="d" * 64,
         until=now + timedelta(minutes=9),
         game=1950,
@@ -113,6 +116,14 @@ def test_parent_and_standing_grant_both_required(use: Purpose) -> None:
     [
         {"wide": True},
         {"wide": True, "images": 1, "prefer_cover": True},
+        {"visual_permit": None},
+        {"visual_permit": "00000000-0000-0000-0000-000000000000"},
+        {"visual_proof": None},
+        {"visual_proof": "0" * 64},
+        {"visual_channel": None},
+        {"visual_channel": "prepared"},
+        {"visual_channel": "web"},
+        {"slot": 1},
         {"target": 1951},
         {"sites": True},
         {"version": "news"},
@@ -123,6 +134,24 @@ def test_parent_and_standing_grant_both_required(use: Purpose) -> None:
 def test_image_cannot_change_subject_or_query(update: dict[str, object]) -> None:
     with pytest.raises(ValueError):
         GameRead.model_validate(draw("image").model_dump() | update)
+
+
+def test_visual_permission_cannot_replace_the_claim_or_move_to_other_reads() -> None:
+    item = draw("image")
+    with pytest.raises(ValueError):
+        GameRead.model_validate(item.model_dump() | {"visual_permit": item.parent})
+    other = draw("identity")
+    for field in ("visual_permit", "visual_channel", "visual_proof"):
+        assert field not in other.model_dump()
+        with pytest.raises(ValueError):
+            GameRead.model_validate(other.model_dump() | {field: getattr(item, field)})
+    for update in (
+        {"visual_permit": uuid4()},
+        {"visual_proof": "b" * 64},
+        {"visual_channel": "web", "prefer_cover": True},
+    ):
+        changed = GameRead.model_validate(item.model_dump() | update)
+        assert changed.request == item.request and changed.key != item.key
 
 
 @pytest.mark.parametrize("purpose", ["ordinary", "discovery", "reference"])

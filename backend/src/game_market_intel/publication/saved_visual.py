@@ -16,7 +16,7 @@ from game_market_intel import igdb_maintenance
 from game_market_intel.publication.assets import (
     AssetBundle,
     IgdbPresentationAssets,
-    ReviewedMetadata,
+    ReviewedRoute,
     VisualAdmission,
 )
 from game_market_intel.publication.durable_visual_codec import (
@@ -258,7 +258,9 @@ class VisualPreparation:
             clock=self.owner.clock,
             dispatch_permitted=permitted,
             prefer_cover=self.use == "web",
-            reviewed=route(self.claim) if route else None,
+            reviewed=route(self.claim, self.owner.config.admission_id, self.use)
+            if route
+            else None,
             consume=claim if route else None,
         )
         result = adapter.prepare(
@@ -289,7 +291,7 @@ class SavedVisualDelivery:
         transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
         *,
         record_outcomes: bool = False,
-        reviewed: Callable[[UUID], ReviewedMetadata] | None = None,
+        reviewed: ReviewedRoute | None = None,
     ) -> None:
         self.reviewed = reviewed
         self.record_outcomes = record_outcomes

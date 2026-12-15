@@ -23,8 +23,13 @@ from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.product_observation_catalog import (
+    CONTRACT as PRODUCT,
+)
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
-from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
+from game_market_intel.storage.postgresql.search_catalog import (
+    CONTRACT as OBSERVED,
+)
 
 if TYPE_CHECKING:
     from .bff_provider_query import GameRead
@@ -32,8 +37,32 @@ if TYPE_CHECKING:
 _ARGS = ":request,:assignment,:clearance"
 
 
+def bind_report(s: Session, product: GameRead) -> None:
+    """Bind the original grant identically for claim and subsequent enrollment."""
+    s.execute(
+        text(
+            "SELECT set_config('app.provider_parent',:parent,true),"
+            "set_config('app.provider_grant',:grant_id,true),"
+            "set_config('app.provider_target',:target,true),"
+            "set_config('app.provider_binding',:binding,true),"
+            "set_config('app.provider_sites',:sites,true),"
+            "set_config('app.provider_http_sites',:http_sites,true)"
+        ),
+        {
+            "parent": str(product.parent),
+            "target": str(product.target),
+            "grant_id": str(product.grant) if product.grant else "",
+            "binding": product.scope.sha256 if product.scope else product.rights,
+            "sites": str(product.sites).lower(),
+            "http_sites": str(product.http_sites).lower(),
+        },
+    )
+
+
 @dataclass(frozen=True, repr=False)
 class Store:
+    """One authenticated order and its original permission."""
+
     engine: Engine
     proof: BusinessSessionAuthorization
     manifest: Manifest
@@ -42,7 +71,7 @@ class Store:
     def __post_init__(self) -> None:
         self.manifest.verify()
         if (
-            self.contract not in (CONTRACT, PROVIDER, OBSERVED)
+            self.contract not in (CONTRACT, PROVIDER, OBSERVED, PRODUCT)
             or self.engine.dialect.name != "postgresql"
             or "-pooler" in (self.engine.url.host or "")
             or self.engine.echo
@@ -91,7 +120,7 @@ class Store:
     def query(self, s: Session, action: str, **args: object) -> object:
         order = self.manifest.order
         # Only trusted SQL literals are selected here. No version fallback.
-        if self.contract in (PROVIDER, OBSERVED):
+        if self.contract in (PROVIDER, OBSERVED, PRODUCT):
             action = action.replace("gmi.lookup_", "gmi.provider_turn_")
         return s.scalar(
             text(action),
@@ -113,12 +142,37 @@ class Store:
 
     def enroll(self, product: GameRead | None = None) -> None:
         """Separate committed draw against an operator-installed scope."""
-        if self.contract not in (PROVIDER, OBSERVED):
+        if self.contract not in (PROVIDER, OBSERVED, PRODUCT):
             raise Unconfirmed()
         release = self.manifest.clearance
         decision = release.decision
         with self.transaction() as s:
-            if self.contract == OBSERVED and decision.use == "name":
+            if self.contract == PRODUCT and decision.use != "name":
+                if (
+                    product is None
+                    or product.request != self.manifest.order.request
+                    or product.key != decision.identity_proof
+                    or product.purpose != decision.use
+                    or product.until < self.manifest.order.deadline
+                ):
+                    raise Unconfirmed()
+                s.execute(
+                    text(
+                        "SELECT set_config('app.product_parent',:parent,true),"
+                        "set_config('app.product_rights',:rights,true),"
+                        "set_config('app.product_binding',:binding,true),"
+                        "set_config('app.product_target',:target,true),"
+                        "set_config('app.product_slot',:slot,true)"
+                    ),
+                    {
+                        "parent": str(product.parent),
+                        "rights": product.rights,
+                        "binding": product.key,
+                        "target": str(product.target),
+                        "slot": str(product.slot),
+                    },
+                )
+            if self.contract in (OBSERVED, PRODUCT) and decision.use == "name":
                 s.execute(
                     text("SELECT set_config('app.search_name_pin',:pin,true)"),
                     {"pin": decision.identity_proof},
@@ -131,26 +185,7 @@ class Store:
                     or product.purpose != decision.use
                 ):
                     raise Unconfirmed()
-                s.execute(
-                    text(
-                        "SELECT set_config('app.provider_parent',:parent,true),"
-                        "set_config('app.provider_grant',:grant_id,true),"
-                        "set_config('app.provider_target',:target,true),"
-                        "set_config('app.provider_binding',:binding,true),"
-                        "set_config('app.provider_sites',:sites,true),"
-                        "set_config('app.provider_http_sites',:http_sites,true)"
-                    ),
-                    {
-                        "parent": str(product.parent),
-                        "target": str(product.target),
-                        "grant_id": str(product.grant) if product.grant else "",
-                        "binding": product.scope.sha256
-                        if product.scope
-                        else product.rights,
-                        "sites": str(product.sites).lower(),
-                        "http_sites": str(product.http_sites).lower(),
-                    },
-                )
+                bind_report(s, product)
             accepted = s.scalar(
                 text(
                     "SELECT gmi.provider_turn_authorize("

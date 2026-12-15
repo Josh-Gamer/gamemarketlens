@@ -31,6 +31,7 @@ from game_market_intel.sources.competition_history_source import (
 )
 from game_market_intel.sources.competition_profile_source import (
     CompetitiveProfileSource,
+    ProfileUnavailable,
 )
 from game_market_intel.sources.competition_transport import CollectionAccounting
 from game_market_intel.sources.competitive_snapshots import RetainedCompetitiveProfile
@@ -195,6 +196,11 @@ async def _collect_competition(
                 news_identities.append(identity)
                 return identity.profile
             return await turns.profile(profiles, uses[igdb_id])
+        except ProfileUnavailable:
+            await accounting.require_known()
+            declined = True
+            limitations.append(f"IGDB:{igdb_id}: no observation; no request made.")
+            return None
         except IgdbGameProfileSourceError as error:
             await accounting.require_known()
             if error.category not in {"source_rate_limited", "source_upstream"}:

@@ -79,6 +79,11 @@ class GameRead(Frozen):
     prefer_cover: StrictBool = False
     wide: StrictBool = False
     images: int = Field(default=3, strict=True, ge=1, le=3)
+    visual_permit: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
+    visual_channel: assets.VisualChannel | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    visual_proof: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def bound(self) -> Self:
@@ -107,6 +112,25 @@ class GameRead(Frozen):
             or (self.http_sites and not self.sites)
         ):
             raise ValueError("Unbound provider read.")
+        if self.purpose == "image":
+            if (
+                self.slot != 0
+                or not self.visual_permit
+                or not self.visual_permit.int
+                or self.visual_permit == self.parent
+                or not self.visual_proof
+                or self.visual_proof == "0" * 64
+                or self.visual_channel is None
+                or self.wide != (self.visual_channel == "prepared")
+                or self.prefer_cover != (self.visual_channel == "web")
+                or self.images != (1 if self.wide else 3)
+            ):
+                raise ValueError("Unbound artwork grant.")
+        elif any(
+            v is not None
+            for v in (self.visual_permit, self.visual_channel, self.visual_proof)
+        ):
+            raise ValueError("Unexpected artwork grant.")
         if self.scope is not None and (
             "igdb" not in self.scope.requested_streams
             or [b.provider_id for b in self.scope.bindings if b.stream == "igdb"]

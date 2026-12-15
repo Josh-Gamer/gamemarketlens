@@ -346,6 +346,25 @@ class Consequences(Frozen):
     unverified_origin: Hash | None
 
 
+def supports_feature(
+    population: Population,
+    observation: Observation,
+    request: Binding,
+    feature: Feature,
+) -> bool:
+    """Bind a proposed purpose to the same fenced execution route."""
+    route = request.environment, request.deployment, request.worker
+    return any(
+        route == (m.environment, m.deployment, m.worker)
+        and feature in m.features
+        and any(
+            a.consumer == m.key and a.state == "fenced"
+            for a in observation.acknowledgements
+        )
+        for m in population.members
+    )
+
+
 def alternative(
     population: Population,
     journal: Journal,
@@ -386,7 +405,6 @@ def alternative(
     issuer = attribution.key if attribution else case.issuer
     evidence = (issuer, case.applicability, case.security, case.compatibility)
     unknown = tuple(e for e in journal.events if e.phase == "unknown")
-    route = request.environment, request.deployment, request.worker
     null = "0" * 64
     if attribution:
         require_utc(attribution.recorded)
@@ -409,15 +427,7 @@ def alternative(
         or request.feature == "study"
         or request.application != journal.application
         or request.extra
-        or not any(
-            route == (m.environment, m.deployment, m.worker)
-            and request.feature in m.features
-            and any(
-                a.consumer == m.key and a.state == "fenced"
-                for a in observation.acknowledgements
-            )
-            for m in population.members
-        )
+        or not supports_feature(population, observation, request, request.feature)
         or request.operation in {e.operation for e in journal.events}
         or len(unknown) != 1
         or unknown[0].receipt != case.incident

@@ -16,10 +16,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
   completed and closed. Do not replay. Preserve exact search and independent sources.
-  Extend the restricted observation handoff to identity, profiles, images, competitors
-  and joint work with original rights, dynamic targets and previous closure.
-  Keep it closed until isolated acceptance, both reviews and adoption.
-  Risk decisions, custody and actual calls remain separate.
+  [SC131 candidate](docs/product/source-support.md#product-observation-handoff)
+  extends the restricted handoff to identity, profiles, images, competitors and
+  joint work. Check original permissions, actual targets and previous closure.
+  Require isolated acceptance, both reviews and migration verification. Keep
+  new business closed pending separate risk, custody and actual call authority.
   Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
   Require independent review and authorization before new business. No repeat log sweeps.

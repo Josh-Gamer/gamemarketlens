@@ -381,6 +381,10 @@ class ReviewedMetadata(Protocol):
     ) -> tuple[_Candidate, ...]: ...
 
 
+type VisualChannel = Literal["prepared", "web", "pdf"]
+type ReviewedRoute = Callable[[UUID, UUID, VisualChannel], ReviewedMetadata]
+
+
 @dataclass(repr=False)
 class IgdbPresentationAssets:
     """One admitted preparation, including token/validate/revoke; never retries.

@@ -355,10 +355,30 @@ with empty scopes. Compare both fingerprints against the
 If an earlier preview is installed, stop for reconciliation. Revision alone
 cannot establish compatibility. Never replay the upgrade over a preview.
 
-The product controller accepts a separate product scope on SC130 and rejects a serial audience.
-The production controller, operator registration, new business approval and
-actual provider observations require separate evidence. A discovery scope
-confers no profile, image, reference, research or experiment permission.
+### Product observation handoff
+
+SC130 supports a separately supplied product controller. Its ordered name
+observations cannot be used for other purposes. The SC131
+[service entry](../../backend/src/game_market_intel/api/render_entry.py) requires
+an explicit product hold for the new channel. The `product-v1:` prefix carries
+a canonical scope commitment. Keep the channel off without separate business,
+risk, custody and deployment authority. No browser input grants access.
+
+For each draw the [operator](../../backend/src/game_market_intel/api/bff_product_channel.py)
+checks that the fenced worker covers the purpose and registers fresh evidence
+bound to the last closed result. The [database](../../backend/src/game_market_intel/storage/postgresql/product_observation.py)
+permits one authenticated claim for the current owner, session, deployment,
+purpose, ordinal and original task. Bind the actual target and rights at use.
+Keep cumulative limits across short leases. The observation grants no rights
+to another feature, report, image or experiment.
+
+Recheck the discovery parent before sending. Image preparation must still own
+the correct unspent permission at reservation and confirm its consumption at
+dispatch. Keep Web and PDF permissions separate. Joint work and comparison
+draws use their original scheduler and grant. Release unused reservations only
+on a confirmed pre-claim refusal. Independent sources can continue if allowed.
+An uncertain claim, dispatch or cleanup requires reconciliation. Preserve
+the independent cleanup path and all prior unknowns.
 
 The [management view](../../frontend/src/AdministrationProviderHealth.tsx)
 reads [protected counts](../../backend/src/game_market_intel/storage/postgresql/provider_summary.py)

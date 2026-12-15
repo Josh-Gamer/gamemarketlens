@@ -1108,7 +1108,14 @@ class BffApplicationResources:
                         raise RuntimeError("Serial name admission unavailable.")
 
                 discovery = self._reviewed_search
-                if discovery is not None and "image" in discovery.window.uses:
+                configured = self._factories.discovery_controller
+                if (
+                    configured is not None
+                    and configured.require_product_claim
+                    and discovery is None
+                ):
+                    raise RuntimeError("Product observation channel unavailable.")
+                if discovery and "image" in discovery.window.uses:
                     if isinstance(visual, PrivateSavedVisualDelivery):
                         visual.reviewed = partial(ImageRead, discovery)
                     if self._prepared_visual is not None:
@@ -1205,6 +1212,7 @@ class BffApplicationResources:
                 {"gml-security-v128-application-lookup"},
                 {"gml-security-v129-provider-turns"},
                 {"gml-security-v130-search-observation"},
+                {"gml-security-v131-product-observation"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

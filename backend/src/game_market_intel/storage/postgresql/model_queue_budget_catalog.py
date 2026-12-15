@@ -127,6 +127,7 @@ PRODUCT_EXECUTION_CONTRACTS = frozenset(
         "gml-security-v128-application-lookup",
         "gml-security-v129-provider-turns",
         "gml-security-v130-search-observation",
+        "gml-security-v131-product-observation",
     }
 )
 # Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
@@ -272,6 +273,7 @@ def admit_product_execution_catalog(connection: Connection) -> str:
         "gml-security-v128-application-lookup",
         "gml-security-v129-provider-turns",
         "gml-security-v130-search-observation",
+        "gml-security-v131-product-observation",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_administration_version,

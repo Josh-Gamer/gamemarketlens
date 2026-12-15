@@ -24,7 +24,12 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_turn import Unconfirmed
-from game_market_intel.storage.postgresql.search_catalog import CONTRACT
+from game_market_intel.storage.postgresql.product_observation_catalog import (
+    CONTRACT as PRODUCT,
+)
+from game_market_intel.storage.postgresql.search_catalog import (
+    CONTRACT as CONTRACT,
+)
 
 from .bff_lookup_exchange import name_pin
 from .bff_lookup_host import Host, Packet, Search
@@ -136,7 +141,7 @@ class Gate:
             or not self.covers(owner)
             or not operation.int
             or trial != self.host.trial
-            or self.host.contract != CONTRACT
+            or self.host.contract not in (CONTRACT, PRODUCT)
             or datetime.now(UTC) >= proof.admission_deadline
         ):
             raise Unconfirmed()
@@ -165,7 +170,7 @@ class Gate:
         packet = offer.window.bind(
             executor, offer.evidence, search, key.draw, datetime.now(UTC)
         )
-        Store(executor.engine, proof, packet.manifest, CONTRACT).enroll()
+        Store(executor.engine, proof, packet.manifest, executor.contract).enroll()
         if not (active() and self.current(key) is True and active()):
             raise Unconfirmed()
         # The IGDB executor already checks withdrawal inside its own database
