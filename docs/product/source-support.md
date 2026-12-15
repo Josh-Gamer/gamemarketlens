@@ -202,6 +202,22 @@ defines staged enrichment, not already adopted supplier capabilities.
 
 The legacy single-source restrictions are process-local where their contracts say so. They must not be called durable joint grants. Conversely, durable joint admission does not retroactively upgrade all legacy quota owners.
 
+## Controlled IGDB lookup
+
+On December 15, 2026, the [production lookup](../project/runtime-baseline.md#controlled-lookup-and-ordinary-service-restoration)
+matched Factorio 7046 as the Windows main game. The protected page confirmed
+the reviewed order. Independent readback matched four requests, one each for
+issue, validation, exact game and confirmed revocation, with no new charge.
+Cleanup handoff, encrypted cell clearance and closure were verified.
+The restricted evidence set is `Goal-3-R2-Q-d4bfe147`.
+
+The [dedicated route](../../backend/src/game_market_intel/storage/postgresql/lookup_gateway.py)
+was limited to the approved operation. The [same-trial supplier guard](../../backend/src/game_market_intel/storage/postgresql/evaluation_schedule.py)
+still sees the earlier unknown. A successful cleanup establishes no lasting
+capacity. Ordinary search, cross-source binding, profiles, images, research
+and comparisons each need their own applicable evidence. Preserve independent
+sources and prior failure records.
+
 ## Source-specific acceptance owners
 
 - [Metadata live evidence](../contracts/reports/phase_6g_r4_live_metadata_reports.md) and [provenance/request-observer correction](../contracts/reports/phase_6g_r4_metadata_evidence_correction.md) retain the original partial request/citation coverage. Later code cannot manufacture earlier receipts.

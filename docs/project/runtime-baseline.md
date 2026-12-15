@@ -29,7 +29,23 @@ Final readback confirmed restored controls at revision 232, fee scanning
 and all five studies closed. Restricted receipt `Goal-3-SC128-adoption`
 records the transition. The subsequent held boot declined child admission
 before enrollment. [Ordinary startup](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcg988kipgvc73er4ndg)
-was restored at 01:13 UTC. Supplier availability remains unverified.
+was restored at 01:13 UTC. No supplier call was made in that attempt.
+
+### Controlled lookup and ordinary service restoration
+
+**December 15, 2026, UTC.** [CI 1228](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49437561743)
+passed on `d4bfe147b6ae3072e034cfbd17feab29d0145bcb`. The cleanup child
+used the same explicit CA as the service. The [held deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcg9lg4s728c73c9glg0)
+admitted the child. Both predecessors exited before the independent drain.
+Two reviewers allowed the [single business](../product/source-support.md#controlled-igdb-lookup).
+A preflight disconnect preceded SQL. Fresh reads confirmed the same conditions
+within the original deadline.
+
+After closure the temporary hold was removed. The [ordinary deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcg9q3vf3r2c73cnh5jg)
+reported hold off, SC128, three principals, a closed experiment adapter,
+durable submission and worker startup. It went live at 01:51:38.
+The dedicated instance exited at 01:53:38. Preserve the order, 15 facts and
+empty custody row in future conservation checks.
 
 ### SC127 production adoption
 

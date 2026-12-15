@@ -43,16 +43,15 @@ Keep registration, dispatch and publication closed pending separate clearance.
   from [independent risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
   Retry counts were superseded. No probing, reissue or paid replay. The old
   shared-app plan expired. Recollection changes the paid inputs.
-- **Supplier (§6.1.12).** Keep item 17 unknown with its full occupancy.
-  Apply [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability).
-  R2-Q found no reusable token. Keep the Windows base identity evidence.
-  Avoid repeat sweeps. Verify headroom or independently bound the impact.
-  [SC128 is adopted](docs/project/runtime-baseline.md#sc128-production-adoption).
-  Keep CI 1224–1227 and the held boot refusal. Verify child TLS,
-  [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and drain across deployments.
-  Require both independent final opinions before a single approved lookup.
-  Match the protected page receipt to the order and independent ledger.
-  Verify revocation, disposal and closure separately from ordinary availability.
+- **Supplier (§6.1.12).** Preserve item 17 as unknown at full occupancy.
+  [SC128](docs/project/runtime-baseline.md#sc128-production-adoption) remains adopted.
+  [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) closed after one verified lookup.
+  Keep the failed boot and lost preflight connection. Never reuse this order.
+  Same-trial ordinary IGDB dispatch still encounters the historical guard.
+  Apply [feature and headroom rules](docs/project/evidence-grounded-strategic-research.md#application-grants-and-feature-availability)
+  to new business. Require fresh independent review and explicit permission.
+  Continue shared lifecycle, [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody)
+  and read-only health work. No repeat log sweeps or trial substitutions.
 - **Isolation (§6.1.11).** Preserve ordinary limited reports.
   [Study profiles](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs) require full
   evidence and a common freeze. Isolated Steam excludes even historical IGDB.
