@@ -70,6 +70,7 @@ def witness(item: Offer) -> str:
         if (
             type(item) is not Offer
             or checked != item
+            or release.joint is not None
             or not checked.previous.int
             or checked.previous in (spec.order.request, spec.order.origin)
             or checked.result == _ZERO

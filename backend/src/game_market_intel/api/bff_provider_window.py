@@ -253,7 +253,7 @@ class Window(Frozen):
             update={
                 "assignment": assignment.key,
                 "mandate": ticket.key,
-                "impact": digest(impact.model_dump(mode="json")),
+                "impact": before.impact(impact),
             }
         )
         release = before.model_copy(update={"case": case, "decision": decision})

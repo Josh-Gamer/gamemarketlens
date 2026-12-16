@@ -101,6 +101,9 @@ class Packet(Frozen):
     def check(self, trial: UUID, at: datetime, *, scoped: bool = False) -> None:
         spec = self.manifest
         spec.verify()
+        # SC128–131 have no independent registration for the discovery gap.
+        if spec.clearance.joint is not None:
+            raise Unconfirmed()
         pin = self.scope_pin(trial) if scoped else self.pin(trial)
         hold = sha256(b"igdb-hold-v1:" + pin.encode("ascii")).hexdigest()
         ticket = spec.assignment.ticket

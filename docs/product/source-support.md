@@ -427,6 +427,26 @@ Apply [product-equivalent checks](../contracts/contributing/engineering.md#produ
 to distinguish optional diagnostic filters from the product's actual rules.
 No cache was opened or delivered during this metadata check.
 
+#### Joint review of historical IGDB risk
+
+The independent reader in
+[provider_gap](../../backend/src/game_market_intel/storage/postgresql/provider_gap.py)
+requires a read-only repeatable snapshot with full visibility of the relevant
+ledgers. Bind the failed discovery to its own permit and recovery record.
+Use the original study owner and application to identify the separate study
+opening. Keep the discovery account and original application unattributed.
+A dispatch timestamp does not establish issuance. A recovery receipt does
+not establish revocation. Scope unresolved study cycles by supplier.
+
+[JointRisk](../../backend/src/game_market_intel/services/provider_liability.py)
+retains both exposures inside the application-wide worst case. Keep the old
+study journal unchanged. Verify a distinct owner decision, inventory, both
+reviewers, applied scope, build and time limits. The old search and product
+channels refuse joint witnesses before registration. This is a diagnostic
+and offline decision boundary only. Enabling service requires an independent
+live register, a fresh exclusive cut, current parent and companion permissions,
+cumulative limits and confirmed cleanup. New uncertainty stops affected work.
+
 #### SC129 acceptance by entry
 
 For each entry verify separate purpose and account checks, continuous

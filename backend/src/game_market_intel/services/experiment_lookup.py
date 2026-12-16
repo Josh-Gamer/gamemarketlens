@@ -25,11 +25,13 @@ from .experiment_availability import Feature, Review
 from .experiment_quiescence import (
     Alternative,
     Attribution,
+    Consequences,
     Observation,
     Population,
     alternative,
 )
 from .experiment_slot_evidence import Interval
+from .provider_liability import JointRisk
 from .research_risk import Dependency
 
 _NULL = "0" * 64
@@ -108,6 +110,14 @@ class Release(Frozen):
     observation: Observation
     interval: Interval
     case: Alternative
+    joint: JointRisk | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    def impact(self, result: Consequences) -> Hash:
+        """Keep the original journal assessment and bind the extra risk separately."""
+        prior = result.model_dump(mode="json")
+        if self.joint is None:
+            return digest(prior)
+        return digest(["joint-impact-v1", prior, self.joint.key, result.unresolved + 1])
 
     @property
     def key(self) -> Hash:
@@ -191,6 +201,11 @@ class Release(Frozen):
             evidence.update((issuer.key, issuer.statement))
         else:
             evidence.add(issuer)
+        if self.joint is not None:
+            self.joint.check(self, at)
+            inputs = {self.joint.inventory, self.joint.decision}
+            if inputs.intersection(evidence) or inputs.intersection(controls):
+                raise PermissionError("Reused joint decision or inventory evidence.")
         if (
             Release.model_validate_json(self.model_dump_json()) != self
             or d.withdrawn
@@ -209,7 +224,7 @@ class Release(Frozen):
             or d.feature != ticket.binding.feature
             or d.subject != ticket.binding.subject
             or case.account != digest(str(d.account))
-            or d.impact != digest(result.model_dump(mode="json"))
+            or d.impact != self.impact(result)
             or not result.through <= d.approved <= ticket.opens <= at
             or not ticket.until <= d.until <= result.expires
             or d.until - d.approved > timedelta(minutes=10)
@@ -233,11 +248,12 @@ class Release(Frozen):
 
     def _risks(self, review: Review, ticket: Mandate) -> None:
         cap = review.capacity
+        expected = 1 if self.joint is None else 2
         if (
             not cap
             or cap.maximum != 25
             or cap.active is not None
-            or cap.unknown != 1
+            or cap.unknown != expected
             or cap.pending != 0
             or cap.reserved != 0
             or cap.application != self.population.application
@@ -245,7 +261,9 @@ class Release(Frozen):
             or cap.verified != self.interval.through
             or cap.expires != self.interval.until
             or review.expires < ticket.until
-            or len(review.exposures) != 1
+            or len(review.exposures) != expected
+            or self.joint is not None
+            and review.exposures[1] != self.joint.exposure(self.observation.fence)
         ):
             raise PermissionError("Missing, additional or changed capacity evidence.")
         grant = review.exposures[0]
@@ -271,6 +289,8 @@ class Release(Frozen):
             or original.ticket == ticket.ticket
             or original.quota == ticket.quota
             or grant.event != old.receipt
+            or self.joint is not None
+            and grant.evidence == self.joint.key
             or grant.kind != "credential-grant"
             or grant.resolution != "unresolved"
             or grant.finding is not None

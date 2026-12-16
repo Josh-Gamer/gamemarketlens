@@ -37,7 +37,10 @@ from .bff_study_config import RELEASE
 
 def witness(item: Offer) -> str:
     """Never persist search text, client input, login proof or executor keys."""
-    if Offer.model_validate_json(item.model_dump_json()) != item:
+    if (
+        Offer.model_validate_json(item.model_dump_json()) != item
+        or item.evidence.manifest.clearance.joint is not None
+    ):
         raise Unconfirmed()
     data = item.model_dump_json(exclude={"evidence": {"title", "search", "product"}})
     if len(data.encode()) > 98304 or item.evidence.product is not None:
