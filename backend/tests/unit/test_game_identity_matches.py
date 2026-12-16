@@ -12,6 +12,7 @@ from game_market_intel.identity.game_match_models import (
     ProviderTerminalStatus,
 )
 from game_market_intel.identity.game_matches import (
+    AGGREGATE_OVERALL_TIMEOUT_SECONDS,
     GameIdentityMatchService,
     GameIdentityMatchServiceError,
     _aggregate_warnings,
@@ -1074,19 +1075,61 @@ def test_aggregate_warning_matrix_requires_a_truthful_terminal_result_for_no_mat
 def test_aggregate_deadline_publishes_timeout_without_retry(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        "game_market_intel.identity.game_matches.AGGREGATE_OVERALL_TIMEOUT_SECONDS",
-        0.001,
-    )
-    igdb = _FakeIgdbService(_igdb_result(_igdb_candidate(101, "Lantern")), delay=0.05)
-    wikidata = _FakeWikidataService(
-        _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
-    )
-    result = asyncio.run(_service(igdb, wikidata).resolve(_request()))
-    assert result.data.provider_statuses[1].status == "failed"
-    assert result.data.provider_statuses[1].error_category == "identity_timeout"
-    assert len(result.data.provider_records) == 1
-    assert igdb.calls == wikidata.calls == 1
+    async def run() -> None:
+        igdb = _BlockingIgdb(asyncio.Event())
+        wikidata = _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        )
+        loop = asyncio.get_running_loop()
+        clock = loop.time
+        with monkeypatch.context() as local:
+            # Advance the real aggregate wait only after the second leg starts.
+            # A one-millisecond wall timer can fire during the preceding handoff.
+            task = asyncio.create_task(_service(igdb, wikidata).resolve(_request()))
+            try:
+                await asyncio.wait_for(igdb.started.wait(), timeout=2)
+                assert not task.done() and wikidata.calls == 1
+                offset = AGGREGATE_OVERALL_TIMEOUT_SECONDS + 1
+                local.setattr(loop, "time", lambda: clock() + offset)
+                result = await asyncio.wait_for(task, timeout=2)
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+        assert result.data.provider_statuses[0].status == "completed"
+        assert result.data.provider_statuses[1].status == "failed"
+        assert result.data.provider_statuses[1].error_category == "identity_timeout"
+        assert len(result.data.provider_records) == 1
+        assert igdb.calls == wikidata.calls == 1
+        assert igdb.canceled
+
+    asyncio.run(run())
+
+
+def test_aggregate_deadline_during_source_handoff(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        igdb = _BlockingIgdb(asyncio.Event())
+        wikidata = _FakeWikidataService(
+            _wikidata_result(_wikidata_candidate("Q101", "Lantern", "video game"))
+        )
+        loop = asyncio.get_running_loop()
+        clock = loop.time
+        offset = AGGREGATE_OVERALL_TIMEOUT_SECONDS + 1
+        with monkeypatch.context() as local:
+            # Expire between registering the aggregate timer and running its
+            # children. The fast independent source still publishes its record.
+            task = asyncio.create_task(_service(igdb, wikidata).resolve(_request()))
+            loop.call_soon(local.setattr, loop, "time", lambda: clock() + offset)
+            done, _ = await asyncio.wait({task}, timeout=offset + 2)
+            assert task in done
+            result = await task
+        assert result.data.provider_statuses[0].status == "completed"
+        assert result.data.provider_statuses[1].error_category == "identity_timeout"
+        assert len(result.data.provider_records) == 1
+        assert wikidata.calls == 1 and igdb.calls == 0
+
+    asyncio.run(run())
 
 
 @_async_test
