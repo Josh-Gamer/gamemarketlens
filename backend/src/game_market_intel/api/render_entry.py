@@ -255,15 +255,28 @@ def main() -> None:
         pin = os.environ.get("GMI_RENDER_IGDB_HOLD")
         audience = None
         controller = None
+        standing = None
         if pin is not None and pin.startswith("serial-v1:"):
             _, pin, audience = pin.split(":")
-        elif pin is not None and pin.startswith("product-v1:"):
+        elif pin is not None and pin.startswith(("product-v1:", "standing-v1:")):
             from game_market_intel.api.bff_provider_window import Controller
 
-            controller = Controller.from_product_hold(pin.removeprefix("product-v1:"))
-            pin = controller.window.pin
+            if pin.startswith("standing-v1:"):
+                _, audience, stamp, scope = pin.split(":", 3)
+                standing = Controller.from_product_hold(scope, standing=stamp)
+                pin = standing.window.pin
+            else:
+                controller = Controller.from_product_hold(
+                    pin.removeprefix("product-v1:")
+                )
+                pin = controller.window.pin
         policy = igdb_maintenance.issuance.bind(pin, audience=audience)
-        if controller is None:
+        if standing is not None:
+            app = prepare_render_app(
+                os.environ,
+                factories=BffApplicationFactories(standing_controller=standing),
+            )
+        elif controller is None:
             app = prepare_render_app(os.environ)
         else:
             app = prepare_render_app(

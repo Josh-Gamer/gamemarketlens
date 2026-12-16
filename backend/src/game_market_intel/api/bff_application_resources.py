@@ -52,6 +52,10 @@ from game_market_intel.api.bff_report_history_runtime import (
 from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.bff_search_admission import Gate
 from game_market_intel.api.bff_search_channel import serial_boot
+from game_market_intel.api.bff_standing_connection import (
+    StandingConnection,
+    standing_boot,
+)
 from game_market_intel.api.bff_trial_resources import build_trial_direct_runtime
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.authentication.password_revalidation import (
@@ -288,6 +292,7 @@ class BffApplicationFactories:
     utc_clock: Callable[[], datetime] = _utc_now
     monotonic_clock: Callable[[], float] = monotonic
     discovery_controller: Controller | None = None
+    standing_controller: Controller | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationFactories()"
@@ -384,7 +389,7 @@ class BffApplicationResources:
         self._joint_sources: JointSourceAdmission | None = None
         self._trial: ResearchTrialAdmission | None = None
         self._reviewed_search: Discovery | None = None
-        self._serial_search: Gate | None = None
+        self._serial_search: Gate | StandingConnection | None = None
         self._prepared_visual: PreparedVisualDelivery | None = None
         self._trial_schema = False
         self._discovery_alias_schema = False
@@ -1093,16 +1098,26 @@ class BffApplicationResources:
                     if igdb_maintenance.issuance.audience() is not None:
                         if controller is not None:
                             raise RuntimeError("Conflicting discovery controllers.")
-                        self._serial_search = await await_worker(
-                            partial(
-                                serial_boot,
-                                profiles,
-                                trial_config.trial_id,
-                                config.joint_key_source,
-                                engines[0],
-                                config.databases.authenticated,
-                            )
+                        standing = self._factories.standing_controller
+                        args = (
+                            profiles,
+                            trial_config.trial_id,
+                            config.joint_key_source,
+                            engines[0],
+                            config.databases.authenticated,
                         )
+                        if standing is None:
+                            self._serial_search = await await_worker(
+                                partial(serial_boot, *args)
+                            )
+                        else:
+                            self._serial_search = await await_worker(
+                                partial(standing_boot, *args, standing)
+                            )
+                if self._factories.standing_controller is not None and not isinstance(
+                    self._serial_search, StandingConnection
+                ):
+                    raise RuntimeError("Standing observation channel unavailable.")
                 if igdb_maintenance.issuance.audience() is not None:
                     if self._serial_search is None:
                         raise RuntimeError("Serial name admission unavailable.")

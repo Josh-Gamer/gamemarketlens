@@ -33,6 +33,9 @@ from game_market_intel.storage.postgresql.provider_catalog import CONTRACT
 from game_market_intel.storage.postgresql.search_catalog import (
     CONTRACT as OBSERVED,
 )
+from game_market_intel.storage.postgresql.standing_catalog import (
+    CONTRACT as STANDING,
+)
 
 from .bff_joint_config import JointKeySource
 from .bff_lookup_exchange import name_pin
@@ -138,13 +141,23 @@ class Window(Frozen):
         at: datetime,
     ) -> Packet:
         """Bind request identity without rewriting any reviewer or authority pin."""
-        evidence.check(host.trial, at, scoped=True)
+        standing = host.contract == STANDING
+        evidence.check(host.trial, at, scoped=True, standing=standing)
         source = evidence.manifest
         before = source.clearance
+        if standing and (
+            self.purpose != "product"
+            or not self.names
+            or not isinstance(game, NameIdentityRequest)
+            or evidence.search is not None
+            or before.joint is None
+            or before.joint.decision != self.authorization
+        ):
+            raise Unconfirmed()
         policy = before.decision
         choices = {item.game: item for item in self.identities}
         if (
-            host.contract not in (CONTRACT, OBSERVED, PRODUCT)
+            host.contract not in (CONTRACT, OBSERVED, PRODUCT, STANDING)
             or host.build != source.order.deployment
             or not request.int
             or request in (source.order.request, source.order.origin)
@@ -283,7 +296,7 @@ class Window(Frozen):
             search=query,
             product=product,
         )
-        result.check(host.trial, at, scoped=True)
+        result.check(host.trial, at, scoped=True, standing=standing)
         return result
 
 
@@ -295,9 +308,10 @@ class Controller:
     observe: Callable[[], Packet]
     active: Callable[[], bool]
     require_product_claim: bool = False
+    boot_pin: str | None = None
 
     @classmethod
-    def from_product_hold(cls, raw: str) -> Controller:
+    def from_product_hold(cls, raw: str, *, standing: str | None = None) -> Controller:
         """Parse a public scope commitment. Only the SQL channel supplies evidence."""
         from .bff_product_channel import _fence
 
@@ -308,7 +322,14 @@ class Controller:
             if raw != window.model_dump_json() or not window.scope_code:
                 raise Unconfirmed()
             window.lease_end(window.starts)
-            expected = _fence(window)
+            if standing is not None:
+                from .bff_standing_name import name_fence
+
+                if not re.fullmatch("[a-f0-9]{64}", standing) or standing == "0" * 64:
+                    raise Unconfirmed()
+                expected = name_fence(window)
+            else:
+                expected = _fence(window)
         except Exception:
             raise ValueError("Invalid product scope.") from None
 
@@ -318,7 +339,13 @@ class Controller:
         def active() -> bool:
             return igdb_maintenance.issuance.matches(expected)
 
-        return cls(window, no_local_evidence, active, require_product_claim=True)
+        return cls(
+            window,
+            no_local_evidence,
+            active,
+            require_product_claim=True,
+            boot_pin=standing,
+        )
 
     def connect(
         self,
@@ -336,7 +363,8 @@ class Controller:
         # On SC131 the service must also claim each product observation in SQL.
         restricted = profiles in ({OBSERVED}, {PRODUCT})
         if (
-            (self.require_product_claim and profiles != {PRODUCT})
+            self.boot_pin is not None
+            or (self.require_product_claim and profiles != {PRODUCT})
             or (not restricted and profiles != {CONTRACT})
             or igdb_maintenance.issuance.audience() is not None
             or (restricted and (self.window.purpose != "product" or self.window.names))
@@ -391,7 +419,11 @@ class Discovery:
         owner: UUID,
         session: UUID,
     ) -> tuple[IdentityCandidate, ...]:
-        if isinstance(game, GameRead) or not self.active():
+        if (
+            isinstance(game, GameRead)
+            or (self.controller.contract == STANDING and self.reserved is None)
+            or not self.active()
+        ):
             raise Unconfirmed()
         evidence = self.observe()
         if self.reserved is not None and (
@@ -425,7 +457,8 @@ class Discovery:
             return self.active() and parent_active()
 
         if (
-            self.window.purpose != "product"
+            self.controller.contract == STANDING
+            or self.window.purpose != "product"
             or query.purpose not in self.window.uses
             or not self.window.permits_target(query)
             or not parent_active()
@@ -451,7 +484,7 @@ class Discovery:
         return values[0]
 
     def _worker(self) -> Host:
-        if self.controller.contract not in (CONTRACT, OBSERVED, PRODUCT):
+        if self.controller.contract not in (CONTRACT, OBSERVED, PRODUCT, STANDING):
             raise Unconfirmed()
         if not self.active():
             # A thread-pool wait can outlive the grant. Only the still-installed

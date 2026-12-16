@@ -105,7 +105,13 @@ class Business:
         if order.subject is None:
             if channel.search is None:
                 raise Unconfirmed()
-            rows = discovery(result, channel.search, head.at)
+            try:
+                rows = discovery(result, channel.search, head.at)
+            except Exception:
+                # A complete bounded reply is billable evidence even on rejection.
+                # Lost replies never reach this point and must remain unconfirmed.
+                channel.record("cleanup", len(result.body))
+                raise Unconfirmed() from None
             channel.record("observed", len(result.body), candidates=rows)
             self.candidates.extend(rows)
             return

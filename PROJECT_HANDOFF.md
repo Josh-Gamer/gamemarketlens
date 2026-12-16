@@ -20,9 +20,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
   Reuse the restricted STANDING-01 decision. No activation by receipt alone.
   [Standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
-  remain closed. Connect dynamic search and its companion before dispatch.
-  Verify original permissions, custody, revocation and cumulative charges.
-  Review the execution build independently before enabling each route.
+  stay closed. Five paired names passed in isolation. Match boot pins,
+  drain and verify rights, custody and totals before use. Review each
+  execution build independently. Bind product draws separately.
   The 60/90-day scheduler has isolated evidence. Verify the production
   mandate, revocation source, timers and readback separately. Business
   expiry must leave an independent disposition mandate intact.

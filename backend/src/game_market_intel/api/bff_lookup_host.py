@@ -36,6 +36,9 @@ from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PR
 from game_market_intel.storage.postgresql.search_catalog import (
     CONTRACT as OBSERVED,
 )
+from game_market_intel.storage.postgresql.standing_catalog import (
+    CONTRACT as STANDING,
+)
 
 from .bff_joint_config import IGDB_KEYS, JointKeySource
 from .bff_lookup_exchange import Exchange, name_pin, result_pin
@@ -98,11 +101,23 @@ class Packet(Frozen):
             ]
         )
 
-    def check(self, trial: UUID, at: datetime, *, scoped: bool = False) -> None:
+    def check(
+        self, trial: UUID, at: datetime, *, scoped: bool = False, standing: bool = False
+    ) -> None:
         spec = self.manifest
         spec.verify()
-        # SC128–131 have no independent registration for the discovery gap.
-        if spec.clearance.joint is not None:
+        joint = spec.clearance.joint
+        # An exact subject on SC132 is only a template, never a dispatch.
+        if standing:
+            if (
+                not scoped
+                or joint is None
+                or joint.discovery.trial != digest(str(trial))
+                or self.product is not None
+                or (self.search is None and self.title != "name")
+            ):
+                raise Unconfirmed()
+        elif joint is not None:
             raise Unconfirmed()
         pin = self.scope_pin(trial) if scoped else self.pin(trial)
         hold = sha256(b"igdb-hold-v1:" + pin.encode("ascii")).hexdigest()
@@ -260,8 +275,11 @@ class Host:
             or not active()
         ):
             raise Unconfirmed()
-        scoped = self.contract in (PROVIDER, OBSERVED, PRODUCT)
-        packet.check(self.trial, datetime.now(UTC), scoped=scoped)
+        standing = self.contract == STANDING
+        if standing and packet.search is None:
+            raise Unconfirmed()
+        scoped = standing or self.contract in (PROVIDER, OBSERVED, PRODUCT)
+        packet.check(self.trial, datetime.now(UTC), scoped=scoped, standing=standing)
         store = Store(self.engine, proof, spec, contract=self.contract)
         if not self.once.acquire(blocking=False):
             raise Unconfirmed()
@@ -283,7 +301,8 @@ class Host:
                 # independently checked before the paired sources split.
                 # _enter still requires that exact database order.
                 if scoped and not (
-                    self.contract in (OBSERVED, PRODUCT) and search is not None
+                    self.contract in (OBSERVED, PRODUCT, STANDING)
+                    and search is not None
                 ):
                     store.enroll(packet.product)
                     if not active():
@@ -293,7 +312,7 @@ class Host:
                 current = store.current()
                 if not current.enabled or not current.cleanup or current.facts:
                     raise Unconfirmed()
-                packet.check(self.trial, current.at, scoped=scoped)
+                packet.check(self.trial, current.at, scoped=scoped, standing=standing)
                 credentials = self.keys.igdb()
                 if credentials.client_id != client:
                     raise Unconfirmed()

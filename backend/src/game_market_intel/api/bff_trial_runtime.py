@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import partial
+from threading import Event
 from typing import TYPE_CHECKING
 from uuid import UUID
 
@@ -32,6 +33,7 @@ from game_market_intel.api.bff_search_admission import Gate
 from game_market_intel.api.bff_selected_product_identity import (
     SelectedProductIdentityAdapter,
 )
+from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.api.bff_trial_models import TrialSearchData
@@ -134,7 +136,7 @@ class BffTrialResearch:
     discovery_alias_enabled: bool = False
     source_gate: SourceAcquisitionGate = field(default_factory=SourceAcquisitionGate)
     reviewed_search: Discovery | None = None
-    serial_search: Gate | None = None
+    serial_search: Gate | StandingConnection | None = None
 
     def require_owner(self, owner: UUID) -> None:
         if (
@@ -221,15 +223,47 @@ class BffTrialResearch:
                     raise JointStop("identity_admission")
                 request = request.model_copy(deep=True)
                 try:
-                    reviewed, transport.paired_search = await await_worker(
-                        partial(
-                            self.serial_search.admit,
-                            owner,
-                            self.configuration.trial_id,
-                            transport.operation,
-                            request,
+                    if isinstance(self.serial_search, StandingConnection):
+                        if source_deadline is None:
+                            raise JointStop("identity_admission")
+                        original = await await_worker(
+                            partial(self.admission.permissions, owner)
                         )
-                    )
+                        loop = asyncio.get_running_loop()
+                        stop = Event()
+
+                        def parent_active() -> bool:
+                            return not stop.is_set() and loop.time() < source_deadline
+
+                        pair = await await_worker(
+                            partial(
+                                self.serial_search.admit,
+                                owner,
+                                self.configuration.trial_id,
+                                transport.operation,
+                                request,
+                                parent=window,
+                                permissions=original,
+                                scheduled=scheduled,
+                                parent_active=parent_active,
+                            ),
+                            on_cancel=stop.set,
+                        )
+                    else:
+                        pair = await await_worker(
+                            partial(
+                                self.serial_search.admit,
+                                owner,
+                                self.configuration.trial_id,
+                                transport.operation,
+                                request,
+                            )
+                        )
+                    reviewed, transport.paired_search = pair
+                except asyncio.CancelledError:
+                    # Cancellation can win after the last worker-side check.
+                    transport.failed = True
+                    raise
                 except Exception:
                     transport.failed = True
                     raise JointStop("identity_admission") from None

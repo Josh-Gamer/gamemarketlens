@@ -1,0 +1,344 @@
+"""Admit an independently observed search on the active standing grant."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
+from dataclasses import dataclass
+from datetime import timedelta
+from typing import Literal
+from uuid import UUID
+
+from pydantic import SecretStr
+from sqlalchemy import Engine
+
+from game_market_intel import igdb_maintenance
+from game_market_intel.api import bff_lookup_keeper
+from game_market_intel.api import bff_standing_name as names
+from game_market_intel.api.bff_joint_config import JointKeySource
+from game_market_intel.api.bff_lookup_host import Host, Packet
+from game_market_intel.api.bff_lookup_store import Store
+from game_market_intel.api.bff_provider_window import Controller, Discovery, Window
+from game_market_intel.api.bff_search_admission import Key
+from game_market_intel.api.bff_study_config import RELEASE
+from game_market_intel.api.bff_trial_identity import _CAPS
+from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.identity import transport as igdb
+from game_market_intel.identity import wikidata_transport as wiki
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.trial_policy import ResearchTrialWindow
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.research_trial import TrialPermissions
+from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
+from game_market_intel.storage.postgresql.standing_observation import UNITS
+
+Barrier = Callable[[], AbstractContextManager[Callable[[], bool]]]
+Step = Literal["claim", "binding", "registration", "readback"]
+
+
+class Reconcile(Unconfirmed):
+    """Only a lower bound on progress. Never infer a rollback or issue again."""
+
+    def __init__(self, stage: Step) -> None:
+        super().__init__("Independent standing admission readback required.")
+        self.stage = stage
+
+
+def _limits() -> None:
+    # This is a consistency check. Only original discovery permits debit the
+    # source ledger. The standing draw charges one full unit, including cleanup.
+    expected = {
+        "token": igdb.TOKEN_RESPONSE_BYTES,
+        "validate": igdb.VALIDATE_RESPONSE_BYTES,
+        "games": igdb.GAMES_RESPONSE_BYTES,
+        "revoke": igdb.REVOKE_RESPONSE_BYTES,
+        "wikidata:search": wiki.SEARCH_RESPONSE_BYTES,
+        "wikidata:alias_search": wiki.SEARCH_RESPONSE_BYTES,
+        "wikidata:match_enrichment": wiki.MATCH_ENRICHMENT_RESPONSE_BYTES,
+    }
+    (unit,) = (row for row in UNITS if row[0] == "name")
+    if (
+        any(_CAPS.get(k) != v for k, v in expected.items())
+        or {k for k in _CAPS if k.startswith("wikidata:")}
+        != {k for k in expected if k.startswith("wikidata:")}
+        or unit[1] != "name"
+        or unit[4:] != (len(expected), sum(expected.values()))
+    ):
+        raise Unconfirmed()
+
+
+def _check_parent(
+    owner: UUID,
+    trial: UUID,
+    window: ResearchTrialWindow,
+    permissions: TrialPermissions,
+) -> None:
+    window.require_active(owner, names._now())
+    if (
+        not window.private_access
+        or not {"IGDB", "Wikidata"}.issubset(permissions.canonical_sources)
+        or window.trial_id != trial
+        or window.retention_until != permissions.retention_until
+        or not {"igdb", "wikidata"}.issubset(permissions.providers)
+    ):
+        raise Unconfirmed()
+    for source in ("igdb", "wikidata"):
+        use = [v for v in permissions.use_versions if v.stream == source]
+        if len(use) != 1 or not use[0].display:
+            raise Unconfirmed()
+
+
+def _bind(worker: Host, window: Window, key: Key, template: Packet) -> Packet:
+    # Window.bind owns the original search projection, recomputation of the
+    # impact, worker commitments and approval checks. Do not reimplement them.
+    packet = window.bind(worker, template, key.search, key.draw, names._now())
+    original = template.manifest
+    spec = packet.manifest
+    policy = spec.clearance.decision
+    if (
+        packet.search != key.search
+        or packet.title != key.search.game_name
+        or packet.product is not None
+        or packet.review != template.review
+        or spec.clearance.joint is None
+        or spec.clearance.joint != original.clearance.joint
+        or packet.scope_pin(key.trial) != window.pin
+        or spec.order.request != key.draw
+        or spec.order.owner_id != key.proof.owner
+        or spec.order.deployment != key.build
+        or spec.order.origin != original.order.origin
+        or spec.order.deadline != original.order.deadline
+        or spec.order.subject is not None
+        or policy.use != "name"
+        or policy.identity_proof != key.name
+        or policy.permission != window.permission
+        or policy.acceptance != original.clearance.decision.acceptance
+        or worker.commitments()
+        != {
+            "executor": spec.order.executor,
+            "custodian": spec.order.custodian,
+        }
+    ):
+        raise Unconfirmed()
+    return packet
+
+
+@dataclass(frozen=True, repr=False)
+class StandingConnection:
+    """One server-installed audience. The database keeps the cross-boot count."""
+
+    controller: Discovery
+    audience: str
+
+    def covers(self, owner: UUID) -> bool:
+        # Eligibility is checked inside admit. A stale fence must not return
+        # False here and silently route this account to ordinary discovery.
+        host = self.controller.controller
+        return self.audience == digest(
+            ["serial-name-owner-v1", host.build, str(host.trial), str(owner)]
+        )
+
+    def admit(
+        self,
+        owner: UUID,
+        trial: UUID,
+        operation: UUID,
+        request: GameIdentityMatchResolveRequest,
+        *,
+        parent: ResearchTrialWindow,
+        permissions: TrialPermissions,
+        scheduled: bool,
+        parent_active: Callable[[], bool],
+    ) -> tuple[Discovery, Barrier]:
+        """Called in an owned worker with the original login context still set.
+
+        parent_active checks the original monotonic deadline and cancellation.
+        It must never perform IO. No dispatcher can see the bound packet until
+        a new, detached SQLAlchemy session confirms the committed order.
+        """
+        stage: Step | None = None
+        try:
+            base = self.controller
+            host = base.controller
+            engine = host.engine
+            proof = current_authorization()
+            if (
+                not self.covers(owner)
+                or proof is None
+                or proof.owner != owner
+                or host.trial != trial
+                or host.contract != CONTRACT
+                or CONTRACT not in bff_lookup_keeper._CATALOGS
+                or base.reserved is not None
+                or scheduled is not True
+                or not names.direct_session(engine)
+                or engine.echo
+                or not engine.hide_parameters
+            ):
+                raise Unconfirmed()
+            _limits()
+            _check_parent(owner, trial, parent, permissions)
+
+            def active() -> bool:
+                return (
+                    current_authorization() is proof
+                    and base.active() is True
+                    and parent_active() is True
+                    and names._now() < min(parent.ends_at, proof.admission_deadline)
+                )
+
+            if not active():
+                raise Unconfirmed()
+            # A fresh worker per draw. No observation is consumed at boot.
+            worker = base._worker()
+            if (
+                worker is host
+                or worker.engine is not engine
+                or worker.trial != trial
+                or worker.build != host.build
+                or worker.contract != CONTRACT
+                or worker.once.locked()
+            ):
+                raise Unconfirmed()
+            registered: list[Packet] = []
+
+            def enrol(window: Window, key: Key, template: Packet) -> None:
+                nonlocal stage
+                stage = "binding"
+                if (
+                    registered
+                    or window != base.window
+                    or key.proof is not proof
+                    or key.operation != operation
+                    or not active()
+                ):
+                    raise Unconfirmed()
+                bound = _bind(worker, window, key, template)
+                order = bound.manifest.order
+                if (
+                    order.deadline > parent.ends_at
+                    or names._now() + timedelta(seconds=order.cleanup_seconds)
+                    >= order.deadline
+                    or not active()
+                ):
+                    raise Unconfirmed()
+                # Uses the existing provider_turn_authorize transaction, with
+                # app.search_name_pin, source turn, review and business session.
+                store = Store(engine, key.proof, bound.manifest, CONTRACT)
+                stage = "registration"
+                store.enroll()
+                stage = "readback"
+                registered.append(bound)
+
+            channel = names.NameAdapter(
+                engine, CONTRACT, trial, host.build, owner, base.window, enrol, active
+            )
+            # Local preflight cannot consume an observation. The adapter repeats
+            # it immediately before its own draw transaction.
+            key = channel._key(owner, trial, operation, request)
+            if not active():
+                raise Unconfirmed()
+            stage = "claim"
+            lease = channel.admit(owner, trial, operation, request)
+            (packet,) = registered
+            if (
+                lease.key != key
+                or lease.key.proof is not proof
+                or lease.until != packet.manifest.order.deadline
+            ):
+                raise Unconfirmed()
+
+            def current() -> bool:
+                return channel._valid(lease.key, lease.until)
+
+            if not current():
+                raise Unconfirmed()
+            result = Discovery(
+                base.window,
+                worker,
+                lambda: packet,
+                current,
+                reserved=(key.draw, proof.session),
+            )
+
+            # The existing adapter retains pg_try_advisory_lock_shared(18413,16)
+            # on a detached connection across each send. No SQL transaction
+            # spans the actual handoff. TrialIdentityTransport checks the
+            # returned predicate at the final dispatch point on the event loop.
+            @contextmanager
+            def companion() -> Iterator[Callable[[], bool]]:
+                if not current():
+                    raise Unconfirmed()
+                with lease.companion() as allowed:
+
+                    def live() -> bool:
+                        return allowed() and current()
+
+                    if not live():
+                        raise Unconfirmed()
+                    yield live
+
+            return result, companion
+        except Exception:
+            pass
+        # No driver message, login proof, request, title or attribute values.
+        if stage is None:
+            raise Unconfirmed()
+        raise Reconcile(stage)
+
+
+def standing_boot(
+    profiles: set[str],
+    trial: UUID,
+    keys: JointKeySource,
+    engine: Engine,
+    authenticated: SecretStr,
+    controller: Controller,
+) -> StandingConnection:
+    """The legacy serial and product controllers cannot consume these draws."""
+    build = keys.source.get(RELEASE, "")
+    audience = igdb_maintenance.issuance.audience()
+    window = controller.window
+    if (
+        profiles != {CONTRACT}
+        or audience is None
+        or not controller.require_product_claim
+        or not controller.active()
+        or window.purpose != "product"
+        or not window.names
+        or not window.scope_code
+        or not trial.int
+        or type(build) is not str
+        or not re.fullmatch("[0-9a-f]{40}", build)
+        or not keys.configured("igdb")
+        or parse_postgresql_url(authenticated) != engine.url
+        or not names.direct_session(engine)
+        or engine.echo
+        or not engine.hide_parameters
+    ):
+        raise Unconfirmed()
+    # Compare the independent operator's expected target before opening either
+    # transport. A stale audience must never silently select ordinary Wikidata.
+    stamp = digest(
+        [
+            "standing-name-boot-v1",
+            names.name_fence(window),
+            window.permission,
+            audience,
+            build,
+            str(trial),
+        ]
+    )
+    if controller.boot_pin != stamp:
+        raise Unconfirmed()
+    _limits()
+    bff_lookup_keeper.check_admission(authenticated)
+    print(json.dumps({"event": "standing_name_boot", "pin": stamp}), flush=True)
+    host = Host(trial, build, keys, engine, authenticated, contract=CONTRACT)
+    return StandingConnection(
+        Discovery(window, host, controller.observe, controller.active), audience
+    )

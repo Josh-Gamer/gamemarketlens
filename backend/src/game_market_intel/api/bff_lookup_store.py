@@ -30,6 +30,9 @@ from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PR
 from game_market_intel.storage.postgresql.search_catalog import (
     CONTRACT as OBSERVED,
 )
+from game_market_intel.storage.postgresql.standing_catalog import (
+    CONTRACT as STANDING,
+)
 
 if TYPE_CHECKING:
     from .bff_provider_query import GameRead
@@ -71,7 +74,13 @@ class Store:
     def __post_init__(self) -> None:
         self.manifest.verify()
         if (
-            self.contract not in (CONTRACT, PROVIDER, OBSERVED, PRODUCT)
+            self.contract not in (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING)
+            or (self.manifest.clearance.joint is not None)
+            != (self.contract == STANDING)
+            or (
+                self.contract == STANDING
+                and self.manifest.clearance.decision.use != "name"
+            )
             or self.engine.dialect.name != "postgresql"
             or "-pooler" in (self.engine.url.host or "")
             or self.engine.echo
@@ -120,7 +129,7 @@ class Store:
     def query(self, s: Session, action: str, **args: object) -> object:
         order = self.manifest.order
         # Only trusted SQL literals are selected here. No version fallback.
-        if self.contract in (PROVIDER, OBSERVED, PRODUCT):
+        if self.contract in (PROVIDER, OBSERVED, PRODUCT, STANDING):
             action = action.replace("gmi.lookup_", "gmi.provider_turn_")
         return s.scalar(
             text(action),
@@ -142,7 +151,7 @@ class Store:
 
     def enroll(self, product: GameRead | None = None) -> None:
         """Separate committed draw against an operator-installed scope."""
-        if self.contract not in (PROVIDER, OBSERVED, PRODUCT):
+        if self.contract not in (PROVIDER, OBSERVED, PRODUCT, STANDING):
             raise Unconfirmed()
         release = self.manifest.clearance
         decision = release.decision
@@ -172,7 +181,10 @@ class Store:
                         "slot": str(product.slot),
                     },
                 )
-            if self.contract in (OBSERVED, PRODUCT) and decision.use == "name":
+            if (
+                self.contract in (OBSERVED, PRODUCT, STANDING)
+                and decision.use == "name"
+            ):
                 s.execute(
                     text("SELECT set_config('app.search_name_pin',:pin,true)"),
                     {"pin": decision.identity_proof},

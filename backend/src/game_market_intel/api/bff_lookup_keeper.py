@@ -41,6 +41,9 @@ from game_market_intel.storage.postgresql.product_observation_catalog import (
 )
 from game_market_intel.storage.postgresql.provider_catalog import CONTRACT as PROVIDER
 from game_market_intel.storage.postgresql.search_catalog import CONTRACT as OBSERVED
+from game_market_intel.storage.postgresql.standing_catalog import (
+    CONTRACT as STANDING,
+)
 
 from .bff_application_database import admit_application_database
 from .bff_lookup_cleanup import Cleaner
@@ -50,7 +53,7 @@ from .bff_lookup_store import Store
 
 _MANIFEST = TypeAdapter(Manifest)
 _STATUS = TypeAdapter(Status)
-_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT)
+_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING)
 _MAXIMUM = 131072
 
 

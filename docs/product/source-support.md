@@ -469,8 +469,25 @@ unclaimed offer can be superseded. A claimed offer stays charged across
 stops, replacement intervals and restarts. Reserve companion and cleanup
 capacity before dispatch. A concurrent companion can exclude only its own
 live, matched journal head. An unobserved completion remains a gap.
-Check parent success and cleanup independently. No registration, database
-upgrade or simulation opens an application route or grants a supplier call.
+Check parent success and cleanup independently. Registration, database
+upgrade and simulation do not grant supplier calls.
+
+The [dynamic name channel](../../backend/src/game_market_intel/api/bff_standing_connection.py)
+requires a dedicated server boot. Independently compute the expected
+`standing-name-boot-v1` digest from the isolation reference, scope permission,
+audience, deployed commit and trial. Match it to every live process before
+submitting a name. A stale binding fails startup. Preserve the original
+name and all hints. Both risk records and the original IGDB and Wikidata
+permissions must match before the operator observation can be claimed.
+Commit the claim and enrollment separately, then read back before either
+source can start. Each companion handoff also requires a live shared lock.
+The reservation covers all seven possible requests. Count each real request
+once on the original ledger. A rejected complete response can have measured
+bytes without a successful result. Do not infer a response after a lost send.
+An interrupted admission requires reconciliation, never automatic replay.
+[Offline boot tests](../../backend/tests/unit/test_standing_boot.py) and
+[search isolation](../../backend/tests/unit/test_standing_runtime.py)
+do not establish production admission or authorize other purposes.
 
 Use a verified latest possible issue time for each unresolved permit. If it
 cannot be established, use the first trusted UTC record of the anomaly.
