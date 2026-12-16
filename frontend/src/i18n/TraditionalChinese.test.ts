@@ -18,6 +18,9 @@ it("uses reviewed Traditional interface terminology and leaves source values unc
   expect(translateUi("Sign in", "zh-TW")).toBe("登入");
   expect(translateUi("Menu", "zh-TW")).toBe("選單");
   expect(translateUi("Search games", "zh-TW")).toBe("搜尋遊戲");
+  const notice = " Library thumbnails are off for this visit.";
+  expect(translateUi(notice, "zh-CN")).toBe(" 本次浏览不加载报告库缩略图。");
+  expect(translateUi(notice, "zh-TW")).toBe(" 本次瀏覽不載入報告庫縮圖。");
   expect(formatUi("Open saved report: {value1}", "zh-TW", {value1:"游戏 Game 遊戲"}))
     .toBe("打開已儲存報告：游戏 Game 遊戲");
   expect(translateUi("An original quotation 游戏 遊戲", "zh-TW")).toBe("An original quotation 游戏 遊戲");

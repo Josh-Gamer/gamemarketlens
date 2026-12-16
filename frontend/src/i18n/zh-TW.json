@@ -835,7 +835,7 @@
   "Refresh saved reports": "重新整理已儲存報告",
   "Manage saved reports": "管理已儲存報告",
   "Browse library without thumbnails": "瀏覽報告庫（不載入縮圖）",
-  " Library thumbnails are off for this visit.": "本次瀏覽不載入報告庫縮圖。",
+  "Library thumbnails are off for this visit.": "本次瀏覽不載入報告庫縮圖。",
   "Confirm application session revocation": "確認撤銷應用工作階段",
   "Selected session": "所選工作階段",
   "This does not sign out your identity provider or delete reports or downloaded files.": "這不會退出身分服務，也不會刪除報告或已下載檔案。",
