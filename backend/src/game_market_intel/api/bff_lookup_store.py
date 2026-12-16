@@ -79,7 +79,7 @@ class Store:
             != (self.contract == STANDING)
             or (
                 self.contract == STANDING
-                and self.manifest.clearance.decision.use != "name"
+                and self.manifest.clearance.decision.use not in ("name", "profile")
             )
             or self.engine.dialect.name != "postgresql"
             or "-pooler" in (self.engine.url.host or "")
@@ -156,7 +156,7 @@ class Store:
         release = self.manifest.clearance
         decision = release.decision
         with self.transaction() as s:
-            if self.contract == PRODUCT and decision.use != "name":
+            if self.contract in (PRODUCT, STANDING) and decision.use != "name":
                 if (
                     product is None
                     or product.request != self.manifest.order.request

@@ -148,8 +148,19 @@ class Window(Frozen):
         if standing and (
             self.purpose != "product"
             or not self.names
-            or not isinstance(game, NameIdentityRequest)
+            or evidence.product is not None
             or evidence.search is not None
+            or (
+                isinstance(game, GameRead)
+                and (game.purpose != "profile" or evidence.title != game.purpose)
+            )
+            or (
+                not isinstance(game, GameRead)
+                and (
+                    not isinstance(game, NameIdentityRequest)
+                    or evidence.title != "name"
+                )
+            )
             or before.joint is None
             or before.joint.decision != self.authorization
         ):
@@ -454,10 +465,21 @@ class Discovery:
             return datetime.now(UTC) < query.until and permitted(query) is True
 
         def active() -> bool:
-            return self.active() and parent_active()
+            return (
+                self.active()
+                and parent_active()
+                and (
+                    self.controller.contract != STANDING
+                    or datetime.now(UTC)
+                    < min(self.window.ends, packet.manifest.order.deadline)
+                )
+            )
 
         if (
-            self.controller.contract == STANDING
+            (
+                self.controller.contract == STANDING
+                and (query.purpose != "profile" or self.reserved is not None)
+            )
             or self.window.purpose != "product"
             or query.purpose not in self.window.uses
             or not self.window.permits_target(query)
@@ -465,7 +487,7 @@ class Discovery:
         ):
             raise Unconfirmed()
         worker = self._worker()
-        if worker.contract == PRODUCT:
+        if worker.contract in (PRODUCT, STANDING):
             from .bff_product_channel import Unavailable, take
 
             try:

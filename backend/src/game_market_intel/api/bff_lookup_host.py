@@ -113,8 +113,15 @@ class Packet(Frozen):
                 not scoped
                 or joint is None
                 or joint.discovery.trial != digest(str(trial))
-                or self.product is not None
-                or (self.search is None and self.title != "name")
+                or (
+                    self.product is not None
+                    and (self.product.purpose != "profile" or self.title != "profile")
+                )
+                or (
+                    self.search is None
+                    and self.product is None
+                    and self.title not in ("name", "profile")
+                )
             ):
                 raise Unconfirmed()
         elif joint is not None:
@@ -276,7 +283,7 @@ class Host:
         ):
             raise Unconfirmed()
         standing = self.contract == STANDING
-        if standing and packet.search is None:
+        if standing and packet.search is None and packet.product is None:
             raise Unconfirmed()
         scoped = standing or self.contract in (PROVIDER, OBSERVED, PRODUCT)
         packet.check(self.trial, datetime.now(UTC), scoped=scoped, standing=standing)

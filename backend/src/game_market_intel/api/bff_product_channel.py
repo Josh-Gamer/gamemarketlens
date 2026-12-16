@@ -1,4 +1,4 @@
-"""One committed operator observation per non-name product draw on SC131."""
+"""One committed operator observation per non-name product draw."""
 
 from __future__ import annotations
 
@@ -21,7 +21,11 @@ from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
 from game_market_intel.storage.postgresql.product_observation_catalog import CONTRACT
+from game_market_intel.storage.postgresql.standing_catalog import (
+    CONTRACT as STANDING,
+)
 
+from . import bff_standing_name as standing
 from .bff_lookup_host import Host, Packet
 from .bff_lookup_store import bind_report
 from .bff_provider_query import GameRead, Purpose
@@ -143,10 +147,25 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
     try:
         proof = current_authorization()
         hold = igdb_maintenance.issuance
-        fence = _fence(window)
-        now = datetime.now(UTC)
+        serial = host.contract == STANDING
+        if serial:
+            fence = standing.name_fence(window)
+            if (
+                query.purpose != "profile"
+                or query.slot != 0
+                or query.cap > 262_144
+                or not standing.direct_session(host.engine)
+                or hold.audience()
+                != standing.owner_pin(host.build, host.trial, query.owner)
+            ):
+                raise Unconfirmed()
+        else:
+            fence = _fence(window)
+            if hold.audience() is not None:
+                raise Unconfirmed()
+        now = standing._now() if serial else datetime.now(UTC)
         if (
-            host.contract != CONTRACT
+            host.contract not in (CONTRACT, STANDING)
             or host.engine.echo
             or not host.engine.hide_parameters
             or host.engine.dialect.name != "postgresql"
@@ -160,8 +179,8 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
             or not window.permits_target(query)
             or now < window.starts
             or now >= min(query.until, proof.admission_deadline)
-            or hold.audience() is not None
             or not hold.matches(fence)
+            or not query.parent.int
             or Window.model_validate_json(window.model_dump_json(warnings="error"))
             != window
             or GameRead.model_validate_json(query.model_dump_json(warnings="error"))
@@ -182,10 +201,15 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
                     ),
                     {"turn": str(turn), "purpose": query.purpose},
                 )
+            function = (
+                "SELECT gmi.provider_draw("
+                if serial
+                else "SELECT gmi.provider_product_claim("
+            )
             raw = db.scalar(
                 text(
-                    "SELECT gmi.provider_product_claim("
-                    ":owner,:trial,:build,:fence,:scope,:parent,:request,:use_case,"
+                    function
+                    + ":owner,:trial,:build,:fence,:scope,:parent,:request,:use_case,"
                     ":slot,:game,:target,:rights,:binding,:until,"
                     ":visual_permit,:visual_channel,:visual_proof)"
                 ),
@@ -213,7 +237,29 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
         # a second attempt. Reconcile the original claim independently.
         if type(raw) is str and raw == "no-unclaimed-offer":
             raise Unavailable()
-        if not isinstance(raw, str) or len(raw.encode()) > _LIMIT:
+        if current_authorization() is not proof or not hold.matches(fence):
+            raise Unconfirmed()
+        if serial:
+            item_packet = standing.checked_template(
+                raw,
+                window,
+                fence,
+                proof,
+                query.trial,
+                host.build,
+                query.parent,
+                query.request,
+                "profile",
+                query.rights,
+            )
+            if (
+                hold.audience()
+                != standing.owner_pin(host.build, host.trial, proof.owner)
+                or item_packet.manifest.order.deadline > query.until
+            ):
+                raise Unconfirmed()
+            return item_packet
+        if type(raw) is not str or len(raw.encode()) > _LIMIT:
             raise Unconfirmed()
         data = json.loads(raw)
         data["evidence"]["title"] = query.purpose

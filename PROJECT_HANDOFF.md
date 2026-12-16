@@ -20,12 +20,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
   Reuse the restricted STANDING-01 decision. No activation by receipt alone.
   [Standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
-  stay closed. Five paired names passed in isolation. Match boot pins,
-  drain and verify rights, custody and totals before use. Review each
-  execution build independently. Bind product draws separately.
-  The 60/90-day scheduler has isolated evidence. Verify the production
-  mandate, revocation source, timers and readback separately. Business
-  expiry must leave an independent disposition mandate intact.
+  stay closed. Five names and two profiles passed in isolation. Match boot
+  pins, drain and check rights, custody and totals. Review each live build.
+  A separate conditional mandate covers the two 60/90-day cases. Verify
+  original times, production controls, withdrawal, timers and admin readback.
+  Business expiry must leave the disposition mandate intact.
   [Saved Factorio Web and downloaded PDF](docs/product/source-support.md#saved-factorio-delivery)
   completed once. Do not repeat. Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
   against its own parent and prior closure. Identity, new artwork, competition

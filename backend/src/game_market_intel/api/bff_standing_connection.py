@@ -61,11 +61,15 @@ def _limits() -> None:
         "wikidata:match_enrichment": wiki.MATCH_ENRICHMENT_RESPONSE_BYTES,
     }
     (unit,) = (row for row in UNITS if row[0] == "name")
+    (profile,) = (row for row in UNITS if row[0] == "profile")
+    app_bytes = sum(v for k, v in expected.items() if not k.startswith("wikidata:"))
     if (
         any(_CAPS.get(k) != v for k, v in expected.items())
         or {k for k in _CAPS if k.startswith("wikidata:")}
         != {k for k in expected if k.startswith("wikidata:")}
         or unit[1] != "name"
+        or profile[1] != "profile"
+        or profile[4:] != (4, app_bytes)
         or unit[4:] != (len(expected), sum(expected.values()))
     ):
         raise Unconfirmed()
@@ -138,9 +142,7 @@ class StandingConnection:
         # Eligibility is checked inside admit. A stale fence must not return
         # False here and silently route this account to ordinary discovery.
         host = self.controller.controller
-        return self.audience == digest(
-            ["serial-name-owner-v1", host.build, str(host.trial), str(owner)]
-        )
+        return self.audience == names.owner_pin(host.build, host.trial, owner)
 
     def admit(
         self,

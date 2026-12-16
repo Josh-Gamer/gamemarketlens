@@ -376,9 +376,13 @@ The protected [account form](../../frontend/src/ProfileReview.tsx) at
 `/account?quality-study=profile-review` submits `action=review_profile` only
 on explicit selection. Its private `prepare_trial` request checks the selected
 game through the [profile entry](../../backend/src/game_market_intel/api/bff_profile_review.py).
-It requires the original preparation and a current SC131 profile observation.
-An optional server-side target commitment binds the ID, selected title and
-source-use version before claim. Removing it changes the permission digest.
+Keep the original preparation and an independent profile observation.
+SC131 may restrict the scope to one target. Removing that commitment changes
+the permission digest. On SC132 use the installed account and the dedicated
+profile allocation. Bind the exact selected ID, title and source-use version
+to the observation before dispatch. A name observation cannot serve as a
+profile permit. A refused result or cancellation closes the parent as failed.
+Cleanup still runs after expiry. Withhold late results and keep child debits.
 The Games response cap is 262,144 bytes. Reserve the existing four-step
 discovery allowance of 541,696 bytes once. Return only identity and release
 metadata. A dated Windows Full Release row cannot establish base-game identity

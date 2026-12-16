@@ -21,7 +21,10 @@ from game_market_intel import igdb_maintenance
 from game_market_intel.api.bff_lookup_host import Packet, Search
 from game_market_intel.api.bff_provider_window import Window
 from game_market_intel.api.bff_search_admission import Key
-from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.authentication.business_session import (
+    BusinessSessionAuthorization,
+    current_authorization,
+)
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
@@ -66,7 +69,12 @@ def direct_session(engine: Engine) -> bool:
     )
 
 
+def owner_pin(build: str, trial: UUID, owner: UUID) -> str:
+    return digest(["serial-name-owner-v1", build, str(trial), str(owner)])
+
+
 def name_fence(window: Window) -> str:
+    """Shared exclusive installation for the selected account."""
     if (
         window.purpose != "product"
         or not window.names
@@ -91,14 +99,14 @@ class _Evidence(Frozen):
 
 
 class Observation(Frozen):
-    """Exact SC132 name template. A repair lane is deliberately unavailable."""
+    """Exact SC132 observation. A repair lane is deliberately unavailable."""
 
     window: Window
-    purpose: Literal["name"]
+    purpose: Literal["name", "profile"]
     ordinal: int = Field(strict=True, ge=1, le=17)
     previous: UUID
     result: Hash
-    lane: Literal["name"]
+    lane: Literal["name", "profile"]
     intent: Hash
     recovery: None
     evidence: _Evidence = Field(repr=False)
@@ -112,6 +120,33 @@ def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def _template(raw: object, window: Window, key: Key, fence: str) -> Packet:
+    return checked_template(
+        raw,
+        window,
+        fence,
+        key.proof,
+        key.trial,
+        key.build,
+        key.operation,
+        key.draw,
+        "name",
+        key.name,
+    )
+
+
+def checked_template(
+    raw: object,
+    window: Window,
+    fence: str,
+    proof: BusinessSessionAuthorization,
+    trial: UUID,
+    build: str,
+    operation: UUID,
+    draw: UUID,
+    lane: Literal["name", "profile"],
+    intent: str,
+) -> Packet:
+    """Reconcile a committed operator witness with this exact parent."""
     if type(raw) is not str or not 0 < len(raw.encode("utf-8")) <= 98304:
         raise Unconfirmed()
     # Reconcile the exact decoded fields, without relying on JSON key order.
@@ -121,7 +156,7 @@ def _template(raw: object, window: Window, key: Key, fence: str) -> Packet:
         raise Unconfirmed()
     spec = item.evidence.manifest
     spec.verify()
-    packet = Packet(manifest=spec, review=item.evidence.review, title="name")
+    packet = Packet(manifest=spec, review=item.evidence.review, title=lane)
     ticket, order = spec.assignment.ticket, spec.order
     release = spec.clearance
     policy, joint = release.decision, release.joint
@@ -130,13 +165,16 @@ def _template(raw: object, window: Window, key: Key, fence: str) -> Packet:
         item.window != window
         or item.ordinal > window.turns
         or not item.previous.int
-        or item.previous in (order.request, order.origin, key.operation, key.draw)
+        or item.previous in (order.request, order.origin, operation, draw)
         or item.result == _ZERO
-        or item.intent != key.name
+        or item.intent != intent
+        or item.lane != lane
+        or item.purpose != lane
+        or lane not in window.uses
         or joint is None
         or joint.decision != window.authorization
-        or joint.discovery.trial != digest(str(key.trial))
-        or packet.scope_pin(key.trial) != window.pin
+        or joint.discovery.trial != digest(str(trial))
+        or packet.scope_pin(trial) != window.pin
         or policy.permission != window.permission
         or policy.purpose != "exact-windows-base-lookup-v1"
         or policy.feature != "lookup"
@@ -145,13 +183,13 @@ def _template(raw: object, window: Window, key: Key, fence: str) -> Packet:
         or spec.assignment.generation != fence
         or policy.generation != fence
         or ticket.review != packet.review.key
-        or order.owner_id != key.proof.owner
-        or order.deployment != key.build
-        or key.draw in (order.request, order.origin)
+        or order.owner_id != proof.owner
+        or order.deployment != build
+        or draw in (order.request, order.origin)
         or order.deadline != policy.until
         or not window.starts <= policy.approved <= ticket.opens <= now < policy.until
         or policy.until > window.lease_end(policy.approved)
-        or policy.until > key.proof.admission_deadline
+        or policy.until > proof.admission_deadline
     ):
         raise Unconfirmed()
     release.check(release.baseline, ticket, packet.review, now, 25, 4)
@@ -176,8 +214,10 @@ class NameAdapter:
         return name_fence(self.window)
 
     def covers(self, owner: UUID) -> bool:
-        return self.owner == owner and igdb_maintenance.issuance.audience() == digest(
-            ["serial-name-owner-v1", self.build, str(self.trial), str(owner)]
+        return (
+            self.owner == owner
+            and igdb_maintenance.issuance.audience()
+            == owner_pin(self.build, self.trial, owner)
         )
 
     def _valid(self, key: Key, until: datetime) -> bool:

@@ -15,11 +15,15 @@ from game_market_intel.sources.igdb_game_profile import (
     ProjectedIgdbGameProfile,
 )
 from game_market_intel.storage.postgresql.product_observation_catalog import CONTRACT
+from game_market_intel.storage.postgresql.standing_catalog import (
+    CONTRACT as STANDING,
+)
 
 from .bff_http_common import await_worker
 from .bff_neutral_identity import admitted
 from .bff_profile_models import ProfileRequest, ProfileReview
 from .bff_provider_search import AuthorizedSearch
+from .bff_standing_connection import StandingConnection
 
 if TYPE_CHECKING:
     from .bff_trial_runtime import BffTrialResearch
@@ -73,9 +77,16 @@ async def review_profile(
 ) -> ProfileReview:
     runtime.require_owner(owner)
     discovery = runtime.reviewed_search
+    contract = CONTRACT
+    serial = runtime.serial_search
+    if isinstance(serial, StandingConnection):
+        if discovery is not None or not serial.covers(owner):
+            raise JointStop("identity_admission")
+        discovery = serial.controller
+        contract = STANDING
     if (
         discovery is None
-        or discovery.controller.contract != CONTRACT
+        or discovery.controller.contract != contract
         or discovery.window.purpose != "product"
         or "profile" not in discovery.window.uses
         or not discovery.active()
@@ -90,10 +101,17 @@ async def review_profile(
         raise JointStop("source_permission")
     session = runtime.identity(owner, source_deadline=source_deadline)
     async with session as (_, transport):
-        search = AuthorizedSearch(
-            discovery, owner, transport.operation, window.trial_id, source_deadline
-        )
-        result = await search.selected_read(request, window, permissions, private=True)
-        if not isinstance(result, ProjectedIgdbGameProfile):
-            raise JointStop("identity_conflict")
-        return _review(request, result)
+        try:
+            search = AuthorizedSearch(
+                discovery, owner, transport.operation, window.trial_id, source_deadline
+            )
+            result = await search.selected_read(
+                request, window, permissions, private=True
+            )
+            if not isinstance(result, ProjectedIgdbGameProfile):
+                raise JointStop("identity_conflict")
+            return _review(request, result)
+        except BaseException:
+            # Leave any completed child debits and independent cleanup intact.
+            transport.failed = True
+            raise
