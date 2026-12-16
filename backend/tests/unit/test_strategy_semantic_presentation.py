@@ -107,7 +107,9 @@ def test_frontend_fixture_matches_validated_saved_projection() -> None:
         / "semantic-reader.json"
     )
     expected = {
-        name: present_semantic(saved(**options), now=NOW).model_dump(mode="json")
+        name: present_semantic(saved(reader_v3=True, **options), now=NOW).model_dump(
+            mode="json"
+        )
         for name, options in {
             "complete": {"competition": True},
             "partial": {"bad_review": True},

@@ -38,10 +38,12 @@ from game_market_intel.research_reports.strategy_versions import parse_saved
 
 if TYPE_CHECKING:
     from test_competition_bundle import bundle as competitive
+    from test_competition_bundle import reader_v3_bundle
     from test_strategy_core import NOW, bundle
     from test_strategy_semantic_units import draft, review, word
 else:
     from tests.unit.test_competition_bundle import bundle as competitive
+    from tests.unit.test_competition_bundle import reader_v3_bundle
     from tests.unit.test_strategy_core import NOW, bundle
     from tests.unit.test_strategy_semantic_units import draft, review, word
 
@@ -52,8 +54,10 @@ def saved(
     bad_review: bool = False,
     competition: bool = False,
     bad_summary: bool = False,
+    reader_v3: bool = False,
 ) -> SavedSemanticResearch:
-    source = competitive() if competition else bundle()
+    comparison = reader_v3_bundle if reader_v3 else competitive
+    source = comparison() if competition else bundle()
     proposed = draft().model_dump()
     if competition:
         fact = next(

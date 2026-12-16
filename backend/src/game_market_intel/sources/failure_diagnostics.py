@@ -41,6 +41,7 @@ _COMPONENTS.update(
             "services.experiment_supply",
             "services.experiment_transport",
             "research_reports.quality_pair.experiment_sources",
+            "research_reports.quality_pair.experiment_release",
             "research_reports.quality_pair.experiment_target",
             "storage.postgresql.evaluation_source_journal",
             "api.bff_direct_research_runtime",

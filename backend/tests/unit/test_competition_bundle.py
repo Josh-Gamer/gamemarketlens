@@ -79,6 +79,20 @@ def retained(number: int, *, model: bool = True) -> RetainedCompetitiveProfile:
     return RetainedCompetitiveProfile.retain(source, use)
 
 
+def reader_v3_bundle() -> CompetitionBundle:
+    """Rebuild the synthetic reader's pre-assessment inputs, not its outputs."""
+    captured = bundle()
+    data = captured.model_dump(mode="json")
+    rows = (data["discovery"], *data["profiles"])
+    for row, profile in zip(rows, captured.all_profiles, strict=True):
+        evidence = profile.content.release_assessment
+        assert evidence is not None and evidence.coverage == "missing"
+        legacy = profile.content.model_copy(update={"release_assessment": None})
+        row["content"] = legacy.model_dump(mode="json")
+        row["content_sha256"] = legacy.sha256
+    return CompetitionBundle.model_validate_json(json.dumps(data))
+
+
 def bundle(*, model: bool = True) -> CompetitionBundle:
     base = original_bundle().model_dump(mode="json")
     base["scope"]["subjects"] = base["scope"]["subjects"][:1]
