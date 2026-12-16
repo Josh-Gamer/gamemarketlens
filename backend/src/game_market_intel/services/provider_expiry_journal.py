@@ -306,7 +306,11 @@ class Journal:
         )
 
     def reconcile(
-        self, original: Opening, independent: Callable[[Opening], Cut]
+        self,
+        original: Opening,
+        independent: Callable[[Opening], Cut],
+        *,
+        recovery: bool = False,
     ) -> Entry:
         """One timer or evidence-change tick. Never retry an uncertain commit.
 
@@ -322,7 +326,13 @@ class Journal:
             proposal = independent(original)
             cut = independent(original)
             item = _entry(before, original, cut, proposal)
-            if prior and prior.cut.model_copy(update={"at": cut.at}) == cut:
+            # A recovery acknowledgment supersedes a pending interruption even
+            # if the same controls are still valid. It cannot release twice.
+            if (
+                not recovery
+                and prior
+                and prior.cut.model_copy(update={"at": cut.at}) == cut
+            ):
                 deadline = _next(prior)
                 if (
                     prior.result == item.result

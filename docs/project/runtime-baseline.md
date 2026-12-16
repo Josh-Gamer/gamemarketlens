@@ -4,6 +4,31 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC132 production adoption
+
+**December 16, 2026, UTC.** [CI 1245](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49719120692)
+passed for `a152322ce2cac67f9f1767ca5881e4f0079667bb` after a catalog
+translation failure in CI 1244. The [compatible service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dch1en40916s7390hatg)
+started on SC131. The first read-only preflight rejected an additional
+login revalidation. Independent review confirmed one existing non-admin
+identity under the same policy. The corrected census reconciled all nine
+requests and 63 historical UTC days before a new plan could proceed.
+
+After drain at revision 241 and service suspension, two checks required
+zero other connections. One transaction advanced `r6po0162` to `r6pi0163`,
+`gml-security-v132-provider-intervals`. Precommit took 21.649 seconds and
+commit 0.320 seconds. Independent reads verified [both fingerprints](../../backend/src/game_market_intel/storage/postgresql/standing_catalog.py),
+restricted execution, roles, policies, ten existing provider tables and
+four empty additions. The [resumed instance](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dch1r1ou01pc73fnnihg)
+reported SC132, three principals, closed experiments, durable submission
+and worker startup. Two checks through 05:15:31 verified original intake,
+claiming and spending at revision 242. The 158-table comparison preserved
+151 reports, seven editions, 21 study tables and both settlements. Only
+maintenance events, queue revision and the scan time changed. Restricted
+receipt `Goal-3-SC132-adoption-a152322c` includes the prior refusal.
+[Standing observations](../product/source-support.md#standing-observations-and-prior-liabilities)
+remain inactive. Both historical gaps retain their full exposure.
+
 ### SC131 production adoption
 
 **December 15, 2026, UTC.** [CI 1239](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49671691116)

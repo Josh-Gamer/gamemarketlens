@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC131](docs/project/runtime-baseline.md#sc131-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC132](docs/project/runtime-baseline.md#sc132-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -19,19 +19,17 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Retain the separate earlier discovery cleanup gap. No repeat log sweeps.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
   Reuse the restricted STANDING-01 decision. No activation by receipt alone.
-  [SC132 standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
-  require compatible deployment, migration and independent readback before use.
+  [Standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
+  remain closed. Connect dynamic search and its companion before dispatch.
   Verify original permissions, custody, revocation and cumulative charges.
-  The 60/90-day internal review is isolated. Verify durable authority,
-  revocation, scheduling and admin readback separately from supplier facts.
-  Business or login expiry must not revoke a standing disposition rule.
-  Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
-  against its own parent and prior closure. In Research, browse the library
-  without thumbnails for targeted saved reads. Verify actual Web images and
-  downloaded PDF separately. Keep identity, new artwork, competition and
-  joint acquisition distinct.
-  Keep [product access](docs/product/source-support.md#product-observation-handoff)
-  closed pending deployment, migration and independent execution reviews.
+  Review the execution build independently before enabling each route.
+  The 60/90-day scheduler has isolated evidence. Verify the production
+  mandate, revocation source, timers and readback separately. Business
+  expiry must leave an independent disposition mandate intact.
+  [Saved Factorio Web and downloaded PDF](docs/product/source-support.md#saved-factorio-delivery)
+  completed once. Do not repeat. Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
+  against its own parent and prior closure. Identity, new artwork, competition
+  and joint acquisition still require separate proof.
 - **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
   [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
   Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.

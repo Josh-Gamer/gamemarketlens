@@ -427,6 +427,19 @@ Apply [product-equivalent checks](../contracts/contributing/engineering.md#produ
 to distinguish optional diagnostic filters from the product's actual rules.
 No cache was opened or delivered during this metadata check.
 
+#### Saved Factorio delivery
+
+On December 16, 2026, the compatible production build `a152322c` opened
+the sole matching November 22 original through the thumbnail-free library.
+The one Web visit displayed saved artwork (1920 × 1080) and a lazy-loaded
+screenshot (1280 × 720). The separately downloaded 40-page original PDF
+contained three rendered images on pages 1, 14 and 16. The file matched
+the download event and a second disk read after excluding prior copies.
+The saved-only routes used no preparation, new supplier request or model.
+The restricted receipt `Goal-3-SC132-saved-factorio-a152322c` records
+the page-scroll timeout and successful in-page display. Do not infer new
+image acquisition, equal image counts or unused preparation rights.
+
 #### Joint review of historical IGDB risk
 
 The independent reader in
@@ -448,8 +461,8 @@ affected work. Never infer capacity from a successful lookup.
 #### Standing observations and prior liabilities
 
 [SC132](../../backend/src/game_market_intel/storage/postgresql/standing_upgrade.py)
-adds a closed registration path. Keep the application compatible with SC131
-before migration. Verify both inventories and quiescence. Only the operator
+provides a [closed registration path](../project/runtime-baseline.md#sc132-production-adoption).
+Only the operator
 can record a fresh independent observation. The service claims it once for
 the current session, deployment, parent, exact intent and scope. An expired
 unclaimed offer can be superseded. A claimed offer stays charged across
@@ -472,9 +485,20 @@ worst case, separate incidents, confirmed abnormalities, accounting and
 other controls. Neither date proves expiry or restores a slot, ticket or quota.
 The [IGDB documentation](https://api-docs.igdb.com/) mentions 60 days, but
 its example gives 5,587,808 seconds. Neither proves a per-event maximum.
-Require independently verified evidence covering the permit or a proven
-latest issue and lifetime bound plus clock uncertainty to settle supplier
-exposure. Keep missing and conflicting evidence explicit.
+Require independently verified evidence for the exact permit or a proven
+issue and lifetime bound plus clock uncertainty to settle supplier exposure.
+
+The [isolated scheduler](../../backend/src/game_market_intel/services/provider_disposition.py)
+uses a durable mandate independent of short business grants, login sessions,
+leases and technical reader expiry. An authorized host must call it at
+startup, at scheduled boundaries and on relevant changes. It checks the
+current independent instruction chain, controls, clock uncertainty and
+withdrawals before recording a transition. A stale copy, interrupted read
+or unavailable authority cannot release anything. Reopen the journal to
+verify each append. Process missed work under the original clock. A
+disposition or global withdrawal stops pending work across restarts.
+Production activation requires the separate reviewed rule, its trusted
+reader and deployment verification. No historical release was performed. Keep missing and conflicting evidence explicit.
 
 #### SC129 acceptance by entry
 
