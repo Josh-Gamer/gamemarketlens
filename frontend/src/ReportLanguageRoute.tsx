@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { libraryVisitState } from "./libraryNavigation";
 import type { JointReportExport } from "./jointReport";
 import type { createReportLanguageStore } from "./reportLanguageStore";
 import { languageFromSearch, languageQuery } from "./reportLanguageSelection";
@@ -50,7 +51,9 @@ export function ReportLanguageRoute({ original, store, enabled }: {
       ...(data.selected_revision ? { revision: data.selected_revision } : {}) });
     if (search === location.search) return;
     handled.current = path + search;
-    void navigate({ pathname: path, search, hash: location.hash }, { replace: true });
-  }, [enabled, location.pathname, location.search, location.hash, navigate, original, path, settled, snapshot, store]);
+    void navigate({ pathname: path, search, hash: location.hash }, {
+      replace: true, state: libraryVisitState(location.state)
+    });
+  }, [enabled, location.pathname, location.search, location.hash, location.state, navigate, original, path, settled, snapshot, store]);
   return null;
 }

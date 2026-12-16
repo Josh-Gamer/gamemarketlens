@@ -36,6 +36,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     source_checkpoint_catalog as checkpoint,
 )
+from game_market_intel.storage.postgresql import (
+    standing_catalog as standing,
+)
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_migration import (
     Catalog,
@@ -409,6 +412,13 @@ PRODUCT = Catalog(
     product.COMPACT_SHA256,
     digest("restricted product observation"),
 )
+STANDING = Catalog(
+    standing.REVISION,
+    standing.CONTRACT,
+    standing.FULL_SHA256,
+    standing.COMPACT_SHA256,
+    digest("restricted provider intervals"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -433,6 +443,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             scope_pin=auth.scope.key,
         )
     candidate = replace(plan, before=OBSERVATION, after=PRODUCT)
+    interval = replace(plan, before=PRODUCT, after=STANDING)
     for n, other in enumerate(
         (
             PLAN,
@@ -449,6 +460,12 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             replace(candidate, before=replace(OBSERVATION, compact=PROVIDER.compact)),
             replace(candidate, after=replace(PRODUCT, full=PROVIDER.full)),
             replace(candidate, after=replace(PRODUCT, compact=PROVIDER.compact)),
+            replace(interval, before=OBSERVATION),
+            replace(interval, before=STANDING, after=PRODUCT),
+            replace(interval, before=replace(PRODUCT, full=STANDING.full)),
+            replace(interval, before=replace(PRODUCT, compact=STANDING.compact)),
+            replace(interval, after=replace(STANDING, full=PRODUCT.full)),
+            replace(interval, after=replace(STANDING, compact=PRODUCT.compact)),
             replace(plan, recovery=plan.deployment),
         )
     ):
@@ -469,6 +486,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (LOOKUP, PROVIDER),
         (PROVIDER, OBSERVATION),
         (OBSERVATION, PRODUCT),
+        (PRODUCT, STANDING),
     ],
 )
 def test_exact_order_before_single_claim(

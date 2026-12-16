@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router";
+import { libraryVisitState } from "../libraryNavigation";
 import { Dialog } from "@base-ui/react/dialog";
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { BookOpen, Library, Menu, Search, UserRound, X } from "lucide-react";
@@ -40,6 +41,7 @@ export function NavigationPanel() {
           <Dialog.Close ref={closeButton} className="gml-menu-close" aria-label={t("Close menu")}><X size={22} aria-hidden="true" /><UiText text="Close" /></Dialog.Close>
         </div>
         <nav aria-label={t("Product destinations")}>{destinations.map(({ to, label, Icon }) => <NavLink key={to} to={to}
+          state={to === "/library" ? libraryVisitState(location.state) : null}
           className={({ isActive }) => isActive || to === "/library" && location.pathname.startsWith("/reports/") ? "active" : undefined}
           onClick={() => { navigating.current = true; setOpen(false); }}>
           <Icon size={22} aria-hidden="true" /><UiText text={label} />

@@ -834,6 +834,8 @@
   "Saved report capacity": "已保存报告容量",
   "Refresh saved reports": "刷新已保存报告",
   "Manage saved reports": "管理已保存报告",
+  "Browse library without thumbnails": "浏览报告库（不加载缩略图）",
+  " Library thumbnails are off for this visit.": "本次浏览不加载报告库缩略图。",
   "Confirm application session revocation": "确认撤销应用会话",
   "Selected session": "所选会话",
   "This does not sign out your identity provider or delete reports or downloaded files.": "这不会退出身份服务，也不会删除报告或已下载文件。",

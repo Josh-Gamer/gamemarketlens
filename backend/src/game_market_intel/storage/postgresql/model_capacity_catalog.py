@@ -106,6 +106,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v129-provider-turns",
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
+        "gml-security-v132-provider-intervals",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -124,7 +125,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v131-product-observation":
+    if profile == "gml-security-v132-provider-intervals":
+        from game_market_intel.storage.postgresql import standing_catalog
+
+        standing_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v131-product-observation":
         from game_market_intel.storage.postgresql import product_observation_catalog
 
         product_observation_catalog.admit_catalog(connection)

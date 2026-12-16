@@ -92,6 +92,7 @@ ApplicationCapability = Literal[
     "provider_turns",
     "search_observation",
     "product_observation",
+    "provider_intervals",
 ]
 
 # Every admitted predecessor is explicit. Inheritance describes composition only;
@@ -242,6 +243,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v129-provider-turns", ("provider_turns",)),
     ("gml-security-v130-search-observation", ("search_observation",)),
     ("gml-security-v131-product-observation", ("product_observation",)),
+    ("gml-security-v132-provider-intervals", ("provider_intervals",)),
 )
 
 

@@ -442,10 +442,39 @@ not establish revocation. Scope unresolved study cycles by supplier.
 retains both exposures inside the application-wide worst case. Keep the old
 study journal unchanged. Verify a distinct owner decision, inventory, both
 reviewers, applied scope, build and time limits. The old search and product
-channels refuse joint witnesses before registration. This is a diagnostic
-and offline decision boundary only. Enabling service requires an independent
-live register, a fresh exclusive cut, current parent and companion permissions,
-cumulative limits and confirmed cleanup. New uncertainty stops affected work.
+channels refuse joint witnesses before registration. New uncertainty stops
+affected work. Never infer capacity from a successful lookup.
+
+#### Standing observations and prior liabilities
+
+[SC132](../../backend/src/game_market_intel/storage/postgresql/standing_upgrade.py)
+adds a closed registration path. Keep the application compatible with SC131
+before migration. Verify both inventories and quiescence. Only the operator
+can record a fresh independent observation. The service claims it once for
+the current session, deployment, parent, exact intent and scope. An expired
+unclaimed offer can be superseded. A claimed offer stays charged across
+stops, replacement intervals and restarts. Reserve companion and cleanup
+capacity before dispatch. A concurrent companion can exclude only its own
+live, matched journal head. An unobserved completion remains a gap.
+Check parent success and cleanup independently. No registration, database
+upgrade or simulation opens an application route or grants a supplier call.
+
+Use a verified latest possible issue time for each unresolved permit. If it
+cannot be established, use the first trusted UTC record of the anomaly.
+Keep its time source and assurance through upgrades and restarts.
+The [review policy](../../backend/src/game_market_intel/services/provider_expiry.py)
+separates internal controls from supplier facts. With independent rule review
+and valid authority, review at day 60 and lift only additional restrictions
+caused by that historical uncertainty. End the separate internal reservation
+at day 90 even without a supplier receipt. Catch up missed events once and
+verify the append-only record independently. Preserve the application-wide
+worst case, separate incidents, confirmed abnormalities, accounting and
+other controls. Neither date proves expiry or restores a slot, ticket or quota.
+The [IGDB documentation](https://api-docs.igdb.com/) mentions 60 days, but
+its example gives 5,587,808 seconds. Neither proves a per-event maximum.
+Require independently verified evidence covering the permit or a proven
+latest issue and lifetime bound plus clock uncertainty to settle supplier
+exposure. Keep missing and conflicting evidence explicit.
 
 #### SC129 acceptance by entry
 

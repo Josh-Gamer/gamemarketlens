@@ -1,6 +1,7 @@
 .gml-library-row { display: grid; grid-template-columns: 11rem minmax(0,1fr) auto; align-items: start; gap: 1.5rem; border-block-end: 1px solid var(--gml-line); padding: 1.75rem 0; min-width: 0; }
 .gml-library-row:first-child { border-block-start: 1px solid var(--gml-line); }
 .gml-library-row[data-selected] { background: var(--gml-paper-muted); }
+.gml-library-row[data-text-only] { grid-template-columns: minmax(0,1fr) auto; }
 .gml-library-row-copy { min-width: 0; }
 .gml-library-row h3 { font-size: clamp(1.3rem, 2vw, 1.8rem); margin: .35rem 0 .7rem; overflow-wrap: anywhere; }
 .gml-library-row .gml-kicker { font-size: .7rem; margin: 0; }
@@ -18,6 +19,8 @@
 @media (max-width: 640px) {
   .gml-library-row { grid-template-columns: 5.25rem minmax(0,1fr); gap: 1rem; }
   .gml-library-row-actions { grid-column: 2; margin: 0; justify-self: start; }
+  .gml-library-row[data-text-only] { grid-template-columns: minmax(0,1fr); }
+  .gml-library-row[data-text-only] .gml-library-row-actions { grid-column: 1; }
   .gml-library-row dl { grid-template-columns: minmax(0,1fr); }
   .gml-library-row dd { margin-block-end: .5rem; }
   .gml-library-filter { grid-template-columns: minmax(0,1fr); }

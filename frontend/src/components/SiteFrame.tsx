@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { NavLink, Link, useLocation } from "react-router";
+import { libraryVisitState } from "../libraryNavigation";
 import { ArrowUpRight, BookOpen, Library, Search, UserRound } from "lucide-react";
 import { BrandWordmark, BrandMonogram } from "./BrandMark";
 import { useAccountSession } from "../AccountSessionBoundary";
@@ -31,7 +32,7 @@ export function SiteFrame({ children, account, accountIntro, onSignIn }: { child
         <UiElement as={Link} textProps={["aria-label"]} to="/" className="gml-brand-link" aria-label="GameMarketLens home"><span className="gml-full-brand"><BrandWordmark /></span><span className="gml-compact-brand"><BrandMonogram /></span></UiElement>
         <UiElement as="nav" textProps={["aria-label"]} className="gml-main-nav" aria-label="Product destinations">
           <NavLink to="/research"><Search aria-hidden="true" /><span><UiText text={"Research"} /></span></NavLink>
-          <NavLink to="/library" className={({ isActive }) => isActive || location.pathname.startsWith("/reports/") ? "active" : undefined}><Library aria-hidden="true" /><span><UiText text={"Library"} /></span></NavLink>
+          <NavLink to="/library" state={libraryVisitState(location.state)} className={({ isActive }) => isActive || location.pathname.startsWith("/reports/") ? "active" : undefined}><Library aria-hidden="true" /><span><UiText text={"Library"} /></span></NavLink>
           <NavLink to="/methodology"><BookOpen aria-hidden="true" /><span><UiText text={"Methodology"} /></span></NavLink>
         </UiElement>
         <div className="gml-desktop-preferences"><LanguageSwitcher /><AppearanceControl /></div>

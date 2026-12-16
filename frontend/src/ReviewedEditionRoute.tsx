@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
+import { libraryVisitState } from "./libraryNavigation";
 import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport } from "./jointReport";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
@@ -30,11 +31,12 @@ function ReviewedEditionLinks({ reportId, selected, available = languages }: {
 }) {
   const { language } = useInterfaceLanguage();
   const path = "/reports/" + reportId;
+  const state = libraryVisitState(useLocation().state);
   return <nav aria-label={copy[language].title} className={styles.actions}>
     <span>{copy[language].title}</span>
-    {available.map(lang => <Link key={lang} to={path + "?reviewed=" + lang} lang={lang}
+    {available.map(lang => <Link key={lang} to={path + "?reviewed=" + lang} state={state} lang={lang}
       aria-current={selected === lang ? "page" : undefined}>{REPORT_LANGUAGE_NAMES[lang]}</Link>)}
-    {selected && <Link to={path}>{copy[language].original}</Link>}
+    {selected && <Link to={path} state={state}>{copy[language].original}</Link>}
   </nav>;
 }
 

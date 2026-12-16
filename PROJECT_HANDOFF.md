@@ -19,11 +19,17 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Retain the separate earlier discovery cleanup gap. No repeat log sweeps.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
   Reuse the restricted STANDING-01 decision. No activation by receipt alone.
-  Implement persistent observation, expiry replacement and cross-lease
-  limits before enabling each affected entry. Verify custody and revocation.
+  [SC132 standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
+  require compatible deployment, migration and independent readback before use.
+  Verify original permissions, custody, revocation and cumulative charges.
+  The 60/90-day internal review is isolated. Verify durable authority,
+  revocation, scheduling and admin readback separately from supplier facts.
+  Business or login expiry must not revoke a standing disposition rule.
   Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
-  against its own parent and prior closure. Check identity, cached Web and
-  downloaded PDF, new image grants, competition and joint acquisition separately.
+  against its own parent and prior closure. In Research, browse the library
+  without thumbnails for targeted saved reads. Verify actual Web images and
+  downloaded PDF separately. Keep identity, new artwork, competition and
+  joint acquisition distinct.
   Keep [product access](docs/product/source-support.md#product-observation-handoff)
   closed pending deployment, migration and independent execution reviews.
 - **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete

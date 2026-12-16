@@ -63,6 +63,7 @@ function SafeEnvelopeMessages({
 
 type RecentReportsProps = {
   managing?: boolean;
+  hideThumbnails?: boolean;
   active?: boolean;
   requestedReportId?: string | null;
   onOpenReport?: (reportId: string) => void;
@@ -70,7 +71,9 @@ type RecentReportsProps = {
   onStartResearch?: () => void;
 };
 
-export function RecentReportsWorkspace({ active = true, managing = false, requestedReportId, onOpenReport, onReturnLibrary, onStartResearch }: RecentReportsProps) {
+export function RecentReportsWorkspace({
+  active = true, managing = false, hideThumbnails = false, requestedReportId, onOpenReport, onReturnLibrary, onStartResearch
+}: RecentReportsProps) {
   const { kind, onInvalidation, current: workflowCurrent, listReports: listAutomaticReportHistory, readReport: readAutomaticReportHistory,
     deleteReport: deleteAutomaticReportHistory } = useReportWorkflow();
   const [listEnvelope, setListEnvelope] = useState<WorkflowReply<ReportHistoryList> | null>(null);
@@ -422,7 +425,9 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
         <Typography className={styles.eyebrow} component="p"><UiText text={"Saved work"} /></Typography>
         <Typography component="h2" id="recent-reports-heading" ref={listHeading} tabIndex={-1} variant="h2"><UiText text={"Recent reports"} /></Typography>
         <Typography component="p">
-          {kind === "protected" ? <UiText text={"Your saved reports stay here until you delete them."} /> : <UiText text={"Global latest-five automatic-report history."} />}<UiText text={" Reopening a report does not rerun research or models. Approved game imagery may load automatically."} /></Typography>
+          {kind === "protected" ? <UiText text={"Your saved reports stay here until you delete them."} /> : <UiText text={"Global latest-five automatic-report history."} />}{hideThumbnails && <UiText text={" Library thumbnails are off for this visit."} />}
+          <UiText text={" Reopening a report does not rerun research or models. Approved game imagery may load automatically."} />
+        </Typography>
       </div>
       <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
@@ -480,6 +485,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
           <p role="status">{filteredReports.length} {filteredReports.length === 1 ? <UiText text={"report"} /> : <UiText text={"reports"} />}</p>
         </div>
         <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
+          hideThumbnail={hideThumbnails}
           visualsActive={active && (requestedReportId === undefined || requestedReportId === null && !readerOpen)}
           disabled={deleting}
           imageReadRevision={imageReadRevision}

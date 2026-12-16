@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC130 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC131 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -17,6 +17,7 @@ from game_market_intel.storage.postgresql import product_observation_catalog as 
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
+from game_market_intel.storage.postgresql import standing_catalog as standing
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
@@ -31,12 +32,14 @@ __all__ = [
     "provider",
     "recovery",
     "search",
+    "standing",
     "verify",
     "verify_checkpoints",
     "verify_lookup",
     "verify_product_observation",
     "verify_provider",
     "verify_search",
+    "verify_standing",
 ]
 
 
@@ -74,6 +77,10 @@ def verify_product_observation(migration: Engine) -> None:
     _exercise(migration, search, product)
 
 
+def verify_standing(migration: Engine) -> None:
+    _exercise(migration, product, standing)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     if (before, after) not in (
         (prior, candidate),
@@ -82,6 +89,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
         (lookup, provider),
         (provider, search),
         (search, product),
+        (product, standing),
     ):
         raise ValueError("Unexpected revision pair.")
     if not __debug__:

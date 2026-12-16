@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v131-product-observation":
+    if profile == "gml-security-v132-provider-intervals":
+        from game_market_intel.storage.postgresql import standing_catalog
+
+        standing_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v131-product-observation":
         from game_market_intel.storage.postgresql import product_observation_catalog
 
         product_observation_catalog.admit_catalog(connection)

@@ -169,6 +169,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v129-provider-turns",
             "gml-security-v130-search-observation",
             "gml-security-v131-product-observation",
+            "gml-security-v132-provider-intervals",
         )
 
     def retain_root_input(

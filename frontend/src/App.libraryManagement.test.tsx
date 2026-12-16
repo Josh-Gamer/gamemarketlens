@@ -2,6 +2,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "./App";
+// As in App.routes, transform real lazy entries outside the navigation deadline.
+// Keep the actual Suspense boundary, session and list requests in the test.
+import "./lazy/CapacityEntry";
+import "./lazy/RecentReportsEntry";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";

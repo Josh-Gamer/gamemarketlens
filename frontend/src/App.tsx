@@ -3,6 +3,7 @@ import { lazy, useEffect, useRef, useState } from "react";
 import { BrowserRouter, useInRouterContext, useLocation, useNavigate } from "react-router";
 import { PrivateAccessNotice } from "./components/PrivateAccessNotice";
 import { SiteFrame } from "./components/SiteFrame";
+import { textVisit } from "./libraryNavigation";
 import { AccountPageIntro, MethodologyPage, NotFoundPage, OverviewPage } from "./pages/PublicPages";
 
 import { getHealth } from "./api";
@@ -99,6 +100,13 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   const destination = hardNavigationReset ? "research" : requestedDestination;
   const [managingReports, setManagingReports] = useState(false);
   const libraryManagement = managingReports && location.pathname === "/library";
+  // Use the history marker on reload and also guard in-place switches between
+  // readers until the user leaves the library or crosses an account boundary.
+  const [textVisitActive, setTextVisitActive] = useState(false);
+  const hideThumbnails = !!account && destination === "recent-reports" &&
+    (location.state === textVisit || textVisitActive);
+  if (textVisitActive !== hideThumbnails) setTextVisitActive(hideThumbnails);
+  const libraryState = hideThumbnails ? textVisit : null;
   const reportPage = /^\/reports\/report-[0-9a-f]{12}$/.test(location.pathname);
   useEffect(() => { setManagingReports(false); }, [location.pathname, epoch]);
   const [recentReportsVisited, setRecentReportsVisited] =
@@ -165,7 +173,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
 
   function openRecentReports(): void {
     setRecentReportsVisited(true);
-    void navigate("/library");
+    void navigate("/library", { state: libraryState });
     setNavigationAnnouncement("Report library opened.");
     setDestinationFocusRequest({
       fallbackId: "recent-reports-heading",
@@ -223,10 +231,14 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       active={privateActive} boundaryId="saved-capacity" label="Saved reports"
       onReturn={() => { void navigate("/"); }} returnLabel="Home"
     >
-      <CapacityEntry active={privateActive} managing={libraryManagement} onManage={() => {
-        if (location.pathname === "/library") setManagingReports(value => !value);
-        else openRecentReports();
-      }} />
+      <CapacityEntry active={privateActive} managing={libraryManagement}
+        onBrowseText={destination === "research" ? () => {
+          void navigate("/library", { state: textVisit });
+        } : undefined}
+        onManage={() => {
+          if (location.pathname === "/library") setManagingReports(value => !value);
+          else openRecentReports();
+        }} />
     </UiElement> : null}
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
       <header className="gml-research-intro">
@@ -254,9 +266,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       <RecentReportsEntry
         active={destination === "recent-reports"}
         managing={libraryManagement}
+        hideThumbnails={hideThumbnails}
         requestedReportId={reportPage ? location.pathname.slice(9) : null}
-        onOpenReport={reportId => { void navigate(`/reports/${reportId}`); }}
-        onReturnLibrary={() => { void navigate("/library"); }}
+        onOpenReport={reportId => { void navigate(`/reports/${reportId}`, { state: libraryState }); }}
+        onReturnLibrary={() => { void navigate("/library", { state: libraryState }); }}
         onStartResearch={openResearch}
       />
     </UiElement> : null}

@@ -158,6 +158,7 @@ def expand_password_revalidation(
         "gml-security-v129-provider-turns",
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
+        "gml-security-v132-provider-intervals",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { libraryVisitState } from "./libraryNavigation";
 import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
 import { UiText, useInterfaceLanguage } from "./i18n/InterfaceLanguage";
@@ -130,7 +131,16 @@ export function ResearchProductRecovery({ active = true, readerReports }: {
   </div>;
 }
 
-/** Reuse the verified outcome beside the originating action; never dispatch here. */
+function SavedReportLink({ reportId, requestId }: { reportId: string; requestId: string }) {
+  const store = useReportWorkflow().products;
+  const state = libraryVisitState(useLocation().state);
+  return <Link to={"/reports/" + reportId} state={state} onClick={event => {
+    if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey &&
+        !event.shiftKey && !event.altKey) store.prepareReportOpening(requestId);
+  }}><UiText text="Open saved report" /></Link>;
+}
+
+/** Reuse the verified outcome beside the original action. Never dispatch here. */
 export function ResearchProductNotice({ row, dismissible = true, noticeId }: {
   row: ProductRecovery; dismissible?: boolean; noticeId?: string;
 }) {
@@ -161,10 +171,7 @@ export function ResearchProductNotice({ row, dismissible = true, noticeId }: {
           event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
           void store.refresh(row.requestId);
         }}><UiText text="Retry status read" /></Button>}
-      {row.status?.report_id && <Link to={"/reports/" + row.status.report_id} onClick={event => {
-        if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey &&
-            !event.shiftKey && !event.altKey) store.prepareReportOpening(row.requestId);
-      }}><UiText text="Open saved report" /></Link>}
+      {row.status?.report_id && <SavedReportLink reportId={row.status.report_id} requestId={row.requestId} />}
       {dismissible && row.phase === "finished" && <Button type="button" disabled={!ready} onClick={() => {
         store.dismiss(row.requestId);
         const target = ["research-heading", "recent-reports-heading", "account-session-status"]

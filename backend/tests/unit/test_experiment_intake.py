@@ -116,6 +116,7 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
         "gml-security-v129-provider-turns",
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
+        "gml-security-v132-provider-intervals",
     ],
 )
 def test_closed_receipt_follows_three_matching_admissions(
@@ -172,6 +173,7 @@ def test_closed_receipt_follows_three_matching_admissions(
             "gml-security-v129-provider-turns",
             "gml-security-v130-search-observation",
             "gml-security-v131-product-observation",
+            "gml-security-v132-provider-intervals",
         }
     )
     if adapters:

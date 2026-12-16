@@ -7,16 +7,17 @@ import Button from "./ui/button";
 import "../styles/library.css";
 import { useInterfaceLanguage, useUiCopy, UiText } from "../i18n/InterfaceLanguage";
 
-export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete, registerOpener, visualsActive = true, imageReadRevision = 0 }: {
-  report: ReportSummaryPresentation; selected: boolean; disabled: boolean; visualsActive?: boolean; imageReadRevision?: number;
+export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete, registerOpener, visualsActive = true, hideThumbnail = false, imageReadRevision = 0 }: {
+  report: ReportSummaryPresentation; selected: boolean; disabled: boolean; visualsActive?: boolean; hideThumbnail?: boolean; imageReadRevision?: number;
   onOpen: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
   registerOpener: (element: HTMLButtonElement | null) => void;
   onDelete?: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
   const { language } = useInterfaceLanguage();
-  return <article className="gml-library-row" data-selected={selected || undefined}>
-    <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined} enabled={visualsActive} version={report.generatedAt} readRevision={imageReadRevision} compact />
+  return <article className="gml-library-row" data-selected={selected || undefined} data-text-only={hideThumbnail || undefined}>
+    {!hideThumbnail && <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined}
+      enabled={visualsActive} version={report.generatedAt} readRevision={imageReadRevision} compact />}
     <div className="gml-library-row-copy">
       <p className="gml-kicker">{report.family === "joint_game_evidence" ? <UiText text={"Joint game evidence"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[report.family]} />}</p>
       <h3>{report.title}</h3>
