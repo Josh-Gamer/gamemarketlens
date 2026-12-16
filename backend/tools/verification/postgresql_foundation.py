@@ -165,6 +165,7 @@ from game_market_intel.storage.report_history_records import (
     AutomaticReportRegenerationUnavailableError,
     PreparedAutomaticReportPublication,
 )
+from tools.database_diagnostics import Failure, Stage, capture, collect_diagnostics
 
 EXPECTED_ALEMBIC_ROOT: Final = "g16b0001"
 # This historical verifier remains explicitly scoped to the original seven.
@@ -381,10 +382,13 @@ SAFE_FAILURE_CATEGORIES: Final[tuple[FailureCategory, ...]] = (
 
 
 class FoundationVerificationError(RuntimeError):
-    """Carry only a bounded, non-secret verification failure category."""
+    """Preserve the public category and an optional bounded diagnostic."""
 
-    def __init__(self, category: FailureCategory) -> None:
+    def __init__(
+        self, category: FailureCategory, *, diagnostic: Failure | None = None
+    ) -> None:
         self.category = category
+        self.diagnostic = diagnostic
         super().__init__(category)
 
 
@@ -2539,21 +2543,26 @@ def _read_server_version(connection: Connection) -> int:
 
 
 def _run_alembic(connection: Connection, direction: str, revision: str) -> None:
-    try:
-        # The checked-in Alembic environment recreates its stderr handler for
-        # each invocation. Contain those lifecycle logs so this verifier emits
-        # only its bounded safe summary; exceptions still propagate normally.
-        with redirect_stderr(io.StringIO()):
-            if direction == "upgrade":
-                command.upgrade(_alembic_config(connection), revision)
-            elif direction == "downgrade":
-                command.downgrade(_alembic_config(connection), revision)
-            else:
-                raise ValueError("Unknown migration direction.")
-    except FoundationVerificationError:
-        raise
-    except Exception:
-        raise FoundationVerificationError("migration_failed") from None
+    stage = {"upgrade": Stage.UPGRADE, "downgrade": Stage.ROLLBACK}.get(
+        direction, Stage.SETUP
+    )
+    with collect_diagnostics() as failures:
+        try:
+            # Alembic recreates its stderr handler on every invocation. Capture
+            # the safe driver diagnosis before translating the exception.
+            with capture(stage), redirect_stderr(io.StringIO()):
+                if direction == "upgrade":
+                    command.upgrade(_alembic_config(connection), revision)
+                elif direction == "downgrade":
+                    command.downgrade(_alembic_config(connection), revision)
+                else:
+                    raise ValueError("Unknown migration direction.")
+        except FoundationVerificationError:
+            raise
+        except Exception:
+            raise FoundationVerificationError(
+                "migration_failed", diagnostic=failures[-1] if failures else None
+            ) from None
 
 
 def _configure_schema_owner_database_create(

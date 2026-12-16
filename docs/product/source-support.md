@@ -536,6 +536,20 @@ The existing administrator view shows the restriction and reservation
 for each registered case. It cannot grant business access or clear a token.
 Keep adoption and actual case outcomes separate from isolated tests.
 
+#### Internal review in production
+
+On December 16, 2026 (UTC), the Operator registered two separately
+timed cases in one transaction after a refused preflight with no write.
+A fresh read and the administrator view confirmed both were pending.
+The scheduler caught up the October 2 discovery event at 08:09:49.
+The administrator view at 08:09:58 showed one day-60 entry and removal
+of only its added restriction. Independent readback at 08:10:44 verified
+the chain and unchanged underlying accounting. The next node is due on
+December 31. The December 14 study event remains pending until February 12,
+2027. Both internal reservations, the two original uncertainties and the
+application-wide worst case remain. See restricted receipt
+`Goal-3-SC133-internal-de0239c5`. Neither case authorizes new business.
+
 #### SC129 acceptance by entry
 
 For each entry verify separate purpose and account checks, continuous

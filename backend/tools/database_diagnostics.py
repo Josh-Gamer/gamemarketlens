@@ -6,10 +6,13 @@ import asyncio
 import re
 import socket
 import ssl
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from enum import StrEnum
 from time import monotonic
+from types import TracebackType
 
 import psycopg
 from sqlalchemy import event
@@ -25,6 +28,8 @@ class Role(StrEnum):
 
 class Stage(StrEnum):
     PREFLIGHT = "preflight"
+    SETUP = "setup"
+    READBACK = "readback"
     DNS = "dns"
     CONNECT = "connect"
     IDENTITY = "identity"
@@ -63,11 +68,155 @@ class Denied(Exception):
     """A local or server postcondition failed. No untrusted detail."""
 
 
+def _driver_error(error: BaseException) -> BaseException:
+    """Follow explicit driver wrapping only. A prior context can be unrelated."""
+    node: BaseException | None = error
+    for _ in range(8):
+        if node is None or isinstance(node, (AssertionError, asyncio.CancelledError)):
+            break
+        if isinstance(node, psycopg.Error):
+            return node
+        if isinstance(node, DBAPIError) and isinstance(node.orig, BaseException):
+            node = node.orig
+        else:
+            node = node.__cause__
+    return error
+
+
+def _cause(result: Outcome, code: str) -> str:
+    return {
+        "25P04": "transaction_timeout",
+        "25P03": "idle_transaction_timeout",
+        "55P03": "lock_timeout" if result is Outcome.LOCK else "lock_not_available",
+        "57014": "statement_timeout"
+        if result is Outcome.STATEMENT
+        else "query_cancelled",
+    }.get(code, result.value)
+
+
+@dataclass(frozen=True)
+class Failure:
+    """Bounded diagnostic only. No exception, query, traceback or free-form label."""
+
+    stage: Stage
+    code: str
+    category: str
+    elapsed_ms: int
+    expected: bool
+    cause: str
+    line: int
+
+    def safe(self) -> str:
+        kind = "expected_rejection" if self.expected else "failure"
+        return (
+            f"{kind} stage={self.stage} type={self.category} SQLSTATE={self.code} "
+            f"cause={self.cause} elapsed_ms={self.elapsed_ms} line={self.line}"
+        )
+
+
+_EVENTS: ContextVar[list[Failure] | None] = ContextVar("migration_events", default=None)
+
+
+@contextmanager
+def collect_diagnostics() -> Iterator[list[Failure]]:
+    """Scope evidence to one run. Nested checks also report to their caller."""
+    previous = _EVENTS.get()
+    events: list[Failure] = []
+    token = _EVENTS.set(events)
+    try:
+        yield events
+    finally:
+        _EVENTS.reset(token)
+        if previous is not None:
+            previous.extend(events)
+
+
+def record_failure(
+    exc: BaseException, stage: Stage, began: float, expected: frozenset[str]
+) -> Failure:
+    error = _driver_error(exc)
+    outcome, code = diagnose(error, stage)
+    category = "other"
+    for family, label in (
+        (psycopg.Error, "driver"),
+        (DBAPIError, "dbapi_wrapper"),
+        (AssertionError, "assertion"),
+        (Denied, "denied"),
+        (asyncio.CancelledError, "cancelled"),
+        (TimeoutError, "deadline"),
+        (OSError, "transport"),
+        (ValueError, "invalid_value"),
+        (RuntimeError, "runtime"),
+    ):
+        if isinstance(error, family):
+            category = label
+            break
+    # Report the caller's source line without capturing filenames or locals.
+    tb = exc.__traceback__
+    line = 0
+    while tb:
+        if tb.tb_frame.f_globals.get("__name__") != __name__:
+            line = tb.tb_lineno
+            break
+        tb = tb.tb_next
+    issue = Failure(
+        stage,
+        code,
+        category,
+        max(0, int((monotonic() - began) * 1000)),
+        code != "-" and code in expected,
+        _cause(outcome, code),
+        line,
+    )
+    events = _EVENTS.get()
+    if events is not None:
+        events.append(issue)
+    return issue
+
+
+class _Boundary:
+    """Observe propagation without modifying the original exception or traceback."""
+
+    def __init__(self, stage: Stage, expected: frozenset[str]) -> None:
+        self.stage = stage
+        self.expected = expected
+
+    def __enter__(self) -> None:
+        self.start = monotonic()
+        self.events = _EVENTS.get()
+        self.offset = len(self.events) if self.events is not None else 0
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        if error is None:
+            if self.expected:
+                missing = Denied()
+                record_failure(missing, self.stage, self.start, self.expected)
+                raise missing
+            return
+        if self.events and any(
+            not item.expected for item in self.events[self.offset :]
+        ):
+            return  # The inner operation already supplied the precise phase.
+        record_failure(error, self.stage, self.start, self.expected)
+
+
+def capture(stage: Stage, *, expected: frozenset[str] = frozenset()) -> _Boundary:
+    """Expected codes belong to a single negative test, never to a migration."""
+    if not isinstance(stage, Stage) or any(
+        not re.fullmatch("[A-Z0-9]{5}", code) for code in expected
+    ):
+        raise Denied
+    return _Boundary(stage, expected)
+
+
 def diagnose(error: BaseException, stage: Stage) -> tuple[Outcome, str]:
-    # Never format the SQLAlchemy wrapper. It can contain SQL and parameters.
-    if isinstance(error, DBAPIError) and isinstance(error.orig, psycopg.Error):
-        error = error.orig
-    state = getattr(error, "sqlstate", None)
+    error = _driver_error(error)
+    state = error.sqlstate if isinstance(error, psycopg.Error) else None
     code = (
         state if isinstance(state, str) and re.fullmatch("[A-Z0-9]{5}", state) else "-"
     )
@@ -234,17 +383,14 @@ class Trace:
         self._times.append(f"{self.stage}={int((now - self._began) * 1000)}ms")
         self.stage, self._began = stage, now
 
+    def failure(self, error: BaseException) -> Failure:
+        """Use the active phase even if a nested adapter advanced this trace."""
+        return record_failure(error, self.stage, self._began, frozenset())
+
     def finish(self, result: Outcome, code: str) -> str:
         if not re.fullmatch("[A-Z0-9]{5}", code):
             code = "-"
-        cause = {
-            "25P04": "transaction_timeout",
-            "25P03": "idle_transaction_timeout",
-            "55P03": "lock_timeout" if result is Outcome.LOCK else "lock_not_available",
-            "57014": "statement_timeout"
-            if result is Outcome.STATEMENT
-            else "query_cancelled",
-        }.get(code, result.value)
+        cause = _cause(result, code)
         self.enter(self.stage)
         sql = self.stage not in (Stage.PREFLIGHT, Stage.DNS, Stage.CONNECT)
         return (
@@ -299,6 +445,8 @@ class WriteFence:
             trace.enter(Stage.COMMIT)
             await commit()
         except (Exception, asyncio.CancelledError) as exc:
-            return f"{self._state} " + trace.finish(*diagnose(exc, trace.stage))
+            issue = trace.failure(exc)
+            report = trace.finish(*diagnose(exc, trace.stage))
+            return f"{self._state} {report} type={issue.category} line={issue.line}"
         self._state = WriteState.ACKNOWLEDGED
         return f"{self._state} " + trace.finish(Outcome.ACK, "-")

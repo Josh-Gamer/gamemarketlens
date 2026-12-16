@@ -386,6 +386,7 @@ class Session:
                         ),
                     )
             except (psycopg.Error, OSError) as exc:
+                trace.failure(exc)
                 outcome, state = diagnose(exc, Stage.CONNECT)
                 self.connect_traces.append(f"{reason} " + trace.finish(outcome, state))
                 if outcome is Outcome.AUTH:

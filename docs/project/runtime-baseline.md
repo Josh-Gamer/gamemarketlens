@@ -4,9 +4,30 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC133 production adoption
+
+**December 16, 2026, UTC.** [CI 1249](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49742543338)
+passed for `de0239c5ce1ebe3c7aace9219ab21b088764e5e5`. The
+[compatible service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dch3t0gn74is73avjheg)
+started on SC132. After drain at queue revision 243, suspension and
+two zero-peer checks, one transaction advanced `r6pi0163` to `r6pd0164`,
+`gml-security-v133-provider-disposition`. The transaction took 23.738
+seconds through validation with 49 cursor calls. Commit took 0.374 seconds. Two independent
+checks verified [both fingerprints](../../backend/src/game_market_intel/storage/postgresql/disposition_catalog.py),
+roles, grants, policies and three empty new tables. The
+[resumed service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dch44i8u01pc73fv2oag)
+reported SC133, three principals, closed experiments, durable submission
+and worker startup. Two reads confirmed restored intake, claiming and
+spending at revision 244. The comparison preserved 151 reports, seven
+editions, 210 study rows across 21 tables, ordinary history and both
+settlements. See restricted receipt `Goal-3-SC133-adoption-de0239c5`.
+[Internal review](../product/source-support.md#internal-review-in-production)
+followed adoption under separate authority. Business activation remains closed.
+
 ### SC132 production adoption
 
-**December 16, 2026, UTC.** [CI 1245](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49719120692)
+**December 16, 2026, UTC.**
+[CI 1245](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49719120692)
 passed for `a152322ce2cac67f9f1767ca5881e4f0079667bb` after a catalog
 translation failure in CI 1244. The [compatible service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dch1en40916s7390hatg)
 started on SC131. The first read-only preflight rejected an additional

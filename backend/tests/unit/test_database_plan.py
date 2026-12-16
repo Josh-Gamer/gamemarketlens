@@ -318,6 +318,47 @@ class Fixture:
             raise ConnectionResetError("lost-ack")
 
 
+@pytest.mark.parametrize("fault", ["failure", "stale", "target", "ticket"])
+def test_failed_readback_preserves_initial_write_failure(
+    tmp_path: Path, fault: str
+) -> None:
+    from tools.database_diagnostics import Stage
+
+    class LostReadback(Fixture):
+        async def observe(self, role: Role, until: datetime) -> Observation:
+            if "upgrade" in self.writes:
+                if fault == "stale":
+                    return replace(self.row, role=role)
+                if fault == "target":
+                    return replace(
+                        self.row,
+                        role=role,
+                        connection=uuid4(),
+                        target_hash=digest("wrong"),
+                    )
+                raise AssertionError("private-marker")
+            return await super().observe(role, until)
+
+    class BlockedTicket(Coordinator):
+        def _issue(self, step: str, seconds: int) -> tuple[UUID, datetime]:
+            if step == "reconcile" and fault == "ticket":
+                raise Denied
+            return super()._issue(step, seconds)
+
+    fixture = LostReadback("upgrade")
+    auth = Authority(scope(), tmp_path / "initial.jsonl")
+    run = BlockedTicket(TARGET, auth, PLAN, fixture)
+    with pytest.raises(Denied):
+        asyncio.run(run.run())
+    assert [(f.stage, f.category) for f in run.failures] == [
+        (Stage.UPGRADE, "transport"),
+        (Stage.RECONCILE, "assertion" if fault == "failure" else "denied"),
+    ]
+    assert "private-marker" not in repr(run.failures)
+    assert run.uncertain == "upgrade" and fixture.writes.count("upgrade") == 1
+    assert auth.events[-1 if fault == "ticket" else -3].outcome is Outcome.UNKNOWN
+
+
 class Transition(Fixture):
     """Exercise admission and failure sequencing without any live role or key."""
 

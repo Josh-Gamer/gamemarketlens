@@ -88,10 +88,40 @@ def test_scoped_auxiliary_ticket() -> None:
     auth.finish(primary, Outcome.OK)
 
 
+def test_migration_login_failure_keeps_only_driver_code(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from tools.database_diagnostics import Stage, collect_diagnostics
+    from tools.verification.offline_isolation import installed_offline_cli_guards
+
+    auth = Authority(
+        replace(scope(), target_hash=digest(vars(LOCAL))), tmp_path / "denied.jsonl"
+    )
+    keeper = Session(LOCAL, auth, upgrade=PLAN)
+    for role in Role:
+        keeper.supply(
+            role,
+            f"postgresql://{LOCAL.login(role)}:simulation-{role}@{LOCAL.host}/{LOCAL.database}",
+        )
+
+    def reject(**kwargs: object) -> None:
+        raise psycopg.errors.InvalidPassword("private-marker")
+
+    monkeypatch.setattr(psycopg, "connect", reject)
+    with installed_offline_cli_guards(), collect_diagnostics() as events:
+        with pytest.raises(Denied):
+            asyncio.run(keeper.migrate())
+    (failure,) = events
+    assert (failure.stage, failure.code) == (Stage.CONNECT, "28P01")
+    assert not keeper.loaded(Role.OWNER)
+    assert keeper.loaded(Role.MIGRATION) and keeper.loaded(Role.OPERATOR)
+    assert "private-marker" not in failure.safe() + repr(keeper.connect_traces)
+
+
 def test_manual_preflight_reconnect(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    # Exercise the actual connector boundary, failing before a socket opens.
+    # The connector fails before opening a socket.
     from tools.verification.offline_isolation import installed_offline_cli_guards
 
     record = tmp_path / "isolated.jsonl"

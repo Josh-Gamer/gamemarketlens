@@ -22,8 +22,10 @@ from game_market_intel.storage.postgresql import standing_catalog as standing
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
+from tools.database_diagnostics import Stage, capture
 from tools.verification import postgresql_foundation as pg
 from tools.verification.commercial_catalog_equivalence import verify as verify_parity
+from tools.verification.migration_rehearsal import rollback_only
 
 __all__ = [
     "candidate",
@@ -89,37 +91,25 @@ def verify_disposition(migration: Engine) -> None:
 
 
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
-    if (before, after) not in (
-        (prior, candidate),
-        (candidate, recovery),
-        (recovery, lookup),
-        (lookup, provider),
-        (provider, search),
-        (search, product),
-        (product, standing),
-        (standing, disposition),
-    ):
-        raise ValueError("Unexpected revision pair.")
-    if not __debug__:
-        raise RuntimeError("Assertions are required.")
-    database = migration.url.database or ""
-    login = "gmi_g16k_migration_" + database.removeprefix("gmi_g16w_")
-    if (
-        migration.url.host != "127.0.0.1"
-        or not pg.is_task_database_name(database)
-        or migration.url.username != login
-    ):
-        raise ValueError("A restricted local task migration login is required.")
-    with migration.connect() as connection:
-        with connection.begin() as transaction:
-            identity = connection.exec_driver_sql(
-                "SELECT current_database(), session_user, current_user"
-            ).one()
-            if tuple(identity) != (database, login, login):
-                raise ValueError("Unexpected task database or role.")
+    with capture(Stage.SETUP):
+        if (before, after) not in (
+            (prior, candidate),
+            (candidate, recovery),
+            (recovery, lookup),
+            (lookup, provider),
+            (provider, search),
+            (search, product),
+            (product, standing),
+            (standing, disposition),
+        ):
+            raise ValueError("Unexpected revision pair.")
+    with rollback_only(migration) as connection:
+        with capture(Stage.BEFORE):
             _check(connection, before)
+        with capture(Stage.UPGRADE):
             command.upgrade(pg._alembic_config(connection), after.REVISION)
+        with capture(Stage.AFTER):
             _check(connection, after)
-            transaction.rollback()
-    with migration.connect() as connection:
+            assert connection.in_transaction()
+    with capture(Stage.READBACK), migration.connect() as connection:
         _check(connection, before)

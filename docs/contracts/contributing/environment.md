@@ -239,6 +239,23 @@ lock and idle limits. Preserve the original phase, safe cause and SQLSTATE
 when a wrapped driver error supplies one. Never publish its message,
 query or parameters. Cancellation alone does not establish a timeout.
 
+Use `collect_diagnostics()` around a run and `capture` with the applicable
+`Stage` around each operation before translating errors. The coordinator retains ordered
+`failures` even when independent reconciliation also fails. For a changing
+phase, use `Trace.failure` before finishing the trace. Report only
+`Failure.safe()` and bounded trace summaries. A dash in SQLSTATE means no
+usable code. Keep the stage, category, line and elapsed time. A negative
+probe must bind its own exact expected code and verify rejection and rollback.
+An absent or different rejection fails the probe. Never suppress unexpected
+exceptions or render raw tracebacks to the operator.
+
+For [isolated rehearsals](../../../backend/tools/verification/migration_rehearsal.py)
+use the fixed revision verifier and its rollback-only transaction. For
+latency injection, enter `delayed_cursors` on the idle isolated task writer
+before `Trace.watch`. Measure completed cursor calls, retain the actual
+timeouts and verify rollback from a separate connection. No production
+delay injection. A later successful run cannot identify an earlier cause.
+
 Reconcile on a fresh connection against complete expected state, including
 both catalogs, grants, protected data, control audit, costs and service
 state. Preserve confirmed postimage, confirmed preimage and unresolved

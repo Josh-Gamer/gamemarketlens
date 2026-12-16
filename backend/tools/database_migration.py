@@ -14,10 +14,21 @@ import inspect
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from time import monotonic
 from typing import Protocol
 from uuid import UUID
 
-from tools.database_diagnostics import Denied, Outcome, Role, Stage, diagnose
+from tools.database_diagnostics import (
+    Denied,
+    Failure,
+    Outcome,
+    Role,
+    Stage,
+    capture,
+    collect_diagnostics,
+    diagnose,
+    record_failure,
+)
 from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, digest
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
@@ -332,6 +343,9 @@ class Coordinator:
         self._started = False
         self.uncertain: str | None = None
         self.last_read: Observation | None = None
+        self.failures: tuple[Failure, ...] = ()
+        self._stage = Stage.PREFLIGHT
+        self._step_start = monotonic()
 
     def _issue(self, step: str, seconds: int) -> tuple[UUID, datetime]:
         end = datetime.now(UTC) + timedelta(seconds=seconds)
@@ -341,14 +355,27 @@ class Coordinator:
         return ticket, end
 
     async def _observe(self, step: str) -> Observation:
+        self._step_start = monotonic()
+        self._stage = (
+            Stage.RECONCILE
+            if step == "reconcile"
+            else Stage.READ
+            if step in ("baseline", "precheck", "controls")
+            else Stage.READBACK
+        )
+        with capture(self._stage):
+            return await self._read(step)
+
+    async def _read(self, step: str) -> Observation:
         ticket, until = self._issue(step, 100)
         role = UPGRADE_ROLES[step]
         try:
-            async with asyncio.timeout_at(
-                asyncio.get_running_loop().time()
-                + (until - datetime.now(UTC)).total_seconds()
-            ):
-                row = await self._adapter.observe(role, until)
+            with capture(self._stage):
+                async with asyncio.timeout_at(
+                    asyncio.get_running_loop().time()
+                    + (until - datetime.now(UTC)).total_seconds()
+                ):
+                    row = await self._adapter.observe(role, until)
             if (
                 datetime.now(UTC) >= until
                 or row.connection in self._seen
@@ -381,14 +408,22 @@ class Coordinator:
     async def _change(self, step: str, row: Observation) -> None:
         if self.uncertain is not None:
             raise Denied
+        self._step_start = monotonic()
+        self._stage = {
+            "upgrade": Stage.UPGRADE,
+            "restore": Stage.RESTORE,
+            "resume": Stage.RESTORE,
+        }.get(step, Stage.WRITE)
         seconds = 180 if step in {"suspend", "resume"} else 100
-        ticket, until = self._issue(step, seconds)
+        with capture(self._stage):
+            ticket, until = self._issue(step, seconds)
         self.uncertain = step
         try:
-            async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
-                await self._adapter.change(step, ticket, row, until)
-            if datetime.now(UTC) >= until:
-                raise Denied
+            with capture(self._stage):
+                async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
+                    await self._adapter.change(step, ticket, row, until)
+                if datetime.now(UTC) >= until:
+                    raise Denied
         except (Exception, asyncio.CancelledError):
             self._auth.finish(ticket, Outcome.UNKNOWN)
             # Independent inspection only. Do not infer commit or reissue.
@@ -429,13 +464,18 @@ class Coordinator:
         if self._started:
             raise Denied
         self._started = True
-        try:
-            return await self._sequence()
-        finally:
-            # Even a successful observation can fail its subsequent comparison.
-            # No remaining permit survives the end of a production run.
-            if self._auth.scope.controlled_upgrade:
-                self._auth.revoke()
+        with collect_diagnostics() as events:
+            try:
+                return await self._sequence()
+            except (Exception, asyncio.CancelledError) as exc:
+                if not events:
+                    record_failure(exc, self._stage, self._step_start, frozenset())
+                raise
+            finally:
+                self.failures = tuple(events)
+                # Even a successful read may fail its subsequent comparison.
+                if self._auth.scope.controlled_upgrade:
+                    self._auth.revoke()
 
     async def _sequence(self) -> Receipt:
         self._plan.validate(self._auth)

@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC132](docs/project/runtime-baseline.md#sc132-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC133](docs/project/runtime-baseline.md#sc133-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -22,8 +22,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [Standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
   stay closed. Five names and two profiles passed in isolation. Match boot
   pins, drain and check rights, custody and totals. Review each live build.
-  Verify and register both signed internal clocks on SC133. Keep them
-  independent of business expiry. Check catch-up and the admin view.
+  Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
+  was caught up and verified. Retain both reservations and supplier unknowns.
+  Monitor later scheduled nodes without replaying the registration.
   [Saved Factorio Web and downloaded PDF](docs/product/source-support.md#saved-factorio-delivery)
   completed once. Do not repeat. Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
   against its own parent and prior closure. Identity, new artwork, competition

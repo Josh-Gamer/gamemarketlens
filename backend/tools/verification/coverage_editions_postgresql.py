@@ -22,8 +22,10 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
+from tools.database_diagnostics import Stage, capture
 from tools.verification import postgresql_foundation as pg
 from tools.verification.commercial_catalog_equivalence import verify as verify_parity
+from tools.verification.migration_rehearsal import rollback_only
 
 # The offline revision test checks both endpoints against the Alembic script.
 __all__ = ["candidate", "prior", "verify"]
@@ -42,24 +44,13 @@ def _check(connection: Connection, *, installed: bool) -> None:
 
 def verify(migration: Engine) -> None:
     """Run the real revision, including its own admission, and roll it back."""
-    database = migration.url.database or ""
-    login = "gmi_g16k_migration_" + database.removeprefix("gmi_g16w_")
-    if (
-        migration.url.host != "127.0.0.1"
-        or not pg.is_task_database_name(database)
-        or migration.url.username != login
-    ):
-        raise ValueError("A restricted local task migration login is required.")
-    with migration.connect() as connection:
-        with connection.begin() as transaction:
-            identity = connection.exec_driver_sql(
-                "SELECT current_database(), session_user, current_user"
-            ).one()
-            if tuple(identity) != (database, login, login):
-                raise ValueError("Unexpected task database or role.")
+    with rollback_only(migration) as connection:
+        with capture(Stage.BEFORE):
             _check(connection, installed=False)
+        with capture(Stage.UPGRADE):
             command.upgrade(pg._alembic_config(connection), candidate.REVISION)
+        with capture(Stage.AFTER):
             _check(connection, installed=True)
-            transaction.rollback()
-    with migration.connect() as connection:
+            assert connection.in_transaction()
+    with capture(Stage.READBACK), migration.connect() as connection:
         _check(connection, installed=False)

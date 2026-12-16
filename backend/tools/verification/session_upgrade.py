@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import io
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
@@ -23,7 +24,14 @@ from game_market_intel.storage.postgresql import reading_recovery_catalog as old
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
-from tools.database_diagnostics import Denied, Outcome, Role
+from tools.database_diagnostics import (
+    Denied,
+    Outcome,
+    Role,
+    Stage,
+    capture,
+    collect_diagnostics,
+)
 from tools.database_migration import Catalog, Observation, Upgrade
 from tools.database_plan import Authority, Purpose, Scope, digest
 from tools.database_session import Session, Target
@@ -297,32 +305,40 @@ class FixtureAdapter:
         )
         result = Outcome.DENIED
         try:
-            with engine.connect() as c:
-                session_flags(c, not write)
-                actual = c.exec_driver_sql(
-                    "select current_database(),session_user,host(inet_server_addr()),pg_backend_pid(),current_setting('default_transaction_read_only')"
-                ).one()
-                check(
-                    tuple(actual[:3])
-                    == (self.bound.database, self.bound.login(role), "127.0.0.1"),
-                    "role",
-                )
-                check(
-                    actual[3] not in self.pids
-                    and actual[4] == ("off" if write else "on"),
-                    "fresh scoped connection",
-                )
-                self.pids.add(actual[3])
-                if role != Role.OWNER:
-                    principal(c, MG if role == Role.MIGRATION else OP)
-                else:
-                    check(not write, "owner audit")
+            with capture(Stage.CONNECT):
+                connection = engine.connect()
+            with connection as c:
+                with capture(Stage.IDENTITY):
+                    session_flags(c, not write)
+                    actual = c.exec_driver_sql(
+                        "select current_database(),session_user,host(inet_server_addr()),pg_backend_pid(),current_setting('default_transaction_read_only')"
+                    ).one()
+                    check(
+                        tuple(actual[:3])
+                        == (self.bound.database, self.bound.login(role), "127.0.0.1"),
+                        "role",
+                    )
+                    check(
+                        actual[3] not in self.pids
+                        and actual[4] == ("off" if write else "on"),
+                        "fresh scoped connection",
+                    )
+                    self.pids.add(actual[3])
+                    if role != Role.OWNER:
+                        principal(c, MG if role == Role.MIGRATION else OP)
+                    else:
+                        check(not write, "owner audit")
+                # The coordinator distinguishes preflight, readback and
+                # reconciliation. Do not override its active phase here.
                 yield c
-                check(clock() < until, "time")
+                with capture(Stage.PREFLIGHT):
+                    check(clock() < until, "time")
                 if write:
-                    c.commit()
+                    with capture(Stage.COMMIT):
+                        c.commit()
                 else:
-                    c.rollback()
+                    with capture(Stage.ROLLBACK):
+                        c.rollback()
             result = Outcome.OK
         finally:
             engine.dispose()
@@ -391,7 +407,10 @@ class FixtureAdapter:
         self, action: str, ticket: UUID, previous: Observation, until: datetime
     ) -> None:
         if action in ("pause", "restore"):
-            with self.channel(Role.OPERATOR, until, write=True) as c:
+            with (
+                self.channel(Role.OPERATOR, until, write=True) as c,
+                capture(Stage.RESTORE if action == "restore" else Stage.WRITE),
+            ):
                 desired = toggle(
                     c, self.active, self.initial, ticket, action == "restore"
                 )
@@ -408,10 +427,13 @@ class FixtureAdapter:
                 self.channel(Role.MIGRATION, until, write=True) as c,
                 contextlib.redirect_stderr(io.StringIO()),
             ):
-                old.admit_catalog(c)
-                pg.command.upgrade(pg._alembic_config(c), new.REVISION)
-                check(c.in_transaction(), "caller transaction")
-                new.admit_catalog(c)
+                with capture(Stage.BEFORE):
+                    old.admit_catalog(c)
+                with capture(Stage.UPGRADE):
+                    pg.command.upgrade(pg._alembic_config(c), new.REVISION)
+                with capture(Stage.AFTER):
+                    check(c.in_transaction(), "caller transaction")
+                    new.admit_catalog(c)
         print("OK applied", action, flush=True)
 
 
@@ -419,7 +441,7 @@ def run_fixture(task, admin, migration, operator):
     suffix = task.hex[:12]
     assert admin.url.host == "127.0.0.1" and admin.url.database == "gmi_g16w_" + suffix
     op = operator
-    with op.begin() as c:
+    with capture(Stage.SETUP), op.begin() as c:
         session_flags(c, False)
         principal(c, OP)
         cfg = c.execute(
@@ -453,11 +475,11 @@ def run_fixture(task, admin, migration, operator):
            NULL::uuid,0::bigint,1::integer,false) FROM gmi.research_cost_control c WHERE singleton=1"""),
             {"enabled": True},
         ).scalar_one()
-    with op.connect() as c:
-        session_flags(c, True)
-        start = control(c, True)
-
-    baseline = snapshot(admin)
+    with capture(Stage.READBACK):
+        with op.connect() as c:
+            session_flags(c, True)
+            start = control(c, True)
+        baseline = snapshot(admin)
     planned = replace(PLAN, paused_controls=packed(target(start, start, False)))
     mapped = Target(
         "isolated",
@@ -575,7 +597,7 @@ def verify(task: UUID) -> None:
                     schema_preparation=deploy,
                     approved_costs=True,
                 )
-                with migration.connect() as c:
+                with capture(Stage.BEFORE), migration.connect() as c:
                     old.admit_catalog(c)
                 operator = runtime.operator_engine
             finally:
@@ -590,7 +612,19 @@ def verify(task: UUID) -> None:
             admin.dispose()
 
 
-if __name__ == "__main__":
-    import sys
+def main(argv: list[str]) -> int:
+    with collect_diagnostics() as failures:
+        try:
+            with capture(Stage.SETUP):
+                verify(UUID(argv[0]))
+        except Exception:
+            # The coordinator can replace a driver error with a bounded denial.
+            # Keep first failure and independent readback in observation order.
+            for failure in failures:
+                print(failure.safe(), file=sys.stderr)
+            return 1
+    return 0
 
-    verify(UUID(sys.argv[1]))
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
