@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -156,6 +157,86 @@ def test_passive_authenticated_request_preserves_binding_and_session(
     asyncio.run(run())
 
 
+def _disposition() -> dict[str, object]:
+    return {
+        "kind": "discovery",
+        "started": "2026-01-01T00:00:00Z",
+        "phase": "reviewed",
+        "revoked": True,
+        "held": False,
+        "entries": 1,
+        "changed": "2026-03-02T00:00:00Z",
+        "next_at": "2026-04-01T00:00:00Z",
+    }
+
+
+@pytest.mark.parametrize("capable", [True, False])
+@pytest.mark.parametrize("requested", [True, False])
+def test_internal_provider_view_needs_both_catalog_and_client_support(
+    monkeypatch: pytest.MonkeyPatch,
+    key: rsa.RSAPrivateKey,
+    capable: bool,
+    requested: bool,
+) -> None:
+    async def run() -> None:
+        memory, provider, factory = enabled(
+            monkeypatch, key, provider_health=True, provider_disposition=capable
+        )
+        data = HEALTH.model_dump(mode="json")
+        assert "disposition" not in data
+        if capable and requested:
+            data["disposition"] = [_disposition()]
+        query = factory.return_value.scalar
+        query.return_value = data
+        async with auth.client_for(memory, provider) as client:
+            assert (await auth.login(client, provider)).status_code == 303
+            administrator(memory)
+            headers = {
+                **auth.SAME_ORIGIN,
+                "X-GMI-CSRF": (await auth.bootstrap(client))["csrf_token"],
+            }
+            if requested:
+                headers["X-GML-Provider-View"] = "disposition-v1"
+            count = len(provider.calls)
+            result = await client.post(
+                INCIDENT_PATH + "/provider-health", headers=headers, json={}
+            )
+            assert result.status_code == 200
+            assert result.json()["data"] == data
+            assert result.headers["cache-control"] == "no-store"
+            assert len(provider.calls) == count
+            query.assert_called_once()
+            sql = str(query.call_args.args[0])
+            assert "gmi.read_administration_provider_health(:owner)" in sql
+            assert ("gmi.read_provider_disposition(:owner)" in sql) is (
+                capable and requested
+            )
+
+    asyncio.run(run())
+
+
+def test_internal_provider_view_rejects_inconsistent_or_private_records() -> None:
+    data = HEALTH.model_dump(mode="json")
+    sample = _disposition()
+    for rows in (
+        None,
+        [sample, sample],
+        [dict(sample, kind="trial")],
+        [dict(sample, held=1)],
+        [dict(sample, entries=True)],
+        [dict(sample, phase="pending")],
+        [dict(sample, started="2026-01-01T01:00:00+01:00")],
+        [dict(sample, next_at=None)],
+        [dict(sample, changed="2026-03-01T23:59:59.999999Z")],
+        [dict(sample, changed="2099-02-01T00:00:00Z")],
+        [dict(sample, token="synthetic")],
+    ):
+        with pytest.raises(ValueError):
+            ProviderHealth.model_validate_json(json.dumps(dict(data, disposition=rows)))
+    empty = json.dumps(dict(data, disposition=[]))
+    assert ProviderHealth.model_validate_json(empty).disposition == ()
+
+
 @pytest.mark.parametrize("operation", PAYLOADS)
 @pytest.mark.parametrize("case", ["ordinary", "revoked", "csrf", "origin"])
 def test_refusal_happens_before_any_operator_work(
@@ -166,7 +247,10 @@ def test_refusal_happens_before_any_operator_work(
 ) -> None:
     async def run() -> None:
         memory, provider, factory = enabled(
-            monkeypatch, key, provider_health=operation == "provider-health"
+            monkeypatch,
+            key,
+            provider_health=operation == "provider-health",
+            provider_disposition=operation == "provider-health",
         )
         async with auth.client_for(memory, provider) as client:
             assert (await auth.login(client, provider)).status_code == 303
@@ -176,6 +260,8 @@ def test_refusal_happens_before_any_operator_work(
                 **auth.SAME_ORIGIN,
                 "X-GMI-CSRF": (await auth.bootstrap(client))["csrf_token"],
             }
+            if operation == "provider-health":
+                headers["X-GML-Provider-View"] = "disposition-v1"
             if case == "csrf":
                 headers.pop("X-GMI-CSRF")
             if case == "origin":

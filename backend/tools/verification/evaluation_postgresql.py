@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC131 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC132 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -11,6 +11,7 @@ from sqlalchemy.engine import Connection, Engine
 
 from alembic import command
 from game_market_intel.storage.postgresql import coverage_editions_catalog as prior
+from game_market_intel.storage.postgresql import disposition_catalog as disposition
 from game_market_intel.storage.postgresql import evaluation_catalog as candidate
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import product_observation_catalog as product
@@ -26,6 +27,7 @@ from tools.verification.commercial_catalog_equivalence import verify as verify_p
 
 __all__ = [
     "candidate",
+    "disposition",
     "lookup",
     "prior",
     "product",
@@ -35,6 +37,7 @@ __all__ = [
     "standing",
     "verify",
     "verify_checkpoints",
+    "verify_disposition",
     "verify_lookup",
     "verify_product_observation",
     "verify_provider",
@@ -81,6 +84,10 @@ def verify_standing(migration: Engine) -> None:
     _exercise(migration, product, standing)
 
 
+def verify_disposition(migration: Engine) -> None:
+    _exercise(migration, standing, disposition)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     if (before, after) not in (
         (prior, candidate),
@@ -90,6 +97,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
         (provider, search),
         (search, product),
         (product, standing),
+        (standing, disposition),
     ):
         raise ValueError("Unexpected revision pair.")
     if not __debug__:

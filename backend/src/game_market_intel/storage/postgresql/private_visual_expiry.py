@@ -18,7 +18,11 @@ _RECONCILE_SECONDS = 6 * 60 * 60
 _FAILURE_DELAYS = (60, 300, 1800, 3600)
 
 
-class RetainedDataExpiry(ABC):
+class DeadlineWorker(ABC):
+    """Start immediately and wake on a committed change or the next deadline."""
+
+    activity = "cleanup"
+
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
         self._condition = threading.Condition()
@@ -33,19 +37,8 @@ class RetainedDataExpiry(ABC):
             self._generation += 1
             self._condition.notify_all()
 
-    def _scan(self) -> float:
-        with self.engine.begin() as connection:
-            connection.execute(text("SET LOCAL statement_timeout = '1s'"))
-            connection.execute(text("SET LOCAL lock_timeout = '250ms'"))
-            seconds = self._remaining_seconds(connection)
-        if seconds is None:
-            return float(_RECONCILE_SECONDS)
-        # Expired batches/locked rows are revisited after a bounded pause. SQL
-        # still deletes at most 100 and never returns expired bytes to readers.
-        return min(float(_RECONCILE_SECONDS), max(1.0, float(seconds)))
-
     @abstractmethod
-    def _remaining_seconds(self, connection: Connection) -> float | None: ...
+    def _scan(self) -> float: ...
 
     def _run(self) -> None:
         failures = 0
@@ -57,14 +50,19 @@ class RetainedDataExpiry(ABC):
             try:
                 delay = self._scan()
                 if failures:
-                    _LOG.info("%s cleanup recovered.", type(self).__name__)
+                    _LOG.info("%s %s recovered.", type(self).__name__, self.activity)
                 failures = 0
             except Exception:
                 delay = float(_FAILURE_DELAYS[min(failures, len(_FAILURE_DELAYS) - 1)])
                 failures += 1
                 _LOG.warning(
-                    "%s cleanup outcome unknown; retry in %s seconds.",
+                    (
+                        "%s %s outcome unknown; retry in %s seconds."
+                        if self.activity == "cleanup"
+                        else "%s %s outcome unknown. Recheck in %s seconds."
+                    ),
                     type(self).__name__,
+                    self.activity,
                     int(delay),
                 )
             with self._condition:
@@ -78,6 +76,22 @@ class RetainedDataExpiry(ABC):
             self._closed = True
             self._condition.notify_all()
         self._worker.join(timeout=1.0)
+
+
+class RetainedDataExpiry(DeadlineWorker):
+    def _scan(self) -> float:
+        with self.engine.begin() as connection:
+            connection.execute(text("SET LOCAL statement_timeout = '1s'"))
+            connection.execute(text("SET LOCAL lock_timeout = '250ms'"))
+            seconds = self._remaining_seconds(connection)
+        if seconds is None:
+            return float(_RECONCILE_SECONDS)
+        # Expired batches/locked rows are revisited after a bounded pause. SQL
+        # still deletes at most 100 and never returns expired bytes to readers.
+        return min(float(_RECONCILE_SECONDS), max(1.0, float(seconds)))
+
+    @abstractmethod
+    def _remaining_seconds(self, connection: Connection) -> float | None: ...
 
 
 class PrivateVisualExpiry(RetainedDataExpiry):

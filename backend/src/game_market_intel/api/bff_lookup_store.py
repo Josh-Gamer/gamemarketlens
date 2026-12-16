@@ -19,6 +19,9 @@ from game_market_intel.research_reports.collection_receipt import CollectionObse
 from game_market_intel.services.experiment_authentication import is_request
 from game_market_intel.services.experiment_turn import Snapshot, Unconfirmed
 from game_market_intel.services.lookup_snapshot import Inspection, Manifest
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
@@ -38,6 +41,8 @@ if TYPE_CHECKING:
     from .bff_provider_query import GameRead
 
 _ARGS = ":request,:assignment,:clearance"
+_STANDING = (STANDING, DISPOSITION)
+_TURNS = (PROVIDER, OBSERVED, PRODUCT, *_STANDING)
 
 
 def bind_report(s: Session, product: GameRead) -> None:
@@ -74,11 +79,11 @@ class Store:
     def __post_init__(self) -> None:
         self.manifest.verify()
         if (
-            self.contract not in (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING)
+            self.contract not in (CONTRACT, *_TURNS)
             or (self.manifest.clearance.joint is not None)
-            != (self.contract == STANDING)
+            != (self.contract in _STANDING)
             or (
-                self.contract == STANDING
+                self.contract in _STANDING
                 and self.manifest.clearance.decision.use not in ("name", "profile")
             )
             or self.engine.dialect.name != "postgresql"
@@ -129,7 +134,7 @@ class Store:
     def query(self, s: Session, action: str, **args: object) -> object:
         order = self.manifest.order
         # Only trusted SQL literals are selected here. No version fallback.
-        if self.contract in (PROVIDER, OBSERVED, PRODUCT, STANDING):
+        if self.contract in _TURNS:
             action = action.replace("gmi.lookup_", "gmi.provider_turn_")
         return s.scalar(
             text(action),
@@ -151,12 +156,12 @@ class Store:
 
     def enroll(self, product: GameRead | None = None) -> None:
         """Separate committed draw against an operator-installed scope."""
-        if self.contract not in (PROVIDER, OBSERVED, PRODUCT, STANDING):
+        if self.contract not in _TURNS:
             raise Unconfirmed()
         release = self.manifest.clearance
         decision = release.decision
         with self.transaction() as s:
-            if self.contract in (PRODUCT, STANDING) and decision.use != "name":
+            if self.contract in (PRODUCT, *_STANDING) and decision.use != "name":
                 if (
                     product is None
                     or product.request != self.manifest.order.request
@@ -182,7 +187,7 @@ class Store:
                     },
                 )
             if (
-                self.contract in (OBSERVED, PRODUCT, STANDING)
+                self.contract in (OBSERVED, PRODUCT, *_STANDING)
                 and decision.use == "name"
             ):
                 s.execute(

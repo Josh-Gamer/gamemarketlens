@@ -17,6 +17,9 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_quiescence import supports_feature
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
@@ -147,7 +150,7 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
     try:
         proof = current_authorization()
         hold = igdb_maintenance.issuance
-        serial = host.contract == STANDING
+        serial = host.contract in (STANDING, DISPOSITION)
         if serial:
             fence = standing.name_fence(window)
             if (
@@ -165,7 +168,7 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
                 raise Unconfirmed()
         now = standing._now() if serial else datetime.now(UTC)
         if (
-            host.contract not in (CONTRACT, STANDING)
+            host.contract not in (CONTRACT, STANDING, DISPOSITION)
             or host.engine.echo
             or not host.engine.hide_parameters
             or host.engine.dialect.name != "postgresql"

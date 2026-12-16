@@ -9,6 +9,7 @@ import { BffTransport } from "./bffTransport";
 import { AdministrationProvider } from "./AdministrationContext";
 import AdministrationPage from "./AdministrationPage";
 import { isProviderHealth } from "./administrationProviderWire";
+import { translateUi } from "./i18n/InterfaceLanguage";
 import {
   ADMIN_INCIDENT, ADMIN_NOW, ADMIN_OWNER, adminAdmission, adminAttention, adminIncident,
   adminJson, adminOperation, adminSession, adminTimeline
@@ -71,6 +72,7 @@ describe("provider activity", () => {
     const panel = within(await screen.findByRole("region", { name: "Recorded provider activity" }));
     expect(await panel.findByText(/Application capacity is unknown/)).toBeInTheDocument();
     expect(panel.getByText("Revocation attempts")).toBeInTheDocument();
+    expect(panel.queryByText("Internal risk reviews")).not.toBeInTheDocument();
     expect(panel.getByText("Confirmed revocations")).toBeInTheDocument();
     expect(reads()).toHaveLength(1);
     const count = fetcher.mock.calls.length;
@@ -78,6 +80,67 @@ describe("provider activity", () => {
     await panel.findByText("Confirmed revocations");
     expect(fetcher.mock.calls.slice(count).map(([url]) => url)).toEqual([path]);
     expect(reads().every(([, init]) => init.body === "{}")).toBe(true);
+  });
+  const pending = {
+    kind: "study", started: "2026-09-20T01:00:00Z", next_at: "2026-11-19T01:00:00Z",
+    phase: "pending", revoked: false, held: true, entries: 0, changed: null
+  };
+  const retired = {
+    kind: "discovery", started: "2026-07-01T01:00:00Z", next_at: null,
+    phase: "retired", revoked: true, held: false, entries: 2, changed: "2026-09-29T01:00:00Z"
+  };
+  it("keeps internal reviews separate from supplier records and reads only on expansion", async () => {
+    const path = "/api/v1/administration/incidents/provider-health";
+    const { fetcher } = setup(url => url === path ? adminJson({ ...data, disposition: [retired, pending] }) : undefined);
+    const toggle = await screen.findByText("Twitch and IGDB activity");
+    expect(fetcher.mock.calls.filter(([url]) => url === path)).toHaveLength(0);
+    fireEvent.click(toggle);
+    const panel = within(await screen.findByRole("region", { name: "Recorded provider activity" }));
+    await panel.findByText("Internal risk reviews");
+    expect(panel.getByText(/Application capacity is unknown/)).toBeInTheDocument();
+    expect(panel.getByText("Unresolved experiment permits").nextElementSibling).toHaveTextContent("1");
+    const first = within(panel.getByText("Discovery cleanup unconfirmed").parentElement!);
+    expect(first.getByText("90-day internal reservation ended")).toBeInTheDocument();
+    expect(first.getByText("Extra restriction from this incident").nextElementSibling).toHaveTextContent("No");
+    expect(first.getByText("Individual risk reservations").nextElementSibling).toHaveTextContent("0");
+    expect(first.getByText("Internal authorization withdrawn").nextElementSibling).toHaveTextContent("Yes");
+    expect(first.getByText("No further milestone")).toBeInTheDocument();
+    const second = within(panel.getByText("Study token issuance unknown").parentElement!);
+    expect(second.getByText("Awaiting 60-day review")).toBeInTheDocument();
+    expect(second.getByText("Extra restriction from this incident").nextElementSibling).toHaveTextContent("Yes");
+    expect(second.getByText("Individual risk reservations").nextElementSibling).toHaveTextContent("1");
+    expect(second.getByText("Safety check blocks processing").nextElementSibling).toHaveTextContent("Yes");
+    expect(second.getByText("Next milestone due").nextElementSibling?.querySelector("time"))
+      .toHaveAttribute("datetime", pending.next_at);
+    const calls = fetcher.mock.calls.filter(([url]) => url === path);
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1].headers).toMatchObject({ "X-GML-Provider-View": "disposition-v1" });
+  });
+  it("translates the status of each internal review independently", () => {
+    for (const language of ["zh-CN", "zh-TW"] as const) {
+      for (const label of ["Internal risk reviews", "Discovery cleanup unconfirmed", "Study token issuance unknown",
+        "60-day review complete", "90-day internal reservation ended", "Extra restriction from this incident",
+        "Individual risk reservations", "Safety check blocks processing"]) {
+        expect(translateUi(label, language)).not.toBe(label);
+        expect(translateUi(label, "en")).toBe(label);
+      }
+    }
+  });
+  it("validates optional internal records without inferring an empty result", () => {
+    const valid = (disposition: unknown) => isProviderHealth({ ...data, disposition });
+    expect(valid([])).toBe(true);
+    expect(valid([pending, retired])).toBe(true);
+    const reviewed = { ...retired, phase: "reviewed", entries: 1, next_at: retired.changed,
+      changed: "2026-08-30T01:00:00Z" };
+    expect(valid([reviewed])).toBe(true);
+    for (const rows of [null, {}, [pending, pending], [pending, retired, reviewed]]) expect(valid(rows)).toBe(false);
+    for (const patch of [
+      { token: "synthetic" }, { entries: true }, { kind: "other" }, { entries: -1 }, { entries: 3 },
+      { phase: "reviewed" }, { held: "true" }, { revoked: 1 }, { next_at: null },
+      { started: "2026-09-20T02:00:00+01:00" }, { next_at: "2026-11-19T01:00:00.000001Z" }, { changed: ADMIN_NOW }
+    ]) expect(valid([{ ...pending, ...patch }])).toBe(false);
+    expect(valid([{ ...retired, changed: "2026-09-29T00:59:59.999999Z" }])).toBe(false);
+    expect(valid([{ ...retired, changed: "2026-10-11T01:00:00.000001Z" }])).toBe(false);
   });
   it("rejects extra fields, invented capacity and inconsistent or stale counts", () => {
     expect(isProviderHealth(data)).toBe(true);

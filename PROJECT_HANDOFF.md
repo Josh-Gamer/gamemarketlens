@@ -22,9 +22,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [Standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
   stay closed. Five names and two profiles passed in isolation. Match boot
   pins, drain and check rights, custody and totals. Review each live build.
-  A separate conditional mandate covers the two 60/90-day cases. Verify
-  original times, production controls, withdrawal, timers and admin readback.
-  Business expiry must leave the disposition mandate intact.
+  Verify and register both signed internal clocks on SC133. Keep them
+  independent of business expiry. Check catch-up and the admin view.
   [Saved Factorio Web and downloaded PDF](docs/product/source-support.md#saved-factorio-delivery)
   completed once. Do not repeat. Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
   against its own parent and prior closure. Identity, new artwork, competition

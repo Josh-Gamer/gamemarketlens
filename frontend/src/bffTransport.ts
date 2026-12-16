@@ -345,6 +345,7 @@ export class BffTransport {
     if (mutation && !preSession && !csrfToken(permit.csrf)) throw new Error("A current session is required.");
     if (!mutation && options.body !== undefined) throw new Error("GET body is forbidden.");
     const headers: Record<string, string> = { Accept: "application/json" };
+    if (operation === "administrationProviderHealth") headers["X-GML-Provider-View"] = "disposition-v1";
     if (productId !== undefined) headers["Idempotency-Key"] = productId;
     const init: RequestInit = { method, headers, credentials: "same-origin", redirect: "error", cache: "no-store", signal: options.signal };
     if (mutation) {

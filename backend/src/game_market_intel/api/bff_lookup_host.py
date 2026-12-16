@@ -28,6 +28,9 @@ from game_market_intel.services.experiment_availability import Review
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.sources.igdb_game_profile import _raise_http_failure
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.product_observation_catalog import (
     CONTRACT as PRODUCT,
@@ -107,7 +110,7 @@ class Packet(Frozen):
         spec = self.manifest
         spec.verify()
         joint = spec.clearance.joint
-        # An exact subject on SC132 is only a template, never a dispatch.
+        # A standing exact subject is only a template, never a dispatch.
         if standing:
             if (
                 not scoped
@@ -282,7 +285,7 @@ class Host:
             or not active()
         ):
             raise Unconfirmed()
-        standing = self.contract == STANDING
+        standing = self.contract in (STANDING, DISPOSITION)
         if standing and packet.search is None and packet.product is None:
             raise Unconfirmed()
         scoped = standing or self.contract in (PROVIDER, OBSERVED, PRODUCT)
@@ -308,7 +311,7 @@ class Host:
                 # independently checked before the paired sources split.
                 # _enter still requires that exact database order.
                 if scoped and not (
-                    self.contract in (OBSERVED, PRODUCT, STANDING)
+                    self.contract in (OBSERVED, PRODUCT, STANDING, DISPOSITION)
                     and search is not None
                 ):
                     store.enroll(packet.product)

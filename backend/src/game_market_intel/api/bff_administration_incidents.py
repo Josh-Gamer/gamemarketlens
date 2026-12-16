@@ -258,9 +258,15 @@ def build_administration_incident_router(
                     )
                 if operation == "provider-health":
                     AttentionSummaryQuery.model_validate_json(raw)
+                    # Existing clients validate the exact original key set.
+                    extended = headers.get(b"x-gml-provider-view") == "disposition-v1"
                     return _response(
                         await common.await_worker(
-                            partial(identity.read_provider_health, metadata)
+                            partial(
+                                identity.read_provider_health,
+                                metadata,
+                                include_disposition=extended,
+                            )
                         )
                     )
                 if operation == "summary":

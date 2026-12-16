@@ -32,6 +32,9 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.trial_policy import ResearchTrialWindow
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_observation import UNITS
@@ -173,8 +176,8 @@ class StandingConnection:
                 or proof is None
                 or proof.owner != owner
                 or host.trial != trial
-                or host.contract != CONTRACT
-                or CONTRACT not in bff_lookup_keeper._CATALOGS
+                or host.contract not in (CONTRACT, DISPOSITION)
+                or host.contract not in bff_lookup_keeper._CATALOGS
                 or base.reserved is not None
                 or scheduled is not True
                 or not names.direct_session(engine)
@@ -202,7 +205,7 @@ class StandingConnection:
                 or worker.engine is not engine
                 or worker.trial != trial
                 or worker.build != host.build
-                or worker.contract != CONTRACT
+                or worker.contract != host.contract
                 or worker.once.locked()
             ):
                 raise Unconfirmed()
@@ -230,14 +233,21 @@ class StandingConnection:
                     raise Unconfirmed()
                 # Uses the existing provider_turn_authorize transaction, with
                 # app.search_name_pin, source turn, review and business session.
-                store = Store(engine, key.proof, bound.manifest, CONTRACT)
+                store = Store(engine, key.proof, bound.manifest, host.contract)
                 stage = "registration"
                 store.enroll()
                 stage = "readback"
                 registered.append(bound)
 
             channel = names.NameAdapter(
-                engine, CONTRACT, trial, host.build, owner, base.window, enrol, active
+                engine,
+                host.contract,
+                trial,
+                host.build,
+                owner,
+                base.window,
+                enrol,
+                active,
             )
             # Local preflight cannot consume an observation. The adapter repeats
             # it immediately before its own draw transaction.
@@ -306,7 +316,7 @@ def standing_boot(
     audience = igdb_maintenance.issuance.audience()
     window = controller.window
     if (
-        profiles != {CONTRACT}
+        profiles not in ({CONTRACT}, {DISPOSITION})
         or audience is None
         or not controller.require_product_claim
         or not controller.active()
@@ -340,7 +350,8 @@ def standing_boot(
     _limits()
     bff_lookup_keeper.check_admission(authenticated)
     print(json.dumps({"event": "standing_name_boot", "pin": stamp}), flush=True)
-    host = Host(trial, build, keys, engine, authenticated, contract=CONTRACT)
+    (contract,) = profiles
+    host = Host(trial, build, keys, engine, authenticated, contract=contract)
     return StandingConnection(
         Discovery(window, host, controller.observe, controller.active), audience
     )

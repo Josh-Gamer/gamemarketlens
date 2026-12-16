@@ -142,6 +142,7 @@ class PostgresqlAdministration:
         "_web_accounting",
         "_risk_inventory",
         "_provider_health",
+        "_provider_disposition",
     )
 
     def __init__(
@@ -152,6 +153,7 @@ class PostgresqlAdministration:
         web_accounting: bool = False,
         risk_inventory: bool = False,
         provider_health: bool = False,
+        provider_disposition: bool = False,
     ) -> None:
         if (
             type(factory) is not OperatorPostgresqlSessionFactory
@@ -159,12 +161,15 @@ class PostgresqlAdministration:
             or type(web_accounting) is not bool
             or type(risk_inventory) is not bool
             or type(provider_health) is not bool
+            or type(provider_disposition) is not bool
+            or (provider_disposition and not provider_health)
         ):
             raise PersistenceValidationError()
         self._factory = factory
         self._web_accounting = web_accounting
         self._risk_inventory = risk_inventory
         self._provider_health = provider_health
+        self._provider_disposition = provider_disposition
         self._notifications = (
             PostgresqlAdministrationNotifications(self._execute)
             if notifications
@@ -401,14 +406,26 @@ class PostgresqlAdministration:
             parse,
         )
 
-    def read_provider_health(self) -> ProviderHealth:
-        if not self._provider_health:
+    def read_provider_health(
+        self, *, include_disposition: bool = False
+    ) -> ProviderHealth:
+        if not self._provider_health or type(include_disposition) is not bool:
             raise PersistenceOperationError()
-        return self._execute(
-            "SELECT gmi.read_administration_provider_health(:owner)",
-            {},
-            lambda value: ProviderHealth.model_validate_json(json.dumps(value)),
-        )
+        extended = self._provider_disposition and include_disposition
+        query = "SELECT gmi.read_administration_provider_health(:owner)"
+        if extended:
+            query += (
+                " || jsonb_build_object('disposition',"
+                "gmi.read_provider_disposition(:owner))"
+            )
+
+        def parse(value: object) -> ProviderHealth:
+            result = ProviderHealth.model_validate_json(json.dumps(value))
+            if (result.disposition is not None) != extended:
+                raise PersistenceOperationError()
+            return result
+
+        return self._execute(query, {}, parse)
 
     def read_attention_summary(self) -> AttentionSummary:
         if self._notifications is not None:

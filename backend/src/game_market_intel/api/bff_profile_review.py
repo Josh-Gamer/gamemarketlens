@@ -14,6 +14,9 @@ from game_market_intel.sources.igdb_game_profile import (
     IgdbProjectionListTruncationEvent,
     ProjectedIgdbGameProfile,
 )
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.product_observation_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_catalog import (
     CONTRACT as STANDING,
@@ -77,16 +80,16 @@ async def review_profile(
 ) -> ProfileReview:
     runtime.require_owner(owner)
     discovery = runtime.reviewed_search
-    contract = CONTRACT
+    contracts: tuple[str, ...] = (CONTRACT,)
     serial = runtime.serial_search
     if isinstance(serial, StandingConnection):
         if discovery is not None or not serial.covers(owner):
             raise JointStop("identity_admission")
         discovery = serial.controller
-        contract = STANDING
+        contracts = (STANDING, DISPOSITION)
     if (
         discovery is None
-        or discovery.controller.contract != contract
+        or discovery.controller.contract not in contracts
         or discovery.window.purpose != "product"
         or "profile" not in discovery.window.uses
         or not discovery.active()

@@ -25,6 +25,9 @@ from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
 
 if TYPE_CHECKING:
@@ -37,8 +40,12 @@ else:
     "drift",
     ["none", "trial", "build", "audience", "stamp", "origin", "contract", "url"],
 )
+@pytest.mark.parametrize("contract", [CONTRACT, DISPOSITION])
 def test_boot_rejects_wrong_target_before_either_source(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], drift: str
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    drift: str,
+    contract: str,
 ) -> None:
     original = Harness(monkeypatch).adapter
     trial, build, window = original.trial, original.build, original.window
@@ -94,10 +101,11 @@ def test_boot_rejects_wrong_target_before_either_source(
     keys = JointKeySource(
         {RELEASE: build, IGDB_KEYS[0]: "fake", IGDB_KEYS[1]: "synthetic"}
     )
-    profiles = {"earlier"} if drift == "contract" else {CONTRACT}
+    profiles = {"earlier"} if drift == "contract" else {contract}
     if drift == "none":
         gate = standing_boot(profiles, trial, keys, engine, dsn, controller)
         assert gate.covers(original.owner) and not gate.covers(uuid4())
+        assert gate.controller.controller.contract == contract
         keeper.assert_called_once_with(dsn)
     else:
         with pytest.raises(Unconfirmed):

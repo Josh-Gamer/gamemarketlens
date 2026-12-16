@@ -34,6 +34,9 @@ from game_market_intel.services.experiment_cleanup_agent import Status
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.product_observation_catalog import (
@@ -53,13 +56,14 @@ from .bff_lookup_store import Store
 
 _MANIFEST = TypeAdapter(Manifest)
 _STATUS = TypeAdapter(Status)
-_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING)
+_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING, DISPOSITION)
 _MAXIMUM = 131072
 
 
 class _Session(Frozen):
     owner: UUID
     session: UUID
+    contract: str
     credential_digest: str
     deadline: datetime
     policy: str
@@ -218,7 +222,7 @@ def _host(peer: socket.socket) -> None:
     engine = _connect(peer)
     try:
         contract = admit_application_database(engine, "authenticated")
-        if contract not in _CATALOGS:
+        if contract not in _CATALOGS or contract != session.contract:
             raise Unconfirmed()
         db = Store(engine, proof, manifest, contract)
         channel = Exchange(Register(db), review, client)
@@ -311,6 +315,7 @@ def _start(
     session = _Session(
         owner=proof.owner,
         session=proof.session,
+        contract=store.contract,
         credential_digest=proof.credential_digest.hex(),
         deadline=proof.deadline,
         policy=proof.policy_version,

@@ -518,8 +518,23 @@ withdrawals before recording a transition. A stale copy, interrupted read
 or unavailable authority cannot release anything. Reopen the journal to
 verify each append. Process missed work under the original clock. A
 disposition or global withdrawal stops pending work across restarts.
-Production activation requires the separate reviewed rule, its trusted
-reader and deployment verification. No historical release was performed. Keep missing and conflicting evidence explicit.
+
+On SC133 the authenticated scheduler reads the protected journal on
+startup, checks for out-of-process installation during the first hour and
+reconciles at the next unblocked deadline or within six hours. A control
+hold triggers a check within 15 minutes. Worker faults back off from one
+minute to one hour. Investigate anomalies and use the separate Operator
+stop for a case or all dispositions. Restarting cannot undo a withdrawal.
+
+The Operator binds the reviewed mandate, individual evidence and UTC basis,
+two review receipts and verified controls. Do not register a new event by
+analogy. The service takes the disposition lock, checks withdrawals, original
+permit links and shared risks, then appends only due milestones. A failed
+proof rolls back. Reopen independently after any lost acknowledgement.
+Compare the complete journal watermark, counts and original exposure.
+The existing administrator view shows the restriction and reservation
+for each registered case. It cannot grant business access or clear a token.
+Keep adoption and actual case outcomes separate from isolated tests.
 
 #### SC129 acceptance by entry
 

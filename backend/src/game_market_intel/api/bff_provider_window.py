@@ -26,6 +26,9 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_quiescence import alternative
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 from game_market_intel.storage.postgresql.product_observation_catalog import (
     CONTRACT as PRODUCT,
 )
@@ -43,6 +46,9 @@ from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
 from .bff_study_config import RELEASE
+
+_STANDING = (STANDING, DISPOSITION)
+_DRAWS = (CONTRACT, OBSERVED, PRODUCT, *_STANDING)
 
 
 class Identity(Frozen):
@@ -141,7 +147,7 @@ class Window(Frozen):
         at: datetime,
     ) -> Packet:
         """Bind request identity without rewriting any reviewer or authority pin."""
-        standing = host.contract == STANDING
+        standing = host.contract in _STANDING
         evidence.check(host.trial, at, scoped=True, standing=standing)
         source = evidence.manifest
         before = source.clearance
@@ -168,7 +174,7 @@ class Window(Frozen):
         policy = before.decision
         choices = {item.game: item for item in self.identities}
         if (
-            host.contract not in (CONTRACT, OBSERVED, PRODUCT, STANDING)
+            host.contract not in _DRAWS
             or host.build != source.order.deployment
             or not request.int
             or request in (source.order.request, source.order.origin)
@@ -432,7 +438,7 @@ class Discovery:
     ) -> tuple[IdentityCandidate, ...]:
         if (
             isinstance(game, GameRead)
-            or (self.controller.contract == STANDING and self.reserved is None)
+            or (self.controller.contract in _STANDING and self.reserved is None)
             or not self.active()
         ):
             raise Unconfirmed()
@@ -469,7 +475,7 @@ class Discovery:
                 self.active()
                 and parent_active()
                 and (
-                    self.controller.contract != STANDING
+                    self.controller.contract not in _STANDING
                     or datetime.now(UTC)
                     < min(self.window.ends, packet.manifest.order.deadline)
                 )
@@ -477,7 +483,7 @@ class Discovery:
 
         if (
             (
-                self.controller.contract == STANDING
+                self.controller.contract in _STANDING
                 and (query.purpose != "profile" or self.reserved is not None)
             )
             or self.window.purpose != "product"
@@ -487,7 +493,7 @@ class Discovery:
         ):
             raise Unconfirmed()
         worker = self._worker()
-        if worker.contract in (PRODUCT, STANDING):
+        if worker.contract in (PRODUCT, *_STANDING):
             from .bff_product_channel import Unavailable, take
 
             try:
@@ -506,7 +512,7 @@ class Discovery:
         return values[0]
 
     def _worker(self) -> Host:
-        if self.controller.contract not in (CONTRACT, OBSERVED, PRODUCT, STANDING):
+        if self.controller.contract not in _DRAWS:
             raise Unconfirmed()
         if not self.active():
             # A thread-pool wait can outlive the grant. Only the still-installed

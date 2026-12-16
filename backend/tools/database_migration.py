@@ -47,6 +47,9 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
 
     if environment == "neon-production":
         from game_market_intel.storage.postgresql import (
+            disposition_catalog as disposition,
+        )
+        from game_market_intel.storage.postgresql import (
             evaluation_catalog as next_catalog,
         )
         from game_market_intel.storage.postgresql import (
@@ -60,6 +63,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             source_checkpoint_catalog as checkpoint,
         )
 
+        if before.pins == (
+            standing_catalog.REVISION,
+            standing_catalog.CONTRACT,
+            standing_catalog.FULL_SHA256,
+            standing_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                disposition.REVISION,
+                disposition.CONTRACT,
+                disposition.FULL_SHA256,
+                disposition.COMPACT_SHA256,
+            )
         if before.pins == (
             product_observation_catalog.REVISION,
             product_observation_catalog.CONTRACT,

@@ -364,11 +364,16 @@ class BffAdministrationIdentity:
             return self._store.acknowledge_incident(request)
 
     def read_provider_health(
-        self, metadata: SessionMutationRequestMetadata
+        self,
+        metadata: SessionMutationRequestMetadata,
+        *,
+        include_disposition: bool = False,
     ) -> ProviderHealth:
         with authorization_scope():
             self._bind_mutation(metadata)
-            return self._store.read_provider_health()
+            return self._store.read_provider_health(
+                include_disposition=include_disposition
+            )
 
     def read_attention_summary(
         self, metadata: SessionMutationRequestMetadata

@@ -1,4 +1,4 @@
-"""Pin the scoped SC126 revision and its independent task-PG regression."""
+"""Pin scoped revision boundaries and independent task-PG regressions."""
 
 import re
 from types import ModuleType
@@ -62,9 +62,28 @@ def test_reviewed_lookup_revision() -> None:
         revision.module.downgrade()
 
 
+def test_provider_disposition_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6pd0164")
+    assert revision is not None
+    assert revision.revision == acceptance.disposition.REVISION
+    assert revision.down_revision == acceptance.standing.REVISION == "r6pi0163"
+    assert revision.module.verify_upgrade is acceptance.disposition.verify_upgrade
+    assert acceptance.disposition.CONTRACT == "gml-security-v133-provider-disposition"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 @pytest.mark.parametrize(
     "catalog",
-    [acceptance.candidate, acceptance.recovery, acceptance.lookup, acceptance.provider],
+    [
+        acceptance.candidate,
+        acceptance.recovery,
+        acceptance.lookup,
+        acceptance.provider,
+        acceptance.standing,
+        acceptance.disposition,
+    ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:
     def bounds(sql: str) -> list[int]:

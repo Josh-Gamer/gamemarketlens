@@ -183,6 +183,7 @@ def admit_administration_principal(
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
         "gml-security-v132-provider-intervals",
+        "gml-security-v133-provider-disposition",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -191,8 +192,11 @@ def admit_administration_principal(
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
         "gml-security-v132-provider-intervals",
+        "gml-security-v133-provider-disposition",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
+    if profile == "gml-security-v133-provider-disposition":
+        signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
         "gml-security-v29-administration-notifications",
         "gml-security-v30-bound-completion",
@@ -297,6 +301,7 @@ def admit_administration_principal(
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
         "gml-security-v132-provider-intervals",
+        "gml-security-v133-provider-disposition",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -374,6 +379,7 @@ def admit_administration_principal(
         "gml-security-v130-search-observation",
         "gml-security-v131-product-observation",
         "gml-security-v132-provider-intervals",
+        "gml-security-v133-provider-disposition",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

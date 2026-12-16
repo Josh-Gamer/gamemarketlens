@@ -676,6 +676,7 @@ class BffApplicationResources:
                     web_accounting="official_web_product" in capabilities,
                     risk_inventory="model_followup" in capabilities,
                     provider_health="provider_turns" in capabilities,
+                    provider_disposition="provider_disposition" in capabilities,
                 )
 
                 def manual_response_lookup() -> tuple[
@@ -1229,6 +1230,7 @@ class BffApplicationResources:
                 {"gml-security-v130-search-observation"},
                 {"gml-security-v131-product-observation"},
                 {"gml-security-v132-provider-intervals"},
+                {"gml-security-v133-provider-disposition"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(
@@ -1398,6 +1400,12 @@ class BffApplicationResources:
                             raise
 
                 owned.own(stop_closed_fees)
+            if len(profiles) == 1 and "provider_disposition" in capabilities:
+                from game_market_intel.storage.postgresql.disposition_schedule import (
+                    DispositionSchedule,
+                )
+
+                owned.own_client(DispositionSchedule(engines[0]))
             yield runtime
         except BaseException:
             failed = True

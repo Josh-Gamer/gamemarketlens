@@ -56,6 +56,7 @@ def enabled(
     web_accounting: bool = False,
     risk_inventory: bool = False,
     provider_health: bool = False,
+    provider_disposition: bool = False,
 ) -> tuple[auth.AuthMemory, auth.ProtocolTransport, Mock]:
     original_config = auth.config
     original_build = build_bff_authentication_runtime
@@ -64,6 +65,7 @@ def enabled(
         web_accounting=web_accounting,
         risk_inventory=risk_inventory,
         provider_health=provider_health,
+        provider_disposition=provider_disposition,
     )
 
     def config() -> BffAuthenticationHttpConfig:

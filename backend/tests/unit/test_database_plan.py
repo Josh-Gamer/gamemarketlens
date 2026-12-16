@@ -16,6 +16,9 @@ from game_market_intel.storage.postgresql import (
     coverage_editions_catalog as new,
 )
 from game_market_intel.storage.postgresql import (
+    disposition_catalog as disposition,
+)
+from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
 from game_market_intel.storage.postgresql import (
@@ -419,6 +422,13 @@ STANDING = Catalog(
     standing.COMPACT_SHA256,
     digest("restricted provider intervals"),
 )
+DISPOSITION = Catalog(
+    disposition.REVISION,
+    disposition.CONTRACT,
+    disposition.FULL_SHA256,
+    disposition.COMPACT_SHA256,
+    digest("restricted provider disposition"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -444,6 +454,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         )
     candidate = replace(plan, before=OBSERVATION, after=PRODUCT)
     interval = replace(plan, before=PRODUCT, after=STANDING)
+    review = replace(plan, before=STANDING, after=DISPOSITION)
     for n, other in enumerate(
         (
             PLAN,
@@ -466,6 +477,14 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             replace(interval, before=replace(PRODUCT, compact=STANDING.compact)),
             replace(interval, after=replace(STANDING, full=PRODUCT.full)),
             replace(interval, after=replace(STANDING, compact=PRODUCT.compact)),
+            replace(review, before=PRODUCT),
+            replace(review, before=DISPOSITION, after=STANDING),
+            replace(review, before=replace(STANDING, contract=PRODUCT.contract)),
+            replace(review, before=replace(STANDING, full=PRODUCT.full)),
+            replace(review, before=replace(STANDING, compact=PRODUCT.compact)),
+            replace(review, after=replace(DISPOSITION, contract=PRODUCT.contract)),
+            replace(review, after=replace(DISPOSITION, full=STANDING.full)),
+            replace(review, after=replace(DISPOSITION, compact=STANDING.compact)),
             replace(plan, recovery=plan.deployment),
         )
     ):
@@ -487,6 +506,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (PROVIDER, OBSERVATION),
         (OBSERVATION, PRODUCT),
         (PRODUCT, STANDING),
+        (STANDING, DISPOSITION),
     ],
 )
 def test_exact_order_before_single_claim(
