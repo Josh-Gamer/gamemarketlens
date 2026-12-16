@@ -15,13 +15,15 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
   completed and closed. Do not replay. Preserve exact search and independent sources.
-  The [product channel](docs/product/source-support.md#product-observation-handoff)
-  remains closed. Verify profile and identity separately, then image permissions,
-  competitive and joint parents. Check the previous closure and original grant.
-  Separate business, risk and custody decisions must precede real use.
-  Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
-  [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
-  Require independent review and authorization before new business. No repeat log sweeps.
+  [One profile closed](docs/product/source-support.md#sc131-profile-and-health-evidence).
+  Retain the separate earlier discovery cleanup gap. No repeat log sweeps.
+  Keep both risks open. Before new calls review standing authority, custody,
+  cumulative limits, independent observation and revocation across leases.
+  Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
+  against its own parent and prior closure. Check identity, cached Web and
+  downloaded PDF, new image grants, competition and joint acquisition separately.
+  Keep [product access](docs/product/source-support.md#product-observation-handoff)
+  closed pending independent reviews and applicable decisions.
 - **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
   [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
   Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.

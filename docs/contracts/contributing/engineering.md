@@ -17,6 +17,32 @@ Normative contributor rules, relocated without removing conditions or exceptions
 - Do not perform unrelated refactors or opportunistic cleanup.
 - Keep commits scoped to one coherent vertical slice.
 
+### Product-equivalent checks
+
+- Use the current product rules for identity, association and eligibility in
+  diagnostics, audits, migration preflight and acceptance scripts. Never invoke
+  live business operations to check eligibility. When independent readback
+  needs its own implementation, compare decisions on the same inputs and
+  explain any deliberate differences.
+- Identify the authorized target and its links first. Then count matching
+  permissions and inspect their state. If a prerequisite fails, report
+  downstream results as unverified. Report zero only after a valid lookup.
+  For every extra filter, state its source, purpose, scope and impact. Keep
+  diagnostic observations separate from product requirements.
+- Distinguish absent fields, explicit unknowns, genuine conflicts, no matching
+  grant, exhaustion, expiration and withdrawal. Cache presence alone proves
+  neither integrity nor permission to use it. Hold unresolved actions while
+  allowing independently authorized paths to continue.
+- Replay sanitized or synthetic legacy records alongside current ones. Test
+  missing fields, conflicts, wrong owners and absent permissions. For saved
+  artwork, check native identity and both report and artifact digests even
+  when the legacy game type is unknown. Check spent Web and PDF opportunities,
+  stored bytes and actual delivery separately for each channel.
+- A temporary diagnostic restriction expires with its purpose. Any lasting
+  product restriction needs evidence, a defined scope and recovery criteria,
+  plus applicable review and authority. Preserve privacy, security, access,
+  cost, custody and audit controls.
+
 ### React presentation
 
 - Use semantic HTML and preserve accessible names, unique IDs, programmatic

@@ -401,6 +401,32 @@ request, a confirmed revocation and local destruction are different facts.
 The view covers discovery and study permits, not a full supplier inventory.
 An unsupported schema or lost grant cannot supply those counts.
 
+#### SC131 profile and health evidence
+
+On 2026-12-16 UTC the [deployed version](https://github.com/Josh-Gamer/gamemarketlens/commit/6c3dc5519160984a02f227a8910293b42b78ba17)
+completed one protected Factorio profile read. The base game had at least
+one past Windows Full Release row. Overall status was absent. No date was
+assigned a status by inference. The original job and observer matched four
+permits, one each for issuance, validation, Games and revocation. Independent
+readback confirmed cleanup, destruction, withdrawal and restoration. No
+research, media or model call occurred.
+
+The administrator view and independent readback agreed on 2,265 discovery
+permits, including four new ones with results. A failed, closed discovery
+job lacked cleanup evidence before the separate study issuance unknown.
+Retain both exposures. Neither represents an active job or proves capacity.
+The four reviewed operations overlap discovery totals. The study count was
+25 with one outstanding. See restricted SC131 receipts for build `6c3dc551`
+under `profile-live`, `account-A` and `health-reconciliation`.
+
+Two diagnostic lookups incorrectly required a legacy base-game type before
+counting permissions. The corrected `artwork-metadata` readback matched
+native identity and both digests despite explicit `unknown`. One matching
+grant had both preparation opportunities spent and both caches present.
+Apply [product-equivalent checks](../contracts/contributing/engineering.md#product-equivalent-checks)
+to distinguish optional diagnostic filters from the product's actual rules.
+No cache was opened or delivered during this metadata check.
+
 #### SC129 acceptance by entry
 
 For each entry verify separate purpose and account checks, continuous
@@ -413,9 +439,9 @@ Keep a row open until the applicable production checks have passed.
 | --- | --- | --- |
 | Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Five isolated draws and [two production names](#ordinary-name-search-and-identity-ambiguity) crossed ten minutes. Grant withdrawn. Further use closed |
 | Identity selection | Confirm selected ID and source correspondence without changing a name grant | Isolated private BFF prepared and read back two distinct main-game manifests with four calls and six session checks each. Other identities and production remain open |
-| Game detail and release | Exact projection, release evidence and conflict checks | Isolated SC131 preparation verified two dynamic games, then a restricted scope rejected another game before claim, completed two metered reads and refused further work after withdrawal. Synthetic replies only. Actual product use open |
-| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. Actual Web and downloaded PDF remain open |
-| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Isolated fixed-plan target and peer receipts matched eight observed contacts. Automatic expansion tested with synthetic accounting and separate purpose limits. Actual product job and production open |
+| Game detail and release | Exact projection, release evidence and conflict checks | Isolated SC131 preparation verified two dynamic games, then a restricted scope rejected another game before claim, completed two metered reads and refused further work after withdrawal. [One production profile](#sc131-profile-and-health-evidence) closed. Sustained use open |
+| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. [Production metadata](#sc131-profile-and-health-evidence) only. Actual Web and downloaded PDF remain open |
+| Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Isolated fixed-plan target and peer receipts matched eight observed contacts. A missing peer observation released only unused reservations. Automatic expansion used synthetic accounting and separate purpose limits. Actual product job and production open |
 | Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Two consecutive isolated report draws matched the manifest, original grant, scheduler and four shared permit IDs per draw. Full report delivery and production open |
 
 An operator-installed discovery grant alone cannot restore the other entries.

@@ -36,6 +36,9 @@ Read the current request first. For continuing work read
   simulated, isolated and live evidence. Explain approved restrictions and
   verify unaffected paths. Fix and retest regressions before accepting
   affected work. Continue independent tasks.
+- For diagnostics, audits, migration preflight and acceptance scripts,
+  apply [product-equivalent checks](docs/contracts/contributing/engineering.md#product-equivalent-checks).
+  Keep a failed lookup distinct from a verified empty result.
 - Self-check routine docs and styling. For ordinary features consider one
   independent read-only agent by risk. For migrations, permissions, secrets,
   fees, core refactoring or simplification, research quality architecture,
