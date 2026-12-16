@@ -11,12 +11,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
-from pydantic import Field, StrictBool
+from pydantic import StrictBool
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.storage.postgresql.provider_gap import (
+    DiscoveryGap as DiscoveryGap,
+)
 
 from .experiment_archive_grant import ArchivedGrant
 from .research_risk import Dependency, Exposure
@@ -25,31 +28,6 @@ if TYPE_CHECKING:
     from .experiment_lookup import Release
 
 _NULL = "0" * 64
-
-
-class DiscoveryGap(Frozen):
-    """Only irreversible references to the failed parent and its token permit."""
-
-    version: Literal["discovery-cleanup-unconfirmed-v1"]
-    trial: Hash
-    parent: Hash
-    permit: Hash
-    accounting: Hash
-    dispatched: datetime
-    recovery_recorded: datetime
-    parent_state: Literal["failed-closed"]
-    issuance: Literal["unknown"]
-    cleanup: Literal["unconfirmed"]
-    attribution: Literal["possibly-shared"]
-    maximum_nano: int = Field(strict=True, ge=0, le=0)
-
-    @property
-    def key(self) -> Hash:
-        return digest(self.model_dump(mode="json"))
-
-    @property
-    def operation(self) -> Hash:
-        return digest([self.version, self.trial, self.parent, self.permit])
 
 
 class JointRisk(Frozen):

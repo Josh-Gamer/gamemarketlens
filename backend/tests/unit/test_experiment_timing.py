@@ -237,6 +237,20 @@ def test_transaction_boundaries_and_nested_total() -> None:
         replace(PROFILE_LIMITS, minimum_network=float("nan"))
 
 
+def test_elapsed_preserves_whole_milliseconds_across_clock_boundary() -> None:
+    # The third 125 ms interval crosses a power of two in the float clock.
+    start = 511.727752242
+    timer = Timing(17, clock=lambda: start + 0.375)
+    timer.append("headers", start + 0.250, "timeout")
+    timer.append("network", start, "timeout")
+    timer.append("permit", start + 0.374001, "ok")
+    assert timer.samples == [
+        (17, "headers", 125, "timeout"),
+        (17, "network", 375, "timeout"),
+        (17, "permit", 0, "ok"),
+    ]
+
+
 @pytest.mark.parametrize("phase", ["connect", "tls", "headers", "body"])
 def test_subphases_do_not_capture_payloads(
     monkeypatch: pytest.MonkeyPatch, phase: str

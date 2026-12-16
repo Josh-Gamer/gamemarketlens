@@ -181,7 +181,11 @@ class Timing:
 
     def append(self, phase: Phase, start: float, outcome: Outcome) -> None:
         if len(self.samples) < 48:
-            elapsed = max(0, int((self.clock() - start) * 1000))
+            # Recover the clock's nanosecond precision before truncating to
+            # whole milliseconds. Binary subtraction can fall just below a
+            # millisecond boundary. Deadlines use the original clock directly.
+            nanos = round((self.clock() - start) * 1_000_000_000)
+            elapsed = max(0, nanos // 1_000_000)
             self.samples.append((self.slot, phase, elapsed, outcome))
 
     def measure(self, phase: Phase) -> AbstractContextManager[None]:

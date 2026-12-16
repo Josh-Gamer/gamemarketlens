@@ -6,15 +6,43 @@ roles must not run this query. The historical discovery is trial-scoped. Never
 attribute the failed parent to the owner of a different study or read a secret.
 """
 
-from datetime import UTC
+from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID
 
+from pydantic import Field
 from sqlalchemy import Connection, text
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from game_market_intel.services.provider_liability import DiscoveryGap
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.storage.postgresql.evaluation_schedule import groups
 
-from .evaluation_schedule import groups
+
+class DiscoveryGap(Frozen):
+    """Only irreversible references to the failed parent and its token permit."""
+
+    version: Literal["discovery-cleanup-unconfirmed-v1"]
+    trial: Hash
+    parent: Hash
+    permit: Hash
+    accounting: Hash
+    dispatched: datetime
+    recovery_recorded: datetime
+    parent_state: Literal["failed-closed"]
+    issuance: Literal["unknown"]
+    cleanup: Literal["unconfirmed"]
+    attribution: Literal["possibly-shared"]
+    maximum_nano: int = Field(strict=True, ge=0, le=0)
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+    @property
+    def operation(self) -> Hash:
+        return digest([self.version, self.trial, self.parent, self.permit])
+
 
 # Scope the only unresolved token debit against the original recovery receipt.
 # In particular, a receipt for another permit on the same parent cannot qualify.
