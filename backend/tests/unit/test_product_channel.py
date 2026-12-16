@@ -42,7 +42,10 @@ else:
 
 
 def sample(
-    monkeypatch: pytest.MonkeyPatch, purpose: Purpose = "identity"
+    monkeypatch: pytest.MonkeyPatch,
+    purpose: Purpose = "identity",
+    *,
+    restricted: bool = False,
 ) -> tuple[channel.Offer, Host, BusinessSessionAuthorization, GameRead]:
     owner, origin = uuid4(), uuid4()
     engine = Mock(
@@ -67,6 +70,15 @@ def sample(
             "starts": cuts.AFTER - timedelta(minutes=11),
         }
     )
+    if restricted:
+        window = window.model_copy(
+            update={
+                "uses": ("profile",),
+                "profile_target": digest(
+                    ["profile-target-v1", 713, digest("current product permission")]
+                ),
+            }
+        )
 
     def template(fence: str) -> Packet:
         with pytest.MonkeyPatch.context() as p:
@@ -191,6 +203,39 @@ def test_product_claim_pins_original_step_and_unlisted_game(
     assert template.manifest.order.subject == 27
     assert result.manifest.order.subject == values["target"] == values["game"] == 713
     assert result.product == query
+
+
+def test_restricted_profile_cannot_change_target_or_drop_its_commitment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    item, host, proof, query = sample(monkeypatch, "profile", restricted=True)
+    db = database(monkeypatch, item)
+    with authorization_scope(proof):
+        for bad in (
+            {"game": 714, "target": 714},
+            {"rights": digest("another title or permission")},
+            {"purpose": "identity"},
+        ):
+            changed = query.model_copy(update=bad)
+            with pytest.raises(Unconfirmed):
+                channel.take(host, item.window, changed, proof.session)
+            with pytest.raises(Unconfirmed):
+                item.window.bind(
+                    host, item.evidence, changed, query.request, cuts.AFTER
+                )
+        db.scalar.assert_not_called()
+        stripped = item.window.model_copy(update={"profile_target": None})
+        assert "profile_target" not in stripped.model_dump()
+        assert stripped.permission != item.window.permission
+        with pytest.raises(Unconfirmed):
+            channel.witness(item.model_copy(update={"window": stripped}))
+        for uses in (("profile", "image"), ("identity",)):
+            with pytest.raises(Unconfirmed):
+                _ = item.window.model_copy(update={"uses": uses}).permission
+        evidence = channel.take(host, item.window, query, proof.session)
+        bound = item.window.bind(host, evidence, query, query.request, cuts.AFTER)
+        assert bound.product == query
+        db.scalar.assert_called_once()
 
 
 def test_wrong_session_or_parent_cannot_spend_observation(

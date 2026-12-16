@@ -10,17 +10,15 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-
-- **IGDB (§6.1.12).** [SC130](docs/project/runtime-baseline.md#sc130-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC131](docs/project/runtime-baseline.md#sc131-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
   completed and closed. Do not replay. Preserve exact search and independent sources.
-  [SC131 candidate](docs/product/source-support.md#product-observation-handoff)
-  extends the restricted handoff to identity, profiles, images, competitors and
-  joint work. Check original permissions, actual targets and previous closure.
-  Require isolated acceptance, both reviews and migration verification. Keep
-  new business closed pending separate risk, custody and actual call authority.
+  The [product channel](docs/product/source-support.md#product-observation-handoff)
+  remains closed. Verify profile and identity separately, then image permissions,
+  competitive and joint parents. Check the previous closure and original grant.
+  Separate business, risk and custody decisions must precede real use.
   Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry), accounting,
   [custody](docs/project/evidence-grounded-strategic-research.md#single-lookup-custody) and admin health.
   Require independent review and authorization before new business. No repeat log sweeps.

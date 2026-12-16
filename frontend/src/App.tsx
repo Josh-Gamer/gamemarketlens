@@ -20,6 +20,7 @@ import {
 import { StatusChip } from "./components/StatusChip";
 import QualityStudy from "./QualityStudy";
 import LookupCommand from "./LookupCommand";
+import ProfileReview from "./ProfileReview";
 import StudyCommands from "./StudyCommands";
 import { ScopedStudyReader, StudyPdfOnly, StudyRedelivery } from "./StudyReader";
 import { AdministrationProvider } from "./AdministrationContext";
@@ -192,6 +193,8 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       <StudyCommands key={epoch} account={account} />}
     {destination === "account" && ready && account && location.search === "?quality-study=exact-lookup" &&
       <LookupCommand key={epoch} account={account} />}
+    {destination === "account" && ready && account && location.search === "?quality-study=profile-review" &&
+      <ProfileReview key={epoch} account={account} />}
     {destination === "account" && ready && account && ["?quality-study=1", "?quality-study=paired", "?quality-study=followup"].includes(location.search) &&
       <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} followup={location.search === "?quality-study=followup"} />}
     {destination === "account" && ready && account && ["?quality-study=paired-reading", "?quality-study=remaining-reading", "?quality-study=first-editions", "?quality-study=attribution-reading", "?quality-study=remaining-editions"].includes(location.search) &&

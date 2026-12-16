@@ -4,6 +4,28 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC131 production adoption
+
+**December 15, 2026, UTC.** [CI 1239](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49671691116)
+passed on `7bee7826282040b08968e62e374989659247a144`. The [compatible service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcgsqp5bedkc73c2g1fg)
+started on SC130. After pause at revision 239, drain and suspension, one
+transaction advanced `r6so0161` to `r6po0162`,
+`gml-security-v131-product-observation`. Precommit took 21.061 seconds
+and commit 0.335 seconds. Independent reads matched the [catalog](../../backend/src/game_market_intel/storage/postgresql/product_observation_catalog.py),
+both fingerprints, privileges and forced RLS. The original eight provider
+tables reconciled. Both new protected tables were empty. The restricted
+[handoff](../product/source-support.md#product-observation-handoff)
+conferred no new business grant.
+
+The [resumed service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcgt462fngtc738p1f5g)
+reported SC131, three principals, no hold, closed experiments, durable
+submission and worker startup. Two reads through 23:53:07 confirmed original
+intake, claiming and spending settings at revision 240. Checks covered 158
+protected tables, 151 reports, seven editions, 21 study tables and both
+settlements. All five windows remain closed. Preserve item 17 and its full
+unknown exposure. Restricted receipt `Goal-3-SC131-adoption-7bee7826`
+includes the rejected preflights and corrected restoration checks.
+
 ### SC130 production adoption
 
 **December 15, 2026, UTC.** [CI 1236](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49506558864)

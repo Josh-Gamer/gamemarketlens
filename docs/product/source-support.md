@@ -358,7 +358,7 @@ cannot establish compatibility. Never replay the upgrade over a preview.
 ### Product observation handoff
 
 SC130 supports a separately supplied product controller. Its ordered name
-observations cannot be used for other purposes. The SC131
+observations cannot be used for other purposes. The [adopted SC131](../project/runtime-baseline.md#sc131-production-adoption)
 [service entry](../../backend/src/game_market_intel/api/render_entry.py) requires
 an explicit product hold for the new channel. The `product-v1:` prefix carries
 a canonical scope commitment. Keep the channel off without separate business,
@@ -371,6 +371,19 @@ permits one authenticated claim for the current owner, session, deployment,
 purpose, ordinal and original task. Bind the actual target and rights at use.
 Keep cumulative limits across short leases. The observation grants no rights
 to another feature, report, image or experiment.
+
+The protected [account form](../../frontend/src/ProfileReview.tsx) at
+`/account?quality-study=profile-review` submits `action=review_profile` only
+on explicit selection. Its private `prepare_trial` request checks the selected
+game through the [profile entry](../../backend/src/game_market_intel/api/bff_profile_review.py).
+It requires the original preparation and a current SC131 profile observation.
+An optional server-side target commitment binds the ID, selected title and
+source-use version before claim. Removing it changes the permission digest.
+The Games response cap is 262,144 bytes. Reserve the existing four-step
+discovery allowance of 541,696 bytes once. Return only identity and release
+metadata. A dated Windows Full Release row cannot establish base-game identity
+or override conflicting status, parent or version data. The request creates
+no manifest, research job, media request or authority to run another feature.
 
 Recheck the discovery parent before sending. Image preparation must still own
 the correct unspent permission at reservation and confirm its consumption at
@@ -400,7 +413,7 @@ Keep a row open until the applicable production checks have passed.
 | --- | --- | --- |
 | Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Five isolated draws and [two production names](#ordinary-name-search-and-identity-ambiguity) crossed ten minutes. Grant withdrawn. Further use closed |
 | Identity selection | Confirm selected ID and source correspondence without changing a name grant | Isolated private BFF prepared and read back two distinct main-game manifests with four calls and six session checks each. Other identities and production remain open |
-| Game detail and release | Exact projection, release evidence and conflict checks | Two isolated typed profile reads include the release timestamp. Parent service open |
+| Game detail and release | Exact projection, release evidence and conflict checks | Isolated SC131 preparation verified two dynamic games, then a restricted scope rejected another game before claim, completed two metered reads and refused further work after withdrawal. Synthetic replies only. Actual product use open |
 | Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. Actual Web and downloaded PDF remain open |
 | Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Isolated fixed-plan target and peer receipts matched eight observed contacts. Automatic expansion tested with synthetic accounting and separate purpose limits. Actual product job and production open |
 | Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Two consecutive isolated report draws matched the manifest, original grant, scheduler and four shared permit IDs per draw. Full report delivery and production open |

@@ -41,6 +41,7 @@ from game_market_intel.api.bff_product_runtime import (
     ProductPreparation,
     product_request_context,
 )
+from game_market_intel.api.bff_profile_models import ProfileRequest
 from game_market_intel.api.bff_purchase_models import PurchaseReviewRequest
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
@@ -160,6 +161,7 @@ type ResearchRequest = (
     | TrialSelection
     | NeutralTrialSelection
     | NativeBindingRequest
+    | ProfileRequest
     | PurchaseReviewRequest
     | DirectRequest
     | AvailableReportRequest
@@ -236,6 +238,10 @@ def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchReq
         model = _REQUEST_TYPES[operation]
         if operation == "prepare_trial" and document.get("action") == "review_source":
             model = NativeBindingRequest
+        elif (
+            operation == "prepare_trial" and document.get("action") == "review_profile"
+        ):
+            model = ProfileRequest
         elif (
             operation == "prepare_trial" and document.get("action") == "review_purchase"
         ):
@@ -460,6 +466,7 @@ async def _authorized_operation(
                         TrialSelection,
                         NeutralTrialSelection,
                         NativeBindingRequest,
+                        ProfileRequest,
                         PurchaseReviewRequest,
                     ),
                 )

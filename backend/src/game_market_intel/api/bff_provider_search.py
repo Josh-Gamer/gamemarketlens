@@ -28,7 +28,8 @@ from game_market_intel.research_reports.trial_policy import (
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 
 from .bff_http_common import await_worker
-from .bff_provider_query import GameRead, Selected
+from .bff_profile_models import ProfileRequest
+from .bff_provider_query import GameRead, Projection, Selected
 from .bff_provider_window import Discovery
 from .bff_search_admission import search_draw
 from .bff_selected_product_identity import SelectedProductIdentityAdapter
@@ -49,6 +50,40 @@ class AuthorizedSearch:
         permissions: TrialPermissions,
         adapter: SelectedProductIdentityAdapter | None,
     ) -> IdentityServiceResult:
+        result = await self.selected_read(
+            selection, window, permissions, private=adapter is not None
+        )
+        try:
+            if isinstance(result, Selected):
+                row = result.candidate
+                data = IdentityResolveData(request_mode="igdb_id", candidates=(row,))
+                if (
+                    row.source_game_id == selection.igdb_id
+                    and row.identity_provenance.source_game_id == selection.igdb_id
+                    and len(data.model_dump_json().encode())
+                    <= MAX_PROJECTED_RESPONSE_BYTES
+                ):
+                    if adapter is not None:
+                        adapter.edition_base = result.edition_base
+                        adapter.steam_edition = result.steam_edition
+                        adapter.version_base = result.version_base
+                    return identity_result(data)
+        except Exception:
+            pass
+        raise IdentityServiceError(
+            "identity_upstream", "IGDB selection did not complete.", 503
+        )
+
+    async def selected_read(
+        self,
+        selection: TrialSelection | ProfileRequest,
+        window: ResearchTrialWindow,
+        permissions: TrialPermissions,
+        *,
+        private: bool,
+    ) -> Projection:
+        """Check the original login, rights, deadline and cancellation."""
+        profile = isinstance(selection, ProfileRequest)
         auth = current_authorization()
         deadline = self.deadline
         use = tuple(u for u in permissions.use_versions if u.stream == "igdb")
@@ -61,14 +96,14 @@ class AuthorizedSearch:
             or window.owner_user_id != self.owner
             or window.closed
             or not window.starts_at <= datetime.now(UTC) < window.ends_at
-            or window.private_access != (adapter is not None)
+            or window.private_access != private
             or "igdb" not in permissions.providers
             or "IGDB" not in permissions.canonical_sources
             or len(use) != 1
             or not use[0].display
             or window.retention_until != permissions.retention_until
             or deadline is None
-            or "identity" not in self.discovery.window.uses
+            or ("profile" if profile else "identity") not in self.discovery.window.uses
         ):
             raise IdentityServiceError(
                 "identity_configuration", "IGDB selection unavailable.", 503
@@ -82,7 +117,7 @@ class AuthorizedSearch:
         )
         try:
             item = GameRead(
-                purpose="identity",
+                purpose="profile" if profile else "identity",
                 owner=self.owner,
                 trial=self.trial,
                 parent=self.operation,
@@ -91,36 +126,27 @@ class AuthorizedSearch:
                 target=selection.igdb_id,
                 rights=digest(
                     [
-                        "selected-identity-v1",
+                        "selected-profile-v1" if profile else "selected-identity-v1",
                         selection.model_dump(mode="json"),
                         use[0].model_dump(mode="json"),
                     ]
                 ),
-                selected_product=adapter is not None,
+                selected_product=private and not profile,
                 until=until,
             )
 
+            if profile and not self.discovery.window.permits_target(item):
+                raise ValueError("Selection outside the reviewed profile scope.")
+
             def permitted(query: GameRead) -> bool:
-                return query == item and not stop.is_set() and loop.time() < deadline
+                return query == item and loop.time() < deadline and not stop.is_set()
 
             result = await await_worker(
                 lambda: self.discovery.read(item, auth.session, permitted),
                 on_cancel=stop.set,
             )
-            if isinstance(result, Selected) and permitted(item):
-                row = result.candidate
-                data = IdentityResolveData(request_mode="igdb_id", candidates=(row,))
-                if (
-                    row.source_game_id == item.game
-                    and row.identity_provenance.source_game_id == item.game
-                    and len(data.model_dump_json().encode())
-                    <= MAX_PROJECTED_RESPONSE_BYTES
-                ):
-                    if adapter is not None:
-                        adapter.edition_base = result.edition_base
-                        adapter.steam_edition = result.steam_edition
-                        adapter.version_base = result.version_base
-                    return identity_result(data)
+            if permitted(item):
+                return result
         except Exception:
             pass
         raise IdentityServiceError(

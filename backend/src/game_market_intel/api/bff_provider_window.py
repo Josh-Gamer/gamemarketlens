@@ -60,6 +60,7 @@ class Window(Frozen):
     identities: tuple[Identity, ...] = Field(max_length=64)
     turns: int = Field(strict=True, ge=1, le=2_147_483_647)
     period_seconds: int = Field(strict=True, ge=1, le=2_147_483_647)
+    profile_target: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
 
     def in_period(self) -> bool:
         return self.starts <= datetime.now(UTC) < self.ends
@@ -74,6 +75,14 @@ class Window(Frozen):
         remaining = period - (at - self.starts) % period
         return at + min(self.ends - at, remaining, timedelta(minutes=10))
 
+    def permits_target(self, query: GameRead) -> bool:
+        """An exact profile restriction narrows a product grant before claim."""
+        return self.profile_target is None or (
+            query.purpose == "profile"
+            and self.profile_target
+            == digest(["profile-target-v1", query.game, query.rights])
+        )
+
     @property
     def names(self) -> bool:
         return self.purpose == "name" or (
@@ -82,6 +91,12 @@ class Window(Frozen):
 
     @property
     def scope_code(self) -> str:
+        if self.profile_target is not None and (
+            self.purpose != "product"
+            or self.uses != ("profile",)
+            or self.profile_target == "0" * 64
+        ):
+            raise Unconfirmed()
         if self.purpose == "product":
             if (
                 not self.uses
@@ -98,7 +113,7 @@ class Window(Frozen):
     def permission(self) -> str:
         # The decision must explicitly cover the entire approved list. A
         # historical single-game signature has a different domain.
-        return digest(
+        base = digest(
             [
                 "provider-discovery-permission-v1",
                 self.authorization,
@@ -110,6 +125,9 @@ class Window(Frozen):
                 [item.model_dump(mode="json") for item in self.identities],
             ]
         )
+        if self.profile_target is None:
+            return base
+        return digest(["restricted-profile-v1", base, self.profile_target])
 
     def bind(
         self,
@@ -145,6 +163,7 @@ class Window(Frozen):
         if self.purpose == "product" and isinstance(game, GameRead):
             if (
                 game.purpose not in self.uses
+                or not self.permits_target(game)
                 or game.owner != source.order.owner_id
                 or game.trial != host.trial
                 or game.request != request
@@ -408,6 +427,7 @@ class Discovery:
         if (
             self.window.purpose != "product"
             or query.purpose not in self.window.uses
+            or not self.window.permits_target(query)
             or not parent_active()
         ):
             raise Unconfirmed()

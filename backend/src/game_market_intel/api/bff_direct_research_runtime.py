@@ -34,6 +34,7 @@ from game_market_intel.api.bff_native_binding_models import (
     NativeBindingRequest,
     NativeBindingReview,
 )
+from game_market_intel.api.bff_profile_models import ProfileRequest, ProfileReview
 from game_market_intel.api.bff_purchase_models import (
     PurchaseReview,
     PurchaseReviewRequest,
@@ -266,9 +267,10 @@ class BffDirectResearchRuntime:
             TrialSelection
             | NeutralTrialSelection
             | NativeBindingRequest
+            | ProfileRequest
             | PurchaseReviewRequest
         ),
-    ) -> JointIdentityData | NativeBindingReview | PurchaseReview:
+    ) -> JointIdentityData | NativeBindingReview | ProfileReview | PurchaseReview:
         self.require_available()
         trial = self._trial
         if trial is None:
@@ -287,9 +289,10 @@ class BffDirectResearchRuntime:
             TrialSelection
             | NeutralTrialSelection
             | NativeBindingRequest
+            | ProfileRequest
             | PurchaseReviewRequest
         ),
-    ) -> JointIdentityData | NativeBindingReview | PurchaseReview:
+    ) -> JointIdentityData | NativeBindingReview | ProfileReview | PurchaseReview:
         assert self._trial is not None
         # One deadline for the original preparation, including every subsequent
         # provider/edition step. Disconnects drain this same owned operation.
@@ -298,6 +301,12 @@ class BffDirectResearchRuntime:
             if self._trial.source_gate.scheduled
             else None
         )
+        if isinstance(request, ProfileRequest):
+            from game_market_intel.api.bff_profile_review import review_profile
+
+            return await review_profile(
+                self._trial, owner, request, source_deadline=source_deadline
+            )
         if isinstance(request, NativeBindingRequest):
             from game_market_intel.api.bff_native_binding import review_native_binding
 

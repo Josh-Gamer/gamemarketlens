@@ -156,6 +156,7 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
             or not session.int
             or query.trial != host.trial
             or query.purpose not in window.uses
+            or not window.permits_target(query)
             or now < window.starts
             or now >= min(query.until, proof.admission_deadline)
             or hold.audience() is not None

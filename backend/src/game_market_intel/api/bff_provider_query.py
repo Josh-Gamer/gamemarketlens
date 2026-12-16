@@ -273,4 +273,16 @@ class GameRead(Frozen):
         profile = self._profile().project(payload, self.game, retrieved_at=at)
         if profile.source_game_id != self.game:
             raise ValueError("Returned profile differs.")
+        if self.purpose == "profile":
+            # Display text may have been normalized. Never promote a near-match
+            # to exact Windows release evidence. Compare only retained rows,
+            # in projection order, before discarding the validated payload.
+            releases = profile.structured_projection.release_dates
+            raw = payload[0].get("release_dates") or []
+            for source, row in zip(raw[: len(releases)], releases, strict=True):
+                if (
+                    row[2] == "PC (Microsoft Windows)"
+                    and source["platform"]["name"] != row[2]
+                ) or (row[4] == "Full Release" and source["status"]["name"] != row[4]):
+                    raise ValueError("Ambiguous release evidence.")
         return profile
