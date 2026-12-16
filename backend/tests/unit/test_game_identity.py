@@ -1119,8 +1119,8 @@ def test_diagnostic_shape_eighteen_candidates_projects_atomically() -> None:
     ]
 
 
-@pytest.mark.parametrize("raw_count", [13, 32])
-def test_release_dates_receive_cap_projects_first_twelve_in_provider_order(
+@pytest.mark.parametrize("raw_count", [12, 13, 32])
+def test_release_dates_receive_cap_preserves_validated_rows_in_provider_order(
     raw_count: int,
 ) -> None:
     game = _game()
@@ -1130,9 +1130,9 @@ def test_release_dates_receive_cap_projects_first_twelve_in_provider_order(
         [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
     )[0]
 
-    assert len(candidate.release_context.releases) == 12
+    assert len(candidate.release_context.releases) == raw_count
     assert [release.human for release in candidate.release_context.releases] == [
-        f"Synthetic Release {index:02d}" for index in range(12)
+        f"Synthetic Release {index:02d}" for index in range(raw_count)
     ]
 
 
@@ -1571,7 +1571,7 @@ def test_explicit_status_always_wins_over_qualifying_release_history() -> None:
 
 
 @pytest.mark.parametrize(("raw_count", "qualifying_index"), [(13, 12), (32, 31)])
-def test_fallback_uses_all_validated_received_rows_beyond_public_cap(
+def test_fallback_uses_all_validated_received_rows_beyond_old_cap(
     raw_count: int,
     qualifying_index: int,
 ) -> None:
@@ -1592,14 +1592,17 @@ def test_fallback_uses_all_validated_received_rows_beyond_public_cap(
     )[0]
 
     assert candidate.entity_status == "released"
-    assert len(candidate.release_context.releases) == 12
+    assert len(candidate.release_context.releases) == raw_count
     assert [release.human for release in candidate.release_context.releases] == [
-        f"Synthetic Release {index:02d}" for index in range(12)
+        f"Synthetic Release {index:02d}" for index in range(raw_count)
     ]
-    assert all(
-        release.status == "Early Access"
-        for release in candidate.release_context.releases
-    )
+    assert [r.status for r in candidate.release_context.releases] == [
+        "Full Release" if i == qualifying_index else "Early Access"
+        for i in range(raw_count)
+    ]
+    assessment = candidate.release_context.assessment
+    assert assessment and assessment.windows_full == 0
+    assert assessment.verdict != "supported"
 
 
 def test_status_only_differences_do_not_affect_backend_ordering() -> None:

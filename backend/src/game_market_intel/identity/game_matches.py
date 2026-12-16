@@ -737,6 +737,7 @@ def _project_igdb_records(
                 platforms=candidate.platforms,
                 entity_class=candidate.entity_class,
                 entity_status=candidate.entity_status,
+                release_assessment=candidate.release_context.assessment,
                 external_identifiers=tuple(
                     ProviderExternalIdentifier(
                         source=item.source,

@@ -184,7 +184,18 @@ def test_typed_projection_exactly_matches_canonical_body_and_stable_source() -> 
         "content_text",
         "structured_projection",
         "limitation_events",
+        "release_assessment",
     }
+    outcome = profile.release_assessment
+    assert outcome is not None
+    assert outcome.checked == outcome.retained == 1
+    assert outcome.overall == "Released" and outcome.windows_full == 0
+    assert outcome.verdict != "supported"
+    assert "release_assessment" not in projection.canonical_dict()
+    _, legacy = build_igdb_validated_material(
+        replace(profile, release_assessment=None), revision=7
+    )
+    assert legacy == material
     assert "raw" not in repr(profile).lower()
     with pytest.raises(FrozenInstanceError):
         profile.title = "mutated"  # type: ignore[misc]

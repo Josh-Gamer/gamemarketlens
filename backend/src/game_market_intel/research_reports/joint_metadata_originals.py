@@ -30,7 +30,7 @@ def _igdb_original(
         title=profile.canonical_title,
         canonical_url=profile.canonical_url,
         retrieved_at=retrieved_at,
-        content_text=json.dumps(profile.canonical_dict(), ensure_ascii=False),
+        content_text=profile.canonical_text(),
         structured_projection=profile,
         # Joint facts exclude legacy limitation drafts, while retaining disclosures.
         limitation_events=(IgdbProjectionScopeEvent(),),

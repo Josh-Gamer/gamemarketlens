@@ -5,7 +5,9 @@ from __future__ import annotations
 import unicodedata
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .platform_release import RELEASE_LIMIT, ReleaseAssessment
 
 MAX_PROJECTED_RESPONSE_BYTES = 192 * 1024
 MAX_FINAL_CANDIDATES = 5
@@ -19,7 +21,7 @@ MAX_REGION_BYTES = 128
 MAX_LANGUAGE_BYTES = 35
 MAX_LIST_ITEMS = 12
 MAX_MATCH_NOTES = 12
-MAX_CONTEXT_RELEASES = 12
+MAX_CONTEXT_RELEASES = RELEASE_LIMIT
 MAX_EXTERNAL_IDS = 12
 
 EntityClass = Literal[
@@ -240,6 +242,18 @@ class IdentityRelease(StrictIdentityModel):
 class IdentityReleaseContext(StrictIdentityModel):
     first_release_date: Annotated[int, Field(strict=True, ge=1)] | None = None
     releases: tuple[IdentityRelease, ...] = Field(max_length=MAX_CONTEXT_RELEASES)
+    assessment: ReleaseAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def validate_coverage(self) -> IdentityReleaseContext:
+        if self.assessment is None:
+            if len(self.releases) > 12:
+                raise ValueError("Legacy release context overflow.")
+        elif self.assessment.retained != len(self.releases):
+            raise ValueError("Release retention differs from the audited projection.")
+        return self
 
 
 class IdentityExternalId(StrictIdentityModel):

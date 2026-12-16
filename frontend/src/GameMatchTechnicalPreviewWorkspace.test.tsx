@@ -317,6 +317,33 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     expect(within(entityClassRow!).getByText("video game")).toBeInTheDocument();
   });
 
+  it("distinguishes a normalized released status from evidence for this platform and edition", () => {
+    const igdb = createGameIdentityMatchResolveData().provider_records[1]!;
+    if (igdb.provider !== "igdb") throw Error("Expected IGDB fixture");
+    const assessment = {
+      version: "windows-release-v1", verdict: "insufficient", source: "none", kind: "Main Game", overall: null,
+      checked: 14, retained: 14, coverage: "complete", windows_full: 0, conflicts: 0
+    } as const;
+    const { rerender } = render(<OriginalProviderRecord record={{ ...igdb, release_assessment: assessment }} />);
+    const row = screen.getByRole("article");
+    expect(row).toHaveTextContent("released");
+    expect(row).toHaveTextContent("Windows base game · full release · Insufficient evidence");
+    expect(row).toHaveTextContent("Overall IGDB status · Not reported");
+    expect(row).toHaveTextContent("Summary only. Individual records are not shown.");
+    rerender(<OriginalProviderRecord record={{ ...igdb, release_assessment: {
+      ...assessment, verdict: "supported", source: "official", checked: 0, retained: 0, coverage: "missing"
+    } }} />);
+    expect(row).toHaveTextContent("Supported by evidence (Official evidence)");
+    expect(row).toHaveTextContent("No IGDB release records received.");
+    expect(row).not.toHaveTextContent("conflicting Windows records 0");
+    rerender(<OriginalProviderRecord record={{ ...igdb, release_assessment: {
+      ...assessment, verdict: "different-edition", kind: "DLC", windows_full: 1
+    } }} />);
+    expect(row).toHaveTextContent("Different edition");
+    expect(row).not.toHaveTextContent("Supported by evidence");
+    expect(resolveGameIdentityMatchesMock).not.toHaveBeenCalled();
+  });
+
   it("renders an isolated idle workspace and blocks invalid input without a request", async () => {
     render(<GameMatchTechnicalPreviewWorkspace active />);
 

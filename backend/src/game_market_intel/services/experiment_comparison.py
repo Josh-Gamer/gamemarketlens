@@ -61,6 +61,10 @@ from game_market_intel.sources.itad_history_contract import (
 )
 from game_market_intel.sources.itad_projection import ItadBinding
 
+from ..research_reports.quality_pair.experiment_release_consistency import (
+    check_discovery,
+)
+
 
 class Rights(Protocol):
     """An independent custodian verifies the intersection for this exact sample."""
@@ -342,6 +346,7 @@ async def compare(
 
     async with asyncio.timeout(remaining):
         discovery = await profile(root.selected.igdb)
+        check_discovery(root.intake, data, discovery.content)
         candidates = discovery.content.candidates
         profiles = []
         for candidate in candidates[:maximum]:

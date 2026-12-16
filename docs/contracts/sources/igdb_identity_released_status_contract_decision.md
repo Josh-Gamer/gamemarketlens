@@ -305,8 +305,10 @@ unrecognized values remain `unknown` and are ineligible for fallback; malformed
 explicit status remains atomic fail-closed. Only key-absent or top-level JSON-
 null status may use a strictly validated exact `Full Release` row with a positive
 machine date at or before the frozen instant. Qualification examines all received
-rows up to the unchanged receive cap while public output remains the first 12
-rows in provider order. A successful fallback emits the frozen note exactly once
+rows up to the unchanged receive cap. The original public output showed the
+first 12 rows in provider order. For the current retention limit and separate
+Windows qualification use [source support](../../product/source-support.md#windows-release-evidence).
+A successful fallback emits the frozen note exactly once
 in the specified ambiguity-note position.
 
 Verification is synthetic/fake-only. Unit tests use fixed injected UTC clocks and

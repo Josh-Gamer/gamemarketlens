@@ -32,6 +32,8 @@ from game_market_intel.identity.models import (
     NameIdentityRequest,
     normalize_bounded_text,
 )
+from game_market_intel.identity.platform_release import assess_igdb
+from game_market_intel.identity.release_budget import fit_releases
 
 IGDB_INFORMATION_URL = "https://www.igdb.com/"
 IGDB_FIELDS = (
@@ -886,6 +888,11 @@ def _project_one(
             release_context=IdentityReleaseContext(
                 first_release_date=first_release_date,
                 releases=release_projection.public_releases,
+                assessment=assess_igdb(
+                    item,
+                    evaluation_instant,
+                    retained=len(release_projection.public_releases),
+                ),
             ),
             external_ids=external_ids,
             identity_provenance=IdentityProvenance(
@@ -903,6 +910,7 @@ def project_igdb_candidates(
     request: IdentityResolveRequest,
     *,
     evaluation_instant: float,
+    unique_store: str | None = None,
 ) -> tuple[IdentityCandidate, ...]:
     if type(evaluation_instant) not in {int, float} or evaluation_instant < 0:
         raise IgdbProjectionError
@@ -927,4 +935,16 @@ def project_igdb_candidates(
     if isinstance(request, IgdbIdIdentityRequest) and projected:
         if projected[0].candidate.source_game_id != request.igdb_id:
             raise IgdbProjectionError
-    return rank_identity_candidates(request, projected)
+    ranked = rank_identity_candidates(request, projected)
+    if unique_store and len(projected) > len(ranked):
+        # The custodian sees the ranked subset only. A hidden second match
+        # must not convert an ambiguous Steam relationship to a unique one.
+        matches = {
+            row.candidate.source_game_id
+            for row in projected
+            for link in row.candidate.external_ids
+            if link.source.casefold() == "steam" and link.uid == unique_store
+        }
+        if len(matches) > 1:
+            raise IgdbProjectionError("external_games")
+    return fit_releases(request, ranked, payload, evaluation_instant, _contains_hint)

@@ -110,6 +110,7 @@ if TYPE_CHECKING:
         BffDirectResearchRuntime,
         PreparedDirectReport,
     )
+    from game_market_intel.services.release_verification import SavedRelease
     from game_market_intel.storage.postgresql.unit_of_work import (
         PostgresqlAuthenticatedPersistenceUnitOfWork,
     )
@@ -137,6 +138,7 @@ class BffTrialResearch:
     source_gate: SourceAcquisitionGate = field(default_factory=SourceAcquisitionGate)
     reviewed_search: Discovery | None = None
     serial_search: Gate | StandingConnection | None = None
+    saved_release: SavedRelease | None = None
 
     def require_owner(self, owner: UUID) -> None:
         if (

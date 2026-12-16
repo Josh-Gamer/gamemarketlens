@@ -79,6 +79,13 @@ class Sources:
                     slug="synthetic",
                     game_type={"type": "Main Game"},
                     game_status={"status": "Released"},
+                    release_dates=[
+                        {
+                            "date": int((NOW - timedelta(days=50)).timestamp()),
+                            "platform": {"name": "PC (Microsoft Windows)"},
+                            "status": {"name": "Full Release"},
+                        }
+                    ],
                     external_games=[
                         dict(uid="123456", external_game_source={"name": "Steam"})
                     ],
@@ -328,6 +335,23 @@ def test_actual_collectors_share_one_quote(monkeypatch: pytest.MonkeyPatch) -> N
     with pytest.raises(JointStop):
         asyncio.run(run.root(lookup, ()))
     assert len(issued) == 16
+
+
+def test_late_profile_conflict_stops_before_store_or_model(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run, lookup, provider, issued = setup(monkeypatch)
+    payload = provider.data.itad.bound_payload()
+    pc = {"name": "PC (Microsoft Windows)"}
+    payload[0]["release_dates"] = [{"platform": pc}] * 12 + [
+        {"platform": pc, "status": {"name": "Early Access"}}
+    ]
+    monkeypatch.setattr(provider.data.itad, "bound_payload", lambda: payload)
+    with pytest.raises(JointStop, match="identity_conflict"):
+        asyncio.run(run.root(lookup, ()))
+    assert issued == [1, 2, 3, 4, 14, 15, 16, 5, 6, 7, 8]
+    assert provider.search == 1 and provider.revoke == 2
+    assert len(provider.data.itad.requests) == 3
 
 
 def test_revoked_and_ambiguous_use_no_price(monkeypatch: pytest.MonkeyPatch) -> None:

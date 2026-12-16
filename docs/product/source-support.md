@@ -550,9 +550,57 @@ December 31. The December 14 study event remains pending until February 12,
 application-wide worst case remain. See restricted receipt
 `Goal-3-SC133-internal-de0239c5`. Neither case authorizes new business.
 
+#### First standing round
+
+On December 16, 2026, the first standing interval on `10c64526` closed after
+two name searches 653.564 seconds apart and two exact profile reads. All
+four IGDB groups confirmed revocation and destruction. Four companion
+Wikidata requests brought the actual total to 20 HTTP requests, 522,849
+bytes and USD 0 incremental cost. Carry the original 22-request and
+5,836,800-byte allocation across intervals. Independent readback verified
+restoration and no new unknown. Preserve the two historical uncertainties.
+An operator provided observations and a person or agent submitted each
+request. This verifies metering under one continuing grant. Unattended
+execution requires separate evidence. See restricted receipt
+`Goal-3-SC133-Z-cycle-01-10c64526`.
+
+Resident Evil 7: Biohazard showed a Windows Full Release row but the old
+12-row limit truncated the profile. Completeness failed. No binding or
+retrospective approval. Sekiro: Shadows Die Twice showed the base game
+separately from its Game of the Year edition, with a March 22, 2019
+Windows Full Release row and no reported list truncation. Both lacked
+overall status. The saved projections cannot reconstruct all raw rows for
+a new conflict check. Do not repeat these searches or profile reads.
+
+#### Windows release evidence
+
+[Assessment](../../backend/src/game_market_intel/identity/platform_release.py)
+separates provider type, raw overall status, platform evidence and the
+project finding. The legacy discovery status remains a display hint. An
+exact Windows Full Release on or before the evaluation instant can support
+a verified base game without an overall label. Dates alone cannot. Check
+editions, first release, platform and conflicting statuses across readings.
+
+The 32-row retention limit matches the existing input ceiling. Reject a
+larger array. Check every received row before fitting a 192 KiB identity
+projection or an 8,000-character, 32,000-byte profile. Prioritize Windows
+and conflict witnesses. Distinguish absent rows, size omissions and
+display-only limits. Complete means all received rows were retained.
+Keep other list limits and transport budgets. A fixed pair must preserve
+the necessary Windows dates through subsequent target checks. An ordinary
+report may still use independently adequate sources.
+
+[Official checks](../../backend/src/game_market_intel/services/release_verification.py)
+require separate current rights, a reviewed exact issuer mapping, a pinned
+page and a matching retained extraction or authorized metered reservation.
+No raw extract goes into a target. A changed page supplies no proof. Honor
+the earliest deadline. Never change a sealed order. These adapters have
+no live supplemental grant in the standing searches. Use a matching client
+and server build before activation. Existing tabs can reject new fields.
+
 #### SC129 acceptance by entry
 
-For each entry verify separate purpose and account checks, continuous
+For every entry verify separate purpose and account checks, continuous
 automatic draws across periods, cumulative limits, expiration, withdrawal,
 response loss, independent cleanup, concurrent exclusion, recovery and
 isolation. Record synthetic, deployed and real business evidence separately.
@@ -560,10 +608,10 @@ Keep a row open until the applicable production checks have passed.
 
 | Entry | Evidence required beyond common checks | Current boundary |
 | --- | --- | --- |
-| Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Five isolated draws and [two production names](#ordinary-name-search-and-identity-ambiguity) crossed ten minutes. Grant withdrawn. Further use closed |
+| Name search | Runtime identity, ambiguity, retained ranking hints, independent Wikidata | Isolated and [ordered production names](#ordinary-name-search-and-identity-ambiguity) crossed ten minutes. [First standing round](#first-standing-round) closed. Unattended operation open |
 | Identity selection | Confirm selected ID and source correspondence without changing a name grant | Isolated private BFF prepared and read back two distinct main-game manifests with four calls and six session checks each. Other identities and production remain open |
-| Game detail and release | Exact projection, release evidence and conflict checks | Isolated SC131 preparation verified two dynamic games, then a restricted scope rejected another game before claim, completed two metered reads and refused further work after withdrawal. [One production profile](#sc131-profile-and-health-evidence) closed. Sustained use open |
-| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. [Production metadata](#sc131-profile-and-health-evidence) only. Actual Web and downloaded PDF remain open |
+| Game detail and release | Exact projection, release evidence and conflict checks | Isolated dynamic, restricted and withdrawn grants checked. [Initial profile](#sc131-profile-and-health-evidence) and [standing reads](#first-standing-round) closed. New evidence logic and unattended production verification open |
+| Images | Authorized cache reuse, independent metadata and byte limits, single-use protection | Isolated saved Web and PDF claims and two preparation manifests used synthetic CDN. Cache hits retained. Withdrawal denied new work without claim consumption. [Existing production Web and downloaded PDF](#saved-factorio-delivery) verified. Fresh production images and unattended execution open |
 | Competitor discovery and profiles | Target versus peer authority, automatic expansion, reserved calls and independent price history | Isolated fixed-plan target and peer receipts matched eight observed contacts. A missing peer observation released only unused reservations. Automatic expansion used synthetic accounting and separate purpose limits. Actual product job and production open |
 | Joint acquisition | Match the source grant and manifest, retain unaffected streams and fixed-input completeness | Two consecutive isolated report draws matched the manifest, original grant, scheduler and four shared permit IDs per draw. Full report delivery and production open |
 

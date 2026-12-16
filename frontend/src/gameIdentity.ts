@@ -104,6 +104,20 @@ export interface GameIdentityRelease {
 export interface GameIdentityReleaseContext {
   first_release_date: number | null;
   releases: GameIdentityRelease[];
+  assessment?: ReleaseAssessment;
+}
+
+export interface ReleaseAssessment {
+  version: "windows-release-v1";
+  verdict: "supported" | "insufficient" | "conflict" | "different-edition";
+  source: "igdb" | "official" | "none";
+  overall: string | null;
+  kind: string | null;
+  checked: number;
+  retained: number;
+  coverage: "missing" | "complete" | "limited";
+  windows_full: number;
+  conflicts: number;
 }
 
 export interface GameIdentityExternalId {
@@ -249,10 +263,44 @@ function isRelease(value: unknown): value is GameIdentityRelease {
     isNullableBoundedText(value.status, PROVIDER_SHORT_SCALARS, PROVIDER_SHORT_BYTES);
 }
 
+function releaseCount(value: unknown, limit: number): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= limit;
+}
+
+function releaseLabel(value: unknown): boolean {
+  // Padded raw labels can arrive with a negative verdict. Do not normalize them into a match.
+  return value === null || (typeof value === "string" && value.length > 0 &&
+    Array.from(value).length <= 180 && !hasUnsafeCodeUnit(value) &&
+    !/[\u0080-\u009f\u202a-\u202e\u2066-\u2069]/u.test(value));
+}
+
+/** Validate the server's finding. Never infer release or selection eligibility from dates here. */
+export function isReleaseAssessment(value: unknown): value is ReleaseAssessment {
+  if (!hasExactKeys(value, ["version", "verdict", "source", "overall", "kind",
+    "checked", "retained", "coverage", "windows_full", "conflicts"]) ||
+    value.version !== "windows-release-v1" ||
+    typeof value.verdict !== "string" ||
+    !["supported", "insufficient", "conflict", "different-edition"].includes(value.verdict) ||
+    (value.source !== "igdb" && value.source !== "official" && value.source !== "none") ||
+    !releaseLabel(value.overall) || !releaseLabel(value.kind) ||
+    !releaseCount(value.checked, 32) || !releaseCount(value.retained, value.checked) ||
+    !releaseCount(value.windows_full, value.checked) || !releaseCount(value.conflicts, value.checked)) return false;
+
+  const coverage = value.checked === 0 ? "missing" : value.retained === value.checked ? "complete" : "limited";
+  if (value.coverage !== coverage || value.windows_full + value.conflicts > value.checked) return false;
+  if (value.verdict !== "supported") return value.source === "none" &&
+    (value.verdict !== "insufficient" || value.conflicts === 0);
+  return value.kind === "Main Game" && (value.overall === null || value.overall === "Released") &&
+    value.conflicts === 0 && (value.windows_full > 0 ? value.source === "igdb" : value.source === "official");
+}
+
 function isReleaseContext(value: unknown): value is GameIdentityReleaseContext {
-  return hasExactKeys(value, ["first_release_date", "releases"]) &&
-    isNullablePositiveInteger(value.first_release_date) && Array.isArray(value.releases) &&
-    value.releases.length <= IDENTITY_MAX_LIST_ITEMS && value.releases.every(isRelease);
+  const fields = ["first_release_date", "releases"];
+  if (!hasExactKeys(value, fields) && !hasExactKeys(value, [...fields, "assessment"])) return false;
+  return isNullablePositiveInteger(value.first_release_date) && Array.isArray(value.releases) &&
+    ("assessment" in value
+      ? isReleaseAssessment(value.assessment) && value.assessment.retained === value.releases.length
+      : value.releases.length <= IDENTITY_MAX_LIST_ITEMS) && value.releases.every(isRelease);
 }
 
 function isExternalId(value: unknown): value is GameIdentityExternalId {

@@ -113,6 +113,13 @@ def declared() -> tuple[Target, Lookup, Trace, IdentityResolveData, SelectionPro
         "slug": "synthetic",
         "game_type": {"type": "Main Game"},
         "game_status": {"status": "Released"},
+        "release_dates": [
+            {
+                "date": int((NOW - timedelta(days=50)).timestamp()),
+                "platform": {"name": "PC (Microsoft Windows)"},
+                "status": {"name": "Full Release"},
+            }
+        ],
         "external_games": [
             {"uid": str(target.steam), "external_game_source": {"name": "Steam"}}
         ],

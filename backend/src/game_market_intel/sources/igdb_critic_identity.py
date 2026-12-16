@@ -86,6 +86,7 @@ class IgdbCriticGameProfileAdapter(IgdbGameProfileSourceAdapter):
             retrieved_at=profile.retrieved_at,
             content_text=profile.content_text,
             structured_projection=profile.structured_projection,
+            release_assessment=profile.release_assessment,
             limitation_events=profile.limitation_events,
             steam_app_id=app_ids[0] if app_ids else None,
         )

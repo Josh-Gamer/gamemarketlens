@@ -205,7 +205,7 @@ class Acquisition:
             resolver = IdentityResolverService(
                 HttpxIgdbIdentityTransport(transport=transport),
                 credentials(),
-                adapter=ScreenedIdentity(target.steam) if target.notice else None,
+                adapter=ScreenedIdentity(target.steam),
                 utc_clock=lambda: clock().timestamp(),
             )
             return (await resolver.resolve(target.request())).data

@@ -29,6 +29,7 @@ from ..strategy_contract import Hash
 from .claim_graph import Frozen
 from .experiment_batch import Batch, Provider, source_limits
 from .experiment_fresh import Collection, StrategyCustody
+from .experiment_release_consistency import check_discovery
 
 if TYPE_CHECKING:
     from .experiment_target import Intake
@@ -330,6 +331,8 @@ def check_strategy(
         or scope.history_days != 365
     ):
         raise ValueError("Unbound competition sources or time policy.")
+    if not intake.historical_release:
+        check_discovery(intake, data, bundle.discovery.content)
     request = bundle.histories[0].snapshot.request
     binding = request.binding
     ids = {r.stream: r.provider_id for r in data.descriptor.scope.bindings}

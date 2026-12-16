@@ -58,6 +58,42 @@ function candidate(
 }
 
 describe("rankGameIdentityCandidates status boundary", () => {
+  it("accepts 32 assessed rows only for releases, retaining the ID, confirmation and ranking guards", () => {
+    const input = candidate(77, "released");
+    const row = { date: 1609459200, human: null, platform: "Other", region: null, status: null };
+    const releases = [...Array(31).fill(row), { ...row, platform: "PC (Microsoft Windows)", status: "Full Release" }];
+    const assessment = {
+      version: "windows-release-v1", kind: "Main Game", overall: null, verdict: "supported", source: "igdb",
+      checked: 32, retained: 32, coverage: "complete", windows_full: 1, conflicts: 0
+    } as const;
+    const response = {
+      operation: "game_identity_resolve", provider: "igdb", request_mode: "name", candidates: [input],
+      attribution: { source: "IGDB", information_url: "https://www.igdb.com/" }
+    };
+    input.release_context.releases = releases.slice(0, 13);
+    expect(isGameIdentityResolveData(response, request)).toBe(false);
+    input.release_context = { first_release_date: null, releases, assessment };
+    expect(isGameIdentityResolveData(response, request)).toBe(true);
+    const ranked = rankGameIdentityCandidates(request, [input, candidate(76, "unknown")]);
+    expect(ranked.map(c => c.source_game_id)).toEqual([76, 77]);
+    expect(ranked[1]?.requires_confirmation).toBe(true);
+    expect(ranked[1]?.release_context.assessment).toEqual(assessment);
+
+    const exact = { mode: "igdb_id", igdb_id: 77 } as const;
+    const [selected] = rankGameIdentityCandidates(exact, [input]);
+    const exactResult = { ...response, request_mode: exact.mode, candidates: [selected] };
+    expect(isGameIdentityResolveData(exactResult, exact)).toBe(true);
+    expect(isGameIdentityResolveData(exactResult, { ...exact, igdb_id: 76 })).toBe(false);
+
+    for (const patch of [{ platforms: Array(13).fill("PC") }, { requires_confirmation: false },
+      { release_context: { ...input.release_context, assessment: null } },
+      { release_context: { ...input.release_context, releases: releases.slice(0, 31) } },
+      { release_context: { ...input.release_context, releases: [...releases, row],
+        assessment: { ...assessment, checked: 33, retained: 33 } } }]) {
+      expect(isGameIdentityResolveData({ ...response, candidates: [{ ...input, ...patch }] }, request)).toBe(false);
+    }
+  });
+
   it("does not treat a language code inside a title as language metadata", () => {
     const lower = candidate(100, "released");
     const higher = { ...candidate(200, "released"), localized_titles: ["Garden"] };

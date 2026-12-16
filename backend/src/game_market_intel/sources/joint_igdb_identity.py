@@ -164,6 +164,7 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
                 content_text=projected.content_text,
                 structured_projection=projected.structured_projection,
                 limitation_events=projected.limitation_events,
+                release_assessment=projected.release_assessment,
                 steam_app_id=projected.steam_app_id,
                 base_profile=base_profile,
                 website_relations=websites,

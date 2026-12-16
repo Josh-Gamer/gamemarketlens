@@ -249,6 +249,7 @@ class IgdbLanguageProfileAdapter(IgdbNewsIdentityAdapter):
             retrieved_at=base.retrieved_at,
             content_text=base.content_text,
             structured_projection=base.structured_projection,
+            release_assessment=base.release_assessment,
             limitation_events=base.limitation_events,
             candidates=base.candidates,
             similar_field_state=base.similar_field_state,

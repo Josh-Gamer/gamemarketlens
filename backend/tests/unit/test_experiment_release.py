@@ -9,11 +9,7 @@ from uuid import uuid4
 import pytest
 
 from game_market_intel.identity.igdb import IgdbProjectionError
-from game_market_intel.identity.models import (
-    IdentityCandidate,
-    IdentityRelease,
-    IdentityReleaseContext,
-)
+from game_market_intel.identity.models import IdentityCandidate, IdentityReleaseContext
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_release import (
     ReleaseNotice,
@@ -77,16 +73,50 @@ def select(*, allow: bool, fault: str = "") -> IdentityCandidate:
         }
     )
     date = int((NOW - timedelta(days=50)).timestamp())
-    row = IdentityRelease(
-        platform="Linux" if fault == "platform" else "PC (Microsoft Windows)",
-        date=date,
-    )
+    pc = {"name": "PC (Microsoft Windows)"}
+    row = {"date": date, "platform": {"name": "Linux"} if fault == "platform" else pc}
+    rows_in = [row]
     if fault == "conflict":
-        row = row.model_copy(update={"status": "Full Release", "date": date - 86400})
-    context = IdentityReleaseContext(first_release_date=date, releases=(row,))
-    item = found.candidates[0]
-    status = fault if fault in ("Early Access", "beta", "cancelled") else "unknown"
-    item = item.model_copy(update={"entity_status": status, "release_context": context})
+        rows_in = [{**row, "status": {"name": "Full Release"}, "date": date - 86400}]
+    if fault in ("other", "missing-receipt"):
+        rows_in.append(
+            {
+                "date": date,
+                "platform": {"name": "Linux"},
+                "status": {"name": "Full Release"},
+            }
+        )
+    if fault in ("late-date", "late-early"):
+        label = "Full Release" if fault == "late-date" else "Early Access"
+        rows_in = [row] * 12 + [
+            {**row, "status": {"name": label}, "date": date + 86400}
+        ]
+    raw: dict[str, object] = {
+        "id": 1950,
+        "name": target.title,
+        "slug": "synthetic",
+        "game_type": {"type": "Main Game"},
+        "platforms": [pc],
+        "first_release_date": date,
+        "release_dates": rows_in,
+        "external_games": [
+            {"uid": str(target.steam), "external_game_source": {"name": "Steam"}}
+        ],
+    }
+    if fault in ("Early Access", "beta", "cancelled"):
+        raw["game_status"] = {"status": fault.title()}
+    if fault in ("later-debut", "later-released"):
+        raw["first_release_date"] = date + 86400
+        if fault == "later-released":
+            raw["game_status"] = {"status": "Released"}
+    elif fault == "earlier-debut":
+        raw["first_release_date"] = date - 86400
+    elif fault == "global":
+        raw["game_status"] = {"status": "Released"}
+        raw.pop("release_dates")
+    item = ScreenedIdentity(target.steam).project_candidates(
+        [raw], target.request(), evaluation_instant=NOW.timestamp()
+    )[0]
     if fault in ("remake", "DLC", "remaster", "expansion"):
         item = item.model_copy(update={"entity_class": fault})
     if fault == "store":
@@ -96,7 +126,7 @@ def select(*, allow: bool, fault: str = "") -> IdentityCandidate:
         item = item.model_copy(update={"version_or_parent_context": other})
     rows = (item, item) if fault == "ambiguous" else (item,)
     found = found.model_copy(update={"candidates": rows})
-    receipt = record.receipt if allow else None
+    receipt = record.receipt if allow and fault != "missing-receipt" else None
     proof = proof.model_copy(
         update={
             "lookup": lookup.key,
@@ -122,6 +152,53 @@ def test_secondary_release_preserves_original_status() -> None:
     assert select(allow=True).entity_status == "unknown"
     with pytest.raises(ValueError, match="Unconfirmed game release"):
         select(allow=False)
+
+
+def test_global_or_other_platform_status_is_not_a_windows_release() -> None:
+    for fault in ("global", "other"):
+        with pytest.raises(ValueError, match="Unconfirmed game release"):
+            select(allow=False, fault=fault)
+    item = select(allow=True, fault="other")
+    assert item.entity_status == "released"
+    check = item.release_context.assessment
+    assert check and check.verdict == "insufficient" and not check.windows_full
+    with pytest.raises(ValueError, match="Unconfirmed game release"):
+        select(allow=True, fault="missing-receipt")
+    with pytest.raises(ValueError, match="Conflicting official release dates"):
+        select(allow=True, fault="late-date")
+    with pytest.raises(ValueError, match="Unconfirmed game release"):
+        select(allow=True, fault="late-early")
+
+
+def test_legacy_observation_can_only_reconstruct_the_old_decision() -> None:
+    target, lookup, trace, found, proof = declared()
+    old = IdentityReleaseContext(releases=())
+    assert old.model_dump() == {"first_release_date": None, "releases": ()}
+    candidate = found.candidates[0].model_copy(update={"release_context": old})
+    found = found.model_copy(update={"candidates": (candidate,)})
+    proof = proof.model_copy(
+        update={
+            "observation": digest(found.model_dump(mode="json")),
+            "candidate": digest(candidate.model_dump(mode="json")),
+        }
+    )
+
+    def confirm(archived: bool) -> IdentityCandidate:
+        return proof.confirm(
+            lookup,
+            target,
+            trace,
+            found,
+            expected=proof.key,
+            approved_lookup=lookup.key,
+            owner=trace.owner,
+            at=proof.at,
+            _archived=archived,
+        )
+
+    assert confirm(True) == candidate
+    with pytest.raises(ValueError, match="Unconfirmed game release"):
+        confirm(False)
 
 
 @pytest.mark.parametrize(

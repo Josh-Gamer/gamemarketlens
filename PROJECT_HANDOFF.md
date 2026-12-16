@@ -19,9 +19,13 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Retain the separate earlier discovery cleanup gap. No repeat log sweeps.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
   Reuse the restricted STANDING-01 decision. No activation by receipt alone.
-  [Standing observations](docs/product/source-support.md#standing-observations-and-prior-liabilities)
-  stay closed. Five names and two profiles passed in isolation. Match boot
-  pins, drain and check rights, custody and totals. Review each live build.
+  [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
+  Never replay its four draws or reset limits. Keep the failed release check.
+  Finish [Windows release verification](docs/product/source-support.md#windows-release-evidence)
+  before the six-entry unattended workflow. Reuse the queue and cleanup.
+  Automate independent observation and reconciliation outside the executor.
+  Prove automatic operation, recovery and isolation for each entry separately.
+  Verify rights, boot, drain, cumulative totals and both reviews before use.
   Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
   was caught up and verified. Retain both reservations and supplier unknowns.
   Monitor later scheduled nodes without replaying the registration.
@@ -65,7 +69,7 @@ exact limits and overflow. Track evidence use, languages and omissions.
 | Joint facts / claims | 64/64 → 128/128 |
 | Facts by IGDB, Wikidata, Steam Store, Steam Reviews, OpenCritic, ITAD | 12/8/8/16/14/6 → 24/12/16/40/24/12 |
 | Steam reviews, EN/ZH-CN × positive/negative | Keep 4 → 10 of ≤20 each, 16 → 40 total. Deduplicate, protect privacy, disclose sampling limits |
-| IGDB list / synopsis / story | 12 → 24 per list, 2,000 → 4,000 characters per text |
+| IGDB non-release lists / synopsis / story | 12 → 24 per list, 2,000 → 4,000 characters per text |
 | Steam descriptions / OpenCritic reviews | 4,000 → 8,000 characters combined, check component limits. 10 → 20 reviews |
 | Steam Store / Reviews page / OpenCritic detail and review responses | 1 → 2 MiB / 512 KiB → 1 MiB / 256 KiB → 1 MiB each |
 | Steam News / IGDB image metadata | Each 256 → 512 KiB |

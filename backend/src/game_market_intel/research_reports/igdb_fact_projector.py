@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Literal, Protocol
 
+from game_market_intel.identity.platform_release import RELEASE_LIMIT
 from game_market_intel.research_reports.fact_budgets import (
     FactProjectionValidationError,
     OwnedFactDraft,
@@ -670,9 +671,10 @@ class IgdbStructuredFactProjector:
                 statement=(
                     "The bounded IGDB projection records "
                     f"{len(truncations)} truncation events affecting "
-                    f"{', '.join(fields)}; list fields are capped at "
-                    f"{PROJECTED_LIST_CAP} projected values and summary/storyline text "
-                    f"at {SUMMARY_PROJECTED_SCALARS} Unicode scalars."
+                    f"{', '.join(fields)}. The projection retains up to "
+                    f"{RELEASE_LIMIT} release rows within the profile size bound, "
+                    f"{PROJECTED_LIST_CAP} values per other list and "
+                    f"{SUMMARY_PROJECTED_SCALARS} Unicode scalars per narrative."
                 ),
                 pointers=("/projection_limitations",),
             )

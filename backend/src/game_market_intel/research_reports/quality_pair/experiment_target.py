@@ -28,7 +28,7 @@ from ..strategy_contract import Hash
 from .claim_graph import Frozen
 from .experiment_batch import Batch, Order, Selection, charges
 from .experiment_fresh import Collection
-from .experiment_release import ReleaseNotice
+from .experiment_release import ReleaseNotice, release_receipt
 from .experiment_sources import Trace, schedule
 
 
@@ -224,6 +224,7 @@ class SelectionProof(Frozen):
         approved_lookup: str,
         owner: UUID,
         at: datetime,
+        _archived: bool = False,
     ) -> IdentityCandidate:
         lookup.check(target, expected=approved_lookup, owner=owner, at=at)
         require_utc(self.at)
@@ -275,15 +276,11 @@ class SelectionProof(Frozen):
             raise ValueError("Different game platform.")
         if item.entity_class not in ("main/base game", "unknown"):
             raise ValueError("Different game class.")
-        if target.notice is not None:
-            target.notice.verify_status(item)
-        if item.entity_status == "released":
-            if self.release_receipt is not None:
-                raise ValueError("Unexpected secondary release decision.")
-        elif target.notice is None or self.release_receipt != target.notice.receipt:
-            raise ValueError("Unconfirmed game release.")
         if context.version_title or context.parent_game or context.version_parent:
             raise ValueError("Different game edition.")
+        required = release_receipt(item, target.notice, archived=_archived)
+        if self.release_receipt != required:
+            raise ValueError("Unconfirmed game release.")
         stores = {i.uid for i in item.external_ids if i.source.casefold() == "steam"}
         if stores != {str(target.steam)}:
             raise ValueError("Conflicting store identity.")
@@ -306,6 +303,7 @@ class SelectionProof(Frozen):
         acquired: str,
         owner: UUID,
         at: datetime,
+        _archived: bool = False,
     ) -> Selection:
         """Bind one lookup/info/prices acquisition before the remaining streams."""
         calls = schedule(0)
@@ -321,6 +319,7 @@ class SelectionProof(Frozen):
             approved_lookup=approved_lookup,
             owner=owner,
             at=at,
+            _archived=_archived,
         )
         manifest.require_current(at)
         trace.compare(
@@ -407,6 +406,15 @@ class Intake(Frozen):
     def key(self) -> str:
         return digest(self.model_dump(mode="json"))
 
+    @property
+    def historical_release(self) -> bool:
+        """Existing sealed signatures may be read but cannot authorize new work."""
+        return not any(
+            item.release_context.assessment is not None
+            and digest(item.model_dump(mode="json")) == self.decision.candidate
+            for item in self.found.candidates
+        )
+
     def select(
         self,
         trace: Trace,
@@ -415,6 +423,7 @@ class Intake(Frozen):
         expected: str,
         owner: UUID,
         at: datetime,
+        _archived: bool = False,
     ) -> Selection:
         if self.key != expected or self.price_projection != digest(
             prices.model_dump(mode="json")
@@ -433,6 +442,7 @@ class Intake(Frozen):
             acquired=self.acquired,
             owner=owner,
             at=at,
+            _archived=_archived,
         )
 
     def check(
@@ -466,8 +476,14 @@ class Intake(Frozen):
                 )
             }
         )
+        # Verify the historical mark without turning it into a new admission.
         selected = self.select(
-            subset, prices[0], expected=expected, owner=batch.owner, at=at
+            subset,
+            prices[0],
+            expected=expected,
+            owner=batch.owner,
+            at=at,
+            _archived=True,
         )
         if selected not in batch.selections or any(
             r.issued < self.manifest.verified_at

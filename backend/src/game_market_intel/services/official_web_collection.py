@@ -60,6 +60,7 @@ async def collect_official_web(
     transport: httpx.AsyncBaseTransport | None = None,
     utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     monotonic: Callable[[], float] = time.monotonic,
+    check_grant: Callable[[], None] | None = None,
 ) -> WebSnapshot | None:
     """Return acknowledged content or a recorded ordinary gap; never redispatch.
 
@@ -123,6 +124,8 @@ async def collect_official_web(
 
     def check_dispatch(request: WebRequest) -> None:
         check(request)
+        if check_grant is not None:
+            check_grant()
         turns.require_dispatch(binding)
 
     async def dispatch(request: WebRequest) -> None:

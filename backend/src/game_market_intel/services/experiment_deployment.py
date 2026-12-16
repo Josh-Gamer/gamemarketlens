@@ -128,6 +128,10 @@ class Runtime:
         )
         # Derive the inner pin only from the independently authenticated
         # configuration. The registration cannot supply either expected digest.
+        for target in packet.targets:
+            page = target.notice.page if target.notice else None
+            if page is not None and page.synthetic != self.isolated:
+                raise PermissionError("Wrong official verification environment.")
         inner = sha256(mandate.model_dump_json().encode()).hexdigest()
         proof = mandate.check(
             packet, expected=inner, at=self.clock(), release=caller.release

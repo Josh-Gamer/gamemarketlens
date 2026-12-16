@@ -368,6 +368,34 @@ def test_independent_review_and_grant_binding(monkeypatch: pytest.MonkeyPatch) -
     assert len(issued) == 16
 
 
+def test_legacy_identity_readback_cannot_issue_a_fresh_grant(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run, guard, provider, issued = ready(monkeypatch)
+    root = asyncio.run(run.root(guard.scope.lookup, ()))
+    intake = root.intake
+    assert not intake.historical_release
+    item = intake.found.candidates[0]
+    context = item.release_context.model_copy(update={"assessment": None})
+    legacy = item.model_copy(update={"release_context": context})
+    old = intake.found.model_copy(update={"candidates": (legacy,)})
+    first = root.trace.model_copy(update={"receipts": root.trace.receipts[:4]})
+    before = list(provider.data.requests)
+    proof, restored = guard.scope.resolve(
+        first, old, intake.decision.at, _archived=True
+    )
+    assert restored == legacy
+    assert proof.observation == digest(old.model_dump(mode="json"))
+    assert proof.key != intake.decision.key
+    with pytest.raises(ValueError, match="Unconfirmed game release"):
+        guard.scope.resolve(first, old, intake.decision.at)
+    archived = intake.model_copy(update={"found": old, "decision": proof})
+    assert archived.historical_release
+    with pytest.raises(ValueError, match="read-only"):
+        guard.grants(root.model_copy(update={"intake": archived}))
+    assert len(issued) == 16 and provider.data.requests == before
+
+
 def test_legacy_review_root_restores_but_cannot_be_sealed_as_new(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

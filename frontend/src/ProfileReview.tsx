@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
 import { keys, researchEnvelopeGuard } from "./bffWire";
+import { IDENTITY_MAX_LIST_ITEMS, isReleaseAssessment, type ReleaseAssessment } from "./gameIdentity";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
+import { ReleaseEvidence } from "./ReleaseEvidence";
+
 import styles from "./study-commands.module.css";
 
 const copy = {
@@ -44,6 +47,7 @@ const copy = {
 type Evidence = {
   game_type: string | null; game_status: string | null; windows_dates: number[];
   has_past_windows_full_release_row: boolean; has_parent_or_version: boolean; truncated: boolean;
+  release_assessment?: ReleaseAssessment;
 };
 
 function plain(value: unknown): value is string {
@@ -52,16 +56,23 @@ function plain(value: unknown): value is string {
 }
 
 function evidence(id: number, title: string) {
-  return researchEnvelopeGuard((v: unknown): v is Evidence =>
-    keys(v, ["action", "igdb_id", "title", "game_type", "game_status", "windows_dates",
-      "has_past_windows_full_release_row", "has_parent_or_version", "truncated", "requests"]) &&
-    v.action === "review_profile" && v.igdb_id === id && v.title === title && v.requests === 4 &&
-    (v.game_type === null || plain(v.game_type)) && (v.game_status === null || plain(v.game_status)) &&
-    typeof v.truncated === "boolean" && typeof v.has_parent_or_version === "boolean" &&
-    typeof v.has_past_windows_full_release_row === "boolean" &&
-    Array.isArray(v.windows_dates) && v.windows_dates.length <= 12 &&
-    (!v.has_past_windows_full_release_row || v.windows_dates.length > 0) &&
-    v.windows_dates.every(d => Number.isSafeInteger(d) && d > 0 && d <= 253402300799));
+  const fields = ["action", "igdb_id", "title", "game_type", "game_status", "windows_dates",
+    "has_past_windows_full_release_row", "has_parent_or_version", "truncated", "requests"];
+  return researchEnvelopeGuard((v: unknown): v is Evidence => {
+    if (!keys(v, fields) && !keys(v, [...fields, "release_assessment"])) return false;
+    if (v.action !== "review_profile" || v.igdb_id !== id || v.title !== title || v.requests !== 4 ||
+        !(v.game_type === null || plain(v.game_type)) || !(v.game_status === null || plain(v.game_status)) ||
+        typeof v.truncated !== "boolean" || typeof v.has_parent_or_version !== "boolean" ||
+        typeof v.has_past_windows_full_release_row !== "boolean" || !Array.isArray(v.windows_dates) ||
+        !v.windows_dates.every(d => Number.isSafeInteger(d) && d > 0 && d <= 253402300799)) return false;
+    if (!("release_assessment" in v)) return v.windows_dates.length <= IDENTITY_MAX_LIST_ITEMS &&
+      (!v.has_past_windows_full_release_row || v.windows_dates.length > 0);
+    const a = v.release_assessment;
+    return isReleaseAssessment(a) && v.truncated === (a.coverage === "limited") &&
+      v.has_past_windows_full_release_row === (a.windows_full > 0) &&
+      v.windows_dates.length <= a.retained && a.windows_full <= v.windows_dates.length + (a.checked - a.retained) &&
+      (a.verdict !== "supported" || (!v.has_parent_or_version && v.game_type === a.kind && v.game_status === a.overall));
+  });
 }
 
 // Preserve only the per-session submission barrier across soft revalidation.
@@ -138,7 +149,9 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
         <dt>{t.dates}</dt><dd>{result.windows_dates.map(d => new Date(d * 1000).toISOString().slice(0, 10)).join(", ") || t.unknown}</dd>
         <dt>{t.full}</dt><dd>{flag(result.has_past_windows_full_release_row)}</dd>
       </dl>
-      {result.truncated && <p>{t.limit}</p>}
+      {result.release_assessment
+        ? <ReleaseEvidence assessment={result.release_assessment} profile />
+        : result.truncated && <p>{t.limit}</p>}
       <p>{t.note}</p>
       <button type="button" onClick={() => {
         pending.current = null;

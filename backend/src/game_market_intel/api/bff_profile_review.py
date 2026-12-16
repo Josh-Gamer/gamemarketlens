@@ -43,22 +43,22 @@ def _review(
         or data.canonical_title != request.selected_title
     ):
         raise JointStop("identity_conflict")
-    windows = [
-        (date, status)
-        for date, _, platform, _, status in data.release_dates
-        if platform == "PC (Microsoft Windows)" and date is not None
-    ]
-    # Only describe the rows we observed. A past date alone does not qualify.
+    assessment = profile.release_assessment
+    if assessment is None or assessment.retained != len(data.release_dates):
+        raise JointStop("identity_conflict")
+    # Dates are a retained subset. The decision covers all checked rows.
     return ProfileReview(
         igdb_id=profile.source_game_id,
         title=data.canonical_title,
         game_type=data.game_type,
         game_status=data.game_status,
-        windows_dates=tuple(date for date, _ in windows),
-        has_past_windows_full_release_row=any(
-            status == "Full Release" and date <= profile.retrieved_at.timestamp()
-            for date, status in windows
+        release_assessment=assessment,
+        windows_dates=tuple(
+            date
+            for date, _, platform, _, _ in data.release_dates
+            if platform == "PC (Microsoft Windows)" and date is not None
         ),
+        has_past_windows_full_release_row=assessment.windows_full > 0,
         has_parent_or_version=any(
             item is not None
             for item in (data.version_title, data.version_parent, data.parent_game)
@@ -113,8 +113,30 @@ async def review_profile(
             )
             if not isinstance(result, ProjectedIgdbGameProfile):
                 raise JointStop("identity_conflict")
-            return _review(request, result)
+            observed = _review(request, result)
         except BaseException:
-            # Leave any completed child debits and independent cleanup intact.
+            # Completed debits and independent cleanup stay intact.
             transport.failed = True
             raise
+
+    # The IGDB operation is closed. Only an independently retained, local
+    # finding can supplement this observation. Never enter web discovery here.
+    check = runtime.saved_release
+    assessment = observed.release_assessment
+    if check is None or assessment is None or assessment.verdict != "insufficient":
+        return observed
+    verified = await await_worker(
+        partial(
+            check.profile,
+            owner,
+            window.trial_id,
+            observed.igdb_id,
+            observed.title,
+            result.structured_projection.first_release_date,
+            assessment,
+            runtime.clock,
+        )
+    )
+    return ProfileReview.model_validate(
+        dict(observed.model_dump(), release_assessment=verified)
+    )

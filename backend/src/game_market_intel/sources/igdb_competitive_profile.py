@@ -69,6 +69,11 @@ class CompetitiveIgdbProfile(ProjectedIgdbGameProfile):
         return {
             "schema_version": "igdb_competitive_profile_v1",
             "profile": self.structured_projection.canonical_dict(),
+            **(
+                {"release_assessment": self.release_assessment.model_dump(mode="json")}
+                if self.release_assessment is not None
+                else {}
+            ),
             "candidates": [row.model_dump(mode="json") for row in self.candidates],
             "similar_field_state": self.similar_field_state,
             "similar_received_count": self.similar_received_count,
@@ -149,6 +154,7 @@ class IgdbCompetitiveProfileAdapter(IgdbGameProfileSourceAdapter):
             content_text=base.content_text,
             structured_projection=base.structured_projection,
             limitation_events=base.limitation_events,
+            release_assessment=base.release_assessment,
             candidates=tuple(candidates),
             similar_field_state="not_returned" if similar is None else "returned",
             similar_received_count=count,

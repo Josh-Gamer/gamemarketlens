@@ -46,6 +46,36 @@ describe("provider-neutral game match contract", () => {
     })).toBe(true);
   });
 
+  it("bounds the new IGDB assessment without altering selection or admitting it on Wikidata", () => {
+    const data = createGameIdentityMatchResolveData();
+    const selection = () => buildSelectedGameIdentity(data, data.matches[0]!, 1);
+    const before = selection();
+    const assessment = {
+      version: "windows-release-v1", verdict: "supported", source: "igdb", overall: null, kind: "Main Game",
+      checked: 32, retained: 14, coverage: "limited", windows_full: 2, conflicts: 0
+    };
+    const [wikidata, igdb] = data.provider_records;
+    Object.assign(igdb, { release_assessment: assessment });
+    expect(isGameIdentityMatchResolveData(data)).toBe(true);
+    expect(selection()).toEqual(before);
+    Object.assign(wikidata, { release_assessment: assessment });
+    expect(isGameIdentityMatchResolveData(data)).toBe(false);
+    Reflect.deleteProperty(wikidata, "release_assessment");
+    for (const patch of [
+      { version: "v2" }, { extra: true }, { source: "none" }, { source: "official" }, { verdict: "conflict" },
+      { kind: "DLC" }, { kind: "Main Game " }, { overall: "Early Access" }, { conflicts: 1 }, { windows_full: 0 },
+      { checked: 33 }, { checked: 31.5 }, { windows_full: -1 }, { retained: 33 }, { coverage: "complete" },
+      { verdict: "conflict", source: "none", conflicts: 31 }, { verdict: "insufficient", source: "none", conflicts: 1 },
+      { verdict: "different-edition", source: "none", kind: "A".repeat(181) },
+      { verdict: "different-edition", source: "none", kind: "\u202e" }
+    ]) {
+      Object.assign(igdb, { release_assessment: { ...assessment, ...patch } });
+      expect(isGameIdentityMatchResolveData(data)).toBe(false);
+    }
+    Object.assign(igdb, { release_assessment: { ...assessment, source: "none", verdict: "conflict", overall: " Released " } });
+    expect(isGameIdentityMatchResolveData(data)).toBe(true);
+  });
+
   it("accepts only provenance-backed bounded Wikidata match enrichment", () => {
     const enriched = createGameIdentityMatchResolveData();
     const wikidata = enriched.provider_records[0]!;

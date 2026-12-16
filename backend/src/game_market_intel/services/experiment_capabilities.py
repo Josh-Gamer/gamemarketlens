@@ -103,7 +103,10 @@ class Plan(Frozen):
             or tuple(s.capability for s in self.sources) != tuple(REQUIRES)
         ):
             raise ValueError("Invalid or unapproved source plan.")
-        if self.version == "steam-originals-v1" and not self.target.notice:
+        if self.version == "steam-originals-v1" and (
+            not self.target.notice or self.target.notice.page is not None
+        ):
+            # An IGDB-linked page check cannot supply an independent path.
             raise ValueError("Independent release evidence required.")
         Target.parse(self.target.model_dump_json().encode())
         self.target.check_notice(

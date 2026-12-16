@@ -10,6 +10,11 @@ import pytest
 
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import IdentityHttpResponse
+from game_market_intel.research_reports.joint_metadata_originals import _igdb_original
+from game_market_intel.sources.competitive_snapshots import CompetitiveProfileContent
+from game_market_intel.sources.igdb_competitive_profile import (
+    IgdbCompetitiveProfileAdapter,
+)
 from game_market_intel.sources.igdb_game_profile import (
     IGDB_GAME_PROFILE_FIELDS,
     IgdbGameProfileProjectionError,
@@ -142,6 +147,82 @@ def test_adapter_uses_the_exact_one_game_query_and_projects_one_bounded_source()
     assert content["publishers"] == ["Pub"]
     assert content["source_game_id"] == 1942
     assert len(profile.content_text) <= 8_000
+    assert "release_assessment" not in content
+
+
+def test_size_limited_original_preserves_decisive_rows_and_compact_readback() -> None:
+    game = _game()
+    pc = {"name": "PC (Microsoft Windows)"}
+    game.update(platforms=[pc], summary="界" * 2000, storyline="語" * 2000)
+    rows = [
+        {"date": 1_700_000_000 + i, "platform": {"name": "Linux"}, "human": "x" * 50}
+        for i in range(32)
+    ]
+    rows[19] = dict(rows[19], platform=pc, status={"name": "Full Release"})
+    rows[31] = dict(rows[31], platform=pc, status={"name": "Early Access"})
+    game["release_dates"] = rows
+    profile = project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+    result = profile.release_assessment
+    assert result is not None and result.coverage == "limited"
+    assert result.verdict == "conflict" and result.conflicts == result.windows_full == 1
+    assert 12 < result.retained < result.checked == 32
+    saved = profile.structured_projection
+    assert len(saved.release_dates) == result.retained
+    assert [row[4] for row in saved.release_dates if row[2] == pc["name"]] == [
+        "Full Release",
+        "Early Access",
+    ]
+    assert [row[0] for row in saved.release_dates] == sorted(
+        row[0] for row in saved.release_dates if row[0] is not None
+    )
+    assert len(profile.content_text) <= 8000
+    assert len(profile.content_text.encode()) <= 32000
+    assert len(json.dumps(saved.canonical_dict(), ensure_ascii=False)) > 8000
+    assert _igdb_original(saved, _NOW).content_text == profile.content_text
+    assert "conflicts 1" in saved.projection_limitations[-1]
+
+
+@pytest.mark.parametrize("count", [32, 33])
+def test_release_rows_validate_late_and_over_limit_inputs(count: int) -> None:
+    game = _game()
+    rows = [{"date": 1_700_000_000} for _ in range(count)]
+    if count == 32:
+        rows[-1]["unexpected"] = 1
+    game["release_dates"] = rows
+    with pytest.raises(IgdbGameProfileProjectionError):
+        project_igdb_game_profile([game], 1942, retrieved_at=_NOW)
+
+
+@pytest.mark.parametrize("count", [12, 32])
+def test_retained_competitive_profile_binds_assessment_and_legacy_limit(
+    count: int,
+) -> None:
+    game = _game()
+    game["release_dates"] = game["release_dates"] * count
+    profile = IgdbCompetitiveProfileAdapter().project([game], 1942, retrieved_at=_NOW)
+    body = profile.competitive_content()
+    assert "release_assessment" in body
+    saved = CompetitiveProfileContent.model_validate_json(json.dumps(body))
+    assert saved.release_assessment == profile.release_assessment
+    assert len(saved.profile.release_dates) == count
+    assert saved.sha256 == profile.competitive_sha256
+
+    altered = json.loads(saved.model_dump_json())
+    altered["profile"]["release_dates"].pop()
+    with pytest.raises(ValueError, match="Mismatched release"):
+        CompetitiveProfileContent.model_validate_json(json.dumps(altered))
+
+    del body["release_assessment"]
+    if count == 32:
+        with pytest.raises(ValueError, match="Legacy profile"):
+            CompetitiveProfileContent.model_validate_json(json.dumps(body))
+    else:
+        old = CompetitiveProfileContent.model_validate_json(json.dumps(body))
+        assert "release_assessment" not in old.model_dump()
+        wire = json.dumps(
+            body, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        )
+        assert old.sha256 == hashlib.sha256(wire.encode()).hexdigest()
 
 
 @pytest.mark.parametrize("field", ["summary", "storyline"])

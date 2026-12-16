@@ -33,7 +33,18 @@ def reader_fixture(original: bytes | None = None) -> tuple[bytes, SavedCompetiti
     base = build_bundle(
         request, {request.selections[0].report_id: original}, grants(), now=NOW
     )
-    data = bundle().model_dump(mode="json")
+    captured = bundle()
+    data = captured.model_dump(mode="json")
+    if b'"extractor_prompt_version":"joint-game-evidence-extraction-v3"' in original:
+        # Replay the actual v3 reader material with pre-assessment profile
+        # fingerprints. Fresh fixtures retain every new assessment.
+        rows = (data["discovery"], *data["profiles"])
+        for row, profile in zip(rows, captured.all_profiles, strict=True):
+            evidence = profile.content.release_assessment
+            assert evidence is not None and evidence.coverage == "missing"
+            legacy = profile.content.model_copy(update={"release_assessment": None})
+            row["content"] = legacy.model_dump(mode="json")
+            row["content_sha256"] = legacy.sha256
     data["base"] = base.model_dump(mode="json")
     source = CompetitionBundle.model_validate_json(json.dumps(data))
     responses = Responses()

@@ -40,7 +40,12 @@ from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfil
 from game_market_intel.sources.itad_projection import ItadSnapshot
 from game_market_intel.sources.joint_transport import JointTransportReceipt
 
-from .joint_game_evidence import JointCollectorResources, Projection, receipt_outcome
+from ..research_reports.quality_pair.experiment_release_consistency import check_profile
+from .joint_game_evidence import (
+    JointCollectorResources,
+    Projection,
+    receipt_outcome,
+)
 
 
 def _stream_receipts(trace: Trace) -> dict[Stream, tuple[Attempt, ...]]:
@@ -132,6 +137,7 @@ def project(
             or str(igdb) != scope.research_object.canonical_source_id
         ):
             raise JointStop("identity_conflict")
+        check_profile(intake, value.structured_projection, value.release_assessment)
     row = project_joint_source(scope, stream, value, use, synthetic=synthetic)
     return Projected(row, steam, igdb)
 
@@ -160,6 +166,7 @@ def capture(
     groups = _stream_receipts(trace)
     if (
         batch.key != expected_batch
+        or intake.historical_release
         or trace.key != expected_trace
         or not batch.opens <= at < batch.closes
         or at - min(r.issued for r in trace.receipts)

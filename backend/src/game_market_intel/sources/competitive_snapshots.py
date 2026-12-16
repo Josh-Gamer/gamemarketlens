@@ -7,13 +7,18 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
+from game_market_intel.identity.platform_release import RELEASE_LIMIT, ReleaseAssessment
 from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 from game_market_intel.sources.igdb_competitive_profile import (
     CompetitiveIgdbProfile,
     IgdbCompetitionCandidate,
 )
-from game_market_intel.sources.igdb_game_profile import validate_canonical_igdb_game_url
+from game_market_intel.sources.igdb_game_profile import (
+    PROJECTED_CONTENT_CHARACTERS,
+    PROJECTED_LIST_CAP,
+    validate_canonical_igdb_game_url,
+)
 from game_market_intel.sources.itad_projection import Closed
 
 Name = Annotated[str, Field(min_length=1, max_length=200)]
@@ -55,7 +60,7 @@ class ProfileFields(Closed):
     version_parent: ProfileParent | None
     version_title: Name | None
     first_release_date: int | None = Field(gt=0, le=253_402_300_799)
-    release_dates: tuple[ProfileRelease, ...] = Field(max_length=12)
+    release_dates: tuple[ProfileRelease, ...] = Field(max_length=RELEASE_LIMIT)
     projection_limitations: tuple[Annotated[str, Field(max_length=1600)], ...] = Field(
         max_length=32
     )
@@ -71,6 +76,9 @@ class CompetitiveProfileContent(Closed):
     similar_omitted_count: int = Field(ge=0, le=108)
     provider_updated_at: datetime | None
     retrieved_at: datetime
+    release_assessment: ReleaseAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     _utc = field_validator("retrieved_at")(utc)
 
     @field_validator("provider_updated_at")
@@ -80,6 +88,15 @@ class CompetitiveProfileContent(Closed):
 
     @model_validator(mode="after")
     def bounded_identity(self) -> Self:
+        count = len(self.profile.release_dates)
+        if self.release_assessment is None:
+            if count > PROJECTED_LIST_CAP:
+                raise ValueError("Legacy profile exceeds its release row limit.")
+        elif (
+            self.release_assessment.retained != count
+            or len(self.profile.model_dump_json()) > PROJECTED_CONTENT_CHARACTERS
+        ):
+            raise ValueError("Mismatched release evidence or profile size.")
         ids = [row.igdb_id for row in self.candidates]
         if (
             len(set(ids)) != len(ids)

@@ -20,6 +20,7 @@ from game_market_intel.identity.models import (
     normalize_bounded_text,
 )
 from game_market_intel.identity.name_normalization import discovery_search_name
+from game_market_intel.identity.platform_release import ReleaseAssessment
 from game_market_intel.identity.publisher_title_queries import publisher_title_query
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveRequest,
@@ -278,6 +279,9 @@ class IgdbProviderIdentityRecord(ProviderIdentityRecordBase):
     provider_record_id: Annotated[int, Field(strict=True, ge=1)]
     source_candidate_id: Annotated[str, Field(pattern=r"^idc-[0-9a-f]{12}$")]
     provenance: IgdbRecordProvenance
+    release_assessment: ReleaseAssessment | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def validate_igdb_projection(self) -> IgdbProviderIdentityRecord:

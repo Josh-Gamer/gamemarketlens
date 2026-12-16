@@ -48,6 +48,7 @@ import {
   validateGameIdentityMatchInput
 } from "./gameIdentityMatches";
 import { selectedHadesIgdbMember } from "./gameIdentityIgdbSelection";
+import { ReleaseEvidence } from "./ReleaseEvidence";
 import { StatusChip } from "./components/StatusChip";
 // Shared notices above are presentation values, never filesystem wire envelopes.
 import styles from "./GameMatchTechnicalPreviewWorkspace.module.css";
@@ -178,6 +179,8 @@ export function OriginalProviderRecord({ record }: { record: ProviderIdentityRec
       >{record.entity_url}</a> : <UiText text={"No strict candidate URL supplied"} />}</dd></div>
       <div><dt><UiText text={"Trust boundary"} /></dt><dd><UiText text={"Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation."} /></dd></div>
     </dl>
+    {record.provider === "igdb" && record.release_assessment &&
+      <ReleaseEvidence assessment={record.release_assessment} />}
   </Card>;
 }
 

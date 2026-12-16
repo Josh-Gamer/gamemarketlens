@@ -9,7 +9,7 @@ import threading
 import time
 import unicodedata
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any, Literal, NoReturn, cast
 from urllib.parse import urlsplit
@@ -18,6 +18,12 @@ from pydantic import ValidationError
 
 from game_market_intel import igdb_maintenance
 from game_market_intel.identity.models import normalize_bounded_text
+from game_market_intel.identity.platform_release import (
+    RELEASE_LIMIT,
+    ReleaseAssessment,
+    assess_igdb,
+    retention_order,
+)
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import (
     GAMES_RESPONSE_BYTES,
@@ -193,6 +199,16 @@ class IgdbGameProfileProjectionV1:
             "version_title": self.version_title,
         }
 
+    def canonical_text(self) -> str:
+        """Use the same compact representation at ingestion and readback."""
+        return json.dumps(
+            self.canonical_dict(),
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+
 
 @dataclass(frozen=True)
 class ProjectedIgdbGameProfile:
@@ -205,6 +221,7 @@ class ProjectedIgdbGameProfile:
     content_text: str
     structured_projection: IgdbGameProfileProjectionV1
     limitation_events: tuple[IgdbProjectionLimitationEvent, ...]
+    release_assessment: ReleaseAssessment | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True)
@@ -324,6 +341,7 @@ class IgdbItadGameProfileAdapter(IgdbGameProfileSourceAdapter):
             content_text=profile.content_text,
             structured_projection=profile.structured_projection,
             limitation_events=profile.limitation_events,
+            release_assessment=profile.release_assessment,
             steam_app_id=app_ids[0],
         )
 
@@ -573,16 +591,16 @@ def _project_companies(
         if publisher:
             publishers.append(name)
     projected: list[list[str]] = []
-    for field, values in (("developers", developers), ("publishers", publishers)):
+    for role, values in (("developers", developers), ("publishers", publishers)):
         unique = _stable_unique(values)
         if len(unique) > PROJECTED_LIST_CAP:
             limitations.append(
-                f"{field} received {len(unique)} unique values; the first "
+                f"{role} received {len(unique)} unique values; the first "
                 f"{PROJECTED_LIST_CAP} were projected."
             )
             events.append(
                 IgdbProjectionListTruncationEvent(
-                    field=field,
+                    field=role,
                     received_count=len(unique),
                     projected_count=PROJECTED_LIST_CAP,
                 )
@@ -591,16 +609,14 @@ def _project_companies(
     return projected[0], projected[1]
 
 
-def _project_releases(
-    value: Any,
-    limitations: list[str],
-    events: list[IgdbProjectionLimitationEvent],
-) -> list[dict[str, Any]]:
+type _ReleaseRow = tuple[int | None, str | None, str | None, str | None, str | None]
+
+
+def _project_releases(value: Any) -> tuple[_ReleaseRow, ...]:
     if value is None:
-        return []
-    received = _array(value)
-    rows: list[dict[str, Any]] = []
-    for raw in received:
+        return ()
+    rows: list[_ReleaseRow] = []
+    for raw in _array(value, cap=RELEASE_LIMIT):
         item = _exact_mapping(
             raw,
             allowed=frozenset(
@@ -616,28 +632,57 @@ def _project_releases(
         status = _nested_name(item.get("status"), "name")
         if all(part is None for part in (date, human, platform, region, status)):
             raise IgdbGameProfileProjectionError
-        rows.append(
-            {
-                "date": date,
-                "human": human,
-                "platform": platform,
-                "region": region,
-                "status": status,
-            }
+        rows.append((date, human, platform, region, status))
+    return tuple(rows)
+
+
+def _fits(text: str) -> bool:
+    return len(text) <= PROJECTED_CONTENT_CHARACTERS and len(text.encode()) <= 32_000
+
+
+def _fit_release_rows(
+    profile: IgdbGameProfileProjectionV1,
+    item: Mapping[str, Any],
+    at: float,
+    assessment: ReleaseAssessment,
+    events: list[IgdbProjectionLimitationEvent],
+) -> tuple[IgdbGameProfileProjectionV1, str]:
+    text = profile.canonical_text()
+    if _fits(text):
+        return profile, text
+    rows = profile.release_dates
+    if len(rows) <= PROJECTED_LIST_CAP:
+        # Do not relax the existing limit on an already oversized profile.
+        raise IgdbGameProfileProjectionError
+
+    # Prefer decisive rows but keep provider order in the saved projection.
+    # Include the disclosure itself in every size check.
+    kept: list[int] = []
+    result: tuple[IgdbGameProfileProjectionV1, str] | None = None
+    for index in retention_order(item, at):
+        indices = sorted([*kept, index])
+        note = (
+            f"release_dates retained {len(indices)}/{len(rows)} (size limit). "
+            f"Windows full rows {assessment.windows_full}, "
+            f"conflicts {assessment.conflicts} in all checked rows."
         )
-    if len(rows) > PROJECTED_LIST_CAP:
-        limitations.append(
-            f"release_dates received {len(rows)} rows; the first "
-            f"{PROJECTED_LIST_CAP} were projected."
+        candidate = replace(
+            profile,
+            release_dates=tuple(rows[i] for i in indices),
+            projection_limitations=(*profile.projection_limitations, note),
         )
-        events.append(
-            IgdbProjectionListTruncationEvent(
-                field="release_dates",
-                received_count=len(rows),
-                projected_count=PROJECTED_LIST_CAP,
-            )
+        text = candidate.canonical_text()
+        if _fits(text):
+            kept = indices
+            result = candidate, text
+    if result is None:
+        raise IgdbGameProfileProjectionError
+    events.append(
+        IgdbProjectionListTruncationEvent(
+            field="release_dates", received_count=len(rows), projected_count=len(kept)
         )
-    return rows[:PROJECTED_LIST_CAP]
+    )
+    return result
 
 
 def validate_canonical_igdb_game_url(value: Any) -> str:
@@ -724,7 +769,7 @@ def project_igdb_game_profile(
         limitations,
         events,
     )
-    release_dates = _project_releases(item.get("release_dates"), limitations, events)
+    release_dates = _project_releases(item.get("release_dates"))
     storyline = _project_long_text(
         item.get("storyline"), "storyline", limitations, events
     )
@@ -752,16 +797,7 @@ def project_igdb_game_profile(
         player_perspectives=tuple(player_perspectives),
         projection_limitations=tuple(limitations),
         publishers=tuple(publishers),
-        release_dates=tuple(
-            (
-                cast(int | None, row["date"]),
-                cast(str | None, row["human"]),
-                cast(str | None, row["platform"]),
-                cast(str | None, row["region"]),
-                cast(str | None, row["status"]),
-            )
-            for row in release_dates
-        ),
+        release_dates=release_dates,
         schema_version="igdb_game_profile_source_v1",
         source_game_id=source_game_id,
         storyline=storyline,
@@ -771,18 +807,17 @@ def project_igdb_game_profile(
         version_title=version_title,
     )
     try:
-        content_text = json.dumps(
-            structured_projection.canonical_dict(),
-            ensure_ascii=False,
-            allow_nan=False,
-            separators=(",", ":"),
-            sort_keys=True,
+        at = retrieved_at.timestamp()
+        assessment = assess_igdb(item, at, retained=len(release_dates))
+        structured_projection, content_text = _fit_release_rows(
+            structured_projection, item, at, assessment, events
         )
-        encoded = content_text.encode("utf-8", "strict")
+        if len(structured_projection.release_dates) != len(release_dates):
+            assessment = assessment.with_retention(
+                len(structured_projection.release_dates)
+            )
     except (TypeError, ValueError, UnicodeError) as exc:
         raise IgdbGameProfileProjectionError from exc
-    if len(content_text) > PROJECTED_CONTENT_CHARACTERS or len(encoded) > 32_000:
-        raise IgdbGameProfileProjectionError
     return ProjectedIgdbGameProfile(
         source_game_id=source_game_id,
         title=title,
@@ -791,6 +826,7 @@ def project_igdb_game_profile(
         content_text=content_text,
         structured_projection=structured_projection,
         limitation_events=tuple(events),
+        release_assessment=assessment,
     )
 
 

@@ -138,7 +138,7 @@ class Lane:
         self.parent = TrialIdentityTransport(
             self.admission, item.owner, self.raw, isolate_provider_failures=True
         )
-        self.runtime = Mock(spec=BffTrialResearch)
+        self.runtime = Mock(spec=BffTrialResearch, saved_release=None)
         self.runtime.admission = self.admission
         self.runtime.client = Mock()
         self.runtime.configuration = config
@@ -235,8 +235,26 @@ def test_review_profile_uses_only_the_admitted_profile_parent() -> None:
         "windows_dates": [PAST],
         "has_past_windows_full_release_row": True,
         "has_parent_or_version": False,
+        "release_assessment": {
+            "version": "windows-release-v1",
+            "verdict": "supported",
+            "source": "igdb",
+            "kind": "Main Game",
+            "overall": "Released",
+            "checked": 1,
+            "retained": 1,
+            "coverage": "complete",
+            "windows_full": 1,
+            "conflicts": 0,
+        },
         "requests": 4,
     }
+    del data["release_assessment"]
+    legacy = ProfileReview.model_validate_json(json.dumps(data))
+    assert legacy.model_dump(mode="json") == data
+    data["windows_dates"] = [PAST] * 13
+    with pytest.raises(ValueError, match="Legacy review"):
+        ProfileReview.model_validate_json(json.dumps(data))
 
 
 @pytest.mark.parametrize(
@@ -284,14 +302,75 @@ def test_row_evidence_does_not_override_global_status_or_version() -> None:
     lane.closed()
 
 
-def test_review_reports_truncated_release_evidence() -> None:
+@pytest.mark.parametrize("count", [12, 13, 32])
+def test_review_reports_every_retained_windows_date(count: int) -> None:
     lane = Lane()
     lane.row["release_dates"] = [
-        {"date": PAST + index, "platform": {"name": PC}} for index in range(13)
+        {"date": PAST + index, "platform": {"name": PC}} for index in range(count)
+    ]
+    response = lane.run()
+    assert not response.truncated
+    assert response.windows_dates == tuple(PAST + index for index in range(count))
+    assert not response.has_past_windows_full_release_row
+    assert response.release_assessment is not None
+    assert response.release_assessment.verdict == "insufficient"
+    assert response.release_assessment.checked == count
+    lane.closed()
+
+
+def test_review_reports_truncated_release_evidence() -> None:
+    lane = Lane()
+    # The size budget, rather than a blanket 12-row cutoff, now requires omission.
+    lane.row["summary"] = "x" * 1150
+    lane.row["release_dates"] = [
+        {
+            "date": PAST + index,
+            "platform": {"name": PC},
+            "release_region": {"region": "R" * 200},
+            "human": "H" * 200,
+        }
+        for index in range(13)
     ]
     response = lane.run()
     assert response.truncated and len(response.windows_dates) == 12
     assert not response.has_past_windows_full_release_row
+    assert response.release_assessment is not None
+    assert response.release_assessment.checked == 13
+    assert response.release_assessment.retained == 12
+    assert response.release_assessment.coverage == "limited"
+    lane.closed()
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_review_checks_tail_before_omitting_other_platforms(conflict: bool) -> None:
+    lane = Lane()
+    del lane.row["game_status"]
+    rows: list[dict[str, object]] = [
+        {"platform": {"name": "Linux"}, "date": PAST + i, "human": "H" * 200}
+        for i in range(32)
+    ]
+    rows[12] = {
+        "date": PAST + 12,
+        "platform": {"name": PC},
+        "status": {"name": "Full Release"},
+    }
+    if conflict:
+        rows[31] = {
+            "date": PAST + 31,
+            "platform": {"name": PC},
+            "status": {"name": "Early Access"},
+        }
+    lane.row["release_dates"] = rows
+    response = lane.run()
+    assert response.truncated and response.game_status is None
+    assert response.has_past_windows_full_release_row
+    expected = (PAST + 12, PAST + 31) if conflict else (PAST + 12,)
+    assert response.windows_dates == expected
+    result = response.release_assessment
+    assert result is not None and result.checked == 32 and result.retained < 32
+    assert result.verdict == ("conflict" if conflict else "supported")
+    assert result.conflicts == int(conflict)
+    assert result.windows_full == 1
     lane.closed()
 
 
@@ -367,12 +446,13 @@ def test_permission_refusal_makes_no_provider_draw(cause: str) -> None:
     assert lane.raw.mock_calls == lane.resolver.mock_calls == []
 
 
+@pytest.mark.parametrize("prefix", [0, 31])
 @pytest.mark.parametrize(
     "field,value",
     [("status", "Full Release "), ("platform", PC + " ")],
 )
 def test_normalized_labels_cannot_create_exact_release_evidence(
-    field: str, value: str
+    field: str, value: str, prefix: int
 ) -> None:
     lane = Lane()
     row = {
@@ -381,7 +461,13 @@ def test_normalized_labels_cannot_create_exact_release_evidence(
         "status": {"name": "Full Release"},
     }
     row[field] = {"name": value}
-    lane.row["release_dates"] = [row]
+    lane.row["release_dates"] = [
+        *[
+            {"date": PAST, "platform": {"name": PC}, "human": "H" * 200}
+            for _ in range(prefix)
+        ],
+        row,
+    ]
     with pytest.raises(IdentityServiceError):
         lane.run()
     lane.channel.read.assert_called_once()

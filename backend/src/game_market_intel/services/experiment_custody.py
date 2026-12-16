@@ -30,6 +30,9 @@ from game_market_intel.research_reports.models import (
     ResearchObjectInput,
 )
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Root
+from game_market_intel.research_reports.quality_pair.experiment_release import (
+    release_receipt,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import (
     Trace,
     schedule,
@@ -73,10 +76,22 @@ class Attestation:
             raise ValueError("Different custody or research scope.")
 
     def resolve(
-        self, trace: Trace, found: IdentityResolveData, at: datetime
+        self,
+        trace: Trace,
+        found: IdentityResolveData,
+        at: datetime,
+        *,
+        _archived: bool = False,
     ) -> tuple[SelectionProof, IdentityCandidate]:
         self.check()
         target = self.target
+        target.check_notice(
+            self.lookup.owner,
+            self.lookup.study,
+            self.lookup.approval,
+            self.lookup.opens,
+            self.lookup.closes,
+        )
         matches = [
             i
             for i in found.candidates
@@ -103,10 +118,8 @@ class Attestation:
             issued=trace.key,
             candidate=digest(candidate.model_dump(mode="json")),
             main_game_basis=grant.main_game,
-            release_receipt=(
-                target.notice.receipt
-                if target.notice and candidate.entity_status == "unknown"
-                else None
+            release_receipt=release_receipt(
+                candidate, target.notice, archived=_archived
             ),
             at=at,
             revoked=False,
@@ -121,6 +134,7 @@ class Attestation:
             approved_lookup=self.lookup.key,
             owner=grant.owner,
             at=at,
+            _archived=_archived,
         )
         return proof, item
 
@@ -203,7 +217,9 @@ class Attestation:
         first = trace.model_copy(
             update={"receipts": tuple(r for r in trace.receipts if r.call in calls[:4])}
         )
-        proof, item = self.resolve(first, intake.found, intake.decision.at)
+        proof, item = self.resolve(
+            first, intake.found, intake.decision.at, _archived=archived is not None
+        )
         approved = self.identify(
             item, prices, trace, proof, intake.manifest.verified_at, archived=archived
         )
@@ -227,6 +243,7 @@ class Attestation:
             expected=record.key,
             owner=self.lookup.owner,
             at=approved.verified_at,
+            _archived=archived is not None,
         )
         return record.key
 
@@ -347,9 +364,14 @@ class Custodian:
             raise ValueError("Missing observed acquisition.")
         return self.scope.certify(intake, *self._observed)
 
-    def _rights(self, root: Root) -> Permissions:
+    def _current_binding(self, root: Root) -> ItadBinding:
         self.check(root.intake.lookup, root.intake.target, self.clock())
-        self.scope.restore(root)
+        if root.intake.historical_release:
+            raise ValueError("Historical release evidence is read-only.")
+        return self.scope.restore(root)
+
+    def _rights(self, root: Root) -> Permissions:
+        self._current_binding(root)
         return self.scope.permissions
 
     def grants(self, root: Root) -> tuple[StrategySourceGrant, ...]:
@@ -380,10 +402,8 @@ class Custodian:
         return allowed.grants, history, profiles
 
     def history(self, root: Root, request: HistoryRequest) -> HistoryUse:
-        intake = root.intake
-        self.check(intake.lookup, intake.target, self.clock())
         if (
-            request.binding != self.scope.restore(root)
+            request.binding != self._current_binding(root)
             or request.window_end != root.collection.generated
             or request.window_end - request.window_start != timedelta(days=365)
             or request.baseline_lookback_days != 30

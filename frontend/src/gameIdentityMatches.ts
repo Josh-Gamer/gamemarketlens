@@ -1,4 +1,4 @@
-import { validateGameIdentityInput } from "./gameIdentity";
+import { isReleaseAssessment, type ReleaseAssessment, validateGameIdentityInput } from "./gameIdentity";
 
 export const GAME_IDENTITY_MATCH_MAX_RESPONSE_BYTES = 512 * 1024;
 export const GAME_IDENTITY_MATCH_PATH = "/api/game-identities/matches/resolve" as const;
@@ -112,6 +112,7 @@ interface ProviderIdentityRecordCommon {
 }
 
 export interface IgdbProviderIdentityRecord extends ProviderIdentityRecordCommon {
+  release_assessment?: ReleaseAssessment;
   provider: "igdb";
   provider_record_id: number;
   provenance: {
@@ -402,7 +403,10 @@ function commonRecordIsValid(value: Record<string, unknown>): boolean {
 }
 
 function isProviderRecord(value: unknown): value is ProviderIdentityRecord {
-  if (!hasExactKeys(value, RECORD_KEYS) || !commonRecordIsValid(value)) return false;
+  if (!hasExactKeys(value, RECORD_KEYS) &&
+      !(hasExactKeys(value, [...RECORD_KEYS, "release_assessment"]) && value.provider === "igdb" &&
+        isReleaseAssessment(value.release_assessment))) return false;
+  if (!commonRecordIsValid(value)) return false;
   const record = value as unknown as ProviderIdentityRecord;
   if (record.provider === "igdb") {
     if (!IGDB_CANDIDATE_ID.test(record.source_candidate_id) ||

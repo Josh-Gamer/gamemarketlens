@@ -255,6 +255,7 @@ class IgdbNewsIdentityAdapter(IgdbCompetitiveProfileAdapter):
             retrieved_at=projected.retrieved_at,
             content_text=projected.content_text,
             structured_projection=projected.structured_projection,
+            release_assessment=projected.release_assessment,
             limitation_events=projected.limitation_events,
             candidates=projected.candidates,
             similar_field_state=projected.similar_field_state,

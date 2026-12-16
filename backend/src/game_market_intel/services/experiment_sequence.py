@@ -245,10 +245,18 @@ def reconstruct(
             step = experiment_panel.advance(panel, journal, policy)
             if isinstance(step, experiment_panel.Reviewed) and not totals.complete:
                 raise ValueError("Missing independent accounting.")
-    if (
-        withdrawn
-        and not isinstance(step, (Blocked, experiment_panel.Reviewed))
-        and not (isinstance(step, Action) and step.kind in ("unknown", "bound"))
+    if not isinstance(step, (Blocked, experiment_panel.Reviewed)) and not (
+        isinstance(step, Action) and step.kind in ("unknown", "bound")
     ):
-        step = Blocked("withdrawn")
+        if withdrawn:
+            step = Blocked("withdrawn")
+        elif any(
+            prep.Root.model_validate_json(mark.content).intake.historical_release
+            for journal in journals
+            if journal.ticket.lane
+            for mark in journal.checkpoints[:1]
+        ):
+            # Historical replay and outstanding settlements remain possible.
+            # Never carry the old global-status shortcut into a new dispatch.
+            step = Blocked("historical_release")
     return State(reg, journals, selections, cases, reviewers, totals, step, panel)

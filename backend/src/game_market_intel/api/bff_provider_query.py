@@ -183,14 +183,14 @@ class GameRead(Frozen):
         )
 
     def receipt(self, operation: str, value: Projection) -> str:
-        return digest(
-            [
-                "igdb-result-v1",
-                operation,
-                self.key,
-                _SERIALIZER.dump_python(value, mode="json"),
-            ]
-        )
+        body = _SERIALIZER.dump_python(value, mode="json")
+        if (
+            isinstance(value, ProjectedIgdbGameProfile)
+            and value.release_assessment is None
+        ):
+            # Preserve the pre-assessment digest for legacy projections.
+            body.pop("release_assessment", None)
+        return digest(["igdb-result-v1", operation, self.key, body])
 
     def _profile(self) -> IgdbGameProfileSourceAdapter:
         if self.purpose == "profile":
@@ -274,15 +274,17 @@ class GameRead(Frozen):
         if profile.source_game_id != self.game:
             raise ValueError("Returned profile differs.")
         if self.purpose == "profile":
-            # Display text may have been normalized. Never promote a near-match
-            # to exact Windows release evidence. Compare only retained rows,
-            # in projection order, before discarding the validated payload.
-            releases = profile.structured_projection.release_dates
-            raw = payload[0].get("release_dates") or []
-            for source, row in zip(raw[: len(releases)], releases, strict=True):
-                if (
-                    row[2] == "PC (Microsoft Windows)"
-                    and source["platform"]["name"] != row[2]
-                ) or (row[4] == "Full Release" and source["status"]["name"] != row[4]):
-                    raise ValueError("Ambiguous release evidence.")
+            # Projection may omit rows under the text budget. Check all raw
+            # labels before discarding them, independently of retained order.
+            for source in payload[0].get("release_dates") or []:
+                for key, expected in (
+                    ("platform", "PC (Microsoft Windows)"),
+                    ("status", "Full Release"),
+                ):
+                    label = source.get(key)
+                    if label is None:
+                        continue
+                    name = label["name"]
+                    if name != expected and name.strip() == expected:
+                        raise ValueError("Ambiguous release evidence.")
         return profile
