@@ -113,17 +113,18 @@ def discovery(
     )
 
 
+def name_result_ids(
+    operation: str, query: str, pairs: tuple[tuple[int, str], ...]
+) -> str:
+    """Preserve the v1 ordered JSON arrays in both projection and readback."""
+    return digest(["igdb-name-result-v1", operation, query, pairs])
+
+
 def result_pin(
     operation: str, query: str, candidates: tuple[IdentityCandidate, ...]
 ) -> str:
-    return digest(
-        [
-            "igdb-name-result-v1",
-            operation,
-            query,
-            [[row.source_game_id, row.candidate_id] for row in candidates],
-        ]
-    )
+    pairs = tuple((row.source_game_id, row.candidate_id) for row in candidates)
+    return name_result_ids(operation, query, pairs)
 
 
 @dataclass(frozen=True, repr=False)

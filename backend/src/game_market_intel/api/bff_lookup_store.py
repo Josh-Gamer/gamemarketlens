@@ -37,6 +37,8 @@ from game_market_intel.storage.postgresql.standing_catalog import (
     CONTRACT as STANDING,
 )
 
+from .bff_standing_lanes import USES
+
 if TYPE_CHECKING:
     from .bff_provider_query import GameRead
 
@@ -83,8 +85,12 @@ class Store:
             or (self.manifest.clearance.joint is not None)
             != (self.contract in _STANDING)
             or (
-                self.contract in _STANDING
+                self.contract == STANDING
                 and self.manifest.clearance.decision.use not in ("name", "profile")
+            )
+            or (
+                self.contract == DISPOSITION
+                and self.manifest.clearance.decision.use not in USES
             )
             or self.engine.dialect.name != "postgresql"
             or "-pooler" in (self.engine.url.host or "")

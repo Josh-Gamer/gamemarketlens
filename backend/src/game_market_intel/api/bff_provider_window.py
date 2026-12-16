@@ -45,6 +45,7 @@ from .bff_lookup_exchange import name_pin
 from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
+from .bff_standing_lanes import CompanionCheck, read_lane
 from .bff_study_config import RELEASE
 
 _STANDING = (STANDING, DISPOSITION)
@@ -158,7 +159,10 @@ class Window(Frozen):
             or evidence.search is not None
             or (
                 isinstance(game, GameRead)
-                and (game.purpose != "profile" or evidence.title != game.purpose)
+                and (
+                    evidence.title != read_lane(game)
+                    or (host.contract != DISPOSITION and game.purpose != "profile")
+                )
             )
             or (
                 not isinstance(game, GameRead)
@@ -428,6 +432,9 @@ class Discovery:
     active: Callable[[], bool]
     reserved: tuple[UUID, UUID] | None = None
     product_hold: Callable[[], bool] | None = None
+    # Supplied only by a server-side parent that fences every companion send
+    # (binding sources or image CDN). Neither a witness nor the boot grants it.
+    companion_current: CompanionCheck | None = None
 
     def run(
         self,
@@ -467,8 +474,21 @@ class Discovery:
     ) -> Projection:
         """Require the owning source permission in addition to the app fence."""
 
+        standing = self.controller.contract in _STANDING
+        companion = standing and query.purpose != "profile"
+
         def parent_active() -> bool:
-            return datetime.now(UTC) < query.until and permitted(query) is True
+            return (
+                datetime.now(UTC) < query.until
+                and permitted(query) is True
+                and (
+                    not companion
+                    or (
+                        self.companion_current is not None
+                        and self.companion_current(query, session) is True
+                    )
+                )
+            )
 
         def active() -> bool:
             return (
@@ -483,8 +503,18 @@ class Discovery:
 
         if (
             (
-                self.controller.contract in _STANDING
-                and (query.purpose != "profile" or self.reserved is not None)
+                standing
+                and (
+                    self.reserved is not None
+                    or (query.purpose == "image") != (consume is not None)
+                    or (
+                        companion
+                        and (
+                            self.controller.contract != DISPOSITION
+                            or query.purpose not in ("identity", "image")
+                        )
+                    )
+                )
             )
             or self.window.purpose != "product"
             or query.purpose not in self.window.uses
@@ -497,7 +527,16 @@ class Discovery:
             from .bff_product_channel import Unavailable, take
 
             try:
-                evidence = take(worker, self.window, query, session)
+                if companion:
+                    evidence = take(
+                        worker,
+                        self.window,
+                        query,
+                        session,
+                        companion_current=self.companion_current,
+                    )
+                else:
+                    evidence = take(worker, self.window, query, session)
             except Unavailable:
                 raise NoProductObservation() from None
         else:

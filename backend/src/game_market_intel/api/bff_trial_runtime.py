@@ -348,7 +348,21 @@ class BffTrialResearch:
             window.require_configuration(self.configuration)
             permissions = await await_worker(partial(self.admission.permissions, owner))
             selected.require_selection_scope(window)
-            if selected.exclude_ambiguous_wikidata:
+            discovery = self.reviewed_search
+            standing = False
+            if isinstance(self.serial_search, StandingConnection):
+                standing = True
+                if (
+                    discovery is not None
+                    or not self.source_gate.scheduled
+                    or source_deadline is None
+                    or not window.private_access
+                ):
+                    raise JointStop("identity_admission")
+                discovery = self.serial_search.accompanied("identity", owner=owner)
+                if discovery is None or not discovery.active():
+                    raise JointStop("identity_admission")
+            if standing or selected.exclude_ambiguous_wikidata:
                 from game_market_intel.api.bff_neutral_identity import admitted
 
                 if "IGDB" not in permissions.canonical_sources or not admitted(
@@ -366,14 +380,36 @@ class BffTrialResearch:
             )
             reviewed_requests = 0
             async with identity_context as (resolver, transport):
-                if self.reviewed_search is not None:
-                    found = await AuthorizedSearch(
-                        self.reviewed_search,
-                        owner,
-                        transport.operation,
-                        self.configuration.trial_id,
-                        source_deadline,
-                    ).select(selected, window, permissions, selected_adapter)
+                if discovery is not None:
+                    try:
+                        search = AuthorizedSearch(
+                            discovery,
+                            owner,
+                            transport.operation,
+                            self.configuration.trial_id,
+                            source_deadline,
+                        )
+                        found = await search.select(
+                            selected, window, permissions, selected_adapter
+                        )
+                        if standing:
+                            # The native taxonomy may still be unknown for a
+                            # verified Windows main game. Never fetch a bundle.
+                            (match,) = found.data.candidates
+                            release = match.release_context.assessment
+                            if (
+                                release is None
+                                or release.verdict != "supported"
+                                or release.kind != "Main Game"
+                                or match.entity_class
+                                not in ("main/base game", "unknown")
+                                or match.canonical_title != selected.selected_title
+                            ):
+                                raise JointStop("identity_conflict")
+                    except BaseException:
+                        if standing:
+                            transport.failed = True
+                        raise
                     # The product draw is separately metered in the database.
                     # Report its four confirmed calls once in the user receipt.
                     reviewed_requests = 4
@@ -446,6 +482,8 @@ class BffTrialResearch:
             related = selected_adapter.steam_edition if selected_adapter else None
             if (
                 related is not None
+                # A standing selection grants no second IGDB edition request.
+                and not standing
                 and edition_base is None
                 and candidate.entity_class != "bundle"
                 and not any(

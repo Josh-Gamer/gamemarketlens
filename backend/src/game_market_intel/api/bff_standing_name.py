@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from threading import Lock
-from typing import Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -21,6 +20,7 @@ from game_market_intel import igdb_maintenance
 from game_market_intel.api.bff_lookup_host import Packet, Search
 from game_market_intel.api.bff_provider_window import Window
 from game_market_intel.api.bff_search_admission import Key
+from game_market_intel.api.bff_standing_lanes import LANES, USES, Lane, Use
 from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     current_authorization,
@@ -81,7 +81,7 @@ def name_fence(window: Window) -> str:
     if (
         window.purpose != "product"
         or not window.names
-        or not set(window.uses) <= {"name", "identity", "profile", "image"}
+        or not set(window.uses) <= USES
         or window.period_seconds > 600
         or window.turns > 17
         or window.ends - window.starts > timedelta(hours=3)
@@ -105,11 +105,11 @@ class Observation(Frozen):
     """Exact standing observation. Repair draws remain unavailable."""
 
     window: Window
-    purpose: Literal["name", "profile"]
+    purpose: Use
     ordinal: int = Field(strict=True, ge=1, le=17)
     previous: UUID
     result: Hash
-    lane: Literal["name", "profile"]
+    lane: Lane
     intent: Hash
     recovery: None
     evidence: _Evidence = Field(repr=False)
@@ -146,7 +146,7 @@ def checked_template(
     build: str,
     operation: UUID,
     draw: UUID,
-    lane: Literal["name", "profile"],
+    lane: Lane,
     intent: str,
 ) -> Packet:
     """Reconcile a committed operator witness with this exact parent."""
@@ -172,8 +172,8 @@ def checked_template(
         or item.result == _ZERO
         or item.intent != intent
         or item.lane != lane
-        or item.purpose != lane
-        or lane not in window.uses
+        or item.purpose != LANES[lane]
+        or item.purpose not in window.uses
         or joint is None
         or joint.decision != window.authorization
         or joint.discovery.trial != digest(str(trial))

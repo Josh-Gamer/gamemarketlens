@@ -1,0 +1,273 @@
+"""Independent controller for SC132/133. No service-side observation source.
+
+Only the trusted operator process supplies these values, after checking the
+deployment, login, both incidents, original task, issuance and clearance. The
+operator has no business transport. The service still owns the sole claim.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from hashlib import sha256
+from uuid import UUID
+
+from sqlalchemy import Connection, text
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.storage.postgresql.standing_history import (
+    Interval,
+    Lane,
+    Unsettled,
+    read_interval,
+)
+
+from .bff_lookup_host import Packet
+from .bff_provider_window import Window
+from .bff_standing_lanes import LANES
+from .bff_standing_name import Observation, name_fence, owner_pin
+
+_OFFER = text(
+    "SELECT gmi.provider_observe(:command,:scope,:ordinal,:previous,:proof,"
+    ":observation,:witness,NULL,:lane,:intent,NULL)"
+)
+
+
+def _distinct(*pins: str) -> bool:
+    return len(set(pins)) == len(pins) and all(
+        type(pin) is str
+        and len(pin) == 64
+        and pin != "0" * 64
+        and not set(pin) - set("0123456789abcdef")
+        for pin in pins
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class Installation:
+    """Reviewed once per isolation interval, independently of work items."""
+
+    window: Window
+    registration: UUID
+    trial: UUID
+    owner: UUID
+    origin: UUID
+    cycle: int
+    ends: datetime
+    application: str
+    build: str
+    security: str
+    compatibility: str
+    acceptance: str
+    study: str
+    gap: str
+    boot: str
+
+    def read(self, c: Connection) -> Interval:
+        current = read_interval(
+            c,
+            registration=self.registration,
+            scope=self.window.permission,
+            decision=self.window.authorization,
+        )
+        if (current.cycle, current.deadline, current.ends) != (
+            self.cycle,
+            self.window.ends,
+            self.ends,
+        ):
+            raise Unsettled()
+        return current
+
+    def check(self) -> str:
+        w = self.window
+        fence = name_fence(w)
+        for instant in (self.ends, w.starts, w.ends):
+            require_utc(instant)
+        keys = (self.registration, self.trial, self.owner, self.origin)
+        if (
+            len(set(keys)) != 4
+            or not all(type(x) is UUID and x.int for x in keys)
+            or self.registration.version != 4
+            or type(self.cycle) is not int
+            or not 1 <= self.cycle <= 3
+            or w.profile_target is not None
+            or not w.starts < w.ends <= self.ends
+            or not w.scope_code
+            or Window.model_validate_json(w.model_dump_json()) != w
+            or not _distinct(
+                w.pin,
+                w.authorization,
+                w.permission,
+                self.application,
+                self.security,
+                self.compatibility,
+                self.acceptance,
+                self.study,
+                self.gap,
+                self.boot,
+            )
+            or self.boot
+            != digest(
+                [
+                    "standing-name-boot-v1",
+                    fence,
+                    w.permission,
+                    owner_pin(self.build, self.trial, self.owner),
+                    self.build,
+                    str(self.trial),
+                ]
+            )
+        ):
+            raise Unsettled()
+        return fence
+
+
+@dataclass(frozen=True, repr=False)
+class Trigger:
+    """A single admitted intent, including the prior independent audit cut."""
+
+    command: UUID
+    lane: Lane
+    intent: str
+    before: str
+    predecessor: UUID
+    proof: str
+    previous_closed: datetime
+    until: datetime
+    population: str
+    reviewer: str
+    observed: str
+
+    def validate(
+        self, binding: Installation, view: Interval, item: Observation, now: datetime
+    ) -> str:
+        w = binding.window
+        fence = binding.check()
+        for stamp in (now, self.previous_closed, self.until):
+            require_utc(stamp)
+        raw = item.model_dump_json(warnings="error")
+        spec = item.evidence.manifest
+        release = spec.clearance
+        cut = release.observation
+        order = spec.order
+        ticket = spec.assignment.ticket
+        policy = release.decision
+        joint = release.joint
+        if (
+            len(raw.encode()) > 98304
+            or Observation.model_validate_json(raw) != item
+            or view.commitment != self.before
+            or (view.cycle, view.ends, view.deadline)
+            != (binding.cycle, binding.ends, w.ends)
+            or type(self.command) is not UUID
+            or self.command.version != 4
+            or type(self.predecessor) is not UUID
+            or not self.predecessor.int
+            or len(
+                {
+                    self.command,
+                    self.predecessor,
+                    order.request,
+                    order.origin,
+                    binding.registration,
+                    binding.trial,
+                    binding.owner,
+                }
+            )
+            != 7
+            or not _distinct(
+                self.intent,
+                self.before,
+                self.proof,
+                self.population,
+                self.reviewer,
+                self.observed,
+            )
+            or item.window != w
+            or item.ordinal != view.next_slot(self.lane, now)
+            or item.ordinal > w.turns
+            or item.lane != self.lane
+            or item.intent != self.intent
+            or item.purpose != LANES[self.lane]
+            or item.purpose not in w.uses
+            or item.previous != self.predecessor
+            or item.result != self.proof
+            or item.recovery is not None
+            or release.population.key != self.population
+            or cut.key != self.observed
+            or cut.reviewer != self.reviewer
+            or cut.reviewer in (order.executor, order.custodian)
+            or self.previous_closed > cut.starts
+            or order.application != binding.application
+            or order.owner_id != binding.owner
+            or order.origin != binding.origin
+            or order.deployment != binding.build
+            or joint is None
+            or joint.decision != w.authorization
+            or joint.study != binding.study
+            or joint.discovery.accounting != binding.gap
+            or joint.discovery.trial != digest(str(binding.trial))
+            or policy.acceptance != binding.acceptance
+            or policy.permission != w.permission
+            or (release.case.security, release.case.compatibility)
+            != (binding.security, binding.compatibility)
+            or policy.generation != fence
+            or spec.assignment.generation != fence
+            or order.subject is None
+            or policy.feature != "lookup"
+            or policy.purpose != "exact-windows-base-lookup-v1"
+            or ticket.review != item.evidence.review.key
+            or ticket.binding.feature != "lookup"
+            or not w.starts
+            <= policy.approved
+            <= ticket.opens
+            <= now
+            < ticket.until
+            <= policy.until
+            or order.deadline != policy.until
+            or order.deadline > min(self.until, w.lease_end(policy.approved))
+            or now + timedelta(seconds=order.cleanup_seconds) >= ticket.until
+        ):
+            raise Unsettled()
+        spec.verify()
+        packet = Packet(manifest=spec, review=item.evidence.review, title=item.lane)
+        if packet.scope_pin(binding.trial) != w.pin:
+            raise Unsettled()
+        release.check(release.baseline, ticket, packet.review, now, 25, 4)
+        return raw
+
+
+def offer(
+    conn: Connection,
+    binding: Installation,
+    trigger: Trigger,
+    view: Interval,
+    item: Observation,
+    now: datetime,
+) -> None:
+    """One authorized Operator write. Caller owns commit and a fresh readback."""
+    try:
+        raw = trigger.validate(binding, view, item, now)
+        if (
+            conn.in_transaction()
+            and conn.scalar(
+                _OFFER,
+                dict(
+                    command=trigger.command,
+                    scope=binding.window.permission,
+                    ordinal=item.ordinal,
+                    previous=trigger.predecessor,
+                    proof=trigger.proof,
+                    observation=sha256(raw.encode()).hexdigest(),
+                    witness=raw,
+                    lane=trigger.lane,
+                    intent=trigger.intent,
+                ),
+            )
+            is True
+        ):
+            return
+    except Exception:
+        pass
+    raise Unsettled()

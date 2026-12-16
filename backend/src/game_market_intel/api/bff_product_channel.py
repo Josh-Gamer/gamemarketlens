@@ -33,6 +33,7 @@ from .bff_lookup_host import Host, Packet
 from .bff_lookup_store import bind_report
 from .bff_provider_query import GameRead, Purpose
 from .bff_provider_window import Window
+from .bff_standing_lanes import CompanionCheck, read_lane
 
 _LIMIT = 98304
 _ZERO = "0" * 64
@@ -145,18 +146,24 @@ def register_observation(
         raise Unconfirmed() from None
 
 
-def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
+def take(
+    host: Host,
+    window: Window,
+    query: GameRead,
+    session: UUID,
+    *,
+    companion_current: CompanionCheck | None = None,
+) -> Packet:
     """Consume once, then validate the committed witness before binding the draw."""
     try:
         proof = current_authorization()
         hold = igdb_maintenance.issuance
         serial = host.contract in (STANDING, DISPOSITION)
+        lane = read_lane(query) if serial else None
         if serial:
             fence = standing.name_fence(window)
             if (
-                query.purpose != "profile"
-                or query.slot != 0
-                or query.cap > 262_144
+                (lane != "profile" and host.contract != DISPOSITION)
                 or not standing.direct_session(host.engine)
                 or hold.audience()
                 != standing.owner_pin(host.build, host.trial, query.owner)
@@ -191,6 +198,16 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
         ):
             raise Unconfirmed()
         turn = query.report_turn()
+
+        def companion_ready() -> bool:
+            return (
+                lane in (None, "profile")
+                or companion_current is not None
+                and companion_current(query, session) is True
+            )
+
+        if not companion_ready():
+            raise Unconfirmed()
         if now >= window.ends:
             raise Unavailable()
         with Session(host.engine) as db, db.begin():
@@ -242,7 +259,7 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
             raise Unavailable()
         if current_authorization() is not proof or not hold.matches(fence):
             raise Unconfirmed()
-        if serial:
+        if lane is not None:
             item_packet = standing.checked_template(
                 raw,
                 window,
@@ -252,11 +269,12 @@ def take(host: Host, window: Window, query: GameRead, session: UUID) -> Packet:
                 host.build,
                 query.parent,
                 query.request,
-                "profile",
+                lane,
                 query.rights,
             )
             if (
-                hold.audience()
+                not companion_ready()
+                or hold.audience()
                 != standing.owner_pin(host.build, host.trial, proof.owner)
                 or item_packet.manifest.order.deadline > query.until
             ):

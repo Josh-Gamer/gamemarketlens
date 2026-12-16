@@ -598,9 +598,42 @@ the earliest deadline. Never change a sealed order. These adapters have
 no live supplemental grant in the standing searches. Use a matching client
 and server build before activation. Existing tabs can reject new fields.
 
+#### Independent standing observer
+
+The [controller](../../backend/src/game_market_intel/api/bff_standing_watch.py)
+uses a fresh Operator transaction for each observation, a single protected
+write marker and a separate readback. Never replay a missing acknowledgement.
+The [monitor](../../backend/src/game_market_intel/api/bff_standing_monitor.py)
+uses a newly authenticated read-only Owner transaction. It checks the
+preceding settlement and current journal before advancing. A later interval
+needs the independently verified prior receipt when an earlier draw exists.
+Keep charged ceilings across deployments, even when actual use is lower.
+
+A synthetic SC133 run used five searches and two profiles, including a
+lost acknowledgement, restart and withdrawal. It reserved 43 requests
+and recorded 33 simulated calls. Ordered IGDB identifiers from the original
+search response reproduce the existing commitment independent of combined
+display rank. They cannot verify the full display. Keep profile projections
+in the original process. No private search or provider body in receipts.
+
+The [local inventory reader](../../backend/tools/standing_render.py) is
+inactive by default. Check key permissions separately. Keep its pair journal
+under one protected decision root across restarts, separate from the
+controller's markers. Each before or after sample reserves two reads before
+network activity. Reconcile incomplete samples instead of starting over.
+Deployment and instance snapshots alone cannot prove retirement of the old
+worker, current login, application exclusivity or clean provider state.
+
+No unattended production acceptance. Bind a short-lived authenticated
+intent before either provider can send, verify the original delivered result
+independently and reconcile the task and any companion calls before the
+next draw. Identity and image paths must also check their own current
+permissions and receipts. A search grant cannot authorize either. Keep
+paid workflows closed until every downstream limit can be enforced.
+
 #### SC129 acceptance by entry
 
-For every entry verify separate purpose and account checks, continuous
+For each entry verify separate purpose and account checks, continuous
 automatic draws across periods, cumulative limits, expiration, withdrawal,
 response loss, independent cleanup, concurrent exclusion, recovery and
 isolation. Record synthetic, deployed and real business evidence separately.

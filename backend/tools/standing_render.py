@@ -1,0 +1,164 @@
+"""Fixed-target, session-only Render reader for a local independent observer.
+
+The caller has already verified the key's permissions and the approved service
+out of band. No key inspection endpoint, discovery, credential store, log,
+HTTP retry, redirect handling or proxy environment.
+"""
+
+from __future__ import annotations
+
+import re
+import ssl
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from http.client import HTTPSConnection
+from pathlib import Path
+from time import monotonic
+from typing import Never
+
+import certifi
+
+from .standing_inventory import (
+    _DEPLOYS,
+    Evidence,
+    Inventory,
+    Lane,
+    Phase,
+    Target,
+    Unobserved,
+)
+
+_HOST = "api.render.com"
+_MAX = 131072
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Plan:
+    """Pinned independently of the deployment's own assertions."""
+
+    target: Target
+    directory: Path
+    permissions: str
+    active: Callable[[Target, Lane, str, Phase], bool]
+
+
+class Reader:
+    """Own this in the masked desktop process only. Close on window exit."""
+
+    __slots__ = ("_key", "_plan", "_allowed", "_clock")
+
+    def __init__(
+        self,
+        plan: Plan,
+        key: str,
+        approved: Callable[[Plan], bool],
+        clock: Callable[[], datetime],
+    ) -> None:
+        self._plan = plan
+        self._allowed = approved
+        self._clock = clock
+        self._key: bytearray | None = None
+        try:
+            plan.target.check(clock())
+            if (
+                not re.fullmatch("[0-9a-f]{64}", plan.permissions)
+                or plan.permissions == "0" * 64
+                or type(key) is not str
+                or not re.fullmatch("[!-~]{16,512}", key)
+                or approved(plan) is not True
+            ):
+                raise Unobserved()
+            self._key = bytearray(key, "ascii")
+            return
+        except Exception:
+            pass
+        raise Unobserved()
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Local observation only.")
+
+    def close(self) -> None:
+        k, self._key = self._key, None
+        if k is not None:
+            k[:] = bytearray(len(k))
+
+    def _current(self, t: Target, lane: Lane, job: str, phase: Phase) -> bool:
+        p = self._plan
+        return (
+            self._key is not None
+            and t == p.target
+            and self._allowed(p) is True
+            and p.active(t, lane, job, phase) is True
+        )
+
+    def sample(self, lane: Lane, job: str, phase: Phase) -> Evidence:
+        p = self._plan
+        t = p.target
+        deadline = monotonic() + 30
+
+        def fetch(path: str) -> bytes:
+            if monotonic() >= deadline or path not in (
+                t.path(_DEPLOYS),
+                t.path("instances"),
+            ):
+                raise Unobserved()
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+            ctx.load_verify_locations(cafile=certifi.where())
+            link = HTTPSConnection(_HOST, timeout=8, context=ctx)
+            link.set_debuglevel(0)
+            started = monotonic()
+            try:
+                link.connect()
+                if not self._current(t, lane, job, phase) or self._key is None:
+                    raise Unobserved()
+                t.check(self._clock())
+                if monotonic() >= min(deadline, started + 8) or link.sock is None:
+                    raise Unobserved()
+                link.request(
+                    "GET",
+                    path,
+                    headers={
+                        "Accept": "application/json",
+                        "Accept-Encoding": "identity",
+                        "Cache-Control": "no-cache",
+                        "Connection": "close",
+                        "Authorization": b"Bearer " + bytes(self._key),
+                    },
+                )
+                with link.getresponse() as r:
+                    size = r.getheader("Content-Length")
+                    if (
+                        r.status != 200
+                        or r.getheader("Location") is not None
+                        or r.getheader("Content-Encoding", "identity") != "identity"
+                        or (r.getheader("Content-Type") or "")
+                        .split(";")[0]
+                        .strip()
+                        .lower()
+                        != "application/json"
+                        or size is not None
+                        and (not size.isdecimal() or int(size) > _MAX)
+                        or r.getheader("Age", "0") != "0"
+                    ):
+                        raise Unobserved()
+                    data = r.read(_MAX + 1)
+                    if (
+                        len(data) > _MAX
+                        or size is not None
+                        and len(data) != int(size)
+                        or monotonic() - started > 14
+                    ):
+                        raise Unobserved()
+                    return data
+            finally:
+                link.close()
+
+        try:
+            return Inventory(
+                p.directory, t.decision, t.service, self._current, self._clock, fetch
+            ).sample(t, lane, job, phase)
+        except Exception:
+            self.close()
+        raise Unobserved()

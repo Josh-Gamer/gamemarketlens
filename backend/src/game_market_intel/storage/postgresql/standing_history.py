@@ -1,0 +1,181 @@
+"""Operator readback of the existing SC132/133 customer allowance.
+
+The service can only claim. No actor here can infer actual traffic from a
+reservation, count an expired offer as a completed job or create a new grant.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from typing import Literal, Self
+from uuid import UUID
+
+from pydantic import Field, StrictBool, StrictInt, model_validator
+from sqlalchemy import Connection, text
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .standing_observation import UNITS
+
+type Lane = Literal["name", "profile", "identity", "prepared", "web", "pdf"]
+_LIMIT = {lane: (normal, http, size) for lane, _, normal, _, http, size in UNITS}
+_READ = text("SELECT gmi.provider_interval_receipt(:command,:scope,:decision)")
+_ZERO = "0" * 64
+
+
+class Unsettled(Exception):
+    """Requires independent evidence. Never replay the last operation."""
+
+
+class Entry(Frozen):
+    cycle: StrictInt = Field(ge=1, le=3)
+    ordinal: StrictInt = Field(ge=1, le=17)
+    observation: Hash
+    lane: Lane
+    repair: StrictBool
+    expires: datetime
+    claimed: StrictBool
+    registered: StrictBool
+    http: StrictInt
+    bytes: StrictInt
+    closed_stage: StrictBool
+    igdb_reconciled: StrictBool
+    search_settled: StrictBool | None
+    search_failed: StrictBool | None
+    wikidata_permits: StrictInt | None
+
+    @model_validator(mode="after")
+    def check(self) -> Self:
+        require_utc(self.expires)
+        _, http, size = _LIMIT[self.lane]
+        flags = (self.search_settled, self.search_failed, self.wikidata_permits)
+        if (
+            self.observation == _ZERO
+            or self.repair
+            or (self.http, self.bytes) != ((http, size) if self.claimed else (0, 0))
+            or self.registered
+            and not self.claimed
+            or (self.closed_stage or self.igdb_reconciled)
+            and not self.registered
+            or (self.lane != "name" or not self.claimed)
+            and flags != (None, None, None)
+            or self.claimed
+            and self.lane == "name"
+            and (
+                self.search_settled is None
+                or self.wikidata_permits is None
+                or not 0 <= self.wikidata_permits <= 3
+            )
+        ):
+            raise ValueError("Invalid standing charge.")
+        return self
+
+    @property
+    def closed(self) -> bool:
+        """Necessary settlement flags only. Also require the independent audit."""
+        return (
+            self.claimed
+            and self.registered
+            and self.closed_stage
+            and self.igdb_reconciled
+            and (
+                self.lane != "name"
+                or self.search_settled is True
+                and self.search_failed is False
+            )
+        )
+
+
+class Interval(Frozen):
+    cycle: StrictInt = Field(ge=1, le=3)
+    deadline: datetime
+    ends: datetime
+    withdrawn: StrictBool
+    stopped: StrictBool
+    history: tuple[Entry, ...] = Field(max_length=51)
+
+    @model_validator(mode="after")
+    def check(self) -> Self:
+        require_utc(self.ends)
+        require_utc(self.deadline)
+        if self.deadline > self.ends:
+            raise ValueError("Invalid interval deadline.")
+        seen: set[str] = set()
+        cycle = 0
+        ordinal = 0
+        charged: dict[str, int] = {}
+        for item in self.history:
+            if item.cycle > cycle:
+                cycle = item.cycle
+                ordinal = 0
+            ordinal += 1
+            if (
+                item.cycle != cycle
+                or cycle > self.cycle
+                or item.ordinal != ordinal
+                or item.observation in seen
+                or item.expires > self.deadline
+            ):
+                raise ValueError("Invalid standing history.")
+            seen.add(item.observation)
+            if item.claimed:
+                charged[item.lane] = charged.get(item.lane, 0) + 1
+                if charged[item.lane] > _LIMIT[item.lane][0]:
+                    raise ValueError("Lane limit exceeded.")
+        return self
+
+    @property
+    def reserved(self) -> tuple[int, int]:
+        return sum(i.http for i in self.history), sum(i.bytes for i in self.history)
+
+    @property
+    def commitment(self) -> str:
+        return digest(self.model_dump(mode="json", warnings="error"))
+
+    def next_slot(self, lane: Lane, at: datetime) -> int:
+        """No automatic repair or substitution for an unclaimed live offer."""
+        require_utc(at)
+        if self.stopped or self.withdrawn or at >= self.deadline or lane not in _LIMIT:
+            raise Unsettled()
+        for entry in self.history:
+            if not entry.claimed and entry.cycle < self.cycle and entry.expires <= at:
+                # The database requires a stopped predecessor before enrolment.
+                continue
+            if not entry.closed:
+                raise Unsettled()
+        if sum(i.claimed and i.lane == lane for i in self.history) >= _LIMIT[lane][0]:
+            raise Unsettled()
+        return 1 + sum(i.cycle == self.cycle for i in self.history)
+
+
+def read_interval(
+    conn: Connection, *, registration: UUID, scope: str, decision: str
+) -> Interval:
+    """Call inside an independently opened, authorized read-only transaction."""
+    try:
+        if (
+            conn.in_transaction()
+            and conn.exec_driver_sql("SHOW transaction_read_only").scalar_one() == "on"
+            and type(registration) is UUID
+            and registration.version == 4
+            and scope != decision
+            and all(
+                type(x) is str
+                and len(x) == 64
+                and x != _ZERO
+                and not set(x) - set("0123456789abcdef")
+                for x in (scope, decision)
+            )
+        ):
+            data = conn.scalar(
+                _READ, dict(command=registration, scope=scope, decision=decision)
+            )
+            if type(data) is dict:
+                return Interval.model_validate_json(json.dumps(data, allow_nan=False))
+    except Exception:
+        pass
+    raise Unsettled()

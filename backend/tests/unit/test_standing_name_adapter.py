@@ -155,7 +155,9 @@ def _envelope(
 
 
 class Harness:
-    def __init__(self, patch: pytest.MonkeyPatch, *, profile: bool = False) -> None:
+    def __init__(
+        self, patch: pytest.MonkeyPatch, *, profile: bool = False, image: bool = False
+    ) -> None:
         owner, trial, origin = uuid4(), uuid4(), uuid4()
         self.proof = BusinessSessionAuthorization(
             owner, uuid4(), bytes(32), cuts.AFTER + timedelta(minutes=3)
@@ -169,7 +171,11 @@ class Harness:
             starts=cuts.AFTER - timedelta(minutes=11),
             ends=cuts.AFTER + timedelta(hours=1),
             purpose="product",
-            uses=("name", "profile") if profile else ("name", "identity"),
+            uses=("name", "image")
+            if image
+            else ("name", "profile")
+            if profile
+            else ("name", "identity"),
             identities=(),
             period_seconds=600,
             turns=8,

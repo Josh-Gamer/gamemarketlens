@@ -147,6 +147,28 @@ class StandingConnection:
         host = self.controller.controller
         return self.audience == names.owner_pin(host.build, host.trial, owner)
 
+    def accompanied(
+        self, use: Literal["identity", "image"], *, owner: UUID | None = None
+    ) -> Discovery | None:
+        """Check installation only. Each read still needs its own SQL witness.
+
+        Image routes are assembled at boot. The authenticated claim later
+        checks the owner against this same audience before any consumption.
+        """
+        base = self.controller
+        if (
+            base.controller.contract != DISPOSITION
+            or base.reserved is not None
+            or base.companion_current is None
+            or base.window.purpose != "product"
+            or use not in ("identity", "image")
+            or use not in base.window.uses
+            or (use == "identity" and owner is None)
+            or (owner is not None and not self.covers(owner))
+        ):
+            return None
+        return base
+
     def admit(
         self,
         owner: UUID,

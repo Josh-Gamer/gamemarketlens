@@ -1,0 +1,216 @@
+"""Advance an independently reviewed observation from the operator event loop.
+
+This code never runs an HTTP request or provides its own witness. Existing
+service workers draw from PostgreSQL. A single protected controller directory
+spans restarts. An inconclusive write is reconciled, never repeated.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from datetime import datetime
+from hashlib import sha256
+from pathlib import Path
+from typing import Literal
+
+from pydantic import TypeAdapter
+from sqlalchemy import Connection
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.storage.postgresql.standing_history import (
+    Entry,
+    Interval,
+    Unsettled,
+)
+
+from .bff_standing_audit import AuditReceipt
+from .bff_standing_name import Observation
+from .bff_standing_observer import Installation, Trigger, offer
+
+type Transaction = Callable[[], AbstractContextManager[Connection]]
+_CONTEXT = TypeAdapter(tuple[Installation, Trigger])
+
+
+@dataclass(frozen=True, repr=False)
+class Work:
+    """Immutable handoff retained by the trusted scheduler, never the browser."""
+
+    trigger: Trigger
+    item: Observation
+
+    @property
+    def observation(self) -> str:
+        return sha256(self.item.model_dump_json(warnings="error").encode()).hexdigest()
+
+    @property
+    def key(self) -> str:
+        return digest(
+            ["operator-offer-v1", self.item.window.permission, self.item.ordinal]
+        )
+
+    def proof(self, binding: Installation) -> str:
+        context = _CONTEXT.dump_python(
+            (binding, self.trigger), mode="json", warnings="error"
+        )
+        return digest(["operator-marker-v1", self.key, context, self.observation])
+
+
+@dataclass(frozen=True)
+class Progress:
+    state: Literal["offered", "settling", "verify", "stopped"]
+    observation: str
+    ledger: str
+    charged_http: int
+    charged_bytes: int
+
+
+@dataclass(frozen=True, repr=False)
+class Watch:
+    """Recheck on a trigger, a changed journal head or a worker restart.
+
+    Supply independent operator transactions, current controls and clock.
+    A verified predecessor includes the actual independent result audit,
+    not just a closed stage. The write transaction commits on clean exit.
+    """
+
+    binding: Installation
+    directory: Path
+    reader: Transaction
+    writer: Transaction
+    current: Callable[[Trigger, Interval], bool]
+    now: Callable[[], datetime]
+    prior_audit: Callable[[Installation, Interval], AuditReceipt] | None = None
+
+    def _check_prior_cycle(self, work: Work, view: Interval) -> None:
+        """Require independent custody of the latest settled draw across scopes.
+
+        The controller retrieves a verified audit from the previous scope's
+        sealed records. Scope closure is required by enrolment. Decision
+        withdrawal, in contrast, bars every scope. Never reissue an old job.
+        """
+        if self.binding.cycle == 1 or work.item.ordinal != 1:
+            return
+        last = next((row for row in reversed(view.history) if row.claimed), None)
+        if last is None:
+            # No standing draw in any earlier scope. The independent
+            # pre-standing predecessor check in current still applies.
+            return
+        if self.prior_audit is None:
+            raise Unsettled()
+        receipt = self.prior_audit(self.binding, view)
+        t = work.trigger
+        if (
+            last.cycle >= self.binding.cycle
+            or not last.closed
+            or type(receipt) is not AuditReceipt
+            or receipt.withdrawn
+            or receipt.observation != last.observation
+            or receipt.ordinal != last.ordinal
+            or receipt.lane != last.lane
+            or receipt.request != t.predecessor
+            or receipt.proof != t.proof
+            or receipt.closed != t.previous_closed
+            or receipt.closed > last.expires
+            or receipt.closed > self.binding.window.starts
+            or receipt.phases != 15
+            or receipt.charged_http != last.http
+            or receipt.charged_bytes != last.bytes
+            or receipt.calls != 4 + (last.wikidata_permits or 0)
+            or receipt.calls > last.http
+            or not 0 < receipt.received <= receipt.reserved <= last.bytes
+        ):
+            raise Unsettled()
+
+    def _read(self) -> Interval:
+        with self.reader() as connection:
+            return self.binding.read(connection)
+
+    def _step(self, work: Work) -> Progress:
+        self.binding.check()
+        item = work.item
+        trigger = work.trigger
+        if (
+            item.window != self.binding.window
+            or item.intent != trigger.intent
+            or item.lane != trigger.lane
+            or item.previous != trigger.predecessor
+            or item.result != trigger.proof
+        ):
+            raise Unsettled()
+        view = self._read()
+        marker = self.directory / (work.key + ".offer")
+        if not marker.exists():
+            if self.current(trigger, view) is not True:
+                raise Unsettled()
+            self._check_prior_cycle(work, view)
+            trigger.validate(self.binding, view, item, self.now())
+            # Create exclusively before the only possible write. A torn
+            # marker blocks this slot. It never authorizes a new attempt.
+            with marker.open("xb") as f:
+                f.write(work.proof(self.binding).encode("ascii"))
+                f.flush()
+                os.fsync(f.fileno())
+            try:
+                with self.writer() as connection:
+                    if self.current(trigger, view) is not True:
+                        raise Unsettled()
+                    offer(connection, self.binding, trigger, view, item, self.now())
+            except Exception:
+                # Only an exact match on a fresh connection can resolve a
+                # missing commit acknowledgement, including process restart.
+                return self._recover(work, marker)
+            return self._recover(work, marker)
+        return self._status(work, marker, view)
+
+    def _recover(self, work: Work, marker: Path) -> Progress:
+        return self._status(work, marker, self._read())
+
+    def _status(self, work: Work, marker: Path, view: Interval) -> Progress:
+        expected = work.proof(self.binding).encode("ascii")
+        if marker.read_bytes() != expected or not view.history:
+            raise Unsettled()
+        last: Entry = view.history[-1]
+        before = view.model_copy(
+            update={"history": view.history[:-1], "withdrawn": False, "stopped": False}
+        )
+        if (
+            last.cycle != self.binding.cycle
+            or last.ordinal != work.item.ordinal
+            or last.observation != work.observation
+            or last.lane != work.trigger.lane
+            or last.expires != work.item.evidence.manifest.order.deadline
+            or before.commitment != work.trigger.before
+        ):
+            raise Unsettled()
+        at = self.now()
+        require_utc(at)
+        state: Literal["offered", "settling", "verify", "stopped"]
+        if last.closed:
+            # Not a business pass. Independent task and usage verification
+            # still runs after revocation and beyond the issuance deadline.
+            state = "verify"
+        elif (
+            view.stopped
+            or view.withdrawn
+            or at >= min(last.expires, work.trigger.until, view.deadline)
+            or last.search_failed is True
+            or self.current(work.trigger, view) is not True
+        ):
+            state = "stopped"
+        elif last.claimed:
+            state = "settling"
+        else:
+            state = "offered"
+        return Progress(state, work.observation, view.commitment, *view.reserved)
+
+    def advance(self, work: Work) -> Progress:
+        """Never issue a business permit on the basis of this return value."""
+        try:
+            return self._step(work)
+        except Exception:
+            pass
+        raise Unsettled()

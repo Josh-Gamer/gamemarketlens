@@ -50,6 +50,7 @@ from .bff_lookup_keeper import check_admission, launch
 from .bff_lookup_register import Register
 from .bff_lookup_store import Store
 from .bff_provider_query import GameRead, Projection
+from .bff_standing_lanes import LANES, read_lane
 from .bff_study_config import RELEASE
 
 
@@ -118,12 +119,12 @@ class Packet(Frozen):
                 or joint.discovery.trial != digest(str(trial))
                 or (
                     self.product is not None
-                    and (self.product.purpose != "profile" or self.title != "profile")
+                    and self.title != LANES[read_lane(self.product)]
                 )
                 or (
                     self.search is None
                     and self.product is None
-                    and self.title not in ("name", "profile")
+                    and self.title not in LANES
                 )
             ):
                 raise Unconfirmed()

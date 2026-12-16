@@ -1131,6 +1131,10 @@ class BffApplicationResources:
                     and discovery is None
                 ):
                     raise RuntimeError("Product observation channel unavailable.")
+                if isinstance(self._serial_search, StandingConnection):
+                    if discovery is not None:
+                        raise RuntimeError("Conflicting image routes.")
+                    discovery = self._serial_search.accompanied("image")
                 if discovery and "image" in discovery.window.uses:
                     if isinstance(visual, PrivateSavedVisualDelivery):
                         visual.reviewed = partial(ImageRead, discovery)

@@ -21,10 +21,13 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Reuse the restricted STANDING-01 decision. No activation by receipt alone.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
-  Finish [Windows release verification](docs/product/source-support.md#windows-release-evidence)
-  before the six-entry unattended workflow. Reuse the queue and cleanup.
-  Automate independent observation and reconciliation outside the executor.
-  Prove automatic operation, recovery and isolation for each entry separately.
+  [Windows release verification](docs/product/source-support.md#windows-release-evidence)
+  shipped in 40c0460d. Retain failed CI 1251/1252 and manual deployment
+  after CI 1253. See restricted receipt Goal-3-windows-release-40c0460d.
+  The [independent observer](docs/product/source-support.md#independent-standing-observer)
+  has isolated evidence only. Bind authenticated triggers, independent
+  deployment observations and result receipts before enabling any lane.
+  Verify unattended operation, recovery and isolation per entry.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
   Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
   was caught up and verified. Retain both reservations and supplier unknowns.
