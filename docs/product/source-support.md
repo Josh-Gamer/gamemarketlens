@@ -628,7 +628,16 @@ deployment observations and their usage before resuming. Never reuse an old
 observation, widen a prior allowance or count a reservation as actual traffic.
 Use the [isolated migration check](../../backend/tools/verification/evaluation_postgresql.py)
 `verify_intake` for the rollback and independent predecessor check.
-Check the deployed build and stored decision before opening an interval.
+The [supplement installer](../../backend/tools/database_intake_rule.py)
+requires the exact closed first interval with two names and two profiles.
+Run it only inside a separately authorized Migration transaction. Check
+the catalog before and after the single insert. The internal column grant
+must never survive the transaction. Verify the committed rule independently,
+then compare the Operator readback of the next enrolment to the original
+history and the approved increment. A rule alone opens no interval. Isolated
+PostgreSQL covered two interrupted writes, concurrent privilege checks,
+wrong scope, duplicate install and a fresh read of the unchanged debits.
+Verify the actual deployed build, decision and remaining limits before use.
 
 The [service exchange](../../backend/src/game_market_intel/api/bff_standing_exchange.py)
 binds a preallocated parent identifier to a digest under the current login.

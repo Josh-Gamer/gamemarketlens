@@ -48,7 +48,17 @@ class Carry(Frozen):
 def quote(
     event: Incident, view: Readback, draft: Registration, *, batch: Hash
 ) -> Carry:
-    """Derive the only residual ceiling for this cohort and unchanged quote."""
+    """Issue a residual quote only while the proposed window can still run."""
+    result = _derive(event, view, draft, batch=batch)
+    if draft.order.closes <= view.now:
+        raise ValueError("Closed execution window.")
+    return result
+
+
+def _derive(
+    event: Incident, view: Readback, draft: Registration, *, batch: Hash
+) -> Carry:
+    """Reproduce the reviewed digest for an independently authorized reader."""
     check_history(event, view)
     original = view.registration
     old, new = original.order, draft.order
@@ -60,12 +70,10 @@ def quote(
         or old.owner != new.owner
         or old.quote != new.quote
         or old.rules.study == new.rules.study
-        or old.approval == new.approval
-        or new.approval == "0" * 64
+        or new.approval in (old.approval, day.receipt if day else None, "0" * 64)
         or new.rules.max_seconds > old.rules.max_seconds
         or new.rules.maximum_comparisons > old.rules.maximum_comparisons
         or new.opens < event.closure.stopped
-        or new.closes <= view.now
         or len(view.records) != 2
         or tuple(r.slot for r in view.records) != (1, 2)
         or event.closure.completed_inputs
@@ -79,7 +87,7 @@ def quote(
         and (
             day is None
             or proposed.nano > day.nano
-            or proposed.receipt in (day.receipt, "0" * 64)
+            or proposed.receipt in (old.approval, day.receipt, "0" * 64)
         )
     ):
         raise ValueError("Different cohort, charge history or daily authority.")
@@ -148,9 +156,64 @@ def check_next(
     day_used: int,
     ordinary: int,
 ) -> None:
-    """Check both the new roster in isolation and the complete lifetime spend."""
+    """Review the next operation only, never a replay of a current row."""
+    _review(
+        event,
+        view,
+        current,
+        batch=batch,
+        reviewed=reviewed,
+        head=head,
+        request=(operation, sample, slot, day_used, ordinary),
+    )
+
+
+type Status = Literal[
+    "open", "complete", "reserved", "bound", "unknown", "invalid", "released"
+]
+
+
+@dataclass(frozen=True, repr=False)
+class Balance:
+    """Independent readback only. No new grant to send, confirm or post."""
+
+    original: int
+    additional: int
+    held: int
+    answered: int
+    skipped: int
+    state: Status
+    receipt: Hash
+
+
+def reconcile(
+    event: Incident,
+    view: Readback,
+    current: Suffix,
+    *,
+    batch: Hash,
+    reviewed: Hash,
+    head: Hash,
+) -> Balance:
+    """Also accept an unresolved final position or a complete paired roster."""
+    return _review(
+        event, view, current, batch=batch, reviewed=reviewed, head=head, request=None
+    )
+
+
+def _review(
+    event: Incident,
+    view: Readback,
+    current: Suffix,
+    *,
+    batch: Hash,
+    reviewed: Hash,
+    head: Hash,
+    request: tuple[UUID, UUID, int, int, int] | None,
+) -> Balance:
     target = current.target
-    proof = quote(event, view, target, batch=batch)
+    derive = _derive if request is None else quote
+    proof = derive(event, view, target, batch=batch)
     order = target.order
     rows = current.records
     schedule = positions(order)
@@ -160,14 +223,16 @@ def check_next(
         proof.key != reviewed
         or current.head != head
         or proof.destination != target.seal
-        or not order.opens <= view.now < order.closes
-        or index >= len(schedule)
-        or schedule[index] != (sample, slot)
+        or view.now < order.opens
+        or index > len(schedule)
+        or request is not None
+        and (index == len(schedule) or schedule[index] != request[1:3])
         or len(rows) != len(current.custody)
     ):
         raise PermissionError("Unreviewed, stale or duplicate position.")
-    # Align the old per-sample ceilings with the new identities. Check the
-    # original phase headroom without subtracting spent money from all games.
+    if (proof.budget.daily.receipt if proof.budget.daily else None) != current.day:
+        raise ValueError("Day authorization differs.")
+    # Align ceilings with new identities, charging the original phase once.
     old = view.registration.budget
     whole = old.model_copy(
         update={
@@ -196,18 +261,34 @@ def check_next(
     operations = set(proof.operations)
     responses = {r.response for r in prefix}
     latest = order.opens
-    entries = zip(rows, current.custody, strict=True)
-    for i, (raw, key) in enumerate(entries, len(prefix)):
+    held = additional = skipped = 0
+    answered = len(prefix)
+    status: Status = "complete" if index == len(schedule) else "open"
+    for i, (raw, key) in enumerate(
+        zip(rows, current.custody, strict=True), len(prefix)
+    ):
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
             or row.state not in ("answered", "skipped")
-            or (row.state == "answered" and row.dispatched is None)
+            and (request is not None or i != index - 1)
+            or row.state in ("answered", "invalid")
+            and row.dispatched is None
             or (row.response is not None and row.response in responses)
             or any(t is not None and t > view.now for t in (row.issued, row.dispatched))
         ):
             raise ValueError("Replayed or unsettled operation.")
-        _, spent = row.reconcile(view.policy)
+        held, spent = row.reconcile(view.policy)
+        additional += spent
+        answered += row.state == "answered"
+        skipped += row.state == "skipped"
+        if row.state is None:
+            if row.response is not None:
+                status = "bound"
+            else:
+                status = "unknown" if row.dispatched is not None else "reserved"
+        elif row.state in ("invalid", "released"):
+            status = row.state
         if row.issued is not None:
             check(
                 row.sample,
@@ -219,6 +300,17 @@ def check_next(
         operations.add(row.operation)
         responses.add(row.response)
         prior.append((row.sample, row.slot, spent))
-    if not operation.int or operation in operations:
-        raise PermissionError("Missing or reused operation identity.")
-    check(sample, slot, used=day_used, allowance=ordinary)
+    if request is not None:
+        operation, sample, slot, day_used, ordinary = request
+        if not operation.int or operation in operations:
+            raise PermissionError("Missing or reused operation identity.")
+        check(sample, slot, used=day_used, allowance=ordinary)
+    return Balance(
+        event.closure.posted,
+        additional,
+        held,
+        answered,
+        skipped,
+        status,
+        digest(["prefix-balance-v1", reviewed, head, event.ledger]),
+    )

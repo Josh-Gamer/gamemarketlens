@@ -8823,7 +8823,12 @@ does not reset any cumulative limit.
 A trusted reader must supply the reviewed digest and independent current
 ledger head. A missing row, stale cursor, unsettled attempt or reused
 operation blocks the next position. [Tests](../../backend/tests/unit/test_experiment_carry.py)
-cover cross-day accounting and the complete position order. This review
+cover cross-day accounting and the complete position order.
+[Independent readback](../../backend/tests/unit/test_experiment_carry_readback.py)
+can reconcile a closed window while its own read authority remains valid.
+Both a bound reply awaiting settlement and a dispatch with no confirmed
+reply retain the entire hold. Neither permits another dispatch. Reject
+reuse of either old approval as the new study or daily receipt. A balance
 cannot enable execution or permit use of expired evidence. The existing
 production roster still counts one study at a time. A live continuation
 requires separately approved material rights, unique durable references

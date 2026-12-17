@@ -33,9 +33,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
   Use the [full lifecycle gate](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
-  before the next migration. Independently bind the approved supplement to
-  the original interval and verify unreset usage before unattended execution.
-  The new tables were empty. Verify each entry and all companion traffic.
+  before the next migration. The profile supplement passed isolated rollback
+  and cross-connection checks. Install it once under a reviewed plan and
+  verify original usage independently before any unattended production work.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
@@ -53,8 +53,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Keep the prior failures, exclude screening pages from model inputs and
   verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  have synthetic coverage (Goal-3-A2-position-grid-c6be428c). Bind the two
-  settled positions once under the worker lock. Preserve original accounting.
+  have synthetic coverage, including independent readback after closure.
+  Bind both paid positions once under the worker lock. Keep their original books.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel
   with ordinary IGDB acceptance and serialize shared maintenance.
