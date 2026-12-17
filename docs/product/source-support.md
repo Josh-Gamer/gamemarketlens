@@ -637,8 +637,17 @@ before consuming a one-use picture claim and before every subsequent send.
 A [reviewed image draw](../../backend/src/game_market_intel/api/bff_provider_visual.py)
 restricts downloads to the selected metadata order and channel. Denial
 after confirmed cleanup preserves the four charges and blocks new downloads.
-A missing close receipt stays unresolved. These checks do not prove that
-an image was fetched, displayed, cached or embedded in a downloaded PDF.
+A missing close receipt stays unresolved.
+
+For a [new prepared preview](../../backend/src/game_market_intel/api/bff_standing_preview.py),
+bind the one-use claim to its current manifest, login and original grant.
+Match the four recorded provider calls to a single permitted CDN download.
+Count actual wire bytes separately from the reserved ceiling. Keep distinct
+digests for the download, sanitized image and Web encoding. Verify the
+receiver's image against the original download commitment. A cache hit
+cannot prove a new download. Synthetic delivery and rejection of unrelated
+profiles in isolated PostgreSQL do not establish live delivery, Web display
+or embedding in a downloaded PDF.
 
 The [local inventory reader](../../backend/tools/standing_render.py) is
 inactive by default. Check key permissions separately. Pin one protected

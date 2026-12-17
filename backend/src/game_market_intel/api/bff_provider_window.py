@@ -46,6 +46,7 @@ from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
 from .bff_standing_lanes import CompanionCheck, CompanionLease, read_lane
+from .bff_standing_preview import Preview
 from .bff_standing_selection import Selection
 from .bff_study_config import RELEASE
 
@@ -442,6 +443,7 @@ class Discovery:
     companion_current: CompanionCheck | None = None
     # Process-local delivery of the product commitment, never an independent vote.
     selection_result: Callable[[Selection], None] | None = None
+    preview_result: Callable[[Preview], None] | None = None
 
     def run(
         self,

@@ -31,6 +31,24 @@ def prepared_game_id(manifest: JointIdentityManifest) -> int | None:
     return game if game <= 2_147_483_647 else None
 
 
+def prepared_grant(
+    owner: UUID, game: int, scope: str, verified: datetime, expires: datetime
+) -> VisualAdmission:
+    """The original permission shape for both preparation and readback."""
+    return VisualAdmission(
+        game,
+        scope,
+        verified,
+        min(expires, verified + timedelta(minutes=15)),
+        "private-preparation-visual-v1",
+        True,
+        False,
+        True,
+        owner,
+        "web",
+    )
+
+
 @dataclass(frozen=True, repr=False)
 class PreparedArtwork:
     owner: UUID
@@ -83,8 +101,17 @@ class PreparedVisualDelivery:
     ) -> PreparedArtwork | None:
         manifest.require_current(self.clock())
         game = prepared_game_id(manifest)
-        ends_at = min(manifest.expires_at, manifest.verified_at + timedelta(minutes=15))
-        if game is None or self.clock() >= ends_at or cancelled.is_set():
+        if game is None:
+            return None
+        grant = prepared_grant(
+            owner,
+            game,
+            manifest.scope.sha256,
+            manifest.verified_at,
+            manifest.expires_at,
+        )
+        ends_at = grant.ends_at
+        if self.clock() >= ends_at or cancelled.is_set():
             return None
         key = (owner, manifest.manifest_id)
         with self._guard:
@@ -132,18 +159,7 @@ class PreparedVisualDelivery:
                     and self.admission.check(owner, manifest, game, claim)
                 )
 
-            grant = VisualAdmission(
-                game,
-                manifest.scope.sha256,
-                manifest.verified_at,
-                ends_at,
-                "private-preparation-visual-v1",
-                True,
-                False,
-                True,
-                owner,
-                "web",
-            )
+            # Use exactly the same scoped grant throughout preparation.
             assets = IgdbPresentationAssets(
                 grant,
                 self.credentials,

@@ -10,9 +10,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import timedelta
-from typing import Literal
 from uuid import UUID
 
+from game_market_intel.api.bff_standing_audit import AUDITED, Lane
+from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Checked, Monitor, Pending
 from game_market_intel.api.bff_standing_observer import Installation, Trigger
 from game_market_intel.api.bff_standing_watch import Work
@@ -30,7 +31,7 @@ class Intent:
     parent: UUID
     login: str
     intent: str
-    lane: Literal["name", "profile", "identity"]
+    lane: Lane
     ordinal: int
     ledger: str
 
@@ -40,8 +41,8 @@ class Intent:
             or not self.parent.int
             or not all(_pin(v) for v in (self.login, self.intent, self.ledger))
             or len({self.login, self.intent, self.ledger}) != 3
-            or self.lane not in ("name", "profile", "identity")
-            or self.lane not in b.window.uses
+            or self.lane not in AUDITED
+            or LANES[self.lane] not in b.window.uses
             or type(self.ordinal) is not int
             or not 1 <= self.ordinal <= b.window.turns
         ):

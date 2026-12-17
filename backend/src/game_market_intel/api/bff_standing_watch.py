@@ -122,7 +122,7 @@ class Watch:
             or not receipt.bound_result
             or receipt.calls < 4
             or (
-                last.lane != "identity"
+                last.lane not in ("identity", "prepared")
                 and receipt.calls != 4 + (last.wikidata_permits or 0)
             )
             or receipt.calls > last.http

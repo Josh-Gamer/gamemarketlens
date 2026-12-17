@@ -18,7 +18,7 @@ from pydantic import TypeAdapter
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
 
-from .bff_standing_audit import AuditReceipt, AuditTarget, Result, audit
+from .bff_standing_audit import AUDITED, AuditReceipt, AuditTarget, Result, audit
 from .bff_standing_watch import Progress, Transaction, Watch, Work
 
 _RECEIPT = TypeAdapter(AuditReceipt)
@@ -46,7 +46,9 @@ class Checked:
     @property
     def seal(self) -> str:
         event = _RECEIPT.dump_python(self.receipt, mode="json", warnings="error")
-        # Keep the original commitment for already closed name/profile jobs.
+        # Preserve the pre-preview commitments for all earlier jobs.
+        if self.receipt.preview is None:
+            del event["preview"]
         if self.receipt.selection is None:
             del event["selection"]
         for flag in ("stopped", "withdrawn"):
@@ -91,7 +93,7 @@ class Monitor:
         b = self.watch.binding
         t = work.trigger
         if (
-            t.lane not in ("name", "profile", "identity")
+            t.lane not in AUDITED
             or (value.game is None) != (t.lane == "name")
             or value.game is not None
             and (type(value.game) is not int or value.game <= 0)
@@ -113,6 +115,7 @@ class Monitor:
             value.parent,
             value.game,
             selection=t.lane == "identity",
+            prepared=t.lane == "prepared",
         )
         view = self._cut(progress)
         with self.owner() as conn:
@@ -144,7 +147,7 @@ class Monitor:
     def advance(self, work: Work, previous: Checked | None = None) -> Pending | Checked:
         """Start at most one observation. Never dispatch, repair or poll in a loop."""
         try:
-            if work.trigger.lane not in ("name", "profile", "identity"):
+            if work.trigger.lane not in AUDITED:
                 raise Unsettled()
             # Each later offer depends on a verified prior result. Restart
             # reconciliation of an existing slot stays available after closure.

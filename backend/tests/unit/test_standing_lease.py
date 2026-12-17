@@ -22,6 +22,7 @@ from game_market_intel.api import bff_standing_lanes as lanes
 from game_market_intel.api.bff_lookup_host import Host, Packet
 from game_market_intel.api.bff_provider_query import Projection
 from game_market_intel.api.bff_provider_visual import ImageRead
+from game_market_intel.api.bff_standing_preview import Preview
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.publication.assets import (
     IgdbPresentationAssets,
@@ -112,7 +113,10 @@ def test_only_the_original_claim_may_download(
     monkeypatch.setattr(lanes, "datetime", now)
     monkeypatch.setattr(windows, "datetime", now)
     check = Mock(return_value=True)
-    source = replace(_discovery(h, CONTRACT), companion_current=check)
+    captured: list[Preview] = []
+    source = replace(
+        _discovery(h, CONTRACT), companion_current=check, preview_result=captured.append
+    )
     c = VisualAdmission(
         701,
         digest("artwork"),
@@ -234,7 +238,19 @@ def test_only_the_original_claim_may_download(
             c.game_id, c.canonical_sha256, Event(), owner_user_id=c.owner_user_id
         )
     credentials.assert_not_called()
-    if fault in ("withdraw", "lost"):
+    if lane == "prepared" and fault in ("ok", "after-one"):
+        (preview,) = captured
+        (image,) = result.images
+        assert preview.claim == h.parent and preview.game == c.game_id
+        assert preview.scope == c.canonical_sha256
+        assert preview.safe_digest == image.provenance.safe_sha256
+        assert preview.wire_digest == image.provenance.received_sha256
+        assert preview.received == image.provenance.received_bytes
+        assert preview.safe_bytes == len(image.data)
+        assert preview.fetched == h.now
+    else:
+        assert not captured
+    if fault in ("lost", "withdraw"):
         assert not orders and not cdn.calls and not result.images
         assert db.scalar.call_count == int(fault == "lost")
         claim.assert_not_called()

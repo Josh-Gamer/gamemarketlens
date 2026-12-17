@@ -371,6 +371,7 @@ class ReviewedImages:
     # None means reconciled but access ended. An empty tuple is a valid miss.
     selected: tuple[_Candidate, ...] | None
     permit_download: Callable[[_Candidate], bool]
+    on_download: Callable[[AssetBundle], None] | None = None
 
 
 class ReviewedMetadata(Protocol):
@@ -644,7 +645,10 @@ class IgdbPresentationAssets:
                 ):
                     raise AssetUnavailable()
                 download(reviewed.selected)
-                return complete()
+                bundle = complete()
+                if reviewed.on_download is not None and bundle.images:
+                    reviewed.on_download(bundle)
+                return bundle
             if (
                 cancelled.is_set()
                 or time.monotonic() >= deadline

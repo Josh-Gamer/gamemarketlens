@@ -1,27 +1,26 @@
 """Bind an IGDB image draw to an existing, independently revocable claim."""
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from uuid import UUID
-
-from pydantic import TypeAdapter
 
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.publication.assets import (
+    AssetBundle,
     AssetUnavailable,
     ReviewedImages,
     VisualAdmission,
     VisualChannel,
     _Candidate,
 )
-from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
+    CONTRACT as DISPOSITION,  # Standing image claims require both risk records.
 )
 
 from .bff_provider_query import GameRead
 from .bff_provider_window import Discovery, ImageAccessEnded
 from .bff_standing_lanes import CompanionLease
+from .bff_standing_preview import Preview, admission_pin
 
 
 @dataclass(frozen=True, repr=False)
@@ -58,9 +57,7 @@ class ImageRead:
             target=admission.game_id,
             parent=self.claim,
             slot=0,
-            rights=digest(
-                TypeAdapter(object).dump_python(asdict(admission), mode="json")
-            ),
+            rights=admission_pin(admission),
             until=min(auth.admission_deadline, admission.ends_at),
             images=limit,
             prefer_cover=prefer_cover,
@@ -138,4 +135,15 @@ class ImageRead:
             cursor += 1
             return True
 
-        return ReviewedImages(selected, allow)
+        def received(bundle: AssetBundle) -> None:
+            capture = self.discovery.preview_result
+            if capture is not None:
+                (item,) = selected
+                pin = self.discovery.window.pin
+                capture(Preview.acquired(pin, job, item, bundle, admission))
+
+        return ReviewedImages(
+            selected,
+            allow,
+            received if standing and self.channel == "prepared" else None,
+        )

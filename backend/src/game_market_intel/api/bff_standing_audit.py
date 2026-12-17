@@ -21,6 +21,7 @@ from sqlalchemy import Connection, text
 from game_market_intel.identity.discovery_recovery import DiscoveryPermitReceipt
 from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.identity.transport import GAMES_RESPONSE_BYTES
+from game_market_intel.publication.assets import MAX_IMAGE_BYTES
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.standing_history import Interval
@@ -29,17 +30,24 @@ from .bff_lookup_exchange import result_pin
 from .bff_provider_query import GameRead
 from .bff_provider_window import Window
 from .bff_search_admission import search_draw
+from .bff_standing_lanes import LANES
 from .bff_standing_name import name_fence
+from .bff_standing_preview import Preview, PreviewReadback, verify_preview
 from .bff_standing_result import NameResult
 from .bff_standing_selection import Selection, verify_selection
 
 # Full projections are process-local (isolated exercises). Never transmit
 # one to an operator or persist it as an independent audit input.
 type Result = (
-    NameResult | tuple[IdentityCandidate, ...] | ProjectedIgdbGameProfile | Selection
+    NameResult
+    | tuple[IdentityCandidate, ...]
+    | ProjectedIgdbGameProfile
+    | Selection
+    | PreviewReadback
 )
 type Summary = Interval | Mapping[str, object]
-type Lane = Literal["name", "profile", "identity"]
+type Lane = Literal["name", "profile", "identity", "prepared"]
+AUDITED = ("name", "profile", "identity", "prepared")
 
 
 class AuditUnconfirmed(RuntimeError):
@@ -63,9 +71,12 @@ class AuditTarget:
     parent: UUID
     game: int | None
     selection: bool = False
+    prepared: bool = False
 
     @property
     def lane(self) -> Lane:
+        if self.prepared:
+            return "prepared"
         if self.selection:
             return "identity"
         return "name" if self.game is None else "profile"
@@ -90,9 +101,19 @@ class AuditReceipt:
     stopped: bool
     withdrawn: bool
     selection: str | None = None
+    preview: str | None = None
 
     @property
     def bound_result(self) -> bool:
+        if self.lane == "prepared":
+            return (
+                self.selection is None
+                and type(self.preview) is str
+                and _pin(self.preview)
+                and self.calls == 5
+            )
+        if self.preview is not None:
+            return False
         if self.lane == "identity":
             return type(self.selection) is str and _pin(self.selection)
         return self.lane in {"name", "profile"} and self.selection is None
@@ -136,12 +157,14 @@ _DRAW = text("""
     JOIN gmi.provider_turn_orders o ON o.request=d.request
     JOIN gmi.provider_turn_cells cell ON cell.request=d.request
     JOIN gmi.research_trial_discovery_runs child ON child.operation_id=d.request
-    JOIN gmi.research_trial_discovery_runs parent ON parent.operation_id=d.parent
+    LEFT JOIN gmi.research_trial_discovery_runs parent
+           ON parent.operation_id=d.parent
     JOIN gmi.source_turns q ON q.request_id=r.queue_id
     WHERE (SELECT request FROM tails)=d.request
       AND d.execution_permit=:scope AND d.ordinal=:ordinal AND d.observation=:obs
       AND i.decision=:decision AND i.cycle=:cycle AND s.isolation=:fence
-      AND u.lane=:lane AND u.purpose=:lane AND d.purpose=:lane AND r.use_case=:lane
+      AND u.lane=:lane AND u.purpose=:purpose
+      AND d.purpose=u.purpose AND r.use_case=u.purpose
       AND u.actor=i.actor AND s.actor=i.actor AND u.recovery IS NULL
       AND u.previous=:previous AND r.previous=u.previous AND u.previous_proof=:proof
       AND s.owner_id=:owner AND s.deployment=:deployment AND s.application=:app
@@ -150,7 +173,14 @@ _DRAW = text("""
       AND o.owner_id=s.owner_id AND o.deployment=s.deployment
       AND o.application=s.application AND o.origin=s.origin
       AND d.rights=:intent AND u.intent=d.rights AND cell.envelope IS NULL
-      AND d.parent=:parent AND d.slot=0 AND d.visual_permit IS NULL
+      AND d.parent=:parent AND d.slot=0
+      AND ((d.purpose='image' AND d.visual_channel='prepared'
+            AND parent.operation_id IS NULL)
+        OR (d.purpose<>'image' AND d.visual_permit IS NULL
+            AND parent.owner_user_id=:owner AND parent.trial_id=:trial
+            AND parent.closed AND NOT parent.failed
+            AND child.session_id=parent.session_id
+            AND child.credential_digest=parent.credential_digest))
       AND d.game IS NOT DISTINCT FROM CAST(:game AS integer)
       AND d.target IS NOT DISTINCT FROM d.game AND o.subject IS NOT DISTINCT FROM d.game
       AND u.inserted_xid<>d.inserted_xid AND d.inserted_xid<>o.inserted_xid
@@ -159,10 +189,7 @@ _DRAW = text("""
       AND s.starts<=o.authorized AND o.deadline<=s.deadline
       AND encode(sha256(convert_to(u.witness,'UTF8')),'hex')=:obs
       AND child.owner_user_id=:owner AND child.trial_id=:trial
-      AND parent.owner_user_id=:owner AND parent.trial_id=:trial
-      AND child.closed AND NOT child.failed AND parent.closed AND NOT parent.failed
-      AND child.session_id=parent.session_id
-      AND child.credential_digest=parent.credential_digest
+      AND child.closed IS TRUE AND child.failed IS FALSE
       AND q.owner_user_id=:owner AND q.operation_id=d.request
       AND q.provider='igdb' AND q.step='primary' AND q.state='finished'
       AND NOT EXISTS (SELECT FROM gmi.source_turns t
@@ -328,16 +355,59 @@ def _proof(
     child: UUID,
     binding: str,
     until: datetime,
-) -> tuple[str, int]:
+) -> tuple[str, int, GameRead | None]:
     operation = digest(["provider-draw-v1", t.window.pin, str(child)])
     if t.game is None:
         _require(child == search_draw(t.parent) and binding == t.intent)
         if type(result) is NameResult:
-            return result.proof(operation, t.intent), GAMES_RESPONSE_BYTES
+            return result.proof(operation, t.intent), GAMES_RESPONSE_BYTES, None
         if not isinstance(result, tuple):
             raise AuditUnconfirmed()
         _require(all(type(item) is IdentityCandidate for item in result))
-        return result_pin(operation, t.intent, result), GAMES_RESPONSE_BYTES
+        return result_pin(operation, t.intent, result), GAMES_RESPONSE_BYTES, None
+    if t.prepared:
+        if type(result) is not PreviewReadback or type(result.download) is not Preview:
+            raise AuditUnconfirmed()
+        p = result.download
+        _require(
+            type(p.game) is int
+            and type(p.claim) is UUID
+            and type(p.permit) is UUID
+            and p.claim == t.parent
+            and p.game == t.game
+            and all(
+                _pin(v)
+                for v in (
+                    p.scope,
+                    p.projection,
+                    p.wire_digest,
+                    p.safe_digest,
+                    p.published_digest,
+                )
+            )
+        )
+        query = GameRead(
+            purpose="image",
+            owner=t.owner,
+            trial=t.trial,
+            parent=t.parent,
+            slot=0,
+            rights=t.intent,
+            until=until.astimezone(UTC),
+            game=t.game,
+            target=t.game,
+            images=1,
+            wide=True,
+            visual_permit=p.permit,
+            visual_channel="prepared",
+            visual_proof=p.scope,
+        )
+        _require(
+            query.request == child
+            and query.key == binding == p.query
+            and t.window.permits_target(query)
+        )
+        return p.projection, query.cap, query
     if t.selection:
         _require(type(result) is Selection)
     elif type(result) is not ProjectedIgdbGameProfile:
@@ -363,10 +433,10 @@ def _proof(
         _require(
             result.query == binding and _pin(result.projection) and _pin(result.scope)
         )
-        return result.projection, query.cap
+        return result.projection, query.cap, None
     if type(result) is not ProjectedIgdbGameProfile or result.source_game_id != t.game:
         raise AuditUnconfirmed()
-    return query.receipt(operation, result), query.cap
+    return query.receipt(operation, result), query.cap, None
 
 
 def _read(
@@ -380,7 +450,9 @@ def _read(
     _require(
         type(t) is AuditTarget
         and type(t.selection) is bool
-        and (not t.selection or type(t.game) is int and t.game > 0)
+        and type(t.prepared) is bool
+        and not (t.prepared and t.selection)
+        and (not (t.prepared or t.selection) or type(t.game) is int and t.game > 0)
         and all(type(v) is UUID and v.int != 0 for v in ids)
         and len(set(ids)) == len(ids)
         and all(_pin(x) for x in (t.app, t.observation, t.intent, t.previous_proof))
@@ -391,7 +463,7 @@ def _read(
         and 1 <= t.ordinal <= w.turns
         and type(w) is Window
         and Window.model_validate_json(w.model_dump_json()) == w
-        and t.lane in w.uses
+        and LANES[t.lane] in w.uses
         and view.cycle == t.cycle
         and bool(view.history)
         and c.in_transaction()
@@ -416,6 +488,7 @@ def _read(
             game=t.game,
             obs=t.observation,
             lane=t.lane,
+            purpose=LANES[t.lane],
             decision=w.authorization,
             scope=w.permission,
             fence=name_fence(w),
@@ -437,7 +510,7 @@ def _read(
         and row.bytes_reserved == view.history[-1].bytes
     )
     wiki = _history(c, t, view)
-    proof, cap = _proof(t, result, child, row.binding, row.valid_until)
+    proof, cap, visual = _proof(t, result, child, row.binding, row.valid_until)
     facts = c.execute(_FACTS, dict(child=child)).all()
     _require([r.stage for r in facts] == _PHASES)
     for n, event in enumerate(facts):
@@ -460,7 +533,20 @@ def _read(
         )
     )
     calls, reserved, received = _calls(c, t, child, wiki, cap)
-    selection = None
+    selection = preview = None
+    if type(result) is PreviewReadback and visual is not None:
+        verify_preview(
+            c,
+            result,
+            visual,
+            issuing=facts[1].recorded,
+            closed=facts[-1].recorded,
+            until=row.expires,
+        )
+        calls += 1
+        reserved += MAX_IMAGE_BYTES
+        received += result.download.received
+        preview = result.download.seal
     if type(result) is Selection and t.game is not None:
         n, size, used = verify_selection(
             c,
@@ -493,6 +579,7 @@ def _read(
         row.stopped,
         row.withdrawn,
         selection,
+        preview,
     )
 
 
