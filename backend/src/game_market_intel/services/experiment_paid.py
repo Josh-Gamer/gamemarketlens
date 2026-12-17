@@ -72,10 +72,24 @@ class Association(Frozen):
         return digest(self.model_dump(mode="json"))
 
 
+class CompletedPrefix(Prefix):
+    """The original collection time also participates in the continuation pin."""
+
+    generated: datetime
+
+
 def inspect(
     event: Incident, view: Readback, original: Material, *, synthetic: bool = False
 ) -> Prefix:
-    """Recompute both original requests and the pre-comparison checkpoint."""
+    """Preserve the original short-lived association and its historical key."""
+    completed = inspect_completed(event, view, original, synthetic=synthetic)
+    return Prefix.model_validate(completed.model_dump(exclude={"generated"}))
+
+
+def inspect_completed(
+    event: Incident, view: Readback, original: Material, *, synthetic: bool = False
+) -> CompletedPrefix:
+    """Recompute the paid requests and retain the verified root's price cutoff."""
     check_history(event, view)
     reg = view.registration
     window = original.source
@@ -152,7 +166,8 @@ def inspect(
     fresh = min(r.issued for r in root.trace.receipts) + timedelta(
         seconds=ACQUISITION_SECONDS
     )
-    return Prefix(
+    return CompletedPrefix(
+        generated=root.collection.generated,
         incident=event.key,
         ticket=ticket.ticket,
         operations=(part.records[0].operation, part.records[1].operation),

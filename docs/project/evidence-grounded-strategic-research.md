@@ -8832,12 +8832,18 @@ The [continuation worker](../../backend/src/game_market_intel/services/experimen
 checks five completed projections and two paid positions against the new
 protocol. The restricted host must independently reconstruct the original
 requests and answers and attest the exact common freeze, directory and
-historical price cutoff. Check each new use against both rights and
-retention. Never extend the interrupted collection or enter positions one
-and two again. Commit both references together, bind one destination and
-claim only the next position. An ambiguous claim or result requires fresh
-readback. The worker interface supplies no database privileges, live queue
-route or permission to replace an unavailable material.
+historical price cutoff. Use `inspect_completed` to pin the original
+collection's generation time. It must match the reviewed cutoff and
+the independent archive read, follow all required source receipts and
+precede or coincide with the first paid operation. Neither an earlier
+price snapshot nor a later database write supplies the cutoff. The
+legacy association digest stays valid only for its original purpose.
+Check each new use against both rights and retention. Never extend the
+interrupted collection or enter positions one and two again. Commit
+both references together, bind one destination and claim only the next
+position. An ambiguous claim or result requires fresh readback. The
+worker interface supplies no database privileges, live queue route or
+permission to replace an unavailable material.
 
 ### Independent release eligibility
 

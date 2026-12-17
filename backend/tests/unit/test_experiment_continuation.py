@@ -22,13 +22,15 @@ from game_market_intel.services.experiment_continuation import (
     resume,
 )
 from game_market_intel.services.experiment_incident import Incident
-from game_market_intel.services.experiment_paid import Prefix
+from game_market_intel.services.experiment_paid import CompletedPrefix, Prefix
 
 
 def ready() -> tuple[Incident, References, Current]:
     event, view, proof, suffix = closed_prefix()
     order = suffix.target.order
-    prefix = Prefix(
+    generated = view.trace.receipts[15].issued + timedelta(seconds=1)
+    prefix = CompletedPrefix(
+        generated=generated,
         incident=event.key,
         ticket=uuid4(),
         operations=proof.operations,
@@ -68,7 +70,7 @@ def ready() -> tuple[Incident, References, Current]:
         protocol=digest("new protocol"),
         common=digest("two arms same input"),
         directory=digest("screened and frozen"),
-        cutoff=view.trace.receipts[13].issued,
+        cutoff=generated,
         opens=order.opens,
         closes=order.opens + timedelta(hours=1),
         uses=uses,
@@ -194,7 +196,54 @@ def test_every_use_is_checked_even_with_a_new_review_pin(index: int) -> None:
             prepare(event, changed, replace(current, approved=changed.key))
 
 
+def test_cutoff_requires_the_exact_original_even_after_rereview() -> None:
+    event, link, current = ready()
+    prefix = current.prefix
+    assert prefix.generated == link.cutoff
+    for shifted in (
+        link.cutoff - timedelta(microseconds=1),
+        link.cutoff + timedelta(microseconds=1),
+        current.prior.trace.receipts[13].issued,
+        event.issued - timedelta(microseconds=1),
+    ):
+        changed = link.model_copy(update={"cutoff": shifted})
+        host = Worker(replace(current, cutoff=shifted, approved=changed.key))
+        with pytest.raises(PermissionError):
+            resume(event, changed, host)
+        assert host.claim is None and host.sends == 0
+        wrong = prefix.model_copy(update={"generated": shifted})
+        assert wrong.key != prefix.key
+        with pytest.raises(PermissionError):
+            prepare(event, link, replace(current, prefix=wrong))
+
+
+def test_original_time_must_follow_acquisition_and_precede_paid_work() -> None:
+    event, link, current = ready()
+    for bad in (
+        current.prior.trace.receipts[13].issued,
+        event.issued - timedelta(microseconds=1),
+    ):
+        wrong = current.prefix.model_copy(update={"generated": bad})
+        changed = link.model_copy(update={"cutoff": bad, "prefix": wrong.key})
+        host = Worker(replace(current, prefix=wrong, cutoff=bad, approved=changed.key))
+        with pytest.raises(PermissionError):
+            resume(event, changed, host)
+        assert host.claim is None and host.sends == 0
+
+
+def test_old_association_digest_cannot_authorize_continuation() -> None:
+    event, link, current = ready()
+    raw = current.prefix.model_dump(mode="json", exclude={"generated"})
+    old = Prefix.model_validate(current.prefix.model_dump(exclude={"generated"}))
+    assert Prefix.model_validate_json(old.model_dump_json()) == old
+    assert old.key == digest(raw) and old.key != current.prefix.key
+    stale = link.model_copy(update={"prefix": old.key})
+    with pytest.raises(PermissionError):
+        prepare(event, stale, replace(current, approved=stale.key))
+
+
 def test_changed_material_old_operations_and_over_limit_rejected() -> None:
+    """Retain all prior tamper, permission and budget checks."""
     event, link, current = ready()
     for wrong in (
         replace(current, projections=current.projections[::-1]),

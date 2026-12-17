@@ -1,7 +1,7 @@
 """One new research lane may cite an immutable, paid common prefix.
 
-The restricted host reconstructs the original with experiment_paid.inspect
-and reads rights separately. No content, fresh source permit, balance
+The host uses experiment_paid.inspect_completed on the original and
+reads rights independently. No content, fresh source permit, balance
 adjustment or capability to dispatch is conveyed by a reference.
 """
 
@@ -23,7 +23,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from .experiment_carry import Suffix, check_next, quote
 from .experiment_handover import ROOT
 from .experiment_incident import Incident, Readback
-from .experiment_paid import Prefix
+from .experiment_paid import CompletedPrefix
 
 _EMPTY = "0" * 64
 
@@ -73,7 +73,7 @@ class Current:
 
     prior: Readback
     suffix: Suffix
-    prefix: Prefix
+    prefix: CompletedPrefix
     projections: tuple[Hash, ...]
     approved: Hash
     protocol: Hash
@@ -112,7 +112,10 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
     view = current.prior
     suffix = current.suffix
     prefix = current.prefix
+    if not isinstance(prefix, CompletedPrefix):
+        raise PermissionError("Missing original collection time.")
     target = suffix.target
+    require_utc(prefix.generated)
     first = target.targets[0].sample
     for stamp in (
         link.cutoff,
@@ -132,7 +135,14 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
         or link.common != current.common
         or link.directory != current.directory
         or link.cutoff != current.cutoff
-        or not event.closure.opened <= link.cutoff <= event.issued
+        or link.cutoff != prefix.generated
+        or not event.closure.opened <= prefix.generated <= event.issued
+        or prefix.generated >= prefix.fresh_until
+        or any(
+            r.observed is None or r.observed > prefix.generated
+            for r in view.trace.receipts[:16]
+        )
+        or any(r.issued is None or r.issued < prefix.generated for r in view.records)
         or _EMPTY in (link.protocol, link.common, link.directory)
         or not current.ticket.int
         or current.ticket != link.ticket
