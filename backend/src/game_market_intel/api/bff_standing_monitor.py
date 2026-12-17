@@ -161,13 +161,7 @@ class Monitor:
                     or not previous.matches(work)
                 ):
                     raise Unsettled()
-                key = digest(
-                    [
-                        "operator-offer-v1",
-                        work.item.window.permission,
-                        previous.receipt.ordinal,
-                    ]
-                )
+                key = Work.slot(work.item.window.permission, previous.receipt.ordinal)
                 if (
                     self.watch.directory / (key + ".settled")
                 ).read_bytes() != previous.seal.encode("ascii"):

@@ -46,11 +46,13 @@ class Work:
     def observation(self) -> str:
         return sha256(self.item.model_dump_json(warnings="error").encode()).hexdigest()
 
+    @staticmethod
+    def slot(permission: str, ordinal: int) -> str:
+        return digest(["operator-offer-v1", permission, ordinal])
+
     @property
     def key(self) -> str:
-        return digest(
-            ["operator-offer-v1", self.item.window.permission, self.item.ordinal]
-        )
+        return self.slot(self.item.window.permission, self.item.ordinal)
 
     def proof(self, binding: Installation) -> str:
         context = _CONTEXT.dump_python(

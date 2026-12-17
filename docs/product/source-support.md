@@ -670,8 +670,16 @@ Start the [desktop observer](../../backend/tools/standing_session.py) only
 in a reviewed, isolated Windows process. Its permission verifier must bind
 the exact read-only key to the review in memory before use. Never derive
 the expected binding from the unchecked entry or save it. Parent exit,
-closure, withdrawal and expiry end the session. Reconcile interrupted work
-from existing receipts before admitting a successor.
+closure, withdrawal and expiry end the session.
+
+Use the [local checkpoint](../../backend/tools/standing_checkpoint.py) in
+the observer's protected marker directory. Save the original work before
+registering the observation. On restart, authenticate the original intent
+independently and restore the same slot. Check the previous settlement
+against the journal and repeat the current rights and ledger checks.
+A damaged record, foreign login or missing acknowledgement requires
+reconciliation. Missing product evidence leaves the task pending. Never
+persist session credentials or response bodies in these records.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

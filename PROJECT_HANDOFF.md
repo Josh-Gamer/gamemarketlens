@@ -25,9 +25,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   shipped in 40c0460d. Retain failed CI 1251/1252 and manual deployment
   after CI 1253. See restricted receipt Goal-3-windows-release-40c0460d.
   The [independent observer](docs/product/source-support.md#independent-standing-observer)
-  has isolated evidence only. Bind authenticated triggers, independent
-  deployment observations and result receipts before enabling any lane.
-  Verify unattended operation, recovery and isolation per entry.
+  has isolated checks for ordered search and profile tasks, identity
+  accounting, a prepared preview and restart. Before activation bind
+  the authenticated task, deployment observation and product receipt.
+  Keep service claims separate from Operator approval. Verify unattended
+  operation, recovery and isolation per entry.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
   Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
   was caught up and verified. Retain both reservations and supplier unknowns.
