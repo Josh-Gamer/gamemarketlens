@@ -32,9 +32,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_availability import Review
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.lookup_snapshot import Manifest
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
-)
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
@@ -251,7 +249,7 @@ class NameAdapter:
             or trial != self.trial
             or not trial.int
             or not parent.int
-            or self.contract not in (CONTRACT, DISPOSITION)
+            or self.contract not in (CONTRACT, *DUAL_RISK)
             or re.fullmatch("[a-f0-9]{40}", self.build) is None
             or self.engine.dialect.name != "postgresql"
             or not direct_session(self.engine)

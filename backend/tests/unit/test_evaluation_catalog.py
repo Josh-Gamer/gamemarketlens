@@ -74,6 +74,18 @@ def test_provider_disposition_revision() -> None:
         revision.module.downgrade()
 
 
+def test_provider_intake_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6it0165")
+    assert revision is not None
+    assert revision.revision == acceptance.intake.REVISION
+    assert revision.down_revision == acceptance.disposition.REVISION == "r6pd0164"
+    assert revision.module.verify_upgrade is acceptance.intake.verify_upgrade
+    assert acceptance.intake.CONTRACT == "gml-security-v134-provider-intake"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 @pytest.mark.parametrize(
     "catalog",
     [
@@ -83,6 +95,7 @@ def test_provider_disposition_revision() -> None:
         acceptance.provider,
         acceptance.standing,
         acceptance.disposition,
+        acceptance.intake,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

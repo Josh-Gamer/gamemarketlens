@@ -236,4 +236,42 @@ def test_damaged_work_or_wrong_binding_cannot_regenerate(
     with pytest.raises(Unobserved) as info:
         restore(intent, monitor)
     assert not info.value.args and info.value.__context__ is None
-    assert not h.issued and not h.h.claims
+    assert not h.h.claims and not h.issued
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+def test_replacement_cannot_reuse_abandoned_parent_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prepared: bool
+) -> None:
+    s = Shared(monkeypatch, tmp_path)
+    event = _event(s)
+    watch = s.monitor.watch
+    b = replace(
+        watch.binding,
+        cycle=2,
+        intake=(digest("signed intake"), digest("reviewed supplement")),
+    )
+    monitor = replace(s.monitor, watch=replace(watch, binding=b))
+    event = replace(event, monitor=monitor)
+    original = replace(s.loop.work, parent=event.intent.parent)
+    assert save(event, original) == original
+    if prepared:
+        (tmp_path / (original.key + ".offer")).write_bytes(original.proof(b).encode())
+    kept = {p: p.read_bytes() for p in tmp_path.iterdir()}
+
+    # PostgreSQL separately proves expiry and the absence of any observation.
+    # These files convey no authority to replace or dispatch a task.
+    other = replace(event, intent=replace(event.intent, parent=uuid4()))
+    new = replace(original, parent=other.intent.parent)
+    assert original.key != new.key
+    with pytest.raises(Unobserved):
+        restore(other.intent, monitor)
+    with pytest.raises(Unobserved):
+        save(other, original)
+    assert save(other, new) == new
+    assert restore(other.intent, replace(monitor)).work == new
+    assert restore(event.intent, replace(monitor)).work == original
+    assert all(p.read_bytes() == raw for p, raw in kept.items())
+    with pytest.raises(Unobserved):
+        save(other, new)
+    assert not s.loop.issued and not s.loop.h.claims

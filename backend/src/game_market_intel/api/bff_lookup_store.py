@@ -19,9 +19,7 @@ from game_market_intel.research_reports.collection_receipt import CollectionObse
 from game_market_intel.services.experiment_authentication import is_request
 from game_market_intel.services.experiment_turn import Snapshot, Unconfirmed
 from game_market_intel.services.lookup_snapshot import Inspection, Manifest
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
-)
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
@@ -43,7 +41,7 @@ if TYPE_CHECKING:
     from .bff_provider_query import GameRead
 
 _ARGS = ":request,:assignment,:clearance"
-_STANDING = (STANDING, DISPOSITION)
+_STANDING = (STANDING, *DUAL_RISK)
 _TURNS = (PROVIDER, OBSERVED, PRODUCT, *_STANDING)
 
 
@@ -89,7 +87,7 @@ class Store:
                 and self.manifest.clearance.decision.use not in ("name", "profile")
             )
             or (
-                self.contract == DISPOSITION
+                self.contract in DUAL_RISK
                 and self.manifest.clearance.decision.use not in USES
             )
             or self.engine.dialect.name != "postgresql"

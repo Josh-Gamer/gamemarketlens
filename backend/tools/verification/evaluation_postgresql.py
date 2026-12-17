@@ -13,6 +13,7 @@ from alembic import command
 from game_market_intel.storage.postgresql import coverage_editions_catalog as prior
 from game_market_intel.storage.postgresql import disposition_catalog as disposition
 from game_market_intel.storage.postgresql import evaluation_catalog as candidate
+from game_market_intel.storage.postgresql import intake_catalog as intake
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
@@ -30,6 +31,7 @@ from tools.verification.migration_rehearsal import rollback_only
 __all__ = [
     "candidate",
     "disposition",
+    "intake",
     "lookup",
     "prior",
     "product",
@@ -40,6 +42,7 @@ __all__ = [
     "verify",
     "verify_checkpoints",
     "verify_disposition",
+    "verify_intake",
     "verify_lookup",
     "verify_product_observation",
     "verify_provider",
@@ -90,6 +93,10 @@ def verify_disposition(migration: Engine) -> None:
     _exercise(migration, standing, disposition)
 
 
+def verify_intake(migration: Engine) -> None:
+    _exercise(migration, disposition, intake)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
@@ -101,6 +108,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (search, product),
             (product, standing),
             (standing, disposition),
+            (disposition, intake),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

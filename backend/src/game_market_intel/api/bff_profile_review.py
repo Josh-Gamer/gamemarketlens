@@ -14,9 +14,7 @@ from game_market_intel.sources.igdb_game_profile import (
     IgdbProjectionListTruncationEvent,
     ProjectedIgdbGameProfile,
 )
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
-)
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.product_observation_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_catalog import (
     CONTRACT as STANDING,
@@ -86,7 +84,7 @@ async def review_profile(
         if discovery is not None or not serial.covers(owner):
             raise JointStop("identity_admission")
         discovery = serial.controller
-        contracts = (STANDING, DISPOSITION)
+        contracts = (STANDING, *DUAL_RISK)
     if (
         discovery is None
         or discovery.controller.contract not in contracts

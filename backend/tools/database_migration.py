@@ -64,6 +64,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             evaluation_catalog as next_catalog,
         )
         from game_market_intel.storage.postgresql import (
+            intake_catalog,
             lookup_catalog,
             product_observation_catalog,
             provider_catalog,
@@ -74,6 +75,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             source_checkpoint_catalog as checkpoint,
         )
 
+        if before.pins == (
+            disposition.REVISION,
+            disposition.CONTRACT,
+            disposition.FULL_SHA256,
+            disposition.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                intake_catalog.REVISION,
+                intake_catalog.CONTRACT,
+                intake_catalog.FULL_SHA256,
+                intake_catalog.COMPACT_SHA256,
+            )
         if before.pins == (
             standing_catalog.REVISION,
             standing_catalog.CONTRACT,

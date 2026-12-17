@@ -228,6 +228,7 @@ def password_catalog_snapshot(
         "gml-security-v131-product-observation",
         "gml-security-v132-provider-intervals",
         "gml-security-v133-provider-disposition",
+        "gml-security-v134-provider-intake",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -582,7 +583,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v133-provider-disposition":
+    if revision == "gml-security-v134-provider-intake":
+        from game_market_intel.storage.postgresql import intake_catalog
+
+        intake_catalog.admit_catalog(connection)
+    elif revision == "gml-security-v133-provider-disposition":
         from game_market_intel.storage.postgresql import disposition_catalog
 
         disposition_catalog.admit_catalog(connection)

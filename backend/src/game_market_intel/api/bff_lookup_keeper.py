@@ -34,10 +34,8 @@ from game_market_intel.services.experiment_cleanup_agent import Status
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.services.lookup_snapshot import Manifest
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
-)
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.lookup_catalog import CONTRACT
 from game_market_intel.storage.postgresql.product_observation_catalog import (
     CONTRACT as PRODUCT,
@@ -56,7 +54,7 @@ from .bff_lookup_store import Store
 
 _MANIFEST = TypeAdapter(Manifest)
 _STATUS = TypeAdapter(Status)
-_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING, DISPOSITION)
+_CATALOGS = (CONTRACT, PROVIDER, OBSERVED, PRODUCT, STANDING, *DUAL_RISK)
 _MAXIMUM = 131072
 
 

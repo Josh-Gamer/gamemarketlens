@@ -94,6 +94,8 @@ class Monitor:
         t = work.trigger
         if (
             t.lane not in AUDITED
+            or work.parent is not None
+            and work.parent != value.parent
             or (value.game is None) != (t.lane == "name")
             or value.game is not None
             and (type(value.game) is not int or value.game <= 0)
@@ -161,7 +163,11 @@ class Monitor:
                     or not previous.matches(work)
                 ):
                     raise Unsettled()
-                key = Work.slot(work.item.window.permission, previous.receipt.ordinal)
+                key = Work.slot(
+                    work.item.window.permission,
+                    previous.receipt.ordinal,
+                    previous.parent if self.watch.binding.intake is not None else None,
+                )
                 if (
                     self.watch.directory / (key + ".settled")
                 ).read_bytes() != previous.seal.encode("ascii"):

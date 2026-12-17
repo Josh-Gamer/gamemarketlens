@@ -168,6 +168,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v131-product-observation'::text",
         "SELECT 'gml-security-v132-provider-intervals'::text",
         "SELECT 'gml-security-v133-provider-disposition'::text",
+        "SELECT 'gml-security-v134-provider-intake'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -253,6 +254,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v131-product-observation'::text",
                 "SELECT 'gml-security-v132-provider-intervals'::text",
                 "SELECT 'gml-security-v133-provider-disposition'::text",
+                "SELECT 'gml-security-v134-provider-intake'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

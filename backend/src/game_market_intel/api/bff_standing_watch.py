@@ -14,9 +14,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
+from uuid import UUID
 
-from pydantic import TypeAdapter
+from pydantic import Field, TypeAdapter
 from sqlalchemy import Connection
 
 from game_market_intel.daily_product_usage import require_utc
@@ -41,18 +42,23 @@ class Work:
 
     trigger: Trigger
     item: Observation
+    parent: Annotated[UUID | None, Field(exclude_if=lambda v: v is None)] = None
 
     @property
     def observation(self) -> str:
         return sha256(self.item.model_dump_json(warnings="error").encode()).hexdigest()
 
     @staticmethod
-    def slot(permission: str, ordinal: int) -> str:
-        return digest(["operator-offer-v1", permission, ordinal])
+    def slot(permission: str, ordinal: int, parent: UUID | None = None) -> str:
+        if parent is None:
+            return digest(["operator-offer-v1", permission, ordinal])
+        if type(parent) is not UUID or not parent.int:
+            raise Unsettled()
+        return digest(["operator-offer-v2", permission, ordinal, str(parent)])
 
     @property
     def key(self) -> str:
-        return self.slot(self.item.window.permission, self.item.ordinal)
+        return self.slot(self.item.window.permission, self.item.ordinal, self.parent)
 
     def proof(self, binding: Installation) -> str:
         context = _CONTEXT.dump_python(
@@ -141,7 +147,8 @@ class Watch:
         item = work.item
         trigger = work.trigger
         if (
-            item.window != self.binding.window
+            (self.binding.intake is None) != (work.parent is None)
+            or item.window != self.binding.window
             or item.intent != trigger.intent
             or item.lane != trigger.lane
             or item.previous != trigger.predecessor

@@ -609,6 +609,29 @@ preceding settlement and current journal before advancing. A later interval
 needs the independently verified prior receipt when an earlier draw exists.
 Keep charged ceilings across deployments, even when actual use is lower.
 
+### Authenticated standing intake
+
+[SC134](../../backend/alembic/versions/r6it0165_provider_intake.py) is an
+application-first upgrade from SC133. The installation starts empty.
+The [task functions](../../backend/src/game_market_intel/storage/postgresql/standing_intake.py)
+separate a logged-in service intent, Operator observation and product receipt.
+The service cannot grant scope. An eligible later interval needs an
+independently reviewed supplement bound to the original decision, application,
+owner and deadline. Reconcile cumulative charges under each applicable
+ceiling. Keep recovery capacity separate. A product receipt must match the
+recorded observation and session. Check the actual projection and companion
+charges independently before proceeding. Missing acknowledgement stops progress.
+
+Preserve the original parent and any local markers. Only a timed-out task
+with no observation can yield its slot to a new parent. Reconcile independent
+deployment observations and their usage before resuming. Never reuse an old
+observation, widen a prior allowance or count a reservation as actual traffic.
+Use the [isolated migration check](../../backend/tools/verification/evaluation_postgresql.py)
+`verify_intake` for the rollback and independent predecessor check.
+Verify the deployed build and stored decision separately from admission.
+
+### Independent observer coverage
+
 A synthetic SC133 run used five searches and two profiles, including a
 lost acknowledgement, restart and withdrawal. It reserved 43 requests
 and recorded 33 simulated calls. Ordered IGDB identifiers from the original

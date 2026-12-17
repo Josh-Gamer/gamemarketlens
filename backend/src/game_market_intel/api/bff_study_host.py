@@ -32,6 +32,7 @@ SEARCH_PROFILE = "gml-security-v130-search-observation"
 PRODUCT_PROFILE = "gml-security-v131-product-observation"
 STANDING_PROFILE = "gml-security-v132-provider-intervals"
 DISPOSITION_PROFILE = "gml-security-v133-provider-disposition"
+INTAKE_PROFILE = "gml-security-v134-provider-intake"
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
     "study_password_checks", default=None
 )
@@ -175,6 +176,7 @@ def host_if_adopted(
             {PRODUCT_PROFILE},
             {STANDING_PROFILE},
             {DISPOSITION_PROFILE},
+            {INTAKE_PROFILE},
         )
         or config is None
         or not trial.int

@@ -32,9 +32,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.trial_policy import ResearchTrialWindow
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
-)
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_observation import UNITS
@@ -157,7 +155,7 @@ class StandingConnection:
         """
         base = self.controller
         if (
-            base.controller.contract != DISPOSITION
+            base.controller.contract not in DUAL_RISK
             or base.reserved is not None
             or base.companion_current is None
             or base.window.purpose != "product"
@@ -198,7 +196,7 @@ class StandingConnection:
                 or proof is None
                 or proof.owner != owner
                 or host.trial != trial
-                or host.contract not in (CONTRACT, DISPOSITION)
+                or host.contract not in (CONTRACT, *DUAL_RISK)
                 or host.contract not in bff_lookup_keeper._CATALOGS
                 or base.reserved is not None
                 or scheduled is not True
@@ -338,7 +336,8 @@ def standing_boot(
     audience = igdb_maintenance.issuance.audience()
     window = controller.window
     if (
-        profiles not in ({CONTRACT}, {DISPOSITION})
+        len(profiles) != 1
+        or next(iter(profiles)) not in (CONTRACT, *DUAL_RISK)
         or audience is None
         or not controller.require_product_claim
         or not controller.active()

@@ -26,9 +26,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_quiescence import alternative
 from game_market_intel.services.experiment_turn import Unconfirmed
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,
-)
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.product_observation_catalog import (
     CONTRACT as PRODUCT,
 )
@@ -51,7 +49,7 @@ from .bff_standing_preview import Preview
 from .bff_standing_selection import Selection
 from .bff_study_config import RELEASE
 
-_STANDING = (STANDING, DISPOSITION)
+_STANDING = (STANDING, *DUAL_RISK)
 _DRAWS = (CONTRACT, OBSERVED, PRODUCT, *_STANDING)
 
 
@@ -164,7 +162,7 @@ class Window(Frozen):
                 isinstance(game, GameRead)
                 and (
                     evidence.title != read_lane(game)
-                    or (host.contract != DISPOSITION and game.purpose != "profile")
+                    or (host.contract not in DUAL_RISK and game.purpose != "profile")
                 )
             )
             or (
@@ -520,7 +518,7 @@ class Discovery:
                     or (
                         companion
                         and (
-                            self.controller.contract != DISPOSITION
+                            self.controller.contract not in DUAL_RISK
                             or query.purpose not in ("identity", "image")
                         )
                     )

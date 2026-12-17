@@ -28,11 +28,12 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   has isolated checks for ordered search and profile tasks, identity
   accounting, a prepared preview and restart. The report adapters share
   [task and receipt checks](docs/product/source-support.md#report-turns).
-  Bind authenticated intake and product acknowledgements to independent
-  observation in storage. Keep Operator approval separate. Verify unattended
-  operation, recovery and isolation per entry. Carry prior debits through
-  any ceiling change. Restricted decision Goal-3-standing-A2-decisions-8f040bde
-  covers conditional handoff and A2. Neither is active by signature alone.
+  [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
+  has isolated SQL coverage. Recheck deployed compatibility before migration.
+  Empty installation grants no supplement. Verify the signed binding, observer
+  accounting after interruption and actual product acknowledgements per entry.
+  Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
+  handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
   Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
   was caught up and verified. Retain both reservations and supplier unknowns.

@@ -93,6 +93,7 @@ class Scope:
             coverage_editions_catalog,
             disposition_catalog,
             evaluation_catalog,
+            intake_catalog,
             lookup_catalog,
             product_observation_catalog,
             provider_catalog,
@@ -133,6 +134,10 @@ class Scope:
                 standing_catalog.REVISION,
                 standing_catalog.CONTRACT,
             ): disposition_catalog.REVISION,
+            (
+                disposition_catalog.REVISION,
+                disposition_catalog.CONTRACT,
+            ): intake_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

@@ -1235,6 +1235,7 @@ class BffApplicationResources:
                 {"gml-security-v131-product-observation"},
                 {"gml-security-v132-provider-intervals"},
                 {"gml-security-v133-provider-disposition"},
+                {"gml-security-v134-provider-intake"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

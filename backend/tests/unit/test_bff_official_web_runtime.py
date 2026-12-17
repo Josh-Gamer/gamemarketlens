@@ -315,4 +315,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v131-product-observation",
         "gml-security-v132-provider-intervals",
         "gml-security-v133-provider-disposition",
+        "gml-security-v134-provider-intake",
     }

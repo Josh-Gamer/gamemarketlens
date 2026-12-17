@@ -13,9 +13,7 @@ from game_market_intel.publication.assets import (
     VisualChannel,
     _Candidate,
 )
-from game_market_intel.storage.postgresql.disposition_catalog import (
-    CONTRACT as DISPOSITION,  # Standing image claims require both risk records.
-)
+from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 
 from .bff_provider_query import GameRead
 from .bff_provider_window import Discovery, ImageAccessEnded
@@ -71,7 +69,7 @@ class ImageRead:
         def permitted(item: GameRead) -> bool:
             return item == job and current() and (not claimed or active())
 
-        standing = self.discovery.controller.contract == DISPOSITION
+        standing = self.discovery.controller.contract in DUAL_RISK
         lease: CompanionLease | None = None
 
         def retain(bound: CompanionLease) -> None:

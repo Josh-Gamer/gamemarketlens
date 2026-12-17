@@ -1,0 +1,87 @@
+"""SC134. Authenticated intake and product receipts for observed intervals."""
+
+import re
+from typing import Any
+
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql import disposition_catalog as prior
+from game_market_intel.storage.postgresql.intake_upgrade import (
+    CONTRACT as CONTRACT,
+)
+from game_market_intel.storage.postgresql.official_web_wait_catalog import (
+    bounded_snapshot,
+)
+from game_market_intel.storage.postgresql.provider_catalog import definition_digest
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    catalog_fingerprint,
+)
+
+DUAL_RISK = (prior.CONTRACT, CONTRACT)
+REVISION = "r6it0165"
+FULL_SHA256 = "e23213c5ad8322b5fe06e5644bb700442a96973ac8764c2b4ffb1c8b30724268"
+COMPACT_SHA256 = "2ec2a213ee51be498570561d3cd50a40ab2f0e5d53e35ac2e8f89a8ff2d7a8f4"
+
+LIMITS = prior.LIMITS._replace(
+    tables=204, columns=1802, constraints=3452, indexes=456, policies=371, functions=612
+)
+FUNCTION_LIMIT = 611
+RELATION_LIMIT = 659
+TRIGGER_LIMIT = prior.TRIGGER_LIMIT
+
+
+def _inventory(sql: str) -> str:
+    bounds = dict(zip(prior.LIMITS, LIMITS, strict=True))
+    bounds[prior.FUNCTION_LIMIT] = FUNCTION_LIMIT
+    bounds[prior.RELATION_LIMIT] = RELATION_LIMIT
+    return re.sub(
+        r"(?<=LIMIT )\d+\b", lambda m: str(bounds.get(int(m[0]), int(m[0]))), sql
+    )
+
+
+COMPACT_SQL = _inventory(prior.COMPACT_SQL)
+FUNCTION_NAMES_SQL = _inventory(prior.FUNCTION_NAMES_SQL)
+RELATIONS_SQL = _inventory(prior.RELATIONS_SQL)
+CATALOG_SQL = _inventory(prior.CATALOG_SQL)
+TRIGGERS_SQL = prior.TRIGGERS_SQL
+SCHEMA_SQL = prior.SCHEMA_SQL
+EXTRA_TYPES_SQL = prior.EXTRA_TYPES_SQL
+
+
+def snapshot(connection: Connection, *, compact: bool = False) -> dict[str, Any]:
+    return bounded_snapshot(
+        connection,
+        compact=compact,
+        compact_sql=COMPACT_SQL,
+        function_names_sql=FUNCTION_NAMES_SQL,
+        relations_sql=RELATIONS_SQL,
+        triggers_sql=TRIGGERS_SQL,
+        catalog_sql=CATALOG_SQL,
+        function_limit=FUNCTION_LIMIT,
+        relation_limit=RELATION_LIMIT,
+        trigger_limit=TRIGGER_LIMIT,
+        limits=LIMITS,
+    )
+
+
+def admit_catalog(connection: Connection) -> None:
+    if catalog_fingerprint(snapshot(connection, compact=True)) != COMPACT_SHA256:
+        raise ValueError("Provider catalog differs.")
+
+
+def verify_upgrade(connection: Connection) -> None:
+    compact = snapshot(connection, compact=True)
+    if catalog_fingerprint(compact) != COMPACT_SHA256:
+        raise ValueError("Provider catalog differs.")
+    actual = definition_digest(
+        connection,
+        compact["catalog"]["counts"],
+        function_names=FUNCTION_NAMES_SQL,
+        relations_sql=RELATIONS_SQL,
+        catalog=CATALOG_SQL,
+        function_limit=FUNCTION_LIMIT,
+        relation_limit=RELATION_LIMIT,
+        expected_size=4_821_968,
+    )
+    if actual != FULL_SHA256:
+        raise ValueError("Intake definitions differ.")

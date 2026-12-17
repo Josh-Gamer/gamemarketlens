@@ -57,6 +57,7 @@ def _frame(event: EventTask, work: Work, payload: bytes) -> bytes:
         or root.is_junction()
         or b.window.identities
         or item.window != b.window
+        or work.parent != (x.parent if b.intake is not None else None)
         or item.ordinal != x.ordinal
         or item.lane != x.lane
         or item.intent != x.intent
@@ -76,6 +77,7 @@ def _frame(event: EventTask, work: Work, payload: bytes) -> bytes:
         r, step = checked.receipt, checked.progress
         if (
             prior.item.window != b.window
+            or prior.parent != (task.parent if b.intake is not None else None)
             or prior.item.ordinal != x.ordinal - 1
             or task.ordinal != prior.item.ordinal
             or task.ordinal != r.ordinal
@@ -164,7 +166,9 @@ def restore(intent: Intent, monitor: Monitor) -> EventTask:
         watch = monitor.watch
         b = watch.binding
         intent.key(b)
-        key = Work.slot(b.window.permission, intent.ordinal)
+        key = Work.slot(
+            b.window.permission, intent.ordinal, intent.parent if b.intake else None
+        )
         home = watch.directory
         if not home.is_absolute() or home.resolve(strict=True) != home:
             raise Unobserved()

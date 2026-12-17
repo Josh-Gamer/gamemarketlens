@@ -10,8 +10,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
+from typing import Annotated
 from uuid import UUID
 
+from pydantic import Field
 from sqlalchemy import Connection, text
 
 from game_market_intel.daily_product_usage import require_utc
@@ -63,6 +65,10 @@ class Installation:
     study: str
     gap: str
     boot: str
+    # Pinned by the independent review. Omit on legacy checkpoint frames.
+    intake: Annotated[tuple[str, str] | None, Field(exclude_if=lambda v: v is None)] = (
+        None
+    )
 
     def read(self, c: Connection) -> Interval:
         current = read_interval(
@@ -71,7 +77,13 @@ class Installation:
             scope=self.window.permission,
             decision=self.window.authorization,
         )
-        if (current.cycle, current.deadline, current.ends) != (
+        if (current.approval, current.supplement) != (self.intake or (None, None)):
+            raise Unsettled()
+        if (
+            current.cycle,
+            current.deadline,
+            current.ends,
+        ) != (
             self.cycle,
             self.window.ends,
             self.ends,
@@ -91,6 +103,12 @@ class Installation:
             or self.registration.version != 4
             or type(self.cycle) is not int
             or not 1 <= self.cycle <= 3
+            or self.intake is not None
+            and (
+                self.cycle == 1
+                or type(self.intake) is not tuple
+                or len(self.intake) != 2
+            )
             or w.profile_target is not None
             or not w.starts < w.ends <= self.ends
             or not w.scope_code
@@ -106,6 +124,7 @@ class Installation:
                 self.study,
                 self.gap,
                 self.boot,
+                *(self.intake or ()),
             )
             or self.boot
             != digest(

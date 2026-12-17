@@ -1,6 +1,6 @@
-"""Operator readback of the existing SC132/133 customer allowance.
+"""Operator readback of original and amended standing allowances.
 
-The service can only claim. No actor here can infer actual traffic from a
+No actor here can infer actual traffic from a
 reservation, count an expired offer as a completed job or create a new grant.
 """
 
@@ -39,6 +39,7 @@ class Entry(Frozen):
     expires: datetime
     claimed: StrictBool
     registered: StrictBool
+    delivered: StrictBool | None = Field(default=None, exclude_if=lambda v: v is None)
     http: StrictInt
     bytes: StrictInt
     closed_stage: StrictBool
@@ -55,6 +56,10 @@ class Entry(Frozen):
         if (
             self.observation == _ZERO
             or self.repair
+            or self.delivered is not None
+            and self.cycle == 1
+            or self.delivered is True
+            and not self.registered
             or (self.http, self.bytes) != ((http, size) if self.claimed else (0, 0))
             or self.registered
             and not self.claimed
@@ -79,6 +84,7 @@ class Entry(Frozen):
         return (
             self.claimed
             and self.registered
+            and self.delivered is not False
             and self.closed_stage
             and self.igdb_reconciled
             and (
@@ -90,6 +96,10 @@ class Entry(Frozen):
 
 
 class Interval(Frozen):
+    """Supplemental ceilings require both reviewed pins from this interval."""
+
+    approval: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
+    supplement: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     cycle: StrictInt = Field(ge=1, le=3)
     deadline: datetime
     ends: datetime
@@ -101,8 +111,16 @@ class Interval(Frozen):
     def check(self) -> Self:
         require_utc(self.ends)
         require_utc(self.deadline)
-        if self.deadline > self.ends:
-            raise ValueError("Invalid interval deadline.")
+        if self.deadline > self.ends or (
+            (self.approval is not None or self.supplement is not None)
+            and (
+                self.cycle == 1
+                or self.approval == self.supplement
+                or self.approval in (None, _ZERO)
+                or self.supplement in (None, _ZERO)
+            )
+        ):
+            raise ValueError("Invalid interval or amendment.")
         seen: set[str] = set()
         cycle = 0
         ordinal = 0
@@ -117,15 +135,24 @@ class Interval(Frozen):
                 or cycle > self.cycle
                 or item.ordinal != ordinal
                 or item.observation in seen
+                or item.cycle == self.cycle
+                and (item.delivered is None) != (self.approval is None)
                 or item.expires > self.deadline
             ):
                 raise ValueError("Invalid standing history.")
             seen.add(item.observation)
             if item.claimed:
                 charged[item.lane] = charged.get(item.lane, 0) + 1
-                if charged[item.lane] > _LIMIT[item.lane][0]:
+                amended = item.delivered is not None
+                if charged[item.lane] > self.limit(item.lane, amended):
                     raise ValueError("Lane limit exceeded.")
         return self
+
+    @staticmethod
+    def limit(lane: Lane, amended: bool) -> int:
+        extra = 2 if amended and lane == "profile" else 0
+        base, _, _ = _LIMIT[lane]
+        return base + extra
 
     @property
     def reserved(self) -> tuple[int, int]:
@@ -146,7 +173,8 @@ class Interval(Frozen):
                 continue
             if not entry.closed:
                 raise Unsettled()
-        if sum(i.claimed and i.lane == lane for i in self.history) >= _LIMIT[lane][0]:
+        used = sum(i.claimed and i.lane == lane for i in self.history)
+        if used >= self.limit(lane, self.approval is not None):
             raise Unsettled()
         return 1 + sum(i.cycle == self.cycle for i in self.history)
 

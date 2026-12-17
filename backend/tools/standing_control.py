@@ -191,6 +191,7 @@ class Controller:
         observed = release.observation
         if (
             work.item.window != b.window
+            or work.parent != (intent.parent if b.intake is not None else None)
             or work.item.ordinal != intent.ordinal
             or work.trigger.lane != intent.lane
             or work.trigger.intent != intent.intent
