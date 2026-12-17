@@ -587,7 +587,8 @@ def admit_password_catalog(
         from game_market_intel.storage.postgresql import intake_catalog
 
         intake_catalog.admit_catalog(connection)
-    elif revision == "gml-security-v133-provider-disposition":
+        return
+    if revision == "gml-security-v133-provider-disposition":
         from game_market_intel.storage.postgresql import disposition_catalog
 
         disposition_catalog.admit_catalog(connection)
