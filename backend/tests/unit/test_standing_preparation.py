@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import AsyncIterator
+from collections.abc import (
+    AsyncIterator,
+    Callable,
+)
 from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING
@@ -17,8 +20,12 @@ import pytest
 from game_market_intel.api.bff_identity_session import IdentityDiscoverySession
 from game_market_intel.api.bff_provider_query import GameRead, Selected
 from game_market_intel.api.bff_standing_connection import StandingConnection
+from game_market_intel.api.bff_standing_lanes import CompanionLease
 from game_market_intel.api.bff_standing_name import owner_pin
-from game_market_intel.api.bff_standing_preparation import Preparation, companion_id
+from game_market_intel.api.bff_standing_preparation import (
+    Preparation,
+    companion_id,
+)
 from game_market_intel.api.bff_trial_bindings import TrialBindingTransport
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
@@ -77,6 +84,8 @@ def _work(h: Lane) -> Preparation:
     response = IdentityHttpResponse(200, "application/json", str(len(encoded)), encoded)
     value = query.project(response, h.at)
     assert isinstance(value, Selected)
+    lease = CompanionLease.bind(query, h.login.session, h.at + timedelta(seconds=10))
+    work.retain(lease)
     work.capture(query, h.login.session, value)
     return work
 
@@ -107,7 +116,19 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
     encoded = json.dumps([_row(h)]).encode()
     h.channel.selection_result = Mock()
     reply = IdentityHttpResponse(200, "application/json", str(len(encoded)), encoded)
-    h.channel.read.side_effect = lambda query, *args: query.project(reply, h.at)
+
+    def read(
+        query: GameRead,
+        session: UUID,
+        permitted: Callable[[GameRead], bool],
+        *,
+        retain: Callable[[CompanionLease], None],
+    ) -> object:
+        assert permitted(query)
+        retain(CompanionLease.bind(query, session, query.until))
+        return query.project(reply, h.at)
+
+    h.channel.read.side_effect = read
     h.admission.revision.return_value = 1
     saved = selection_manifest(h.parent.operation)
 

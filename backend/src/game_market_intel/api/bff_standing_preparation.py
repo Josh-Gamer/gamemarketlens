@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Never
+from typing import TYPE_CHECKING, Never, final
 from uuid import UUID, uuid5
 
-from game_market_intel.authentication.business_session import current_authorization
-from game_market_intel.identity.discovery_recovery import _CAPS, RequestKey
+from game_market_intel.identity.discovery_recovery import (
+    _CAPS,
+    RequestKey,
+)
 from game_market_intel.research_reports.joint_contract import (
     JointIdentityManifest,
     JointStop,
@@ -22,7 +23,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.storage.postgresql.research_trial import selection_manifest
 from game_market_intel.storage.postgresql.standing_observation import UNITS
 
-from .bff_standing_lanes import read_lane
+from .bff_standing_lanes import CompanionLease, read_lane
 
 if TYPE_CHECKING:
     from .bff_provider_query import GameRead, Selected
@@ -52,10 +53,13 @@ def verify_limits() -> None:
         raise JointStop("identity_admission")
 
 
+@final
 @dataclass(slots=True, repr=False)
 class Preparation:
     source: Discovery
     deadline: float
+    # Handoff from the owned worker to the selection's event loop.
+    _lease: CompanionLease | None = field(default=None, init=False)
     _binding: tuple[GameRead, UUID] | None = field(default=None, init=False)
     _attempted: set[str] = field(default_factory=set, init=False)
     _refused: set[str] = field(default_factory=set, init=False)
@@ -66,8 +70,15 @@ class Preparation:
     def __post_init__(self) -> None:
         verify_limits()
 
+    def retain(self, lease: CompanionLease) -> None:
+        if self._stopped or self._lease is not None:
+            self.stop()
+        self._lease = lease
+
     def capture(self, query: GameRead, session: UUID, result: Selected) -> None:
-        if self._binding is not None or read_lane(query) != "identity":
+        if read_lane(query) != "identity" or self._binding is not None:
+            self.stop()
+        if self._lease is None or self._lease.session != session:
             self.stop()
         if result.candidate.source_game_id != query.game:
             self.stop()
@@ -85,29 +96,14 @@ class Preparation:
     def require_current(self) -> GameRead:
         if self._binding is None or self._stopped:
             self.stop()
-        query, session = self._binding
-        proof = current_authorization()
-        check = self.source.companion_current
-        try:
-            if (
-                proof is not None
-                and proof.owner == query.owner
-                and proof.session == session
-                and self.source.controller.trial == query.trial
-                and query.purpose in self.source.window.uses
-                and self.source.window.permits_target(query)
-                and check is not None
-                and self.source.active() is True
-                and check(query, session) is True
-                and self.source.window.starts
-                <= datetime.now(UTC)
-                < min(self.source.window.ends, query.until, proof.admission_deadline)
-                and asyncio.get_running_loop().time() < self.deadline
-            ):
-                return query
-        except Exception:
-            pass
-        self.stop()
+        query, _ = self._binding
+        if (
+            self._lease is None
+            or not self._lease.current(self.source, query)
+            or asyncio.get_running_loop().time() >= self.deadline
+        ):
+            self.stop()
+        return query
 
     def operation(self, owner: UUID, provider: str) -> UUID:
         query = self.require_current()

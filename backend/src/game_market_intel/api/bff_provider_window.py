@@ -45,7 +45,7 @@ from .bff_lookup_exchange import name_pin
 from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
-from .bff_standing_lanes import CompanionCheck, read_lane
+from .bff_standing_lanes import CompanionCheck, CompanionLease, read_lane
 from .bff_standing_selection import Selection
 from .bff_study_config import RELEASE
 
@@ -422,7 +422,11 @@ class Controller:
 
 
 class NoProductObservation(Unconfirmed):
-    """A refusal before any claim, never a failed draw or lost confirmation."""
+    """An unused claim, never a failed draw or lost confirmation."""
+
+
+class ImageAccessEnded(Unconfirmed):
+    """A reconciled image draw whose metadata may no longer be used."""
 
 
 @dataclass(frozen=True, repr=False)
@@ -474,23 +478,21 @@ class Discovery:
         permitted: Callable[[GameRead], bool],
         *,
         consume: Callable[[], bool] | None = None,
+        retain: Callable[[CompanionLease], None] | None = None,
     ) -> Projection:
-        """Require the owning source permission in addition to the app fence."""
+        """Retain the exact cutoff for companions after the primary draw."""
 
         standing = self.controller.contract in _STANDING
         companion = standing and query.purpose != "profile"
+        if companion != (retain is not None):
+            raise Unconfirmed()
 
         def parent_active() -> bool:
-            return (
-                datetime.now(UTC) < query.until
-                and permitted(query) is True
-                and (
-                    not companion
-                    or (
-                        self.companion_current is not None
-                        and self.companion_current(query, session) is True
-                    )
-                )
+            if datetime.now(UTC) >= query.until or permitted(query) is not True:
+                return False
+            return not companion or (
+                self.companion_current is not None
+                and self.companion_current(query, session) is True
             )
 
         def active() -> bool:
@@ -498,10 +500,11 @@ class Discovery:
                 self.active()
                 and parent_active()
                 and (
-                    self.controller.contract not in _STANDING
+                    not standing
                     or datetime.now(UTC)
                     < min(self.window.ends, packet.manifest.order.deadline)
                 )
+                and (lease is None or lease.live())
             )
 
         if (
@@ -547,9 +550,25 @@ class Discovery:
         packet = self.window.bind(
             worker, evidence, query, query.request, datetime.now(UTC)
         )
+        lease = (
+            CompanionLease.bind(query, session, packet.manifest.order.deadline)
+            if companion
+            else None
+        )
+        # Bind the cutoff before a one-shot picture claim can be consumed.
+        if lease is not None and retain is not None:
+            retain(lease)
         values: list[Projection] = []
         worker.run(packet, query.owner, session, active, output=values, consume=consume)
-        if len(values) != 1 or not active():
+        if len(values) != 1:
+            raise Unconfirmed()
+        try:
+            allowed = active() and (lease is None or lease.current(self, query))
+        except Exception:
+            allowed = False
+        if not allowed:
+            if query.purpose == "image":
+                raise ImageAccessEnded()
             raise Unconfirmed()
         return values[0]
 

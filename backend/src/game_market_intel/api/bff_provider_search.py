@@ -143,10 +143,14 @@ class AuthorizedSearch:
             def permitted(query: GameRead) -> bool:
                 return query == item and loop.time() < deadline and not stop.is_set()
 
-            result = await await_worker(
-                lambda: self.discovery.read(item, auth.session, permitted),
-                on_cancel=stop.set,
-            )
+            def read() -> Projection:
+                if self.preparation is not None:
+                    return self.discovery.read(
+                        item, auth.session, permitted, retain=self.preparation.retain
+                    )
+                return self.discovery.read(item, auth.session, permitted)
+
+            result = await await_worker(read, on_cancel=stop.set)
             if permitted(item):
                 if self.preparation is not None:
                     if not isinstance(result, Selected):

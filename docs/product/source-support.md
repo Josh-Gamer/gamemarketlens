@@ -628,8 +628,17 @@ A fully observed refusal remains charged and cannot provide a binding.
 A closed child without a permit can account for an expired wait or a
 confirmed cancellation. An expired running lease, missing acknowledgement
 or partial response still requires reconciliation. Isolated SC133 checks
-covered these records and mixed bindings. Keep the adapter closed without
-a trusted live check and an independent receipt for the delivered result.
+covered these records and mixed bindings. Activation requires a trusted
+live check and an independent receipt for the delivered result.
+
+[Companion requests](../../backend/src/game_market_intel/api/bff_standing_lanes.py)
+inherit the original order deadline, including a monotonic cutoff. Check it
+before consuming a one-use picture claim and before every subsequent send.
+A [reviewed image draw](../../backend/src/game_market_intel/api/bff_provider_visual.py)
+restricts downloads to the selected metadata order and channel. Denial
+after confirmed cleanup preserves the four charges and blocks new downloads.
+A missing close receipt stays unresolved. These checks do not prove that
+an image was fetched, displayed, cached or embedded in a downloaded PDF.
 
 The [local inventory reader](../../backend/tools/standing_render.py) is
 inactive by default. Check key permissions separately. Pin one protected

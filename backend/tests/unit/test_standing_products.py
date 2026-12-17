@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Callable
 from dataclasses import replace
 from time import monotonic
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, Mock
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -17,7 +18,7 @@ from game_market_intel.api.bff_lookup_store import Store
 from game_market_intel.api.bff_provider_query import GameRead
 from game_market_intel.api.bff_provider_visual import ImageRead
 from game_market_intel.api.bff_standing_connection import StandingConnection
-from game_market_intel.api.bff_standing_lanes import LANES, Lane
+from game_market_intel.api.bff_standing_lanes import LANES, CompanionLease, Lane
 from game_market_intel.api.bff_standing_name import owner_pin
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.authentication.business_session import authorization_scope
@@ -222,7 +223,15 @@ def test_exact_preparation_rechecks_release_before_other_sources(case: str) -> N
     body = json.dumps([row]).encode()
     reply = IdentityHttpResponse(200, "application/json", str(len(body)), body)
 
-    def exact(query: GameRead, *_: object) -> object:
+    def exact(
+        query: GameRead,
+        session: UUID,
+        permitted: Callable[[GameRead], bool],
+        *,
+        retain: Callable[[CompanionLease], None],
+    ) -> object:
+        assert permitted(query)
+        retain(CompanionLease.bind(query, session, query.until))
         assert query.purpose == "identity" and query.selected_product
         assert query.parent == sample.parent.operation
         assert query.game == selection.igdb_id

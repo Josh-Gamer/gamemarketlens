@@ -366,8 +366,15 @@ def select_candidates(
     return tuple(sorted(selected, key=lambda item: order[item.kind]))
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class ReviewedImages:
+    # None means reconciled but access ended. An empty tuple is a valid miss.
+    selected: tuple[_Candidate, ...] | None
+    permit_download: Callable[[_Candidate], bool]
+
+
 class ReviewedMetadata(Protocol):
-    """Server-injected, independently metered metadata with its own cleanup."""
+    """Server-injected metadata, cleanup and post-claim download check."""
 
     def acquire(
         self,
@@ -378,7 +385,7 @@ class ReviewedMetadata(Protocol):
         limit: int,
         prefer_cover: bool,
         wide: bool,
-    ) -> tuple[_Candidate, ...]: ...
+    ) -> ReviewedImages: ...
 
 
 type VisualChannel = Literal["prepared", "web", "pdf"]
@@ -461,6 +468,7 @@ class IgdbPresentationAssets:
         images: list[SafeImage] = []
         stopped_after = "credentials"
         last_http_status: int | None = None
+        reviewed: ReviewedImages | None = None
 
         def read(
             client: httpx.Client,
@@ -468,6 +476,8 @@ class IgdbPresentationAssets:
             url: str,
             cap: int,
             stage: str,
+            *,
+            candidate: _Candidate | None = None,
             **kwargs: object,
         ) -> bytes:
             nonlocal stopped_after, last_http_status
@@ -493,9 +503,19 @@ class IgdbPresentationAssets:
                 if cancelled.is_set():
                     visual_event(stage, "cancelled")
                     raise AssetUnavailable()
+                if stage == "cdn" and self.reviewed is not None:
+                    if (
+                        reviewed is None
+                        or candidate is None
+                        or not reviewed.permit_download(candidate)
+                        or cancelled.is_set()
+                        or time.monotonic() >= deadline
+                    ):
+                        visual_event(stage, "dispatch_denied")
+                        raise AssetUnavailable()
                 counts[stage] += 1
                 client.cookies.clear()
-                # Every URL is built in this adapter; callers cannot select a host/path.
+                # URLs come only from this adapter.
                 timeout = min(
                     4 if stage != "metadata" else 8, deadline - time.monotonic()
                 )
@@ -550,6 +570,7 @@ class IgdbPresentationAssets:
                         image_url(item.image_id, SIZES[item.kind]),
                         min(MAX_IMAGE_BYTES, MAX_TOTAL_BYTES - total),
                         "cdn",
+                        candidate=item,
                     )
                     total += len(data)
                     with visual_step("image_validation"):
@@ -597,7 +618,7 @@ class IgdbPresentationAssets:
                 if not current() or self.consume is None:
                     raise AssetUnavailable()
                 stopped_after = "reviewed_metadata"
-                selected = self.reviewed.acquire(
+                reviewed = self.reviewed.acquire(
                     admission,
                     current,
                     self.consume,
@@ -616,9 +637,13 @@ class IgdbPresentationAssets:
                 ):
                     counts[stage] = 1
                 cleanup = "confirmed"
-                if not current() or not self.dispatch_permitted():
+                if (
+                    reviewed.selected is None
+                    or not current()
+                    or not self.dispatch_permitted()
+                ):
                     raise AssetUnavailable()
-                download(selected)
+                download(reviewed.selected)
                 return complete()
             if (
                 cancelled.is_set()
@@ -765,7 +790,11 @@ class IgdbPresentationAssets:
                 "No retry was made.",
                 requests=tuple(counts.items()),
                 cleanup=(
-                    "unknown" if counts["twitch_token"] and token is None else cleanup
+                    # Reviewed metadata returns only after independent cleanup.
+                    # A later CDN failure cannot erase that confirmation.
+                    "unknown"
+                    if counts["twitch_token"] and token is None and reviewed is None
+                    else cleanup
                 ),
                 stopped_after=stopped_after,
                 last_http_status=last_http_status,

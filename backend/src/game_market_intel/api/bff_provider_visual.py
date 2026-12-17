@@ -9,14 +9,19 @@ from pydantic import TypeAdapter
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.publication.assets import (
     AssetUnavailable,
+    ReviewedImages,
     VisualAdmission,
     VisualChannel,
     _Candidate,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.storage.postgresql.disposition_catalog import (
+    CONTRACT as DISPOSITION,
+)
 
 from .bff_provider_query import GameRead
-from .bff_provider_window import Discovery
+from .bff_provider_window import Discovery, ImageAccessEnded
+from .bff_standing_lanes import CompanionLease
 
 
 @dataclass(frozen=True, repr=False)
@@ -35,7 +40,7 @@ class ImageRead:
         limit: int,
         prefer_cover: bool,
         wide: bool,
-    ) -> tuple[_Candidate, ...]:
+    ) -> ReviewedImages:
         auth = current_authorization()
         if (
             not auth
@@ -69,14 +74,68 @@ class ImageRead:
         def permitted(item: GameRead) -> bool:
             return item == job and current() and (not claimed or active())
 
+        standing = self.discovery.controller.contract == DISPOSITION
+        lease: CompanionLease | None = None
+
+        def retain(bound: CompanionLease) -> None:
+            nonlocal lease
+            if lease is not None or bound.session != auth.session:
+                raise AssetUnavailable()
+            lease = bound
+
         def reserve() -> bool:
             nonlocal claimed
-            if claimed or not current() or not self.discovery.active():
+            if (
+                claimed
+                or not current()
+                or not self.discovery.active()
+                or (standing and (lease is None or not lease.live()))
+            ):
                 return False
             claimed = True
             return consume() and current() and active()
 
-        value = self.discovery.read(job, auth.session, permitted, consume=reserve)
-        if not claimed or not isinstance(value, tuple) or not permitted(job):
+        try:
+            if standing:
+                value = self.discovery.read(
+                    job, auth.session, permitted, consume=reserve, retain=retain
+                )
+            else:
+                value = self.discovery.read(
+                    job, auth.session, permitted, consume=reserve
+                )
+        except ImageAccessEnded:
+            if not claimed:
+                raise AssetUnavailable() from None
+            return ReviewedImages(None, lambda _: False)
+        if not claimed or not isinstance(value, tuple) or len(value) > limit:
             raise AssetUnavailable()
-        return value
+        try:
+            allowed = permitted(job)
+        except Exception:
+            # The draw already reconciled. A failed rights check blocks CDN.
+            allowed = False
+        if not allowed:
+            return ReviewedImages(None, lambda _: False)
+
+        # The single-use adapter downloads in metadata order, on this thread.
+        # Never admit a fallback candidate after a refusal or a duplicate.
+        selected = value
+        cursor = 0
+
+        def allow(item: _Candidate) -> bool:
+            nonlocal cursor
+            if (
+                cursor >= len(selected)
+                or item != selected[cursor]
+                or (
+                    standing
+                    and (lease is None or not lease.current(self.discovery, job))
+                )
+            ):
+                cursor = len(selected)
+                return False
+            cursor += 1
+            return True
+
+        return ReviewedImages(selected, allow)
