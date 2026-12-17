@@ -16,6 +16,7 @@ from uuid import UUID, uuid4, uuid5
 
 from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_source_scope import IdentitySourceScope
+from game_market_intel.api.bff_standing_preparation import Preparation
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -61,6 +62,7 @@ class TrialIdentityTransport:
     ) -> None:
         self.admission, self.owner, self.transport = admission, owner, transport
         self.operation = uuid4()
+        self.preparation: Preparation | None = None
         self.isolate_provider_failures = isolate_provider_failures
         self.provider_failures: dict[str, OutcomeReason] = {}
         self.source_gate = source_gate
@@ -102,6 +104,12 @@ class TrialIdentityTransport:
                 step=step,
             ),
         )
+
+    def bind_selection(self, preparation: Preparation) -> None:
+        if self.preparation is not None or self.paired_search is not None:
+            raise JointStop("identity_admission")
+        self.operation = preparation.operation(self.owner, "wikidata")
+        self.preparation = preparation
 
     async def begin(self) -> None:
         result = await await_worker(
@@ -175,22 +183,38 @@ class TrialIdentityTransport:
     ) -> Response:
         permit = uuid4()
         try:
-            result = await await_worker(
-                partial(
-                    self.admission.discovery,
+            if self.preparation is not None:
+                self.preparation.check(
                     self.owner,
                     self.operation,
-                    "permit",
-                    permit=permit,
-                    key=stage,
-                    maximum_bytes=_CAPS[stage],
+                    "wikidata",
+                    stage,
+                    _CAPS[stage],
+                    sending=False,
                 )
-            )
+            try:
+                result = await await_worker(
+                    partial(
+                        self.admission.discovery,
+                        self.owner,
+                        self.operation,
+                        "permit",
+                        permit=permit,
+                        key=stage,
+                        maximum_bytes=_CAPS[stage],
+                    )
+                )
+            except JointStop as error:
+                if self.preparation is not None and error.reason == "quota_exhausted":
+                    self.preparation.refused(stage)
+                raise
             if result == {"outcome": "optional_timeout"} and stage in {
                 "wikidata:alias_search",
                 "wikidata:match_enrichment",
             }:
-                # No HTTP dispatch or permit was created; retain other sources.
+                # No permit or HTTP request. Keep this attempt non-repeatable.
+                if self.preparation is not None:
+                    self.preparation.refused(stage)
                 raise WikidataTransportTimeoutError
             elif result.get("outcome") != "permitted":
                 raise JointStop("internal_contract")
@@ -199,7 +223,16 @@ class TrialIdentityTransport:
                 paired = self.paired_search
                 if paired is None:
                     self._require_dispatch(stage)
-                    if stage == "token":
+                    if self.preparation is not None:
+                        self.preparation.check(
+                            self.owner,
+                            self.operation,
+                            "wikidata",
+                            stage,
+                            _CAPS[stage],
+                            sending=True,
+                        )
+                    elif stage == "token":
                         self.token_possible = True
                     response = await call()
                 else:

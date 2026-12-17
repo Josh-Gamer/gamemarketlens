@@ -119,7 +119,12 @@ class Watch:
             or receipt.phases != 15
             or receipt.charged_http != last.http
             or receipt.charged_bytes != last.bytes
-            or receipt.calls != 4 + (last.wikidata_permits or 0)
+            or not receipt.bound_result
+            or receipt.calls < 4
+            or (
+                last.lane != "identity"
+                and receipt.calls != 4 + (last.wikidata_permits or 0)
+            )
             or receipt.calls > last.http
             or not 0 < receipt.received <= receipt.reserved <= last.bytes
         ):

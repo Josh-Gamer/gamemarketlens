@@ -30,7 +30,7 @@ class Intent:
     parent: UUID
     login: str
     intent: str
-    lane: Literal["name", "profile"]
+    lane: Literal["name", "profile", "identity"]
     ordinal: int
     ledger: str
 
@@ -40,7 +40,7 @@ class Intent:
             or not self.parent.int
             or not all(_pin(v) for v in (self.login, self.intent, self.ledger))
             or len({self.login, self.intent, self.ledger}) != 3
-            or self.lane not in ("name", "profile")
+            or self.lane not in ("name", "profile", "identity")
             or self.lane not in b.window.uses
             or type(self.ordinal) is not int
             or not 1 <= self.ordinal <= b.window.turns

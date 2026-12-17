@@ -43,6 +43,45 @@ Normative contributor rules, relocated without removing conditions or exceptions
   plus applicable review and authority. Preserve privacy, security, access,
   cost, custody and audit controls.
 
+### Product usability
+
+Every new or changed interface and user flow must work and be usable.
+Apply the [brand brief](../../project/frontend-brand-brief.md) and
+[interface conventions](../../project/gamemarketlens-interface-preferences.md)
+to the affected tasks.
+
+1. **Information architecture.** Give each page a clear purpose. Place entry
+   points where users expect to start. Check that a user can find the task
+   and identify where its result belongs without internal instructions.
+2. **Task paths.** Reuse existing actions and combine redundant steps. Walk
+   from entry through completion and return. Check for avoidable clicks,
+   page changes, lost selections and repeated input. Preserve required
+   authentication, explicit choices and confirmations.
+3. **Cognitive load.** Use familiar terms and reveal detail when needed.
+   Keep implementation details, temporary test procedures and operational
+   work off the user's path. Check that users can tell what will happen,
+   including risks, limits and charges, before committing.
+4. **Visual hierarchy.** Make the primary action easy to identify. Group
+   secondary actions, separate destructive controls and avoid competing
+   buttons. Check the hierarchy in narrow layouts and with longer labels.
+5. **State feedback.** Show progress, success, failures, empty results and
+   restrictions distinctly. Check that users can tell what was saved or
+   charged, what remains unknown, how to recover and what to do next.
+   Never suggest retrying an operation with an unresolved outcome.
+6. **Consistency.** Keep terminology, control behavior and feedback aligned
+   across pages, Simplified Chinese, Traditional Chinese, English, desktop
+   and mobile. Check keyboard order, visible focus, focus return and reflow
+   with the [accessibility rules](#react-presentation).
+
+Scale evidence to the affected path. Self-check simple changes. For critical
+flows, start with the user's goal and follow the complete path in a real
+[browser](browser-surfaces.md), including applicable failure and recovery
+states. Keep the [zoom and reflow requirements](browser-and-temp-verification.md#browser-zoom-reflow-and-responsive-acceptance).
+For significant interaction changes ask an independent reviewer to walk the
+task and report usability issues separately from technical checks. Record the
+scope, findings, fixes, retests and omissions with the existing acceptance
+evidence. These checks add no per-item approval step.
+
 ### React presentation
 
 - Use semantic HTML and preserve accessible names, unique IDs, programmatic

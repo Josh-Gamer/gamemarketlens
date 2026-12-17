@@ -614,7 +614,22 @@ lost acknowledgement, restart and withdrawal. It reserved 43 requests
 and recorded 33 simulated calls. Ordered IGDB identifiers from the original
 search response reproduce the existing commitment independent of combined
 display rank. They cannot verify the full display. Keep profile projections
-in the original process. No private search or provider body in receipts.
+in the original process. Exclude search text and provider bodies from receipts.
+
+[Standing identity preparation](../../backend/src/game_market_intel/api/bff_standing_preparation.py)
+binds the verified IGDB selection and its manifest to one parent. Check
+current login, task, observation and original source rights before granting
+and sending companion requests. A hint alone cannot authorize Wikidata.
+Keep the four IGDB charges and up to six Wikidata, OpenCritic and ITAD
+calls on their original permits. Never deduct an extra call for an audit.
+[Independent readback](../../backend/src/game_market_intel/api/bff_standing_selection.py)
+checks the manifest, parent, source turns and bytes in one Owner snapshot.
+A fully observed refusal remains charged and cannot provide a binding.
+A closed child without a permit can account for an expired wait or a
+confirmed cancellation. An expired running lease, missing acknowledgement
+or partial response still requires reconciliation. Isolated SC133 checks
+covered these records and mixed bindings. Keep the adapter closed without
+a trusted live check and an independent receipt for the delivered result.
 
 The [local inventory reader](../../backend/tools/standing_render.py) is
 inactive by default. Check key permissions separately. Pin one protected

@@ -80,6 +80,12 @@ exact limits and overflow. Track evidence use, languages and omissions.
 
 Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity and model output limits.
 
+#### 现有网站整体交互审查及优化 (pending Goal 4 prerequisite)
+
+Alongside the architecture review and code simplification, assess and improve
+major pages and cross-page tasks against all six [product usability criteria](docs/contracts/contributing/engineering.md#product-usability).
+Keep the site-wide review in Goal 4. Apply the criteria now to affected Goal 3 flows.
+
 #### Report library interactions (pending Goal 4 prerequisite)
 
 - Add a Report Library switch between 图文视图 (thumbnails and summaries)

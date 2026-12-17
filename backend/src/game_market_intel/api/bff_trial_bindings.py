@@ -12,6 +12,7 @@ import httpx
 
 from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_standing_preparation import Preparation
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -65,14 +66,18 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
         transport: httpx.AsyncBaseTransport | None = None,
         source_gate: SourceAcquisitionGate | None = None,
         source_deadline: float | None = None,
+        preparation: Preparation | None = None,
     ) -> None:
         self.source_gate, self.source_deadline = source_gate, source_deadline
         self._source_scope: AbstractAsyncContextManager[None] | None = None
         self._begun = False
         self.isolate_provider_failures = isolate_provider_failures
         self.admission, self.owner, self.provider = admission, owner, provider
+        self.preparation = preparation
+        self.operation = (
+            preparation.operation(owner, provider) if preparation else uuid4()
+        )
         self.inner = transport or httpx.AsyncHTTPTransport(retries=0)
-        self.operation = uuid4()
         self.failed = False
         self.requests = 0
         self.failure: JointStop | JointMissing | SessionAuthorizationRequired | None = (
@@ -208,11 +213,25 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 raise self.failure
             key, maximum = self.boundary(request)
             self._require_dispatch()
+            if self.preparation is not None:
+                self.preparation.check(
+                    self.owner,
+                    self.operation,
+                    self.provider,
+                    key,
+                    maximum,
+                    sending=False,
+                )
             request.headers["Accept-Encoding"] = "identity"
             permit = uuid4()
-            receipt = await self.command(
-                "permit", permit=permit, key=key, maximum_bytes=maximum
-            )
+            try:
+                receipt = await self.command(
+                    "permit", permit=permit, key=key, maximum_bytes=maximum
+                )
+            except JointStop as error:
+                if self.preparation is not None and error.reason == "quota_exhausted":
+                    self.preparation.refused(key)
+                raise
             if receipt.get("outcome") != "permitted":
                 raise JointStop("internal_contract")
             self.requests += 1
@@ -220,6 +239,15 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 # A permit commit may await storage; recheck the local turn
                 # immediately before dispatch. Durable fencing is additional.
                 self._require_dispatch()
+                if self.preparation is not None:
+                    self.preparation.check(
+                        self.owner,
+                        self.operation,
+                        self.provider,
+                        key,
+                        maximum,
+                        sending=True,
+                    )
                 response = await self.inner.handle_async_request(request)
             except BaseException:
                 self.failed = not self.isolate_provider_failures
@@ -227,18 +255,23 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 raise
             received = 0
             chunks: list[bytes] = []
+            denied: JointMissing | None = None
             try:
                 if response.status_code in (401, 403):
-                    if self.isolate_provider_failures:
-                        raise JointMissing("provider_permission")
-                    raise JointStop("source_permission")
-                if (
+                    if not self.isolate_provider_failures:
+                        raise JointStop("source_permission")
+                    denied = JointMissing("provider_permission")
+                elif (
                     response.status_code == 429
                     and receipt.get("remaining_requests") == 0
                 ):
-                    if self.isolate_provider_failures:
-                        raise JointMissing("provider_quota")
-                    raise JointStop("quota_exhausted")
+                    if not self.isolate_provider_failures:
+                        raise JointStop("quota_exhausted")
+                    denied = JointMissing("provider_quota")
+                # Only standing companions need independent byte reconciliation
+                # for a complete refusal. Never publish the denial as a binding.
+                if denied is not None and self.preparation is None:
+                    raise denied
                 if (
                     not (self.provider == "steam" and response.status_code != 200)
                     and response.headers.get("content-encoding", "identity")
@@ -251,13 +284,15 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                     pass
                 elif response.is_stream_consumed:
                     received = len(response.content)
-                    chunks.append(response.content)
+                    if denied is None:
+                        chunks.append(response.content)
                 else:
                     async for chunk in response.aiter_raw():
                         received += len(chunk)
                         if received > maximum:
                             raise JointMissing("invalid_upstream_response")
-                        chunks.append(chunk)
+                        if denied is None:
+                            chunks.append(chunk)
                 if received > maximum:
                     raise JointMissing("invalid_upstream_response")
             except BaseException as error:
@@ -279,9 +314,20 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 await self.command("finish", permit=permit)
                 raise self.failure from None
             else:
-                await self.command("observe", permit=permit, maximum_bytes=received)
+                acknowledgement = await self.command(
+                    "observe", permit=permit, maximum_bytes=received
+                )
+                if self.preparation is not None and acknowledgement != {
+                    "outcome": "completed"
+                }:
+                    self.failed = True
+                    raise JointStop("dispatch_unknown")
+                if denied is not None:
+                    self.failure = denied
+                    raise denied
             finally:
                 await response.aclose()
+            # Only a successful transport reaches the source adapter.
             return httpx.Response(
                 response.status_code,
                 headers=response.headers,
@@ -316,6 +362,7 @@ async def discover_bindings(
     verified_bindings: tuple[JointBinding, ...] = (),
     source_gate: SourceAcquisitionGate | None = None,
     source_deadline: float | None = None,
+    preparation: Preparation | None = None,
 ) -> tuple[
     tuple[JointBinding, ...], int, tuple[BindingExclusion, ...], JointBinding | None
 ]:
@@ -415,6 +462,7 @@ async def discover_bindings(
             isolate_provider_failures=auxiliary_conflicts,
             source_gate=source_gate,
             source_deadline=source_deadline,
+            preparation=preparation,
             transport=resources.transport_factory(provider)
             if resources.transport_factory
             else None,

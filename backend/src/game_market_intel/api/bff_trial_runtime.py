@@ -34,6 +34,7 @@ from game_market_intel.api.bff_selected_product_identity import (
     SelectedProductIdentityAdapter,
 )
 from game_market_intel.api.bff_standing_connection import StandingConnection
+from game_market_intel.api.bff_standing_preparation import Preparation
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.api.bff_trial_models import TrialSearchData
@@ -350,6 +351,7 @@ class BffTrialResearch:
             selected.require_selection_scope(window)
             discovery = self.reviewed_search
             standing = False
+            preparation = None
             if isinstance(self.serial_search, StandingConnection):
                 standing = True
                 if (
@@ -362,6 +364,7 @@ class BffTrialResearch:
                 discovery = self.serial_search.accompanied("identity", owner=owner)
                 if discovery is None or not discovery.active():
                     raise JointStop("identity_admission")
+                preparation = Preparation(discovery, source_deadline)
             if standing or selected.exclude_ambiguous_wikidata:
                 from game_market_intel.api.bff_neutral_identity import admitted
 
@@ -388,6 +391,7 @@ class BffTrialResearch:
                             transport.operation,
                             self.configuration.trial_id,
                             source_deadline,
+                            preparation,
                         )
                         found = await search.select(
                             selected, window, permissions, selected_adapter
@@ -582,10 +586,32 @@ class BffTrialResearch:
                     (b.provider_id for b in scope.bindings if b.stream == "wikidata"),
                     None,
                 )
-            if qid is not None and not any(e.stream == "wikidata" for e in exclusions):
+            if (
+                qid is not None
+                and standing
+                and not admitted(self, permissions, "wikidata")
+            ):
+                # A hint cannot grant a lookup or override a native identity.
+                edge = next((b for b in scope.bindings if b.stream == "wikidata"), None)
+                if edge is not None and edge.provider_id != qid:
+                    raise JointStop("identity_conflict")
+                if edge is None and not any(e.stream == "wikidata" for e in exclusions):
+                    exclusions.append(
+                        BindingExclusion(
+                            stream="wikidata",
+                            reason="not_configured"
+                            if "wikidata" not in self.resources.configured_streams
+                            else "provider_permission",
+                        )
+                    )
+                qid = None
+            if qid and not any(e.stream == "wikidata" for e in exclusions):
                 if not window.private_access:
                     raise JointStop("identity_admission")
-                async with prepare_identity(owner) as (_, wiki_transport):
+                wiki_context = prepare_identity(owner)
+                if preparation is not None:
+                    wiki_context.transport.bind_selection(preparation)
+                async with wiki_context as (_, wiki_transport):
                     try:
                         wiki = await selected_wikidata_binding(
                             wiki_transport,
@@ -628,6 +654,7 @@ class BffTrialResearch:
                 verified_bindings=wiki,
                 source_gate=self.source_gate,
                 source_deadline=source_deadline,
+                preparation=preparation,
             )
             # A successful independent binding supersedes an enrichment failure;
             # failed alternatives yield one source-local exclusion, never duplicates.
@@ -651,7 +678,18 @@ class BffTrialResearch:
             if window.private_access:
                 scope = retain_steam_catalog_title(scope, catalog_binding)
             phase = "manifest"
-            await await_worker(partial(self.admission.prepare, owner, scope))
+            requests = (
+                transport.requests
+                + reviewed_requests
+                + wiki_requests
+                + discovery_requests
+                + bundle_requests
+            )
+            persist = partial(self.admission.prepare, owner, scope)
+            if preparation is not None:
+                parent = preparation.reconciled(requests)
+                persist = partial(persist, standing_parent=parent)
+            identity_id = await await_worker(persist)
             manifest = await await_worker(
                 partial(
                     self.admission.manifest,
@@ -661,6 +699,11 @@ class BffTrialResearch:
                     selected_title=selected.selected_title,
                 )
             )
+            if preparation is not None:
+                if manifest.manifest_id != identity_id or manifest.scope != scope:
+                    raise JointStop("identity_conflict")
+                manifest.require_current(self.clock())
+                preparation.reconciled(requests)
             steam = next((b for b in scope.bindings if b.stream == "steam_store"), None)
             identity = JointIdentityData(
                 selection=SelectedIgdbResearchReportRequest(
@@ -671,13 +714,7 @@ class BffTrialResearch:
                 requested_streams=scope.requested_streams,
                 verified_at=manifest.verified_at,
                 expires_at=manifest.expires_at,
-                fresh_source_requests=(
-                    transport.requests
-                    + reviewed_requests
-                    + wiki_requests
-                    + discovery_requests
-                    + bundle_requests
-                ),
+                fresh_source_requests=requests,
                 bound_streams=tuple(binding.stream for binding in scope.bindings),
                 binding_exclusions=scope.binding_exclusions,
                 trial_ends_at=None if window.private_access else window.ends_at,
@@ -702,7 +739,9 @@ class BffTrialResearch:
                     else None
                 ),
             )
-            return identity
+            if preparation is not None:
+                preparation.complete(identity.fresh_source_requests, manifest)
+            return identity  # Product result only.
         except Exception as error:
             if self.observation is not None:
                 self.observation.trial_preparation_stop(

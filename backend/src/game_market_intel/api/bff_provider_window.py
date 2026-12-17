@@ -46,6 +46,7 @@ from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
 from .bff_standing_lanes import CompanionCheck, read_lane
+from .bff_standing_selection import Selection
 from .bff_study_config import RELEASE
 
 _STANDING = (STANDING, DISPOSITION)
@@ -435,6 +436,8 @@ class Discovery:
     # Supplied only by a server-side parent that fences every companion send
     # (binding sources or image CDN). Neither a witness nor the boot grants it.
     companion_current: CompanionCheck | None = None
+    # Process-local delivery of the product commitment, never an independent vote.
+    selection_result: Callable[[Selection], None] | None = None
 
     def run(
         self,

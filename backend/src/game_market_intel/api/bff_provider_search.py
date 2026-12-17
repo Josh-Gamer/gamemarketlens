@@ -33,6 +33,7 @@ from .bff_provider_query import GameRead, Projection, Selected
 from .bff_provider_window import Discovery
 from .bff_search_admission import search_draw
 from .bff_selected_product_identity import SelectedProductIdentityAdapter
+from .bff_standing_preparation import Preparation
 
 
 @dataclass(frozen=True, repr=False)
@@ -42,6 +43,7 @@ class AuthorizedSearch:
     operation: UUID
     trial: UUID
     deadline: float | None
+    preparation: Preparation | None = None
 
     async def select(
         self,
@@ -146,6 +148,10 @@ class AuthorizedSearch:
                 on_cancel=stop.set,
             )
             if permitted(item):
+                if self.preparation is not None:
+                    if not isinstance(result, Selected):
+                        self.preparation.stop()
+                    self.preparation.capture(item, auth.session, result)
                 return result
         except Exception:
             pass

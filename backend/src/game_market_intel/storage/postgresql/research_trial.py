@@ -7,7 +7,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from time import sleep
 from typing import TYPE_CHECKING, Any, Literal, Protocol
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 from pydantic import Field
 from sqlalchemy import text
@@ -45,7 +45,16 @@ if TYPE_CHECKING:
     )
 
 
+def selection_manifest(parent: UUID) -> UUID:
+    """One manifest per standing preparation, independent of the selected revision."""
+    if type(parent) is not UUID or not parent.int:
+        raise JointStop("identity_admission")
+    return uuid5(parent, "standing-identity-v1/manifest")
+
+
 class TrialPermissions(Closed):
+    """Available source grants for this trial."""
+
     outcome: Literal["available"]
     use_versions: tuple[TrialSourceUse, ...] = Field(min_length=1, max_length=6)
     retention_until: datetime | None
@@ -176,8 +185,14 @@ class ResearchTrialAdmission:
         result = self.command(owner, "manifest", "permissions", {"document": "{}"})
         return TrialPermissions.model_validate_json(json.dumps(result))
 
-    def prepare(self, owner: UUID, scope: JointScope) -> UUID:
-        identity = uuid4()
+    def prepare(
+        self, owner: UUID, scope: JointScope, *, standing_parent: UUID | None = None
+    ) -> UUID:
+        identity = (
+            selection_manifest(standing_parent)
+            if standing_parent is not None
+            else uuid4()
+        )
         document = {
             "manifest_id": str(identity),
             "scope": scope.model_dump(mode="json"),

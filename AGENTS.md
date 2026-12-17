@@ -36,6 +36,11 @@ Read the current request first. For continuing work read
   simulated, isolated and live evidence. Explain approved restrictions and
   verify unaffected paths. Fix and retest regressions before accepting
   affected work. Continue independent tasks.
+- For every new or changed interface or user flow, verify both function and
+  [product usability](docs/contracts/contributing/engineering.md#product-usability).
+  Check information architecture, task paths, cognitive load, visual hierarchy,
+  state feedback and consistency. Scale verification to impact. Independently
+  review the user experience of significant interaction changes.
 - For diagnostics, audits, migration preflight and acceptance scripts,
   apply [product-equivalent checks](docs/contracts/contributing/engineering.md#product-equivalent-checks).
   Keep a failed lookup distinct from a verified empty result.

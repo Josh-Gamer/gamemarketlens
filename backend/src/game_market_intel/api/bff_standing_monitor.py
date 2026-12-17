@@ -46,7 +46,9 @@ class Checked:
     @property
     def seal(self) -> str:
         event = _RECEIPT.dump_python(self.receipt, mode="json", warnings="error")
-        # Closing a scope changes admission, never the old settlement.
+        # Keep the original commitment for already closed name/profile jobs.
+        if self.receipt.selection is None:
+            del event["selection"]
         for flag in ("stopped", "withdrawn"):
             del event[flag]
         return digest(
@@ -89,7 +91,7 @@ class Monitor:
         b = self.watch.binding
         t = work.trigger
         if (
-            t.lane not in ("name", "profile")
+            t.lane not in ("name", "profile", "identity")
             or (value.game is None) != (t.lane == "name")
             or value.game is not None
             and (type(value.game) is not int or value.game <= 0)
@@ -110,6 +112,7 @@ class Monitor:
             t.proof,
             value.parent,
             value.game,
+            selection=t.lane == "identity",
         )
         view = self._cut(progress)
         with self.owner() as conn:
@@ -141,7 +144,7 @@ class Monitor:
     def advance(self, work: Work, previous: Checked | None = None) -> Pending | Checked:
         """Start at most one observation. Never dispatch, repair or poll in a loop."""
         try:
-            if work.trigger.lane not in ("name", "profile"):
+            if work.trigger.lane not in ("name", "profile", "identity"):
                 raise Unsettled()
             # Each later offer depends on a verified prior result. Restart
             # reconciliation of an existing slot stays available after closure.

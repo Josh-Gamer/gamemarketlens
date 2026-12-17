@@ -31,12 +31,15 @@ from .bff_provider_window import Window
 from .bff_search_admission import search_draw
 from .bff_standing_name import name_fence
 from .bff_standing_result import NameResult
+from .bff_standing_selection import Selection, verify_selection
 
 # Full projections are process-local (isolated exercises). Never transmit
 # one to an operator or persist it as an independent audit input.
-type Result = NameResult | tuple[IdentityCandidate, ...] | ProjectedIgdbGameProfile
+type Result = (
+    NameResult | tuple[IdentityCandidate, ...] | ProjectedIgdbGameProfile | Selection
+)
 type Summary = Interval | Mapping[str, object]
-type Lane = Literal["name", "profile"]
+type Lane = Literal["name", "profile", "identity"]
 
 
 class AuditUnconfirmed(RuntimeError):
@@ -59,9 +62,12 @@ class AuditTarget:
     previous_proof: str
     parent: UUID
     game: int | None
+    selection: bool = False
 
     @property
     def lane(self) -> Lane:
+        if self.selection:
+            return "identity"
         return "name" if self.game is None else "profile"
 
 
@@ -83,9 +89,16 @@ class AuditReceipt:
     closed: datetime
     stopped: bool
     withdrawn: bool
+    selection: str | None = None
+
+    @property
+    def bound_result(self) -> bool:
+        if self.lane == "identity":
+            return type(self.selection) is str and _pin(self.selection)
+        return self.lane in {"name", "profile"} and self.selection is None
 
 
-# Identity, origin and target role are verified by the Owner session contract.
+# The Owner session contract checks identity, origin and target role.
 # Reject a writable, partial, stale replica or mixed-snapshot read here too.
 _SESSION = text("""
     SELECT current_user=session_user AND current_role=session_user
@@ -325,10 +338,13 @@ def _proof(
             raise AuditUnconfirmed()
         _require(all(type(item) is IdentityCandidate for item in result))
         return result_pin(operation, t.intent, result), GAMES_RESPONSE_BYTES
-    if t.game is None or type(result) is not ProjectedIgdbGameProfile:
+    if t.selection:
+        _require(type(result) is Selection)
+    elif type(result) is not ProjectedIgdbGameProfile:
         raise AuditUnconfirmed()
     query = GameRead(
-        purpose="profile",
+        purpose="identity" if t.selection else "profile",
+        selected_product=t.selection,
         owner=t.owner,
         trial=t.trial,
         parent=t.parent,
@@ -339,11 +355,17 @@ def _proof(
         target=t.game,
     )
     _require(
-        result.source_game_id == t.game
-        and query.request == child
+        query.request == child
         and t.window.permits_target(query)
         and query.key == binding
     )
+    if type(result) is Selection:
+        _require(
+            result.query == binding and _pin(result.projection) and _pin(result.scope)
+        )
+        return result.projection, query.cap
+    if type(result) is not ProjectedIgdbGameProfile or result.source_game_id != t.game:
+        raise AuditUnconfirmed()
     return query.receipt(operation, result), query.cap
 
 
@@ -357,6 +379,8 @@ def _read(
     ids = (t.trial, t.owner, t.parent, t.origin, t.previous)
     _require(
         type(t) is AuditTarget
+        and type(t.selection) is bool
+        and (not t.selection or type(t.game) is int and t.game > 0)
         and all(type(v) is UUID and v.int != 0 for v in ids)
         and len(set(ids)) == len(ids)
         and all(_pin(x) for x in (t.app, t.observation, t.intent, t.previous_proof))
@@ -436,6 +460,22 @@ def _read(
         )
     )
     calls, reserved, received = _calls(c, t, child, wiki, cap)
+    selection = None
+    if type(result) is Selection and t.game is not None:
+        n, size, used = verify_selection(
+            c,
+            result,
+            parent=t.parent,
+            trial=t.trial,
+            owner=t.owner,
+            game=t.game,
+            closed=facts[-1].recorded,
+            until=row.expires,
+        )
+        calls += n
+        reserved += size
+        received += used
+        selection = result.seal
     _require(calls <= row.http and reserved <= row.bytes_reserved)
     return AuditReceipt(
         t.lane,
@@ -452,6 +492,7 @@ def _read(
         facts[-1].recorded,
         row.stopped,
         row.withdrawn,
+        selection,
     )
 
 
