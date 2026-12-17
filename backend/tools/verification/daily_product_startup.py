@@ -42,7 +42,8 @@ from tools.verification.research_trial_profiles import verify as profiles
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-async def startup(resources, *, daily, source_schedule=False, issuance_policy=None):
+def startup_inputs(resources, issuance_policy=None):
+    """Shared synthetic inputs and deny-only provider boundary."""
     _, _, url, roles, receiver, checker, _ = resources
     values = configured_values(url, roles, receiver, checker)
     values.update(
@@ -60,9 +61,7 @@ async def startup(resources, *, daily, source_schedule=False, issuance_policy=No
     )
     if issuance_policy is not None:
         values["GMI_BFF_RESEARCH_SESSION_POLICY"] = issuance_policy
-    config = load_bff_application_configuration(values)
-    assert config is not None
-    outbound = []
+    outbound: list[str] = []
 
     def deny(_request):
         outbound.append("forbidden")
@@ -78,6 +77,13 @@ async def startup(resources, *, daily, source_schedule=False, issuance_policy=No
         private_visual_transport=lambda: httpx.MockTransport(deny),
         recovery_lookup=no_lookup,
     )
+    return values, factories, outbound
+
+
+async def startup(resources, *, daily, source_schedule=False, issuance_policy=None):
+    values, factories, outbound = startup_inputs(resources, issuance_policy)
+    config = load_bff_application_configuration(values)
+    assert config is not None
     application = BffApplicationResources(config, factories)
     async with application.history() as history:
         history.require_available()

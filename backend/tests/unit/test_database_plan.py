@@ -46,9 +46,19 @@ from game_market_intel.storage.postgresql import (
     standing_catalog as standing,
 )
 from tools.database_diagnostics import Denied, Outcome, Role
+from tools.database_hosting import (
+    Confirmation,
+    PlatformBudget,
+    Reading,
+    Step,
+    Verified,
+)
+from tools.database_hosting import Transition as HostingAction
+from tools.database_lifecycle import CHECKS, Lifecycle, Startup
 from tools.database_migration import (
     Catalog,
     Coordinator,
+    HostedUpgrade,
     Observation,
     Upgrade,
     adapter_pin,
@@ -295,7 +305,7 @@ class Fixture:
 
     async def change(
         self, action: str, ticket: UUID, previous: Observation, until: datetime
-    ) -> None:
+    ) -> Verified | None:
         assert previous.connection == self.row.connection and datetime.now(UTC) < until
         self.writes.append(action)
         assert ticket.version == 4
@@ -320,6 +330,7 @@ class Fixture:
             self.row = replace(self.row, controls=ACTIVE, audit=digest(action))
         if self.fault == action:
             raise ConnectionResetError("lost-ack")
+        return None
 
 
 @pytest.mark.parametrize("fault", ["failure", "stale", "target", "ticket"])
@@ -363,8 +374,85 @@ def test_failed_readback_preserves_initial_write_failure(
     assert auth.events[-1 if fault == "ticket" else -3].outcome is Outcome.UNKNOWN
 
 
+BUDGET = PlatformBudget(
+    210,
+    330,
+    45,
+    digest("reviewed timings"),
+    digest("service"),
+    digest("prior"),
+    (digest("detail"), digest("events")),
+)
+
+
+def hosted(before: Catalog, after: Catalog, pin: str) -> HostedUpgrade:
+    def startup(catalog: Catalog) -> Startup:
+        return Startup(
+            digest("candidate")[:40],
+            digest("scripts"),
+            digest("mode"),
+            180007,
+            digest(catalog.pins),
+            (503, 204, 503),
+            6,
+            CHECKS,
+        )
+
+    evidence = Lifecycle(
+        digest("candidate")[:40],
+        PLAN.deployment,
+        digest("scripts"),
+        digest("mode"),
+        180007,
+        (digest(before.pins), digest(after.pins)),
+        (startup(before), startup(after)),
+        CHECKS,
+        digest("rollback rehearsal"),
+    )
+    return HostedUpgrade(
+        before,
+        after,
+        PLAN.deployment,
+        PLAN.recovery,
+        PLAN.paused_controls,
+        evidence.key,
+        pin,
+        BUDGET,
+        evidence,
+    )
+
+
+def observed(action: str, ticket: UUID, until: datetime) -> Verified:
+    step: Step = "resume" if action == "resume" else "suspend"
+    at = datetime.now(UTC)
+    live = action == "resume"
+    request = HostingAction(
+        ticket,
+        step,
+        BUDGET.service,
+        PLAN.deployment,
+        BUDGET.prior,
+        until - timedelta(seconds=BUDGET.seconds(step)),
+        at,
+        until,
+    )
+    first = Reading(
+        BUDGET.sources[0],
+        ticket,
+        BUDGET.service,
+        PLAN.deployment,
+        digest("next") if live else BUDGET.prior,
+        "live" if live else "suspended",
+        at,
+        live,
+        live,
+    )
+    second = replace(first, source=BUDGET.sources[1])
+    return Verified(Confirmation(request, first, second, at), at, at, False)
+
+
 class Transition(Fixture):
-    """Exercise admission and failure sequencing without any live role or key."""
+    """Exercise controlled plans without a live role or key."""
 
     def __init__(self, fault: str = "") -> None:
         super().__init__(fault)
@@ -389,7 +477,7 @@ class Transition(Fixture):
 
     async def change(
         self, action: str, ticket: UUID, previous: Observation, until: datetime
-    ) -> None:
+    ) -> Verified | None:
         assert (ticket, action) == self.auth.in_flight(
             TARGET, UPGRADE_ROLES[action], until
         )
@@ -400,8 +488,11 @@ class Transition(Fixture):
             self.row = replace(self.row, catalog=self.successor)
             if self.fault == action:
                 raise ConnectionResetError("lost-ack")
-            return
+            return None
         await super().change(action, ticket, previous, until)
+        if action in ("suspend", "resume"):
+            return observed(action, ticket, until)
+        return None
 
     def bind(self, path: Path, plan: Upgrade) -> Authority:
         self.row = replace(self.row, catalog=plan.before)
@@ -485,7 +576,7 @@ INTAKE = Catalog(
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
     fixture = Transition()
-    plan = replace(PLAN, before=AFTER, after=NEXT, plan=adapter_pin(fixture))
+    plan = hosted(AFTER, NEXT, adapter_pin(fixture))
     auth = fixture.bind(tmp_path / "direct.jsonl", plan)
     with pytest.raises(Denied):
         auth.claim_upgrade(TARGET, NEXT.revision)
@@ -566,7 +657,7 @@ def test_exact_order_before_single_claim(
     tmp_path: Path, fault: str, before: Catalog, after: Catalog
 ) -> None:
     fixture = Transition(fault)
-    plan = replace(PLAN, before=before, after=after, plan=adapter_pin(fixture))
+    plan = hosted(before, after, adapter_pin(fixture))
     auth = fixture.bind(tmp_path / "first.jsonl", plan)
     run = Coordinator(TARGET, auth, plan, fixture, scope_pin=auth.scope.key)
     with pytest.raises(Denied):
@@ -614,7 +705,7 @@ def test_exact_order_before_single_claim(
 def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> None:
     # Seed an interrupted attempt and retain its permanent original claim.
     failed = Transition("upgrade")
-    plan = replace(PLAN, before=LOOKUP, after=PROVIDER, plan=adapter_pin(failed))
+    plan = hosted(LOOKUP, PROVIDER, adapter_pin(failed))
     journal = tmp_path / "initial.jsonl"
     first = failed.bind(journal, plan)
     with pytest.raises(Denied):
@@ -724,7 +815,7 @@ def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> 
 
 def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
     failed = Transition("suspend")
-    plan = replace(PLAN, before=DISPOSITION, after=INTAKE, plan=adapter_pin(failed))
+    plan = hosted(DISPOSITION, INTAKE, adapter_pin(failed))
     journal = tmp_path / "attempt.jsonl"
     first = failed.bind(journal, plan)
     with pytest.raises(Denied):

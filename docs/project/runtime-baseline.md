@@ -4,6 +4,32 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC134 production adoption
+
+**December 17, 2026, UTC.** The first attempt stopped at suspension before
+upgrade. Independent checks confirmed restoration at queue revision 246.
+The [new plan on 2f00a91c](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50016781136)
+drained at 247, confirmed suspension from two views and twice observed zero
+other database connections. One commit advanced `r6pd0164` to `r6it0165`,
+`gml-security-v134-provider-intake`, at 09:33:23. Two independent reads
+confirmed [full and compact catalogs](../../backend/src/game_market_intel/storage/postgresql/intake_catalog.py),
+grants, protected history, fees and four empty new tables.
+
+The first restart failed. An isolated reproduction found a password
+admission fall-through after successful SC134 validation. Production logs
+did not identify the inner exception. The [fix](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50023696245)
+at `c6be428c83394a656ec234cd7ba1f9bff2a20d4a` passed CI 1269. The
+[deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dchr7mjncjis73evf96g)
+went live at 10:07:02 with three principals, queue and worker initialized
+and the experiment adapter closed. A restoration-only plan returned intake,
+claiming and spending to their previous settings at revision 248. Three
+fresh reads through 10:09:49 confirmed controls and conservation, including
+151 reports and seven editions. The deployment remained live at 10:10:03.
+Preserve restricted receipts `Goal-3-SC134-interrupt-145d2ee0`,
+`Goal-3-SC134-commit-2f00a91c` and `Goal-3-SC134-adoption-c6be428c`.
+The empty installation neither binds an allowance nor activates a study.
+The expanded lifecycle rehearsal followed this upgrade.
+
 ### SC133 production adoption
 
 **December 16, 2026, UTC.** [CI 1249](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/49742543338)

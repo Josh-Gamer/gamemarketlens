@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC133](docs/project/runtime-baseline.md#sc133-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC134](docs/project/runtime-baseline.md#sc134-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -30,12 +30,12 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [task and receipt checks](docs/product/source-support.md#report-turns).
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   has isolated coverage through product receipts for search and profiles.
-  Build 145d2ee0 ran on SC133. First maintenance stopped at hosting
-  suspension before upgrade. Same build restored, controls 244 → 245 → 246
-  independently verified. Preserve Goal-3-SC134-interrupt-145d2ee0 and the
-  original claim. Use only a reviewed [recovery plan](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades).
-  Empty installation grants no supplement. Check the signed binding and observer
-  accounting after interruption and unattended scheduling per entry.
+  Retain the interrupted suspension and failed first restart. The upgrade
+  committed once. Service and settings were restored. No repeat upgrade.
+  Use the [full lifecycle gate](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
+  before the next migration. Independently bind the approved supplement to
+  the original interval and verify unreset usage before unattended execution.
+  The new tables were empty. Verify each entry and all companion traffic.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
@@ -53,8 +53,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Keep the prior failures, exclude screening pages from model inputs and
   verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  have synthetic coverage. Recheck live rights, custody, price cutoff, common inputs
-  and unique references under the worker lock. Exclude expired material.
+  have synthetic coverage (Goal-3-A2-position-grid-c6be428c). Bind the two
+  settled positions once under the worker lock. Preserve original accounting.
+  Verify live rights, custody, price cutoff, common inputs and independent
+  admission for each lane. Exclude expired material. Run this work in parallel
+  with ordinary IGDB acceptance and serialize shared maintenance.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.

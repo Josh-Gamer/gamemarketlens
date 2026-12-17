@@ -29,6 +29,8 @@ from tools.database_diagnostics import (
     diagnose,
     record_failure,
 )
+from tools.database_hosting import PlatformBudget, Verified, verify_confirmation
+from tools.database_lifecycle import Lifecycle
 from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, digest
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
@@ -235,6 +237,28 @@ class Upgrade:
 
 
 @dataclass(frozen=True)
+class HostedUpgrade(Upgrade):
+    """New plans pin the hosting budget and sources without rehashing old plans."""
+
+    hosting: PlatformBudget
+    lifecycle: Lifecycle
+
+    def validate(self, authority: Authority) -> None:
+        super().validate(authority)
+        if type(self.hosting) is not PlatformBudget:
+            raise Denied
+        self.hosting.check()
+        if type(self.lifecycle) is not Lifecycle:
+            raise Denied
+        self.lifecycle.verify(
+            self.deployment,
+            digest(self.before.pins),
+            digest(self.after.pins),
+            self.compatibility,
+        )
+
+
+@dataclass(frozen=True)
 class Observation:
     connection: UUID
     target_hash: str
@@ -267,7 +291,7 @@ class Adapter(Protocol):
 
     async def change(
         self, action: str, ticket: UUID, previous: Observation, until: datetime
-    ) -> None: ...
+    ) -> Verified | None: ...
 
 
 def adapter_pin(adapter: Adapter) -> str:
@@ -321,7 +345,7 @@ class Coordinator:
         if authority.scope.controlled_upgrade:
             if (
                 scope_pin is None
-                or type(plan) is not Upgrade
+                or type(plan) is not HostedUpgrade
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -428,14 +452,32 @@ class Coordinator:
             "restore": Stage.RESTORE,
             "resume": Stage.RESTORE,
         }.get(step, Stage.WRITE)
-        seconds = 180 if step in {"suspend", "resume"} else 100
+        policy = self._plan.hosting if isinstance(self._plan, HostedUpgrade) else None
+        if step in ("suspend", "resume"):
+            seconds = (
+                policy.seconds("suspend" if step == "suspend" else "resume")
+                if policy
+                else 180
+            )
+        else:
+            seconds = 100
         with capture(self._stage):
             ticket, until = self._issue(step, seconds)
         self.uncertain = step
         try:
             with capture(self._stage):
                 async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
-                    await self._adapter.change(step, ticket, row, until)
+                    proof = await self._adapter.change(step, ticket, row, until)
+                if policy and step in ("suspend", "resume"):
+                    verify_confirmation(
+                        proof,
+                        policy,
+                        step,
+                        ticket,
+                        until,
+                        self._plan.deployment,
+                        datetime.now(UTC),
+                    )
                 if datetime.now(UTC) >= until:
                     raise Denied
         except (Exception, asyncio.CancelledError):
@@ -515,7 +557,12 @@ class Coordinator:
         controls = await self._require("controls", initial, old, prior, True)
         # Reserve sufficient time before changing intake. Never roll this
         # reservation forward on a slow deploy, lost connection or restart.
-        if (self._auth.scope.valid_until - datetime.now(UTC)).total_seconds() < 1460:
+        reserve = (
+            self._plan.hosting.reserve
+            if isinstance(self._plan, HostedUpgrade)
+            else 1460
+        )
+        if (self._auth.scope.valid_until - datetime.now(UTC)).total_seconds() < reserve:
             raise Denied
         self._auth.claim_upgrade(self._target, new.revision)
         await self._change("pause", controls)

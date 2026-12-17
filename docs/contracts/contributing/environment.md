@@ -227,8 +227,44 @@ independent readback.
 
 ### Migration timing and interrupted upgrades
 
-Use the same reviewed build and a comparable catalog in a disconnected
-rehearsal. Estimate remote round trips, payload sizes and remaining time
+Before each production migration, rehearse the reviewed application and
+actual migration scripts on a fresh disconnected task PostgreSQL matching
+the current and target revisions and applicable production profile. The
+[rehearsal](../../../backend/tools/verification/migration_lifecycle.py)
+runs with assertions and offline guards enabled. Pass the labelled fixture,
+its migration engine and task UUID, both registered catalog modules and
+the independently verified candidate commit to `rehearse`. Use synthetic
+principals, verified loopback TLS and deny-only transports. Retain separate
+schema, grants, protected data, rollback and recovery checks. Never exercise
+a production downgrade or dispatch business work during this rehearsal.
+
+Verify both cold starts through the real Render factory. Check identity,
+session, password roles, administration, history, research, continuation,
+experiment boundary, scheduler settings, persistent queue and worker.
+Observe readiness before, during and after startup, clean shutdown, released
+pools and no outbound work. The current profile covers six runtime roles.
+Extend the profile and checks for any different required mode. Retain both
+[startup records](../../../backend/tools/database_lifecycle.py). Bind the
+script digest, deployment, application commit, server, configuration,
+catalogs and recovery evidence in a reviewed `HostedUpgrade`. The trusted
+launcher must verify the actual files, reviews and receipts independently.
+A digest alone cannot attest their origin. Reuse matching evidence and
+repeat affected checks after changes. Missing or failed required checks
+stop migration before maintenance. After commit, verify actual deployment,
+startup, health, workers, restored switches and independent reads again.
+
+For hosting transitions, pin the [budget and two readers](../../../backend/tools/database_hosting.py)
+in the plan using measured latency and a separate handoff reserve. Prepare
+both views in advance. Poll only pending status within authorized read limits.
+Record command, primary observation, independent observation, durable receipt
+and readback times separately. Match service, deployment, release, ticket
+and current state. Confirm within 45 seconds of the second observation,
+before the reserve. Reconcile a lost acknowledgement by reading the exact
+stored receipt. Never repeat a write or backdate a late confirmation. Keep
+drain, platform suspension and database quiescence distinct. Allow pooled
+connections to exit within the separate quiescence check.
+
+Estimate remote round trips, payload sizes and remaining time
 against observed latency, separately from connection setup. Use the
 [diagnostic trace](../../../backend/tools/database_diagnostics.py) from
 the first transactional statement through identity, preimage, upgrade,
