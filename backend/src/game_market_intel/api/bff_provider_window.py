@@ -45,6 +45,7 @@ from .bff_lookup_exchange import name_pin
 from .bff_lookup_host import Host, Packet, Search
 from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
+from .bff_report_channel import Channel, Task
 from .bff_standing_lanes import CompanionCheck, CompanionLease, read_lane
 from .bff_standing_preview import Preview
 from .bff_standing_selection import Selection
@@ -444,6 +445,7 @@ class Discovery:
     # Process-local delivery of the product commitment, never an independent vote.
     selection_result: Callable[[Selection], None] | None = None
     preview_result: Callable[[Preview], None] | None = None
+    report_channel: Channel | None = None
 
     def run(
         self,
@@ -502,7 +504,7 @@ class Discovery:
                 self.active()
                 and parent_active()
                 and (
-                    not standing
+                    (not standing and port is None)
                     or datetime.now(UTC)
                     < min(self.window.ends, packet.manifest.order.deadline)
                 )
@@ -531,6 +533,18 @@ class Discovery:
         ):
             raise Unconfirmed()
         worker = self._worker()
+        port = (
+            self.report_channel
+            if query.purpose in ("discovery", "reference", "ordinary")
+            else None
+        )
+        note = None
+        if port is not None:
+            note = port.start(Task.bind(self, query, session, datetime.now(UTC)))
+            if not parent_active() or note.task != Task.bind(
+                self, query, session, datetime.now(UTC)
+            ):
+                raise Unconfirmed()
         if worker.contract in (PRODUCT, *_STANDING):
             from .bff_product_channel import Unavailable, take
 
@@ -542,6 +556,14 @@ class Discovery:
                         query,
                         session,
                         companion_current=self.companion_current,
+                    )
+                elif note is not None:
+                    evidence = take(
+                        worker,
+                        self.window,
+                        query,
+                        session,
+                        report_observation=note.observation,
                     )
                 else:
                     evidence = take(worker, self.window, query, session)
@@ -572,6 +594,16 @@ class Discovery:
             if query.purpose == "image":
                 raise ImageAccessEnded()
             raise Unconfirmed()
+        if port is not None:
+            if note is None or note.task != Task.bind(
+                self, query, session, datetime.now(UTC)
+            ):
+                raise Unconfirmed()
+            port.receive(note, self.window.pin, query, values[0])
+            if not active() or note.task != Task.bind(
+                self, query, session, datetime.now(UTC)
+            ):
+                raise Unconfirmed()
         return values[0]
 
     def _worker(self) -> Host:

@@ -153,6 +153,7 @@ def take(
     session: UUID,
     *,
     companion_current: CompanionCheck | None = None,
+    report_observation: str | None = None,
 ) -> Packet:
     """Consume once, then validate the committed witness before binding the draw."""
     try:
@@ -198,6 +199,8 @@ def take(
         ):
             raise Unconfirmed()
         turn = query.report_turn()
+        if report_observation is not None and (serial or turn is None):
+            raise Unconfirmed()
 
         def companion_ready() -> bool:
             return (
@@ -253,6 +256,14 @@ def take(
                     visual_proof=query.visual_proof,
                 ),
             )
+            # A stale signal must not consume another job's observation.
+            if report_observation is not None and raw != "no-unclaimed-offer":
+                if (
+                    type(raw) is not str
+                    or len(raw.encode()) > _LIMIT
+                    or sha256(raw.encode()).hexdigest() != report_observation
+                ):
+                    raise Unconfirmed()
         # An invalid witness or lost commit acknowledgement never authorizes
         # a second attempt. Reconcile the original claim independently.
         if type(raw) is str and raw == "no-unclaimed-offer":

@@ -688,6 +688,21 @@ draw. Identity and image paths must also check their own current
 permissions and receipts. A search grant cannot authorize either. Keep
 paid workflows closed until every downstream limit can be enforced.
 
+##### Report turns
+
+The [report channel](../../backend/src/game_market_intel/api/bff_report_channel.py)
+is optional and inactive in production. The joint and competitive collectors
+use the original scheduler. Bind a task to the live login, operation, grant,
+turn and target. Compare the observation digest inside the claim transaction.
+Check withdrawal and expiry before and after the product accepts the result.
+An uncertain acknowledgement cannot release a reservation or trigger a retry.
+
+After the queue closes, the [read-only check](../../backend/src/game_market_intel/api/bff_report_audit.py)
+matches all four supplier permits to the original joint or competitive ledger.
+Count those permits once. Verify the session, cleanup and projection separately.
+The report channel requires its own grant. Keep the standing observation
+path for search, selection, profile and image work separate.
+
 #### SC129 acceptance by entry
 
 For each entry verify separate purpose and account checks, continuous

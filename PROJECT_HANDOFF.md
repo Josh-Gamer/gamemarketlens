@@ -26,10 +26,13 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   after CI 1253. See restricted receipt Goal-3-windows-release-40c0460d.
   The [independent observer](docs/product/source-support.md#independent-standing-observer)
   has isolated checks for ordered search and profile tasks, identity
-  accounting, a prepared preview and restart. Before activation bind
-  the authenticated task, deployment observation and product receipt.
-  Keep service claims separate from Operator approval. Verify unattended
-  operation, recovery and isolation per entry.
+  accounting, a prepared preview and restart. The report adapters share
+  [task and receipt checks](docs/product/source-support.md#report-turns).
+  Bind authenticated intake and product acknowledgements to independent
+  observation in storage. Keep Operator approval separate. Verify unattended
+  operation, recovery and isolation per entry. Carry prior debits through
+  any ceiling change. Restricted decision Goal-3-standing-A2-decisions-8f040bde
+  covers conditional handoff and A2. Neither is active by signature alone.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
   Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
   was caught up and verified. Retain both reservations and supplier unknowns.

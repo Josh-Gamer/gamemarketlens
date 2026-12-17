@@ -439,6 +439,54 @@ def _proof(
     return query.receipt(operation, result), query.cap, None
 
 
+@dataclass(frozen=True)
+class Closure:
+    phases: int
+    issuing: datetime
+    closed: datetime
+
+
+def audit_session(c: Connection) -> bool:
+    return (
+        c.in_transaction()
+        and not c.invalidated
+        and c.dialect.name == "postgresql"
+        and c.scalar(_SESSION) is True
+    )
+
+
+def verify_closure(
+    c: Connection,
+    child: UUID,
+    proof: str,
+    claimed: datetime,
+    expires: datetime,
+) -> Closure:
+    """One lifecycle proof for both standalone and report-owned draws."""
+    facts = c.execute(_FACTS, dict(child=child)).all()
+    _require([r.stage for r in facts] == _PHASES)
+    for n, event in enumerate(facts):
+        earliest = facts[n - 1].recorded if n else claimed
+        _require(
+            event.bound is True
+            and event.ordinal == n + 1
+            and earliest <= event.recorded <= expires
+            and event.stamp <= event.recorded
+            and (n == 0 or event.stamp >= facts[n - 1].stamp)
+        )
+    _require(
+        facts[8].proof == proof
+        and facts[13].recorded
+        <= min(
+            facts[1].stamp + timedelta(minutes=5),
+            facts[2].expires,
+            facts[3].expires,
+            facts[6].expires,
+        )
+    )
+    return Closure(len(facts), facts[1].recorded, facts[-1].recorded)
+
+
 def _read(
     c: Connection,
     t: AuditTarget,
@@ -466,10 +514,7 @@ def _read(
         and LANES[t.lane] in w.uses
         and view.cycle == t.cycle
         and bool(view.history)
-        and c.in_transaction()
-        and not c.invalidated
-        and c.dialect.name == "postgresql"
-        and c.scalar(_SESSION) is True
+        and audit_session(c)
     )
     row = c.execute(
         _DRAW,
@@ -511,27 +556,7 @@ def _read(
     )
     wiki = _history(c, t, view)
     proof, cap, visual = _proof(t, result, child, row.binding, row.valid_until)
-    facts = c.execute(_FACTS, dict(child=child)).all()
-    _require([r.stage for r in facts] == _PHASES)
-    for n, event in enumerate(facts):
-        earliest = facts[n - 1].recorded if n else row.claimed
-        _require(
-            event.bound is True
-            and event.ordinal == n + 1
-            and earliest <= event.recorded <= row.expires
-            and event.stamp <= event.recorded
-            and (n == 0 or event.stamp >= facts[n - 1].stamp)
-        )
-    _require(
-        facts[8].proof == proof
-        and facts[13].recorded
-        <= min(
-            facts[1].stamp + timedelta(minutes=5),
-            facts[2].expires,
-            facts[3].expires,
-            facts[6].expires,
-        )
-    )
+    closure = verify_closure(c, child, proof, row.claimed, row.expires)
     calls, reserved, received = _calls(c, t, child, wiki, cap)
     selection = preview = None
     if type(result) is PreviewReadback and visual is not None:
@@ -539,8 +564,8 @@ def _read(
             c,
             result,
             visual,
-            issuing=facts[1].recorded,
-            closed=facts[-1].recorded,
+            issuing=closure.issuing,
+            closed=closure.closed,
             until=row.expires,
         )
         calls += 1
@@ -555,7 +580,7 @@ def _read(
             trial=t.trial,
             owner=t.owner,
             game=t.game,
-            closed=facts[-1].recorded,
+            closed=closure.closed,
             until=row.expires,
         )
         calls += n
@@ -569,13 +594,13 @@ def _read(
         t.observation,
         child,
         proof,
-        len(facts),
+        closure.phases,
         calls,
         reserved,
         received,
         row.http,
         row.bytes_reserved,
-        facts[-1].recorded,
+        closure.closed,
         row.stopped,
         row.withdrawn,
         selection,
