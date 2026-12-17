@@ -278,6 +278,7 @@ def test_preparation_attempts_own_critic_even_with_steam(
         SimpleNamespace(
             require_owner=lambda owner: None,
             reviewed_search=None,
+            serial_search=None,
             configuration=ResearchTrialConfiguration(
                 version="private-research-v2",
                 trial_id=policy.TRIAL,

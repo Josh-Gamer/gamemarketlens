@@ -111,6 +111,7 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
     value = SimpleNamespace(
         require_owner=lambda owner: None,
         reviewed_search=None,
+        serial_search=None,
         configuration=ResearchTrialConfiguration(
             version="private-research-v2",
             trial_id=policy.TRIAL,

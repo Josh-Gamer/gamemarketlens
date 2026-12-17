@@ -78,7 +78,18 @@ exact limits and overflow. Track evidence use, languages and omissions.
 | Steam News / IGDB image metadata | Each 256 → 512 KiB |
 | Steam News defaults / IGDB final search results | 5 → 10 each. Keep news and search working limits of 20 |
 
-Keep limits for cost, concurrency, supplier rates, image files, Wikidata entities and model output tokens.
+Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity and model output limits.
+
+#### Report library interactions (pending Goal 4 prerequisite)
+
+- Add a Report Library switch between 图文视图 (thumbnails and summaries)
+  and 紧凑列表 (no list thumbnail requests).
+- Apply each account's saved choice before any list thumbnail request,
+  including first entry. Preserve it across filtering, paging, refresh and
+  return from a report. Never share preferences across accounts. Keep
+  authorized detail images independent of the list setting.
+- Remove 浏览报告库（不加载缩略图） from Research only when users can still
+  enter the library without requesting thumbnails from the very first load.
 
 #### Game search quality
 

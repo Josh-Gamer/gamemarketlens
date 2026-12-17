@@ -18,8 +18,7 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
-
-from .standing_observation import UNITS
+from game_market_intel.storage.postgresql.standing_observation import UNITS
 
 type Lane = Literal["name", "profile", "identity", "prepared", "web", "pdf"]
 _LIMIT = {lane: (normal, http, size) for lane, _, normal, _, http, size in UNITS}
