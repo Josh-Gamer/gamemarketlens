@@ -20,6 +20,7 @@ from game_market_intel.api.bff_standing_watch import Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import Interval
 
+from . import standing_tasks
 from .standing_inventory import Evidence, Target, Unobserved, _pin
 from .standing_render import Reader
 
@@ -107,8 +108,73 @@ class Controller:
             raise Unobserved()
         return b, t
 
+    def next_intent(self) -> Intent | None:
+        """Read the next submitted slot. Never infer a task from a free quota."""
+        try:
+            b, _ = self._target()
+            with self.monitor.watch.reader() as conn:
+                view = b.read(conn)
+                rows = tuple(row for row in view.history if row.cycle == b.cycle)
+                if b.intake is None or any(not row.closed for row in rows):
+                    # Resolve an existing observation through its checkpoint.
+                    raise Unobserved()
+                if len(rows) == b.window.turns:
+                    return None
+                n = 1 + len(rows)
+                task = standing_tasks.read(conn, b, n)
+            if task is None:
+                return None
+            intent = Intent(
+                task.parent, task.login, task.intent, task.lane, n, view.commitment
+            )
+            intent.key(b)
+            at = self.monitor.watch.now()
+            if (
+                task.received is None
+                and task.submitted <= at < task.deadline
+                and view.next_slot(intent.lane, at) == n
+                and self.authorized(intent, view) is True
+            ):
+                return intent
+        except Exception:
+            pass
+        raise Unobserved()
+
+    def _task(self, intent: Intent, work: Work, receipt: Checked | None = None) -> None:
+        b = self.monitor.watch.binding
+        if b.intake is None:
+            return
+        with self.monitor.watch.reader() as conn:
+            task = standing_tasks.read(conn, b, intent.ordinal)
+        until = work.item.evidence.manifest.order.deadline
+        if (
+            task is None
+            or task.parent != intent.parent
+            or task.login != intent.login
+            or task.lane != intent.lane
+            or task.intent != intent.intent
+            or task.deadline < until
+        ):
+            raise Unobserved()
+        if receipt is None:
+            if (
+                task.received is not None
+                or not task.submitted <= self.monitor.watch.now() < until
+            ):
+                raise Unobserved()
+            return
+        result = receipt.receipt
+        if (
+            task.observation != work.observation
+            or result.observation != work.observation
+            or task.receipt != result.proof
+            or task.received is None
+            or not result.closed <= task.received < until
+        ):
+            raise Unobserved()
+
     def _count(self, view: Interval) -> int:
-        # Cycle one used the manual dashboard. Every later, completed
+        # The first cycle used the dashboard. Every later, completed
         # observation consumes one paired GET before and another after.
         history = [v for v in view.history if v.cycle >= 2]
         if any(not v.closed for v in history):
@@ -165,6 +231,9 @@ class Controller:
             evidence = self.reader.recorded(intent.lane, key, "before")
             spent = self._count(view)
             if self.reader.journal().debits() != spent + int(evidence is not None):
+                raise Unobserved()
+            # Last independent check before spending either deployment read.
+            if b.intake is not None and self.next_intent() != intent:
                 raise Unobserved()
             if evidence is None:
                 evidence = self.reader.sample(intent.lane, key, "before")
@@ -241,12 +310,15 @@ class Controller:
                     )
                 )
 
+            if not (watch.directory / (work.key + ".offer")).exists():
+                self._task(intent, work)
             monitor = replace(self.monitor, watch=replace(watch, current=current))
             state = monitor.advance(work, prior)
             if isinstance(state, Pending):
                 return state
             if state.parent != intent.parent or state.receipt.closed < before.through:
                 raise Unobserved()
+            self._task(intent, work, state)
             after = self.reader.recorded(intent.lane, key, "after")
             if after is None:
                 if (

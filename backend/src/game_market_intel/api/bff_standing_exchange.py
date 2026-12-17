@@ -1,0 +1,224 @@
+"""Commit a login-bound task and acknowledge actual product projections.
+
+No observer authority, polling or source transport. A failed commit must be
+resolved from the independent Operator and Owner views. Neither write retries.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from threading import Lock
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel import igdb_maintenance
+from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
+from game_market_intel.storage.postgresql.intake_catalog import CONTRACT
+from game_market_intel.storage.postgresql.password_authorization import (
+    bind_transaction_authorization,
+)
+
+from . import bff_standing_name as names
+from .bff_provider_query import GameRead
+from .bff_provider_window import Discovery
+from .bff_search_admission import Key
+from .bff_standing_audit import _pin
+from .bff_standing_lanes import LANES, Lane, read_lane
+from .bff_standing_preview import PreviewReadback, _delivery
+from .bff_standing_result import NameResult
+from .bff_standing_selection import Selection
+
+_START = text(
+    "SELECT gmi.provider_submit_task(:owner,:trial,:build,:scope,:decision,"
+    ":parent,:lane,:intent,:deadline)"
+)
+_FINISH = text(
+    "SELECT gmi.provider_receive_task(:owner,:trial,:build,:scope,:decision,"
+    ":parent,:intent,:observation,:receipt)"
+)
+type Delivery = NameResult | ProjectedIgdbGameProfile | Selection | PreviewReadback
+
+
+@dataclass(frozen=True, repr=False)
+class Job:
+    source: Discovery
+    request: Key | GameRead
+    session: UUID
+    deadline: datetime
+    current: Callable[[], bool]
+    _start: Lock = field(default_factory=Lock, init=False, compare=False)
+
+    def _bindings(self) -> tuple[Lane, dict[str, object]]:
+        host, window = self.source.controller, self.source.window
+        proof = current_authorization()
+        request = self.request
+        hold = igdb_maintenance.issuance
+        require_utc(self.deadline)
+        now = names._now()
+        if (
+            host.contract != CONTRACT
+            or proof is None
+            or proof.session != self.session
+            or not proof.session.int
+            or host.trial != request.trial
+            or not names.direct_session(host.engine)
+            or host.engine.echo
+            or not host.engine.hide_parameters
+            or self.source.reserved is not None
+            or not hold.matches(names.name_fence(window))
+            or hold.audience() != names.owner_pin(host.build, host.trial, proof.owner)
+            or self.source.active() is not True
+            or self.current() is not True
+            or not window.starts <= now < self.deadline
+            or self.deadline
+            > min(window.ends, proof.admission_deadline, now + timedelta(minutes=10))
+        ):
+            raise Unconfirmed()
+        lane: Lane
+        if type(request) is Key:
+            if request.proof is not proof or request.build != host.build:
+                raise Unconfirmed()
+            lane, parent, intent = "name", request.operation, request.name
+        elif type(request) is GameRead:
+            lane = read_lane(request)
+            if (
+                request.owner != proof.owner
+                or request.until < self.deadline
+                or not window.permits_target(request)
+                or GameRead.model_validate_json(request.model_dump_json()) != request
+                or lane not in ("profile", "identity", "prepared")
+                or lane != "profile"
+                and self.source.companion_current is None
+            ):
+                raise Unconfirmed()
+            parent, intent = request.parent, request.rights
+        else:
+            raise Unconfirmed()
+        if LANES[lane] not in window.uses or not parent.int:
+            raise Unconfirmed()
+        return lane, dict(
+            owner=proof.owner,
+            trial=host.trial,
+            build=host.build,
+            scope=window.permission,
+            decision=window.authorization,
+            parent=parent,
+            intent=intent,
+        )
+
+    def submit(self) -> Submitted:
+        """Use the reserved parent ID after login and rights preflight.
+
+        Names require the independent offer before discovery admission. Keep
+        this ID through admission and claim. No source may dispatch here.
+        """
+        if not self._start.acquire(blocking=False):
+            raise Unconfirmed()
+        try:
+            lane, args = self._bindings()
+            proof = current_authorization()
+            if proof is None:
+                raise Unconfirmed()
+            with Session(self.source.controller.engine) as db, db.begin():
+                bind_transaction_authorization(db, proof.owner)
+                n = db.scalar(_START, dict(args, lane=lane, deadline=self.deadline))
+                if (
+                    type(n) is not int
+                    or not 1 <= n <= self.source.window.turns
+                    or (lane, args) != self._bindings()
+                ):
+                    raise Unconfirmed()
+            return Submitted(self, n)
+        except Exception:
+            pass
+        raise Unconfirmed()
+
+
+@dataclass(frozen=True, repr=False)
+class Submitted:
+    job: Job
+    ordinal: int
+    _finish: Lock = field(default_factory=Lock, init=False, compare=False)
+
+    def _digest(self, result: Delivery) -> str:
+        request = self.job.request
+        pin = self.job.source.window.pin
+        if type(request) is Key and type(result) is NameResult:
+            operation = digest(["provider-draw-v1", pin, str(request.draw)])
+            return result.proof(operation, request.name)
+        if type(request) is GameRead:
+            lane = read_lane(request)
+            if (
+                lane == "profile"
+                and type(result) is ProjectedIgdbGameProfile
+                and request.game == result.source_game_id
+            ):
+                operation = digest(["provider-draw-v1", pin, str(request.request)])
+                return request.receipt(operation, result)
+            if (
+                lane == "identity"
+                and type(result) is Selection
+                and result.parent == request.parent
+                and result.game == request.game
+                and result.query == request.key
+                and result.verified <= names._now() < result.expires
+                and _pin(result.scope)
+            ):
+                return result.projection
+            if lane == "prepared" and type(result) is PreviewReadback:
+                image = result.download
+                if (
+                    image.query == request.key
+                    and image.game == request.game
+                    and image.claim == request.parent
+                    and image.permit == request.visual_permit
+                    and image.scope == request.visual_proof
+                    and result.receipt
+                    == _delivery(
+                        image.seal,
+                        image.claim,
+                        image.permit,
+                        image.scope,
+                        image.game,
+                        image.kind,
+                        image.published_bytes,
+                        image.published_digest,
+                    )
+                ):
+                    return image.projection
+        raise Unconfirmed()
+
+    def receive(self, observation: str, result: Delivery) -> None:
+        """Only the receiving product calls this after successful processing."""
+        if not self._finish.acquire(blocking=False):
+            raise Unconfirmed()
+        try:
+            lane, args = self.job._bindings()
+            proof = current_authorization()
+            if proof is None or not _pin(observation):
+                raise Unconfirmed()
+            receipt = self._digest(result)
+            if not _pin(receipt):
+                raise Unconfirmed()
+            with Session(self.job.source.controller.engine) as db, db.begin():
+                bind_transaction_authorization(db, proof.owner)
+                if (
+                    db.scalar(
+                        _FINISH, dict(args, observation=observation, receipt=receipt)
+                    )
+                    is not True
+                    or (lane, args) != self.job._bindings()
+                ):
+                    raise Unconfirmed()
+            return
+        except Exception:
+            pass
+        raise Unconfirmed()

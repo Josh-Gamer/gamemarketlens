@@ -628,7 +628,21 @@ deployment observations and their usage before resuming. Never reuse an old
 observation, widen a prior allowance or count a reservation as actual traffic.
 Use the [isolated migration check](../../backend/tools/verification/evaluation_postgresql.py)
 `verify_intake` for the rollback and independent predecessor check.
-Verify the deployed build and stored decision separately from admission.
+Check the deployed build and stored decision before opening an interval.
+
+The [service exchange](../../backend/src/game_market_intel/api/bff_standing_exchange.py)
+binds a preallocated parent identifier to a digest under the current login.
+For a name search, wait for independent observation before admitting that
+same parent. The [Operator reader](../../backend/tools/standing_tasks.py)
+checks the submitted slot again before sampling. After the service accepts
+the product result, compare its receipt with independent evidence and
+closure time. Reconcile any lost confirmation before taking another slot.
+
+An isolated SC134 run exercised five searches and four profiles with 51
+requests reserved and 41 simulated. Four search and four profile receipts
+came from product results. The concurrent replacement case used a simulated
+receipt. This covers the adapters. Live scheduling, grant binding and
+unattended operation still need separate verification.
 
 ### Independent observer coverage
 
