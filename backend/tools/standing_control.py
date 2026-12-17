@@ -1,0 +1,276 @@
+"""Pair independent deployment cuts with the Operator and Owner readbacks.
+
+Runs in the protected local observer. The scheduler authenticates the parent,
+login and lane before supplying an intent. It must preserve the original Work
+across wakeups. Nothing here can call a business provider or grant a window.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from datetime import timedelta
+from typing import Literal
+from uuid import UUID
+
+from game_market_intel.api.bff_standing_monitor import Checked, Monitor, Pending
+from game_market_intel.api.bff_standing_observer import Installation, Trigger
+from game_market_intel.api.bff_standing_watch import Work
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.storage.postgresql.standing_history import Interval
+
+from .standing_inventory import Evidence, Target, Unobserved, _pin
+from .standing_render import Reader
+
+
+@dataclass(frozen=True, repr=False)
+class Intent:
+    """Only an authenticated, purpose-bound digest reaches this observer."""
+
+    parent: UUID
+    login: str
+    intent: str
+    lane: Literal["name", "profile"]
+    ordinal: int
+    ledger: str
+
+    def key(self, b: Installation) -> str:
+        if (
+            type(self.parent) is not UUID
+            or not self.parent.int
+            or not all(_pin(v) for v in (self.login, self.intent, self.ledger))
+            or len({self.login, self.intent, self.ledger}) != 3
+            or self.lane not in ("name", "profile")
+            or self.lane not in b.window.uses
+            or type(self.ordinal) is not int
+            or not 1 <= self.ordinal <= b.window.turns
+        ):
+            raise Unobserved()
+        return digest(
+            [
+                "standing-parent-v1",
+                b.boot,
+                b.window.permission,
+                str(self.parent),
+                self.login,
+                self.intent,
+                self.lane,
+                self.ordinal,
+                self.ledger,
+            ]
+        )
+
+
+@dataclass(frozen=True, repr=False)
+class Verified:
+    """A checked business outcome and two independent observations. No grant."""
+
+    intent: Intent
+    work: Work
+    result: Checked
+    opening: Evidence
+    closing: Evidence
+
+    @property
+    def seal(self) -> str:
+        return digest(
+            [
+                "standing-verified-v1",
+                self.result.seal,
+                self.opening.proof,
+                self.closing.proof,
+            ]
+        )
+
+
+@dataclass(frozen=True, repr=False)
+class Controller:
+    monitor: Monitor
+    reader: Reader
+    authorized: Callable[[Intent, Interval], bool]
+
+    def _target(self) -> tuple[Installation, Target]:
+        watch = self.monitor.watch
+        b = watch.binding
+        b.check()
+        t = self.reader.plan.target
+        if (t.decision, t.cycle, t.scope, t.boot, t.build, t.start, t.until) != (
+            b.window.authorization,
+            b.cycle,
+            b.window.permission,
+            b.boot,
+            b.build,
+            b.window.starts,
+            b.window.ends,
+        ) or watch.directory.resolve() == self.reader.plan.directory.resolve():
+            raise Unobserved()
+        return b, t
+
+    def _count(self, view: Interval) -> int:
+        # Cycle one used the manual dashboard. Every later, completed
+        # observation consumes one paired GET before and another after.
+        history = [v for v in view.history if v.cycle >= 2]
+        if any(not v.closed for v in history):
+            raise Unobserved()
+        return len(history) * 2
+
+    def _prior(self, intent: Intent, previous: Verified | None) -> Checked | None:
+        if intent.ordinal == 1:
+            if previous is not None:
+                raise Unobserved()
+            return None
+        if previous is None or previous.intent.ordinal + 1 != intent.ordinal:
+            raise Unobserved()
+        prior = previous.intent
+        key = prior.key(self.monitor.watch.binding)
+        if (
+            prior.parent == intent.parent
+            or previous.result.parent != prior.parent
+            or previous.result.marker != previous.work.proof(self.monitor.watch.binding)
+            or previous.result.progress.ledger != intent.ledger
+            or previous.opening != self.reader.recorded(prior.lane, key, "before")
+            or previous.closing != self.reader.recorded(prior.lane, key, "after")
+            or previous.closing.sequence != previous.opening.sequence + 1
+            or previous.closing.sampled < previous.result.receipt.closed
+        ):
+            raise Unobserved()
+        self._match(prior, previous.work, previous.opening)
+        return previous.result
+
+    def prepare(
+        self,
+        intent: Intent,
+        compose: Callable[[Evidence], Work],
+        previous: Verified | None = None,
+    ) -> Work:
+        """Take a cut once, before composing the actual signed observation."""
+        try:
+            b, t = self._target()
+            watch = self.monitor.watch
+            at = watch.now()
+            t.check(at)
+            key = intent.key(b)
+            self._prior(intent, previous)
+            with watch.reader() as conn:
+                view = b.read(conn)
+            if (
+                view.commitment != intent.ledger
+                or view.next_slot(intent.lane, at) != intent.ordinal
+                or self.authorized(intent, view) is not True
+                or not self.reader.current(intent.lane, key, "before")
+                or self.reader.recorded(intent.lane, key, "after") is not None
+            ):
+                raise Unobserved()
+            evidence = self.reader.recorded(intent.lane, key, "before")
+            spent = self._count(view)
+            if self.reader.journal().debits() != spent + int(evidence is not None):
+                raise Unobserved()
+            if evidence is None:
+                evidence = self.reader.sample(intent.lane, key, "before")
+            if evidence.sequence != spent + 1 or not self._fresh(evidence):
+                raise Unobserved()
+            work = compose(evidence)
+            self._match(intent, work, evidence)
+            return work
+        except Exception:
+            pass
+        raise Unobserved()
+
+    def _fresh(self, evidence: Evidence) -> bool:
+        return (
+            evidence.through
+            <= self.monitor.watch.now()
+            < evidence.sampled + timedelta(seconds=30)
+        )
+
+    def _match(self, intent: Intent, work: Work, cut: Evidence) -> None:
+        b = self.monitor.watch.binding
+        release = work.item.evidence.manifest.clearance
+        population = release.population
+        observed = release.observation
+        if (
+            work.item.window != b.window
+            or work.item.ordinal != intent.ordinal
+            or work.trigger.lane != intent.lane
+            or work.trigger.intent != intent.intent
+            or work.trigger.before != intent.ledger
+            or population.inventory != cut.proof
+            or population.application != b.application
+            or len(population.members) != 1
+            or population.members[0].deployment != digest(b.build)
+            or len(observed.acknowledgements) != 1
+            or observed.acknowledgements[0].state != "fenced"
+            or not observed.starts <= cut.sampled <= cut.through <= observed.through
+        ):
+            raise Unobserved()
+
+    def advance(
+        self, intent: Intent, work: Work, previous: Verified | None = None
+    ) -> Pending | Verified:
+        """Reconcile on a new event. Only a first offer requires a fresh cut."""
+        try:
+            b, _ = self._target()
+            key = intent.key(b)
+            # Existing markers enter Monitor's read-only recovery path. A lost
+            # marker cannot lead to reissue without a verified predecessor.
+            prior = (
+                None
+                if (self.monitor.watch.directory / (work.key + ".offer")).exists()
+                else self._prior(intent, previous)
+            )
+            before = self.reader.recorded(intent.lane, key, "before")
+            if before is None:
+                raise Unobserved()
+            self._match(intent, work, before)
+            watch = self.monitor.watch
+
+            def current(trigger: Trigger, view: Interval) -> bool:
+                return (
+                    trigger == work.trigger
+                    and watch.current(trigger, view) is True
+                    and self.authorized(intent, view) is True
+                    and self.reader.current(intent.lane, key, "before")
+                    and self.reader.recorded(intent.lane, key, "after") is None
+                    and (
+                        view.commitment != intent.ledger
+                        or before.sequence == self._count(view) + 1
+                        and self.reader.journal().debits() == before.sequence
+                        and self._fresh(before)
+                    )
+                )
+
+            monitor = replace(self.monitor, watch=replace(watch, current=current))
+            state = monitor.advance(work, prior)
+            if isinstance(state, Pending):
+                return state
+            if state.parent != intent.parent or state.receipt.closed < before.through:
+                raise Unobserved()
+            after = self.reader.recorded(intent.lane, key, "after")
+            if after is None:
+                if (
+                    state.receipt.withdrawn
+                    or state.receipt.stopped
+                    or watch.now() < state.receipt.closed
+                    or not self.reader.current(intent.lane, key, "after")
+                ):
+                    raise Unobserved()
+                after = self.reader.sample(intent.lane, key, "after")
+            if (
+                after.sequence != before.sequence + 1
+                or after.sampled < state.receipt.closed
+            ):
+                raise Unobserved()
+            with watch.reader() as conn:
+                latest = b.read(conn)
+            if (
+                latest.commitment != state.progress.ledger
+                or latest.withdrawn
+                or latest.stopped
+                or self._count(latest) != after.sequence
+                or self.reader.journal().debits() != after.sequence
+            ):
+                raise Unobserved()
+            return Verified(intent, work, state, before, after)
+        except Exception:
+            pass
+        raise Unobserved()

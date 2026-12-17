@@ -181,7 +181,8 @@ class Inventory:
     def identity(decision: str, service: str) -> str:
         return digest(["standing-inventory-v1", decision, service, _MAX_PAIRS])
 
-    def _claim(self, event: str, pair: str, phase: Phase) -> int:
+    def _history(self) -> list[tuple[str, Evidence | None]]:
+        """Read only complete cuts from the protected controller directory."""
         home = self.directory
         root = self.identity(self.decision, self.service)
         if (
@@ -191,48 +192,134 @@ class Inventory:
             or (home / "authority").read_bytes() != root.encode("ascii")
         ):
             raise Unobserved()
-        # One immutable marker for a business event, then one numbered debit.
-        # Only the winner of exclusive creation may use the pair.
         previous = root
+        rows: list[tuple[str, Evidence | None]] = []
         for n in range(1, _MAX_PAIRS + 1):
             started = home / f"{n}.start"
             if not started.exists():
-                if (phase == "before") != (n % 2 == 1):
-                    raise Unobserved()
-                if n % 2 == 0 and previous != digest([pair, "before"]):
-                    raise Unobserved()
-                if len(list(home.iterdir())) != 1 + 3 * (n - 1):
-                    raise Unobserved()
-                _mark(home / (event + ".event"), digest([root, n, previous]))
-                _mark(started, event)
-                return n
+                break
             prior = started.read_bytes().decode("ascii")
+            if not _pin(prior) or (home / (prior + ".event")).read_bytes() != digest(
+                [root, n, previous]
+            ).encode("ascii"):
+                raise Unobserved()
+            raw = (home / f"{n}.done").read_bytes().decode("ascii")
+            if "|" not in raw:
+                # Old complete pairs still debit this decision. They have no
+                # timestamps and can never serve as current observations.
+                proof, binding = raw.split(":")
+                if (
+                    rows
+                    and rows[-1][1] is not None
+                    or not _pin(proof)
+                    or binding != digest([root, n, prior, proof])
+                ):
+                    raise Unobserved()
+                rows.append((prior, None))
+                previous = prior
+                continue
+            if n % 2 == 0 and rows[-1][1] is None:
+                raise Unobserved()
+            proof, start, end, binding = raw.split("|")
+            item = Evidence(_stamp(start), _stamp(end), n, proof)
             if (
-                not _pin(prior)
-                or prior == event
-                or (home / (prior + ".event")).read_bytes()
-                != digest([root, n, previous]).encode("ascii")
+                not _pin(proof)
+                or binding != digest([root, n, prior, proof, start, end])
+                or not timedelta()
+                <= item.through - item.sampled
+                < timedelta(seconds=30)
+                or rows
+                and rows[-1][1] is not None
+                and rows[-1][1].through > item.sampled
             ):
                 raise Unobserved()
-            proof, binding = (
-                (home / f"{n}.done").read_bytes().decode("ascii").split(":")
-            )
-            if not _pin(proof) or binding != digest([root, n, prior, proof]):
-                raise Unobserved()
+            rows.append((prior, item))
             previous = prior
+        if (
+            len(list(home.iterdir())) != 1 + 3 * len(rows)
+            or len(rows) % 2
+            and rows[-1][1] is None
+        ):
+            raise Unobserved()
+        return rows
+
+    def debits(self) -> int:
+        """Count complete pairs of reads, including earlier journal formats."""
+        try:
+            return len(self._history())
+        except Exception:
+            pass
         raise Unobserved()
+
+    def _pair(self, t: Target, lane: Lane, job: str, phase: Phase) -> str:
+        if (
+            self.service != t.service
+            or self.decision != t.decision
+            or lane not in ("name", "identity", "profile", "prepared", "web", "pdf")
+            or phase not in ("before", "after")
+            or not _pin(job)
+        ):
+            raise Unobserved()
+        return digest(
+            [
+                t.decision,
+                t.scope,
+                t.cycle,
+                t.boot,
+                t.deployment,
+                t.instance,
+                t.build,
+                t.created.isoformat(),
+                t.start.isoformat(),
+                t.until.isoformat(),
+                lane,
+                job,
+            ]
+        )
+
+    def recorded(
+        self, t: Target, lane: Lane, job: str, phase: Phase
+    ) -> Evidence | None:
+        """No network, no authority. Reconcile loss of a local acknowledgement."""
+        try:
+            event = digest([self._pair(t, lane, job, phase), phase])
+            for prior, item in self._history():
+                if prior == event:
+                    if item is None:
+                        raise Unobserved()
+                    t.check(item.sampled)
+                    t.check(item.through)
+                    if (item.sequence % 2 == 1) != (phase == "before"):
+                        raise Unobserved()
+                    return item
+            return None
+        except Exception:
+            pass
+        raise Unobserved()
+
+    def _claim(self, event: str, pair: str, phase: Phase, begin: datetime) -> int:
+        root = self.identity(self.decision, self.service)
+        rows = self._history()
+        n = len(rows) + 1
+        previous = rows[-1][0] if rows else root
+        if (
+            n > _MAX_PAIRS
+            or (phase == "before") != (n % 2 == 1)
+            or n % 2 == 0
+            and previous != digest([pair, "before"])
+            or rows
+            and rows[-1][1] is not None
+            and rows[-1][1].through > begin
+        ):
+            raise Unobserved()
+        # Exclusive creation wins. Torn or competing markers stop the journal.
+        _mark(self.directory / (event + ".event"), digest([root, n, previous]))
+        _mark(self.directory / f"{n}.start", event)
+        return n
 
     def sample(self, t: Target, lane: Lane, job: str, phase: Phase) -> Evidence:
         try:
-            if (
-                self.service != t.service
-                or self.decision != t.decision
-                or lane not in ("name", "identity", "profile", "prepared", "web", "pdf")
-                or phase not in ("before", "after")
-                or not _pin(job)
-            ):
-                raise Unobserved()
-
+            pair = self._pair(t, lane, job, phase)
             begin = last = self.now()
             t.check(begin)
 
@@ -248,24 +335,8 @@ class Inventory:
                 return now
 
             check()
-            pair = digest(
-                [
-                    t.decision,
-                    t.scope,
-                    t.cycle,
-                    t.boot,
-                    t.deployment,
-                    t.instance,
-                    t.build,
-                    t.created.isoformat(),
-                    t.start.isoformat(),
-                    t.until.isoformat(),
-                    lane,
-                    job,
-                ]
-            )
             event = digest([pair, phase])
-            slot = self._claim(event, pair, phase)
+            slot = self._claim(event, pair, phase, begin)
             check()
             live = _live(self.fetch(t.path(_DEPLOYS)), t, begin)
             check()
@@ -288,11 +359,14 @@ class Inventory:
                 ]
             )
             check()
-            mark = digest(
-                [self.identity(self.decision, self.service), slot, event, stamp]
-            )
-            _mark(self.directory / f"{slot}.done", stamp + ":" + mark)
-            return Evidence(begin, end, slot, stamp)
+            root = self.identity(self.decision, self.service)
+            fields = (stamp, begin.isoformat(), end.isoformat())
+            mark = digest([root, slot, event, *fields])
+            _mark(self.directory / f"{slot}.done", "|".join((*fields, mark)))
+            item = Evidence(begin, end, slot, stamp)
+            if self.recorded(t, lane, job, phase) != item:
+                raise Unobserved()
+            return item
         except Exception:
             pass
         raise Unobserved()

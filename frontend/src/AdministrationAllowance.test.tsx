@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
@@ -45,7 +45,9 @@ async function preview() {
 it("moves keyboard focus to the preview and returns it to the draft when editing", async () => {
   await setup();
   await preview();
-  expect(screen.getByRole("heading", { name: "Before adjustment" })).toHaveFocus();
+  // The confirmation button can mount before the proposal's focus effect runs.
+  const heading = screen.getByRole("heading", { name: "Before adjustment" });
+  await waitFor(() => expect(heading).toHaveFocus());
   fireEvent.click(screen.getByRole("button", { name: "Edit proposal" }));
   expect(screen.getByLabelText("Complete reports")).toHaveFocus();
   expect(screen.getByLabelText("Complete reports")).toHaveValue("6");

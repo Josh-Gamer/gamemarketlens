@@ -617,10 +617,19 @@ display rank. They cannot verify the full display. Keep profile projections
 in the original process. No private search or provider body in receipts.
 
 The [local inventory reader](../../backend/tools/standing_render.py) is
-inactive by default. Check key permissions separately. Keep its pair journal
-under one protected decision root across restarts, separate from the
-controller's markers. Each before or after sample reserves two reads before
-network activity. Reconcile incomplete samples instead of starting over.
+inactive by default. Check key permissions separately. Pin one protected
+journal directory per decision across restarts, separate from the controller
+markers. Each sample reserves two reads before network activity. Preserve
+old complete pairs as debits only. A torn pair requires reconciliation.
+Missing records never authorize starting over.
+
+The [local controller](../../backend/tools/standing_control.py) binds each
+opening sample to an authenticated task, reviewed boot and exact ledger
+position. Confirm the accounting independently before taking the closing
+sample. Recheck the ledger on a new connection after it. On restart, use
+the original work and markers. An expired window permits no new sampling.
+Use the monitor and local inventory records for separately authorized
+read-only reconciliation. Neither a sample nor an audit grants a new task.
 Deployment and instance snapshots alone cannot prove retirement of the old
 worker, current login, application exclusivity or clean provider state.
 

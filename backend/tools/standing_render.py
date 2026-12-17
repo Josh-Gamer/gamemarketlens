@@ -92,9 +92,39 @@ class Reader:
             and p.active(t, lane, job, phase) is True
         )
 
-    def sample(self, lane: Lane, job: str, phase: Phase) -> Evidence:
+    @property
+    def plan(self) -> Plan:
+        return self._plan
+
+    def current(self, lane: Lane, job: str, phase: Phase) -> bool:
+        """No API access. Also enforce the key and current local authority."""
+        target = self._plan.target
+        try:
+            if self._current(target, lane, job, phase):
+                target.check(self._clock())
+                return True
+        except Exception:
+            pass
+        return False
+
+    def journal(self) -> Inventory:
+        """The journal remains locally readable after the key is cleared."""
+
+        def offline(_: str) -> bytes:
+            raise Unobserved()
+
         p = self._plan
         t = p.target
+        return Inventory(
+            p.directory, t.decision, t.service, self._current, self._clock, offline
+        )
+
+    def recorded(self, lane: Lane, job: str, phase: Phase) -> Evidence | None:
+        """Read the local record only, never replace a missing or torn result."""
+        return self.journal().recorded(self._plan.target, lane, job, phase)
+
+    def sample(self, lane: Lane, job: str, phase: Phase) -> Evidence:
+        p, t = self._plan, self._plan.target
         deadline = monotonic() + 30
 
         def fetch(path: str) -> bytes:
