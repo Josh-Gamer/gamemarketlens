@@ -41,8 +41,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
 - **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
   [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
   Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.
-  Review two of six nominees, rights, retention, price cutoff and shared evidence.
-  Exclude expired plans and material. [Reconcile both charges once](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research).
+  Two nominees need independent screening. [Seven-use review and cost checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
+  have synthetic coverage. Verify live rights, custody, price cutoff, common inputs
+  and unique references under the worker lock. Exclude expired material.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.

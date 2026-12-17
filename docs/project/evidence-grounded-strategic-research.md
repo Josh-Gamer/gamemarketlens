@@ -8838,12 +8838,25 @@ the independent archive read, follow all required source receipts and
 precede or coincide with the first paid operation. Neither an earlier
 price snapshot nor a later database write supplies the cutoff. The
 legacy association digest stays valid only for its original purpose.
-Check each new use against both rights and retention. Never extend the
-interrupted collection or enter positions one and two again. Commit
-both references together, bind one destination and claim only the next
-position. An ambiguous claim or result requires fresh readback. The
-worker interface supplies no database privileges, live queue route or
-permission to replace an unavailable material.
+The [citation review](../../backend/src/game_market_intel/services/experiment_reference_rights.py)
+intersects the archived effective uses with current standing rights and
+seven individual decisions. Require separate authority for the new use.
+A current source permission without an end date remains revocable. Limit
+both answers and all projections to the earliest applicable right, custody
+or window deadline. Retain the original model permissions for immutable
+inputs, including metrics. ITAD permits only approved metrics. Checking
+retained use grants no new collection budget.
+
+Prepare a draft before the window if necessary. At each protected read
+and under the execution lock, recheck membership, custody, source terms,
+revocation, the independent approval and the live time bounds. Pass the
+same reviewed set to the continuation worker for the original accounting
+and sequence checks. Never extend the interrupted collection or enter
+positions one and two again. Commit both references together, bind one
+destination and claim only the next position. An ambiguous claim or
+result requires fresh readback. The [offline cases](../../backend/tests/unit/test_experiment_reference_rights.py)
+exercise synthetic permissions. The worker interface supplies no database
+privileges, live queue route or permission to replace unavailable material.
 
 ### Independent release eligibility
 

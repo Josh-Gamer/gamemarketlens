@@ -107,6 +107,30 @@ class Claim(Frozen):
         return digest(self.model_dump(mode="json"))
 
 
+def check_uses(link: References, current: Current) -> None:
+    """Match each finite permission with the corresponding original."""
+    expected = [
+        ("projection", pos, pin)
+        for pos, pin in zip(sorted(ROOT), current.projections, strict=True)
+    ] + [("settled", r.slot, r.binding()) for r in current.prior.records]
+    if (
+        [(r.kind, r.position, r.original) for r in link.uses] != expected
+        or len({r.original for r in link.uses}) != len(expected)
+        or len({r.permission for r in link.uses}) != len(expected)
+    ):
+        raise PermissionError("Missing, changed or duplicated original.")
+    for row in link.uses:
+        for stamp in (row.valid_from, row.right_end, row.retention_end):
+            require_utc(stamp)
+        if (
+            row.withdrawn
+            or _EMPTY in (row.original, row.permission)
+            or row.valid_from > link.opens
+            or link.closes > min(row.right_end, row.retention_end)
+        ):
+            raise PermissionError("An original is outside its permitted use.")
+
+
 def prepare(event: Incident, link: References, current: Current) -> Claim:
     """Review completed work. Never extend a source checkpoint's freshness."""
     view = current.prior
@@ -161,26 +185,7 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
         or len(current.projections) != len(ROOT)
     ):
         raise PermissionError("Unbound continuation, price cutoff or common inputs.")
-    expected = [
-        ("projection", pos, pin)
-        for pos, pin in zip(sorted(ROOT), current.projections, strict=True)
-    ] + [("settled", r.slot, r.binding()) for r in view.records]
-    if (
-        [(r.kind, r.position, r.original) for r in link.uses] != expected
-        or len({r.original for r in link.uses}) != len(expected)
-        or len({r.permission for r in link.uses}) != len(expected)
-    ):
-        raise PermissionError("Missing, changed or duplicated original.")
-    for row in link.uses:
-        for stamp in (row.valid_from, row.right_end, row.retention_end):
-            require_utc(stamp)
-        if (
-            row.withdrawn
-            or _EMPTY in (row.original, row.permission)
-            or row.valid_from > link.opens
-            or link.closes > min(row.right_end, row.retention_end)
-        ):
-            raise PermissionError("An original is outside its permitted use.")
+    check_uses(link, current)
     check_next(
         event,
         view,

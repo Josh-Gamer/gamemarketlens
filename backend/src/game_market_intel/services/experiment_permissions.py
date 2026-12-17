@@ -197,41 +197,9 @@ class Terms:
                 raise ValueError("Insufficient included source allowance.")
 
         for private in self.private:
-            stream = private.stream
-            provider = "steam" if stream in ("steam_store", "steam_reviews") else stream
-            available = next(a for a in self.allowances if a.provider == provider)
-            original = [
-                g
-                for g in policy.source_grants
-                if g.stream == stream and g.original_use_version == private.version
-            ]
-            if (
-                len(original) != 1
-                or stream not in available.permission_snapshot.use_versions
-            ):
-                raise ValueError("Private and strategic source versions differ.")
-            grant = original[0]
-            if isinstance(grant, StandingSourcePermission):
-                grant = grant.for_execution(expires)
-            text = private.model_text and grant.model_text and stream != "itad"
-            metrics = private.model_metrics and grant.model_metrics
-            if (
-                grant.synthetic is not synthetic
-                or grant.expires_at < expires
-                or not (
-                    private.storage
-                    and private.display
-                    and private.export
-                    and grant.storage
-                    and grant.display
-                    and grant.export
-                )
-                or not (metrics if stream == "itad" else text)
-            ):
-                raise ValueError("Insufficient rights to use this projection.")
-            both = dict(model_text=text, model_metrics=metrics)
-            grants.append(grant.model_copy(update={**both, "expires_at": expires}))
-            uses.append(private.with_deadline(None).model_copy(update=both))
+            grant, use = self._projection(private, expires, synthetic)
+            grants.append(grant)
+            uses.append(use)
 
         profile, history = policy.profile_permission, policy.history_permission
         if (
@@ -263,6 +231,93 @@ class Terms:
             tuple(grants),
             profile.for_execution(expires),
             history.for_execution(expires),
+        )
+
+    def citation_end(
+        self,
+        archived: Permissions,
+        opens: datetime,
+        limit: datetime,
+        *,
+        synthetic: bool,
+    ) -> datetime:
+        """Read continuing rights only. No collection allowance is created."""
+        require_utc(opens)
+        require_utc(limit)
+        policy = self.policy
+        if (
+            self.retention != "until_manual_deletion"
+            or policy.audience != "all_admitted"
+            or policy.strategy_cost.synthetic is not synthetic
+            or policy.starts_at > opens
+            or not synthetic
+            and (policy.revision != 39 or policy.sha256 != POSTREVIEW_POLICY)
+            or tuple(a.provider for a in self.allowances) != PROVIDERS
+            or tuple(u.stream for u in self.private) != REQUIRED
+            or tuple((u.stream, u.version) for u in self.private)
+            != tuple((u.stream, u.version) for u in archived.uses)
+        ):
+            raise PermissionError("Unrelated source terms or private use version.")
+        stop = min(limit, policy.expires_at or limit)
+        for private in self.private:
+            matches = [g for g in policy.source_grants if g.stream == private.stream]
+            if len(matches) != 1 or not isinstance(
+                matches[0], StandingSourcePermission
+            ):
+                raise PermissionError("No explicit continuing source permission.")
+            stop = min(stop, matches[0].expires_at or limit)
+        if stop <= opens:
+            raise PermissionError("No time left for all original sources.")
+        # The two answers are immutable. Without finer use evidence, require
+        # the entire original effective scope, including non-price metrics.
+        for private, before in zip(self.private, archived.uses, strict=True):
+            _, now = self._projection(private, stop, synthetic)
+            if (before.model_metrics and not now.model_metrics) or (
+                before.model_text and not now.model_text
+            ):
+                raise PermissionError("An original model purpose was withdrawn.")
+        return stop
+
+    def _projection(
+        self, private: TrialSourceUse, expires: datetime, synthetic: bool
+    ) -> tuple[StrategySourceGrant, SourceUseVersion]:
+        """Apply the same stream rules to new collection and retained use."""
+        stream = private.stream
+        provider = "steam" if stream in ("steam_store", "steam_reviews") else stream
+        available = next(a for a in self.allowances if a.provider == provider)
+        original = [
+            g
+            for g in self.policy.source_grants
+            if g.stream == stream and g.original_use_version == private.version
+        ]
+        if (
+            len(original) != 1
+            or stream not in available.permission_snapshot.use_versions
+        ):
+            raise ValueError("Private and strategic source versions differ.")
+        grant = original[0]
+        if isinstance(grant, StandingSourcePermission):
+            grant = grant.for_execution(expires)
+        text = private.model_text and grant.model_text and stream != "itad"
+        metrics = private.model_metrics and grant.model_metrics
+        if (
+            grant.synthetic is not synthetic
+            or grant.expires_at < expires
+            or not (
+                private.storage
+                and private.display
+                and private.export
+                and grant.storage
+                and grant.display
+                and grant.export
+            )
+            or not (metrics if stream == "itad" else text)
+        ):
+            raise ValueError("Insufficient rights to use this projection.")
+        both = dict(model_text=text, model_metrics=metrics)
+        return (
+            grant.model_copy(update={**both, "expires_at": expires}),
+            private.with_deadline(None).model_copy(update=both),
         )
 
 
