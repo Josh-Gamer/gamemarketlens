@@ -1,0 +1,324 @@
+"""Local, session-only front end for the independent standing observer.
+
+Import from a reviewed Windows launcher. No account discovery, credentials
+file, browser automation, general API client or automatic operation on import.
+The scheduler owns the authenticated task and result channel. The desktop
+process never runs the business request.
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from datetime import UTC, datetime
+from hashlib import sha256
+from hmac import compare_digest
+from threading import Event, Lock, Thread
+from typing import Never
+
+from game_market_intel.api.bff_standing_monitor import Monitor, Pending
+from game_market_intel.api.bff_standing_watch import Work
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.storage.postgresql.standing_history import Interval
+
+from .standing_control import Controller, Intent, Verified
+from .standing_inventory import Evidence, Inventory, Unobserved, _pin
+from .standing_render import Plan, Reader
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Review:
+    """Receipt from a separate permission check, never a claim made by the key."""
+
+    source: str
+    root: str
+    service: str
+    decision: str
+    deployment: str
+    permissions: tuple[str, ...]
+    checked: datetime
+    until: datetime
+
+    def pin(self) -> str:
+        return digest(
+            [
+                "standing-key-review-v1",
+                self.source,
+                self.root,
+                self.service,
+                self.decision,
+                self.deployment,
+                self.permissions,
+                self.checked.isoformat(),
+                self.until.isoformat(),
+            ]
+        )
+
+    def check(self, plan: Plan, now: datetime) -> None:
+        t = plan.target
+        t.check(now)
+        home = plan.directory
+        if (
+            not _pin(self.source)
+            or not home.is_absolute()
+            or home.resolve(strict=True) != home
+            or not home.is_dir()
+            or home.is_symlink()
+            or home.is_junction()
+            or self.root != digest(str(home))
+            or (home / "authority").is_symlink()
+            or (home / "authority").read_bytes()
+            != Inventory.identity(self.decision, self.service).encode("ascii")
+            or self.service != t.service
+            or self.decision != t.decision
+            or self.deployment != t.deployment
+            or self.permissions != ("services:read", "deploys:read")
+            or self.checked.utcoffset() != UTC.utcoffset(None)
+            or self.until.utcoffset() != UTC.utcoffset(None)
+            or not self.checked <= now < min(t.until, self.until)
+            or plan.permissions != self.pin()
+        ):
+            raise Unobserved()
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class EventTask:
+    """Recover an exact saved Work, or prepare and save a new one before use."""
+
+    intent: Intent
+    monitor: Monitor
+    previous: Verified | None
+    work: Work | None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class Scheduler:
+    plan: Plan
+    review: Review
+    # Supplied separately by the permission verifier. Never persist this
+    # in Plan, Work, the review pin, or the inventory journal.
+    key_binding: bytes
+    trusted: Callable[[Plan], bool]
+    authority: Callable[[Intent, Interval], bool]
+    compose: Callable[[EventTask, Evidence], Work]
+    save: Callable[[EventTask, Work], Work]
+    receive: Callable[[Event], EventTask | None]
+    record: Callable[[EventTask, Pending | Verified], None]
+
+
+class Session:
+    """Consume independent events in one process. Revocation is terminal."""
+
+    def __init__(
+        self,
+        scheduler: Scheduler,
+        now: Callable[[], datetime],
+        alive: Callable[[], bool],
+    ) -> None:
+        self._alive = alive
+        self._jobs = scheduler
+        self._now = now
+        self._stop = Event()
+        self._lock = Lock()
+        self._reader: Reader | None = None
+        self._started = False
+        self._failed = False
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Session cannot be exported.")
+
+    def _trusted(self, plan: Plan) -> bool:
+        try:
+            if (
+                plan is self._jobs.plan
+                and not self._stop.is_set()
+                and self._jobs.trusted(plan) is True
+            ):
+                s = self._jobs
+                s.review.check(plan, self._now())
+                return (
+                    type(s.key_binding) is bytes
+                    and len(s.key_binding) == 32
+                    and any(s.key_binding)
+                    and not self._stop.is_set()
+                    and self._alive() is True
+                )
+        except Exception:
+            pass
+        return False
+
+    def ready(self) -> bool:
+        if not self._trusted(self._jobs.plan):
+            self.close()
+            return False
+        return True
+
+    def load(self, key: str) -> None:
+        if not self._lock.acquire(blocking=False):
+            self.abort()
+            raise Unobserved()
+        try:
+            s = self._jobs
+            if (
+                not self._started
+                and self.ready()
+                and type(key) is str
+                and 16 <= len(key) <= 512
+                and compare_digest(
+                    s.key_binding,
+                    sha256((s.review.pin() + key).encode("ascii")).digest(),
+                )
+            ):
+                self._reader = Reader(s.plan, key, self._trusted, self._now)
+                if self.ready():
+                    self._started = True
+                    return
+        except Exception:
+            pass
+        finally:
+            self._lock.release()
+        self.close()
+        raise Unobserved()
+
+    def abort(self) -> None:
+        self._failed = True
+        self.close()
+
+    def close(self) -> None:
+        self._stop.set()
+        reader, self._reader = self._reader, None
+        if reader is not None:
+            reader.close()
+
+    @property
+    def stopped(self) -> bool:
+        return self._stop.is_set()
+
+    def wait_closed(self) -> bool:
+        return self._stop.wait(0.06)
+
+    @property
+    def failed(self) -> bool:
+        return self._failed
+
+    def run(self) -> None:
+        if not self._lock.acquire(blocking=False):
+            self.abort()
+            return
+        try:
+            s = self._jobs
+            reader = self._reader
+            if reader is None:
+                raise Unobserved()
+            while self.ready():
+                event = s.receive(self._stop)
+                if event is None or not self.ready():
+                    return
+                control = Controller(event.monitor, reader, s.authority)
+                work = event.work
+                if work is None:
+                    original = event
+                    proposed = control.prepare(
+                        event.intent,
+                        lambda sample: s.compose(original, sample),
+                        event.previous,
+                    )
+                    if not self.ready():
+                        return
+                    work = s.save(event, proposed)
+                    if work != proposed or not self.ready():
+                        raise Unobserved()
+                    event = replace(event, work=work)
+                if not self.ready():
+                    return
+                state = control.advance(event.intent, work, event.previous)
+                s.record(event, state)
+                if isinstance(state, Pending) and state.phase == "stopped":
+                    raise Unobserved()
+        except BaseException:
+            self._failed = True
+        finally:
+            self.close()
+            self._lock.release()
+
+
+def serve(scheduler: Scheduler) -> None:
+    """Only run inside an isolated, dedicated foreground desktop process."""
+    if sys.platform != "win32" or not sys.flags.isolated or not sys.dont_write_bytecode:
+        raise Unobserved()
+    from tkinter import ttk
+
+    from .database_window import Parent, PrivateRoot
+
+    logging.disable(sys.maxsize)
+    parent = Parent()
+    root = None
+    session = Session(scheduler, lambda: datetime.now(UTC), parent.alive)
+    worker = Thread(target=session.run, daemon=True)
+    try:
+        if not session.ready():
+            raise Unobserved()
+        root = PrivateRoot()
+        root.title("GameMarketLens · Render 只读观察")
+        body = ttk.Frame(root, padding=18)
+        body.grid()
+        deadline = min(scheduler.review.until, scheduler.plan.target.until)
+        ttk.Label(body, text="仅限当前部署和实例清单。仅本窗口有效，关闭即清除。").grid(
+            row=0, columnspan=2
+        )
+        ttk.Label(body, text=f"截止 UTC {deadline:%Y-%m-%d %H:%M:%S}").grid(
+            row=1, columnspan=2
+        )
+        entry = ttk.Entry(body, show="*", exportselection=False, width=52)
+        entry.grid(row=2, columnspan=2, pady=12)
+        entry.focus_set()
+        status = ttk.Label(body, text="请在此输入本次已核验的只读密钥")
+        status.grid(row=3, columnspan=2)
+
+        def start(*_: object) -> None:
+            if session.stopped or worker.ident is not None:
+                return
+            try:
+                session.load(entry.get())
+            finally:
+                entry.delete(0, "end")
+                entry.configure(state="disabled")
+                submit.configure(state="disabled")
+            status.configure(text="正在观察。无需逐笔输入。")
+            worker.start()
+
+        def cancel(*_: object) -> None:
+            session.close()
+
+        submit = ttk.Button(body, text="启动只读观察", command=start)
+        submit.grid(row=4, column=0, pady=8)
+        ttk.Button(body, text="清除并关闭", command=cancel).grid(row=4, column=1)
+        root.bind("<Return>", start)
+        root.bind("<Escape>", cancel)
+        root.protocol("WM_DELETE_WINDOW", cancel)
+
+        def fail(*_: object) -> None:
+            session.abort()
+
+        root.report_callback_exception = fail
+        while parent.alive() and session.ready():
+            root.update()
+            if session.wait_closed():
+                break
+    finally:
+        session.close()
+        try:
+            if root is not None:
+                root.destroy()
+        finally:
+            try:
+                if worker.ident is not None:
+                    worker.join(timeout=2)
+                    if worker.is_alive():
+                        session.abort()
+            finally:
+                parent.close()
+    if session.failed:
+        raise Unobserved()

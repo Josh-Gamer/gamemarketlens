@@ -633,10 +633,17 @@ read-only reconciliation. Neither a sample nor an audit grants a new task.
 Deployment and instance snapshots alone cannot prove retirement of the old
 worker, current login, application exclusivity or clean provider state.
 
-No unattended production acceptance. Bind a short-lived authenticated
-intent before either provider can send, verify the original delivered result
-independently and reconcile the task and any companion calls before the
-next draw. Identity and image paths must also check their own current
+Start the [desktop observer](../../backend/tools/standing_session.py) only
+in a reviewed, isolated Windows process. Its permission verifier must bind
+the exact read-only key to the review in memory before use. Never derive
+the expected binding from the unchecked entry or save it. Parent exit,
+closure, withdrawal and expiry end the session. Reconcile interrupted work
+from existing receipts before admitting a successor.
+
+Unattended production operation remains unverified. Bind a short-lived
+authenticated intent before either provider can send. Independently check
+the original delivered result, the task and companion calls before the next
+draw. Identity and image paths must also check their own current
 permissions and receipts. A search grant cannot authorize either. Keep
 paid workflows closed until every downstream limit can be enforced.
 
