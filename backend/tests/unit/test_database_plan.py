@@ -22,6 +22,9 @@ from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
 from game_market_intel.storage.postgresql import (
+    intake_catalog as intake,
+)
+from game_market_intel.storage.postgresql import (
     lookup_catalog as lookup,
 )
 from game_market_intel.storage.postgresql import (
@@ -60,6 +63,7 @@ from tools.database_plan import (
 )
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
+from tools.database_suspension import SuspensionRecovery
 
 TARGET = Target(
     "sandbox",
@@ -470,6 +474,13 @@ DISPOSITION = Catalog(
     disposition.COMPACT_SHA256,
     digest("restricted provider disposition"),
 )
+INTAKE = Catalog(
+    intake.REVISION,
+    intake.CONTRACT,
+    intake.FULL_SHA256,
+    intake.COMPACT_SHA256,
+    digest("login-bound intake"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -548,6 +559,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (OBSERVATION, PRODUCT),
         (PRODUCT, STANDING),
         (STANDING, DISPOSITION),
+        (DISPOSITION, INTAKE),
     ],
 )
 def test_exact_order_before_single_claim(
@@ -708,6 +720,148 @@ def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> 
         attempt(proof, proof)
     assert original.read_bytes() == prior.encode()
     assert len(list(tmp_path.glob("*.reconciled-upgrade"))) == 1
+
+
+def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
+    failed = Transition("suspend")
+    plan = replace(PLAN, before=DISPOSITION, after=INTAKE, plan=adapter_pin(failed))
+    journal = tmp_path / "attempt.jsonl"
+    first = failed.bind(journal, plan)
+    with pytest.raises(Denied):
+        asyncio.run(
+            Coordinator(TARGET, first, plan, failed, scope_pin=first.scope.key).run()
+        )
+    assert failed.writes == ["pause", "suspend"]
+    original = next(tmp_path.glob("*.upgrade"))
+    prior = first.scope.key
+    restored = digest("new restore plan")
+    when = datetime.now(UTC) - timedelta(hours=1)
+    rows = [json.loads(line) for line in journal.read_bytes().splitlines()]
+    for i, row in enumerate(rows):
+        row["utc"] = (when + timedelta(seconds=i)).isoformat()
+    # The real readback records the image and stops with a denied platform step.
+    rows[-1]["result"] = "denied"
+
+    def seal(name: str, raw: bytes) -> str:
+        (tmp_path / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    def log(entries: list[dict[str, str]]) -> str:
+        return seal(
+            f"{prior}.audit.jsonl",
+            b"".join(json.dumps(r).encode() + b"\n" for r in entries),
+        )
+
+    def image(name: str, **changes: object) -> str:
+        live = name != "reconcile"
+        done = name == "final"
+        revision = 8 if done else 7
+        held = dict(accepting=False, claiming=False, revision=7)
+        queue = dict(accepting=done, claiming=done, revision=revision)
+        events = [dict(id=digest("pause"), queue=held)]
+        if done:
+            events.append(dict(id=digest("restore"), queue=queue))
+        record = dict.fromkeys(
+            (
+                "acl roles grants data history checks proof studies lookup "
+                "provider stopped event_history scanner_policy cycle"
+            ).split(),
+            digest("synthetic"),
+        )
+        elapsed = {"drain": 1, "reconcile": 2, "final": 3}[name]
+        clock = (when + timedelta(minutes=elapsed)).isoformat()
+        tables = {
+            k: [1, digest([k, revision])]
+            for k in (
+                "closed_web_fee_control",
+                "product_queue_control",
+                "research_cost_control",
+            )
+        }
+        tables["product_job_events"] = [revision, digest(events)]
+        tables["reports"] = [2, digest("preserved")]
+        key = restored if done else prior
+        data = dict(
+            **record,
+            catalog=asdict(DISPOSITION),
+            end=clock,
+            control=dict(queue=queue, cost=dict(enabled=done, held=1)),
+            peers=[dict(peers=int(live), changes=0)] * 2,
+            events=events,
+            ledger=dict(queue=[revision, done, done], site=[5, done]),
+            meter=revision,
+            tables=tables,
+            schedule=clock if done else when.isoformat(),
+            fee_enabled=True,
+        )
+        return seal(f"{key}-{name}.json", json.dumps({**data, **changes}).encode())
+
+    proof = SuspensionRecovery(
+        prior,
+        log(rows),
+        image("drain"),
+        image("reconcile"),
+        restored,
+        image("final"),
+        digest("reviewed decision"),
+        plan.recovery,
+    )
+
+    def attempt(pin: SuspensionRecovery) -> None:
+        adapter = Transition()
+        proposal = replace(plan, recovery=digest(asdict(pin)))
+        auth = adapter.bind(tmp_path / f"{uuid4()}.jsonl", proposal)
+        run = Coordinator(
+            TARGET,
+            auth,
+            proposal,
+            adapter,
+            scope_pin=auth.scope.key,
+            reconciliation=pin,
+        )
+        try:
+            asyncio.run(run.run())
+        except Denied:
+            assert not adapter.writes
+            raise
+        assert adapter.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
+
+    for bad in (
+        [dict(rows[0], operation="upgrade"), *rows],
+        [*rows[:-1], dict(rows[-1], result="verified")],
+        [dict(rows[0], ticket=uuid4().hex), *rows[1:]],
+        rows[2:],
+    ):
+        with pytest.raises(Denied):
+            attempt(replace(proof, journal=log(bad)))
+    assert log(rows) == proof.journal
+    for delta in (
+        dict(catalog=asdict(INTAKE)),
+        dict(peers=[dict(peers=1, changes=0)] * 2),
+        dict(provider=digest("drift")),
+        dict(end=when.isoformat()),
+    ):
+        with pytest.raises(Denied):
+            attempt(replace(proof, readback=image("reconcile", **delta)))
+    assert image("reconcile") == proof.readback
+    for final_change in (
+        dict(ledger=dict(queue=[8, True, True], site=[6, True])),
+        dict(studies=digest("drift")),
+        dict(acl=digest("wrong")),
+        dict(events=list[object]()),
+        dict(tables=dict[str, object]()),
+        dict(fee_enabled=False),
+        dict(peers=[dict(peers=0, changes=0)] * 2),
+    ):
+        with pytest.raises(Denied):
+            attempt(replace(proof, final=image("final", **final_change)))
+    assert image("final") == proof.final
+    assert not list(tmp_path.glob("*.reconciled-upgrade"))
+    attempt(proof)
+    with pytest.raises(Denied):
+        attempt(proof)
+    assert original.read_bytes() == prior.encode()
+    assert next(tmp_path.glob("*.reconciled-upgrade")).is_file()
 
 
 def test_complete_flow(tmp_path: Path) -> None:

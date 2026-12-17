@@ -260,9 +260,17 @@ Reconcile on a fresh connection against complete expected state, including
 both catalogs, grants, protected data, control audit, costs and service
 state. Preserve confirmed postimage, confirmed preimage and unresolved
 outcomes separately. Never redispatch a committed or unresolved write.
-For SC128 to SC129 alone, the [reconciliation check](../../../backend/tools/database_reconciliation.py)
-allows one separately reviewed recovery plan following a verified preimage
-and restored controls. The launcher must pin the original claim, journal,
+The [SC128 to SC129 check](../../../backend/tools/database_reconciliation.py)
+requires a verified preimage after an uncertain upgrade and restored controls.
+The separate [SC133 to SC134 check](../../../backend/tools/database_suspension.py)
+covers only a hosting suspension interrupted before any upgrade ticket. Verify
+the complete ordered journal, unchanged drained image, zero other connections,
+same released service, restored settings and both control events. No upgrade
+dispatch or ambiguous database write qualifies. Bind the confirmed events
+into the next protected history. Prepare the hosting view before maintenance
+and record the live status promptly within each original deadline. Never
+backdate an acknowledgement. In both cases require a separately reviewed
+plan. The launcher must pin the original claim, journal,
 readbacks, explicit decision, fix, rehearsal and fresh recovery assessment.
 No automatic retry. The original claim and all receipts remain intact.
 The coordinator consumes a distinct, exclusive recovery slot for the same

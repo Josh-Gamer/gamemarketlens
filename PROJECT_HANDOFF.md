@@ -30,8 +30,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [task and receipt checks](docs/product/source-support.md#report-turns).
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   has isolated coverage through product receipts for search and profiles.
-  Build d8ae95d7 ran on SC133. Verify the current build before migration.
-  Empty installation grants no supplement. Check the signed binding, observer
+  Build 145d2ee0 ran on SC133. First maintenance stopped at hosting
+  suspension before upgrade. Same build restored, controls 244 → 245 → 246
+  independently verified. Preserve Goal-3-SC134-interrupt-145d2ee0 and the
+  original claim. Use only a reviewed [recovery plan](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades).
+  Empty installation grants no supplement. Check the signed binding and observer
   accounting after interruption and unattended scheduling per entry.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
@@ -46,7 +49,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
 - **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
   [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
   Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.
-  Check dated features and rights for the two nominees. Source budgets,
+  Both nominees passed the mechanics screen only (Goal-3-A2-screen-review-145d2ee0).
+  Keep the prior failures, exclude screening pages from model inputs and
+  verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   have synthetic coverage. Recheck live rights, custody, price cutoff, common inputs
   and unique references under the worker lock. Exclude expired material.

@@ -32,6 +32,7 @@ from tools.database_diagnostics import (
 from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, digest
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
+from tools.database_suspension import RecoveryEvidence, SuspensionRecovery
 
 
 @dataclass(frozen=True)
@@ -314,7 +315,7 @@ class Coordinator:
         adapter: Adapter,
         *,
         scope_pin: str | None = None,
-        reconciliation: Reconciliation | None = None,
+        reconciliation: RecoveryEvidence | None = None,
     ) -> None:
         plan.validate(authority)
         if authority.scope.controlled_upgrade:
@@ -340,7 +341,7 @@ class Coordinator:
             ):
                 raise Denied
             if reconciliation is not None and (
-                type(reconciliation) is not Reconciliation
+                type(reconciliation) not in (Reconciliation, SuspensionRecovery)
                 or plan.recovery != digest(asdict(reconciliation))
             ):
                 raise Denied

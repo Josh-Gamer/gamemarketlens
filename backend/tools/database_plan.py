@@ -21,8 +21,8 @@ from tools.database_archive import BATCH, Inventory, checked
 from tools.database_diagnostics import Denied, Outcome, Role
 
 if TYPE_CHECKING:
-    from tools.database_reconciliation import Reconciliation
     from tools.database_session import Target
+    from tools.database_suspension import RecoveryEvidence
 
 
 class Purpose(StrEnum):
@@ -219,7 +219,7 @@ class Authority:
         self._revoked = False
         self._journal = journal
         self._registered = False
-        self._reconciliation: Reconciliation | None = None
+        self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
         self._progress: list[str] = []
         self._failed = False
@@ -299,7 +299,7 @@ class Authority:
         self._revoked = True
 
     def _register_controlled(
-        self, target: Target, pin: str, reconciliation: Reconciliation | None = None
+        self, target: Target, pin: str, reconciliation: RecoveryEvidence | None = None
     ) -> None:
         """Called only by the fixed coordinator after checking code and plan pins."""
         self.scope.check(target, Role.OWNER, Purpose.MIGRATE, self.scope.valid_until)
