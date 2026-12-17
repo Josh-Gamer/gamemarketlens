@@ -9138,7 +9138,18 @@ target, cutoff and feature criteria before intake. Accept a project list,
 offline directory, approved index or permitted store nominations under
 the same checks. Review each identity, rights and dated facts separately.
 Rank positive overlaps by count and break ties by ID. Record exclusions.
-A list grants no retrieval, storage, dispatch or publication permission.
+Listing alone grants no retrieval, storage, dispatch or publication permission.
+
+The [source budget and reconciliation checks](../../backend/src/game_market_intel/services/experiment_native_capacity.py)
+cover a fresh target or an independently verified interrupted prefix.
+Count issued permits per sample and preserve full exposure for unresolved
+authentication. Reserve each normal path and the shared recovery allowance
+separately. Reallocate before recovery. A verified mapping skips only the
+lookup. Bind price history to the original collection time and each
+reference to its screened store ID. Reject missing or repeated permits,
+nonzero fees and incomplete responses. These offline checks depend on
+independent ledger, mapping and rights verification. They cannot dispatch
+requests or approve reuse.
 
 Freeze once for both arms. Bind the receipts, eligible evidence, controls,
 first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
