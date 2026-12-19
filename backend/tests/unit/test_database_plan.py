@@ -13,6 +13,9 @@ from uuid import UUID, uuid4
 import pytest
 
 from game_market_intel.storage.postgresql import (
+    continuation_catalog as continuation,
+)
+from game_market_intel.storage.postgresql import (
     coverage_editions_catalog as new,
 )
 from game_market_intel.storage.postgresql import (
@@ -572,6 +575,13 @@ INTAKE = Catalog(
     intake.COMPACT_SHA256,
     digest("login-bound intake"),
 )
+CONTINUATION = Catalog(
+    continuation.REVISION,
+    continuation.CONTRACT,
+    continuation.FULL_SHA256,
+    continuation.COMPACT_SHA256,
+    digest("retained study references"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -651,6 +661,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (PRODUCT, STANDING),
         (STANDING, DISPOSITION),
         (DISPOSITION, INTAKE),
+        (INTAKE, CONTINUATION),
     ],
 )
 def test_exact_order_before_single_claim(

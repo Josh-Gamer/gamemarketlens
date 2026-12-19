@@ -129,6 +129,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v132-provider-intervals",
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
+        "gml-security-v135-study-continuation",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

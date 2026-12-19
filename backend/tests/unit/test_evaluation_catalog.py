@@ -10,6 +10,7 @@ from sqlalchemy.engine import Connection
 
 from game_market_intel.api.bff_study_host import LOOKUP_PROFILE, PROFILE
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
+from game_market_intel.storage.postgresql import intake_upgrade
 from game_market_intel.storage.postgresql.evaluation_upgrade import install
 from game_market_intel.storage.postgresql.lookup_upgrade import (
     install as install_lookup,
@@ -74,6 +75,18 @@ def test_provider_disposition_revision() -> None:
         revision.module.downgrade()
 
 
+def test_study_continuation_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6sc0166")
+    assert revision is not None
+    assert revision.revision == acceptance.continuation.REVISION
+    assert revision.down_revision == acceptance.intake.REVISION == "r6it0165"
+    assert revision.module.verify_upgrade is acceptance.continuation.verify_upgrade
+    assert acceptance.continuation.CONTRACT == "gml-security-v135-study-continuation"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_provider_intake_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6it0165")
@@ -86,6 +99,33 @@ def test_provider_intake_revision() -> None:
         revision.module.downgrade()
 
 
+@pytest.mark.parametrize("offset", range(5))
+@pytest.mark.parametrize("flag", [None, True])
+def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -> None:
+    connection = Mock(spec=Connection)
+    answer = connection.exec_driver_sql.return_value.one
+    values: list[bool | None] = [False] * 5
+    values[offset] = flag
+    answer.return_value = tuple(values)
+    with pytest.raises(ValueError, match="Unsettled"):
+        intake_upgrade.require_idle(connection)
+    lock, query = connection.exec_driver_sql.call_args_list
+    assert lock.args[0].count("pg_advisory_xact_lock(") == 3
+    for gate in (
+        intake_upgrade.STUDY_GUARD,
+        intake_upgrade.ACTIVE,
+        intake_upgrade.PENDING,
+        intake_upgrade._ORPHAN,
+        intake_upgrade._UNSETTLED,
+    ):
+        assert query.args[0].count(gate) == 1
+    answer.return_value = (False,) * 4
+    with pytest.raises(ValueError, match="Unsettled"):
+        intake_upgrade.require_idle(connection)
+    answer.return_value = (False,) * 5
+    intake_upgrade.require_idle(connection)
+
+
 @pytest.mark.parametrize(
     "catalog",
     [
@@ -96,6 +136,7 @@ def test_provider_intake_revision() -> None:
         acceptance.standing,
         acceptance.disposition,
         acceptance.intake,
+        acceptance.continuation,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

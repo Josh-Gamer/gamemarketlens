@@ -17,7 +17,8 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
 
-DUAL_RISK = (prior.CONTRACT, CONTRACT)
+INTAKE_PROFILES = (CONTRACT, "gml-security-v135-study-continuation")
+DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"
 FULL_SHA256 = "e23213c5ad8322b5fe06e5644bb700442a96973ac8764c2b4ffb1c8b30724268"
 COMPACT_SHA256 = "2ec2a213ee51be498570561d3cd50a40ab2f0e5d53e35ac2e8f89a8ff2d7a8f4"

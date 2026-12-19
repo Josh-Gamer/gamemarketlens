@@ -17,7 +17,12 @@ from game_market_intel.api.bff_standing_result import NameResult
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as pin
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.continuation_catalog import (
+    CONTRACT as CONTINUATION,
+)
 from game_market_intel.storage.postgresql.intake_catalog import CONTRACT
+
+INTAKE_VERSIONS = (CONTRACT, CONTINUATION)
 
 if TYPE_CHECKING:
     from test_standing_connection import Setup
@@ -47,8 +52,12 @@ def fixture(patch: pytest.MonkeyPatch) -> tuple[Setup, port.Job, MagicMock]:
     return s, job, db
 
 
-def test_product_projection_once(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("contract", INTAKE_VERSIONS)
+def test_product_projection_once(
+    monkeypatch: pytest.MonkeyPatch, contract: str
+) -> None:
     s, job, db = fixture(monkeypatch)
+    s.host.contract = contract
     result = NameResult(_response(*_rows()))
     with authorization_scope(s.db.proof):
         note = job.submit()
@@ -67,10 +76,12 @@ def test_product_projection_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize("phase", ["submit", "receive"])
+@pytest.mark.parametrize("contract", INTAKE_VERSIONS)
 def test_missing_commit_never_replays(
-    monkeypatch: pytest.MonkeyPatch, phase: str
+    monkeypatch: pytest.MonkeyPatch, phase: str, contract: str
 ) -> None:
     s, job, db = fixture(monkeypatch)
+    s.host.contract = contract
     with authorization_scope(s.db.proof):
         note = job.submit() if phase == "receive" else None
         db.begin.return_value.__exit__.side_effect = TimeoutError("private")

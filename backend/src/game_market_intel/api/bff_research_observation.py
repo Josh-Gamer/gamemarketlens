@@ -134,6 +134,7 @@ class BffResearchObservation:
             "gml-security-v132-provider-intervals",
             "gml-security-v133-provider-disposition",
             "gml-security-v134-provider-intake",
+            "gml-security-v135-study-continuation",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

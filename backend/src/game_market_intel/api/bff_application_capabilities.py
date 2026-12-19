@@ -248,6 +248,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v132-provider-intervals", ("provider_intervals",)),
     ("gml-security-v133-provider-disposition", ("provider_disposition",)),
     ("gml-security-v134-provider-intake", ("provider_intake",)),
+    ("gml-security-v135-study-continuation", ()),
 )
 
 

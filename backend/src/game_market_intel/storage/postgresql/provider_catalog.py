@@ -112,6 +112,30 @@ FROM canonical
 """
 
 
+def definition_inventory(
+    connection: Connection, function_names: str, relations_sql: str
+) -> tuple[list[str], dict[str, Any]]:
+    """Read all five bounded lists from one snapshot of the full catalog.
+
+    Only repository-owned inventory queries enter this SQL. Preserve their
+    ordering, limits and nullable ACLs. Never borrow the compact projection.
+    """
+    statement = f"""
+        SELECT ARRAY(SELECT n::text FROM ({function_names}) AS f(n)),
+               ARRAY(SELECT ARRAY[n::text,k::text] FROM ({relations_sql}) AS r(n,k)),
+               ARRAY(SELECT ARRAY[n::text,t::text,e::text,d::text]
+                       FROM ({TRIGGERS_SQL}) AS g(n,t,e,d)),
+               ({EXTRA_TYPES_SQL}),
+               ARRAY(SELECT ARRAY[o::text,a::text] FROM ({SCHEMA_SQL}) AS s(o,a))
+    """
+    names, relations, triggers, extra, schema = connection.execute(
+        text(statement)
+    ).one()
+    return names, dict(
+        relations=relations, schema=schema, extra_types=extra, triggers=triggers
+    )
+
+
 def definition_digest(
     connection: Connection,
     counts: dict[str, int],
@@ -123,23 +147,17 @@ def definition_digest(
     relation_limit: int,
     expected_size: int,
 ) -> str:
-    functions = connection.scalars(text(function_names)).all()
-    relations = [list(row) for row in connection.execute(text(relations_sql))]
-    triggers = [list(row) for row in connection.execute(text(TRIGGERS_SQL))]
-    extra = connection.scalar(text(EXTRA_TYPES_SQL))
+    functions, envelope = definition_inventory(
+        connection, function_names, relations_sql
+    )
+    relations = envelope["relations"]
     if (
         not 0 < len(functions) < function_limit
         or not 0 < len(relations) < relation_limit
-        or not 0 < len(triggers) < TRIGGER_LIMIT
-        or type(extra) is not bool
+        or not 0 < len(envelope["triggers"]) < TRIGGER_LIMIT
+        or type(envelope["extra_types"]) is not bool
     ):
         raise ValueError("Invalid provider inventory bounds.")
-    envelope = dict(
-        relations=relations,
-        schema=[list(row) for row in connection.execute(text(SCHEMA_SQL))],
-        extra_types=extra,
-        triggers=triggers,
-    )
     sql = "WITH raw(value) AS MATERIALIZED (" + catalog + ")" + _CANONICAL
     fingerprint, size, observed = connection.execute(
         text(sql),

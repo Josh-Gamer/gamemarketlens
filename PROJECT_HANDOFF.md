@@ -33,9 +33,10 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
   Use the [full lifecycle gate](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
-  before the next migration. The profile supplement passed isolated rollback
-  and cross-connection checks. Install it once under a reviewed plan and
-  verify original usage independently before any unattended production work.
+  for SC135. Under a reviewed plan, bind the two extra normal profile draws
+  on SC134 before the schema upgrade in the same transaction. Independently
+  verify the one expected rule, previous usage and unchanged recovery reserve.
+  Keep unattended activation separate.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
@@ -53,10 +54,10 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Keep the prior failures, exclude screening pages from model inputs and
   verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  include isolated PostgreSQL proof for a paired claim, source positions
-  and two synthetic lanes (restricted Goal-3-A2-routes-d702c60b).
-  Install only after the reviewed migration and full lifecycle gate. Connect
-  Worker, transport, live rights and prior ledger checks before enablement.
+  include isolated PostgreSQL proof for a paired claim and two synthetic
+  source lanes (restricted Goal-3-A2-routes-d702c60b). SC135 adds a
+  default-closed migration. Verify both catalogs and the full lifecycle
+  on the exact build. Connect the Worker, transport and prior ledger checks.
   No live claim yet. Bind both paid positions once under the worker lock.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel

@@ -90,6 +90,7 @@ class Scope:
     @property
     def successor(self) -> str | None:
         from game_market_intel.storage.postgresql import (
+            continuation_catalog,
             coverage_editions_catalog,
             disposition_catalog,
             evaluation_catalog,
@@ -138,6 +139,10 @@ class Scope:
                 disposition_catalog.REVISION,
                 disposition_catalog.CONTRACT,
             ): intake_catalog.REVISION,
+            (
+                intake_catalog.REVISION,
+                intake_catalog.CONTRACT,
+            ): continuation_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

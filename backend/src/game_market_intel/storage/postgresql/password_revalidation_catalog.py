@@ -334,6 +334,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v132-provider-intervals",
                 "gml-security-v133-provider-disposition",
                 "gml-security-v134-provider-intake",
+                "gml-security-v135-study-continuation",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

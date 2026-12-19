@@ -9171,11 +9171,21 @@ The approved route must match the screened references exactly. A shorter
 selection cannot silently finish a longer route. A retained prefix includes
 historical IGDB material even though its continuation makes no new IGDB call.
 
-Isolated PostgreSQL checks on the SC134 predecessor plus candidate functions
-covered one competing claim winner, rollback, restart, withdrawal and
-two synthetic source lanes with six and fourteen permits. The second lane's
-model positions were fixtures. No production installation, live reads of
-content, paid execution or paired quality result follows from this evidence.
+The [SC135 upgrade](../../backend/src/game_market_intel/storage/postgresql/continuation_upgrade.py)
+requires a quiet SC134 predecessor. It installs the prefix ledger and the
+bounded routes without endorsing a study. Keep admission and dispatch closed
+until the worker, historical rights, collection and fee gates have passed
+independently. The ordinary intake supplement is a separate, reviewed data
+change on SC134. If combined, lock controls in migration order, install and
+verify the supplement first, then upgrade within the same transaction.
+Reconcile the single expected row and original draws on fresh connections.
+
+Isolated PostgreSQL exercises covered a single competing claim winner,
+rollback, restart, withdrawal and two synthetic lanes with six and fourteen
+source permits. The second lane's model positions were fixtures. A separate
+Alembic rehearsal started the application on both catalogs, checked readiness,
+administration and the persistent worker, and released all six pools per boot.
+These checks establish no production installation or paired quality result.
 
 Freeze once for both arms. Bind the receipts, eligible evidence, controls,
 first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)

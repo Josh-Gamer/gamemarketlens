@@ -9,10 +9,20 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
 
 
 @pytest.mark.parametrize(
-    "profile", ["market", "verified", "recovery", "coverage", "disposition", "intake"]
+    "profile",
+    [
+        "market",
+        "verified",
+        "recovery",
+        "coverage",
+        "disposition",
+        "intake",
+        "continuation",
+    ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
+        continuation_catalog,
         coverage_editions_catalog,
         disposition_catalog,
         intake_catalog,
@@ -28,6 +38,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "coverage": coverage_editions_catalog,
         "disposition": disposition_catalog,
         "intake": intake_catalog,
+        "continuation": continuation_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:

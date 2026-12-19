@@ -41,15 +41,10 @@ SELECT EXISTS (
 """
 
 
-def install(c: Connection) -> None:
-    """Verify the predecessor and leave both fingerprint checks to the caller."""
+def require_idle(c: Connection) -> None:
+    """Lock the shared controls and reject pending work before schema changes."""
     sql = c.exec_driver_sql
     options = {"no_parameters": True}
-    sql(
-        "SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='10s'",
-        execution_options=options,
-    )
-    prior.admit_catalog(c)
     sql(
         ";\n".join(
             (
@@ -65,10 +60,23 @@ def install(c: Connection) -> None:
         ),
         execution_options=options,
     )
-    if any(
-        sql(q).scalar_one() for q in (STUDY_GUARD, ACTIVE, PENDING, _ORPHAN, _UNSETTLED)
-    ):
+    checks = (STUDY_GUARD, ACTIVE, PENDING, _ORPHAN, _UNSETTLED)
+    query = "SELECT " + ", ".join(f"({check})" for check in checks)
+    observed = sql(query, execution_options=options).one()
+    if len(observed) != len(checks) or any(value is not False for value in observed):
         raise ValueError("Unsettled study or provider handoff.")
+
+
+def install(c: Connection) -> None:
+    """Verify the predecessor and leave both fingerprint checks to the caller."""
+    sql = c.exec_driver_sql
+    options = {"no_parameters": True}
+    sql(
+        "SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='10s'",
+        execution_options=options,
+    )
+    prior.admit_catalog(c)
+    require_idle(c)
     sql(
         ";\n".join(
             (

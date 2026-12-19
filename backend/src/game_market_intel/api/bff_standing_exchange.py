@@ -21,7 +21,7 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
-from game_market_intel.storage.postgresql.intake_catalog import CONTRACT
+from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
@@ -64,7 +64,7 @@ class Job:
         require_utc(self.deadline)
         now = names._now()
         if (
-            host.contract != CONTRACT
+            host.contract not in INTAKE_PROFILES
             or proof is None
             or proof.session != self.session
             or not proof.session.int
