@@ -130,10 +130,7 @@ def test_worker_cites_only_a_read_back_original(
         pin.encode(),
     )
     gate.restore.assert_called_with(
-        bridge,
-        custody.original,
-        resume=False,
-        expected_worker=(worker.ticket, journal.head, worker.lease.until),
+        worker, journal.head, custody.original, resume=False
     )
     custody.strategy.assert_not_called()
     store.mark(Checkpoint("collection", journal.head, pin, pin.encode()))
@@ -433,13 +430,11 @@ def test_lease_rechecked_immediately_before_opening_paid_bytes(
     reader = Mock()
     expected = "withdrawn" if withdrawn else "Access expired before opening"
     with pytest.raises(PermissionError, match=expected):
-        gate.restore(
-            bridge,
-            reader,
-            expected_worker=(
-                ticket,
-                decision.head,
-                current.prior.until if withdrawn else now,
-            ),
+        lease = Lease(
+            permit=uuid4(),
+            fence=1,
+            head=decision.head,
+            until=current.prior.until if withdrawn else now,
         )
+        gate.restore(Worker(bridge, ticket, uuid4(), lease), decision.head, reader)
     reader.assert_not_called()

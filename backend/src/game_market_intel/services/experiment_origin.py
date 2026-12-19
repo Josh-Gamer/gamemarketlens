@@ -31,9 +31,9 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_native import ComparisonCustody
 from .experiment_native_capacity import Report, before_strategy
-from .experiment_paid import Material, Recovered
+from .experiment_paid import Recovered
 from .experiment_prefix_decision import Decision
-from .experiment_reference_gate import Evidence
+from .experiment_reference_gate import Evidence, Original
 
 if TYPE_CHECKING:
     from .experiment_bridge import Worker
@@ -66,8 +66,8 @@ class Reviewed:
 
 
 class Custody(Protocol):
-    def original(self, decision: Decision) -> Material:
-        """Only the seven independently authorized historical items."""
+    def original(self, decision: Decision) -> Original:
+        """Read the old grant and reviewer pins only. The worker reads bytes."""
         ...
 
     def strategy(self, decision: Decision, root: Hash) -> Reviewed:
@@ -93,10 +93,10 @@ class Origin:
         if gate is None or worker.ticket.lane != 1:
             raise PermissionError("A separate reference review is required.")
         snapshot, journal, paid, evidence = gate.restore(
-            bridge,
+            worker,
+            head,
             custody.original,
             resume=resume,
-            expected_worker=(worker.ticket, head, worker.lease.until),
         )
         current = evidence.current
         prior = current.prior

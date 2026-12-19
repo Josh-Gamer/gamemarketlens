@@ -222,14 +222,9 @@ def _scope(route: _Route) -> str:
     THEN RAISE EXCEPTION 'Unapproved operation'; END IF;"""
 
 
-def _route(route: _Route) -> str:
-    return f"""
-CREATE FUNCTION gmi.study_{route.name}(p_owner uuid,p_study uuid,
-    p_seal text,p_release text,{route.fields})
-RETURNS {route.result} LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY DEFINER
-SET search_path=pg_catalog,gmi,pg_temp SET timezone='UTC' AS $worker$
-BEGIN
-    IF current_setting('transaction_isolation')<>'read committed'
+def authenticated(route: _Route) -> str:
+    """Require the same session and deployment for scalar and table readers."""
+    return f"""    IF current_setting('transaction_isolation')<>'read committed'
         OR p_owner IS NULL OR p_owner IS DISTINCT FROM
             nullif(current_setting('app.current_user_id',true),'')::uuid
         OR p_study IS NULL OR p_seal IS NULL OR p_release IS NULL
@@ -237,7 +232,17 @@ BEGIN
         OR nullif(current_setting('app.password_session_id',true),'') IS NULL
         OR gmi.password_business_guard(p_owner) IS DISTINCT FROM true
     THEN RAISE EXCEPTION 'No authenticated worker'; END IF;
-{_scope(route)}
+{_scope(route)}"""
+
+
+def _route(route: _Route) -> str:
+    return f"""
+CREATE FUNCTION gmi.study_{route.name}(p_owner uuid,p_study uuid,
+    p_seal text,p_release text,{route.fields})
+RETURNS {route.result} LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE SECURITY DEFINER
+SET search_path=pg_catalog,gmi,pg_temp SET timezone='UTC' AS $worker$
+BEGIN
+{authenticated(route)}
     RETURN {route.expression};
 END
 $worker$;

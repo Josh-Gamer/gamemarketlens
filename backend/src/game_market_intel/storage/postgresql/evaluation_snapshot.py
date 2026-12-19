@@ -24,6 +24,52 @@ def _records() -> str:
     return sql
 
 
+def frame_rows(*, cited: bool = False) -> str:
+    """Read the same bounded records for one already-authorized roster."""
+    records = _records()
+    if cited:
+        if records.count("p_study") != 1:
+            raise ValueError("Changed historical scope.")
+        records = records.replace("p_study", "original_study")
+    return f"""positions AS MATERIALIZED (
+        SELECT t.lane,v.* FROM tickets t JOIN gmi.evaluation_positions v USING(ticket)
+    ), statement_rows AS MATERIALIZED ({records}
+    ), rows AS (
+        SELECT 'packet'::text AS section,-1 AS lane,0 AS idx,
+            jsonb_build_object('scope',scope,'seal',seal,'day',day_receipt,
+              'tickets',(SELECT count(*) FROM tickets),
+              'positions',(SELECT count(*) FROM positions),
+              'contacts',(SELECT count(*) FROM gmi.evaluation_contacts
+                  JOIN positions USING(operation))) AS info,packet AS body
+            FROM roster
+        UNION ALL
+        SELECT 'ticket',t.lane,0,jsonb_build_object('ticket',to_jsonb(t)-'study',
+            'head',coalesce((SELECT e.head FROM gmi.evaluation_entries e
+               WHERE e.ticket=t.ticket ORDER BY e.seq DESC LIMIT 1),t.binding),
+            'entries',(SELECT count(*) FROM gmi.evaluation_entries e
+               WHERE e.ticket=t.ticket)),NULL FROM tickets t
+        UNION ALL
+        SELECT 'entry',t.lane,e.seq,jsonb_build_object(
+            'ticket',e.ticket,'seq',e.seq,'kind',e.kind,'position',e.position,
+            'prior',e.prior,'evidence',e.evidence,'checksum',e.checksum,'head',e.head,
+            'recorded',e.recorded,'worker',e.worker,'generation',e.generation),
+            e.content FROM tickets t JOIN gmi.evaluation_entries e USING(ticket)
+        UNION ALL
+        SELECT 'record',p.lane,p.position,s.record,NULL FROM statement_rows s
+            JOIN positions p ON p.operation=(s.record->>'operation')::uuid
+        UNION ALL
+        SELECT 'check',t.lane,coalesce(v.position*3,0)+CASE c.reason
+            WHEN 'admit' THEN 0 WHEN 'reserve' THEN 1 WHEN 'dispatch' THEN 2 ELSE 3 END,
+            to_jsonb(c),NULL FROM gmi.evaluation_risk_checks c
+            JOIN tickets t USING(ticket) LEFT JOIN positions v USING(operation)
+        UNION ALL
+        SELECT 'contact',v.lane,v.position*31+c.ordinal,
+            to_jsonb(c)-'transition_xid',NULL FROM gmi.evaluation_contacts c
+            JOIN positions v USING(operation)
+    ) SELECT s.section,s.lane,s.idx,s.info,s.body FROM rows s
+        ORDER BY s.lane=0,s.lane,s.section,s.idx;"""
+
+
 def definitions() -> str:
     return f"""
 CREATE FUNCTION gmi.evaluation_snapshot(
@@ -65,43 +111,7 @@ BEGIN
           AND r.deadline>clock_timestamp()
     ), tickets AS MATERIALIZED (
         SELECT t.* FROM gmi.evaluation_tickets t JOIN roster r USING(study)
-    ), positions AS MATERIALIZED (
-        SELECT t.lane,v.* FROM tickets t JOIN gmi.evaluation_positions v USING(ticket)
-    ), statement_rows AS MATERIALIZED ({_records()}
-    ), rows AS (
-        SELECT 'packet'::text AS section,-1 AS lane,0 AS idx,
-            jsonb_build_object('scope',scope,'seal',seal,'day',day_receipt,
-              'tickets',(SELECT count(*) FROM tickets),
-              'positions',(SELECT count(*) FROM positions),
-              'contacts',(SELECT count(*) FROM gmi.evaluation_contacts
-                  JOIN positions USING(operation))) AS info,packet AS body
-            FROM roster
-        UNION ALL
-        SELECT 'ticket',t.lane,0,jsonb_build_object('ticket',to_jsonb(t)-'study',
-            'head',coalesce((SELECT e.head FROM gmi.evaluation_entries e
-               WHERE e.ticket=t.ticket ORDER BY e.seq DESC LIMIT 1),t.binding),
-            'entries',(SELECT count(*) FROM gmi.evaluation_entries e
-               WHERE e.ticket=t.ticket)),NULL FROM tickets t
-        UNION ALL
-        SELECT 'entry',t.lane,e.seq,jsonb_build_object(
-            'ticket',e.ticket,'seq',e.seq,'kind',e.kind,'position',e.position,
-            'prior',e.prior,'evidence',e.evidence,'checksum',e.checksum,'head',e.head,
-            'recorded',e.recorded,'worker',e.worker,'generation',e.generation),
-            e.content FROM tickets t JOIN gmi.evaluation_entries e USING(ticket)
-        UNION ALL
-        SELECT 'record',p.lane,p.position,s.record,NULL FROM statement_rows s
-            JOIN positions p ON p.operation=(s.record->>'operation')::uuid
-        UNION ALL
-        SELECT 'check',t.lane,coalesce(v.position*3,0)+CASE c.reason
-            WHEN 'admit' THEN 0 WHEN 'reserve' THEN 1 WHEN 'dispatch' THEN 2 ELSE 3 END,
-            to_jsonb(c),NULL FROM gmi.evaluation_risk_checks c
-            JOIN tickets t USING(ticket) LEFT JOIN positions v USING(operation)
-        UNION ALL
-        SELECT 'contact',v.lane,v.position*31+c.ordinal,
-            to_jsonb(c)-'transition_xid',NULL FROM gmi.evaluation_contacts c
-            JOIN positions v USING(operation)
-    ) SELECT s.section,s.lane,s.idx,s.info,s.body FROM rows s
-        ORDER BY s.lane=0,s.lane,s.section,s.idx;
+    ), {frame_rows()}
     IF NOT FOUND THEN RAISE EXCEPTION 'Study closed'; END IF;
 END
 $snapshot$;

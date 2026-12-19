@@ -23,7 +23,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
 )
 from game_market_intel.research_reports.quality_pair.experiment_risk import Check
 from game_market_intel.services import experiment_statement
-from game_market_intel.services.experiment_bridge import Bridge
+from game_market_intel.services.experiment_bridge import Bridge, Lease, Worker
 from game_market_intel.services.experiment_reference_gate import Auditor, Evidence, Gate
 from game_market_intel.services.experiment_sequence import Statement
 from game_market_intel.services.experiment_snapshot import Contact, Frame, Snapshot
@@ -503,16 +503,22 @@ def test_position_three_is_the_first_real_operation(
         guard.check(link, "contact", reserved, arguments)
     # Never reopen the archived result with an unresolved new position.
     material = Mock()
+    leased = Worker(
+        link,
+        ticket,
+        worker,
+        Lease(permit=uuid4(), fence=1, head=head, until=current.prior.until),
+    )
     with pytest.raises(PermissionError, match="outstanding position"):
-        guard.restore(link, material)
+        guard.restore(leased, restored.slices[0].head, material)
     link.snapshot.return_value = before
     monkeypatch.setattr(experiment_statement, "independent", lambda *_: statement)
     auditor.read.return_value = observed
     with pytest.raises((PermissionError, ValueError)):
-        guard.restore(link, material)
+        guard.restore(leased, before.slices[0].head, material)
     link.clock.return_value = current.prior.until
     with pytest.raises(PermissionError):
-        guard.restore(link, material)
+        guard.restore(leased, before.slices[0].head, material)
     material.assert_not_called()
 
 

@@ -14,10 +14,9 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import UUID
 
 from game_market_intel.daily_product_usage import require_utc
-from game_market_intel.research_reports.quality_pair.experiment_journal import (
-    Journal,
-    Ticket,
-)
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_freeze import Triple
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
     compare,
@@ -38,9 +37,10 @@ from .experiment_prefix_decision import (
 from .experiment_reference_rights import Citation
 from .experiment_sequence import Statement
 from .experiment_snapshot import Snapshot
+from .experiment_transfer import Window
 
 if TYPE_CHECKING:
-    from .experiment_bridge import Bridge
+    from .experiment_bridge import Bridge, Worker
 
 type Phase = Literal["prepare", "contact", "confirm"]
 
@@ -54,8 +54,79 @@ class Evidence:
     observed: Decision
 
 
+@dataclass(frozen=True, repr=False)
+class Original:
+    """Archive authorization metadata only. No bytes supplied by the caller."""
+
+    source: Window
+    reviewers: Triple
+
+    def material(
+        self,
+        worker: Worker,
+        head: Hash,
+        pin: Decision,
+        evidence: Evidence,
+        until: datetime,
+    ) -> Material:
+        bridge = worker.bridge
+        scope = bridge.approval.scope
+        view = evidence.current.prior
+        source = self.source
+        if (
+            bridge.reference_gate is None
+            or until
+            > min(view.until, pin.expires, worker.ticket.deadline, worker.lease.until)
+            or worker.ticket.lane != 1
+            or worker.ticket.stopped is not None
+            or bridge.reference_gate.expected != pin
+            or bridge.reference_gate.approval != pin.key
+            or (scope.seal, scope.owner, scope.release)
+            != (pin.seal, pin.owner, pin.release)
+            or (worker.ticket.ticket, worker.ticket.binding) != (pin.ticket, pin.head)
+            or source.ticket.ticket != pin.origin
+            or source.ticket.stopped is None
+            or source.registration != view.registration
+            or source.registration.seal != pin.old
+            or source.batch != evidence.event.batch
+            or source.terms != evidence.citation.archived
+            or source.rights != evidence.citation.original
+            or len(set(self.reviewers)) != 3
+            or digest([view.registration.scope, self.reviewers])
+            != evidence.current.prefix.evaluation
+            or evidence.observed != pin
+        ):
+            raise PermissionError("Different historical scope or reviewer binding.")
+        source.require(source.ticket.opens, closed=True)
+        bridge.current()
+        with bridge.factory(scope.owner) as tx:
+            if not view.now <= bridge.clock() < until:
+                raise PermissionError("Expired before the historical query.")
+            frames = tx.evaluation.cited(
+                scope,
+                (
+                    *worker.args(head),
+                    pin.request,
+                    pin.origin,
+                    *pin.operations,
+                    pin.old,
+                    pin.basis,
+                    pin.rights,
+                    pin.carry,
+                    pin.expires,
+                    until,
+                ),
+            )
+        bridge.current()
+        if not view.now <= bridge.clock() < until:
+            raise PermissionError("Historical access finished too late.")
+        return Material(source, frames, self.reviewers)
+
+
 class Auditor(Protocol):
-    def read(self) -> Evidence:
+    def read(
+        self,
+    ) -> Evidence:
         """Read the unique committed link, archived prefix and current rights."""
         ...
 
@@ -114,15 +185,17 @@ class Gate:
 
     def restore(
         self,
-        bridge: Bridge,
-        read: Callable[[Decision], Material],
+        worker: Worker,
+        head: Hash,
+        read: Callable[[Decision], Original],
         *,
         outstanding: InFlight | None = None,
-        expected_worker: tuple[Ticket, Hash, datetime] | None = None,
         resume: bool = False,
     ) -> tuple[Snapshot, Journal, Recovered, Evidence]:
         """Join a closed origin to its independently approved first successor."""
         from .experiment_statement import independent
+
+        bridge = worker.bridge
 
         def fresh() -> tuple[Snapshot, Journal, Evidence]:
             bridge.current()
@@ -145,13 +218,10 @@ class Gate:
             )
 
         snapshot, journal, evidence = fresh()
-        if (
-            expected_worker is not None
-            and (journal.ticket, journal.head) != expected_worker[:2]
-        ):
+        if (journal.ticket, journal.head) != (worker.ticket, head):
             raise PermissionError("Changed worker head before opening custody.")
         if resume is not False:
-            if resume is not True or expected_worker is None or outstanding is not None:
+            if resume is not True or outstanding is not None:
                 raise PermissionError("Missing or ambiguous resumption authority.")
             outstanding = _pending(snapshot, journal, evidence.current.suffix.head)
         active = journal.steps[-1] if journal.steps else None
@@ -165,11 +235,13 @@ class Gate:
             limit = min(
                 evidence.current.prior.until, journal.ticket.deadline, pin.expires
             )
-            if expected_worker is not None:
-                limit = min(limit, expected_worker[2])
+            limit = min(limit, worker.lease.until)
             if not evidence.current.prior.now <= bridge.clock() < limit:
                 raise PermissionError("Access expired before opening the originals.")
-            return read(pin)
+            archive = read(pin)
+            if type(archive) is not Original:
+                raise PermissionError("Invalid historical grant.")
+            return archive.material(worker, head, pin, evidence, limit)
 
         payload = self._recover_paid(
             evidence, verified_read, bridge.clock, outstanding=outstanding
@@ -188,7 +260,10 @@ class Gate:
         self._permission(again, bridge.clock(), outstanding, synthetic=False)
         bridge.current()
         if bridge.clock() >= min(
-            again.current.prior.until, checked.ticket.deadline, self.expected.expires
+            worker.lease.until,
+            again.current.prior.until,
+            checked.ticket.deadline,
+            self.expected.expires,
         ):
             raise PermissionError("Audit expired during reconstruction.")
         return snapshot, journal, payload, again

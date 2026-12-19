@@ -16,8 +16,11 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from game_market_intel.storage.postgresql.evaluation_cited import TYPES
 from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
-from game_market_intel.storage.postgresql.evaluation_supply import ROUTES
+from game_market_intel.storage.postgresql.evaluation_supply import (
+    ROUTES,
+)
 from game_market_intel.storage.postgresql.source_checkpoint import (
     ROUTES as PROJECTIONS,
 )
@@ -75,6 +78,7 @@ _FIELDS = {
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+_CITED = text(_query("cited", (*_SCOPE, *TYPES)))
 # Verify a second observation without retransmitting report bodies, votes or
 # provider response identifiers. The original authenticated gate still applies.
 _RECEIPTS = text(
@@ -119,12 +123,21 @@ class EvaluationStore:
         return policy, access
 
     def frames(self, scope: Scope) -> tuple[Frame, ...]:
-        args = self._bind(scope)
-        result = self._session.execute(
-            _SNAPSHOT, {f"a{i}": v for i, v in enumerate(args)}
-        )
+        params = {f"a{i}": v for i, v in enumerate(self._bind(scope))}
         return tuple(
-            (tag, lane, idx, info, body) for tag, lane, idx, info, body in result
+            (tag, lane, idx, info, body)
+            for tag, lane, idx, info, body in self._session.execute(_SNAPSHOT, params)
+        )
+
+    def cited(self, scope: Scope, values: tuple[object, ...]) -> tuple[Frame, ...]:
+        """Only a leased successor can request its exact predecessor."""
+        args = (*self._bind(scope), *values)
+        if len(values) != len(TYPES):
+            raise ValueError("Missing worker or decision.")
+        params = {f"a{i}": v for i, v in enumerate(args)}
+        return tuple(
+            (tag, lane, idx, info, body)
+            for tag, lane, idx, info, body in self._session.execute(_CITED, params)
         )
 
     def receipts(self, scope: Scope) -> tuple[ReceiptFrame, ...]:
