@@ -306,10 +306,15 @@ a denied quiescence read and no installed supplement. Verify the returned
 service independently while controls are still paused, then verify restored
 settings, both events and conservation. Bind those events into the next
 protected history. Neither branch permits an ambiguous database write.
-Before a fresh quiescence read, observe release of pre-suspension idle
-application connections only. Refresh statistics, check revocation and keep
-the original deadline. Stop on a transaction, a new or unidentified client,
-or incomplete release. Verify zero clients again inside the upgrade.
+After two SC134 holds, the final fixed slot additionally requires the nested
+read refusal, disjoint ticket histories, four distinct events and continuous
+restored images. A new plan and independent reviews remain necessary.
+Use the [pool census](../../../backend/tools/database_hosting.py) to observe
+pre-suspension idle application connections, including the password receiver
+and revalidation pools. Refresh statistics and check revocation within the
+plan deadline. Stop on a transaction, a new or unidentified client, or an
+incomplete release. Require zero clients on a fresh connection and again
+inside the upgrade.
 Prepare both platform views before maintenance. Never backdate a receipt.
 Each path requires a separately reviewed plan. Pin the original claim, journal,
 readbacks, explicit decision, fix, rehearsal and fresh recovery assessment.

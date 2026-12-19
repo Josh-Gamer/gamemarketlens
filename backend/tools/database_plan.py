@@ -385,10 +385,17 @@ class Authority:
         )
         path = self._journal.with_name(f"{key}.upgrade")
         if self._reconciliation is not None:
+            from tools.database_suspension import ReleaseRecovery
+
             self._reconciliation.verify(path, self.scope)
-            # Fixed second slot for the same target and revision. No path
-            # component is controlled by the new permit or its evidence.
-            path = self._journal.with_name(f"{key}.reconciled-upgrade")
+            # All consumed slots remain immutable. Only a verified pair of
+            # pre-upgrade interruptions can address the final release slot.
+            suffix = (
+                ".release-upgrade"
+                if type(self._reconciliation) is ReleaseRecovery
+                else ".reconciled-upgrade"
+            )
+            path = path.with_suffix(suffix)
         try:
             with path.open("xb", buffering=0) as stream:
                 if stream.write(self._key.encode("ascii")) != len(self._key):

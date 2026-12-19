@@ -14,6 +14,9 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
 from tools.database_diagnostics import Denied
 from tools.database_plan import checksum
 
@@ -146,6 +149,69 @@ class Clients:
     idle_previous_application: int
     in_transaction: int
     new: int
+
+
+# Only a wait classification. This list does not confer access, waive role
+# verification or authorize a migration with any remaining connection.
+_APPLICATION_POOLS = (
+    "gmi_authenticated_runtime",
+    "gmi_auth_runtime",
+    "gmi_preauth_runtime",
+    "gmi_administration_runtime",
+    "gmi_password_receiver_runtime",
+    "gmi_password_revalidation_runtime",
+)
+_IDENTITY = """
+    encode(sha256(convert_to(jsonb_build_array(pid, usesysid,
+        extract(epoch from backend_start))::text, 'UTF8')), 'hex')
+"""
+_OTHERS = """
+    FROM pg_catalog.pg_stat_activity
+    WHERE datname=current_database()
+      AND coalesce(backend_type, 'client backend')='client backend'
+      AND pid<>pg_backend_pid()
+"""
+
+
+@dataclass(frozen=True, repr=False)
+class PoolCensus:
+    """Link a drained foreground observation to the paused service in memory."""
+
+    earlier: frozenset[str]
+
+    @classmethod
+    def capture(cls, connection: Connection) -> PoolCensus:
+        connection.exec_driver_sql("SELECT pg_catalog.pg_stat_clear_snapshot()")
+        rows = tuple(
+            connection.exec_driver_sql(
+                f"SELECT {_IDENTITY} {_OTHERS} "
+                "AND backend_start IS NOT NULL AND usesysid IS NOT NULL"
+            ).scalars()
+        )
+        if not rows or not all(map(checksum, rows)) or len(set(rows)) != len(rows):
+            raise Denied
+        return cls(frozenset(rows))
+
+    def sample(self, connection: Connection, sent: datetime) -> Clients:
+        _utc(sent)
+        connection.exec_driver_sql("SELECT pg_catalog.pg_stat_clear_snapshot()")
+        statement = text(
+            f"""SELECT count(*)::int,
+            count(*) FILTER (WHERE state='idle' AND xact_start IS NULL
+              AND backend_start<:sent AND {_IDENTITY}=ANY(CAST(:prior AS text[]))
+              AND NOT pg_has_role(usesysid,'gmi_operator_runtime','MEMBER')
+              AND NOT pg_has_role(usesysid,'gmi_schema_owner','MEMBER')
+              AND EXISTS(SELECT 1 FROM unnest(CAST(:roles AS text[])) AS r(name)
+                         WHERE pg_has_role(usesysid,r.name::name,'MEMBER')))::int,
+            count(*) FILTER (WHERE xact_start IS NOT NULL)::int,
+            count(*) FILTER (WHERE backend_start>=:sent)::int
+            {_OTHERS}"""
+        )
+        row = connection.execute(
+            statement,
+            dict(sent=sent, prior=list(self.earlier), roles=list(_APPLICATION_POOLS)),
+        ).one()
+        return Clients(*row)
 
 
 def wait_for_release(

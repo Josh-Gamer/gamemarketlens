@@ -32,9 +32,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   has isolated coverage through product receipts for search and profiles.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
-  SC135 attempt 2030 stopped at other database clients after confirmed suspension.
-  No upgrade ticket or supplement was issued. SC134 returned on fe8812b2.
-  Receipt 2034 verifies both control events and original flags at revision 250.
+  SC135 attempts 2030 and 2056 stopped before upgrade or supplement.
+  SC134 restoration checks 2034 and 2059 verified all four control events
+  and original settings at revisions 250 and 252. CI 1275 and Render matched
+  9a09987c. Keep the two unidentified clients in the second refusal unresolved.
+  A later census established two additional pool roles for future checks.
   Use [reconciliation and full lifecycle checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
   before a fresh plan. Under independent review, bind two normal profile draws
   on SC134 before the schema upgrade in the same transaction. Independently

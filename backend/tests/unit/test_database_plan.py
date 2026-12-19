@@ -76,7 +76,7 @@ from tools.database_plan import (
 )
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
-from tools.database_suspension import SuspensionRecovery
+from tools.database_suspension import ReleaseRecovery, SuspensionRecovery
 
 TARGET = Target(
     "sandbox",
@@ -826,9 +826,11 @@ def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> 
     assert len(list(tmp_path.glob("*.reconciled-upgrade"))) == 1
 
 
-@pytest.mark.parametrize("before_upgrade", [False, True])
+@pytest.mark.parametrize(
+    ("before_upgrade", "repeated"), [(False, False), (True, False), (True, True)]
+)
 def test_interrupted_suspension_is_not_an_upgrade_retry(
-    tmp_path: Path, before_upgrade: bool
+    tmp_path: Path, before_upgrade: bool, repeated: bool
 ) -> None:
     failed = Transition("blocked_clients" if before_upgrade else "suspend")
     old, new = (INTAKE, CONTINUATION) if before_upgrade else (DISPOSITION, INTAKE)
@@ -927,7 +929,7 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
         plan.recovery,
     )
 
-    def attempt(pin: SuspensionRecovery) -> None:
+    def attempt(pin: SuspensionRecovery | ReleaseRecovery) -> None:
         adapter = Transition()
         proposal = replace(plan, recovery=digest(asdict(pin)))
         auth = adapter.bind(tmp_path / f"{uuid4()}.jsonl", proposal)
@@ -987,6 +989,98 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
             attempt(replace(proof, final=image("final", **final_change)))
     assert image("final") == proof.final
     assert not list(tmp_path.glob("*.reconciled-upgrade"))
+    if repeated:
+        # Recreate a second interruption with a nested read. Only the exact
+        # fixed second claim and a contiguous pair of restored images qualify.
+        middle = digest("second pre-upgrade hold")
+        returned = digest("second restoration")
+        slot = original.with_suffix(".reconciled-upgrade")
+        earlier = json.loads((tmp_path / f"{restored}-final.json").read_bytes())
+        prior, restored = middle, returned
+        when += timedelta(minutes=5)
+        nested = uuid4().hex
+        second = [
+            *rows[:-1],
+            dict(rows[-1], ticket=nested, operation="audit_read", result="issued"),
+            dict(rows[-1], ticket=nested, operation="audit_read"),
+            rows[-1],
+        ]
+        used = rows[0]["ticket"]
+        fresh = {r["ticket"]: uuid4().hex for r in second}
+        for i, entry in enumerate(second):
+            entry.update(
+                scope=middle,
+                ticket=fresh[entry["ticket"]],
+                utc=(when + timedelta(seconds=i)).isoformat(),
+            )
+        second_key = log(second)
+
+        def next_image(label: str, offset: int = 2, change: bool = False) -> str:
+            image(label)
+            base = middle if label == "drain" else returned
+            path = tmp_path / f"{base}-{label}.json"
+            current = json.loads(path.read_bytes())
+            current["event_history"] = earlier["tables"]["product_job_events"]
+            current["control"]["queue"]["revision"] += offset
+            current["ledger"]["queue"][0] += offset
+            current["tables"]["product_job_events"][0] += offset
+            for name in ("product_job_events", "product_queue_control"):
+                current["tables"][name][1] = digest([middle, name, current["control"]])
+            current["tables"]["closed_web_fee_control"][1] = digest(
+                ["rescheduled", current["schedule"]]
+            )
+            for event in current["events"]:
+                event["queue"]["revision"] += offset
+                event["id"] = digest([middle, event["id"]])
+            if change:
+                current["studies"] = digest("drift between plans")
+            return seal(path.name, json.dumps(current).encode())
+
+        def pair(offset: int = 2, change: bool = False) -> ReleaseRecovery:
+            images = [
+                next_image(s, offset, change) for s in ("drain", observed, "final")
+            ]
+            follow = SuspensionRecovery(
+                middle,
+                second_key,
+                images[0],
+                images[1],
+                returned,
+                images[2],
+                digest("decision for second hold"),
+                digest("renewed safeguards"),
+            )
+            return ReleaseRecovery(proof, follow)
+
+        slot.write_bytes(digest("other attempt").encode())
+        with pytest.raises(Denied):
+            attempt(pair())
+        slot.write_bytes(middle.encode())
+        for offset, change in ((4, False), (2, True)):
+            with pytest.raises(Denied):
+                attempt(pair(offset, change))
+        valid = pair()
+        for invalid in (
+            [dict(second[0], ticket=used), dict(second[1], ticket=used), *second[2:]],
+            second[:-1],
+            [*second[:-2], dict(second[-2], operation="upgrade"), second[-1]],
+            [*second[:-2], dict(second[-2], result="verified"), second[-1]],
+        ):
+            with pytest.raises(Denied):
+                attempt(
+                    replace(
+                        valid, observed=replace(valid.observed, journal=log(invalid))
+                    )
+                )
+        assert log(second) == second_key
+        assert not original.with_suffix(".release-upgrade").exists()
+        attempt(valid)
+        with pytest.raises(Denied):
+            attempt(valid)
+        assert original.with_suffix(".release-upgrade").is_file()
+        assert slot.read_bytes() == middle.encode()
+        assert original.read_bytes() == proof.previous.encode()
+        return
     attempt(proof)
     with pytest.raises(Denied):
         attempt(proof)

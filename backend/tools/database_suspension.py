@@ -2,7 +2,7 @@
 
 Supported interruptions precede upgrade dispatch. The external, pinned
 launcher checks platform identity, controls, access evidence and policy.
-The existing fixed second slot is consumed only after reconciliation.
+Each subsequent fixed slot requires proof of all earlier interruptions.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ class SuspensionRecovery:
     decision: str
     recovery: str
 
-    def verify(self, claim: Path, scope: Scope) -> None:
+    def verify(self, claim: Path, scope: Scope, *, release: bool = False) -> None:
         from game_market_intel.storage.postgresql import (
             continuation_catalog as continuation,
         )
@@ -57,7 +57,7 @@ class SuspensionRecovery:
                 or claim.read_bytes() != self.previous.encode("ascii")
             ):
                 raise Denied
-            closed = self._journal(claim.parent, scope.valid_from, interrupted)
+            closed = self._journal(claim.parent, scope.valid_from, interrupted, release)
             drain, read, restored = (
                 json.loads(_read(claim.parent / f"{key}-{label}.json", pin))
                 for key, label, pin in (
@@ -106,11 +106,13 @@ class SuspensionRecovery:
         ):
             raise Denied from None
 
-    def _journal(self, folder: Path, begin: datetime, interrupted: bool) -> datetime:
+    def _journal(
+        self, folder: Path, begin: datetime, interrupted: bool, release: bool
+    ) -> datetime:
         raw = _read(folder / f"{self.previous}.audit.jsonl", self.journal)
         rows = [json.loads(line) for line in raw.splitlines()]
         # Require the whole nested sequence. A suffix cannot exclude a write.
-        expected = (
+        expected: tuple[tuple[str, str, str], ...] = (
             ("baseline", "Owner", "verified"),
             ("precheck", "Migration", "verified"),
             ("audit_read", "Owner", "verified"),
@@ -121,8 +123,14 @@ class SuspensionRecovery:
             ("suspend", "Operator", "driver_ack" if interrupted else "unknown"),
             ("quiescent" if interrupted else "reconcile", "Owner", "denied"),
         )
-        opened = (0, 2, 3, 6, 7, 10, 12, 14, 16)
-        closed = (1, 5, 4, 9, 8, 11, 13, 15, 17)
+        opened: tuple[int, ...] = (0, 2, 3, 6, 7, 10, 12, 14, 16)
+        closed: tuple[int, ...] = (1, 5, 4, 9, 8, 11, 13, 15, 17)
+        if release:
+            if not interrupted:
+                raise Denied
+            expected += (("audit_read", "Owner", "denied"),)
+            opened += (17,)
+            closed = (*closed[:-1], 19, 18)
         times = [datetime.fromisoformat(r["utc"]) for r in rows]
         if (
             any(t.utcoffset() != timedelta(0) for t in times)
@@ -238,5 +246,100 @@ def _compare_tables(
         before["tables"][name] = after["tables"][name]
 
 
-# Migration authorizations accept only independently checked recovery types.
-RecoveryEvidence = Reconciliation | SuspensionRecovery
+@dataclass(frozen=True)
+class ReleaseRecovery:
+    """Two distinct, restored SC134 holds, both before upgrade issuance."""
+
+    initial: SuspensionRecovery
+    observed: SuspensionRecovery
+
+    def verify(self, claim: Path, scope: Scope) -> None:
+        from game_market_intel.storage.postgresql import intake_catalog as intake
+
+        first, last = self.initial, self.observed
+        if (
+            type(first) is not SuspensionRecovery
+            or type(last) is not SuspensionRecovery
+            or scope.revision != intake.REVISION
+            or claim.suffix != ".upgrade"
+            or len({first.previous, first.restoration, last.previous, last.restoration})
+            != 4
+            or first.decision == last.decision
+            or first.recovery == last.recovery
+        ):
+            raise Denied
+        first.verify(claim, scope)
+        last.verify(claim.with_suffix(".reconciled-upgrade"), scope, release=True)
+        try:
+            self._continuity(claim.parent)
+        except (
+            ValueError,
+            OSError,
+            KeyError,
+            TypeError,
+            IndexError,
+            AttributeError,
+            OverflowError,
+        ):
+            raise Denied from None
+
+    def _continuity(self, folder: Path) -> None:
+        def final(proof: SuspensionRecovery) -> dict[str, Any]:
+            data = _read(folder / f"{proof.restoration}-final.json", proof.final)
+            return dict(json.loads(data))
+
+        before, after = final(self.initial), final(self.observed)
+        raw = _read(
+            folder / f"{self.observed.previous}.audit.jsonl", self.observed.journal
+        )
+        earlier = _read(
+            folder / f"{self.initial.previous}.audit.jsonl", self.initial.journal
+        )
+        tickets = {
+            UUID(json.loads(line)["ticket"])
+            for data in (earlier, raw)
+            for line in data.splitlines()
+        }
+        start = json.loads(raw.splitlines()[0])["utc"]
+        opened = datetime.fromisoformat(start)
+        old = before["control"]["queue"]
+        revised = dict(old, revision=old["revision"] + 2)
+        if (
+            len(tickets) != 19
+            or datetime.fromisoformat(before["end"]) >= opened
+            or after["event_history"] != before["tables"]["product_job_events"]
+            or len({e["id"] for s in (before, after) for e in s["events"]}) != 4
+            or after["control"]["queue"] != revised
+            or before["ledger"]["queue"][:3] != [old["revision"], True, True]
+        ):
+            raise Denied
+        # The two independently proved transitions account for two additional
+        # events. No change to original product data or financial balances.
+        before["control"]["queue"] = revised
+        before["ledger"]["queue"][0] = revised["revision"]
+        _scanner(before, after)
+        for name in (
+            "research_cost_control",
+            "product_queue_control",
+            "product_job_events",
+        ):
+            count, pin = before["tables"][name]
+            total, changed = after["tables"][name]
+            added = 2 if name == "product_job_events" else 0
+            if (
+                total != count + added
+                or not checksum(pin)
+                or not checksum(changed)
+                or name != "research_cost_control"
+                and pin == changed
+            ):
+                raise Denied
+            before["tables"][name] = after["tables"][name]
+        for item in (before, after):
+            for k in ("events", "event_history", "peers", "meter", "end"):
+                item.pop(k)
+        if digest(before) != digest(after):
+            raise Denied
+
+
+RecoveryEvidence = Reconciliation | SuspensionRecovery | ReleaseRecovery
