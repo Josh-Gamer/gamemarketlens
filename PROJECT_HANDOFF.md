@@ -53,8 +53,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Keep the prior failures, exclude screening pages from model inputs and
   verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  have synthetic coverage, including independent readback after closure.
-  Bind both paid positions once under the worker lock. Keep their original books.
+  include isolated PostgreSQL proof for a paired claim, source positions
+  and two synthetic lanes (restricted Goal-3-A2-routes-d702c60b).
+  Install only after the reviewed migration and full lifecycle gate. Connect
+  Worker, transport, live rights and prior ledger checks before enablement.
+  No live claim yet. Bind both paid positions once under the worker lock.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel
   with ordinary IGDB acceptance and serialize shared maintenance.

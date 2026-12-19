@@ -20,13 +20,34 @@ from .claim_graph import Frozen
 from .experiment_batch import Order
 from .experiment_budget import Budget
 from .experiment_freeze import Commit
+from .experiment_native_steps import Route, alternatives
 from .experiment_target import Target
 
 MAX_BYTES = 262144
 
 
+class Continuation(Frozen):
+    """Precommit the historical cohort before the first worker can claim it.
+
+    The packet cannot contain its own seal. The separate decision checks
+    the derived cost carry and the finite rights against that seal.
+    """
+
+    origin: UUID
+    original_seal: Hash
+    operations: tuple[UUID, UUID]
+    ticket: UUID
+    allocation: Hash
+    paths: tuple[Route, ...] = Field(min_length=1, max_length=64)
+    terms: Hash
+    until: datetime
+
+
 class Registration(Frozen):
-    version: Literal["paired-registration-v1"]
+    version: Literal["paired-registration-v1", "paired-continuation-v1"]
+    continuation: Continuation | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     budget: Budget
     trial: UUID
     deployment: Commit
@@ -40,6 +61,28 @@ class Registration(Frozen):
     def exact(self) -> Self:
         order = self.order.validate_caps()
         self.budget.bind(order, expected=self.budget.key)
+        prior = self.continuation
+        if (prior is None) != (self.version == "paired-registration-v1"):
+            raise ValueError("Wrong registration protocol.")
+        if prior is not None:
+            require_utc(prior.until)
+            ids = {prior.origin, prior.ticket, *prior.operations}
+            pins = {prior.original_seal, prior.allocation, prior.terms}
+            if (
+                len(ids) != 4
+                or any(not item.int for item in ids)
+                or ids
+                & {self.trial, order.rules.study, order.owner, *self.budget.samples}
+                or len(pins) != 3
+                or pins & {"0" * 64, self.scope, order.approval}
+                or prior.until != order.closes
+                or len(prior.paths) != len(self.targets)
+                or any(
+                    path not in alternatives(i == 0, order.rules.maximum_comparisons)
+                    for i, path in enumerate(prior.paths)
+                )
+            ):
+                raise ValueError("Invalid completed positions or authority period.")
         if (
             not self.trial.int
             or self.trial

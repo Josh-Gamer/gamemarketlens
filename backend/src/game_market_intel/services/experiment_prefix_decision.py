@@ -1,0 +1,237 @@
+"""Check an independently reviewed reference before every use of a paired lane.
+
+The seven originals never become fresh acquisition checkpoints. The mandate
+covers all lanes, the short audit covers this read only, and execution still
+requires the current lane's own ticket, worker lease and source decision.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_carry import Balance, quote, reconcile
+from .experiment_continuation import Current, prepare
+from .experiment_incident import Incident
+from .experiment_native_capacity import Allocation, Snapshot, budget
+from .experiment_reference_rights import Citation
+
+
+def terms(review: Citation) -> Hash:
+    """Precommit evidence and the seven uses before deriving the residual seal.
+
+    Only the carry (which itself includes the destination seal) is checked
+    afterwards. Changing a holder, term, use, period or target changes this pin.
+    """
+    return digest(
+        [
+            "paired-use-intent-v1",
+            str(review.owner),
+            str(review.trial),
+            review.original.key,
+            review.archived.key,
+            review.active.key,
+            review.holder,
+            review.decisions.model_dump(mode="json", exclude={"carry"}),
+        ]
+    )
+
+
+class Decision(Frozen):
+    """One immutable operator decision. No model or source permission."""
+
+    request: UUID
+    owner: UUID
+    origin: UUID
+    ticket: UUID
+    operations: tuple[UUID, UUID]
+    old: Hash
+    seal: Hash
+    release: Commit
+    head: Hash
+    basis: Hash
+    rights: Hash
+    carry: Hash
+    expires: datetime
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+
+@dataclass(frozen=True, repr=False)
+class SourceReview:
+    """Independent allocation, custody inventory and current source terms."""
+
+    order: Allocation
+    live: tuple[Snapshot, ...]
+    ledger: Hash
+
+    def verify(self, current: Current, batch: Hash) -> None:
+        packet = current.suffix.target
+        grant = packet.continuation
+        if grant is None or self.order.batch != batch:
+            raise PermissionError("Missing continuation or different batch.")
+        budget(self.order, self.live, approved=grant.allocation, ledger=self.ledger)
+        if (
+            tuple(lane.path for lane in self.order.lanes) != grant.paths
+            or len(grant.paths) != len(packet.targets)
+            or self.live[0].completed != current.prefix.key
+            or self.live[0].generated != current.prefix.generated
+            or not {r.permit for r in current.prior.trace.receipts}.issubset(
+                self.live[0].permits
+            )
+        ):
+            raise PermissionError("Different source assignment or inherited records.")
+        approved = packet.order
+        for snap, target in zip(self.live, packet.targets, strict=True):
+            plan = snap.plan
+            if (
+                plan.owner != approved.owner
+                or plan.study != approved.rules.study
+                or plan.target != target
+                or plan.approval != approved.approval
+                or plan.opens != approved.opens
+                or plan.closes != approved.closes
+                or any(s.expires < approved.closes for s in plan.sources)
+            ):
+                raise PermissionError("Wrong target, source authority or term.")
+
+
+@dataclass(frozen=True, repr=False)
+class InFlight:
+    """Read-only rights check for one already reserved position.
+
+    No state here permits a send. The normal contact/confirm transactions
+    require the same operation, live lease, head and fresh contact ID. A
+    recorded dispatch with no receipt still cannot enter the transport.
+    """
+
+    operation: UUID
+    sample: UUID
+    slot: int
+    pin: Hash
+    request: Hash
+    state: Literal["reserved", "unknown", "bound"]
+    ledger: Hash
+
+    def match(self, current: Current, balance: Balance) -> None:
+        rows = current.suffix.records
+        if not rows or self.state not in ("reserved", "unknown", "bound"):
+            raise PermissionError("Missing outstanding position.")
+        row = rows[-1]
+        if (
+            balance.state != self.state
+            or balance.held <= 0
+            or self.ledger != current.suffix.head
+            or row.operation != self.operation
+            or row.sample != self.sample
+            or row.slot != self.slot
+            or row.pin != self.pin
+            or row.request != self.request
+            or row.state is not None
+        ):
+            raise PermissionError("Unrelated liability.")
+
+
+def evaluate(
+    event: Incident,
+    history: Citation,
+    current: Current,
+    *,
+    request: UUID,
+    binding: Hash,
+    basis: Hash,
+    sources: SourceReview,
+    outstanding: InFlight | None = None,
+    synthetic: bool = False,
+) -> Decision:
+    """Bind a fresh protected read to the frozen registration, not user input."""
+    new = current.suffix.target
+    intent = new.continuation
+    original = current.prior.registration
+    proof = quote(event, current.prior, new, batch=event.batch)
+    link = history.verify(current, synthetic=synthetic)
+    prefix = current.prefix
+    if (
+        intent is None
+        or original.continuation is not None
+        or prefix.incident != event.key
+        or prefix.postings
+        != digest([r.model_dump(mode="json") for r in current.prior.records])
+        or prefix.operations != proof.operations
+        or intent.origin != prefix.ticket
+        or intent.operations != proof.operations
+        or intent.ticket != current.ticket
+        or intent.original_seal != original.seal
+        or intent.terms != terms(history)
+        or set(original.budget.samples).intersection(new.budget.samples)
+        or proof.destination != new.seal
+        or link.prefix != prefix.key
+        or link.carry != proof.key
+        or not link.opens <= current.prior.now < link.closes == intent.until
+        or not request.int
+        or request in (intent.origin, intent.ticket, *intent.operations, history.owner)
+        or len(
+            {binding, basis, link.key, link.carry, new.seal, original.seal, "0" * 64}
+        )
+        != 7
+    ):
+        raise PermissionError("Different authority, period or reference bindings.")
+    sources.verify(current, event.batch)
+    balance = reconcile(
+        event,
+        current.prior,
+        current.suffix,
+        batch=event.batch,
+        reviewed=link.carry,
+        head=current.suffix.head,
+    )
+    if outstanding is not None:
+        outstanding.match(current, balance)
+    elif balance.state not in ("open", "complete") or balance.held:
+        raise PermissionError("Resolve the current liability before further work.")
+    if outstanding is None and not current.suffix.records:
+        prepare(event, link, current)
+    return Decision(
+        request=request,
+        owner=history.owner,
+        origin=intent.origin,
+        ticket=intent.ticket,
+        operations=intent.operations,
+        old=original.seal,
+        seal=new.seal,
+        release=new.deployment,
+        head=binding,
+        basis=basis,
+        rights=link.key,
+        carry=link.carry,
+        expires=link.closes,
+    )
+
+
+def confirm(
+    expected: Decision,
+    current: Decision,
+    *,
+    approved: Hash,
+    observed: datetime,
+    audit_until: datetime,
+) -> None:
+    """Check the independent read and external approval before one use."""
+    require_utc(observed)
+    require_utc(audit_until)
+    if (
+        expected != current
+        or approved != expected.key
+        or observed >= min(audit_until, current.expires)
+    ):
+        raise PermissionError("Unconfirmed or expired reference.")

@@ -25,6 +25,12 @@ from game_market_intel.services.experiment_reference_rights import Citation
 
 @pytest.fixture
 def history(monkeypatch: pytest.MonkeyPatch) -> tuple[Incident, Citation, Current]:
+    return reference_context(monkeypatch)
+
+
+def reference_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[Incident, Citation, Current]:
     original = bridge.packet()
     order = original.order
     auth = Consent()

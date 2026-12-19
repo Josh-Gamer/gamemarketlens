@@ -190,6 +190,35 @@ def test_completed_origin_and_native_identifiers_do_not_erase_history(
     assert close(order, live, reports) == actual
     restored = cap.Allocation.model_validate_json(order.model_dump_json())
     assert close(restored, live, reports) == actual
+    for lane, result in zip(order.lanes, reports, strict=True):
+        groups = (1, 1, 4) if lane.completed else (1, 4, 2 if mapped else 3, 1, 1, 4)
+        rows = result.trace.receipts
+        offset = 0
+        for width in groups:
+            members = rows[offset : offset + width]
+            assert len({r.scope for r in members}) == 1
+            assert len({r.permit for r in members}) == width
+            offset += width
+        assert len({r.scope for r in rows}) == len(groups)
+        assert offset == len(rows)
+
+
+def test_screening_cannot_silently_shorten_a_sealed_route() -> None:
+    order, live = proposal()
+    first, second = order.lanes
+    expanded = first.model_copy(update={"references": 2, "normal_ceiling": 31})
+    order = order.model_copy(
+        update={
+            "lanes": (expanded, second),
+            "normal": cap.Requests(store=4, reviews=16, itad=5),
+            "maximum": contacts(7, 77, 6),
+        }
+    )
+    one = report(order, live[0].plan, 0)
+    trace = one.trace.model_copy(update={"receipts": one.trace.receipts[:-5]})
+    shortened = replace(one, trace=trace, receipt=trace.key)
+    with pytest.raises(PermissionError, match="Wrong subject"):
+        close(order, live, (shortened, report(order, live[1].plan, 1)))
 
 
 @pytest.mark.parametrize(

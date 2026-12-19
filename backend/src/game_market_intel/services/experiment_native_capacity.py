@@ -22,6 +22,14 @@ from game_market_intel.research_reports.quality_pair.experiment_capacity import 
     cost,
     within,
 )
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    TURNS,
+    contacts,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    Route,
+    route,
+)
 from game_market_intel.research_reports.quality_pair.experiment_recovery import (
     Contacts,
     Count,
@@ -78,18 +86,29 @@ class Lane(Frozen):
     # before it can be assigned to any individual sample.
     normal_ceiling: Count
 
+    @property
+    def path(self) -> Route:
+        return route(
+            completed=self.completed is not None,
+            mapped=self.mapping is not None,
+            references=self.references,
+        )
+
     def calls(self) -> tuple[Call, ...]:
-        if self.completed is not None:
+        if self.completed is not None and self.mapping is None:
             root = tuple(c for c in _PRICES if c.stage == "history")
         else:
             root = _STORE + tuple(
                 c for c in _PRICES if self.mapping is None or c.stage != "lookup"
             )
-        return root + tuple(
+        expected = root + tuple(
             c.model_copy(update={"group": group})
             for group in range(1, self.references + 1)
             for c in _STORE
         )
+        if contacts(self.path) != expected:
+            raise ValueError("Lane and database sources differ.")
+        return expected
 
 
 class Allocation(Frozen):
@@ -267,14 +286,22 @@ def binding(
         raise ValueError("Missing or extraneous history cutoff.")
     if cutoff is not None:
         require_utc(cutoff)
+    # One turn owns one checkpoint. Its scope commits to every physical
+    # request in order, while each stage retains a distinct permit and cap.
+    path = lane.path
+    position = path[lane.calls().index(call)]
+    lo, hi = next((a, b) for a, b, _ in TURNS if a <= position <= b)
+    members = tuple(range(lo, hi + 1))
     return digest(
         [
+            "native-source-turn-v1",
             order.key,
             lane.plan,
             subject,
             reviewed,
             cutoff.isoformat() if cutoff else None,
-            call.model_dump(mode="json"),
+            members,
+            [item.model_dump(mode="json") for item in contacts(members)],
         ]
     )
 
@@ -307,7 +334,9 @@ def reconcile(
         )
         picks = tuple(c.steam for c in choices if c.reason == "keep")
         if (
-            not 1 <= len(picks) <= lane.references
+            # A frozen path includes exactly the selected comparisons. Do not
+            # silently exchange an incomplete route for a shorter protocol.
+            len(picks) != lane.references
             or state.generated is None
             or state.generated != report.rules.cutoff
             or (lane.completed is None and state.generated < plan.opens)
@@ -322,10 +351,12 @@ def reconcile(
             or any(s.expires <= report.checked for s in plan.sources)
         ):
             raise PermissionError("Wrong subject, permission, window or comparison.")
-        calls = tuple(c for c in lane.calls() if c.group <= len(picks))
+        calls = lane.calls()
         bound = (plan.target.steam, *picks)
+        if tuple(item.call for item in trace.receipts) != calls:
+            raise ValueError("Source permit order differs from the approved route.")
         trace.compare(
-            calls,
+            calls=calls,
             expected=report.receipt,
             bindings=tuple(
                 binding(

@@ -15,6 +15,10 @@ from time import monotonic
 from uuid import UUID, uuid4
 
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    contacts,
+    turn,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import (
     CALLS,
     Call,
@@ -58,6 +62,7 @@ class Supply:
     deadline: float
     timing: Timing = field(init=False)
     _work: SourceWork = field(init=False)
+    _calls: tuple[Call, ...] = field(init=False)
     _scheduler: DurableSourceScheduler = field(init=False)
     _attempted: set[int] = field(default_factory=set, init=False)
     _outstanding: dict[UUID, Permit] = field(default_factory=dict, init=False)
@@ -67,17 +72,29 @@ class Supply:
     def __post_init__(self) -> None:
         if (
             type(self.first) is not int
-            or not 1 <= self.first <= len(CALLS)
+            or self.first < 1
             or not self.worker.ticket.lane
             or len(self.proof) != 64
             or set(self.proof) - set("0123456789abcdef")
             or (self.first == 1 and self.proof != self.worker.ticket.binding)
         ):
             raise ValueError("Wrong source binding.")
-        call = CALLS[self.first - 1]
-        start, _, seconds = group(call)
-        if start != self.first:
-            raise ValueError("Not a source group.")
+        packet = self.worker.bridge.registration
+        lane = self.worker.ticket.lane
+        if packet.continuation is None:
+            if self.first > len(CALLS):
+                raise ValueError("Unknown original source.")
+            start, last, seconds = group(CALLS[self.first - 1])
+            if start != self.first:
+                raise ValueError("Not a source group.")
+            self._calls = CALLS[start - 1 : last]
+        else:
+            if not 1 <= lane <= len(packet.continuation.paths):
+                raise ValueError("Unbound native lane.")
+            start = self.first
+            last, seconds = turn(packet.continuation.paths[lane - 1], start)
+            self._calls = contacts(tuple(range(start, last + 1)))
+        call = self._calls[0]
         self._scheduler = DurableSourceScheduler(self._command, self.executor)
         self.timing = Timing(self.first)
         self._work = SourceWork(
@@ -131,14 +148,12 @@ class Supply:
     async def issue(self, stage: str, maximum: int) -> Permit:
         """A timeout or missing commit confirmation is never a dispatch permit."""
         self.require_dispatch()
-        _, last, _ = group(CALLS[self.first - 1])
-        matches = [
-            i for i in range(self.first, last + 1) if CALLS[i - 1].stage == stage
-        ]
+        last = self.first + len(self._calls) - 1
+        matches = [i for i, c in enumerate(self._calls, self.first) if c.stage == stage]
         if len(matches) != 1 or type(maximum) is not int:
             raise ValueError("Wrong source step.")
         slot = matches[0]
-        call = CALLS[slot - 1]
+        call = self._calls[slot - self.first]
         cleanup = call.stage == "revoke"
         if (
             call.maximum != maximum
@@ -209,7 +224,7 @@ class Supply:
         if at < permit.issued:
             raise ValueError("Out-of-order observation.")
         if complete and status == 200:
-            self._ok.add(CALLS.index(permit.call) + 1)
+            self._ok.add(self.first + self._calls.index(permit.call))
         return at
 
     async def run[T](self, collect: Callable[[], Awaitable[T]]) -> T:
@@ -228,8 +243,7 @@ class Supply:
                     timer.append("schedule", waiting, "ok")
                     timer.started = timer.clock()
                     result = await collect()
-                    _, last, _ = group(CALLS[self.first - 1])
-                    expected = set(range(self.first, last + 1))
+                    expected = set(range(self.first, self.first + len(self._calls)))
                     if self._ok != expected or self._outstanding:
                         raise ValueError("Incomplete source collection.")
                     return result

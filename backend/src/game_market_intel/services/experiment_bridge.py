@@ -35,6 +35,12 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    contacts,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+)
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     Root,
     Strategic,
@@ -348,25 +354,47 @@ class Worker:
         )
 
     def trace(self, *, strategy: bool = False) -> Trace:
-        order = self.bridge.registration.order
+        return self._trace(strategy)
+
+    def native_receipts(self) -> Trace:
+        """Read both phases without merging unrelated acquisition windows."""
+        if self.bridge.registration.continuation is None:
+            raise ValueError("Native source receipt unavailable.")
+        return self._trace(None)
+
+    def _trace(self, strategy: bool | None) -> Trace:
+        packet = self.bridge.registration
+        order = packet.order
         if not 1 <= self.ticket.lane <= len(order.selections):
             raise ValueError("Not a research lane.")
         raw = self.bridge.apply("source_trace", *self.target)
         if not isinstance(raw, list) or len(raw) > len(CALLS):
             raise ValueError("Invalid source ledger.")
+        native = packet.continuation
+        path = native.paths[self.ticket.lane - 1] if native else ()
         attempts = []
         prev = 0
-        for row in raw:
+        for offset, row in enumerate(raw):
             if not isinstance(row, dict):
                 raise ValueError("Invalid source row.")
             slot = row.get("slot")
-            if type(slot) is not int or not prev < slot <= len(CALLS):
+            if type(slot) is not int or slot <= prev:
                 raise ValueError("Unexpected source order.")
+            if native is not None:
+                if offset >= len(path) or slot != path[offset]:
+                    raise ValueError("Wrong continuation source.")
+                call = contacts((slot,))[0]
+                later = slot >= HISTORY
+            else:
+                if slot > len(CALLS):
+                    raise ValueError("Unexpected original position.")
+                call = CALLS[slot - 1]
+                later = slot > 16
             prev = slot
             proof = {k: v for k, v in row.items() if k != "slot"}
-            proof["call"] = CALLS[slot - 1].model_dump(mode="json")
+            proof["call"] = call.model_dump(mode="json")
             item = Attempt.model_validate_json(json.dumps(proof, allow_nan=False))
-            if strategy == (slot > 16):
+            if strategy is None or strategy == later:
                 attempts.append(item)
         return Trace(
             version="paired-source-receipts-v1",

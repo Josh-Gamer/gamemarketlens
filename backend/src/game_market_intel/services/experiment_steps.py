@@ -20,8 +20,18 @@ from game_market_intel.research_reports.joint_contract import (
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    TURNS,
+    contacts,
+    turn,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+    LAST,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import (
     CALLS,
+    Call,
     Trace,
     group,
 )
@@ -46,7 +56,7 @@ class Document(Frozen):
     ticket: UUID
     sample: UUID
     prior: Hash
-    slot: int = Field(strict=True, ge=1, le=41)
+    slot: int = Field(strict=True, ge=1, le=LAST)
     binding: Hash
     receipts: Hash
     captured: datetime
@@ -60,8 +70,17 @@ class Document(Frozen):
         return body
 
 
+def _members(first: int) -> tuple[Call, ...]:
+    if type(first) is int and 1 <= first <= len(CALLS):
+        return CALLS[first - 1 : group(CALLS[first - 1])[1]]
+    for start, end, _ in TURNS:
+        if start == first:
+            return contacts(tuple(range(first, end + 1)))
+    raise JointStop("identity_conflict")
+
+
 def subset(trace: Trace, *starts: int) -> Trace:
-    calls = {call for n in starts for call in CALLS[n - 1 : group(CALLS[n - 1])[1]]}
+    calls = {call for n in starts for call in _members(n)}
     return trace.model_copy(
         update={"receipts": tuple(r for r in trace.receipts if r.call in calls)}
     )
@@ -70,7 +89,14 @@ def subset(trace: Trace, *starts: int) -> Trace:
 def verify_checkpoint(w: Worker, doc: Document, trace: Trace, at: datetime) -> None:
     reg = w.bridge.registration
     target = reg.targets[w.ticket.lane - 1]
-    first, last, _ = group(CALLS[doc.slot - 1])
+    if reg.continuation:
+        first = doc.slot
+        last, _ = turn(reg.continuation.paths[w.ticket.lane - 1], first)
+    elif doc.slot <= len(CALLS):
+        start_call = CALLS[doc.slot - 1]
+        first, last, _ = group(start_call)
+    else:
+        raise JointStop("identity_conflict")
     require_utc(doc.captured)
     require_utc(at)
     if (
@@ -89,7 +115,7 @@ def verify_checkpoint(w: Worker, doc: Document, trace: Trace, at: datetime) -> N
         raise JointStop("identity_conflict")
     evidence = subset(trace, first)
     evidence.compare(
-        CALLS[first - 1 : last],
+        _members(first),
         expected=doc.receipts,
         bindings=(doc.binding,) * (last - first + 1),
         seen=set(),
@@ -129,7 +155,20 @@ class Steps:
         self.visited.clear()
         self.last = None
         trace = w.trace(strategy=strategy)
-        self.pending = {group(r.call)[0] for r in trace.receipts}
+        native = w.bridge.registration.continuation
+        if native:
+            path = native.paths[w.ticket.lane - 1]
+            starts = {
+                call: start
+                for start, _, _ in TURNS
+                if start in path and strategy == (start >= HISTORY)
+                for call in _members(start)
+            }
+            if any(r.call not in starts for r in trace.receipts):
+                raise JointStop("identity_conflict")
+            self.pending = {starts[r.call] for r in trace.receipts}
+        else:
+            self.pending = {group(r.call)[0] for r in trace.receipts}
         if not self.pending:
             return ACQUISITION_SECONDS
         if any(not r.confirmed for r in trace.receipts):
@@ -159,7 +198,7 @@ class Steps:
         """Each apply opens an independent unit of work. Never repeat a write."""
         check()
         args = (*w.args(self.prior), first, proof)
-        trace = w.trace(strategy=first > 16)
+        trace = w.trace(strategy=16 < first <= len(CALLS) or first >= HISTORY)
         encoded = None
         if value is not None:
             if first in self.pending or type(value) is not expected:

@@ -9156,6 +9156,27 @@ nonzero fees and incomplete responses. These offline checks depend on
 independent ledger, mapping and rights verification. They cannot dispatch
 requests or approve reuse.
 
+A [continuation decision](../../backend/src/game_market_intel/services/experiment_prefix_decision.py)
+binds the original ticket, both settled operations, the seven permitted uses,
+the new packet and each lane's exact source path. Require the original
+postings, a fresh rights check and a separate read of the committed decision.
+Count the two payments once against cumulative and phase limits. A matching
+reservation may be checked in place. Only a separate live contact confirmation
+can permit a send. Preserve unsettled calls and never replay a missing response.
+
+The [source schedule](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_native_layout.py)
+assigns distinct positions to fresh work. Keep one ordered digest per turn
+and one permit per physical call. A mapped price route omits only lookup.
+The approved route must match the screened references exactly. A shorter
+selection cannot silently finish a longer route. A retained prefix includes
+historical IGDB material even though its continuation makes no new IGDB call.
+
+Isolated PostgreSQL checks on the SC134 predecessor plus candidate functions
+covered one competing claim winner, rollback, restart, withdrawal and
+two synthetic source lanes with six and fourteen permits. The second lane's
+model positions were fixtures. No production installation, live reads of
+content, paid execution or paired quality result follows from this evidence.
+
 Freeze once for both arms. Bind the receipts, eligible evidence, controls,
 first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
 with separate custody validation. The native route accepts only synthetic
