@@ -14,7 +14,10 @@ from game_market_intel.research_reports.joint_contract import (
     SourceOutcome,
     digest,
 )
-from game_market_intel.research_reports.joint_projection import JointCollected
+from game_market_intel.research_reports.joint_projection import (
+    JointCollected,
+    source_identifier,
+)
 from game_market_intel.research_reports.official_site_record import OfficialSiteRecord
 from game_market_intel.research_reports.steam_purchase_evidence import (
     SteamPurchaseEvidence,
@@ -74,7 +77,7 @@ class PublicationSource(Closed):
             or binding.provider_id != self.source.provider_source_id
             or self.source.synthetic != synthetic
             or self.source.source_id
-            != "src-" + digest([scope.sha256, stream, self.source.content_sha256])[:12]
+            != source_identifier(scope, stream, self.source.content_sha256)
         ):
             raise JointStop("identity_conflict")
 

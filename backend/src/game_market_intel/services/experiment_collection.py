@@ -38,6 +38,7 @@ from game_market_intel.research_reports.root_publication_sources import (
 )
 from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
 from game_market_intel.sources.itad_projection import ItadSnapshot
+from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 from game_market_intel.sources.joint_transport import JointTransportReceipt
 
 from ..research_reports.quality_pair.experiment_release_consistency import check_profile
@@ -71,15 +72,26 @@ def _observation(
     grant: UUID,
     manifest: UUID,
     at: datetime,
+    *,
+    mapping: NativePriceBinding | None = None,
 ) -> SourceOutcome:
+    expected = REQUEST_CAPS[stream]
+    if mapping is not None:
+        if (
+            stream != "itad"
+            or mapping.native_identity != "steam"
+            or not row.prices
+            or row.prices.binding != mapping
+            or tuple(r.call.stage for r in rows) != ("info", "prices")
+        ):
+            raise JointStop("identity_conflict")
+        expected -= 1
     count = len(rows)
+    if count != expected:
+        raise JointStop("dispatch_unknown")
     start = min(r.issued for r in rows)
     observed = [r.observed for r in rows if r.observed is not None]
-    if (
-        count != REQUEST_CAPS[stream]
-        or len(observed) != count
-        or not all(r.confirmed for r in rows)
-    ):
+    if len(observed) != count or not all(r.confirmed for r in rows):
         raise JointStop("dispatch_unknown")
     last = max(observed)
     end = max(last, row.source.retrieved_at)

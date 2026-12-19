@@ -157,6 +157,7 @@ class Route:
                 or stream
                 != ("steam_store" if call.stage == "store" else "steam_reviews")
                 or _scope(scope, STEAM, snap.plan.closes) != str(app)
+                or not all(u.model_text for u in scope.use_versions)
                 or scope.research_object.title != name
                 or scope.purchase_selection is not None
             ):

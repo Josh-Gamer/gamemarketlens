@@ -83,6 +83,62 @@ def _receipts(
     return picks[group - 1], rows
 
 
+def steam_receipts(
+    store: JointCollected, reviews: JointCollected, attempts: tuple[Attempt, ...]
+) -> list[list[object]]:
+    """Require the same parsed Steam strata for a new target or reference."""
+    streams = (store, reviews)
+    # The ordinary collector deliberately retains the surviving language
+    # after a parse failure. Only a full four-stratum projection has totals.
+    if (
+        type(reviews.received) is not int
+        or type(reviews.excluded) is not int
+        or not 0
+        <= reviews.excluded
+        <= reviews.received
+        <= (len(attempts) - 1) * STEAM_REVIEWS_MAX_RECEIVED_ITEMS
+        or reviews.received - reviews.excluded != len(reviews.facts)
+    ):
+        raise PermissionError("Incomplete review accounting.")
+    if (
+        len(attempts) != 5
+        or tuple(row.source.stream for row in streams) != STEAM
+        or any(
+            not row.has_substantive_evidence or row.official_site_record is not None
+            for row in streams
+        )
+        or any(f.kind not in ("store_text", "steam_offer") for f in store.facts)
+        or not any(f.kind == "store_text" and f.model_eligible for f in store.facts)
+        or not any(f.model_eligible for f in reviews.facts)
+        or any(
+            f.kind != "player_text"
+            or f.language not in ("english", "schinese")
+            or f.polarity not in ("positive", "negative")
+            or not f.locator.startswith(f"/{f.language}/{f.polarity}/")
+            for f in reviews.facts
+        )
+    ):
+        raise PermissionError("Different comparison identity, scope or evidence.")
+    # A single store observation and four ordered review receipts. Empty
+    # strata retain their own permit and never borrow another stratum's facts.
+    per_call: list[list[object]] = []
+    for attempt in attempts:
+        row = store if attempt.call.stage == "store" else reviews
+        facts = [
+            f.fact_id
+            for f in row.facts
+            if row is store or f"{f.language}_{f.polarity}" == attempt.call.stage
+        ]
+        if (
+            len(facts) > STEAM_REVIEWS_MAX_PROJECTED_ITEMS and row is reviews
+        ) or row.source.retrieved_at < attempt.issued:
+            raise PermissionError("Out-of-turn facts or excess stratum.")
+        per_call.append(
+            [attempt.model_dump(mode="json"), row.source.content_sha256, facts]
+        )
+    return per_call
+
+
 def capture(
     report: Report,
     plan: Plan,
@@ -108,18 +164,6 @@ def capture(
     store = replace(store, official_site_record=None)
     streams = (store, reviews)
     listing = next(e for e in report.directory.entries if e.steam == app)
-    # The ordinary collector deliberately retains the surviving language
-    # after a parse failure. Only a full four-stratum projection has totals.
-    if (
-        type(reviews.received) is not int
-        or type(reviews.excluded) is not int
-        or not 0
-        <= reviews.excluded
-        <= reviews.received
-        <= (len(attempts) - 1) * STEAM_REVIEWS_MAX_RECEIVED_ITEMS
-        or reviews.received - reviews.excluded != len(reviews.facts)
-    ):
-        raise PermissionError("Incomplete review accounting.")
     if (
         _scope(scope, STEAM, plan.closes) != str(app)
         or scope.research_object.title != listing.name
@@ -127,42 +171,11 @@ def capture(
         or scope.purchase_selection is not None
         or run == plan.run
         or not all(x.int for x in (run, manifest, store_grant, reviews_grant))
-        or tuple(row.source.stream for row in streams) != STEAM
-        or any(
-            not row.has_substantive_evidence or row.official_site_record is not None
-            for row in streams
-        )
         or not report.review.reviewed <= generated <= at
         or generated - attempts[0].issued >= timedelta(seconds=ACQUISITION_SECONDS)
-        or any(f.kind not in ("store_text", "steam_offer") for f in store.facts)
-        or not any(f.kind == "store_text" and f.model_eligible for f in store.facts)
-        or not any(f.model_eligible for f in reviews.facts)
-        or any(
-            f.kind != "player_text"
-            or f.language not in ("english", "schinese")
-            or f.polarity not in ("positive", "negative")
-            or not f.locator.startswith(f"/{f.language}/{f.polarity}/")
-            for f in reviews.facts
-        )
     ):
         raise PermissionError("Different comparison identity, scope or evidence.")
-    # A single store observation and four ordered review receipts. Empty
-    # strata retain their own permit and never borrow another stratum's facts.
-    per_call = []
-    for attempt in attempts:
-        row = store if attempt.call.stage == "store" else reviews
-        facts = [
-            f.fact_id
-            for f in row.facts
-            if row is store or f"{f.language}_{f.polarity}" == attempt.call.stage
-        ]
-        if (
-            len(facts) > STEAM_REVIEWS_MAX_PROJECTED_ITEMS and row is reviews
-        ) or row.source.retrieved_at < attempt.issued:
-            raise PermissionError("Out-of-turn facts or excess stratum.")
-        per_call.append(
-            [attempt.model_dump(mode="json"), row.source.content_sha256, facts]
-        )
+    per_call = steam_receipts(store, reviews, attempts)
     used = {
         "steam_store": _observation(
             attempts[:1], "steam_store", store, store_grant, manifest, generated

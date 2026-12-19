@@ -137,6 +137,11 @@ def steam_supplement_attribution(scope: JointScope) -> str:
     return attribution[:200]
 
 
+def source_identifier(scope: JointScope, stream: Stream, content: str) -> str:
+    """Tie a normalized source to its complete, authorized manifest."""
+    return "src-" + digest([scope.sha256, stream, content])[:12]
+
+
 def _source(
     scope: JointScope,
     stream: Stream,
@@ -155,7 +160,7 @@ def _source(
     if base is not None:
         attribution = (attribution + " — base game: " + base.title)[:200]
     return JointSourceRecord(
-        source_id="src-" + digest([scope.sha256, stream, content])[:12],
+        source_id=source_identifier(scope, stream, content),
         stream=stream,
         provider_source_id=provider_id,
         canonical_url=url,

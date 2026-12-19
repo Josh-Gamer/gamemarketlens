@@ -208,6 +208,8 @@ def test_cited_source_only_history_and_approved_comparison(
     "fault",
     [
         "subject",
+        "store_rights",
+        "review_rights",
         "cutoff",
         "ticket",
         "directory",
@@ -224,6 +226,11 @@ def test_wrong_authority_never_reaches_http(
     route = reader.route
     if fault == "subject":
         scope = subject("Another title", 87, STEAM)
+    elif fault in ("store_rights", "review_rights"):
+        versions = list(scope.use_versions)
+        index = 0 if fault == "store_rights" else 1
+        versions[index] = versions[index].model_copy(update={"model_text": False})
+        scope = scope.model_copy(update={"use_versions": tuple(versions)})
     elif fault == "cutoff":
         req = req.model_copy(
             update={"window_end": req.window_end + timedelta(seconds=1)}
@@ -282,9 +289,9 @@ def test_historical_recovery_requires_current_and_original_terms(
     assert len(wires) == len(slots) == 6
 
 
-def test_mapped_quote_only_skips_lookup_and_keeps_the_same_history_id(
+def mapped_fixture(
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
+) -> tuple[Reader, JointScope, HistoryRequest, list[int], list[str]]:
     from game_market_intel.research_reports.model_recovery import (
         canonical_sha256 as pin,
     )
@@ -315,6 +322,16 @@ def test_mapped_quote_only_skips_lookup_and_keeps_the_same_history_id(
         p, registration=reg.seal, inventory=live, allocation=order, mapping=binding
     )
     reader = replace(engine, run=replace(engine.run, worker=worker), route=route)
+    return reader, scope, request, slots, wires
+
+
+def test_mapped_quote_only_skips_lookup_and_keeps_the_same_history_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reader, scope, request, slots, wires = mapped_fixture(monkeypatch)
+    route = reader.route
+    live = route.inventory
+    binding = request.binding
     pair, snap = asyncio.run(reader.root(scope))
     assert snap.binding == binding
     assert slots == [42, 43, 44, 45, 46, 50, 51]
