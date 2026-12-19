@@ -880,12 +880,15 @@ def test_backoff_is_bounded_by_live_authority_and_original_expiry() -> None:
     assert perform(1) == (first + timedelta(seconds=5), selected.valid_until)
     assert perform(2) == (first + timedelta(seconds=15), selected.valid_until)
     assert checks == 4
+    assert perform(3) == (first + timedelta(seconds=30), selected.valid_until)
+    assert perform(100) == (first + timedelta(seconds=90), selected.valid_until)
+    assert checks == 8
     denied = True
     with pytest.raises(Denied):
-        perform(1)
-    assert checks == 6
+        perform(4)
+    assert checks == 10
     denied = False
-    for count in (0, 3, True):
+    for count in (0, -1, True):
         with pytest.raises(Denied):
             perform(count)
     for fault in ("time", "target", "stale"):
@@ -1254,7 +1257,16 @@ end pause 0 closed
 held Denied database_migration.py 458
 exit=1 stderr-chars=0
 """
-            if extra == "sql":
+            if extra in (
+                "tls",
+                "authentication",
+                "connection_lost_with_context",
+                "permission",
+                "tls_timeout",
+                "compute_wake",
+            ):
+                transcript = transcript.replace("connection_lost", extra)
+            elif extra == "sql":
                 transcript = transcript.replace("sql_started=False", "sql_started=True")
             elif extra:
                 transcript += extra
@@ -1264,7 +1276,15 @@ exit=1 stderr-chars=0
             )
             return ConnectRecovery(valid, (miss,), digest("separate stop decision"))
 
-        for bad_connection in ("sql", "write once pause", "HOSTING suspend"):
+        for bad_connection in (
+            "sql",
+            "write once pause",
+            "HOSTING suspend",
+            "tls",
+            "authentication",
+            "connection_lost_with_context",
+            "permission",
+        ):
             with pytest.raises(Denied):
                 attempt(stopped(bad_connection))
         for drift in (
@@ -1293,9 +1313,9 @@ exit=1 stderr-chars=0
         assert stopped() == accepted
         assert not accepted.after(original).exists()
         original_miss = missed
-        # Two further closed pre-send stops. A different decision cannot
-        # recapture either consumed slot, including after process restart.
-        for _ in range(2):
+        # Cross the former two-successor boundary with separate closed
+        # attempts. Restarts cannot claim any consumed slot again.
+        for transient in ("tls_timeout", "compute_wake", "", ""):
             stopped_again = Transition("prewrite")
             followup = replace(plan, recovery=digest(asdict(accepted)))
             follow_log = tmp_path / f"{uuid4()}.jsonl"
@@ -1324,7 +1344,7 @@ exit=1 stderr-chars=0
             when += timedelta(minutes=2)
             for i, recorded in enumerate(journal_rows):
                 recorded["utc"] = (when + timedelta(seconds=i)).isoformat()
-            appended = stopped()
+            appended = stopped(transient)
             accepted = replace(accepted, attempts=accepted.attempts + appended.attempts)
             with pytest.raises(Denied):
                 attempt(appended)

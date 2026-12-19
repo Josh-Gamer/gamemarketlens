@@ -604,6 +604,24 @@ def test_pid_scope_and_nonce(
         (ConnectionRefusedError(), Stage.CONNECT, Outcome.NETWORK, "-"),
         (ssl.SSLError(), Stage.CONNECT, Outcome.TLS, "-"),
         (
+            psycopg.OperationalError("TLS handshake timed out"),
+            Stage.CONNECT,
+            Outcome.TLS_TIMEOUT,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("SSL handshake timeout certificate verify failed"),
+            Stage.CONNECT,
+            Outcome.TLS,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("SSL handshake timeout"),
+            Stage.READ,
+            Outcome.UNKNOWN,
+            "-",
+        ),
+        (
             psycopg.OperationalError("compute is starting up"),
             Stage.CONNECT,
             Outcome.WAKE,
@@ -616,6 +634,73 @@ def test_pid_scope_and_nonce(
             "-",
         ),
         (psycopg.OperationalError("slow"), Stage.CONNECT, Outcome.UNKNOWN, "-"),
+        (
+            psycopg.OperationalError("server closed the connection with more detail"),
+            Stage.CONNECT,
+            Outcome.DISCONNECT_DETAIL,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("connection timed out"),
+            Stage.CONNECT,
+            Outcome.TIMEOUT,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("compute is starting up\npermission denied"),
+            Stage.CONNECT,
+            Outcome.PERMISSION,
+            "-",
+        ),
+        (
+            psycopg.OperationalError(
+                "timeout waiting for compute to start\n"
+                "root certificate file does not exist"
+            ),
+            Stage.CONNECT,
+            Outcome.TLS,
+            "-",
+        ),
+        (
+            psycopg.OperationalError(
+                "channel binding verification failed\ncompute is starting up"
+            ),
+            Stage.CONNECT,
+            Outcome.TLS,
+            "-",
+        ),
+        (
+            psycopg.OperationalError(
+                "SSL error: handshake failure\nconnection timed out"
+            ),
+            Stage.CONNECT,
+            Outcome.TLS,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("compute is starting up\nmalformed"),
+            Stage.CONNECT,
+            Outcome.UNKNOWN,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("unexpected eof\nconnection reset"),
+            Stage.CONNECT,
+            Outcome.UNKNOWN,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("connection timed out\nconnection reset"),
+            Stage.CONNECT,
+            Outcome.UNKNOWN,
+            "-",
+        ),
+        (
+            psycopg.OperationalError("authentication failed\nconnection reset"),
+            Stage.CONNECT,
+            Outcome.AUTH,
+            "-",
+        ),
         (psycopg.errors.InvalidPassword(), Stage.CONNECT, Outcome.AUTH, "28P01"),
         (
             psycopg.errors.InsufficientPrivilege(),

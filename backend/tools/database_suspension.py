@@ -362,7 +362,7 @@ class ConnectRecovery:
             if (
                 type(self.prior) is not ReleaseRecovery
                 or type(self.attempts) is not tuple
-                or not 1 <= len(self.attempts) <= 3
+                or not self.attempts
                 or not checksum(self.decision)
                 or self.decision
                 in (self.prior.initial.decision, self.prior.observed.decision)

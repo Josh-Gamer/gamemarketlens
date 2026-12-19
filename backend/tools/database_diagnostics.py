@@ -54,7 +54,9 @@ class Outcome(StrEnum):
     CANCELLED = "cancelled"
     NETWORK = "network"
     DISCONNECT = "connection_lost"
+    DISCONNECT_DETAIL = "connection_lost_with_context"
     TLS = "tls"
+    TLS_TIMEOUT = "tls_timeout"
     WAKE = "compute_wake"
     AUTH = "authentication"
     PERMISSION = "permission"
@@ -231,38 +233,44 @@ def diagnose(error: BaseException, stage: Stage) -> tuple[Outcome, str]:
         result = Outcome.CANCELLED
     elif isinstance(error, Denied):
         result = Outcome.DENIED
-    elif code.startswith("28") or (
-        opening and "password authentication failed" in detail
-    ):
+    elif code.startswith("28") or (opening and "authentication failed" in detail):
         result = Outcome.AUTH
-    elif code == "42501":
+    elif code == "42501" or (opening and "permission denied" in detail):
         result = Outcome.PERMISSION
+    elif (
+        stage is Stage.CONNECT
+        and code == "-"
+        and re.fullmatch(r"(?:ssl|tls) handshake (?:timed out|timeout)", detail.strip())
+    ):
+        result = Outcome.TLS_TIMEOUT
     elif isinstance(error, ssl.SSLError) or (
         opening
         and any(
             s in detail
             for s in (
-                "certificate verify failed",
-                "certificate does not match",
-                "tls handshake",
-                "ssl handshake",
-                "channel binding required",
+                "certificate",
+                "handshake",
+                "channel binding",
                 "does not support ssl",
+                "ssl error",
+                "tls error",
             )
         )
     ):
         result = Outcome.TLS
-    elif opening and any(
-        s in detail
-        for s in ("compute is starting up", "timeout waiting for compute to start")
+    # Only a single unequivocal driver diagnostic may make a failed dial
+    # eligible for a fresh plan. Never accept one part of a combined error.
+    elif opening and detail.strip() in (
+        "compute is starting up",
+        "timeout waiting for compute to start",
     ):
         result = Outcome.WAKE
     elif isinstance(error, TimeoutError):
         result = Outcome.TIMEOUT if opening else Outcome.WINDOW
     elif opening and (
-        isinstance(error, psycopg.errors.ConnectionTimeout)
-        or "timeout expired" in detail
-        or "connection timed out" in detail
+        (isinstance(error, psycopg.errors.ConnectionTimeout) and not detail)
+        or detail.strip()
+        in ("timeout expired", "connection timed out", "connection timeout expired")
     ):
         result = Outcome.TIMEOUT
     elif (
@@ -271,17 +279,24 @@ def diagnose(error: BaseException, stage: Stage) -> tuple[Outcome, str]:
         )
         or code.startswith("08")
         or any(
-            s in detail
+            (detail.strip() == s if opening else s in detail)
             for s in (
                 "server closed the connection",
+                "server closed the connection unexpectedly",
                 "connection reset",
+                "connection reset by peer",
                 "connection is closed",
                 "ssl connection has been closed",
+                "ssl connection has been closed unexpectedly",
                 "unexpected eof",
             )
         )
     ):
         result = Outcome.DISCONNECT
+    elif opening and detail.strip().startswith("server closed the connection "):
+        # Preserve the interactive diagnosis, but a driver suffix cannot
+        # establish a single transient cause for automatic recovery.
+        result = Outcome.DISCONNECT_DETAIL
     elif isinstance(error, (socket.gaierror, ConnectionRefusedError)) or (
         opening
         and any(

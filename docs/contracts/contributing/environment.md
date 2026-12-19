@@ -20,7 +20,9 @@ provider requests and image-preparation deadlines. This rule does not widen thos
 limits, production service contracts, test timeouts or request/preparation budgets.
 Preserve existing time-limited inputs only in their originally approved process
 and retention window. Release them on closure or cutoff. Never extend an old
-window. Keep earlier failures and unknowns. No automatic retries or quota resets.
+window. Keep earlier failures and unknowns. Never reset quotas. The only
+automatic migration retry is the independently verified
+[pre-dispatch path](#migration-timing-and-interrupted-upgrades) below.
 
 ### Local Windows credentials
 
@@ -327,10 +329,17 @@ use the [connection recovery checks](../../../backend/tools/database_prewrite.py
 Verify the entire driver transcript, nested ticket sequence, independent
 Owner readback against the complete preimage and absence of pending activity.
 A driver flag alone is insufficient. Retain the original unknown and denial.
-The reviewed SC135 launcher can prepare a fresh plan after a verified stop.
-During that plan allow at most two automatic successors with 5 and 10 seconds
-of backoff, rechecking revocation and remaining time before and after each
+A reviewed migration launcher may prepare a new plan after each proven
+pre-dispatch stop. Derive the delay from the complete verified chain,
+starting at five seconds and increasing by five seconds to one minute.
+Use the remaining execution, verification and restoration budget without a
+separate attempt ceiling. Recheck revocation and time before and after each
 wait. Pin the same target, deployment, decisions and original hard deadline.
+The current transport recognizes a lost connection, a connection timeout,
+an unambiguous negotiation timeout or a compute wake during the initial
+Operator dial. Stop on certificate, binding, credential or permission
+failure, a composite TLS error, or any unclassified failure. Interactive
+read-only connections still require their own explicit reconnect.
 Require new tickets, full preflight and an exclusive successor tied to the
 last consumed claim. Keep both zero-client checks. A possible send, unknown
 outcome, changed state, invalid approval or inadequate time stops this path.

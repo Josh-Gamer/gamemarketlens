@@ -30,7 +30,8 @@ _STAGES = (
     (12, 13, "reconcile", "Owner", "denied"),
 )
 _LOST = re.compile(
-    r"outcome Operator wait=(?:15|20|25|30)s (connection_lost|connection_timeout) "
+    r"outcome Operator wait=(?:15|20|25|30)s "
+    r"(connection_lost|connection_timeout|tls_timeout|compute_wake) "
     r"SQLSTATE=- sql_started=False stage=connect cause=\1 "
     r"preflight=\d+ms dns=\d+ms connect=\d+ms"
 )
@@ -196,9 +197,11 @@ async def renew(
     Prepare only a new plan. The coordinator must run all prechecks again.
     This path cannot extend the original expiry or retry a database write.
     """
-    if type(count) is not int or count not in (1, 2) or not failed.controlled_upgrade:
+    if type(count) is not int or count < 1 or not failed.controlled_upgrade:
         raise Denied
-    seconds = 5 * count
+    # Count follows the verified predecessor chain. Cap the delay, never
+    # reset the deadline or discard evidence to make a retry fit.
+    seconds = min(60, 5 * count)
     verify()
     start = clock()
     if not failed.valid_from <= start < failed.valid_until - timedelta(seconds=seconds):

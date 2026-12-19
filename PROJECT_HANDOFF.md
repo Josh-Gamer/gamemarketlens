@@ -42,7 +42,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   checks 2101/2108 verified unchanged controls at 252, no target SQL sent
   and no in-flight work. Keep all three claims and both earlier refusals.
   Use [reconciliation and full lifecycle checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
-  before a fresh plan. Under independent review, bind two normal profile draws
+  before a fresh plan. The updated pre-dispatch rule uses verified history,
+  progressive delay and the original deadline. Preserve the refusal on
+  ambiguous sends. Under independent review, bind two normal profile draws
   on SC134 before the schema upgrade in the same transaction. Independently
   verify the one expected rule, previous usage and unchanged recovery reserve.
   Keep unattended activation separate.
