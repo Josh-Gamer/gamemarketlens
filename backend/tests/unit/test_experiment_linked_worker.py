@@ -141,13 +141,49 @@ def test_recover_the_actual_draft_reservation_and_freeze_before_control(
             records=(prepared,),
             head=lane.entries[2].head,
         )
-        b.snapshot.side_effect = [Snapshot((before,), (), {})]
+        reserved.append(Snapshot((before,), (), {}))
+        b.snapshot.side_effect = iter(reserved)
         return before.head
 
+    reserved: list[Snapshot] = []
     worker.prepare.side_effect = reserve
+    b.approval.scope.seal = successor.seal
     assert resume() == "recorded"
     assert worker.prepare.call_count == 1 and store.position == 3
     assert proof.call_count == 1
+
+    # Emulate a withdrawal between contact confirmation and the final
+    # transport authorization. The reserved slot must not be prepared twice.
+    with monkeypatch.context() as overrides:
+        cut_row = reserved[0].slices[0]
+        state.journal = type(store.recover()).read(
+            successor.order,
+            cut_row.ticket,
+            cut_row.entries,
+            cut_row.records,
+            expected=successor.scope,
+            head=cut_row.head,
+            policy=POLICY,
+            registration=successor,
+        )
+        worker.lease = Mock(head=cut_row.head, until=state.until)
+        state.snapshot = reserved[0]
+        auth = Mock(side_effect=[True, False])
+        b.apply.side_effect = auth
+
+        def send(*args: object, **kwargs: object) -> None:
+            check = kwargs["check"]
+            assert callable(check)
+            check()
+            check()
+            pytest.fail("Revoked contact reached transport")
+
+        overrides.setattr(linked, "dispatch", send)
+        with pytest.raises(PermissionError, match="Inactive"):
+            linked.advance(worker, inventory, client)
+        assert auth.call_count == 2
+        assert worker.prepare.call_count == 1
+        b.apply.side_effect = None
     client.assert_not_called()
     inventory.approved.assert_not_called()
     # Recover the same reservation. A dispatched record with no observed

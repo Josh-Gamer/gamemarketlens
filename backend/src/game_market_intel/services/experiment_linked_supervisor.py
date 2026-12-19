@@ -1,0 +1,279 @@
+"""Run the first paid-prefix lane of a bound deployment, one turn at a time.
+
+Only the host can bind the independent channels. In particular, producing a
+comparison proposal neither authorizes it nor advances the journal. A restart
+can use a completed review only after re-reading it from independent custody.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from typing import Literal, Protocol
+
+from game_market_intel.research_reports.joint_contract import JointScope
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+)
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
+
+from .experiment_acquisition import Acquisition, Custodian
+from .experiment_bridge import Bridge, Worker
+from .experiment_confirmation import Confirmations
+from .experiment_deployment import Study
+from .experiment_linked_worker import Inventory, advance, confirmed
+from .experiment_native import REQUIRED
+from .experiment_native_reader import Reader
+from .experiment_native_request import Route
+from .experiment_native_strategy import Inspection, Lineage, Result, collect
+from .experiment_origin import Custody, Origin
+from .experiment_prefix_decision import Decision
+from .experiment_reference_gate import Gate
+from .experiment_statement import independent
+from .experiment_supervisor import Client, Status
+from .joint_game_evidence import JointCollectorResources
+from .research_report_execution import ResearchReportSyncExecutor
+
+
+@dataclass(frozen=True, repr=False)
+class Plan:
+    route: Route
+    history: HistoryRequest
+    use: HistoryUse
+    scopes: tuple[JointScope, ...]
+
+
+class Channel(Custody, Custodian, Protocol):
+    """A plan is returned only for a missing review with a known safe resume.
+
+    An undecided proposal must wait for review. A failed or ambiguous read
+    must raise, never imply a need to collect.
+    """
+
+    def plan(
+        self, pin: Decision, head: Hash
+    ) -> Plan | Literal["pending", "approved"]: ...
+    def current(
+        self, worker: Worker, head: Hash, route: Route, first: int, proof: Hash
+    ) -> bool: ...
+    def inspect(self, pin: Decision, head: Hash, trace: Trace) -> Inspection: ...
+    def submit(self, pin: Decision, head: Hash, proposal: Result) -> None: ...
+
+
+@dataclass(repr=False)
+class FirstLane:
+    study: Study
+    gate: Gate
+    custody: Channel
+    inventory: Inventory
+    executor: ResearchReportSyncExecutor
+    resources: JointCollectorResources
+    client: Client
+    worker: Worker | None = field(default=None, init=False)
+    _busy: bool = field(default=False, init=False)
+    _stopped: bool = field(default=False, init=False)
+    _bridge: Bridge = field(init=False)
+
+    def __post_init__(self) -> None:
+        b = self.study.bridge
+        if b.custody is not None or b.reference_gate is not None:
+            raise PermissionError("Already bound continuation.")
+        self._bridge = replace(b, custody=self.custody, reference_gate=self.gate)
+        self._check()
+
+    def _check(self) -> None:
+        b = self._bridge
+        reg = b.registration
+        link = reg.continuation
+        pin = self.gate.expected
+        resources = self.resources
+        if (
+            b.custody is not self.custody
+            or b.reference_gate is not self.gate
+            or b.permit is None
+            or b.policy.synthetic is not False
+            or self.study.roster.synthetic is not False
+            or self.study.roster.registration != reg.seal
+            or resources.synthetic is not False
+            or resources.transport_factory is not None
+            or resources.igdb_credentials is not None
+            or set(resources.configured_streams) != set(REQUIRED)
+            or not resources.itad_key
+            or link is None
+            or self.gate.approval != pin.key
+            or (pin.seal, pin.owner, pin.release)
+            != (reg.seal, reg.order.owner, reg.deployment)
+            or (pin.old, pin.origin, pin.operations)
+            != (link.original_seal, link.origin, link.operations)
+            or (pin.ticket, pin.expires) != (link.ticket, link.until)
+            or b.clock() >= pin.expires
+        ):
+            raise PermissionError(
+                "Unrelated deployment, grant or execution environment."
+            )
+        b.current()
+
+    def _claim(self) -> tuple[Worker, Journal]:
+        self._check()
+        b = self._bridge
+        snap = b.snapshot()
+        independent(b, snap)
+        if len(snap.slices) != 1:
+            raise PermissionError("One first lane required.")
+        lane = snap.slices[0]
+        ticket = lane.ticket
+        pin = self.gate.expected
+        prior = self.worker
+        if (
+            ticket.lane != 1
+            or ticket.stopped is not None
+            or ticket.ticket != pin.ticket
+            or ticket.binding != pin.head
+            or (prior is not None and (prior.bridge is not b or prior.ticket != ticket))
+        ):
+            raise PermissionError("Unrelated or closed research ticket.")
+        Confirmations(b).active(pin.seal, ticket)
+        worker = (
+            b.claim(ticket, lane.head)
+            if prior is None or prior.lease.until <= b.clock()
+            else prior.renew(lane.head)
+        )
+        self.worker = worker
+        self._check()
+        return worker, confirmed(worker, lane.head)
+
+    def _cite(self, worker: Worker, before: Journal) -> Status:
+        self._check()
+        Confirmations(self._bridge).active(self.gate.expected.seal, worker.ticket)
+        worker.args(before.head)
+        kind: Literal["collection", "strategy"] = (
+            "strategy" if before.checkpoints else "collection"
+        )
+        head = worker.cite(before.head, kind)
+        after = confirmed(worker, head)
+        if (
+            after.steps
+            or after.head != head
+            or after.checkpoints[:-1] != before.checkpoints
+            or len(after.checkpoints) != len(before.checkpoints) + 1
+            or after.checkpoints[-1].kind != kind
+            or after.checkpoints[-1].prior != before.head
+        ):
+            raise PermissionError("Missing independent source checkpoint.")
+        return "recorded"
+
+    async def _sources(self, worker: Worker, journal: Journal) -> Status:
+        execute = self.executor.run
+        head = journal.head
+        pin = self.gate.expected
+        state = await execute(lambda: Origin.read(worker, self.custody, head))
+        state.require_root()
+        if state.journal != journal:
+            raise PermissionError("Changed source position.")
+
+        def require(w: Worker) -> None:
+            self._check()
+            Confirmations(self._bridge).active(pin.seal, w.ticket)
+            w.args(head)
+            if (
+                not state.evidence.current.prior.now
+                <= self._bridge.clock()
+                < state.until
+            ):
+                raise PermissionError("Expired custody decision.")
+
+        await execute(lambda: require(worker))
+        plan = await execute(lambda: self.custody.plan(pin, head))
+        if plan == "pending":
+            return "wait"
+        if plan == "approved":
+            # cite reconstructs and verifies a separate signed strategy.
+            return await execute(lambda: self._cite(worker, journal))
+
+        if not isinstance(plan, Plan):
+            raise PermissionError("No independent plan or review.")
+
+        def current(w: Worker, h: Hash, route: Route, first: int, proof: Hash) -> bool:
+            if (
+                w.bridge is not self._bridge
+                or w.ticket != worker.ticket
+                or h != head
+                or route != plan.route
+                or not state.evidence.current.prior.now
+                <= w.bridge.clock()
+                < state.until
+            ):
+                return False
+            return (
+                self.custody.current(w, h, route, first, proof) is True
+                and w.bridge.clock() < state.until
+            )
+
+        run = Acquisition(worker, head, self.executor, self.resources, self.custody)
+        reader = Reader(run, plan.route, current)
+
+        def inspect(trace: Trace) -> Inspection:
+            reader.check(
+                HISTORY, digest([plan.history.sha256, plan.use.model_dump(mode="json")])
+            )
+            require(run.worker)
+            return self.custody.inspect(pin, head, trace)
+
+        result = await collect(
+            reader,
+            state.paid.root.collection,
+            state.paid.report,
+            plan.history,
+            plan.use,
+            plan.scopes,
+            inspect,
+            lineage=Lineage((), state),
+        )
+        self.worker = run.worker
+
+        def submit() -> None:
+            self._check()
+            run.worker.args(head)
+            if (
+                confirmed(run.worker, head) != journal
+                or run.worker.native_receipts() != result.report.trace
+                or self._bridge.clock() >= state.until
+            ):
+                raise PermissionError("Source approval expired or changed.")
+            reader.check(
+                HISTORY,
+                result.pin(reader, state.paid.root.collection, state.paid.report),
+            )
+            require(run.worker)
+            self.custody.submit(pin, head, result)
+
+        # Staging does not itself constitute a review.
+        await execute(submit)
+        return "wait"
+
+    async def step(self) -> Status:
+        if self._busy or self._stopped:
+            raise ValueError("Worker is occupied or stopped.")
+        self._busy = self._stopped = True
+        try:
+            execute = self.executor.run
+            worker, journal = await execute(self._claim)
+            if len(journal.checkpoints) >= 2:
+                outcome = await execute(
+                    lambda: advance(worker, self.inventory, self.client)
+                )
+            elif journal.steps:
+                raise PermissionError(
+                    "Missing source checkpoint before model position."
+                )
+            elif journal.checkpoints:
+                outcome = await self._sources(worker, journal)
+            else:
+                outcome = await execute(lambda: self._cite(worker, journal))
+            self._stopped = outcome not in {"recorded", "answered", "pending", "wait"}
+            return outcome
+        finally:
+            self._busy = False

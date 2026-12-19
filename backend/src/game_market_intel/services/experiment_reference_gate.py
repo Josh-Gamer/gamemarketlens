@@ -159,7 +159,9 @@ class Gate:
             raise PermissionError("Resolve the outstanding position first.")
 
         def verified_read(pin: Decision) -> Material:
-            bridge.current()
+            from .experiment_confirmation import Confirmations
+
+            Confirmations(bridge).active(pin.seal, journal.ticket)
             limit = min(
                 evidence.current.prior.until, journal.ticket.deadline, pin.expires
             )

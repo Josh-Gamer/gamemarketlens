@@ -404,7 +404,19 @@ def test_lease_rechecked_immediately_before_opening_paid_bytes(
     bridge.clock = Mock(return_value=now)
     if withdrawn:
         bridge.current.side_effect = [None, PermissionError("withdrawn")]
-    ticket = Storage(target.order, 1, decision.head, registration=target).ticket
+    original = Storage(target.order, 1, decision.head, registration=target).ticket
+    ticket = original.model_copy(
+        update={
+            "ticket": decision.ticket,
+            "opens": now,
+            "deadline": min(
+                target.order.closes,
+                now + timedelta(seconds=target.order.rules.max_seconds),
+            ),
+        }
+    )
+    bridge.approval = Mock(scope=Mock(seal=decision.seal))
+    bridge.apply.return_value = True
     bridge.snapshot.return_value.slices = (Mock(ticket=ticket),)
     journal = Mock(ticket=ticket, head=decision.head, steps=())
     monkeypatch.setattr(Gate, "_books", lambda *_: journal)
@@ -419,7 +431,8 @@ def test_lease_rechecked_immediately_before_opening_paid_bytes(
 
     monkeypatch.setattr(Gate, "_recover_paid", simulate_review)
     reader = Mock()
-    with pytest.raises(PermissionError):
+    expected = "withdrawn" if withdrawn else "Access expired before opening"
+    with pytest.raises(PermissionError, match=expected):
         gate.restore(
             bridge,
             reader,

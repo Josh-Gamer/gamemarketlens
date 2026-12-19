@@ -71,7 +71,7 @@ def reviewed(worker: Worker, journal: Journal, head: Hash, expected: Hash) -> Re
     return result
 
 
-def _confirmed(worker: Worker, head: Hash, *, terminal: bool = False) -> Journal:
+def confirmed(worker: Worker, head: Hash, *, terminal: bool = False) -> Journal:
     bridge = worker.bridge
     snapshot = bridge.snapshot()  # Independent readback.
     independent(bridge, snapshot)
@@ -183,7 +183,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             return "unknown" if step.kind == "unknown" else "failed"
         if step.kind in ("prepare", "skip"):
             recorded = worker.prepare(step)
-            saved = _confirmed(worker, recorded)
+            saved = confirmed(worker, recorded)
             if (
                 saved.position != p.position
                 or not saved.steps
@@ -197,8 +197,15 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         index = attempt(snapshot, step, bridge.clock())
         if index is None:
             return "wait"
+
+        def authorize() -> None:
+            # Includes the last check after the committed confirmation. A
+            # session alone is not permission to send a request.
+            Confirmations(bridge).active(bridge.registration.seal, worker.ticket)
+            check()
+
         return dispatch(
-            worker, client, step, index, panel=None, check=check, isolated=False
+            worker, client, step, index, panel=None, check=authorize, isolated=False
         )
 
     mark: Checkpoint
@@ -229,7 +236,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
     recorded = worker.checkpoint(mark, until=state.until)
     # A terminal checkpoint closes the ticket. Use an independent statement
     # rather than trying to renew or enter another lane here.
-    saved = _confirmed(worker, recorded, terminal=mark.kind == "pair")
+    saved = confirmed(worker, recorded, terminal=mark.kind == "pair")
     if (
         saved.head != recorded
         or len(saved.checkpoints) != len(marks) + 1
