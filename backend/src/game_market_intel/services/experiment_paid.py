@@ -18,7 +18,10 @@ from game_market_intel.research_reports.quality_pair import (
     experiment_preparation as prep,
 )
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Triple
+from game_market_intel.research_reports.quality_pair.experiment_journal import Step
+from game_market_intel.research_reports.quality_pair.experiment_progress import answered
 from game_market_intel.research_reports.quality_pair.experiment_recovery import lineage
 from game_market_intel.research_reports.strategy_contract import Hash
 
@@ -89,7 +92,34 @@ def inspect(
 def inspect_completed(
     event: Incident, view: Readback, original: Material, *, synthetic: bool = False
 ) -> CompletedPrefix:
-    """Recompute the paid requests and retain the verified root's price cutoff."""
+    """Recompute paid requests. Expose only the historical receipt."""
+    return _recover(event, view, original, synthetic=synthetic).prefix
+
+
+@dataclass(frozen=True, repr=False)
+class Recovered:
+    """Restricted in-memory predecessors. No new grants or current journal rows."""
+
+    prefix: CompletedPrefix
+    root: prep.Root
+    report: JointReportExport
+    answers: tuple[Answer, Answer]
+
+
+def _settled(step: Step) -> Answer:
+    remote = answered(step).remote
+    if step.request is None or step.reply is None or step.reply.value is None:
+        raise ValueError("No verified request or settlement.")
+    binding = step.request.binding(step.ledger.operation, step.ledger.slot)
+    if remote.binding != binding or not remote.response_id:
+        raise ValueError("Unrelated historical reply.")
+    return Answer(binding.request_sha256, remote.response_id, step.reply.value)
+
+
+def _recover(
+    event: Incident, view: Readback, original: Material, *, synthetic: bool
+) -> Recovered:
+    """Rebuild only from the original ledger, ticket, period and inputs."""
     check_history(event, view)
     reg = view.registration
     window = original.source
@@ -166,7 +196,7 @@ def inspect_completed(
     fresh = min(r.issued for r in root.trace.receipts) + timedelta(
         seconds=ACQUISITION_SECONDS
     )
-    return CompletedPrefix(
+    receipt = CompletedPrefix(
         generated=root.collection.generated,
         incident=event.key,
         ticket=ticket.ticket,
@@ -180,6 +210,8 @@ def inspect_completed(
         evaluation=digest([reg.scope, original.reviewers]),
         fresh_until=min(fresh, window.rights.valid_until, ticket.deadline),
     )
+    first, second = journal.steps
+    return Recovered(receipt, root, result.source, (_settled(first), _settled(second)))
 
 
 def associate(

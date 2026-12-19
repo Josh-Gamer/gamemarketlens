@@ -1,0 +1,423 @@
+"""Independent prefix, current statements and model position interlock.
+
+The trusted host obtains the observed decision from a separate read-only
+audit. Neither a study packet nor a browser command supplies that decision.
+Authorizing a new contact does not authorize its replay or settle a fee.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from typing import TYPE_CHECKING, Literal, Protocol
+from uuid import UUID
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    compare,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_carry import Suffix, check_next
+from .experiment_continuation import Current
+from .experiment_incident import Incident
+from .experiment_paid import Material, Recovered, _recover
+from .experiment_prefix_decision import (
+    Decision,
+    InFlight,
+    SourceReview,
+    confirm,
+    evaluate,
+)
+from .experiment_reference_rights import Citation
+from .experiment_sequence import Statement
+from .experiment_snapshot import Snapshot
+
+if TYPE_CHECKING:
+    from .experiment_bridge import Bridge
+
+type Phase = Literal["prepare", "contact", "confirm"]
+
+
+@dataclass(frozen=True, repr=False)
+class Evidence:
+    event: Incident
+    citation: Citation
+    current: Current
+    sources: SourceReview
+    observed: Decision
+
+
+class Auditor(Protocol):
+    def read(self) -> Evidence:
+        """Read the unique committed link, archived prefix and current rights."""
+        ...
+
+
+@dataclass(frozen=True, repr=False)
+class Gate:
+    auditor: Auditor
+    expected: Decision
+    approval: Hash
+
+    def _books(
+        self,
+        snapshot: Snapshot,
+        statement: Statement,
+        evidence: Evidence,
+        at: datetime,
+    ) -> Journal:
+        require_utc(at)
+        current = evidence.current
+        target = current.suffix.target
+        view = current.prior
+        pin = self.expected
+        slices = snapshot.slices
+        if (
+            target.continuation is None
+            or not slices
+            or slices[0].ticket.ticket != pin.ticket
+            or slices[0].ticket.binding != pin.head
+            or pin != evidence.observed
+            or statement.registration != target.seal
+            or statement.budget != target.budget.key
+            or statement.ordinary != snapshot.ordinary
+            or not view.now <= at < view.until
+        ):
+            raise PermissionError("Missing independent continuation read.")
+        records = tuple(r for s in slices for r in s.records)
+        checked = Suffix(
+            target, records, statement.receipts, statement.ordinary, statement.day
+        )
+        if checked != current.suffix:
+            raise PermissionError("The independent suffix does not match.")
+        last = slices[-1]
+        if last.ticket.stopped or not last.ticket.opens <= at < last.ticket.deadline:
+            raise PermissionError("No active ticket.")
+        journal = Journal.read(
+            target.order,
+            last.ticket,
+            last.entries,
+            last.records,
+            head=last.head,
+            expected=target.scope,
+            policy=view.policy,
+            registration=target,
+        )
+        return journal
+
+    def restore(
+        self,
+        bridge: Bridge,
+        read: Callable[[Decision], Material],
+        *,
+        outstanding: InFlight | None = None,
+    ) -> tuple[Snapshot, Journal, Recovered]:
+        """Join a closed origin to its independently approved first successor."""
+        from .experiment_statement import independent
+
+        def fresh() -> tuple[Snapshot, Journal, Evidence]:
+            bridge.current()
+            snapshot = bridge.snapshot()
+            statement = independent(bridge, snapshot)
+            evidence = self.auditor.read()
+            current = evidence.current
+            if (
+                bridge.reference_gate is not self
+                or bridge.registration != current.suffix.target
+                or bridge.policy != current.prior.policy
+                or len(snapshot.slices) != 1
+                or snapshot.slices[0].ticket.lane != 1
+            ):
+                raise PermissionError("Not the approved first continuation lane.")
+            return (
+                snapshot,
+                self._books(snapshot, statement, evidence, bridge.clock()),
+                evidence,
+            )
+
+        snapshot, journal, evidence = fresh()
+        active = journal.steps[-1] if journal.steps else None
+        if active is not None and active.state != "done" and outstanding is None:
+            raise PermissionError("Resolve the outstanding position first.")
+        payload = self._recover_paid(
+            evidence, read, bridge.clock, outstanding=outstanding
+        )
+        latest, checked, again = fresh()
+        if (
+            snapshot != latest
+            or journal != checked
+            or again.current.prefix != payload.prefix
+            or again.observed != self.expected
+            or again.current.suffix != evidence.current.suffix
+        ):
+            raise PermissionError("Changed custody or concurrent advancement.")
+        self._permission(again, bridge.clock(), outstanding, synthetic=False)
+        bridge.current()
+        if bridge.clock() >= min(
+            again.current.prior.until, checked.ticket.deadline, self.expected.expires
+        ):
+            raise PermissionError("Audit expired during reconstruction.")
+        return snapshot, journal, payload
+
+    def _recover_paid(
+        self,
+        evidence: Evidence,
+        read: Callable[[Decision], Material],
+        clock: Callable[[], datetime],
+        *,
+        outstanding: InFlight | None = None,
+        synthetic: bool = False,
+    ) -> Recovered:
+        """Read the historical first lane only after an independent decision.
+
+        Never normalize an old capture time to the new window. The old
+        registration proves derivation, the current citation limits use.
+        """
+        pin = self.expected
+        current = evidence.current
+        view = current.prior
+        at = clock()
+        checked = self._permission(evidence, at, outstanding, synthetic=synthetic)
+        packet = read(pin)
+        if (
+            packet.source.rights != evidence.citation.original
+            or packet.source.terms != evidence.citation.archived
+            or packet.source.ticket.ticket != pin.origin
+        ):
+            raise PermissionError("Wrong original custody.")
+        restored = _recover(evidence.event, view, packet, synthetic=synthetic)
+        if (
+            restored.prefix != current.prefix
+            or restored.prefix.generated != current.cutoff
+        ):
+            raise PermissionError("The original receipt or price cutoff differs.")
+        finished = clock()
+        if finished < at:
+            raise PermissionError("Clock moved backwards.")
+        confirm(
+            pin,
+            checked,
+            approved=self.approval,
+            observed=finished,
+            audit_until=view.until,
+        )
+        return restored
+
+    def _permission(
+        self,
+        evidence: Evidence,
+        at: datetime,
+        outstanding: InFlight | None,
+        *,
+        synthetic: bool,
+    ) -> Decision:
+        pin = self.expected
+        current = evidence.current
+        view = current.prior
+        if evidence.observed != pin:
+            raise PermissionError("Unconfirmed historical reference.")
+        require_utc(at)
+        if not view.now <= at < view.until:
+            raise PermissionError("Stale historical review.")
+        checked = evaluate(
+            evidence.event,
+            evidence.citation,
+            current,
+            request=pin.request,
+            binding=pin.head,
+            basis=pin.basis,
+            sources=evidence.sources,
+            outstanding=outstanding,
+            synthetic=synthetic,
+        )
+        confirm(
+            pin, checked, approved=self.approval, observed=at, audit_until=view.until
+        )
+        return checked
+
+    def check(
+        self,
+        bridge: Bridge,
+        phase: Phase,
+        action: Action,
+        args: tuple[object, ...],
+    ) -> datetime:
+        """Return the absolute independent deadline for this command only."""
+        from .experiment_statement import independent
+
+        snapshot = bridge.snapshot()
+        statement = independent(bridge, snapshot)
+        if not snapshot.slices or len(args) < 6:
+            raise PermissionError("No ticket or missing command.")
+        ticket = snapshot.slices[-1].ticket
+        p = action.proposal
+        if args[:2] != (ticket.ticket, ticket.binding) or args[5] != action.head:
+            raise PermissionError("Different ticket or command head.")
+        attempt: int | None = None
+        contact: UUID | None = None
+        if phase == "prepare":
+            if args[6:] != (
+                p.operation,
+                p.sample,
+                p.position,
+                p.slot,
+                p.proof,
+                p.checksum,
+                p.content,
+            ):
+                raise PermissionError("Different reservation.")
+        else:
+            if (
+                len(args) != 9
+                or args[6] != p.operation
+                or type(args[7]) is not int
+                or not isinstance(args[8], UUID)
+            ):
+                raise PermissionError("Different contact.")
+            attempt, contact = args[7], args[8]
+        evidence = self.auditor.read()
+        current = evidence.current
+        if (
+            bridge.registration != current.suffix.target
+            or bridge.policy != current.prior.policy
+        ):
+            raise PermissionError("Unexpected deployment, study or model policy.")
+        self.verify(
+            snapshot,
+            statement,
+            evidence,
+            phase,
+            action,
+            attempt,
+            contact,
+            at=bridge.clock(),
+        )
+        bridge.current()
+        until = min(
+            current.prior.until,
+            snapshot.slices[-1].ticket.deadline,
+            self.expected.expires,
+        )
+        if not current.prior.now <= bridge.clock() < until:
+            raise PermissionError("Expired before the transaction.")
+        return until
+
+    def verify(
+        self,
+        snapshot: Snapshot,
+        statement: Statement,
+        evidence: Evidence,
+        phase: Phase,
+        action: Action,
+        attempt: int | None,
+        contact: UUID | None,
+        *,
+        at: datetime,
+        synthetic: bool = False,
+    ) -> None:
+        """Check the two independent books before the normal DB fence."""
+        journal = self._books(snapshot, statement, evidence, at)
+        current = evidence.current
+        checked = current.suffix
+        target = checked.target
+        view = current.prior
+        pin = self.expected
+        last = snapshot.slices[-1]
+        proposal = action.proposal
+        delta = int(phase == "prepare")
+        schedule = last.ticket.schedule(target.order)
+        if (
+            proposal.position != journal.position + delta
+            or not 1 <= proposal.position <= len(schedule)
+            or schedule[proposal.position - 1] != (proposal.sample, proposal.slot)
+            or action.head != journal.head
+            or compare(journal, proposal, view.policy) != action
+        ):
+            raise PermissionError("Not the current position.")
+        pending: InFlight | None = None
+        if phase == "prepare":
+            if (
+                attempt is not None
+                or contact is not None
+                or action.kind not in ("prepare", "skip")
+                or (proposal.operation, proposal.sample, proposal.slot)
+                != (current.operation, current.sample, current.slot)
+                or (proposal.slot <= 7 and action.kind != "prepare")
+            ):
+                raise PermissionError("Missing or mismatched reservation review.")
+            check_next(
+                evidence.event,
+                view,
+                checked,
+                batch=evidence.event.batch,
+                reviewed=pin.carry,
+                head=checked.head,
+                operation=proposal.operation,
+                sample=proposal.sample,
+                slot=proposal.slot,
+                day_used=current.used,
+                ordinary=current.ordinary,
+            )
+        else:
+            pending = _contact(snapshot, phase, action, attempt, contact, checked.head)
+        decision = evaluate(
+            evidence.event,
+            evidence.citation,
+            current,
+            request=pin.request,
+            binding=pin.head,
+            basis=evidence.observed.basis,
+            sources=evidence.sources,
+            outstanding=pending,
+            synthetic=synthetic,
+        )
+        confirm(
+            pin, decision, approved=self.approval, observed=at, audit_until=view.until
+        )
+
+
+def _contact(
+    snapshot: Snapshot,
+    phase: Phase,
+    action: Action,
+    attempt: int | None,
+    identifier: UUID | None,
+    head: Hash,
+) -> InFlight:
+    p = action.proposal
+    checksum = p.checksum
+    if (
+        phase not in ("contact", "confirm")
+        or type(attempt) is not int
+        or not 0 <= attempt <= 30
+        or identifier is None
+        or not identifier.int
+        or not checksum
+        or (attempt and p.slot > 23)
+    ):
+        raise PermissionError("Missing the contact identity.")
+    state: Literal["reserved", "unknown", "bound"] = (
+        "bound" if attempt else "reserved" if phase == "contact" else "unknown"
+    )
+    visits = tuple(c for c in snapshot.events if c.operation == p.operation)
+    if (
+        state != action.kind
+        or len(visits) != attempt + int(phase == "confirm")
+        or attempt > 0
+        and not visits[attempt - 1].pending
+        or phase == "contact"
+        and any(c.contact == identifier for c in snapshot.events)
+        or phase == "confirm"
+        and (
+            visits[-1].contact != identifier
+            or visits[-1].checked is not None
+            or visits[-1].received is not None
+            or visits[-1].head != action.head
+        )
+    ):
+        raise PermissionError("Duplicate or unrelated contact.")
+    return InFlight(p.operation, p.sample, p.slot, p.proof, checksum, state, head)

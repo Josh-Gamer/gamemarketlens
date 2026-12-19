@@ -6,9 +6,10 @@ independent sources. The packet is restricted custody data, never a permit.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
@@ -22,6 +23,9 @@ from .experiment_budget import Budget
 from .experiment_freeze import Commit
 from .experiment_native_steps import Route, alternatives
 from .experiment_target import Target
+
+if TYPE_CHECKING:
+    from .experiment_fresh import Collection
 
 MAX_BYTES = 262144
 
@@ -179,4 +183,49 @@ class Registration(Frozen):
             )
             != (review, control_config, candidate_config, control, candidate)
         ):
-            raise ValueError("Unapproved or expired registration.")
+            raise ValueError("Unapproved or expired registration scope.")
+
+
+@dataclass(frozen=True, repr=False)
+class Destination:
+    """Pure lineage projection for an independently verified continuation.
+
+    The original bytes and timestamps never change. Only the new control
+    and candidate get the successor's study and sample. This value cannot
+    settle a predecessor, approve a citation or grant a dispatch.
+    """
+
+    original: Registration
+    successor: Registration
+    collection: Hash
+    binding: Hash
+
+    def identity(
+        self, data: Collection, batch: Hash, deadline: datetime
+    ) -> tuple[UUID, UUID]:
+        old, new = self.original, self.successor
+        ref = new.continuation
+        old.pack()
+        new.pack()
+        if (
+            ref is None
+            or old.continuation is not None
+            or old.seal != ref.original_seal
+            or new.seal != self.binding
+            or data.key != self.collection
+            or old.trial != new.trial
+            or new.scope != batch
+            or new.order.closes != deadline
+            or data.owner != old.order.owner
+            or data.owner != new.order.owner
+            or data.study != old.order.rules.study
+            or data.sample != old.targets[0].sample
+            or data.study == new.order.rules.study
+            or not set(old.budget.samples).isdisjoint(new.budget.samples)
+            or not old.order.opens <= data.generated < old.order.closes
+            or data.generated >= new.order.opens
+            or tuple((t.title, t.steam) for t in old.targets)
+            != tuple((t.title, t.steam) for t in new.targets)
+        ):
+            raise ValueError("Different reference destination.")
+        return new.order.rules.study, new.targets[0].sample

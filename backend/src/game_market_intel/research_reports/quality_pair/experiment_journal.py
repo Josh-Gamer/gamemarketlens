@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -26,6 +26,9 @@ from .content import Row
 from .core import MODEL, Packet
 from .experiment_accounting import Record
 from .experiment_batch import Order, charges, output_caps
+
+if TYPE_CHECKING:
+    from .experiment_admission import Registration
 
 type Kind = Literal[
     "collection",
@@ -50,7 +53,19 @@ class Ticket(Frozen):
     deadline: datetime
     stopped: datetime | None
 
+    def references(self, registration: Registration) -> tuple[UUID, ...]:
+        """Describe physical row addresses only. This does not confer rights."""
+        prior = registration.continuation
+        if prior is None:
+            return ()
+        if self.ticket == prior.origin or (self.ticket == prior.ticket) != (
+            self.lane == 1
+        ):
+            raise ValueError("Wrong continuation lane.")
+        return prior.operations if self.lane == 1 else ()
+
     def schedule(self, order: Order) -> tuple[tuple[UUID, int], ...]:
+        """Compute the logical schedule including referenced positions."""
         require_utc(self.opens)
         require_utc(self.deadline)
         if self.stopped is not None:
@@ -312,6 +327,12 @@ class Journal:
     checkpoints: tuple[Entry, ...]
     steps: tuple[Step, ...]
     head: Hash
+    references: tuple[UUID, ...] = ()
+
+    @property
+    def position(self) -> int:
+        """Last logical position. Only new operations have rows on this ticket."""
+        return len(self.steps) + len(self.references)
 
     @classmethod
     def read(
@@ -324,12 +345,20 @@ class Journal:
         expected: Hash,
         head: Hash,
         policy: ResearchCostPolicy,
+        registration: Registration | None = None,
     ) -> Journal:
         order = order.validate_caps()
         ticket = Ticket.model_validate(ticket.model_dump())
         positions = ticket.schedule(order)
         n = len(positions)
-        if order.key != expected or len(rows) > n or len(entries) > 3 * n + 5:
+        if registration is not None and registration.order != order:
+            raise ValueError("Different active registration.")
+        refs = ticket.references(registration) if registration is not None else ()
+        if (
+            order.key != expected
+            or len(rows) + len(refs) > n
+            or len(entries) > 3 * n + 5
+        ):
             raise ValueError("Foreign study or excess operations.")
         policy.check_execution()
         cursor = _Cursor(ticket, entries)
@@ -340,18 +369,22 @@ class Journal:
         )
         checkpoints: list[Entry] = []
         steps: list[Step] = []
-        ids: set[UUID] = set()
+        ids = set(refs)
         responses: set[str] = set()
-        for idx in range(len(rows) + 1):
+        if refs and (entries or rows):
+            # SC135 collection remains at zero even with a cited strategy prefix.
+            checkpoints.append(cursor.take("collection", 0))
+        for idx in range(len(refs), len(refs) + len(rows) + 1):
             if steps and steps[-1].state != "done":
                 break
+            physical = idx - len(refs)
             if idx in milestones:
-                if idx == len(rows) and cursor.index == len(entries):
+                if physical == len(rows) and cursor.index == len(entries):
                     break
                 checkpoints.append(cursor.take(milestones[idx], idx))
-            if idx == len(rows):
+            if physical == len(rows):
                 break
-            row = Record.model_validate_json(rows[idx].model_dump_json())
+            row = Record.model_validate_json(rows[physical].model_dump_json())
             if (
                 (row.sample, row.slot) != positions[idx]
                 or row.owner != order.owner
@@ -378,4 +411,4 @@ class Journal:
             or (len(checkpoints) == len(milestones) and ticket.stopped is None)
         ):
             raise ValueError("Extra, truncated or still open journal.")
-        return cls(ticket, tuple(checkpoints), tuple(steps), cursor.tip)
+        return cls(ticket, tuple(checkpoints), tuple(steps), cursor.tip, refs)

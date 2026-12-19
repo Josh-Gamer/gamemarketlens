@@ -91,8 +91,20 @@ class Confirmation(Frozen):
             raise ValueError("Unverified transport receipt.")
 
 
+class Reviewed(Confirmation):
+    """Local observation cutoff. The original database deadline still applies."""
+
+    audit_until: datetime
+
+    def require_live(self, now: datetime) -> None:
+        require_utc(self.audit_until)
+        require_utc(now)
+        if not self.checked <= now < self.audit_until:
+            raise PermissionError("Expired independent dispatch review.")
+
+
 class Port(Protocol):
-    """Each change returns only after commit. Each read uses a new snapshot."""
+    """Each change returns after commit and each read uses a new snapshot."""
 
     def read(self) -> Journal: ...
     def issue(self, action: Action, attempt: int, identifier: UUID) -> str: ...
@@ -197,7 +209,7 @@ def _once(
     if (
         before.ticket.stopped is not None
         or compare(before, p, policy) != action
-        or p.position != len(before.steps)
+        or p.position != before.position
     ):
         raise ValueError("Stale transport step.")
     # Freeze bytes independently of any mutable reference during database I/O.
@@ -212,7 +224,7 @@ def _once(
     if (
         after.ticket != before.ticket
         or after.head != head
-        or len(after.steps) != p.position
+        or after.position != p.position
         or not isinstance(sending, Action)
         or sending.kind != ("bound" if attempt else "unknown")
         or after.steps[-1].prepared.content != prepared
@@ -226,6 +238,10 @@ def _once(
     authorize()
     now = clock()
     require_utc(now)
+    if isinstance(confirmation, Reviewed):
+        confirmation.require_live(now)
+    elif after.references:
+        raise PermissionError("Missing independent dispatch review.")
     left = (confirmation.deadline - now).total_seconds()
     if (
         left <= 0
@@ -259,7 +275,7 @@ def _once(
         confirmed.ticket.ticket != after.ticket.ticket
         or confirmed.ticket.binding != after.ticket.binding
         or confirmed.head != head
-        or len(confirmed.steps) != p.position
+        or confirmed.position != p.position
         or confirmed.steps[-1].state != "bound"
         or confirmed.steps[-1].ledger.response
         != sha256(result.remote.response_id.encode()).hexdigest()
@@ -276,7 +292,7 @@ def _once(
         settled.ticket.ticket != after.ticket.ticket
         or settled.head != final
         or settled.ticket.binding != after.ticket.binding
-        or len(settled.steps) != p.position
+        or settled.position != p.position
         or settled.steps[-1].reply != result.document
         or settled.steps[-1].ledger.state != result.state
         or settled.steps[-1].ledger.consumed != result.actual

@@ -7,7 +7,7 @@ Neither this audit nor the presence of a confirmation grants a send.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -20,6 +20,9 @@ from .experiment_accounting import Amount, Balances, Record
 from .experiment_batch import Order, charges
 from .experiment_budget import Budget
 from .experiment_journal import Ticket
+
+if TYPE_CHECKING:
+    from .experiment_admission import Registration
 
 
 class Check(Frozen):
@@ -70,10 +73,16 @@ def reconcile(
     *,
     seal: Hash,
     day_receipt: Hash | None,
+    registration: Registration | None = None,
 ) -> dict[UUID, int]:
     """Return effective ordinary allowances for the separate posting audit."""
     budget.bind(order, expected=seal)
-    schedule = ticket.schedule(order)
+    if registration is not None and (
+        registration.order != order or registration.budget != budget
+    ):
+        raise ValueError("Foreign statement.")
+    refs = ticket.references(registration) if registration is not None else ()
+    schedule = ticket.schedule(order)[len(refs) :]
     if (
         not checks
         or len(records) > len(schedule)
@@ -113,6 +122,7 @@ def reconcile(
             or row.owner != order.owner
             or row.approval != order.approval
             or row.operation in ordinary
+            or row.operation in refs
         ):
             raise ValueError("Foreign operation.")
         if row.issued is None:

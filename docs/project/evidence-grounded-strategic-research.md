@@ -9185,7 +9185,22 @@ rollback, restart, withdrawal and two synthetic lanes with six and fourteen
 source permits. The second lane's model positions were fixtures. A separate
 Alembic rehearsal started the application on both catalogs, checked readiness,
 administration and the persistent worker, and released all six pools per boot.
-These checks establish no production installation or paired quality result.
+For the deployed contract and intake supplement, see the
+[SC135 production record](runtime-baseline.md#sc135-production-adoption).
+
+For the first lane, link the two paid operations once with the
+[operator tool](../../backend/tools/experiment_reference_operator.py).
+Reconcile a lost acknowledgement on a separate connection before continuing.
+An exact link advances the logical position to three without creating
+two new calls, reservations or answers. Bind the original settlement days
+and selected evidence to the new registration. Do not move the historical
+cutoff, renew a collection permit or import screening pages as model input.
+The [worker check](../../backend/src/game_market_intel/services/experiment_reference_gate.py)
+requires an independent, unexpired observation of the same sample, position
+and operation. Recheck before dispatch. A mismatched or expired receipt
+stops the affected work. Reconcile any possible commit before proceeding.
+Isolated link and synthetic position tests do not establish a live worker,
+material rights, a complete run or a paired quality result.
 
 Freeze once for both arms. Bind the receipts, eligible evidence, controls,
 first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)

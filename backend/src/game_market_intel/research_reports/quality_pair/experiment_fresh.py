@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Generator
 from datetime import datetime
 from hashlib import sha256
-from typing import Literal, Self, cast
+from typing import TYPE_CHECKING, Literal, Self, cast
 from uuid import UUID
 
 from pydantic import Field
@@ -48,9 +48,12 @@ from .experiment_stream import Inputs
 from .graph import OUTPUT
 from .workflow import Awaiting, control_steps, required, submit
 
+if TYPE_CHECKING:
+    from .experiment_admission import Destination
+
 
 class Collection(Frozen):
-    """Retain only the authorized normalized inputs, in the original order."""
+    """Keep only the authorized normalized inputs in the original order."""
 
     version: Literal["paired-collection-v1"]
     owner: UUID
@@ -393,8 +396,14 @@ def control(
     expected_batch: str,
     at: datetime,
     synthetic: bool = False,
+    destination: Destination | None = None,
 ) -> Generator[Awaiting, core.Answer, Inputs]:
     """Check the frozen evidence and lineage before step four."""
+    study, sample = (
+        (collection.study, collection.sample)
+        if destination is None
+        else destination.identity(collection, expected_batch, deadline)
+    )
     prepared, common = _resume(
         shared(
             collection,
@@ -458,8 +467,8 @@ def control(
         (review, en, cn, tw),
         editions,
         links,
-        collection.study,
-        collection.sample,
+        study,
+        sample,
     )
 
 

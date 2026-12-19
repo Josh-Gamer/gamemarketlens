@@ -152,7 +152,7 @@ def inspect(
     if (
         action.kind not in ("unknown", "bound")
         or req is None
-        or p.position != len(journal.steps)
+        or p.position != journal.position
         or action.head != journal.head
         or (p.slot > 23) != (panel is not None)
         or compare(journal, p, policy) != action

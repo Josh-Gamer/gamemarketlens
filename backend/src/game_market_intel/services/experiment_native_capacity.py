@@ -315,12 +315,70 @@ def reconcile(
     ledger: Hash,
     at: datetime,
 ) -> Requests:
-    """Match one physical permit per stage, across all subjects and old windows."""
+    """Final readback always requires every lane, including the review inputs."""
+    if len(reports) != len(order.lanes):
+        raise ValueError("Incomplete final source inventory.")
+    return _match(order, live, reports, approved=approved, ledger=ledger, at=at)
+
+
+def before_strategy(
+    order: Allocation,
+    live: tuple[Snapshot, ...],
+    reports: tuple[Report, ...],
+    *,
+    lane: int,
+    approved: Hash,
+    ledger: Hash,
+    at: datetime,
+) -> Requests:
+    """Read back the full executed prefix without collecting a later sample.
+
+    The entire allocation and old account history remain mandatory. This
+    cannot serve as a closure receipt or authorize an external request.
+    """
+    require_utc(at)
+    if (
+        type(lane) is not int
+        or not 1 <= lane == len(reports) <= len(live)
+        or len(live) != len(order.lanes)
+        or any(s.generated is not None and not s.completed for s in live[lane:])
+    ):
+        raise PermissionError("Missing, premature or out-of-order lane.")
+    plan = live[lane - 1].plan
+    last = reports[-1]
+    if not plan.opens <= last.checked <= at < plan.closes or any(
+        source.expires <= at for source in plan.sources
+    ):
+        raise PermissionError("Inactive lane or terms.")
+    screen(
+        plan,
+        last.rules,
+        last.directory,
+        last.review,
+        approved=last.approved_method,
+        current=last.current_method,
+        reviewed=last.reviewed,
+        at=at,
+    )
+    return _match(order, live, reports, approved=approved, ledger=ledger, at=at)
+
+
+def _match(
+    order: Allocation,
+    live: tuple[Snapshot, ...],
+    reports: tuple[Report, ...],
+    *,
+    approved: Hash,
+    ledger: Hash,
+    at: datetime,
+) -> Requests:
+    """Match one physical permit per stage, including all prior permits."""
     budget(order, live, approved=approved, ledger=ledger)
     require_utc(at)
     seen = {p for state in live for p in state.permits}
     actual: list[Call] = []
-    for lane, state, report in zip(order.lanes, live, reports, strict=True):
+    n = len(reports)
+    for lane, state, report in zip(order.lanes[:n], live[:n], reports, strict=True):
         plan, trace = state.plan, report.trace
         choices = screen(
             plan,

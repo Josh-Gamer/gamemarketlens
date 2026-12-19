@@ -249,10 +249,11 @@ class Snapshot:
                     raise ValueError("Absent original.")
                 entries.append(_entry(info, content))
             data = extract(lane, "record")
-            if [k for k, _ in data] != list(range(1, len(data) + 1)):
+            start = len(hdr.ticket.references(reg)) + 1
+            if [k for k, _ in data] != list(range(start, start + len(data))):
                 raise ValueError("Non-contiguous statement.")
             records = tuple(Record.model_validate_json(row) for _, row in data)
-            positions = {r.operation: k for k, r in enumerate(records, 1)}
+            positions = {r.operation: k for k, r in enumerate(records, start)}
             gates = extract(lane, "check")
             visits = extract(lane, "contact")
             checks = tuple(Check.model_validate_json(row) for _, row in gates)
@@ -285,6 +286,7 @@ class Snapshot:
                 head=part.head,
                 expected=reg.scope,
                 policy=policy,
+                registration=reg,
             )
             ordinary.update(
                 reconcile(
@@ -295,6 +297,7 @@ class Snapshot:
                     checks,
                     seal=budget,
                     day_receipt=day,
+                    registration=reg,
                 )
             )
             _inspect(part, trail, events)

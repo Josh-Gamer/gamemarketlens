@@ -273,6 +273,43 @@ def test_restore_common_and_independent_control_packets() -> None:
 
     actual = feed(process(), control(), first=4)
     assert actual == reference
+    # A separate test checks the authorized old/new registration pair.
+    # Exercise the real generator here with its derived identity only.
+    successor = (uuid4(), uuid4())
+    destination = Mock()
+    destination.identity.return_value = successor
+    linked = feed(
+        fresh.control(
+            restored,
+            saved,
+            reference.links,
+            answers,
+            expected_collection=data.key,
+            expected_strategy=claims.key,
+            deadline=until,
+            prior=prior,
+            expected_prior=initial.key,
+            expected_batch=batch,
+            at=claims.at,
+            destination=destination,
+        ),
+        control(),
+        first=4,
+    )
+    destination.identity.assert_called_once_with(restored, batch, until)
+    assert (linked.spec.study, linked.spec.sample) == successor
+    assert linked.lineage != actual.lineage
+    assert (
+        linked.spec.model_copy(
+            update={"study": actual.spec.study, "sample": actual.spec.sample}
+        )
+        == actual.spec
+    )
+    assert (
+        linked.model_copy(update={"spec": actual.spec, "lineage": actual.lineage})
+        == actual
+    )
+    assert restored.key == data.key
     plan.verify(actual, receipt, expected=plan.key, at=plan.at)
     prior.match(plan, receipt, expected=initial.key)
     assert (

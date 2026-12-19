@@ -21,7 +21,7 @@ from . import experiment_fresh as fresh
 from . import experiment_sources as sources
 from .claim_graph import Frozen, Link
 from .core import Answer, encoded
-from .experiment_admission import Registration
+from .experiment_admission import Destination, Registration
 from .experiment_batch import Batch, Selection
 from .experiment_delivery import Matched, advance
 from .experiment_freeze import Custody, Freeze, Rules
@@ -195,13 +195,21 @@ class Rubric(Frozen):
         inputs: Inputs,
         rules: Rules,
         at: datetime,
+        *,
+        destination: Destination | None = None,
     ) -> Matched:
         prior = self.prior
+        study, sample = (
+            (initial.study, initial.sample)
+            if destination is None
+            else destination.identity(initial, prior.batch, prior.deadline)
+        )
         spec = inputs.spec
         declaration = Declaration.for_execution(inputs)
         if (
-            spec.study != initial.study
-            or spec.sample != initial.sample
+            spec.study != study
+            or spec.sample != sample
+            or rules.study != study
             or inputs.links != self.links
             or prepared.pins != spec.upstream
             or prepared.canonical != inputs.canonical

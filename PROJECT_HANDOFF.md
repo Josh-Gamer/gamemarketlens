@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC134](docs/project/runtime-baseline.md#sc134-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC135](docs/project/runtime-baseline.md#sc135-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -32,22 +32,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   has isolated coverage through product receipts for search and profiles.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
-  SC135 attempts 2030 and 2056 stopped before upgrade or supplement.
-  SC134 restoration checks 2034 and 2059 verified all four control events
-  and original settings at revisions 250 and 252. CI 1275 and Render matched
-  9a09987c. Keep the two unidentified clients in the second refusal unresolved.
-  The later census identified two additional pool roles. CI 1276 and Render
-  matched 1eb76e8d on SC134. Attempt 2087 lost its Operator connection before
-  the pause SQL. Keep the original unknown. Independent readback and archived
-  checks 2101/2108 verified unchanged controls at 252, no target SQL sent
-  and no in-flight work. Keep all three claims and both earlier refusals.
-  Use [reconciliation and full lifecycle checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
-  before a fresh plan. The updated pre-dispatch rule uses verified history,
-  progressive delay and the original deadline. Preserve the refusal on
-  ambiguous sends. Under independent review, bind two normal profile draws
-  on SC134 before the schema upgrade in the same transaction. Independently
-  verify the one expected rule, previous usage and unchanged recovery reserve.
-  Keep unattended activation separate.
+  SC135 and its two extra normal profile draws are installed and verified.
+  Preserve the three stopped attempts and [migration recovery checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades).
+  Do not repeat the upgrade or reset the separate recovery allowance.
+  Verify each unattended path through actual product acceptance.
+  Keep the ledger and closed studies unchanged until independently admitted.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
@@ -66,9 +55,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   include isolated PostgreSQL proof for a paired claim and two synthetic
-  source lanes (restricted Goal-3-A2-routes-d702c60b). SC135 adds a
-  default-closed migration. Verify both catalogs and the full lifecycle
-  on the exact build. Connect the Worker, transport and prior ledger checks.
+  source lanes (restricted Goal-3-A2-routes-d702c60b). The installed SC135
+  functions have no live study registration. Verify the worker and reference
+  gate with the actual source and control flows before operational use.
   No live claim yet. Bind both paid positions once under the worker lock.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel

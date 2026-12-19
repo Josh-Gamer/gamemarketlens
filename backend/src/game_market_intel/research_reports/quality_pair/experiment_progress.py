@@ -80,8 +80,14 @@ def compare(
 ) -> Step | Action:
     """Require the rebuilt request, including all metadata and any review nonce."""
     proposal.check(policy)
-    pos = proposal.position
-    if pos == len(journal.steps) + 1:
+    pos = proposal.position - len(journal.references)
+    if pos <= 0 or proposal.operation in journal.references:
+        raise ValueError("A referenced operation is never a new proposal.")
+    if journal.references and (
+        proposal.position != proposal.slot or len(journal.checkpoints) < 2
+    ):
+        raise ValueError("Unprepared continuation strategy.")
+    if pos == 1 + len(journal.steps):
         if journal.ticket.stopped is not None:
             raise ValueError("Closed ticket.")
         return Action("prepare" if proposal.request else "skip", journal.head, proposal)

@@ -13,7 +13,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import Field
@@ -67,6 +67,9 @@ from game_market_intel.storage.postgresql.evaluation_store import (
     Method,
     Scope,
 )
+
+if TYPE_CHECKING:
+    from .experiment_reference_gate import Gate
 
 
 class Transaction(Protocol):
@@ -153,6 +156,7 @@ class Bridge:
     # session authentication. Prior liabilities still use the latter.
     permit: Callable[[], None] | None = None
     observation_seconds: int = 0
+    reference_gate: Gate | None = None
 
     def current(self) -> None:
         self.authorize()
@@ -161,9 +165,12 @@ class Bridge:
         self.approval.check(self.registration, self.clock(), self.release())
         self.policy.check_execution()
 
-    def apply(self, method: Method, *args: object) -> object:
+    def apply(
+        self, method: Method, *args: object, reviewed: Action | None = None
+    ) -> object:
+        cutoff: datetime | None = None
         if method == "stage":
-            raise ValueError("An independent deployment mandate is required.")
+            raise ValueError("Independent deployment mandate required.")
         if (
             method
             in {
@@ -193,10 +200,25 @@ class Bridge:
             self.approval.match(self.registration, self.release())
         else:
             self.current()
+            if self.registration.continuation and method in (
+                "prepare",
+                "contact",
+                "confirm",
+            ):
+                if reviewed is None or self.reference_gate is None:
+                    raise PermissionError(
+                        "A referenced model turn requires independent review."
+                    )
+                cutoff = self.reference_gate.check(self, method, reviewed, args)
+                require_utc(cutoff)
         scope = self.approval.scope
         with self.factory(scope.owner) as tx:
             if method not in ("supply", "source_result"):
+                if cutoff is not None and self.clock() >= cutoff:
+                    raise PermissionError("Review expired before write.")
                 result = tx.evaluation.apply(scope, method, args)
+                if cutoff is not None and self.clock() >= cutoff:
+                    raise PermissionError("Review expired during write.")
                 tx.commit()
             else:
                 permit = method == "supply"
@@ -204,6 +226,17 @@ class Bridge:
                     result = tx.evaluation.apply(scope, method, args)
                 with transaction("permit_commit" if permit else "result_commit"):
                     tx.commit()
+        if cutoff is not None:
+            self.current()
+            if self.clock() >= cutoff:
+                raise PermissionError("Reconcile committed operation. Review expired.")
+            if method == "confirm":
+                receipt = experiment_transmission.Confirmation.model_validate_json(
+                    json.dumps(result, allow_nan=False)
+                )
+                return experiment_transmission.Reviewed(
+                    **receipt.model_dump(), audit_until=cutoff
+                )
         return result
 
     def register(self) -> None:
@@ -332,6 +365,7 @@ class Worker:
             head=s.head,
             expected=reg.scope,
             policy=self.bridge.policy,
+            registration=reg,
         )
 
     def prepare(self, action: Action) -> str:
@@ -350,6 +384,7 @@ class Worker:
                 p.proof,
                 p.checksum,
                 p.content,
+                reviewed=action,
             )
         )
 
@@ -433,6 +468,7 @@ class Worker:
                 action.proposal.operation,
                 attempt,
                 identifier,
+                reviewed=action,
             )
         )
 
@@ -445,10 +481,16 @@ class Worker:
             action.proposal.operation,
             attempt,
             identifier,
+            reviewed=action,
         )
-        return experiment_transmission.Confirmation.model_validate_json(
+        if self.bridge.registration.continuation:
+            if not isinstance(result, experiment_transmission.Reviewed):
+                raise PermissionError("No independent confirmation.")
+            return result
+        parsed = experiment_transmission.Confirmation.model_validate_json(
             json.dumps(result, allow_nan=False)
         )
+        return parsed
 
     def seen(
         self, action: Action, identifier: UUID, remote: ModelExecutionObservation

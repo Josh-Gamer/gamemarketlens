@@ -4,6 +4,39 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC135 production adoption
+
+**December 19, 2026, UTC.** The first two attempts (2030 and 2056)
+stopped before upgrade. Independent restoration checks 2034 and 2059
+confirmed all four control events and original settings at 250 and 252.
+Keep the two unidentified clients in the second refusal unresolved.
+CI 1275 and 1276 and their deployments matched 9a09987c and 1eb76e8d.
+Attempt 2087 lost its Operator connection before the pause SQL. Preserve
+the unknown transport cause. New readback and checks 2101, 2102 and 2108
+confirmed unchanged controls at 252, no target SQL and no operation in flight.
+The eb281f4d release passed CI 1277 but its superseded plan never ran.
+
+[CI 1278](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50473547257)
+passed for `f905895ccc3fd51d7355679f3c9026124cb36157`. After isolated
+lifecycle check 2146 and separate safety and compatibility reviews,
+the [compatible application](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcj5gs6k1f9s739kbk5g)
+ran on SC134. One new plan paused intake at 253, drained the queue and
+confirmed suspension. Separate zero-client checks preceded the single
+[upgrade](../../backend/alembic/versions/r6sc0166_study_continuation.py)
+from `r6it0165` to `r6sc0166`, `gml-security-v135-study-continuation`.
+The same transaction bound two additional normal profile draws from
+round two. Independent reads verified one rule, both [catalog fingerprints](../../backend/src/game_market_intel/storage/postgresql/continuation_catalog.py),
+grants, protected data, fees, four prior draws and the separate recovery
+reserve. Neither historical provider uncertainty changed.
+
+The [restarted release](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcj5nlq9lscs739qbatg)
+served SC135 with three principals, durable queue, worker and closed
+experiment adapter. Two independent reads through 10:30:18 verified
+original controls at 254, 151 reports and seven editions. Retain restricted
+receipt `Goal-3-SC135-production-f905895c`, execution 2155 and verification
+2156. No automatic reconnect occurred in that run. No research reference,
+business window or unattended dispatch was activated.
+
 ### SC134 production adoption
 
 **December 17, 2026, UTC.** The first attempt stopped at suspension before
