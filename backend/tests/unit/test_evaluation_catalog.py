@@ -12,9 +12,12 @@ from game_market_intel.api.bff_study_host import LOOKUP_PROFILE, PROFILE
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
 from game_market_intel.storage.postgresql import intake_upgrade
 from game_market_intel.storage.postgresql.evaluation_upgrade import install
+from game_market_intel.storage.postgresql.lookup_upgrade import STUDY_GUARD
 from game_market_intel.storage.postgresql.lookup_upgrade import (
     install as install_lookup,
 )
+from game_market_intel.storage.postgresql.provider_upgrade import ACTIVE
+from game_market_intel.storage.postgresql.search_upgrade import PENDING
 from game_market_intel.storage.postgresql.source_checkpoint_upgrade import (
     install as install_checkpoints,
 )
@@ -112,9 +115,9 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
     lock, query = connection.exec_driver_sql.call_args_list
     assert lock.args[0].count("pg_advisory_xact_lock(") == 3
     for gate in (
-        intake_upgrade.STUDY_GUARD,
-        intake_upgrade.ACTIVE,
-        intake_upgrade.PENDING,
+        STUDY_GUARD,
+        ACTIVE,
+        PENDING,
         intake_upgrade._ORPHAN,
         intake_upgrade._UNSETTLED,
     ):
