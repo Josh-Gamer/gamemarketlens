@@ -10,6 +10,7 @@ from types import ModuleType
 from sqlalchemy.engine import Connection, Engine
 
 from alembic import command
+from game_market_intel.storage.postgresql import cited_catalog as cited
 from game_market_intel.storage.postgresql import (
     continuation_catalog as continuation,
 )
@@ -35,6 +36,7 @@ from tools.verification.migration_rehearsal import rollback_only
 
 __all__ = [
     "candidate",
+    "cited",
     "continuation",
     "disposition",
     "intake",
@@ -47,6 +49,7 @@ __all__ = [
     "standing",
     "verify",
     "verify_checkpoints",
+    "verify_cited",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -108,6 +111,10 @@ def verify_continuation(migration: Engine) -> None:
     _exercise(migration, intake, continuation)
 
 
+def verify_cited(migration: Engine) -> None:
+    _exercise(migration, continuation, cited)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
@@ -121,6 +128,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (standing, disposition),
             (disposition, intake),
             (intake, continuation),
+            (continuation, cited),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

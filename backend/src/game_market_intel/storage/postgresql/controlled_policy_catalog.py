@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v135-study-continuation":
+    if profile == "gml-security-v136-cited-custody":
+        from game_market_intel.storage.postgresql import cited_catalog
+
+        cited_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v135-study-continuation":
         from game_market_intel.storage.postgresql import continuation_catalog
 
         continuation_catalog.admit_catalog(connection)

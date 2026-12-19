@@ -317,4 +317,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
     }

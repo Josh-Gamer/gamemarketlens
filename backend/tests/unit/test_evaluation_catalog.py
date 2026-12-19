@@ -78,6 +78,18 @@ def test_provider_disposition_revision() -> None:
         revision.module.downgrade()
 
 
+def test_cited_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6cc0167")
+    assert revision is not None
+    assert revision.revision == acceptance.cited.REVISION
+    assert revision.down_revision == acceptance.continuation.REVISION == "r6sc0166"
+    assert revision.module.verify_upgrade is acceptance.cited.verify_upgrade
+    assert acceptance.cited.CONTRACT == "gml-security-v136-cited-custody"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_study_continuation_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6sc0166")
@@ -140,6 +152,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.disposition,
         acceptance.intake,
         acceptance.continuation,
+        acceptance.cited,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

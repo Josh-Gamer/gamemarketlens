@@ -17,12 +17,13 @@ from game_market_intel.api.bff_standing_result import NameResult
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as pin
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.cited_catalog import CONTRACT as CITED
 from game_market_intel.storage.postgresql.continuation_catalog import (
     CONTRACT as CONTINUATION,
 )
 from game_market_intel.storage.postgresql.intake_catalog import CONTRACT
 
-INTAKE_VERSIONS = (CONTRACT, CONTINUATION)
+INTAKE_VERSIONS = (CONTRACT, CONTINUATION, CITED)
 
 if TYPE_CHECKING:
     from test_standing_connection import Setup

@@ -1237,6 +1237,7 @@ class BffApplicationResources:
                 {"gml-security-v133-provider-disposition"},
                 {"gml-security-v134-provider-intake"},
                 {"gml-security-v135-study-continuation"},
+                {"gml-security-v136-cited-custody"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

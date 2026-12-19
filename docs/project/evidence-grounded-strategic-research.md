@@ -9202,6 +9202,15 @@ stops the affected work. Reconcile any possible commit before proceeding.
 Isolated link and synthetic position tests do not establish a live worker,
 material rights, a complete run or a paired quality result.
 
+The [SC136 migration](../../backend/src/game_market_intel/storage/postgresql/cited_upgrade.py)
+requires idle SC135 controls and adds only a [lease-bound reader](../../backend/src/game_market_intel/storage/postgresql/evaluation_cited.py).
+The authenticated worker must hold the current first-lane lease and match a
+separately committed endorsement. Read only the closed original ticket with
+its exact collection and two request, dispatch and response groups. Keep
+the ordinary snapshot closed. Release read locks by rolling back the worker
+transaction. Check custody and revocation independently before retrieval and
+again before use. A reference does not renew an expired source permission.
+
 Freeze once for both arms. Bind the receipts, eligible evidence, controls,
 first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
 with separate custody validation. The native route accepts only synthetic

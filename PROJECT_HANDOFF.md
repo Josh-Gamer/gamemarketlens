@@ -58,9 +58,10 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   include isolated PostgreSQL proof for a paired claim and two synthetic
   source lanes (restricted Goal-3-A2-routes-d702c60b). The installed SC135
-  functions have no live study registration. Reuse the closed worker and
+  ledger has no live registration. Reuse the closed worker and
   reconstruction checks (restricted Goal-3-A2-references-6f0bce66).
-  Verify real source bindings and control flows before activation.
+  SC136 adds a lease-bound reader for the closed originals. Verify its
+  migration, live revocation checks and separate readback before use.
   No live claim yet. Bind both paid positions once under the worker lock.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel

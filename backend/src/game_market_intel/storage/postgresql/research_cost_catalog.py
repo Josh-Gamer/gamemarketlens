@@ -297,6 +297,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

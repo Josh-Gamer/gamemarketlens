@@ -186,6 +186,7 @@ def admit_administration_principal(
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -197,12 +198,14 @@ def admit_administration_principal(
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -312,6 +315,7 @@ def admit_administration_principal(
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -392,6 +396,7 @@ def admit_administration_principal(
         "gml-security-v133-provider-disposition",
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
+        "gml-security-v136-cited-custody",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

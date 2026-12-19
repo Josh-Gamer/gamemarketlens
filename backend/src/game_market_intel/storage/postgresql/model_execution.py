@@ -128,6 +128,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v133-provider-disposition",
                 "gml-security-v134-provider-intake",
                 "gml-security-v135-study-continuation",
+                "gml-security-v136-cited-custody",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(
