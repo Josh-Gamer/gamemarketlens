@@ -56,14 +56,10 @@ class PublicationSource(Closed):
             official_site_record=row.official_site_record,
         )
 
-    def resolve(
-        self,
-        scope: JointScope,
-        outcome: SourceOutcome,
-        eligible: dict[str, JointFact],
-        deadline: datetime,
-        synthetic: bool,
-    ) -> JointCollected:
+    def require_binding(
+        self, scope: JointScope, deadline: datetime, synthetic: bool
+    ) -> None:
+        """Check the source scope before using a checkpoint or a publication."""
         stream = self.source.stream
         binding = next((b for b in scope.bindings if b.stream == stream), None)
         use = next((u for u in scope.use_versions if u.stream == stream), None)
@@ -77,11 +73,22 @@ class PublicationSource(Closed):
             binding is None
             or binding.provider_id != self.source.provider_source_id
             or self.source.synthetic != synthetic
-            or outcome.stream != stream
-            or outcome.disposition != "acquired"
             or self.source.source_id
             != "src-" + digest([scope.sha256, stream, self.source.content_sha256])[:12]
         ):
+            raise JointStop("identity_conflict")
+
+    def resolve(
+        self,
+        scope: JointScope,
+        outcome: SourceOutcome,
+        eligible: dict[str, JointFact],
+        deadline: datetime,
+        synthetic: bool,
+    ) -> JointCollected:
+        self.require_binding(scope, deadline, synthetic)
+        stream = self.source.stream
+        if outcome.stream != stream or outcome.disposition != "acquired":
             raise JointStop("identity_conflict")
         if (
             (self.critic is not None) != (stream == "opencritic")

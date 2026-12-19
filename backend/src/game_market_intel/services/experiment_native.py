@@ -38,7 +38,11 @@ from game_market_intel.research_reports.strategy_inputs import (
     StrategySourceGrant,
     _assemble_bundle,
 )
-from game_market_intel.sources.itad_history_contract import HistorySnapshot
+from game_market_intel.sources.itad_history_contract import (
+    HistoryRequest,
+    HistorySnapshot,
+    HistoryUse,
+)
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 
 from .experiment_capabilities import Capability, Plan, Register, evaluate
@@ -409,8 +413,27 @@ def selections(
     return tuple((r, "Independently reviewed experience reference") for r in reports)
 
 
+def require_history(
+    request: HistoryRequest,
+    use: HistoryUse,
+    at: datetime,
+    deadline: datetime,
+    synthetic: bool,
+) -> None:
+    """One grant check at dispatch, recovery and assembly."""
+    use.authorize(request, at)
+    if (
+        use.synthetic is not synthetic
+        or not (use.model_metrics and use.display and use.export)
+        or use.expires_at <= deadline
+        or use.retention_until is not None
+        and use.retention_until <= deadline
+    ):
+        raise ValueError("Insufficient price history rights.")
+
+
 class ComparisonCustody(StrategyCustody):
-    """Validate selected comparison originals without issuing any provider calls."""
+    """Validate selected comparison originals without any supplier request."""
 
     reports: tuple[JointReportExport | Collection, ...] = Field(
         min_length=1, max_length=3, repr=False
@@ -460,17 +483,11 @@ class ComparisonCustody(StrategyCustody):
             raise ValueError("Unbound comparison or deadline.")
         history = bundle.histories[0].snapshot
         cutoff = history.request.window_end
-        use = history.use
-        use.authorize(history.request, self.at)
+        require_history(history.request, history.use, self.at, deadline, synthetic)
         if (
             not cutoff <= history.retrieved_at <= self.at
             or history.request.window_start != cutoff - timedelta(days=365)
             or not history.observations
-            or use.synthetic is not synthetic
-            or not (use.model_metrics and use.display and use.export)
-            or use.expires_at <= deadline
-            or use.retention_until is not None
-            and use.retention_until <= deadline
         ):
             raise ValueError("Missing target price evidence or rights.")
         required: set[tuple[Stream, str]] = set()

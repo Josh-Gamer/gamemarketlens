@@ -9,8 +9,6 @@ from hashlib import sha256
 from time import monotonic
 from typing import Protocol
 
-import httpx
-
 from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
 from game_market_intel.research_reports.competition_bundle import (
     CompetitionBundle,
@@ -40,8 +38,7 @@ from game_market_intel.research_reports.strategy_inputs import (
 )
 from game_market_intel.services.experiment_acquisition import Acquisition
 from game_market_intel.services.experiment_custody import Custodian
-from game_market_intel.services.experiment_supply import Permit
-from game_market_intel.services.experiment_timing import outcome
+from game_market_intel.services.experiment_history import collect_history
 from game_market_intel.services.experiment_transport import StudyTransport
 from game_market_intel.sources.competitive_snapshots import (
     CompetitiveProfileUse,
@@ -52,11 +49,8 @@ from game_market_intel.sources.igdb_competitive_profile import (
     IgdbCompetitiveProfileAdapter,
 )
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceService
-from game_market_intel.sources.itad_history import ItadHistorySource
 from game_market_intel.sources.itad_history_contract import (
-    HISTORY_BYTES,
     HistoryRequest,
-    HistorySnapshot,
     HistoryUse,
 )
 from game_market_intel.sources.itad_projection import ItadBinding
@@ -117,67 +111,7 @@ async def _profile(
     )
 
 
-async def _history(
-    run: Acquisition,
-    request: HistoryRequest,
-    use: HistoryUse,
-    check: Callable[[], None],
-    end: float,
-) -> HistorySnapshot:
-    if run.steps.reuse(41):
-        return await run.confirm(41, request.sha256, HistorySnapshot, None, check)
-    key = run.resources.itad_key
-    if not key:
-        raise JointStop("use_policy")
-    gate = await run.reserve_turn(41, request.sha256, check, end)
-    permit: Permit | None = None
-    started: float | None = None
-
-    async def before(value: HistoryRequest) -> None:
-        nonlocal permit, started
-        if value != request or permit is not None:
-            raise JointStop("identity_conflict")
-        check()
-        permit = await gate.issue("history", HISTORY_BYTES)
-        check()
-        gate.require_dispatch()
-        started = gate.timing.clock()
-
-    async def after(status: int, size: int, complete: bool) -> None:
-        nonlocal started
-        if permit is None or started is None:
-            raise JointStop("internal_contract")
-        # Includes the collector's request preparation and response checks.
-        gate.timing.append("history_span", started, "ok" if complete else "failed")
-        started = None
-        await gate.observe(permit, status, size, complete)
-
-    async def collect() -> HistorySnapshot:
-        check()
-        factory = run.resources.transport_factory
-        transport = factory("itad") if factory else None
-        if (use.synthetic and not isinstance(transport, httpx.MockTransport)) or (
-            not use.synthetic and transport is not None
-        ):
-            raise JointStop("internal_contract")
-        try:
-            return await ItadHistorySource(
-                key(),
-                before_dispatch=before,
-                on_response=after,
-                utc_clock=run.worker.bridge.clock,
-                transport=transport,
-            ).acquire(request, use)
-        except BaseException as exc:
-            if started is not None:
-                gate.timing.append("history_span", started, outcome(exc))
-            raise
-
-    result = await gate.run(collect)
-    return await run.confirm(41, request.sha256, HistorySnapshot, result, check)
-
-
-async def compare(
+async def compare(  # Four-stream protocol only.
     run: Acquisition,
     needed: Need,
     root: Root,
@@ -352,7 +286,7 @@ async def compare(
         for candidate in candidates[:maximum]:
             profiles.append(await profile(candidate.igdb_id))
         decisions = comparison_decisions(discovery, tuple(profiles), maximum)
-        snapshot = await _history(run, request, history, check, end)
+        snapshot = await collect_history(run, request, history, check, end)
         check()
         limits = ["Profile similarity cannot prove competition or relative pricing."]
         if maximum < 5:

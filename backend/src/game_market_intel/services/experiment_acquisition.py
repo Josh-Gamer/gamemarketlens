@@ -40,6 +40,7 @@ from game_market_intel.research_reports.quality_pair.experiment_target import (
 )
 from game_market_intel.services.experiment_bridge import Worker
 from game_market_intel.services.experiment_collection import Projected, capture, project
+from game_market_intel.services.experiment_native_request import Route
 from game_market_intel.services.experiment_steps import Result, Steps, subset
 from game_market_intel.services.experiment_supply import Supply
 from game_market_intel.services.experiment_transport import StudyTransport
@@ -128,16 +129,26 @@ class Acquisition:
         query: str | None = None,
         steam: int | None = None,
         scope: JointScope | None = None,
+        route: Route | None = None,
     ) -> T:
-        if self.steps.reuse(first):
-            return await self.confirm(first, proof, expected, None, check)
-        gate = await self.reserve_turn(first, proof, check, end)
-        resources = self.resources
-
         def validate() -> None:
             check()
-            if scope is not None and scope.sha256 != proof:
+            if route is not None:
+                if (
+                    query is not None
+                    or route.proof(self.worker, first, stream, scope=scope, steam=steam)
+                    != proof
+                ):
+                    raise JointStop("identity_conflict")
+            elif self.worker.bridge.registration.continuation is not None or (
+                scope is not None and scope.sha256 != proof
+            ):
                 raise JointStop("identity_conflict")
+
+        if self.steps.reuse(first):
+            return await self.confirm(first, proof, expected, None, validate)
+        gate = await self.reserve_turn(first, proof, validate, end)
+        resources = self.resources
 
         async def perform() -> T:
             validate()
@@ -147,6 +158,7 @@ class Acquisition:
                 query=query,
                 steam=steam,
                 scope=scope,
+                route=route,
                 synthetic=resources.synthetic,
                 check=validate,
                 mock=resources.transport_factory(stream)

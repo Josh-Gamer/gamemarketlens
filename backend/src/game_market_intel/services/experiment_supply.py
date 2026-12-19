@@ -145,18 +145,24 @@ class Supply:
         if current_source_turn(work.owner) != work.request:
             raise ValueError("Inactive source turn.")
 
+    def position(self, stage: str) -> tuple[int, Call]:
+        """Use the exact physical turn for timing, byte limits and registration."""
+        matches = [
+            (i, c) for i, c in enumerate(self._calls, self.first) if c.stage == stage
+        ]
+        if len(matches) != 1:
+            raise ValueError("Wrong source step.")
+        return matches[0]
+
     async def issue(self, stage: str, maximum: int) -> Permit:
         """A timeout or missing commit confirmation is never a dispatch permit."""
         self.require_dispatch()
         last = self.first + len(self._calls) - 1
-        matches = [i for i, c in enumerate(self._calls, self.first) if c.stage == stage]
-        if len(matches) != 1 or type(maximum) is not int:
-            raise ValueError("Wrong source step.")
-        slot = matches[0]
-        call = self._calls[slot - self.first]
+        slot, call = self.position(stage)
         cleanup = call.stage == "revoke"
         if (
-            call.maximum != maximum
+            type(maximum) is not int
+            or call.maximum != maximum
             or slot in self._attempted
             or (cleanup and self.first not in self._attempted)
             or (

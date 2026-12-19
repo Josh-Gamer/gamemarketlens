@@ -1,0 +1,226 @@
+"""Run one native acquisition phase under the existing durable worker lease.
+
+Use the sealed Steam order for a fresh target, then a separate history and
+comparison phase. Cited roots can run only the latter. The caller supplies
+independent authority and reads the sealed receipts again before publication.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from datetime import datetime
+from time import monotonic
+
+from game_market_intel.research_reports.joint_contract import (
+    JointScope,
+    JointStop,
+    Stream,
+)
+from game_market_intel.research_reports.joint_projection import (
+    JointCollected,
+    project_joint_source,
+)
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+    ROOT,
+    WIDTH,
+)
+from game_market_intel.research_reports.root_publication_sources import (
+    PublicationSource,
+)
+from game_market_intel.sources.itad_history_contract import (
+    HistoryRequest,
+    HistorySnapshot,
+    HistoryUse,
+)
+from game_market_intel.sources.itad_prices import ItadPriceSource
+from game_market_intel.sources.itad_projection import ItadSnapshot
+from game_market_intel.sources.joint_native_bindings import NativePriceBinding
+
+from .experiment_acquisition import Acquisition
+from .experiment_bridge import Worker
+from .experiment_collection import Projected
+from .experiment_history import collect_history
+from .experiment_native import REQUIRED, STEAM, require_history
+from .experiment_native_request import Route
+from .experiment_transport import StudyTransport
+
+
+@dataclass(frozen=True, repr=False)
+class Material:
+    store: JointCollected
+    reviews: JointCollected
+    captured: datetime
+
+
+@dataclass(frozen=True, repr=False)
+class Reader:
+    run: Acquisition
+    route: Route
+    # The custodian verifies the exact source scope and independent pins
+    # against the current ticket, terms, worker fence and grant on each use.
+    current: Callable[[Worker, str, Route, int, str], bool]
+
+    def check(self, first: int, identity: str) -> None:
+        w = self.run.worker
+        r = self.run.resources
+        if (
+            w.lease.head != self.run.head
+            or not set(REQUIRED) <= set(r.configured_streams)
+            or r.igdb_credentials is not None
+            or type(r.synthetic) is not bool
+            or r.synthetic != (r.transport_factory is not None)
+            or not r.itad_key
+            or self.current(w, self.run.head, self.route, first, identity) is not True
+        ):
+            raise JointStop("use_policy")
+
+    async def _read(
+        self, scope: JointScope, stream: Stream, first: int, end: float
+    ) -> JointCollected:
+        run = self.run
+
+        def approved() -> None:
+            self.check(first, scope.sha256)
+
+        approved()
+        proof = self.route.proof(run.worker, first, stream, scope=scope)
+        use = next(u for u in scope.use_versions if u.stream == stream)
+
+        async def project(transport: StudyTransport) -> Projected:
+            raw = await run.resources.collect(scope, stream, transport)
+            approved()
+            row = project_joint_source(
+                scope, stream, raw, use, synthetic=run.resources.synthetic
+            )
+            return Projected(replace(row, official_site_record=None), None, None)
+
+        projected = await run.turn(
+            stream,
+            first,
+            proof,
+            approved,
+            project,
+            expected=Projected,
+            end=end,
+            scope=scope,
+            route=self.route,
+        )
+        row = projected.row
+        PublicationSource.capture(row).require_binding(
+            scope, run.worker.bridge.registration.order.closes, run.resources.synthetic
+        )
+        if (
+            projected.igdb is not None
+            or projected.steam is not None
+            or row.source.stream != stream
+            or row.official_site_record is not None
+            or not row.has_substantive_evidence
+        ):
+            raise JointStop("identity_conflict")
+        return row
+
+    async def _pair(self, scope: JointScope, first: int, end: float) -> Material:
+        store = await self._read(scope, STEAM[0], first, end)
+        reviews = await self._read(scope, STEAM[1], first + 1, end)
+        captured = self.run.steps.last
+        if captured is None or reviews.received is None or reviews.excluded is None:
+            raise JointStop("internal_contract")
+        return Material(store, reviews, captured)
+
+    async def root(self, scope: JointScope) -> tuple[Material, ItadSnapshot]:
+        run = self.run
+        first = ROOT[0]
+        self.check(first, scope.sha256)
+        self.route.proof(run.worker, first, STEAM[0], scope=scope)
+        snap, app, title = self.route.subject(run.worker, first)
+        key = run.resources.itad_key
+        if snap.completed or snap.generated is not None or key is None:
+            raise JointStop("identity_admission")
+        price_slot = self.route.allocation.lanes[run.worker.ticket.lane - 1].path[WIDTH]
+        proof = self.route.proof(run.worker, price_slot, "itad", steam=app)
+
+        def approved() -> None:
+            self.check(price_slot, proof)
+
+        async def quote(transport: StudyTransport) -> ItadSnapshot:
+            return await ItadPriceSource(
+                key(), transport=transport, utc_clock=run.worker.bridge.clock
+            ).acquire(
+                igdb_id=None,
+                steam_app_id=app,
+                title=title,
+                revision=1,
+                expected_itad_id=self.route.mapping.itad_id
+                if self.route.mapping
+                else None,
+            )
+
+        remaining = await run.start(strategy=False)
+        end = monotonic() + remaining
+        async with asyncio.timeout(remaining):
+            pair = await self._pair(scope, first, end)
+            prices = await run.turn(
+                "itad",
+                price_slot,
+                proof,
+                approved,
+                quote,
+                expected=ItadSnapshot,
+                end=end,
+                steam=app,
+                route=self.route,
+            )
+            if (
+                not isinstance(prices.binding, NativePriceBinding)
+                or prices.binding.steam_app_id != app
+                or prices.binding.native_identity != "steam"
+                or self.route.mapping is not None
+                and prices.binding != self.route.mapping
+            ):
+                raise JointStop("identity_conflict")
+            return replace(pair, captured=run.steps.finished()), prices
+
+    async def comparisons(
+        self, request: HistoryRequest, use: HistoryUse, scopes: tuple[JointScope, ...]
+    ) -> tuple[HistorySnapshot, tuple[Material, ...]]:
+        run = self.run
+
+        # The reviewer binds the grant as well as the exact price request.
+        def approved() -> None:
+            self.check(HISTORY, digest([request.sha256, use.model_dump(mode="json")]))
+            require_history(
+                request,
+                use,
+                run.worker.bridge.clock(),
+                run.worker.bridge.registration.order.closes,
+                run.resources.synthetic,
+            )
+
+        approved()
+        self.route.proof(run.worker, HISTORY, "itad", history=request)
+        lane = self.route.allocation.lanes[run.worker.ticket.lane - 1]
+        if len(scopes) != lane.references or use.synthetic != run.resources.synthetic:
+            raise JointStop("use_policy")
+        # Check the whole frozen selection before spending the history call.
+        starts = tuple(HISTORY + 1 + i * WIDTH for i in range(len(scopes)))
+        for first, scope in zip(starts, scopes, strict=True):
+            self.check(first, scope.sha256)
+            self.route.proof(run.worker, first, STEAM[0], scope=scope)
+
+        remaining = await run.start(strategy=True)
+        end = monotonic() + remaining
+        async with asyncio.timeout(remaining):
+            history = await collect_history(
+                run, request, use, approved, end, route=self.route
+            )
+            if history.request != request or not history.observations:
+                raise JointStop("identity_conflict")
+            pairs = []
+            for first, scope in zip(starts, scopes, strict=True):
+                pairs.append(await self._pair(scope, first, end))
+            run.steps.finished()
+            return history, tuple(pairs)

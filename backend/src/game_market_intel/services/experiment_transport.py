@@ -25,7 +25,7 @@ from game_market_intel.research_reports.joint_contract import (
     JointStop,
     Stream,
 )
-from game_market_intel.research_reports.quality_pair.experiment_sources import CALLS
+from game_market_intel.services.experiment_native_request import Route
 from game_market_intel.services.experiment_supply import Supply
 from game_market_intel.services.experiment_timing import Budget, Wire
 from game_market_intel.source_scheduling import SOURCE_TURN
@@ -152,6 +152,7 @@ class StudyTransport(CollectorTransport):
         query: str | None = None,
         steam: int | None = None,
         scope: JointScope | None = None,
+        route: Route | None = None,
         synthetic: bool,
         check: Callable[[], None],
         mock: httpx.AsyncBaseTransport | None = None,
@@ -162,7 +163,15 @@ class StudyTransport(CollectorTransport):
             or (not synthetic and mock is not None)
         ):
             raise JointStop("internal_contract")
-        if gate.first == 14:
+        if route is not None:
+            valid = (
+                query is None
+                and route.proof(
+                    gate.worker, gate.first, stream, scope=scope, steam=steam
+                )
+                == gate.proof
+            )
+        elif gate.first == 14:
             valid = (
                 stream == "itad"
                 and type(steam) is int
@@ -190,7 +199,9 @@ class StudyTransport(CollectorTransport):
         self._query = query.encode("utf-8") if query else None
         self._scope = scope
         self._steam = steam
-        self._price_id: str | None = None
+        self._price_id: str | None = (
+            route.mapping.itad_id if route and route.mapping and steam else None
+        )
         self._lock = asyncio.Lock()
         self._closed = False
         self._expires: float | None = None
@@ -235,10 +246,8 @@ class StudyTransport(CollectorTransport):
                 raise JointStop("internal_contract")
         except (ValueError, UnicodeError, RecursionError):
             raise JointStop("internal_contract") from None
-        for call in CALLS[self._gate.first - 1 : self._gate.first + 3]:
-            if call.stage == stage:
-                return stage, call.maximum
-        raise JointStop("internal_contract")
+        _, call = self._gate.position(stage)
+        return stage, call.maximum
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         async with self._lock:
@@ -257,11 +266,7 @@ class StudyTransport(CollectorTransport):
         turn = SOURCE_TURN.get()
         if turn is None:
             raise JointStop("internal_contract")
-        timer.slot = next(
-            n
-            for n in range(self._gate.first, self._gate.first + 4)
-            if CALLS[n - 1].stage == key
-        )
+        timer.slot, _ = self._gate.position(key)
         request.headers["Accept-Encoding"] = "identity"
         if key != "revoke":
             self._check()

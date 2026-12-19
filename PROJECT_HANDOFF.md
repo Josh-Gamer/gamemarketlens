@@ -89,6 +89,14 @@ response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent
 behavior, isolated faults, complex multilingual and multiplatform games, bundles,
 exact limits and overflow. Track evidence use, languages and omissions.
 
+During the Goal 4 refactor, record request success, parsing under the source
+contract and evidence sufficiency for the task separately. Keep the Steam
+English negative review regression in `test_experiment_supplement.py`.
+On HTTP 200 with a parse failure, ordinary reports may retain other valid
+languages, disclose the gap and limit conclusions. Strict paired studies
+must reject the incomplete input. A valid empty array parses successfully.
+Assess whether the remaining evidence satisfies the specific task separately.
+
 | Future capacity, never a fill target | Current → Goal 4 |
 | --- | --- |
 | Candidates / comparisons / subjects incl. target | 20/5/6 → 50/12/13 across selection, profiles, histories, plans, metering and delivery |
