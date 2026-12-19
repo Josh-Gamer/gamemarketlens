@@ -1,4 +1,4 @@
-"""Local, session-only front end for the independent standing observer.
+"""Local front end for the independent standing observer.
 
 Import from a reviewed Windows launcher. No account discovery, credentials
 file, browser automation, general API client or automatic operation on import.
@@ -23,6 +23,7 @@ from game_market_intel.api.bff_standing_watch import Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import Interval
 
+from .render_credential import Entry, _open, current
 from .standing_control import Controller, Intent, Verified
 from .standing_inventory import Evidence, Inventory, Unobserved, _pin
 from .standing_render import Plan, Reader
@@ -40,6 +41,7 @@ class Review:
     permissions: tuple[str, ...]
     checked: datetime
     until: datetime
+    saved: Entry | None = None
 
     def pin(self) -> str:
         return digest(
@@ -53,6 +55,7 @@ class Review:
                 self.permissions,
                 self.checked.isoformat(),
                 self.until.isoformat(),
+                *([self.saved.pin()] if self.saved is not None else []),
             ]
         )
 
@@ -72,6 +75,8 @@ class Review:
             or (home / "authority").read_bytes()
             != Inventory.identity(self.decision, self.service).encode("ascii")
             or self.service != t.service
+            or self.saved is not None
+            and self.saved.scope.service != t.service
             or self.decision != t.decision
             or self.deployment != t.deployment
             or self.permissions != ("services:read", "deploys:read")
@@ -108,8 +113,30 @@ class Scheduler:
     record: Callable[[EventTask, Pending | Verified], None]
 
 
+def stored_binding(
+    plan: Plan,
+    review: Review,
+    trusted: Callable[[Plan], bool],
+    now: Callable[[], datetime],
+) -> bytes:
+    """In-memory binding for a separately approved immutable local revision."""
+    entry = review.saved
+    try:
+        if entry is not None and trusted(plan) is True:
+            review.check(plan, now())
+            with _open(entry.scope) as (observed, value):
+                if entry == observed and trusted(plan) is True:
+                    review.check(plan, now())
+                    binding = sha256(review.pin().encode("ascii"))
+                    binding.update(value)
+                    return binding.digest()
+    except Exception:
+        pass
+    raise Unobserved()
+
+
 class Session:
-    """Consume independent events in one process. Revocation is terminal."""
+    """Consume authenticated events in one process. Revocation is terminal."""
 
     def __init__(
         self,
@@ -155,7 +182,38 @@ class Session:
             return False
         return True
 
+    def _present(self, plan: Plan) -> bool:
+        if not self._trusted(plan):
+            return False
+        entry = self._jobs.review.saved
+        if entry is None:
+            return True
+        try:
+            return current(entry.scope) == entry and self._trusted(plan)
+        except Exception:
+            return False
+
     def load(self, key: str) -> None:
+        if self._jobs.review.saved is not None:
+            self.abort()
+            raise Unobserved()
+        self._load(key)
+
+    def load_saved(self) -> None:
+        s = self._jobs
+        entry = s.review.saved
+        try:
+            if entry is not None and not self._started and self.ready():
+                with _open(entry.scope) as (observed, value):
+                    if entry == observed and self.ready():
+                        self._load(value.decode("ascii"))
+                        return
+        except Exception:
+            pass
+        self.abort()
+        raise Unobserved()
+
+    def _load(self, key: str) -> None:
         if not self._lock.acquire(blocking=False):
             self.abort()
             raise Unobserved()
@@ -171,7 +229,7 @@ class Session:
                     sha256((s.review.pin() + key).encode("ascii")).digest(),
                 )
             ):
-                self._reader = Reader(s.plan, key, self._trusted, self._now)
+                self._reader = Reader(s.plan, key, self._present, self._now)
                 if self.ready():
                     self._started = True
                     return
@@ -265,9 +323,9 @@ def serve(scheduler: Scheduler) -> None:
         body = ttk.Frame(root, padding=18)
         body.grid()
         deadline = min(scheduler.review.until, scheduler.plan.target.until)
-        ttk.Label(body, text="仅限当前部署和实例清单。仅本窗口有效，关闭即清除。").grid(
-            row=0, columnspan=2
-        )
+        ttk.Label(
+            body, text="仅限当前部署和实例清单。关闭结束观察，保留本机已保存项。"
+        ).grid(row=0, columnspan=2)
         ttk.Label(body, text=f"截止 UTC {deadline:%Y-%m-%d %H:%M:%S}").grid(
             row=1, columnspan=2
         )
@@ -294,9 +352,18 @@ def serve(scheduler: Scheduler) -> None:
 
         submit = ttk.Button(body, text="启动只读观察", command=start)
         submit.grid(row=4, column=0, pady=8)
-        ttk.Button(body, text="清除并关闭", command=cancel).grid(row=4, column=1)
+        stop = ttk.Button(body, text="结束观察并关闭", command=cancel)
+        stop.grid(row=4, column=1)
         root.bind("<Return>", start)
         root.bind("<Escape>", cancel)
+        if scheduler.review.saved is not None:
+            entry.grid_remove()
+            submit.grid_remove()
+            root.unbind("<Return>")
+            stop.focus_set()
+            session.load_saved()
+            status.configure(text="正在观察。仅使用本机已核对的 Render 只读项。")
+            worker.start()
         root.protocol("WM_DELETE_WINDOW", cancel)
 
         def fail(*_: object) -> None:

@@ -40,7 +40,34 @@ No passwords, URLs or API keys belong in it.
 & .\backend\.venv\Scripts\python.exe -I -B .\backend\tools\credential_window.py $mappingPath $mappingSha256
 ```
 
-- Initialize only missing entries. Select a database role and enter the exact
+For the [Render observer](../../../backend/tools/standing_session.py), use
+a separate reviewed UTF-8 JSON mapping with exactly `workspace`, `service`
+and `purpose` (`gml-render-deployments-instances-read-v1`). Verify both IDs
+and the file SHA-256 independently. Use the same interpreter flags and
+append one of these argument lists to the manager command in place of
+the two mapping arguments.
+
+```powershell
+--render $observerMapping $observerSha256
+--all $mappingPath $mappingSha256 $observerMapping $observerSha256
+```
+
+- Render-only mode leaves the first four entries untouched. Combined mode
+  provides both tabs and a confirmed five-entry clear. The original mode
+  still manages only the original four. Check the workspace and key in the
+  provider console before saving or replacing. Only Services (service
+  information) and Deploys (deployment information) may have Read. Require
+  no access to environment variables, secret files, running deployments
+  or anything else. Neither local format nor a successful GET proves scope.
+- Bind the [fifth entry](../../../backend/tools/render_credential.py) to
+  the reviewed workspace, service, permission set and observation purpose.
+  Before use, verify the current authorization, remaining shared GET limit,
+  deployment, service, independent permissions receipt and deadline. Pin
+  the saved revision in `Review`, derive `stored_binding` in memory and
+  use `serve` for automatic loading. Preserve the original journal across
+  windows. Replacement or removal invalidates further reads under the old
+  review. Never use this key to deploy or inspect other service data.
+- Initialize missing entries only. Select a database role and enter the exact
   direct URL in the masked field. The manager validates host, login, database
   and permitted options before storing only the bound password. For Responses
   confirm the original project and a restricted read-only project key in the
@@ -54,8 +81,8 @@ No passwords, URLs or API keys belong in it.
   use clipboard history, collect dumps or enable HTTP diagnostics. The tool
   has no credential list, plaintext export, file or environment fallback.
 - Local status verifies storage and format only. Replace one entry after
-  rotation or confirmed invalidation. Clear one or all four only on explicit
-  instruction. Local clearing cannot revoke an issued remote key. Retry no
+  rotation or confirmed invalidation. Clear any selected entry or the
+  explicitly confirmed project set only on user instruction. Local clearing cannot revoke an issued remote key. Retry no
   operation on a lost acknowledgement. Stop using revoked grants immediately.
   Recheck non-secret status if a management action is interrupted.
 - Closing a window ends its active use. Stored entries survive restarts,
@@ -358,7 +385,8 @@ reviewed time window only for identical scope before any change. It never
 renews a ticket or removes a durable upgrade claim. Close the session to
 revoke further use.
 
-Run `tests/unit/test_project_credentials.py`, `tests/unit/test_database_session.py`,
+Run `tests/unit/test_project_credentials.py`, `tests/unit/test_render_credential.py`,
+`tests/unit/test_standing_session.py`, `tests/unit/test_database_session.py`,
 `tests/unit/test_database_plan.py`
 and `tests/unit/test_database_upgrade_session.py` in the verified backend
 pytest environment. On Windows also use synthetic inputs to check normal close,

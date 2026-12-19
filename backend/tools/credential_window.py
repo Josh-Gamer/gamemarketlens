@@ -13,7 +13,13 @@ from tkinter import messagebox, ttk
 
 if __name__ == "__main__":
     if (
-        len(sys.argv) != 3
+        not (
+            len(sys.argv) == 3
+            or len(sys.argv) == 4
+            and sys.argv[1] == "--render"
+            or len(sys.argv) == 6
+            and sys.argv[1] == "--all"
+        )
         or not sys.flags.isolated
         or not sys.dont_write_bytecode
         or sys.platform != "win32"
@@ -22,6 +28,7 @@ if __name__ == "__main__":
     logging.disable(sys.maxsize)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tools import render_credential, render_window
 from tools.database_diagnostics import Denied, Role
 from tools.database_plan import _unique, checksum
 from tools.database_session import Target
@@ -54,14 +61,28 @@ def mapping(path: Path, pin: str) -> Target:
 
 
 class Manager:
-    def __init__(self, root: tk.Tk, target: Target):
+    def __init__(
+        self, root: tk.Tk, target: Target, scope: render_credential.Scope | None = None
+    ):
         self.root = root
         self.target = target
         root.title("GameMarketLens  ·  Windows 本机凭据管理")
         root.protocol("WM_DELETE_WINDOW", self.close)
         root.bind("<Escape>", lambda _: self.close())
         root.report_callback_exception = self.failed
-        box = ttk.Frame(root, padding=18)
+        self.render: render_window.Manager | None = None
+        if scope is None:
+            box = ttk.Frame(root, padding=18)
+        else:
+            tabs = ttk.Notebook(root)
+            tabs.grid(sticky="nsew")
+            database = ttk.Frame(tabs)
+            observer = ttk.Frame(tabs)
+            tabs.add(database, text="Neon 与 OpenAI")
+            tabs.add(observer, text="Render 只读")
+            box = ttk.Frame(database, padding=18)
+            self.render = render_window.Manager(root, scope, observer)
+            tabs.bind("<<NotebookTabChanged>>", lambda _: self.switched())
         box.grid(sticky="nsew")
         root.columnconfigure(0, weight=1)
         box.columnconfigure(1, weight=1)
@@ -107,9 +128,11 @@ class Manager:
             row=8, column=0, pady=10
         )
         ttk.Button(box, text="清除所选项", command=self.erase).grid(row=8, column=1)
-        ttk.Button(box, text="清除本项目四项", command=self.erase_all).grid(
-            row=8, column=2
-        )
+        ttk.Button(
+            box,
+            text="清除本项目四项" if scope is None else "清除本项目全部五项",
+            command=self.erase_all,
+        ).grid(row=8, column=2)
         self.note = ttk.Label(box, wraplength=680)
         self.note.grid(row=9, columnspan=3, sticky="w")
         ttk.Button(box, text="刷新状态", command=self.refresh).grid(
@@ -124,7 +147,16 @@ class Manager:
     def failed(self, *args: object) -> None:
         self.close()
 
+    def switched(self) -> None:
+        if self.render is not None:
+            self.entry.delete(0, tk.END)
+            self.confirm.set(False)
+            self.render.reset()
+            self.refresh()
+
     def close(self) -> None:
+        if self.render is not None:
+            self.render.reset()
         self.entry.delete(0, tk.END)
         self.root.destroy()
 
@@ -135,7 +167,9 @@ class Manager:
         return SLOTS[pos]
 
     def refresh(self) -> None:
-        for slot in SLOTS:
+        if self.render is not None:
+            self.render.note.configure(text=render_credential.status(self.render.scope))
+        for slot in tuple(self.labels):
             self.labels[slot].configure(text=status(self.target, slot))
 
     def reset(self) -> None:
@@ -194,6 +228,10 @@ class Manager:
     def remove(self, slots: tuple[Slot, ...]) -> None:
         self.reset()
         selected = "、".join(slot.value for slot in slots)
+        extra = self.render if slots == SLOTS else None
+        if extra is not None:
+            extra.reset()
+            selected += "、Render 只读"
         if not messagebox.askyesno(
             "删除本机凭据",
             f"确认清除 {selected}？不撤销远端密钥。",
@@ -204,6 +242,8 @@ class Manager:
         try:
             for slot in slots:
                 clear(self.target, slot)
+            if extra is not None:
+                render_credential.clear(extra.scope)
         except Denied:
             self.note.configure(text="清除中断，逐项核对当前状态。")
         else:
@@ -217,11 +257,24 @@ def main() -> None:
         for key in ("TCL_LIBRARY", "TK_LIBRARY", "TCLLIBPATH", "SSLKEYLOGFILE")
     ):
         raise Denied
-    target = mapping(Path(sys.argv[1]), sys.argv[2])
     parent = Parent()
     try:
-        root = PrivateRoot()
-        window = Manager(root, target)
+        window: Manager | render_window.Manager
+        if len(sys.argv) == 4 and sys.argv[1] == "--render":
+            scope = render_window.mapping(Path(sys.argv[2]), sys.argv[3])
+            root = PrivateRoot()
+            window = render_window.Manager(root, scope)
+        else:
+            combined = len(sys.argv) == 6
+            index = 2 if combined else 1
+            target = mapping(Path(sys.argv[index]), sys.argv[index + 1])
+            extra = (
+                render_window.mapping(Path(sys.argv[4]), sys.argv[5])
+                if combined
+                else None
+            )
+            root = PrivateRoot()
+            window = Manager(root, target, extra)
 
         def watch() -> None:
             if parent.alive():

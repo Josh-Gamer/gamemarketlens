@@ -1,4 +1,4 @@
-"""Local, per-user Windows credentials. Exactly four names per reviewed target."""
+"""Windows user-local storage. Render has a separate mapping and administration."""
 
 from __future__ import annotations
 
@@ -99,7 +99,8 @@ class _Windows:
     @staticmethod
     def _validate(name: str) -> None:
         if not re.fullmatch(
-            r"GameMarketLens/v1/[0-9a-f]{64}/(?:Migration|Operator|Owner|OpenAI-Responses-Read)",
+            r"GameMarketLens/v1/[0-9a-f]{64}/"
+            r"(?:Migration|Operator|Owner|OpenAI-Responses-Read|Render-Observer-Read)",
             name,
         ):
             raise Denied

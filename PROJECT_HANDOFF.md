@@ -35,7 +35,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   SC135 and its two extra normal profile draws are installed and verified.
   Preserve the three stopped attempts and [migration recovery checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades).
   Do not repeat the upgrade or reset the separate recovery allowance.
-  Verify each unattended path through actual product acceptance.
+  Use the [local observer credential](docs/contracts/contributing/environment.md#local-windows-credentials)
+  only under a separately verified active plan. Preserve the shared GET journal.
+  Verify unattended product acceptance separately for each entry.
   Keep the ledger and closed studies unchanged until independently admitted.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
@@ -56,8 +58,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   include isolated PostgreSQL proof for a paired claim and two synthetic
   source lanes (restricted Goal-3-A2-routes-d702c60b). The installed SC135
-  functions have no live study registration. Verify the worker and reference
-  gate with the actual source and control flows before operational use.
+  functions have no live study registration. Reuse the closed worker and
+  reconstruction checks (restricted Goal-3-A2-references-6f0bce66).
+  Verify real source bindings and control flows before activation.
   No live claim yet. Bind both paid positions once under the worker lock.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel
