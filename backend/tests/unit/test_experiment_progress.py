@@ -25,6 +25,10 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
     Record,
     audit_budget,
 )
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Continuation,
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_batch import (
     Order,
     Pending,
@@ -46,8 +50,12 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Kind,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    route,
+)
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     Rubric,
+    after_root,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     Case,
@@ -58,11 +66,14 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Observation,
     Stream,
 )
+from game_market_intel.research_reports.quality_pair.experiment_target import Target
 from game_market_intel.services import experiment_observation, experiment_panel
 from tools.verification.experiment_journal_audit import fixture
 
 if TYPE_CHECKING:
-    from test_experiment_accounting import balances
+    from test_experiment_accounting import (
+        balances,
+    )
     from test_experiment_assessment import freeze
     from test_experiment_fresh import records
     from test_experiment_input import replies
@@ -109,10 +120,53 @@ def order(rules: Rules, owner: UUID, sample: UUID, at: datetime) -> Order:
     )
 
 
-class Storage:
-    """Project independent fake postings and SQL rows, never the workflow decisions."""
+def registration(terms: Order, previous: Registration | None = None) -> Registration:
+    choice = terms.selections[0]
+    target = Target(
+        version="paired-target-v1",
+        sample=choice.sample,
+        title="Test subject",
+        steam=choice.steam,
+    )
+    terms = terms.model_copy(
+        update={"selections": (choice.model_copy(update={"target": target.key}),)}
+    )
+    reference = None
+    if previous:
+        reference = Continuation(
+            origin=uuid4(),
+            ticket=uuid4(),
+            original_seal=previous.seal,
+            operations=(uuid4(), uuid4()),
+            allocation=digest("allocation"),
+            paths=(route(completed=True, mapped=False, references=1),),
+            terms=digest("citation"),
+            until=terms.closes,
+        )
+    return Registration(
+        version="paired-continuation-v1" if previous else "paired-registration-v1",
+        continuation=reference,
+        trial=previous.trial if previous else uuid4(),
+        order=terms,
+        targets=(target,),
+        scope=terms.key,
+        deployment="a" * 40,
+        budget=Budget.quoted(terms, daily=None),
+    )
 
-    def __init__(self, data: Order, lane: int, bound: str) -> None:
+
+class Storage:
+    """Project the independent fake postings and SQL rows only."""
+
+    def __init__(
+        self,
+        data: Order,
+        lane: int,
+        bound: str,
+        *,
+        registration: Registration | None = None,
+    ) -> None:
+        self.registration = registration
         self.order = data
         self.ticket = Ticket(
             ticket=uuid4(),
@@ -129,6 +183,12 @@ class Storage:
         self.now = data.opens
         self.spent = 0
 
+    @property
+    def position(self) -> int:
+        if not self.registration:
+            return len(self.rows)
+        return len(self.rows) + len(self.ticket.references(self.registration))
+
     def recover(self) -> Journal:
         return Journal.read(
             self.order,
@@ -138,6 +198,7 @@ class Storage:
             expected=self.order.key,
             head=self.tip,
             policy=POLICY,
+            registration=self.registration,
         )
 
     def append(self, kind: Kind, pos: int, data: bytes, pin: str) -> None:
@@ -186,7 +247,10 @@ class Storage:
     def mark(self, checkpoint: prog.Checkpoint) -> None:
         assert checkpoint.head == self.tip
         self.append(
-            checkpoint.kind, len(self.rows), checkpoint.payload, checkpoint.proof
+            checkpoint.kind,
+            0 if checkpoint.kind == "collection" else self.position,
+            checkpoint.payload,
+            checkpoint.proof,
         )
         if checkpoint.kind in ("pair", "review"):
             self.ticket = self.ticket.model_copy(update={"stopped": self.now})
@@ -200,7 +264,7 @@ class Storage:
         panel: Panel | None = None,
     ) -> None:
         p = action.proposal
-        assert action.head == self.tip and p.position == len(self.rows) + 1
+        assert action.head == self.tip and p.position == self.position + 1
         common = dict(
             study=self.order.rules.study,
             owner=self.order.owner,
@@ -356,7 +420,8 @@ def test_new_control_reconstruction_to_published_candidate() -> None:
     at = strategy.at
     plan, receipt = freeze(ref, data.owner, at)
     spec = ref.spec
-    terms = order(plan.rules, data.owner, spec.sample, at)
+    packet = registration(order(plan.rules, data.owner, spec.sample, at))
+    terms = packet.order
     store = Storage(terms, 1, digest("test ticket"))
     store.append("collection", 0, data.model_dump_json().encode(), data.key)
     answers: list[Answer] = []
@@ -481,6 +546,18 @@ def test_new_control_reconstruction_to_published_candidate() -> None:
     store.mark(final)
     case = delivery.advance(store.recover(), matched, POLICY)
     assert isinstance(case, Case)
+    before = store.tip, tuple(store.rows), store.spent
+    rebuilt = after_root(
+        packet,
+        store.recover(),
+        data,
+        strategy,
+        (common[0], common[1]),
+        POLICY,
+        synthetic=False,
+    )
+    assert rebuilt == case
+    assert (store.tip, tuple(store.rows), store.spent) == before
     restored = case.restore(store.now)
     assert restored.result.audit and restored.result.audit.revised
     assert restored.baseline == ref.baseline and restored.result.delivery.first_visible

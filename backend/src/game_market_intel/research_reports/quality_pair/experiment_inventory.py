@@ -6,6 +6,7 @@ It has no access to a control reading, candidate answer or review ballot.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
@@ -14,10 +15,11 @@ from pydantic import Field
 from ..model_recovery import canonical_sha256 as digest
 from ..strategy_contract import Hash, Key
 from .claim_graph import Fact, Frozen, Graph, Link
+from .experiment_admission import Destination
 from .experiment_freeze import Dimension, EvidenceUse, Unit
-from .experiment_fresh import BeforeArms, common_key
+from .experiment_fresh import BeforeArms, Collection, StrategyCustody, common_key
 from .experiment_input import Prepared
-from .experiment_journal import Entry
+from .experiment_journal import Entry, Ticket
 from .experiment_preparation import Need, Root, Rubric, Strategic
 from .experiment_progress import Checkpoint
 
@@ -211,6 +213,36 @@ def inventory(
     deadline: datetime,
 ) -> Checkpoint:
     """Use independently pinned permissions before freezing any scoring unit."""
+    if (
+        root.intake.lookup.order != batch
+        or root.selected.evidence_rights != approval.rights
+        or root.intake.lookup.evidence_rights != approval.rights
+        or root.intake.lookup.closes <= at
+    ):
+        raise ValueError("Different input, policy or purpose approval.")
+    return _freeze(
+        need,
+        root.collection,
+        strategy.data,
+        approval,
+        expected=expected,
+        batch=batch,
+        at=at,
+        deadline=deadline,
+    )
+
+
+def _freeze(
+    need: Need,
+    collection: Collection,
+    strategy: StrategyCustody,
+    approval: Approval,
+    *,
+    expected: Hash,
+    batch: Hash,
+    at: datetime,
+    deadline: datetime,
+) -> Checkpoint:
     source = need.source
     if (
         need.kind != "inventory"
@@ -219,17 +251,13 @@ def inventory(
         or approval.head != need.head
         or approval.policy != POLICY
         or approval.batch != batch
-        or root.intake.lookup.order != batch
-        or root.selected.evidence_rights != approval.rights
-        or root.intake.lookup.evidence_rights != approval.rights
-        or approval.collection != root.collection.key
-        or strategy.data.collection != approval.collection
-        or strategy.data.key != approval.strategy
-        or strategy.data.at != source.now
-        or strategy.data.captured != source.bundle
-        or source.original.descriptor != root.collection.descriptor
-        or source.original.report.generated_at != root.collection.generated
-        or root.intake.lookup.closes <= at
+        or approval.collection != collection.key
+        or strategy.collection != approval.collection
+        or strategy.key != approval.strategy
+        or strategy.at != source.now
+        or strategy.captured != source.bundle
+        or source.original.descriptor != collection.descriptor
+        or source.original.report.generated_at != collection.generated
         or approval.common != common_key(source, approval.links)
     ):
         raise ValueError("Different input, policy or purpose approval.")
@@ -252,8 +280,8 @@ def inventory(
     rubric.check(
         source,
         batch=batch,
-        collection=root.collection.key,
-        strategy=strategy.data.key,
+        collection=collection.key,
+        strategy=strategy.key,
         at=at,
         deadline=deadline,
     )
@@ -268,15 +296,34 @@ def verify_saved(
     root: Root, strategy: Strategic, entry: Entry, *, expected: Hash
 ) -> None:
     """Compare the replayed inventory with the independent pre-arm receipt."""
+    _verify(
+        entry,
+        expected=expected,
+        batch=root.intake.lookup.order,
+        rights=root.selected.evidence_rights,
+        collection=root.collection.key,
+        strategy=strategy.data.key,
+    )
+
+
+def _verify(
+    entry: Entry,
+    *,
+    expected: Hash,
+    batch: Hash,
+    rights: Hash,
+    collection: Hash,
+    strategy: Hash,
+) -> None:
     rubric = Rubric.model_validate_json(entry.content)
     prior = rubric.prior
     seal = Approval(
         version="evidence-inventory-v1",
         policy=POLICY,
-        batch=root.intake.lookup.order,
-        rights=root.selected.evidence_rights,
-        collection=root.collection.key,
-        strategy=strategy.data.key,
+        batch=batch,
+        rights=rights,
+        collection=collection,
+        strategy=strategy,
         common=prior.common,
         head=entry.prior,
         links=rubric.links,
@@ -297,3 +344,67 @@ def verify_saved(
         != tuple(u.criterion for u in prior.inventory)
     ):
         raise ValueError("Unconfirmed inventory or authority.")
+
+
+@dataclass(frozen=True, repr=False)
+class LinkedInventory:
+    """Bind the successor's evidence decision to the unchanged archived root.
+
+    A current citation and verified strategy are separate prerequisites.
+    No field is taken from a submitted inventory or from the old lookup.
+    """
+
+    destination: Destination
+    collection: Collection
+    strategy: StrategyCustody
+    ticket: Ticket
+
+    def _subject(self) -> tuple[Hash, Hash]:
+        reg = self.destination.successor
+        self.destination.identity(self.collection, reg.scope, reg.order.closes)
+        self.ticket.schedule(reg.order)
+        if (
+            not self.ticket.references(reg)
+            or self.strategy.collection != self.collection.key
+            or not self.ticket.opens <= self.strategy.at < self.ticket.deadline
+        ):
+            raise ValueError("Different reference ticket or strategy.")
+        return reg.scope, reg.order.selections[0].evidence_rights
+
+    def freeze(
+        self, need: Need, approval: Approval, *, expected: Hash, at: datetime
+    ) -> Checkpoint:
+        batch, rights = self._subject()
+        if (
+            approval.rights != rights
+            or self.ticket.stopped is not None
+            or not self.strategy.at <= at < self.ticket.deadline
+        ):
+            raise ValueError("Unapproved or expired successor inventory.")
+        return _freeze(
+            need,
+            self.collection,
+            self.strategy,
+            approval,
+            expected=expected,
+            batch=batch,
+            at=at,
+            deadline=self.destination.successor.order.closes,
+        )
+
+    def verify(self, entry: Entry, *, expected: Hash) -> None:
+        batch, rights = self._subject()
+        if (
+            entry.ticket != self.ticket.ticket
+            or not self.strategy.at <= entry.recorded < self.ticket.deadline
+        ):
+            raise ValueError("Unrelated inventory checkpoint.")
+        entry.check()
+        _verify(
+            entry,
+            expected=expected,
+            batch=batch,
+            rights=rights,
+            collection=self.collection.key,
+            strategy=self.strategy.key,
+        )

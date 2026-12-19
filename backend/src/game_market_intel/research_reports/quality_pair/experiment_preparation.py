@@ -319,15 +319,105 @@ def decide(
     strategy.check(
         batch, root, original, marks[1].recorded, order.closes, synthetic=synthetic
     )
+    return after_root(
+        registration,
+        journal,
+        data,
+        strategy.data,
+        (answers[0], answers[1]),
+        policy,
+        synthetic=synthetic,
+    )
+
+
+def reference_marks(
+    destination: Destination,
+    binding: Hash,
+    strategy: Hash,
+) -> tuple[
+    tuple[Literal["collection"], int, Hash], tuple[Literal["strategy"], int, Hash]
+]:
+    """Persist links to originals and reviewed strategy, never duplicate them."""
+    root = digest(
+        ["cited-root-v1", destination.binding, binding, destination.collection]
+    )
+    return ("collection", 0, root), (
+        "strategy",
+        2,
+        digest(["cited-strategy-v1", root, strategy]),
+    )
+
+
+def after_root(
+    registration: Registration,
+    journal: Journal,
+    data: fresh.Collection,
+    strategy: fresh.StrategyCustody,
+    predecessors: tuple[Answer, Answer],
+    policy: ResearchCostPolicy,
+    *,
+    synthetic: bool,
+    destination: Destination | None = None,
+    inventory: Hash | None = None,
+) -> Need | Action | Checkpoint | Case:
+    """Replay the draft, control and candidate after source and rights verification.
+
+    The caller must verify both source checkpoints and the independent
+    inventory approval. No network, authorization or settlement here.
+    """
+    marks = journal.checkpoints
+    order = registration.order
+    ticket = journal.ticket
+    offset = len(journal.references)
+    if (
+        not 1 <= ticket.lane <= len(order.selections)
+        or len(marks) < 2
+        or journal.references != ticket.references(registration)
+        or bool(offset) != (destination is not None)
+        or (
+            destination is not None
+            and not ticket.opens <= strategy.at <= marks[1].recorded
+        )
+    ):
+        raise ValueError("Incomplete or unrelated strategic material.")
+    if destination is not None:
+        if destination.successor != registration:
+            raise ValueError("Wrong continuation registration.")
+        _, sample = destination.identity(data, order.key, order.closes)
+        expected = reference_marks(destination, ticket.binding, strategy.key)
+        for mark, (kind, position, proof) in zip(marks[:2], expected, strict=True):
+            mark.check()
+            if (
+                mark.ticket != ticket.ticket
+                or (mark.kind, mark.position) != (kind, position)
+                or mark.evidence != proof
+                or mark.content != proof.encode("ascii")
+            ):
+                raise ValueError("Unbound reference checkpoint.")
+        if len(marks) > 2:
+            from .experiment_inventory import LinkedInventory
+
+            if inventory is None:
+                raise ValueError("No independent inventory approval.")
+            LinkedInventory(destination, data, strategy, ticket).verify(
+                marks[2], expected=inventory
+            )
+        elif inventory is not None:
+            raise ValueError("Premature inventory.")
+    else:
+        sample = data.sample
+    if sample != order.selections[ticket.lane - 1].sample:
+        raise ValueError("Wrong control sample.")
+    answers = list(predecessors)
     settled = replay(
         journal,
-        data.sample,
+        sample,
         fresh.shared(
             data,
-            strategy.data,
+            strategy,
             (answers[0], answers[1]),
             expected_collection=data.key,
-            expected_strategy=strategy.data.key,
+            expected_strategy=strategy.key,
             deadline=order.closes,
             synthetic=synthetic,
         ),
@@ -343,33 +433,34 @@ def decide(
         return Need("inventory", journal.head, prepared)
     rubric = Rubric.model_validate_json(marks[2].content)
     _check(marks[2], rubric.key)
-    draft_at = journal.steps[2].completed
+    draft_at = journal.steps[2 - offset].completed
     if draft_at is None or rubric.prior.at < draft_at:
         raise ValueError("Inventory predates strategic draft.")
     rubric.check(
         prepared,
         batch=order.key,
         collection=data.key,
-        strategy=strategy.data.key,
+        strategy=strategy.key,
         at=marks[2].recorded,
         deadline=order.closes,
     )
     inputs = replay(
         journal,
-        data.sample,
+        sample,
         fresh.control(
             data,
-            strategy.data,
+            strategy,
             rubric.links,
             upstream,
             expected_collection=data.key,
-            expected_strategy=strategy.data.key,
+            expected_strategy=strategy.key,
             deadline=order.closes,
             synthetic=synthetic,
             prior=rubric.prior,
             expected_prior=rubric.prior.key,
             expected_batch=order.key,
             at=marks[2].recorded,
+            destination=destination,
         ),
         policy,
         4,
@@ -380,11 +471,17 @@ def decide(
         return inputs
     # The inventory predates both arms. The control's last settled reply
     # precedes the separate inputs checkpoint and its candidate grant.
-    last = journal.steps[6].completed
+    last = journal.steps[6 - offset].completed
     if last is None:
         raise ValueError("Missing control reply.")
     matched = rubric.match(
-        data, prepared, tuple(answers[3:]), inputs, order.rules, last
+        data,
+        prepared,
+        tuple(answers[3:]),
+        inputs,
+        order.rules,
+        last,
+        destination=destination,
     )
     if len(marks) == 3:
         return matched.checkpoint(journal.head)
