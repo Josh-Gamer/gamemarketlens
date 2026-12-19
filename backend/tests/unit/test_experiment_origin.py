@@ -140,6 +140,38 @@ def test_worker_cites_only_a_read_back_original(
     gate.restore.return_value = (snapshot, store.recover(), restored, evidence)
     with pytest.raises(PermissionError):
         worker.cite(store.tip, "collection")
+
+    # The material reader gets the same first-lane proof as the journal.
+    from game_market_intel.research_reports.joint_contract import JointStop
+    from game_market_intel.services.experiment_native_reader import Reader
+    from game_market_intel.services.experiment_native_request import Route
+    from game_market_intel.services.experiment_native_strategy import Lineage
+
+    restored.prefix = current.prefix
+    restored.report = Mock()
+    recovered = origin.Origin.read(worker, custody, store.tip)
+    reader = Mock(spec=Reader)
+    reader.run = Mock(worker=worker, head=store.tip)
+    reader.route = Route(
+        sources.order,
+        sources.live,
+        sources.ledger,
+        new.seal,
+        worker.ticket.ticket,
+        None,
+    )
+    lineage = Lineage((), recovered)
+    lineage.require(reader, data, restored.report)
+    for field in ("run", "study", "sample"):
+        changed = data.model_copy(update={field: uuid4()})
+        restored.root.collection = changed
+        with pytest.raises((JointStop, ValueError)):
+            lineage.require(reader, changed, restored.report)
+    restored.root.collection = data
+    with pytest.raises(JointStop):
+        Lineage((), None).require(reader, data, restored.report)
+    with pytest.raises(JointStop):
+        lineage.require(reader, data, Mock())
     clock.return_value = current.prior.until
     with pytest.raises(ValueError):
         worker.cite(store.tip, "strategy")
@@ -205,6 +237,7 @@ def test_review_matches_all_six_steps_before_strategy(
     worker.native_receipts.return_value = r.trace
     custody = Mock(spec=origin.Custody)
     strategy = Mock(spec=ComparisonCustody)
+    strategy.target_kind = None
     strategy.proof = r.receipt
     strategy.at = NOW
     strategy.collection = dest.collection
@@ -255,6 +288,7 @@ def test_review_matches_all_six_steps_before_strategy(
     worker.native_receipts.return_value = r.trace
     for item, key, value in (
         (request, "window_end", NOW),
+        (strategy, "target_kind", "fresh"),
         (request, "binding", Mock()),
         (snapshot, "response_bytes", 0),
         (snapshot, "retrieved_at", NOW - timedelta(microseconds=1)),

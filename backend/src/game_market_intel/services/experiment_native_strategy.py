@@ -1,0 +1,370 @@
+"""Bind the actual history response and every screened Steam comparison.
+
+The independent custodian reviews committed source documents and the full
+operator journal. The worker can request an assembly, never approve one.
+An assembly alone does not authorize a model request.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.joint_contract import (
+    ACQUISITION_SECONDS,
+    JointDescriptor,
+    JointScope,
+    JointStop,
+)
+from game_market_intel.research_reports.joint_contract import (
+    digest as report_digest,
+)
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_fresh import Collection
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+)
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
+from game_market_intel.sources.itad_history_contract import (
+    HistoryRequest,
+    HistorySnapshot,
+    HistoryUse,
+)
+
+from .experiment_native import (
+    ComparisonCustody,
+    comparison_bundle,
+    require_history,
+    selections,
+)
+from .experiment_native_capacity import Report, before_strategy, prior_lanes
+from .experiment_native_reader import Material, Reader
+from .experiment_native_request import Selection
+from .experiment_origin import Origin
+from .experiment_supplement import capture
+
+
+@dataclass(frozen=True, repr=False)
+class Reference:
+    run: UUID
+    manifest: UUID
+    store: UUID
+    reviews: UUID
+
+
+@dataclass(frozen=True, repr=False)
+class Inspection:
+    """Separate, complete read through this lane. Includes older permits."""
+
+    reports: tuple[Report, ...]
+    grants: tuple[Reference, ...]
+    terms: tuple[StrategySourceGrant, ...]
+    at: datetime
+
+
+@dataclass(frozen=True, repr=False)
+class Lineage:
+    earlier: tuple[Report, ...]
+    origin: Origin | None
+
+    def require(
+        self, reader: Reader, target: Collection, original: JointReportExport
+    ) -> None:
+        w = reader.run.worker
+        route = reader.route
+        state, _, _ = route.subject(w, HISTORY)
+        plan = state.plan
+        registration = w.bridge.registration
+        link = registration.continuation
+        if link is None:
+            raise PermissionError("Missing continuation.")
+        at = w.bridge.clock()
+        prior_lanes(
+            route.allocation,
+            route.inventory,
+            self.earlier,
+            lane=w.ticket.lane,
+            approved=link.allocation,
+            ledger=route.ledger,
+            at=at,
+        )
+        source = self.origin
+        if state.completed is None:
+            if source is not None or (target.study, target.sample, target.run) != (
+                plan.study,
+                plan.target.sample,
+                plan.run,
+            ):
+                raise JointStop("identity_conflict")
+            return
+        if (
+            source is None
+            or w.ticket.lane != 1
+            or source.journal.ticket != w.ticket
+            or source.journal.head != reader.run.head
+            or source.journal.references != link.operations
+            or source.destination.successor != registration
+            or source.evidence.sources.order != route.allocation
+            or source.evidence.sources.live != route.inventory
+            or source.evidence.sources.ledger != route.ledger
+            or not source.evidence.current.prior.now <= at < source.until
+            or target.run != link.origin
+            or source.paid.prefix.ticket != link.origin
+            or source.paid.prefix.operations != link.operations
+            or source.paid.prefix.key != state.completed
+            or source.paid.prefix.collection != source.paid.root.key
+            or source.paid.root.collection != target
+            or source.paid.report != original
+        ):
+            raise JointStop("identity_conflict")
+        source.destination.identity(target, registration.scope, plan.closes)
+        source.require_root()
+
+
+def _reports(reports: tuple[Report, ...]) -> Hash:
+    return digest(
+        [
+            [
+                r.rules.key,
+                r.directory.key,
+                r.review.key,
+                r.approved_method,
+                r.current_method,
+                r.reviewed,
+                r.checked.isoformat(),
+                r.trace.key,
+                r.receipt,
+            ]
+            for r in reports
+        ]
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class Result:
+    reports: tuple[Report, ...]
+    strategy: ComparisonCustody
+
+    @property
+    def report(self) -> Report:
+        return self.reports[-1]
+
+    def pin(
+        self, reader: Reader, target: Collection, original: JointReportExport
+    ) -> Hash:
+        return digest(
+            [
+                "native-strategy-review-v1",
+                reader.route.registration,
+                str(reader.route.ticket),
+                reader.run.head,
+                target.key,
+                digest(original.model_dump(mode="json")),
+                _reports(self.reports),
+                self.strategy.key,
+            ]
+        )
+
+
+def _target(
+    reader: Reader,
+    target: Collection,
+    original: JointReportExport,
+    request: HistoryRequest,
+    lineage: Lineage,
+) -> None:
+    w = reader.run.worker
+    state, app, _ = reader.route.subject(w, HISTORY)
+    plan = state.plan
+    lineage.require(reader, target, original)
+    rows = target.resolve(
+        expected=target.key,
+        deadline=plan.closes,
+        synthetic=reader.run.resources.synthetic,
+    )
+    cutoff = state.generated
+    if (
+        cutoff is None
+        or cutoff != target.generated
+        or request.window_end != cutoff
+        or target.owner != plan.owner
+        or target.descriptor != original.descriptor
+        or target.outcomes != original.outcomes
+        or original.report.generated_at != cutoff
+        or tuple(s.source for s in target.sources) != original.report.source_records
+        or not original.pricing
+        or original.pricing.binding != request.binding
+        or not any(s.prices == original.pricing for s in target.sources)
+        or request.binding.steam_app_id != app
+        or original.report.report_id != "report-" + report_digest(str(target.run))[:12]
+        or tuple(f for row in rows for f in row.facts)
+        != original.report.structured_facts
+    ):
+        raise JointStop("identity_conflict")
+    reader.check(
+        HISTORY,
+        digest(
+            [
+                "native-comparison-parent-v1",
+                reader.route.registration,
+                str(reader.route.ticket),
+                reader.run.head,
+                target.key,
+                _reports(lineage.earlier),
+                state.completed,
+                request.sha256,
+                digest(original.model_dump(mode="json")),
+            ]
+        ),
+    )
+
+
+def _join(
+    reader: Reader,
+    target: Collection,
+    original: JointReportExport,
+    scopes: tuple[JointScope, ...],
+    history: HistorySnapshot,
+    pairs: tuple[Material, ...],
+    trace: Trace,
+    audit: Inspection,
+    lineage: Lineage,
+) -> Result:
+    w = reader.run.worker
+    route = reader.route
+    reg = w.bridge.registration.continuation
+    lane = w.ticket.lane
+    at = audit.at
+    require_utc(at)
+    _target(reader, target, original, history.request, lineage)
+    if reg is None or not audit.reports or audit.reports[:-1] != lineage.earlier:
+        raise PermissionError("No independent source review.")
+    report = audit.reports[-1]
+    selection = Selection(
+        report.rules,
+        report.directory,
+        report.review,
+        report.approved_method,
+        report.current_method,
+        report.reviewed,
+    )
+    if (
+        trace != report.trace
+        or selection != route.selection
+        or not report.checked <= at <= w.bridge.clock()
+        or not w.ticket.opens <= at < w.ticket.deadline
+        or not len(scopes) == len(pairs) == len(audit.grants)
+    ):
+        raise PermissionError("Wrong report, comparison set or observation time.")
+    before_strategy(
+        route.allocation,
+        route.inventory,
+        audit.reports,
+        lane=lane,
+        approved=reg.allocation,
+        ledger=route.ledger,
+        at=at,
+    )
+    plan = route.inventory[lane - 1].plan
+    synthetic = reader.run.resources.synthetic
+    require_history(history.request, history.use, at, plan.closes, synthetic)
+    permits = trace.receipts
+    pos = next(i for i, r in enumerate(permits) if r.call.stage == "history")
+    entry = permits[pos]
+    if (
+        entry.observed is None
+        or not entry.issued <= history.retrieved_at <= entry.observed
+        or entry.received != history.response_bytes
+        or not history.observations
+        or not w.ticket.opens <= entry.issued <= report.checked
+        or any(
+            a.observed is None or a.observed > b.issued
+            for a, b in zip(permits[pos:], permits[pos + 1 :], strict=False)
+        )
+        or any(pair.captured > report.checked for pair in pairs)
+    ):
+        raise PermissionError("Incomplete history or out-of-order observation.")
+    refs = tuple(
+        capture(
+            report,
+            plan,
+            group=n,
+            descriptor=JointDescriptor(scope=scope),
+            run=grant.run,
+            manifest=grant.manifest,
+            store_grant=grant.store,
+            reviews_grant=grant.reviews,
+            store=pair.store,
+            reviews=pair.reviews,
+            generated=pair.captured,
+            at=at,
+            synthetic=synthetic,
+        )
+        for n, (grant, scope, pair) in enumerate(
+            zip(audit.grants, scopes, pairs, strict=True), 1
+        )
+    )
+    if any(r.run == target.run for r in refs):
+        raise PermissionError("Target reused as comparison.")
+    bundle = comparison_bundle(
+        original,
+        selections(refs),
+        history,
+        audit.terms,
+        at=at,
+        deadline=plan.closes,
+        cited=lineage.origin is not None,
+    )
+    custody = ComparisonCustody(
+        version="paired-strategy-v1",
+        collection=target.key,
+        proof=report.receipt,
+        at=at,
+        captured=bundle,
+        grants=audit.terms,
+        reports=refs,
+        target_kind="fresh" if lineage.origin is None else None,
+    )
+    result = Result(audit.reports, custody)
+    pin = result.pin(reader, target, original)
+    reader.check(HISTORY, pin)
+    custody.verify_acquisitions(report, plan, synthetic=synthetic)
+    custody.validate_original(
+        original, expected=custody.key, deadline=plan.closes, synthetic=synthetic
+    )
+    reader.check(HISTORY, pin)
+    now = w.bridge.clock()
+    route.subject(w, HISTORY)
+    if not at <= now < entry.issued + timedelta(seconds=ACQUISITION_SECONDS):
+        raise JointStop("deadline")
+    return result
+
+
+async def collect(
+    reader: Reader,
+    target: Collection,
+    original: JointReportExport,
+    request: HistoryRequest,
+    use: HistoryUse,
+    scopes: tuple[JointScope, ...],
+    audit: Callable[[Trace], Inspection],
+    *,
+    lineage: Lineage,
+) -> Result:
+    """One history request and the approved comparisons, with no generation."""
+    run = reader.run
+    await run.executor.run(lambda: _target(reader, target, original, request, lineage))
+    history, pairs = await reader.comparisons(request, use, scopes)
+    trace = await run.executor.run(run.worker.native_receipts)
+    inspection = await run.executor.run(lambda: audit(trace))
+    return await run.executor.run(
+        lambda: _join(
+            reader, target, original, scopes, history, pairs, trace, inspection, lineage
+        )
+    )

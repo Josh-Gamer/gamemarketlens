@@ -438,6 +438,10 @@ class ComparisonCustody(StrategyCustody):
     reports: tuple[JointReportExport | Collection, ...] = Field(
         min_length=1, max_length=3, repr=False
     )
+    # Omission preserves the exact serialization of earlier cited packets.
+    target_kind: Literal["fresh"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def verify_acquisitions(
         self, report: Report, plan: Plan, *, synthetic: bool = False
@@ -539,6 +543,13 @@ class ComparisonCustody(StrategyCustody):
                 or not (g.storage and g.display and g.export)
                 for g in self.grants
             )
+            or (
+                self.target_kind == "fresh"
+                and (
+                    not original.pricing
+                    or not isinstance(original.pricing.binding, NativePriceBinding)
+                )
+            )
             or bundle
             != comparison_bundle(
                 original,
@@ -547,7 +558,7 @@ class ComparisonCustody(StrategyCustody):
                 self.grants,
                 at=self.at,
                 deadline=deadline,
-                cited=True,
+                cited=self.target_kind is None,
             )
         ):
             raise ValueError("Unapproved or changed comparison source.")

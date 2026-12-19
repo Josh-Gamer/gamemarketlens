@@ -118,9 +118,10 @@ class Origin:
         )
         return cls(journal, paid, evidence, dest, until)
 
-    def compare(self, worker: Worker, custody: Custody) -> StrategyCustody:
-        """Reconcile every new receipt, never an expired old acquisition ticket."""
+    def require_root(self) -> None:
         j = self.journal
+        if not j.checkpoints:
+            raise PermissionError("Missing collection checkpoint.")
         entry = j.checkpoints[0]
         entry.check()
         root = cited_root(self.destination, j.ticket.binding)
@@ -131,6 +132,12 @@ class Origin:
             or entry.content != root.encode("ascii")
         ):
             raise PermissionError("Foreign collection checkpoint.")
+
+    def compare(self, worker: Worker, custody: Custody) -> StrategyCustody:
+        """Reconcile every new receipt, never an expired old acquisition ticket."""
+        self.require_root()
+        j = self.journal
+        entry = j.checkpoints[0]
         evidence = self.evidence
         decision = evidence.observed
         sources = evidence.sources
@@ -146,6 +153,7 @@ class Origin:
         if (
             checked.pin(decision, entry.head) != checked.approved
             or not isinstance(strategy, ComparisonCustody)
+            or strategy.target_kind is not None
             or strategy.proof != r.receipt
             or strategy.collection != self.destination.collection
             or r.directory.key != evidence.current.directory

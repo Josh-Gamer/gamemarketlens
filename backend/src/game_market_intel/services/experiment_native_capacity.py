@@ -367,6 +367,22 @@ def before_strategy(
     return _match(order, live, reports, approved=approved, ledger=ledger, at=at)
 
 
+def prior_lanes(
+    order: Allocation,
+    live: tuple[Snapshot, ...],
+    reports: tuple[Report, ...],
+    *,
+    lane: int,
+    approved: Hash,
+    ledger: Hash,
+    at: datetime,
+) -> None:
+    """Reconcile the already sealed lanes before spending the next history call."""
+    if type(lane) is not int or not 1 <= lane == len(reports) + 1 <= len(live):
+        raise PermissionError("Missing preceding collection or wrong lane.")
+    _match(order, live, reports, approved=approved, ledger=ledger, at=at)
+
+
 def _match(
     order: Allocation,
     live: tuple[Snapshot, ...],
