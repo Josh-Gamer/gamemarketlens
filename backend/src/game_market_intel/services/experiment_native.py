@@ -1,4 +1,4 @@
-"""Steam-only origin plus native ITAD metrics and reviewed Steam references.
+"""Rebuild sealed comparison material from independent source grants.
 
 Isolated protocol adapter. No production registration, provider or model client.
 The host supplies independently pinned source and license snapshots at each use.
@@ -300,6 +300,34 @@ class Originals(Frozen):
 def _bundle(
     plan: Plan, originals: Originals, original: JointReportExport, at: datetime
 ) -> CompetitionBundle:
+    reports = {r.report.report_id: r for r in originals.reports}
+    selected = tuple(
+        (reports[key], f"{score} reviewed Steam matches")
+        for key, score, keep in originals.select(plan, at)
+        if keep
+    )
+    return comparison_bundle(
+        original,
+        selected,
+        originals.history,
+        originals.grants,
+        at=at,
+        deadline=plan.closes,
+        cited=False,
+    )
+
+
+def comparison_bundle(
+    original: JointReportExport,
+    selected: tuple[tuple[JointReportExport, str], ...],
+    history: HistorySnapshot,
+    grants: tuple[StrategySourceGrant, ...],
+    *,
+    at: datetime,
+    deadline: datetime,
+    cited: bool,
+) -> CompetitionBundle:
+    """Both protocols rebuild the original bytes and check the price identity."""
     identifier = original.report.report_id
     raw = original.model_dump_json().encode()
     saved = {identifier: raw}
@@ -308,22 +336,23 @@ def _bundle(
             report_id=identifier,
             original_sha256=sha256(raw).hexdigest(),
             role="target",
-            selection_reason="Approved native Steam subject",
+            selection_reason="Approved historical target"
+            if cited
+            else "Approved native Steam subject",
         )
     ]
-    reports = {r.report.report_id: r for r in originals.reports}
-    for key, score, selected in originals.select(plan, at):
-        if selected:
-            body = reports[key].model_dump_json().encode()
-            saved[key] = body
-            picks.append(
-                StrategySelection(
-                    report_id=key,
-                    original_sha256=sha256(body).hexdigest(),
-                    role="experience_reference",
-                    selection_reason=f"{score} reviewed Steam matches",
-                )
+    for report, reason in selected:
+        key = report.report.report_id
+        body = report.model_dump_json().encode()
+        saved[key] = body
+        picks.append(
+            StrategySelection(
+                report_id=key,
+                original_sha256=sha256(body).hexdigest(),
+                role="experience_reference",
+                selection_reason=reason,
             )
+        )
     request = StrategyRequest(
         purpose="Compare approved Steam experience references",
         platform="Windows",
@@ -333,27 +362,139 @@ def _bundle(
         history_days=365,
         selections=tuple(picks),
     )
-    base = build_bundle(request, saved, originals.grants, now=at)
+    base = build_bundle(request, saved, grants, now=at)
     if {
         e.subject_id
         for e in base.evidence
         if e.model_allowed and e.web_allowed and e.pdf_allowed
     } != {s.subject_id for s in base.scope.subjects}:
         raise ValueError("Missing common evidence.")
-    subject = history_subject(base, originals.history.request, saved)
+    subject = history_subject(base, history.request, saved)
     bundle = CompetitionBundle(
         base=base,
         collected_at=at,
         discovery=None,
         decisions=(),
         profiles=(),
-        histories=(SubjectHistory(subject_id=subject, snapshot=originals.history),),
+        histories=(SubjectHistory(subject_id=subject, snapshot=history),),
         collection_limitations=(
             "Reviewed Steam references support experience comparisons only.",
+            *(
+                (
+                    "Later reference snapshots are supplemental. They do not establish "
+                    "earlier reviews, prices or commercial competition.",
+                    f"Target cutoff {history.request.window_end.isoformat()}.",
+                )
+                if cited
+                else ()
+            ),
         ),
     )
-    bundle.require_retained(plan.closes)
+    bundle.require_retained(deadline)
     return bundle
+
+
+def selections(
+    reports: tuple[JointReportExport, ...],
+) -> tuple[tuple[JointReportExport, str], ...]:
+    return tuple((r, "Independently reviewed experience reference") for r in reports)
+
+
+class ComparisonCustody(StrategyCustody):
+    """Validate selected comparison originals without issuing any provider calls."""
+
+    reports: tuple[JointReportExport, ...] = Field(
+        min_length=1, max_length=3, repr=False
+    )
+
+    def validate_original(
+        self,
+        original: JointReportExport,
+        *,
+        expected: str,
+        deadline: datetime,
+        synthetic: bool = False,
+    ) -> None:
+        require_utc(self.at)
+        require_utc(deadline)
+        bundle = self.captured
+        if (
+            self.key != expected
+            or self.at >= deadline
+            or type(synthetic) is not bool
+            or bundle.base.synthetic is not synthetic
+            or not 1 <= len(self.reports) <= 3
+            or len(bundle.histories) != 1
+            or not original.report.generated_at <= self.at
+        ):
+            raise ValueError("Unbound comparison or deadline.")
+        history = bundle.histories[0].snapshot
+        cutoff = history.request.window_end
+        use = history.use
+        use.authorize(history.request, self.at)
+        if (
+            not cutoff <= history.retrieved_at <= self.at
+            or history.request.window_start != cutoff - timedelta(days=365)
+            or not history.observations
+            or use.synthetic is not synthetic
+            or not (use.model_metrics and use.display and use.export)
+            or use.expires_at <= deadline
+            or use.retention_until is not None
+            and use.retention_until <= deadline
+        ):
+            raise ValueError("Missing target price evidence or rights.")
+        required: set[tuple[Stream, str]] = set()
+        for pos, report in enumerate((original, *self.reports)):
+            scope = report.descriptor.scope
+            sources = report.report.source_records
+            if pos:
+                _scope(scope, STEAM, deadline)
+                if (
+                    tuple(s.stream for s in sources) != STEAM
+                    or report.igdb_projection is not None
+                    or not cutoff <= report.report.generated_at <= self.at
+                    or any(s.retrieved_at < cutoff for s in sources)
+                    or any(
+                        o.authorized_dispatch_count
+                        for o in report.outcomes
+                        if o.stream not in STEAM
+                    )
+                ):
+                    raise ValueError("Unrelated comparison material.")
+            used = {s.stream for s in sources}
+            grants = [g for g in scope.use_versions if g.stream in used]
+            if (
+                {g.stream for g in grants} != used
+                or any(s.synthetic is not synthetic for s in sources)
+                or any(
+                    not (g.storage and g.display and g.export)
+                    or g.retention_until is not None
+                    and g.retention_until <= deadline
+                    for g in grants
+                )
+            ):
+                raise ValueError("Different evidence or expired original.")
+            required.update((g.stream, g.version) for g in grants)
+        if (
+            required != {(g.stream, g.original_use_version) for g in self.grants}
+            or any(
+                g.synthetic is not synthetic
+                or g.expires_at <= deadline
+                or not (g.storage and g.display and g.export)
+                for g in self.grants
+            )
+            or bundle
+            != comparison_bundle(
+                original,
+                selections(self.reports),
+                history,
+                self.grants,
+                at=self.at,
+                deadline=deadline,
+                cited=True,
+            )
+        ):
+            raise ValueError("Unapproved or changed comparison source.")
 
 
 class NativeCustody(StrategyCustody):

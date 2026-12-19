@@ -271,6 +271,19 @@ class Report:
     trace: Trace
     receipt: Hash
 
+    def selected(self, plan: Plan, at: datetime) -> tuple[int, ...]:
+        choices = screen(
+            plan,
+            self.rules,
+            self.directory,
+            self.review,
+            approved=self.approved_method,
+            current=self.current_method,
+            reviewed=self.reviewed,
+            at=at,
+        )
+        return tuple(c.steam for c in choices if c.reason == "keep")
+
 
 def binding(
     order: Allocation,
@@ -350,16 +363,7 @@ def before_strategy(
         source.expires <= at for source in plan.sources
     ):
         raise PermissionError("Inactive lane or terms.")
-    screen(
-        plan,
-        last.rules,
-        last.directory,
-        last.review,
-        approved=last.approved_method,
-        current=last.current_method,
-        reviewed=last.reviewed,
-        at=at,
-    )
+    last.selected(plan, at)
     return _match(order, live, reports, approved=approved, ledger=ledger, at=at)
 
 
@@ -380,17 +384,7 @@ def _match(
     n = len(reports)
     for lane, state, report in zip(order.lanes[:n], live[:n], reports, strict=True):
         plan, trace = state.plan, report.trace
-        choices = screen(
-            plan,
-            report.rules,
-            report.directory,
-            report.review,
-            approved=report.approved_method,
-            current=report.current_method,
-            reviewed=report.reviewed,
-            at=report.checked,
-        )
-        picks = tuple(c.steam for c in choices if c.reason == "keep")
+        picks = report.selected(plan, report.checked)
         if (
             # A frozen path includes exactly the selected comparisons. Do not
             # silently exchange an incomplete route for a shorter protocol.

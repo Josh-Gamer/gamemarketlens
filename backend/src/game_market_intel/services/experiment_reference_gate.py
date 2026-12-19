@@ -14,7 +14,10 @@ from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import UUID
 
 from game_market_intel.daily_product_usage import require_utc
-from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Journal,
+    Ticket,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
     compare,
@@ -115,7 +118,8 @@ class Gate:
         read: Callable[[Decision], Material],
         *,
         outstanding: InFlight | None = None,
-    ) -> tuple[Snapshot, Journal, Recovered]:
+        expected_worker: tuple[Ticket, Hash, datetime] | None = None,
+    ) -> tuple[Snapshot, Journal, Recovered, Evidence]:
         """Join a closed origin to its independently approved first successor."""
         from .experiment_statement import independent
 
@@ -140,11 +144,28 @@ class Gate:
             )
 
         snapshot, journal, evidence = fresh()
+        if (
+            expected_worker is not None
+            and (journal.ticket, journal.head) != expected_worker[:2]
+        ):
+            raise PermissionError("Changed worker head before opening custody.")
         active = journal.steps[-1] if journal.steps else None
         if active is not None and active.state != "done" and outstanding is None:
             raise PermissionError("Resolve the outstanding position first.")
+
+        def verified_read(pin: Decision) -> Material:
+            bridge.current()
+            limit = min(
+                evidence.current.prior.until, journal.ticket.deadline, pin.expires
+            )
+            if expected_worker is not None:
+                limit = min(limit, expected_worker[2])
+            if not evidence.current.prior.now <= bridge.clock() < limit:
+                raise PermissionError("Access expired before opening the originals.")
+            return read(pin)
+
         payload = self._recover_paid(
-            evidence, read, bridge.clock, outstanding=outstanding
+            evidence, verified_read, bridge.clock, outstanding=outstanding
         )
         latest, checked, again = fresh()
         if (
@@ -153,6 +174,8 @@ class Gate:
             or again.current.prefix != payload.prefix
             or again.observed != self.expected
             or again.current.suffix != evidence.current.suffix
+            or again.sources != evidence.sources
+            or again.current.prior.now < evidence.current.prior.now
         ):
             raise PermissionError("Changed custody or concurrent advancement.")
         self._permission(again, bridge.clock(), outstanding, synthetic=False)
@@ -161,7 +184,7 @@ class Gate:
             again.current.prior.until, checked.ticket.deadline, self.expected.expires
         ):
             raise PermissionError("Audit expired during reconstruction.")
-        return snapshot, journal, payload
+        return snapshot, journal, payload, again
 
     def _recover_paid(
         self,

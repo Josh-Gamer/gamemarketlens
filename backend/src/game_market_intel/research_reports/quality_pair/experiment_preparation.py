@@ -330,6 +330,12 @@ def decide(
     )
 
 
+def cited_root(destination: Destination, binding: Hash) -> Hash:
+    return digest(
+        ["cited-root-v1", destination.binding, binding, destination.collection]
+    )
+
+
 def reference_marks(
     destination: Destination,
     binding: Hash,
@@ -338,9 +344,7 @@ def reference_marks(
     tuple[Literal["collection"], int, Hash], tuple[Literal["strategy"], int, Hash]
 ]:
     """Persist links to originals and reviewed strategy, never duplicate them."""
-    root = digest(
-        ["cited-root-v1", destination.binding, binding, destination.collection]
-    )
+    root = cited_root(destination, binding)
     return ("collection", 0, root), (
         "strategy",
         2,

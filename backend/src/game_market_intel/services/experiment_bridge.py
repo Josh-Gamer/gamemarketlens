@@ -13,7 +13,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import datetime
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import Field
@@ -69,6 +69,7 @@ from game_market_intel.storage.postgresql.evaluation_store import (
 )
 
 if TYPE_CHECKING:
+    from .experiment_origin import Custody
     from .experiment_reference_gate import Gate
 
 
@@ -157,6 +158,7 @@ class Bridge:
     permit: Callable[[], None] | None = None
     observation_seconds: int = 0
     reference_gate: Gate | None = None
+    custody: Custody | None = None
 
     def current(self) -> None:
         self.authorize()
@@ -166,7 +168,11 @@ class Bridge:
         self.policy.check_execution()
 
     def apply(
-        self, method: Method, *args: object, reviewed: Action | None = None
+        self,
+        method: Method,
+        *args: object,
+        reviewed: Action | None = None,
+        origin: Worker | None = None,
     ) -> object:
         cutoff: datetime | None = None
         if method == "stage":
@@ -200,7 +206,33 @@ class Bridge:
             self.approval.match(self.registration, self.release())
         else:
             self.current()
-            if self.registration.continuation and method in (
+            if self.registration.continuation and method == "checkpoint":
+                if len(args) < 7:
+                    raise PermissionError("Missing checkpoint.")
+                if args[6] in ("collection", "strategy"):
+                    from .experiment_origin import propose
+
+                    head, kind = args[5], args[6]
+                    if (
+                        origin is None
+                        or origin.bridge is not self
+                        or self.custody is None
+                        or not isinstance(head, str)
+                        or not isinstance(kind, str)
+                        or args != (*origin.args(head), kind)
+                    ):
+                        raise PermissionError(
+                            "Only the active worker may cite an original."
+                        )
+                    step, cutoff = propose(
+                        origin,
+                        self.custody,
+                        head,
+                        "collection" if kind == "collection" else "strategy",
+                    )
+                    require_utc(cutoff)
+                    args = (*args, step.proof, step.payload)
+            elif self.registration.continuation and method in (
                 "prepare",
                 "contact",
                 "confirm",
@@ -440,8 +472,23 @@ class Worker:
             receipts=tuple(attempts),
         )
 
+    def cite(self, head: Hash, kind: Literal["collection", "strategy"]) -> str:
+        """Request one derived link. No custody payload from the caller."""
+        if self.bridge.registration.continuation is None or kind not in (
+            "collection",
+            "strategy",
+        ):
+            raise PermissionError("Not a source reference.")
+        return _pin(
+            self.bridge.apply("checkpoint", *self.args(head), kind, origin=self)
+        )
+
     def checkpoint(self, step: Checkpoint) -> str:
         if step.kind in ("collection", "strategy"):
+            if self.bridge.registration.continuation is not None:
+                raise PermissionError(
+                    "Ordinary collection not permitted on this route."
+                )
             record = (
                 Root.model_validate_json(step.payload)
                 if step.kind == "collection"
