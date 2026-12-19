@@ -202,6 +202,7 @@ class Origin:
             or not entry.recorded <= history.retrieved_at <= strategy.at
         ):
             raise PermissionError("Missing or different price history.")
+        strategy.verify_acquisitions(r, sources.live[0].plan)
         deadline = self.destination.successor.order.closes
         strategy.validate_original(
             self.paid.report,

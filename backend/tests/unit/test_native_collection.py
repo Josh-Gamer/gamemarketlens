@@ -37,7 +37,10 @@ from game_market_intel.services import experiment_native as native
 from game_market_intel.services import joint_game_evidence as joint
 from game_market_intel.services.experiment_capabilities import Plan, Register
 from game_market_intel.sources.itad_history import project_history
-from game_market_intel.sources.itad_history_contract import HistoryRequest
+from game_market_intel.sources.itad_history_contract import (
+    HistoryRequest,
+    HistorySnapshot,
+)
 from game_market_intel.storage.postgresql.joint_sources import JointRun
 from tools.verification.itad_fixtures import KEY
 from tools.verification.steam_store_fixtures import StoreFixture
@@ -117,10 +120,14 @@ def collect(
     plan: Plan,
     *,
     archive: int | None = None,
+    source_only: bool = False,
+    ref_title: str | None = None,
     faults: dict[Stream, int] | None = None,
 ) -> Collection | JointReportExport | joint.JointInsufficientResult:
     streams = native.STEAM if archive else native.REQUIRED
-    title = f"Synthetic coast {archive}" if archive else plan.target.title
+    title = (
+        (ref_title or f"Synthetic coast {archive}") if archive else plan.target.title
+    )
     app = archive or plan.target.steam
     scope = subject(title, app, streams)
     fx = JointFixtures()
@@ -153,7 +160,7 @@ def collect(
             clock = Mock(wraps=datetime)
             clock.now.return_value = base.NOW
             patch.setattr(f"game_market_intel.sources.{name}.datetime", clock)
-        if not archive:
+        if not archive or source_only:
 
             def capture(
                 descriptor: JointDescriptor,
@@ -176,7 +183,9 @@ def collect(
                     )
                 )
         except Collected as captured:
-            assert not archive and not model.calls
+            assert (not archive or source_only) and not model.calls
+            if archive:
+                assert len(fx.requests) == 5
             assert all(stream in streams for stream, _, _ in fx.requests)
             return Collection(
                 version="paired-collection-v1",
@@ -201,10 +210,9 @@ def collect(
     return result
 
 
-def example(plan: Plan) -> tuple[Collection, Register, native.Originals]:
-    data = collect(plan)
-    assert isinstance(data, Collection)
-    pins = native.projections(plan, data)
+def price_and_grants(
+    data: Collection,
+) -> tuple[HistorySnapshot, tuple[StrategySourceGrant, ...]]:
     price = data.sources[-1].prices
     assert price
     request = HistoryRequest(
@@ -220,6 +228,29 @@ def example(plan: Plan) -> tuple[Collection, Register, native.Originals]:
             model_metrics=True,
         )
     )
+    grants = tuple(
+        StrategySourceGrant(
+            stream=u.stream,
+            original_use_version=u.version,
+            authorization_reference="synthetic comparison",
+            model_text=u.model_text,
+            model_metrics=u.model_metrics,
+            storage=True,
+            display=True,
+            export=True,
+            synthetic=True,
+            expires_at=AT + timedelta(hours=4),
+        )
+        for u in data.descriptor.scope.use_versions
+    )
+    return project_history(history.body(), request, use, AT), grants
+
+
+def example(plan: Plan) -> tuple[Collection, Register, native.Originals]:
+    data = collect(plan)
+    assert isinstance(data, Collection)
+    pins = native.projections(plan, data)
+    prices, grants = price_and_grants(data)
     pool = []
     # Prepare synthetic archives independently. Only the selected reports enter
     # the study. Preparation is never a permission to generate live references.
@@ -253,22 +284,8 @@ def example(plan: Plan) -> tuple[Collection, Register, native.Originals]:
         ),
         reports=(),
         pool=tuple(pool),
-        grants=tuple(
-            StrategySourceGrant(
-                stream=u.stream,
-                original_use_version=u.version,
-                authorization_reference="synthetic comparison",
-                model_text=u.model_text,
-                model_metrics=u.model_metrics,
-                storage=True,
-                display=True,
-                export=True,
-                synthetic=True,
-                expires_at=AT + timedelta(hours=4),
-            )
-            for u in data.descriptor.scope.use_versions
-        ),
-        history=project_history(history.body(), request, use, AT),
+        grants=grants,
+        history=prices,
     )
     reports = tuple(
         JointReportExport.model_validate_json(archive[key])

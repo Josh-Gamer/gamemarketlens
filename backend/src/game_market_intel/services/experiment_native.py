@@ -36,13 +36,14 @@ from game_market_intel.research_reports.strategy_inputs import (
     StrategyRequest,
     StrategySelection,
     StrategySourceGrant,
-    build_bundle,
+    _assemble_bundle,
 )
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 
 from .experiment_capabilities import Capability, Plan, Register, evaluate
 from .experiment_directory import rank
+from .experiment_native_capacity import Report
 
 STEAM: tuple[Stream, ...] = ("steam_store", "steam_reviews")
 # The frozen Steam-to-ITAD mapping skips the lookup. Detail and prices remain.
@@ -319,7 +320,7 @@ def _bundle(
 
 def comparison_bundle(
     original: JointReportExport,
-    selected: tuple[tuple[JointReportExport, str], ...],
+    selected: tuple[tuple[JointReportExport | Collection, str], ...],
     history: HistorySnapshot,
     grants: tuple[StrategySourceGrant, ...],
     *,
@@ -341,10 +342,16 @@ def comparison_bundle(
             else "Approved native Steam subject",
         )
     ]
+    direct: dict[str, Collection] = {}
     for report, reason in selected:
-        key = report.report.report_id
         body = report.model_dump_json().encode()
-        saved[key] = body
+        if isinstance(report, Collection):
+            # Local strategy slot only. No generated comparator or report write.
+            key = "report-" + report.key[:12]
+            direct[key] = report
+        else:
+            key = report.report.report_id
+            saved[key] = body
         picks.append(
             StrategySelection(
                 report_id=key,
@@ -362,7 +369,9 @@ def comparison_bundle(
         history_days=365,
         selections=tuple(picks),
     )
-    base = build_bundle(request, saved, grants, now=at)
+    base = _assemble_bundle(
+        request, saved, grants, now=at, direct=direct, deadline=deadline
+    )
     if {
         e.subject_id
         for e in base.evidence
@@ -395,17 +404,38 @@ def comparison_bundle(
 
 
 def selections(
-    reports: tuple[JointReportExport, ...],
-) -> tuple[tuple[JointReportExport, str], ...]:
+    reports: tuple[JointReportExport | Collection, ...],
+) -> tuple[tuple[JointReportExport | Collection, str], ...]:
     return tuple((r, "Independently reviewed experience reference") for r in reports)
 
 
 class ComparisonCustody(StrategyCustody):
     """Validate selected comparison originals without issuing any provider calls."""
 
-    reports: tuple[JointReportExport, ...] = Field(
+    reports: tuple[JointReportExport | Collection, ...] = Field(
         min_length=1, max_length=3, repr=False
     )
+
+    def verify_acquisitions(
+        self, report: Report, plan: Plan, *, synthetic: bool = False
+    ) -> None:
+        """Require a one-to-one join to current physical permits before checkpoint."""
+        from .experiment_supplement import verify
+
+        picked = report.selected(plan, self.at)
+        if (
+            len(picked) != len(self.reports)
+            or self.proof != report.receipt
+            or len({item.run for item in self.reports if isinstance(item, Collection)})
+            != len(picked)
+        ):
+            raise PermissionError("Missing direct comparison or repeated collection.")
+        for group, item in enumerate(self.reports, 1):
+            if not isinstance(item, Collection):
+                raise PermissionError(
+                    "Existing report cannot replace a new acquisition."
+                )
+            verify(item, report, plan, group=group, at=self.at, synthetic=synthetic)
 
     def validate_original(
         self,
@@ -446,13 +476,22 @@ class ComparisonCustody(StrategyCustody):
         required: set[tuple[Stream, str]] = set()
         for pos, report in enumerate((original, *self.reports)):
             scope = report.descriptor.scope
-            sources = report.report.source_records
+            if isinstance(report, Collection):
+                sources = tuple(row.source for row in report.sources)
+                stamp = report.generated
+                has_igdb = any(row.igdb is not None for row in report.sources)
+            else:
+                if pos and not synthetic:
+                    raise ValueError("Live comparisons require direct source records.")
+                sources = report.report.source_records
+                stamp = report.report.generated_at
+                has_igdb = report.igdb_projection is not None
             if pos:
                 _scope(scope, STEAM, deadline)
                 if (
                     tuple(s.stream for s in sources) != STEAM
-                    or report.igdb_projection is not None
-                    or not cutoff <= report.report.generated_at <= self.at
+                    or has_igdb
+                    or not cutoff <= stamp <= self.at
                     or any(s.retrieved_at < cutoff for s in sources)
                     or any(
                         o.authorized_dispatch_count

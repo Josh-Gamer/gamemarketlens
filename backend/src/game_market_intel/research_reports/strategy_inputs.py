@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Mapping
 from datetime import UTC, datetime
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
@@ -21,6 +21,9 @@ from game_market_intel.research_reports.strategy_contract import (
     Text,
 )
 from game_market_intel.sources.itad_projection import Closed
+
+if TYPE_CHECKING:
+    from .quality_pair.experiment_fresh import Collection
 
 type ComparisonRole = Literal[
     "target", "direct_competitor", "experience_reference", "commercial_reference"
@@ -84,8 +87,28 @@ def build_bundle(
     A reuses existing originals. B adds direct multi-subject collection. Reuse
     never calls the original research pipeline or publishes comparator slots.
     """
-    if request.as_of > now:
-        raise ValueError("A strategic cutoff cannot be in the future.")
+    return _assemble_bundle(
+        request, originals, grants, now=now, direct={}, deadline=now
+    )
+
+
+def _assemble_bundle(
+    request: StrategyRequest,
+    originals: Mapping[str, bytes],
+    grants: tuple[StrategySourceGrant, ...],
+    *,
+    now: datetime,
+    direct: Mapping[str, Collection],
+    deadline: datetime,
+) -> StrategyBundle:
+    """Only the reviewed experiment adapter may supply source-only references."""
+    if request.as_of > now or deadline < now:
+        raise ValueError("Invalid strategic cutoff.")
+    if direct and (
+        set(direct) != {s.report_id for s in request.selections[1:]}
+        or set(originals) != {request.selections[0].report_id}
+    ):
+        raise ValueError("Unexpected direct comparison selection.")
     permissions = {(g.stream, g.original_use_version): g for g in grants}
     if len(permissions) != len(grants):
         raise ValueError("Ambiguous strategic source permission.")
@@ -93,23 +116,51 @@ def build_bundle(
     evidence: list[StrategyEvidence] = []
     metrics: list[StrategyMetric] = []
     limitations = [
-        "A reuses selected saved evidence; no fresh collection was requested.",
+        "The target uses a report. Comparisons use source snapshots only."
+        if direct
+        else "A reuses selected saved evidence; no fresh collection was requested.",
         "Retrieval snapshots are not publication or event dates.",
         "Retained quotations are selected examples, not population proportions.",
     ]
     synthetic: bool | None = None
     for index, selection in enumerate(request.selections):
-        raw = originals.get(selection.report_id)
-        if (
-            raw is None
-            or not 1 <= len(raw) <= 1_048_576
-            or hashlib.sha256(raw).hexdigest() != selection.original_sha256
-        ):
-            raise ValueError("Selected original is absent or changed.")
-        original = JointReportExport.model_validate_json(raw)
-        report, scope = original.report, original.descriptor.scope
-        if report.report_id != selection.report_id:
-            raise ValueError("Report identity mismatch.")
+        supplement = direct.get(selection.report_id)
+        if supplement is None:
+            raw = originals.get(selection.report_id)
+            if (
+                raw is None
+                or not 1 <= len(raw) <= 1_048_576
+                or hashlib.sha256(raw).hexdigest() != selection.original_sha256
+            ):
+                raise ValueError("Selected original is absent or changed.")
+            original = JointReportExport.model_validate_json(raw)
+            report, scope = original.report, original.descriptor.scope
+            if report.report_id != selection.report_id:
+                raise ValueError("Report identity mismatch.")
+            pricing = original.pricing
+            source_records = report.source_records
+            structured_facts = report.structured_facts
+        else:
+            scope = supplement.descriptor.scope
+            if (
+                synthetic is None
+                or selection.role != "experience_reference"
+                or selection.report_id != "report-" + supplement.key[:12]
+                or supplement.generated > request.as_of
+                or scope.research_object.canonical_source != "Steam"
+                or scope.requested_streams != ("steam_store", "steam_reviews")
+            ):
+                raise ValueError("Unexpected comparison input.")
+            rows = supplement.resolve(
+                expected=selection.original_sha256,
+                deadline=deadline,
+                synthetic=synthetic,
+            )
+            if tuple(r.source.stream for r in rows) != scope.requested_streams:
+                raise ValueError("Incomplete comparison input.")
+            pricing = None
+            source_records = tuple(r.source for r in rows)
+            structured_facts = tuple(f for r in rows for f in r.facts)
         subject_id = f"subject-{index}"
         identity = (
             f"{scope.research_object.canonical_source}:"
@@ -125,9 +176,9 @@ def build_bundle(
             selection_reason=selection.selection_reason,
         )
         subjects.append(subject)
-        sources = {s.source_id: s for s in report.source_records}
+        sources = {s.source_id: s for s in source_records}
         uses = {u.stream: u for u in scope.use_versions}
-        for fact in report.structured_facts:
+        for fact in structured_facts:
             source = sources[fact.source_id]
             use = uses[source.stream]
             grant = permissions.get((source.stream, use.version))
@@ -159,12 +210,12 @@ def build_bundle(
                 "retrieved_snapshot"
             )
             metric: StrategyMetric | None = None
-            if fact.kind == "offer" and original.pricing is not None:
+            if fact.kind == "offer" and pricing is not None:
                 # Original validation checks exact offer bytes and locator.
                 match = next(
                     (
                         offer
-                        for i, offer in enumerate(original.pricing.offers)
+                        for i, offer in enumerate(pricing.offers)
                         if fact.locator == f"/offers/{i}"
                     ),
                     None,

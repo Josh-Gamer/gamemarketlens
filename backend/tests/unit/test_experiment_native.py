@@ -53,12 +53,12 @@ def words(value: str) -> dict[str, str]:
     return dict(en=value, zh_cn=value, zh_tw=value)
 
 
-def synthesis(packet: dict[str, Any]) -> dict[str, Any]:
+def synthesis(packet: dict[str, Any], *, subjects: int = 4) -> dict[str, Any]:
     by_subject: dict[str, str] = {}
     for fact in packet["evidence"]:
         if fact["nature"] == "source_fact":
             by_subject.setdefault(fact["subject_id"], fact["evidence_id"])
-    assert set(by_subject) == {f"subject-{i}" for i in range(4)}
+    assert set(by_subject) == {f"subject-{i}" for i in range(subjects)}
     contrast = dict(
         finding_id="experience",
         section="pricing_and_promotions",
@@ -78,7 +78,7 @@ def synthesis(packet: dict[str, Any]) -> dict[str, Any]:
     return dict(findings=[contrast], executive_finding_ids=["experience"])
 
 
-def simulate(ask: Awaiting) -> core.Answer:
+def simulate(ask: Awaiting, *, subjects: int = 4) -> core.Answer:
     packet = json.loads(ask.packet.wire["input"])
     body: dict[str, Any]
     match ask.ordinal:
@@ -94,7 +94,7 @@ def simulate(ask: Awaiting) -> core.Answer:
                 }
             )
         case 3:
-            body = synthesis(packet)
+            body = synthesis(packet, subjects=subjects)
         case 4:
             proposal = packet["draft"]["findings"][0]
             body = dict(
@@ -120,14 +120,14 @@ def simulate(ask: Awaiting) -> core.Answer:
 
 
 def drive[T](
-    flow: Generator[Awaiting, core.Answer, T], positions: range
+    flow: Generator[Awaiting, core.Answer, T], positions: range, *, subjects: int = 4
 ) -> tuple[T, tuple[core.Answer, ...]]:
     step = next(flow)
     answers = []
     with pytest.raises(StopIteration) as done:
         for ordinal in positions:
             assert step.ordinal == ordinal
-            answers.append(simulate(step))
+            answers.append(simulate(step, subjects=subjects))
             step = flow.send(answers[-1])
     assert len(answers) == len(positions)
     return cast(T, done.value.value), tuple(answers)

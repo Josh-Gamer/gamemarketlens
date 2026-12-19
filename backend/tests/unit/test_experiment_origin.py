@@ -270,6 +270,7 @@ def test_review_matches_all_six_steps_before_strategy(
                 origin.propose(worker, custody, store.tip, "strategy")
     strategy.validate_original.assert_not_called()
     step, deadline = origin.propose(worker, custody, store.tip, "strategy")
+    strategy.verify_acquisitions.assert_called_once_with(r, live[0].plan)
     strategy.validate_original.assert_called_once_with(
         gate.paid.report,
         expected=strategy.key,
