@@ -99,6 +99,14 @@ class EventTask:
 
 
 @dataclass(frozen=True, slots=True, repr=False)
+class Intake:
+    """One pinned monitor. Only notifications, never commands, come from wake."""
+
+    monitor: Monitor
+    wake: Callable[[Event], bool]
+
+
+@dataclass(frozen=True, slots=True, repr=False)
 class Scheduler:
     plan: Plan
     review: Review
@@ -109,7 +117,7 @@ class Scheduler:
     authority: Callable[[Intent, Interval], bool]
     compose: Callable[[EventTask, Evidence], Work]
     save: Callable[[EventTask, Work], Work]
-    receive: Callable[[Event], EventTask | None]
+    receive: Intake | Callable[[Event], EventTask | None]
     record: Callable[[EventTask, Pending | Verified], None]
 
 
@@ -270,8 +278,27 @@ class Session:
             reader = self._reader
             if reader is None:
                 raise Unobserved()
+            previous: Verified | None = None
+            scan = True
             while self.ready():
-                event = s.receive(self._stop)
+                event: EventTask | None
+                if isinstance(s.receive, Intake):
+                    from .standing_queue import Idle, receive
+
+                    if not scan and s.receive.wake(self._stop) is not True:
+                        return
+                    scan = False
+                    if not self.ready():
+                        return
+                    queue = Controller(s.receive.monitor, reader, s.authority)
+                    item = receive(queue, previous)
+                    if isinstance(item, Idle):
+                        if item.finished:
+                            return
+                        continue
+                    event = item
+                else:
+                    event = s.receive(self._stop)
                 if event is None or not self.ready():
                     return
                 control = Controller(event.monitor, reader, s.authority)
@@ -285,15 +312,37 @@ class Session:
                     )
                     if not self.ready():
                         return
-                    work = s.save(event, proposed)
+                    if isinstance(s.receive, Intake):
+                        from .standing_checkpoint import save
+
+                        work = save(event, proposed)
+                    else:
+                        work = s.save(event, proposed)
                     if work != proposed or not self.ready():
                         raise Unobserved()
                     event = replace(event, work=work)
                 if not self.ready():
                     return
                 state = control.advance(event.intent, work, event.previous)
-                s.record(event, state)
-                if isinstance(state, Pending) and state.phase == "stopped":
+                if isinstance(state, Verified) and isinstance(s.receive, Intake):
+                    from .standing_queue import record_close
+
+                    if record_close(event, state):
+                        s.record(event, state)
+                else:
+                    s.record(event, state)
+
+                if isinstance(state, Verified):
+                    previous = state
+                    # A new task may have arrived before the previous close
+                    # was recovered. Read once before waiting for another wake.
+                    scan = True
+                    if (
+                        state.intent.ordinal == event.monitor.watch.binding.window.turns
+                        and isinstance(s.receive, Intake)
+                    ):
+                        return
+                elif state.phase == "stopped":
                     raise Unobserved()
         except BaseException:
             self._failed = True
