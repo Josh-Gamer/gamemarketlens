@@ -298,15 +298,20 @@ state. Preserve confirmed postimage, confirmed preimage and unresolved
 outcomes separately. Never redispatch a committed or unresolved write.
 The [SC128 to SC129 check](../../../backend/tools/database_reconciliation.py)
 requires a verified preimage after an uncertain upgrade and restored controls.
-The separate [SC133 to SC134 check](../../../backend/tools/database_suspension.py)
-covers only a hosting suspension interrupted before any upgrade ticket. Verify
-the complete ordered journal, unchanged drained image, zero other connections,
-same released service, restored settings and both control events. No upgrade
-dispatch or ambiguous database write qualifies. Bind the confirmed events
-into the next protected history. Prepare the hosting view before maintenance
-and record the live status promptly within each original deadline. Never
-backdate an acknowledgement. In both cases require a separately reviewed
-plan. The launcher must pin the original claim, journal,
+The [suspension check](../../../backend/tools/database_suspension.py) also
+requires the entire ordered journal before any upgrade ticket. SC133 to
+SC134 requires the interrupted platform step and an unchanged offline image
+with zero other connections. SC134 to SC135 requires acknowledged suspension,
+a denied quiescence read and no installed supplement. Verify the returned
+service independently while controls are still paused, then verify restored
+settings, both events and conservation. Bind those events into the next
+protected history. Neither branch permits an ambiguous database write.
+Before a fresh quiescence read, observe release of pre-suspension idle
+application connections only. Refresh statistics, check revocation and keep
+the original deadline. Stop on a transaction, a new or unidentified client,
+or incomplete release. Verify zero clients again inside the upgrade.
+Prepare both platform views before maintenance. Never backdate a receipt.
+Each path requires a separately reviewed plan. Pin the original claim, journal,
 readbacks, explicit decision, fix, rehearsal and fresh recovery assessment.
 No automatic retry. The original claim and all receipts remain intact.
 The coordinator consumes a distinct, exclusive recovery slot for the same

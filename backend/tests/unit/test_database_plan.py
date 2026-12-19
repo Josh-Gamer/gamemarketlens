@@ -464,6 +464,8 @@ class Transition(Fixture):
 
     async def observe(self, role: Role, until: datetime) -> Observation:
         _, step = self.auth.in_flight(TARGET, role, until)
+        if step == "quiescent" and self.fault == "blocked_clients":
+            raise Denied
         if role is not Role.OWNER:
             with pytest.raises(Denied):
                 self.auth.issue(TARGET, role, Purpose.MIGRATE, until, "audit_read")
@@ -824,9 +826,14 @@ def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> 
     assert len(list(tmp_path.glob("*.reconciled-upgrade"))) == 1
 
 
-def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
-    failed = Transition("suspend")
-    plan = hosted(DISPOSITION, INTAKE, adapter_pin(failed))
+@pytest.mark.parametrize("before_upgrade", [False, True])
+def test_interrupted_suspension_is_not_an_upgrade_retry(
+    tmp_path: Path, before_upgrade: bool
+) -> None:
+    failed = Transition("blocked_clients" if before_upgrade else "suspend")
+    old, new = (INTAKE, CONTINUATION) if before_upgrade else (DISPOSITION, INTAKE)
+    plan = hosted(old, new, adapter_pin(failed))
+    observed = "returned" if before_upgrade else "reconcile"
     journal = tmp_path / "attempt.jsonl"
     first = failed.bind(journal, plan)
     with pytest.raises(Denied):
@@ -842,7 +849,10 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
     for i, row in enumerate(rows):
         row["utc"] = (when + timedelta(seconds=i)).isoformat()
     # The real readback records the image and stops with a denied platform step.
-    rows[-1]["result"] = "denied"
+    if before_upgrade:
+        assert rows[-1]["operation"] == "quiescent" and rows[-1]["result"] == "denied"
+    else:
+        rows[-1]["result"] = "denied"
 
     def seal(name: str, raw: bytes) -> str:
         (tmp_path / name).write_bytes(raw)
@@ -863,15 +873,15 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
         events = [dict(id=digest("pause"), queue=held)]
         if done:
             events.append(dict(id=digest("restore"), queue=queue))
-        record = dict.fromkeys(
+        record: dict[str, object] = dict.fromkeys(
             (
                 "acl roles grants data history checks proof studies lookup "
                 "provider stopped event_history scanner_policy cycle"
             ).split(),
             digest("synthetic"),
         )
-        elapsed = {"drain": 1, "reconcile": 2, "final": 3}[name]
-        clock = (when + timedelta(minutes=elapsed)).isoformat()
+        elapsed = {"drain": 1, observed: 2, "final": 3}[name]
+        clock = (when + timedelta(seconds=elapsed * 14)).isoformat()
         tables = {
             k: [1, digest([k, revision])]
             for k in (
@@ -882,10 +892,18 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
         }
         tables["product_job_events"] = [revision, digest(events)]
         tables["reports"] = [2, digest("preserved")]
-        key = restored if done else prior
+        key = restored if done or name == "returned" else prior
+        if before_upgrade and name == "drain":
+            record["supplement"] = dict(
+                profiles=0,
+                original=digest("origin"),
+                proof=digest("review"),
+                prior=digest("before"),
+                normal_and_recovery_after=None,
+            )
         data = dict(
             **record,
-            catalog=asdict(DISPOSITION),
+            catalog=asdict(old),
             end=clock,
             control=dict(queue=queue, cost=dict(enabled=done, held=1)),
             peers=[dict(peers=int(live), changes=0)] * 2,
@@ -902,7 +920,7 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
         prior,
         log(rows),
         image("drain"),
-        image("reconcile"),
+        image(observed),
         restored,
         image("final"),
         digest("reviewed decision"),
@@ -938,14 +956,24 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(tmp_path: Path) -> None:
             attempt(replace(proof, journal=log(bad)))
     assert log(rows) == proof.journal
     for delta in (
-        dict(catalog=asdict(INTAKE)),
-        dict(peers=[dict(peers=1, changes=0)] * 2),
+        dict(catalog=asdict(new)),
+        dict(peers=[dict(peers=int(not before_upgrade), changes=0)] * 2),
         dict(provider=digest("drift")),
         dict(end=when.isoformat()),
     ):
         with pytest.raises(Denied):
-            attempt(replace(proof, readback=image("reconcile", **delta)))
-    assert image("reconcile") == proof.readback
+            attempt(replace(proof, readback=image(observed, **delta)))
+    assert image(observed) == proof.readback
+    if before_upgrade:
+        for wrong in ({"profiles": 2}, {}, None):
+            with pytest.raises(Denied):
+                attempt(replace(proof, drain=image("drain", supplement=wrong)))
+        assert image("drain") == proof.drain
+        for step in ("upgrade", "reconcile"):
+            with pytest.raises(Denied):
+                forged = [*rows[:-1], dict(rows[-1], operation=step)]
+                attempt(replace(proof, journal=log(forged)))
+        assert log(rows) == proof.journal
     for final_change in (
         dict(ledger=dict(queue=[8, True, True], site=[6, True])),
         dict(studies=digest("drift")),

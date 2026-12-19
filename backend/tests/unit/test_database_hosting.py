@@ -13,12 +13,14 @@ import pytest
 
 from tools.database_diagnostics import Denied, Role
 from tools.database_hosting import (
+    Clients,
     Confirmation,
     Reading,
     Step,
     Transition,
     Verified,
     observe_platform,
+    wait_for_release,
 )
 from tools.database_migration import Coordinator, Observation
 from tools.database_plan import Authority, digest
@@ -37,6 +39,37 @@ else:
 
 
 HOSTED = hosted(PLAN.before, PLAN.after, PLAN.plan)
+
+
+def test_wait_for_known_idle_pool_release() -> None:
+    rows = [Clients(n, n, 0, 0) for n in (10, 10, 3, 0)]
+    waiting = iter(rows)
+    pauses: list[float] = []
+    assert wait_for_release(
+        lambda: next(waiting), lambda: 26 - sum(pauses), pause=pauses.append
+    ) == tuple(rows)
+    assert pauses == [3, 3, 3]
+    for bad in (
+        Clients(1, 0, 0, 0),
+        Clients(1, 1, 1, 0),
+        Clients(1, 1, 0, 1),
+        Clients(-1, -1, 0, 0),
+        Clients(11, 11, 0, 0),
+        Clients(False, False, 0, 0),
+    ):
+        waiting = iter([rows[0], bad, rows[-1]])
+        with pytest.raises(Denied):
+            wait_for_release(lambda: next(waiting), lambda: 26, pause=pauses.append)
+        assert next(waiting) == rows[-1]
+    pauses.clear()
+    with pytest.raises(Denied):
+        wait_for_release(lambda: rows[0], lambda: 26, pause=pauses.append)
+    assert len(pauses) == 6
+    for remaining in ([0], [3, 0], [4, 3, 3]):
+        times = iter(remaining)
+        with pytest.raises(Denied):
+            wait_for_release(lambda: rows[0], lambda: next(times), pause=pauses.append)
+    assert len(pauses) == 6
 
 
 class Platform:

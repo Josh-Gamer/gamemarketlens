@@ -1,14 +1,15 @@
-"""Review a consumed SC134 claim interrupted before any migration dispatch.
+"""Verify a full admission-stop journal and restoration before a new claim.
 
-The trusted launcher separately verifies the platform, event IDs, access
-receipts and data manifests. This check only admits the fixed second slot.
+Supported interruptions precede upgrade dispatch. The external, pinned
+launcher checks platform identity, controls, access evidence and policy.
+The existing fixed second slot is consumed only after reconciliation.
 """
 
 from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -31,12 +32,17 @@ class SuspensionRecovery:
 
     def verify(self, claim: Path, scope: Scope) -> None:
         from game_market_intel.storage.postgresql import (
-            disposition_catalog as old,
+            continuation_catalog as continuation,
         )
         from game_market_intel.storage.postgresql import (
-            intake_catalog as new,
+            disposition_catalog as disposition,
+        )
+        from game_market_intel.storage.postgresql import (
+            intake_catalog as intake,
         )
 
+        interrupted = scope.revision == intake.REVISION
+        old, new = (intake, continuation) if interrupted else (disposition, intake)
         pins = tuple(asdict(self).values())
         try:
             if (
@@ -51,19 +57,25 @@ class SuspensionRecovery:
                 or claim.read_bytes() != self.previous.encode("ascii")
             ):
                 raise Denied
-            self._journal(claim.parent, scope.valid_from)
+            closed = self._journal(claim.parent, scope.valid_from, interrupted)
             drain, read, restored = (
                 json.loads(_read(claim.parent / f"{key}-{label}.json", pin))
                 for key, label, pin in (
                     (self.previous, "drain", self.drain),
-                    (self.previous, "reconcile", self.readback),
+                    (
+                        self.restoration if interrupted else self.previous,
+                        "returned" if interrupted else "reconcile",
+                        self.readback,
+                    ),
                     (self.restoration, "final", self.final),
                 )
             )
             times = [datetime.fromisoformat(x["end"]) for x in (drain, read, restored)]
             if not times[0] < times[1] < times[2] < scope.valid_from:
                 raise Denied
-            for state, online in ((drain, True), (read, False), (restored, True)):
+            if interrupted and not times[0] <= closed < times[1]:
+                raise Denied
+            for state, online in ((drain, True), (read, interrupted), (restored, True)):
                 peers = state.pop("peers")
                 state.pop("end")
                 if len(peers) != 2 or any(
@@ -71,7 +83,9 @@ class SuspensionRecovery:
                     for p in peers
                 ):
                     raise Denied
-            catalog = read["catalog"]
+            if interrupted:
+                _returned(drain, read)
+            catalog = drain["catalog"]
             if (
                 digest(drain) != digest(read)
                 or catalog["revision"] != old.REVISION
@@ -81,10 +95,18 @@ class SuspensionRecovery:
             ):
                 raise Denied
             _restored(read, restored)
-        except (ValueError, OSError, KeyError, TypeError, IndexError, AttributeError):
+        except (
+            ValueError,
+            OSError,
+            KeyError,
+            TypeError,
+            IndexError,
+            AttributeError,
+            OverflowError,
+        ):
             raise Denied from None
 
-    def _journal(self, folder: Path, begin: datetime) -> None:
+    def _journal(self, folder: Path, begin: datetime, interrupted: bool) -> datetime:
         raw = _read(folder / f"{self.previous}.audit.jsonl", self.journal)
         rows = [json.loads(line) for line in raw.splitlines()]
         # Require the whole nested sequence. A suffix cannot exclude a write.
@@ -96,14 +118,15 @@ class SuspensionRecovery:
             ("audit_read", "Owner", "verified"),
             ("pause", "Operator", "driver_ack"),
             ("drain", "Owner", "verified"),
-            ("suspend", "Operator", "unknown"),
-            ("reconcile", "Owner", "denied"),
+            ("suspend", "Operator", "driver_ack" if interrupted else "unknown"),
+            ("quiescent" if interrupted else "reconcile", "Owner", "denied"),
         )
         opened = (0, 2, 3, 6, 7, 10, 12, 14, 16)
         closed = (1, 5, 4, 9, 8, 11, 13, 15, 17)
         times = [datetime.fromisoformat(r["utc"]) for r in rows]
         if (
-            len(rows) != 2 * len(expected)
+            any(t.utcoffset() != timedelta(0) for t in times)
+            or len(rows) != 2 * len(expected)
             or times != sorted(times)
             or times[-1] >= begin
             or any(r["scope"] != self.previous for r in rows)
@@ -120,6 +143,27 @@ class SuspensionRecovery:
                     result,
                 ):
                     raise Denied
+        return times[-1]
+
+
+def _returned(drain: dict[str, Any], read: dict[str, Any]) -> None:
+    """SC135 stopped before issuing upgrade. Both snapshots are online."""
+    supplement = drain.pop("supplement")
+    if (
+        set(supplement)
+        != {"profiles", "proof", "original", "prior", "normal_and_recovery_after"}
+        or not all(checksum(supplement[k]) for k in ("proof", "original", "prior"))
+        or type(supplement["profiles"]) is not int
+        or supplement["profiles"] != 0
+        or supplement.get("normal_and_recovery_after") is not None
+    ):
+        raise Denied
+    if "meter" not in drain:
+        raise Denied
+    drain.update(meter=read["meter"])
+    _scanner(drain, read)
+    if digest(drain) != digest(read):
+        raise Denied
 
 
 def _restored(before: dict[str, Any], after: dict[str, Any]) -> None:
@@ -148,14 +192,37 @@ def _restored(before: dict[str, Any], after: dict[str, Any]) -> None:
     before["ledger"]["queue"][:3] = [revision + 1, True, True]
     before["ledger"]["site"][-1] = True
     after["events"].pop()
+    _scanner(before, after)
+    _compare_tables(
+        before,
+        after,
+        {"research_cost_control", "product_queue_control", "product_job_events"},
+    )
+    for state in (before, after):
+        state.pop("meter")
+        for key in (
+            "acl roles grants data history checks proof studies lookup "
+            "provider stopped event_history scanner_policy cycle"
+        ).split():
+            if key not in state:
+                raise Denied
+    if digest(before) != digest(after):
+        raise Denied
+
+
+def _scanner(before: dict[str, Any], after: dict[str, Any]) -> None:
     schedule = before["schedule"]
-    changes = {"research_cost_control", "product_queue_control", "product_job_events"}
-    if after["schedule"] != schedule:
+    if schedule != after["schedule"]:
         next_scan = datetime.fromisoformat(after["schedule"])
         if next_scan <= datetime.fromisoformat(schedule):
             raise Denied
-        changes.add("closed_web_fee_control")
+        _compare_tables(before, after, {"closed_web_fee_control"})
         before["schedule"] = after["schedule"]
+
+
+def _compare_tables(
+    before: dict[str, Any], after: dict[str, Any], changes: set[str]
+) -> None:
     for name in changes:
         count, pin = before["tables"][name]
         total, updated = after["tables"][name]
@@ -169,16 +236,7 @@ def _restored(before: dict[str, Any], after: dict[str, Any]) -> None:
         ):
             raise Denied
         before["tables"][name] = after["tables"][name]
-    for state in (before, after):
-        state.pop("meter")
-        for key in (
-            "acl roles grants data history checks proof studies lookup "
-            "provider stopped event_history scanner_policy cycle"
-        ).split():
-            if key not in state:
-                raise Denied
-    if digest(before) != digest(after):
-        raise Denied
 
 
+# Migration authorizations accept only independently checked recovery types.
 RecoveryEvidence = Reconciliation | SuspensionRecovery

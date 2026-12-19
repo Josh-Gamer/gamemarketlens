@@ -138,6 +138,53 @@ Reader = Callable[[Transition], Awaitable[Reading]]
 Clock = Callable[[], datetime]
 
 
+@dataclass(frozen=True)
+class Clients:
+    """A fresh, aggregate-only sample excluding the inspecting connection."""
+
+    total: int
+    idle_previous_application: int
+    in_transaction: int
+    new: int
+
+
+def wait_for_release(
+    read: Callable[[], Clients],
+    remaining: Callable[[], float],
+    *,
+    pause: Callable[[float], None],
+) -> tuple[Clients, ...]:
+    """Within an authorized read, observe old idle clients draining.
+
+    The caller refreshes activity statistics and checks revocation on each
+    observation. Never reconnect or reset the deadline here. A fresh connection
+    must still verify quiescence and conservation before the migration.
+    """
+    samples: list[Clients] = []
+    for _ in range(7):
+        if samples:
+            if not remaining() > 5:
+                raise Denied
+            pause(3)
+        if not remaining() > 2:
+            raise Denied
+        row = read()
+        if (
+            not remaining() > 0
+            or type(row) is not Clients
+            or any(type(v) is not int or v < 0 for v in vars(row).values())
+            or row.in_transaction
+            or row.new
+            or row.total != row.idle_previous_application
+            or (samples and row.total > samples[-1].total)
+        ):
+            raise Denied
+        samples.append(row)
+        if row.total == 0:
+            return tuple(samples)
+    raise Denied
+
+
 def _utc(*values: datetime) -> None:
     if any(t.tzinfo is not UTC for t in values):
         raise Denied

@@ -32,8 +32,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   has isolated coverage through product receipts for search and profiles.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
-  Use the [full lifecycle gate](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
-  for SC135. Under a reviewed plan, bind the two extra normal profile draws
+  SC135 attempt 2030 stopped at other database clients after confirmed suspension.
+  No upgrade ticket or supplement was issued. SC134 returned on fe8812b2.
+  Receipt 2034 verifies both control events and original flags at revision 250.
+  Use [reconciliation and full lifecycle checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
+  before a fresh plan. Under independent review, bind two normal profile draws
   on SC134 before the schema upgrade in the same transaction. Independently
   verify the one expected rule, previous usage and unchanged recovery reserve.
   Keep unattended activation separate.
