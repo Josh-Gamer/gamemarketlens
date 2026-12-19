@@ -385,17 +385,15 @@ class Authority:
         )
         path = self._journal.with_name(f"{key}.upgrade")
         if self._reconciliation is not None:
-            from tools.database_suspension import ReleaseRecovery
+            from tools.database_suspension import ConnectRecovery, ReleaseRecovery
 
             self._reconciliation.verify(path, self.scope)
-            # All consumed slots remain immutable. Only a verified pair of
-            # pre-upgrade interruptions can address the final release slot.
-            suffix = (
-                ".release-upgrade"
-                if type(self._reconciliation) is ReleaseRecovery
-                else ".reconciled-upgrade"
-            )
-            path = path.with_suffix(suffix)
+            if type(self._reconciliation) is ConnectRecovery:
+                path = self._reconciliation.after(path)
+            elif type(self._reconciliation) is ReleaseRecovery:
+                path = path.with_suffix(".release-upgrade")
+            else:
+                path = path.with_suffix(".reconciled-upgrade")
         try:
             with path.open("xb", buffering=0) as stream:
                 if stream.write(self._key.encode("ascii")) != len(self._key):

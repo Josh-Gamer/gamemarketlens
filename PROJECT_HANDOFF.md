@@ -36,7 +36,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   SC134 restoration checks 2034 and 2059 verified all four control events
   and original settings at revisions 250 and 252. CI 1275 and Render matched
   9a09987c. Keep the two unidentified clients in the second refusal unresolved.
-  A later census established two additional pool roles for future checks.
+  The later census identified two additional pool roles. CI 1276 and Render
+  matched 1eb76e8d on SC134. Attempt 2087 lost its Operator connection before
+  the pause SQL. Keep the original unknown. Independent readback and archived
+  checks 2101/2108 verified unchanged controls at 252, no target SQL sent
+  and no in-flight work. Keep all three claims and both earlier refusals.
   Use [reconciliation and full lifecycle checks](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
   before a fresh plan. Under independent review, bind two normal profile draws
   on SC134 before the schema upgrade in the same transaction. Independently

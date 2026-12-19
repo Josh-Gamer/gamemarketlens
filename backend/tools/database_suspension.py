@@ -16,6 +16,7 @@ from uuid import UUID
 
 from tools.database_diagnostics import Denied
 from tools.database_plan import Scope, checksum, digest
+from tools.database_prewrite import Miss
 from tools.database_reconciliation import Reconciliation, _read
 
 
@@ -342,4 +343,77 @@ class ReleaseRecovery:
             raise Denied
 
 
-RecoveryEvidence = Reconciliation | SuspensionRecovery | ReleaseRecovery
+@dataclass(frozen=True)
+class ConnectRecovery:
+    """A closed, unmodified target after a pre-dispatch connection failure."""
+
+    prior: ReleaseRecovery
+    attempts: tuple[Miss, ...]
+    decision: str
+
+    def after(self, claim: Path) -> Path:
+        # One deterministic successor for a given consumed claim, irrespective
+        # of reviewer, new plan or clock. Competing attempts share this slot.
+        previous = self.attempts[-1].previous
+        return claim.with_suffix(f".after-{previous}")
+
+    def verify(self, claim: Path, scope: Scope) -> None:
+        try:
+            if (
+                type(self.prior) is not ReleaseRecovery
+                or type(self.attempts) is not tuple
+                or not 1 <= len(self.attempts) <= 3
+                or not checksum(self.decision)
+                or self.decision
+                in (self.prior.initial.decision, self.prior.observed.decision)
+            ):
+                raise Denied
+            self.prior.verify(claim, scope)
+            root = claim.parent
+            returned = self.prior.observed
+            before = json.loads(
+                _read(root / f"{returned.restoration}-final.json", returned.final)
+            )
+            tokens = {
+                UUID(json.loads(line)["ticket"])
+                for proof in (self.prior.initial, returned)
+                for line in _read(
+                    root / f"{proof.previous}.audit.jsonl", proof.journal
+                ).splitlines()
+            }
+            scopes = {
+                scope.key,
+                self.decision,
+                self.prior.initial.previous,
+                self.prior.initial.restoration,
+                returned.previous,
+                returned.restoration,
+            }
+            slot = claim.with_suffix(".release-upgrade")
+            for attempt in self.attempts:
+                if (
+                    type(attempt) is not Miss
+                    or attempt.previous in scopes
+                    or slot.is_symlink()
+                    or not slot.is_file()
+                    or slot.read_bytes() != attempt.previous.encode("ascii")
+                ):
+                    raise Denied
+                scopes.add(attempt.previous)
+                before = attempt.verify(root, before, tokens, scope.valid_from)
+                slot = claim.with_suffix(f".after-{attempt.previous}")
+        except (
+            ValueError,
+            OSError,
+            KeyError,
+            TypeError,
+            IndexError,
+            AttributeError,
+            OverflowError,
+        ):
+            raise Denied from None
+
+
+RecoveryEvidence = (
+    Reconciliation | SuspensionRecovery | ReleaseRecovery | ConnectRecovery
+)

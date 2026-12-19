@@ -35,6 +35,7 @@ from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, dig
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
 from tools.database_suspension import (
+    ConnectRecovery,
     RecoveryEvidence,
     ReleaseRecovery,
     SuspensionRecovery,
@@ -383,7 +384,12 @@ class Coordinator:
                 raise Denied
             if reconciliation is not None and (
                 type(reconciliation)
-                not in (Reconciliation, SuspensionRecovery, ReleaseRecovery)
+                not in (
+                    Reconciliation,
+                    SuspensionRecovery,
+                    ReleaseRecovery,
+                    ConnectRecovery,
+                )
                 or plan.recovery != digest(asdict(reconciliation))
             ):
                 raise Denied

@@ -318,9 +318,23 @@ inside the upgrade.
 Prepare both platform views before maintenance. Never backdate a receipt.
 Each path requires a separately reviewed plan. Pin the original claim, journal,
 readbacks, explicit decision, fix, rehearsal and fresh recovery assessment.
-No automatic retry. The original claim and all receipts remain intact.
-The coordinator consumes a distinct, exclusive recovery slot for the same
-target and revision before pausing. Missing or changed evidence stops it.
+Keep all original claims and receipts. The coordinator consumes a distinct
+exclusive recovery slot for the same target and revision before pausing.
+Missing or changed evidence stops it. Never replay an attempted change.
+
+For an explicitly authorized transient failure before sending the pause,
+use the [connection recovery checks](../../../backend/tools/database_prewrite.py).
+Verify the entire driver transcript, nested ticket sequence, independent
+Owner readback against the complete preimage and absence of pending activity.
+A driver flag alone is insufficient. Retain the original unknown and denial.
+The reviewed SC135 launcher can prepare a fresh plan after a verified stop.
+During that plan allow at most two automatic successors with 5 and 10 seconds
+of backoff, rechecking revocation and remaining time before and after each
+wait. Pin the same target, deployment, decisions and original hard deadline.
+Require new tickets, full preflight and an exclusive successor tied to the
+last consumed claim. Keep both zero-client checks. A possible send, unknown
+outcome, changed state, invalid approval or inadequate time stops this path.
+Use independent reconciliation before any further decision.
 
 For the [isolated session rehearsal](../../../backend/tools/verification/session_upgrade.py)
 use the [fresh PostgreSQL namespace](../../project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)

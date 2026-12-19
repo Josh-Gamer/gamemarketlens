@@ -74,9 +74,14 @@ from tools.database_plan import (
     digest,
     launch,
 )
+from tools.database_prewrite import Miss, renew
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
-from tools.database_suspension import ReleaseRecovery, SuspensionRecovery
+from tools.database_suspension import (
+    ConnectRecovery,
+    ReleaseRecovery,
+    SuspensionRecovery,
+)
 
 TARGET = Target(
     "sandbox",
@@ -464,7 +469,9 @@ class Transition(Fixture):
 
     async def observe(self, role: Role, until: datetime) -> Observation:
         _, step = self.auth.in_flight(TARGET, role, until)
-        if step == "quiescent" and self.fault == "blocked_clients":
+        if (step == "quiescent" and self.fault == "blocked_clients") or (
+            step == "reconcile" and self.fault == "prewrite"
+        ):
             raise Denied
         if role is not Role.OWNER:
             with pytest.raises(Denied):
@@ -488,6 +495,8 @@ class Transition(Fixture):
         )
         with pytest.raises(Denied):
             self.auth.issue(TARGET, Role.OWNER, Purpose.MIGRATE, until, "audit_read")
+        if action == "pause" and self.fault == "prewrite":
+            raise ConnectionResetError("no connection")
         if action == "upgrade":
             self.writes.append(action)
             self.row = replace(self.row, catalog=self.successor)
@@ -826,11 +835,78 @@ def test_separate_recovery_requires_confirmed_previous_state(tmp_path: Path) -> 
     assert len(list(tmp_path.glob("*.reconciled-upgrade"))) == 1
 
 
+def test_backoff_is_bounded_by_live_authority_and_original_expiry() -> None:
+    selected = replace(
+        scope(),
+        goal="GameMarketLens/Goal-3",
+        environment="neon-production",
+        revision=INTAKE.revision,
+        contract=INTAKE.contract,
+    )
+    now = selected.valid_from + timedelta(seconds=30)
+    checks = 0
+    denied = False
+
+    def verify() -> None:
+        nonlocal checks
+        checks += 1
+        if denied and checks % 2 == 0:
+            raise Denied
+
+    async def wait(seconds: float) -> None:
+        nonlocal now
+        now += timedelta(seconds=seconds)
+
+    def perform(n: int, fault: str = "") -> tuple[datetime, datetime]:
+        def next_scope(at: datetime, end: datetime) -> Scope:
+            return replace(
+                selected,
+                valid_from=at,
+                valid_until=end + timedelta(seconds=int(fault == "time")),
+                safety_receipt=selected.safety_receipt
+                if fault == "stale"
+                else digest("fresh"),
+                target_hash=digest("foreign")
+                if fault == "target"
+                else selected.target_hash,
+            )
+
+        renewed = asyncio.run(
+            renew(selected, n, verify, next_scope, clock=lambda: now, delay=wait)
+        )
+        return renewed.valid_from, renewed.valid_until
+
+    first = now
+    assert perform(1) == (first + timedelta(seconds=5), selected.valid_until)
+    assert perform(2) == (first + timedelta(seconds=15), selected.valid_until)
+    assert checks == 4
+    denied = True
+    with pytest.raises(Denied):
+        perform(1)
+    assert checks == 6
+    denied = False
+    for count in (0, 3, True):
+        with pytest.raises(Denied):
+            perform(count)
+    for fault in ("time", "target", "stale"):
+        with pytest.raises(Denied):
+            perform(1, fault)
+    now = selected.valid_until - timedelta(seconds=5)
+    with pytest.raises(Denied):
+        perform(1)
+
+
 @pytest.mark.parametrize(
-    ("before_upgrade", "repeated"), [(False, False), (True, False), (True, True)]
+    ("before_upgrade", "repeated", "connection_drop"),
+    [
+        (False, False, False),
+        (True, False, False),
+        (True, True, False),
+        (True, True, True),
+    ],
 )
 def test_interrupted_suspension_is_not_an_upgrade_retry(
-    tmp_path: Path, before_upgrade: bool, repeated: bool
+    tmp_path: Path, before_upgrade: bool, repeated: bool, connection_drop: bool
 ) -> None:
     failed = Transition("blocked_clients" if before_upgrade else "suspend")
     old, new = (INTAKE, CONTINUATION) if before_upgrade else (DISPOSITION, INTAKE)
@@ -929,7 +1005,7 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
         plan.recovery,
     )
 
-    def attempt(pin: SuspensionRecovery | ReleaseRecovery) -> None:
+    def attempt(pin: SuspensionRecovery | ReleaseRecovery | ConnectRecovery) -> None:
         adapter = Transition()
         proposal = replace(plan, recovery=digest(asdict(pin)))
         auth = adapter.bind(tmp_path / f"{uuid4()}.jsonl", proposal)
@@ -1074,10 +1150,192 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
                 )
         assert log(second) == second_key
         assert not original.with_suffix(".release-upgrade").exists()
-        attempt(valid)
+        if not connection_drop:
+            attempt(valid)
+            with pytest.raises(Denied):
+                attempt(valid)
+            assert original.with_suffix(".release-upgrade").is_file()
+            assert slot.read_bytes() == middle.encode()
+            assert original.read_bytes() == proof.previous.encode()
+            return
+        dropped = Transition("prewrite")
+        renewed = replace(plan, recovery=digest(asdict(valid)))
+        interrupted = tmp_path / "drop.jsonl"
+        refused = dropped.bind(interrupted, renewed)
+        with pytest.raises(Denied):
+            asyncio.run(
+                Coordinator(
+                    TARGET,
+                    refused,
+                    renewed,
+                    dropped,
+                    scope_pin=refused.scope.key,
+                    reconciliation=valid,
+                ).run()
+            )
+        assert not dropped.writes and refused.revoked
         with pytest.raises(Denied):
             attempt(valid)
-        assert original.with_suffix(".release-upgrade").is_file()
+        missed = refused.scope.key
+        assert original.with_suffix(".release-upgrade").read_text() == missed
+        assert slot.read_bytes() == middle.encode()
+        assert original.read_bytes() == proof.previous.encode()
+        journal_rows = [
+            json.loads(line) for line in interrupted.read_bytes().splitlines()
+        ]
+        assert len(journal_rows) == 14
+        when += timedelta(minutes=5)
+        for i, row in enumerate(journal_rows):
+            row["utc"] = (when + timedelta(seconds=i)).isoformat()
+        prior = missed
+        body = json.loads((tmp_path / f"{returned}-final.json").read_bytes())
+        body.update(
+            event_history=body["tables"]["product_job_events"],
+            events=[],
+            supplement=json.loads((tmp_path / f"{middle}-drain.json").read_bytes())[
+                "supplement"
+            ],
+            peers=[dict(peers=10, changes=0, new_connections=0, in_tx=0, not_idle=0)]
+            * 2,
+        )
+
+        def stopped(extra: str = "", **delta: object) -> ConnectRecovery:
+            controls = seal(
+                f"{missed}-controls.json",
+                json.dumps(
+                    dict(body, end=(when + timedelta(seconds=7)).isoformat())
+                ).encode(),
+            )
+            observed_image = dict(body, end=(when + timedelta(seconds=12)).isoformat())
+            observed_image.update(delta)
+            observation = seal(
+                f"{missed}-reconcile.json", json.dumps(observed_image).encode()
+            )
+            comparison = seal(
+                f"{missed}-comparison.json",
+                json.dumps(
+                    dict(
+                        observed=digest(observed_image), step="pause", result="unknown"
+                    )
+                ).encode(),
+            )
+            dial = (
+                "outcome Operator wait=30s connection_lost SQLSTATE=- "
+                "sql_started=False stage=connect cause=connection_lost "
+                "preflight=2ms dns=4ms connect=5012ms"
+            )
+            transcript = f"""receipt {missed}-plan recorded
+inspect baseline time
+fresh closed Owner verified
+receipt {missed}-baseline base
+state baseline observed
+verified baseline unchanged
+inspect precheck time
+fresh closed Migration verified
+fresh closed Owner verified
+receipt {missed}-precheck matched
+state precheck observed
+verified precheck unchanged
+inspect controls time
+fresh closed Operator verified
+fresh closed Owner verified
+receipt {missed}-controls {controls}
+state controls observed
+runtime witnesses controls verified
+verified controls unchanged
+{dial}
+inspect reconcile time
+fresh closed Owner wait=30s verified SQLSTATE=-
+receipt {missed}-reconcile {observation}
+state reconcile unchanged
+receipt {missed}-comparison {comparison}
+independent observation only unknown no further actions
+end pause 0 closed
+held Denied database_migration.py 458
+exit=1 stderr-chars=0
+"""
+            if extra == "sql":
+                transcript = transcript.replace("sql_started=False", "sql_started=True")
+            elif extra:
+                transcript += extra
+            transport = seal(f"{missed}-transport.log", transcript.encode())
+            miss = Miss(
+                missed, log(journal_rows), transport, controls, observation, comparison
+            )
+            return ConnectRecovery(valid, (miss,), digest("separate stop decision"))
+
+        for bad_connection in ("sql", "write once pause", "HOSTING suspend"):
+            with pytest.raises(Denied):
+                attempt(stopped(bad_connection))
+        for drift in (
+            dict(events=[1]),
+            dict(fee_enabled=False),
+            dict(studies=digest("drift")),
+            dict(peers=[dict(body["peers"][0], in_tx=1)] * 2),
+            dict(control=dict(queue=dict(revision=22))),
+        ):
+            with pytest.raises(Denied):
+                attempt(stopped(**drift))
+        accepted = stopped()
+        for wrong_row in (
+            dict(ticket=used),
+            dict(operation="upgrade"),
+            dict(result="verified"),
+        ):
+            forged = [*journal_rows[:-1], dict(journal_rows[-1], **wrong_row)]
+            with pytest.raises(Denied):
+                attempt(
+                    replace(
+                        accepted,
+                        attempts=(replace(accepted.attempts[0], journal=log(forged)),),
+                    )
+                )
+        assert stopped() == accepted
+        assert not accepted.after(original).exists()
+        original_miss = missed
+        # Two further closed pre-send stops. A different decision cannot
+        # recapture either consumed slot, including after process restart.
+        for _ in range(2):
+            stopped_again = Transition("prewrite")
+            followup = replace(plan, recovery=digest(asdict(accepted)))
+            follow_log = tmp_path / f"{uuid4()}.jsonl"
+            following = stopped_again.bind(follow_log, followup)
+            with pytest.raises(Denied):
+                asyncio.run(
+                    Coordinator(
+                        TARGET,
+                        following,
+                        followup,
+                        stopped_again,
+                        scope_pin=following.scope.key,
+                        reconciliation=accepted,
+                    ).run()
+                )
+            assert not stopped_again.writes and following.revoked
+            assert accepted.after(original).read_text() == following.scope.key
+            with pytest.raises(Denied):
+                attempt(accepted)
+            missed = following.scope.key
+            prior = missed
+            journal_rows = [
+                json.loads(entry) for entry in follow_log.read_bytes().splitlines()
+            ]
+            assert len(journal_rows) == 14
+            when += timedelta(minutes=2)
+            for i, recorded in enumerate(journal_rows):
+                recorded["utc"] = (when + timedelta(seconds=i)).isoformat()
+            appended = stopped()
+            accepted = replace(accepted, attempts=accepted.attempts + appended.attempts)
+            with pytest.raises(Denied):
+                attempt(appended)
+        with pytest.raises(Denied):
+            attempt(replace(accepted, attempts=accepted.attempts * 2))
+        assert not accepted.after(original).exists()
+        attempt(accepted)
+        with pytest.raises(Denied):
+            attempt(replace(accepted, decision=digest("cannot reset consumption")))
+        assert accepted.after(original).is_file()
+        assert original.with_suffix(".release-upgrade").read_text() == original_miss
         assert slot.read_bytes() == middle.encode()
         assert original.read_bytes() == proof.previous.encode()
         return
