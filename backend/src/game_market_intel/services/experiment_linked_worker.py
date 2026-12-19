@@ -1,0 +1,242 @@
+"""One leased research transition after the two protected citations.
+
+The host resolves the owner, release, decision and inventory channel outside
+the worker. Every invocation reconstructs the prefix and the actual journal.
+An interrupted call never supplies a new action to the next invocation.
+"""
+
+from __future__ import annotations
+
+from hashlib import sha256
+from typing import Protocol
+
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair import (
+    experiment_inventory as scoring,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    Need,
+    after_root,
+)
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Checkpoint,
+)
+from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_bridge import Worker
+from .experiment_confirmation import Confirmations
+from .experiment_origin import Origin
+from .experiment_prefix_decision import Decision
+from .experiment_statement import independent
+from .experiment_supervisor import Client, Status, attempt, dispatch
+from .experiment_witness import Receipt
+
+
+class Inventory(Protocol):
+    """Separate approval channel. The browser cannot supply either value."""
+
+    def proposal(self, decision: Decision, need: Need) -> scoring.Approval: ...
+    def approved(self, decision: Decision, head: Hash) -> Hash: ...
+
+
+def reviewed(worker: Worker, journal: Journal, head: Hash, expected: Hash) -> Receipt:
+    """Match the current review with the immutable SC135 Operator receipt."""
+    bridge = worker.bridge
+    reg, ticket = bridge.registration, worker.ticket
+    result = Receipt.read(
+        *Confirmations(bridge).receipt(reg.seal, ticket.ticket, ticket.binding, head)
+    )
+    review = result.review
+    marks = journal.checkpoints
+    completed = journal.steps[0].completed
+    if (
+        result.approval != expected
+        or result.root != marks[0].evidence
+        or review.policy != scoring.POLICY
+        or review.batch != reg.scope
+        or review.sample != reg.targets[0].key
+        or review.upstream
+        != digest(["cited-draft-v1", reg.seal, result.root, marks[1].evidence, head])
+        or completed is None
+        or not ticket.opens
+        <= completed
+        <= result.frozen
+        <= bridge.clock()
+        < ticket.deadline
+    ):
+        raise ValueError("Unconfirmed inventory or draft timing.")
+    return result
+
+
+def _confirmed(worker: Worker, head: Hash, *, terminal: bool = False) -> Journal:
+    bridge = worker.bridge
+    snapshot = bridge.snapshot()  # Independent readback.
+    independent(bridge, snapshot)
+    if len(snapshot.slices) != 1:
+        raise PermissionError("Unexpected continuation lane.")
+    lane = snapshot.slices[0]
+    if (
+        lane.head != head
+        or (lane.ticket.stopped is not None) != terminal
+        or lane.ticket.model_copy(update={"stopped": None}) != worker.ticket
+    ):
+        raise PermissionError("Unconfirmed continuation transition.")
+    reg = bridge.registration
+    return Journal.read(
+        reg.order,
+        lane.ticket,
+        lane.entries,
+        lane.records,
+        head=head,
+        expected=reg.scope,
+        policy=bridge.policy,
+        registration=reg,
+    )
+
+
+def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
+    """Use an already claimed first lane, after both source checkpoints."""
+    bridge = worker.bridge
+    custody = bridge.custody
+    head = worker.lease.head
+    if (
+        not bridge.registration.continuation
+        or bridge.reference_gate is None
+        or custody is None
+        or bridge.permit is None
+        or worker.ticket.lane != 1
+        or worker.ticket.stopped is not None
+    ):
+        raise PermissionError("Missing active first-lane review.")
+    bridge.current()
+    worker.args(head)
+    state = Origin.read(worker, custody, head, resume=True)
+    journal = state.journal
+    marks = journal.checkpoints
+    snapshot = state.snapshot
+    if (
+        snapshot is None
+        or journal.head != head
+        or journal.ticket != worker.ticket
+        or len(marks) < 2
+        or not journal.references
+        or marks[1].kind != "strategy"
+    ):
+        raise PermissionError("Missing reviewed source marks.")
+    pin = state.evidence.observed
+    approved: tuple[Hash, Hash] | None = None
+
+    def check() -> None:
+        if approved is not None:
+            prior, expected = approved
+            if inventory.approved(pin, prior) != expected:
+                raise PermissionError("Inventory approval changed during execution.")
+        bridge.current()
+        worker.args(head)
+        if not state.evidence.current.prior.now <= bridge.clock() < state.until:
+            raise PermissionError("Expired continuation review.")
+
+    check()
+    strategy = state.compare(worker, custody)
+    check()
+    endorsement = None
+    if len(marks) > 2:
+        prior = marks[2].prior
+        endorsement = inventory.approved(pin, prior)
+        approved = (prior, endorsement)
+        receipt = reviewed(worker, journal, prior, endorsement)
+        if (
+            marks[2].evidence != receipt.proof
+            or sha256(marks[2].content).hexdigest() != receipt.checksum
+        ):
+            raise PermissionError("Different signed inventory.")
+        check()
+    data = state.paid.root.collection
+    step = after_root(
+        bridge.registration,
+        journal,
+        data,
+        strategy,
+        state.paid.answers,
+        bridge.policy,
+        synthetic=False,
+        destination=state.destination,
+        inventory=endorsement,
+    )
+    check()
+    if isinstance(step, Case):
+        raise PermissionError("A sealed pair needs separate admission.")
+    if step.head != head:
+        raise PermissionError("Stale continuation action.")
+    if isinstance(step, Action):
+        p = step.proposal
+        if (
+            p.operation in journal.references
+            or p.sample != bridge.registration.targets[0].sample
+            or not 3 <= p.position == p.slot <= 23
+        ):
+            raise PermissionError("Wrong successor position.")
+        if step.kind in ("failed", "unknown"):
+            return "unknown" if step.kind == "unknown" else "failed"
+        if step.kind in ("prepare", "skip"):
+            recorded = worker.prepare(step)
+            saved = _confirmed(worker, recorded)
+            if (
+                saved.position != p.position
+                or not saved.steps
+                or saved.steps[-1].ledger.operation != p.operation
+                or saved.steps[-1].prepared.content != p.content
+                or saved.steps[-1].state
+                != ("done" if step.kind == "skip" else "reserved")
+            ):
+                raise PermissionError("Unconfirmed reservation.")
+            return "recorded"
+        index = attempt(snapshot, step, bridge.clock())
+        if index is None:
+            return "wait"
+        return dispatch(
+            worker, client, step, index, panel=None, check=check, isolated=False
+        )
+
+    mark: Checkpoint
+    if isinstance(step, Need):
+        if step.kind != "inventory" or len(marks) != 2:
+            raise PermissionError("Unexpected input requirement.")
+        approval = inventory.proposal(pin, step)
+        check()
+        expected = inventory.approved(pin, head)
+        approved = (head, expected)
+        check()
+        receipt = reviewed(worker, journal, head, expected)
+        mark = scoring.LinkedInventory(
+            state.destination, data, strategy, worker.ticket
+        ).freeze(step, approval, expected=expected, at=receipt.frozen)
+        if (
+            approval.links != receipt.review.links
+            or mark.proof != receipt.proof
+            or sha256(mark.payload).hexdigest() != receipt.checksum
+            or reviewed(worker, journal, head, expected) != receipt
+        ):
+            raise PermissionError("Different signed inventory.")
+    else:
+        mark = step
+    if mark.kind not in ("inventory", "inputs", "pair") or mark.head != head:
+        raise PermissionError("Unexpected continuation mark.")
+    check()
+    recorded = worker.checkpoint(mark, until=state.until)
+    # A terminal checkpoint closes the ticket. Use an independent statement
+    # rather than trying to renew or enter another lane here.
+    saved = _confirmed(worker, recorded, terminal=mark.kind == "pair")
+    if (
+        saved.head != recorded
+        or len(saved.checkpoints) != len(marks) + 1
+        or saved.checkpoints[:-1] != marks
+        or saved.checkpoints[-1].kind != mark.kind
+        or saved.checkpoints[-1].evidence != mark.proof
+        or saved.checkpoints[-1].content != mark.payload
+    ):
+        raise PermissionError("Unconfirmed continuation checkpoint.")
+    return "closed" if mark.kind == "pair" else "recorded"

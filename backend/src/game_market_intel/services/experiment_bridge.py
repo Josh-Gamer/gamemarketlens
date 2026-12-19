@@ -173,8 +173,17 @@ class Bridge:
         *args: object,
         reviewed: Action | None = None,
         origin: Worker | None = None,
+        checkpoint_until: datetime | None = None,
     ) -> object:
-        cutoff: datetime | None = None
+        cutoff = checkpoint_until
+        if cutoff is not None:
+            require_utc(cutoff)
+            if (
+                method != "checkpoint"
+                or len(args) != 9
+                or args[6] not in ("inventory", "inputs", "pair")
+            ):
+                raise PermissionError("Wrong checkpoint deadline.")
         if method == "stage":
             raise ValueError("Independent deployment mandate required.")
         if (
@@ -483,7 +492,7 @@ class Worker:
             self.bridge.apply("checkpoint", *self.args(head), kind, origin=self)
         )
 
-    def checkpoint(self, step: Checkpoint) -> str:
+    def checkpoint(self, step: Checkpoint, *, until: datetime | None = None) -> str:
         if step.kind in ("collection", "strategy"):
             if self.bridge.registration.continuation is not None:
                 raise PermissionError(
@@ -503,7 +512,12 @@ class Worker:
                 raise ValueError("Unreconciled source receipts.")
         return _pin(
             self.bridge.apply(
-                "checkpoint", *self.args(step.head), step.kind, step.proof, step.payload
+                "checkpoint",
+                *self.args(step.head),
+                step.kind,
+                step.proof,
+                step.payload,
+                checkpoint_until=until,
             )
         )
 

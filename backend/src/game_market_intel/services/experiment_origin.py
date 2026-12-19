@@ -37,6 +37,7 @@ from .experiment_reference_gate import Evidence
 
 if TYPE_CHECKING:
     from .experiment_bridge import Worker
+    from .experiment_snapshot import Snapshot
 
 
 @dataclass(frozen=True, repr=False)
@@ -81,9 +82,12 @@ class Origin:
     evidence: Evidence
     destination: Destination
     until: datetime
+    snapshot: Snapshot | None = None
 
     @classmethod
-    def read(cls, worker: Worker, custody: Custody, head: Hash) -> Origin:
+    def read(
+        cls, worker: Worker, custody: Custody, head: Hash, *, resume: bool = False
+    ) -> Origin:
         bridge = worker.bridge
         gate = bridge.reference_gate
         if gate is None or worker.ticket.lane != 1:
@@ -91,6 +95,7 @@ class Origin:
         snapshot, journal, paid, evidence = gate.restore(
             bridge,
             custody.original,
+            resume=resume,
             expected_worker=(worker.ticket, head, worker.lease.until),
         )
         current = evidence.current
@@ -116,7 +121,7 @@ class Origin:
         until = min(
             prior.until, gate.expected.expires, worker.lease.until, ticket.deadline
         )
-        return cls(journal, paid, evidence, dest, until)
+        return cls(journal, paid, evidence, dest, until, snapshot)
 
     def require_root(self) -> None:
         j = self.journal

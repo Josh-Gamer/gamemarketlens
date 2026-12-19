@@ -132,6 +132,7 @@ def test_worker_cites_only_a_read_back_original(
     gate.restore.assert_called_with(
         bridge,
         custody.original,
+        resume=False,
         expected_worker=(worker.ticket, journal.head, worker.lease.until),
     )
     custody.strategy.assert_not_called()

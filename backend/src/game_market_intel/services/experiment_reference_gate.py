@@ -119,6 +119,7 @@ class Gate:
         *,
         outstanding: InFlight | None = None,
         expected_worker: tuple[Ticket, Hash, datetime] | None = None,
+        resume: bool = False,
     ) -> tuple[Snapshot, Journal, Recovered, Evidence]:
         """Join a closed origin to its independently approved first successor."""
         from .experiment_statement import independent
@@ -149,8 +150,12 @@ class Gate:
             and (journal.ticket, journal.head) != expected_worker[:2]
         ):
             raise PermissionError("Changed worker head before opening custody.")
+        if resume is not False:
+            if resume is not True or expected_worker is None or outstanding is not None:
+                raise PermissionError("Missing or ambiguous resumption authority.")
+            outstanding = _pending(snapshot, journal, evidence.current.suffix.head)
         active = journal.steps[-1] if journal.steps else None
-        if active is not None and active.state != "done" and outstanding is None:
+        if outstanding is None and active is not None and active.state != "done":
             raise PermissionError("Resolve the outstanding position first.")
 
         def verified_read(pin: Decision) -> Material:
@@ -401,6 +406,37 @@ class Gate:
         confirm(
             pin, decision, approved=self.approval, observed=at, audit_until=view.until
         )
+
+
+def _pending(snapshot: Snapshot, journal: Journal, ledger: Hash) -> InFlight | None:
+    """Only an unsent reservation or a confirmed pending reply can resume."""
+    last = journal.steps[-1] if journal.steps else None
+    if last is None or last.state == "done":
+        return None
+    row = last.ledger
+    state = last.state
+    events = tuple(e for e in snapshot.events if e.operation == row.operation)
+    if (
+        state not in ("reserved", "bound")
+        or not row.request
+        or row.operation in journal.references
+        or row.slot != journal.position
+        or not 3 <= row.slot <= 23
+        or (state == "reserved" and events)
+        or (
+            state == "bound"
+            and (
+                not events
+                or not events[-1].pending
+                or events[-1].head != journal.head
+                or len(events) > 30
+            )
+        )
+    ):
+        raise PermissionError("Unconfirmed or exhausted prior contact.")
+    return InFlight(
+        row.operation, row.sample, row.slot, row.pin, row.request, state, ledger
+    )
 
 
 def _contact(

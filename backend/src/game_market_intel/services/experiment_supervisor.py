@@ -26,6 +26,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     Checkpoint,
 )
+from game_market_intel.research_reports.quality_pair.experiment_rounds import Panel
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.services import experiment_transmission as transmission
 from game_market_intel.services.experiment_acquisition import Acquisition, Custodian
@@ -112,8 +113,39 @@ def verify_inventories(state: State, witness: Witness) -> None:
             )
 
 
+def dispatch(
+    worker: Worker,
+    client: Client,
+    step: Action,
+    index: int,
+    *,
+    panel: Panel | None,
+    check: Callable[[], None],
+    isolated: bool,
+) -> transmission.Outcome:
+    """Use the same transport and lease-fenced commands for every model step."""
+    check()
+    with client() as transport:
+        if type(isolated) is not bool or isolated == isinstance(
+            transport, transmission.Responses
+        ):
+            raise ValueError("Wrong model transport.")
+        return transmission.run(
+            worker,
+            transport,
+            step,
+            index,
+            worker.bridge.policy,
+            panel=panel,
+            authorize=check,
+            clock=worker.bridge.clock,
+        )
+
+
 @dataclass(repr=False)
 class Supervisor:
+    """One step per lease in a normally admitted study."""
+
     bridge: Bridge
     executor: ResearchReportSyncExecutor
     resources: JointCollectorResources
@@ -209,23 +241,17 @@ class Supervisor:
                 await execute(lambda: worker.prepare(step))
                 return "recorded"
 
-            def dispatch() -> transmission.Outcome:
-                check()
-                with self.client() as transport:
-                    if self.isolated == isinstance(transport, transmission.Responses):
-                        raise ValueError("Wrong model transport.")
-                    return transmission.run(
-                        worker,
-                        transport,
-                        step,
-                        index,
-                        self.bridge.policy,
-                        panel=state.panel,
-                        authorize=check,
-                        clock=self.bridge.clock,
-                    )
-
-            return await execute(dispatch)
+            return await execute(
+                lambda: dispatch(
+                    worker,
+                    self.client,
+                    step,
+                    index,
+                    panel=state.panel,
+                    check=check,
+                    isolated=self.isolated,
+                )
+            )
 
         if isinstance(step, Need):
             mark = await self._collect(state, journal, step, worker)
