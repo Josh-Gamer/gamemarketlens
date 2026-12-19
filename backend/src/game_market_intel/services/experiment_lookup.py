@@ -100,6 +100,14 @@ class Decision(Frozen):
         return digest([self.purpose, self.game, self.identity_proof])
 
 
+def impact(result: Consequences, joint: JointRisk | None) -> Hash:
+    """Keep the original journal assessment and bind the extra risk separately."""
+    prior = result.model_dump(mode="json")
+    if joint is None:
+        return digest(prior)
+    return digest(["joint-impact-v1", prior, joint.key, result.unresolved + 1])
+
+
 class Release(Frozen):
     """Recompute the frozen cut, then check the only permitted journal suffix."""
 
@@ -113,11 +121,7 @@ class Release(Frozen):
     joint: JointRisk | None = Field(default=None, exclude_if=lambda v: v is None)
 
     def impact(self, result: Consequences) -> Hash:
-        """Keep the original journal assessment and bind the extra risk separately."""
-        prior = result.model_dump(mode="json")
-        if self.joint is None:
-            return digest(prior)
-        return digest(["joint-impact-v1", prior, self.joint.key, result.unresolved + 1])
+        return impact(result, self.joint)
 
     @property
     def key(self) -> Hash:

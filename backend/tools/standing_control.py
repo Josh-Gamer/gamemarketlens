@@ -18,6 +18,7 @@ from game_market_intel.api.bff_standing_monitor import Checked, Monitor, Pending
 from game_market_intel.api.bff_standing_observer import Installation, Trigger
 from game_market_intel.api.bff_standing_watch import Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.services.experiment_quiescence import Observation, Population
 from game_market_intel.storage.postgresql.standing_history import Interval
 
 from . import standing_tasks
@@ -25,9 +26,30 @@ from .standing_inventory import Evidence, Target, Unobserved, _pin
 from .standing_render import Reader
 
 
+def verify_cut(
+    b: Installation, cut: Evidence, population: Population, observed: Observation
+) -> None:
+    """A fenced acknowledgement can only cover an already observed deployment."""
+    if (
+        population.inventory != cut.proof
+        or population.application != b.application
+        or len(population.members) != 1
+        or population.members[0].deployment != digest(b.build)
+        or len(observed.acknowledgements) != 1
+        or observed.acknowledgements[0].state != "fenced"
+        or not b.window.starts
+        <= observed.starts
+        <= cut.sampled
+        <= cut.through
+        <= observed.acknowledgements[0].observed
+        <= observed.through
+    ):
+        raise Unobserved()
+
+
 @dataclass(frozen=True, repr=False)
 class Intent:
-    """Only an authenticated, purpose-bound digest reaches this observer."""
+    """Only the authenticated, purpose-bound digest reaches this observer."""
 
     parent: UUID
     login: str
@@ -256,8 +278,7 @@ class Controller:
     def _match(self, intent: Intent, work: Work, cut: Evidence) -> None:
         b = self.monitor.watch.binding
         release = work.item.evidence.manifest.clearance
-        population = release.population
-        observed = release.observation
+        verify_cut(b, cut, release.population, release.observation)
         if (
             work.item.window != b.window
             or work.parent != (intent.parent if b.intake is not None else None)
@@ -265,13 +286,6 @@ class Controller:
             or work.trigger.lane != intent.lane
             or work.trigger.intent != intent.intent
             or work.trigger.before != intent.ledger
-            or population.inventory != cut.proof
-            or population.application != b.application
-            or len(population.members) != 1
-            or population.members[0].deployment != digest(b.build)
-            or len(observed.acknowledgements) != 1
-            or observed.acknowledgements[0].state != "fenced"
-            or not observed.starts <= cut.sampled <= cut.through <= observed.through
         ):
             raise Unobserved()
 
