@@ -5,7 +5,11 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from collections.abc import Callable
+from importlib import import_module
+from io import BytesIO
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import URL
@@ -81,6 +85,39 @@ except Exception as error:
         assert json.loads(result.stderr) == {"error": "AssertionError"}
     assert str(fields["password"]) not in result.stderr
     assert url.render_as_string(hide_password=False) not in result.stderr
+
+
+@pytest.mark.parametrize("payload", [b'{"pid": 1}\n', b""])
+def test_process_message_distinguishes_delivery_from_thread_exit(
+    monkeypatch: pytest.MonkeyPatch, payload: bytes
+) -> None:
+    cases = import_module("tools.verification.durable_artwork_process_cases")
+    receive: Callable[[BytesIO, Callable[[], None]], object] = cases.message
+
+    class DelayedExit:
+        # Queue.put has delivered the line but Thread.run has not yet returned.
+        def __init__(self, *, target: Callable[[], None], daemon: bool) -> None:
+            self.target = target
+            self.joined = False
+
+        def start(self) -> None:
+            self.target()
+
+        def is_alive(self) -> bool:
+            return not self.joined
+
+        def join(self, timeout: int) -> None:
+            self.joined = True
+
+    monkeypatch.setattr(cases, "threading", SimpleNamespace(Thread=DelayedExit))
+    pipe = BytesIO()
+    if payload:
+        assert receive(BytesIO(payload), pipe.close) == {"pid": 1}
+        assert not pipe.closed
+    else:
+        with pytest.raises(AssertionError):
+            receive(BytesIO(payload), pipe.close)
+        assert pipe.closed
 
 
 def test_actual_process_is_killed_and_launcher_reaped_without_database() -> None:

@@ -251,9 +251,12 @@ def message(stream, abort):
         raw = received.get(timeout=30)
         assert 0 < len(raw) <= 4096
         return json.loads(raw)
-    finally:
+    except BaseException:
         if reader.is_alive():
             abort()
+        raise
+    finally:
+        # Delivery may precede reader exit. A valid message keeps the pipe usable.
         reader.join(timeout=3)
         assert not reader.is_alive()
 
