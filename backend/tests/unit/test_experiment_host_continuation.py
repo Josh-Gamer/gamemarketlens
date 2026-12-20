@@ -18,25 +18,39 @@ from game_market_intel.api.bff_study_host import (
     Channels,
     Continuation,
     Host,
+    configured_host,
     host_if_adopted,
     study_resources,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_risk import Check
 from game_market_intel.services.experiment_control import Command, Control, View
-from game_market_intel.services.experiment_deployment import Identity, Manifest, Runtime
+from game_market_intel.services.experiment_deployment import (
+    Enrollment,
+    Identity,
+    Manifest,
+    Runtime,
+)
 from game_market_intel.services.experiment_enrollment import Mandate
 from game_market_intel.services.experiment_native import REQUIRED
 from game_market_intel.services.experiment_snapshot import Frame
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 
 
+@pytest.mark.parametrize("through_host", [False, True])
 def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, through_host: bool
 ) -> None:
     event, _, current = _case(monkeypatch)
     packet = current.suffix.target
-    review = _sources(event, current, packet.targets)
+    collected = _sources(event, current, packet.targets)
+    # Enrollment cannot predict the second target's future collection time.
+    with pytest.raises(PermissionError, match="Different independent"):
+        Enrollment.freeze(packet, collected)
+    first_snapshot, later_snapshot = collected.live
+    review = replace(
+        collected, live=(first_snapshot, replace(later_snapshot, generated=None))
+    )
     licenses = []
     for target, item in zip(packet.targets, packet.order.selections, strict=True):
         consent = Consent()
@@ -70,7 +84,54 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
         version="controlled-deployment-v1", mandate=mandate, licenses=tuple(licenses)
     )
     raw = manifest.model_dump_json().encode()
-    caller = Identity(order.owner, uuid4(), reg.trial, reg.deployment)
+    assert b'"enrollment"' not in raw
+    enrollment = Enrollment.freeze(reg, review)
+    sealed = manifest.model_copy(update={"enrollment": enrollment})
+    data_bytes = sealed.model_dump_json().encode()
+    seal = sha256(data_bytes).hexdigest()
+    config = Deployment(seal, data_bytes, reg.pack(), reg.deployment)
+    keys = Mock()
+    keys.configured.return_value = True
+    model = Mock(side_effect=AssertionError)
+    factory_for_startup = Mock(side_effect=AssertionError)
+
+    def configured(value: Deployment, profile: str = CITED_PROFILE) -> Host | None:
+        return configured_host(
+            value,
+            profiles={profile},
+            trial=reg.trial,
+            factory=factory_for_startup,
+            clock=lambda: current.prior.now,
+            keys=keys,
+            client=model,
+            continuation=None,
+        )
+
+    for invalid in (
+        replace(config, pin="0" * 64),
+        replace(config, registration=config.registration + b" "),
+        replace(config, release="e" * 40),
+        replace(config, manifest=raw, pin=sha256(raw).hexdigest()),
+    ):
+        assert configured(invalid) is None
+    assert configured(config, CONTINUATION_PROFILE) is None
+    changed = enrollment.model_copy(update={"ledger": "0" * 64})
+    with pytest.raises(PermissionError):
+        changed.review(reg)
+    altered = sealed.model_copy(update={"enrollment": changed})
+    blob = altered.model_dump_json().encode()
+    invalid_ledger = replace(config, manifest=blob, pin=sha256(blob).hexdigest())
+    assert configured(invalid_ledger) is None
+    keys.configured.assert_not_called()
+    host = configured(config)
+    assert host and isinstance(host.continuation, Enrollment)
+    assert host.continuation.review(reg) == review
+    assert [c.args[0] for c in keys.configured.call_args_list] == list(REQUIRED)
+    assert host.resources.igdb_credentials is None
+    keys.igdb.assert_not_called()
+    model.assert_not_called()
+    factory_for_startup.assert_not_called()
+    caller = Identity(order.owner, uuid4(), reg.trial, config.release)
     data = terms(order)
     factory = MagicMock()
     evaluation = factory.return_value.__enter__.return_value.evaluation
@@ -85,8 +146,12 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     )
     with pytest.raises(PermissionError, match="Independent continuation"):
         runtime.bind(raw, reg.pack())
+    restricted = replace(runtime, approved=lambda: seal)
+    enrolled = restricted.bind(data_bytes, reg.pack(), review=host.continuation.review)
+    assert enrolled.bridge.registration == reg
     scope = Mock(return_value=review)
-    study = runtime.bind(raw, reg.pack(), review=scope)
+    study = runtime.bind(raw, config.registration, review=scope)
+    assert study.bridge.registration == enrolled.bridge.registration
 
     def publish(*rows: Frame) -> None:
         frames: tuple[Frame, ...] = (
@@ -137,7 +202,36 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
         with pytest.raises(PermissionError):
             control.enroll(study, cmd.model_copy(update={field: bad}))
     entry.assert_not_called()
-    assert control.enroll(study, cmd) == "recorded"
+    authorized = Mock()
+    with monkeypatch.context() as context:
+        context.setattr(Runtime, "bind", Mock(return_value=enrolled))
+
+        def invoke(command: Command) -> dict[str, object]:
+            assert host
+            return host.handle(
+                command, caller.owner, caller.session, authorized, lambda: False
+            )
+
+        assert invoke(read)["cursor"] == position.cursor
+        for action in ("advance", "inventory"):
+            with pytest.raises(PermissionError):
+                invoke(
+                    Command(
+                        experiment="controlled-pair-v1",
+                        registration=reg.seal,
+                        action=action,
+                        ticket=grant.ticket,
+                        expected=position.cursor,
+                    )
+                )
+        entry.assert_not_called()
+        if through_host:
+            assert invoke(cmd) == {"status": "recorded"}
+            assert 2 == authorized.call_count
+        else:
+            assert control.enroll(study, cmd) == "recorded"
+            authorized.assert_called_once()
+        model.assert_not_called()
     entry.assert_called_once()
     _, method, args = entry.call_args.args
     assert method == "enter" and args[2:] == (cmd.permission, opened)

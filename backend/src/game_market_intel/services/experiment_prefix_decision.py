@@ -23,8 +23,9 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_carry import Balance, quote, reconcile
 from .experiment_continuation import Current, prepare
-from .experiment_incident import Incident
+from .experiment_incident import Incident, Readback
 from .experiment_native_capacity import Allocation, Snapshot, budget
+from .experiment_paid import CompletedPrefix
 from .experiment_reference_rights import Citation
 
 
@@ -79,12 +80,21 @@ class SourceReview:
     ledger: Hash
 
     def verify(self, current: Current, batch: Hash) -> None:
-        self.bind(current.suffix.target)
+        self.preflight(current.suffix.target, batch, current.prefix, current.prior)
+
+    def preflight(
+        self,
+        packet: Registration,
+        batch: Hash,
+        prefix: CompletedPrefix,
+        prior: Readback,
+    ) -> None:
+        self.bind(packet)
         if (
             self.order.batch != batch
-            or self.live[0].completed != current.prefix.key
-            or self.live[0].generated != current.prefix.generated
-            or not {r.permit for r in current.prior.trace.receipts}.issubset(
+            or self.live[0].completed != prefix.key
+            or self.live[0].generated != prefix.generated
+            or not {r.permit for r in prior.trace.receipts}.issubset(
                 self.live[0].permits
             )
         ):

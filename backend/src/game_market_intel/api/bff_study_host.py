@@ -24,7 +24,13 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_control import Command, Control, View
-from game_market_intel.services.experiment_deployment import Identity, Runtime, Study
+from game_market_intel.services.experiment_deployment import (
+    Enrollment,
+    Identity,
+    Manifest,
+    Runtime,
+    Study,
+)
 from game_market_intel.services.experiment_linked_supervisor import Channel, FirstLane
 from game_market_intel.services.experiment_linked_worker import Inventory
 from game_market_intel.services.experiment_native import REQUIRED as NATIVE
@@ -100,7 +106,7 @@ class Continuation:
 
 
 def study_resources(
-    keys: JointKeySource, continuation: Continuation | None
+    keys: JointKeySource, continuation: Continuation | Enrollment | None
 ) -> JointCollectorResources:
     """Do not probe online identity credentials for a cited study."""
     streams = NATIVE if continuation is not None else REQUIRED
@@ -131,7 +137,7 @@ class Host:
     clock: Callable[[], datetime]
     resources: JointCollectorResources
     client: Callable[[], OpenAIClient]
-    continuation: Continuation | None = None
+    continuation: Continuation | Enrollment | None = None
     control: Control = field(init=False, default_factory=Control)
 
     @contextmanager
@@ -197,7 +203,11 @@ class Host:
     ) -> dict[str, object]:
         study = self.bind(owner, session, authorize, cancelled)
         with _study_checks(command.action):
-            if self.continuation is None:
+            if isinstance(self.continuation, Enrollment):
+                # Startup data supports registration only. It says nothing
+                # about a current claim, lease or independent worker review.
+                result = self.control.enroll(study, command)
+            elif self.continuation is None:
                 result = self.control.execute(
                     study, command, resources=self.resources, client=self._open
                 )
@@ -240,6 +250,55 @@ class Host:
         return {"status": result}
 
 
+def configured_host(
+    config: Deployment,
+    *,
+    profiles: set[str],
+    trial: UUID,
+    factory: Factory,
+    clock: Callable[[], datetime],
+    keys: JointKeySource,
+    client: Callable[[], OpenAIClient],
+    continuation: Continuation | None,
+) -> Host | None:
+    """Select the pinned source route before discovering any credentials."""
+    try:
+        manifest = Manifest.read(config.manifest, expected=config.pin)
+        mandate = manifest.mandate
+        packet = Registration.restore(
+            config.registration,
+            seal=mandate.seal,
+            owner=mandate.owner,
+            trial=trial,
+            deployment=config.release,
+            scope=mandate.scope,
+        )
+        selected = continuation or manifest.enrollment
+        if (
+            trial != mandate.trial
+            or config.release != mandate.deployment
+            or (packet.continuation is None) != (selected is None)
+        ):
+            return None
+        if selected is not None:
+            if profiles != {CITED_PROFILE} or manifest.recovery is not None:
+                return None
+            if manifest.enrollment is not None:
+                manifest.enrollment.review(packet)
+    except (ValueError, PermissionError):
+        return None
+    return host_if_adopted(
+        config,
+        profiles=profiles,
+        trial=trial,
+        factory=factory,
+        clock=clock,
+        resources=study_resources(keys, selected),
+        client=client,
+        continuation=selected,
+    )
+
+
 def host_if_adopted(
     config: Deployment | None,
     *,
@@ -249,8 +308,17 @@ def host_if_adopted(
     clock: Callable[[], datetime],
     resources: JointCollectorResources,
     client: Callable[[], OpenAIClient],
-    continuation: Continuation | None = None,
+    continuation: Continuation | Enrollment | None = None,
 ) -> Host | None:
+    if isinstance(continuation, Enrollment):
+        if config is None:
+            return None
+        try:
+            manifest = Manifest.read(config.manifest, expected=config.pin)
+        except ValueError:
+            return None
+        if manifest.enrollment != continuation or manifest.recovery is not None:
+            return None
     if continuation is not None:
         if (
             profiles != {CITED_PROFILE}

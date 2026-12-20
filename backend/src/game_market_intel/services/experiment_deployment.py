@@ -29,8 +29,13 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import T
 from game_market_intel.research_reports.quality_pair.experiment_recovery import Recovery
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_bridge import Bridge, Factory
+from game_market_intel.services.experiment_capabilities import Plan
 from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_enrollment import Mandate
+from game_market_intel.services.experiment_native_capacity import Allocation
+from game_market_intel.services.experiment_native_capacity import (
+    Snapshot as SourceSnapshot,
+)
 from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_sequence import Admission, State
@@ -48,8 +53,58 @@ from game_market_intel.services.research_report_execution import (
 )
 
 
+class Enrollment(Frozen):
+    """Independently sealed routing data. No claim, lease or source authority."""
+
+    version: Literal["native-enrollment-v1"]
+    order: Allocation = Field(repr=False)
+    plans: tuple[Plan, ...] = Field(min_length=1, max_length=64, repr=False)
+    permits: tuple[tuple[UUID, ...], ...] = Field(
+        min_length=1, max_length=64, repr=False
+    )
+    ledger: Hash
+
+    @classmethod
+    def freeze(cls, packet: Registration, review: SourceReview) -> Self:
+        review.bind(packet)
+        entry = cls(
+            version="native-enrollment-v1",
+            order=review.order,
+            plans=tuple(s.plan for s in review.live),
+            permits=tuple(tuple(sorted(s.permits)) for s in review.live),
+            ledger=review.ledger,
+        )
+        if entry.review(packet) != review:
+            raise PermissionError("Different independent source evidence.")
+        return entry
+
+    def review(self, packet: Registration) -> SourceReview:
+        observed = []
+        for plan, ids, lane in zip(
+            self.plans, self.permits, self.order.lanes, strict=True
+        ):
+            if tuple(sorted(set(ids))) != ids:
+                raise PermissionError("Unexpected permit inventory.")
+            observed.append(
+                SourceSnapshot(
+                    plan=plan,
+                    prior=lane.prior,
+                    completed=lane.completed,
+                    mapping=lane.mapping,
+                    permits=frozenset(ids),
+                    generated=lane.original_cutoff,
+                )
+            )
+        review = SourceReview(self.order, tuple(observed), self.ledger)
+        review.bind(packet)
+        return review
+
+
 class Manifest(Frozen):
     version: Literal["controlled-deployment-v1"]
+    enrollment: Enrollment | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     mandate: Mandate = Field(repr=False)
     licenses: tuple[License, ...] = Field(min_length=1, max_length=64, repr=False)
     recovery: Recovery | None = Field(
@@ -147,8 +202,12 @@ class Runtime:
         if review is not None:
             if recovery is not None or packet.continuation is None:
                 raise PermissionError("Cannot mix old and new allocations.")
-            review(packet).bind(packet)
-        elif packet.continuation is not None:
+            live = review(packet)
+            live.bind(packet)
+            entry = manifest.enrollment
+            if entry is not None and entry.review(packet) != live:
+                raise PermissionError("Different source review.")
+        elif manifest.enrollment is not None or packet.continuation is not None:
             raise PermissionError("Independent continuation channel required.")
         elif recovery is not None:
             recovery.require(packet)
@@ -168,7 +227,10 @@ class Runtime:
             if self._permissions(caller).key != policy_pin:
                 raise PermissionError("Study withdrawn or terms changed.")
             if review is not None:
-                review(packet).bind(packet)
+                refreshed = review(packet)
+                refreshed.bind(packet)
+                if entry is not None and refreshed != live:
+                    raise PermissionError("Source allocation changed.")
 
         bridge = Bridge(
             self.factory,

@@ -1157,23 +1157,17 @@ class BffApplicationResources:
                     and not self._factories.joint_synthetic
                     and self._factories.joint_transport is None
                 ):
-                    from game_market_intel.api.bff_study_host import (
-                        host_if_adopted,
-                        study_resources,
-                    )
+                    from game_market_intel.api.bff_study_host import configured_host
 
-                    continuation = self._factories.study_continuation
-                    controlled_study = host_if_adopted(
+                    controlled_study = configured_host(
                         config.study_deployment,
                         profiles=profiles,
                         trial=trial_config.trial_id,
                         factory=strategy_uow,
                         clock=self._factories.utc_clock,
-                        resources=study_resources(
-                            config.joint_key_source, continuation
-                        ),
+                        keys=config.joint_key_source,
                         client=strategy_client,
-                        continuation=continuation,
+                        continuation=self._factories.study_continuation,
                     )
                 strategy = BffStrategyRuntime(
                     strategy_service,
