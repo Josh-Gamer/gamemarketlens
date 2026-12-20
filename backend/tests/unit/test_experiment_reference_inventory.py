@@ -1,5 +1,6 @@
 """Exercise the restricted receipt reader with both real offline arm inputs."""
 
+from dataclasses import replace
 from datetime import timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
@@ -10,9 +11,16 @@ import pytest
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import experiment_inventory as inv
+from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
+from game_market_intel.research_reports.quality_pair.experiment_fresh import (
+    Collection,
+    StrategyCustody,
+    common_key,
+)
+from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Checkpoint,
@@ -26,6 +34,8 @@ from game_market_intel.services.experiment_reference_inventory import (
 from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_witness import Receipt
+from tools.experiment_draft_review import Endorsement, Placement, endorse, inspect
+from tools.experiment_reference_operator import Evidence
 
 if TYPE_CHECKING:
     from test_experiment_progress import POLICY, Storage
@@ -40,6 +50,10 @@ def endorsed(
     approval: inv.Approval,
     mark: Checkpoint,
     *,
+    subject: Collection,
+    comparison: StrategyCustody,
+    origin: Registration | None,
+    paid: tuple[Answer, Answer] | None = None,
     receipts: list[Receipt] | None = None,
 ) -> inv.Approval:
     """The synthetic Operator alone provides the complete item inventory."""
@@ -126,6 +140,131 @@ def endorsed(
     with pytest.raises(PermissionError, match="per-item"):
         read(saved)
     complete = saved.model_copy(update={"schedule": schedule})
+    authority = Evidence(pin, pin.key, reg.trial)
+    reviewed = Placement(
+        authority,
+        ticket,
+        need.head,
+        sources,
+        approval.collection,
+        approval.strategy,
+        approval.common,
+        approval.links,
+        approval.evidence,
+    )
+
+    def rebuild(value: Placement, draft: Need = need) -> Receipt:
+        return value.evaluate(
+            reg,
+            store.recover(),
+            draft,
+            sources=sources,
+            at=store.now,
+            subject=subject,
+            comparison=comparison,
+            origin=origin,
+            paid=paid,
+            policy=POLICY,
+        )
+
+    assert rebuild(reviewed) == complete
+    data = need.source
+    assert isinstance(data, Prepared)
+    for index in range(3):
+        marks = list(data.pins)
+        marks[index] = digest("different upstream")
+        wrong_packet = replace(data, pins=(marks[0], marks[1], marks[2]))
+        with pytest.raises(PermissionError, match="lineage"):
+            rebuild(
+                replace(reviewed, common=common_key(wrong_packet, reviewed.links)),
+                replace(need, source=wrong_packet),
+            )
+    for other in (
+        replace(reviewed, links=reviewed.links[::-1]),
+        replace(reviewed, head=digest("wrong draft")),
+        replace(reviewed, sources=digest("unreviewed source")),
+        replace(reviewed, common=digest("different original")),
+        replace(reviewed, strategy=digest("other comparison")),
+        replace(reviewed, evidence=reviewed.evidence[:-1]),
+        replace(reviewed, ticket=ticket.model_copy(update={"stopped": store.now})),
+    ):
+        assert other != reviewed
+        with pytest.raises((PermissionError, ValueError)):
+            rebuild(other)
+    request = Endorsement(
+        authority, ticket, uuid4(), complete, store.now + timedelta(seconds=1)
+    )
+    key = request.key
+    args = request.parameters(reg, key)
+    operator, owner = Mock(), Mock()
+    actor = digest("operator")
+    owner.exec_driver_sql.return_value.scalar_one.return_value = "on"
+    lookup = owner.execute.return_value.one_or_none
+    bounds = (ticket.opens, ticket.deadline)
+    lookup.return_value = (*bounds, None, False)
+    with pytest.raises(PermissionError, match="Inactive"):
+        inspect(owner, reg, request, approved=key, actor=actor)
+    lookup.return_value = (*bounds, None, True)
+    assert not inspect(owner, reg, request, approved=key, actor=actor)
+    assert "document" not in owner.execute.call_args.args[1]
+    for alternate_request in (
+        replace(request, request=uuid4()),
+        replace(request, until=store.now),
+        replace(request, receipt=saved),
+    ):
+        with pytest.raises(PermissionError):
+            alternate_request.parameters(reg, key)
+    with pytest.raises(PermissionError):
+        endorse(
+            operator,
+            reg,
+            request,
+            approved=key,
+            observed=request.until,
+            audit_until=request.until,
+        )
+    operator.execute.assert_not_called()
+    operator.execute.return_value.scalar_one_or_none.return_value = True
+    operator.exec_driver_sql.return_value.scalar_one.return_value = store.now
+    endorse(
+        operator,
+        reg,
+        request,
+        approved=key,
+        observed=store.now,
+        audit_until=request.until,
+    )
+    operator.execute.assert_called_once()
+    assert (
+        operator.execute.call_args.args[1]["document"]
+        == complete.model_dump_json().encode()
+    )
+    lookup.return_value = (
+        *bounds,
+        ticket.ticket,
+        request.request,
+        need.head,
+        complete.proof,
+        complete.checksum,
+        args["pin"],
+        actor,
+        True,
+        True,
+        True,
+    )
+    assert inspect(owner, reg, request, approved=key, actor=actor)
+    earlier = ticket.deadline - timedelta(seconds=1)
+    wrong_ticket = replace(
+        request, ticket=ticket.model_copy(update={"deadline": earlier})
+    )
+    with pytest.raises(PermissionError, match="bounds"):
+        inspect(owner, reg, wrong_ticket, approved=wrong_ticket.key, actor=actor)
+    with pytest.raises(PermissionError):
+        inspect(owner, reg, request, approved=key, actor=digest("stranger"))
+    owner.exec_driver_sql.return_value.scalar_one.return_value = "off"
+    with pytest.raises(PermissionError, match="Read-only"):
+        inspect(owner, reg, request, approved=key, actor=actor)
+    operator.execute.assert_called_once()
     assert read(complete) == approval
     for changed in (
         {"root": digest("different collection")},

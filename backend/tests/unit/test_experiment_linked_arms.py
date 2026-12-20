@@ -176,7 +176,19 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     frozen = inventory.freeze(ready, approval, expected=approval.key, at=store.now)
     signed: list[Receipt] = []
     assert (
-        endorsed(successor, store, ready, approval, frozen, receipts=signed) == approval
+        endorsed(
+            successor,
+            store,
+            ready,
+            approval,
+            frozen,
+            subject=data,
+            comparison=strategy,
+            origin=old,
+            paid=paid,
+            receipts=signed,
+        )
+        == approval
     )
     rubric = prep.Rubric.model_validate_json(frozen.payload)
     assert rubric.excluded_inventory == digest(ready.source.excluded)

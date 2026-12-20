@@ -60,12 +60,13 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   source lanes (restricted Goal-3-A2-routes-d702c60b). The installed SC135
   ledger has no live registration. Reuse the closed worker and
   reconstruction checks (restricted Goal-3-A2-references-6f0bce66).
-  Preserve the first SC136 stop and verified restoration. Connect the worker's
-  lease-bound reader and SC137 source proposals to independent Operator
-  endorsement. The pre-claim reconstruction is spent. Check revocation and
-  bind both paid positions once before leasing the first lane. No live claim
-  yet. Audit the seven cited items together with the first new draft only
-  under the separate mandate. Keep the second target's audit distinct.
+  Preserve the first SC136 stop and verified restoration. The SC137 worker
+  and [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-before-the-two-arms)
+  have isolated checks. The deployed study adapter remains closed. The
+  pre-claim reconstruction is spent. Bind the two paid positions once and
+  read back before leasing the first lane. No live claim yet. Review its
+  seven items with the new draft only under the separate mandate. Verify
+  dependencies before signing. Keep the second target's audit distinct.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel
   with ordinary IGDB acceptance and serialize shared maintenance.

@@ -240,7 +240,20 @@ def replay_fresh(
         linked=True,
     )
     receipts: list[Receipt] = []
-    assert endorsed(reg, store, todo, plan, frozen, receipts=receipts) == plan
+    assert (
+        endorsed(
+            reg,
+            store,
+            todo,
+            plan,
+            frozen,
+            subject=data,
+            comparison=choice,
+            origin=None,
+            receipts=receipts,
+        )
+        == plan
+    )
     store.mark(frozen)
     with pytest.raises(PermissionError):
         step()

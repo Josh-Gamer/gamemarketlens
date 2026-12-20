@@ -9211,12 +9211,36 @@ the ordinary snapshot closed. Release read locks by rolling back the worker
 transaction. Check custody and revocation independently before retrieval and
 again before use. A reference does not renew an expired source permission.
 
-Freeze once for both arms. Bind the receipts, eligible evidence, controls,
-first delivery, revision history and assessment units to one case. Use the shared [blind rounds](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_rounds.py)
-with separate custody validation. The native route accepts only synthetic
-material and has no live registration, billing or rollout authority.
-A new real combination requires reviewed rights, capacity, admission,
-custody, budget and explicit protocol approval.
+### Independent review before the two arms
+
+The service proposes the source record. The [independent verifier](../../backend/tools/experiment_source_review.py)
+checks each proposal against its acquisition clock, projections and original
+settlements. A fresh target needs its own collection review before comparison.
+Both lanes require separately confirmed strategy material. Keep the service
+and Operator roles separate.
+
+For the [common draft](../../backend/tools/experiment_draft_review.py), rebuild
+all three answers in memory from the verified inputs. The first lane cites the
+two paid answers. The second uses its own journal. Check the actual ticket
+period and exact head. Review each claim's meaning, premises and permitted
+evidence independently. Shared citations alone cannot establish dependencies.
+Stop on unresolved links. Freeze the scoring denominator and complete use
+intersection once for both arms. Never include source or draft text in the
+approval record.
+
+Use the [same transaction guard](../../backend/tools/experiment_reference_claim.py)
+for the historical link, source endorsements and draft approval. Check live
+permissions before sending and committing. Preserve the original attempt
+digest and reconcile independently on a fresh connection after interruption.
+A committed match proves only the earlier operation. The worker reconstructs
+the signed inventory before continuing. Both research tickets must close
+before a separate permission can start [blind review](../../backend/src/game_market_intel/services/experiment_cited_round.py).
+
+Isolated PostgreSQL checks used synthetic third answers for both lanes.
+Each committed once despite a lost acknowledgement. Changed deadlines,
+withdrawal and an unrelated draft were rejected. Separate offline tests
+checked the full reconstruction and changed upstream answers. These checks
+do not grant production access or establish a live comparison.
 
 ### Evaluation rules for the next decision
 

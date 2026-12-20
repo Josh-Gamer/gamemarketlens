@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision, confirm
+from tools import experiment_draft_review as drafts
 from tools import experiment_source_review as sources
 from tools.database_diagnostics import Role, Trace, WriteFence, WriteState
 from tools.database_plan import checksum
@@ -101,7 +102,7 @@ class Claim:
     evidence: Evidence
     actor: Hash
     journal: Path
-    source: sources.Review | None = None
+    source: sources.Review | drafts.Endorsement | None = None
 
     def _key(self) -> str:
         pin = self.evidence.expected
@@ -111,7 +112,9 @@ class Claim:
                     "claim-source-v1",
                     str(pin.owner),
                     str(self.source.ticket.ticket),
-                    self.source.phase,
+                    "inventory"
+                    if isinstance(self.source, drafts.Endorsement)
+                    else self.source.phase,
                 ]
             )
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
@@ -144,8 +147,11 @@ class Claim:
         if source is not None:
             if source.authority != evidence:
                 raise PermissionError("Unrelated source inspection.")
-            source.parameters(self.packet)
             key = source.key
+            if isinstance(source, drafts.Endorsement):
+                source.parameters(self.packet, key)
+            else:
+                source.parameters(self.packet)
         pids: set[int] = set()
 
         def session(c: Connection, reader: bool) -> datetime:
@@ -165,7 +171,12 @@ class Claim:
                     else:
                         if not linked:
                             raise PermissionError("No settled reference.")
-                        found = sources.inspect(c, self.packet, source, self.actor)
+                        if isinstance(source, drafts.Endorsement):
+                            found = drafts.inspect(
+                                c, self.packet, source, approved=key, actor=self.actor
+                            )
+                        else:
+                            found = sources.inspect(c, self.packet, source, self.actor)
                 finally:
                     c.rollback()
             return found, at
@@ -207,7 +218,11 @@ class Claim:
                     raise PermissionError("Unexpected source inspection.")
             elif (
                 approval.source_approval != key
-                or not source.observed
+                or not (
+                    source.receipt.frozen
+                    if isinstance(source, drafts.Endorsement)
+                    else source.observed
+                )
                 <= approval.observed
                 < approval.until
                 <= source.until
@@ -234,6 +249,16 @@ class Claim:
                     current()
                     if source is not None:
                         original()
+                        if isinstance(source, drafts.Endorsement):
+                            drafts.endorse(
+                                c,
+                                self.packet,
+                                source,
+                                approved=key,
+                                observed=approval.observed,
+                                audit_until=approval.until,
+                            )
+                            return
                         sources.endorse(
                             c,
                             self.packet,
