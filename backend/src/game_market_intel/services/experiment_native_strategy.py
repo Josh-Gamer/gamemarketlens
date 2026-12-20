@@ -44,7 +44,7 @@ from .experiment_native import (
     selections,
 )
 from .experiment_native_capacity import Report, before_strategy, prior_lanes
-from .experiment_native_reader import Material, Reader
+from .experiment_native_reader import Material, Reader, SealedReader
 from .experiment_native_request import Selection
 from .experiment_origin import Origin
 from .experiment_supplement import capture
@@ -74,9 +74,12 @@ class Lineage:
     origin: Origin | None
 
     def require(
-        self, reader: Reader, target: Collection, original: JointReportExport
+        self,
+        reader: Reader | SealedReader,
+        target: Collection,
+        original: JointReportExport,
     ) -> None:
-        w = reader.run.worker
+        w = reader.worker
         route = reader.route
         state, _, _ = route.subject(w, HISTORY)
         plan = state.plan
@@ -107,7 +110,9 @@ class Lineage:
             source is None
             or w.ticket.lane != 1
             or source.journal.ticket != w.ticket
-            or source.journal.head != reader.run.head
+            or source.journal.head != w.lease.head
+            or source.journal.head
+            != (reader.tip if isinstance(reader, SealedReader) else reader.parent)
             or source.journal.references != link.operations
             or source.destination.successor != registration
             or source.evidence.sources.order != route.allocation
@@ -156,12 +161,15 @@ class Result:
         return self.reports[-1]
 
     def pin(
-        self, reader: Reader, target: Collection, original: JointReportExport
+        self,
+        reader: Reader | SealedReader,
+        target: Collection,
+        original: JointReportExport,
     ) -> Hash:
         return self.attestation(
             reader.route.registration,
             reader.route.ticket,
-            reader.run.head,
+            reader.parent,
             target,
             original,
         )
@@ -190,20 +198,20 @@ class Result:
 
 
 def _target(
-    reader: Reader,
+    reader: Reader | SealedReader,
     target: Collection,
     original: JointReportExport,
     request: HistoryRequest,
     lineage: Lineage,
 ) -> None:
-    w = reader.run.worker
+    w = reader.worker
     state, app, _ = reader.route.subject(w, HISTORY)
     plan = state.plan
     lineage.require(reader, target, original)
     rows = target.resolve(
         expected=target.key,
         deadline=plan.closes,
-        synthetic=reader.run.resources.synthetic,
+        synthetic=reader.synthetic,
     )
     cutoff = state.generated
     if (
@@ -231,7 +239,7 @@ def _target(
                 "native-comparison-parent-v1",
                 reader.route.registration,
                 str(reader.route.ticket),
-                reader.run.head,
+                reader.parent,
                 target.key,
                 _reports(lineage.earlier),
                 state.completed,
@@ -243,7 +251,7 @@ def _target(
 
 
 def _join(
-    reader: Reader,
+    reader: Reader | SealedReader,
     target: Collection,
     original: JointReportExport,
     scopes: tuple[JointScope, ...],
@@ -253,7 +261,7 @@ def _join(
     audit: Inspection,
     lineage: Lineage,
 ) -> Result:
-    w = reader.run.worker
+    w = reader.worker
     route = reader.route
     reg = w.bridge.registration.continuation
     lane = w.ticket.lane
@@ -289,7 +297,7 @@ def _join(
         at=at,
     )
     plan = route.inventory[lane - 1].plan
-    synthetic = reader.run.resources.synthetic
+    synthetic = reader.synthetic
     require_history(history.request, history.use, at, plan.closes, synthetic)
     permits = trace.receipts
     pos = next(i for i, r in enumerate(permits) if r.call.stage == "history")
@@ -356,9 +364,12 @@ def _join(
         original, expected=custody.key, deadline=plan.closes, synthetic=synthetic
     )
     reader.check(HISTORY, pin)
-    now = w.bridge.clock()
     route.subject(w, HISTORY)
-    if not at <= now < entry.issued + timedelta(seconds=ACQUISITION_SECONDS):
+    if (
+        not at
+        <= reader.acquired_by()
+        < entry.issued + timedelta(seconds=ACQUISITION_SECONDS)
+    ):
         raise JointStop("deadline")
     return result
 

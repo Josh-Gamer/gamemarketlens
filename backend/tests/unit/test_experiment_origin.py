@@ -147,10 +147,9 @@ def test_worker_cites_only_a_read_back_original(
 
     restored.prefix = current.prefix
     restored.report = Mock()
-    recovered = origin.Origin.read(worker, custody, store.tip)
-    reader = Mock(spec=Reader)
-    reader.run = Mock(worker=worker, head=store.tip)
-    reader.route = Route(
+    active = replace(worker, lease=worker.lease.model_copy(update={"head": store.tip}))
+    recovered = origin.Origin.read(active, custody, store.tip)
+    route = Route(
         sources.order,
         sources.live,
         sources.ledger,
@@ -159,7 +158,14 @@ def test_worker_cites_only_a_read_back_original(
         None,
     )
     lineage = Lineage((), recovered)
+    reader = Reader(Mock(worker=active, head=store.tip), route, Mock())
     lineage.require(reader, data, restored.report)
+    for stale in (
+        Mock(worker=worker, head=store.tip),
+        Mock(worker=active, head=journal.head),
+    ):
+        with pytest.raises(JointStop):
+            lineage.require(replace(reader, run=stale), data, restored.report)
     for field in ("run", "study", "sample"):
         changed = data.model_copy(update={field: uuid4()})
         restored.root.collection = changed

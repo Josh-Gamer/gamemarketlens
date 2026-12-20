@@ -11,7 +11,11 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from game_market_intel.research_reports.joint_contract import JointStop, Stream
+from game_market_intel.research_reports.joint_contract import (
+    JointScope,
+    JointStop,
+    Stream,
+)
 from game_market_intel.research_reports.quality_pair.experiment_fresh import shared
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
@@ -20,13 +24,15 @@ from game_market_intel.services import experiment_native_strategy as strategy
 from game_market_intel.services.experiment_capabilities import Plan
 from game_market_intel.services.experiment_native import STEAM
 from game_market_intel.services.experiment_native_capacity import Report, binding
-from game_market_intel.services.experiment_native_reader import Reader
+from game_market_intel.services.experiment_native_reader import Material, Reader
 from game_market_intel.services.experiment_native_request import Selection
+from game_market_intel.sources.itad_projection import ItadSnapshot
 from tools.verification.steam_store_fixtures import StoreFixture
 
 if TYPE_CHECKING:
     from test_experiment_acquisition import Sources
     from test_experiment_directory import sample
+    from test_experiment_material_recovery import registered, restart
     from test_experiment_native import drive
     from test_experiment_native_reader import fixture, mapped_fixture
     from test_experiment_native_root import approve
@@ -35,6 +41,7 @@ if TYPE_CHECKING:
 else:
     from tests.unit.test_experiment_acquisition import Sources
     from tests.unit.test_experiment_directory import sample
+    from tests.unit.test_experiment_material_recovery import registered, restart
     from tests.unit.test_experiment_native import drive
     from tests.unit.test_experiment_native_reader import fixture, mapped_fixture
     from tests.unit.test_experiment_native_root import approve
@@ -128,6 +135,7 @@ def previous(reader: Reader) -> Report:
         "mapped",
         "lookup",
         "replay",
+        "restart",
         "history_bytes",
         "previous",
         "substituted",
@@ -150,11 +158,24 @@ def test_acquire_through_shared_strategy(
     else:
         reader, scope, req, _, slots, wires = fixture(monkeypatch, 2, clocks=clocks)
 
-    target = asyncio.run(root.collect(reader, scope, approve))
+    old = previous(reader)
+    if fault == "restart":
+        reader = registered(monkeypatch, reader, old)
+    issued: list[root.Grants] = []
+
+    def remember(
+        subject_scope: JointScope, pair: Material, quote: ItadSnapshot, trace: Trace
+    ) -> root.Grants:
+        grant = approve(subject_scope, pair, quote, trace)
+        issued.append(grant)
+        return grant
+
+    steam = scope
+    target = asyncio.run(root.collect(reader, scope, remember))
     route = reader.route
     one, two = route.inventory
     plan = two.plan
-    if fault == "replay":
+    if fault in ("replay", "restart"):
         clocks[0].at += timedelta(seconds=2)
     now = reader.run.worker.bridge.clock()
     end = plan.closes
@@ -219,9 +240,8 @@ def test_acquire_through_shared_strategy(
         ),
     )
     grant = strategy.Reference(uuid4(), uuid4(), uuid4(), uuid4())
-    old = previous(reader)
     lineage = strategy.Lineage(() if fault == "absent" else (old,), None)
-    if fault == "replay":
+    if fault in ("replay", "restart"):
         if TYPE_CHECKING:
             from test_experiment_native_replay import prepare_fresh, replay_fresh
         else:
@@ -280,7 +300,7 @@ def test_acquire_through_shared_strategy(
             )
         )
 
-    if fault not in ("mapped", "lookup", "replay"):
+    if fault not in ("mapped", "lookup", "replay", "restart"):
         with pytest.raises((PermissionError, ValueError, JointStop)):
             run()
         assert (
@@ -338,4 +358,20 @@ def test_acquire_through_shared_strategy(
     assert run() == result
     if fault == "replay":
         replay_fresh(ready, lane, log, result)
+    if fault == "restart":
+        restart(
+            monkeypatch,
+            reader,
+            ready,
+            steam,
+            scope,
+            target,
+            original,
+            issued[0],
+            inspect(result.report.trace),
+            result,
+            old,
+            lane,
+            log,
+        )
     assert len(wires) == len(slots) == tasks

@@ -23,6 +23,7 @@ from game_market_intel.research_reports.joint_projection import (
     project_joint_source,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_journal import Entry
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
     ROOT,
@@ -57,12 +58,67 @@ class Material:
 
 
 @dataclass(frozen=True, repr=False)
+class SealedReader:
+    """Rebuild an already committed phase, without transport or dispatch APIs."""
+
+    worker: Worker
+    route: Route
+    mark: Entry
+    tip: str
+    until: datetime
+    current: Callable[[Worker, str, Route, int, str], bool]
+
+    @property
+    def parent(self) -> str:
+        return self.mark.prior
+
+    @property
+    def synthetic(self) -> bool:
+        return self.worker.bridge.policy.synthetic
+
+    def acquired_by(self) -> datetime:
+        return self.mark.recorded
+
+    def check(self, first: int, identity: str) -> None:
+        w = self.worker
+        self.mark.check()
+        w.bridge.current()
+        if (
+            w.lease.head != self.tip
+            or self.mark.ticket != w.ticket.ticket
+            or self.mark.kind != ("strategy" if first >= HISTORY else "collection")
+            or self.until > min(w.lease.until, w.ticket.deadline)
+            or not w.ticket.opens <= self.mark.recorded <= w.bridge.clock() < self.until
+            or self.current(w, self.parent, self.route, first, identity) is not True
+        ):
+            raise JointStop("use_policy")
+        w.bridge.current()
+        if not self.mark.recorded <= w.bridge.clock() < self.until:
+            raise JointStop("deadline")
+
+
+@dataclass(frozen=True, repr=False)
 class Reader:
     run: Acquisition
     route: Route
     # The custodian verifies the exact source scope and independent pins
     # against the current ticket, terms, worker fence and grant on each use.
     current: Callable[[Worker, str, Route, int, str], bool]
+
+    @property
+    def worker(self) -> Worker:
+        return self.run.worker
+
+    @property
+    def parent(self) -> str:
+        return self.run.head
+
+    @property
+    def synthetic(self) -> bool:
+        return self.run.resources.synthetic
+
+    def acquired_by(self) -> datetime:
+        return self.worker.bridge.clock()
 
     def check(self, first: int, identity: str) -> None:
         w = self.run.worker

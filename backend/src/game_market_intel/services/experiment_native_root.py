@@ -46,7 +46,7 @@ from .experiment_capabilities import Plan
 from .experiment_collection import _observation
 from .experiment_native import REQUIRED, STEAM, _scope
 from .experiment_native_capacity import binding
-from .experiment_native_reader import Material, Reader
+from .experiment_native_reader import Material, Reader, SealedReader
 from .experiment_supplement import steam_receipts
 from .joint_game_evidence import receipt_outcome
 
@@ -86,14 +86,18 @@ class Grants:
     trace: Hash
 
     def pin(
-        self, reader: Reader, store: JointScope, pair: Material, quote: ItadSnapshot
+        self,
+        reader: Reader | SealedReader,
+        store: JointScope,
+        pair: Material,
+        quote: ItadSnapshot,
     ) -> Hash:
         return digest(
             [
                 "native-root-grants-v1",
                 reader.route.registration,
                 str(reader.route.ticket),
-                reader.run.head,
+                reader.parent,
                 store.sha256,
                 self.scope.sha256,
                 self.trace,
@@ -108,12 +112,16 @@ class Grants:
 
 
 def _verify(
-    reader: Reader, trace: Trace, grants: Grants, captured: datetime, at: datetime
+    reader: Reader | SealedReader,
+    trace: Trace,
+    grants: Grants,
+    captured: datetime,
+    at: datetime,
 ) -> Plan:
     require_utc(at)
     require_utc(captured)
     route = reader.route
-    w = reader.run.worker
+    w = reader.worker
     state, app, _ = route.subject(w, ROOT[0])
     lane = route.allocation.lanes[w.ticket.lane - 1]
     plan = state.plan
@@ -151,18 +159,18 @@ def _verify(
 
 
 def _assemble(
-    reader: Reader,
+    reader: Reader | SealedReader,
     trace: Trace,
     steam: JointScope,
     pair: Material,
     quote: ItadSnapshot,
     grants: Grants,
 ) -> Collection:
-    now = reader.run.worker.bridge.clock
+    now = reader.acquired_by
     pin = grants.pin(reader, steam, pair, quote)
     reader.check(ROOT[0], pin)
     plan = _verify(reader, trace, grants, pair.captured, now())
-    synthetic = reader.run.resources.synthetic
+    synthetic = reader.synthetic
     scope = grants.scope
     target = plan.target
     reduced = scope.model_copy(
