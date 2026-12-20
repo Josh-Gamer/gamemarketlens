@@ -350,6 +350,50 @@ class Bridge:
         raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
         return self._worker(ticket, head, agent, raw)
 
+    def source_trace(self, ticket: Ticket, strategy: bool | None) -> Trace:
+        """Read current, ordered supplier receipts independently of the lease."""
+        packet = self.registration
+        order = packet.order
+        if not 1 <= ticket.lane <= len(order.selections):
+            raise ValueError("Not a research lane.")
+        raw = self.apply("source_trace", ticket.ticket, ticket.binding)
+        if not isinstance(raw, list) or len(raw) > len(CALLS):
+            raise ValueError("Invalid source ledger.")
+        native = packet.continuation
+        path = native.paths[ticket.lane - 1] if native else ()
+        attempts = []
+        prev = 0
+        for offset, row in enumerate(raw):
+            if not isinstance(row, dict):
+                raise ValueError("Invalid source row.")
+            slot = row.get("slot")
+            if type(slot) is not int or slot <= prev:
+                raise ValueError("Unexpected source order.")
+            if native is not None:
+                if offset >= len(path) or slot != path[offset]:
+                    raise ValueError("Wrong continuation source.")
+                call = contacts((slot,))[0]
+                later = slot >= HISTORY
+            else:
+                if slot > len(CALLS):
+                    raise ValueError("Unexpected original position.")
+                call = CALLS[slot - 1]
+                later = slot > 16
+            prev = slot
+            proof = {k: v for k, v in row.items() if k != "slot"}
+            proof["call"] = call.model_dump(mode="json")
+            item = Attempt.model_validate_json(json.dumps(proof, allow_nan=False))
+            if strategy is None or strategy == later:
+                attempts.append(item)
+        return Trace(
+            version="paired-source-receipts-v1",
+            owner=order.owner,
+            study=order.rules.study,
+            sample=order.selections[ticket.lane - 1].sample,
+            approval=order.approval,
+            receipts=tuple(attempts),
+        )
+
     def _worker(self, ticket: Ticket, head: Hash, agent: UUID, raw: object) -> Worker:
         lease = Lease.model_validate_json(json.dumps(raw, allow_nan=False))
         require_utc(lease.until)
@@ -439,47 +483,7 @@ class Worker:
         return self._trace(None)
 
     def _trace(self, strategy: bool | None) -> Trace:
-        packet = self.bridge.registration
-        order = packet.order
-        if not 1 <= self.ticket.lane <= len(order.selections):
-            raise ValueError("Not a research lane.")
-        raw = self.bridge.apply("source_trace", *self.target)
-        if not isinstance(raw, list) or len(raw) > len(CALLS):
-            raise ValueError("Invalid source ledger.")
-        native = packet.continuation
-        path = native.paths[self.ticket.lane - 1] if native else ()
-        attempts = []
-        prev = 0
-        for offset, row in enumerate(raw):
-            if not isinstance(row, dict):
-                raise ValueError("Invalid source row.")
-            slot = row.get("slot")
-            if type(slot) is not int or slot <= prev:
-                raise ValueError("Unexpected source order.")
-            if native is not None:
-                if offset >= len(path) or slot != path[offset]:
-                    raise ValueError("Wrong continuation source.")
-                call = contacts((slot,))[0]
-                later = slot >= HISTORY
-            else:
-                if slot > len(CALLS):
-                    raise ValueError("Unexpected original position.")
-                call = CALLS[slot - 1]
-                later = slot > 16
-            prev = slot
-            proof = {k: v for k, v in row.items() if k != "slot"}
-            proof["call"] = call.model_dump(mode="json")
-            item = Attempt.model_validate_json(json.dumps(proof, allow_nan=False))
-            if strategy is None or strategy == later:
-                attempts.append(item)
-        return Trace(
-            version="paired-source-receipts-v1",
-            owner=order.owner,
-            study=order.rules.study,
-            sample=order.selections[self.ticket.lane - 1].sample,
-            approval=order.approval,
-            receipts=tuple(attempts),
-        )
+        return self.bridge.source_trace(self.ticket, strategy)
 
     def cite(self, head: Hash, kind: Literal["collection", "strategy"]) -> str:
         """Request one derived link. No custody payload from the caller."""

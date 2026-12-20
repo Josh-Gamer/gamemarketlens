@@ -4,6 +4,31 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC136 production adoption
+
+**December 20, 2026, UTC.** The first plan stopped before the upgrade.
+Render showed suspension while ten database connections remained. Preserve
+the unclassified transaction, the refusal and restoration at revision 256.
+[CI 1291](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50595235247)
+passed on `141b08aaa9ddc20d49121007f348ce7daec22e81`. The
+[compatible application](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcjoa2on74is7398dkog)
+ran on SC135. After isolated lifecycle check 2451, reconciliation check
+2452 and separate safety and compatibility reviews, the new plan drained
+at 257. Two Render views confirmed suspension after the exit interval.
+Fresh database reads confirmed zero other clients before the single
+[upgrade](../../backend/alembic/versions/r6cc0167_cited_custody.py)
+from `r6sc0166` to `r6cc0167`, `gml-security-v136-cited-custody`.
+Independent reads verified [both catalogs](../../backend/src/game_market_intel/storage/postgresql/cited_catalog.py),
+restricted grants, history, accounting and the unchanged SC135 allowance.
+
+The [restarted service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcjofrivcj2c73elgqug)
+checked three principals, started durable submission and its worker, and
+kept the study adapter closed. Final checks through 07:50:42 confirmed
+the original controls at 258, 151 reports, seven editions, both historical
+unknowns, four prior draws and the separate recovery reserve. Restricted
+receipt `Goal-3-SC136-production-141b08aa` binds execution 2456 and
+offline verification 2457. The migration issued no study claim or call.
+
 ### SC135 production adoption
 
 **December 19, 2026, UTC.** The first two attempts (2030 and 2056)

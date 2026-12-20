@@ -21,6 +21,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     compare,
 )
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_carry import Suffix, check_next
@@ -509,8 +510,24 @@ class Gate:
         )
 
 
+def resumable(snapshot: Snapshot, journal: Journal, sources: Trace) -> bool:
+    """Classify a cursor without issuing an in-flight audit or reserving work."""
+    if (
+        journal.ticket.stopped is not None
+        or any(contact.received is None for contact in snapshot.events)
+        or any(not item.confirmed for item in sources.receipts)
+        or (sources.receipts and not journal.checkpoints)
+    ):
+        return False
+    try:
+        _pending(snapshot, journal, journal.head)
+    except PermissionError:
+        return False
+    return True
+
+
 def _pending(snapshot: Snapshot, journal: Journal, ledger: Hash) -> InFlight | None:
-    """Only an unsent reservation or a confirmed pending reply can resume."""
+    """Only an unsent reservation or a confirmed pending reply may proceed."""
     last = journal.steps[-1] if journal.steps else None
     if last is None or last.state == "done":
         return None

@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC135](docs/project/runtime-baseline.md#sc135-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC136](docs/project/runtime-baseline.md#sc136-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -60,9 +60,10 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   source lanes (restricted Goal-3-A2-routes-d702c60b). The installed SC135
   ledger has no live registration. Reuse the closed worker and
   reconstruction checks (restricted Goal-3-A2-references-6f0bce66).
-  SC136 adds a lease-bound reader for the closed originals. Verify its
-  migration, live revocation checks and separate readback before use.
-  No live claim yet. Bind both paid positions once under the worker lock.
+  SC136 installed the lease-bound reader. Preserve the pre-upgrade stop
+  and verified restoration. No live claim yet. Verify revocation and bind
+  both paid positions once before leasing the first lane. A cited read
+  requires that lease and a fresh independent decision.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel
   with ordinary IGDB acceptance and serialize shared maintenance.

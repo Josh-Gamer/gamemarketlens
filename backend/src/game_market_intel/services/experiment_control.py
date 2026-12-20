@@ -17,12 +17,19 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Journal,
+    Ticket,
+)
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
 from game_market_intel.research_reports.quality_pair.experiment_progress import Action
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_bridge import Lease, Worker
 from game_market_intel.services.experiment_deployment import Study
+from game_market_intel.services.experiment_linked_supervisor import FirstLane
 from game_market_intel.services.experiment_panel import Reviewed
+from game_market_intel.services.experiment_reference_gate import resumable
 from game_market_intel.services.experiment_sequence import Admission, Blocked, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_supervisor import Client, Status
@@ -101,12 +108,50 @@ class View:
                 phase = "inventory"
             else:
                 phase = "advance"
+        return cls._cursor(snapshot, state.registration.seal, phase, lane, ticket, head)
+
+    @classmethod
+    def linked(
+        cls, snapshot: Snapshot, journal: Journal, sources: Trace, seal: Hash
+    ) -> Self:
+        """The original two records never appear as new operations."""
+        ticket = journal.ticket
+        if (
+            len(snapshot.slices) != 1
+            or ticket.lane != 1
+            or ticket != snapshot.slices[0].ticket
+            or journal.head != snapshot.slices[0].head
+            or len(journal.references) != 2
+        ):
+            raise PermissionError("Different referenced study position.")
+        phase: Phase = "advance"
+        if not resumable(snapshot, journal, sources):
+            phase = "blocked"
+        elif (
+            len(journal.checkpoints) == 2
+            and len(journal.steps) == 1
+            and journal.steps[0].state == "done"
+        ):
+            phase = "inventory"
+        binding = canonical_sha256(["linked-cursor-v1", seal, sources.key])
+        return cls._cursor(snapshot, binding, phase, ticket.lane, ticket, journal.head)
+
+    @classmethod
+    def _cursor(
+        cls,
+        snapshot: Snapshot,
+        seal: Hash,
+        phase: Phase,
+        lane: int,
+        ticket: Ticket | None,
+        head: Hash | None,
+    ) -> Self:
         # A retrieval can progress without moving the journal head.
         # Include the last pending/received event as well as its ordinal.
         cursor = canonical_sha256(
             [
                 "study-request-v1",
-                state.registration.seal,
+                seal,
                 phase,
                 lane,
                 ticket.model_dump(mode="json") if ticket else None,
@@ -151,6 +196,49 @@ class Control:
     _gate: Lock = field(default_factory=Lock, init=False)
     _saved: _Continuation | None = field(default=None, init=False)
 
+    def linked(self, lane: FirstLane, command: Command) -> View | Status:
+        """Execute a previously bound lane under the same host lock as fresh work."""
+        if (
+            Command.model_validate_json(command.model_dump_json(exclude_unset=True))
+            != command
+            or command.registration != lane.gate.expected.seal
+            or command.action not in ("read", "advance", "inventory")
+            or lane.worker is not None
+            or not self._gate.acquire(blocking=False)
+        ):
+            raise PermissionError("Foreign or busy continuation.")
+        try:
+            seal = command.registration
+            if command.action == "read":
+                return View.linked(*lane.position(), seal)
+            ticket = command.ticket
+            if ticket is None or ticket != lane.gate.expected.ticket:
+                raise PermissionError("Different continuation ticket.")
+            prior = self._saved
+            if (
+                prior
+                and prior.seal == seal
+                and prior.ticket == ticket
+                and lane.study.bridge.clock() < prior.lease.until
+            ):
+                lane.attach(prior.agent, prior.lease)
+
+            def verify(snapshot: Snapshot, journal: Journal, sources: Trace) -> None:
+                View.linked(snapshot, journal, sources, seal).require(command)
+                self._saved = None
+
+            status = asyncio.run(lane.step(verify=verify))
+            self._remember(status, lane.worker, seal, ticket)
+            return status
+        finally:
+            self._gate.release()
+
+    def _remember(
+        self, status: Status, worker: Worker | None, seal: Hash, ticket: UUID
+    ) -> None:
+        if status in ("recorded", "answered", "pending", "wait") and worker:
+            self._saved = _Continuation(seal, ticket, worker.agent, worker.lease)
+
     def execute(
         self,
         study: Study,
@@ -163,6 +251,7 @@ class Control:
             Command.model_validate_json(command.model_dump_json(exclude_unset=True))
             != command
             or command.registration != study.bridge.approval.scope.seal
+            or study.bridge.registration.continuation is not None
             or not self._gate.acquire(blocking=False)
         ):
             raise PermissionError("Foreign or busy deployment.")
@@ -221,9 +310,5 @@ class Control:
             self._saved = None
 
         status = asyncio.run(supervisor.step(verify=verify))
-        if status in ("recorded", "answered", "pending", "wait") and supervisor.worker:
-            worker = supervisor.worker
-            self._saved = _Continuation(
-                command.registration, ticket, worker.agent, worker.lease
-            )
+        self._remember(status, supervisor.worker, command.registration, ticket)
         return status

@@ -7,8 +7,10 @@ can use a completed review only after re-reading it from independent custody.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Literal, Protocol
+from uuid import UUID
 
 from game_market_intel.research_reports.joint_contract import JointScope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -21,7 +23,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
 
 from .experiment_acquisition import Acquisition, Custodian
-from .experiment_bridge import Bridge, Worker
+from .experiment_bridge import Bridge, Lease, Worker
 from .experiment_confirmation import Confirmations
 from .experiment_deployment import Study
 from .experiment_linked_worker import Inventory, advance, confirmed
@@ -31,7 +33,8 @@ from .experiment_native_request import Route
 from .experiment_native_strategy import Inspection, Lineage, Result, collect
 from .experiment_origin import Custody, Origin
 from .experiment_prefix_decision import Decision
-from .experiment_reference_gate import Gate
+from .experiment_reference_gate import Gate, resumable
+from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 from .experiment_supervisor import Client, Status
 from .joint_game_evidence import JointCollectorResources
@@ -116,7 +119,17 @@ class FirstLane:
             )
         b.current()
 
-    def _claim(self) -> tuple[Worker, Journal]:
+    def attach(self, agent: UUID, lease: Lease) -> None:
+        """Only carry a live worker identity, never bindings from a prior request."""
+        if self.worker is not None or self._busy or self._stopped:
+            raise PermissionError("Worker already active.")
+        _, journal, _ = self.position()
+        if self._bridge.clock() >= lease.until or not agent.int:
+            raise PermissionError("No matching lease.")
+        self.worker = Worker(self._bridge, journal.ticket, agent, lease)
+
+    def position(self) -> tuple[Snapshot, Journal, Trace]:
+        """Read one active position without claiming it."""
         self._check()
         b = self._bridge
         snap = b.snapshot()
@@ -136,6 +149,32 @@ class FirstLane:
         ):
             raise PermissionError("Unrelated or closed research ticket.")
         Confirmations(b).active(pin.seal, ticket)
+        journal = Journal.read(
+            b.registration.order,
+            ticket,
+            lane.entries,
+            lane.records,
+            head=lane.head,
+            expected=b.registration.scope,
+            policy=b.policy,
+            registration=b.registration,
+        )
+
+        sources = b.source_trace(ticket, None)
+        self._check()
+        return snap, journal, sources
+
+    def _claim(
+        self, verify: Callable[[Snapshot, Journal, Trace], None] | None
+    ) -> tuple[Worker, Journal]:
+        snap, lane, sources = self.position()
+        ticket = lane.ticket
+        b = self._bridge
+        prior = self.worker
+        if verify is not None:
+            verify(snap, lane, sources)
+        if not resumable(snap, lane, sources):
+            raise PermissionError("Unconfirmed contact or source.")
         worker = (
             b.claim(ticket, lane.head)
             if prior is None or prior.lease.until <= b.clock()
@@ -143,7 +182,18 @@ class FirstLane:
         )
         self.worker = worker
         self._check()
-        return worker, confirmed(worker, lane.head)
+        observed, current, receipts = self.position()
+        if (
+            current != lane
+            or worker.lease.head != current.head
+            or sources != receipts
+            or observed.events != snap.events
+            or not resumable(observed, current, receipts)
+        ):
+            raise PermissionError("Study changed during claim.")
+        if verify is not None:
+            verify(observed, current, receipts)
+        return worker, current
 
     def _cite(self, worker: Worker, before: Journal) -> Status:
         self._check()
@@ -254,13 +304,15 @@ class FirstLane:
         await execute(submit)
         return "wait"
 
-    async def step(self) -> Status:
+    async def step(
+        self, *, verify: Callable[[Snapshot, Journal, Trace], None] | None = None
+    ) -> Status:
         if self._busy or self._stopped:
             raise ValueError("Worker is occupied or stopped.")
         self._busy = self._stopped = True
         try:
             execute = self.executor.run
-            worker, journal = await execute(self._claim)
+            worker, journal = await execute(lambda: self._claim(verify))
             if len(journal.checkpoints) >= 2:
                 outcome = await execute(
                     lambda: advance(worker, self.inventory, self.client)

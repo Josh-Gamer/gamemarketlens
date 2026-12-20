@@ -137,6 +137,8 @@ class Runtime:
             packet, expected=inner, at=self.clock(), release=caller.release
         )
         recovery = manifest.recovery
+        if packet.continuation is not None:
+            raise PermissionError("Independent continuation channel required.")
         if recovery is not None:
             recovery.require(packet)
         elif any(target.notice for target in packet.targets):
@@ -186,6 +188,8 @@ class Study:
 
     def read(self) -> tuple[Snapshot, State]:
         b = self.bridge
+        if b.registration.continuation is not None:
+            raise PermissionError("Independent continuation readback required.")
         snapshot = b.snapshot()
         statement = independent(b, snapshot)
         state = snapshot.reconstruct(
@@ -215,6 +219,8 @@ class Study:
         resources: JointCollectorResources,
         client: Client,
     ) -> Supervisor:
+        if self.bridge.registration.continuation is not None:
+            raise PermissionError("Continuation cannot use the original supervisor.")
         _, state = self.read()
         if not state.journals or state.journals[-1].ticket.ticket != ticket:
             raise PermissionError("Different execution ticket.")
