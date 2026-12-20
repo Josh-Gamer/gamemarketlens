@@ -4,9 +4,34 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC137 production adoption
+
+**December 20, 2026, UTC.** [CI 1303](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50622441490)
+passed on `b38326bf712f25cde424a94ccd9858c0e913e69f`. The
+[application](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcjse7on74is739ca1o0)
+started on SC136 with studies closed. Isolated lifecycle run 2698 covered
+both versions. Independent safety and compatibility reviews accepted
+the access changes as the new baseline, including one overlapping
+revalidation day whose previous pacing fields cannot be reconstructed.
+At queue revision 259 the system drained. Two platform views confirmed
+suspension. Independent reads verified zero other clients before the
+[single upgrade](../../backend/alembic/versions/r6sr0168_source_review.py)
+from `r6cc0167` to `r6sr0168`, `gml-security-v137-source-review`.
+Fresh reads matched [both catalogs](../../backend/src/game_market_intel/storage/postgresql/reviewed_catalog.py),
+role grants and two empty tables with forced row security.
+
+The [new deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dcjsm1lbedkc738ok280)
+started all three principals, durable submission and the worker on SC137.
+By 12:37:20 independent checks confirmed the original controls at 260,
+151 reports, seven editions, both unresolved risks, prior charges and
+the separate recovery reserve. Restricted receipt
+`Goal-3-SC137-production-b38326bf` binds execution 2710 and verification
+2711. The study adapter remained closed. No historical payment was
+claimed and no study was launched.
+
 ### SC136 production adoption
 
-**December 20, 2026, UTC.** The first plan stopped before the upgrade.
+**December 20, 2026, UTC.** The first SC136 plan stopped before the upgrade.
 Render showed suspension while ten database connections remained. Preserve
 the unclassified transaction, the refusal and restoration at revision 256.
 [CI 1291](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50595235247)

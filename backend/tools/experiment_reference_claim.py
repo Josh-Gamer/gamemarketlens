@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision, confirm
+from tools import experiment_source_review as sources
 from tools.database_diagnostics import Role, Trace, WriteFence, WriteState
 from tools.database_plan import checksum
 from tools.experiment_reference_operator import Evidence, endorse, inspect_receipt
@@ -37,6 +38,7 @@ class Observation:
     decision: Decision
     observed: datetime
     until: datetime
+    source_approval: Hash | None = None
 
     def check(self, evidence: Evidence, at: datetime) -> None:
         require_utc(self.observed)
@@ -99,9 +101,19 @@ class Claim:
     evidence: Evidence
     actor: Hash
     journal: Path
+    source: sources.Review | None = None
 
     def _key(self) -> str:
         pin = self.evidence.expected
+        if self.source is not None:
+            return digest(
+                [
+                    "claim-source-v1",
+                    str(pin.owner),
+                    str(self.source.ticket.ticket),
+                    self.source.phase,
+                ]
+            )
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
@@ -127,6 +139,13 @@ class Claim:
             or not checksum(self.actor)
         ):
             raise PermissionError("No protected journal or operator authority.")
+        source = self.source
+        key = evidence.approval
+        if source is not None:
+            if source.authority != evidence:
+                raise PermissionError("Unrelated source inspection.")
+            source.parameters(self.packet)
+            key = source.key
         pids: set[int] = set()
 
         def session(c: Connection, reader: bool) -> datetime:
@@ -140,7 +159,13 @@ class Claim:
             with owner() as c:
                 try:
                     at = session(c, True)
-                    found = inspect_receipt(c, evidence, actor=self.actor)
+                    linked = inspect_receipt(c, evidence, actor=self.actor)
+                    if source is None:
+                        found = linked
+                    else:
+                        if not linked:
+                            raise PermissionError("No settled reference.")
+                        found = sources.inspect(c, self.packet, source, self.actor)
                 finally:
                     c.rollback()
             return found, at
@@ -150,9 +175,26 @@ class Claim:
             found, at = inspect()
         except Exception:
             raise Unconfirmed("Independent baseline unavailable.") from None
-        if found:
-            return Receipt(evidence.approval, "existing", at, None)
         path = self.journal / (self._key() + ".attempt")
+
+        def original() -> None:
+            if source is None:
+                return
+            try:
+                if (
+                    not path.is_symlink()
+                    and path.is_file()
+                    and path.stat().st_size == 64
+                    and path.read_bytes() == key.encode("ascii")
+                ):
+                    return
+            except OSError:
+                pass
+            raise Unconfirmed("Original source approval not corroborated.")
+
+        if found:
+            original()
+            return Receipt(key, "existing", at, None)
         if path.exists():
             raise Unconfirmed("Prior attempt. Inspect the original receipt.")
         try:
@@ -160,6 +202,17 @@ class Claim:
             approval = review()
             require_utc(approval.observed)
             require_utc(approval.until)
+            if source is None:
+                if approval.source_approval is not None:
+                    raise PermissionError("Unexpected source inspection.")
+            elif (
+                approval.source_approval != key
+                or not source.observed
+                <= approval.observed
+                < approval.until
+                <= source.until
+            ):
+                raise PermissionError("Unrelated source approval.")
         except Exception:
             raise Unconfirmed("No current independent review.") from None
         if approval.observed < max(self.packet.order.opens, at):
@@ -172,12 +225,23 @@ class Claim:
                 approval.check(evidence, at)
                 current()
                 with path.open("xb") as slot:
-                    slot.write(evidence.approval.encode("ascii"))
+                    if slot.write(key.encode("ascii")) != 64:
+                        raise Unconfirmed("Incomplete review marker.")
                     slot.flush()
                     os.fsync(slot.fileno())
 
                 async def send() -> None:
                     current()
+                    if source is not None:
+                        original()
+                        sources.endorse(
+                            c,
+                            self.packet,
+                            source,
+                            observed=approval.observed,
+                            audit_until=approval.until,
+                        )
+                        return
                     endorse(
                         c,
                         self.packet,
@@ -191,6 +255,7 @@ class Claim:
                     at_commit = c.exec_driver_sql(
                         "SELECT clock_timestamp()"
                     ).scalar_one()
+                    original()
                     approval.check(evidence, at_commit)
                     current()
                     c.commit()
@@ -211,7 +276,8 @@ class Claim:
             raise Unconfirmed("Independent reference read failed.") from None
         if not found or fence.state is WriteState.UNUSED or at < approval.observed:
             raise Unconfirmed("No exact committed reference.")
+        original()
         result: Literal["committed", "reconciled"] = (
             "committed" if fence.state is WriteState.ACKNOWLEDGED else "reconciled"
         )
-        return Receipt(evidence.approval, result, at, report)
+        return Receipt(key, result, at, report)
