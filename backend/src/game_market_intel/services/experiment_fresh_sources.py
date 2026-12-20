@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
-from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_fresh import Collection
@@ -308,7 +307,9 @@ class Sources:
             raise PermissionError("Unexpected source phase.")
         lane, root = self.target(worker)
         trace = worker.trace(strategy=kind == "strategy")
-        deadline = trace.receipts[0].issued + timedelta(seconds=ACQUISITION_SECONDS)
+        deadline = trace.receipts[0].issued + timedelta(
+            seconds=lane.registration.acquisition_seconds
+        )
         at = worker.bridge.clock()
         until = min(self.until, deadline)
         if kind == "collection":

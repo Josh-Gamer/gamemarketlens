@@ -395,6 +395,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v136-cited-custody",
                     "gml-security-v137-source-review",
                     "gml-security-v138-study-transfer",
+                    "gml-security-v139-acquisition-lease",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

@@ -20,6 +20,9 @@ from game_market_intel.research_reports.joint_contract import (
 )
 from game_market_intel.research_reports.joint_projection import JointCollected
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_fresh import Collection
 from game_market_intel.research_reports.quality_pair.experiment_sources import (
     CALLS,
@@ -153,6 +156,7 @@ def capture(
     reviews: JointCollected,
     generated: datetime,
     at: datetime,
+    registration: Registration | None = None,
     synthetic: bool = False,
 ) -> Collection:
     """Rebuild only from the two independently recovered source turns."""
@@ -172,7 +176,12 @@ def capture(
         or run == plan.run
         or not all(x.int for x in (run, manifest, store_grant, reviews_grant))
         or not report.review.reviewed <= generated <= at
-        or generated - attempts[0].issued >= timedelta(seconds=ACQUISITION_SECONDS)
+        or generated - attempts[0].issued
+        >= timedelta(
+            seconds=registration.acquisition_seconds
+            if registration is not None
+            else ACQUISITION_SECONDS
+        )
     ):
         raise PermissionError("Different comparison identity, scope or evidence.")
     per_call = steam_receipts(store, reviews, attempts)
@@ -227,6 +236,7 @@ def verify(
     *,
     group: int,
     at: datetime,
+    registration: Registration | None = None,
     synthetic: bool = False,
 ) -> None:
     """Compare the separately approved custody item with the full ledger again."""
@@ -252,6 +262,7 @@ def verify(
             reviews=reviews,
             generated=data.generated,
             at=at,
+            registration=registration,
             synthetic=synthetic,
         )
     ):

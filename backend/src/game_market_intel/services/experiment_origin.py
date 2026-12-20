@@ -12,7 +12,6 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from game_market_intel.daily_product_usage import require_utc
-from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Destination,
@@ -222,7 +221,9 @@ class Origin:
             or not entry.recorded <= history.retrieved_at <= strategy.at
         ):
             raise PermissionError("Missing or different price history.")
-        strategy.verify_acquisitions(r, sources.live[0].plan)
+        strategy.verify_acquisitions(
+            r, sources.live[0].plan, registration=self.destination.successor
+        )
         deadline = self.destination.successor.order.closes
         strategy.validate_original(
             self.paid.report,
@@ -230,7 +231,9 @@ class Origin:
             deadline=deadline,
             synthetic=False,
         )
-        deadline = receipt.issued + timedelta(seconds=ACQUISITION_SECONDS)
+        deadline = receipt.issued + timedelta(
+            seconds=self.destination.successor.acquisition_seconds
+        )
         if len(j.checkpoints) > 1:
             sealed = j.checkpoints[1].recorded
             if not strategy.at <= sealed < deadline:

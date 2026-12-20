@@ -14,10 +14,7 @@ from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.identity.models import IdentityResolveData
-from game_market_intel.research_reports.joint_contract import (
-    ACQUISITION_SECONDS,
-    JointStop,
-)
+from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
@@ -129,9 +126,8 @@ def verify_captured(
         start=w.ticket.opens,
         end=doc.captured,
     )
-    if at >= min(r.issued for r in trace.receipts) + timedelta(
-        seconds=ACQUISITION_SECONDS
-    ):
+    limit = timedelta(seconds=reg.acquisition_seconds)
+    if at >= min(r.issued for r in trace.receipts) + limit:
         raise JointStop("deadline")
 
 
@@ -176,16 +172,17 @@ class Steps:
             self.pending = {starts[r.call] for r in trace.receipts}
         else:
             self.pending = {group(r.call)[0] for r in trace.receipts}
+        seconds = w.bridge.registration.acquisition_seconds
         if not self.pending:
-            return ACQUISITION_SECONDS
+            return seconds
         if any(not r.confirmed for r in trace.receipts):
             raise JointStop("dispatch_unknown")
         elapsed = (
             w.bridge.clock() - min(r.issued for r in trace.receipts)
         ).total_seconds()
-        if not 0 <= elapsed < ACQUISITION_SECONDS:
+        if not 0 <= elapsed < seconds:
             raise JointStop("deadline")
-        return ACQUISITION_SECONDS - elapsed
+        return seconds - elapsed
 
     def reuse(self, first: int) -> bool:
         if first in self.visited or (self.pending and first not in self.pending):

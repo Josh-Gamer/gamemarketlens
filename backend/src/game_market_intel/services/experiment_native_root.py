@@ -16,7 +16,6 @@ from pydantic import TypeAdapter
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.joint_contract import (
-    ACQUISITION_SECONDS,
     STREAMS,
     JointBinding,
     JointDescriptor,
@@ -206,7 +205,8 @@ def _verify(
         or grants.price in (grants.store, grants.reviews)
         or grants.manifest in keys[1:]
         or not all(k.int for k in keys)
-        or at - attempts[0].issued >= timedelta(seconds=ACQUISITION_SECONDS)
+        or at - attempts[0].issued
+        >= timedelta(seconds=w.bridge.registration.acquisition_seconds)
     ):
         raise PermissionError("Invalid fresh target timing, grants or permits.")
     trace.compare(

@@ -4,6 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC138 production adoption
+
+**December 20, 2026, UTC.** [CI 1311](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50660884716)
+passed on `42689caa0c5b8090f1cd7a52e18999d0a2edf58d`. After the SC137
+startup, verified drain, suspension and zero competing connections, one
+[upgrade](../../backend/alembic/versions/r6st0169_study_transfer.py) advanced
+`r6sr0168` to `r6st0169`, `gml-security-v138-study-transfer`. Independent
+connections matched [both catalogs](../../backend/src/game_market_intel/storage/postgresql/transfer_catalog.py),
+the empty transfer table, grants, row policies, protected data and charges.
+The [restored deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dck22q6gekts739ngtk0)
+started the three principals, durable queue and worker with the study adapter
+closed. The original admission, claim and fee settings were confirmed at
+queue revision 262 by 18:45:26. Restricted receipt Goal-3-SC138-production-42689caa
+includes the independent readback, 151 reports, seven editions, the original
+claim, six closed study windows and both unresolved authentication events.
+No successor was activated during migration.
+
 ### SC137 production adoption
 
 **December 20, 2026, UTC.** [CI 1303](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50622441490)

@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from hashlib import sha256
+from typing import Literal
 from uuid import UUID
 
 from pydantic import StrictInt
@@ -180,7 +181,9 @@ class Opening:
     common: Hash
     directory: Hash
 
-    def draft(self, packet: Registration) -> tuple[Registration, Citation]:
+    def draft(
+        self, packet: Registration, *, acquisition_seconds: Literal[180] | None = None
+    ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
         prior = self.history.registration
@@ -199,6 +202,7 @@ class Opening:
         ):
             raise PermissionError("Different mandate or records.")
         intent = Continuation(
+            acquisition_seconds=acquisition_seconds,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,

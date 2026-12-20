@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC137](docs/project/runtime-baseline.md#sc137-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC138](docs/project/runtime-baseline.md#sc138-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)

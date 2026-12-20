@@ -182,8 +182,10 @@ def test_worker_cites_only_a_read_back_original(
     tx.commit.assert_called_once()
 
 
+@pytest.mark.parametrize("seconds", (120, 180))
 def test_review_matches_all_six_steps_before_strategy(
     monkeypatch: pytest.MonkeyPatch,
+    seconds: int,
 ) -> None:
     # Source inventory and cutoff use the real transport verifier. The
     # separate content validator is observed here, not a live license.
@@ -193,6 +195,8 @@ def test_review_matches_all_six_steps_before_strategy(
     new = current.suffix.target
     link = new.continuation
     assert link is not None
+    if seconds == 180:
+        link = link.model_copy(update={"acquisition_seconds": 180})
     order, live = proposal()
     live = (live[0], replace(live[1], generated=None))
     r = report(order, live[0].plan, 0)
@@ -308,7 +312,10 @@ def test_review_matches_all_six_steps_before_strategy(
                 origin.propose(worker, custody, store.tip, "strategy")
     strategy.validate_original.assert_not_called()
     step, deadline = origin.propose(worker, custody, store.tip, "strategy")
-    strategy.verify_acquisitions.assert_called_once_with(r, live[0].plan)
+    strategy.verify_acquisitions.assert_called_once_with(
+        r, live[0].plan, registration=dest.successor
+    )
+    assert dest.successor.acquisition_seconds == seconds
     strategy.validate_original.assert_called_once_with(
         gate.paid.report,
         expected=strategy.key,
@@ -320,7 +327,7 @@ def test_review_matches_all_six_steps_before_strategy(
     assert gate.until == deadline
 
     # An independent decision cannot lend extra time to the acquisition.
-    limit = r.trace.receipts[0].issued + timedelta(seconds=120)
+    limit = r.trace.receipts[0].issued + timedelta(seconds=seconds)
     gate = replace(gate, until=limit + timedelta(seconds=15))
     worker.bridge.clock.return_value = limit - timedelta(microseconds=1)
     assert origin.propose(worker, custody, store.tip, "strategy") == (step, limit)

@@ -9,6 +9,7 @@ connection and rechecks live eligibility before inspecting metadata.
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from math import isfinite
 from time import monotonic, sleep
 
 from psycopg.pq import TransactionStatus
@@ -16,6 +17,61 @@ from sqlalchemy import Connection
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    TRANSFER_ACQUISITION_SECONDS,
+)
+from game_market_intel.storage.postgresql.acquisition_upgrade import (
+    ACQUISITION_LEASE_SECONDS,
+)
+
+
+def lease_seconds(*, draft: bool) -> int:
+    return 60 if draft else ACQUISITION_LEASE_SECONDS
+
+
+def runway(
+    rtt: float,
+    setup: float,
+    remaining: float,
+    draft: bool,
+    *,
+    acquisition_seconds: int = ACQUISITION_SECONDS,
+) -> tuple[float, float, float, float, float]:
+    """A2 transfer pre-dispatch estimates in seconds, never an authority.
+
+    Assume a missed poll, both independent reads, operator verification,
+    commit, fresh readback and a handoff before the application seals.
+    The previous proposal took 10.232s of its lease and 16.771s of the
+    source window. Guard both budgets and recheck actual deadlines later.
+    """
+    if (
+        not all(isfinite(value) for value in (rtt, setup, remaining))
+        or not 0 < rtt <= 1
+        or not 0 <= setup < 100
+        or not 0 < remaining <= 100
+        or acquisition_seconds
+        not in (ACQUISITION_SECONDS, TRANSFER_ACQUISITION_SECONDS)
+    ):
+        raise TimeoutError("Unverified observation budget.")
+    delay = max(0.321, rtt)
+    poll = 1 + 15 * delay
+    sign = max(35.0, 105 * delay + 4)
+    lease_margin = lease_seconds(draft=draft) - 10.232 - poll - sign
+    readback = 15 * delay + 2
+    seal_margin = (
+        acquisition_seconds - 20 - poll - sign - readback - max(22, setup) - 17
+    )
+    if draft:
+        if remaining < 29 or setup > 34 or poll >= 8:
+            raise TimeoutError("Insufficient time for draft observation.")
+    elif (
+        remaining < 36
+        or lease_margin <= 2
+        or seal_margin <= 2
+        or setup + 20 + poll + sign + readback >= 100
+    ):
+        raise TimeoutError("Insufficient time for independent confirmation.")
+    return poll, sign, lease_margin, readback, seal_margin
 
 
 @dataclass(frozen=True)
@@ -26,12 +82,21 @@ class Pending:
     lease: datetime
     first: datetime | None
 
-    def require(self, *, draft: bool, deadline: datetime) -> None:
+    def require(
+        self,
+        *,
+        draft: bool,
+        deadline: datetime,
+        acquisition_seconds: int = ACQUISITION_SECONDS,
+    ) -> None:
         for stamp in (self.observed, self.lease, deadline):
             require_utc(stamp)
         if (
             (self.first is None) != draft
-            or self.lease > self.observed + timedelta(seconds=60)
+            or acquisition_seconds
+            not in (ACQUISITION_SECONDS, TRANSFER_ACQUISITION_SECONDS)
+            or self.lease
+            > self.observed + timedelta(seconds=lease_seconds(draft=draft))
             or self.observed + timedelta(seconds=16 if draft else 35)
             >= min(self.lease, deadline)
         ):
@@ -42,7 +107,7 @@ class Pending:
             # after the endorsement. The database checks the real cutoff again.
             if self.first > self.observed or self.observed + timedelta(
                 seconds=75
-            ) >= self.first + timedelta(seconds=ACQUISITION_SECONDS):
+            ) >= self.first + timedelta(seconds=acquisition_seconds):
                 raise TimeoutError("Insufficient acquisition time.")
 
 
@@ -58,6 +123,7 @@ def wait_ready(
     now: Callable[[], datetime],
     observe: Callable[[], Pending | None],
     ready: Callable[[datetime], None],
+    acquisition_seconds: int = ACQUISITION_SECONDS,
 ) -> Pending:
     """Signal once after setup. Leave the successful snapshot with its owner."""
     require_utc(deadline)
@@ -112,7 +178,11 @@ def wait_ready(
                 end = start + timedelta(seconds=monotonic() - mark)
                 recent = Pending(max(end, result.observed), result.lease, result.first)
                 for point in (result, recent):
-                    point.require(draft=draft, deadline=min(deadline, authorized_until))
+                    point.require(
+                        draft=draft,
+                        deadline=min(deadline, authorized_until),
+                        acquisition_seconds=acquisition_seconds,
+                    )
                 return recent
             reader.rollback()
             same(False)

@@ -13,7 +13,6 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from game_market_intel.daily_product_usage import require_utc
-from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
@@ -90,7 +89,7 @@ class Review:
             <= min(
                 grant.expires,
                 ticket.deadline,
-                self.first + timedelta(seconds=ACQUISITION_SECONDS),
+                self.first + timedelta(seconds=packet.acquisition_seconds),
             )
         ):
             raise PermissionError("Wrong source authority, position or deadline.")

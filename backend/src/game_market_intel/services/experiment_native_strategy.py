@@ -14,7 +14,6 @@ from uuid import UUID
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.joint_contract import (
-    ACQUISITION_SECONDS,
     JointDescriptor,
     JointScope,
     JointStop,
@@ -327,6 +326,7 @@ def _join(
             reviews_grant=grant.reviews,
             store=pair.store,
             reviews=pair.reviews,
+            registration=w.bridge.registration,
             generated=pair.captured,
             at=at,
             synthetic=synthetic,
@@ -359,7 +359,9 @@ def _join(
     result = Result(audit.reports, custody)
     pin = result.pin(reader, target, original)
     reader.check(HISTORY, pin)
-    custody.verify_acquisitions(report, plan, synthetic=synthetic)
+    custody.verify_acquisitions(
+        report, plan, registration=w.bridge.registration, synthetic=synthetic
+    )
     custody.validate_original(
         original, expected=custody.key, deadline=plan.closes, synthetic=synthetic
     )
@@ -368,7 +370,7 @@ def _join(
     if (
         not at
         <= reader.acquired_by()
-        < entry.issued + timedelta(seconds=ACQUISITION_SECONDS)
+        < entry.issued + timedelta(seconds=w.bridge.registration.acquisition_seconds)
     ):
         raise JointStop("deadline")
     return result

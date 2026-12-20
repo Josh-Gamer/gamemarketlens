@@ -16,6 +16,7 @@ from pydantic import Field, model_validator
 
 from game_market_intel.daily_product_usage import require_utc
 
+from ..joint_contract import ACQUISITION_SECONDS
 from ..strategy_contract import Hash
 from .claim_graph import Frozen
 from .experiment_batch import Order
@@ -28,6 +29,7 @@ if TYPE_CHECKING:
     from .experiment_fresh import Collection
 
 MAX_BYTES = 262144
+TRANSFER_ACQUISITION_SECONDS = 180
 
 
 class Continuation(Frozen):
@@ -46,6 +48,12 @@ class Continuation(Frozen):
     terms: Hash
     until: datetime
 
+    # Omit on all predecessor packets. Only a separately approved transfer
+    # can activate this new interval at the database fence.
+    acquisition_seconds: Literal[180] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
 
 class Registration(Frozen):
     version: Literal["paired-registration-v1", "paired-continuation-v1"]
@@ -60,6 +68,12 @@ class Registration(Frozen):
     # Scope contains the validated order hash, including use and screening
     # receipts. The outer digest also covers the resolved deployment and trial.
     scope: Hash
+
+    @property
+    def acquisition_seconds(self) -> int:
+        if self.continuation and self.continuation.acquisition_seconds is not None:
+            return TRANSFER_ACQUISITION_SECONDS
+        return ACQUISITION_SECONDS
 
     @model_validator(mode="after")
     def exact(self) -> Self:

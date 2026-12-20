@@ -9287,6 +9287,23 @@ resolved two paid positions from one original claim with four unchanged
 postings. A later lane and a synthetic blind ticket saw the same association.
 These checks cover routing and accounting only.
 
+The [SC139 acquisition lease](../../backend/src/game_market_intel/storage/postgresql/acquisition_upgrade.py)
+allows up to 120 seconds for a new worker generation on a transferred
+study at the first lane's collection checkpoint, or the next lane's empty
+journal and second response. Other stages, including model work and
+blind review, keep 60 seconds. The ticket can end earlier. The upgrade
+never edits an existing lease. Only a new signed transfer packet carrying
+the 180-second acquisition limit can use these longer leases and source
+windows. Start each phase at its first actual dispatch and require the seal
+strictly before that clock expires. A new worker, retry or readback cannot
+restart the clock. The original 120-second source limit still applies to
+older packets and the interrupted material. Preserve earlier deadlines,
+per-turn limits and all pre-existing usage. Before triggering work, warm
+the independent observers, verify
+access and budget for polling, signatures, fresh readback and consumption.
+Refuse insufficient margins. Check the actual deadline, authorization
+and journal head again at each decision.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

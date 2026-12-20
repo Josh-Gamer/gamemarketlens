@@ -51,6 +51,7 @@ class Evidence:
         if (
             intent is None
             or self.trial != packet.trial
+            or (intent.acquisition_seconds is not None and self.transfer is None)
             or pin.seal != packet.seal
             or pin.owner != packet.order.owner
             or pin.release != packet.deployment

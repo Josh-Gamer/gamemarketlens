@@ -66,6 +66,9 @@ CONTINUATION_PROFILE = "gml-security-v135-study-continuation"
 CITED_PROFILE = "gml-security-v136-cited-custody"
 REVIEWED_PROFILE = "gml-security-v137-source-review"
 TRANSFER_PROFILE = "gml-security-v138-study-transfer"
+ACQUISITION_PROFILE = "gml-security-v139-acquisition-lease"
+_CITED_PROFILES = ({REVIEWED_PROFILE}, {TRANSFER_PROFILE}, {ACQUISITION_PROFILE})
+_CONTINUATION_PROFILES = ({CITED_PROFILE}, *_CITED_PROFILES)
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
     "study_password_checks", default=None
 )
@@ -324,6 +327,15 @@ class Host:
         return {"status": result}
 
 
+def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
+    link = packet.continuation
+    return (
+        link is None
+        or link.acquisition_seconds is None
+        or profiles == {ACQUISITION_PROFILE}
+    )
+
+
 def configured_host(
     config: Deployment,
     *,
@@ -351,22 +363,19 @@ def configured_host(
         if (
             trial != mandate.trial
             or config.release != mandate.deployment
+            or not _timing_supported(packet, profiles)
             or (packet.continuation is None) != (selected is None)
         ):
             return None
         if selected is not None:
-            if (
-                profiles
-                not in ({CITED_PROFILE}, {REVIEWED_PROFILE}, {TRANSFER_PROFILE})
-                or manifest.recovery is not None
-            ):
+            if profiles not in _CONTINUATION_PROFILES or manifest.recovery is not None:
                 return None
             if manifest.enrollment is not None:
                 sources = manifest.enrollment.review(packet)
         if manifest.cited is not None:
             data = manifest.cited
             if (
-                profiles not in ({REVIEWED_PROFILE}, {TRANSFER_PROFILE})
+                profiles not in _CITED_PROFILES
                 or continuation is not None
                 or manifest.enrollment is None
                 or data.use.synthetic
@@ -400,9 +409,17 @@ def host_if_adopted(
     client: Callable[[], OpenAIClient],
     continuation: Continuation | Enrollment | None = None,
 ) -> Host | None:
+    if config is None:
+        return None
+    try:
+        packet = Registration.model_validate_json(config.registration)
+    except ValueError:
+        return None
+    if not _timing_supported(packet, profiles) or (packet.continuation is None) != (
+        continuation is None
+    ):
+        return None
     if isinstance(continuation, Enrollment):
-        if config is None:
-            return None
         try:
             manifest = Manifest.read(config.manifest, expected=config.pin)
         except ValueError:
@@ -411,8 +428,7 @@ def host_if_adopted(
             return None
     if continuation is not None:
         if (
-            profiles not in ({CITED_PROFILE}, {REVIEWED_PROFILE}, {TRANSFER_PROFILE})
-            or config is None
+            profiles not in _CONTINUATION_PROFILES
             or not trial.int
             or resources.synthetic
             or resources.transport_factory is not None
@@ -432,11 +448,8 @@ def host_if_adopted(
             {DISPOSITION_PROFILE},
             {INTAKE_PROFILE},
             {CONTINUATION_PROFILE},
-            {CITED_PROFILE},
-            {REVIEWED_PROFILE},
-            {TRANSFER_PROFILE},
+            *_CONTINUATION_PROFILES,
         )
-        or config is None
         or not trial.int
         or resources.synthetic
         or resources.transport_factory is not None

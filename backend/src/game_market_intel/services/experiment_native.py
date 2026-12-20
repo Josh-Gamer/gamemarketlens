@@ -27,6 +27,9 @@ from game_market_intel.research_reports.joint_contract import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_fresh import (
     Collection,
     StrategyCustody,
@@ -477,7 +480,12 @@ class ComparisonCustody(StrategyCustody):
     )
 
     def verify_acquisitions(
-        self, report: Report, plan: Plan, *, synthetic: bool = False
+        self,
+        report: Report,
+        plan: Plan,
+        *,
+        registration: Registration | None = None,
+        synthetic: bool = False,
     ) -> None:
         """Require a one-to-one join to current physical permits before checkpoint."""
         from .experiment_supplement import verify
@@ -495,7 +503,15 @@ class ComparisonCustody(StrategyCustody):
                 raise PermissionError(
                     "Existing report cannot replace a new acquisition."
                 )
-            verify(item, report, plan, group=group, at=self.at, synthetic=synthetic)
+            verify(
+                item,
+                report,
+                plan,
+                group=group,
+                at=self.at,
+                registration=registration,
+                synthetic=synthetic,
+            )
 
     def validate_original(
         self,

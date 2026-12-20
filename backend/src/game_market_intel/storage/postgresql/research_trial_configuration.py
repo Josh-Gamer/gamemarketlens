@@ -234,6 +234,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v136-cited-custody",
             "gml-security-v137-source-review",
             "gml-security-v138-study-transfer",
+            "gml-security-v139-acquisition-lease",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

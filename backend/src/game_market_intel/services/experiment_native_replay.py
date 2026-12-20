@@ -13,7 +13,6 @@ from datetime import datetime, timedelta
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
-from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import (
@@ -138,7 +137,7 @@ class FreshLane:
             or tuple(r.call for r in receipts) != calls
             or not _ordered(trace)
             or not all(r.received for r in receipts)
-            or at - receipts[0].issued >= timedelta(seconds=ACQUISITION_SECONDS)
+            or at - receipts[0].issued >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Different collection or source clock.")
         seen = {p for s in self.sources.live for p in s.permits}
@@ -277,12 +276,14 @@ class FreshLane:
             or history[0].snapshot.retrieved_at > observed
             or history[0].snapshot.response_bytes != trace[n].received
             or history[0].snapshot.request.window_end != data.generated
-            or custody.at - trace[n].issued >= timedelta(seconds=ACQUISITION_SECONDS)
+            or custody.at - trace[n].issued
+            >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Changed root or history.")
         custody.verify_acquisitions(
             result.report,
             self.sources.live[ticket.lane - 1].plan,
+            registration=reg,
             synthetic=policy.synthetic,
         )
         custody.validate_original(
@@ -301,7 +302,7 @@ class FreshLane:
             or saved.content != expected.encode("ascii")
             or not custody.at <= saved.recorded < ticket.deadline
             or saved.recorded - trace[n].issued
-            >= timedelta(seconds=ACQUISITION_SECONDS)
+            >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Unconfirmed comparison.")
         if inventory is not None:

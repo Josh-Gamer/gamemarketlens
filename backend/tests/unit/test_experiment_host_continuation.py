@@ -13,6 +13,7 @@ from test_experiment_prefix_decision import _case, _sources
 
 from game_market_intel.api.bff_study_config import Deployment
 from game_market_intel.api.bff_study_host import (
+    ACQUISITION_PROFILE,
     CITED_PROFILE,
     CONTINUATION_PROFILE,
     REVIEWED_PROFILE,
@@ -40,7 +41,9 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 
 
 @pytest.mark.parametrize("through_host", [False, True])
-@pytest.mark.parametrize("adopted", [CITED_PROFILE, REVIEWED_PROFILE, TRANSFER_PROFILE])
+@pytest.mark.parametrize(
+    "adopted", [CITED_PROFILE, REVIEWED_PROFILE, TRANSFER_PROFILE, ACQUISITION_PROFILE]
+)
 def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     monkeypatch: pytest.MonkeyPatch, through_host: bool, adopted: str
 ) -> None:
@@ -118,6 +121,40 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     ):
         assert configured(invalid) is None
     assert configured(config, CONTINUATION_PROFILE) is None
+    intent = reg.continuation
+    assert intent is not None
+    timed = reg.model_copy(
+        update={"continuation": intent.model_copy(update={"acquisition_seconds": 180})}
+    )
+    amended = sealed.model_copy(
+        update={"mandate": mandate.model_copy(update={"seal": timed.seal})}
+    )
+    changed_bytes = amended.model_dump_json().encode()
+    extended = Deployment(
+        sha256(changed_bytes).hexdigest(), changed_bytes, timed.pack(), reg.deployment
+    )
+    for previous in (CITED_PROFILE, REVIEWED_PROFILE, TRANSFER_PROFILE):
+        assert configured(extended, previous) is None
+    keys.configured.assert_not_called()
+    alternate = configured(extended, ACQUISITION_PROFILE)
+    assert alternate is not None
+    for mixed in ({TRANSFER_PROFILE}, {TRANSFER_PROFILE, ACQUISITION_PROFILE}):
+        assert (
+            host_if_adopted(
+                extended,
+                profiles=mixed,
+                trial=reg.trial,
+                factory=factory_for_startup,
+                clock=lambda: current.prior.now,
+                resources=alternate.resources,
+                client=model,
+                continuation=enrollment,
+            )
+            is None
+        )
+    keys.igdb.assert_not_called()
+    model.assert_not_called()
+    keys.reset_mock()
     changed = enrollment.model_copy(update={"ledger": "0" * 64})
     with pytest.raises(PermissionError):
         changed.review(reg)
@@ -347,8 +384,10 @@ def test_host_routes_first_citation_without_online_identity_or_model(
     ):
         assert create(CITED_PROFILE, changed) is None
         assert create(REVIEWED_PROFILE, changed) is None
+        assert create(TRANSFER_PROFILE, changed) is None
+        assert create(ACQUISITION_PROFILE, changed) is None
     assert create(REVIEWED_PROFILE, sources)
-    assert create(TRANSFER_PROFILE, changed) is None
+    assert create(ACQUISITION_PROFILE, sources)
     assert create(TRANSFER_PROFILE, sources)
     host = create(CITED_PROFILE, sources)
     assert host
