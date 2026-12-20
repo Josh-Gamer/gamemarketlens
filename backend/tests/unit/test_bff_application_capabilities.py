@@ -13,7 +13,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 150
+    assert len(profiles) == 151
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -142,6 +142,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert cited in profiles and application_capabilities(
         cited
     ) == application_capabilities(successor)
+    source_review = "gml-security-v137-source-review"
+    assert source_review in profiles and application_capabilities(
+        source_review
+    ) == application_capabilities(cited)
     assert application_capabilities(successor) == application_capabilities(intake)
     assert application_capabilities(intake) == (
         application_capabilities(disposition) | {"provider_intake"}
@@ -196,6 +200,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         intake,
         successor,
         cited,
+        source_review,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}

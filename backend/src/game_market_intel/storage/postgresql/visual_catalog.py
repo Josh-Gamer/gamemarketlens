@@ -171,6 +171,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v134-provider-intake'::text",
         "SELECT 'gml-security-v135-study-continuation'::text",
         "SELECT 'gml-security-v136-cited-custody'::text",
+        "SELECT 'gml-security-v137-source-review'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -259,6 +260,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v134-provider-intake'::text",
                 "SELECT 'gml-security-v135-study-continuation'::text",
                 "SELECT 'gml-security-v136-cited-custody'::text",
+                "SELECT 'gml-security-v137-source-review'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

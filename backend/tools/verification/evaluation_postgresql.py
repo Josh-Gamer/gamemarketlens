@@ -23,6 +23,7 @@ from game_market_intel.storage.postgresql import intake_catalog as intake
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
+from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
 from game_market_intel.storage.postgresql import standing_catalog as standing
@@ -37,6 +38,7 @@ from tools.verification.migration_rehearsal import rollback_only
 __all__ = [
     "candidate",
     "cited",
+    "reviewed",
     "continuation",
     "disposition",
     "intake",
@@ -50,6 +52,7 @@ __all__ = [
     "verify",
     "verify_checkpoints",
     "verify_cited",
+    "verify_reviewed",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -115,6 +118,10 @@ def verify_cited(migration: Engine) -> None:
     _exercise(migration, continuation, cited)
 
 
+def verify_reviewed(migration: Engine) -> None:
+    _exercise(migration, cited, reviewed)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
@@ -129,6 +136,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (disposition, intake),
             (intake, continuation),
             (continuation, cited),
+            (cited, reviewed),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

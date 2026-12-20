@@ -21,6 +21,7 @@ INTAKE_PROFILES = (
     CONTRACT,
     "gml-security-v135-study-continuation",
     "gml-security-v136-cited-custody",
+    "gml-security-v137-source-review",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

@@ -15,6 +15,7 @@ from game_market_intel.api.bff_study_config import Deployment
 from game_market_intel.api.bff_study_host import (
     CITED_PROFILE,
     CONTINUATION_PROFILE,
+    REVIEWED_PROFILE,
     Channels,
     Continuation,
     Host,
@@ -38,8 +39,9 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 
 
 @pytest.mark.parametrize("through_host", [False, True])
+@pytest.mark.parametrize("adopted", [CITED_PROFILE, REVIEWED_PROFILE])
 def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
-    monkeypatch: pytest.MonkeyPatch, through_host: bool
+    monkeypatch: pytest.MonkeyPatch, through_host: bool, adopted: str
 ) -> None:
     event, _, current = _case(monkeypatch)
     packet = current.suffix.target
@@ -95,7 +97,7 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     model = Mock(side_effect=AssertionError)
     factory_for_startup = Mock(side_effect=AssertionError)
 
-    def configured(value: Deployment, profile: str = CITED_PROFILE) -> Host | None:
+    def configured(value: Deployment, profile: str = adopted) -> Host | None:
         return configured_host(
             value,
             profiles={profile},
@@ -343,6 +345,8 @@ def test_host_routes_first_citation_without_online_identity_or_model(
         replace(sources, synthetic=True),
     ):
         assert create(CITED_PROFILE, changed) is None
+        assert create(REVIEWED_PROFILE, changed) is None
+    assert create(REVIEWED_PROFILE, sources)
     host = create(CITED_PROFILE, sources)
     assert host
     bind = Mock(return_value=lane.study)

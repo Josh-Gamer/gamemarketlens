@@ -393,6 +393,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v134-provider-intake",
                     "gml-security-v135-study-continuation",
                     "gml-security-v136-cited-custody",
+                    "gml-security-v137-source-review",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

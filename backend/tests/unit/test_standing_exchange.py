@@ -22,8 +22,9 @@ from game_market_intel.storage.postgresql.continuation_catalog import (
     CONTRACT as CONTINUATION,
 )
 from game_market_intel.storage.postgresql.intake_catalog import CONTRACT
+from game_market_intel.storage.postgresql.reviewed_catalog import CONTRACT as REVIEWED
 
-INTAKE_VERSIONS = (CONTRACT, CONTINUATION, CITED)
+INTAKE_VERSIONS = (CONTRACT, CONTINUATION, CITED, REVIEWED)
 
 if TYPE_CHECKING:
     from test_standing_connection import Setup

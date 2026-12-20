@@ -40,6 +40,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
+from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import (
     search_catalog as serial,
 )
@@ -601,6 +602,13 @@ CITED = Catalog(
     cited.COMPACT_SHA256,
     digest("leased original access"),
 )
+REVIEWED = Catalog(
+    reviewed.REVISION,
+    reviewed.CONTRACT,
+    reviewed.FULL_SHA256,
+    reviewed.COMPACT_SHA256,
+    digest("independent source review"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -682,6 +690,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (DISPOSITION, INTAKE),
         (INTAKE, CONTINUATION),
         (CONTINUATION, CITED),
+        (CITED, REVIEWED),
     ],
 )
 def test_exact_order_before_single_claim(

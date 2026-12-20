@@ -53,6 +53,7 @@ DISPOSITION_PROFILE = "gml-security-v133-provider-disposition"
 INTAKE_PROFILE = "gml-security-v134-provider-intake"
 CONTINUATION_PROFILE = "gml-security-v135-study-continuation"
 CITED_PROFILE = "gml-security-v136-cited-custody"
+REVIEWED_PROFILE = "gml-security-v137-source-review"
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
     "study_password_checks", default=None
 )
@@ -281,7 +282,10 @@ def configured_host(
         ):
             return None
         if selected is not None:
-            if profiles != {CITED_PROFILE} or manifest.recovery is not None:
+            if (
+                profiles not in ({CITED_PROFILE}, {REVIEWED_PROFILE})
+                or manifest.recovery is not None
+            ):
                 return None
             if manifest.enrollment is not None:
                 manifest.enrollment.review(packet)
@@ -321,7 +325,7 @@ def host_if_adopted(
             return None
     if continuation is not None:
         if (
-            profiles != {CITED_PROFILE}
+            profiles not in ({CITED_PROFILE}, {REVIEWED_PROFILE})
             or config is None
             or not trial.int
             or resources.synthetic
@@ -343,6 +347,7 @@ def host_if_adopted(
             {INTAKE_PROFILE},
             {CONTINUATION_PROFILE},
             {CITED_PROFILE},
+            {REVIEWED_PROFILE},
         )
         or config is None
         or not trial.int

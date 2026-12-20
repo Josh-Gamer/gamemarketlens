@@ -99,6 +99,7 @@ class Scope:
             lookup_catalog,
             product_observation_catalog,
             provider_catalog,
+            reviewed_catalog,
             search_catalog,
             source_checkpoint_catalog,
             standing_catalog,
@@ -148,6 +149,10 @@ class Scope:
                 continuation_catalog.REVISION,
                 continuation_catalog.CONTRACT,
             ): cited_catalog.REVISION,
+            (
+                cited_catalog.REVISION,
+                cited_catalog.CONTRACT,
+            ): reviewed_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

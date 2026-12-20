@@ -19,6 +19,9 @@ from sqlalchemy.orm import Session
 from game_market_intel.storage.postgresql import evaluation_sealed_sources
 from game_market_intel.storage.postgresql.evaluation_cited import TYPES
 from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
+from game_market_intel.storage.postgresql.evaluation_source_review import (
+    ROUTES as SOURCE_REVIEWS,
+)
 from game_market_intel.storage.postgresql.evaluation_supply import (
     ROUTES,
 )
@@ -50,6 +53,8 @@ type Method = Literal[
     "source_result",
     "source_trace",
     "source_save",
+    "source_review",
+    "propose_sources",
     "source_read",
     "checkpoint",
     "prepare",
@@ -73,7 +78,7 @@ _SCOPE = ("uuid", "uuid", "text", "text")
 _FIELDS = {
     **{
         route.name: (*_SCOPE, *(pair.split()[1] for pair in route.fields.split(",")))
-        for route in (*_ROUTES, *ROUTES, *PROJECTIONS)
+        for route in (*_ROUTES, *ROUTES, *PROJECTIONS, *SOURCE_REVIEWS)
     },
     "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),
 }

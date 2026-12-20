@@ -121,6 +121,7 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
         "gml-security-v134-provider-intake",
         "gml-security-v135-study-continuation",
         "gml-security-v136-cited-custody",
+        "gml-security-v137-source-review",
     ],
 )
 def test_closed_receipt_follows_three_matching_admissions(
@@ -182,6 +183,7 @@ def test_closed_receipt_follows_three_matching_admissions(
             "gml-security-v134-provider-intake",
             "gml-security-v135-study-continuation",
             "gml-security-v136-cited-custody",
+            "gml-security-v137-source-review",
         }
     )
     if adapters:
