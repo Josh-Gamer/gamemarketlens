@@ -59,7 +59,7 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     Case,
-    Panel,
+    DispatchPanel,
     Receipt,
 )
 from game_market_intel.research_reports.quality_pair.experiment_stream import (
@@ -182,6 +182,7 @@ class Storage:
         self.tip = bound
         self.now = data.opens
         self.spent = 0
+        self.last_simulation: Row | None = None
 
     @property
     def position(self) -> int:
@@ -261,7 +262,7 @@ class Storage:
         rid: str = "",
         output: Row | None = None,
         seal: str | None = None,
-        panel: Panel | None = None,
+        panel: DispatchPanel | None = None,
     ) -> None:
         p = action.proposal
         assert action.head == self.tip and p.position == self.position + 1
@@ -350,6 +351,7 @@ class Storage:
                 )
             ],
         }
+        self.last_simulation = raw
         received = experiment_observation.inspect(
             journal, unknown, raw, POLICY, panel=panel
         )

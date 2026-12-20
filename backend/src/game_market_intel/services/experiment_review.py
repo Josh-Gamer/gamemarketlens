@@ -31,9 +31,10 @@ from game_market_intel.research_reports.quality_pair.experiment_batch import (
 from game_market_intel.research_reports.quality_pair.experiment_blind import Response
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Freeze
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
-    Panel,
+    DispatchPanel,
     Receipt,
     Request,
+    require_dispatch,
 )
 from game_market_intel.research_reports.strategy_agents import _prompt
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -173,7 +174,7 @@ class ReviewCall:
 
 
 def prepare(
-    panel: Panel,
+    panel: DispatchPanel,
     history: tuple[Receipt, ...],
     *,
     at: datetime,
@@ -198,13 +199,14 @@ def prepare(
 
 
 def _checked_call(
-    panel: Panel,
+    panel: DispatchPanel,
     ask: Request,
     operation: UUID,
     reserved: int,
     policy: ResearchCostPolicy,
 ) -> ReviewCall:
     """Only use after the panel's independent request reconstruction."""
+    require_dispatch(panel, synthetic=policy.synthetic)
     request = ask.key
     if not operation.int or type(reserved) is not int:
         raise ValueError("Invalid review operation.")

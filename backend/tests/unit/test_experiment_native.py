@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Generator
-from datetime import timedelta
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING, Any, cast
 
@@ -146,89 +146,11 @@ def exercise(plan: Plan) -> SteamPanel:
     assert restored.key == custody.key and not restored.captured.all_profiles
     with pytest.raises(ValueError):
         restored.validate_original(saved, expected=custody.key, deadline=plan.closes)
-    (prepared, common), _ = drive(
-        fresh.shared(
-            data,
-            restored,
-            (root[0], root[1]),
-            expected_collection=data.key,
-            expected_strategy=custody.key,
-            deadline=plan.closes,
-            synthetic=True,
-        ),
-        range(3, 4),
+    case = complete(
+        data, restored, root, plan.closes, plan.batch, originals.catalog, AT, 4
     )
-    roles: dict[str, Relation] = {
-        "observation": "observation",
-        "quotation": "testimony",
-        "analysis_judgement": "experience_contrast",
-    }
-    links = tuple(
-        Link(unit_id=u["unit_id"], relation=roles[u["classification"]], depends_on=())
-        for u in prepared.packet["units"]
-    )
-    graph = prepared.compile(links)
-    assert any(len(c.subjects) == 4 for c in graph.claims)
-    inventory, criteria = questions(graph, prepared)
-    before = fresh.BeforeArms(
-        version="before-arms-v1",
-        batch=plan.batch,
-        collection=data.key,
-        strategy=restored.key,
-        common=fresh.common_key(prepared, links),
-        at=AT,
-        deadline=plan.closes,
-        evidence=tuple(
-            EvidenceUse(
-                key=f.evidence,
-                record=f.record_sha256,
-                license_sha256=originals.catalog,
-                control=frozenset({"review", "display", "export", "retain"}),
-                candidate=frozenset({"review", "display", "export", "retain"}),
-                valid_until=AT + timedelta(hours=1),
-                revoked=False,
-            )
-            for f in graph.facts
-        ),
-        inventory=inventory,
-    )
-    inputs, control = drive(
-        fresh.control(
-            data,
-            restored,
-            links,
-            common,
-            expected_collection=data.key,
-            expected_strategy=custody.key,
-            deadline=plan.closes,
-            prior=before,
-            expected_prior=before.key,
-            expected_batch=plan.batch,
-            at=AT,
-            synthetic=True,
-        ),
-        range(4, 8),
-    )
-    assert inputs.spec.upstream == prepared.pins and inputs.graph() == graph
-    assert inputs.canonical == prepared.canonical and inputs.packet == prepared.packet
-    template, receipt = freeze(inputs, plan.owner, AT)
-    scope = data.descriptor.scope.sha256
-    receipt = receipt.model_copy(
-        update=dict(
-            original_scope=scope,
-            evidence=before.evidence,
-            control_receipts=tuple(
-                digest([a.request_hash, a.response_id, a.value]) for a in control
-            ),
-        )
-    )
-    rules = template.rules.model_copy(update={"maximum_comparisons": 3})
-    frozen = template.model_copy(
-        update=dict(
-            deadline=plan.closes, inventory=inventory, custody=receipt.key, rules=rules
-        )
-    )
-    frozen.verify(inputs, receipt, expected=frozen.key, at=AT)
+    scope = case.custody.original_scope
+    rules = case.plan.rules
     slots = charges()
     batch = SteamReview(
         version="steam-review-v1",
@@ -252,11 +174,108 @@ def exercise(plan: Plan) -> SteamPanel:
         review_nano=sum(slots[-18:]),
         total_nano=sum(slots),
     )
+    return SteamPanel(batch, (case,), (digest("A"), digest("B"), digest("C")), AT)
+
+
+def complete(
+    data: fresh.Collection,
+    restored: fresh.StrategyCustody,
+    root: tuple[core.Answer, ...],
+    closes: datetime,
+    batch: str,
+    catalog: str,
+    at: datetime,
+    subjects: int,
+) -> Case:
+    (prepared, common), _ = drive(
+        fresh.shared(
+            data,
+            restored,
+            (root[0], root[1]),
+            expected_collection=data.key,
+            expected_strategy=restored.key,
+            deadline=closes,
+            synthetic=True,
+        ),
+        range(3, 4),
+        subjects=subjects,
+    )
+    roles: dict[str, Relation] = {
+        "observation": "observation",
+        "quotation": "testimony",
+        "analysis_judgement": "experience_contrast",
+    }
+    links = tuple(
+        Link(unit_id=u["unit_id"], relation=roles[u["classification"]], depends_on=())
+        for u in prepared.packet["units"]
+    )
+    graph = prepared.compile(links)
+    assert any(len(c.subjects) == subjects for c in graph.claims)
+    inventory, criteria = questions(graph, prepared)
+    before = fresh.BeforeArms(
+        version="before-arms-v1",
+        batch=batch,
+        collection=data.key,
+        strategy=restored.key,
+        common=fresh.common_key(prepared, links),
+        at=at,
+        deadline=closes,
+        evidence=tuple(
+            EvidenceUse(
+                key=f.evidence,
+                record=f.record_sha256,
+                license_sha256=catalog,
+                control=frozenset({"review", "display", "export", "retain"}),
+                candidate=frozenset({"review", "display", "export", "retain"}),
+                valid_until=at + timedelta(hours=1),
+                revoked=False,
+            )
+            for f in graph.facts
+        ),
+        inventory=inventory,
+    )
+    inputs, control = drive(
+        fresh.control(
+            data,
+            restored,
+            links,
+            common,
+            expected_collection=data.key,
+            expected_strategy=restored.key,
+            deadline=closes,
+            prior=before,
+            expected_prior=before.key,
+            expected_batch=batch,
+            at=at,
+            synthetic=True,
+        ),
+        range(4, 8),
+        subjects=subjects,
+    )
+    assert inputs.spec.upstream == prepared.pins and inputs.graph() == graph
+    assert inputs.canonical == prepared.canonical and inputs.packet == prepared.packet
+    template, receipt = freeze(inputs, data.owner, at)
+    scope = data.descriptor.scope.sha256
+    receipt = receipt.model_copy(
+        update=dict(
+            original_scope=scope,
+            evidence=before.evidence,
+            control_receipts=tuple(
+                digest([a.request_hash, a.response_id, a.value]) for a in control
+            ),
+        )
+    )
+    rules = template.rules.model_copy(update={"maximum_comparisons": 3})
+    frozen = template.model_copy(
+        update=dict(
+            deadline=closes, inventory=inventory, custody=receipt.key, rules=rules
+        )
+    )
+    frozen.verify(inputs, receipt, expected=frozen.key, at=at)
     material = _run(inputs, "clean")
-    case = Case(
+    return Case(
         frozen, inputs, receipt, criteria, material, sha256(material).hexdigest()
     )
-    return SteamPanel(batch, (case,), (digest("A"), digest("B"), digest("C")), AT)
 
 
 def ballot(body: str, disagree: bool) -> Response:

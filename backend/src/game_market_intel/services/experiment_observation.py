@@ -34,7 +34,9 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     compare,
 )
-from game_market_intel.research_reports.quality_pair.experiment_rounds import Panel
+from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    DispatchPanel,
+)
 from game_market_intel.services.experiment_panel import _recover
 from game_market_intel.services.experiment_review import prepare
 from game_market_intel.services.paired_report_study import answer_text
@@ -144,7 +146,7 @@ def inspect(
     raw: object,
     policy: ResearchCostPolicy,
     *,
-    panel: Panel | None = None,
+    panel: DispatchPanel | None = None,
 ) -> Observation:
     """The action must come from the exact replay of the submitted request."""
     p = action.proposal

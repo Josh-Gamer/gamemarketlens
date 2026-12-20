@@ -26,7 +26,9 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     Checkpoint,
 )
-from game_market_intel.research_reports.quality_pair.experiment_rounds import Panel
+from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    DispatchPanel,
+)
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.services import experiment_transmission as transmission
 from game_market_intel.services.experiment_acquisition import Acquisition, Custodian
@@ -119,7 +121,7 @@ def dispatch(
     step: Action,
     index: int,
     *,
-    panel: Panel | None,
+    panel: DispatchPanel | None,
     check: Callable[[], None],
     isolated: bool,
 ) -> transmission.Outcome:

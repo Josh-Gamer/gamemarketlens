@@ -42,7 +42,11 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     compare,
 )
-from game_market_intel.research_reports.quality_pair.experiment_rounds import Panel
+from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    CitedPanel,
+    DispatchPanel,
+    require_dispatch,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_observation
 
@@ -166,7 +170,7 @@ def run(
     attempt: int,
     policy: ResearchCostPolicy,
     *,
-    panel: Panel | None,
+    panel: DispatchPanel | None,
     authorize: Callable[[], None],
     clock: Callable[[], datetime] = _now,
 ) -> Outcome:
@@ -188,7 +192,7 @@ def _once(
     action: Action,
     attempt: int,
     policy: ResearchCostPolicy,
-    panel: Panel | None,
+    panel: DispatchPanel | None,
     authorize: Callable[[], None],
     clock: Callable[[], datetime],
 ) -> Outcome:
@@ -205,9 +209,12 @@ def _once(
         raise ValueError("Not an eligible transport step.")
     authorize()
     policy.check_execution()
+    if panel is not None:
+        require_dispatch(panel, synthetic=policy.synthetic)
     before = port.read()
     if (
         before.ticket.stopped is not None
+        or (panel is not None and panel.key != before.ticket.binding)
         or compare(before, p, policy) != action
         or p.position != before.position
     ):
@@ -240,7 +247,7 @@ def _once(
     require_utc(now)
     if isinstance(confirmation, Reviewed):
         confirmation.require_live(now)
-    elif after.references:
+    elif after.references or isinstance(panel, CitedPanel):
         raise PermissionError("Missing independent dispatch review.")
     left = (confirmation.deadline - now).total_seconds()
     if (

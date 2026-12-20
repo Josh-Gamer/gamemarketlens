@@ -28,9 +28,10 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     compare,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
-    Panel,
+    DispatchPanel,
     Progress,
     Receipt,
+    require_dispatch,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_review import _checked_call, protocol
@@ -42,7 +43,7 @@ class Reviewed:
     assessment: Progress
 
 
-def _start(panel: Panel) -> bytes:
+def _start(panel: DispatchPanel) -> bytes:
     return encoded(
         dict(
             version="paired-panel-v1",
@@ -54,7 +55,7 @@ def _start(panel: Panel) -> bytes:
     ).encode()
 
 
-def _finish(panel: Panel, result: Reviewed) -> bytes:
+def _finish(panel: DispatchPanel, result: Reviewed) -> bytes:
     return encoded(
         dict(
             version="paired-review-v1",
@@ -95,9 +96,10 @@ def _recover(journal: Journal) -> tuple[tuple[Receipt, ...], Hash]:
 
 
 def advance(
-    panel: Panel, journal: Journal, policy: ResearchCostPolicy
+    panel: DispatchPanel, journal: Journal, policy: ResearchCostPolicy
 ) -> Checkpoint | Action | Reviewed:
     """Reconstruct votes, outcomes and required arbitration in frozen order."""
+    require_dispatch(panel, synthetic=policy.synthetic)
     ticket = journal.ticket
     pinned = ticket.binding
     batch = panel.batch

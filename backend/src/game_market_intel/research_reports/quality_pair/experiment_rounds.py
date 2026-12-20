@@ -31,7 +31,8 @@ from .claim_editions import Final
 from .claim_graph import Frozen
 from .content import Row
 from .editions import LOCALE
-from .experiment_batch import Batch, Pending, Selection, _Envelope
+from .experiment_admission import Registration
+from .experiment_batch import Batch, Order, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
 from .experiment_replay import FixedMaterial
@@ -239,7 +240,7 @@ class SteamReview(_Envelope[SteamSubject]):
 
 
 @dataclass(frozen=True, repr=False)
-class _Rounds[T: Batch | SteamReview]:
+class _Rounds[T: Batch | SteamReview | Order]:
     batch: T
     cases: tuple[Case, ...]
     reviewers: Triple
@@ -273,13 +274,16 @@ class _Rounds[T: Batch | SteamReview]:
         ):
             raise ValueError("Invalid panel, roster or review window.")
         restored = []
-        roster: tuple[Selection | SteamSubject, ...] = b.selections
+        roster: tuple[Selection | Pending, ...] = b.selections
         for case, selection in zip(self.cases, roster, strict=True):
             if (
                 case.inputs.spec.sample != selection.sample
                 or case.custody.owner != b.owner
                 or case.plan.rules != b.rules
-                or case.custody.original_scope != selection.scope
+                or (
+                    isinstance(selection, (Selection, SteamSubject))
+                    and case.custody.original_scope != selection.scope
+                )
                 or not b.opens <= case.plan.at <= self.opened
                 or case.plan.deadline > b.closes
             ):
@@ -397,6 +401,93 @@ class Panel(_Rounds[Batch]):
     def __post_init__(self) -> None:
         if not isinstance(self.batch, Batch):
             raise ValueError("A production panel requires the original batch.")
+
+
+@dataclass(frozen=True, repr=False)
+class CitedPanel(_Rounds[Order]):
+    """Ballots for a cited first delivery followed by native Steam deliveries.
+
+    The supervisor supplies independently checked closed research heads and
+    reconstructs the cases from those lanes. This reducer grants no access.
+    """
+
+    registration: Registration
+    heads: tuple[Hash, ...]
+    synthetic: bool
+
+    @property
+    def key(self) -> Hash:
+        return digest(
+            [
+                "cited-panel-v1",
+                self.registration.seal,
+                self.heads,
+                self.synthetic,
+                super().key,
+            ]
+        )
+
+    def _check(self, expected: Hash, at: datetime) -> tuple[FixedMaterial, ...]:
+        reg = self.registration
+        reg.pack()
+        n = len(reg.targets)
+        if (
+            reg.continuation is None
+            or not isinstance(self.batch, Order)
+            or reg.order != self.batch
+            or type(self.synthetic) is not bool
+            or len(self.heads) != n
+            or len(set(self.heads)) != n
+            or any(
+                len(h) != 64 or set(h) - set("0123456789abcdef") or h == "0" * 64
+                for h in self.heads
+            )
+            or len({case.custody.original_scope for case in self.cases}) != n
+            or len({case.custody.original for case in self.cases}) != n
+        ):
+            raise ValueError("Missing or repeated closed continuation.")
+        materials = super()._check(expected, at)
+        for i, (case, saved, target) in enumerate(
+            zip(self.cases, materials, reg.targets, strict=True)
+        ):
+            original = JointReportExport.model_validate_json(saved.canonical)
+            scope = original.descriptor.scope
+            game = scope.research_object
+            native = ("steam_store", "steam_reviews", "itad")
+            streams = native if i else ("igdb", *native)
+            bindings = {row.stream: row.provider_id for row in scope.bindings}
+            records = original.report.source_records
+            app = str(target.steam)
+            if (
+                scope.sha256 != case.custody.original_scope
+                or case.inputs.spec.study != reg.order.rules.study
+                or (
+                    game.title != target.title
+                    if i
+                    else game.title.casefold() != target.title.casefold()
+                )
+                or scope.requested_streams != streams
+                or {r.stream for r in records} != set(streams)
+                or len(records) != len(streams)
+                or any(r.synthetic is not self.synthetic for r in records)
+                or bindings.get("steam_store") != app
+                or bindings.get("steam_reviews") != app
+                or game.canonical_source != ("Steam" if i else "IGDB")
+                or game.canonical_source_id != (app if i else bindings.get("igdb"))
+                or (original.igdb_projection is None) != bool(i)
+            ):
+                raise ValueError("Different subject, provenance or review environment.")
+        return materials
+
+
+type DispatchPanel = Panel | CitedPanel
+
+
+def require_dispatch(panel: DispatchPanel, *, synthetic: bool) -> None:
+    if not isinstance(panel, Panel) and (
+        not isinstance(panel, CitedPanel) or panel.synthetic is not synthetic
+    ):
+        raise ValueError("Wrong dispatch roster or execution environment.")
 
 
 class SteamPanel(_Rounds[SteamReview]):
