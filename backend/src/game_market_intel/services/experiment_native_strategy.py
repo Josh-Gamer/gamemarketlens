@@ -158,12 +158,29 @@ class Result:
     def pin(
         self, reader: Reader, target: Collection, original: JointReportExport
     ) -> Hash:
+        return self.attestation(
+            reader.route.registration,
+            reader.route.ticket,
+            reader.run.head,
+            target,
+            original,
+        )
+
+    def attestation(
+        self,
+        registration: Hash,
+        ticket: UUID,
+        head: Hash,
+        target: Collection,
+        original: JointReportExport,
+    ) -> Hash:
+        """The same proof at acquisition and after a worker restart."""
         return digest(
             [
                 "native-strategy-review-v1",
-                reader.route.registration,
-                str(reader.route.ticket),
-                reader.run.head,
+                registration,
+                str(ticket),
+                head,
                 target.key,
                 digest(original.model_dump(mode="json")),
                 _reports(self.reports),

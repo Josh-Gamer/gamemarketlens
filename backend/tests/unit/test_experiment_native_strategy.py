@@ -127,6 +127,7 @@ def previous(reader: Reader) -> Report:
     (
         "mapped",
         "lookup",
+        "replay",
         "history_bytes",
         "previous",
         "substituted",
@@ -143,16 +144,19 @@ def previous(reader: Reader) -> Report:
 def test_acquire_through_shared_strategy(
     monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
+    clocks: list[Sources] = []
     if fault == "mapped":
         reader, scope, req, slots, wires = mapped_fixture(monkeypatch)
     else:
-        reader, scope, req, _, slots, wires = fixture(monkeypatch, 2)
+        reader, scope, req, _, slots, wires = fixture(monkeypatch, 2, clocks=clocks)
 
     target = asyncio.run(root.collect(reader, scope, approve))
     route = reader.route
     one, two = route.inventory
     plan = two.plan
-    now = target.generated
+    if fault == "replay":
+        clocks[0].at += timedelta(seconds=2)
+    now = reader.run.worker.bridge.clock()
     end = plan.closes
     original, answers = drive(
         target.root(expected=target.key, deadline=end, synthetic=True), range(1, 3)
@@ -180,7 +184,7 @@ def test_acquire_through_shared_strategy(
         )
         for u in target.descriptor.scope.use_versions
     )
-    ref = review(plan, now, now)
+    ref = review(plan, target.generated, now)
     app = ref.directory.entries[0]
     scope = subject(app.name, app.steam, STEAM).model_copy(
         update={"use_versions": scope.use_versions}
@@ -209,12 +213,23 @@ def test_acquire_through_shared_strategy(
         reader,
         run=replace(reader.run, resources=resources),
         route=replace(
-            route, selection=ref, inventory=(one, replace(two, generated=now))
+            route,
+            selection=ref,
+            inventory=(one, replace(two, generated=target.generated)),
         ),
     )
     grant = strategy.Reference(uuid4(), uuid4(), uuid4(), uuid4())
     old = previous(reader)
     lineage = strategy.Lineage(() if fault == "absent" else (old,), None)
+    if fault == "replay":
+        if TYPE_CHECKING:
+            from test_experiment_native_replay import prepare_fresh, replay_fresh
+        else:
+            from tests.unit.test_experiment_native_replay import (
+                prepare_fresh,
+                replay_fresh,
+            )
+        ready, lane, log = prepare_fresh(ready, target, old)
     if fault == "wrong_id":
         original = original.model_copy(
             update={
@@ -265,7 +280,7 @@ def test_acquire_through_shared_strategy(
             )
         )
 
-    if fault not in ("mapped", "lookup"):
+    if fault not in ("mapped", "lookup", "replay"):
         with pytest.raises((PermissionError, ValueError, JointStop)):
             run()
         assert (
@@ -321,4 +336,6 @@ def test_acquire_through_shared_strategy(
     assert tuple(answers) == common[:2]
     ready = replace(ready, run=replace(ready.run))
     assert run() == result
+    if fault == "replay":
+        replay_fresh(ready, lane, log, result)
     assert len(wires) == len(slots) == tasks

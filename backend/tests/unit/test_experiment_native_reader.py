@@ -27,13 +27,13 @@ from game_market_intel.sources.joint_native_bindings import (
 from tools.verification.steam_store_fixtures import StoreFixture
 
 if TYPE_CHECKING:
-    from test_experiment_acquisition import setup
+    from test_experiment_acquisition import Sources, setup
     from test_experiment_directory import sample
     from test_experiment_prefix_decision import _case, _sources
     from test_itad_history import REQUEST, USE, event
     from test_native_collection import subject
 else:
-    from tests.unit.test_experiment_acquisition import setup
+    from tests.unit.test_experiment_acquisition import Sources, setup
     from tests.unit.test_experiment_directory import sample
     from tests.unit.test_experiment_prefix_decision import _case, _sources
     from tests.unit.test_itad_history import REQUEST, USE, event
@@ -41,12 +41,14 @@ else:
 
 
 def fixture(
-    patch: pytest.MonkeyPatch, lane: int
+    patch: pytest.MonkeyPatch, lane: int, *, clocks: list[Sources] | None = None
 ) -> tuple[Reader, JointScope, HistoryRequest, HistoryUse, list[int], list[str]]:
     incident, _, current = _case(patch)
     reg = current.suffix.target
     review = _sources(incident, current, reg.targets)
     run, _, source, issued = setup(patch)
+    if clocks is not None:
+        clocks.append(source)
     w = run.worker
     at = source.at = reg.order.opens + timedelta(seconds=4)
     stop = reg.order.closes
