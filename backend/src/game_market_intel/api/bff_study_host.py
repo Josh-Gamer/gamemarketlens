@@ -13,17 +13,29 @@ from uuid import UUID
 
 from openai import OpenAI
 
+from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_study_config import Deployment
 from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_control import Command, Control, View
 from game_market_intel.services.experiment_deployment import Identity, Runtime, Study
+from game_market_intel.services.experiment_linked_supervisor import Channel, FirstLane
+from game_market_intel.services.experiment_linked_worker import Inventory
+from game_market_intel.services.experiment_native import REQUIRED as NATIVE
 from game_market_intel.services.experiment_permissions import REQUIRED
+from game_market_intel.services.experiment_prefix_decision import SourceReview
+from game_market_intel.services.experiment_reference_gate import Gate
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.research_report_execution import (
+    InlineResearchReportExecutor,
+)
 
 PROFILE = "gml-security-v127-source-checkpoints"
 LOOKUP_PROFILE = "gml-security-v128-application-lookup"
@@ -72,14 +84,55 @@ def study_revalidation(check: Callable[[UUID], None]) -> Callable[[UUID], None]:
 
 
 @dataclass(frozen=True, repr=False)
+class Channels:
+    """Independent, server-side custody after the paired claim is confirmed."""
+
+    gate: Gate
+    custody: Channel
+    inventory: Inventory
+
+
+@dataclass(frozen=True, repr=False)
+class Continuation:
+    review: Callable[[Registration], SourceReview]
+    # None denotes an independently verified absence. Read failures must raise.
+    channels: Callable[[Study], Channels | None]
+
+
+def study_resources(
+    keys: JointKeySource, continuation: Continuation | None
+) -> JointCollectorResources:
+    """Do not probe online identity credentials for a cited study."""
+    streams = NATIVE if continuation is not None else REQUIRED
+    return JointCollectorResources(
+        tuple(stream for stream in streams if keys.configured(stream)),
+        igdb_credentials=None if continuation is not None else keys.igdb,
+        itad_key=keys.itad,
+    )
+
+
+def _native(resources: JointCollectorResources) -> bool:
+    return (
+        resources.itad_key is not None
+        and resources.igdb_credentials is None
+        and resources.configured_streams == NATIVE
+        and resources.reviewed_igdb is None
+        and resources.critic_key is None
+    )
+
+
+@dataclass(frozen=True, repr=False)
 class Host:
+    """Execute only the transport selected by the protected server."""
+
     config: Deployment
     trial: UUID
     factory: Factory
     clock: Callable[[], datetime]
     resources: JointCollectorResources
     client: Callable[[], OpenAIClient]
-    control: Control = field(default_factory=Control, init=False)
+    continuation: Continuation | None = None
+    control: Control = field(init=False, default_factory=Control)
 
     @contextmanager
     def _open(self) -> Iterator[Responses]:
@@ -125,7 +178,14 @@ class Host:
             self.clock,
             False,
         )
-        return runtime.bind(config.manifest, config.registration)
+        link = self.continuation
+        if link is not None and not _native(self.resources):
+            raise PermissionError("Unrelated study resources.")
+        return runtime.bind(
+            config.manifest,
+            config.registration,
+            review=link.review if link else None,
+        )
 
     def handle(
         self,
@@ -137,9 +197,31 @@ class Host:
     ) -> dict[str, object]:
         study = self.bind(owner, session, authorize, cancelled)
         with _study_checks(command.action):
-            result = self.control.execute(
-                study, command, resources=self.resources, client=self._open
-            )
+            if self.continuation is None:
+                result = self.control.execute(
+                    study, command, resources=self.resources, client=self._open
+                )
+            else:
+                link = study.bridge.registration.continuation
+                if (
+                    link is None
+                    or command.registration != study.bridge.registration.seal
+                ):
+                    raise PermissionError("Wrong continuation command.")
+                bound = self.continuation.channels(study)
+                if bound is None:
+                    result = self.control.enroll(study, command)
+                else:
+                    lane = FirstLane(
+                        study,
+                        bound.gate,
+                        bound.custody,
+                        bound.inventory,
+                        InlineResearchReportExecutor(),
+                        self.resources,
+                        self._open,
+                    )
+                    result = self.control.linked(lane, command)
         authorize()
         if cancelled():
             raise PermissionError("Request disconnected.")
@@ -167,7 +249,19 @@ def host_if_adopted(
     clock: Callable[[], datetime],
     resources: JointCollectorResources,
     client: Callable[[], OpenAIClient],
+    continuation: Continuation | None = None,
 ) -> Host | None:
+    if continuation is not None:
+        if (
+            profiles != {CITED_PROFILE}
+            or config is None
+            or not trial.int
+            or resources.synthetic
+            or resources.transport_factory is not None
+            or not _native(resources)
+        ):
+            return None
+        return Host(config, trial, factory, clock, resources, client, continuation)
     if (
         profiles
         not in (

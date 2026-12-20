@@ -64,6 +64,45 @@ class Check(Frozen):
                 raise ValueError("Uncovered exposure.")
 
 
+def _admission(
+    registration: Registration,
+    ticket: Ticket,
+    previous: tuple[Record, ...],
+) -> int:
+    """Mirror SC135 remaining_cost using only prior physical settlements."""
+    budget = registration.budget
+    link = registration.continuation
+    if link is None:
+        raise ValueError("Missing continuation.")
+    count = ticket.lane - 1 if ticket.lane else len(budget.samples)
+    expected = (
+        (sample, slot)
+        for i, sample in enumerate(budget.samples[:count])
+        for slot in range(3 if i == 0 else 1, 24)
+    )
+    spent = 0
+    seen = set(link.operations)
+    for row, position in zip(previous, expected, strict=True):
+        if (
+            (row.sample, row.slot) != position
+            or (row.study, row.owner, row.approval)
+            != (budget.study, budget.owner, budget.approval)
+            or row.operation in seen
+            or row.state not in ("answered", "skipped")
+            or row.consumed is None
+            or row.consumed < 0
+            or row.consumed > budget.items[row.slot - 1]
+            or (row.state == "skipped" and row.consumed != 0)
+        ):
+            raise ValueError("Invalid predecessor settlement.")
+        seen.add(row.operation)
+        spent += row.consumed
+    if spent > budget.research:
+        raise ValueError("Research ceiling exceeded.")
+    remaining = budget.research - spent if ticket.lane else 0
+    return min(budget.total - spent, budget.review + remaining)
+
+
 def reconcile(
     order: Order,
     budget: Budget,
@@ -71,6 +110,7 @@ def reconcile(
     records: tuple[Record, ...],
     checks: tuple[Check, ...],
     *,
+    previous: tuple[Record, ...] = (),
     seal: Hash,
     day_receipt: Hash | None,
     registration: Registration | None = None,
@@ -113,7 +153,11 @@ def reconcile(
 
     n = len(order.selections)
     remaining = n - ticket.lane + 1 if ticket.lane else 0
-    take("admit", None, order.review_nano + order.research_nano // n * remaining)
+    if registration is not None and registration.continuation is not None:
+        amount = _admission(registration, ticket, previous)
+    else:
+        amount = order.review_nano + order.research_nano // n * remaining
+    take("admit", None, amount)
     ordinary: dict[UUID, int] = {}
     for i, row in enumerate(records):
         if (

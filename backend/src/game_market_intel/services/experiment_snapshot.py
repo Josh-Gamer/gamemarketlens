@@ -234,7 +234,7 @@ class Snapshot:
             or packet.tickets > n + 1
         ):
             raise ValueError("Study identity differs.")
-        slices = []
+        slices: list[Slice] = []
         history: list[Contact] = []
         ordinary: dict[UUID, int] = {}
         for number in range(1, packet.tickets + 1):
@@ -295,6 +295,9 @@ class Snapshot:
                     part.ticket,
                     records,
                     checks,
+                    previous=tuple(r for s in slices for r in s.records)
+                    if reg.continuation
+                    else (),
                     seal=budget,
                     day_receipt=day,
                     registration=reg,

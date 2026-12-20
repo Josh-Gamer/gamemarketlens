@@ -4,12 +4,13 @@ from dataclasses import replace
 from datetime import timedelta
 from hashlib import sha256
 from unittest.mock import Mock
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from test_experiment_carry import following, ledger
 from test_experiment_prefix_decision import _case, _decision, _sources
 
+from game_market_intel.research_reports.quality_pair.experiment_accounting import Record
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Entry,
     Journal,
@@ -21,13 +22,86 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Proposal,
     compare,
 )
-from game_market_intel.research_reports.quality_pair.experiment_risk import Check
+from game_market_intel.research_reports.quality_pair.experiment_risk import (
+    Check,
+    reconcile,
+)
 from game_market_intel.services import experiment_statement
 from game_market_intel.services.experiment_bridge import Bridge, Lease, Worker
 from game_market_intel.services.experiment_reference_gate import Auditor, Evidence, Gate
 from game_market_intel.services.experiment_sequence import Statement
 from game_market_intel.services.experiment_snapshot import Contact, Frame, Snapshot
 from tools.verification.experiment_journal_audit import fixture
+
+
+@pytest.mark.parametrize("lane", [2, 0])
+def test_next_admission_subtracts_only_prior_successor_charges(
+    lane: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, _, current = _case(monkeypatch)
+    reg = current.suffix.target
+    budget = reg.budget
+    day = budget.daily
+    assert day and len(reg.targets) == 2
+    rows = tuple(following(current.suffix, 1, i) for i in range(3, 24))
+    if lane == 0:
+        rows += tuple(following(current.suffix, 2, i) for i in range(1, 24))
+    opened = reg.order.opens + timedelta(minutes=3)
+    ticket = Ticket(
+        ticket=uuid4(),
+        opens=opened,
+        deadline=opened + timedelta(minutes=5),
+        binding="c" * 64,
+        lane=lane,
+        stopped=None,
+    )
+    posted = sum(row.consumed or 0 for row in rows)
+    assert posted > 0
+    amount = min(
+        budget.total - posted,
+        budget.review + (budget.research - posted if lane else 0),
+    )
+
+    def inspect(predecessors: tuple[Record, ...], cost: int) -> dict[UUID, int]:
+        admission = Check(
+            ticket=ticket.ticket,
+            operation=None,
+            reason="admit",
+            checked=opened,
+            policy_id="synthetic",
+            ordinary=1,
+            day_receipt=day.receipt,
+            effective=day.nano,
+            owner_limit=None,
+            site_limit=None,
+            exposure=cost,
+            balances=((0, posted, 0, 0), (0, posted, 0, 0), (0, posted, 0)),
+        )
+        return reconcile(
+            reg.order,
+            budget,
+            ticket,
+            (),
+            (admission,),
+            previous=predecessors,
+            seal=budget.key,
+            day_receipt=day.receipt,
+            registration=reg,
+        )
+
+    assert inspect(rows, amount) == {}
+    for delta in (-1, 1):
+        with pytest.raises(ValueError, match="exposure"):
+            inspect(rows, amount + delta)
+    for wrong in (
+        rows[1:],
+        (*rows, rows[-1]),
+        (*current.prior.records, *rows),
+        (rows[0].model_copy(update={"consumed": None}), *rows[1:]),
+        (rows[0].model_copy(update={"study": uuid4()}), *rows[1:]),
+    ):
+        with pytest.raises(ValueError):
+            inspect(wrong, amount)
 
 
 def test_position_three_is_the_first_real_operation(
@@ -161,7 +235,7 @@ def test_position_three_is_the_first_real_operation(
         effective=day.nano,
         owner_limit=None,
         site_limit=None,
-        exposure=reg.order.total_nano,
+        exposure=min(reg.budget.total, reg.budget.research + reg.budget.review),
         balances=reservation.postings[0].prior,
     )
     reserve = admission.model_copy(
@@ -217,9 +291,18 @@ def test_position_three_is_the_first_real_operation(
             day=admission.day_receipt,
         )
 
+    assert admission.exposure < reg.order.total_nano
+    original = frames[2]
+    for wrong in (reg.order.total_nano, admission.exposure - 1):
+        altered = admission.model_copy(update={"exposure": wrong})
+        frames[2] = ("check", 1, 0, altered.model_dump(mode="json"), None)
+        with pytest.raises(ValueError, match="exposure"):
+            snapshot(3, 10)
+    frames[2] = original
     restored = snapshot(3, 10)
     assert restored.ordinary == {op: 1}
     assert restored.slices[0].records == (reservation,)
+    assert restored.slices[0].checks == (admission, reserve)
     for row, gate in ((1, 4), (3, 4), (2, 7), (4, 13)):
         with pytest.raises(ValueError):
             snapshot(row, gate)

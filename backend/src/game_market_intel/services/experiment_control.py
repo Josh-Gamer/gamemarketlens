@@ -24,14 +24,17 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
 from game_market_intel.research_reports.quality_pair.experiment_progress import Action
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_bridge import Lease, Worker
+from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_deployment import Study
 from game_market_intel.services.experiment_linked_supervisor import FirstLane
 from game_market_intel.services.experiment_panel import Reviewed
 from game_market_intel.services.experiment_reference_gate import resumable
 from game_market_intel.services.experiment_sequence import Admission, Blocked, State
 from game_market_intel.services.experiment_snapshot import Snapshot
+from game_market_intel.services.experiment_statement import independent
 from game_market_intel.services.experiment_supervisor import Client, Status
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.services.research_report_execution import (
@@ -196,8 +199,92 @@ class Control:
     _gate: Lock = field(default_factory=Lock, init=False)
     _saved: _Continuation | None = field(default=None, init=False)
 
+    def enroll(self, study: Study, command: Command) -> View | Status:
+        """Open only the predeclared first ticket. There is no model client here."""
+        bridge = study.bridge
+        registration = bridge.registration
+        grant = registration.continuation
+        if (
+            Command.model_validate_json(command.model_dump_json(exclude_unset=True))
+            != command
+            or command.registration != registration.seal
+            or command.registration != bridge.approval.scope.seal
+            or grant is None
+            or bridge.permit is None
+            or command.action not in ("stage", "register", "read", "enter")
+            or not self._gate.acquire(blocking=False)
+        ):
+            raise PermissionError("Invalid continuation enrollment.")
+        try:
+            bridge.current()
+            if command.action == "stage":
+                study.stage()
+                return "recorded"
+            if command.action == "register":
+                study.register()
+                return "recorded"
+            snapshot = bridge.snapshot()
+            statement = independent(bridge, snapshot)
+            if snapshot.slices or snapshot.events or snapshot.ordinary:
+                # An entry acknowledgement may be lost. Recover only a pristine,
+                # independently confirmed ticket. No claim or lease follows a read.
+                if (
+                    command.action != "read"
+                    or len(snapshot.slices) != 1
+                    or snapshot.events
+                    or snapshot.ordinary
+                ):
+                    raise PermissionError(
+                        "Existing ticket requires claim verification."
+                    )
+                part = snapshot.slices[0]
+                ticket = part.ticket
+                if (
+                    ticket.ticket != grant.ticket
+                    or ticket.lane != 1
+                    or part.entries
+                    or part.records
+                    or part.head != ticket.binding
+                    or ticket.binding
+                    != Lookup.start(
+                        registration.order,
+                        registration.targets[0],
+                        (),
+                        expected=registration.scope,
+                        owner=registration.order.owner,
+                        at=ticket.opens,
+                    ).key
+                ):
+                    raise PermissionError("Different pending claim.")
+                Confirmations(bridge).active(registration.seal, ticket)
+                return View._cursor(
+                    snapshot, registration.seal, "blocked", 1, ticket, part.head
+                )
+            state = snapshot.reconstruct(
+                registration,
+                statement,
+                bridge.policy,
+                bridge.approval.reviewers,
+                withdrawn=False,
+                synthetic=study.roster.synthetic,
+            )
+            if state.next_step != Admission(1):
+                raise PermissionError("No first ticket available.")
+            ready = View.current(snapshot, state)
+            bridge.current()
+            if command.action == "read":
+                return ready
+            ready.require(command)
+            if command.permission is None or command.ticket != grant.ticket:
+                raise PermissionError("Missing permit or wrong first ticket.")
+            bridge.enter(state, command.permission, grant.ticket)
+            self._saved = None
+            return "recorded"
+        finally:
+            self._gate.release()
+
     def linked(self, lane: FirstLane, command: Command) -> View | Status:
-        """Execute a previously bound lane under the same host lock as fresh work."""
+        """Execute one already bound lane under the same lock as fresh work."""
         if (
             Command.model_validate_json(command.model_dump_json(exclude_unset=True))
             != command

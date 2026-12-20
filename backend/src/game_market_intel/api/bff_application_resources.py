@@ -12,7 +12,7 @@ from contextvars import Context
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from time import monotonic
-from typing import cast
+from typing import TYPE_CHECKING, cast
 from uuid import UUID, uuid4
 
 import httpx
@@ -196,6 +196,9 @@ from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlPreAuthPersistenceUnitOfWork,
 )
 
+if TYPE_CHECKING:
+    from game_market_intel.api.bff_study_host import Continuation
+
 _LOG = logging.getLogger(__name__)
 
 
@@ -293,6 +296,7 @@ class BffApplicationFactories:
     monotonic_clock: Callable[[], float] = monotonic
     discovery_controller: Controller | None = None
     standing_controller: Controller | None = None
+    study_continuation: Continuation | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationFactories()"
@@ -1153,24 +1157,23 @@ class BffApplicationResources:
                     and not self._factories.joint_synthetic
                     and self._factories.joint_transport is None
                 ):
-                    from game_market_intel.api.bff_study_host import host_if_adopted
-                    from game_market_intel.services.experiment_permissions import (
-                        REQUIRED,
+                    from game_market_intel.api.bff_study_host import (
+                        host_if_adopted,
+                        study_resources,
                     )
 
-                    study_keys = config.joint_key_source
+                    continuation = self._factories.study_continuation
                     controlled_study = host_if_adopted(
                         config.study_deployment,
                         profiles=profiles,
                         trial=trial_config.trial_id,
                         factory=strategy_uow,
                         clock=self._factories.utc_clock,
-                        resources=JointCollectorResources(
-                            tuple(k for k in REQUIRED if study_keys.configured(k)),
-                            igdb_credentials=study_keys.igdb,
-                            itad_key=study_keys.itad,
+                        resources=study_resources(
+                            config.joint_key_source, continuation
                         ),
                         client=strategy_client,
+                        continuation=continuation,
                     )
                 strategy = BffStrategyRuntime(
                     strategy_service,

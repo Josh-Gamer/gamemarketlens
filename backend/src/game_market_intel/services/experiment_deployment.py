@@ -32,6 +32,7 @@ from game_market_intel.services.experiment_bridge import Bridge, Factory
 from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_enrollment import Mandate
 from game_market_intel.services.experiment_permissions import License, Terms
+from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_sequence import Admission, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
@@ -99,7 +100,13 @@ class Runtime:
         with self.factory(caller.owner) as tx:
             return Terms.read(*tx.evaluation.terms(caller.trial))
 
-    def bind(self, configuration: bytes, registration: bytes) -> Study:
+    def bind(
+        self,
+        configuration: bytes,
+        registration: bytes,
+        *,
+        review: Callable[[Registration], SourceReview] | None = None,
+    ) -> Study:
         caller = self.identity()
         digest = self.approved()
         if (
@@ -137,9 +144,13 @@ class Runtime:
             packet, expected=inner, at=self.clock(), release=caller.release
         )
         recovery = manifest.recovery
-        if packet.continuation is not None:
+        if review is not None:
+            if recovery is not None or packet.continuation is None:
+                raise PermissionError("Cannot mix old and new allocations.")
+            review(packet).bind(packet)
+        elif packet.continuation is not None:
             raise PermissionError("Independent continuation channel required.")
-        if recovery is not None:
+        elif recovery is not None:
             recovery.require(packet)
         elif any(target.notice for target in packet.targets):
             raise PermissionError("Separate verification allocation required.")
@@ -152,8 +163,12 @@ class Runtime:
                 raise PermissionError("Changed study session or deployment.")
 
         def permit() -> None:
-            if self.approved() != digest or self._permissions(caller).key != policy_pin:
+            if self.approved() != digest:
                 raise PermissionError("Study withdrawn or terms changed.")
+            if self._permissions(caller).key != policy_pin:
+                raise PermissionError("Study withdrawn or terms changed.")
+            if review is not None:
+                review(packet).bind(packet)
 
         bridge = Bridge(
             self.factory,

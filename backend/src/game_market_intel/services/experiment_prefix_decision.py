@@ -15,6 +15,9 @@ from uuid import UUID
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
 from game_market_intel.research_reports.strategy_contract import Hash
 
@@ -76,14 +79,9 @@ class SourceReview:
     ledger: Hash
 
     def verify(self, current: Current, batch: Hash) -> None:
-        packet = current.suffix.target
-        grant = packet.continuation
-        if grant is None or self.order.batch != batch:
-            raise PermissionError("Missing continuation or different batch.")
-        budget(self.order, self.live, approved=grant.allocation, ledger=self.ledger)
+        self.bind(current.suffix.target)
         if (
-            tuple(lane.path for lane in self.order.lanes) != grant.paths
-            or len(grant.paths) != len(packet.targets)
+            self.order.batch != batch
             or self.live[0].completed != current.prefix.key
             or self.live[0].generated != current.prefix.generated
             or not {r.permit for r in current.prior.trace.receipts}.issubset(
@@ -91,6 +89,20 @@ class SourceReview:
             )
         ):
             raise PermissionError("Different source assignment or inherited records.")
+
+    def bind(self, packet: Registration) -> None:
+        """Verify transport scope before a ticket or paid-prefix claim exists."""
+        grant = packet.continuation
+        if grant is None:
+            raise PermissionError("Missing continuation.")
+        budget(self.order, self.live, approved=grant.allocation, ledger=self.ledger)
+        if (
+            tuple(lane.path for lane in self.order.lanes) != grant.paths
+            or len(grant.paths) != len(packet.targets)
+            or self.live[0].completed is None
+            or any(s.completed is not None for s in self.live[1:])
+        ):
+            raise PermissionError("Different source order or prior allocation.")
         approved = packet.order
         for snap, target in zip(self.live, packet.targets, strict=True):
             plan = snap.plan
