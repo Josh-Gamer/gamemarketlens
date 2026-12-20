@@ -33,6 +33,8 @@ from game_market_intel.services.experiment_native_reader import Reader
 from game_market_intel.services.experiment_native_replay import FreshLane, bind
 from game_market_intel.services.experiment_native_strategy import Result
 from game_market_intel.services.experiment_prefix_decision import SourceReview
+from game_market_intel.services.experiment_reference_reader import position
+from game_market_intel.services.experiment_sequence import Slice
 
 if TYPE_CHECKING:
     from test_experiment_native import drive
@@ -98,12 +100,21 @@ def prepare_fresh(
     for item in answers:
         action = current.decide(store.recover(), POLICY, root=root)
         assert isinstance(action, prog.Action)
+        check_position(store, action)
         store.record(action, item.response_id, item.value)
     need = current.decide(store.recover(), POLICY, root=root)
     assert isinstance(need, Need) and need.source == original
     updated = replace(worker, lease=worker.lease.model_copy(update={"head": store.tip}))
     run = replace(reader.run, worker=updated, head=store.tip)
     return replace(reader, run=run), current, store
+
+
+def check_position(store: Storage, action: prog.Action) -> None:
+    reg = store.registration
+    assert reg is not None
+    lane = Slice(store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ())
+    p = action.proposal
+    assert position(reg, lane) == (p.operation, p.sample, p.slot)
 
 
 def replay_fresh(
@@ -124,7 +135,7 @@ def replay_fresh(
     approved: str | None = None
 
     def step() -> prog.Action | Need | prog.Checkpoint | Case:
-        return current.decide(
+        proposed = current.decide(
             store.recover(),
             POLICY,
             root=root,
@@ -132,6 +143,9 @@ def replay_fresh(
             strategy=proof,
             inventory=approved,
         )
+        if isinstance(proposed, prog.Action):
+            check_position(store, proposed)
+        return proposed
 
     with pytest.raises(PermissionError):
         current.decide(

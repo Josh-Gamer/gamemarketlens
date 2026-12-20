@@ -78,6 +78,7 @@ _FIELDS = {
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+_REFERENCE = text(_query("reference", (*_SCOPE, "uuid", "text", "text")))
 _CITED = text(_query("cited", (*_SCOPE, *TYPES)))
 # Verify a second observation without retransmitting report bodies, votes or
 # provider response identifiers. The original authenticated gate still applies.
@@ -139,6 +140,13 @@ class EvaluationStore:
             (tag, lane, idx, info, body)
             for tag, lane, idx, info, body in self._session.execute(_CITED, params)
         )
+
+    def reference(self, scope: Scope, ticket: UUID, binding: str, head: str) -> object:
+        """Fresh committed mapping only. Never read or return an original here."""
+        args = (*self._bind(scope), ticket, binding, head)
+        return self._session.execute(
+            _REFERENCE, {f"a{i}": v for i, v in enumerate(args)}
+        ).scalar_one()
 
     def receipts(self, scope: Scope) -> tuple[ReceiptFrame, ...]:
         args = self._bind(scope)

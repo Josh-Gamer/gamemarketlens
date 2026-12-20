@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
-from uuid import uuid5
+from uuid import UUID, uuid5
 
 from ..cost_policy import ResearchCostPolicy
 from ..model_recovery import canonical_sha256 as digest
 from ..quality_review_manifest import POSTREVIEW_POLICY
 from .experiment_candidate import candidate
 from .experiment_freeze import Custody, Freeze
-from .experiment_journal import Entry, Journal, Request, Step
+from .experiment_journal import Entry, Journal, Request, Step, Ticket
 from .experiment_progress import Action, Checkpoint, Proposal, answered, compare
 from .experiment_protocol import (
     MAXIMUM,
@@ -61,21 +61,35 @@ class Matched:
             or entry.content != mark.payload
         ):
             raise ValueError("Unmatched candidate checkpoint.")
-        grant = Grant(
-            grant_id=uuid5(ticket.ticket, self.plan.key),
-            owner=self.receipt.owner,
-            spec_sha256=self.inputs.spec.root,
-            plan_sha256=PLAN,
-            policy_revision=39,
-            pricing_sha256=POSTREVIEW_POLICY,
-            budget=MAXIMUM,
-            opened=entry.recorded,
-            deadline=ticket.deadline,
-            revoked=None,
-            closed=None,
+        grant = candidate_grant(
+            ticket, entry, self.receipt.owner, self.inputs.spec.root
         )
         self.plan.check_grant(self.receipt, grant, entry.recorded)
         return grant
+
+
+def candidate_grant(ticket: Ticket, entry: Entry, owner: UUID, spec: str) -> Grant:
+    """Derive the same operation address for the worker and accounting reader."""
+    if (
+        not ticket.lane
+        or entry.ticket != ticket.ticket
+        or entry.kind != "inputs"
+        or entry.position != 7
+    ):
+        raise ValueError("Unmatched candidate address.")
+    return Grant(
+        grant_id=uuid5(ticket.ticket, entry.evidence),
+        owner=owner,
+        spec_sha256=spec,
+        plan_sha256=PLAN,
+        policy_revision=39,
+        pricing_sha256=POSTREVIEW_POLICY,
+        budget=MAXIMUM,
+        opened=entry.recorded,
+        deadline=ticket.deadline,
+        revoked=None,
+        closed=None,
+    )
 
 
 def _settled(step: Step, op: Operation, result: Result) -> Receipt:

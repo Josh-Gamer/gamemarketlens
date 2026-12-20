@@ -32,6 +32,7 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Stream,
 )
 from game_market_intel.services.experiment_closed_pair import restore
+from game_market_intel.services.experiment_reference_reader import position as cursor
 from game_market_intel.services.experiment_sequence import Slice
 
 if TYPE_CHECKING:
@@ -88,7 +89,7 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     paid = (common[0], common[1])
 
     def step() -> prog.Action | prep.Need | prog.Checkpoint | Case:
-        return prep.after_root(
+        result = prep.after_root(
             successor,
             store.recover(),
             data,
@@ -99,6 +100,16 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
             destination=address,
             inventory=endorsement,
         )
+        lane = Slice(
+            store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ()
+        )
+        operation, sample, slot = cursor(successor, lane)
+        if isinstance(result, prog.Action):
+            p = result.proposal
+            assert (operation, sample, slot) == (p.operation, p.sample, p.slot)
+        if isinstance(result, Case):
+            assert not operation.int
+        return result
 
     with pytest.raises(ValueError, match="Unbound reference"):
         prep.after_root(
@@ -200,6 +211,13 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     assert fixed.spec.study == successor.order.rules.study
     assert fixed.packet == ref.packet and fixed.baseline == ref.baseline
     store.mark(mark)
+    different = successor.order.rules.model_copy(update={"study": uuid4()})
+    foreign = successor.model_copy(
+        update={"order": successor.order.model_copy(update={"rules": different})}
+    )
+    lane = Slice(store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ())
+    with pytest.raises(PermissionError, match="candidate sample"):
+        cursor(foreign, lane)
     stream = Stream(fixed)
     for i in range(16):
         action = step()

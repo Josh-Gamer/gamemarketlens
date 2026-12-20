@@ -44,7 +44,9 @@ from game_market_intel.services import experiment_native as native
 from game_market_intel.services import experiment_panel
 from game_market_intel.services import experiment_transmission as transport
 from game_market_intel.services.experiment_comparison import compare
+from game_market_intel.services.experiment_reference_reader import position
 from game_market_intel.services.experiment_review import protocol
+from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_supervisor import dispatch
 
 if TYPE_CHECKING:
@@ -306,6 +308,14 @@ def test_mixed_review_requires_distinct_closed_targets(
         action = experiment_panel.advance(p, store.recover(), POLICY)
         assert isinstance(action, Action) and action.proposal.position == pos
         proposal = action.proposal
+        lane = Slice(
+            store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ()
+        )
+        assert position(p.registration, lane) == (
+            proposal.operation,
+            proposal.sample,
+            proposal.slot,
+        )
         if not proposal.request:
             store.record(action)
             continue

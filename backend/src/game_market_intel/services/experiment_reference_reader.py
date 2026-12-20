@@ -1,0 +1,257 @@
+"""Match a fresh authenticated settlement read with independent custody.
+
+The application cannot approve the original mapping. An Operator commits it
+first, using a preassigned request and the exact ledger basis. Never infer
+absence from a failed or incomplete read. No browser field supplies metadata.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Literal
+from uuid import UUID, uuid5
+
+from pydantic import Field
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_accounting import Record
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_delivery import (
+    candidate_grant,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_bridge import Bridge
+from .experiment_carry import Suffix
+from .experiment_continuation import Current
+from .experiment_incident import Incident, Readback, check_history
+from .experiment_paid import CompletedPrefix
+from .experiment_permissions import Terms
+from .experiment_prefix_decision import Decision, SourceReview
+from .experiment_reference_gate import Evidence, Gate, Original
+from .experiment_reference_rights import Citation
+from .experiment_sequence import Slice
+from .experiment_statement import independent
+
+
+class Archive(Frozen):
+    """Restricted, separately sealed metadata. No receipt time is renewable."""
+
+    version: Literal["reviewed-pair-archive-v1"]
+    request: UUID
+    event: Incident
+    original: Original = Field(repr=False)
+    citation: Citation = Field(repr=False)
+    trace: Trace = Field(repr=False)
+    records: tuple[Record, Record] = Field(repr=False)
+    custody: tuple[Hash, Hash]
+    ordinary: tuple[int, int]
+    day: Hash | None
+    prefix: CompletedPrefix
+    projections: tuple[Hash, Hash, Hash, Hash, Hash]
+    rights: Hash
+    carry: Hash
+
+    @property
+    def key(self) -> Hash:
+        return digest(self.model_dump(mode="json"))
+
+    def bind(self, decision: Decision, bridge: Bridge) -> None:
+        old = self.original.source
+        reg = bridge.registration
+        grant = reg.continuation
+        use = self.citation.decisions
+        if (
+            grant is None
+            or bridge.permit is None
+            or not self.request.int
+            or self.request != decision.request
+            or old.registration.seal != decision.old
+            or old.registration.trial != reg.trial
+            or old.ticket.ticket != self.prefix.ticket
+            or old.batch != self.event.batch
+            or old.terms != self.citation.archived
+            or old.rights != self.citation.original
+            or self.prefix.evaluation
+            != digest([old.registration.scope, self.original.reviewers])
+            or self.event.key != self.prefix.incident
+            or self.prefix.operations != tuple(r.operation for r in self.records)
+            or (decision.owner, decision.seal, decision.release)
+            != (reg.order.owner, reg.seal, reg.deployment)
+            or (decision.origin, decision.ticket, decision.operations)
+            != (self.prefix.ticket, use.ticket, self.prefix.operations)
+            or (grant.origin, grant.ticket, grant.operations)
+            != (decision.origin, decision.ticket, decision.operations)
+            or grant.original_seal != decision.old
+            or self.rights != decision.rights
+            or self.carry != use.carry
+            or self.carry != decision.carry
+            or decision.expires != reg.order.closes
+            or grant.until != decision.expires
+            or decision.basis == "0" * 64
+        ):
+            raise PermissionError("Different committed predecessor or authority.")
+
+
+class Reading(Frozen):
+    observed: datetime
+    decision: Decision
+    used: int = Field(strict=True, ge=0)
+    ordinary: int = Field(strict=True, ge=0)
+    ticket: UUID
+    head: Hash
+
+    def horizon(self, ticket: Ticket, head: Hash, now: datetime) -> datetime:
+        for stamp in (self.observed, self.decision.expires, now):
+            require_utc(stamp)
+        until = min(
+            self.observed + timedelta(seconds=30),
+            self.decision.expires,
+            ticket.deadline,
+            self.observed.replace(hour=0, minute=0, second=0, microsecond=0)
+            + timedelta(days=1),
+        )
+        if (
+            ticket.stopped is not None
+            or ticket.ticket != self.ticket
+            or head != self.head
+            or not ticket.opens <= self.observed <= now < until
+        ):
+            raise PermissionError("Wrong or expired reference observation.")
+        return until
+
+
+def position(reg: Registration, lane: Slice) -> tuple[UUID, UUID, int]:
+    """Derive the address from the independently verified physical prefix."""
+    ticket = lane.ticket
+    schedule = ticket.schedule(reg.order)
+    index = len(ticket.references(reg)) + len(lane.records)
+    if index > len(schedule):
+        raise PermissionError("Unexpected lane length.")
+    if index == len(schedule):
+        # No new operation while a terminal row still needs reconciliation.
+        return UUID(int=0), *schedule[-1]
+    sample, slot = schedule[index]
+    if not ticket.lane:
+        return uuid5(ticket.ticket, f"blind-v1/{index + 1}"), sample, slot
+    if slot <= 7:
+        return uuid5(ticket.ticket, f"control-v1/{slot}"), sample, slot
+
+    marks = [e for e in lane.entries if e.kind == "inputs"]
+    if not marks and slot == 8:
+        # The input seal itself has no dispatch position.
+        return UUID(int=0), sample, slot
+    (entry,) = marks
+    entry.check()
+    if entry.ticket != ticket.ticket or entry.position != 7:
+        raise PermissionError("Different candidate grant.")
+    from game_market_intel.research_reports.quality_pair.experiment_stream import (
+        Inputs,
+    )
+
+    inputs = Inputs.model_validate_json(entry.content)
+    if inputs.spec.sample != sample or inputs.spec.study != reg.order.rules.study:
+        raise PermissionError("Different candidate sample.")
+    grant = candidate_grant(ticket, entry, reg.order.owner, inputs.spec.root)
+    return uuid5(grant.grant_id, f"{grant.binding}/{slot - 7}"), sample, slot
+
+
+@dataclass(frozen=True, repr=False)
+class Reader:
+    bridge: Bridge
+    archive: Archive
+    expected: Hash
+    sources: SourceReview
+
+    def gate(self) -> Gate:
+        """Require an existing independently committed decision, even on restart."""
+        decision = self.read().observed
+        return Gate(self, decision, decision.key)
+
+    def read(self) -> Evidence:
+        b, frozen = self.bridge, self.archive
+        if b.permit is None or self.expected != frozen.key:
+            raise PermissionError("No independent archive.")
+        b.current()
+        scope = b.approval.scope
+        snapshot = b.snapshot()
+        statement = independent(b, snapshot)
+        if not snapshot.slices:
+            raise PermissionError("No issued ticket.")
+        first, lane = snapshot.slices[0], snapshot.slices[-1]
+        ticket = lane.ticket
+        target = b.registration
+        with b.factory(scope.owner) as tx:
+            active = Terms.read(*tx.evaluation.terms(target.trial))
+            value = tx.evaluation.reference(
+                scope, ticket.ticket, ticket.binding, lane.head
+            )
+        obs = Reading.model_validate_json(json.dumps(value, allow_nan=False))
+        decision = obs.decision
+        b.current()
+        until = obs.horizon(ticket, lane.head, b.clock())
+        if (
+            active != frozen.citation.active
+            or first.ticket.lane != 1
+            or first.ticket.ticket != decision.ticket
+            or first.ticket.binding != decision.head
+            or (ticket != first.ticket and first.ticket.stopped is None)
+        ):
+            raise PermissionError("Different rights or predecessor.")
+        frozen.bind(decision, b)
+        old = frozen.original.source
+        prior = Readback(
+            now=obs.observed,
+            until=until,
+            incident=frozen.event.key,
+            approved="0" * 64,
+            registration=old.registration,
+            trace=frozen.trace,
+            records=frozen.records,
+            custody=frozen.custody,
+            policy=b.policy,
+            ordinary=dict(zip(frozen.prefix.operations, frozen.ordinary, strict=True)),
+            day=frozen.day,
+        )
+        check_history(frozen.event, prior)
+        op, sample, slot = position(target, lane)
+        suffix = Suffix(
+            target,
+            tuple(r for part in snapshot.slices for r in part.records),
+            statement.receipts,
+            statement.ordinary,
+            statement.day,
+        )
+        use = frozen.citation.decisions
+        current = Current(
+            prior=prior,
+            suffix=suffix,
+            prefix=frozen.prefix,
+            projections=frozen.projections,
+            approved=decision.rights,
+            protocol=use.protocol,
+            common=use.common,
+            directory=use.directory,
+            cutoff=frozen.prefix.generated,
+            ticket=decision.ticket,
+            deadline=decision.expires,
+            operation=op,
+            sample=sample,
+            slot=slot,
+            used=obs.used,
+            ordinary=obs.ordinary,
+        )
+        frozen.citation.verify(current, synthetic=b.policy.synthetic)
+        self.sources.verify(current, frozen.event.batch)
+        b.current()
+        if not obs.observed <= b.clock() < until:
+            raise PermissionError("Stale predecessor observation.")
+        return Evidence(frozen.event, frozen.citation, current, self.sources, decision)
