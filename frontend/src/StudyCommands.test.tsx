@@ -71,7 +71,30 @@ it("separates the plan, registration, operator decision and the first dispatch",
   expect(screen.getByRole("status")).toHaveFocus();
 });
 
-it("binds each step to a fresh position, stops for inventory and waits before resuming", async () => {
+it.each([1, 2])("opens only the exact server-planned research ticket %i", async lane => {
+  const planned = "00000000-0000-0000-0000-000000000003";
+  const before = lane === 1 ? initial : { ...ready, status: "enter" };
+  const { calls } = await setup({ ...before, planned, lane }, recorded,
+    { ...ready, lane, ticket: planned, status: lane === 1 ? "blocked" : "advance" });
+  await click("Check status");
+  const input = await screen.findByLabelText("Operator decision ID");
+  fireEvent.change(input, { target: { value: permission } });
+  await click("Open approved window");
+  await screen.findByText(lane === 1 ? /Stopped for verification/ : "Run this window");
+  expect(calls.map(c => c.action)).toEqual(["read", "enter", "read"]);
+  expect(calls[1]).toMatchObject({ ticket: planned, permission, lane: String(lane), expected: before.cursor });
+  expect(screen.queryByDisplayValue(permission)).toBeNull();
+});
+
+it.each([{ ...initial, planned: "bad" }, { ...ready, planned: ticket },
+  { ...ready, status: "enter", lane: 2, planned: ticket }])("rejects a misplaced planned ticket %#", async value => {
+  const { calls } = await setup(value);
+  await click("Check status");
+  await screen.findByText(/Result unconfirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read"]);
+});
+
+it("binds each operation to a fresh position, stops for inventory and waits before resuming", async () => {
   const moved = { ...ready, cursor: "d".repeat(64), contacts: 1 };
   const inventory = { ...moved, cursor: "f".repeat(64), status: "inventory" };
   const { calls } = await setup(ready, recorded, moved, { status: "answered" }, inventory,

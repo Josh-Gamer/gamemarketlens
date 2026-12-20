@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 from datetime import timedelta
+from hashlib import sha256
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -34,6 +36,9 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
 from game_market_intel.services.experiment_closed_pair import restore
 from game_market_intel.services.experiment_reference_reader import position as cursor
 from game_market_intel.services.experiment_sequence import Slice
+from game_market_intel.services.experiment_snapshot import Snapshot
+from game_market_intel.services.experiment_successor import closed
+from game_market_intel.services.experiment_witness import Receipt
 
 if TYPE_CHECKING:
     from test_experiment_assessment import freeze
@@ -169,7 +174,10 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
             ready, approval, expected=approval.key, at=store.ticket.deadline
         )
     frozen = inventory.freeze(ready, approval, expected=approval.key, at=store.now)
-    assert endorsed(successor, store, ready, approval, frozen) == approval
+    signed: list[Receipt] = []
+    assert (
+        endorsed(successor, store, ready, approval, frozen, receipts=signed) == approval
+    )
     rubric = prep.Rubric.model_validate_json(frozen.payload)
     assert rubric.excluded_inventory == digest(ready.source.excluded)
     if legacy:
@@ -266,6 +274,55 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
         restore(address, lane, POLICY, head=store.tip, approval=endorsement, at=at)
         == pair
     )
+    # Re-authenticate the previous delivery for the second entry. The source
+    # trace itself has separate physical permit and timing tests.
+    bridge = Mock(registration=successor, policy=POLICY)
+    bridge.clock.return_value = at
+    bridge.approval.scope.seal = successor.seal
+    data_plan = Mock()
+    data_plan.route.return_value.ticket = lane.ticket.ticket
+    data_plan.archive.original.source.registration = old
+    snap = Snapshot((lane,), (), {})
+    issued = signed[0]
+    assert issued.schedule
+
+    def read(saved: Receipt) -> str:
+        raw = saved.model_dump_json().encode()
+        bridge.apply.return_value = sha256(raw).digest() + raw
+        return closed(bridge, data_plan, Mock(), snap).head
+
+    bridge.source_trace.return_value.key = digest(
+        ["approved trace", str(lane.ticket.ticket)]
+    )
+    assert read(issued) == store.tip
+    unknown = Mock(received=None, operation=uuid4())
+    snap = replace(snap, events=(unknown,))
+    assert read(issued) == store.tip
+    unknown.operation = store.rows[0].operation
+    with pytest.raises(PermissionError, match="closed first lane"):
+        read(issued)
+    snap = replace(snap, events=())
+    without = issued.schedule.model_copy(update={"items": issued.schedule.items[:-1]})
+    other = issued.review.model_copy(update={"sample": digest("other")})
+    wrong = issued.review.model_copy(update={"policy": digest("wrong policy")})
+    for invalid in (
+        issued.model_copy(update={"schedule": without}),
+        issued.model_copy(
+            update={
+                "schedule": issued.schedule.model_copy(
+                    update={"sources": digest("wrong")}
+                )
+            }
+        ),
+        issued.model_copy(update={"schedule": None}),
+        issued.model_copy(update={"ticket": uuid4()}),
+        issued.model_copy(update={"proof": digest("other proof")}),
+        issued.model_copy(update={"review": other}),
+        issued.model_copy(update={"review": wrong}),
+    ):
+        with pytest.raises((ValueError, PermissionError)):
+            read(invalid)
+
     for where, source, tip, inventory_key, observed in (
         (
             replace(address, collection=digest("unrelated")),

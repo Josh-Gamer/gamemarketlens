@@ -39,6 +39,8 @@ def endorsed(
     need: Need,
     approval: inv.Approval,
     mark: Checkpoint,
+    *,
+    receipts: list[Receipt] | None = None,
 ) -> inv.Approval:
     """The synthetic Operator alone provides the complete item inventory."""
     ticket = store.ticket
@@ -60,7 +62,8 @@ def endorsed(
         carry=digest("test funding"),
         expires=reg.order.closes,
     )
-    schedule = Schedule.capture(pin, approval, pin.expires)
+    sources = digest(["approved trace", str(ticket.ticket)])
+    schedule = Schedule.capture(pin, approval, pin.expires, sources=sources)
     review = Review(
         version="paired-placement-review-v1",
         policy=inv.POLICY,
@@ -93,6 +96,7 @@ def endorsed(
     b.approval.scope.owner = reg.order.owner
     b.clock.return_value = store.now
     b.policy = POLICY
+    b.source_trace.return_value.key = sources
 
     def observe() -> Snapshot:
         lane = Slice(
@@ -142,6 +146,7 @@ def endorsed(
     assert len(items) > 1
     variants: tuple[dict[str, object], ...] = (
         {"decision": digest("other claim")},
+        {"sources": digest("other trace")},
         {"items": items[:-1]},
         {"items": items[:-1] + (items[0],)},
         {"items": items[::-1]},
@@ -174,7 +179,7 @@ def endorsed(
             update={"evidence": (altered, *approval.evidence[1:])}
         )
         with pytest.raises(ValueError):
-            Schedule.capture(pin, bad, pin.expires)
+            Schedule.capture(pin, bad, pin.expires, sources=sources)
     result = read(complete)
 
     def restored(value: Receipt) -> str:
@@ -209,4 +214,6 @@ def endorsed(
     ):
         with pytest.raises(PermissionError):
             restored(bad_receipt)
+    if receipts is not None:
+        receipts.append(complete)
     return result

@@ -48,6 +48,7 @@ from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_gate import Gate
 from game_market_intel.services.experiment_reference_inventory import OperatorInventory
 from game_market_intel.services.experiment_reference_reader import MissingPrefix, Reader
+from game_market_intel.services.experiment_successor import Successor
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.services.research_report_execution import (
@@ -114,14 +115,14 @@ class Channels:
 class Continuation:
     review: Callable[[Registration], SourceReview]
     # None denotes an independently verified absence. Read failures must raise.
-    channels: Callable[[Study], Channels | None]
+    channels: Callable[[Study], Channels | Successor | None]
     enrollment: Enrollment | None = None
 
 
 def _cited(entry: Enrollment, data: CitedPlan) -> Continuation:
     """Resolve the current claim anew for each command, without opening originals."""
 
-    def channels(study: Study) -> Channels | None:
+    def channels(study: Study) -> Channels | Successor | None:
         b = study.bridge
         b.current()
         packet = b.registration
@@ -130,6 +131,8 @@ def _cited(entry: Enrollment, data: CitedPlan) -> Continuation:
         snapshot = b.snapshot()
         if not snapshot.slices:
             return None
+        if data.following is not None and snapshot.slices[0].ticket.stopped is not None:
+            return Successor(study, data, data.following, sources)
         if len(snapshot.slices) != 1:
             raise PermissionError("Different study lane.")
         ticket = snapshot.slices[0].ticket
@@ -267,7 +270,10 @@ class Host:
             elif (
                 self.continuation is not None
                 and self.continuation.enrollment is not None
-                and command.action in {"stage", "register", "enter"}
+                and (
+                    command.action in {"stage", "register"}
+                    or (command.action == "enter" and command.lane == "1")
+                )
             ):
                 result = self.control.enroll(study, command)
             elif self.continuation is None:
@@ -284,6 +290,10 @@ class Host:
                 bound = self.continuation.channels(study)
                 if bound is None:
                     result = self.control.enroll(study, command)
+                elif isinstance(bound, Successor):
+                    result = self.control.follow(
+                        bound, command, self.resources, self._open
+                    )
                 else:
                     lane = FirstLane(
                         study,
@@ -307,6 +317,8 @@ class Host:
                 head=result.head,
                 contacts=result.contacts,
             )
+            if result.phase == "enter" and result.planned is not None:
+                progress["planned"] = str(result.planned)
             if result.phase == "complete":
                 progress["subjects"] = len(study.bridge.registration.targets)
             return progress

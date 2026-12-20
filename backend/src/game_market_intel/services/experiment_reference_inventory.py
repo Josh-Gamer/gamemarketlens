@@ -50,18 +50,32 @@ class Item(Frozen):
 class Schedule(Frozen):
     """All four uses on both arms. Partial grants cannot be encoded."""
 
-    version: Literal["paired-complete-uses-v1"]
+    version: Literal["paired-complete-uses-v2"]
     decision: Hash
+    sources: Hash
     collection: Hash
     strategy: Hash
     items: tuple[Item, ...] = Field(min_length=1, max_length=192, repr=False)
 
     @classmethod
     def capture(
-        cls, decision: Decision, approval: inv.Approval, deadline: datetime
+        cls,
+        decision: Decision,
+        approval: inv.Approval,
+        deadline: datetime,
+        *,
+        sources: Hash,
+    ) -> Schedule:
+        if deadline != decision.expires:
+            raise ValueError("Wrong period or scoring policy.")
+        return cls._capture(decision.key, approval, deadline, sources)
+
+    @classmethod
+    def _capture(
+        cls, key: Hash, approval: inv.Approval, deadline: datetime, sources: Hash
     ) -> Schedule:
         require_utc(deadline)
-        if deadline != decision.expires or approval.policy != inv.POLICY:
+        if "0" * 64 in (key, sources) or approval.policy != inv.POLICY:
             raise ValueError("Wrong period or scoring policy.")
         items = []
         for entry in approval.evidence:
@@ -79,8 +93,9 @@ class Schedule(Frozen):
         if len({i.identifier for i in items}) != len(items):
             raise ValueError("Duplicate item.")
         return cls(
-            version="paired-complete-uses-v1",
-            decision=decision.key,
+            version="paired-complete-uses-v2",
+            decision=key,
+            sources=sources,
             collection=approval.collection,
             strategy=approval.strategy,
             items=tuple(items),
@@ -155,6 +170,42 @@ class Schedule(Frozen):
         return actual
 
 
+def verify_mark(
+    bridge: Bridge, journal: Journal, saved: Receipt, schedule: Schedule
+) -> None:
+    """Match an authenticated receipt to the immutable open or closed journal."""
+    reg = bridge.registration
+    marks = journal.checkpoints
+    entry = marks[2]
+    if (
+        saved.review.policy != inv.POLICY
+        or entry.prior != saved.review.head
+        or entry.evidence != saved.proof
+        or entry.checksum != saved.checksum
+    ):
+        raise PermissionError("Different inventory checkpoint.")
+    approved = inv.sealed_approval(
+        entry,
+        expected=saved.approval,
+        batch=reg.scope,
+        rights=reg.order.selections[journal.ticket.lane - 1].evidence_rights,
+        collection=schedule.collection,
+        strategy=schedule.strategy,
+    )
+    rubric = Rubric.model_validate_json(entry.content)
+    if (
+        rubric.prior.at != saved.frozen
+        or rubric.prior.deadline != reg.order.closes
+        or rubric.excluded_inventory is None
+        or approved.links != saved.review.links
+        or Schedule._capture(
+            schedule.decision, approved, reg.order.closes, schedule.sources
+        )
+        != schedule
+    ):
+        raise PermissionError("Changed item grants.")
+
+
 @dataclass(frozen=True, repr=False)
 class OperatorInventory:
     """Read only the current ticket's committed Operator attestations."""
@@ -214,31 +265,9 @@ class OperatorInventory:
             ):
                 raise PermissionError("No reconstructed proposal.")
             return
-        entry = marks[2]
-        if (
-            proposing
-            or entry.prior != head
-            or entry.evidence != saved.proof
-            or entry.checksum != saved.checksum
-        ):
-            raise PermissionError("Different inventory checkpoint.")
-        approved = inv.sealed_approval(
-            entry,
-            expected=saved.approval,
-            batch=reg.scope,
-            rights=reg.order.selections[self.ticket.lane - 1].evidence_rights,
-            collection=schedule.collection,
-            strategy=schedule.strategy,
-        )
-        rubric = Rubric.model_validate_json(entry.content)
-        if (
-            rubric.prior.at != saved.frozen
-            or rubric.prior.deadline != reg.order.closes
-            or (rubric.excluded_inventory is not None) != (self.ticket.lane == 1)
-            or approved.links != saved.review.links
-            or Schedule.capture(self.decision, approved, reg.order.closes) != schedule
-        ):
-            raise PermissionError("Changed item grants.")
+        if proposing:
+            raise PermissionError("Inventory already recorded.")
+        verify_mark(self.bridge, journal, saved, schedule)
 
     def _read(self, pin: Decision, head: Hash, *, proposing: bool = False) -> Receipt:
         from .experiment_confirmation import Confirmations
@@ -274,6 +303,7 @@ class OperatorInventory:
         if (
             schedule is None
             or schedule.decision != pin.key
+            or schedule.sources != b.source_trace(ticket, None).key
             or saved.review.batch != reg.scope
             or saved.review.policy != inv.POLICY
             or saved.review.sample != reg.targets[ticket.lane - 1].key
@@ -305,7 +335,7 @@ class OperatorInventory:
             rights=reg.order.selections[self.ticket.lane - 1].evidence_rights,
             expected=saved.approval,
             receipt=saved,
-            linked=self.ticket.lane == 1,
+            linked=True,
         )
         if saved != self._read(decision, need.head, proposing=True):
             raise PermissionError("Changed independent review.")

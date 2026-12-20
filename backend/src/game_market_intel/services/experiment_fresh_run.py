@@ -183,6 +183,7 @@ class Run:
                 batch=lane.registration.scope,
                 at=at,
                 deadline=lane.registration.order.closes,
+                linked=True,
             )
 
         return perform(

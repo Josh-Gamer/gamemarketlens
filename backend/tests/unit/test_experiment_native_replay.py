@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 from datetime import timedelta
+from hashlib import sha256
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 
@@ -28,6 +30,7 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Observation,
     Stream,
 )
+from game_market_intel.services.experiment_closed_pair import restore_fresh
 from game_market_intel.services.experiment_native_capacity import Report
 from game_market_intel.services.experiment_native_reader import Reader
 from game_market_intel.services.experiment_native_replay import FreshLane, bind
@@ -35,6 +38,8 @@ from game_market_intel.services.experiment_native_strategy import Result
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_reader import position
 from game_market_intel.services.experiment_sequence import Slice
+from game_market_intel.services.experiment_successor import recorded
+from game_market_intel.services.experiment_witness import Receipt
 
 if TYPE_CHECKING:
     from test_experiment_native import drive
@@ -232,8 +237,10 @@ def replay_fresh(
         batch=reg.scope,
         at=store.now,
         deadline=reg.order.closes,
+        linked=True,
     )
-    assert endorsed(reg, store, todo, plan, frozen) == plan
+    receipts: list[Receipt] = []
+    assert endorsed(reg, store, todo, plan, frozen, receipts=receipts) == plan
     store.mark(frozen)
     with pytest.raises(PermissionError):
         step()
@@ -296,3 +303,24 @@ def replay_fresh(
     assert [r.slot for r in store.rows] == list(range(1, 24))
     assert len({r.operation for r in store.rows}) == 23
     assert store.spent == sum(r.consumed or 0 for r in store.rows)
+
+    part = Slice(store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ())
+    bridge = Mock(registration=reg, policy=POLICY)
+    bridge.approval.scope.seal = reg.seal
+    raw = receipts[0].model_dump_json().encode()
+    bridge.apply.return_value = sha256(raw).digest() + raw
+    assert receipts[0].schedule
+    bridge.source_trace.return_value.key = receipts[0].schedule.sources
+    audit, saved, _, _ = recorded(bridge, part)
+    assert saved == receipts[0]
+    bridge.source_trace.return_value.key = digest("changed permit")
+    with pytest.raises(PermissionError, match="source ledger"):
+        recorded(bridge, part)
+    assert restore_fresh(reg, audit, POLICY, at=store.now) == case
+    with pytest.raises(ValueError):
+        restore_fresh(reg, audit, POLICY, at=reg.order.closes)
+    with pytest.raises(PermissionError):
+        recorded(
+            bridge,
+            replace(part, ticket=part.ticket.model_copy(update={"stopped": None})),
+        )

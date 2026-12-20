@@ -14,6 +14,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Destination,
+    Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_delivery import advance
@@ -123,26 +124,66 @@ def restore(
     for entry, (_, _, pin) in zip(marks[:2], expected, strict=True):
         if entry.evidence != pin or entry.content != pin.encode("ascii"):
             raise ValueError("Unrelated predecessor.")
+    return _delivery(new, journal, rubric, policy, at)
+
+
+def restore_fresh(
+    new: Registration,
+    journal: Journal,
+    policy: ResearchCostPolicy,
+    *,
+    at: datetime,
+) -> Case:
+    """Rebuild from a verified native inventory after closing the second lane."""
+    require_utc(at)
+    t = journal.ticket
+    if (
+        new.continuation is None
+        or t.lane != 2
+        or t.stopped is None
+        or not t.stopped <= at < new.continuation.until
+        or len(journal.checkpoints) != 5
+        or journal.references
+        or journal.position != 23
+    ):
+        raise ValueError("Missing closed fresh delivery.")
+    rubric = Rubric.model_validate_json(journal.checkpoints[2].content)
+    return _delivery(new, journal, rubric, policy, at)
+
+
+def _delivery(
+    new: Registration,
+    journal: Journal,
+    rubric: Rubric,
+    policy: ResearchCostPolicy,
+    at: datetime,
+) -> Case:
+    marks = journal.checkpoints
     inputs = Inputs.model_validate_json(marks[3].content)
-    draft, *controls = (_answer(step) for step in journal.steps[:5])
-    draft_at = journal.steps[0].completed
-    last = journal.steps[4].completed
+    prior = rubric.prior
+    offset = len(journal.references)
+    answers = tuple(_answer(step) for step in journal.steps[: 7 - offset])
+    draft_at = journal.steps[2 - offset].completed
+    last = journal.steps[6 - offset].completed
     if (
         rubric.excluded_inventory is None
-        or inputs.spec.sample != new.targets[0].sample
+        or inputs.spec.sample != new.targets[journal.ticket.lane - 1].sample
         or inputs.spec.study != new.order.rules.study
         or prior.deadline != new.order.closes
         or draft_at is None
         or last is None
         or not draft_at <= prior.at <= marks[2].recorded <= last <= marks[3].recorded
-        or inputs.spec.upstream[2]
-        != digest([3, draft.request_hash, draft.response_id, fingerprint(draft.value)])
+        or inputs.spec.upstream[offset:]
+        != tuple(
+            digest([i, a.request_hash, a.response_id, fingerprint(a.value)])
+            for i, a in enumerate(answers[:-4], offset + 1)
+        )
     ):
         raise ValueError("Changed first delivery, draft or rubric.")
     matched = rubric.pair(
         new.order.owner,
         rubric.excluded_inventory,
-        tuple(controls),
+        answers[-4:],
         inputs,
         new.order.rules,
         last,

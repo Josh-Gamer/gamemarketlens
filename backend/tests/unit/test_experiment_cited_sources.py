@@ -12,7 +12,7 @@ from test_experiment_reference_reader import setup_reader
 from test_itad_history import REQUEST, USE
 from test_native_collection import subject
 
-from game_market_intel.api.bff_study_host import _cited
+from game_market_intel.api.bff_study_host import Channels, _cited
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.services.experiment_bridge import Lease, Worker
 from game_market_intel.services.experiment_cited_sources import CitedSources
@@ -126,7 +126,8 @@ def test_bound_channels_and_recovery(monkeypatch: pytest.MonkeyPatch) -> None:
     study = Mock(spec=Study, bridge=b)
     bound = connect.channels(study)
     again = connect.channels(study)
-    assert bound and again and bound.inventory is not again.inventory
+    assert isinstance(bound, Channels) and isinstance(again, Channels)
+    assert bound.inventory is not again.inventory
     assert bound.gate.expected == again.gate.expected
     assert sql.reference.call_count == 2
     channel = bound.custody

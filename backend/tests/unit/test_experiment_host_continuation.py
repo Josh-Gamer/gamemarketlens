@@ -190,7 +190,7 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     position = control.enroll(study, read)
     assert isinstance(position, View) and position.phase == "enter"
     grant = reg.continuation
-    assert grant
+    assert grant and position.planned == grant.ticket
     cmd = Command(
         experiment="controlled-pair-v1",
         registration=reg.seal,

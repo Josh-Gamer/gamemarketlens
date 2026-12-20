@@ -579,8 +579,10 @@ def test_position_three_is_the_first_real_operation(
     link.clock = Mock(return_value=clock)
     monkeypatch.setattr(experiment_statement, "independent", lambda *_: receipt)
     auditor.read.return_value = fresh
-    with pytest.raises(PermissionError):
+    link.policy = policy.model_copy(update={"synthetic": False})
+    with pytest.raises(PermissionError, match="Different contact"):
         guard.check(link, "contact", reserved, (*arguments[:6], uuid4(), 0, send))
+    link.policy = policy
     # Synthetic source authority cannot be elevated by the production method.
     with pytest.raises((ValueError, PermissionError)):
         guard.check(link, "contact", reserved, arguments)

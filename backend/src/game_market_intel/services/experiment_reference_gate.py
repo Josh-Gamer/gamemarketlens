@@ -379,6 +379,10 @@ class Gate:
         """Return the absolute independent deadline for this command only."""
         from .experiment_statement import independent
 
+        # Only the pure verifier accepts fixtures. No execution policy can
+        # opt the authenticated command path into synthetic source authority.
+        if bridge.policy.synthetic:
+            raise PermissionError("No synthetic dispatch authority.")
         snapshot = bridge.snapshot()
         statement = independent(bridge, snapshot)
         if not snapshot.slices or len(args) < 6:
@@ -425,7 +429,7 @@ class Gate:
             attempt,
             contact,
             at=bridge.clock(),
-            synthetic=bridge.policy.synthetic,
+            synthetic=False,
         )
         bridge.current()
         until = min(

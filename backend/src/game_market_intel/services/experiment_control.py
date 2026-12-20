@@ -9,7 +9,7 @@ back, let any abandoned lease expire, and never replay that command here.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from threading import Lock
 from typing import Literal, Self
 from uuid import UUID
@@ -35,6 +35,7 @@ from game_market_intel.services.experiment_reference_gate import resumable
 from game_market_intel.services.experiment_sequence import Admission, Blocked, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
+from game_market_intel.services.experiment_successor import Position, Successor
 from game_market_intel.services.experiment_supervisor import Client, Status
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.services.research_report_execution import (
@@ -82,6 +83,7 @@ class View:
     cursor: Hash
     head: Hash | None
     contacts: int
+    planned: UUID | None = None
 
     @classmethod
     def current(cls, snapshot: Snapshot, state: State) -> Self:
@@ -138,6 +140,33 @@ class View:
             phase = "inventory"
         binding = canonical_sha256(["linked-cursor-v1", seal, sources.key])
         return cls._cursor(snapshot, binding, phase, ticket.lane, ticket, journal.head)
+
+    @classmethod
+    def following(cls, state: Position, seal: Hash) -> Self:
+        snap, j, trace = state.snapshot, state.journal, state.trace
+        key = canonical_sha256(
+            [
+                "successor-cursor-v1",
+                seal,
+                state.prior.head,
+                state.prior.report.receipt,
+                state.prior.decision,
+                trace.key if trace else None,
+            ]
+        )
+        if j is None:
+            last = snap.slices[-1]
+            return cls._cursor(snap, key, "enter", 2, last.ticket, last.head)
+        phase: Phase = "advance"
+        if not trace or not resumable(snap, j, trace):
+            phase = "blocked"
+        elif (
+            len(j.checkpoints) == 2
+            and len(j.steps) == 3
+            and j.steps[-1].state == "done"
+        ):
+            phase = "inventory"
+        return cls._cursor(snap, key, phase, 2, j.ticket, j.head)
 
     @classmethod
     def _cursor(
@@ -273,7 +302,7 @@ class Control:
             ready = View.current(snapshot, state)
             bridge.current()
             if command.action == "read":
-                return ready
+                return replace(ready, planned=grant.ticket)
             ready.require(command)
             if command.permission is None or command.ticket != grant.ticket:
                 raise PermissionError("Missing permit or wrong first ticket.")
@@ -320,9 +349,60 @@ class Control:
         finally:
             self._gate.release()
 
+    def follow(
+        self,
+        lane: Successor,
+        command: Command,
+        resources: JointCollectorResources,
+        client: Client,
+    ) -> View | Status:
+        """Require a new cursor, permission and lease for the second study."""
+        b = lane.study.bridge
+        seal = command.registration
+        if (
+            Command.model_validate_json(command.model_dump_json(exclude_unset=True))
+            != command
+            or seal != b.registration.seal
+            or not self._gate.acquire(blocking=False)
+        ):
+            raise PermissionError("Foreign or busy second lane.")
+        try:
+            state = lane.position()
+            view = View.following(state, seal)
+            if command.action == "read":
+                if view.phase == "enter" and view.lane == 2:
+                    return replace(view, planned=lane.plan.ticket)
+                return view
+            view.require(command)
+            before = self._saved
+            self._saved = None
+            if view.phase == "enter":
+                if command.permission is None or command.ticket != lane.plan.ticket:
+                    raise PermissionError("Wrong fresh ticket.")
+                lane.enter(state, command.permission)
+                return "recorded"
+            if state.journal is None or command.ticket != lane.plan.ticket:
+                raise PermissionError("Wrong fresh position.")
+            ticket = state.journal.ticket
+            held = None
+            if (
+                before
+                and before.seal == seal
+                and before.ticket == ticket.ticket
+                and b.clock() < before.lease.until
+            ):
+                held = Worker(b, ticket, before.agent, before.lease)
+            run = lane.claim(state, held, resources, client)
+            status = asyncio.run(run.step())
+            self._remember(status, run.worker, seal, ticket.ticket)
+            return status
+        finally:
+            self._gate.release()
+
     def _remember(
         self, status: Status, worker: Worker | None, seal: Hash, ticket: UUID
     ) -> None:
+        """Only retain the new lease after a confirmed transition or wait."""
         if status in ("recorded", "answered", "pending", "wait") and worker:
             self._saved = _Continuation(seal, ticket, worker.agent, worker.lease)
 

@@ -10,6 +10,7 @@ export interface Position {
   head: string | null;
   contacts: number;
   subjects?: number;
+  planned?: string;
 }
 type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" };
 export type Instruction =
@@ -22,7 +23,11 @@ export const identifier = (v: unknown): v is string => uuid(v) && /[1-9a-f]/.tes
 
 function position(v: unknown): v is Position {
   const complete = typeof v === "object" && v !== null && "status" in v && v.status === "complete";
-  if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts", ...(complete ? ["subjects"] : [])]) ||
+  const planned = typeof v === "object" && v !== null && "planned" in v;
+  if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts",
+    ...(complete ? ["subjects"] : []), ...(planned ? ["planned"] : [])]) ||
+    (planned && (v.status !== "enter" || (v.lane !== 1 && v.lane !== 2) ||
+      !identifier(v.planned) || v.planned === v.ticket)) ||
     (complete && (typeof v.subjects !== "number" || !Number.isInteger(v.subjects) || v.subjects < 1 || v.subjects > 64)) ||
     typeof v.lane !== "number" || !Number.isInteger(v.lane) || v.lane < 0 || v.lane > 64 ||
     typeof v.contacts !== "number" || !Number.isInteger(v.contacts) || v.contacts < 0 || v.contacts > 64 * 731 ||
@@ -71,11 +76,16 @@ export async function command(
   if (instruction.action === "enter") {
     const permission = instruction.permission;
     if (!identifier(permission)) throw new Error("Missing permission.");
-    const ticket = crypto.randomUUID();
+    const ticket = active.planned ?? crypto.randomUUID();
+    if (ticket === permission) throw new Error("Wrong permission.");
     const admitted = await send({ action, permission, ticket, lane: String(active.lane), expected: active.cursor }, receipt);
     if (admitted.status !== "recorded") throw new Error("Admission unconfirmed.");
     const next = await observe();
-    if (next.ticket !== ticket || next.lane !== active.lane || next.status !== "advance") throw new Error("Ticket changed.");
+    // A committed first ticket waits for a separate, independently checked claim.
+    const pending = active.planned && active.lane === 1 && next.status === "blocked" && next.contacts === 0;
+    if (next.ticket !== ticket || next.lane !== active.lane || (!pending && next.status !== "advance")) {
+      throw new Error("Ticket changed.");
+    }
     return "observed";
   }
 

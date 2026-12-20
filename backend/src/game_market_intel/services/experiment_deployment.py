@@ -34,6 +34,7 @@ from game_market_intel.services.experiment_bridge import Bridge, Factory
 from game_market_intel.services.experiment_capabilities import Plan
 from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_enrollment import Mandate
+from game_market_intel.services.experiment_fresh_plan import FreshPlan
 from game_market_intel.services.experiment_native_capacity import Allocation
 from game_market_intel.services.experiment_native_capacity import (
     Snapshot as SourceSnapshot,
@@ -119,12 +120,31 @@ class CitedPlan(Frozen):
     grants: tuple[Reference, ...] = Field(min_length=1, max_length=3, repr=False)
     terms: tuple[StrategySourceGrant, ...] = Field(min_length=1, repr=False)
 
+    following: FreshPlan | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
     def route(self, packet: Registration, sources: SourceReview) -> Route:
         sources.bind(packet)
         link = packet.continuation
         old = self.archive
         rights = old.citation.decisions
         cutoff = old.prefix.generated
+        later = self.following
+        if later is not None:
+            if (
+                link is None
+                or len(packet.targets) != 2
+                or later.sample != packet.targets[1].sample
+                or later.ticket in (link.ticket, link.origin)
+                or not later.ticket.int
+                or later.history.synthetic != self.use.synthetic
+                or any(t.synthetic != self.use.synthetic for t in later.terms)
+                or len(later.scopes) != sources.order.lanes[1].references
+                or len(later.grants) != len(later.scopes)
+            ):
+                raise PermissionError("Wrong later study lane.")
+            later.root.check(sources.live[1].plan)
         if (
             link is None
             or not old.request.int
