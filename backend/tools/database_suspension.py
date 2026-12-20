@@ -33,6 +33,9 @@ class SuspensionRecovery:
 
     def verify(self, claim: Path, scope: Scope, *, release: bool = False) -> None:
         from game_market_intel.storage.postgresql import (
+            cited_catalog as cited,
+        )
+        from game_market_intel.storage.postgresql import (
             continuation_catalog as continuation,
         )
         from game_market_intel.storage.postgresql import (
@@ -42,8 +45,14 @@ class SuspensionRecovery:
             intake_catalog as intake,
         )
 
-        interrupted = scope.revision == intake.REVISION
-        old, new = (intake, continuation) if interrupted else (disposition, intake)
+        cited_pair = scope.revision == continuation.REVISION
+        interrupted = cited_pair or scope.revision == intake.REVISION
+        if cited_pair:
+            if release or claim.suffix != ".upgrade":
+                raise Denied
+            old, new = continuation, cited
+        else:
+            old, new = (intake, continuation) if interrupted else (disposition, intake)
         pins = tuple(asdict(self).values())
         try:
             if (
@@ -58,7 +67,9 @@ class SuspensionRecovery:
                 or claim.read_bytes() != self.previous.encode("ascii")
             ):
                 raise Denied
-            closed = self._journal(claim.parent, scope.valid_from, interrupted, release)
+            closed = self._journal(
+                claim.parent, scope.valid_from, interrupted, release or cited_pair
+            )
             drain, read, restored = (
                 json.loads(_read(claim.parent / f"{key}-{label}.json", pin))
                 for key, label, pin in (
@@ -85,7 +96,7 @@ class SuspensionRecovery:
                 ):
                     raise Denied
             if interrupted:
-                _returned(drain, read)
+                _returned(drain, read, cited_pair=cited_pair)
             catalog = drain["catalog"]
             if (
                 digest(drain) != digest(read)
@@ -155,18 +166,36 @@ class SuspensionRecovery:
         return times[-1]
 
 
-def _returned(drain: dict[str, Any], read: dict[str, Any]) -> None:
-    """SC135 stopped before issuing upgrade. Both snapshots are online."""
-    supplement = drain.pop("supplement")
+def _returned(drain: dict[str, Any], read: dict[str, Any], *, cited_pair: bool) -> None:
+    """Before dispatch both images are online. Keep installed allowances pinned."""
+    supplement = drain["supplement"]
     if (
         set(supplement)
         != {"profiles", "proof", "original", "prior", "normal_and_recovery_after"}
         or not all(checksum(supplement[k]) for k in ("proof", "original", "prior"))
         or type(supplement["profiles"]) is not int
-        or supplement["profiles"] != 0
-        or supplement.get("normal_and_recovery_after") is not None
     ):
         raise Denied
+    limits = supplement["normal_and_recovery_after"]
+    if cited_pair:
+        # Installed in SC135. All three images must include the same proof,
+        # normal allowance and separate recovery reserve, compared in full.
+        if (
+            supplement["profiles"] <= 0
+            or not isinstance(limits, list)
+            or len(limits) != 2
+            or any(
+                not isinstance(pair, list)
+                or len(pair) != 2
+                or any(type(n) is not int or n <= 0 for n in pair)
+                for pair in limits
+            )
+        ):
+            raise Denied
+    else:
+        if supplement["profiles"] != 0 or limits is not None:
+            raise Denied
+        drain.pop("supplement")
     if "meter" not in drain:
         raise Denied
     drain.update(meter=read["meter"])

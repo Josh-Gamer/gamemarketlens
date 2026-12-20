@@ -909,19 +909,26 @@ def test_backoff_is_bounded_by_live_authority_and_original_expiry() -> None:
 
 
 @pytest.mark.parametrize(
-    ("before_upgrade", "repeated", "connection_drop"),
+    ("before_upgrade", "repeated", "connection_drop", "cited_pair"),
     [
-        (False, False, False),
-        (True, False, False),
-        (True, True, False),
-        (True, True, True),
+        (False, False, False, False),
+        (True, False, False, False),
+        (True, True, False, False),
+        (True, True, True, False),
+        (True, False, False, True),
     ],
 )
 def test_interrupted_suspension_is_not_an_upgrade_retry(
-    tmp_path: Path, before_upgrade: bool, repeated: bool, connection_drop: bool
+    tmp_path: Path,
+    before_upgrade: bool,
+    repeated: bool,
+    connection_drop: bool,
+    cited_pair: bool,
 ) -> None:
     failed = Transition("blocked_clients" if before_upgrade else "suspend")
     old, new = (INTAKE, CONTINUATION) if before_upgrade else (DISPOSITION, INTAKE)
+    if cited_pair:
+        old, new = CONTINUATION, CITED
     plan = hosted(old, new, adapter_pin(failed))
     observed = "returned" if before_upgrade else "reconcile"
     journal = tmp_path / "attempt.jsonl"
@@ -936,6 +943,9 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
     restored = digest("new restore plan")
     when = datetime.now(UTC) - timedelta(hours=1)
     rows = [json.loads(line) for line in journal.read_bytes().splitlines()]
+    if cited_pair:
+        check = dict(rows[-1], ticket=uuid4().hex, operation="audit_read")
+        rows[-1:-1] = [dict(check, result="issued"), check]
     for i, row in enumerate(rows):
         row["utc"] = (when + timedelta(seconds=i)).isoformat()
     # The real readback records the image and stops with a denied platform step.
@@ -983,13 +993,13 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
         tables["product_job_events"] = [revision, digest(events)]
         tables["reports"] = [2, digest("preserved")]
         key = restored if done or name == "returned" else prior
-        if before_upgrade and name == "drain":
+        if cited_pair or (before_upgrade and name == "drain"):
             record["supplement"] = dict(
-                profiles=0,
+                profiles=2 if cited_pair else 0,
                 original=digest("origin"),
                 proof=digest("review"),
                 prior=digest("before"),
-                normal_and_recovery_after=None,
+                normal_and_recovery_after=[[50, 500], [3, 12]] if cited_pair else None,
             )
         data = dict(
             **record,
@@ -1054,6 +1064,16 @@ def test_interrupted_suspension_is_not_an_upgrade_retry(
         with pytest.raises(Denied):
             attempt(replace(proof, readback=image(observed, **delta)))
     assert image(observed) == proof.readback
+    if cited_pair:
+        with pytest.raises(Denied):
+            attempt(replace(proof, journal=log([*rows[:-3], rows[-1]])))
+        assert log(rows) == proof.journal
+        with pytest.raises(Denied):
+            attempt(replace(proof, readback=image(observed, supplement=None)))
+        assert image(observed) == proof.readback
+        with pytest.raises(Denied):
+            attempt(replace(proof, final=image("final", supplement=None)))
+        assert image("final") == proof.final
     if before_upgrade:
         for wrong in ({"profiles": 2}, {}, None):
             with pytest.raises(Denied):

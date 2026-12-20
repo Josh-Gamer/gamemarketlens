@@ -49,6 +49,12 @@ def test_wait_for_known_idle_pool_release() -> None:
         lambda: next(waiting), lambda: 26 - sum(pauses), pause=pauses.append
     ) == tuple(rows)
     assert pauses == [3, 3, 3]
+    # A previously idle pool became active during suspension. A later
+    # zero must not erase this observation or reopen the stopped attempt.
+    waiting = iter([rows[0]] * 5 + [Clients(10, 9, 1, 0), rows[-1]])
+    with pytest.raises(Denied):
+        wait_for_release(lambda: next(waiting), lambda: 26, pause=pauses.append)
+    assert next(waiting) == rows[-1]
     for bad in (
         Clients(1, 0, 0, 0),
         Clients(1, 1, 1, 0),
