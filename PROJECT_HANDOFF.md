@@ -66,7 +66,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   pre-claim reconstruction is spent. Bind the two paid positions once and
   read back before leasing the first lane. No live claim yet. Review its
   seven items with the new draft only under the separate mandate. Verify
-  dependencies before signing. Keep the second target's audit distinct.
+  dependencies using the independent checklist before signing. Keep
+  the originals and protocol unchanged. Audit the second target separately.
   Verify live rights, custody, price cutoff, common inputs and independent
   admission for each lane. Exclude expired material. Run this work in parallel
   with ordinary IGDB acceptance and serialize shared maintenance.
@@ -87,7 +88,13 @@ Study intake, execution and publication stay closed. Decide defaults separately.
 ### Goal 4 — Strategic Research Product Completion
 
 Goal 3 keeps shared inputs, both arms, three languages, independent review and ≤3 references per game.
-Await Goal 4 authorization. First simplify overlapping modules and remove redundant code.
+Await Goal 4 authorization. First compare ordinary product and experimental
+paths for source acquisition, evidence handling, scheduling, checkpoint
+recovery, metering and settlement. Share execution where responsibilities
+match and remove redundant code. Retain distinct policies, data permissions
+and independent review. Prove equivalent unattended product behavior,
+source isolation and limited reports alongside complete common inputs,
+independent approval and blind review isolation for paired studies.
 Audit transport, parsing, storage, queues, grants and budgets for truncation and double counting.
 Preserve old grants and versions. Track usable calls, actual cost, latency,
 response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent

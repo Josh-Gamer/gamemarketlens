@@ -25,7 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_cited_sources import (
     CitedSources,
-    Comparisons,
+    comparisons,
 )
 from game_market_intel.services.experiment_control import Command, Control, View
 from game_market_intel.services.experiment_deployment import (
@@ -39,7 +39,6 @@ from game_market_intel.services.experiment_deployment import (
 from game_market_intel.services.experiment_linked_supervisor import (
     Channel,
     FirstLane,
-    Plan,
 )
 from game_market_intel.services.experiment_linked_worker import Inventory
 from game_market_intel.services.experiment_native import REQUIRED as NATIVE
@@ -157,8 +156,7 @@ def _cited(entry: Enrollment, data: CitedPlan) -> Continuation:
                 raise
             # Enrollment rereads the ticket and only permits blocked readback.
             return None
-        plan = Plan(route, data.history, data.use, data.scopes)
-        materials = Comparisons(plan, data.grants, data.terms)
+        materials = comparisons(data, route)
         custody = CitedSources(reader, gate.expected, materials)
         return Channels(gate, custody, OperatorInventory(b, ticket, gate.expected))
 

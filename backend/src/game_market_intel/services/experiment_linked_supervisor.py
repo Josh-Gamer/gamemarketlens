@@ -59,7 +59,14 @@ class Channel(Custody, Protocol):
         self, worker: Worker, state: Origin
     ) -> Plan | Literal["pending", "approved"]: ...
     def current(
-        self, worker: Worker, head: Hash, route: Route, first: int, proof: Hash
+        self,
+        worker: Worker,
+        head: Hash,
+        route: Route,
+        first: int,
+        proof: Hash,
+        *,
+        state: Origin,
     ) -> bool: ...
     def inspect(self, worker: Worker, state: Origin, trace: Trace) -> Inspection: ...
     def submit(self, worker: Worker, state: Origin, proposal: Result) -> None: ...
@@ -257,7 +264,7 @@ class FirstLane:
             ):
                 return False
             return (
-                self.custody.current(w, h, route, first, proof) is True
+                self.custody.current(w, h, route, first, proof, state=state) is True
                 and w.bridge.clock() < state.until
             )
 

@@ -8,6 +8,7 @@ No connection, role change, transaction commit, retry or external transport.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
@@ -48,6 +49,7 @@ from game_market_intel.services.experiment_closed_pair import _answer
 from game_market_intel.services.experiment_evidence import Review
 from game_market_intel.services.experiment_reference_inventory import Schedule
 from game_market_intel.services.experiment_witness import Receipt
+from tools.experiment_common_review import Authority, Verified, evidence_key_rows
 from tools.experiment_reference_operator import Evidence
 
 
@@ -64,6 +66,52 @@ class Placement:
     common: Hash
     links: tuple[Link, ...]
     evidence: tuple[EvidenceUse, ...]
+
+    @classmethod
+    def reviewed(
+        cls,
+        authority: Evidence,
+        ticket: Ticket,
+        need: Need,
+        sources: Hash,
+        subject: Collection,
+        comparison: StrategyCustody,
+        result: Verified,
+        evidence: tuple[EvidenceUse, ...],
+        *,
+        expected: Hash,
+        current: Callable[[], Authority],
+        clock: Callable[[], datetime],
+    ) -> Placement:
+        data = need.source
+        pin = result.authority
+        if (
+            not isinstance(data, Prepared)
+            or need.kind != "inventory"
+            or current() != pin
+            or expected != result.key
+            or pin.ticket != digest(ticket.model_dump(mode="json"))
+            or pin.head != need.head
+            or pin.draft != data.packet["edition_sha256"]
+            or pin.rights != evidence_key_rows(evidence)
+            or result.automatic + result.personal != len(result.links)
+            or result.common != common_key(data, result.links)
+            or current() != pin
+            or not ticket.opens <= clock() < pin.until <= ticket.deadline
+            or not result.audit
+        ):
+            raise PermissionError("Wrong independent verification.")
+        return cls(
+            authority,
+            ticket,
+            need.head,
+            sources,
+            subject.key,
+            comparison.key,
+            result.common,
+            result.links,
+            evidence,
+        )
 
     def evaluate(
         self,

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
+from functools import partial
 from typing import Literal
 from uuid import UUID
 
@@ -19,8 +20,12 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
+from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
+from game_market_intel.sources.itad_projection import ItadBinding
 
 from .experiment_bridge import Worker
+from .experiment_deployment import ArchivedWindow, CitedPlan
+from .experiment_fresh_plan import HistoryRights
 from .experiment_linked_supervisor import Plan
 from .experiment_material_recovery import comparison
 from .experiment_native import STEAM, _scope, require_strategy_terms, strategy_uses
@@ -31,7 +36,7 @@ from .experiment_native_strategy import Inspection, Lineage, Reference, Result, 
 from .experiment_origin import Origin, Reviewed
 from .experiment_prefix_decision import Decision
 from .experiment_reference_gate import Original
-from .experiment_reference_reader import Reader
+from .experiment_reference_reader import Archive, Reader
 from .experiment_source_review import Proposal, Witness, submit
 
 
@@ -65,10 +70,88 @@ def require_grants(
 
 
 @dataclass(frozen=True, repr=False)
-class Comparisons:
+class Deferred:
+    """No usable request until Origin.read verifies the leased paid pair."""
+
+    route: Route
+    history: ArchivedWindow
+    use: HistoryRights
+    scopes: tuple[JointScope, ...]
+
+    def resolve(self, worker: Worker, state: Origin, archive: Archive) -> Plan:
+        b = worker.bridge
+        t = worker.ticket
+        now = b.clock()
+        state.require_root()
+        cutoff = self.history.window_end
+        if (
+            state.journal.ticket != t
+            or state.journal.head != worker.lease.head
+            or t.lane != 1
+            or self.history.archive != archive.key
+            or state.paid.prefix != archive.prefix
+            or state.paid.root.key != archive.prefix.collection
+            or cutoff != archive.prefix.generated
+            or state.destination.successor != b.registration
+            or self.use.synthetic is not b.policy.synthetic
+            or not state.evidence.current.prior.now <= now < state.until
+            or state.until > min(worker.lease.until, t.deadline)
+        ):
+            raise PermissionError("Different leased quote origin.")
+        _, app, _ = self.route.subject(worker, HISTORY)
+        collection = state.paid.root.collection
+        report = state.paid.report
+        quote = report.pricing
+        if (
+            not quote
+            or not isinstance(quote.binding, ItadBinding)
+            or quote.binding.steam_app_id != app
+            or quote.binding.selection_revision != 1
+            or collection.run != archive.prefix.ticket
+            or collection.generated != cutoff
+            or report.report.generated_at != cutoff
+            or [s.prices for s in collection.sources if s.prices is not None] != [quote]
+        ):
+            raise PermissionError("No matching archived price.")
+        request = HistoryRequest(
+            binding=quote.binding,
+            window_start=cutoff - timedelta(days=365),
+            window_end=cutoff,
+        )
+        use = self.use.resolve(request, now, b.registration.order.closes)
+        route = replace(self.route, history_request=request.sha256, quote=quote.binding)
+        route.proof(worker, HISTORY, "itad", history=request)
+        return Plan(route, request, use, self.scopes)
+
+
+def comparisons(data: CitedPlan, route: Route) -> Comparisons[Plan | Deferred]:
+    plan: Plan | Deferred
+    if (
+        data.version == "cited-archive-plan-v2"
+        and isinstance(data.history, ArchivedWindow)
+        and isinstance(data.use, HistoryRights)
+        and route.history_request is None
+        and route.quote is None
+    ):
+        plan = Deferred(route, data.history, data.use, data.scopes)
+    elif (
+        data.version == "cited-source-plan-v1"
+        and isinstance(data.history, HistoryRequest)
+        and isinstance(data.use, HistoryUse)
+        and route.history_request == data.history.sha256
+        and route.quote == data.history.binding
+    ):
+        plan = Plan(route, data.history, data.use, data.scopes)
+    else:
+        raise PermissionError("Unbound cited route.")
+    return Comparisons(plan, data.grants, data.terms)
+
+
+@dataclass(frozen=True, repr=False)
+class Comparisons[P: Plan | Deferred]:
     """Only screened scope and grant identities. No output or source payload."""
 
-    plan: Plan
+    plan: P
     grants: tuple[Reference, ...]
     terms: tuple[StrategySourceGrant, ...]
 
@@ -142,7 +225,15 @@ def proposal(state: Origin, result: Result) -> Proposal:
 class CitedSources:
     reader: Reader
     expected: Decision
-    materials: Comparisons
+    materials: Comparisons[Plan | Deferred]
+
+    def _plan(self, worker: Worker, state: Origin) -> Plan:
+        plan = self.materials.plan
+        if isinstance(plan, Deferred):
+            if state.evidence.observed != self.expected:
+                raise PermissionError("Wrong reviewed origin.")
+            return plan.resolve(worker, state, self.reader.archive)
+        return plan
 
     def original(self, decision: Decision) -> Original:
         if decision != self.expected or self.reader.archive.key != self.reader.expected:
@@ -151,7 +242,14 @@ class CitedSources:
         return self.reader.archive.original
 
     def current(
-        self, worker: Worker, head: Hash, route: Route, first: int, proof: Hash
+        self,
+        worker: Worker,
+        head: Hash,
+        route: Route,
+        first: int,
+        proof: Hash,
+        *,
+        state: Origin | None = None,
     ) -> bool:
         b = worker.bridge
         pin = self.expected
@@ -170,11 +268,21 @@ class CitedSources:
             or worker.ticket.lane != 1
             or worker.ticket.ticket != pin.ticket
             or worker.ticket.binding != pin.head
-            or route != self.materials.plan.route
             or first < HISTORY
             or not proof
             or not head
         ):
+            return False
+        plan = self.materials.plan
+        if isinstance(plan, Deferred):
+            if (
+                state is None
+                or not state.journal.checkpoints
+                or state.journal.checkpoints[0].head != head
+                or self._plan(worker, state).route != route
+            ):
+                return False
+        elif route != plan.route:
             return False
         route.subject(worker, first)
         if first != HISTORY:
@@ -184,9 +292,10 @@ class CitedSources:
                 return False
         return b.clock() < min(worker.lease.until, worker.ticket.deadline, pin.expires)
 
-    def _root(self, worker: Worker, state: Origin) -> Hash:
+    def _root(self, worker: Worker, state: Origin) -> tuple[Hash, Plan]:
         state.require_root()
-        j, plan = state.journal, self.materials.plan
+        worker.bridge.current()
+        j, plan = state.journal, self._plan(worker, state)
         root = j.checkpoints[0].head
         s, source = plan.route.selection, state.evidence.sources
         if (
@@ -200,7 +309,9 @@ class CitedSources:
             or s.directory.key != state.evidence.current.directory
             or s.rules.cutoff != state.evidence.current.cutoff
             or len(plan.scopes) != len(self.materials.grants)
-            or not self.current(worker, root, plan.route, HISTORY, plan.history.sha256)
+            or not self.current(
+                worker, root, plan.route, HISTORY, plan.history.sha256, state=state
+            )
             or not state.evidence.current.prior.now
             <= worker.bridge.clock()
             < state.until
@@ -210,40 +321,40 @@ class CitedSources:
         self.materials.require(
             worker, original, {state.paid.root.collection.run, source.live[0].plan.run}
         )
-        return root
+        return root, plan
 
     def plan(
         self, worker: Worker, state: Origin
     ) -> Plan | Literal["pending", "approved"]:
-        root = self._root(worker, state)
+        root, plan = self._root(worker, state)
         if root != state.journal.head or len(state.journal.checkpoints) != 1:
             raise PermissionError("Comparison no longer open.")
         witness = Witness.read(worker, self.expected, "strategy", root)
         if witness is None:
-            return self.materials.plan
+            return plan
         return "pending" if witness.approved is None else "approved"
 
     def inspect(self, worker: Worker, state: Origin, trace: Trace) -> Inspection:
         if (
-            self._root(worker, state) != worker.lease.head
+            self._root(worker, state)[0] != worker.lease.head
             or worker.native_receipts() != trace
         ):
             raise PermissionError("Different comparison trace.")
         return self.materials.inspect((), trace, worker.bridge.clock())
 
     def submit(self, worker: Worker, state: Origin, result: Result) -> None:
-        root = self._root(worker, state)
+        root, _ = self._root(worker, state)
         if root != worker.lease.head or worker.native_receipts() != result.report.trace:
             raise PermissionError("Changed comparison before proposal.")
         submit(worker, self.expected, "strategy", proposal(state, result))
 
     def strategy(self, worker: Worker, state: Origin) -> Reviewed:
-        root = self._root(worker, state)
+        root, plan = self._root(worker, state)
         saved = Witness.read(worker, self.expected, "strategy", root)
         if saved is None or saved.approved is None:
             raise PermissionError("Missing independent comparison approval.")
         j = state.journal
-        plan = self.materials.plan
+        current = partial(self.current, state=state)
         trace = worker.native_receipts()
         audit = self.materials.inspect((), trace, saved.checked)
         lineage = Lineage((), state)
@@ -251,7 +362,7 @@ class CitedSources:
         if len(j.checkpoints) == 1:
             if j.head != root or j.steps:
                 raise PermissionError("Changed unsealed position.")
-            pending = PendingReader(worker, plan.route, root, state.until, self.current)
+            pending = PendingReader(worker, plan.route, root, state.until, current)
             history, pairs = pending.comparisons(plan.history, plan.use, plan.scopes)
             result = _join(
                 pending,
@@ -273,7 +384,7 @@ class CitedSources:
             ):
                 raise PermissionError("Different strategy checkpoint.")
             reader = SealedReader(
-                worker, plan.route, mark, j.head, state.until, self.current
+                worker, plan.route, mark, j.head, state.until, current
             )
             result = comparison(
                 reader,
@@ -290,7 +401,7 @@ class CitedSources:
             or result.strategy.captured.histories[0].snapshot.request != plan.history
             or result.strategy.captured.histories[0].snapshot.use != plan.use
             or Witness.read(worker, self.expected, "strategy", root) != saved
-            or self._root(worker, state) != root
+            or self._root(worker, state) != (root, plan)
         ):
             raise PermissionError("Changed approved comparison.")
         return Reviewed(result.report, result.strategy, saved.review)

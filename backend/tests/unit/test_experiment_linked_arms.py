@@ -291,8 +291,13 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     bridge = Mock(registration=successor, policy=POLICY)
     bridge.clock.return_value = at
     bridge.approval.scope.seal = successor.seal
-    data_plan = Mock()
+    history = strategy.captured.histories[0].snapshot
+    data_plan = Mock(
+        version="cited-source-plan-v1", history=history.request, use=history.use
+    )
     data_plan.route.return_value.ticket = lane.ticket.ticket
+    data_plan.route.return_value.history_request = history.request.sha256
+    data_plan.route.return_value.quote = history.request.binding
     data_plan.archive.original.source.registration = old
     snap = Snapshot((lane,), (), {})
     issued = signed[0]

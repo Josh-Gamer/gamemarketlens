@@ -9224,9 +9224,23 @@ all three answers in memory from the verified inputs. The first lane cites the
 two paid answers. The second uses its own journal. Check the actual ticket
 period and exact head. Review each claim's meaning, premises and permitted
 evidence independently. Shared citations alone cannot establish dependencies.
-Stop on unresolved links. Freeze the scoring denominator and complete use
-intersection once for both arms. Never include source or draft text in the
-approval record.
+For earlier answers, [build a separate checklist](../../backend/tools/experiment_common_review.py).
+Missing relationships start unresolved. Direct literal observations and
+attributed quotes need one matching record without qualifications or
+contrary evidence. Resolve other cases independently. Check each material's
+permission before any optional assistance. If unavailable, skip assistance.
+Only the custodian may confirm remaining ambiguities in the
+[local window](../../backend/tools/experiment_custodian.py) using cleared
+excerpts. A suggestion or scroll position cannot certify a decision.
+Stop on unresolved links. Pin the verified edges, lease, rights and expiry
+independently before handoff. Freeze one denominator and rights intersection
+for both arms. Keep source and draft text out of approval records. This
+checklist adds no manual step to ordinary product flows.
+
+An [archive-bound price plan](../../backend/src/game_market_intel/services/experiment_cited_sources.py)
+can defer the quote identifier until the claimed, leased read. Match the
+original price projection, game, interval and cutoff before use. Preserve
+the explicit quote path and verify the fresh target separately.
 
 Use the [same transaction guard](../../backend/tools/experiment_reference_claim.py)
 for the historical link, source endorsements and draft approval. Check live

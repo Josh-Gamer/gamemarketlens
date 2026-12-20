@@ -33,6 +33,7 @@ from .experiment_source_review import Proposal, Witness
 
 if TYPE_CHECKING:
     from .experiment_cited_sources import Comparisons
+    from .experiment_linked_supervisor import Plan
 
 
 class HistoryRights(Frozen):
@@ -178,7 +179,7 @@ class FreshPlan(Frozen):
 
     def comparisons(
         self, lane: FreshLane, ticket: Ticket, root: Witness, at: datetime
-    ) -> Comparisons:
+    ) -> Comparisons[Plan]:
         """Use the independent approval time and the sealed target's price edge."""
         from .experiment_cited_sources import Comparisons
         from .experiment_linked_supervisor import Plan

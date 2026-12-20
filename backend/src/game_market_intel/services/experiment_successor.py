@@ -26,14 +26,13 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Bridge, Worker
 from .experiment_cited_round import Round, roster
-from .experiment_cited_sources import Comparisons
+from .experiment_cited_sources import comparisons
 from .experiment_closed_pair import restore, restore_fresh
 from .experiment_confirmation import Confirmations
 from .experiment_deployment import CitedPlan, Study
 from .experiment_fresh_plan import FreshPlan
 from .experiment_fresh_run import Run
 from .experiment_fresh_sources import Sources
-from .experiment_linked_supervisor import Plan
 from .experiment_native import REQUIRED
 from .experiment_native_capacity import Report
 from .experiment_native_replay import bind
@@ -142,9 +141,7 @@ def closed(
     )
     # The committed mark is a durable upper bound for the complete source
     # ledger. Keep the same cutoff across entry, dispatch and a cold restart.
-    materials = Comparisons(
-        Plan(route, data.history, data.use, data.scopes), data.grants, data.terms
-    )
+    materials = comparisons(data, route)
     report = materials.inspect((), trace, audit.checkpoints[1].recorded).reports[0]
     return Prior(first.head, report, schedule.decision, case)
 

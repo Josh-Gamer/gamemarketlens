@@ -1,7 +1,7 @@
 """Exercise the restricted receipt reader with both real offline arm inputs."""
 
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
@@ -34,6 +34,7 @@ from game_market_intel.services.experiment_reference_inventory import (
 from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_witness import Receipt
+from tools import experiment_common_review as common
 from tools.experiment_draft_review import Endorsement, Placement, endorse, inspect
 from tools.experiment_reference_operator import Evidence
 
@@ -170,6 +171,76 @@ def endorsed(
     assert rebuild(reviewed) == complete
     data = need.source
     assert isinstance(data, Prepared)
+    examined = common.Authority(
+        digest(ticket.model_dump(mode="json")),
+        digest("independent synthetic lease"),
+        need.head,
+        data.packet["edition_sha256"],
+        common.evidence_key_rows(approval.evidence),
+        store.now + timedelta(seconds=1),
+    )
+    graph = data.compile(approval.links)
+    visited: list[str] = []
+
+    def choose(question: common.Question) -> common.Decision:
+        item = graph.index[question.unit["unit_id"]]
+        visited.append(item.key)
+        return common.Decision(question.key, item.link, True, True)
+
+    # The old answer has no relation labels. The adjudicated synthetic
+    # inventory must reproduce both the common proof and the score denominator.
+    outline = common.Outline.capture(data, evidence=approval.evidence)
+    independent = common.verify(
+        data,
+        outline,
+        approval.evidence,
+        authority=examined,
+        clock=lambda: store.now,
+        deadline=ticket.deadline,
+        current=lambda: examined,
+        custodian=choose,
+    )
+    assert independent.links == approval.links
+    assert independent.personal == len(visited)
+    assert independent.automatic + len(visited) == len(approval.links)
+    assert independent.assisted == 0
+    kept = independent.key
+
+    def accept(
+        result: common.Verified,
+        fresh: common.Authority = examined,
+        at: datetime = store.now,
+    ) -> Placement:
+        return Placement.reviewed(
+            authority,
+            ticket,
+            need,
+            sources,
+            subject,
+            comparison,
+            result,
+            approval.evidence,
+            expected=kept,
+            current=lambda: fresh,
+            clock=lambda: at,
+        )
+
+    assert accept(independent) == reviewed
+    with pytest.raises(PermissionError):
+        accept(independent, at=examined.until)
+    for other_result in (
+        replace(independent, links=independent.links[::-1]),
+        replace(
+            independent, authority=replace(examined, head=digest("different head"))
+        ),
+        replace(independent, audit=digest("other assessment")),
+    ):
+        with pytest.raises(PermissionError):
+            accept(other_result)
+    with pytest.raises(PermissionError):
+        accept(independent, replace(examined, lease=digest("replacement")))
+    with pytest.raises(PermissionError):
+        accept(independent, replace(examined, until=store.now))
     for index in range(3):
         marks = list(data.pins)
         marks[index] = digest("different upstream")

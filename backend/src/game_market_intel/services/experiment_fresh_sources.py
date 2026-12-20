@@ -24,6 +24,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from .experiment_bridge import Worker
 from .experiment_cited_sources import Comparisons, require_grants
 from .experiment_fresh_plan import FreshPlan
+from .experiment_linked_supervisor import Plan
 from .experiment_material_recovery import comparison, fresh
 from .experiment_native import STEAM, strategy_uses
 from .experiment_native_capacity import Report
@@ -212,7 +213,7 @@ class Sources:
 
     def materials(
         self, w: Worker, lane: FreshLane, root: Witness
-    ) -> tuple[JointReportExport, Comparisons]:
+    ) -> tuple[JointReportExport, Comparisons[Plan]]:
         self.check(w)
         j = self.journal
         if not j.checkpoints or len(j.steps) < 2:

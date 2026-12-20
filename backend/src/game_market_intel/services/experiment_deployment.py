@@ -34,7 +34,7 @@ from game_market_intel.services.experiment_bridge import Bridge, Factory
 from game_market_intel.services.experiment_capabilities import Plan
 from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_enrollment import Mandate
-from game_market_intel.services.experiment_fresh_plan import FreshPlan
+from game_market_intel.services.experiment_fresh_plan import FreshPlan, HistoryRights
 from game_market_intel.services.experiment_native_capacity import Allocation
 from game_market_intel.services.experiment_native_capacity import (
     Snapshot as SourceSnapshot,
@@ -108,14 +108,21 @@ class Enrollment(Frozen):
         return review
 
 
+class ArchivedWindow(Frozen):
+    """Use only the original quote already committed by this archive."""
+
+    archive: Hash
+    window_end: datetime
+
+
 class CitedPlan(Frozen):
     """First-lane instructions inside the deployment pin, never command data."""
 
-    version: Literal["cited-source-plan-v1"]
+    version: Literal["cited-source-plan-v1", "cited-archive-plan-v2"]
     archive: Archive = Field(repr=False)
     selection: Selection = Field(repr=False)
-    history: HistoryRequest = Field(repr=False)
-    use: HistoryUse = Field(repr=False)
+    history: HistoryRequest | ArchivedWindow = Field(repr=False)
+    use: HistoryUse | HistoryRights = Field(repr=False)
     scopes: tuple[JointScope, ...] = Field(min_length=1, max_length=3, repr=False)
     grants: tuple[Reference, ...] = Field(min_length=1, max_length=3, repr=False)
     terms: tuple[StrategySourceGrant, ...] = Field(min_length=1, repr=False)
@@ -130,6 +137,27 @@ class CitedPlan(Frozen):
         old = self.archive
         rights = old.citation.decisions
         cutoff = old.prefix.generated
+        request = None
+        quote = None
+        if self.version == "cited-archive-plan-v2":
+            if (
+                not isinstance(self.history, ArchivedWindow)
+                or self.history.archive != old.key
+                or not isinstance(self.use, HistoryRights)
+            ):
+                raise PermissionError("Missing archive-bound history policy.")
+        elif (
+            self.version == "cited-source-plan-v1"
+            and isinstance(self.history, HistoryRequest)
+            and isinstance(self.history.binding, ItadBinding)
+            and self.history.binding.steam_app_id == packet.targets[0].steam
+            and isinstance(self.use, HistoryUse)
+            and self.use.request_sha256 == self.history.sha256
+        ):
+            request = self.history.sha256
+            quote = self.history.binding
+        else:
+            raise PermissionError("Different cited price history.")
         later = self.following
         if later is not None:
             if (
@@ -159,9 +187,6 @@ class CitedPlan(Frozen):
             or self.selection.directory.key != rights.directory
             or self.selection.rules.cutoff != cutoff
             or self.history.window_end != cutoff
-            or not isinstance(self.history.binding, ItadBinding)
-            or self.history.binding.steam_app_id != packet.targets[0].steam
-            or self.use.request_sha256 != self.history.sha256
             or len(self.scopes) != sources.order.lanes[0].references
             or len(self.grants) != len(self.scopes)
         ):
@@ -173,8 +198,8 @@ class CitedPlan(Frozen):
             packet.seal,
             link.ticket,
             self.selection,
-            history_request=self.history.sha256,
-            quote=self.history.binding,
+            history_request=request,
+            quote=quote,
         )
 
 
