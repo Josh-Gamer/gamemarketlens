@@ -21,6 +21,7 @@ from tools.database_diagnostics import Role, Trace
 from tools.experiment_reference_claim import Claim, Observation, Receipt, Unconfirmed
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_source_review import Review
+from tools.experiment_transfer import Transfer
 
 
 @pytest.mark.parametrize(
@@ -43,7 +44,9 @@ from tools.experiment_source_review import Review
         "clock_revoke",
     ],
 )
-@pytest.mark.parametrize("phase", ["prefix", "cited", "fresh", "comparison"])
+@pytest.mark.parametrize(
+    "phase", ["prefix", "transfer", "cited", "fresh", "comparison"]
+)
 def test_claim_preserves_originals(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, phase: str
 ) -> None:
@@ -52,10 +55,11 @@ def test_claim_preserves_originals(
     cur = case[2]
     packet = cur.suffix.target
     t = cur.prior.now
-    evidence = Evidence(pin, pin.key, packet.trial)
+    link = Transfer(uuid4(), digest("history")) if phase == "transfer" else None
+    evidence = Evidence(pin, pin.key, packet.trial, link)
     actor = digest("operator")
     source = None
-    if phase != "prefix":
+    if phase not in ("prefix", "transfer"):
         cited = phase == "cited"
         ticket = Ticket(
             ticket=pin.ticket if cited else uuid4(),
@@ -130,7 +134,7 @@ def test_claim_preserves_originals(
         row.scalar_one_or_none.return_value = (
             pin.basis if mode != "dirty" else digest("wrong")
         )
-        prefix = (
+        prefix: tuple[object, ...] | None = (
             (
                 pin.ticket,
                 pin.origin,
@@ -148,6 +152,13 @@ def test_claim_preserves_originals(
             if source or (saved and mode != "missing")
             else None
         )
+        if link:
+            row.scalar_one_or_none.side_effect = [
+                pin.basis if mode != "dirty" else digest("wrong"),
+                link.history,
+            ]
+            if prefix:
+                prefix = (pin.ticket, link.previous, link.history, *prefix[4:])
         if source:
             ack = (
                 (
@@ -204,7 +215,9 @@ def test_claim_preserves_originals(
             until = t if mode == "expired" else source.until
             grant = Observation(pin, prior, until, expected)
         else:
-            grant = Observation(pin, prior, t if mode == "expired" else cur.prior.until)
+            grant = Observation(
+                pin, prior, t if mode == "expired" else cur.prior.until, transfer=link
+            )
         return asyncio.run(
             Claim(packet, evidence, actor, tmp_path, source).settle(
                 owner=owner,
@@ -267,6 +280,11 @@ def test_claim_preserves_originals(
     else:
         assert len(files) == 1 and files[0].read_bytes() == expected.encode()
         op.execute.assert_called_once()
+        if link:
+            call, values = op.execute.call_args.args
+            assert "gmi.study_transfer(" in str(call)
+            assert values["previous"] == link.previous
+            assert values["history"] == link.history
     if mode in {"revoke", "clock_revoke"}:
         op.rollback.assert_called_once()
     assert op.commit.call_count == int(mode not in refused | {"revoke", "clock_revoke"})

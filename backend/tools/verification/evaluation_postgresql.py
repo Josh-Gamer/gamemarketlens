@@ -27,6 +27,7 @@ from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
 from game_market_intel.storage.postgresql import standing_catalog as standing
+from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
@@ -39,6 +40,7 @@ __all__ = [
     "candidate",
     "cited",
     "reviewed",
+    "transfer",
     "continuation",
     "disposition",
     "intake",
@@ -53,6 +55,7 @@ __all__ = [
     "verify_checkpoints",
     "verify_cited",
     "verify_reviewed",
+    "verify_transfer",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -122,6 +125,10 @@ def verify_reviewed(migration: Engine) -> None:
     _exercise(migration, cited, reviewed)
 
 
+def verify_transfer(migration: Engine) -> None:
+    _exercise(migration, reviewed, transfer)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
@@ -137,6 +144,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (intake, continuation),
             (continuation, cited),
             (cited, reviewed),
+            (reviewed, transfer),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

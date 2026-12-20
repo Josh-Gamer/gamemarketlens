@@ -9256,6 +9256,37 @@ withdrawal and an unrelated draft were rejected. Separate offline tests
 checked the full reconstruction and changed upstream answers. These checks
 do not grant production access or establish a live comparison.
 
+### Replacing an interrupted acquisition
+
+The first A2 window closed after six completed requests. The first two
+paid operations had one committed reference. No comparison was endorsed
+before the acquisition deadline. Preserve the failed observer and closure
+receipts in restricted Goal-3-A2-closure-b5bf663d. Neither an HTTP success
+nor the retained projections authorize use after expiry.
+
+The [SC138 transfer](../../backend/src/game_market_intel/storage/postgresql/evaluation_transfer.py)
+requires an independently confirmed withdrawal, expired acquisition,
+no endorsement, no later position and no active lease. A single successor
+may reference the original claim. A transfer cannot become a predecessor.
+Keep the attempt record and postings. Check both tickets and the six calls,
+bind fresh rights and limits, and confirm the committed association on
+a fresh connection before any new model operation at position three.
+
+Use the [original allocation and receipts](../../backend/tools/experiment_transfer_inventory.py)
+to charge prior calls once and debit the approved replacement from
+recovery capacity. Keep the limits, remaining reserve and unknowns.
+The [observer](../../backend/tools/experiment_review_window.py) checks authority
+and releases its initial snapshot before signaling readiness. Check the
+phase's first dispatch, actual lease, head and time left for independent
+readback and sealing. Stop on uncertain outcome, expiry or revocation.
+Collect new comparison evidence under its own ticket. No permission
+follows from a transfer alone.
+
+In isolated PostgreSQL, concurrent transfers yielded one commit. Restart
+resolved two paid positions from one original claim with four unchanged
+postings. A later lane and a synthetic blind ticket saw the same association.
+These checks cover routing and accounting only.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

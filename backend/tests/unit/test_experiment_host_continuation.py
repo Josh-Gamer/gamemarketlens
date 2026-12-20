@@ -16,6 +16,7 @@ from game_market_intel.api.bff_study_host import (
     CITED_PROFILE,
     CONTINUATION_PROFILE,
     REVIEWED_PROFILE,
+    TRANSFER_PROFILE,
     Channels,
     Continuation,
     Host,
@@ -39,7 +40,7 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 
 
 @pytest.mark.parametrize("through_host", [False, True])
-@pytest.mark.parametrize("adopted", [CITED_PROFILE, REVIEWED_PROFILE])
+@pytest.mark.parametrize("adopted", [CITED_PROFILE, REVIEWED_PROFILE, TRANSFER_PROFILE])
 def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     monkeypatch: pytest.MonkeyPatch, through_host: bool, adopted: str
 ) -> None:
@@ -347,6 +348,8 @@ def test_host_routes_first_citation_without_online_identity_or_model(
         assert create(CITED_PROFILE, changed) is None
         assert create(REVIEWED_PROFILE, changed) is None
     assert create(REVIEWED_PROFILE, sources)
+    assert create(TRANSFER_PROFILE, changed) is None
+    assert create(TRANSFER_PROFILE, sources)
     host = create(CITED_PROFILE, sources)
     assert host
     bind = Mock(return_value=lane.study)

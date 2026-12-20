@@ -78,6 +78,18 @@ def test_provider_disposition_revision() -> None:
         revision.module.downgrade()
 
 
+def test_transfer_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6st0169")
+    assert revision is not None
+    assert revision.revision == acceptance.transfer.REVISION
+    assert revision.down_revision == acceptance.reviewed.REVISION == "r6sr0168"
+    assert revision.module.verify_upgrade is acceptance.transfer.verify_upgrade
+    assert acceptance.transfer.CONTRACT == "gml-security-v138-study-transfer"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_reviewed_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6sr0168")
@@ -166,6 +178,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.continuation,
         acceptance.cited,
         acceptance.reviewed,
+        acceptance.transfer,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

@@ -319,4 +319,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v135-study-continuation",
         "gml-security-v136-cited-custody",
         "gml-security-v137-source-review",
+        "gml-security-v138-study-transfer",
     }

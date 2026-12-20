@@ -50,6 +50,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     standing_catalog as standing,
 )
+from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_hosting import (
     Confirmation,
@@ -609,6 +610,13 @@ REVIEWED = Catalog(
     reviewed.COMPACT_SHA256,
     digest("independent source review"),
 )
+TRANSFER = Catalog(
+    transfer.REVISION,
+    transfer.CONTRACT,
+    transfer.FULL_SHA256,
+    transfer.COMPACT_SHA256,
+    digest("closed reference transfer"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -691,6 +699,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (INTAKE, CONTINUATION),
         (CONTINUATION, CITED),
         (CITED, REVIEWED),
+        (REVIEWED, TRANSFER),
     ],
 )
 def test_exact_order_before_single_claim(

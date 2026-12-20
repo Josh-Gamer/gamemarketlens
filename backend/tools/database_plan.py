@@ -103,6 +103,7 @@ class Scope:
             search_catalog,
             source_checkpoint_catalog,
             standing_catalog,
+            transfer_catalog,
         )
 
         coverage = coverage_editions_catalog
@@ -153,6 +154,10 @@ class Scope:
                 cited_catalog.REVISION,
                 cited_catalog.CONTRACT,
             ): reviewed_catalog.REVISION,
+            (
+                reviewed_catalog.REVISION,
+                reviewed_catalog.CONTRACT,
+            ): transfer_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

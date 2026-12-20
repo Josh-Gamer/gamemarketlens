@@ -30,6 +30,7 @@ from tools import experiment_source_review as sources
 from tools.database_diagnostics import Role, Trace, WriteFence, WriteState
 from tools.database_plan import checksum
 from tools.experiment_reference_operator import Evidence, endorse, inspect_receipt
+from tools.experiment_transfer import Transfer
 
 
 @dataclass(frozen=True, repr=False)
@@ -40,9 +41,12 @@ class Observation:
     observed: datetime
     until: datetime
     source_approval: Hash | None = None
+    transfer: Transfer | None = None
 
     def check(self, evidence: Evidence, at: datetime) -> None:
         require_utc(self.observed)
+        if self.transfer != evidence.transfer:
+            raise PermissionError("Unreviewed transfer or predecessor.")
         if self.observed > at:
             raise PermissionError("Premature review.")
         confirm(
@@ -115,6 +119,14 @@ class Claim:
                     "inventory"
                     if isinstance(self.source, drafts.Endorsement)
                     else self.source.phase,
+                ]
+            )
+        if self.evidence.transfer is not None:
+            return digest(
+                [
+                    "transfer-once-v1",
+                    str(pin.owner),
+                    str(self.evidence.transfer.previous),
                 ]
             )
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
@@ -213,6 +225,8 @@ class Claim:
             approval = review()
             require_utc(approval.observed)
             require_utc(approval.until)
+            if approval.transfer != evidence.transfer:
+                raise PermissionError("Unrelated predecessor.")
             if source is None:
                 if approval.source_approval is not None:
                     raise PermissionError("Unexpected source inspection.")

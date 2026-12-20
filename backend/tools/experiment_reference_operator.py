@@ -19,6 +19,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision, confirm
 from game_market_intel.storage.postgresql.evaluation_prefix import BASIS_QUERY
+from tools import experiment_transfer as handoff
 
 
 @dataclass(frozen=True, repr=False)
@@ -26,11 +27,14 @@ class Evidence:
     expected: Decision
     approval: Hash
     trial: UUID
+    transfer: handoff.Transfer | None = None
 
     def fields(self) -> dict[str, object]:
         pin = self.expected
         if not self.trial.int or self.approval != pin.key:
             raise PermissionError("No reviewed reference.")
+        if self.transfer is not None:
+            self.transfer.check(pin)
         return {
             "who": pin.owner,
             "origin": pin.origin,
@@ -72,6 +76,8 @@ def inspect_receipt(
     decision = evidence.expected
     if reader.execute(text(BASIS_QUERY), params).scalar_one_or_none() != decision.basis:
         raise PermissionError("Different origin or destination.")
+    if evidence.transfer is not None:
+        return handoff.inspect(reader, evidence.transfer, decision, actor)
     found = reader.execute(
         text(
             """SELECT ticket,original,first_op,second_op,consent,basis,rights,
@@ -133,15 +139,28 @@ def endorse(
         observed=now,
         audit_until=audit_until,
     )
-    ok = operator.execute(
-        text(
-            """SELECT gmi.study_prefix(
+    call = text(
+        """SELECT gmi.study_prefix(
+            :request,:who,:origin,:destination,:first_op,:second_op,
+            :old,:seal,:release,:head,:basis,:rights,:carry,:expires)
+            WHERE clock_timestamp()<:audit_until"""
+    )
+    fields = evidence.fields()
+    if evidence.transfer is not None:
+        call = text(
+            """SELECT gmi.study_transfer(
                 :request,:who,:origin,:destination,:first_op,:second_op,
-                :old,:seal,:release,:head,:basis,:rights,:carry,:expires)
+                :old,:seal,:release,:head,:basis,:rights,:carry,:expires,
+                :previous,:history)
                 WHERE clock_timestamp()<:audit_until"""
-        ),
+        )
+        fields.update(
+            previous=evidence.transfer.previous, history=evidence.transfer.history
+        )
+    ok = operator.execute(
+        call,
         {
-            **evidence.fields(),
+            **fields,
             "request": live.request,
             "old": live.old,
             "seal": live.seal,

@@ -57,15 +57,16 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   verify the second target's store facts at collection. Source budgets,
   permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
   include isolated PostgreSQL proof for a paired claim and two synthetic
-  source lanes (restricted Goal-3-A2-routes-d702c60b). The installed SC135
-  ledger has no live registration. Reuse the closed worker and
-  reconstruction checks (restricted Goal-3-A2-references-6f0bce66).
-  Preserve the first SC136 stop and verified restoration. The SC137 worker
-  and [independent review](docs/project/evidence-grounded-strategic-research.md#independent-review-before-the-two-arms)
-  have isolated checks. The deployed study adapter remains closed. The
-  pre-claim reconstruction is spent. Bind the two paid positions once and
-  read back before leasing the first lane. No live claim yet. Review its
-  seven items with the new draft only under the separate mandate. Verify
+  source lanes (restricted Goal-3-A2-routes-d702c60b).
+  Preserve the first SC136 stop and verified restoration. Pre-claim
+  reconstruction is spent. A2 opened once on SC137. The original two paid
+  operations were claimed and independently confirmed. Six calls completed
+  but review missed the deadline. The ticket was withdrawn and the adapter
+  closed. Preserve restricted Goal-3-A2-closure-b5bf663d.
+  Use the [one-successor checks](docs/project/evidence-grounded-strategic-research.md#replacing-an-interrupted-acquisition)
+  before any replacement. Never reclaim, regenerate or reuse expired inputs.
+  Recheck the seven items with the new draft only under its separate mandate.
+  Notify the custodian before each unused independent review. Verify
   dependencies using the independent checklist before signing. Keep
   the originals and protocol unchanged. Audit the second target separately.
   Verify live rights, custody, price cutoff, common inputs and independent
