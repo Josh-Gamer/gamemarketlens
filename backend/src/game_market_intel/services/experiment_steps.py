@@ -87,6 +87,13 @@ def subset(trace: Trace, *starts: int) -> Trace:
 
 
 def verify_checkpoint(w: Worker, doc: Document, trace: Trace, at: datetime) -> None:
+    verify_captured(w, doc, trace, at, w.lease.head)
+
+
+def verify_captured(
+    w: Worker, doc: Document, trace: Trace, at: datetime, prior: Hash
+) -> None:
+    """Shared checks at a live or independently sealed acquisition time."""
     reg = w.bridge.registration
     target = reg.targets[w.ticket.lane - 1]
     if reg.continuation:
@@ -102,7 +109,7 @@ def verify_checkpoint(w: Worker, doc: Document, trace: Trace, at: datetime) -> N
     if (
         doc.slot != first
         or doc.ticket != w.ticket.ticket
-        or doc.prior != w.lease.head
+        or doc.prior != prior
         or w.ticket.stopped is not None
         or not w.ticket.opens <= doc.captured <= at < w.ticket.deadline
         or trace.sample != doc.sample

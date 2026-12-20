@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Destination,
@@ -139,7 +140,13 @@ class Origin:
             raise PermissionError("Foreign collection checkpoint.")
 
     def compare(self, worker: Worker, custody: Custody) -> StrategyCustody:
-        """Reconcile every new receipt, never an expired old acquisition ticket."""
+        strategy, _ = self.comparison(worker, custody)
+        return strategy
+
+    def comparison(
+        self, worker: Worker, custody: Custody
+    ) -> tuple[StrategyCustody, datetime]:
+        """Reconcile each receipt and its original nonrenewable seal deadline."""
         self.require_root()
         j = self.journal
         entry = j.checkpoints[0]
@@ -223,7 +230,12 @@ class Origin:
             deadline=deadline,
             synthetic=False,
         )
-        return strategy
+        deadline = receipt.issued + timedelta(seconds=ACQUISITION_SECONDS)
+        if len(j.checkpoints) > 1:
+            sealed = j.checkpoints[1].recorded
+            if not strategy.at <= sealed < deadline:
+                raise PermissionError("Invalid comparison seal time.")
+        return strategy, deadline
 
 
 def propose(
@@ -235,6 +247,7 @@ def propose(
     state = Origin.read(worker, custody, head)
     journal, dest = state.journal, state.destination
     marks = journal.checkpoints
+    until = state.until
     if journal.steps:
         raise PermissionError("A new model position already exists.")
     if not marks and kind == "collection":
@@ -242,11 +255,12 @@ def propose(
             raise PermissionError("A cited root must not be recollected.")
         proof = cited_root(dest, journal.ticket.binding)
     elif len(marks) == 1 and kind == "strategy":
-        strategy = state.compare(worker, custody)
+        strategy, deadline = state.comparison(worker, custody)
+        until = min(until, deadline)
         proof = reference_marks(dest, journal.ticket.binding, strategy.key)[1][2]
     else:
         raise PermissionError("Not the next source checkpoint.")
     worker.bridge.current()
-    if not state.evidence.current.prior.now <= worker.bridge.clock() < state.until:
+    if not state.evidence.current.prior.now <= worker.bridge.clock() < until:
         raise PermissionError("Source audit expired before checkpoint.")
-    return Checkpoint(kind, head, proof, proof.encode("ascii")), state.until
+    return Checkpoint(kind, head, proof, proof.encode("ascii")), until

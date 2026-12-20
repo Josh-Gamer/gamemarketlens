@@ -16,6 +16,7 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from game_market_intel.storage.postgresql import evaluation_sealed_sources
 from game_market_intel.storage.postgresql.evaluation_cited import TYPES
 from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
 from game_market_intel.storage.postgresql.evaluation_supply import (
@@ -80,6 +81,7 @@ _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
 _REFERENCE = text(_query("reference", (*_SCOPE, "uuid", "text", "text")))
 _CITED = text(_query("cited", (*_SCOPE, *TYPES)))
+_SEALED = text(_query("sealed_sources", (*_SCOPE, *evaluation_sealed_sources.TYPES)))
 # Verify a second observation without retransmitting report bodies, votes or
 # provider response identifiers. The original authenticated gate still applies.
 _RECEIPTS = text(
@@ -139,6 +141,18 @@ class EvaluationStore:
         return tuple(
             (tag, lane, idx, info, body)
             for tag, lane, idx, info, body in self._session.execute(_CITED, params)
+        )
+
+    def sealed_sources(
+        self, scope: Scope, values: tuple[object, ...]
+    ) -> tuple[tuple[int, bytes], ...]:
+        """Completed native groups only. No acquisition or historical access."""
+        args = (*self._bind(scope), *values)
+        if len(values) != len(evaluation_sealed_sources.TYPES):
+            raise ValueError("Missing lease or material seal.")
+        params = {f"a{i}": v for i, v in enumerate(args)}
+        return tuple(
+            (first, raw) for first, raw in self._session.execute(_SEALED, params)
         )
 
     def reference(self, scope: Scope, ticket: UUID, binding: str, head: str) -> object:

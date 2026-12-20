@@ -1,0 +1,162 @@
+"""Read completed Steam and price projections on their active study lease.
+
+The original acquisition interval is checked at its immutable checkpoint.
+Current authority and expiry are checked separately. A read failure never
+enters the acquisition code path. Reassembly still requires independent
+subject, selection, rights and strategy verification.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    TURNS,
+    contacts,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+)
+from game_market_intel.services.experiment_collection import Projected
+from game_market_intel.services.experiment_steps import Document, verify_captured
+from game_market_intel.sources.itad_history_contract import HistorySnapshot
+from game_market_intel.sources.itad_projection import ItadSnapshot
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.quality_pair.experiment_journal import (
+        Entry,
+        Journal,
+    )
+    from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+    from game_market_intel.services.experiment_bridge import Worker
+    from game_market_intel.services.experiment_reference_gate import Evidence
+
+
+def unpack(
+    worker: Worker,
+    entry: Entry,
+    trace: Trace,
+    rows: tuple[tuple[int, bytes], ...],
+) -> tuple[Document, ...]:
+    """Verify canonical projections against the actual grouped receipts."""
+    entry.check()
+    link = worker.bridge.registration.continuation
+    ticket = worker.ticket
+    root = entry.kind == "collection"
+    if (
+        link is None
+        or ticket.lane < 1
+        or entry.ticket != ticket.ticket
+        or entry.kind not in ("collection", "strategy")
+        or entry.position != (0 if root else 2)
+        or root
+        and (ticket.lane == 1 or entry.prior != ticket.binding)
+        or entry.content != entry.evidence.encode("ascii")
+    ):
+        raise PermissionError("Not the selected source checkpoint.")
+    path = tuple(k for k in link.paths[ticket.lane - 1] if (k < HISTORY) == root)
+    starts = tuple(k for k, _, _ in TURNS if k in path)
+    if (
+        not starts
+        or tuple(k for k, _ in rows) != starts
+        or tuple(x.call for x in trace.receipts) != contacts(path)
+        or len({x.permit for x in trace.receipts}) != len(path)
+    ):
+        raise PermissionError("Missing, duplicate or unrelated source group.")
+    docs = []
+    prior = ticket.opens
+    for first, raw in rows:
+        if type(raw) is not bytes or not 0 < len(raw) <= 4194304:
+            raise PermissionError("Unavailable source projection.")
+        try:
+            doc = Document.model_validate_json(raw)
+        except ValueError:
+            raise PermissionError("Invalid source projection.") from None
+        verify_captured(worker, doc, trace, entry.recorded, entry.prior)
+        value = doc.data
+        call = trace.receipts[path.index(first)]
+        if (
+            type(first) is not int
+            or doc.slot != first
+            or doc.pack() != raw
+            or not prior <= call.issued <= doc.captured
+            or call.scope != doc.binding
+        ):
+            raise PermissionError("Changed source projection.")
+        if call.call.provider == "steam":
+            stream = "steam_store" if call.call.stage == "store" else "steam_reviews"
+            if (
+                not isinstance(value, Projected)
+                or value.igdb is not None
+                or value.steam is not None
+                or value.row.source.stream != stream
+                or value.row.official_site_record is not None
+                or not value.row.has_substantive_evidence
+            ):
+                raise PermissionError("Wrong or empty Steam material.")
+        elif not isinstance(
+            value, HistorySnapshot if first == HISTORY else ItadSnapshot
+        ):
+            raise PermissionError("Unexpected pricing projection.")
+        docs.append(doc)
+        prior = doc.captured
+    return tuple(docs)
+
+
+def read(
+    worker: Worker,
+    journal: Journal,
+    evidence: Evidence,
+    *,
+    strategy: bool,
+    until: datetime,
+) -> tuple[Document, ...]:
+    """One independent transaction for the groups in a completed phase."""
+    require_utc(until)
+    b = worker.bridge
+    gate = b.reference_gate
+    current = evidence.current
+    prior = current.prior
+    pin = evidence.observed
+    ticket = worker.ticket
+    index = int(strategy)
+    if (
+        type(strategy) is not bool
+        or gate is None
+        or b.permit is None
+        or pin != gate.expected
+        or pin.key != gate.approval
+        or ticket != journal.ticket
+        or ticket.stopped is not None
+        or not ticket.lane
+        or journal.head != worker.lease.head
+        or b.registration != current.suffix.target
+        or pin.seal != b.registration.seal
+        or current.sample != b.registration.targets[ticket.lane - 1].sample
+        or len(journal.checkpoints) <= index
+        or until > min(prior.until, pin.expires, ticket.deadline, worker.lease.until)
+    ):
+        raise PermissionError("No current source authority.")
+    mark = journal.checkpoints[index]
+    if mark.kind != ("strategy" if strategy else "collection"):
+        raise PermissionError("Wrong source checkpoint.")
+
+    def check() -> None:
+        b.current()
+        if not mark.recorded <= prior.now <= b.clock() < until:
+            raise PermissionError("Expired source authority.")
+
+    check()
+    trace = worker.trace(strategy=strategy)
+    check()
+    args = (*worker.args(journal.head), mark.head, mark.evidence, pin.rights, until)
+    scope = b.approval.scope
+    with b.factory(scope.owner) as tx:
+        check()
+        rows = tx.evaluation.sealed_sources(scope, args)
+    check()
+    result = unpack(worker, mark, trace, rows)
+    check()
+    return result

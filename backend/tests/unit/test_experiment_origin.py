@@ -313,6 +313,15 @@ def test_review_matches_all_six_steps_before_strategy(
     assert step == Checkpoint("strategy", store.tip, proof, proof.encode())
     assert gate.until == deadline
 
+    # An independent decision cannot lend extra time to the acquisition.
+    limit = r.trace.receipts[0].issued + timedelta(seconds=120)
+    gate = replace(gate, until=limit + timedelta(seconds=15))
+    worker.bridge.clock.return_value = limit - timedelta(microseconds=1)
+    assert origin.propose(worker, custody, store.tip, "strategy") == (step, limit)
+    worker.bridge.clock.return_value = limit
+    with pytest.raises(PermissionError, match="expired before checkpoint"):
+        origin.propose(worker, custody, store.tip, "strategy")
+
 
 def test_real_comparison_type_rebuilds_all_subjects_before_slot_three() -> None:
     from test_experiment_native import drive
