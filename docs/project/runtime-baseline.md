@@ -4,6 +4,29 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC139 production adoption
+
+**December 20, 2026, UTC.** [CI 1312](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50671412833)
+passed on `ccca9a3aca2c39b6a5dfe0b9019d235fd36141d7`. The compatible build
+started on SC138. After drain, suspension and independent verification of
+zero competing connections, one [upgrade](../../backend/alembic/versions/r6ac0170_acquisition_lease.py)
+advanced `r6st0169` to `r6ac0170`, `gml-security-v139-acquisition-lease`.
+Independent reads matched [both catalogs](../../backend/src/game_market_intel/storage/postgresql/acquisition_catalog.py),
+roles, grants, protected data, 151 reports, seven editions, original claim,
+ledgers and two unresolved authentication events. The [restored deployment](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dck3er6q1p3s738sog7g)
+started all three principals, durable submission and the Worker on SC139
+with the study adapter closed. Independent reads confirmed the original
+controls at queue revision 264 by 20:19:51 UTC. See restricted receipt
+Goal-3-SC139-production-ccca9a3a.
+
+The [subsequent study](evidence-grounded-strategic-research.md#replacement-study-on-sc139)
+was withdrawn. After removal of its three temporary settings, the
+[same build](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dck6d1m1egvs73dlan30)
+started with the adapter closed, all three principals checked, durable
+submission and the Worker running. Render reported Live at 23:37:05 UTC.
+The independent 23:38 read confirmed no open study ticket, active study
+job or active study source.
+
 ### SC138 production adoption
 
 **December 20, 2026, UTC.** [CI 1311](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50660884716)

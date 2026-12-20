@@ -9304,6 +9304,35 @@ access and budget for polling, signatures, fresh readback and consumption.
 Refuse insufficient margins. Check the actual deadline, authorization
 and journal head again at each decision.
 
+### Replacement study on SC139
+
+On December 20, 2026 UTC, independent readback confirmed one transfer of
+the original two paid positions. Six recovery calls brought the cumulative
+source count to 91. The first comparison material passed the acquisition
+check and was used before its deadline. The third shared response was
+committed after one creation and one poll. Its charge was USD 0.004821175.
+With the two original settlements of USD 0.002072225 combined, total spend
+was USD 0.006893400. Preserve the original posting days.
+
+The first two observation periods ended before the response was saved.
+The third observer became ready with less than one second on the final
+Worker lease. Reading required more than 16 seconds remaining. The exit
+assertion masked an earlier error whose precise cause remains unknown.
+No independent draft read or scoring inventory approval followed. The
+first lane expired at 23:34:27 UTC. Withdrawal and [service restoration](runtime-baseline.md#sc139-production-adoption)
+were independently confirmed with no outstanding hold, unresolved model
+contact, ledger difference or day mismatch in this study.
+
+Do not chain the [SC138 transfer](#replacing-an-interrupted-acquisition).
+The accepted source and paid third position exclude that recovery path.
+Any further use requires separate authority, a valid lease at first read,
+verified rights and custody, and a unique reference to every prior result.
+Validate the scoring inventory and freeze shared inputs before position four.
+The second lane, both comparisons and independent blind review remain unrun.
+Keep the restricted Goal-3-A2-replacement-draft-ccca9a3a,
+Goal-3-A2-observation-ccca9a3a and Goal-3-A2-replacement-closure-ccca9a3a
+receipts. The guard timing tests in isolation did not exercise a live read.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC138](docs/project/runtime-baseline.md#sc138-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC139](docs/project/runtime-baseline.md#sc139-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -63,15 +63,15 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   operations were claimed and independently confirmed. Six calls completed
   but review missed the deadline. The ticket was withdrawn and the adapter
   closed. Preserve restricted Goal-3-A2-closure-b5bf663d.
-  Use the [one-successor checks](docs/project/evidence-grounded-strategic-research.md#replacing-an-interrupted-acquisition)
-  before any replacement. Never reclaim, regenerate or reuse expired inputs.
-  Recheck the seven items with the new draft only under its separate mandate.
-  Notify the custodian before each unused independent review. Verify
-  dependencies using the independent checklist before signing. Keep
-  the originals and protocol unchanged. Audit the second target separately.
-  Verify live rights, custody, price cutoff, common inputs and independent
-  admission for each lane. Exclude expired material. Run this work in parallel
-  with ordinary IGDB acceptance and serialize shared maintenance.
+  The [SC139 replacement](docs/project/evidence-grounded-strategic-research.md#replacement-study-on-sc139)
+  used the only transfer. The first comparison source was accepted and
+  the third joint answer settled. Draft review missed the lease. The
+  replacement was withdrawn and service restored. Do not replay positions
+  1–3, renew the expired lease or reuse the closed approvals. Further work
+  needs a separately approved continuation and fresh checks of scope,
+  rights, custody, cutoff and every settlement. Notify the custodian before
+  each independent review. Verify dependencies and scoring before freezing
+  common inputs. Continue independent IGDB work in parallel.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -124,6 +124,19 @@ Assess whether the remaining evidence satisfies the specific task separately.
 | Steam News defaults / IGDB final search results | 5 → 10 each. Keep news and search working limits of 20 |
 
 Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity and model output limits.
+
+#### 全项目执行时限专项审查 (pending Goal 4 prerequisite)
+
+Review ordinary research and controlled studies separately. Trace database
+connect and transaction limits, source collection, model generation, queue
+and Worker claims and renewals, independent approval and sealing, Web and
+PDF. Record each start event and deadline, compare time budgets across
+layers and measure how much connection setup, preparation, queueing and
+internal waits consume. Use phase timings under normal and high latency,
+timeouts and interrupted recovery. Verify that accepted results survive and
+are reused safely without duplicate dispatch or charges, expired evidence
+or changed authority. Preserve each workflow's own requirements. A2's acquisition
+lease of 120 seconds and collection limit of 180 seconds apply only to A2.
 
 #### 现有网站整体交互审查及优化 (pending Goal 4 prerequisite)
 
