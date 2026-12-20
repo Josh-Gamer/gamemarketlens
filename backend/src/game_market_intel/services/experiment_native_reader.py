@@ -130,6 +130,43 @@ class PendingReader:
         if w.bridge.clock() >= self.until:
             raise JointStop("deadline")
 
+    def _restore[T: (HistorySnapshot, ItadSnapshot, Projected)](
+        self, steps: Steps, first: int, key: str, proof: str, expected: type[T]
+    ) -> T:
+        if not steps.reuse(first):
+            raise JointStop("dispatch_unknown")
+        return steps.confirm(
+            self.worker, first, proof, expected, None, lambda: self.check(first, key)
+        )
+
+    def _steam(self, steps: Steps, start: int, scope: JointScope) -> Material:
+        rows = []
+        for i, stream in enumerate(STEAM):
+            first = start + i
+            proof = self.route.proof(self.worker, first, stream, scope=scope)
+            value = self._restore(steps, first, scope.sha256, proof, Projected)
+            rows.append(_projected(value, scope, stream, self.worker, self.synthetic))
+        if steps.last is None:
+            raise JointStop("internal_contract")
+        store, reviews = rows
+        return _pair(store, reviews, steps.last)
+
+    def root(self, scope: JointScope) -> tuple[Material, ItadSnapshot]:
+        """A pending target may only be recovered from all three durable groups."""
+        w = self.worker
+        self.check(ROOT[0], scope.sha256)
+        snap, app, _ = self.route.subject(w, ROOT[0])
+        if snap.completed or snap.generated is not None:
+            raise JointStop("identity_admission")
+        slot = self.route.allocation.lanes[w.ticket.lane - 1].path[WIDTH]
+        proof = self.route.proof(w, slot, "itad", steam=app)
+        steps = Steps()
+        steps.start(w, self.parent, strategy=False)
+        pair = self._steam(steps, ROOT[0], scope)
+        quote = self._restore(steps, slot, proof, proof, ItadSnapshot)
+        _check_quote(self.route, app, quote)
+        return replace(pair, captured=steps.finished()), quote
+
     def comparisons(
         self, request: HistoryRequest, use: HistoryUse, scopes: tuple[JointScope, ...]
     ) -> tuple[HistorySnapshot, tuple[Material, ...]]:
@@ -146,16 +183,8 @@ class PendingReader:
         steps = Steps()
         steps.start(w, self.parent, strategy=True)
 
-        def restore[T: (HistorySnapshot, Projected)](
-            first: int, key: str, proof: str, expected: type[T]
-        ) -> T:
-            if not steps.reuse(first):
-                raise JointStop("dispatch_unknown")
-            return steps.confirm(
-                w, first, proof, expected, None, lambda: self.check(first, key)
-            )
-
-        history = restore(
+        history = self._restore(
+            steps,
             HISTORY,
             identity,
             self.route.proof(w, HISTORY, "itad", history=request),
@@ -163,20 +192,23 @@ class PendingReader:
         )
         if history.request != request or history.use != use:
             raise JointStop("identity_conflict")
-        pairs = []
-        for n, scope in enumerate(scopes):
-            rows = []
-            for i, stream in enumerate(STEAM):
-                first = HISTORY + 1 + n * WIDTH + i
-                proof = self.route.proof(w, first, stream, scope=scope)
-                value = restore(first, scope.sha256, proof, Projected)
-                rows.append(_projected(value, scope, stream, w, self.synthetic))
-            if steps.last is None:
-                raise JointStop("internal_contract")
-            store, reviews = rows
-            pairs.append(_pair(store, reviews, steps.last))
+        pairs = tuple(
+            self._steam(steps, HISTORY + 1 + n * WIDTH, scope)
+            for n, scope in enumerate(scopes)
+        )
         steps.finished()
-        return history, tuple(pairs)
+        return history, pairs
+
+
+def _check_quote(route: Route, app: int, prices: ItadSnapshot) -> None:
+    if (
+        not isinstance(prices.binding, NativePriceBinding)
+        or prices.binding.steam_app_id != app
+        or prices.binding.native_identity != "steam"
+        or route.mapping is not None
+        and prices.binding != route.mapping
+    ):
+        raise JointStop("identity_conflict")
 
 
 def _projected(
@@ -328,14 +360,7 @@ class Reader:
                 steam=app,
                 route=self.route,
             )
-            if (
-                not isinstance(prices.binding, NativePriceBinding)
-                or prices.binding.steam_app_id != app
-                or prices.binding.native_identity != "steam"
-                or self.route.mapping is not None
-                and prices.binding != self.route.mapping
-            ):
-                raise JointStop("identity_conflict")
+            _check_quote(self.route, app, prices)
             return replace(pair, captured=run.steps.finished()), prices
 
     async def comparisons(

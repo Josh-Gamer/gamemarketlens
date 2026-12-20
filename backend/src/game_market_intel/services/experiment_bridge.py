@@ -69,6 +69,7 @@ from game_market_intel.storage.postgresql.evaluation_store import (
 )
 
 if TYPE_CHECKING:
+    from .experiment_fresh_sources import Sources
     from .experiment_origin import Custody
     from .experiment_reference_gate import Gate
 
@@ -173,6 +174,7 @@ class Bridge:
         *args: object,
         reviewed: Action | None = None,
         origin: Worker | None = None,
+        fresh: Sources | None = None,
         checkpoint_until: datetime | None = None,
     ) -> object:
         cutoff = checkpoint_until
@@ -225,7 +227,6 @@ class Bridge:
                     if (
                         origin is None
                         or origin.bridge is not self
-                        or self.custody is None
                         or not isinstance(head, str)
                         or not isinstance(kind, str)
                         or args != (*origin.args(head), kind)
@@ -233,12 +234,33 @@ class Bridge:
                         raise PermissionError(
                             "Only the active worker may cite an original."
                         )
-                    step, cutoff = propose(
-                        origin,
-                        self.custody,
-                        head,
-                        "collection" if kind == "collection" else "strategy",
-                    )
+                    if (
+                        origin.ticket.lane == 1
+                        and self.custody is not None
+                        and fresh is None
+                    ):
+                        step, cutoff = propose(
+                            origin,
+                            self.custody,
+                            head,
+                            "collection" if kind == "collection" else "strategy",
+                        )
+                    elif (
+                        origin.ticket.lane > 1
+                        and self.custody is None
+                        and fresh is not None
+                    ):
+                        from .experiment_fresh_sources import Sources
+
+                        if type(fresh) is not Sources:
+                            raise PermissionError("Invalid fresh source review.")
+                        step, cutoff = fresh.propose(
+                            origin,
+                            head,
+                            "collection" if kind == "collection" else "strategy",
+                        )
+                    else:
+                        raise PermissionError("No authority for this source lane.")
                     require_utc(cutoff)
                     args = (*args, step.proof, step.payload)
             elif self.registration.continuation and method in (
@@ -494,6 +516,17 @@ class Worker:
             raise PermissionError("Not a source reference.")
         return _pin(
             self.bridge.apply("checkpoint", *self.args(head), kind, origin=self)
+        )
+
+    def seal_fresh(
+        self, head: Hash, kind: Literal["collection", "strategy"], sources: Sources
+    ) -> str:
+        if self.bridge.registration.continuation is None or self.ticket.lane <= 1:
+            raise PermissionError("Not a new target.")
+        return _pin(
+            self.bridge.apply(
+                "checkpoint", *self.args(head), kind, origin=self, fresh=sources
+            )
         )
 
     def checkpoint(self, step: Checkpoint, *, until: datetime | None = None) -> str:

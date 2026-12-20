@@ -18,9 +18,11 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.joint_contract import (
     ACQUISITION_SECONDS,
     STREAMS,
+    JointBinding,
     JointDescriptor,
     JointScope,
     JointStop,
+    SourceUseVersion,
 )
 from game_market_intel.research_reports.joint_projection import (
     JointCollected,
@@ -46,7 +48,7 @@ from .experiment_capabilities import Plan
 from .experiment_collection import _observation
 from .experiment_native import REQUIRED, STEAM, _scope
 from .experiment_native_capacity import binding
-from .experiment_native_reader import Material, Reader, SealedReader
+from .experiment_native_reader import Material, PendingReader, Reader, SealedReader
 from .experiment_supplement import steam_receipts
 from .joint_game_evidence import receipt_outcome
 
@@ -87,7 +89,7 @@ class Grants:
 
     def pin(
         self,
-        reader: Reader | SealedReader,
+        reader: Reader | PendingReader | SealedReader,
         store: JointScope,
         pair: Material,
         quote: ItadSnapshot,
@@ -111,8 +113,71 @@ class Grants:
         )
 
 
+@dataclass(frozen=True, repr=False)
+class TargetTerms:
+    """Fixed grant identities. Only the verified price edge and trace arrive later."""
+
+    steam: JointScope
+    price_use: SourceUseVersion
+    manifest: UUID
+    store: UUID
+    reviews: UUID
+    price: UUID
+
+    def check(self, plan: Plan) -> None:
+        steam, use = self.steam, self.price_use
+        keys = (self.manifest, self.store, self.reviews, self.price)
+        if (
+            _scope(steam, STEAM, plan.closes) != str(plan.target.steam)
+            or steam.research_object.title != plan.target.title
+            or steam.purchase_selection is not None
+            or not all(v.model_text for v in steam.use_versions)
+            or use.stream != "itad"
+            or not (use.model_metrics and use.display and use.export and use.storage)
+            or use.retention_until is not None
+            and use.retention_until <= plan.closes
+            or not all(k.int for k in keys)
+            or self.price in (self.store, self.reviews)
+            or self.manifest in keys[1:]
+        ):
+            raise PermissionError("Missing target rights or wrong price grant.")
+
+    def bind(self, plan: Plan, quote: ItadSnapshot, trace: Trace) -> Grants:
+        self.check(plan)
+        edge = quote.binding
+        if (
+            not isinstance(edge, NativePriceBinding)
+            or edge.native_identity != "steam"
+            or edge.steam_app_id != plan.target.steam
+            or edge.selection_revision != 1
+        ):
+            raise JointStop("identity_conflict")
+        steam = self.steam
+        price = JointBinding(
+            stream="itad",
+            provider_id=edge.itad_id,
+            method="official_cross_id",
+            selected_title=plan.target.title,
+            evidence_references=(f"steam:{edge.steam_app_id}/itad:{edge.itad_id}",),
+            game_type=steam.canonical_binding.game_type,
+            platform=steam.price_platform,
+            region=steam.country,
+        )
+        scope = JointScope.model_validate(
+            {
+                **steam.model_dump(),
+                "requested_streams": REQUIRED,
+                "bindings": (*steam.bindings, price),
+                "use_versions": (*steam.use_versions, self.price_use),
+            }
+        )
+        return Grants(
+            scope, self.manifest, self.store, self.reviews, self.price, trace.key
+        )
+
+
 def _verify(
-    reader: Reader | SealedReader,
+    reader: Reader | PendingReader | SealedReader,
     trace: Trace,
     grants: Grants,
     captured: datetime,
@@ -159,7 +224,7 @@ def _verify(
 
 
 def _assemble(
-    reader: Reader | SealedReader,
+    reader: Reader | PendingReader | SealedReader,
     trace: Trace,
     steam: JointScope,
     pair: Material,

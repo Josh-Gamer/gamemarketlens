@@ -288,7 +288,8 @@ it.each([false, true])("reviews a native source and blocks conflicted confirmati
   const data = fixture(true);
   const record = { provider: "opencritic", provider_id: "42", title: "Synthetic Lantern",
     source_url: "https://opencritic.com/game/42/synthetic-lantern", steam_app_id: null, game_type: "base_game" };
-  const requests = wire(Promise.resolve(json(data.identity)), true, false, false, body => {
+  let prepare!: (response: Response) => void;
+  const requests = wire(new Promise<Response>(resolve => { prepare = resolve; }), true, false, false, body => {
     if (body.stage === "inspect") return json({ operation: "native_source_review",
       selection: data.identity.selection, record, conflict: conflict ? "steam_identity_conflict" : null, report_generated: false });
     expect(body.record).toEqual(record);
@@ -297,13 +298,21 @@ it.each([false, true])("reviews a native source and blocks conflicted confirmati
   });
   mount();
   await select();
+  // Preparation focuses the heading in a layout effect. Finish the new
+  // identity's form reset as well before editing the controlled input.
+  await act(async () => prepare(json(data.identity)));
   await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
   const generate = screen.getByRole("button", { name: "Generate report" });
   const summary = screen.getByText("Add a missing source");
   const source = within(summary.closest("details")!);
   fireEvent.click(summary);
-  fireEvent.change(source.getByRole("textbox", { name: "OpenCritic game ID" }), { target: { value: "42" } });
+  const input = source.getByRole("textbox", { name: "OpenCritic game ID" });
   const inspect = source.getByRole("button", { name: "Inspect source record" });
+  expect(input).toBeEnabled();
+  expect(input).toHaveValue("");
+  expect(inspect).toBeDisabled();
+  fireEvent.change(input, { target: { value: "42" } });
+  expect(input).toHaveValue("42");
   expect(inspect).toBeEnabled();
   fireEvent.click(inspect);
   const confirmation = await source.findByRole("heading", { name: "Confirm the source record" });

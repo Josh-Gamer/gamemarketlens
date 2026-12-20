@@ -167,6 +167,15 @@ def test_acquire_through_shared_strategy(
         subject_scope: JointScope, pair: Material, quote: ItadSnapshot, trace: Trace
     ) -> root.Grants:
         grant = approve(subject_scope, pair, quote, trace)
+        if fault == "restart":
+            grant = root.TargetTerms(
+                subject_scope,
+                grant.scope.use_versions[-1],
+                grant.manifest,
+                grant.store,
+                grant.reviews,
+                grant.price,
+            ).bind(reader.route.inventory[1].plan, quote, trace)
         issued.append(grant)
         return grant
 
@@ -250,6 +259,73 @@ def test_acquire_through_shared_strategy(
                 replay_fresh,
             )
         ready, lane, log = prepare_fresh(ready, target, old)
+        if fault == "restart":
+            from game_market_intel.services.experiment_fresh_plan import (
+                FreshPlan,
+                HistoryRights,
+                ScreeningBasis,
+            )
+            from game_market_intel.services.experiment_source_review import Witness
+
+            fixed = issued[0]
+            basis = ref.rules
+            packet = FreshPlan(
+                version="fresh-study-plan-v1",
+                sample=target.sample,
+                ticket=log.ticket.ticket,
+                root=root.TargetTerms(
+                    steam,
+                    fixed.scope.use_versions[-1],
+                    fixed.manifest,
+                    fixed.store,
+                    fixed.reviews,
+                    fixed.price,
+                ),
+                screening=ScreeningBasis(
+                    method=basis.method,
+                    permission=basis.permission,
+                    criteria=basis.criteria,
+                    target_features=basis.target_features,
+                    captured=ref.directory.captured,
+                    entries=ref.directory.entries,
+                    facts=ref.review.assessments,
+                    through=end,
+                ),
+                history=HistoryRights.model_validate(
+                    use.model_dump(exclude={"version", "request_sha256"})
+                ),
+                scopes=(scope,),
+                grants=(grant,),
+                terms=terms,
+            )
+            assert FreshPlan.model_validate_json(packet.model_dump_json()) == packet
+            offer = packet.proposal(lane, log.ticket, target.generated)
+            witness = Witness(
+                **offer.model_dump(),
+                inventory="b" * 64,
+                proposed=target.generated,
+                approved=now,
+            )
+            route2 = packet.comparisons(lane, log.ticket, witness, now)
+            assert route2.plan.history == req and route2.plan.use == use
+            for changed in (
+                {"approved": None},
+                {"prior": "f" * 64},
+                {"proof": "a" * 64},
+            ):
+                with pytest.raises(PermissionError):
+                    packet.comparisons(
+                        lane, log.ticket, witness.model_copy(update=changed), now
+                    )
+            with pytest.raises(PermissionError):
+                packet.model_copy(
+                    update={"grants": (replace(grant, run=uuid4()),)}
+                ).comparisons(lane, log.ticket, witness, now)
+            assert len(wires) == len(slots) == 8
+            held = route2.plan.route
+            assert held.selection is not None
+            ref = held.selection
+            ready = replace(ready, route=held)
     if fault == "wrong_id":
         original = original.model_copy(
             update={

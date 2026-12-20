@@ -5,7 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
+from game_market_intel.research_reports.joint_contract import JointScope, Stream
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
     WIDTH,
@@ -20,7 +23,7 @@ from game_market_intel.research_reports.strategy_inputs import StrategySourceGra
 from .experiment_bridge import Worker
 from .experiment_linked_supervisor import Plan
 from .experiment_material_recovery import comparison
-from .experiment_native import STEAM, require_strategy_terms, strategy_uses
+from .experiment_native import STEAM, _scope, require_strategy_terms, strategy_uses
 from .experiment_native_capacity import Report
 from .experiment_native_reader import PendingReader, SealedReader
 from .experiment_native_request import Route
@@ -32,6 +35,35 @@ from .experiment_reference_reader import Reader
 from .experiment_source_review import Proposal, Witness, submit
 
 
+def require_grants(
+    worker: Worker,
+    scopes: tuple[JointScope, ...],
+    grants: tuple[Reference, ...],
+    terms: tuple[StrategySourceGrant, ...],
+    required: set[tuple[Stream, str]],
+    runs: set[UUID],
+) -> None:
+    """Check static grants even when a fresh price and its cutoff are not known."""
+    deadline = worker.bridge.registration.order.closes
+    if len(grants) != len(scopes):
+        raise PermissionError("Different number of comparison grants.")
+    seen = set(runs)
+    uses = set(required)
+    for ref, scope in zip(grants, scopes, strict=True):
+        if ref.run in seen or not all(
+            x.int for x in (ref.run, ref.manifest, ref.store, ref.reviews)
+        ):
+            raise PermissionError("Unbound or repeated comparison.")
+        seen.add(ref.run)
+        _scope(scope, STEAM, deadline)
+        if scope.purchase_selection or not all(
+            u.model_text for u in scope.use_versions
+        ):
+            raise PermissionError("Insufficient comparison rights.")
+        uses.update(strategy_uses(scope, set(STEAM), deadline))
+    require_strategy_terms(uses, terms, deadline, worker.bridge.policy.synthetic)
+
+
 @dataclass(frozen=True, repr=False)
 class Comparisons:
     """Only screened scope and grant identities. No output or source payload."""
@@ -39,6 +71,23 @@ class Comparisons:
     plan: Plan
     grants: tuple[Reference, ...]
     terms: tuple[StrategySourceGrant, ...]
+
+    def require(
+        self, worker: Worker, original: JointReportExport, runs: set[UUID]
+    ) -> None:
+        plan = self.plan
+        deadline = worker.bridge.registration.order.closes
+        required = strategy_uses(
+            original.descriptor.scope,
+            {r.stream for r in original.report.source_records},
+            deadline,
+        )
+        require_grants(worker, plan.scopes, self.grants, self.terms, required, runs)
+        for group, scope in enumerate(plan.scopes):
+            for i, stream in enumerate(STEAM):
+                plan.route.proof(
+                    worker, HISTORY + 1 + group * WIDTH + i, stream, scope=scope
+                )
 
     def inspect(
         self, earlier: tuple[Report, ...], trace: Trace, at: datetime
@@ -158,28 +207,8 @@ class CitedSources:
         ):
             raise PermissionError("Changed reference source plan.")
         original = state.paid.report
-        deadline = worker.bridge.registration.order.closes
-        required = strategy_uses(
-            original.descriptor.scope,
-            {r.stream for r in original.report.source_records},
-            deadline,
-        )
-        runs = {state.paid.root.collection.run, source.live[0].plan.run}
-        for group, (ref, scope) in enumerate(
-            zip(self.materials.grants, plan.scopes, strict=True)
-        ):
-            if ref.run in runs or not all(
-                x.int for x in (ref.run, ref.manifest, ref.store, ref.reviews)
-            ):
-                raise PermissionError("Unbound or repeated comparison.")
-            runs.add(ref.run)
-            required.update(strategy_uses(scope, set(STEAM), deadline))
-            for i, stream in enumerate(STEAM):
-                plan.route.proof(
-                    worker, HISTORY + 1 + group * WIDTH + i, stream, scope=scope
-                )
-        require_strategy_terms(
-            required, self.materials.terms, deadline, worker.bridge.policy.synthetic
+        self.materials.require(
+            worker, original, {state.paid.root.collection.run, source.live[0].plan.run}
         )
         return root
 

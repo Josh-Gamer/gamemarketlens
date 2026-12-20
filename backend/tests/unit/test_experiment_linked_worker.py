@@ -172,6 +172,7 @@ def test_recover_the_actual_draft_reservation_and_freeze_before_control(
         b.apply.side_effect = auth
 
         def send(*args: object, **kwargs: object) -> None:
+            assert kwargs["isolated"] is POLICY.synthetic
             check = kwargs["check"]
             assert callable(check)
             check()

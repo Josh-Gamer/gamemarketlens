@@ -12,9 +12,15 @@ import pytest
 
 from game_market_intel.research_reports.joint_contract import JointScope, JointStop
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.services.experiment_bridge import Bridge
 from game_market_intel.services.experiment_native import REQUIRED
-from game_market_intel.services.experiment_native_reader import Material
-from game_market_intel.services.experiment_native_root import Grants, _assemble, collect
+from game_market_intel.services.experiment_native_reader import Material, PendingReader
+from game_market_intel.services.experiment_native_root import (
+    Grants,
+    TargetTerms,
+    _assemble,
+    collect,
+)
 from game_market_intel.sources.itad_projection import ItadSnapshot
 
 if TYPE_CHECKING:
@@ -41,6 +47,62 @@ def approve(
         uuid4(),
         trace.key,
     )
+
+
+@pytest.mark.parametrize("mapped", (True, False))
+def test_target_waits_for_independent_review_without_new_requests(
+    monkeypatch: pytest.MonkeyPatch, mapped: bool
+) -> None:
+    if mapped:
+        reader, steam, _, slots, wires = mapped_fixture(monkeypatch)
+    else:
+        reader, steam, _, _, slots, wires = fixture(monkeypatch, 2)
+    w = reader.worker
+    plan = reader.route.inventory[1].plan
+    price = subject(plan.target.title, plan.target.steam, REQUIRED).use_versions[-1]
+    price = price.model_copy(
+        update={"retention_until": plan.closes + timedelta(days=1)}
+    )
+    terms = TargetTerms(steam, price, uuid4(), uuid4(), uuid4(), uuid4())
+    terms.check(plan)
+    for invalid in (
+        replace(terms, price=terms.store),
+        replace(terms, price_use=price.model_copy(update={"model_metrics": False})),
+        replace(
+            terms, price_use=price.model_copy(update={"retention_until": plan.closes})
+        ),
+    ):
+        with pytest.raises(PermissionError):
+            invalid.check(plan)
+    assert not slots and not wires
+    monkeypatch.setattr(Bridge, "current", lambda b: None)
+    pending = PendingReader(
+        w, reader.route, reader.parent, w.lease.until, reader.current
+    )
+    with pytest.raises(JointStop):
+        pending.root(steam)
+    pair, prices = asyncio.run(reader.root(steam))
+    w = reader.worker
+    pending = replace(pending, worker=w, until=w.lease.until)
+    trace = w.trace()
+    grants = terms.bind(plan, prices, trace)
+    before = _assemble(reader, trace, steam, pair, prices, grants)
+    restored, snapshot = pending.root(steam)
+    assert (restored, snapshot) == (pair, prices)
+    assert (
+        _assemble(
+            pending, trace, steam, restored, snapshot, terms.bind(plan, snapshot, trace)
+        )
+        == before
+    )
+    for denied in (42, 43, 50 if mapped else 47):
+
+        def reject(*args: object) -> bool:
+            return args[3] != denied
+
+        with pytest.raises(JointStop):
+            replace(pending, current=reject).root(steam)
+    assert len(slots) == len(wires) == (7 if mapped else 8)
 
 
 @pytest.mark.parametrize("mapped", (True, False))

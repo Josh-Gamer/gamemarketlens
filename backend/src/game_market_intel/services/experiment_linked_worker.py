@@ -7,6 +7,8 @@ An interrupted call never supplies a new action to the next invocation.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import datetime
 from hashlib import sha256
 from typing import Protocol
 
@@ -30,6 +32,7 @@ from .experiment_bridge import Worker
 from .experiment_confirmation import Confirmations
 from .experiment_origin import Origin
 from .experiment_prefix_decision import Decision
+from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 from .experiment_supervisor import Client, Status, attempt, dispatch
 from .experiment_witness import Receipt
@@ -51,13 +54,13 @@ def reviewed(worker: Worker, journal: Journal, head: Hash, expected: Hash) -> Re
     )
     review = result.review
     marks = journal.checkpoints
-    completed = journal.steps[0].completed
+    completed = journal.steps[2 - len(journal.references)].completed
     if (
         result.approval != expected
         or result.root != marks[0].evidence
         or review.policy != scoring.POLICY
         or review.batch != reg.scope
-        or review.sample != reg.targets[0].key
+        or review.sample != reg.targets[ticket.lane - 1].key
         or review.upstream
         != digest(["cited-draft-v1", reg.seal, result.root, marks[1].evidence, head])
         or completed is None
@@ -75,9 +78,14 @@ def confirmed(worker: Worker, head: Hash, *, terminal: bool = False) -> Journal:
     bridge = worker.bridge
     snapshot = bridge.snapshot()  # Independent readback.
     independent(bridge, snapshot)
-    if len(snapshot.slices) != 1:
+    if (
+        not 1
+        <= worker.ticket.lane
+        == len(snapshot.slices)
+        <= len(bridge.registration.targets)
+    ):
         raise PermissionError("Unexpected continuation lane.")
-    lane = snapshot.slices[0]
+    lane = snapshot.slices[-1]
     if (
         lane.head != head
         or (lane.ticket.stopped is not None) != terminal
@@ -127,6 +135,76 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
     ):
         raise PermissionError("Missing reviewed source marks.")
     pin = state.evidence.observed
+
+    def current() -> None:
+        bridge.current()
+        worker.args(head)
+        if not state.evidence.current.prior.now <= bridge.clock() < state.until:
+            raise PermissionError("Expired continuation review.")
+
+    current()
+    strategy = state.compare(worker, custody)
+    current()
+    data = state.paid.root.collection
+
+    def decide(endorsement: Hash | None) -> Action | Need | Checkpoint | Case:
+        return after_root(
+            bridge.registration,
+            journal,
+            data,
+            strategy,
+            state.paid.answers,
+            bridge.policy,
+            synthetic=False,
+            destination=state.destination,
+            inventory=endorsement,
+        )
+
+    def freeze(
+        need: Need, proposal: scoring.Approval, expected: Hash, at: datetime
+    ) -> Checkpoint:
+        return scoring.LinkedInventory(
+            state.destination, data, strategy, worker.ticket
+        ).freeze(need, proposal, expected=expected, at=at)
+
+    return perform(
+        worker,
+        inventory,
+        client,
+        snapshot,
+        journal,
+        pin,
+        state.until,
+        current,
+        decide,
+        freeze,
+    )
+
+
+def perform(
+    worker: Worker,
+    inventory: Inventory,
+    client: Client,
+    snapshot: Snapshot,
+    journal: Journal,
+    pin: Decision,
+    until: datetime,
+    current: Callable[[], None],
+    decide: Callable[[Hash | None], Action | Need | Checkpoint | Case],
+    freeze: Callable[[Need, scoring.Approval, Hash, datetime], Checkpoint],
+) -> Status:
+    """Share reservation, confirmation and marking after each lane's own replay."""
+    bridge, ticket = worker.bridge, worker.ticket
+    marks, head = journal.checkpoints, journal.head
+    if (
+        not 1 <= ticket.lane == len(snapshot.slices) <= len(bridge.registration.targets)
+        or journal.ticket != ticket
+        or worker.lease.head != head
+        or ticket.stopped is not None
+        or journal.references != ticket.references(bridge.registration)
+        or (ticket.lane == 1) != bool(journal.references)
+    ):
+        raise PermissionError("Wrong continuation lane.")
     approved: tuple[Hash, Hash] | None = None
 
     def check() -> None:
@@ -134,13 +212,10 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             prior, expected = approved
             if inventory.approved(pin, prior) != expected:
                 raise PermissionError("Inventory approval changed during execution.")
-        bridge.current()
-        worker.args(head)
-        if not state.evidence.current.prior.now <= bridge.clock() < state.until:
+        current()
+        if bridge.clock() >= until:
             raise PermissionError("Expired continuation review.")
 
-    check()
-    strategy = state.compare(worker, custody)
     check()
     endorsement = None
     if len(marks) > 2:
@@ -154,18 +229,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         ):
             raise PermissionError("Different signed inventory.")
         check()
-    data = state.paid.root.collection
-    step = after_root(
-        bridge.registration,
-        journal,
-        data,
-        strategy,
-        state.paid.answers,
-        bridge.policy,
-        synthetic=False,
-        destination=state.destination,
-        inventory=endorsement,
-    )
+    step = decide(endorsement)
     check()
     if isinstance(step, Case):
         raise PermissionError("A sealed pair needs separate admission.")
@@ -175,8 +239,8 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         p = step.proposal
         if (
             p.operation in journal.references
-            or p.sample != bridge.registration.targets[0].sample
-            or not 3 <= p.position == p.slot <= 23
+            or p.sample != bridge.registration.targets[ticket.lane - 1].sample
+            or not (3 if ticket.lane == 1 else 1) <= p.position == p.slot <= 23
         ):
             raise PermissionError("Wrong successor position.")
         if step.kind in ("failed", "unknown"):
@@ -205,7 +269,13 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             check()
 
         return dispatch(
-            worker, client, step, index, panel=None, check=authorize, isolated=False
+            worker,
+            client,
+            step,
+            index,
+            panel=None,
+            check=authorize,
+            isolated=bridge.policy.synthetic,
         )
 
     mark: Checkpoint
@@ -218,9 +288,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         approved = (head, expected)
         check()
         receipt = reviewed(worker, journal, head, expected)
-        mark = scoring.LinkedInventory(
-            state.destination, data, strategy, worker.ticket
-        ).freeze(step, approval, expected=expected, at=receipt.frozen)
+        mark = freeze(step, approval, expected, receipt.frozen)
         if (
             approval.links != receipt.review.links
             or mark.proof != receipt.proof
@@ -233,7 +301,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
     if mark.kind not in ("inventory", "inputs", "pair") or mark.head != head:
         raise PermissionError("Unexpected continuation mark.")
     check()
-    recorded = worker.checkpoint(mark, until=state.until)
+    recorded = worker.checkpoint(mark, until=until)
     # A terminal checkpoint closes the ticket. Use an independent statement
     # rather than trying to renew or enter another lane here.
     saved = confirmed(worker, recorded, terminal=mark.kind == "pair")

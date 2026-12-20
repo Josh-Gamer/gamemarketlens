@@ -34,7 +34,7 @@ from .experiment_native import STEAM, require_history
 from .experiment_native_capacity import Report
 from .experiment_native_reader import Material, SealedReader
 from .experiment_native_replay import FreshLane
-from .experiment_native_root import Grants, _assemble
+from .experiment_native_root import Grants, TargetTerms, _assemble
 from .experiment_native_strategy import Inspection, Lineage, Result, _join
 from .experiment_prefix_decision import SourceReview
 from .experiment_reference_gate import Evidence
@@ -123,15 +123,19 @@ def fresh(
     journal: Journal,
     evidence: Evidence,
     steam: JointScope,
-    grants: Grants,
+    grants: Grants | TargetTerms,
     previous: tuple[Hash, ...],
     earlier: tuple[Report, ...],
 ) -> FreshLane:
     """The price projection completes the fresh target and sets its cutoff."""
+    w = reader.worker
+    if isinstance(grants, TargetTerms):
+        if steam != grants.steam:
+            raise PermissionError("Different fresh target.")
+        grants.check(reader.route.inventory[w.ticket.lane - 1].plan)
     store, reviews, price = _documents(
         reader, journal, evidence, strategy=False, scopes=(steam,)
     )
-    w = reader.worker
     pair = _material(reader, ROOT[0], steam, store, reviews)
     quote = price.data
     snap, app, _ = reader.route.subject(w, ROOT[0])
@@ -143,6 +147,8 @@ def fresh(
         raise PermissionError("Different price projection.")
     reader.check(price.slot, price.binding)
     trace = w.trace()
+    if isinstance(grants, TargetTerms):
+        grants = grants.bind(snap.plan, quote, trace)
     data = _assemble(
         reader, trace, steam, replace(pair, captured=price.captured), quote, grants
     )

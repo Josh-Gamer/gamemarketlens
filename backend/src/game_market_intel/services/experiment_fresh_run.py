@@ -1,0 +1,228 @@
+"""Run exactly one fresh research step on an independently reviewed ticket."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+
+from game_market_intel.research_reports.quality_pair import (
+    experiment_inventory as inv,
+)
+from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Checkpoint,
+)
+from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_acquisition import Acquisition
+from .experiment_bridge import Worker
+from .experiment_confirmation import Confirmations
+from .experiment_fresh_sources import Sources
+from .experiment_linked_worker import confirmed, perform
+from .experiment_native_reader import Reader
+from .experiment_native_replay import FreshLane
+from .experiment_native_root import _assemble
+from .experiment_native_strategy import Inspection, Lineage, Result, collect
+from .experiment_reference_inventory import OperatorInventory
+from .experiment_snapshot import Snapshot
+from .experiment_source_review import Phase, Proposal, Witness, submit
+from .experiment_supervisor import Client, Status
+from .joint_game_evidence import JointCollectorResources
+from .research_report_execution import ResearchReportSyncExecutor
+
+
+@dataclass(repr=False)
+class Run:
+    sources: Sources
+    worker: Worker
+    snapshot: Snapshot
+    executor: ResearchReportSyncExecutor
+    resources: JointCollectorResources
+    client: Client
+
+    def check(self) -> None:
+        self.sources.check(self.worker)
+        b = self.worker.bridge
+        if (
+            b.policy.synthetic is not self.resources.synthetic
+            or b.policy.synthetic != (self.resources.transport_factory is not None)
+            or self.resources.igdb_credentials is not None
+            or b.custody is not None
+            or len(self.snapshot.slices) != self.worker.ticket.lane
+            or any(
+                part.ticket.lane != i
+                or part.ticket.stopped is None
+                or part.ticket.stopped > self.worker.ticket.opens
+                for i, part in enumerate(self.snapshot.slices[:-1], start=1)
+            )
+            or tuple(part.head for part in self.snapshot.slices[:-1])
+            != self.sources.previous
+            or self.snapshot.slices[-1].ticket != self.worker.ticket
+            or self.snapshot.slices[-1].head != self.worker.lease.head
+        ):
+            raise PermissionError("Different fresh execution scope.")
+
+    def _stage(self, phase: Phase, proposal: Proposal) -> Status:
+        self.check()
+        w = self.worker
+        s = self.sources
+        Confirmations(w.bridge).active(s.evidence.observed.seal, w.ticket)
+        actual = w.trace() if phase == "collection" else w.native_receipts()
+        if confirmed(w, w.lease.head) != s.journal or proposal.receipt != actual.key:
+            raise PermissionError("Changed journal or transport before review.")
+        self.check()
+        submit(w, s.evidence.observed, phase, proposal)
+        return "wait"
+
+    def _seal(self, phase: Phase, witness: Witness) -> Status:
+        self.check()
+        if witness.approved is None:
+            return "wait"
+        w, s = self.worker, self.sources
+        prior = s.journal
+        head = w.seal_fresh(prior.head, phase, s)
+        saved = confirmed(w, head)
+        if (
+            len(saved.checkpoints) != len(prior.checkpoints) + 1
+            or saved.checkpoints[:-1] != prior.checkpoints
+            or saved.checkpoints[-1].kind != phase
+            or saved.checkpoints[-1].prior != prior.head
+            or saved.checkpoints[-1].evidence != witness.proof
+            or saved.checkpoints[-1].content != witness.proof.encode("ascii")
+        ):
+            raise PermissionError("Unconfirmed source mark.")
+        return "recorded"
+
+    async def _collect(self) -> Status:
+        s, w = self.sources, self.worker
+        terms = s.plan.root
+        run = Acquisition(w, w.lease.head, self.executor, self.resources, None)
+        reader = Reader(run, s.route, s.current)
+        pair, quote = await reader.root(terms.steam)
+        self.worker = run.worker
+
+        def offer() -> Status:
+            self.check()
+            current = self.worker
+            plan = s.route.inventory[current.ticket.lane - 1].plan
+            trace = current.trace()
+            grants = terms.bind(plan, quote, trace)
+            data = _assemble(reader, trace, terms.steam, pair, quote, grants)
+            lane = s.lane(current, data)
+            proposal = s.plan.proposal(lane, current.ticket, current.bridge.clock())
+            return self._stage("collection", proposal)
+
+        return await self.executor.run(offer)
+
+    async def _compare(self, lane: FreshLane, root: Witness) -> Status:
+        s, w = self.sources, self.worker
+        original, materials = await self.executor.run(
+            lambda: s.materials(w, lane, root)
+        )
+        run = Acquisition(w, w.lease.head, self.executor, self.resources, None)
+        plan = materials.plan
+        reader = Reader(run, plan.route, s.current)
+
+        def inspect(trace: Trace) -> Inspection:
+            s.check(run.worker)
+            return materials.inspect(lane.earlier, trace, run.worker.bridge.clock())
+
+        result = await collect(
+            reader,
+            lane.data,
+            original,
+            plan.history,
+            plan.use,
+            plan.scopes,
+            inspect,
+            lineage=Lineage(lane.earlier, None),
+        )
+        self.worker = run.worker
+        return await self.executor.run(
+            lambda: self._stage(
+                "strategy", s.offer(self.worker, lane, original, result)
+            )
+        )
+
+    def _advance(self, lane: FreshLane, root: Witness) -> Status:
+        s, w = self.sources, self.worker
+        b = w.bridge
+        j = s.journal
+        pin = s.evidence.observed
+        self.check()
+        strategy: Result | None = None
+        proof = None
+        if len(j.checkpoints) >= 2:
+            strategy = s.strategy(w, lane, root)
+            proof = j.checkpoints[1].evidence
+
+        def decide(approved: Hash | None) -> Action | Need | Checkpoint | Case:
+            return lane.decide(
+                j,
+                b.policy,
+                root=root.proof,
+                result=strategy,
+                strategy=proof,
+                inventory=approved,
+            )
+
+        def freeze(
+            need: Need, vote: inv.Approval, expected: Hash, at: datetime
+        ) -> Checkpoint:
+            if strategy is None:
+                raise PermissionError("Missing signed comparison.")
+            return inv._freeze(
+                need,
+                lane.data,
+                strategy.strategy,
+                vote,
+                expected=expected,
+                batch=lane.registration.scope,
+                at=at,
+                deadline=lane.registration.order.closes,
+            )
+
+        return perform(
+            w,
+            OperatorInventory(b, w.ticket, pin),
+            self.client,
+            self.snapshot,
+            j,
+            pin,
+            s.until,
+            self.check,
+            decide,
+            freeze,
+        )
+
+    async def step(self) -> Status:
+        s, w = self.sources, self.worker
+        j = s.journal
+        run = self.executor.run
+        self.check()
+        await run(lambda: s.admit(w))
+        if not j.checkpoints:
+            if j.steps or j.head != w.ticket.binding:
+                raise PermissionError("Missing target checkpoint.")
+            prior = await run(
+                lambda: Witness.read(w, s.evidence.observed, "collection", j.head)
+            )
+            if prior is not None:
+                return await run(lambda: self._seal("collection", prior))
+            return await self._collect()
+        lane, root = await run(lambda: s.target(w))
+        if (
+            len(j.checkpoints) == 1
+            and len(j.steps) == 2
+            and j.steps[-1].state == "done"
+        ):
+            saved = await run(
+                lambda: Witness.read(w, s.evidence.observed, "strategy", j.head)
+            )
+            if saved is not None:
+                return await run(lambda: self._seal("strategy", saved))
+            return await self._compare(lane, root)
+        return await run(lambda: self._advance(lane, root))

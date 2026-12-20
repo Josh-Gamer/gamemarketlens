@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.joint_contract import ACQUISITION_SECONDS
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import (
     experiment_inventory as scoring,
@@ -185,6 +186,24 @@ class FreshLane:
         )
         return Checkpoint("collection", ticket.binding, proof, proof.encode("ascii"))
 
+    def original(
+        self, journal: Journal, policy: ResearchCostPolicy, answers: list[Answer]
+    ) -> Action | JointReportExport:
+        data = self.data
+        return replay(
+            journal,
+            data.sample,
+            data.root(
+                expected=data.key,
+                deadline=self.registration.order.closes,
+                synthetic=policy.synthetic,
+            ),
+            policy,
+            1,
+            2,
+            answers,
+        )
+
     def decide(
         self,
         journal: Journal,
@@ -210,17 +229,7 @@ class FreshLane:
         ):
             raise PermissionError("Unreviewed native target or inventory.")
         answers: list[Answer] = []
-        original = replay(
-            journal,
-            data.sample,
-            data.root(
-                expected=data.key, deadline=reg.order.closes, synthetic=policy.synthetic
-            ),
-            policy,
-            1,
-            2,
-            answers,
-        )
+        original = self.original(journal, policy, answers)
         if isinstance(original, Action):
             if result is not None or len(marks) != 1:
                 raise PermissionError("Premature strategy.")

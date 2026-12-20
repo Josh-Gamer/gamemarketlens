@@ -425,6 +425,7 @@ class Gate:
             attempt,
             contact,
             at=bridge.clock(),
+            synthetic=bridge.policy.synthetic,
         )
         bridge.current()
         until = min(
@@ -516,7 +517,7 @@ def resumable(snapshot: Snapshot, journal: Journal, sources: Trace) -> bool:
         journal.ticket.stopped is not None
         or any(contact.received is None for contact in snapshot.events)
         or any(not item.confirmed for item in sources.receipts)
-        or (sources.receipts and not journal.checkpoints)
+        or (journal.ticket.lane == 1 and sources.receipts and not journal.checkpoints)
     ):
         return False
     try:
@@ -539,7 +540,7 @@ def _pending(snapshot: Snapshot, journal: Journal, ledger: Hash) -> InFlight | N
         or not row.request
         or row.operation in journal.references
         or row.slot != journal.position
-        or not 3 <= row.slot <= 23
+        or not (1 if journal.ticket.lane > 1 else 3) <= row.slot <= 23
         or (state == "reserved" and events)
         or (
             state == "bound"
