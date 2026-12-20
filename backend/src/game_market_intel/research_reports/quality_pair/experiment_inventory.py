@@ -242,6 +242,7 @@ def _freeze(
     batch: Hash,
     at: datetime,
     deadline: datetime,
+    linked: bool = False,
 ) -> Checkpoint:
     source = need.source
     if (
@@ -276,7 +277,12 @@ def _freeze(
         evidence=approval.evidence,
         inventory=units,
     )
-    rubric = Rubric(prior=prior, links=approval.links, criteria=criteria)
+    rubric = Rubric(
+        prior=prior,
+        links=approval.links,
+        criteria=criteria,
+        excluded_inventory=digest(source.excluded) if linked else None,
+    )
     rubric.check(
         source,
         batch=batch,
@@ -296,7 +302,7 @@ def verify_saved(
     root: Root, strategy: Strategic, entry: Entry, *, expected: Hash
 ) -> None:
     """Compare the replayed inventory with the independent pre-arm receipt."""
-    _verify(
+    verify_seal(
         entry,
         expected=expected,
         batch=root.intake.lookup.order,
@@ -306,7 +312,7 @@ def verify_saved(
     )
 
 
-def _verify(
+def verify_seal(
     entry: Entry,
     *,
     expected: Hash,
@@ -390,6 +396,7 @@ class LinkedInventory:
             batch=batch,
             at=at,
             deadline=self.destination.successor.order.closes,
+            linked=True,
         )
 
     def verify(self, entry: Entry, *, expected: Hash) -> None:
@@ -400,7 +407,7 @@ class LinkedInventory:
         ):
             raise ValueError("Unrelated inventory checkpoint.")
         entry.check()
-        _verify(
+        verify_seal(
             entry,
             expected=expected,
             batch=batch,

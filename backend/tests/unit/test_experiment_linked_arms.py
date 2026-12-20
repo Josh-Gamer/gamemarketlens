@@ -1,5 +1,6 @@
 """Closed chain reconstruction, using deterministic local observations only."""
 
+from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -30,6 +31,8 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Observation,
     Stream,
 )
+from game_market_intel.services.experiment_closed_pair import restore
+from game_market_intel.services.experiment_sequence import Slice
 
 if TYPE_CHECKING:
     from test_experiment_assessment import freeze
@@ -47,7 +50,8 @@ else:
     from tests.unit.test_experiment_stream import control, independent
 
 
-def test_generators_from_two_linked_replies_to_both_arms() -> None:
+@pytest.mark.parametrize("legacy", [False, True])
+def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     # The separate gate tests cover the Operator, original custody and review.
     # Here only the post-source algorithm is in scope. No external clients.
     ref = independent()
@@ -152,6 +156,21 @@ def test_generators_from_two_linked_replies_to_both_arms() -> None:
             ready, approval, expected=approval.key, at=store.ticket.deadline
         )
     frozen = inventory.freeze(ready, approval, expected=approval.key, at=store.now)
+    rubric = prep.Rubric.model_validate_json(frozen.payload)
+    assert rubric.excluded_inventory == digest(ready.source.excluded)
+    if legacy:
+        old_rubric = rubric.model_copy(update={"excluded_inventory": None})
+        assert b'"excluded_inventory"' not in old_rubric.pack()
+        assert old_rubric.key == digest(
+            [
+                rubric.prior.key,
+                [link.model_dump(mode="json") for link in rubric.links],
+                rubric.criteria,
+            ]
+        )
+        frozen = prog.Checkpoint(
+            "inventory", store.tip, old_rubric.key, old_rubric.pack()
+        )
     store.mark(frozen)
     saved = store.recover().checkpoints[2]
     with pytest.raises(ValueError, match="independent inventory"):
@@ -212,7 +231,41 @@ def test_generators_from_two_linked_replies_to_both_arms() -> None:
     assert (
         store.spent == 14 * 15000 and sum(r.state == "skipped" for r in store.rows) == 7
     )
+    assert old.order.closes < store.ticket.opens
+    assert data.model_dump_json().encode() == old_bytes
+
+    # A later panel can read only the closed successor, not lease old work.
+    lane = Slice(store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ())
+    at = store.now + timedelta(seconds=1)
+    if legacy:
+        with pytest.raises(ValueError, match="Changed first delivery"):
+            restore(address, lane, POLICY, head=store.tip, approval=endorsement, at=at)
+        return
     assert (
-        data.model_dump_json().encode() == old_bytes
-        and old.order.closes < store.ticket.opens
+        restore(address, lane, POLICY, head=store.tip, approval=endorsement, at=at)
+        == pair
     )
+    for where, source, tip, inventory_key, observed in (
+        (
+            replace(address, collection=digest("unrelated")),
+            lane,
+            store.tip,
+            endorsement,
+            at,
+        ),
+        (address, lane, digest("other head"), endorsement, at),
+        (address, lane, store.tip, denied.key, at),
+        (address, lane, store.tip, endorsement, successor.order.closes),
+        (address, replace(lane, entries=lane.entries[:-1]), store.tip, endorsement, at),
+        (
+            address,
+            replace(lane, ticket=lane.ticket.model_copy(update={"stopped": None})),
+            store.tip,
+            endorsement,
+            at,
+        ),
+    ):
+        with pytest.raises(ValueError):
+            restore(
+                where, source, POLICY, head=tip, approval=inventory_key, at=observed
+            )

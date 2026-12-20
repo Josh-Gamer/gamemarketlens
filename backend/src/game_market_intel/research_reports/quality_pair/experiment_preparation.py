@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import Field
 
@@ -144,16 +145,24 @@ class Rubric(Frozen):
     prior: fresh.BeforeArms = Field(repr=False)
     links: tuple[Link, ...]
     criteria: tuple[str, ...] = Field(min_length=1, max_length=1024, repr=False)
+    # Only linked inventories need a post-lease reconstruction of the
+    # exclusion receipt. Never persist the excluded text or identifiers here.
+    excluded_inventory: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def key(self) -> Hash:
-        return digest(
+        legacy = digest(
             [
                 self.prior.key,
                 [link.model_dump(mode="json") for link in self.links],
                 self.criteria,
             ]
         )
+        if self.excluded_inventory is None:
+            return legacy
+        return digest(["linked-inventory-v1", legacy, self.excluded_inventory])
 
     def pack(self) -> bytes:
         raw = self.model_dump(mode="json")
@@ -204,24 +213,44 @@ class Rubric(Frozen):
             if destination is None
             else destination.identity(initial, prior.batch, prior.deadline)
         )
+        excluded = digest(prepared.excluded)
+        if (
+            inputs.spec.study != study
+            or inputs.spec.sample != sample
+            or prepared.original.descriptor != initial.descriptor
+            or prepared.pins != inputs.spec.upstream
+            or prepared.canonical != inputs.canonical
+            or self.excluded_inventory not in (None, excluded)
+        ):
+            raise ValueError("Changed independent control.")
+        return self.pair(initial.owner, excluded, controls, inputs, rules, at)
+
+    def pair(
+        self,
+        owner: UUID,
+        excluded: Hash,
+        controls: tuple[Answer, ...],
+        inputs: Inputs,
+        rules: Rules,
+        at: datetime,
+    ) -> Matched:
+        """Reproduce the same freeze from validated original and control pins."""
+        prior = self.prior
         spec = inputs.spec
         declaration = Declaration.for_execution(inputs)
         if (
-            spec.study != study
-            or spec.sample != sample
-            or rules.study != study
+            rules.study != spec.study
             or inputs.links != self.links
-            or prepared.pins != spec.upstream
-            or prepared.canonical != inputs.canonical
             or len(controls) != 4
         ):
             raise ValueError("Changed independent control.")
+        original = JointReportExport.model_validate_json(inputs.canonical)
         review, en, cn, tw = (
             digest([i, a.request_hash, a.response_id, fingerprint(a.value)])
             for i, a in enumerate(controls, 4)
         )
         receipt = Custody(
-            owner=initial.owner,
+            owner=owner,
             subject=declaration.subject_sha256,
             original=spec.original_sha256,
             report_id=spec.report_id,
@@ -231,10 +260,10 @@ class Rubric(Frozen):
             control_config=rules.control_config,
             control_receipts=(review, en, cn, tw),
             original_status="completed"
-            if prepared.original.coverage == "complete"
+            if original.coverage == "complete"
             else "partial",
-            original_scope=initial.descriptor.scope.sha256,
-            excluded_inventory=digest(prepared.excluded),
+            original_scope=original.descriptor.scope.sha256,
+            excluded_inventory=excluded,
             evidence=prior.evidence,
             reserved_for_evaluation=True,
             candidate_seen=False,
