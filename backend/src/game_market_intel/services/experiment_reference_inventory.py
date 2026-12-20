@@ -1,0 +1,313 @@
+"""Restore an independently endorsed inventory without transporting source text.
+
+The committed review contains placement decisions, per-item rights and hashes.
+The active worker derives the evidence keys, common input and denominator again.
+No authority, reporting permission or model permission is created by this read.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from hashlib import sha256
+from typing import TYPE_CHECKING, Literal
+
+from pydantic import Field
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair import experiment_inventory as inv
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen, Link
+from game_market_intel.research_reports.quality_pair.experiment_freeze import (
+    EvidenceUse,
+    check_inventory,
+)
+from game_market_intel.research_reports.quality_pair.experiment_fresh import common_key
+from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Journal,
+    Ticket,
+)
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    Need,
+    Rubric,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+
+if TYPE_CHECKING:
+    from .experiment_bridge import Bridge
+    from .experiment_prefix_decision import Decision
+    from .experiment_witness import Receipt
+
+
+class Item(Frozen):
+    identifier: Hash
+    record: Hash
+    permission: Hash
+    until: datetime
+
+
+class Schedule(Frozen):
+    """All four uses on both arms. Partial grants cannot be encoded."""
+
+    version: Literal["paired-complete-uses-v1"]
+    decision: Hash
+    collection: Hash
+    strategy: Hash
+    items: tuple[Item, ...] = Field(min_length=1, max_length=192, repr=False)
+
+    @classmethod
+    def capture(
+        cls, decision: Decision, approval: inv.Approval, deadline: datetime
+    ) -> Schedule:
+        require_utc(deadline)
+        if deadline != decision.expires or approval.policy != inv.POLICY:
+            raise ValueError("Wrong period or scoring policy.")
+        items = []
+        for entry in approval.evidence:
+            entry.check(deadline)
+            if entry.license_sha256 == "0" * 64:
+                raise ValueError("Missing item rights.")
+            items.append(
+                Item(
+                    identifier=digest(entry.key),
+                    record=entry.record,
+                    permission=entry.license_sha256,
+                    until=entry.valid_until,
+                )
+            )
+        if len({i.identifier for i in items}) != len(items):
+            raise ValueError("Duplicate item.")
+        return cls(
+            version="paired-complete-uses-v1",
+            decision=decision.key,
+            collection=approval.collection,
+            strategy=approval.strategy,
+            items=tuple(items),
+        )
+
+    def rebuild(
+        self,
+        need: Need,
+        links: tuple[Link, ...],
+        decision: Decision,
+        *,
+        batch: Hash,
+        rights: Hash,
+        expected: Hash,
+        receipt: Receipt,
+        linked: bool,
+    ) -> inv.Approval:
+        data = need.source
+        if (
+            self.decision != decision.key
+            or need.kind != "inventory"
+            or not isinstance(data, Prepared)
+            or tuple(link.unit_id for link in links)
+            != tuple(u["unit_id"] for u in data.packet["units"])
+        ):
+            raise PermissionError("Wrong decision or placement order.")
+        graph = data.compile(links)
+        units, _ = inv.questions(graph, data)
+        keys = {digest(f.evidence): f.evidence for f in graph.facts}
+        if (
+            len(keys) != len(graph.facts)
+            or {i.identifier for i in self.items} != keys.keys()
+            or any(i.permission == "0" * 64 for i in self.items)
+        ):
+            raise PermissionError("Different evidence inventory.")
+        evidence = tuple(
+            EvidenceUse(
+                key=keys[i.identifier],
+                record=i.record,
+                license_sha256=i.permission,
+                control=frozenset({"review", "display", "export", "retain"}),
+                candidate=frozenset({"review", "display", "export", "retain"}),
+                valid_until=i.until,
+                revoked=False,
+            )
+            for i in self.items
+        )
+        check_inventory(graph, evidence, units, decision.expires)
+        actual = inv.Approval(
+            version="evidence-inventory-v1",
+            policy=inv.POLICY,
+            batch=batch,
+            rights=rights,
+            collection=self.collection,
+            strategy=self.strategy,
+            common=common_key(data, links),
+            head=need.head,
+            denominator=inv.denominator(units),
+            links=links,
+            evidence=evidence,
+        )
+        if actual.key != expected:
+            raise PermissionError("Different inventory decision.")
+        rubric = inv.reviewed_rubric(
+            data, actual, receipt.frozen, decision.expires, linked=linked
+        )
+        if (
+            rubric.key != receipt.proof
+            or sha256(rubric.pack()).hexdigest() != receipt.checksum
+        ):
+            raise PermissionError("Different frozen bytes.")
+        return actual
+
+
+@dataclass(frozen=True, repr=False)
+class OperatorInventory:
+    """Read only the current ticket's committed Operator attestations."""
+
+    bridge: Bridge
+    ticket: Ticket
+    decision: Decision
+    # A pending digest can only bridge proposal and freeze in this command.
+    # It never replaces a fresh read. A restarted worker needs the saved mark
+    # or must rebuild the proposal from the independently endorsed scope.
+    _rebuilt: set[Hash] = field(default_factory=set, init=False, compare=False)
+
+    def _journal(self) -> Journal:
+        b = self.bridge
+        reg = b.registration
+        snapshot = b.snapshot()
+        if not snapshot.slices or snapshot.slices[-1].ticket != self.ticket:
+            raise PermissionError("Wrong current inventory ticket.")
+        lane = snapshot.slices[-1]
+        return Journal.read(
+            reg.order,
+            self.ticket,
+            lane.entries,
+            lane.records,
+            expected=reg.scope,
+            head=lane.head,
+            policy=b.policy,
+            registration=reg,
+        )
+
+    def _match(self, saved: Receipt, schedule: Schedule, *, proposing: bool) -> None:
+        reg = self.bridge.registration
+        journal = self._journal()
+        marks = journal.checkpoints
+        if len(marks) < 2 or journal.position < 3:
+            raise PermissionError("Missing upstream.")
+        root, strategy = marks[:2]
+        draft = journal.steps[2 - len(journal.references)]
+        head = saved.review.head
+        upstream = digest(
+            ["cited-draft-v1", reg.seal, root.evidence, strategy.evidence, head]
+        )
+        if (
+            saved.root != root.evidence
+            or saved.review.upstream != upstream
+            or draft.ledger.state != "answered"
+            or draft.completed is None
+            or draft.completed > saved.frozen
+        ):
+            raise PermissionError("Mismatched shared draft.")
+        if len(marks) == 2:
+            if journal.head != head or journal.position != 3:
+                raise PermissionError("Different common head.")
+            if (
+                not proposing
+                and digest(saved.model_dump(mode="json")) not in self._rebuilt
+            ):
+                raise PermissionError("No reconstructed proposal.")
+            return
+        entry = marks[2]
+        if (
+            proposing
+            or entry.prior != head
+            or entry.evidence != saved.proof
+            or entry.checksum != saved.checksum
+        ):
+            raise PermissionError("Different inventory checkpoint.")
+        approved = inv.sealed_approval(
+            entry,
+            expected=saved.approval,
+            batch=reg.scope,
+            rights=reg.order.selections[self.ticket.lane - 1].evidence_rights,
+            collection=schedule.collection,
+            strategy=schedule.strategy,
+        )
+        rubric = Rubric.model_validate_json(entry.content)
+        if (
+            rubric.prior.at != saved.frozen
+            or rubric.prior.deadline != reg.order.closes
+            or (rubric.excluded_inventory is not None) != (self.ticket.lane == 1)
+            or approved.links != saved.review.links
+            or Schedule.capture(self.decision, approved, reg.order.closes) != schedule
+        ):
+            raise PermissionError("Changed item grants.")
+
+    def _read(self, pin: Decision, head: Hash, *, proposing: bool = False) -> Receipt:
+        from .experiment_confirmation import Confirmations
+        from .experiment_witness import Receipt
+
+        b, ticket = self.bridge, self.ticket
+        reg = b.registration
+        scope = b.approval.scope
+        link = reg.continuation
+        if (
+            b.permit is None
+            or link is None
+            or pin != self.decision
+            or (pin.seal, pin.release, pin.owner)
+            != (reg.seal, reg.deployment, reg.order.owner)
+            or (scope.seal, scope.owner, scope.release)
+            != (pin.seal, pin.owner, pin.release)
+            or (pin.origin, pin.ticket, pin.old, pin.operations)
+            != (link.origin, link.ticket, link.original_seal, link.operations)
+            or pin.expires != reg.order.closes
+            or pin.expires != link.until
+            or ticket.lane < 1
+            or (ticket.lane == 1 and ticket.binding != pin.head)
+        ):
+            raise PermissionError("Different paired authorization.")
+        ticket.references(reg)
+        issuer = Confirmations(b)
+        issuer.active(reg.seal, ticket)
+        saved = Receipt.read(
+            *issuer.receipt(reg.seal, ticket.ticket, ticket.binding, head)
+        )
+        schedule = saved.schedule
+        if (
+            schedule is None
+            or schedule.decision != pin.key
+            or saved.review.batch != reg.scope
+            or saved.review.policy != inv.POLICY
+            or saved.review.sample != reg.targets[ticket.lane - 1].key
+            or not ticket.opens <= saved.frozen <= b.clock() < ticket.deadline
+        ):
+            raise PermissionError("Unconfirmed per-item rights.")
+        self._match(saved, schedule, proposing=proposing)
+        issuer.active(reg.seal, ticket)
+        return saved
+
+    def confirmed(self, decision: Decision, head: Hash) -> Receipt:
+        """Use the endorsed freeze time, never the later checkpoint write time."""
+        return self._read(decision, head)
+
+    def approved(self, decision: Decision, head: Hash) -> Hash:
+        return self.confirmed(decision, head).approval
+
+    def proposal(self, decision: Decision, need: Need) -> inv.Approval:
+        saved = self._read(decision, need.head, proposing=True)
+        schedule = saved.schedule
+        if schedule is None:
+            raise PermissionError("Missing independent item review.")
+        reg = self.bridge.registration
+        result = schedule.rebuild(
+            need,
+            saved.review.links,
+            decision,
+            batch=reg.scope,
+            rights=reg.order.selections[self.ticket.lane - 1].evidence_rights,
+            expected=saved.approval,
+            receipt=saved,
+            linked=self.ticket.lane == 1,
+        )
+        if saved != self._read(decision, need.head, proposing=True):
+            raise PermissionError("Changed independent review.")
+        self._rebuilt.add(digest(saved.model_dump(mode="json")))
+        return result

@@ -38,6 +38,7 @@ from game_market_intel.services.experiment_permissions import (
     Permissions,
     Terms,
 )
+from game_market_intel.services.experiment_reference_inventory import Schedule
 from game_market_intel.services.experiment_sequence import State, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
@@ -53,6 +54,9 @@ class Receipt(Frozen):
     frozen: datetime
     proof: Hash
     checksum: Hash
+    schedule: Schedule | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @classmethod
     def prepare(
@@ -243,6 +247,7 @@ class Witness:
         review = receipt.review
         if (
             receipt.registration != seal
+            or receipt.schedule is not None
             or receipt.root != root.key
             or receipt.ticket != ticket
             or review.head != head

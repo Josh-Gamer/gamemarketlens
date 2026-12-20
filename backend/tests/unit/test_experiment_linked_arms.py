@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from test_experiment_fresh import records
     from test_experiment_input import replies
     from test_experiment_progress import POLICY, Storage, order, registration
+    from test_experiment_reference_inventory import endorsed
     from test_experiment_responses import simulated
     from test_experiment_stream import control, independent
 else:
@@ -47,6 +48,7 @@ else:
     from tests.unit.test_experiment_fresh import records
     from tests.unit.test_experiment_input import replies
     from tests.unit.test_experiment_progress import POLICY, Storage, order, registration
+    from tests.unit.test_experiment_reference_inventory import endorsed
     from tests.unit.test_experiment_responses import simulated
     from tests.unit.test_experiment_stream import control, independent
 
@@ -167,6 +169,7 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
             ready, approval, expected=approval.key, at=store.ticket.deadline
         )
     frozen = inventory.freeze(ready, approval, expected=approval.key, at=store.now)
+    assert endorsed(successor, store, ready, approval, frozen) == approval
     rubric = prep.Rubric.model_validate_json(frozen.payload)
     assert rubric.excluded_inventory == digest(ready.source.excluded)
     if legacy:

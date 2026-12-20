@@ -263,12 +263,25 @@ def _freeze(
     ):
         raise ValueError("Different input, policy or purpose approval.")
 
+    rubric = reviewed_rubric(source, approval, at, deadline, linked=linked)
+    return Checkpoint("inventory", need.head, rubric.key, rubric.pack())
+
+
+def reviewed_rubric(
+    source: Prepared,
+    approval: Approval,
+    at: datetime,
+    deadline: datetime,
+    *,
+    linked: bool,
+) -> Rubric:
+    """Recompute the frozen bytes. No authorization or checkpoint write."""
     units, criteria = questions(source.compile(approval.links), source)
     if denominator(units) != approval.denominator:
         raise ValueError("Unexpected inventory seal.")
     prior = BeforeArms(
         version="before-arms-v1",
-        batch=batch,
+        batch=approval.batch,
         collection=approval.collection,
         strategy=approval.strategy,
         common=approval.common,
@@ -285,13 +298,13 @@ def _freeze(
     )
     rubric.check(
         source,
-        batch=batch,
-        collection=collection.key,
-        strategy=strategy.key,
+        batch=approval.batch,
+        collection=approval.collection,
+        strategy=approval.strategy,
         at=at,
         deadline=deadline,
     )
-    return Checkpoint("inventory", need.head, rubric.key, rubric.pack())
+    return rubric
 
 
 def denominator(units: tuple[Unit, ...]) -> Hash:
@@ -321,6 +334,25 @@ def verify_seal(
     collection: Hash,
     strategy: Hash,
 ) -> None:
+    sealed_approval(
+        entry,
+        expected=expected,
+        batch=batch,
+        rights=rights,
+        collection=collection,
+        strategy=strategy,
+    )
+
+
+def sealed_approval(
+    entry: Entry,
+    *,
+    expected: Hash,
+    batch: Hash,
+    rights: Hash,
+    collection: Hash,
+    strategy: Hash,
+) -> Approval:
     rubric = Rubric.model_validate_json(entry.content)
     prior = rubric.prior
     seal = Approval(
@@ -350,6 +382,7 @@ def verify_seal(
         != tuple(u.criterion for u in prior.inventory)
     ):
         raise ValueError("Unconfirmed inventory or authority.")
+    return seal
 
 
 @dataclass(frozen=True, repr=False)

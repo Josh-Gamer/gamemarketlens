@@ -39,10 +39,12 @@ from game_market_intel.services.experiment_sequence import Slice
 if TYPE_CHECKING:
     from test_experiment_native import drive
     from test_experiment_progress import POLICY, Storage
+    from test_experiment_reference_inventory import endorsed
     from test_experiment_responses import simulated
 else:
     from tests.unit.test_experiment_native import drive
     from tests.unit.test_experiment_progress import POLICY, Storage
+    from tests.unit.test_experiment_reference_inventory import endorsed
     from tests.unit.test_experiment_responses import simulated
 
 
@@ -231,6 +233,7 @@ def replay_fresh(
         at=store.now,
         deadline=reg.order.closes,
     )
+    assert endorsed(reg, store, todo, plan, frozen) == plan
     store.mark(frozen)
     with pytest.raises(PermissionError):
         step()
