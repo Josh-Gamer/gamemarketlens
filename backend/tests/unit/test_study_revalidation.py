@@ -37,6 +37,8 @@ else:
 
 def invoke(action: str, step: Callable[[], None]) -> None:
     host = Mock(spec=Host)
+    # Mock(spec=Host) fabricates a channel even when the ordinary host has none.
+    host.continuation = Host.continuation
     host.control = Mock()
     host.resources = Mock()
 
@@ -54,7 +56,12 @@ def invoke(action: str, step: Callable[[], None]) -> None:
             **fields,
         )
     )
-    result = Host.handle(host, command, uuid4(), uuid4(), Mock(), lambda: False)
+    try:
+        result = Host.handle(host, command, uuid4(), uuid4(), Mock(), lambda: False)
+    finally:
+        host.control.execute.assert_called_once()
+        host.control.enroll.assert_not_called()
+        host.control.linked.assert_not_called()
     assert result == {"status": "recorded"}
 
 
