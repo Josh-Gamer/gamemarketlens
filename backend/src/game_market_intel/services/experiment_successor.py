@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import T
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Bridge, Worker
+from .experiment_cited_round import Round, roster
 from .experiment_cited_sources import Comparisons
 from .experiment_closed_pair import restore, restore_fresh
 from .experiment_confirmation import Confirmations
@@ -156,6 +157,7 @@ class Position:
     trace: Trace | None = None
     gate: Gate | None = None
     second: Case | None = None
+    vote: Round | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -184,14 +186,16 @@ class Successor:
             raise PermissionError("Different fresh study.")
         snap = b.snapshot()
         statement = independent(b, snap)
-        if len(snap.slices) not in (1, 2):
+        if len(snap.slices) not in (1, 2, 3):
             raise PermissionError("Unexpected study lane.")
         prior = closed(b, self.data, self.review, snap)
         if len(snap.slices) == 1:
             prior.binding(b, self.review, b.clock())
             return Position(snap, prior)
-        last = snap.slices[-1]
+        last = snap.slices[1]
         ticket = last.ticket
+        case: Case | None = None
+        vote: Round | None = None
         if (
             ticket.ticket != self.plan.ticket
             or ticket.lane != 2
@@ -201,17 +205,29 @@ class Successor:
         if ticket.stopped is not None:
             audit, _, schedule, settled = recorded(b, last)
             link = reg.continuation
+            operations = {r.operation for r in last.records}
             if (
                 link is None
                 or schedule.decision != prior.decision
-                or any(c.received is None for c in snap.events)
+                or any(
+                    c.received is None for c in snap.events if c.operation in operations
+                )
                 or len(settled.receipts) != len(link.paths[1])
                 or any(not item.confirmed for item in settled.receipts)
             ):
                 raise PermissionError("Incomplete second-lane evidence.")
             case = restore_fresh(reg, audit, b.policy, at=b.clock())
             b.current()
-            return Position(snap, prior, audit, settled, second=case)
+            if len(snap.slices) == 2:
+                return Position(snap, prior, audit, settled, second=case)
+            ticket = snap.slices[2].ticket
+            panel = roster(b, snap, (prior.case, case), ticket.opens)
+            vote = Round.read(panel, snap, b)
+            if ticket.stopped is not None:
+                b.current()
+                return Position(snap, prior, vote.journal, second=case, vote=vote)
+        elif len(snap.slices) != 2:
+            raise PermissionError("Unfinished research lane.")
         Confirmations(b).active(reg.seal, ticket)
         archive = self.data.archive
         reader = Reader(b, archive, archive.key, self.review)
@@ -221,6 +237,10 @@ class Successor:
             raise PermissionError("Different decision behind the prior inventory.")
         gate = Gate(reader, pin, pin.key)
         journal = gate._books(snap, statement, evidence, b.clock())
+        if vote is not None:
+            if vote.journal != journal:
+                raise PermissionError("Different panel position.")
+            return Position(snap, prior, journal, gate=gate, second=case, vote=vote)
         return Position(snap, prior, journal, b.source_trace(ticket, None), gate)
 
     def enter(self, before: Position, permission: UUID) -> None:
@@ -259,6 +279,50 @@ class Successor:
             or after.trace.receipts
         ):
             raise PermissionError("Fresh ticket not independently confirmed.")
+
+    def open_panel(self, before: Position, permission: UUID, ticket: UUID) -> None:
+        b = self.study.bridge
+        snap = before.snapshot
+        prior = {item.ticket.ticket for item in snap.slices}
+        if (
+            len(snap.slices) != 2
+            or before.second is None
+            or before.vote is not None
+            or not ticket.int
+            or not permission.int
+            or ticket == permission
+            or prior.intersection({ticket, permission})
+            or any(event.received is None for event in snap.events)
+        ):
+            raise PermissionError("No separate review admission.")
+        b.current()
+        opened = b.clock()
+        panel = roster(b, snap, (before.prior.case, before.second), opened)
+        end = b.apply("enter", ticket, panel.key, permission, opened)
+        if not isinstance(end, datetime):
+            raise PermissionError("Missing review deadline.")
+        expected = Ticket(
+            ticket=ticket,
+            lane=0,
+            binding=panel.key,
+            opens=opened,
+            deadline=end,
+            stopped=None,
+        )
+        expected.schedule(b.registration.order)
+        after = self.position()
+        if (
+            after.snapshot.slices[:2] != snap.slices
+            or after.snapshot.events != snap.events
+            or after.vote is None
+            or after.vote.panel.key != panel.key
+            or after.vote.journal.ticket != expected
+            or after.vote.journal.head != panel.key
+            or after.vote.journal.steps
+            or after.vote.journal.checkpoints
+            or after.vote.phase(after.snapshot) != "advance"
+        ):
+            raise PermissionError("Unconfirmed review admission.")
 
     def claim(
         self,

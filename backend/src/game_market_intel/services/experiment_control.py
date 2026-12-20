@@ -158,6 +158,10 @@ class View:
             last = snap.slices[-1]
             return cls._cursor(snap, key, "enter", 2, last.ticket, last.head)
         phase: Phase = "advance"
+        if state.vote is not None:
+            return cls._cursor(snap, key, state.vote.phase(snap), 0, j.ticket, j.head)
+        if state.second is not None:
+            return cls._cursor(snap, key, "enter", 0, j.ticket, j.head)
         if not trace or not resumable(snap, j, trace):
             phase = "blocked"
         elif (
@@ -356,7 +360,7 @@ class Control:
         resources: JointCollectorResources,
         client: Client,
     ) -> View | Status:
-        """Require a new cursor, permission and lease for the second study."""
+        """Require a new cursor, permission and lease for each later lane."""
         b = lane.study.bridge
         seal = command.registration
         if (
@@ -377,11 +381,16 @@ class Control:
             before = self._saved
             self._saved = None
             if view.phase == "enter":
-                if command.permission is None or command.ticket != lane.plan.ticket:
+                if command.permission is None or command.ticket is None:
+                    raise PermissionError("No new permission.")
+                if view.lane == 0:
+                    lane.open_panel(state, command.permission, command.ticket)
+                elif view.lane == 2 and command.ticket == lane.plan.ticket:
+                    lane.enter(state, command.permission)
+                else:
                     raise PermissionError("Wrong fresh ticket.")
-                lane.enter(state, command.permission)
                 return "recorded"
-            if state.journal is None or command.ticket != lane.plan.ticket:
+            if state.journal is None or command.ticket != state.journal.ticket.ticket:
                 raise PermissionError("Wrong fresh position.")
             ticket = state.journal.ticket
             held = None
@@ -392,6 +401,20 @@ class Control:
                 and b.clock() < before.lease.until
             ):
                 held = Worker(b, ticket, before.agent, before.lease)
+            if state.vote is not None:
+                if (
+                    state.gate is None
+                    or ticket.lane != 0
+                    or command.action != "advance"
+                ):
+                    raise PermissionError("No active review.")
+                result, worker = state.vote.execute(
+                    b, state.gate, state.snapshot, held, client
+                )
+                self._remember(result, worker, seal, ticket.ticket)
+                return result
+            if ticket.ticket != lane.plan.ticket:
+                raise PermissionError("Wrong research ticket.")
             run = lane.claim(state, held, resources, client)
             status = asyncio.run(run.step())
             self._remember(status, run.worker, seal, ticket.ticket)

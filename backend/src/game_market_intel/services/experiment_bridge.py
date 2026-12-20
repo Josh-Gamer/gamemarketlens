@@ -183,7 +183,15 @@ class Bridge:
             if (
                 method != "checkpoint"
                 or len(args) != 9
-                or args[6] not in ("inventory", "inputs", "pair")
+                or (
+                    args[6] not in ("inventory", "inputs", "pair")
+                    and not (
+                        args[6] in ("panel", "review")
+                        and self.registration.continuation is not None
+                        and self.reference_gate is not None
+                        and self.custody is None
+                    )
+                )
             ):
                 raise PermissionError("Wrong checkpoint deadline.")
         if method == "stage":
