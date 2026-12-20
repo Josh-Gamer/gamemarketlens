@@ -5,8 +5,13 @@ session, queue lease, verified original basis and the normal frame format.
 The operator must already have accepted the exact rights and carry decision.
 """
 
-from .evaluation_gateway import _COMMON, _LEASE, _Route, authenticated
-from .evaluation_snapshot import frame_rows
+from game_market_intel.storage.postgresql.evaluation_gateway import (
+    _COMMON,
+    _LEASE,
+    _Route,
+    authenticated,
+)
+from game_market_intel.storage.postgresql.evaluation_snapshot import frame_rows
 
 _FIELDS = (
     _LEASE + ",p_consent uuid,p_origin uuid,p_first uuid,p_second uuid,p_old text,"

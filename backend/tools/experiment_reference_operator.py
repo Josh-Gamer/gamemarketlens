@@ -75,7 +75,10 @@ def inspect_receipt(
     found = reader.execute(
         text(
             """SELECT ticket,original,first_op,second_op,consent,basis,rights,
-                      carry,actor,expires,approved<=clock_timestamp(),
+                      carry,actor,expires,
+                      (SELECT binding FROM gmi.evaluation_tickets
+                       WHERE ticket=:destination),
+                      approved<=clock_timestamp(),
                       approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM gmi.evaluation_prefixes
                WHERE ticket=:destination OR original=:origin OR consent=:request
@@ -97,6 +100,7 @@ def inspect_receipt(
         decision.carry,
         actor,
         decision.expires,
+        decision.head,
         True,
         True,
     ):

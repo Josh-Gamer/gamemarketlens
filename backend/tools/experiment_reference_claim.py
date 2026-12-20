@@ -1,0 +1,217 @@
+"""One production prefix decision, independent readback and no write replay.
+
+The reviewed local host supplies short-lived role-bound transactions and a
+separate custodian. The decision never comes from the application or a user
+form. A receipt records historical linkage only. It cannot authorize work.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Callable
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+
+from psycopg.pq import TransactionStatus
+from sqlalchemy import Connection
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_prefix_decision import Decision, confirm
+from tools.database_diagnostics import Role, Trace, WriteFence, WriteState
+from tools.database_plan import checksum
+from tools.experiment_reference_operator import Evidence, endorse, inspect_receipt
+
+
+@dataclass(frozen=True, repr=False)
+class Observation:
+    """Re-evaluated by the independent custody process, including current rights."""
+
+    decision: Decision
+    observed: datetime
+    until: datetime
+
+    def check(self, evidence: Evidence, at: datetime) -> None:
+        require_utc(self.observed)
+        if self.observed > at:
+            raise PermissionError("Premature review.")
+        confirm(
+            evidence.expected,
+            self.decision,
+            approved=evidence.approval,
+            observed=at,
+            audit_until=self.until,
+        )
+
+
+@dataclass(frozen=True, repr=False)
+class Receipt:
+    approval: Hash
+    result: Literal["existing", "committed", "reconciled"]
+    verified: datetime
+    diagnostic: str | None
+
+
+class Unconfirmed(Exception):
+    """Read-only reconciliation required. This is never permission to retry."""
+
+
+def _identity(c: Connection, *, reader: bool, actor: Hash) -> tuple[int, datetime]:
+    # The local channel has already verified project, database, role and TLS.
+    # Check physical independence too, including after an uncertain commit.
+    pid, at, same, principal, ro, level, primary, utc = c.exec_driver_sql(
+        """SELECT pg_backend_pid(),clock_timestamp(),session_user=current_user,
+           encode(sha256(convert_to(session_user::text,'UTF8')),'hex'),
+           current_setting('transaction_read_only'),current_setting('transaction_isolation'),
+           NOT pg_is_in_recovery(),current_setting('TimeZone')='UTC'"""
+    ).one()
+    require_utc(at)
+    # SQLAlchemy may autobegin even when the driver commits each statement.
+    raw = c.connection.driver_connection
+    if (
+        not c.in_transaction()
+        or c.in_nested_transaction()
+        or raw is None
+        or raw.autocommit is not False
+        or raw.info.transaction_status is not TransactionStatus.INTRANS
+        or same is not True
+        or primary is not True
+        or utc is not True
+        or not pid
+        or (principal == actor) == reader
+        or (ro, level)
+        != (("on", "repeatable read") if reader else ("off", "read committed"))
+    ):
+        raise PermissionError("Unverified reference session.")
+    return pid, at
+
+
+@dataclass(frozen=True, repr=False)
+class Claim:
+    packet: Registration
+    evidence: Evidence
+    actor: Hash
+    journal: Path
+
+    def _key(self) -> str:
+        pin = self.evidence.expected
+        return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
+
+    async def settle(
+        self,
+        *,
+        owner: Callable[[], AbstractContextManager[Connection]],
+        operator: Callable[[], AbstractContextManager[Connection]],
+        review: Callable[[], Observation],
+        current: Callable[[], None],
+        trace: Trace,
+    ) -> Receipt:
+        """Read first, consume before SQL, close the writer, then read independently.
+
+        Owner always rolls back. Operator never commits on context exit. A
+        consumed slot without an exact committed record is deliberately held.
+        """
+        evidence = self.evidence
+        evidence.check(self.packet)
+        evidence.fields()
+        if (
+            trace.role is not Role.OPERATOR
+            or not self.journal.is_dir()
+            or not checksum(self.actor)
+        ):
+            raise PermissionError("No protected journal or operator authority.")
+        pids: set[int] = set()
+
+        def session(c: Connection, reader: bool) -> datetime:
+            pid, at = _identity(c, reader=reader, actor=self.actor)
+            if pid in pids:
+                raise PermissionError("Reused reference connection.")
+            pids.add(pid)
+            return at
+
+        def inspect() -> tuple[bool, datetime]:
+            with owner() as c:
+                try:
+                    at = session(c, True)
+                    found = inspect_receipt(c, evidence, actor=self.actor)
+                finally:
+                    c.rollback()
+            return found, at
+
+        # Reconciliation does not convey active rights, even on a match.
+        try:
+            found, at = inspect()
+        except Exception:
+            raise Unconfirmed("Independent baseline unavailable.") from None
+        if found:
+            return Receipt(evidence.approval, "existing", at, None)
+        path = self.journal / (self._key() + ".attempt")
+        if path.exists():
+            raise Unconfirmed("Prior attempt. Inspect the original receipt.")
+        try:
+            current()
+            approval = review()
+            require_utc(approval.observed)
+            require_utc(approval.until)
+        except Exception:
+            raise Unconfirmed("No current independent review.") from None
+        if approval.observed < max(self.packet.order.opens, at):
+            raise PermissionError("Review predates the independent observation.")
+        fence = WriteFence(Role.OPERATOR)
+        report = None
+        try:
+            with operator() as c:
+                at = session(c, False)
+                approval.check(evidence, at)
+                current()
+                with path.open("xb") as slot:
+                    slot.write(evidence.approval.encode("ascii"))
+                    slot.flush()
+                    os.fsync(slot.fileno())
+
+                async def send() -> None:
+                    current()
+                    endorse(
+                        c,
+                        self.packet,
+                        evidence,
+                        approval.decision,
+                        observed=approval.observed,
+                        audit_until=approval.until,
+                    )
+
+                async def commit() -> None:
+                    at_commit = c.exec_driver_sql(
+                        "SELECT clock_timestamp()"
+                    ).scalar_one()
+                    approval.check(evidence, at_commit)
+                    current()
+                    c.commit()
+
+                try:
+                    report = await fence.once(Role.OPERATOR, trace, send, commit)
+                finally:
+                    if c.in_transaction():
+                        c.rollback()
+        except FileExistsError:
+            raise Unconfirmed("Prior attempt. Inspect the original receipt.") from None
+        except Exception:
+            if fence.state is WriteState.UNUSED:
+                raise Unconfirmed("Reference preflight stopped.") from None
+        try:
+            found, at = inspect()
+        except Exception:
+            raise Unconfirmed("Independent reference read failed.") from None
+        if not found or fence.state is WriteState.UNUSED or at < approval.observed:
+            raise Unconfirmed("No exact committed reference.")
+        result: Literal["committed", "reconciled"] = (
+            "committed" if fence.state is WriteState.ACKNOWLEDGED else "reconciled"
+        )
+        return Receipt(evidence.approval, result, at, report)

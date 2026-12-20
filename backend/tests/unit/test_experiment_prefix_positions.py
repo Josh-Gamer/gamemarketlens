@@ -649,11 +649,20 @@ def test_operator_rechecks_current_scope_and_requires_separate_audit(
         pin.carry,
         actor,
         pin.expires,
+        pin.head,
         True,
         True,
     )
     row.one_or_none.return_value = good
     assert ctl.inspect_receipt(reader, auth, actor=actor)
+    wrong_head = pin.model_copy(update={"head": "f" * 64})
+    assert wrong_head.key != pin.key
+    with pytest.raises(PermissionError, match="Conflicting"):
+        ctl.inspect_receipt(
+            reader,
+            replace(auth, expected=wrong_head, approval=wrong_head.key),
+            actor=actor,
+        )
     for n in range(len(good)):
         row.one_or_none.return_value = good[:n] + (None,) + good[n + 1 :]
         with pytest.raises(PermissionError):

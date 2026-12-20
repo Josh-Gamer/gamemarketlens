@@ -8,7 +8,7 @@ Authorizing a new contact does not authorize its replay or settle a fee.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import UUID
@@ -100,6 +100,8 @@ class Original:
         source.require(source.ticket.opens, closed=True)
         bridge.current()
         with bridge.factory(scope.owner) as tx:
+            # Acquiring a connection may have blocked across a withdrawal.
+            bridge.current()
             if not view.now <= bridge.clock() < until:
                 raise PermissionError("Expired before the historical query.")
             frames = tx.evaluation.cited(
@@ -228,44 +230,66 @@ class Gate:
         if outstanding is None and active is not None and active.state != "done":
             raise PermissionError("Resolve the outstanding position first.")
 
+        observed = evidence.current.prior.now
+        limit = min(
+            evidence.current.prior.until,
+            journal.ticket.deadline,
+            self.expected.expires,
+            worker.lease.until,
+        )
+
         def verified_read(pin: Decision) -> Material:
             from .experiment_confirmation import Confirmations
 
+            nonlocal observed, limit
             Confirmations(bridge).active(pin.seal, journal.ticket)
-            limit = min(
-                evidence.current.prior.until, journal.ticket.deadline, pin.expires
-            )
-            limit = min(limit, worker.lease.until)
             if not evidence.current.prior.now <= bridge.clock() < limit:
                 raise PermissionError("Access expired before opening the originals.")
             archive = read(pin)
             if type(archive) is not Original:
                 raise PermissionError("Invalid historical grant.")
-            return archive.material(worker, head, pin, evidence, limit)
+            # Metadata lookup is a distinct custody boundary. A fresh check
+            # may shorten this read, never extend the earlier decision.
+            active = self.auditor.read()
+            if (
+                active.observed != pin
+                or active.current.prefix != evidence.current.prefix
+                or active.current.suffix != evidence.current.suffix
+                or active.sources != evidence.sources
+                or active.current.prior.policy != bridge.policy
+                or active.current.prior.now < evidence.current.prior.now
+            ):
+                raise PermissionError("Custody changed before opening originals.")
+            self._permission(active, bridge.clock(), outstanding, synthetic=False)
+            observed = active.current.prior.now
+            limit = min(limit, active.current.prior.until)
+            return archive.material(worker, head, pin, active, limit)
 
         payload = self._recover_paid(
             evidence, verified_read, bridge.clock, outstanding=outstanding
         )
+        if not observed <= bridge.clock() < limit:
+            raise PermissionError("Audit expired during reconstruction.")
         latest, checked, again = fresh()
         if (
-            snapshot != latest
+            latest != snapshot
             or journal != checked
             or again.current.prefix != payload.prefix
             or again.observed != self.expected
             or again.current.suffix != evidence.current.suffix
             or again.sources != evidence.sources
-            or again.current.prior.now < evidence.current.prior.now
+            or again.current.prior.now < observed
         ):
             raise PermissionError("Changed custody or concurrent advancement.")
         self._permission(again, bridge.clock(), outstanding, synthetic=False)
         bridge.current()
-        if bridge.clock() >= min(
-            worker.lease.until,
-            again.current.prior.until,
-            checked.ticket.deadline,
-            self.expected.expires,
-        ):
+        prior = again.current.prior
+        limit = min(limit, prior.until, worker.lease.until, checked.ticket.deadline)
+        if not prior.now <= bridge.clock() < limit:
             raise PermissionError("Audit expired during reconstruction.")
+        if limit < prior.until:
+            current = replace(again.current, prior=replace(prior, until=limit))
+            again = replace(again, current=current)
         return snapshot, journal, payload, again
 
     def _recover_paid(

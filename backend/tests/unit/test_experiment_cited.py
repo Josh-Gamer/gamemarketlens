@@ -89,6 +89,25 @@ def test_only_leased_worker_reads_under_the_separate_audit(
     with pytest.raises(PermissionError):
         archive.material(worker, pin.head, pin, evidence, view.now)
     session.execute.assert_not_called()
+    # The independent permit can be revoked as the worker opens its unit of work.
+    revoked = False
+
+    def authorize() -> None:
+        if revoked:
+            raise PermissionError("Custody revoked")
+
+    def withdraw(owner: object) -> nullcontext[object]:
+        nonlocal revoked
+        revoked = True
+        return nullcontext(tx)
+
+    bridge.current.side_effect = authorize
+    bridge.factory.side_effect = withdraw
+    with pytest.raises(PermissionError, match="Custody revoked"):
+        archive.material(worker, pin.head, pin, evidence, view.until)
+    session.execute.assert_not_called()
+    revoked = False
+    bridge.factory.side_effect = None
     packet = archive.material(worker, pin.head, pin, evidence, view.until)
     assert packet.source is previous and packet.frames == tuple(
         session.execute.return_value

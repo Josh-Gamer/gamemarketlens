@@ -376,12 +376,17 @@ def test_real_comparison_type_rebuilds_all_subjects_before_slot_three() -> None:
     assert tuple(root) == common[:2]
 
 
-@pytest.mark.parametrize("withdrawn", (True, False))
+@pytest.mark.parametrize(
+    "boundary",
+    ("withdrawal", "deadline", "metadata", "late", "regressed", "shorter"),
+)
 def test_lease_rechecked_immediately_before_opening_paid_bytes(
-    monkeypatch: pytest.MonkeyPatch, withdrawn: bool
+    monkeypatch: pytest.MonkeyPatch, boundary: str
 ) -> None:
     from game_market_intel.services import experiment_statement
-    from game_market_intel.services.experiment_reference_gate import Auditor
+    from game_market_intel.services.experiment_reference_gate import Auditor, Original
+
+    withdrawn = boundary == "withdrawal"
 
     case = _case(monkeypatch)
     event, citation, current = case
@@ -395,6 +400,7 @@ def test_lease_rechecked_immediately_before_opening_paid_bytes(
     auditor.read.return_value = observed
     gate = Gate(auditor, decision, decision.key)
     bridge = Mock(spec=Bridge)
+    bridge.factory = Mock()
     bridge.registration = target
     bridge.policy = current.prior.policy
     bridge.reference_gate = gate
@@ -426,15 +432,80 @@ def test_lease_rechecked_immediately_before_opening_paid_bytes(
         read(decision)
         pytest.fail("late protected read")
 
-    monkeypatch.setattr(Gate, "_recover_paid", simulate_review)
     reader = Mock()
-    expected = "withdrawn" if withdrawn else "Access expired before opening"
+    if boundary in {"late", "regressed", "shorter"}:
+        # After metadata approval, a shorter independent grant limits even
+        # an otherwise identical, longer final readback.
+        tick = timedelta(microseconds=1)
+        shorter = now + 3 * tick
+        assert shorter < current.prior.until
+        narrow = replace(
+            observed,
+            current=replace(
+                current, prior=replace(current.prior, now=now + tick, until=shorter)
+            ),
+        )
+        latest = replace(
+            observed,
+            current=replace(current, prior=replace(current.prior, now=now + 2 * tick)),
+        )
+        auditor.read.side_effect = [
+            observed,
+            narrow,
+            observed if boundary == "regressed" else latest,
+        ]
+        packet = Mock(prefix=current.prefix)
+        reader.return_value = Original(Mock(), ("a" * 64, "b" * 64, "c" * 64))
+        monkeypatch.setattr(Original, "material", Mock(return_value=Mock()))
+        monkeypatch.setattr(Gate, "_permission", Mock(return_value=decision))
+
+        def reconstruct(
+            self: Gate, e: Evidence, read: object, *args: object, **kwargs: object
+        ) -> Recovered:
+            assert callable(read)
+            bridge.clock.return_value = now + tick
+            read(decision)
+            bridge.clock.return_value = (
+                shorter if boundary == "late" else now + 2 * tick
+            )
+            return packet
+
+        monkeypatch.setattr(Gate, "_recover_paid", reconstruct)
+        lease = Lease(
+            permit=uuid4(), fence=1, head=decision.head, until=current.prior.until
+        )
+        worker = Worker(bridge, ticket, uuid4(), lease)
+        if boundary == "shorter":
+            final = gate.restore(worker, decision.head, reader)[3]
+            assert final.current.prior.until == shorter
+            assert final.current.prior.now == now + 2 * tick
+        else:
+            with pytest.raises(PermissionError, match="expired|Changed custody"):
+                gate.restore(worker, decision.head, reader)
+        return
+    monkeypatch.setattr(Gate, "_recover_paid", simulate_review)
+    if boundary == "metadata":
+        # A withdrawal between the custody metadata and the original bytes.
+        def withdraw(pin: object) -> Original:
+            assert pin == decision
+            auditor.read.side_effect = PermissionError("Custodian withdrew")
+            return Original(Mock(), ("a" * 64, "b" * 64, "c" * 64))
+
+        reader.side_effect = withdraw
+        expected = "Custodian withdrew"
+    else:
+        expected = "withdrawn" if withdrawn else "Access expired before opening"
     with pytest.raises(PermissionError, match=expected):
         lease = Lease(
             permit=uuid4(),
             fence=1,
             head=decision.head,
-            until=current.prior.until if withdrawn else now,
+            until=now if boundary == "deadline" else current.prior.until,
         )
         gate.restore(Worker(bridge, ticket, uuid4(), lease), decision.head, reader)
-    reader.assert_not_called()
+    if boundary == "metadata":
+        reader.assert_called_once_with(decision)
+        assert auditor.read.call_count == 2
+    else:
+        assert not reader.called
+    assert not bridge.factory.called
