@@ -44,7 +44,7 @@ from .experiment_native import (
     selections,
 )
 from .experiment_native_capacity import Report, before_strategy, prior_lanes
-from .experiment_native_reader import Material, Reader, SealedReader
+from .experiment_native_reader import Material, PendingReader, Reader, SealedReader
 from .experiment_native_request import Selection
 from .experiment_origin import Origin
 from .experiment_supplement import capture
@@ -75,7 +75,7 @@ class Lineage:
 
     def require(
         self,
-        reader: Reader | SealedReader,
+        reader: Reader | PendingReader | SealedReader,
         target: Collection,
         original: JointReportExport,
     ) -> None:
@@ -162,7 +162,7 @@ class Result:
 
     def pin(
         self,
-        reader: Reader | SealedReader,
+        reader: Reader | PendingReader | SealedReader,
         target: Collection,
         original: JointReportExport,
     ) -> Hash:
@@ -198,7 +198,7 @@ class Result:
 
 
 def _target(
-    reader: Reader | SealedReader,
+    reader: Reader | PendingReader | SealedReader,
     target: Collection,
     original: JointReportExport,
     request: HistoryRequest,
@@ -251,7 +251,7 @@ def _target(
 
 
 def _join(
-    reader: Reader | SealedReader,
+    reader: Reader | PendingReader | SealedReader,
     target: Collection,
     original: JointReportExport,
     scopes: tuple[JointScope, ...],

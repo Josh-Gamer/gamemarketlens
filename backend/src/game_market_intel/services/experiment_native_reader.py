@@ -47,6 +47,7 @@ from .experiment_collection import Projected
 from .experiment_history import collect_history
 from .experiment_native import REQUIRED, STEAM, require_history
 from .experiment_native_request import Route
+from .experiment_steps import Steps
 from .experiment_transport import StudyTransport
 
 
@@ -95,6 +96,115 @@ class SealedReader:
         w.bridge.current()
         if not self.mark.recorded <= w.bridge.clock() < self.until:
             raise JointStop("deadline")
+
+
+@dataclass(frozen=True, repr=False)
+class PendingReader:
+    """Replay a complete proposal before sealing. No transport, even on gaps."""
+
+    worker: Worker
+    route: Route
+    parent: str
+    until: datetime
+    current: Callable[[Worker, str, Route, int, str], bool]
+
+    @property
+    def synthetic(self) -> bool:
+        return self.worker.bridge.policy.synthetic
+
+    def acquired_by(self) -> datetime:
+        return self.worker.bridge.clock()
+
+    def check(self, first: int, identity: str) -> None:
+        w = self.worker
+        w.bridge.current()
+        if (
+            self.parent != w.lease.head
+            or not w.bridge.clock()
+            < self.until
+            <= min(w.lease.until, w.ticket.deadline)
+            or self.current(w, self.parent, self.route, first, identity) is not True
+        ):
+            raise JointStop("use_policy")
+        w.bridge.current()
+        if w.bridge.clock() >= self.until:
+            raise JointStop("deadline")
+
+    def comparisons(
+        self, request: HistoryRequest, use: HistoryUse, scopes: tuple[JointScope, ...]
+    ) -> tuple[HistorySnapshot, tuple[Material, ...]]:
+        w = self.worker
+        identity = digest([request.sha256, use.model_dump(mode="json")])
+        self.check(HISTORY, identity)
+        require_history(
+            request,
+            use,
+            w.bridge.clock(),
+            w.bridge.registration.order.closes,
+            self.synthetic,
+        )
+        steps = Steps()
+        steps.start(w, self.parent, strategy=True)
+
+        def restore[T: (HistorySnapshot, Projected)](
+            first: int, key: str, proof: str, expected: type[T]
+        ) -> T:
+            if not steps.reuse(first):
+                raise JointStop("dispatch_unknown")
+            return steps.confirm(
+                w, first, proof, expected, None, lambda: self.check(first, key)
+            )
+
+        history = restore(
+            HISTORY,
+            identity,
+            self.route.proof(w, HISTORY, "itad", history=request),
+            HistorySnapshot,
+        )
+        if history.request != request or history.use != use:
+            raise JointStop("identity_conflict")
+        pairs = []
+        for n, scope in enumerate(scopes):
+            rows = []
+            for i, stream in enumerate(STEAM):
+                first = HISTORY + 1 + n * WIDTH + i
+                proof = self.route.proof(w, first, stream, scope=scope)
+                value = restore(first, scope.sha256, proof, Projected)
+                rows.append(_projected(value, scope, stream, w, self.synthetic))
+            if steps.last is None:
+                raise JointStop("internal_contract")
+            store, reviews = rows
+            pairs.append(_pair(store, reviews, steps.last))
+        steps.finished()
+        return history, tuple(pairs)
+
+
+def _projected(
+    projected: Projected,
+    scope: JointScope,
+    stream: Stream,
+    worker: Worker,
+    synthetic: bool,
+) -> JointCollected:
+    row = projected.row
+    PublicationSource.capture(row).require_binding(
+        scope, worker.bridge.registration.order.closes, synthetic
+    )
+    if (
+        projected.igdb is not None
+        or projected.steam is not None
+        or row.source.stream != stream
+        or row.official_site_record is not None
+        or not row.has_substantive_evidence
+    ):
+        raise JointStop("identity_conflict")
+    return row
+
+
+def _pair(store: JointCollected, reviews: JointCollected, at: datetime) -> Material:
+    if reviews.received is None or reviews.excluded is None:
+        raise JointStop("internal_contract")
+    return Material(store, reviews, at)
 
 
 @dataclass(frozen=True, repr=False)
@@ -165,27 +275,15 @@ class Reader:
             scope=scope,
             route=self.route,
         )
-        row = projected.row
-        PublicationSource.capture(row).require_binding(
-            scope, run.worker.bridge.registration.order.closes, run.resources.synthetic
-        )
-        if (
-            projected.igdb is not None
-            or projected.steam is not None
-            or row.source.stream != stream
-            or row.official_site_record is not None
-            or not row.has_substantive_evidence
-        ):
-            raise JointStop("identity_conflict")
-        return row
+        return _projected(projected, scope, stream, self.worker, self.synthetic)
 
     async def _pair(self, scope: JointScope, first: int, end: float) -> Material:
         store = await self._read(scope, STEAM[0], first, end)
         reviews = await self._read(scope, STEAM[1], first + 1, end)
         captured = self.run.steps.last
-        if captured is None or reviews.received is None or reviews.excluded is None:
+        if captured is None:
             raise JointStop("internal_contract")
-        return Material(store, reviews, captured)
+        return _pair(store, reviews, captured)
 
     async def root(self, scope: JointScope) -> tuple[Material, ItadSnapshot]:
         run = self.run

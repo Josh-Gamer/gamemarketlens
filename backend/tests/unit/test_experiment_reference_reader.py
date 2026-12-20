@@ -1,8 +1,9 @@
 """Fresh, independently measured continuation statements, without model clients."""
 
 import json
+from collections.abc import Callable
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest.mock import MagicMock, Mock
 from uuid import uuid4, uuid5
 
@@ -15,15 +16,18 @@ from game_market_intel.research_reports.quality_pair.experiment_target import Lo
 from game_market_intel.services import experiment_reference_reader as rr
 from game_market_intel.services.experiment_bridge import Bridge
 from game_market_intel.services.experiment_permissions import Terms
+from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_gate import Original
 from game_market_intel.services.experiment_sequence import Slice, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_transfer import Window
 
 
-def test_claim_read_after_independent_endorsement(
+def setup_reader(
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
+    *,
+    select: Callable[[SourceReview, datetime], str] | None = None,
+) -> tuple[rr.Reader, MagicMock, rr.Reading]:
     event, citation, current = _case(monkeypatch)
     prior = current.prior
     old = prior.registration
@@ -56,6 +60,15 @@ def test_claim_read_after_independent_endorsement(
         citation, decisions=citation.decisions.model_copy(update={"prefix": prefix.key})
     )
     sources = _sources(event, current, reg.targets)
+    if select:
+        directory = select(sources, prior.now)
+        current = replace(current, directory=directory)
+        citation = replace(
+            citation,
+            decisions=citation.decisions.model_copy(update={"directory": directory}),
+        )
+        one, two = sources.live
+        sources = replace(sources, live=(one, replace(two, generated=None)))
     grant = reg.continuation
     assert grant is not None
     from game_market_intel.services.experiment_carry import quote
@@ -127,7 +140,15 @@ def test_claim_read_after_independent_endorsement(
     monkeypatch.setattr(rr, "independent", lambda *_: statement)
     body = json.loads(observed.model_dump_json())
     evaluator.reference.return_value = body
-    reader = rr.Reader(b, restored, sealed.key, sources)
+    return rr.Reader(b, restored, sealed.key, sources), evaluator, observed
+
+
+def test_claim_read_after_independent_endorsement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reader, evaluator, observed = setup_reader(monkeypatch)
+    decision, at = observed.decision, observed.observed
+    body = json.loads(observed.model_dump_json())
     gate = reader.gate()
     live = reader.read()
     assert live.current.operation == uuid5(decision.ticket, "control-v1/3")

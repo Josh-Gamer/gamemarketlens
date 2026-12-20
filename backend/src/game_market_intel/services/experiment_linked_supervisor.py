@@ -22,7 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import T
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
 
-from .experiment_acquisition import Acquisition, Custodian
+from .experiment_acquisition import Acquisition
 from .experiment_bridge import Bridge, Lease, Worker
 from .experiment_confirmation import Confirmations
 from .experiment_deployment import Study
@@ -32,7 +32,6 @@ from .experiment_native_reader import Reader
 from .experiment_native_request import Route
 from .experiment_native_strategy import Inspection, Lineage, Result, collect
 from .experiment_origin import Custody, Origin
-from .experiment_prefix_decision import Decision
 from .experiment_reference_gate import Gate, resumable
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
@@ -49,7 +48,7 @@ class Plan:
     scopes: tuple[JointScope, ...]
 
 
-class Channel(Custody, Custodian, Protocol):
+class Channel(Custody, Protocol):
     """A plan is returned only for a missing review with a known safe resume.
 
     An undecided proposal must wait for review. A failed or ambiguous read
@@ -57,13 +56,13 @@ class Channel(Custody, Custodian, Protocol):
     """
 
     def plan(
-        self, pin: Decision, head: Hash
+        self, worker: Worker, state: Origin
     ) -> Plan | Literal["pending", "approved"]: ...
     def current(
         self, worker: Worker, head: Hash, route: Route, first: int, proof: Hash
     ) -> bool: ...
-    def inspect(self, pin: Decision, head: Hash, trace: Trace) -> Inspection: ...
-    def submit(self, pin: Decision, head: Hash, proposal: Result) -> None: ...
+    def inspect(self, worker: Worker, state: Origin, trace: Trace) -> Inspection: ...
+    def submit(self, worker: Worker, state: Origin, proposal: Result) -> None: ...
 
 
 @dataclass(repr=False)
@@ -236,7 +235,7 @@ class FirstLane:
                 raise PermissionError("Expired custody decision.")
 
         await execute(lambda: require(worker))
-        plan = await execute(lambda: self.custody.plan(pin, head))
+        plan = await execute(lambda: self.custody.plan(worker, state))
         if plan == "pending":
             return "wait"
         if plan == "approved":
@@ -262,7 +261,7 @@ class FirstLane:
                 and w.bridge.clock() < state.until
             )
 
-        run = Acquisition(worker, head, self.executor, self.resources, self.custody)
+        run = Acquisition(worker, head, self.executor, self.resources, None)
         reader = Reader(run, plan.route, current)
 
         def inspect(trace: Trace) -> Inspection:
@@ -270,7 +269,7 @@ class FirstLane:
                 HISTORY, digest([plan.history.sha256, plan.use.model_dump(mode="json")])
             )
             require(run.worker)
-            return self.custody.inspect(pin, head, trace)
+            return self.custody.inspect(run.worker, state, trace)
 
         result = await collect(
             reader,
@@ -298,7 +297,7 @@ class FirstLane:
                 result.pin(reader, state.paid.root.collection, state.paid.report),
             )
             require(run.worker)
-            self.custody.submit(pin, head, result)
+            self.custody.submit(run.worker, state, result)
 
         # Staging does not itself constitute a review.
         await execute(submit)

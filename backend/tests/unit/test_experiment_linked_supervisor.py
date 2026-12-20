@@ -352,7 +352,8 @@ def test_linked_host_stages_then_waits_for_independent_review(
     custody.plan.side_effect = [plan, "pending", "approved"]
     assert asyncio.run(lane.step()) == "wait"
     assert len(store.entries) == 1
-    custody.submit.assert_called_once_with(lane.gate.expected, store.tip, result)
+    custody.submit.assert_called_once_with(lane.worker, state, result)
+    assert lane.worker.lease.head == store.tip
     restarted = replace(lane)
     assert restarted.worker is None
     assert asyncio.run(restarted.step()) == "wait"

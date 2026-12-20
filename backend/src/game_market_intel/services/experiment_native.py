@@ -432,6 +432,39 @@ def require_history(
         raise ValueError("Insufficient price history rights.")
 
 
+def strategy_uses(
+    scope: JointScope, used: set[Stream], deadline: datetime
+) -> set[tuple[Stream, str]]:
+    grants = [g for g in scope.use_versions if g.stream in used]
+    if {g.stream for g in grants} != used or any(
+        not (g.storage and g.display and g.export)
+        or g.retention_until is not None
+        and g.retention_until <= deadline
+        for g in grants
+    ):
+        raise ValueError("Different evidence or expired original.")
+    return {(g.stream, g.version) for g in grants}
+
+
+def require_strategy_terms(
+    required: set[tuple[Stream, str]],
+    grants: tuple[StrategySourceGrant, ...],
+    deadline: datetime,
+    synthetic: bool,
+) -> None:
+    if (
+        len(grants) != len(required)
+        or required != {(g.stream, g.original_use_version) for g in grants}
+        or any(
+            g.synthetic is not synthetic
+            or g.expires_at <= deadline
+            or not (g.storage and g.display and g.export)
+            for g in grants
+        )
+    ):
+        raise ValueError("Unapproved or changed comparison source.")
+
+
 class ComparisonCustody(StrategyCustody):
     """Validate selected comparison originals without any supplier request."""
 
@@ -521,45 +554,24 @@ class ComparisonCustody(StrategyCustody):
                     )
                 ):
                     raise ValueError("Unrelated comparison material.")
-            used = {s.stream for s in sources}
-            grants = [g for g in scope.use_versions if g.stream in used]
-            if (
-                {g.stream for g in grants} != used
-                or any(s.synthetic is not synthetic for s in sources)
-                or any(
-                    not (g.storage and g.display and g.export)
-                    or g.retention_until is not None
-                    and g.retention_until <= deadline
-                    for g in grants
-                )
-            ):
+            if any(s.synthetic is not synthetic for s in sources):
                 raise ValueError("Different evidence or expired original.")
-            required.update((g.stream, g.version) for g in grants)
+            required.update(strategy_uses(scope, {s.stream for s in sources}, deadline))
+        require_strategy_terms(required, self.grants, deadline, synthetic)
         if (
-            required != {(g.stream, g.original_use_version) for g in self.grants}
-            or any(
-                g.synthetic is not synthetic
-                or g.expires_at <= deadline
-                or not (g.storage and g.display and g.export)
-                for g in self.grants
+            self.target_kind == "fresh"
+            and (
+                not original.pricing
+                or not isinstance(original.pricing.binding, NativePriceBinding)
             )
-            or (
-                self.target_kind == "fresh"
-                and (
-                    not original.pricing
-                    or not isinstance(original.pricing.binding, NativePriceBinding)
-                )
-            )
-            or bundle
-            != comparison_bundle(
-                original,
-                selections(self.reports),
-                history,
-                self.grants,
-                at=self.at,
-                deadline=deadline,
-                cited=self.target_kind is None,
-            )
+        ) or bundle != comparison_bundle(
+            original,
+            selections(self.reports),
+            history,
+            self.grants,
+            at=self.at,
+            deadline=deadline,
+            cited=self.target_kind is None,
         ):
             raise ValueError("Unapproved or changed comparison source.")
 

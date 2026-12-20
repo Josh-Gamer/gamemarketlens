@@ -23,20 +23,31 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.services.experiment_bridge import Factory
+from game_market_intel.services.experiment_cited_sources import (
+    CitedSources,
+    Comparisons,
+)
 from game_market_intel.services.experiment_control import Command, Control, View
 from game_market_intel.services.experiment_deployment import (
+    CitedPlan,
     Enrollment,
     Identity,
     Manifest,
     Runtime,
     Study,
 )
-from game_market_intel.services.experiment_linked_supervisor import Channel, FirstLane
+from game_market_intel.services.experiment_linked_supervisor import (
+    Channel,
+    FirstLane,
+    Plan,
+)
 from game_market_intel.services.experiment_linked_worker import Inventory
 from game_market_intel.services.experiment_native import REQUIRED as NATIVE
 from game_market_intel.services.experiment_permissions import REQUIRED
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_gate import Gate
+from game_market_intel.services.experiment_reference_inventory import OperatorInventory
+from game_market_intel.services.experiment_reference_reader import MissingPrefix, Reader
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.services.research_report_execution import (
@@ -104,6 +115,51 @@ class Continuation:
     review: Callable[[Registration], SourceReview]
     # None denotes an independently verified absence. Read failures must raise.
     channels: Callable[[Study], Channels | None]
+    enrollment: Enrollment | None = None
+
+
+def _cited(entry: Enrollment, data: CitedPlan) -> Continuation:
+    """Resolve the current claim anew for each command, without opening originals."""
+
+    def channels(study: Study) -> Channels | None:
+        b = study.bridge
+        b.current()
+        packet = b.registration
+        sources = entry.review(packet)
+        route = data.route(packet, sources)
+        snapshot = b.snapshot()
+        if not snapshot.slices:
+            return None
+        if len(snapshot.slices) != 1:
+            raise PermissionError("Different study lane.")
+        ticket = snapshot.slices[0].ticket
+        if (
+            ticket.ticket != route.ticket
+            or ticket.lane != 1
+            or ticket.stopped is not None
+        ):
+            raise PermissionError("Different active research ticket.")
+        reader = Reader(b, data.archive, data.archive.key, sources)
+        try:
+            gate = reader.gate()
+        except MissingPrefix:
+            first = snapshot.slices[0]
+            if (
+                first.head != ticket.binding
+                or first.entries
+                or first.records
+                or snapshot.events
+                or snapshot.ordinary
+            ):
+                raise
+            # Enrollment rereads the ticket and only permits blocked readback.
+            return None
+        plan = Plan(route, data.history, data.use, data.scopes)
+        materials = Comparisons(plan, data.grants, data.terms)
+        custody = CitedSources(reader, gate.expected, materials)
+        return Channels(gate, custody, OperatorInventory(b, ticket, gate.expected))
+
+    return Continuation(entry.review, channels, entry)
 
 
 def study_resources(
@@ -208,6 +264,12 @@ class Host:
                 # Startup data supports registration only. It says nothing
                 # about a current claim, lease or independent worker review.
                 result = self.control.enroll(study, command)
+            elif (
+                self.continuation is not None
+                and self.continuation.enrollment is not None
+                and command.action in {"stage", "register", "enter"}
+            ):
+                result = self.control.enroll(study, command)
             elif self.continuation is None:
                 result = self.control.execute(
                     study, command, resources=self.resources, client=self._open
@@ -288,7 +350,19 @@ def configured_host(
             ):
                 return None
             if manifest.enrollment is not None:
-                manifest.enrollment.review(packet)
+                sources = manifest.enrollment.review(packet)
+        if manifest.cited is not None:
+            data = manifest.cited
+            if (
+                profiles != {REVIEWED_PROFILE}
+                or continuation is not None
+                or manifest.enrollment is None
+                or data.use.synthetic
+                or any(t.synthetic for t in data.terms)
+            ):
+                return None
+            data.route(packet, sources)
+            selected = _cited(manifest.enrollment, data)
     except (ValueError, PermissionError):
         return None
     return host_if_adopted(

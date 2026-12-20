@@ -16,14 +16,16 @@ from game_market_intel.research_reports.joint_contract import (
     JointStop,
     Stream,
 )
+from game_market_intel.services.experiment_bridge import Bridge
 from game_market_intel.services.experiment_native import REQUIRED, STEAM
-from game_market_intel.services.experiment_native_reader import Reader
+from game_market_intel.services.experiment_native_reader import PendingReader, Reader
 from game_market_intel.services.experiment_native_request import Route, Selection
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
 from game_market_intel.sources.itad_projection import ItadBinding
 from game_market_intel.sources.joint_native_bindings import (
     NativePriceBinding,
 )
+from game_market_intel.storage.postgresql.evaluation_store import Method
 from tools.verification.steam_store_fixtures import StoreFixture
 
 if TYPE_CHECKING:
@@ -203,6 +205,29 @@ def test_cited_source_only_history_and_approved_comparison(
     assert wires == ["itad", "steam_store"] + ["steam_reviews"] * 4
     restored = replace(reader, run=replace(reader.run))
     assert asyncio.run(restored.comparisons(req, use, (scope,))) == (history, pairs)
+    # A proposal awaiting endorsement has no network path. Reconstruct each
+    # group on the lease and reject absent or withdrawn material.
+    monkeypatch.setattr(Bridge, "current", lambda b: None)
+    w = reader.worker
+    pending = PendingReader(
+        w, reader.route, reader.parent, w.lease.until, reader.current
+    )
+    assert pending.comparisons(req, use, (scope,)) == (history, pairs)
+    with pytest.raises(JointStop):
+        replace(pending, current=lambda *a: False).comparisons(req, use, (scope,))
+    with pytest.raises(JointStop):
+        replace(pending, parent="9" * 64).comparisons(req, use, (scope,))
+    apply = Bridge.apply
+
+    def incomplete(b: Bridge, method: Method, *args: object) -> object:
+        assert method in ("source_read", "source_trace")
+        if method == "source_read" and args[6] == 54:
+            return None
+        return apply(b, method, *args)
+
+    monkeypatch.setattr(Bridge, "apply", incomplete)
+    with pytest.raises(JointStop):
+        pending.comparisons(req, use, (scope,))
     assert len(slots) == len(wires) == 6
 
 

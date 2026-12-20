@@ -71,7 +71,7 @@ class Custody(Protocol):
         """Read the old grant and reviewer pins only. The worker reads bytes."""
         ...
 
-    def strategy(self, decision: Decision, root: Hash) -> Reviewed:
+    def strategy(self, worker: Worker, state: Origin) -> Reviewed:
         """Only the separately approved successor comparison and price evidence."""
         ...
 
@@ -157,7 +157,7 @@ class Origin:
         worker.args(j.head)
         if not evidence.current.prior.now <= worker.bridge.clock() < self.until:
             raise PermissionError("Expired before opening comparison material.")
-        checked = custody.strategy(decision, entry.head)
+        checked = custody.strategy(worker, self)
         r, strategy = checked.report, checked.strategy
         at = worker.bridge.clock()
         require_utc(strategy.at)

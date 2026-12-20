@@ -14,6 +14,7 @@ from typing import Literal
 from uuid import UUID, uuid5
 
 from pydantic import Field
+from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -40,6 +41,10 @@ from .experiment_reference_gate import Evidence, Gate, Original
 from .experiment_reference_rights import Citation
 from .experiment_sequence import Slice
 from .experiment_statement import independent
+
+
+class MissingPrefix(PermissionError):
+    """The active position lookup found no committed claim. Never authorize."""
 
 
 class Archive(Frozen):
@@ -191,9 +196,17 @@ class Reader:
         target = b.registration
         with b.factory(scope.owner) as tx:
             active = Terms.read(*tx.evaluation.terms(target.trial))
-            value = tx.evaluation.reference(
-                scope, ticket.ticket, ticket.binding, lane.head
-            )
+            try:
+                value = tx.evaluation.reference(
+                    scope, ticket.ticket, ticket.binding, lane.head
+                )
+            except DBAPIError as exc:
+                if (
+                    exc.connection_invalidated
+                    or getattr(exc.orig, "sqlstate", None) != "P0002"
+                ):
+                    raise
+                raise MissingPrefix("No confirmed reference.") from None
         obs = Reading.model_validate_json(json.dumps(value, allow_nan=False))
         decision = obs.decision
         b.current()

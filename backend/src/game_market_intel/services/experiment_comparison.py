@@ -153,6 +153,8 @@ async def compare(  # Four-stream protocol only.
         raise JointStop("identity_conflict")
 
     def active() -> None:
+        if run.custody is None or reg.continuation is not None:
+            raise JointStop("use_policy")
         now = clock()
         lookup.check(target, expected=ticket.binding, owner=order.owner, at=now)
         run.custody.check(lookup, target, now)

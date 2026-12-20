@@ -21,6 +21,7 @@ from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.joint_contract import JointScope
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
@@ -28,6 +29,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_recovery import Recovery
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.services.experiment_bridge import Bridge, Factory
 from game_market_intel.services.experiment_capabilities import Plan
 from game_market_intel.services.experiment_confirmation import Confirmations
@@ -36,8 +38,11 @@ from game_market_intel.services.experiment_native_capacity import Allocation
 from game_market_intel.services.experiment_native_capacity import (
     Snapshot as SourceSnapshot,
 )
+from game_market_intel.services.experiment_native_request import Route, Selection
+from game_market_intel.services.experiment_native_strategy import Reference
 from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
+from game_market_intel.services.experiment_reference_reader import Archive
 from game_market_intel.services.experiment_sequence import Admission, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
@@ -51,6 +56,8 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
+from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
+from game_market_intel.sources.itad_projection import ItadBinding
 
 
 class Enrollment(Frozen):
@@ -100,8 +107,62 @@ class Enrollment(Frozen):
         return review
 
 
+class CitedPlan(Frozen):
+    """First-lane instructions inside the deployment pin, never command data."""
+
+    version: Literal["cited-source-plan-v1"]
+    archive: Archive = Field(repr=False)
+    selection: Selection = Field(repr=False)
+    history: HistoryRequest = Field(repr=False)
+    use: HistoryUse = Field(repr=False)
+    scopes: tuple[JointScope, ...] = Field(min_length=1, max_length=3, repr=False)
+    grants: tuple[Reference, ...] = Field(min_length=1, max_length=3, repr=False)
+    terms: tuple[StrategySourceGrant, ...] = Field(min_length=1, repr=False)
+
+    def route(self, packet: Registration, sources: SourceReview) -> Route:
+        sources.bind(packet)
+        link = packet.continuation
+        old = self.archive
+        rights = old.citation.decisions
+        cutoff = old.prefix.generated
+        if (
+            link is None
+            or not old.request.int
+            or old.original.source.registration.seal != link.original_seal
+            or old.original.source.registration.trial != packet.trial
+            or (old.prefix.ticket, old.prefix.operations)
+            != (link.origin, link.operations)
+            or (old.prefix.key, old.carry, rights.ticket)
+            != (rights.prefix, rights.carry, link.ticket)
+            or sources.live[0].completed != old.prefix.key
+            or sources.live[0].generated != cutoff
+            or self.selection.directory.key != rights.directory
+            or self.selection.rules.cutoff != cutoff
+            or self.history.window_end != cutoff
+            or not isinstance(self.history.binding, ItadBinding)
+            or self.history.binding.steam_app_id != packet.targets[0].steam
+            or self.use.request_sha256 != self.history.sha256
+            or len(self.scopes) != sources.order.lanes[0].references
+            or len(self.grants) != len(self.scopes)
+        ):
+            raise PermissionError("Different predecessor or continuation scope.")
+        return Route(
+            sources.order,
+            sources.live,
+            sources.ledger,
+            packet.seal,
+            link.ticket,
+            self.selection,
+            history_request=self.history.sha256,
+            quote=self.history.binding,
+        )
+
+
 class Manifest(Frozen):
     version: Literal["controlled-deployment-v1"]
+    cited: CitedPlan | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     enrollment: Enrollment | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )

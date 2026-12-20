@@ -77,7 +77,7 @@ class Acquisition:
     head: str
     executor: ResearchReportSyncExecutor
     resources: JointCollectorResources
-    custody: Custodian
+    custody: Custodian | None
     steps: Steps = field(default_factory=Steps, init=False)
 
     async def start(self, *, strategy: bool) -> float:
@@ -179,10 +179,13 @@ class Acquisition:
         reg = w.bridge.registration
         order = reg.order
         index = ticket.lane - 1
+        custody = self.custody
         r = self.resources
         required: tuple[Stream, ...] = ("igdb", "steam_store", "steam_reviews", "itad")
         if (
-            index != len(prior)
+            custody is None
+            or reg.continuation is not None
+            or index != len(prior)
             or index >= len(reg.targets)
             or ticket.stopped is not None
             or self.head != ticket.binding
@@ -206,7 +209,7 @@ class Acquisition:
         def check() -> None:
             now = clock()
             lookup.check(target, expected=ticket.binding, owner=order.owner, at=now)
-            self.custody.check(lookup, target, now)
+            custody.check(lookup, target, now)
 
         check()
         remaining = await self.start(strategy=False)
@@ -235,7 +238,7 @@ class Acquisition:
                 query=build_igdb_query(target.request()),
             )
             first = subset(await self.executor.run(self.worker.trace), 1)
-            decision, expected = self.custody.select(lookup, target, first, found)
+            decision, expected = custody.select(lookup, target, first, found)
 
             def choice() -> IdentityCandidate:
                 check()
@@ -277,7 +280,7 @@ class Acquisition:
                 steam=target.steam,
             )
             trace = subset(await self.executor.run(self.worker.trace), 1, 14)
-            manifest, pin, grants = self.custody.manifest(
+            manifest, pin, grants = custody.manifest(
                 lookup, item, prices, trace, decision
             )
             intake = Intake(
@@ -292,7 +295,7 @@ class Acquisition:
                 acquired=trace.key,
                 price_projection=digest(prices.model_dump(mode="json")),
             )
-            sealed = self.custody.seal(intake)
+            sealed = custody.seal(intake)
             selected = intake.select(
                 trace, prices, expected=sealed, owner=order.owner, at=clock()
             )
