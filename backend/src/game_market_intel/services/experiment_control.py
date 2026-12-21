@@ -383,6 +383,39 @@ class Control:
         finally:
             self._gate.release()
 
+    def _fresh_view(self, lane: Successor, state: Position, seal: Hash) -> View:
+        view = View.following(state, seal)
+        if view.phase != "inventory":
+            return view
+        journal = state.journal
+        if (
+            journal is None
+            or journal.ticket.lane != 2
+            or journal.references
+            or journal.position != 3
+            or any(step.state != "done" for step in journal.steps)
+            or journal.head != state.snapshot.slices[-1].head
+            or journal.ticket != state.snapshot.slices[-1].ticket
+        ):
+            raise PermissionError("Different fresh inventory head.")
+        ticket = journal.ticket
+        result = Confirmations(lane.study.bridge).observed(
+            seal, ticket.ticket, ticket.binding, journal.head
+        )
+        cursor = canonical_sha256(
+            ["fresh-review-v1", view.cursor, result[1] if result else None]
+        )
+        if result is not None:
+            return replace(view, cursor=cursor)
+        held = self._saved
+        waiting = (
+            held is not None
+            and held.seal == seal
+            and held.ticket == ticket.ticket
+            and held.lease.head == journal.head
+        )
+        return replace(view, cursor=cursor, review="waiting" if waiting else "prepare")
+
     def follow(
         self,
         lane: Successor,
@@ -402,12 +435,14 @@ class Control:
             raise PermissionError("Foreign or busy second lane.")
         try:
             state = lane.position()
-            view = View.following(state, seal)
+            view = self._fresh_view(lane, state, seal)
             if command.action == "read":
                 if view.phase == "enter" and view.lane == 2:
                     return replace(view, planned=lane.plan.ticket)
                 return view
             view.require(command)
+            if view.review == "waiting":
+                raise PermissionError("Fresh review lease already held.")
             before = self._saved
             self._saved = None
             if view.phase == "enter":
@@ -446,6 +481,15 @@ class Control:
             if ticket.ticket != lane.plan.ticket:
                 raise PermissionError("Wrong research ticket.")
             run = lane.claim(state, held, resources, client)
+            if view.phase == "inventory":
+                # No polling time or acquisition lease can stand in for the
+                # dedicated review lease. Recheck sign-off after rotation.
+                self._fresh_view(lane, state, seal).require(command)
+                if view.review == "prepare":
+                    run.check()
+                    run.sources.admit(run.worker)
+                    self._remember("wait", run.worker, seal, ticket.ticket)
+                    return "wait"
             status = asyncio.run(run.step())
             self._remember(status, run.worker, seal, ticket.ticket)
             return status

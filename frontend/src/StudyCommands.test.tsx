@@ -148,6 +148,66 @@ it.each([["wait", { ...ready, status: "inventory", review: "waiting", ticket: pe
   expect(calls.filter(c => c.action === "inventory")).toHaveLength(1);
 });
 
+it("yields before fresh comparison and waits for a dedicated check after the third answer", async () => {
+  const fresh = { ...ready, lane: 2, contacts: 23 };
+  const second = { ...fresh, contacts: 24, cursor: "9".repeat(64) };
+  const draft = { ...second, contacts: 28, status: "inventory", cursor: "d".repeat(64), head: "e".repeat(64) };
+  const signed = { ...draft, cursor: "1".repeat(64) };
+  const { calls } = await setup(fresh, { status: "wait" }, second, second,
+    { status: "wait" }, second, second, { status: "answered" }, { ...draft, review: "prepare" },
+    { status: "wait" }, { ...draft, review: "waiting" }, signed, recorded, { ...second, contacts: 28 });
+  await click("Check status");
+  await click("Run this window");
+  await screen.findByText(/Paused/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(screen.getByRole("status")).toHaveTextContent(/independent observer/);
+  // The next two starts represent independent comparison and approval handoffs.
+  await click("Check status");
+  await screen.findByText(/Before collecting/);
+  await click("Run this window");
+  await screen.findByText(/Paused/);
+  await click("Check status");
+  await click("Run this window");
+  await click("Start independent check");
+  await screen.findByText(/Awaiting independent sign-off/);
+  await click("Check status");
+  await click("Apply approved scoring list");
+  await screen.findByText("Run this window");
+  expect(calls.filter(c => c.action === "advance")).toHaveLength(3);
+  expect(calls.filter(c => c.action === "inventory").map(c => c.expected)).toEqual([draft.cursor, signed.cursor]);
+});
+
+it("lets the next review begin after a confirmed first inventory mark", async () => {
+  const first = { ...ready, status: "inventory" };
+  const signed = { ...first, cursor: "1".repeat(64) };
+  const second = { ...first, lane: 2, ticket: permission, contacts: 28, review: "prepare" };
+  await setup({ ...first, review: "waiting" }, signed, recorded,
+    { ...ready, cursor: "2".repeat(64), head: "d".repeat(64) }, second);
+  await click("Check status");
+  await screen.findByText(/Awaiting independent sign-off/);
+  await click("Check status");
+  await click("Apply approved scoring list");
+  await screen.findByText("Run this window");
+  await click("Check status");
+  await screen.findByText("Start independent check");
+});
+
+it("blocks a stale first game receipt during the second independent review", async () => {
+  const first = { ...ready, status: "inventory" };
+  await setup({ ...first, lane: 2, contacts: 27, review: "waiting" }, first);
+  await click("Check status");
+  await screen.findByText(/Awaiting independent sign-off/);
+  await click("Check status");
+  await screen.findByText(/Result unconfirmed/);
+  expect(screen.queryByText(/Apply approved scoring list|Start independent check/)).toBeNull();
+});
+
+it.each([{ lane: 2, contacts: 2 }, { lane: 3, contacts: 7 }])("rejects an impossible draft %#", async value => {
+  await setup({ ...ready, ...value, status: "inventory", review: "prepare" });
+  await click("Check status");
+  await screen.findByText(/Result unconfirmed/);
+});
+
 it("binds each operation to a fresh position, stops for inventory and waits before resuming", async () => {
   const moved = { ...ready, cursor: "d".repeat(64), contacts: 1 };
   const inventory = { ...moved, cursor: "f".repeat(64), status: "inventory" };

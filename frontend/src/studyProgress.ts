@@ -28,7 +28,9 @@ function position(v: unknown): v is Position {
   const review = typeof v === "object" && v !== null && "review" in v;
   if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts",
     ...(complete ? ["subjects"] : []), ...(planned ? ["planned"] : []), ...(review ? ["review"] : [])]) ||
-    (review && (v.status !== "inventory" || v.lane !== 1 || v.contacts !== 0 ||
+    (review && (v.status !== "inventory" ||
+      !((v.lane === 1 && v.contacts === 0) ||
+        (v.lane === 2 && typeof v.contacts === "number" && v.contacts >= 3)) ||
       (v.review !== "prepare" && v.review !== "waiting"))) ||
     (planned && (v.status !== "enter" || (v.lane !== 1 && v.lane !== 2) ||
       !identifier(v.planned) || v.planned === v.ticket)) ||
@@ -107,6 +109,7 @@ export async function command(
       if (result.status !== "wait") throw new Error("Review lease unconfirmed.");
       const held = await observe();
       if (held.status !== "inventory" || held.review !== "waiting" || held.ticket !== ticket ||
+        held.lane !== active.lane || held.contacts !== active.contacts ||
         held.head !== active.head || held.cursor !== cursor) throw new Error("Review position changed.");
       return "observed";
     }

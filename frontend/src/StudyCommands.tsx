@@ -20,6 +20,7 @@ const labels = {
     enterState: "Awaiting permission", inventoryState: "Apply the scoring list after independent approval.", advanceState: "Ready",
     prepare: "Start independent check", prepareState: "Confirm the reviewer is ready before starting.",
     waiting: "Awaiting independent sign-off. Check status after approval.",
+    handoff: "Before collecting game or comparison data, confirm the independent observer is ready. After collection, wait for sign-off.",
     blocked: "Stopped for verification", complete: "Review recorded"
   },
   "zh-CN": {
@@ -32,6 +33,7 @@ const labels = {
     start: "新计划只提交一次。已有登记请先核对状态。", enterState: "等待授权", inventoryState: "独立签核完成后，请应用已批准的评分清单。",
     prepare: "开始独立核验", prepareState: "请确认核验人已就绪，再开始核验。",
     waiting: "等待独立签核。签核完成后，请核对状态。",
+    handoff: "采集游戏或竞品资料前，请确认独立观察已就绪。采集后请等待独立签核再继续。",
     advanceState: "可以执行", blocked: "已停止，待核查", complete: "已记录评审结果"
   },
   "zh-TW": {
@@ -44,6 +46,7 @@ const labels = {
     start: "新計畫只提交一次。已有登記請先核對狀態。", enterState: "等待授權", inventoryState: "獨立簽核完成後，請套用已核准的評分清單。",
     prepare: "開始獨立核驗", prepareState: "請確認核驗人已就緒，再開始核驗。",
     waiting: "等待獨立簽核。簽核完成後，請核對狀態。",
+    handoff: "擷取遊戲或競品資料前，請確認獨立觀察已就緒。擷取後請等待獨立簽核再繼續。",
     advanceState: "可以執行", blocked: "已停止，待核查", complete: "已記錄評審結果"
   }
 };
@@ -79,14 +82,18 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       }
       const observe = (next: Position) => {
         const held = review.current?.registration === registration ? review.current.position : null;
-        if (held && next.status === "inventory" && next.lane === 1) {
+        if (held && next.status === "inventory") {
           const unchanged = next.cursor === held.cursor;
-          if (next.ticket !== held.ticket || next.head !== held.head || next.contacts !== held.contacts ||
+          if (next.lane !== held.lane || next.ticket !== held.ticket ||
+            next.head !== held.head || next.contacts !== held.contacts ||
             next.review === "prepare" || (next.review === "waiting") !== unchanged) {
             throw new Error("Independent review position changed.");
           }
         }
         if (next.review === "waiting") review.current = { registration, position: next };
+        if (held && instruction.action === "inventory" && !instruction.position.review &&
+          next.status === "advance" && next.lane === held.lane && next.ticket === held.ticket &&
+          next.head !== held.head && next.cursor !== held.cursor) review.current = null;
         setPosition(next);
       };
       const outcome = await command(account, registration, instruction, controller.signal, observe, () => stop.current);
@@ -105,9 +112,11 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   const progress = position && (position.lane === 0 ? t.panel : t.study + " " + position.lane);
   const inventory = position?.review === "prepare" ? t.prepareState :
     position?.review === "waiting" ? t.waiting : t.inventoryState;
+  const advance = position?.lane === 2 ? t.handoff : t.advanceState;
   const summary = phase === "enter" ? t.enterState : phase === "inventory" ? inventory :
-    phase === "advance" ? t.advanceState : phase ? t[phase] : "";
-  const note = busy ? pausing ? t.stopping : t.active : status === "observed" ? summary : t[status];
+    phase === "advance" ? advance : phase ? t[phase] : "";
+  const note = busy ? pausing ? t.stopping : t.active : status === "observed" ? summary :
+    status === "stopped" && position?.lane === 2 && phase === "advance" ? t.stopped + " " + t.handoff : t[status];
   return <><section className={styles.study} aria-labelledby="controlled-title">
     <h2 id="controlled-title">{t.heading}</h2>
     <label>{t.registration}

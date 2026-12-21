@@ -9349,7 +9349,16 @@ to the new head. Operator endorsement and independent readback precede
 service access to the cited material. Only a matching inventory checkpoint
 allows position four. A new physical response at position three is required
 only on a lane that has not inherited it. The original two-position
-continuation and fresh second lane keep their original checks.
+continuation keeps its original checks.
+
+For the fresh second lane, yield after confirming the second answer, before
+starting comparison acquisition. Wait for independent readiness on that
+exact head. Sign and seal the comparison before requesting the third
+answer. Finish any authorized polling before starting the draft check.
+The response itself has no worker or generation. Match the dispatch chain
+and last completed contact, then require a different worker at the next
+generation on the same head. Prepare the review separately from applying
+the signed inventory. A status refresh cannot establish observer readiness.
 
 For an inherited third answer the first inventory command only establishes
 the review lease. Check status while waiting for independent confirmation.

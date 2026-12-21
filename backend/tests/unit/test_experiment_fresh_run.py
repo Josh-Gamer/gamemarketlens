@@ -16,6 +16,7 @@ from game_market_intel.research_reports.strategy_inputs import StrategySourceGra
 from game_market_intel.services import experiment_fresh_run as fresh
 from game_market_intel.services.experiment_bridge import Bridge, Worker
 from game_market_intel.services.experiment_confirmation import Confirmations
+from game_market_intel.services.experiment_control import Command, Control, View
 from game_market_intel.services.experiment_fresh_plan import (
     FreshPlan,
     HistoryRights,
@@ -135,6 +136,112 @@ def setup(patch: pytest.MonkeyPatch) -> tuple[fresh.Run, list[int], list[str]]:
         data, worker, snap, reader.run.executor, reader.run.resources, Mock()
     )
     return run, slots, wires
+
+
+@pytest.mark.parametrize(
+    ("position", "marks", "current", "answer", "expected"),
+    [
+        (1, 1, "reserved", "answered", "answered"),
+        (2, 1, "reserved", "pending", "pending"),
+        (1, 1, "done", "recorded", "recorded"),
+        (2, 1, "reserved", "answered", "wait"),
+        (2, 1, "bound", "answered", "wait"),
+        (2, 1, "reserved", "unknown", "unknown"),
+        (3, 2, "bound", "answered", "answered"),
+    ],
+)
+def test_only_second_answer_yields_before_fresh_comparison(
+    monkeypatch: pytest.MonkeyPatch,
+    position: int,
+    marks: int,
+    current: str,
+    answer: str,
+    expected: str,
+) -> None:
+    run, slots, wires = setup(monkeypatch)
+    journal = replace(
+        run.sources.journal,
+        checkpoints=(Mock(),) * marks,
+        steps=(Mock(state="done"),) * (position - 1) + (Mock(state=current),),
+    )
+    run.sources = replace(run.sources, journal=journal)
+    monkeypatch.setattr(Sources, "target", Mock(return_value=(Mock(), Mock())))
+    step = Mock(return_value=answer)
+    monkeypatch.setattr(fresh.Run, "_advance", step)
+    assert asyncio.run(run.step()) == expected
+    step.assert_called_once()
+    assert not slots and not wires
+
+
+def test_fresh_claim_after_third_settlement_before_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.services.experiment_successor import Position
+
+    run, slots, wires = setup(monkeypatch)
+    w = run.worker
+    seal = w.bridge.registration.seal
+    journal = replace(
+        run.sources.journal,
+        checkpoints=(Mock(), Mock()),
+        steps=(Mock(state="done"),) * 3,
+    )
+    run.sources = replace(run.sources, journal=journal)
+    prior = Mock(head=run.sources.previous[0], decision=digest("earlier"))
+    prior.report.receipt = digest("signed")
+    trace = Mock(key=digest("14 receipts"), receipts=())
+    state = Position(run.snapshot, prior, journal, trace)
+    lane = Mock()
+    lane.study.bridge = w.bridge
+    lane.position.return_value = state
+    lane.plan.ticket = w.ticket.ticket
+    lane.claim.return_value = run
+    observe = Mock(return_value=None)
+    monkeypatch.setattr(Confirmations, "observed", observe)
+    step = Mock()
+
+    async def execute(self: fresh.Run) -> str:
+        step()
+        return "recorded"
+
+    monkeypatch.setattr(fresh.Run, "step", execute)
+    agent = Control()
+    read = Command(experiment="controlled-pair-v1", action="read", registration=seal)
+
+    def apply(action: Command) -> object:
+        return agent.follow(lane, action, run.resources, run.client)
+
+    initial = apply(read)
+    assert isinstance(initial, View) and initial.review == "prepare"
+    start = Command(
+        experiment="controlled-pair-v1",
+        action="inventory",
+        registration=seal,
+        expected=initial.cursor,
+        ticket=w.ticket.ticket,
+    )
+    assert apply(start) == "wait"
+    waiting = apply(read)
+    assert isinstance(waiting, View) and waiting.review == "waiting"
+    assert waiting.cursor == initial.cursor
+    with pytest.raises(PermissionError):
+        apply(start)
+    lane.claim.assert_called_once()
+    observe.return_value = (b"signed", digest("independent"))
+    ready = apply(read)
+    assert isinstance(ready, View) and ready.review is None
+    assert ready.cursor != initial.cursor
+    with pytest.raises(PermissionError):
+        apply(start)
+    step.assert_not_called()
+    assert apply(start.model_copy(update={"expected": ready.cursor})) == "recorded"
+    step.assert_called_once()
+    observe.side_effect = [None, observe.return_value]
+    agent = Control()
+    with pytest.raises(PermissionError):
+        apply(start)
+    step.assert_called_once()
+    assert not slots and not wires
 
 
 def test_static_rejections_before_first_contact(

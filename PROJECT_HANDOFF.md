@@ -77,8 +77,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   through handoff deployment, timing review and independent admission. Recheck
   scope, rights, custody, cutoff and each settlement. Notify the custodian
   before each review. Start both observers before the dedicated new lease.
-  Verify dependencies and scoring before freezing common inputs. Continue
-  independent IGDB work in parallel.
+  On lane two pause after answer two for the comparison observer. Finish
+  answer three before preparing the separate review. Verify dependencies
+  and scoring before freezing common inputs. Continue independent IGDB work.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.

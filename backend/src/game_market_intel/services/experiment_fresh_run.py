@@ -276,4 +276,9 @@ class Run:
             if saved is not None:
                 return await run(lambda: self._seal("strategy", saved))
             return await self._compare(lane, root)
-        return await run(lambda: self._advance(lane, root))
+        outcome = await run(lambda: self._advance(lane, root))
+        # The next step is external acquisition. Yield after the confirmed
+        # second answer so its observer can bind that head before any request.
+        if outcome == "answered" and len(j.checkpoints) == 1 and j.position == 2:
+            return "wait"
+        return outcome
