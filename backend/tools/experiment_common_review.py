@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import Field, StrictBool
 
@@ -24,6 +24,9 @@ from game_market_intel.research_reports.quality_pair.experiment_freeze import (
 from game_market_intel.research_reports.quality_pair.experiment_fresh import common_key
 from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
 from game_market_intel.research_reports.strategy_contract import Hash, Key, fingerprint
+
+if TYPE_CHECKING:
+    from tools.experiment_custodian import LocalScope
 
 
 class Premise(cg.Frozen):
@@ -192,6 +195,7 @@ class Question:
     check: Callable[[], None]
     until: datetime
     advice: Advice | None
+    display: LocalScope | None = None
 
 
 def _literal(unit: Row, records: Row) -> cg.Link | None:
@@ -206,6 +210,21 @@ def _literal(unit: Row, records: Row) -> cg.Link | None:
     if unit["classification"] == "quotation" and row.get("kind") == "player_text":
         return cg.Link(unit_id=unit["unit_id"], relation="testimony", depends_on=())
     return None
+
+
+def review_rows(
+    unit: Row, units: list[Row], records: Row
+) -> tuple[tuple[Row, ...], tuple[Row, ...]]:
+    """Keep preflight, human choices and evidence polarity in the same order."""
+    subjects = set(unit.get("subject_ids", ["subject-0"]))
+    candidates = tuple(
+        row
+        for row in units
+        if row["unit_id"] != unit["unit_id"]
+        and set(row.get("subject_ids", ["subject-0"])) <= subjects
+    )
+    references = tuple(records[k] for k in unit["support"] + unit["contrary"])
+    return candidates, references
 
 
 def verify(
@@ -266,13 +285,7 @@ def verify(
             methods.append("literal")
             continue
         uid = unit["unit_id"]
-        subjects = set(unit.get("subject_ids", ["subject-0"]))
-        candidates = tuple(
-            row
-            for row in units
-            if row["unit_id"] != uid
-            and set(row.get("subject_ids", ["subject-0"])) <= subjects
-        )
+        candidates, refs = review_rows(unit, units, records)
         key = digest(
             [
                 authority.ticket,
@@ -283,7 +296,6 @@ def verify(
                 uid,
             ]
         )
-        refs = tuple(records[k] for k in unit["support"] + unit["contrary"])
         check()
         # No content leaves this verifier. Only a scoped hash is passed to
         # an optional reader of independently cleared advisory records.

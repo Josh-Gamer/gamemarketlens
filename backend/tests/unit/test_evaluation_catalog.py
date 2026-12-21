@@ -78,6 +78,18 @@ def test_provider_disposition_revision() -> None:
         revision.module.downgrade()
 
 
+def test_recheck_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6rc0172")
+    assert revision is not None
+    assert revision.revision == acceptance.recheck.REVISION
+    assert revision.down_revision == acceptance.draft.REVISION == "r6dr0171"
+    assert revision.module.verify_upgrade is acceptance.recheck.verify_upgrade
+    assert acceptance.recheck.CONTRACT == "gml-security-v141-draft-recheck"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def test_draft_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6dr0171")

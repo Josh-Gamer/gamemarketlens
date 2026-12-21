@@ -42,6 +42,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
+from game_market_intel.storage.postgresql import recheck_catalog as recheck
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import (
     search_catalog as serial,
@@ -633,6 +634,13 @@ DRAFT = Catalog(
     draft.COMPACT_SHA256,
     digest("retained draft admission"),
 )
+RECHECK = Catalog(
+    recheck.REVISION,
+    recheck.CONTRACT,
+    recheck.FULL_SHA256,
+    recheck.COMPACT_SHA256,
+    digest("closed review verification"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -718,6 +726,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (REVIEWED, TRANSFER),
         (TRANSFER, ACQUISITION),
         (ACQUISITION, DRAFT),
+        (DRAFT, RECHECK),
     ],
 )
 def test_exact_order_before_single_claim(

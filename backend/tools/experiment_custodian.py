@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from time import monotonic
 
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import (
     Link,
     Relation,
@@ -38,29 +39,156 @@ class View:
     candidates: tuple[str, ...]
 
 
-def project(q: Question, clear: Callable[[str], str | None]) -> View:
-    """Project only locally approved excerpts, never source metadata or URLs."""
-    q.check()
+TIERS = (960, 1920, 3840)
+LIMIT = TIERS[0]
+_SENSITIVE = re.compile(
+    r"@|://|www\.|\b(?:Bearer|Authorization|password|api[_ -]?key|token|username|"
+    r"user_id|account_id|profile_id|steam_id|review_id|resp_[a-z0-9]+|sk-[a-z0-9]+)\b|"
+    r"\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|(?:\d[\s-]*){9,}|"
+    r"\d+\.\d+\.\d+\.\d+|[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069]|"
+    r"\b(?:https?|steam):|[\\]|[\w-]{40,}",
+    re.IGNORECASE,
+)
 
-    def excerpt(value: str) -> str:
-        # Redaction is a separate custody decision. Never truncate a possible
-        # qualification or silently omit a long premise to force a decision.
-        part = clear(value)
+
+@dataclass(frozen=True, slots=True)
+class LocalLimits:
+    """Intersect the controlled display policy with every applicable ceiling."""
+
+    scenario: int = TIERS[-1]
+    batch: int = TIERS[-1]
+    material: int = TIERS[-1]
+    permission: int = TIERS[-1]
+
+    def __post_init__(self) -> None:
+        for bound in self.bounds:
+            if type(bound) is not int or not 1 <= bound <= TIERS[-1]:
+                raise ValueError("Invalid controlled field limit.")
+
+    @property
+    def bounds(self) -> tuple[int, ...]:
+        return self.scenario, self.batch, self.material, self.permission
+
+    def resolve(self, size: int) -> tuple[int, int]:
+        tier = next((n for n in TIERS if size <= n), TIERS[-1])
+        return tier, min(tier, *self.bounds)
+
+
+@dataclass(frozen=True, repr=False)
+class LocalScope:
+    """An independent grant for one exact projection, deadline and set of limits."""
+
+    approval: str
+    question: str
+    screen: str
+    current: Callable[[], tuple[str, str]]
+    limits: LocalLimits = LocalLimits()
+
+    def check(self, q: Question) -> None:
+        q.check()
         if (
-            not part
-            or not part.strip()
-            or len(part) > 480
-            or re.search(r"[@\\]|://|[\x00-\x1f\u202a-\u202e]|[\w-]{40,}", part)
+            not re.fullmatch("[a-f0-9]{64}", self.approval)
+            or self.approval == "0" * 64
+            or q.key != self.question
+            or type(self.limits) is not LocalLimits
+            or screen_key(q, self.limits) != self.screen
+            or self.current() != (self.approval, self.screen)
+            or datetime.now(UTC) >= q.until
         ):
-            raise PermissionError("No cleared local excerpt.")
-        return part
+            raise PermissionError("Different or expired local display permission.")
+        q.check()
 
-    main = " · ".join(excerpt(w.text) for w in wording(q.unit["draft"]))
-    rows = tuple(excerpt(x["statement"]) for x in q.evidence)
-    choices = tuple(
-        " · ".join(excerpt(w.text) for w in wording(x["draft"])) for x in q.candidates
+
+def screen_key(q: Question, limits: LocalLimits = LocalLimits()) -> str:
+    return digest(
+        [
+            "custodian-display-v3",
+            list(TIERS),
+            q.key,
+            q.until.isoformat(),
+            q.unit,
+            list(q.candidates),
+            list(q.evidence),
+            list(limits.bounds),
+        ]
     )
-    q.check()
+
+
+@dataclass(frozen=True)
+class Finding:
+    field: str
+    rule: str
+    length: str
+    limit: int
+    tier: int
+
+
+class DisplayDenied(PermissionError):
+    """Only controlled categories, no matched text or exception arguments."""
+
+    def __init__(self, findings: tuple[Finding, ...]) -> None:
+        super().__init__("Local field protection.")
+        self.findings = findings
+
+
+def _band(n: int) -> str:
+    floor = 0
+    for ceiling in (160, LIMIT // 2, *TIERS):
+        if n <= ceiling:
+            return f"{floor}-{ceiling}"
+        floor = ceiling + 1
+    return f"{floor}+"
+
+
+def _grant(q: Question, scope: LocalScope | None) -> LocalScope:
+    if scope is not None and q.display is not None and q.display is not scope:
+        raise PermissionError("Conflicting display permissions.")
+    grant = scope if scope is not None else q.display
+    if type(grant) is not LocalScope:
+        raise PermissionError("Missing controlled display permission.")
+    grant.check(q)
+    return grant
+
+
+def project(
+    q: Question,
+    clear: Callable[[str], str | None],
+    *,
+    scope: LocalScope | None = None,
+    audit: Callable[[tuple[Finding, ...]], None] | None = None,
+) -> View:
+    """Preflight and display count Unicode code points in the same fields."""
+    grant = _grant(q, scope)
+    records: list[Finding] = []
+
+    def excerpt(value: str, role: str) -> str:
+        q.check()
+        part = clear(value)
+        size = len(value)
+        rule = "ok"
+        if not part or not part.strip() or part != value:
+            rule = "D13"
+        elif _SENSITIVE.search(part):
+            rule = "D12"
+        tier, limit = grant.limits.resolve(size if rule == "ok" else 0)
+        if rule == "ok" and size > limit:
+            rule = "D01"
+        records.append(Finding(role, rule, _band(size), limit, tier))
+        return value if rule == "ok" else ""
+
+    main = " · ".join(excerpt(w.text, "claim") for w in wording(q.unit["draft"]))
+    rows = tuple(excerpt(x["statement"], "evidence") for x in q.evidence)
+    choices = tuple(
+        " · ".join(excerpt(w.text, "candidate") for w in wording(x["draft"]))
+        for x in q.candidates
+    )
+    grant.check(q)
+    if audit is not None:
+        audit(tuple(records))
+        grant.check(q)
+    failures = tuple(f for f in records if f.rule != "ok")
+    if failures:
+        raise DisplayDenied(failures)
     return View(main, rows, choices)
 
 
@@ -85,11 +213,18 @@ def decide(q: Question, role: Relation, selected: tuple[int, ...]) -> Decision:
     return Decision(q.key, link, True, True)
 
 
-def ask(q: Question, clear: Callable[[str], str | None]) -> Decision | None:
+def ask(
+    q: Question,
+    clear: Callable[[str], str | None],
+    *,
+    scope: LocalScope | None = None,
+    audit: Callable[[tuple[Finding, ...]], None] | None = None,
+) -> Decision | None:
     """Run only in the dedicated custody process with a local revocation guard."""
     from tkinter import BooleanVar, Canvas, Event, Misc, StringVar, Tk, ttk
 
-    view = project(q, clear)
+    grant = _grant(q, scope)
+    view = project(q, clear, scope=grant, audit=audit)
     end = monotonic() + (q.until - datetime.now(UTC)).total_seconds()
     window = Tk()
     window.withdraw()
@@ -200,6 +335,7 @@ def ask(q: Question, clear: Callable[[str], str | None]) -> Decision | None:
 
         def accept() -> None:
             nonlocal result
+            grant.check(q)
             selected = tuple(i for i, flag in enumerate(flags) if flag.get())
             if not (fixed or role.get()) or canvas.yview()[1] < 0.999:
                 message.set("请先核对至末尾并选定关系，无法确认请暂停。")
@@ -219,7 +355,7 @@ def ask(q: Question, clear: Callable[[str], str | None]) -> Decision | None:
         def heartbeat() -> None:
             nonlocal timer
             timer = None
-            q.check()
+            grant.check(q)
             seconds = end - monotonic()
             if seconds <= 0:
                 failed_callback()
@@ -241,5 +377,5 @@ def ask(q: Question, clear: Callable[[str], str | None]) -> Decision | None:
                 window.after_cancel(timer)
         finally:
             window.destroy()
-    q.check()
+    grant.check(q)
     return None if failed or monotonic() >= end else result

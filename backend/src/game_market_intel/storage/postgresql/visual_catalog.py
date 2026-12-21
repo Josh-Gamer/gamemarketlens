@@ -175,6 +175,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v138-study-transfer'::text",
         "SELECT 'gml-security-v139-acquisition-lease'::text",
         "SELECT 'gml-security-v140-retained-draft'::text",
+        "SELECT 'gml-security-v141-draft-recheck'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -267,6 +268,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v138-study-transfer'::text",
                 "SELECT 'gml-security-v139-acquisition-lease'::text",
                 "SELECT 'gml-security-v140-retained-draft'::text",
+                "SELECT 'gml-security-v141-draft-recheck'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

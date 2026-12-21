@@ -7,7 +7,7 @@ from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from unittest.mock import Mock
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
 import pytest
 from psycopg.pq import TransactionStatus
@@ -15,6 +15,9 @@ from sqlalchemy import Connection
 from test_experiment_prefix_decision import _case, _decision
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    SettledDraft,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.services.experiment_source_review import Proposal
 from tools.database_diagnostics import Role, Trace
@@ -45,7 +48,7 @@ from tools.experiment_transfer import Transfer
     ],
 )
 @pytest.mark.parametrize(
-    "phase", ["prefix", "transfer", "cited", "fresh", "comparison"]
+    "phase", ["prefix", "transfer", "recheck", "cited", "fresh", "comparison"]
 )
 def test_claim_preserves_originals(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str, phase: str
@@ -56,10 +59,48 @@ def test_claim_preserves_originals(
     packet = cur.suffix.target
     t = cur.prior.now
     link = Transfer(uuid4(), digest("history")) if phase == "transfer" else None
+    previous = None
+    if phase == "recheck":
+        assert packet.continuation
+        prior = uuid4()
+        draft = SettledDraft(
+            version="settled-draft-v1",
+            previous=prior,
+            operation=uuid5(prior, "control-v1/3"),
+            completed=packet.order.opens - timedelta(seconds=1),
+            seal=digest("sealed"),
+            head=digest("last"),
+            ledger=digest("debit"),
+            response_hash=digest("answer"),
+            root=digest("root"),
+            strategy_proof=digest("strategy"),
+            trace=digest("trace"),
+            consumed=1,
+        )
+        intent = packet.continuation.model_copy(
+            update={"acquisition_seconds": 180, "draft": draft}
+        )
+        packet = packet.model_copy(update={"continuation": intent})
+        pin = pin.model_copy(update={"seal": packet.seal})
+        link = Transfer(prior, digest("renewed"), True, uuid4(), digest("earlier"))
+        base = digest(["transfer-once-v1", str(pin.owner), str(prior)])
+        previous = tmp_path / (base + ".attempt")
+        evidence = Evidence(pin, pin.key, packet.trial, link)
+        probe = Claim(packet, evidence, digest("operator"), tmp_path)
+        for wrong in (None, digest("other")):
+            if wrong:
+                previous.write_bytes(wrong.encode())
+            with pytest.raises(Unconfirmed, match="original transfer"):
+                probe._key()
+        previous.write_bytes(digest("earlier").encode())
+        assert probe._key() != base
+        changed = pin.model_copy(update={"request": uuid4()})
+        revised = Evidence(changed, changed.key, packet.trial, link)
+        assert replace(probe, evidence=revised)._key() == probe._key()
     evidence = Evidence(pin, pin.key, packet.trial, link)
     actor = digest("operator")
     source = None
-    if phase not in ("prefix", "transfer"):
+    if phase not in ("prefix", "transfer", "recheck"):
         cited = phase == "cited"
         ticket = Ticket(
             ticket=pin.ticket if cited else uuid4(),
@@ -236,6 +277,15 @@ def test_claim_preserves_originals(
         assert seen == ["read", "closed", "read"] and calls == 4
         calls = 0
         assert run().result == "existing" and calls == 0
+        if previous is not None:
+            marker = next(p for p in tmp_path.iterdir() if p != previous)
+            for suspect in (marker, previous):
+                saved_key = suspect.read_bytes()
+                suspect.write_bytes(digest("wrong").encode())
+                with pytest.raises(Unconfirmed):
+                    run()
+                suspect.write_bytes(saved_key)
+            assert run().result == "existing" and calls == 0
         if source:
             original = source
             second = timedelta(seconds=1)
@@ -272,7 +322,9 @@ def test_claim_preserves_originals(
         if mode in {"revoke", "uncommitted", "missing"}:
             with pytest.raises(Unconfirmed, match="Prior attempt"):
                 run()
-    files = list(tmp_path.iterdir())
+    if previous is not None:
+        assert previous.read_bytes() == digest("earlier").encode()
+    files = [p for p in tmp_path.iterdir() if p != previous]
     refused = {"dirty", "stale", "expired", "autocommit", "idle", "nested"}
     if mode in refused:
         assert not files
@@ -282,7 +334,8 @@ def test_claim_preserves_originals(
         op.execute.assert_called_once()
         if link:
             call, values = op.execute.call_args.args
-            assert "gmi.study_transfer(" in str(call)
+            action = "study_retain" if link.settled else "study_transfer"
+            assert f"gmi.{action}(" in str(call)
             assert values["previous"] == link.previous
             assert values["history"] == link.history
     if mode in {"revoke", "clock_revoke"}:

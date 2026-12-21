@@ -4,6 +4,7 @@ Use only a fresh read-only snapshot. The authority must pin the exact prior
 decision and ledger separately. Reading the history cannot grant a transfer.
 """
 
+import re
 from dataclasses import dataclass
 from uuid import UUID
 
@@ -11,7 +12,12 @@ from sqlalchemy import Connection, text
 
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision
-from game_market_intel.storage.postgresql import evaluation_draft, evaluation_transfer
+from game_market_intel.storage.postgresql import (
+    evaluation_draft,
+    evaluation_prefix,
+    evaluation_transfer,
+    recheck_upgrade,
+)
 from tools.database_plan import checksum
 
 
@@ -20,10 +26,34 @@ class Transfer:
     previous: UUID
     history: Hash
     settled: bool = False
+    recheck_of: UUID | None = None
+    prior_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         if (
             type(self.settled) is not bool
+            or (self.recheck_of is None) != (self.prior_approval is None)
+            or self.prior_approval is not None
+            and (
+                not checksum(self.prior_approval)
+                or self.prior_approval in ("0" * 64, decision.key)
+            )
+            or (
+                self.recheck_of is not None
+                and (
+                    not self.settled
+                    or not isinstance(self.recheck_of, UUID)
+                    or not self.recheck_of.int
+                    or self.recheck_of
+                    in (
+                        self.previous,
+                        decision.ticket,
+                        decision.origin,
+                        decision.request,
+                        *decision.operations,
+                    )
+                )
+            )
             or not self.previous.int
             or self.previous in (decision.ticket, decision.origin, decision.request)
             or not checksum(self.history)
@@ -32,14 +62,56 @@ class Transfer:
             raise PermissionError("Invalid previous destination.")
 
 
+def audit_history(*, recheck: bool) -> str:
+    """Reproduce the database history without granting the internal function."""
+    template = recheck_upgrade.HISTORY if recheck else evaluation_draft.HISTORY
+    call = (
+        "gmi.evaluation_prefix_basis(\n"
+        "        p_owner,a.trial_id,p_origin,p_previous,p_first,p_second)"
+    )
+    args = ("who", "trial", "origin", "destination", "first_op", "second_op")
+
+    def bind(values: tuple[str, ...]) -> str:
+        return re.sub(
+            r"(?<!:):([a-z_]+)",
+            lambda m: values[args.index(m[1])],
+            evaluation_prefix.BASIS_QUERY,
+        )
+
+    stored = bind(tuple(f"${i + 1}" for i in range(len(args))))
+    if (
+        template.count(call) != 1
+        or f"SET timezone='UTC' AS $basis$\n{stored}\n$basis$;"
+        not in evaluation_prefix.internals()
+    ):
+        raise PermissionError("Unexpected reference verifier.")
+    basis = bind(
+        ("p_owner", "a.trial_id", "p_origin", "p_previous", "p_first", "p_second")
+    )
+    return template.replace(
+        call,
+        f"(SELECT ({basis}) WHERE current_setting('TimeZone') IN ('UTC','Etc/UTC'))",
+    )
+
+
 def history(
-    reader: Connection, previous: UUID, decision: Decision, *, settled: bool = False
+    reader: Connection,
+    previous: UUID,
+    decision: Decision,
+    *,
+    settled: bool = False,
+    recheck_of: UUID | None = None,
 ) -> Hash:
     """Select the exact closed acquisition or the separately paid third position."""
     if type(settled) is not bool:
         raise PermissionError("Missing transfer mode.")
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Require a read-only auditor.")
+    source = audit_history(recheck=False) if settled else evaluation_transfer.HISTORY
+    if recheck_of is not None:
+        if not settled or not isinstance(recheck_of, UUID) or not recheck_of.int:
+            raise PermissionError("Require a prior retained review.")
+        source = audit_history(recheck=True) + " AND stopped.ticket=:abandoned"
     row = reader.execute(
         text(
             """WITH pins AS (SELECT CAST(:previous AS uuid) p_previous,
@@ -48,7 +120,7 @@ def history(
                   CAST(:second_op AS uuid) p_second)
                 SELECT digest FROM pins
                 CROSS JOIN LATERAL ("""
-            + (evaluation_draft.HISTORY if settled else evaluation_transfer.HISTORY)
+            + source
             + ") prior(digest)"
         ),
         {
@@ -58,6 +130,7 @@ def history(
             "task": decision.ticket,
             "first_op": decision.operations[0],
             "second_op": decision.operations[1],
+            "abandoned": recheck_of,
         },
     ).scalar_one_or_none()
     if not isinstance(row, str) or not checksum(row):
@@ -69,25 +142,39 @@ def inspect(
     reader: Connection, link: Transfer, decision: Decision, actor: Hash
 ) -> bool:
     link.check(decision)
-    if history(reader, link.previous, decision, settled=link.settled) != link.history:
+    if (
+        history(
+            reader,
+            link.previous,
+            decision,
+            settled=link.settled,
+            recheck_of=link.recheck_of,
+        )
+        != link.history
+    ):
         raise PermissionError("Different predecessor history.")
     row = reader.execute(
         text(
             """SELECT d.ticket,d.predecessor,d.history,d.consent,d.basis,
                       d.rights,d.carry,d.actor,d.expires,t.binding,
-                      d.approved<=clock_timestamp(),
+                      d.approved<=clock_timestamp()
+                      AND coalesce((to_jsonb(d)->>'recheck')::boolean,false)
+                       =(CAST(:abandoned AS uuid) IS NOT NULL),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
             + """ d
                JOIN gmi.evaluation_tickets t USING(ticket)
-               WHERE d.ticket=:task OR d.predecessor=:previous
+               WHERE d.ticket=:task OR (d.predecessor=:previous
+                   AND coalesce((to_jsonb(d)->>'recheck')::boolean,false)
+                       =(CAST(:abandoned AS uuid) IS NOT NULL))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
         {
             "task": decision.ticket,
             "previous": link.previous,
+            "abandoned": link.recheck_of,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

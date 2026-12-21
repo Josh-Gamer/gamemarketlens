@@ -74,6 +74,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             lookup_catalog,
             product_observation_catalog,
             provider_catalog,
+            recheck_catalog,
             reviewed_catalog,
             search_catalog,
             standing_catalog,
@@ -89,6 +90,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             source_checkpoint_catalog as checkpoint,
         )
 
+        if before.pins == (
+            draft_catalog.REVISION,
+            draft_catalog.CONTRACT,
+            draft_catalog.FULL_SHA256,
+            draft_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                recheck_catalog.REVISION,
+                recheck_catalog.CONTRACT,
+                recheck_catalog.FULL_SHA256,
+                recheck_catalog.COMPACT_SHA256,
+            )
         if before.pins == (
             acquisition_catalog.REVISION,
             acquisition_catalog.CONTRACT,

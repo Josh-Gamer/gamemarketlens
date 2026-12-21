@@ -322,4 +322,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v138-study-transfer",
         "gml-security-v139-acquisition-lease",
         "gml-security-v140-retained-draft",
+        "gml-security-v141-draft-recheck",
     }

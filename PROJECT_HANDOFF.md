@@ -71,10 +71,12 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   used the only transfer. The first comparison source was accepted and
   the third joint answer settled. Draft review missed the lease. The
   replacement was withdrawn and service restored. Do not replay positions
-  1–3, renew the expired lease or reuse the closed approvals. One new
+  1–3, renew the expired lease or reuse the closed approvals. The SC140
   [continuation from position four](docs/project/evidence-grounded-strategic-research.md#continuing-a-settled-draft)
-  is conditionally approved. SC140 is installed. Keep execution closed
-  through handoff deployment, timing review and independent admission. Recheck
+  used its link and both reads, then withdrew without endorsement. Both
+  compatibility reads are spent. Four decisions remain after the
+  960-character check. Keep intake closed pending SC141 migration, controlled handoff,
+  timing checks and independent admission for the one new decision. Recheck
   scope, rights, custody, cutoff and each settlement. Notify the custodian
   before each review. Start both observers before the dedicated new lease.
   On lane two pause after answer two for the comparison observer. Finish

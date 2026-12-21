@@ -9390,6 +9390,40 @@ withdrawal each prevented a launch. Tests retained the first failure and
 quarantined a reader when rollback failed. These checks cover the local
 timing helper. A new controller must still bind it to live observations.
 
+SC140 linked the third settlement once. The first draft read failed at
+3453 for an unknown reason. The second stopped at display protection at
+3474 without a rule code. Both reads were spent. The window was withdrawn
+and service restored. Preserve restricted Goal-3-A2-SC140-closure-8912544f.
+A separate compatibility audit at 3492 found 14 overlength fields. Read
+3500 passed all 143 fields at a 960-character ceiling with the same
+packet and outline. No text was shown. Four decisions still need human
+review. Neither audit confirms the earlier causes or grants another read.
+See restricted Goal-3-A2-compatibility-3500-8912544f.
+
+[SC141](../../backend/src/game_market_intel/storage/postgresql/recheck_upgrade.py)
+allows one separately approved reference after the original reference
+closed with only the two citation marks. Verify the closed roster, stopped
+lease, unchanged original draft, positions and ledger, absence of review
+or dispatch, fresh authority and distinct allocation. Preserve both
+attempt markers and independently read each slot. A missing marker or
+uncertain commit requires reconciliation. No replacement of the settled
+answer, paid operation, source material or prior consent is allowed.
+Isolated PostgreSQL checks covered a single concurrent winner, separate
+read-only lookup of both records and rejection before endorsement.
+
+[Controlled human review](../../backend/tools/experiment_custodian.py)
+requires the same independent display permission for a legacy or explicit
+grant. Bind the exact question, candidates, evidence, deadline and limits.
+Count Unicode code points per de-identified field after other protections.
+Select the first sufficient tier of 960, 1,920 or 3,840 and apply the
+strictest applicable scenario, batch, material and permission ceilings.
+Use the strictest grant for mixed materials. Check again before showing
+or confirming. On denial retain only category, rule, length band and limit.
+Never split, truncate or omit a field to pass. These ceilings confer no
+additional rights over originals, automatic analysis, model contexts,
+logs, ordinary reports or exports. The higher tiers have synthetic
+coverage only. A new adapter needs equivalent protections before use.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

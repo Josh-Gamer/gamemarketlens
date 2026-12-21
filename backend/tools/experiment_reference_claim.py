@@ -100,6 +100,18 @@ def _identity(c: Connection, *, reader: bool, actor: Hash) -> tuple[int, datetim
     return pid, at
 
 
+def _matches(path: Path, key: str) -> bool:
+    try:
+        return (
+            not path.is_symlink()
+            and path.is_file()
+            and path.stat().st_size == 64
+            and path.read_bytes() == key.encode("ascii")
+        )
+    except OSError:
+        return False
+
+
 @dataclass(frozen=True, repr=False)
 class Claim:
     packet: Registration
@@ -121,14 +133,16 @@ class Claim:
                     else self.source.phase,
                 ]
             )
-        if self.evidence.transfer is not None:
-            return digest(
-                [
-                    "transfer-once-v1",
-                    str(pin.owner),
-                    str(self.evidence.transfer.previous),
-                ]
-            )
+        link = self.evidence.transfer
+        if link is not None:
+            initial = digest(["transfer-once-v1", str(pin.owner), str(link.previous)])
+            if link.recheck_of is None:
+                return initial
+            link.check(pin)
+            previous = self.journal / (initial + ".attempt")
+            if not link.prior_approval or not _matches(previous, link.prior_approval):
+                raise Unconfirmed("Missing original transfer receipt.")
+            return digest(["recheck-once-v1", initial, str(link.recheck_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
@@ -201,19 +215,11 @@ class Claim:
         path = self.journal / (self._key() + ".attempt")
 
         def original() -> None:
-            if source is None:
+            link = evidence.transfer
+            if source is None and (link is None or link.recheck_of is None):
                 return
-            try:
-                if (
-                    not path.is_symlink()
-                    and path.is_file()
-                    and path.stat().st_size == 64
-                    and path.read_bytes() == key.encode("ascii")
-                ):
-                    return
-            except OSError:
-                pass
-            raise Unconfirmed("Original source approval not corroborated.")
+            if path.stem != self._key() or not _matches(path, key):
+                raise Unconfirmed("Original approval not corroborated.")
 
         if found:
             original()
@@ -261,8 +267,8 @@ class Claim:
 
                 async def send() -> None:
                     current()
+                    original()
                     if source is not None:
-                        original()
                         if isinstance(source, drafts.Endorsement):
                             drafts.endorse(
                                 c,

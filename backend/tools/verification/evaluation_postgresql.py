@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC132 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC141 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -25,6 +25,7 @@ from game_market_intel.storage.postgresql import intake_catalog as intake
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
+from game_market_intel.storage.postgresql import recheck_catalog as recheck
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
@@ -45,6 +46,7 @@ __all__ = [
     "transfer",
     "acquisition",
     "draft",
+    "recheck",
     "continuation",
     "disposition",
     "intake",
@@ -62,6 +64,7 @@ __all__ = [
     "verify_transfer",
     "verify_acquisition",
     "verify_draft",
+    "verify_recheck",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -143,6 +146,10 @@ def verify_draft(migration: Engine) -> None:
     _exercise(migration, acquisition, draft)
 
 
+def verify_recheck(migration: Engine) -> None:
+    _exercise(migration, draft, recheck)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
@@ -161,6 +168,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (reviewed, transfer),
             (transfer, acquisition),
             (acquisition, draft),
+            (draft, recheck),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

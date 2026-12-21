@@ -235,6 +235,7 @@ def password_catalog_snapshot(
         "gml-security-v138-study-transfer",
         "gml-security-v139-acquisition-lease",
         "gml-security-v140-retained-draft",
+        "gml-security-v141-draft-recheck",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -589,6 +590,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v141-draft-recheck":
+        from game_market_intel.storage.postgresql import recheck_catalog
+
+        recheck_catalog.admit_catalog(connection)
+        return
     if revision == "gml-security-v140-retained-draft":
         from game_market_intel.storage.postgresql import draft_catalog
 
