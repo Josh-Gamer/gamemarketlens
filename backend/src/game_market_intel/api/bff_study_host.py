@@ -70,6 +70,7 @@ ACQUISITION_PROFILE = "gml-security-v139-acquisition-lease"
 DRAFT_PROFILE = "gml-security-v140-retained-draft"
 RECHECK_PROFILE = "gml-security-v141-draft-recheck"
 RESUME_PROFILE = "gml-security-v142-review-resume"
+REVISIT_PROFILE = "gml-security-v143-review-revisit"
 _CITED_PROFILES = (
     {REVIEWED_PROFILE},
     {TRANSFER_PROFILE},
@@ -77,6 +78,13 @@ _CITED_PROFILES = (
     {DRAFT_PROFILE},
     {RECHECK_PROFILE},
     {RESUME_PROFILE},
+    {REVISIT_PROFILE},
+)
+_DRAFT_PROFILES = (
+    {DRAFT_PROFILE},
+    {RECHECK_PROFILE},
+    {RESUME_PROFILE},
+    {REVISIT_PROFILE},
 )
 _CONTINUATION_PROFILES = ({CITED_PROFILE}, *_CITED_PROFILES)
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
@@ -342,15 +350,11 @@ class Host:
 def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     if link is not None and link.draft is not None:
-        return (
-            profiles in ({DRAFT_PROFILE}, {RECHECK_PROFILE}, {RESUME_PROFILE})
-            and link.acquisition_seconds is not None
-        )
+        return profiles in _DRAFT_PROFILES and link.acquisition_seconds is not None
     return (
         link is None
         or link.acquisition_seconds is None
-        or profiles
-        in ({ACQUISITION_PROFILE}, {DRAFT_PROFILE}, {RECHECK_PROFILE}, {RESUME_PROFILE})
+        or profiles in ({ACQUISITION_PROFILE}, *_DRAFT_PROFILES)
     )
 
 

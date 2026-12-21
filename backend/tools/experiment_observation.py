@@ -13,6 +13,9 @@ from threading import Lock
 from time import monotonic, sleep
 from typing import Never
 
+# Latest transaction start within a single 100-second observer connection.
+READER_START_LIMIT = 82
+
 
 @dataclass(frozen=True, slots=True)
 class Intervals:
@@ -51,7 +54,7 @@ class Intervals:
             or self.ceiling < self.freshness
             or self.connect >= self.handoff
             or self.statement >= self.transaction
-            or self.rotate + self.handoff + self.ceiling > 82
+            or self.rotate + self.handoff + self.ceiling > READER_START_LIMIT
         ):
             raise ValueError("Insufficient review margin.")
 
@@ -180,6 +183,7 @@ class ReviewWatch:
         self._readers: set[int] = set()
         self._retired: set[int] = set()
         self._ready: set[int] = set()
+        self._published: dict[int, float] = {}
         self._masked_at: float | None = None
         self._notice: float | None = None
         self._pending: dict[int, Probe] = {}
@@ -220,6 +224,7 @@ class ReviewWatch:
             self._reads.clear()
             self._valid = self.policy.freshness
             self._ready.clear()
+            self._published.clear()
 
     def _time(self) -> float:
         now = self._clock()
@@ -370,6 +375,12 @@ class ReviewWatch:
             ):
                 self._stale += 1
                 return False
+            # A later calibration must never revive an expired witness.
+            self._published = {
+                key: point
+                for key, point in self._published.items()
+                if key not in self._retired and now - point < self._valid
+            }
             if self._paused is not None:
                 if (
                     not self._hidden
@@ -389,6 +400,7 @@ class ReviewWatch:
             elif token.started > self._point:
                 self._adapt(now, elapsed)
             self._point = token.started
+            self._published[token.reader] = token.started
             return True
 
     def disconnect(self, reader: int) -> None:
@@ -409,15 +421,42 @@ class ReviewWatch:
             if epoch == self._generation:
                 self._pause(now, "handoff")
 
-    def retire(self, reader: int) -> None:
+    def retire(self, reader: int, *, unstarted: Probe | None = None) -> None:
+        """An idle rotation can discard only its own unpublished reservation."""
+        if unstarted is not None:
+            self._verify()
         with self._lock:
+            self._time()
             if (
                 reader not in self._readers
                 or reader in self._retired
-                or reader in self._pending
+                or self._pending.get(reader) is not unstarted
             ):
                 self._deny()
+            self._pending.pop(reader, None)
             self._retired.add(reader)
+            if unstarted is not None and not self._other_witnesses(reader):
+                self._pause(self._last, "handoff")
+
+    def _other_witnesses(self, reader: int) -> int:
+        now = self._clock()
+        return sum(
+            key != reader
+            and key in self._ready
+            and key not in self._retired
+            and 0 <= now - observed < self._valid
+            for key, observed in self._published.items()
+        )
+
+    def status(self, reader: int) -> tuple[int, str]:
+        with self._lock:
+            if self._finished:
+                state = "stopped"
+            elif self._paused is None:
+                state = "observing"
+            else:
+                state = "masked" if self._hidden else "mask_required"
+            return self._other_witnesses(reader), state
 
     def restart_needed(self) -> bool:
         """A gap must be reconciled on a new connection after UI suspension."""

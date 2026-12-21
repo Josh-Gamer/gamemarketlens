@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v142-review-resume":
+    if profile == "gml-security-v143-review-revisit":
+        from game_market_intel.storage.postgresql import revisit_catalog
+
+        revisit_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v142-review-resume":
         from game_market_intel.storage.postgresql import resume_catalog
 
         resume_catalog.admit_catalog(connection)

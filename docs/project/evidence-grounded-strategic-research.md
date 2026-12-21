@@ -9454,6 +9454,25 @@ separate final check, signature and independent readback. In rehearsal
 3625 one injected disconnect coincided with two pauses. The additional
 trigger was unobserved. Preserve that failed run separately.
 
+On SC142, read 3678 consumed one review read. A 16.897-second gap
+included a 10.351-second connection. The screen was hidden and recovered
+within that review. Later, a transaction-stage exception at reader age
+82.049 seconds terminated monitoring before the custodian submitted.
+The trigger is unknown. This was neither cancellation nor a negative
+decision. Independent checks 3679 and 3680 confirmed withdrawal, three
+retained answers and six original ledger entries, no endorsement, no
+fourth operation and no additional spend.
+
+Synthetic case 3682 reproduced a pre-transaction age check crossing 82
+seconds. It cannot establish the production cause. Require fresh eligibility
+and the same idle wire before retiring an unstarted probe. Continue display
+only with another current independent witness. On loss of coverage, mask
+and recheck the same bindings on a fresh connection. Never infer approval
+from interrupted input. Record connection changes separately from reads,
+decisions and charges. The [SC143 association](../../backend/alembic/versions/r6rv0174_review_revisit.py)
+requires all three earlier withdrawals, preserves the original accounts
+and cannot renew a closed review. Production use requires new admission.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

@@ -12,7 +12,7 @@ from sqlalchemy import Connection, text
 from sqlalchemy.sql.elements import TextClause
 
 from tools.experiment_observation import Basis, Intervals, Probe, Startup, Stopped
-from tools.experiment_refresh import Meter, Reading
+from tools.experiment_refresh import IdleRotation, Meter, Read, Reading
 
 # Tuple versions detect an intervening revoke/restore. No external identity,
 # row contents or task body leaves the database. A new generation or unexpected
@@ -129,20 +129,49 @@ class IndependentRead:
             raise Stopped("Unconfirmed initial observation.")
         return startup, start, reading
 
+    def rotating(self, current: Callable[[], None]) -> Read:
+        """Refresh only. Check rights and idle wire before the final age fence.
+
+        The role callback starts the read-only transaction. Startup and final
+        witnesses cannot substitute an idle rotation for a completed read.
+        """
+
+        def observe(probe: Probe, meter: Meter) -> Reading | IdleRotation:
+            meter.enter("authorize")
+            current()
+            if self._wire.closed or self._wire.broken:
+                raise ConnectionResetError("Observer disconnected.")
+            self._same(False)
+            meter.transaction_state = "idle"
+            meter.guarded = True
+            if meter.rotating_out():
+                return IdleRotation(probe)
+            meter.enter("transaction")
+            return self._read(meter)
+
+        return observe
+
     def __call__(self, probe: Probe, meter: Meter) -> Reading:
-        c = self._connection
         self._same(False)
+        return self._read(meter)
+
+    def _read(self, meter: Meter) -> Reading:
+        c = self._connection
         began = monotonic()
+        meter.transaction_state = "start_unconfirmed"
         self._authorize(c)
         self._same(True)
+        meter.transaction_state = "started"
         meter.enter("query")
         records = list(c.execute(self._query, self._args).all())
         values = c.execute(text(_CONTINUITY), self._args).one()
         pid, at, standby, mode, isolation, statement, total, commitment = values
         self._same(True)
         meter.enter("rollback")
+        meter.transaction_state = "rollback_unconfirmed"
         c.rollback()
         self._same(False)
+        meter.transaction_state = "rolled_back"
         driver = self._wire.info.backend_pid
         if (
             type(pid) is not int

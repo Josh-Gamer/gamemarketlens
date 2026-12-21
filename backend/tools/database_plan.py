@@ -104,6 +104,7 @@ class Scope:
             recheck_catalog,
             resume_catalog,
             reviewed_catalog,
+            revisit_catalog,
             search_catalog,
             source_checkpoint_catalog,
             standing_catalog,
@@ -178,6 +179,10 @@ class Scope:
                 recheck_catalog.REVISION,
                 recheck_catalog.CONTRACT,
             ): resume_catalog.REVISION,
+            (
+                resume_catalog.REVISION,
+                resume_catalog.CONTRACT,
+            ): revisit_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

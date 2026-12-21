@@ -169,6 +169,7 @@ def expand_password_revalidation(
         "gml-security-v140-retained-draft",
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
+        "gml-security-v143-review-revisit",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

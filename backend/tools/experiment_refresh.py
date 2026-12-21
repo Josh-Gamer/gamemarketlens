@@ -10,7 +10,14 @@ from time import monotonic
 from typing import Literal
 
 from tools.database_diagnostics import Outcome, Stage, diagnose
-from tools.experiment_observation import Basis, Paused, Probe, ReviewWatch, Stopped
+from tools.experiment_observation import (
+    READER_START_LIMIT,
+    Basis,
+    Paused,
+    Probe,
+    ReviewWatch,
+    Stopped,
+)
 
 Phase = Literal[
     "connect", "authorize", "transaction", "query", "rollback", "publish", "close"
@@ -41,6 +48,11 @@ class Sample:
     freshness: tuple[int, int, int, int]
     attempts: int
     effective_ms: int
+    rotation_remaining_ms: int
+    transaction_state: str
+    other_witnesses: int
+    protection: str
+    fault: str
 
 
 class Meter:
@@ -50,6 +62,9 @@ class Meter:
         self.late = self.began - scheduled
         self.phase: Phase = "connect"
         self.parts: list[tuple[Phase, int]] = []
+        self.transaction_state = "unverified"
+        self.fault = "none"
+        self.guarded = False
 
     def enter(self, phase: Phase) -> None:
         self.parts.append((self.phase, self.elapsed()))
@@ -58,8 +73,21 @@ class Meter:
     def elapsed(self) -> int:
         return round((self.clock() - self.entered) * 1000)
 
+    def rotating_out(self) -> bool:
+        age = self.clock() - self.began
+        if not 0 <= age < 98:
+            raise Stopped("Observer scope not confirmed.")
+        return age >= READER_START_LIMIT
 
-Read = Callable[[Probe, Meter], Reading]
+
+@dataclass(frozen=True, slots=True)
+class IdleRotation:
+    """Proved idle after the final eligibility check, before transaction start."""
+
+    probe: Probe
+
+
+Read = Callable[[Probe, Meter], Reading | IdleRotation]
 Factory = Callable[[int, Meter], AbstractContextManager[Read]]
 
 
@@ -130,6 +158,8 @@ class Refresh:
     def _sample(
         self, n: int, epoch: int, meter: Meter, result: str, code: str = "-"
     ) -> None:
+        others, state = self.watch.status(n)
+        age = round((self.clock() - meter.began) * 1000)
         self.report(
             Sample(
                 n,
@@ -138,11 +168,16 @@ class Refresh:
                 result,
                 code,
                 round(meter.late * 1000),
-                round((self.clock() - meter.began) * 1000),
+                age,
                 (*meter.parts, (meter.phase, meter.elapsed())),
                 self.watch.note(),
                 self._attempts,
                 round(self.watch.lifetime() * 1000),
+                READER_START_LIMIT * 1000 - age,
+                meter.transaction_state,
+                others,
+                state,
+                meter.fault,
             )
         )
 
@@ -163,15 +198,36 @@ class Refresh:
             with self.factory(n, meter) as read:
                 self.watch.open(n, epoch)
                 registered = True
-                while not self.halt.is_set() and self.clock() - meter.began < 82:
+                while not self.halt.is_set():
                     if first and self.clock() - meter.began >= policy.handoff:
                         self.watch.lost(epoch)
                         self._sample(n, epoch, meter, "late_connection")
                         break
+                    # An age crossing during sleep still needs the same live
+                    # eligibility and wire checks as one during preparation.
+                    if meter.rotating_out() and not meter.guarded:
+                        self.watch.disconnect(n)
+                        registered = False
+                        self._sample(n, epoch, meter, "unverified_rotation")
+                        break
                     probe = self.watch.begin(n)
+                    meter.transaction_state = "unverified"
                     meter.enter("transaction")
                     try:
                         value = read(probe, meter)
+                        if isinstance(value, IdleRotation):
+                            if (
+                                first
+                                or value.probe is not probe
+                                or meter.phase != "authorize"
+                                or meter.transaction_state != "idle"
+                                or not meter.rotating_out()
+                            ):
+                                raise Stopped("Invalid idle handoff.")
+                            self.watch.retire(n, unstarted=probe)
+                            registered = False
+                            self._sample(n, epoch, meter, "idle_rotation")
+                            break
                         self._validate(n, value)
                     except Exception as exc:
                         # Fail closed before __exit__ can block on cleanup.
@@ -201,7 +257,18 @@ class Refresh:
                         break
                     meter.enter("close")
                     next_tick = self.clock() + policy.refresh
-                    if self.halt.wait(policy.refresh):
+                    try:
+                        if self.halt.wait(policy.refresh):
+                            break
+                    except InterruptedError:
+                        # Only a scheduler interruption after a completed read.
+                        # Pause before cleanup, reconcile on a new wire.
+                        if not accepted or meter.transaction_state != "rolled_back":
+                            raise
+                        self.watch.disconnect(n)
+                        registered = False
+                        meter.fault = "wait_interrupted"
+                        self._sample(n, epoch, meter, "monitor_interrupted")
                         break
                     meter.late = self.clock() - next_tick
                     meter.parts.clear()
@@ -213,11 +280,18 @@ class Refresh:
             outcome, code, transient = failure(exc, meter.phase)
             if not transient:
                 self._stop()
+                meter.fault = (
+                    "authority_or_integrity"
+                    if isinstance(exc, (PermissionError, Stopped))
+                    else "unclassified"
+                )
             elif registered:
                 self.watch.disconnect(n)
                 registered = False
             elif epoch >= 0:
                 self.watch.lost(epoch)
+            if transient:
+                meter.fault = "transient_read"
             self._sample(n, epoch, meter, outcome.value, code)
         finally:
             if registered and not self.failed.is_set():

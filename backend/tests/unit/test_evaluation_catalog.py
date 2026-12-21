@@ -90,9 +90,21 @@ def test_recheck_revision() -> None:
         revision.module.downgrade()
 
 
+def test_revisit_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6rv0174")
+    assert revision is not None
+    assert revision.revision == acceptance.revisit.REVISION
+    assert revision.down_revision == acceptance.resume.REVISION == "r6rr0173"
+    assert revision.module.verify_upgrade is acceptance.revisit.verify_upgrade
+    assert acceptance.revisit.CONTRACT == "gml-security-v143-review-revisit"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def test_resume_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
-    revision = scripts.get_revision("r6rr0173")
+    revision = scripts.get_revision(acceptance.resume.REVISION)
     assert revision is not None
     assert revision.revision == acceptance.resume.REVISION
     assert revision.down_revision == acceptance.recheck.REVISION == "r6rc0172"

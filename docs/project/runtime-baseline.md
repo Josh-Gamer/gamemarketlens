@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC142 production adoption
+
+**December 21, 2026, UTC.** [CI 1321](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50794931141)
+passed on `e491ab7cb05f53290d822a1c3bce33bba05db509`. After drain, suspension
+and independent confirmation of zero other connections, the [upgrade](../../backend/alembic/versions/r6rr0173_review_resume.py)
+advanced `r6rc0172` to `r6rr0173`, `gml-security-v142-review-resume`.
+Independent readback confirmed the catalogs, roles, 151 reports, seven
+editions and the original controls at queue revision 270. After the
+[interrupted review](evidence-grounded-strategic-research.md#interrupted-independent-observation)
+the Worker restarted without the temporary settings and the service was
+live at 14:56 UTC. See restricted Goal-3-SC142-production-e491ab7c and
+Goal-3-A2-SC142-closure-e491ab7c.
+
 ### SC141 production adoption
 
 **December 21, 2026, UTC.** [CI 1320](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50761584719)

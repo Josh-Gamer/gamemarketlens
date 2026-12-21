@@ -213,6 +213,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "gml-security-v140-retained-draft",
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
+        "gml-security-v143-review-revisit",
     }:
         from game_market_intel.storage.postgresql import administration_operator_catalog
 
@@ -347,6 +348,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 draft=revision == "gml-security-v140-retained-draft",
                 recheck=revision == "gml-security-v141-draft-recheck",
                 resume=revision == "gml-security-v142-review-resume",
+                revisit=revision == "gml-security-v143-review-revisit",
             )
         except ValueError:
             raise DisablementError("denied") from None
@@ -1112,6 +1114,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v140-retained-draft",
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
+        "gml-security-v143-review-revisit",
         "gml-security-v26-administration",
         "gml-security-v15-model-execution",
     }:

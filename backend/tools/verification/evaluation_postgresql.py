@@ -28,6 +28,7 @@ from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
 from game_market_intel.storage.postgresql import resume_catalog as resume
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
+from game_market_intel.storage.postgresql import revisit_catalog as revisit
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
 from game_market_intel.storage.postgresql import standing_catalog as standing
@@ -49,6 +50,7 @@ __all__ = [
     "draft",
     "recheck",
     "resume",
+    "revisit",
     "continuation",
     "disposition",
     "intake",
@@ -68,6 +70,7 @@ __all__ = [
     "verify_draft",
     "verify_recheck",
     "verify_resume",
+    "verify_revisit",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -157,6 +160,10 @@ def verify_resume(migration: Engine) -> None:
     _exercise(migration, recheck, resume)
 
 
+def verify_revisit(migration: Engine) -> None:
+    _exercise(migration, resume, revisit)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
@@ -177,6 +184,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (acquisition, draft),
             (draft, recheck),
             (recheck, resume),
+            (resume, revisit),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

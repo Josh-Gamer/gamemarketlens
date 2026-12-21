@@ -1241,6 +1241,7 @@ class BffApplicationResources:
                 {"gml-security-v140-retained-draft"},
                 {"gml-security-v141-draft-recheck"},
                 {"gml-security-v142-review-resume"},
+                {"gml-security-v143-review-revisit"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

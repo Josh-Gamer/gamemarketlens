@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC141](docs/project/runtime-baseline.md#sc141-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC142](docs/project/runtime-baseline.md#sc142-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -76,8 +76,10 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   used its link and both reads, then withdrew without endorsement. Both
   compatibility reads are spent. SC141 used the next link. Read 3590
   exhausted its allowance when observation failed. Withdrawal 3592 closed
-  the window without endorsement. Four decisions remain. Keep intake
-  closed pending [SC142 review recovery](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation),
+  the window without endorsement. SC142 read 3678 recovered from a gap,
+  then stopped before submission on a distinct observer exception. Withdrawal
+  3680 closed the third link. No freeze or position four. Keep intake closed
+  pending [SC143 recovery](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation),
   timed rehearsal, dual review, migration, deployment and fresh admission. Recheck
   scope, rights, custody, cutoff and each settlement. Notify the custodian
   before each review. Start both observers before the dedicated new lease.
@@ -151,8 +153,20 @@ layers and measure how much connection setup, preparation, queueing and
 internal waits consume. Use phase timings under normal and high latency,
 timeouts and interrupted recovery. Verify that accepted results survive and
 are reused safely without duplicate dispatch or charges, expired evidence
-or changed authority. Preserve each workflow's own requirements. A2's acquisition
-lease of 120 seconds and collection limit of 180 seconds apply only to A2.
+or changed authority. Keep the ordinary report policy separate. A2's
+120-second acquisition lease and 180-second collection limit apply only to A2.
+
+Centralize hardcoded limits and document their origins, ceilings and
+interactions. Measure connection setup, first handoff and queries to start
+a replacement early. Verify the new observer independently before retiring
+the old one where possible. If coverage lapses, pause without extending it.
+Reassess the 100-second per-connection authority and its 82-second start
+boundary against measured rotation and cleanup margins. Before starting a
+transaction check the actual time left for work and cleanup. Distinguish
+unstarted work, started work and unknown outcomes. Automate cases before,
+at and after the cutoff and crossings between checks, under normal and
+high latency. Verify continuous review on safe rotation and no duplicate
+reads, dispatch or billing.
 
 #### 现有网站整体交互审查及优化 (pending Goal 4 prerequisite)
 

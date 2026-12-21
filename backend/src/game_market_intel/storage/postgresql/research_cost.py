@@ -180,6 +180,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v140-retained-draft",
             "gml-security-v141-draft-recheck",
             "gml-security-v142-review-resume",
+            "gml-security-v143-review-revisit",
         )
 
     def retain_root_input(

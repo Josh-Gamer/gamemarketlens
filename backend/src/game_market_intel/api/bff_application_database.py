@@ -399,6 +399,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v140-retained-draft",
                     "gml-security-v141-draft-recheck",
                     "gml-security-v142-review-resume",
+                    "gml-security-v143-review-revisit",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,
