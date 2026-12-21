@@ -11,6 +11,7 @@ export interface Position {
   contacts: number;
   subjects?: number;
   planned?: string;
+  review?: "prepare" | "waiting";
 }
 type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" };
 export type Instruction =
@@ -24,8 +25,11 @@ export const identifier = (v: unknown): v is string => uuid(v) && /[1-9a-f]/.tes
 function position(v: unknown): v is Position {
   const complete = typeof v === "object" && v !== null && "status" in v && v.status === "complete";
   const planned = typeof v === "object" && v !== null && "planned" in v;
+  const review = typeof v === "object" && v !== null && "review" in v;
   if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts",
-    ...(complete ? ["subjects"] : []), ...(planned ? ["planned"] : [])]) ||
+    ...(complete ? ["subjects"] : []), ...(planned ? ["planned"] : []), ...(review ? ["review"] : [])]) ||
+    (review && (v.status !== "inventory" || v.lane !== 1 || v.contacts !== 0 ||
+      (v.review !== "prepare" && v.review !== "waiting"))) ||
     (planned && (v.status !== "enter" || (v.lane !== 1 && v.lane !== 2) ||
       !identifier(v.planned) || v.planned === v.ticket)) ||
     (complete && (typeof v.subjects !== "number" || !Number.isInteger(v.subjects) || v.subjects < 1 || v.subjects > 64)) ||
@@ -72,7 +76,7 @@ export async function command(
     return "observed";
   }
   let active = instruction.position;
-  if (active.status !== action || !position(active)) throw new Error("Wrong phase.");
+  if (active.status !== action || !position(active) || active.review === "waiting") throw new Error("Wrong phase.");
   if (instruction.action === "enter") {
     const permission = instruction.permission;
     if (!identifier(permission)) throw new Error("Missing permission.");
@@ -99,6 +103,13 @@ export async function command(
     if (!identifier(ticket) || seen.has(cursor)) throw new Error("Stale position.");
     seen.add(cursor);
     const result = await send({ action, ticket, expected: cursor }, receipt);
+    if (action === "inventory" && active.review === "prepare") {
+      if (result.status !== "wait") throw new Error("Review lease unconfirmed.");
+      const held = await observe();
+      if (held.status !== "inventory" || held.review !== "waiting" || held.ticket !== ticket ||
+        held.head !== active.head || held.cursor !== cursor) throw new Error("Review position changed.");
+      return "observed";
+    }
     if (action === "inventory" && result.status !== "recorded") throw new Error("No inventory receipt.");
     if (result.status === "pending" && !stopping()) await new Promise(resolve => setTimeout(resolve, 2100));
     const next = await observe();

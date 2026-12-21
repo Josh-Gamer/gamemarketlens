@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC140 production adoption
+
+**December 21, 2026, UTC.** [CI 1317](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50725095393)
+passed for `afeb6d3dd21e59f465ebe16d4a54655413a42b0f`. The compatible build
+started on SC139. After drain, suspension and independent confirmation of
+zero competing connections, one [upgrade](../../backend/alembic/versions/r6dr0171_retained_draft.py)
+advanced `r6ac0170` to `r6dr0171`, `gml-security-v140-retained-draft`.
+Independent reads matched [both catalogs](../../backend/src/game_market_intel/storage/postgresql/draft_catalog.py),
+roles, grants, 151 reports, seven editions, three paid answers and their
+six entries. Both supplier uncertainties remain. The [restored service](https://dashboard.render.com/web/srv-daj0dkm7bikc73aac6g0/deploys/dep-dckar4rncjis73ce54q0)
+started all three principals, durable submission and the Worker with the
+study adapter closed. The 04:43:29 read confirmed the original settings
+at queue revision 266 and seven withdrawn windows. See restricted receipt
+Goal-3-SC140-production-afeb6d3d. No fourth operation was issued.
+
 ### SC139 production adoption
 
 **December 20, 2026, UTC.** [CI 1312](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50671412833)

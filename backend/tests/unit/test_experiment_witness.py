@@ -1,6 +1,7 @@
 """Independent registration, live authority and receipt pins are all required."""
 
 from dataclasses import replace
+from datetime import timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
@@ -9,11 +10,15 @@ from uuid import uuid4
 import pytest
 
 from game_market_intel.research_reports.quality_pair.claim_graph import Link
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.services.experiment_evidence import Review
 from game_market_intel.services.experiment_permissions import License
+from game_market_intel.services.experiment_retained_sources import _rights
 from game_market_intel.services.experiment_witness import (
     Authority,
     Receipt,
@@ -27,6 +32,61 @@ if TYPE_CHECKING:
 else:
     from tests.unit.test_experiment_bridge import NOW, service
     from tests.unit.test_experiment_custody import Consent, terms
+
+
+def test_retained_rights_do_not_renew_or_replace_the_old_license() -> None:
+    bridge, _, _ = service()
+    base = bridge.registration
+    first = base.order
+    live = terms(first)
+    subject = base.targets[0]
+
+    def issue(days: int, *, expired: bool = False) -> tuple[Registration, License]:
+        offset = timedelta(days=days)
+        order = first.model_copy(
+            update={
+                "rules": first.rules.model_copy(update={"study": uuid4()}),
+                "opens": first.opens + offset,
+                "closes": first.closes + offset,
+            }
+        )
+        approved = Consent()
+        approved.trial = base.trial
+        approved(subject, order)
+        license = approved.rights.model_copy(
+            update={
+                "source_terms": live.key,
+                "valid_until": order.closes + timedelta(seconds=0 if expired else 60),
+            }
+        )
+        item, *rest = order.selections
+        chosen = (item.model_copy(update={"evidence_rights": license.key}), *rest)
+        order = order.model_copy(update={"selections": chosen})
+        return base.model_copy(update={"order": order, "scope": order.key}), license
+
+    old, original = issue(0)
+    new, current = issue(2)
+    frozen = original.model_dump_json()
+    past, now = _rights(live, (original, current), old, new, synthetic=True)
+    assert original.model_dump_json() == frozen
+    assert past.history.expires_at == original.valid_until < new.order.opens
+    assert now.history.expires_at == current.valid_until > new.order.closes
+    assert past.grants != now.grants and past.uses == now.uses
+    for invalid in (
+        None,
+        (original, original),
+        (current, original),
+        (current, current),
+    ):
+        with pytest.raises((ValueError, PermissionError)):
+            _rights(live, invalid, old, new, synthetic=True)
+    bad, short = issue(2, expired=True)
+    with pytest.raises(ValueError, match="license"):
+        _rights(live, (original, short), old, bad, synthetic=True)
+    invalid_use = live.private[0].model_copy(update={"model_text": False})
+    withdrawn = replace(live, private=(invalid_use, *live.private[1:]))
+    with pytest.raises(ValueError, match="license"):
+        _rights(withdrawn, (original, current), old, new, synthetic=True)
 
 
 def test_permissions_are_per_target_and_lane() -> None:

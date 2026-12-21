@@ -84,6 +84,7 @@ class View:
     head: Hash | None
     contacts: int
     planned: UUID | None = None
+    review: Literal["prepare", "waiting"] | None = None
 
     @classmethod
     def current(cls, snapshot: Snapshot, state: State) -> Self:
@@ -117,7 +118,12 @@ class View:
 
     @classmethod
     def linked(
-        cls, snapshot: Snapshot, journal: Journal, sources: Trace, seal: Hash
+        cls,
+        snapshot: Snapshot,
+        journal: Journal,
+        sources: Trace,
+        seal: Hash,
+        inventory: str | None = None,
     ) -> Self:
         """The original two records never appear as new operations."""
         ticket = journal.ticket
@@ -139,6 +145,8 @@ class View:
         ):
             phase = "inventory"
         binding = canonical_sha256(["linked-cursor-v1", seal, sources.key])
+        if inventory is not None:
+            binding = canonical_sha256(["retained-review-v1", binding, inventory])
         return cls._cursor(snapshot, binding, phase, ticket.lane, ticket, journal.head)
 
     @classmethod
@@ -330,7 +338,19 @@ class Control:
         try:
             seal = command.registration
             if command.action == "read":
-                return View.linked(*lane.position(), seal)
+                position = lane.position()
+                view = View.linked(*position, seal, lane.inventory_state)
+                if view.phase == "inventory" and lane.inventory_state == "waiting":
+                    held = self._saved
+                    if (
+                        held
+                        and held.seal == seal
+                        and held.ticket == view.ticket
+                        and held.lease.head == view.head
+                    ):
+                        return replace(view, review="waiting")
+                    return replace(view, review="prepare")
+                return view
             ticket = command.ticket
             if ticket is None or ticket != lane.gate.expected.ticket:
                 raise PermissionError("Different continuation ticket.")
@@ -344,7 +364,17 @@ class Control:
                 lane.attach(prior.agent, prior.lease)
 
             def verify(snapshot: Snapshot, journal: Journal, sources: Trace) -> None:
-                View.linked(snapshot, journal, sources, seal).require(command)
+                View.linked(
+                    snapshot, journal, sources, seal, lane.inventory_state
+                ).require(command)
+                if (
+                    lane.inventory_state == "waiting"
+                    and self._saved is not None
+                    and self._saved.seal == seal
+                    and self._saved.ticket == ticket
+                    and self._saved.lease.head == journal.head
+                ):
+                    raise PermissionError("Inventory review lease already held.")
                 self._saved = None
 
             status = asyncio.run(lane.step(verify=verify))

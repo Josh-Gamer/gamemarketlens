@@ -44,6 +44,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from .experiment_capabilities import Plan
 from .experiment_directory import Directory, Rules, Screening, screen
 from .experiment_handover import ROOT
+from .experiment_permissions import License
 
 # A completed prefix covers the entire four-stream root and an unresolved
 # token application. The latter costs one full cycle but has one permit.
@@ -302,6 +303,11 @@ class SealedSources(Frozen):
     plan: Plan
     report: Report = Field(repr=False)
     sealed: datetime
+    # Both identities are pinned by their own order and the new allocation.
+    # Earlier transport-only inventories remain readable, never a use grant.
+    licenses: tuple[License, License] | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     def verify(self, lane: Lane, state: Snapshot) -> None:
         r, plan = self.report, self.plan

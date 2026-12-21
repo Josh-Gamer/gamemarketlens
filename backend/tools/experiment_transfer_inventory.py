@@ -13,6 +13,7 @@ from game_market_intel.research_reports.quality_pair.experiment_capacity import 
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_native_capacity as cap
 from game_market_intel.services.experiment_capabilities import Plan
+from game_market_intel.services.experiment_permissions import License
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from tools.database_plan import checksum
 
@@ -26,11 +27,13 @@ def allocation(
     closure: Hash,
     permission: Hash,
     sealed: datetime | None = None,
+    licenses: tuple[License, License] | None = None,
 ) -> SourceReview:
     """Recollect only a failed turn. A completed draft has no new source slots."""
     old = previous.order
     if (
-        len(previous.live) != len(plans)
+        (licenses is not None and sealed is None)
+        or len(previous.live) != len(plans)
         or len(plans) != 2
         or not old.lanes[0].completed
         or old.lanes[0].retained is not None
@@ -65,6 +68,7 @@ def allocation(
             plan=previous.live[0].plan,
             report=report,
             sealed=sealed,
+            licenses=licenses,
         )
         normal = cap.amounts(old.lanes[1].calls())
     charged = frozenset(row.permit for row in report.trace.receipts)

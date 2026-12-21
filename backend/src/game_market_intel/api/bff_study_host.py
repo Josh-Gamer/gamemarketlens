@@ -327,6 +327,8 @@ class Host:
             )
             if result.phase == "enter" and result.planned is not None:
                 progress["planned"] = str(result.planned)
+            if result.phase == "inventory" and result.review is not None:
+                progress["review"] = result.review
             if result.phase == "complete":
                 progress["subjects"] = len(study.bridge.registration.targets)
             return progress

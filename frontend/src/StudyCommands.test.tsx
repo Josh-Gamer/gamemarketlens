@@ -94,6 +94,60 @@ it.each([{ ...initial, planned: "bad" }, { ...ready, planned: ticket },
   expect(calls.map(c => c.action)).toEqual(["read"]);
 });
 
+it("waits on the signed draft without repeating preparation, then uses the new cursor", async () => {
+  const startReview = { ...ready, status: "inventory", review: "prepare" };
+  const held = { ...startReview, review: "waiting" };
+  const approved = { ...ready, status: "inventory", cursor: "f".repeat(64) };
+  const { calls } = await setup(startReview, { status: "wait" }, held, held, approved, recorded,
+    { ...ready, cursor: "1".repeat(64) });
+  await click("Check status");
+  await click("Start independent check");
+  await screen.findByText(/Awaiting independent sign-off/);
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(screen.queryByText(/Start independent check|Apply approved scoring list|Run this window/)).toBeNull();
+  await click("Check status");
+  await screen.findByText(/Awaiting independent sign-off/);
+  expect(calls.map(c => c.action)).toEqual(["read", "inventory", "read", "read"]);
+  await click("Check status");
+  await click("Apply approved scoring list");
+  await screen.findByText("Run this window");
+  expect(calls.map(c => c.action)).toEqual(["read", "inventory", "read", "read", "read", "inventory", "read"]);
+  expect(calls.filter(c => c.action === "inventory").map(c => c.expected)).toEqual([ready.cursor, approved.cursor]);
+});
+
+it.each([{ ...ready, status: "inventory", review: "prepare" }, { ...ready, status: "inventory" },
+  { ...ready, status: "inventory", ticket: permission, cursor: "f".repeat(64) }])(
+  "does not repeat preparation or apply a stale or unrelated decision %#", async invalid => {
+    const held = { ...ready, status: "inventory", review: "waiting" };
+    const { calls } = await setup(held, invalid);
+    await click("Check status");
+    await screen.findByText(/Awaiting independent sign-off/);
+    await click("Check status");
+    await screen.findByText(/Result unconfirmed/);
+    expect(screen.queryByText(/Start independent check|Apply approved scoring list/)).toBeNull();
+    expect(calls.map(c => c.action)).toEqual(["read", "read"]);
+  }
+);
+
+it.each([{ ...ready, review: "prepare" }, { ...ready, status: "inventory", review: "waiting", lane: 2 },
+  { ...ready, status: "inventory", review: "prepare", contacts: 1 },
+  { ...ready, status: "inventory", review: "other" }])("rejects an unrelated review state %#", async invalid => {
+  const { calls } = await setup(invalid);
+  await click("Check status");
+  await screen.findByText(/Result unconfirmed/);
+  expect(calls).toHaveLength(1);
+});
+
+it.each([["wait", { ...ready, status: "inventory", review: "waiting", ticket: permission }],
+  ["wait", { ...ready, status: "inventory", review: "waiting", head: "f".repeat(64) }],
+  ["recorded", null]])("stops on changed or unconfirmed lease %#", async (status, next) => {
+  const { calls } = await setup({ ...ready, status: "inventory", review: "prepare" }, { status }, next);
+  await click("Check status");
+  await click("Start independent check");
+  await screen.findByText(/Result unconfirmed/);
+  expect(calls.filter(c => c.action === "inventory")).toHaveLength(1);
+});
+
 it("binds each operation to a fresh position, stops for inventory and waits before resuming", async () => {
   const moved = { ...ready, cursor: "d".repeat(64), contacts: 1 };
   const inventory = { ...moved, cursor: "f".repeat(64), status: "inventory" };

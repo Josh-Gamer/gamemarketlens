@@ -5,14 +5,20 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import AsyncMock, Mock
-from uuid import uuid4
+from uuid import uuid4, uuid5
 
 import pytest
 from test_experiment_prefix_decision import _case, _decision
 from test_experiment_progress import Storage
 
 from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    SettledDraft,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    retained_marks,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.services import experiment_linked_supervisor as host
 from game_market_intel.services import experiment_linked_worker as linked
@@ -329,6 +335,105 @@ def test_linked_cursor_is_checked_before_lease_and_again_before_action(
     custody.plan.assert_not_called()
     assert restart.worker is None
     assert len(store.entries) == 1 and not store.rows
+
+
+def test_retained_inventory_lease_waits_without_opening_bodies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    initial, store, custody = setup_host(monkeypatch)
+    study = initial.study
+    reg = study.bridge.registration
+    link = reg.continuation
+    assert link is not None
+    old = uuid4()
+    draft = SettledDraft(
+        version="settled-draft-v1",
+        previous=old,
+        seal="1" * 64,
+        head="2" * 64,
+        operation=uuid5(old, "control-v1/3"),
+        ledger="3" * 64,
+        response_hash="4" * 64,
+        root="5" * 64,
+        strategy_proof="6" * 64,
+        trace="7" * 64,
+        completed=reg.order.opens - timedelta(hours=2),
+        consumed=1000,
+    )
+    link = link.model_copy(update={"draft": draft, "acquisition_seconds": 180})
+    reg = reg.model_copy(update={"continuation": link})
+    store.registration = reg
+    root, second = retained_marks(reg, store.ticket.binding)
+    store.append("collection", 0, root.encode(), root)
+    store.append("strategy", 2, second.encode(), second)
+    pin = initial.gate.expected.model_copy(update={"seal": reg.seal})
+    scope = study.bridge.approval.scope
+    assert isinstance(scope, Mock)
+    scope.seal = reg.seal
+    lane = replace(
+        initial,
+        gate=replace(initial.gate, expected=pin, approval=pin.key),
+        study=replace(
+            study,
+            bridge=replace(study.bridge, registration=reg),
+            roster=Mock(registration=reg.seal, synthetic=False),
+        ),
+    )
+    advance = Mock(return_value="recorded")
+    monkeypatch.setattr(host, "advance", advance)
+    control = Control()
+    read = Command(
+        experiment="controlled-pair-v1", registration=reg.seal, action="read"
+    )
+
+    def fetch(name: str, *args: object) -> object:
+        return None if name == "attested" else []
+
+    monkeypatch.setattr(Bridge, "apply", Mock(side_effect=fetch))
+    before = control.linked(lane, read)
+    assert isinstance(before, View) and before.phase == "inventory"
+    assert before.review == "prepare"
+    cmd = Command(
+        experiment="controlled-pair-v1",
+        registration=reg.seal,
+        action="inventory",
+        ticket=store.ticket.ticket,
+        expected=before.cursor,
+    )
+    assert control.linked(lane, cmd) == "wait"
+    assert lane.worker and lane.worker.lease.head == store.tip
+    assert not store.rows and len(store.entries) == 2
+    assert not custody.mock_calls
+    pending = control.linked(replace(lane), read)
+    assert isinstance(pending, View) and pending.review == "waiting"
+    assert pending.cursor == before.cursor
+    observed = Mock(side_effect=TimeoutError)
+    monkeypatch.setattr(Confirmations, "observed", observed)
+    with pytest.raises(TimeoutError):
+        control.linked(replace(lane), cmd)
+    signed = (b"independent", "f" * 64)
+    observed.side_effect = None
+    observed.return_value = None
+    renew = Mock(wraps=Worker.renew)
+    with monkeypatch.context() as guard:
+        guard.setattr(Worker, "renew", renew)
+        with pytest.raises(PermissionError, match="already held"):
+            control.linked(replace(lane), cmd)
+        renew.assert_not_called()
+    observed.side_effect = [None, signed]
+    with pytest.raises(PermissionError, match="changed during claim"):
+        Control().linked(replace(lane), cmd)
+    observed.side_effect = None
+    observed.return_value = signed
+    with pytest.raises(PermissionError, match="Stale"):
+        control.linked(replace(lane), cmd)
+    advance.assert_not_called()
+    after = control.linked(replace(lane), read)
+    assert isinstance(after, View) and before.cursor != after.cursor
+    assert after.review is None
+    updated = cmd.model_copy(update={"expected": after.cursor})
+    assert control.linked(replace(lane), updated) == "recorded"
+    advance.assert_called_once()
 
 
 def test_linked_host_stages_then_waits_for_independent_review(

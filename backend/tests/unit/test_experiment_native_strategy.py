@@ -26,11 +26,14 @@ from game_market_intel.services.experiment_native import STEAM
 from game_market_intel.services.experiment_native_capacity import Report, binding
 from game_market_intel.services.experiment_native_reader import Material, Reader
 from game_market_intel.services.experiment_native_request import Selection
+from game_market_intel.services.experiment_permissions import Permissions
+from game_market_intel.services.experiment_retained_sources import _Revalidated
 from game_market_intel.sources.itad_projection import ItadSnapshot
 from tools.verification.steam_store_fixtures import StoreFixture
 
 if TYPE_CHECKING:
     from test_experiment_acquisition import Sources
+    from test_experiment_custody import Consent
     from test_experiment_directory import sample
     from test_experiment_material_recovery import registered, restart
     from test_experiment_native import drive
@@ -40,6 +43,7 @@ if TYPE_CHECKING:
     from test_native_collection import subject
 else:
     from tests.unit.test_experiment_acquisition import Sources
+    from tests.unit.test_experiment_custody import Consent
     from tests.unit.test_experiment_directory import sample
     from tests.unit.test_experiment_material_recovery import registered, restart
     from tests.unit.test_experiment_native import drive
@@ -435,6 +439,53 @@ def test_acquire_through_shared_strategy(
     if fault == "replay":
         replay_fresh(ready, lane, log, result)
     if fault == "restart":
+        # The old comparison is immutable. Its former use horizon cannot be
+        # stretched just because the new task outlives an old grant.
+        later = end + timedelta(hours=4)
+        with pytest.raises(ValueError):
+            proof.validate_original(
+                original, expected=proof.key, deadline=later, synthetic=True
+            )
+        consent = Consent()
+        reg = reader.run.worker.bridge.registration
+        consent(reg.targets[0], reg.order)
+        until = later + timedelta(minutes=1)
+        profile = consent.data.policy.profile_permission
+        history = consent.data.policy.history_permission
+        assert profile and history
+        fresh = Permissions(
+            consent.rights.model_copy(update={"valid_until": until}),
+            target.descriptor.scope.use_versions,
+            tuple(g.model_copy(update={"expires_at": until}) for g in terms),
+            profile,
+            history.model_copy(update={"expires_at": until}),
+        )
+        retained = _Revalidated(
+            **{k: getattr(proof, k) for k in type(proof).model_fields},
+            pin=proof.key,
+            previous_end=end,
+            use_end=later,
+            reviewed=later - timedelta(minutes=5),
+            approved=fresh,
+        )
+        assert retained.model_dump_json() == proof.model_dump_json()
+        retained.validate_original(
+            original, expected=proof.key, deadline=later, synthetic=True
+        )
+        for change in (
+            {"pin": "a" * 64},
+            {"previous_end": later},
+            {"approved": replace(fresh, grants=terms)},
+            {
+                "approved": replace(
+                    fresh, history=history.model_copy(update={"expires_at": later})
+                )
+            },
+        ):
+            with pytest.raises((PermissionError, ValueError)):
+                retained.model_copy(update=change).validate_original(
+                    original, expected=proof.key, deadline=later, synthetic=True
+                )
         restart(
             monkeypatch,
             reader,

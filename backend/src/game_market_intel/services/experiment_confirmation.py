@@ -33,9 +33,20 @@ class Confirmations:
     def receipt(
         self, registration: Hash, ticket: UUID, binding: Hash, head: Hash
     ) -> tuple[bytes, Hash]:
+        result = self.observed(registration, ticket, binding, head)
+        if result is None:
+            raise PermissionError("Missing operator confirmation.")
+        return result
+
+    def observed(
+        self, registration: Hash, ticket: UUID, binding: Hash, head: Hash
+    ) -> tuple[bytes, Hash] | None:
+        """Only a successful scalar NULL means no attestation at this head."""
         if registration != self.bridge.approval.scope.seal:
             raise PermissionError("Different study.")
         value = self.bridge.apply("attested", ticket, binding, head)
+        if value is None:
+            return None
         if type(value) is not bytes or not 32 < len(value) <= 524320:
             raise PermissionError("Missing operator confirmation.")
         pin = value[:32].hex()

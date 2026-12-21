@@ -12,6 +12,9 @@ from datetime import datetime
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
+from pydantic import Field
+
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
@@ -30,11 +33,18 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 
 from .experiment_collection import Projected
-from .experiment_native import require_history
+from .experiment_native import (
+    STEAM,
+    ComparisonCustody,
+    require_history,
+    require_strategy_terms,
+    strategy_uses,
+)
 from .experiment_native_capacity import SealedSources
 from .experiment_native_reader import Material
 from .experiment_native_strategy import Inspection, reconstruct
 from .experiment_origin import Origin, Reviewed
+from .experiment_permissions import License, Permissions, Terms
 from .experiment_sealed_sources import documents
 from .experiment_snapshot import Frame, Snapshot
 
@@ -51,6 +61,95 @@ class _Projection(Frozen):
     receipt: Hash
     prior: Hash
     checksum: Hash
+
+
+def _rights(
+    terms: Terms,
+    licenses: tuple[License, License] | None,
+    old: Registration,
+    new: Registration,
+    *,
+    synthetic: bool,
+) -> tuple[Permissions, Permissions]:
+    """Authenticate the original execution horizon and a separate current use."""
+    if not licenses:
+        raise PermissionError("Missing separate comparison authorizations.")
+
+    def check(packet: Registration, license: License) -> Permissions:
+        return terms.bind(
+            license,
+            packet.targets[0],
+            packet.order,
+            trial=packet.trial,
+            expected_order=packet.scope,
+            synthetic=synthetic,
+        )
+
+    original, current = check(old, licenses[0]), check(new, licenses[1])
+    stop = terms.citation_end(
+        original, new.order.opens, new.order.closes, synthetic=synthetic
+    )
+    if (
+        stop != new.order.closes
+        or old.trial != new.trial
+        or old.order.owner != new.order.owner
+        or old.targets[0].steam != new.targets[0].steam
+        or old.targets[0].title != new.targets[0].title
+        or original.uses != current.uses
+        or original.history.model_dump(exclude={"expires_at"})
+        != current.history.model_dump(exclude={"expires_at"})
+        or tuple(g.model_dump(exclude={"expires_at"}) for g in original.grants)
+        != tuple(g.model_dump(exclude={"expires_at"}) for g in current.grants)
+    ):
+        raise PermissionError("Changed comparison or price rights.")
+    return original, current
+
+
+class _Revalidated(ComparisonCustody):
+    """In-memory use proof. Never serialize it into the historical strategy."""
+
+    pin: Hash = Field(exclude=True)
+    previous_end: datetime = Field(exclude=True)
+    use_end: datetime = Field(exclude=True)
+    reviewed: datetime = Field(exclude=True)
+    approved: Permissions = Field(exclude=True, repr=False)
+
+    def validate_original(
+        self,
+        original: JointReportExport,
+        *,
+        expected: str,
+        deadline: datetime,
+        synthetic: bool = False,
+    ) -> None:
+        if (
+            self.pin != expected
+            or deadline != self.use_end
+            or not self.at <= self.reviewed < deadline
+            or not self.approved.license.valid_from <= self.reviewed
+            or self.approved.license.valid_until <= deadline
+        ):
+            raise PermissionError("Unrelated retained use or deadline.")
+        super().validate_original(
+            original, expected=expected, deadline=self.previous_end, synthetic=synthetic
+        )
+        self.captured.require_retained(deadline)
+        request = self.captured.histories[0].snapshot.request
+        require_history(
+            request,
+            self.approved.history.history(request),
+            self.reviewed,
+            deadline,
+            synthetic,
+        )
+        required = strategy_uses(
+            original.descriptor.scope,
+            {s.stream for s in original.report.source_records},
+            deadline,
+        )
+        for item in self.reports:
+            required.update(strategy_uses(item.descriptor.scope, set(STEAM), deadline))
+        require_strategy_terms(required, self.approved.grants, deadline, synthetic)
 
 
 def restore(
@@ -122,6 +221,13 @@ def restore(
         or not state.journal.checkpoints[0].recorded <= current.checked <= at
     ):
         raise PermissionError("Changed journal, revalidation or trace.")
+    prior_rights, current_rights = _rights(
+        state.evidence.citation.active,
+        sealed.licenses,
+        old,
+        reg,
+        synthetic=policy.synthetic,
+    )
     payload = []
     proof = None
     for tag, number, slot, meta, body in frames:
@@ -151,12 +257,14 @@ def restore(
         or history.slot != HISTORY
         or not isinstance(price, HistorySnapshot)
         or price.request != plan.history
-        or price.use != plan.use
+        or price.use != prior_rights.history.history(price.request)
+        or plan.use != current_rights.history.history(price.request)
+        or audit.terms != current_rights.grants
         or history.captured > original.checked
         or len(others) != 2 * len(plan.scopes)
     ):
         raise PermissionError("Changed history or number of comparisons.")
-    require_history(price.request, price.use, at, reg.order.closes, policy.synthetic)
+    require_history(price.request, plan.use, at, reg.order.closes, policy.synthetic)
     pairs = []
     for n, scope in enumerate(plan.scopes):
         first = HISTORY + 1 + n * WIDTH
@@ -180,7 +288,7 @@ def restore(
         plan.scopes,
         price,
         tuple(pairs),
-        Inspection((original,), audit.grants, audit.terms, original.checked),
+        Inspection((original,), audit.grants, prior_rights.grants, original.checked),
         sealed.plan,
         old,
         lane.ticket,
@@ -193,7 +301,21 @@ def restore(
     ):
         raise PermissionError("Original comparison attestation differs.")
     retained.recover(state.destination, result.strategy, policy)
-    return Reviewed(current, result.strategy, proof.scope, retained)
+    strategy = _Revalidated(
+        **{k: getattr(result.strategy, k) for k in ComparisonCustody.model_fields},
+        pin=result.strategy.key,
+        previous_end=old.order.closes,
+        use_end=reg.order.closes,
+        reviewed=at,
+        approved=current_rights,
+    )
+    strategy.validate_original(
+        report,
+        expected=result.strategy.key,
+        deadline=reg.order.closes,
+        synthetic=policy.synthetic,
+    )
+    return Reviewed(current, strategy, proof.scope, retained)
 
 
 def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:

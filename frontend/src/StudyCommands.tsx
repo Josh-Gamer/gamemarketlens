@@ -17,7 +17,9 @@ const labels = {
     invalid: "Enter 64 lowercase hexadecimal characters.", study: "Research", panel: "Blind review",
     hint: "Running a window may incur charges. It stops at a new approval or a change of window.",
     start: "Use a new plan only once. For an existing registration, check its status.",
-    enterState: "Awaiting permission", inventoryState: "Awaiting scoring list", advanceState: "Ready",
+    enterState: "Awaiting permission", inventoryState: "Apply the scoring list after independent approval.", advanceState: "Ready",
+    prepare: "Start independent check", prepareState: "Confirm the reviewer is ready before starting.",
+    waiting: "Awaiting independent sign-off. Check status after approval.",
     blocked: "Stopped for verification", complete: "Review recorded"
   },
   "zh-CN": {
@@ -27,7 +29,9 @@ const labels = {
     active: "正在核对本步", stopped: "已暂停。请先核对状态再继续。", staged: "已提交计划。登记前须另行批准。",
     error: "结果未确认。请先独立核对记录，再决定下一步。", invalid: "请输入 64 位小写十六进制字符。",
     study: "研究", panel: "独立盲评", hint: "执行可能产生费用。遇到新审批或时段切换时会停下。",
-    start: "新计划只提交一次。已有登记请先核对状态。", enterState: "等待授权", inventoryState: "等待评分清单",
+    start: "新计划只提交一次。已有登记请先核对状态。", enterState: "等待授权", inventoryState: "独立签核完成后，请应用已批准的评分清单。",
+    prepare: "开始独立核验", prepareState: "请确认核验人已就绪，再开始核验。",
+    waiting: "等待独立签核。签核完成后，请核对状态。",
     advanceState: "可以执行", blocked: "已停止，待核查", complete: "已记录评审结果"
   },
   "zh-TW": {
@@ -37,7 +41,9 @@ const labels = {
     active: "正在核對這一步", stopped: "已暫停。請先核對狀態再繼續。", staged: "已提交計畫。登記前須另行核准。",
     error: "結果尚未確認。請先獨立核對記錄，再決定下一步。", invalid: "請輸入 64 位小寫十六進位字元。",
     study: "研究", panel: "獨立盲評", hint: "執行可能產生費用。需要新核准或切換時段時會停止。",
-    start: "新計畫只提交一次。已有登記請先核對狀態。", enterState: "等待授權", inventoryState: "等待評分清單",
+    start: "新計畫只提交一次。已有登記請先核對狀態。", enterState: "等待授權", inventoryState: "獨立簽核完成後，請套用已核准的評分清單。",
+    prepare: "開始獨立核驗", prepareState: "請確認核驗人已就緒，再開始核驗。",
+    waiting: "等待獨立簽核。簽核完成後，請核對狀態。",
     advanceState: "可以執行", blocked: "已停止，待核查", complete: "已記錄評審結果"
   }
 };
@@ -52,6 +58,7 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   const [pausing, setPausing] = useState(false);
   const request = useRef<AbortController | null>(null);
   const stop = useRef(false);
+  const review = useRef<{ registration: string; position: Position } | null>(null);
   const message = useRef<HTMLParagraphElement>(null);
   useEffect(() => () => { request.current?.abort(); }, []);
 
@@ -67,7 +74,22 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
     setPosition(undefined);
     message.current?.focus();
     try {
-      const outcome = await command(account, registration, instruction, controller.signal, setPosition, () => stop.current);
+      if (instruction.action === "inventory" && instruction.position.review === "prepare") {
+        review.current = { registration, position: instruction.position };
+      }
+      const observe = (next: Position) => {
+        const held = review.current?.registration === registration ? review.current.position : null;
+        if (held && next.status === "inventory" && next.lane === 1) {
+          const unchanged = next.cursor === held.cursor;
+          if (next.ticket !== held.ticket || next.head !== held.head || next.contacts !== held.contacts ||
+            next.review === "prepare" || (next.review === "waiting") !== unchanged) {
+            throw new Error("Independent review position changed.");
+          }
+        }
+        if (next.review === "waiting") review.current = { registration, position: next };
+        setPosition(next);
+      };
+      const outcome = await command(account, registration, instruction, controller.signal, observe, () => stop.current);
       if (!controller.signal.aborted) setStatus(outcome);
     } catch {
       if (!controller.signal.aborted) { setPosition(undefined); setStatus("error"); }
@@ -81,7 +103,9 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
 
   const phase = position?.status;
   const progress = position && (position.lane === 0 ? t.panel : t.study + " " + position.lane);
-  const summary = phase === "enter" ? t.enterState : phase === "inventory" ? t.inventoryState :
+  const inventory = position?.review === "prepare" ? t.prepareState :
+    position?.review === "waiting" ? t.waiting : t.inventoryState;
+  const summary = phase === "enter" ? t.enterState : phase === "inventory" ? inventory :
     phase === "advance" ? t.advanceState : phase ? t[phase] : "";
   const note = busy ? pausing ? t.stopping : t.active : status === "observed" ? summary : t[status];
   return <><section className={styles.study} aria-labelledby="controlled-title">
@@ -115,8 +139,10 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       <button type="button" disabled={!identifier(permission)}
         onClick={() => void run({ action: "enter", position, permission })}>{t.enter}</button>
     </>}
-    {!busy && status === "observed" && position && phase === "inventory" &&
-      <button type="button" onClick={() => void run({ action: "inventory", position })}>{t.inventory}</button>}
+    {!busy && status === "observed" && position && phase === "inventory" && position.review !== "waiting" &&
+      <button type="button" onClick={() => void run({ action: "inventory", position })}>
+        {position.review === "prepare" ? t.prepare : t.inventory}
+      </button>}
     {!busy && status === "observed" && position && phase === "advance" && <>
       <p id="study-cost">{t.hint}</p>
       <button type="button" aria-describedby="study-cost"

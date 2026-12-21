@@ -9351,6 +9351,15 @@ allows position four. A new physical response at position three is required
 only on a lane that has not inherited it. The original two-position
 continuation and fresh second lane keep their original checks.
 
+For an inherited third answer the first inventory command only establishes
+the review lease. Check status while waiting for independent confirmation.
+Apply the signed inventory on its new cursor. A reset or lost response
+requires independent reconciliation before another command. Never infer
+an unused read from client state. Validate the historical comparison at
+its original horizon. Separately authenticate the new use, unchanged
+purposes and retained rights through the new deadline. Exclude current
+approval metadata from historical serialization and compare its digest.
+
 Before opening, review timing for both lanes and the independent panel,
 including polling, lease handoff, delayed reads, signing and restart.
 The restricted Goal-3-A2-fourth-and-standing-35d33fb6 records the limits.

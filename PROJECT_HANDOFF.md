@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC139](docs/project/runtime-baseline.md#sc139-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC140](docs/project/runtime-baseline.md#sc140-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -73,8 +73,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   replacement was withdrawn and service restored. Do not replay positions
   1–3, renew the expired lease or reuse the closed approvals. One new
   [continuation from position four](docs/project/evidence-grounded-strategic-research.md#continuing-a-settled-draft)
-  is conditionally approved. Keep it closed through SC140 verification,
-  deployment, migration, timing review and independent admission. Recheck
+  is conditionally approved. SC140 is installed. Keep execution closed
+  through handoff deployment, timing review and independent admission. Recheck
   scope, rights, custody, cutoff and each settlement. Notify the custodian
   before each review. Start both observers before the dedicated new lease.
   Verify dependencies and scoring before freezing common inputs. Continue

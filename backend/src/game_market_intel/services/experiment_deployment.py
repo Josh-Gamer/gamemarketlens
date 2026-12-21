@@ -320,6 +320,27 @@ class Runtime:
         elif any(target.notice for target in packet.targets):
             raise PermissionError("Separate verification allocation required.")
         terms = self._permissions(caller)
+        if packet.continuation and packet.continuation.draft:
+            if manifest.enrollment is None or manifest.cited is None:
+                raise PermissionError("Missing sealed deployment.")
+            prior = manifest.enrollment.order.lanes[0].retained
+            if prior is None or prior.licenses is None:
+                raise PermissionError("No separate comparison licenses.")
+            earlier, current = prior.licenses
+            if (
+                current != manifest.licenses[0]
+                or current.key != packet.order.selections[0].evidence_rights
+                or earlier.trial != packet.trial
+                or earlier.owner != packet.order.owner
+                or earlier.study != prior.plan.study
+                or earlier.decision != prior.plan.approval
+                or earlier.target != prior.plan.target.key
+                or earlier.source_terms != terms.key
+                or earlier.synthetic is not self.isolated
+                or not earlier.valid_from <= prior.plan.opens
+                or earlier.valid_until <= prior.plan.closes
+            ):
+                raise PermissionError("Unbound original or current comparison use.")
         observation_seconds = recovery.read_seconds if recovery else 0
         policy_pin = terms.key
 

@@ -18,6 +18,9 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import J
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
 )
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    retained_marks,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
@@ -85,6 +88,7 @@ class FirstLane:
     _busy: bool = field(default=False, init=False)
     _stopped: bool = field(default=False, init=False)
     _bridge: Bridge = field(init=False)
+    inventory_state: Hash | Literal["waiting"] | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         b = self.study.bridge
@@ -169,14 +173,45 @@ class FirstLane:
         sources = b.source_trace(ticket, None)
         if len(journal.references) == 3 and sources.receipts:
             raise PermissionError("Unexpected live acquisition on a retained lane.")
+        self.inventory_state = self._inventory_state(journal)
         self._check()
         return snap, journal, sources
+
+    def _inventory_state(self, journal: Journal) -> Hash | Literal["waiting"] | None:
+        """Claim a review lease without reading any retained body before signoff."""
+        reg = self._bridge.registration
+        link = reg.continuation
+        marks = journal.checkpoints
+        if not link or not link.draft or len(marks) != 2:
+            return None
+        ticket = journal.ticket
+        pins = retained_marks(reg, ticket.binding)
+        if (
+            journal.steps
+            or len(journal.references) != 3
+            or journal.position != 3
+            or marks[1].head != journal.head
+            or marks[1].prior != marks[0].head
+            or any(
+                (m.kind, m.position, m.evidence, m.content)
+                != (kind, pos, pin, pin.encode("ascii"))
+                for m, kind, pos, pin in zip(
+                    marks, ("collection", "strategy"), (0, 2), pins, strict=True
+                )
+            )
+        ):
+            raise PermissionError("Changed retained inventory head.")
+        result = Confirmations(self._bridge).observed(
+            reg.seal, ticket.ticket, ticket.binding, journal.head
+        )
+        return "waiting" if result is None else result[1]
 
     def _claim(
         self, verify: Callable[[Snapshot, Journal, Trace], None] | None
     ) -> tuple[Worker, Journal]:
         snap, lane, sources = self.position()
         ticket = lane.ticket
+        before_review = self.inventory_state
         b = self._bridge
         prior = self.worker
         if verify is not None:
@@ -193,6 +228,7 @@ class FirstLane:
         observed, current, receipts = self.position()
         if (
             current != lane
+            or self.inventory_state != before_review
             or worker.lease.head != current.head
             or sources != receipts
             or observed.events != snap.events
@@ -321,7 +357,10 @@ class FirstLane:
         try:
             execute = self.executor.run
             worker, journal = await execute(lambda: self._claim(verify))
-            if len(journal.checkpoints) >= 2:
+            if self.inventory_state == "waiting":
+                worker.args(journal.head)
+                outcome: Status = "wait"
+            elif len(journal.checkpoints) >= 2:
                 outcome = await execute(
                     lambda: advance(worker, self.inventory, self.client)
                 )
