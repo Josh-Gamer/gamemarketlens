@@ -5,15 +5,20 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
 import pytest
 from psycopg.pq import TransactionStatus
 
-from tests.unit.test_experiment_observation import BASE, Clock, connected
 from tools.experiment_monitor import IndependentRead
 from tools.experiment_observation import Paused, Stopped
 from tools.experiment_refresh import Meter, Read, Refresh, Sample
+
+if TYPE_CHECKING:
+    from test_experiment_observation import BASE, Clock, connected
+else:
+    from tests.unit.test_experiment_observation import BASE, Clock, connected
 
 
 @pytest.mark.parametrize(
