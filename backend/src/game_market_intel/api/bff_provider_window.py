@@ -485,11 +485,14 @@ class Discovery:
         *,
         consume: Callable[[], bool] | None = None,
         retain: Callable[[CompanionLease], None] | None = None,
+        profile_claim: Callable[[GameRead, str], None] | None = None,
     ) -> Projection:
         """Retain the exact cutoff for companions after the primary draw."""
 
         standing = self.controller.contract in _STANDING
         companion = standing and query.purpose != "profile"
+        if profile_claim is not None and (not standing or companion):
+            raise Unconfirmed()
         if companion != (retain is not None):
             raise Unconfirmed()
 
@@ -566,6 +569,10 @@ class Discovery:
                         query,
                         session,
                         report_observation=note.observation,
+                    )
+                elif profile_claim is not None:
+                    evidence = take(
+                        worker, self.window, query, session, profile_claim=profile_claim
                     )
                 else:
                     evidence = take(worker, self.window, query, session)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
 from uuid import UUID
@@ -17,7 +18,10 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_quiescence import supports_feature
 from game_market_intel.services.experiment_turn import Unconfirmed
-from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
+from game_market_intel.storage.postgresql.intake_catalog import (
+    DUAL_RISK,
+    INTAKE_PROFILES,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
@@ -152,6 +156,7 @@ def take(
     *,
     companion_current: CompanionCheck | None = None,
     report_observation: str | None = None,
+    profile_claim: Callable[[GameRead, str], None] | None = None,
 ) -> Packet:
     """Consume once, then validate the committed witness before binding the draw."""
     try:
@@ -159,6 +164,10 @@ def take(
         hold = igdb_maintenance.issuance
         serial = host.contract in (STANDING, *DUAL_RISK)
         lane = read_lane(query) if serial else None
+        if profile_claim is not None and (
+            host.contract not in INTAKE_PROFILES or lane != "profile"
+        ):
+            raise Unconfirmed()
         if serial:
             fence = standing.name_fence(window)
             if (
@@ -262,6 +271,12 @@ def take(
                     or sha256(raw.encode()).hexdigest() != report_observation
                 ):
                     raise Unconfirmed()
+            # A stale or late profile offer must roll back the draw. A captured
+            # digest cannot authorize execution before commit and template checks.
+            if profile_claim is not None and raw != "no-unclaimed-offer":
+                if type(raw) is not str or len(raw.encode()) > _LIMIT:
+                    raise Unconfirmed()
+                profile_claim(query, raw)
         # An invalid witness or lost commit acknowledgement never authorizes
         # a second attempt. Reconcile the original claim independently.
         if type(raw) is str and raw == "no-unclaimed-offer":

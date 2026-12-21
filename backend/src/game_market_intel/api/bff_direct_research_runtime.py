@@ -275,6 +275,12 @@ class BffDirectResearchRuntime:
         trial = self._trial
         if trial is None:
             raise ResearchCostUnavailable()
+        if isinstance(request, ProfileRequest) and trial.source_gate.scheduled:
+            cancelled = Event()
+            return await await_owned(
+                partial(self._prepare_trial_owned, owner, request, abandoned=cancelled),
+                on_cancel=cancelled.set,
+            )
         operation = partial(self._prepare_trial_owned, owner, request)
         return await await_owned(
             operation
@@ -292,6 +298,8 @@ class BffDirectResearchRuntime:
             | ProfileRequest
             | PurchaseReviewRequest
         ),
+        *,
+        abandoned: Event | None = None,
     ) -> JointIdentityData | NativeBindingReview | ProfileReview | PurchaseReview:
         assert self._trial is not None
         # One deadline for the original preparation, including every subsequent
@@ -305,7 +313,11 @@ class BffDirectResearchRuntime:
             from game_market_intel.api.bff_profile_review import review_profile
 
             return await review_profile(
-                self._trial, owner, request, source_deadline=source_deadline
+                self._trial,
+                owner,
+                request,
+                source_deadline=source_deadline,
+                abandoned=abandoned,
             )
         if isinstance(request, NativeBindingRequest):
             from game_market_intel.api.bff_native_binding import review_native_binding

@@ -13,14 +13,13 @@ from datetime import timedelta
 from hashlib import sha256
 from uuid import UUID
 
-from psycopg import Connection, sql
-
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveData
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 from . import bff_standing_name as names
+from .bff_provider_query import GameRead
 from .bff_search_admission import Key
 from .bff_standing_exchange import Job, Submitted
 from .bff_standing_result import NameResult
@@ -39,17 +38,27 @@ class Handoff:
     task: Submitted
     observation: str | None = None
 
-    def capture(self, key: Key, raw: str) -> None:
+    def capture(self, key: Key | GameRead, raw: str) -> None:
         job = self.task.job
         item = names.Observation.model_validate_json(raw)
+        proof = current_authorization()
+        if proof is None or proof.session != job.session:
+            raise Unconfirmed()
+        if isinstance(key, Key):
+            if key.proof is not proof:
+                raise Unconfirmed()
+            lane, intent = "name", key.name
+        elif key.purpose == "profile" and key.owner == proof.owner:
+            lane, intent = "profile", key.rights
+        else:
+            raise Unconfirmed()
         if (
             self.observation is not None
             or key != job.request
-            or key.proof is not current_authorization()
             or item.ordinal != self.task.ordinal
-            or item.intent != key.name
+            or item.intent != intent
             or item.window != job.source.window
-            or item.lane != "name"
+            or item.lane != lane
             or item.evidence.manifest.order.deadline > job.deadline
             or names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS)
             >= item.evidence.manifest.order.deadline
@@ -67,6 +76,9 @@ class Handoff:
 def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
     """Wait off the event loop, without a transaction, scheduler turn or draw."""
     try:
+        # Disabled web factories must not load a database driver or its metadata.
+        from psycopg import Connection, sql
+
         _, args = job._bindings()
         parent = args["parent"]
         if not isinstance(parent, UUID):

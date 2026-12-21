@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from threading import Event
@@ -76,15 +77,15 @@ class AuthorizedSearch:
             "identity_upstream", "IGDB selection did not complete.", 503
         )
 
-    async def selected_read(
+    def selected_query(
         self,
         selection: TrialSelection | ProfileRequest,
         window: ResearchTrialWindow,
         permissions: TrialPermissions,
         *,
         private: bool,
-    ) -> Projection:
-        """Check the original login, rights, deadline and cancellation."""
+    ) -> GameRead:
+        """Build the same scope before observation and again before a draw."""
         profile = isinstance(selection, ProfileRequest)
         auth = current_authorization()
         deadline = self.deadline
@@ -110,8 +111,6 @@ class AuthorizedSearch:
             raise IdentityServiceError(
                 "identity_configuration", "IGDB selection unavailable.", 503
             )
-        loop = asyncio.get_running_loop()
-        stop = Event()
         until = min(
             window.ends_at,
             permissions.retention_until or window.ends_at,
@@ -139,11 +138,43 @@ class AuthorizedSearch:
 
             if profile and not self.discovery.window.permits_target(item):
                 raise ValueError("Selection outside the reviewed profile scope.")
+            return item
+        except Exception:
+            pass
+        raise IdentityServiceError(
+            "identity_upstream", "IGDB selection did not complete.", 503
+        )
+
+    async def selected_read(
+        self,
+        selection: TrialSelection | ProfileRequest,
+        window: ResearchTrialWindow,
+        permissions: TrialPermissions,
+        *,
+        private: bool,
+        profile_claim: Callable[[GameRead, str], None] | None = None,
+    ) -> Projection:
+        item = self.selected_query(selection, window, permissions, private=private)
+        auth = current_authorization()
+        deadline = self.deadline
+        if auth is None or deadline is None:
+            raise IdentityServiceError(
+                "identity_configuration", "IGDB selection unavailable.", 503
+            )
+        loop = asyncio.get_running_loop()
+        stop = Event()
+        try:
 
             def permitted(query: GameRead) -> bool:
                 return query == item and loop.time() < deadline and not stop.is_set()
 
             def read() -> Projection:
+                if profile_claim is not None:
+                    if self.preparation is not None or item.purpose != "profile":
+                        raise ValueError()
+                    return self.discovery.read(
+                        item, auth.session, permitted, profile_claim=profile_claim
+                    )
                 if self.preparation is not None:
                     return self.discovery.read(
                         item, auth.session, permitted, retain=self.preparation.retain

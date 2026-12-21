@@ -191,7 +191,9 @@ def test_event_only_wakes_the_session_and_cannot_submit_another_task(
 
     jobs = replace(
         scheduler(r),
-        receive=Intake(r.monitor, wake, notify_names=send_wake),
+        receive=Intake(
+            r.monitor, wake, notify_names=send_wake, notify_profiles=not send_wake
+        ),
         save=MagicMock(side_effect=AssertionError),
     )
     process = Session(jobs, lambda: r.clock, lambda: True)

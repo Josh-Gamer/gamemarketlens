@@ -20,6 +20,7 @@ from game_market_intel.identity.service import IdentityServiceError
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.acquisition_catalog import CONTRACT as SC139
 from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
 
 if TYPE_CHECKING:
@@ -156,6 +157,7 @@ def test_other_controller_cannot_authorize_profile(wrong: str) -> None:
     "fault",
     [
         "",
+        "no-headroom",
         "intent",
         "lane",
         "purpose",
@@ -217,6 +219,20 @@ def test_commit_then_bind_only_the_reviewed_profile(
     monkeypatch.setattr(channel, "Session", Mock(return_value=db))
     monkeypatch.setattr(channel, "bind_transaction_authorization", h.bind)
     with authorization_scope(proof):
+        if fault == "no-headroom":
+            claim = Mock(side_effect=Unconfirmed)
+            with pytest.raises(Unconfirmed):
+                channel.take(
+                    replace(host, contract=SC139),
+                    base.window,
+                    query,
+                    proof.session,
+                    profile_claim=claim,
+                )
+            claim.assert_called_once_with(query, db.scalar.return_value)
+            db.scalar.assert_called_once()
+            assert db.begin.return_value.__exit__.call_args.args[0] is Unconfirmed
+            return
         if fault and fault != "mix":
             session = uuid4() if fault == "session" else proof.session
             with pytest.raises(Unconfirmed):

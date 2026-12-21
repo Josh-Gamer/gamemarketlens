@@ -27,7 +27,7 @@ from game_market_intel.authentication.business_session import authorization_scop
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.storage.postgresql.acquisition_catalog import CONTRACT
 from tools.standing_inventory import Unobserved
-from tools.standing_queue import wake_name
+from tools.standing_queue import wake_name, wake_profile
 from tools.standing_session import EventTask
 
 if TYPE_CHECKING:
@@ -261,6 +261,9 @@ def test_only_independent_offer_can_wake(
     if fault == "marker":
         state = replace(state, progress=replace(state.progress, observation="d" * 64))
     if fault == "ok":
+        with pytest.raises(Unobserved):
+            wake_profile(event, state)
+        writer.assert_not_called()
         wake_name(event, state)
         args = writer.return_value.__enter__.return_value.execute.call_args.args
         assert str(args[0]) == "SELECT pg_notify(:signal, '')"

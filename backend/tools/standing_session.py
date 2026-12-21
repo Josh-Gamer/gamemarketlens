@@ -105,6 +105,7 @@ class Intake:
     monitor: Monitor
     wake: Callable[[Event], bool]
     notify_names: bool = False
+    notify_profiles: bool = False
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -328,18 +329,23 @@ class Session:
                 state = control.advance(event.intent, work, event.previous)
                 if (
                     isinstance(s.receive, Intake)
-                    and s.receive.notify_names
                     and isinstance(state, Pending)
                     and state.phase == "offered"
-                    and event.intent.lane == "name"
+                    and (
+                        (s.receive.notify_names and event.intent.lane == "name")
+                        or (
+                            s.receive.notify_profiles and event.intent.lane == "profile"
+                        )
+                    )
                     and work.key not in signalled
                 ):
-                    from .standing_queue import wake_name
+                    from .standing_queue import wake_name, wake_profile
 
                     if not self.ready():
                         return
                     signalled.add(work.key)
-                    wake_name(event, state)
+                    wake = wake_name if event.intent.lane == "name" else wake_profile
+                    wake(event, state)
                 if isinstance(state, Verified) and isinstance(s.receive, Intake):
                     from .standing_queue import record_close
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from typing import Literal
 
 from sqlalchemy import text
 
@@ -129,6 +130,14 @@ def _read(control: Controller, previous: Verified | None) -> EventTask | Idle:
 
 
 def wake_name(event: EventTask, state: Pending) -> None:
+    _wake(event, state, "name")
+
+
+def wake_profile(event: EventTask, state: Pending) -> None:
+    _wake(event, state, "profile")
+
+
+def _wake(event: EventTask, state: Pending, lane: Literal["name", "profile"]) -> None:
     """Wake a waiting login only after the watch read the committed offer."""
     try:
         work = event.work
@@ -139,7 +148,7 @@ def wake_name(event: EventTask, state: Pending) -> None:
         if (
             binding.intake is None
             or work is None
-            or intent.lane != "name"
+            or intent.lane != lane
             or work.parent != intent.parent
             or work.item.window != binding.window
             or work.item.ordinal != intent.ordinal

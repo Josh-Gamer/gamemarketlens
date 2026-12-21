@@ -5,10 +5,14 @@ No auxiliary discovery, media, report, experiment, or model path is entered.
 
 from __future__ import annotations
 
+import asyncio
+from datetime import timedelta
 from functools import partial
+from threading import Event
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.sources.igdb_game_profile import (
     IgdbProjectionListTruncationEvent,
@@ -20,11 +24,15 @@ from game_market_intel.storage.postgresql.standing_catalog import (
     CONTRACT as STANDING,
 )
 
+from . import bff_standing_name as names
 from .bff_http_common import await_worker
 from .bff_neutral_identity import admitted
 from .bff_profile_models import ProfileRequest, ProfileReview
 from .bff_provider_search import AuthorizedSearch
 from .bff_standing_connection import StandingConnection
+from .bff_standing_exchange import Job
+from .bff_standing_wait import Handoff, await_offer
+from .bff_trial_identity import IGDB_SOURCE_SECONDS
 
 if TYPE_CHECKING:
     from .bff_trial_runtime import BffTrialResearch
@@ -75,6 +83,7 @@ async def review_profile(
     request: ProfileRequest,
     *,
     source_deadline: float | None,
+    abandoned: Event | None = None,
 ) -> ProfileReview:
     runtime.require_owner(owner)
     discovery = runtime.reviewed_search
@@ -101,13 +110,78 @@ async def review_profile(
     if not window.private_access or not admitted(runtime, permissions, "igdb"):
         raise JointStop("source_permission")
     session = runtime.identity(owner, source_deadline=source_deadline)
+    search = AuthorizedSearch(
+        discovery, owner, session.transport.operation, window.trial_id, source_deadline
+    )
+    handoff: Handoff | None = None
+    if isinstance(serial, StandingConnection) and serial.intake:
+        proof = current_authorization()
+        if proof is None or serial.pending is not None:
+            raise JointStop("identity_admission")
+        item = search.selected_query(request, window, permissions, private=True)
+        loop = asyncio.get_running_loop()
+        cancelled = abandoned if abandoned is not None else Event()
+        waiting = True
+
+        def remaining() -> float:
+            if waiting and cancelled.is_set():
+                return 0.0
+            return source_deadline - loop.time()
+
+        deadline = min(
+            item.until,
+            discovery.window.ends,
+            names._now() + timedelta(seconds=remaining()),
+        )
+
+        def current() -> bool:
+            return (
+                remaining() > 0
+                and names._now() < deadline
+                and current_authorization() is proof
+            )
+
+        try:
+            job = Job(discovery, item, proof.session, deadline, current)
+            handoff = await await_worker(
+                partial(await_offer, job, remaining), on_cancel=cancelled.set
+            )
+            # A private receipt is dated anew by PostgreSQL on every read.
+            # Check both receipts now, but never move this job to the new cutoff.
+            refreshed = await await_worker(partial(runtime.admission.window, owner))
+            refreshed.require_configuration(runtime.configuration)
+            now = runtime.clock()
+            window.require_active(owner, now)
+            refreshed.require_active(owner, now)
+            if (
+                handoff.task.job is not job
+                or not refreshed.private_access
+                or refreshed.trial_id != window.trial_id
+                or refreshed.spend_policy != window.spend_policy
+                or refreshed.retention_until != window.retention_until
+                or refreshed.starts_at < window.starts_at
+                or refreshed.ends_at < window.ends_at
+                or await await_worker(partial(runtime.admission.permissions, owner))
+                != permissions
+                or remaining() <= IGDB_SOURCE_SECONDS
+                or not current()
+            ):
+                raise JointStop("identity_admission")
+        except Exception:
+            if cancelled.is_set():
+                raise asyncio.CancelledError() from None
+            raise JointStop("identity_admission") from None
+        waiting = False
     async with session as (_, transport):
         try:
-            search = AuthorizedSearch(
-                discovery, owner, transport.operation, window.trial_id, source_deadline
-            )
+            if search.operation != transport.operation:
+                raise JointStop("identity_admission")
             result = await search.selected_read(
-                request, window, permissions, private=True
+                request,
+                window,
+                permissions,
+                private=True,
+                profile_claim=handoff.capture if handoff is not None else None,
             )
             if not isinstance(result, ProjectedIgdbGameProfile):
                 raise JointStop("identity_conflict")
@@ -121,20 +195,35 @@ async def review_profile(
     # finding can supplement this observation. Never enter web discovery here.
     check = runtime.saved_release
     assessment = observed.release_assessment
-    if check is None or assessment is None or assessment.verdict != "insufficient":
-        return observed
-    verified = await await_worker(
-        partial(
-            check.profile,
-            owner,
-            window.trial_id,
-            observed.igdb_id,
-            observed.title,
-            result.structured_projection.first_release_date,
-            assessment,
-            runtime.clock,
+    if (
+        check is not None
+        and assessment is not None
+        and assessment.verdict == "insufficient"
+    ):
+        verified = await await_worker(
+            partial(
+                check.profile,
+                owner,
+                window.trial_id,
+                observed.igdb_id,
+                observed.title,
+                result.structured_projection.first_release_date,
+                assessment,
+                runtime.clock,
+            )
         )
-    )
-    return ProfileReview.model_validate(
-        dict(observed.model_dump(), release_assessment=verified)
-    )
+        observed = ProfileReview.model_validate(
+            dict(observed.model_dump(), release_assessment=verified)
+        )
+    if handoff is not None:
+        # Acknowledge the approved source projection, never a supplemented
+        # finding. Owner independently verifies the draw and its closure.
+        if handoff.observation is None:
+            raise JointStop("identity_admission")
+        try:
+            await await_worker(
+                partial(handoff.task.receive, handoff.observation, result)
+            )
+        except Exception:
+            raise JointStop("identity_admission") from None
+    return observed

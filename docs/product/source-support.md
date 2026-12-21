@@ -647,9 +647,11 @@ checks the submitted slot again before sampling. After the service accepts
 the product result, compare its receipt with independent evidence and
 closure time. Reconcile any lost confirmation before taking another slot.
 
-For name searches on SC134 and later, the optional `standing-intake-v1`
-mode requires the matching scoped hold and a separate Operator scheduler
-with `notify_names` enabled. Verify the expected boot pin and `intake=true`.
+For name searches and exact profile reviews on SC134 and later, the optional
+`standing-intake-v1` mode requires the matching scoped hold and an independent
+Operator scheduler. Enable `notify_names` or `notify_profiles` only for the
+approved uses. Verify the expected boot pin and `intake=true`. A name signal
+cannot release a profile task, even within the same login.
 The [waiting service](../../backend/src/game_market_intel/api/bff_standing_wait.py)
 commits a dedicated listener before submitting the intent. It waits without
 an open transaction. The [Operator](../../backend/tools/standing_queue.py)
@@ -658,12 +660,23 @@ no authority. Check the original login, rights, time remaining and parent
 again. Only the matching SQL claim can consume the observation. Cancellation
 before admission stops the wait. Drain admitted work through cleanup.
 
-After successful close, acknowledge only a completed or valid empty IGDB
-result, using the original provider ordering. Keep eligible Wikidata matches
-if IGDB fails. No missing or uncertain acknowledgement may open another
-slot. Never resubmit on lost notification or acknowledgement. Leave this
-mode off until deployment observation, the independent projection check,
-prior settlement, controls and quotas all pass for the intended interval.
+After a search closes successfully, acknowledge only a completed or valid
+empty IGDB result in the original provider order. Keep eligible Wikidata
+matches if IGDB fails.
+
+For an [exact profile](../../backend/src/game_market_intel/api/bff_profile_review.py),
+bind the selected identity and original usage rights before the wait. A
+private window read takes a fresh database timestamp. Check both receipts
+for activity and the same account, trial and policy. Keep the original
+deadline. Reject a stale or late observation inside the draw transaction
+so it cannot spend a normal allowance. After commit, verify the template
+and close the parent before acknowledging the original projection. Local
+release evidence never changes the source digest.
+
+No missing or uncertain acknowledgement may open another slot. Never
+resubmit on lost notification or acknowledgement. Leave this mode off
+until deployment observation, the independent projection check, prior
+settlement, controls and quotas all pass for the intended interval.
 
 An isolated SC134 run exercised five searches and four profiles with 51
 requests reserved and 41 simulated. Four search and four profile receipts
@@ -679,6 +692,15 @@ one IGDB candidate and an empty Wikidata result. Independent reads rejected
 a wrong projection and replay. The harness supplied deployment samples and
 passed the product projection to the verifier in memory. This does not
 verify a live cross-process result channel or a production login.
+
+A separate SC139 exercise used the same login for two name searches and
+the two selected profile reviews. Each request produced its own committed
+product receipt and an independent closing check. The ledger charged 22
+requests for 18 simulated contacts. Both profile checks used the exact
+selected game and reported the synthetic Windows release evidence. Both
+historical holds remained. The same deployment and projection limitations
+apply. Keep identity confirmation, images, comparison work and joint
+collection separate from these results.
 
 ### Independent observer coverage
 
