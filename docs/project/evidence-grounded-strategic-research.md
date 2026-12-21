@@ -9331,7 +9331,23 @@ Validate the scoring inventory and freeze shared inputs before position four.
 The second lane, both comparisons and independent blind review remain unrun.
 Keep the restricted Goal-3-A2-replacement-draft-ccca9a3a,
 Goal-3-A2-observation-ccca9a3a and Goal-3-A2-replacement-closure-ccca9a3a
-receipts. The guard timing tests in isolation did not exercise a live read.
+receipts. No further draft read has been authorized.
+
+For any newly admitted draft, replace the old single-reader prompt that
+subtracted 18 seconds. Use `draft_launch_before` in
+[`experiment_review_window.py`](../../backend/tools/experiment_review_window.py)
+with two live read-only observations pinned to the same task, generation and
+journal head. Use the earlier UTC or monotonic cutoff and the slower round
+trip. Allow at least 26 seconds to store the answer, a missed probe and the
+next poll, plus at least three seconds for handoff. Require more than four
+seconds of launch margin. Recheck the actual lease, eligibility and head
+before reading. The estimate cannot grant a lease or revive a ticket.
+
+Isolated PostgreSQL 18.7 checks used two physical connections and synthetic
+observations. Both resumed read-only. A departing reader, late handoff and
+withdrawal each prevented a launch. Tests retained the first failure and
+quarantined a reader when rollback failed. These checks cover the local
+timing helper. A new controller must still bind it to live observations.
 
 ### Evaluation rules for the next decision
 

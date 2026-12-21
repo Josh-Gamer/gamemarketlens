@@ -9,7 +9,8 @@ connection and rechecks live eligibility before inspecting metadata.
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from math import isfinite
+from math import ceil, isfinite
+from threading import Event
 from time import monotonic, sleep
 
 from psycopg.pq import TransactionStatus
@@ -74,9 +75,95 @@ def runway(
     return poll, sign, lease_margin, readback, seal_margin
 
 
+@dataclass(frozen=True, repr=False)
+class DraftTiming:
+    """An idle reader's timing sample, never a lease or approval."""
+
+    scope: str
+    backend: int
+    until: datetime
+    stop: float
+    rtt: float
+    finished: Event
+
+
+@dataclass(frozen=True, repr=False)
+class DraftObserver:
+    """Supply a shared task/head pin, local setup origin and measured round trip."""
+
+    scope: str
+    started: float
+    rtt: Callable[[], float]
+    signal: Callable[[DraftTiming], None]
+
+
+def draft_launch_before(
+    readers: tuple[DraftTiming, ...],
+    *,
+    scope: str,
+    current: Callable[[], None],
+    now: Callable[[], datetime],
+    worker_seconds: float,
+    handoff_seconds: float,
+) -> datetime:
+    """Intersect both live observations before announcing the trigger cutoff.
+
+    Budget through the stored answer, then allow for a missed probe. Round
+    the measured 25.122620s up to 26s. Allow at least the tested 3s handoff
+    and keep the existing 4s launch margin. Supply larger measured budgets
+    when needed. This estimate never authorizes reading or dispatch.
+    """
+    if (
+        len(readers) != 2
+        or len(scope) != 64
+        or scope == "0" * 64
+        or not set(scope) <= set("0123456789abcdef")
+        or readers[0].backend == readers[1].backend
+        or not isfinite(worker_seconds)
+        or not isfinite(handoff_seconds)
+        or min(worker_seconds, handoff_seconds) < 0
+    ):
+        raise PermissionError("Unverified draft timing inputs.")
+    for reader in readers:
+        require_utc(reader.until)
+        if (
+            reader.scope != scope
+            or type(reader.backend) is not int
+            or reader.backend <= 0
+            or not isfinite(reader.stop)
+            or not 0 < reader.rtt <= 1
+            or 1 + 15 * reader.rtt >= 8
+        ):
+            raise PermissionError("Different draft observer.")
+    current()
+    at = now()
+    require_utc(at)
+    current()
+    if any(reader.finished.is_set() for reader in readers):
+        raise PermissionError("Draft observation already ended.")
+    tick = monotonic()
+    seconds = min(
+        min(reader.stop - tick, (reader.until - at).total_seconds())
+        for reader in readers
+    )
+    # If the answer arrives immediately after a sample, that sample's
+    # return trip precedes the one-second sleep and the next 15 trips.
+    delay = max(0.321, *(reader.rtt for reader in readers))
+    work = max(26.0, worker_seconds) + 1 + 16 * delay
+    if work + 16 >= lease_seconds(draft=True) or handoff_seconds >= 42:
+        raise TimeoutError("Insufficient time for both draft observers.")
+    # Compare at timestamp precision. A fractional microsecond cannot buy
+    # a launch at the exact four-second boundary.
+    reserve = ceil((work + max(3.0, handoff_seconds)) * 1_000_000)
+    left = int(seconds * 1_000_000) - reserve
+    if not 4_000_000 < left <= 42_000_000:
+        raise TimeoutError("Insufficient time for both draft observers.")
+    return at + timedelta(microseconds=left)
+
+
 @dataclass(frozen=True)
 class Pending:
-    """Times independently observed in one snapshot, not client expectations."""
+    """Real snapshot timestamps, independent of controller estimates."""
 
     observed: datetime
     lease: datetime
@@ -122,7 +209,7 @@ def wait_ready(
     eligible: Callable[[], None],
     now: Callable[[], datetime],
     observe: Callable[[], Pending | None],
-    ready: Callable[[datetime], None],
+    ready: Callable[[datetime], None] | DraftObserver,
     acquisition_seconds: int = ACQUISITION_SECONDS,
 ) -> Pending:
     """Signal once after setup. Leave the successful snapshot with its owner."""
@@ -130,6 +217,14 @@ def wait_ready(
     require_utc(authorized_until)
     wire = reader.connection.driver_connection
     reserve = timedelta(seconds=16 if draft else 35)
+    finished = Event()
+    rollback_started = False
+
+    def reset_snapshot() -> None:
+        nonlocal rollback_started
+        rollback_started = True
+        reader.rollback()
+        rollback_started = False
 
     def same(active: bool) -> None:
         current()
@@ -153,8 +248,9 @@ def wait_ready(
         eligible()
         mark = monotonic()
         start = now()
+        sampled = monotonic()
         require_utc(start)
-        reader.rollback()
+        reset_snapshot()
         same(False)
         wait = min(
             timedelta(seconds=42 if draft else 48),
@@ -163,7 +259,29 @@ def wait_ready(
         stop = mark + wait.total_seconds()
         if stop - monotonic() <= 25:
             raise TimeoutError("Observer did not finish setup in time.")
-        ready(start + wait)
+        # The server may have sampled UTC at the very end of now(). Never
+        # advertise that initial round trip as extra time on the local clock.
+        until = start + timedelta(seconds=stop - sampled)
+        if isinstance(ready, DraftObserver):
+            if not draft or wire is None:
+                raise PermissionError("Draft timing requires a draft reader.")
+            lag = ready.rtt()
+            same(False)
+            tick = monotonic()
+            runway(
+                lag,
+                tick - ready.started,
+                stop - tick,
+                True,
+                acquisition_seconds=acquisition_seconds,
+            )
+            ready.signal(
+                DraftTiming(
+                    ready.scope, wire.info.backend_pid, until, stop, lag, finished
+                )
+            )
+        else:
+            ready(until)
         while monotonic() < stop:
             same(False)
             resume()
@@ -184,11 +302,27 @@ def wait_ready(
                         acquisition_seconds=acquisition_seconds,
                     )
                 return recent
-            reader.rollback()
+            reset_snapshot()
             same(False)
             sleep(min(1.0, max(0.0, stop - monotonic())))
         raise TimeoutError("No eligible checkpoint in this review.")
-    except BaseException:
-        if not reader.closed and reader.in_transaction():
-            reader.rollback()
+    except BaseException as failure:
+        finished.set()
+        uncertain = rollback_started
+        if not uncertain:
+            try:
+                if not reader.closed and reader.in_transaction():
+                    reader.rollback()
+            except Exception:
+                uncertain = True
+        if uncertain:
+            # Preserve the first failure. Never publish a driver message or
+            # return a connection of unknown state to the pool.
+            failure.add_note("Observer rollback unconfirmed.")
+            try:
+                reader.invalidate()
+            except Exception:
+                failure.add_note("Observer connection invalidation not confirmed.")
         raise
+    finally:
+        finished.set()

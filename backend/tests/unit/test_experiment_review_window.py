@@ -1,5 +1,6 @@
 """The single-use acquisition window must survive setup, never a stale reader."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 from uuid import uuid4
@@ -281,3 +282,207 @@ def test_insufficient_time_for_readback_never_extends_source_clock(age: int) -> 
         point.require(draft=False, deadline=finish)
     with pytest.raises(TimeoutError):
         point.require(draft=True, deadline=finish)
+
+
+def _reader() -> Mock:
+    db = Mock(spec=Connection)
+    wire = db.connection.driver_connection
+    db.invalidated = db.closed = wire.closed = wire.broken = wire.autocommit = False
+    db.in_nested_transaction.return_value = False
+
+    def active(value: bool) -> None:
+        db.in_transaction.return_value = value
+        wire.info.transaction_status = (
+            TransactionStatus.INTRANS if value else TransactionStatus.IDLE
+        )
+
+    active(True)
+    db.rollback.side_effect = lambda: active(False)
+    return db
+
+
+def test_clock_read_does_not_extend_the_announced_wait(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The database samples UTC near the end of a slow initial clock query.
+    db = _reader()
+    ticks = Mock(return_value=0.0)
+    monkeypatch.setattr(window, "monotonic", ticks)
+
+    def clock() -> datetime:
+        ticks.return_value = 2.5
+        return START + timedelta(seconds=2.5)
+
+    class StopAfterSignal(Exception):
+        pass
+
+    announce = Mock(side_effect=StopAfterSignal)
+    with pytest.raises(StopAfterSignal):
+        window.wait_ready(
+            db,
+            draft=True,
+            deadline=START + timedelta(hours=1),
+            authorized_until=START + timedelta(seconds=100),
+            current=lambda: None,
+            resume=Mock(side_effect=AssertionError),
+            eligible=lambda: None,
+            now=clock,
+            observe=Mock(side_effect=AssertionError),
+            ready=announce,
+        )
+    announce.assert_called_once_with(START + timedelta(seconds=42))
+
+
+def test_review_failure_survives_secondary_rollback_failure() -> None:
+    db = _reader()
+    db.rollback.side_effect = OSError("synthetic cleanup failure")
+    announce = Mock(side_effect=AssertionError)
+    with pytest.raises(PermissionError) as caught:
+        window.wait_ready(
+            db,
+            draft=True,
+            deadline=START + timedelta(hours=1),
+            authorized_until=START + timedelta(seconds=100),
+            current=lambda: None,
+            resume=Mock(side_effect=AssertionError),
+            eligible=Mock(side_effect=PermissionError("qualification failed")),
+            now=lambda: START,
+            observe=Mock(side_effect=AssertionError),
+            ready=announce,
+        )
+    assert caught.value.__notes__ == ["Observer rollback unconfirmed."]
+    db.rollback.assert_called_once_with()
+    db.invalidate.assert_called_once_with()
+    assert announce.call_count == 0
+
+
+@pytest.mark.parametrize("before_signal", [True, False])
+def test_failed_rollback_never_retries_or_reuses_reader(before_signal: bool) -> None:
+    db = _reader()
+    rollback = db.rollback.side_effect
+    failure = ConnectionError("synthetic interruption")
+    db.rollback.side_effect = failure if before_signal else rollback
+    announce = Mock()
+
+    def resume() -> None:
+        db.in_transaction.return_value = True
+        db.connection.driver_connection.info.transaction_status = (
+            TransactionStatus.INTRANS
+        )
+        db.rollback.side_effect = failure
+
+    with pytest.raises(ConnectionError) as caught:
+        window.wait_ready(
+            db,
+            draft=True,
+            deadline=START + timedelta(hours=1),
+            authorized_until=START + timedelta(seconds=100),
+            current=lambda: None,
+            resume=resume,
+            eligible=lambda: None,
+            now=lambda: START,
+            observe=lambda: None,
+            ready=announce,
+        )
+    assert caught.value is failure
+    assert caught.value.__notes__ == ["Observer rollback unconfirmed."]
+    assert announce.call_count == int(not before_signal)
+    assert db.rollback.call_count == (1 if before_signal else 2)
+    db.invalidate.assert_called_once_with()
+
+
+def test_draft_timing_intersects_two_live_snapshots(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tick = 100.0
+    utc = START
+    guard = Mock(name="current")
+    scope = digest("ticket, lane, generation and head")
+    readers: list[window.DraftTiming] = []
+    cutoff: list[datetime] = []
+    monkeypatch.setattr(window, "monotonic", lambda: tick)
+
+    def launch(
+        *reports: window.DraftTiming, work: float = 25.122620, gap: float = 3
+    ) -> datetime:
+        return window.draft_launch_before(
+            reports,
+            scope=scope,
+            current=guard,
+            now=lambda: utc,
+            worker_seconds=work,
+            handoff_seconds=gap,
+        )
+
+    class Observed(Exception):
+        pass
+
+    def observe(pid: int, lag: float) -> None:
+        db = _reader()
+        db.connection.driver_connection.info.backend_pid = pid
+
+        def signal(sample: window.DraftTiming) -> None:
+            nonlocal tick, utc
+            assert not db.in_transaction()
+            readers.append(sample)
+            if pid == 101:
+                with pytest.raises(PermissionError):
+                    launch(sample)
+                tick += 0.5
+                utc += timedelta(seconds=0.5)
+                observe(102, 0.4)
+                pytest.fail("second reader failed to stop the synthetic handoff")
+            one, two = readers
+            assert one.stop == 142 and two.stop == 142.5
+            cutoff.append(launch(one, two))
+            assert cutoff[0] == launch(two, one)
+            assert cutoff[0] == launch(one, two, work=0, gap=0)
+            # A longer measured task and late handoff cannot use the same budget.
+            for slow in ({"work": 31.0}, {"gap": 18.0}):
+                with pytest.raises(TimeoutError):
+                    launch(one, two, **slow)
+            for changed in (
+                replace(two, scope=digest("different head")),
+                replace(two, backend=one.backend),
+                replace(two, backend=0),
+                replace(two, rtt=float("nan")),
+                replace(two, stop=float("inf")),
+            ):
+                with pytest.raises(PermissionError):
+                    launch(one, changed)
+            guard.side_effect = [None, PermissionError]
+            with pytest.raises(PermissionError):
+                launch(one, two)
+            guard.side_effect = None
+            # Either clock can independently end eligibility.
+            with pytest.raises(TimeoutError):
+                launch(one, replace(two, until=START + timedelta(seconds=34)))
+            # Exactly four seconds of launch margin is insufficient.
+            utc = START + timedelta(seconds=1.6)
+            with pytest.raises(TimeoutError):
+                launch(one, two)
+            tick = 118.0
+            with pytest.raises(TimeoutError):
+                launch(one, two)
+            raise Observed
+
+        window.wait_ready(
+            db,
+            draft=True,
+            deadline=START + timedelta(hours=1),
+            authorized_until=START + timedelta(seconds=100),
+            current=lambda: None,
+            resume=Mock(side_effect=AssertionError),
+            eligible=lambda: None,
+            now=lambda: utc,
+            observe=Mock(side_effect=AssertionError),
+            ready=window.DraftObserver(scope, 80, lambda: lag, signal),
+        )
+
+    with pytest.raises(Observed):
+        observe(101, 0.321)
+    assert cutoff == [START + timedelta(seconds=5.6)]
+    assert all(item.finished.is_set() for item in readers)
+    tick = 101
+    with pytest.raises(PermissionError):
+        launch(*readers)

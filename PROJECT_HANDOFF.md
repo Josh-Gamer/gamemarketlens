@@ -32,7 +32,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   covers search and profile handoffs. Keep both off until deployment, the
   live independent result channel, scheduling and trigger checks pass.
   Preserve [CI 1314](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50700869805)
-  and its disabled-factory import failure. Check the corrected batch separately.
+  and its disabled-factory import failure. [CI 1315](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50705001416)
+  passed for 896545dc. Startup was confirmed with study execution closed.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
   SC135 and its two extra normal profile draws are installed and verified.
@@ -72,8 +73,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   replacement was withdrawn and service restored. Do not replay positions
   1–3, renew the expired lease or reuse the closed approvals. Further work
   needs a separately approved continuation and fresh checks of scope,
-  rights, custody, cutoff and every settlement. Notify the custodian before
-  each independent review. Verify dependencies and scoring before freezing
+  rights, custody, cutoff and each settlement. Notify the custodian before
+  each review. Bind both live observers to the same task and replace the old
+  launch prompt before use. Verify dependencies and scoring before freezing
   common inputs. Continue independent IGDB work in parallel.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
