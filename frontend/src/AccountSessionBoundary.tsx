@@ -10,6 +10,7 @@ import { PortalSessionContext } from "./components/ui/privacy";
 import { AccountSession, type AccountOperation } from "./accountSession";
 import { readSignInCapabilities, type SignInCapabilities } from "./accountCapabilities";
 import type { InventoryData } from "./bffWire";
+import { refusalNotice } from "./requestRefusal";
 import { PrivateSessionGate } from "./PrivateSessionGate";
 import { SessionRevocationDialog } from "./SessionRevocationDialog";
 import styles from "./AccountSessionBoundary.module.css";
@@ -110,7 +111,10 @@ function AccountPanel({ account, expanded = false, statusOnly = false, deviceCho
       const result = await account.inventory();
       if (!mounted.current || !lease.current() || revision !== inventoryRevision.current) return;
       if (result.ok) setInventory({ epoch: state.epoch, data: result.data });
-      else setInventoryError("Login records could not be loaded. Please try refreshing the list.");
+      else {
+        if (result.failure.status === 403) setInventory(null);
+        setInventoryError(refusalNotice(result.failure) ?? "Login records could not be loaded. Please try refreshing the list.");
+      }
     } catch { /* Epoch invalidation deliberately discards late outcomes. */ }
     finally {
       if (mounted.current && lease.current() && revision === inventoryRevision.current) {

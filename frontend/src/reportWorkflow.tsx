@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
+import { refusalNotice } from "./requestRefusal";
 import type { ApiError } from "./types";
 import type { ReportLanguage } from "./reportLanguage";
 import { createReportLanguageStore } from "./reportLanguageStore";
@@ -83,13 +84,16 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
       ? "Saved report capacity could not be confirmed. Refresh saved reports before creating a report."
       : JOB_ADMISSION_MESSAGES[code] ?? PRODUCT_ADMISSION_MESSAGES[code] ?? PRODUCT_REQUEST_MESSAGES[code] ?? TRANSPORT_MESSAGES[code] ??
         "The current response could not be confirmed. No automatic retry was made.";
-  return { data: null, warnings: [], errors: [{ category: code, message, field: null,
-    ...(reply.failure.recoveryRequestId && (PRODUCT_REQUEST_MESSAGES[code] ||
-      TRANSPORT_MESSAGES[code] && reply.failure.outcomeUncertain)
+  const unconfirmed = reply.failure.outcomeUncertain && (TRANSPORT_MESSAGES[code] ||
+    reply.failure.diagnostic?.errorClass === "outcome_unknown" ||
+    code === "research_attempt_uncertain" || code === "report_publication_response_unavailable" ||
+    !!reply.failure.recoveryRequestId && (code === "service_unavailable" || code === "response_unavailable"));
+  return { data: null, warnings: [], errors: [{ category: code, message: refusalNotice(reply.failure) ?? message, field: null,
+    ...(reply.failure.recoveryRequestId && (PRODUCT_REQUEST_MESSAGES[code] || unconfirmed)
       ? { recovery_request_id: reply.failure.recoveryRequestId } : {}),
     ...(reply.failure.admission?.resets_at ? { resets_at: reply.failure.admission.resets_at } : {}),
     ...(reply.failure.diagnostic ? { request_id: reply.failure.diagnostic.requestId } : {}),
-    ...(TRANSPORT_MESSAGES[code] && reply.failure.outcomeUncertain ? { check_library: true } : {}) }] };
+    ...(unconfirmed ? { check_library: true } : {}) }] };
 }
 /** Rendering fields only. Neither branch manufactures the other transport's metadata. */
 export interface ReportSummaryPresentation {
@@ -142,6 +146,11 @@ export type ReportCapacity = Readonly<
   { status: "idle" | "loading" | "unknown"; count: null; limit: null }
 >;
 export function createReportWorkflow(account: AccountSession | null) {
+  // A saved parent fixes the research scope and language. New intents, handoff
+  // tokens and page captures must not create a different identity for that work.
+  const regenerationKey = ({ summary }: BffReportDetail) =>
+    JSON.stringify(["regeneration", summary.report_id, summary.operation, summary.report_family]);
+  const creatingIntents = new Set<string>();
   const created = account?.snapshot();
   // Capacity belongs to this hard epoch, alongside the existing report operations.
   const inFlight = () => !account || account.snapshot().epoch === created?.epoch;
@@ -218,7 +227,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (capacity.status === "idle") refreshCapacity(true);
   }
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown,
-    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection, paid = false,
+    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection, paid: boolean | BffReportDetail = false,
     handledChoice?: (data: T) => boolean): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
@@ -240,7 +249,8 @@ export function createReportWorkflow(account: AccountSession | null) {
       const options = { body, signal: controller.signal, id, selection };
       const transport = account.transport;
       const result = await (paid
-        ? products.execute(JSON.stringify([operation, id, selection, body]), productRequestId =>
+        ? products.execute(paid === true ? JSON.stringify([operation, id, selection, body]) :
+          { regeneration: regenerationKey(paid) }, productRequestId =>
           transport.request(operation, guard, permit, { ...options, productRequestId }), handledChoice)
         : transport.request(operation, guard, permit, options));
       requireCurrent(permit, controller.signal);
@@ -258,9 +268,11 @@ export function createReportWorkflow(account: AccountSession | null) {
     return present(await request(operation, researchEnvelopeGuard(guard), body, signal));
   }
   async function generate<T extends SelectedReportCore>(
-    operation: BffOperation, guard: Guard<T>, body: unknown, signal?: AbortSignal
+    operation: BffOperation, guard: Guard<T>, body: unknown, signal?: AbortSignal, parent?: ReportHistoryDetail
   ): Promise<WorkflowReply<T>> {
-    const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal, undefined, undefined, true);
+    if (parent && parent.kind !== "protected") throw new Error("Protected parent required.");
+    const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal,
+      undefined, undefined, parent?.value ?? true);
     if (!reply.ok) return present(reply);
     if (reply.data.history_capture.status === "saved" || reply.warnings.some((item) => item.code === "report_capacity_full")) {
       invalidateCapacity(); refreshCapacity(true);
@@ -270,28 +282,28 @@ export function createReportWorkflow(account: AccountSession | null) {
   }
   async function generateJoint(
     operation: "available" | "runIntent", body: unknown, selected: SelectedJointResearchObject,
-    signal?: AbortSignal, scope?: JointScope, parentId?: string,
+    signal?: AbortSignal, scope?: JointScope, parent?: BffReportDetail,
     supplement?: { appId: number; pageUrl: string; previous: string | null }, steamAppId?: number,
     reportLanguage?: ReportLanguage
   ): Promise<WorkflowReply<JointGenerationData>> {
     const reportGuard = (value: unknown): value is JointRunData => isJointRun(value, selected) &&
       (value.json_export.descriptor.report_language ?? undefined) === reportLanguage &&
       (!scope || same(value.json_export.descriptor.scope, scope)) &&
-      value.run_metadata.report_id !== parentId &&
+      value.run_metadata.report_id !== parent?.summary.report_id &&
       (supplement ? value.json_export.descriptor.steam_supplement?.steam_app_id === supplement.appId &&
         value.json_export.descriptor.steam_supplement.page_url === supplement.pageUrl &&
         value.json_export.descriptor.steam_supplement.previous_report_id === supplement.previous &&
         value.run_metadata.report_id !== supplement.previous : !value.json_export.descriptor.steam_supplement);
     const generated = generationGuard(reportGuard);
+    // Joint publication only returns a report after saving it. Reject an inconsistent
+    // success before the product tracker retires the original request.
     const guard = (value: unknown): value is JointInsufficient | JointSteamAccessRequired | { result: JointRunData; history_capture: HistoryCapture } =>
-      isJointInsufficient(value) || (!supplement && isJointSteamAccessRequired(value, selected, steamAppId)) || generated(value);
-    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal, undefined, undefined, true,
+      isJointInsufficient(value) || (!supplement && isJointSteamAccessRequired(value, selected, steamAppId)) ||
+      (generated(value) && value.history_capture.status === "saved");
+    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal, undefined, undefined, parent ?? true,
       data => !supplement && isJointSteamAccessRequired(data, selected, steamAppId));
     if (!reply.ok) return present(reply);
     if ("status" in reply.data) return { data: reply.data, warnings: [], errors: [] };
-    if (reply.data.history_capture.status !== "saved") return { data: null, warnings: [], errors: [
-      { category: "report_publication_response_unavailable", message: "Joint report saving was not confirmed.", field: null }
-    ] };
     invalidateCapacity(); refreshCapacity(true);
     // Read the outcome of the server-owned initial language stage.
     translations.afterGeneration(reply.data.result.json_export);
@@ -326,14 +338,24 @@ export function createReportWorkflow(account: AccountSession | null) {
     ({ ...pairing.research_object, pairing_id: pairing.pairing_id, pairing_token: token, bridge_nonce: pairing.bridge_nonce });
   return {
     kind, current, inFlight, canGenerate, capacityStore, products, ensureCapacity, refreshCapacity, translations,
+    pendingRegeneration: (parent?: ReportHistoryDetail | null) =>
+      current() && parent?.kind === "protected" ? products.pendingRegeneration(regenerationKey(parent.value)) : undefined,
     onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
     createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal) => {
       if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
       if (!account || parent.kind !== "protected") throw new Error("History transport does not match the active session.");
-      return present(await request("createIntent", researchEnvelopeGuard(bffRegenerationIntentGuard(parent.value)), {}, signal, parent.summary.id));
+      if (!current() || signal?.aborted) throw staleRequest();
+      const key = regenerationKey(parent.value), prior = products.pendingRegeneration(key);
+      if (prior || creatingIntents.has(key)) return present<never>({ ok: false, failure: {
+        code: "research_product_pending", status: null, outcomeUncertain: true, recoveryRequestId: prior?.requestId
+      } });
+      creatingIntents.add(key);
+      try {
+        return present(await request("createIntent", researchEnvelopeGuard(bffRegenerationIntentGuard(parent.value)), {}, signal, parent.summary.id));
+      } finally { creatingIntents.delete(key); }
     },
     runReportRegenerationIntent: async (parent: ReportHistoryDetail, id: string, signal?: AbortSignal) =>
-      account ? generate("runIntent", regeneratedGuard(parent), { regeneration_intent_id: id }, signal)
+      account ? generate("runIntent", regeneratedGuard(parent), { regeneration_intent_id: id }, signal, parent)
         : localRegenerated(regeneration.runReportRegenerationIntent(id, signal)),
     beginReportRegenerationBrowserHandoff: async (id: string, capability: regeneration.RegenerationBrowserCapability, signal?: AbortSignal) =>
       account ? research(browserOperation(capability),
@@ -347,7 +369,7 @@ export function createReportWorkflow(account: AccountSession | null) {
         handoff_stage: "submit", ...regenerationPairingBody(pairing, token),
         capture_method: "webextension_active_tab", capture_protocol: "steam_store_browser_parser_capsule_v1",
         page_url: capture.page_url, page_html: capture.page_html
-      }, signal) : localRegenerated(regeneration.submitReportRegenerationBrowserHandoff(pairing, token, capture, capability, signal)),
+      }, signal, parent) : localRegenerated(regeneration.submitReportRegenerationBrowserHandoff(pairing, token, capture, capability, signal)),
     cancelReportRegenerationBrowserHandoff: async (pairing: regeneration.ReportRegenerationBrowserPublicPairing,
       token: string, capability: regeneration.RegenerationBrowserCapability, signal?: AbortSignal) =>
       account ? research(browserOperation(capability), (value): value is regeneration.ReportRegenerationBrowserCancelData =>
@@ -465,7 +487,7 @@ export function createReportWorkflow(account: AccountSession | null) {
         provider: selected.canonical_source.toLowerCase() as SelectedJointResearchObject["provider"],
         sourceGameId: selected.canonical_source_id,
         title: selected.title, selectionRevision: selected.revision
-      }, signal, scope, parent.summary.report_id, undefined, steam ? Number(steam.provider_id) : undefined,
+      }, signal, scope, parent, undefined, steam ? Number(steam.provider_id) : undefined,
       parent.json_export.descriptor.report_language ?? undefined);
     },
     runIgdbGameProfileResearchReport: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal) =>
@@ -634,7 +656,8 @@ export function useReportDownload(identity: object, enabled = true, withinWindow
             pdf_unsupported: "PDF export currently supports saved joint reports. Use the original downloads for this report."
           };
           setRequestId(reply.failure.diagnostic?.requestId);
-          setNote(TRANSPORT_MESSAGES[reply.failure.code] ?? notes[reply.failure.code] ?? "PDF preparation failed. No PDF download was started. You can explicitly try again."); return;
+          setNote(refusalNotice(reply.failure) ?? TRANSPORT_MESSAGES[reply.failure.code] ?? notes[reply.failure.code] ??
+            "PDF preparation failed. No PDF download was started. You can explicitly try again."); return;
         }
         blob = new Blob([Uint8Array.from(reply.data.bytes).buffer], { type: mime });
         downloadFilename = reply.data.filename ?? filename;

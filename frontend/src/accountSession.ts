@@ -1,13 +1,15 @@
 import { BffTransport, requireCurrent, staleRequest, type BffReply, type RequestPermit } from "./bffTransport";
 import type { InterfaceLanguage } from "./i18n/InterfaceLanguage";
 import { AUTH_ERRORS, SESSION_ERRORS, envelopeGuard, isAuthenticatedSession, isAuthorizationData,
-  isCompleted, isInventoryData, isSessionData, type AuthenticatedSession, type CompletedData,
+  isCompleted, isInventoryData, isResearchSessionPolicy, isSessionData, type AuthenticatedSession, type CompletedData,
   isSessionRevocationData, type PendingSessionRevocation,
   type InventoryData, type SessionSummary } from "./bffWire";
 
 export type AccountStatus = "checking" | "authenticated" | "anonymous" | "unavailable";
 export interface AccountSnapshot {
   status: AccountStatus;
+  /** Unlike a routine foreground check, a refused operation also shields existing reports. */
+  reviewingAccess?: boolean;
   epoch: number;
   observation: number;
   session: SessionSummary | null;
@@ -59,7 +61,7 @@ export class AccountSession {
     this.#authenticated = null;
     this.#snapshot = Object.freeze({ ...this.#snapshot, epoch: this.#snapshot.epoch + 1, session: null,
       accountEmail: null, sessionPolicy: null, revocationEnabled: false, revocationIntent: null,
-      revocationReadFailure: null, status, note });
+      revocationReadFailure: null, reviewingAccess: false, status, note });
     const cleanups = Array.from(this.#cleanups);
     this.#cleanups.clear();
     for (const cleanup of cleanups) {
@@ -85,18 +87,32 @@ export class AccountSession {
         signal.addEventListener("abort", finish, { once: true });
         finish();
       }),
-      deny: (status) => {
-        if (!inFlight()) return;
-        this.#denyAccess(status);
+      deny: (status, errorClass) => {
+        // A held business reply can expire while a separate session GET is still valid.
+        if (!inFlight() || (status === undefined && this.#snapshot.reviewingAccess)) return;
+        if (status !== 403) this.#denyAccess(status, errorClass === "authentication_required");
+        else if (!errorClass) this.#reviewAccess();
       }
     };
+  }
+  #reviewAccess(): void {
+    if (this.#snapshot.reviewingAccess || !this.#authenticated) return;
+    // A foreground GET started before the refusal cannot confirm continued access.
+    // Fence the reply even if it won the abort race. Its finally starts one fresh GET.
+    if (this.#bootstrap) {
+      ++this.#bootstrapRevision;
+      this.#pendingRevalidation = true;
+      this.#bootstrapAbort?.abort();
+    }
+    this.#publish({ status: "checking", reviewingAccess: true, accountEmail: null, note: "Checking your session." });
+    if (!this.#bootstrap) void this.check();
   }
   #controlPermit(epoch: number, csrf?: string): RequestPermit {
     return { csrf, current: () => !this.#disposed && this.#snapshot.epoch === epoch };
   }
   #adopt(data: AuthenticatedSession): void {
     this.#authenticated = data;
-    this.#publish({ status: "authenticated", session: data.session,
+    this.#publish({ status: "authenticated", reviewingAccess: false, session: data.session,
       accountEmail: data.account_email ?? null, sessionPolicy: data.session_policy ?? "r5-fresh-auth-300-v1",
       revocationEnabled: data.revocation_intents_enabled === true,
       observation: this.#snapshot.observation + 1, note: "Current session confirmed." });
@@ -119,9 +135,9 @@ export class AccountSession {
     if (this.#snapshot.busy) { this.#pendingRevalidation = true; return Promise.resolve(); }
     if (this.#bootstrap) return this.#bootstrap;
     const revision = ++this.#bootstrapRevision;
-    const candidate = this.#snapshot.status === "authenticated" ? this.#authenticated : null;
+    const candidate = this.#authenticated;
     const epoch = candidate ? this.#snapshot.epoch : this.#advance(reason);
-    if (candidate) this.#publish({ status: "checking", accountEmail: null, note: reason });
+    if (candidate && !this.#snapshot.reviewingAccess) this.#publish({ status: "checking", accountEmail: null, note: reason });
     const permit = this.#controlPermit(epoch);
     const controller = new AbortController();
     this.#bootstrapAbort = controller;
@@ -130,8 +146,9 @@ export class AccountSession {
         const reply = await this.transport.request("session", envelopeGuard(isSessionData, SESSION_ERRORS), permit, { signal: controller.signal });
         if (!permit.current() || revision !== this.#bootstrapRevision) return;
         if (!reply.ok) {
-          if (reply.failure.status === 401 || reply.failure.status === 403) this.#denyAccess(reply.failure.status);
-          else this.#advance(reply.failure.status === 429
+          if (reply.failure.status === 401 || (reply.failure.status === 403 && !this.#snapshot.reviewingAccess)) {
+            this.#denyAccess(reply.failure.status, reply.failure.diagnostic?.errorClass === "authentication_required");
+          } else this.#advance(reply.failure.status === 429
             ? "Too many requests. Try checking your session later."
             : "Your session could not be confirmed. Check again when ready.", "unavailable");
           return;
@@ -139,6 +156,9 @@ export class AccountSession {
         if (reply.data.authenticated) {
           const next = reply.data;
           if (candidate && (candidate.csrf_token !== next.csrf_token ||
+              (candidate.account_email && next.account_email && candidate.account_email !== next.account_email) ||
+              (candidate.revocation_intents_enabled && !next.revocation_intents_enabled) ||
+              (isResearchSessionPolicy(candidate.session_policy) && !isResearchSessionPolicy(next.session_policy)) ||
               candidate.session.session_id !== next.session.session_id ||
               candidate.session.created_at !== next.session.created_at ||
               candidate.session.absolute_expires_at !== next.session.absolute_expires_at)) {
@@ -160,19 +180,20 @@ export class AccountSession {
     this.#bootstrap = work();
     return this.#bootstrap;
   }
-  #denyAccess(status?: 401 | 403): void {
+  #denyAccess(status?: 401 | 403, needsSignIn = false): void {
     this.invalidate(status === 401
-      ? "Your session is no longer available. Sign in again to continue."
+      ? needsSignIn ? "Sign in to continue." : "Your session is no longer available. Sign in again to continue."
       : status === 403 ? "This action is not available. Check your session before continuing."
         : "Access could not be confirmed. Check your session before continuing.");
     this.#pendingRevalidation = false;
     this.#publish({ status: status === 401 ? "anonymous" : "unavailable" });
   }
   observeFailure(reply: BffReply<unknown>, permit: RequestPermit): void {
-    if (!permit.current() || reply.ok) return;
-    if (reply.failure.status === 401 || reply.failure.status === 403) {
-      this.#denyAccess(reply.failure.status);
-    }
+    if (reply.ok || !(permit.inFlight?.() ?? permit.current())) return;
+    if (reply.failure.status === 401) this.#denyAccess(401);
+    // The bounded transport handles access at the headers, before reading even a malformed body.
+    // Only a reply without a transport record still needs the fallback check.
+    if (reply.failure.status === 403 && !reply.failure.diagnostic) this.#reviewAccess();
   }
   async inventory(): Promise<BffReply<InventoryData>> {
     const permit = this.lease();
@@ -260,7 +281,7 @@ export class AccountSession {
     }
   }
   async startAuthorization(operation: "signUp" | "signIn", navigate: (url: string) => void, revocationIntentId?: string, keepDevice = false): Promise<void> {
-    if (this.#snapshot.busy || this.#disposed) return;
+    if (this.#snapshot.busy || this.#disposed || this.#snapshot.reviewingAccess) return;
     if (keepDevice && (operation !== "signIn" || revocationIntentId !== undefined || this.#snapshot.status !== "anonymous")) return;
     if (revocationIntentId && (operation !== "signIn" ||
         revocationIntentId !== this.#snapshot.revocationIntent?.intent_id || !this.#authenticated)) return;
@@ -295,8 +316,8 @@ export class AccountSession {
     }
   }
   async mutate(operation: AccountOperation, id?: string): Promise<void> {
-    if (this.#snapshot.busy || this.#disposed || !this.#authenticated) return;
-    // An already requested account action wins over an ordinary check.
+    if (this.#snapshot.busy || this.#disposed || !this.#authenticated || this.#snapshot.reviewingAccess) return;
+    // An already requested account action wins over a routine foreground check.
     const before = this.#authenticated;
     const revision = ++this.#controlRevision;
     ++this.#bootstrapRevision;

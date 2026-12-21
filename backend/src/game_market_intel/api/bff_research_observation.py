@@ -22,6 +22,10 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
 )
 from game_market_intel.services.experiment_timing import Outcome, Phase, Sample
+from game_market_intel.sources.database_failure_diagnostics import (
+    database_failure_label,
+    database_failure_state,
+)
 from game_market_intel.sources.failure_diagnostics import (
     source_failure_location,
     source_failure_trace,
@@ -141,6 +145,7 @@ class BffResearchObservation:
             "gml-security-v139-acquisition-lease",
             "gml-security-v140-retained-draft",
             "gml-security-v141-draft-recheck",
+            "gml-security-v142-review-resume",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -260,6 +265,8 @@ class BffResearchObservation:
                 {
                     "reason": reason,
                     "projection": projection,
+                    "database": database_failure_label(error),
+                    "sqlstate": database_failure_state(error),
                     "locations": source_failure_trace(error),
                 },
             )

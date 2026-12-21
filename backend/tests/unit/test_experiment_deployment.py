@@ -12,7 +12,12 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
-from game_market_intel.services.experiment_deployment import Identity, Manifest, Runtime
+from game_market_intel.services.experiment_deployment import (
+    EnrollmentMismatch,
+    Identity,
+    Manifest,
+    Runtime,
+)
 from game_market_intel.services.experiment_enrollment import Mandate
 from game_market_intel.services.experiment_permissions import License
 
@@ -108,8 +113,11 @@ def test_independent_digest_release_and_day_permit() -> None:
         replace(original, session=UUID(int=0)),
         replace(original, trial=uuid4()),
     ):
-        with pytest.raises(PermissionError):
+        with pytest.raises(PermissionError) as failure:
             replace(runtime, identity=lambda: changed).bind(data, packet)
+        assert isinstance(failure.value, EnrollmentMismatch) == bool(
+            changed.session.int
+        )
     assert not queries
 
 

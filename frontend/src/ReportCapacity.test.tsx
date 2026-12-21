@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { syntheticJob } from "./test/researchProductJobFixture";
 import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
@@ -190,6 +191,27 @@ describe("R4 actual protected capacity UI and transport", () => {
       expect(await screen.findByText(lateMessage)).toBeVisible();
       expect(screen.getAllByRole("button").some((button) => /Download/.test(button.textContent ?? "") && !button.hasAttribute("disabled"))).toBe(true);
     }
+  });
+
+  it("does not label an accepted profile report as failed in the actual App", async () => {
+    const matches = createGameIdentityMatchResolveData(); matches.requested_language = "en";
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path === "/api/v1/session") return json(active);
+      if (path === "/api/v1/reports") return json(listing(3));
+      if (!path.endsWith("/available-sources")) return json(matches);
+      const id = new Headers(init?.headers).get("Idempotency-Key")!;
+      return json({ ...syntheticJob(), request_id: id, status_url: "/api/v1/research-products/" + id }, [], 202);
+    });
+    render(<AccountSessionBoundary account={setup(fetcher)}><App /></AccountSessionBoundary>);
+    fireEvent.click(await screen.findByRole("link", { name: "Research" }));
+    const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
+    fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
+    fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));
+    fireEvent.click(await screen.findByText("Select Synthetic Lantern", { selector: "button" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Generate report" }));
+    await screen.findAllByText("Request accepted. Waiting for its turn; processing has not started.");
+    expect(screen.queryByText(/The report could not be generated/)).toBeNull();
   });
 
   it("keeps full-history search and Manage navigation working in the actual App", async () => {

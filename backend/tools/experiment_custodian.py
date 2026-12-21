@@ -15,6 +15,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import (
     wording,
 )
 from tools.experiment_common_review import Decision, Question
+from tools.experiment_observation import Paused, ReviewWatch
 
 FIXED: dict[str, Relation] = {
     "observation": "observation",
@@ -219,10 +220,13 @@ def ask(
     *,
     scope: LocalScope | None = None,
     audit: Callable[[tuple[Finding, ...]], None] | None = None,
+    watch: ReviewWatch | None = None,
 ) -> Decision | None:
     """Run only in the dedicated custody process with a local revocation guard."""
     from tkinter import BooleanVar, Canvas, Event, Misc, StringVar, Tk, ttk
 
+    if watch is not None:
+        watch.wait_hidden()
     grant = _grant(q, scope)
     view = project(q, clear, scope=grant, audit=audit)
     end = monotonic() + (q.until - datetime.now(UTC)).total_seconds()
@@ -333,19 +337,58 @@ def ask(
         message = StringVar(window)
         ttk.Label(actions, textvariable=message, wraplength=width - 40).pack(anchor="w")
 
+        from tkinter import Toplevel
+
+        notice: Toplevel | None = None
+        visible = False
+
+        def available() -> bool:
+            nonlocal visible, notice
+            try:
+                if watch is not None:
+                    watch.check()
+                grant.check(q)
+                if watch is not None:
+                    watch.check()
+            except Paused:
+                if watch is None:
+                    raise
+                visible = False
+                window.withdraw()
+                window.update_idletasks()
+                if window.winfo_ismapped():
+                    raise PermissionError("Could not protect the display.") from None
+                watch.masked()
+                if notice is None:
+                    notice = Toplevel(window)
+                    notice.title("GameMarketLens · 核对暂停")
+                    notice.protocol("WM_DELETE_WINDOW", close)
+                    notice.bind("<Escape>", lambda _: close())
+                    ttk.Label(
+                        notice,
+                        text="正在重新核实权限，材料已隐藏。\n恢复后请继续核对，原截止时间不变。",
+                        padding=16,
+                    ).pack()
+                    ttk.Button(notice, text="停止，不提交", command=close).pack(pady=8)
+                return False
+            return True
+
         def accept() -> None:
             nonlocal result
-            grant.check(q)
+            if not visible or not available():
+                return
             selected = tuple(i for i, flag in enumerate(flags) if flag.get())
             if not (fixed or role.get()) or canvas.yview()[1] < 0.999:
                 message.set("请先核对至末尾并选定关系，无法确认请暂停。")
                 return
             try:
-                result = decide(q, fixed or choices[role.get()], selected)
+                pending = decide(q, fixed or choices[role.get()], selected)
             except ValueError:
                 message.set("主张关系与所选前提不符，无法确认请暂停。")
                 return
-            close()
+            if available() and monotonic() < end:
+                result = pending
+                close()
 
         ttk.Button(actions, text="暂停，不提交", command=close).pack(side="left")
         ttk.Button(actions, text="确认支持范围与直接前提", command=accept).pack(
@@ -353,15 +396,22 @@ def ask(
         )
 
         def heartbeat() -> None:
-            nonlocal timer
+            nonlocal timer, visible, notice
             timer = None
-            grant.check(q)
+            ready = available()
             seconds = end - monotonic()
             if seconds <= 0:
                 failed_callback()
                 return
             remaining.set(f"仅本机核对 · 最多剩余 {int(seconds)} 秒 · Esc 暂停")
-            timer = window.after(min(250, max(1, int(seconds * 1000))), heartbeat)
+            if ready and notice is not None:
+                notice.destroy()
+                notice = None
+                message.set("权限已重新核实，请继续核对并再次确认。")
+                if available() and monotonic() < end:
+                    window.deiconify()
+                    visible = True
+            timer = window.after(min(100, max(1, int(seconds * 1000))), heartbeat)
 
         q.check()
         if monotonic() >= end:
@@ -369,7 +419,9 @@ def ask(
         heartbeat()
         if failed or monotonic() >= end:
             return None
-        window.deiconify()
+        if notice is None and available() and monotonic() < end:
+            window.deiconify()
+            visible = True
         window.mainloop()
     finally:
         try:
@@ -377,5 +429,7 @@ def ask(
                 window.after_cancel(timer)
         finally:
             window.destroy()
+    if watch is not None and result is not None:
+        watch.wait_hidden()
     grant.check(q)
     return None if failed or monotonic() >= end else result

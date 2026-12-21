@@ -4,15 +4,20 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { withEmptyCapacity } from "./test/capacityFetchFixture";
+import { syntheticJob } from "./test/researchProductJobFixture";
+import { InterfaceLanguageProvider, formatUi } from "./i18n/InterfaceLanguage";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
 import {
   AutomaticReportRegenerationWorkspace
 } from "./AutomaticReportRegenerationWorkspace";
+import { JointReportWorkspace } from "./JointReportWorkspace";
+import { jointDetail, jointFixture, jointRun } from "./test/jointFixture";
+import childFixture from "./test/joint-child.json";
 import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
 import { BffTransport } from "./bffTransport";
 import { CAPTURE_STATUSES, type BffReportDetail } from "./bffWire";
-import { createReportWorkflow, protectedReportSummary, useReportDownload, type ReportHistoryDetail } from "./reportWorkflow";
+import { createReportWorkflow, protectedReportSummary, useReportWorkflow, useReportDownload, type ReportHistoryDetail } from "./reportWorkflow";
 import { AUTOMATIC_REPORT_OPERATION_FAMILY, publishedAutomaticReportInner } from "./automaticReportHistory";
 import { type SelectedReportCore } from "./automaticResearchReport";
 import { createSelectedIgdbResearchReportRunData, createSelectedWikidataResearchReportRunData,
@@ -97,6 +102,30 @@ describe("shared report workflow using the actual bounded BFF transport", () => 
     expect(workflow.products.snapshot()).toEqual([]);
     expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
     expect(fetcher.mock.calls.filter(([path]) => String(path).startsWith("/api/v1/research-products/"))).toHaveLength(0);
+  });
+  it("checks only the original paid request after an unclassified 403 and a valid login", async () => {
+    const { workflow, fetcher, account } = await ready(async () => json(null, [], 503));
+    const epoch = account.snapshot().epoch;
+    let id = "";
+    fetcher.mockImplementation(async (path: string, init: RequestInit) => {
+      if (path === "/api/v1/session") return json(active);
+      if (init.method === "POST") {
+        id = new Headers(init.headers).get("Idempotency-Key")!;
+        return json(null, [{ code: "forbidden", message: "The research request was not authorized." }], 403);
+      }
+      return json(null, [{ code: "service_unavailable" }], 503);
+    });
+    const refused = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(refused.data).toBeNull();
+    expect(refused.errors[0]).toMatchObject({ category: "forbidden", message: expect.stringContaining("refused") });
+    expect(account.snapshot()).toMatchObject({ status: "authenticated", epoch });
+    await waitFor(() => expect(workflow.products.snapshot()[0]?.phase).toBe("unavailable"));
+    const duplicate = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(duplicate.errors[0]).toMatchObject({ category: "research_product_pending", recovery_request_id: id });
+    expect(fetcher.mock.calls.map(([path, init]) => [path, init.method])).toEqual([
+      ["/api/v1/session", "GET"], ["/api/v1/research-reports/igdb-game-profile", "POST"],
+      ["/api/v1/session", "GET"], ["/api/v1/research-products/" + id, "GET"]
+    ]);
   });
   it("binds only the uncertain paid response to its exact product recovery", async () => {
     const { workflow, fetcher } = await ready(async () => { throw new TypeError("Offline test interruption"); });
@@ -195,8 +224,17 @@ describe("shared report workflow using the actual bounded BFF transport", () => 
       const checking = account.check();
       const epoch = account.snapshot().epoch;
       if (event === "401" || event === "403") {
-        fetcher.mockResolvedValueOnce(json({ authenticated: false, csrf_token: null, session: null }));
+        const review = deferred<Response>();
+        if (event === "403") fetcher.mockReturnValueOnce(review.promise);
         report.resolve(new Response("malformed", { status: Number(event) }));
+        if (event === "403") {
+          await held.promise;
+          expect(account.snapshot().reviewingAccess).toBe(true);
+          fresh.resolve(json(active));
+          await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/session")).toHaveLength(3));
+          expect(account.snapshot().status).toBe("checking");
+          review.resolve(json({ authenticated: false, csrf_token: null, session: null }));
+        }
         await rejected;
         expect(account.snapshot().epoch).toBeGreaterThan(epoch);
       } else {
@@ -396,6 +434,201 @@ function regenerationIntent(detail: BffReportDetail, browser = false) {
 }
 
 describe("protected foreground and shared workspace integration", () => {
+  it("keeps a trusted unknown outcome linked to the original report request", async () => {
+    const { workflow, fetcher } = await ready(async () => json(null, [], 503));
+    let id = "";
+    fetcher.mockImplementation(async (_url: string, init: RequestInit) => {
+      if (init.method !== "POST") return json(null, [{ code: "service_unavailable" }], 503);
+      const headers = new Headers(init.headers);
+      id = headers.get("Idempotency-Key")!;
+      const response = json(null, [{ code: "service_unavailable", message: "The research service is unavailable." }], 503);
+      response.headers.set("X-GML-Request-ID", headers.get("X-GML-Request-ID")!);
+      response.headers.set("X-GML-Error-Class", "outcome_unknown");
+      return response;
+    });
+    const result = await workflow.runIgdbGameProfileResearchReport(selectedIgdbResearchObject);
+    expect(result.errors[0]).toMatchObject({ recovery_request_id: id, check_library: true,
+      message: expect.stringContaining("outcome is unknown") });
+    expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  });
+
+  it.each(["ordinary", "regeneration"])("does not label an accepted %s task as failed", async kind => {
+    const detail = publicDetail(createSelectedIgdbResearchReportRunData()), parent = tag(detail);
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/v1/session") return json(active);
+      if (url.endsWith("/regeneration-intents")) return json(regenerationIntent(detail));
+      if (init?.method !== "POST") return json(null, [], 503);
+      const id = new Headers(init.headers).get("Idempotency-Key")!;
+      return json({ ...syntheticJob(), request_id: id, status_url: "/api/v1/research-products/" + id }, [], 202);
+    });
+    vi.stubGlobal("fetch", withEmptyCapacity(fetcher));
+    const account = createAccount();
+    render(<AccountSessionBoundary account={account}>{kind === "ordinary"
+      ? <AutomaticResearchReportWorkspace active surface="selected" selectedResearchObject={selectedIgdbResearchObject}
+          selectedIgdbSteamResearchObject={selectedIgdbSteamResearchObject} />
+      : <AutomaticReportRegenerationWorkspace parent={parent} selectedParentId={parent.summary.id} />
+    }</AccountSessionBoundary>);
+    if (kind === "ordinary") {
+      fireEvent.click(await screen.findByRole("button", { name: "Generate Steam Store report" }));
+    } else {
+      fireEvent.click(await screen.findByRole("button", { name: "Regenerate same scope" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Confirm regeneration" }));
+    }
+    await screen.findByText("Request accepted. Waiting for its turn; processing has not started.");
+    expect(screen.queryByText(/Latest attempt failed|Same-scope regeneration failed safely/)).toBeNull();
+  });
+
+  it.each(["en", "zh-CN", "zh-TW"] as const)("keeps the previous result distinct from an unknown outcome in %s", async language => {
+    const { history_capture: omitted, ...result } = createSelectedIgdbSteamResearchReportRunData();
+    expect(omitted).toBe("not_configured");
+    let submissions = 0;
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url === "/api/v1/session") return json(active);
+      if (!url.endsWith("/igdb-steam-store-profile")) return json(null, [{ code: "service_unavailable" }], 503);
+      if (++submissions === 1) return json({ result, history_capture: capture(result) });
+      const response = json(null, [{ code: "service_unavailable", message: "The research service is unavailable." }], 503);
+      response.headers.set("X-GML-Request-ID", new Headers(init?.headers).get("X-GML-Request-ID")!);
+      response.headers.set("X-GML-Error-Class", "outcome_unknown");
+      return response;
+    });
+    vi.stubGlobal("fetch", withEmptyCapacity(fetcher));
+    const t = (text: string) => formatUi(text, language);
+    render(<InterfaceLanguageProvider initialLanguage={language}><AccountSessionBoundary account={createAccount()}>
+      <AutomaticResearchReportWorkspace active surface="selected" selectedResearchObject={selectedIgdbResearchObject}
+        selectedIgdbSteamResearchObject={selectedIgdbSteamResearchObject} />
+    </AccountSessionBoundary></InterfaceLanguageProvider>);
+    const generate = await screen.findByRole("button", { name: t("Generate Steam Store report") });
+    await waitFor(() => expect(generate).toBeEnabled());
+    await act(async () => { fireEvent.click(generate); });
+    await waitFor(() => expect(generate).toBeEnabled());
+    await act(async () => { fireEvent.click(generate); });
+    expect(screen.getByText(t("The outcome is unknown. Check the record before taking any further action."))).toBeVisible();
+    expect(screen.queryByText(t("Latest attempt failed"))).toBeNull();
+    expect(screen.getByText(t("Previous successful result"), { selector: "h2" })).toBeVisible();
+    expect(submissions).toBe(2);
+  });
+
+  describe.each(["ordinary", "joint"] as const)("%s regeneration", kind => {
+    it.each(["accepted", "lost"])("keeps a single parent request while the receipt is %s", async outcome => {
+      const detail = kind === "ordinary" ? publicDetail(createSelectedIgdbResearchReportRunData()) : jointDetail(jointFixture());
+      const parent = { kind: "protected" as const, value: detail, summary: protectedReportSummary(detail.summary) };
+      const account = createAccount(), posts: string[] = [], ids: string[] = [];
+      let terminal = false, workflow!: ReturnType<typeof useReportWorkflow>;
+      function Workspace() {
+        workflow = useReportWorkflow();
+        return kind === "ordinary" ? <AutomaticReportRegenerationWorkspace parent={parent} selectedParentId={parent.summary.id} />
+          : <JointReportWorkspace parent={parent} />;
+      }
+      vi.stubGlobal("fetch", withEmptyCapacity(async (input, init) => {
+        const path = String(input);
+        if (path === "/api/v1/session") return json(active);
+        if (init?.method === "POST") {
+          if (path.endsWith("/regeneration-intents")) {
+            posts.push("intent");
+            return json({ ...regenerationIntent(detail), regeneration_intent_id: (posts.length === 1 ? "A" : "B").repeat(43) });
+          }
+          posts.push("run");
+          ids.push(new Headers(init.headers).get("Idempotency-Key")!);
+          if (outcome === "lost") throw new TypeError("Synthetic interruption");
+        } else if (!terminal) return json(null, [{ code: "service_unavailable" }], 503);
+        const id = ids[0];
+        return json({ ...syntheticJob(terminal ? "cancelled" : "queued"), revision: terminal ? 7 : 6,
+          request_id: id, status_url: "/api/v1/research-products/" + id }, [], terminal ? 200 : 202);
+      }));
+      const mount = (key: string) => <AccountSessionBoundary account={account}><Workspace key={key} /></AccountSessionBoundary>;
+      const view = render(mount("first"));
+      const open = () => screen.getByText(kind === "ordinary" ? "Regenerate same scope" : "Create same-scope report", { selector: "button" });
+      const confirm = kind === "ordinary" ? "Confirm regeneration" : "Confirm new report";
+      async function submit() {
+        fireEvent.click(open());
+        const button = await screen.findByText(confirm, { selector: "button" });
+        await act(async () => { fireEvent.click(button); });
+      }
+      await waitFor(() => expect(open()).toBeEnabled());
+      await submit();
+      await waitFor(() => expect(workflow.products.snapshot()[0]?.phase).toBe(outcome === "lost" ? "unavailable" : "waiting"));
+      view.rerender(mount("reopened"));
+      if (!open().hasAttribute("disabled")) await submit();
+      expect(posts).toEqual(["intent", "run"]);
+      expect(open()).toBeDisabled();
+      expect((await workflow.createReportRegenerationIntent(parent)).errors[0].recovery_request_id).toBe(ids[0]);
+      const duplicate = kind === "ordinary" ? await workflow.runReportRegenerationIntent(parent, "B".repeat(43))
+        : await workflow.runJointContinuation(detail, "B".repeat(43));
+      expect(duplicate.errors[0].recovery_request_id).toBe(ids[0]);
+      expect(posts).toEqual(["intent", "run"]);
+      terminal = true;
+      await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Refresh status" })); });
+      expect(workflow.products.snapshot()[0]).toMatchObject({ requestId: ids[0], phase: "finished" });
+      expect(open()).toBeEnabled();
+      await submit();
+      expect(posts).toEqual(["intent", "run", "intent", "run"]);
+      expect(new Set(ids).size).toBe(2);
+    });
+  });
+
+  it("keeps regeneration isolated by immutable parent and permits a new intent after confirmed non-admission", async () => {
+    const first = tag(parentDetail(createSelectedIgdbResearchReportRunData()));
+    const second = tag(parentDetail(createSelectedIgdbResearchReportRunData(), "report-333333333333"));
+    const { workflow, fetcher } = await ready(async () => json(null, [], 503));
+    const posts: string[] = [];
+    fetcher.mockImplementation(async (url: string, init: RequestInit) => {
+      posts.push(url);
+      if (url.endsWith("/regeneration-intents")) {
+        return json(regenerationIntent(parentDetail(createSelectedIgdbResearchReportRunData(), second.summary.id)));
+      }
+      if (posts.length === 1) {
+        const id = new Headers(init.headers).get("Idempotency-Key")!;
+        return json({ ...syntheticJob(), request_id: id, status_url: "/api/v1/research-products/" + id }, [], 202);
+      }
+      return json(null, [{ code: "research_daily_reports", resets_at: "2026-10-09T00:00:00Z" }], 429);
+    });
+    await workflow.runReportRegenerationIntent(first, "A".repeat(43));
+    expect(workflow.pendingRegeneration(first)?.phase).toBe("waiting");
+    expect(workflow.pendingRegeneration(second)).toBeUndefined();
+    expect((await workflow.createReportRegenerationIntent(second)).data).not.toBeNull();
+    const refused = await workflow.runReportRegenerationIntent(second, "B".repeat(43));
+    expect(refused.errors[0].category).toBe("research_daily_reports");
+    expect(workflow.pendingRegeneration(second)).toBeUndefined();
+    expect((await workflow.createReportRegenerationIntent(second)).data).not.toBeNull();
+    expect(workflow.pendingRegeneration(first)?.phase).toBe("waiting");
+    expect(posts).toHaveLength(4);
+  });
+
+  it.each(["503", "commit_uncertain", "save_unavailable"])(
+    "keeps the original joint regeneration pending after unconfirmed publication (%s)", async outcome => {
+      const detail = jointDetail(jointFixture()), parent = tag(detail), child = jointRun(jointFixture(childFixture));
+      const { workflow, fetcher } = await ready(async () => json(null, [], 503));
+      let id = "", finished = false;
+      fetcher.mockImplementation(async (path: string, init: RequestInit) => {
+        if (init.method === "POST") {
+          id = new Headers(init.headers).get("Idempotency-Key")!;
+          if (outcome === "503") return json(null, [{ code: "report_publication_response_unavailable",
+            message: "Publication was attempted, but its response is unavailable. Saving is not confirmed by this response." }], 503);
+          // An inconsistent 200 must not release the original task either.
+          return json({ result: child, history_capture: { status: outcome, report_id: child.run_metadata.report_id, detail_path: null } });
+        }
+        if (!finished) return json(null, [{ code: "service_unavailable" }], 503);
+        return json({ ...syntheticJob("completed"), request_id: id, status_url: path, report_id: child.run_metadata.report_id });
+      });
+      const first = await workflow.runJointContinuation(detail, "A".repeat(43));
+      expect(first.data).toBeNull();
+      expect(first.errors[0]).toMatchObject({ recovery_request_id: id, check_library: true,
+        category: outcome === "503" ? "report_publication_response_unavailable" : "invalid_response" });
+      await waitFor(() => expect(workflow.pendingRegeneration(parent)?.phase).toBe("unavailable"));
+      expect((await workflow.createReportRegenerationIntent(parent)).errors[0].recovery_request_id).toBe(id);
+      expect((await workflow.runJointContinuation(detail, "B".repeat(43))).errors[0].recovery_request_id).toBe(id);
+      finished = true;
+      await workflow.products.refresh(id);
+      expect(workflow.pendingRegeneration(parent)).toBeUndefined();
+      expect(fetcher.mock.calls.slice(1).map(([path, init]) => [path, init.method])).toEqual([
+        ["/api/v1/research-reports/regeneration-intents/run", "POST"],
+        ["/api/v1/research-products/" + id, "GET"], ["/api/v1/research-products/" + id, "GET"]
+      ]);
+    }
+  );
+
   it.each(cases.filter(({ path }) => path.endsWith("/user-page")))(
     "ignores an already queued pairing expiry after regeneration capture: $path", async ({ create, path }) => {
       Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });

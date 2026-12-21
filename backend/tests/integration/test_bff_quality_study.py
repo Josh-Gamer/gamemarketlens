@@ -9,10 +9,13 @@ from unittest.mock import Mock
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
+from fastapi import FastAPI
 
 from game_market_intel.api import bff_quality_study
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_strategy_runtime import BffStrategyRuntime
+from game_market_intel.api.request_diagnostics import RequestDiagnostics
+from game_market_intel.services.experiment_deployment import EnrollmentMismatch
 
 if TYPE_CHECKING:
     from test_bff_auth_api import ProtocolTransport
@@ -338,6 +341,11 @@ def test_restricted_study_requires_session_csrf_and_specific_host(
     legacy = Mock()
 
     class Memory(ReportMemory):
+        def app_for(self, transport: ProtocolTransport) -> FastAPI:
+            app = super().app_for(transport)
+            app.add_middleware(RequestDiagnostics, sink=lambda _: None)
+            return app
+
         async def build(
             self, transport: ProtocolTransport, **changes: Any
         ) -> BffReportHistoryRuntime:
@@ -442,11 +450,25 @@ def test_restricted_study_requires_session_csrf_and_specific_host(
                     assert response.status_code == code
                     assert "sensitive-sentinel" not in response.text
                     assert "study_failure" not in response.text
+                    if code == 403:
+                        assert "x-gml-error-class" not in response.headers
                     secure(response)
+            assert response.headers["x-gml-error-class"] == "outcome_unknown"
             assert len(records) == 2
             assert '"reason":"permission"' in records[0]
             assert '"reason":"timeout"' in records[1]
             assert all("sensitive-sentinel" not in record for record in records)
+            controlled.handle.side_effect = EnrollmentMismatch("sensitive-sentinel")
+            link = "11111111-1111-4111-8111-111111111111"
+            refused = await client.post(
+                endpoint, json=body, headers={**headers, "X-GML-Request-ID": link}
+            )
+            assert refused.status_code == 403
+            assert refused.headers["X-GML-Error-Class"] == "binding_mismatch"
+            assert refused.headers["X-GML-Request-ID"] == link
+            assert "sensitive-sentinel" not in refused.text
+            assert "set-cookie" not in refused.headers
+            assert controlled.handle.call_count == 4
             assert (
                 await client.post(endpoint, json={"ordinal": "1"}, headers=headers)
             ).status_code == 403

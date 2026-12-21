@@ -89,13 +89,99 @@ describe("tab-local session epochs with real bounded transport", () => {
     // Dispose prevents a queued recheck from issuing another request.
     account.dispose(); await operation; expect(navigate).not.toHaveBeenCalled();
   });
-  it("ordinary source failure does not revoke a current session, while current 403 does", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(active))); const account = create(); await account.check();
+  it("keeps source failures local and checks a current unclassified 403 once", async () => {
+    const fetcher = vi.fn(async () => json(active));
+    vi.stubGlobal("fetch", fetcher);
+    const account = create(); await account.check();
     const lease = account.lease();
     account.observeFailure({ ok: false, failure: { status: 502, code: "source_unavailable", outcomeUncertain: false } }, lease);
     expect(account.snapshot().status).toBe("authenticated");
+    expect(fetcher).toHaveBeenCalledTimes(1);
     account.observeFailure({ ok: false, failure: { status: 403, code: "forbidden", outcomeUncertain: false } }, lease);
-    expect(account.snapshot().status).toBe("unavailable");
+    expect(account.snapshot()).toMatchObject({ status: "checking", reviewingAccess: true });
+    expect(lease.current()).toBe(false);
+    await account.check();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(lease.current()).toBe(true);
+  });
+  it.each(["valid", "unavailable"])("keeps the independent read deadline when a business 403 arrives late (%s)", async result => {
+    const first = deferred<Response>(), review = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(review.promise);
+    vi.stubGlobal("fetch", fetcher);
+    const account = create(); await account.check();
+    const lease = account.lease();
+    vi.useFakeTimers();
+    try {
+      const original = account.inventory().catch((error: unknown) => (error as Error).name);
+      await vi.advanceTimersByTimeAsync(29_990);
+      first.resolve(Response.json({ data: null, warnings: [], errors: [{ code: "forbidden" }] }, { status: 403 }));
+      await vi.advanceTimersByTimeAsync(20);
+      expect(account.snapshot()).toMatchObject({ reviewingAccess: true, status: "checking" });
+      expect(fetcher.mock.calls[2][1].signal.aborted).toBe(false);
+      expect(lease.current()).toBe(false);
+      const checking = account.check();
+      if (result === "valid") review.resolve(json(active));
+      else await vi.advanceTimersByTimeAsync(30_000);
+      await checking;
+      await original;
+      expect(account.snapshot().status).toBe(result === "valid" ? "authenticated" : "unavailable");
+      expect(lease.current()).toBe(result === "valid");
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    } finally { vi.useRealTimers(); }
+  });
+  it.each(["retained", "revoked"])("requires a post-refusal read despite a valid older foreground reply (%s)", async outcome => {
+    const original = deferred<Response>(), foreground = deferred<Response>(), review = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(original.promise)
+      .mockReturnValueOnce(foreground.promise).mockReturnValueOnce(review.promise);
+    vi.stubGlobal("fetch", fetcher);
+    const account = create(); await account.check();
+    const lease = account.lease(), before = account.snapshot();
+    const work = account.inventory().catch((error: unknown) => (error as Error).name);
+    const checking = account.check();
+    const observations: string[] = [];
+    account.subscribe(() => observations.push(account.snapshot().status));
+    original.resolve(Response.json({ data: null, warnings: [], errors: [{ code: "forbidden" }] }, { status: 403 }));
+    await vi.waitFor(() => expect(account.snapshot().reviewingAccess).toBe(true));
+    lease.deny?.(403);
+    foreground.resolve(json(active));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(account.snapshot()).toMatchObject({
+      status: "checking", reviewingAccess: true, epoch: before.epoch, observation: before.observation
+    });
+    expect(observations).not.toContain("authenticated");
+    expect(fetcher.mock.calls[2][1].signal.aborted).toBe(true);
+    expect(() => account.lease()).toThrow();
+    lease.deny?.(403);
+    expect(fetcher.mock.calls.map(([path, init]) => [path, init.method])).toEqual([
+      ["/api/v1/session", "GET"], ["/api/v1/sessions", "GET"], ["/api/v1/session", "GET"], ["/api/v1/session", "GET"]
+    ]);
+    review.resolve(json(outcome === "retained" ? active : anonymous));
+    await checking;
+    if (outcome === "retained") {
+      expect(await work).toMatchObject({ ok: false, failure: { status: 403 } });
+      expect(lease.current()).toBe(true);
+    } else {
+      expect(await work).toBe("AbortError");
+      expect(account.snapshot().status).toBe("anonymous");
+      expect(observations).not.toContain("authenticated");
+    }
+    expect(fetcher).toHaveBeenCalledTimes(4);
+  });
+  it("checks a fallback refusal received while a foreground read holds the business lease", async () => {
+    const foreground = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(foreground.promise)
+      .mockResolvedValueOnce(json(anonymous));
+    vi.stubGlobal("fetch", fetcher);
+    const account = create(); await account.check();
+    const lease = account.lease();
+    const checking = account.check();
+    account.observeFailure({ ok: false, failure: { code: "forbidden", status: 403, outcomeUncertain: true } }, lease);
+    foreground.resolve(json(active));
+    await checking;
+    expect(account.snapshot().status).toBe("anonymous");
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(lease.current()).toBe(false);
   });
   it("a stale 401 cannot invalidate a newer authenticated observation", async () => {
     vi.stubGlobal("fetch", vi.fn().mockImplementation(() => Promise.resolve(json(active))));

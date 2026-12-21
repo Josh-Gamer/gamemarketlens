@@ -233,6 +233,10 @@ class Manifest(Frozen):
         raise ValueError("Invalid controlled deployment.")
 
 
+class EnrollmentMismatch(PermissionError):
+    """A valid caller does not match the configured enrollment, before use."""
+
+
 @dataclass(frozen=True, repr=False)
 class Identity:
     owner: UUID
@@ -285,7 +289,7 @@ class Runtime:
             mandate.trial,
             mandate.deployment,
         ):
-            raise PermissionError("Unrelated enrollment.")
+            raise EnrollmentMismatch("Unrelated enrollment.")
         packet = Registration.restore(
             registration,
             seal=mandate.seal,

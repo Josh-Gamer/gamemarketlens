@@ -1,8 +1,11 @@
-/** Fixed diagnostic fields only; never retain request/response content or exceptions. */
+import type { ErrorClass } from "./requestRefusal";
+
+/** Diagnostics never retain request or response content or exceptions. */
 export type TransportPhase = "waiting_headers" | "checking_headers" | "reading_body" | "checking_body" | "validating_response" | "session_recheck";
 export type TransportReason = "timeout" | "network" | "invalid_response" | "server_response";
 export interface TransportDiagnostic {
   requestId: string; operation: string; phase: TransportPhase; reason: TransportReason;
+  errorClass?: ErrorClass;
   httpStatus: number | null; check: string | null; elapsedMs: number; deadlineMs: number;
 }
 export const isRequestId = (value: string | null): value is string =>
@@ -25,11 +28,13 @@ export class TransportTrace {
   readonly started = performance.now();
   phase: TransportPhase = "waiting_headers";
   httpStatus: number | null = null;
+  errorClass?: ErrorClass;
   timedOut = false;
   constructor(readonly operation: string, readonly deadlineMs: number) {}
   record(reason: TransportReason, check: string | null = null): TransportDiagnostic {
     const diagnostic: TransportDiagnostic = {
       requestId: this.requestId, operation: this.operation, phase: this.phase, reason,
+      ...(this.errorClass && { errorClass: this.errorClass }),
       httpStatus: this.httpStatus, elapsedMs: Math.max(0, Math.round(performance.now() - this.started)),
       deadlineMs: this.deadlineMs, check
     };

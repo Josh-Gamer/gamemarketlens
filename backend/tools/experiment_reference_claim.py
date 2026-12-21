@@ -142,7 +142,15 @@ class Claim:
             previous = self.journal / (initial + ".attempt")
             if not link.prior_approval or not _matches(previous, link.prior_approval):
                 raise Unconfirmed("Missing original transfer receipt.")
-            return digest(["recheck-once-v1", initial, str(link.recheck_of)])
+            second = digest(["recheck-once-v1", initial, str(link.recheck_of)])
+            if link.resume_of is None:
+                return second
+            reviewed = self.journal / (second + ".attempt")
+            if not link.recheck_approval or not _matches(
+                reviewed, link.recheck_approval
+            ):
+                raise Unconfirmed("Missing interrupted recheck receipt.")
+            return digest(["resume-once-v1", second, str(link.resume_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

@@ -136,6 +136,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v139-acquisition-lease",
         "gml-security-v140-retained-draft",
         "gml-security-v141-draft-recheck",
+        "gml-security-v142-review-resume",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

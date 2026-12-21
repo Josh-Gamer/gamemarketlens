@@ -80,13 +80,17 @@ it.each(["network", "service"] as const)("preserves verified rows and filter aft
 
 it.each([200, 403])("does not preserve a refreshed list after validation/access failure %s", async status => {
   let refreshing = false;
-  const { account } = setup(path => path === "/api/v1/reports" && refreshing
+  const { account, fetcher } = setup(path => path === "/api/v1/reports" && refreshing
     ? Promise.resolve(new Response("untrusted response", { status })) : undefined);
   await screen.findByRole("button", { name: "Open saved report: Synthetic report 1" });
   refreshing = true; fireEvent.click(screen.getByRole("button", { name: "Refresh" }));
-  await waitFor(() => expect(screen.queryByRole("button", { name: "Open saved report: Synthetic report 1" })).not.toBeInTheDocument());
+  await waitFor(() => {
+    expect(account.snapshot().status).toBe("authenticated");
+    expect(screen.queryByRole("button", { name: "Open saved report: Synthetic report 1" })).not.toBeInTheDocument();
+  });
   expect(screen.getByRole("heading", { name: "Stable public shell" })).toBeVisible();
-  if (status === 403) expect(account.snapshot().status).not.toBe("authenticated");
+  expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/session")).toHaveLength(status === 403 ? 2 : 1);
+  expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/reports")).toHaveLength(2);
 });
 
 it.each(["same", "anonymous", "changed", "unavailable"] as const)(

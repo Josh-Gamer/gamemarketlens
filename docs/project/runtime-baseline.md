@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC141 production adoption
+
+**December 21, 2026, UTC.** [CI 1320](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50761584719)
+passed on `cb5392cd0bac959a4f7be430b0b1a8857d1ca308`. After drain,
+suspension and independent confirmation of zero other connections, one
+[upgrade](../../backend/alembic/versions/r6rc0172_draft_recheck.py) advanced
+`r6dr0171` to `r6rc0172`, `gml-security-v141-draft-recheck`. Independent
+readback matched the catalogs, roles, 151 reports, seven editions, three
+settlements, six entries and the two historical risks. Queue revision
+268 restored the original controls. The later review closed without
+endorsement or dispatch. At 10:09 UTC the Worker was ready again with
+temporary study settings removed. See restricted Goal-3-SC141-production-cb5392cd
+and [observation failure](evidence-grounded-strategic-research.md#interrupted-independent-observation).
+
 ### SC140 production adoption
 
 **December 21, 2026, UTC.** [CI 1317](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50725095393)

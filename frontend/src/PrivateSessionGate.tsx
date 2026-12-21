@@ -30,7 +30,7 @@ export function PrivateSessionGate({ account, label, children, preserveReading =
   }), [account, measure]);
   const state = useSyncExternalStore(subscribe, account.snapshot);
   const pending = state.status !== "authenticated";
-  const readable = preserveReading && state.status === "checking" && state.session !== null;
+  const readable = preserveReading && !state.reviewingAccess && state.status === "checking" && state.session !== null;
   const hidden = pending && !readable;
   useLayoutEffect(() => {
     confirmed.current = !pending;

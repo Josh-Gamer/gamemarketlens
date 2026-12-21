@@ -50,8 +50,9 @@ describe("R5 account error controls through actual transport", () => {
     expect(fetcher.mock.calls.every(([url]) => ["/api/v1/session", "/api/v1/auth/capabilities"].includes(url))).toBe(true);
   });
 
-  it.each([401, 403])("removes private work on protected %i without automatic bootstrap or action", async status => {
-    const fetcher = vi.fn(async (url: string) => url === "/api/v1/session" ? json(active) : failure(status));
+  it.each([401, 403])("clears on protected 401 or a failed independent check after %i without replay", async status => {
+    let sessions = 0;
+    const fetcher = vi.fn(async (url: string) => url === "/api/v1/session" && ++sessions === 1 ? json(active) : failure(status));
     const account = mount(fetcher);
     await screen.findByText("Previous owner private report");
     const old = account.lease(), cleanup = vi.fn();
@@ -61,8 +62,8 @@ describe("R5 account error controls through actual transport", () => {
     expect(old.current()).toBe(false);
     expect(account.snapshot().status).toBe(status === 401 ? "anonymous" : "unavailable");
     expect(screen.queryByText("Previous owner private report")).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(status === 401 ? "Sign in again" : "This action is not available.");
-    expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/session")).toHaveLength(1);
+    expect(screen.getByRole("status")).toHaveTextContent(status === 401 ? "Sign in again" : "We couldn't confirm your login status.");
+    expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/session")).toHaveLength(status === 401 ? 1 : 2);
     expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/sessions")).toHaveLength(1);
   });
 

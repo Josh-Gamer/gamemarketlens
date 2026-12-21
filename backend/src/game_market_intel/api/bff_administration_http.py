@@ -25,6 +25,7 @@ from game_market_intel.api.bff_auth_http import (
     _target,
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.api.request_diagnostics import refusal
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -181,11 +182,16 @@ def build_administration_identity_router(
                 status=status, error=error.code, clear_session=error.clear_session
             )
         except AdministrationAccessDenied:
-            return _response(status=403, error="access_denied")
+            return refusal(
+                _response(status=403, error="access_denied"), "account_denied"
+            )
         except SessionAuthorizationRequired:
             return _response(status=401, error="authentication_required")
         except PersistenceConflictError:
-            return _response(status=409, error="reauthentication_conflict")
+            return refusal(
+                _response(status=409, error="reauthentication_conflict"),
+                "reauthentication_conflict",
+            )
         except AuthAdmissionRejected as error:
             return _response(
                 status=error.status,

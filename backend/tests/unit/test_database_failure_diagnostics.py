@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import DBAPIError
 
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.request_diagnostics import (
     RequestDiagnostics,
     diagnostic_research_failure,
@@ -52,6 +53,13 @@ def test_sqlstate_is_classified_without_sql_or_private_message(
     wrapper.__context__ = database
     label = database_failure_label(wrapper)
     assert label == expected and "PRIVATE" not in label
+    records: list[str] = []
+    BffResearchObservation(records.append).study_failure(wrapper)
+    (record,) = records
+    assert "PRIVATE" not in record
+    parsed = json.loads(record)
+    assert parsed["database"] == expected
+    assert parsed["sqlstate"] == (None if state == "PRIVATE_STATE" else state)
 
 
 def test_only_exact_fixed_server_contract_messages_are_named() -> None:

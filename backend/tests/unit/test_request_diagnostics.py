@@ -10,6 +10,7 @@ from uuid import UUID
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.responses import Response
 from starlette.types import Message, Receive, Scope, Send
 
 from game_market_intel.api.bff_research_observation import BffResearchObservation
@@ -17,6 +18,7 @@ from game_market_intel.api.request_diagnostics import (
     HEADER,
     RequestDiagnostics,
     diagnostic_stage,
+    refusal,
     request_reference,
 )
 from game_market_intel.api.web_cache import private_server_error
@@ -34,6 +36,53 @@ def scope(headers: list[tuple[bytes, bytes]]) -> Scope:
         "query_string": PRIVATE.encode(),
         "headers": headers + [(b"cookie", PRIVATE.encode())],
     }
+
+
+@pytest.mark.parametrize(
+    "status,reason,kind",
+    [
+        (403, "enrollment_mismatch", "binding_mismatch"),
+        (403, "authorization_denied", "authorization_denied"),
+        (403, "account_denied", "account_denied"),
+        (401, "anonymous", "authentication_required"),
+        (401, "invalid_session", "session_invalid"),
+        (409, "source_identity_mismatch", "precondition"),
+        (409, "research_queue_duplicate", "conflict"),
+        (503, "provider_authentication", "provider_authentication"),
+        (503, "service_unavailable", "unavailable"),
+        (503, "research_attempt_uncertain", "outcome_unknown"),
+        (403, "invalid_session", None),
+        (403, PRIVATE, None),
+    ],
+)
+def test_bound_error_class(status: int, reason: str, kind: str | None) -> None:
+    log: list[str] = []
+    app = FastAPI()
+
+    @app.post("/api/v1/quality-study")
+    def endpoint() -> Response:
+        return refusal(Response(status_code=status), reason)
+
+    release = "b" * 40 if status == 403 else PRIVATE
+    with TestClient(RequestDiagnostics(app, log.append, release=release)) as client:
+        reply = client.post(
+            "/api/v1/quality-study",
+            headers={"X-GML-Request-ID": ID, "X-GML-Error-Class": PRIVATE},
+        )
+    assert reply.headers["X-GML-Request-ID"] == ID
+    assert reply.headers.get("X-GML-Error-Class") == kind
+    assert PRIVATE not in "".join(log) and PRIVATE not in str(reply.headers)
+    events = [json.loads(row) for row in log if "operation_refused" in row]
+    if kind is None:
+        assert not events
+        return
+    (event,) = events
+    assert event["operation"] == "quality_study" and event["request_id"] == ID
+    assert event["status"] == status and event["reason"] == kind
+    assert event["release"] == ("b" * 40 if status == 403 else None)
+    assert release not in str(reply.headers)
+    outcome = "not_started" if reason == "enrollment_mismatch" else "unknown"
+    assert event["business_write"] == event["dispatch"] == event["cost"] == outcome
 
 
 def test_correlates_worker_business_events_and_preserves_response() -> None:

@@ -22,6 +22,7 @@ from game_market_intel.api.bff_study_reading import (
     deliver_single_pdf,
     study_reading,
 )
+from game_market_intel.api.request_diagnostics import refusal
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -39,6 +40,7 @@ from game_market_intel.research_reports.quality_pair import (
 )
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
 from game_market_intel.services.experiment_control import Command as ControlledCommand
+from game_market_intel.services.experiment_deployment import EnrollmentMismatch
 from game_market_intel.services.experiment_publication import (
     Selection as StudySelection,
 )
@@ -349,9 +351,16 @@ async def quality_study_request(
                 except Exception as error:
                     if isinstance(command, ControlledCommand):
                         _OBSERVATION.study_failure(error)
+                    if isinstance(error, EnrollmentMismatch):
+                        return refusal(
+                            safe_report_error(403, "forbidden"), "enrollment_mismatch"
+                        )
                     if isinstance(error, PermissionError):
                         return safe_report_error(403, "forbidden")
-                    return safe_report_error(503, "service_unavailable")
+                    return refusal(
+                        safe_report_error(503, "service_unavailable"),
+                        "execution_unconfirmed",
+                    )
                 return JSONResponse(
                     {"data": progress, "errors": [], "warnings": []},
                     headers=dict(common.SECURITY_HEADERS),

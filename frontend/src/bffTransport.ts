@@ -1,4 +1,5 @@
 import type { ApplicationProfile } from "./applicationProfile";
+import { trustedErrorClass, type ErrorClass } from "./requestRefusal";
 import { isJointSelection, type JointSelection } from "./jointSelection";
 import { validPdfDisposition } from "./presentation/downloadName";
 import { validCommercialSelection } from "./commercialSelection";
@@ -18,7 +19,7 @@ export interface RequestPermit {
   /** An already dispatched request still belongs to this hard boundary and scope. */
   inFlight?(): boolean;
   confirmed?(signal: AbortSignal): Promise<void>;
-  deny?(status?: 401 | 403): void;
+  deny?(status?: 401 | 403, errorClass?: ErrorClass): void;
   csrf?: string;
 }
 function requireInFlight(permit: RequestPermit, signal?: AbortSignal): void {
@@ -265,9 +266,13 @@ async function exchange<T>(
     trace.phase = "checking_headers";
     if (response.redirected || response.status < 200 || response.status >= 600 ||
         (response.status >= 300 && response.status < 400)) throw new Error("Unexpected redirect or status.");
+    trace.errorClass = trustedErrorClass(response, trace.requestId);
+    let accessRecord: TransportDiagnostic | undefined;
     if (response.status === 401 || response.status === 403) {
       accessStatus = response.status;
-      permit.deny?.(response.status);
+      // Preserve the refusal even if the session check must discard this response.
+      accessRecord = trace.record("server_response");
+      permit.deny?.(response.status, trace.errorClass);
       requireInFlight(permit, signal ?? undefined);
     }
     const responseLimit = response.status === 200 ? maxBytes : Math.min(SMALL, maxBytes);
@@ -300,14 +305,14 @@ async function exchange<T>(
     requireCurrent(permit, signal ?? undefined);
     // A validated idempotent replay is a product outcome, not a transport failure.
     if (!result.ok && !result.failure.product) {
-      return { ...result, failure: { ...result.failure, diagnostic: trace.record("server_response") } };
+      return { ...result, failure: { ...result.failure, diagnostic: accessRecord ?? trace.record("server_response") } };
     }
     return result;
   } catch (error) {
     requireInFlight(permit, signal ?? undefined);
     if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
-    // An observed access rejection still invalidates the epoch if its body is malformed.
+    // Body validation cannot turn a refusal into a successful result.
     throw new ResponseBoundaryFailure(accessStatus, trace.record(trace.failureReason(), error instanceof TransportValidationError ? error.check : null));
   } finally {
     clearTimeout(timer);

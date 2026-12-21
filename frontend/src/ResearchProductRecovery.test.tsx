@@ -79,7 +79,7 @@ it.each([
   expect(screen.getByRole("link", { name: open })).toHaveAttribute("href", "/reports/" + REPORT);
   expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
   const row = { requestId: ID, phase: "waiting" as const, status, reads: 1, failure: null };
-  expect(recoveryMessage({ ...row, phase: "unavailable" })).toBe("The request status could not be read. No new research was started.");
+  expect(recoveryMessage({ ...row, phase: "unavailable" })).toBe("The request status could not be read. This check did not start new research.");
   expect(recoveryMessage({ ...row, status: { ...status, cancellation_requested_at: "2026-10-18T10:02:00Z" } }))
     .toBe("Cancellation requested. Waiting for server confirmation; saved work and charges are retained.");
 });
@@ -203,6 +203,21 @@ it.each([
       .toEqual(["/api/v1/research-products/" + ID + "/cancel"]);
   });
 
+it("keeps the mutation uncertainty visible when its read-only check is refused", async () => {
+  const { operation: _op, status_url: _url, ...job } = syntheticJob();
+  const action = vi.fn(async () => { throw new TypeError("Simulated lost reply"); });
+  const read = vi.fn(async () => response(null, 403, [{ code: "forbidden" }]));
+  setup(read, "en", true, false, action, async () => response({ operation: "research_job_list", available: true, jobs: [job] }));
+  fireEvent.click(await screen.findByText("Recent requests"));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel this request" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Retry status read" }));
+  await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
+  await screen.findByText("The status check was refused. Check your access before continuing.");
+  expect(screen.getByText("The previous action is unconfirmed. Do not repeat it. Check the existing task status only.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Cancel this request" })).toBeNull();
+  expect(action).toHaveBeenCalledTimes(1);
+});
+
 it("marks retained list entries when refreshing recent requests fails", async () => {
   const { operation: _op, status_url: _url, ...job } = syntheticJob("completed");
   const list = vi.fn().mockResolvedValueOnce(response({ operation: "research_job_list", available: true, jobs: [job] }))
@@ -288,7 +303,7 @@ it("does not turn a claim, cancellation request or failed read into completed wo
     execution_started_at: null, execution_deadline: null } })).toBe("Request accepted. Preparing to begin processing.");
   expect(recoveryMessage({ ...row, status: { ...status, cancellation_requested_at: "2026-10-18T10:02:00Z" } }))
     .toBe("Cancellation requested. Waiting for server confirmation; saved work and charges are retained.");
-  expect(recoveryMessage({ ...row, phase: "unavailable" })).toBe("The request status could not be read. No new research was started.");
+  expect(recoveryMessage({ ...row, phase: "unavailable" })).toBe("The request status could not be read. This check did not start new research.");
   expect(recoveryMessage({ ...row, status: syntheticJob("recovering") }))
     .toBe("The server is checking interrupted work. Saved results and unresolved charges are retained. No new request was started.");
 });
@@ -302,7 +317,7 @@ it("distinguishes content omissions, interrupted work, missing context and an un
     .toMatch(/^Processing ended before all requested work was ready./);
   expect(recoveryMessage(row)).toContain("reason this request ended is not available here");
   expect(recoveryMessage({ ...row, phase: "unavailable" }))
-    .toBe("The request status could not be read. No new research was started.");
+    .toBe("The request status could not be read. This check did not start new research.");
   expect(status.state).toBe("partial");
 });
 
@@ -333,12 +348,45 @@ describe("product recovery in the protected workspace", () => {
       ["/api/v1/session", "GET"], ["/api/v1/reports", "GET"], ["/api/v1/research-products/" + ID, "GET"],
       ["/api/v1/research-products", "GET"]]);
   });
-  it("recovers a failed read locally and returns keyboard focus when its notice is dismissed", async () => {
+  it("keeps a denied status read separate from a valid session and does not retry it on reconnect", async () => {
+    const read = vi.fn(async () => response(null, 403, [{ code: "forbidden" }]));
+    const { account, fetcher } = setup(read);
+    expect(await screen.findByText("This action was refused. Check your access before continuing.")).toBeVisible();
+    expect(account.snapshot().status).toBe("authenticated");
+    expect(screen.queryByText("This page will check again automatically. Do not resubmit your request.")).toBeNull();
+    act(() => window.dispatchEvent(new Event("online")));
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls.filter(([path]) => path === "/api/v1/session")).toHaveLength(2);
+    expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+  });
+  it.each([
+    ["en", "This page will check again automatically. Do not resubmit your request.", "The connection was interrupted. The task may still be running.", "Open saved report"],
+    ["zh-CN", "本页会自动继续查询进度。请勿重复提交请求。", "连接中断，任务可能仍在执行。", "打开已保存的报告"],
+    ["zh-TW", "本頁會自動繼續查詢進度。請勿重複提交請求。", "連線中斷，任務可能仍在執行。", "開啟已儲存的報告"]
+  ] as const)("resumes the original task after reconnect and links a partial report by GET alone in %s",
+    async (language, notice, interrupted, link) => {
+      const read = vi.fn().mockRejectedValueOnce(new TypeError("offline"))
+        .mockResolvedValueOnce(product("partial", "failed"));
+      const { fetcher } = setup(read, language);
+      expect(await screen.findByText(interrupted)).toBeVisible();
+      expect(screen.getByText(notice)).toBeVisible();
+      expect(sessionStorage.getItem(PRODUCT_JOURNAL_KEY)).toBe(JSON.stringify([ID]));
+      act(() => {
+        window.dispatchEvent(new Event("online"));
+        window.dispatchEvent(new Event("online"));
+      });
+      expect(await screen.findByRole("link", { name: link })).toHaveAttribute("href", "/reports/" + REPORT);
+      expect(screen.queryByText(notice)).toBeNull();
+      expect(sessionStorage.getItem(PRODUCT_JOURNAL_KEY)).toBeNull();
+      expect(read).toHaveBeenCalledTimes(2);
+      expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+    });
+  it("recovers a manual read locally and returns keyboard focus when its notice is dismissed", async () => {
     let recovered = false;
     const { fetcher } = setup(async () => recovered ? product() :
       response(null, 503, [{ code: "service_unavailable" }]));
     const retry = await screen.findByRole("button", { name: "Retry status read" });
-    expect(screen.getByText("The request status could not be read. No new research was started.")).toBeVisible();
+    expect(screen.getByText("The request status could not be read. This check did not start new research.")).toBeVisible();
     expect(screen.queryByRole("link", { name: "Open saved report" })).not.toBeInTheDocument();
     const notice = retry.closest('[role="status"]');
     retry.focus(); recovered = true; fireEvent.click(retry);

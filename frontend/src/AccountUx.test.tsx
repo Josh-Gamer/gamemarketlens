@@ -113,12 +113,12 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
       { ...active.session, is_current: true, browser_family: "chrome", operating_system_family: "windows" },
       { ...active.session, session_id: "00000000-0000-0000-0000-000000000002", is_current: false, browser_family: "firefox", operating_system_family: "linux" }
     ] }));
-    setup(fetcher); await screen.findByLabelText("Game name"); noAuthorization();
+    setup(fetcher); await screen.findByLabelText("Game name");
     expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Signed in");
     expect(screen.queryByText(active.session.session_id)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Check login status" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Account & security" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("button", {
+      name: /^(Sign in|Sign up|Create account|Check login status|Account & security|Sign out)$/
+    })).toHaveLength(0);
     expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
     await openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.getByText(active.session.session_id)).not.toBeVisible();

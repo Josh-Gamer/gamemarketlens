@@ -17,6 +17,7 @@ from game_market_intel.storage.postgresql import (
     evaluation_prefix,
     evaluation_transfer,
     recheck_upgrade,
+    resume_upgrade,
 )
 from tools.database_plan import checksum
 
@@ -28,10 +29,32 @@ class Transfer:
     settled: bool = False
     recheck_of: UUID | None = None
     prior_approval: Hash | None = None
+    resume_of: UUID | None = None
+    recheck_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         if (
             type(self.settled) is not bool
+            or (self.resume_of is None) != (self.recheck_approval is None)
+            or self.resume_of is not None
+            and (
+                self.recheck_of is None
+                or not isinstance(self.resume_of, UUID)
+                or not self.resume_of.int
+                or self.resume_of
+                in (
+                    self.previous,
+                    self.recheck_of,
+                    decision.ticket,
+                    decision.origin,
+                    decision.request,
+                    *decision.operations,
+                )
+                or not self.recheck_approval
+                or not checksum(self.recheck_approval)
+                or self.recheck_approval
+                in ("0" * 64, decision.key, self.prior_approval)
+            )
             or (self.recheck_of is None) != (self.prior_approval is None)
             or self.prior_approval is not None
             and (
@@ -62,9 +85,18 @@ class Transfer:
             raise PermissionError("Invalid previous destination.")
 
 
-def audit_history(*, recheck: bool) -> str:
+def audit_history(*, recheck: bool, resumed: bool = False) -> str:
     """Reproduce the database history without granting the internal function."""
+    if (
+        type(resumed) is not bool
+        or type(recheck) is not bool
+        or resumed
+        and not recheck
+    ):
+        raise PermissionError("Missing prior decision.")
     template = recheck_upgrade.HISTORY if recheck else evaluation_draft.HISTORY
+    if resumed:
+        template = resume_upgrade.HISTORY
     call = (
         "gmi.evaluation_prefix_basis(\n"
         "        p_owner,a.trial_id,p_origin,p_previous,p_first,p_second)"
@@ -101,6 +133,7 @@ def history(
     *,
     settled: bool = False,
     recheck_of: UUID | None = None,
+    resume_of: UUID | None = None,
 ) -> Hash:
     """Select the exact closed acquisition or the separately paid third position."""
     if type(settled) is not bool:
@@ -112,6 +145,17 @@ def history(
         if not settled or not isinstance(recheck_of, UUID) or not recheck_of.int:
             raise PermissionError("Require a prior retained review.")
         source = audit_history(recheck=True) + " AND stopped.ticket=:abandoned"
+    if resume_of is not None:
+        if (
+            recheck_of is None
+            or not isinstance(resume_of, UUID)
+            or not resume_of.int
+            or resume_of in (previous, recheck_of, decision.ticket)
+        ):
+            raise PermissionError("Require two distinct retained reviews.")
+        source = audit_history(recheck=True, resumed=True) + (
+            " AND stopped.ticket=:abandoned AND later.ticket=:interrupted"
+        )
     row = reader.execute(
         text(
             """WITH pins AS (SELECT CAST(:previous AS uuid) p_previous,
@@ -131,6 +175,7 @@ def history(
             "first_op": decision.operations[0],
             "second_op": decision.operations[1],
             "abandoned": recheck_of,
+            "interrupted": resume_of,
         },
     ).scalar_one_or_none()
     if not isinstance(row, str) or not checksum(row):
@@ -149,6 +194,7 @@ def inspect(
             decision,
             settled=link.settled,
             recheck_of=link.recheck_of,
+            resume_of=link.resume_of,
         )
         != link.history
     ):
@@ -159,7 +205,9 @@ def inspect(
                       d.rights,d.carry,d.actor,d.expires,t.binding,
                       d.approved<=clock_timestamp()
                       AND coalesce((to_jsonb(d)->>'recheck')::boolean,false)
-                       =(CAST(:abandoned AS uuid) IS NOT NULL),
+                       =(CAST(:abandoned AS uuid) IS NOT NULL)
+                      AND coalesce((to_jsonb(d)->>'resumed')::boolean,false)
+                       =(CAST(:interrupted AS uuid) IS NOT NULL),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -167,7 +215,9 @@ def inspect(
                JOIN gmi.evaluation_tickets t USING(ticket)
                WHERE d.ticket=:task OR (d.predecessor=:previous
                    AND coalesce((to_jsonb(d)->>'recheck')::boolean,false)
-                       =(CAST(:abandoned AS uuid) IS NOT NULL))
+                       =(CAST(:abandoned AS uuid) IS NOT NULL)
+                   AND coalesce((to_jsonb(d)->>'resumed')::boolean,false)
+                       =(CAST(:interrupted AS uuid) IS NOT NULL))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -175,6 +225,7 @@ def inspect(
             "task": decision.ticket,
             "previous": link.previous,
             "abandoned": link.recheck_of,
+            "interrupted": link.resume_of,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

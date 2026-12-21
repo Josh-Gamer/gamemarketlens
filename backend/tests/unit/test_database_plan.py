@@ -43,6 +43,7 @@ from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
+from game_market_intel.storage.postgresql import resume_catalog as resume
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import (
     search_catalog as serial,
@@ -641,6 +642,13 @@ RECHECK = Catalog(
     recheck.COMPACT_SHA256,
     digest("closed review verification"),
 )
+RESUME = Catalog(
+    resume.REVISION,
+    resume.CONTRACT,
+    resume.FULL_SHA256,
+    resume.COMPACT_SHA256,
+    digest("two closed reviews"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -727,6 +735,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (TRANSFER, ACQUISITION),
         (ACQUISITION, DRAFT),
         (DRAFT, RECHECK),
+        (RECHECK, RESUME),
     ],
 )
 def test_exact_order_before_single_claim(

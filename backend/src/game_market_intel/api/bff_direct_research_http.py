@@ -66,6 +66,7 @@ from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.api.request_diagnostics import (
     diagnostic_research_failure,
     diagnostic_result_failure,
+    refusal,
 )
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
@@ -621,6 +622,12 @@ def _service_failure(
         source_reason = error.outcome_reason
         if source_reason is not None:
             return safe_research_error(503, source_reason)
+    if isinstance(error, (IdentityServiceError, IgdbGameProfileSourceError)):
+        if error.category == "identity_authentication":
+            return refusal(
+                safe_research_error(503, "source_unavailable"),
+                "provider_authentication",
+            )
     if isinstance(error, (IdentityServiceError, WikidataIdentityServiceError)):
         if error.category == "identity_source_queue_busy":
             return safe_research_error(503, "source_queue_busy")

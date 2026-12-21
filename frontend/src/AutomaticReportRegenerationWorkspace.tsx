@@ -18,7 +18,8 @@ import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
-import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
+import { needsReportStatus, ProductEnvelopeMessages as EnvelopeMessages, RegenerationReadback,
+  usePendingRegeneration } from "./ProductEnvelopeMessages";
 import {
   isSteamBrowserCaptureMessage,
   STEAM_CAPTURE_PROTOCOL,
@@ -40,6 +41,7 @@ type RegenerationStatus =
   | "capture_received"
   | "generating"
   | "completed"
+  | "tracked"
   | "failed"
   | "expired"
   | "replayed"
@@ -65,7 +67,7 @@ function classifyFailure(envelope: WorkflowReply<unknown>): RegenerationStatus {
   if (categories.includes("research_report_regeneration_unavailable")) {
     return "unavailable";
   }
-  return "failed";
+  return needsReportStatus(envelope.errors) ? "tracked" : "failed";
 }
 
 function statusText(status: RegenerationStatus): string {
@@ -78,6 +80,7 @@ function statusText(status: RegenerationStatus): string {
     capture_received: "Browser capture received.",
     generating: "Generating the fresh same-scope report from the submitted page.",
     completed: "Same-scope regeneration completed.",
+    tracked: "Check recent requests",
     failed: "Same-scope regeneration failed safely. The same intent cannot be retried.",
     expired: "The intent or browser pairing expired. Start a new regeneration attempt.",
     replayed: "The single-use intent or browser pairing was already used or cancelled.",
@@ -108,10 +111,12 @@ export function AutomaticReportRegenerationWorkspace({
   active?: boolean;
 }) {
   const t = useUiCopy();
+  const workflow = useReportWorkflow();
   const { kind: workflowKind, current: workflowCurrent, canGenerate, inFlight: workflowInFlight, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
-    submitReportRegenerationBrowserHandoff, cancelReportRegenerationBrowserHandoff } = useReportWorkflow();
+    submitReportRegenerationBrowserHandoff, cancelReportRegenerationBrowserHandoff } = workflow;
   const parent: ReportHistoryDetail | null = !suppliedParent ? null : "kind" in suppliedParent ? suppliedParent
     : { kind: "local", value: suppliedParent, summary: localReportSummary(suppliedParent.history) };
+  const pendingTask = usePendingRegeneration(workflow, parent);
   const eligibility = !parent ? null : parent.kind === "local" ? parent.value.regeneration_eligibility
     : { status: parent.value.metadata_version === 2 && parent.value.lineage_version === 2 ? "candidate" : "legacy_unavailable",
       execution_kind: null };
@@ -266,7 +271,7 @@ export function AutomaticReportRegenerationWorkspace({
   }, [pairingMarker, publicPairing, status]);
 
   function openDialog(opener: HTMLButtonElement): void {
-    if (!isCurrent(sequence.current) || busy) return;
+    if (!isCurrent(sequence.current) || busy || workflow.pendingRegeneration(parent)) return;
     dialogRevision.current = sequence.current;
     dialogOpener.current = opener;
     restoreDialogFocus.current = false;
@@ -289,7 +294,7 @@ export function AutomaticReportRegenerationWorkspace({
   }
 
   async function confirmRegeneration(): Promise<void> {
-    if (!parent || busy || !canRequest || dialogRevision.current === null ||
+    if (!parent || busy || !canRequest || workflow.pendingRegeneration(parent) || dialogRevision.current === null ||
         !isCurrent(dialogRevision.current)) return;
     if ((parent.kind === "protected" || eligibility?.execution_kind === "browser_assisted") &&
         document.getElementById("gmi-steam-page-handoff-marker")) {
@@ -432,7 +437,7 @@ export function AutomaticReportRegenerationWorkspace({
         </div>
         {canRequest ? <Button
           className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-          disabled={!active || busy || status === "waiting_for_capture" || !canGenerate()}
+          disabled={!active || busy || !!pendingTask || status === "waiting_for_capture" || !canGenerate()}
           onClick={(event) => openDialog(event.currentTarget)}
           type="button"
           variant="contained"
@@ -458,8 +463,11 @@ export function AutomaticReportRegenerationWorkspace({
         variant="h3"
       ><UiText text={"Regeneration status"} /></Typography>
       <p aria-live="polite" className={styles.status} role="status">
-        <UiText text={statusText(status)} />
+        <UiText text={statusText(status === "idle" && pendingTask ? "tracked" : status)} />
       </p>
+      {!busy && pendingTask && (!pendingTask.status ||
+        !envelope?.errors.some(error => error.recovery_request_id === pendingTask.requestId)) &&
+        <RegenerationReadback row={pendingTask} />}
       <UiElement as={EnvelopeMessages} textProps={["label"]}
         errors={envelope?.errors ?? []}
         label="Same-scope regeneration messages"
@@ -517,7 +525,11 @@ export function AutomaticReportRegenerationWorkspace({
         }}
       />
       <p className={styles.refreshGuidance}>
-        {currentResult?.capture?.kind === "protected" && status !== "completed" ? <UiText text={"The previous successful result remains available. This attempt has not produced a new result. "} /> : <UiText text={"This is the current regenerated result. "} />}<UiText text={"Choose Refresh in Recent reports to update the saved-report list; no child report is opened automatically."} /></p>
+        {status !== "tracked" && (currentResult?.capture?.kind === "protected" && status !== "completed"
+          ? <UiText text={"The previous successful result remains available. This attempt has not produced a new result. "} />
+          : <UiText text={"This is the current regenerated result. "} />)}
+        <UiText text={"Choose Refresh in Recent reports to update the saved-report list; no child report is opened automatically."} />
+      </p>
     </div> : null}
 
     <SessionConfirmation open={dialogOpen} onInvalidate={() => {
@@ -550,7 +562,7 @@ export function AutomaticReportRegenerationWorkspace({
       <DialogActions>
         <Button disabled={busy} onClick={cancelDialog} type="button"><UiText text={"Cancel"} /></Button>
         <Button
-          disabled={busy || !parent || !canGenerate()}
+          disabled={busy || !!pendingTask || !parent || !canGenerate()}
           onClick={() => void confirmRegeneration()}
           type="button"
           variant="contained"

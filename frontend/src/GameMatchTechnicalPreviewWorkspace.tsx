@@ -26,7 +26,7 @@ import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
-import { AutomaticResearchReportWorkspace } from "./AutomaticResearchReportWorkspace";
+import { AutomaticResearchReportWorkspace, type RunStatus } from "./AutomaticResearchReportWorkspace";
 import type {
   SelectedReportCore,
   SelectedAutomaticReportResearchObject,
@@ -34,7 +34,7 @@ import type {
   SelectedWikidataAutomaticReportResearchObject,
   SelectedIgdbWikidataAutomaticReportResearchObject
 } from "./automaticResearchReport";
-import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
+import { needsReportStatus, ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
 import type { GameResearchDiagnosticsSnapshot } from "./gameResearchDiagnostics";
 import {
   buildSelectedGameIdentity,
@@ -57,7 +57,7 @@ import cardStyles from "./styles/shared/card.module.css";
 import { useInterfaceLanguage, useUiCopy, UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
 type SearchState = "idle" | "pending" | "verifying" | "completed" | "failed" | "canceled";
-type ReportState = "idle" | "pending" | "completed" | "failed";
+type ReportState = "idle" | "pending" | "tracked" | "completed" | "failed";
 type VisibleResultFamily = "profile" | "steam";
 
 interface ProviderNeutralSteamBinding {
@@ -422,7 +422,7 @@ export function GameResearchWorkspace({
   const [steamBinding, setSteamBinding] = useState<ProviderNeutralSteamBinding | null>(null);
   const [steamResult, setSteamResult] = useState<SteamReport | null>(null);
   const [steamCapture, setSteamCapture] = useState<ReportCapture | undefined>(undefined);
-  const [steamRunStatus, setSteamRunStatus] = useState<"idle" | "running" | "completed" | "failed">("idle");
+  const [steamRunStatus, setSteamRunStatus] = useState<RunStatus>("idle");
   const [visibleResultFamily, setVisibleResultFamily] =
     useState<VisibleResultFamily>("profile");
   const [activeReportTab, setActiveReportTab] = useState<AutomaticReportResultTab>("report");
@@ -1038,6 +1038,9 @@ export function GameResearchWorkspace({
       } else if (reply.errors.some((error) =>
         error.category === "source_identity_mismatch" || error.category === "itad_identity_mismatch")) {
         invalidateWholeSelection(null);
+      } else if (needsReportStatus(reply.errors)) {
+        setReportState("tracked");
+        setAnnouncement("");
       } else {
         setReportState("failed");
         setAnnouncement("The report could not be generated. Review the report messages.");
@@ -1159,6 +1162,10 @@ export function GameResearchWorkspace({
   const visibleReport: SelectedReportCore | null =
     visibleResultFamily === "steam" ? steamResult : compatibleReport;
   const visibleCapture = visibleResultFamily === "steam" ? steamCapture : reportCapture;
+
+  const visibleStatus = visibleResultFamily === "steam" ? steamRunStatus : reportState;
+  const previousLabel = visibleStatus === "tracked" ? t("Previous successful result") :
+    visibleStatus === "failed" ? t("Previous successful report — latest attempt did not complete") : undefined;
 
   useEffect(() => {
     onDiagnosticsChange({
@@ -1331,9 +1338,7 @@ export function GameResearchWorkspace({
         data={visibleReport}
         capture={visibleCapture}
         downloadsEnabled={active && reportState !== "pending" && steamRunStatus !== "running"}
-        label={visibleCapture?.kind === "protected" && (visibleResultFamily === "profile"
-          ? reportState === "failed" : steamRunStatus === "failed")
-          ? "Previous successful report — latest attempt did not complete" : undefined}
+        label={visibleCapture?.kind === "protected" ? previousLabel : undefined}
         idPrefix="primary-game-research-report"
         inspectedClaimId={inspectedClaimId}
         onCloseInspector={closeReportInspector}

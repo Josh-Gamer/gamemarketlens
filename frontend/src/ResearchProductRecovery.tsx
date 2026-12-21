@@ -5,12 +5,13 @@ import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
 import { UiText, useInterfaceLanguage } from "./i18n/InterfaceLanguage";
 import { libraryTimeLabel } from "./presentation/format";
-import { startProductPolling, type ProductRecovery } from "./researchProductRequests";
+import { recoveringStatus, startProductPolling, type ProductRecovery } from "./researchProductRequests";
 import { PRODUCT_REQUEST_MESSAGES, productPending } from "./researchProductStatus";
 import type { ProductJobPhase, ProductJobState } from "./researchProductJobs";
 import styles from "./ResearchProductRecovery.module.css";
 import { ProductEvidenceRefusalNotes } from "./ProductEvidenceRefusalNotes";
 import { EVIDENCE_REFUSAL_MESSAGE } from "./productEvidenceRefusal";
+import { refusalNotice } from "./requestRefusal";
 import { useReportWorkflow } from "./reportWorkflow";
 
 export function recoveryMessage(row: ProductRecovery): string {
@@ -18,10 +19,14 @@ export function recoveryMessage(row: ProductRecovery): string {
   if (row.phase === "reading") return "Checking the existing request…";
   if (row.phase === "acting") return row.action === "cancel" ? "Requesting cancellation…" : "Confirming the existing request…";
   if (row.phase === "unavailable") {
-    if (row.action) return "The action outcome could not be confirmed. Check the existing task status before trying another action.";
+    const refusal = row.failure?.status === 403 && refusalNotice(row.failure);
+    if (row.actionFailure) return "The previous action is unconfirmed. Do not repeat it. Check the existing task status only.";
+    if (refusal) return refusal;
     if (row.failure?.status === 404) return "This request could not be read for the current account. Open the report library to check saved results.";
-    if (row.failure?.code === "response_timeout") return "The request status check timed out. The task may still be running.";
-    return "The request status could not be read. No new research was started.";
+    if (row.failure?.code === "network_unavailable") return "The connection was interrupted. The task may still be running.";
+    if (row.failure?.code === "response_timeout")
+      return "The request status check timed out. The task may still be running.";
+    return "The request status could not be read. This check did not start new research.";
   }
   if (row.status?.state === "partial") {
     const outcome = row.status.operation === "research_job_status" ? row.status.reading_outcome :
@@ -44,7 +49,6 @@ export function recoveryMessage(row: ProductRecovery): string {
   }
   if (row.status?.state === "completed") return "Request completed. Saved results are available.";
   if (row.status?.state === "failed") return "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.";
-  if (row.reads >= 60) return "Automatic status checks have paused. You can check the same request again.";
   return "The request is still running on the server. This page only checks its status.";
 }
 const PHASE_MESSAGES: Readonly<Record<ProductJobPhase, string>> = {
@@ -75,7 +79,6 @@ export function ResearchProductRecovery({ active = true, readerReports }: {
     observedStore.current = store;
     void store.ensure();
     // A same-session foreground check must not add another polling interval.
-    // The store still enforces ownership, serialized reads and the read limit.
     return startProductPolling(store, undefined, undefined, resumed);
   }, [active, ready, store, workflow.kind]);
   const visible = rows.filter(row => row.phase !== "sending" || row.recoveryNotStored);
@@ -84,6 +87,7 @@ export function ResearchProductRecovery({ active = true, readerReports }: {
   if (readerReports) for (const row of visible) requestIds.add(row.requestId);
   const discoveryError = discovery.phase === "unavailable" && <ActivityStatus busy={false}>
     <p><UiText text="Recent requests could not be checked. An accepted task may still be waiting or processing; do not resubmit to find it." /></p>
+    {discovery.recovering && <p><UiText text="This page will check again automatically. Do not resubmit your request." /></p>}
     {!readerReports && <Button type="button" disabled={!ready} onClick={() => void store.discover(true)}>
       <UiText text="Check recent requests" />
     </Button>}
@@ -147,12 +151,13 @@ export function ResearchProductNotice({ row, dismissible = true, noticeId }: {
   const workflow = useReportWorkflow(), store = workflow.products, ready = workflow.current();
   return <ActivityStatus id={noticeId} busy={row.phase === "reading" || row.phase === "acting"} tabIndex={-1}>
     <p><UiText text={recoveryMessage(row)} /></p>
+    {row.actionFailure && row.failure !== row.actionFailure && row.failure?.status === 403 &&
+      <p><UiText text="The status check was refused. Check your access before continuing." /></p>}
     {row.phase === "finished" && row.status?.operation === "research_job_status" && row.status.evidence_refusal &&
       <ProductEvidenceRefusalNotes value={row.status.evidence_refusal} />}
     {row.phase === "waiting" && row.status?.operation === "research_job_status" && row.status.phase &&
       row.status.state === "processing" && <p><UiText text={PHASE_MESSAGES[row.status.phase]} /></p>}
-    {row.phase === "waiting" && row.status?.operation === "research_job_status" && row.reads >= 60 &&
-      <p><UiText text="Automatic status checks have paused. You can check the same request again." /></p>}
+    {recoveringStatus(row) && <p><UiText text="This page will check again automatically. Do not resubmit your request." /></p>}
     <p><UiText text="Request reference: {id}" values={{ id: row.requestId }} /></p>
     <div className={styles.actions + " gml-action-row"}>
       {store.actionsAvailable() && row.phase === "waiting" && row.status?.operation === "research_job_status" &&
@@ -170,7 +175,7 @@ export function ResearchProductNotice({ row, dismissible = true, noticeId }: {
         <Button type="button" disabled={!ready} onClick={event => {
           event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
           void store.refresh(row.requestId);
-        }}><UiText text="Retry status read" /></Button>}
+        }}><UiText text={row.phase === "waiting" ? "Refresh status" : "Retry status read"} /></Button>}
       {row.status?.report_id && <SavedReportLink reportId={row.status.report_id} requestId={row.requestId} />}
       {dismissible && row.phase === "finished" && <Button type="button" disabled={!ready} onClick={() => {
         store.dismiss(row.requestId);

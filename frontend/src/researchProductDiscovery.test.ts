@@ -59,7 +59,93 @@ it("preserves a newer revision when an older list arrives after a status read", 
   await store.refresh(JOB_ID); await store.discover(true);
   expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { state: "completed", revision: 10 } });
 });
-it("does not race a pending cancellation with task discovery", async () => {
+it("does not let a stale terminal projection retire the only reference to a newer task", async () => {
+  sessionStorage.setItem(PRODUCT_JOURNAL_KEY, JSON.stringify([JOB_ID]));
+  const read = vi.fn().mockResolvedValueOnce(status({ ...syntheticJob("processing"), revision: 6 }))
+    .mockResolvedValueOnce(status({ ...syntheticJob("partial"), revision: 7 }));
+  const store = createProductRequests(read, () => true, () => true, sessionStorage, null,
+    vi.fn().mockResolvedValue(reply([syntheticJob("expired")])));
+  await store.ensure();
+  expect(store.snapshot()[0]).toMatchObject({ phase: "waiting", status: { revision: 6 } });
+  expect(sessionStorage.getItem(PRODUCT_JOURNAL_KEY)).toBe(JSON.stringify([JOB_ID]));
+  await store.poll();
+  expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { revision: 7 } });
+  expect(sessionStorage.length).toBe(0);
+});
+
+it.each(["cancel", "reauthorize"] as const)("blocks duplicate %s after a stale status read", async action => {
+  const job = syntheticJob(action === "cancel" ? "processing" : "awaiting_auth");
+  const read = vi.fn().mockResolvedValueOnce(status({ ...job, revision: 5 }))
+    .mockResolvedValueOnce(status({ ...job, revision: 6 }))
+    .mockResolvedValueOnce(status({ ...syntheticJob(action === "cancel" ? "cancelled" : "processing"), revision: 7 }));
+  const mutate = vi.fn().mockResolvedValue({ ok: false,
+    failure: { code: "response_timeout", status: null, outcomeUncertain: true } });
+  const store = createProductRequests(read, () => true, () => true, null, { mutate },
+    vi.fn().mockResolvedValue(reply([{ ...job, revision: 6 }])));
+  await store.ensure();
+  await store.act(JOB_ID, action);
+  await store.poll();
+  const stale = store.snapshot()[0];
+  await store.act(JOB_ID, action);
+  expect(mutate).toHaveBeenCalledTimes(1);
+  expect(stale).toMatchObject({ phase: "unavailable", action, status: { revision: 6 }, failure: { code: "response_timeout" } });
+  await store.poll();
+  await store.act(JOB_ID, action);
+  expect(mutate).toHaveBeenCalledTimes(1);
+  expect(store.snapshot()[0]).toMatchObject({ phase: "unavailable", action, status: { revision: 6 } });
+  await store.poll();
+  expect(store.snapshot()[0]).toMatchObject({ phase: action === "cancel" ? "finished" : "waiting",
+    action: undefined, failure: null, status: { revision: 7 } });
+  expect(read.mock.calls).toEqual([[JOB_ID], [JOB_ID], [JOB_ID]]);
+});
+
+it.each(["cancel", "reauthorize"] as const)("keeps unknown %s distinct from a denied status read", async action => {
+  const job = { ...syntheticJob(action === "cancel" ? "processing" : "awaiting_auth"), revision: 6 };
+  const read = vi.fn().mockResolvedValueOnce({ ok: false,
+    failure: { code: "forbidden", status: 403, outcomeUncertain: false } }).mockResolvedValueOnce(status(job));
+  const mutate = vi.fn().mockResolvedValue({ ok: false,
+    failure: { code: "response_timeout", status: null, outcomeUncertain: true } });
+  const store = createProductRequests(read, () => true, () => true, null, { mutate },
+    vi.fn().mockResolvedValue(reply([job])));
+  await store.ensure(); await store.act(JOB_ID, action); await store.poll();
+  expect(store.snapshot()[0]).toMatchObject({ phase: "unavailable", action,
+    failure: { status: 403 }, actionFailure: { code: "response_timeout" } });
+  await store.poll();
+  expect(read).toHaveBeenCalledTimes(1);
+  await store.refresh(JOB_ID); await store.act(JOB_ID, action);
+  expect(mutate).toHaveBeenCalledTimes(1);
+});
+
+it("accepts unchanged status after a definite action refusal", async () => {
+  const job = syntheticJob();
+  const mutate = vi.fn().mockResolvedValue({ ok: false,
+    failure: { code: "forbidden", status: 403, outcomeUncertain: false } });
+  const store = createProductRequests(vi.fn().mockResolvedValue(status(job)), () => true, () => true, null, { mutate },
+    vi.fn().mockResolvedValue(reply([job])));
+  await store.ensure(); await store.act(JOB_ID, "cancel"); await store.refresh(JOB_ID);
+  expect(store.snapshot()[0]).toMatchObject({ phase: "waiting", failure: null, action: undefined });
+});
+
+it("keeps a cancellation outcome pending until the original task is read, even if a prior list arrives late", async () => {
+  let finish!: (value: BffReply<ResearchJobList>) => void;
+  const list = vi.fn().mockResolvedValueOnce(reply([syntheticJob()]))
+    .mockImplementationOnce(() => new Promise<BffReply<ResearchJobList>>(resolve => { finish = resolve; }));
+  const read = vi.fn().mockResolvedValue(status({ ...syntheticJob("cancelled"), revision: 4 }));
+  const mutate = vi.fn().mockResolvedValue({ ok: false,
+    failure: { code: "response_timeout", status: null, outcomeUncertain: true } });
+  const store = createProductRequests(read, () => true, () => true, null, { mutate }, list);
+  await store.ensure();
+  const late = store.discover(true);
+  await store.act(JOB_ID, "cancel");
+  finish(reply([syntheticJob()])); await late;
+  expect(store.snapshot()[0]).toMatchObject({ phase: "unavailable", action: "cancel" });
+  await store.act(JOB_ID, "cancel"); await store.poll(); await store.poll();
+  expect(mutate).toHaveBeenCalledTimes(1);
+  expect(read).toHaveBeenCalledExactlyOnceWith(JOB_ID);
+  expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { state: "cancelled" } });
+});
+
+it("does not race an in-flight cancellation with task discovery", async () => {
   let finish!: (value: BffReply<ResearchJobStatus>) => void;
   const mutate = vi.fn(() => new Promise<BffReply<ResearchJobStatus>>(resolve => { finish = resolve; }));
   const list = vi.fn().mockResolvedValue(reply([syntheticJob()]));
@@ -96,13 +182,15 @@ it("backs off unchanged status, resets after progress and stops reading terminal
     vi.fn().mockResolvedValue(reply([syntheticJob()])));
   await store.ensure();
   const stop = startProductPolling(store, () => true, () => 0.5);
-  await vi.advanceTimersByTimeAsync(30_000); expect(read).toHaveBeenCalledTimes(1);
-  await vi.advanceTimersByTimeAsync(44_999); expect(read).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(14_999); expect(read).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1); expect(read).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(29_999); expect(read).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(1); expect(read).toHaveBeenCalledTimes(2);
   read.mockResolvedValue(status({ ...syntheticJob("processing"), revision: 9 }));
-  await vi.advanceTimersByTimeAsync(60_000); expect(read).toHaveBeenCalledTimes(3);
+  await vi.advanceTimersByTimeAsync(59_999); expect(read).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(1); expect(read).toHaveBeenCalledTimes(3);
   read.mockResolvedValue(status({ ...syntheticJob("completed"), revision: 10 }));
-  await vi.advanceTimersByTimeAsync(30_000); expect(read).toHaveBeenCalledTimes(4);
+  await vi.advanceTimersByTimeAsync(15_000); expect(read).toHaveBeenCalledTimes(4);
   await vi.advanceTimersByTimeAsync(180_000); expect(read).toHaveBeenCalledTimes(4);
   stop(); expect(vi.getTimerCount()).toBe(0);
 });
@@ -128,9 +216,41 @@ it("spreads simultaneous client status reads within finite bounds", async () => 
   const second = { snapshot: () => [], poll: vi.fn().mockResolvedValue(undefined) };
   const stopFirst = startProductPolling(first, () => true, () => 0);
   const stopSecond = startProductPolling(second, () => true, () => 0.75);
-  await vi.advanceTimersByTimeAsync(23_999); expect(first.poll).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(11_999); expect(first.poll).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(1); expect(first.poll).toHaveBeenCalledTimes(1);
   expect(second.poll).not.toHaveBeenCalled();
-  await vi.advanceTimersByTimeAsync(9_000); expect(second.poll).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(4_500); expect(second.poll).toHaveBeenCalledTimes(1);
   stopFirst(); stopSecond(); expect(vi.getTimerCount()).toBe(0);
+});
+
+it("slows down after a high-latency read, then resumes normal checks on prompt progress", async () => {
+  vi.useFakeTimers();
+  const read = vi.fn()
+    .mockImplementationOnce(() => new Promise(resolve => setTimeout(() => resolve(status(syntheticJob("processing"))), 9_000)))
+    .mockResolvedValueOnce(status({ ...syntheticJob("processing"), revision: 3 }))
+    .mockResolvedValueOnce(status({ ...syntheticJob("partial"), revision: 4 }));
+  const store = createProductRequests(read, () => true, () => true, null, null,
+    vi.fn().mockResolvedValue(reply([syntheticJob()])));
+  await store.ensure();
+  const stop = startProductPolling(store, () => true, () => 0.5, true);
+  await vi.advanceTimersByTimeAsync(38_999); expect(read).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1); expect(read).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(15_000); expect(read).toHaveBeenCalledTimes(3);
+  expect(store.snapshot()[0].status?.state).toBe("partial");
+  stop();
+});
+
+it("rediscovers a task after network loss without a journal, then stops on expiry", async () => {
+  vi.useFakeTimers();
+  const unavailable = { ok: false, failure: { code: "network_unavailable", status: null, outcomeUncertain: false } };
+  const list = vi.fn().mockResolvedValueOnce(unavailable).mockResolvedValueOnce(reply([syntheticJob()]));
+  const read = vi.fn().mockResolvedValue(status({ ...syntheticJob("expired"), revision: 5 }));
+  const store = createProductRequests(read, () => true, () => true, null, null, list);
+  await store.ensure();
+  const stop = startProductPolling(store, () => true, () => 0.5);
+  await vi.advanceTimersByTimeAsync(180_000);
+  expect(list).toHaveBeenCalledTimes(2);
+  expect(read).toHaveBeenCalledExactlyOnceWith(JOB_ID);
+  expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { state: "expired" } });
+  stop();
 });

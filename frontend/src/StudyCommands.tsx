@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { AccountSession } from "./accountSession";
 import { ControlledReader } from "./StudyReader";
-import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
-import { command, identifier, seal, type Instruction, type Position } from "./studyProgress";
+import { UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
+import { RequestReference } from "./components/RequestReference";
+import { command, identifier, seal, StudyRefusal, type Instruction, type Position } from "./studyProgress";
 import styles from "./study-commands.module.css";
 
 const labels = {
@@ -58,19 +59,24 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   const [position, setPosition] = useState<Position>();
   const [status, setStatus] = useState<"start" | "staged" | "stopped" | "observed" | "error">("start");
   const [busy, setBusy] = useState<Instruction["action"]>();
+  const [refusal, setRefusal] = useState<StudyRefusal["display"]>();
   const [pausing, setPausing] = useState(false);
   const request = useRef<AbortController | null>(null);
   const stop = useRef(false);
   const review = useRef<{ registration: string; position: Position } | null>(null);
   const message = useRef<HTMLParagraphElement>(null);
   useEffect(() => () => { request.current?.abort(); }, []);
+  useEffect(() => account.subscribe(() => {
+    if (account.snapshot().status !== "authenticated") setPermission("");
+  }), [account]);
 
   const valid = seal(registration);
   async function run(instruction: Instruction) {
-    if (!valid || request.current) return;
+    if (!valid || request.current || account.snapshot().status !== "authenticated") return;
     const controller = new AbortController();
     request.current = controller;
     stop.current = false;
+    setRefusal(undefined);
     setPausing(false);
     setPermission("");
     setBusy(instruction.action);
@@ -98,8 +104,12 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       };
       const outcome = await command(account, registration, instruction, controller.signal, observe, () => stop.current);
       if (!controller.signal.aborted) setStatus(outcome);
-    } catch {
-      if (!controller.signal.aborted) { setPosition(undefined); setStatus("error"); }
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setPosition(undefined);
+        if (error instanceof StudyRefusal) setRefusal(error.display);
+        setStatus("error");
+      }
     } finally {
       if (!controller.signal.aborted) {
         request.current = null;
@@ -126,11 +136,14 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
           setRegistration(event.target.value.trim());
           setPosition(undefined);
           setPermission("");
+          setRefusal(undefined);
           setStatus("start");
         }} />
     </label>
     <p id="study-note" ref={message} tabIndex={-1} role="status">
-      {registration && !valid ? t.invalid : note}
+      {registration && !valid ? t.invalid : refusal?.notice ? <UiText text={refusal.notice} /> : note}
+      {refusal?.detail && <span><UiText text={refusal.detail} /></span>}
+      <RequestReference id={refusal?.requestId} />
       {position && <span>{progress} · {t.contacts} {position.contacts}</span>}
     </p>
     <div className={styles.commands}>

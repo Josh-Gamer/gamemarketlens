@@ -17,6 +17,7 @@ from typing import get_args
 from uuid import uuid4
 
 from pydantic import ValidationError
+from starlette.responses import Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from game_market_intel.api.product_job_diagnostics import current_product_job_trace
@@ -77,6 +78,7 @@ class RequestTrace:
     started: float
     sink: Callable[[str], None]
     phase: str = "request"
+    release: str | None = None
 
     def emit(self, event: str, **values: object) -> None:
         # Fixed labels only; never serialize request/response/exception objects.
@@ -438,6 +440,54 @@ def diagnostic_research_failure(error: Exception) -> None:
         diagnostic_result_failure(error)
 
 
+# Public labels only. No access decisions, account details or server messages.
+# Status by itself (notably 403) cannot identify the failed check.
+_REFUSALS = {
+    "anonymous": (401, "authentication_required", "authentication"),
+    "invalid_session": (401, "session_invalid", "authentication"),
+    "account_unavailable": (401, "session_invalid", "authentication"),
+    "deletion_pending": (401, "session_invalid", "authentication"),
+    "enrollment_mismatch": (403, "binding_mismatch", "enrollment"),
+    "account_denied": (403, "account_denied", "access"),
+    "authorization_denied": (403, "authorization_denied", "authorization"),
+    "selection_not_supported": (409, "precondition", "selection"),
+    "source_identity_mismatch": (409, "precondition", "identity"),
+    "reauthentication_conflict": (409, "conflict", "confirmation"),
+    "research_queue_duplicate": (409, "conflict", "queue"),
+    "provider_authentication": (503, "provider_authentication", "source"),
+    "source_queue_busy": (503, "unavailable", "queue"),
+    "service_unavailable": (503, "unavailable", "service"),
+    "research_attempt_uncertain": (503, "outcome_unknown", "settlement"),
+    "search_recovery_required": (503, "outcome_unknown", "dispatch"),
+    "execution_unconfirmed": (503, "outcome_unknown", "execution"),
+}
+
+
+def refusal(response: Response, evidence: str) -> Response:
+    """Attach only locally established facts. Never infer commit from refusal."""
+    item = _REFUSALS.get(evidence) if type(evidence) is str else None
+    if item is None or item[0] != response.status_code:
+        return response
+    status, category, stage = item
+    response.headers["X-GML-Error-Class"] = category
+    trace = _current.get()
+    if trace is not None:
+        mismatch = evidence == "enrollment_mismatch"
+        trace.emit(
+            "operation_refused",
+            protocol="gml-refusal-v1",
+            release=trace.release,
+            reason=category,
+            check=stage,
+            status=status,
+            reached_service=True,
+            business_write="not_started" if mismatch else "unknown",
+            dispatch="not_started" if mismatch else "unknown",
+            cost="not_started" if mismatch else "unknown",
+        )
+    return response
+
+
 def response_reference(scope: Scope) -> list[tuple[bytes, bytes]]:
     trace = scope.get(SCOPE_KEY)
     return (
@@ -454,6 +504,7 @@ def _operation(path: str) -> str:
         "/api/v1/game-identities/trial/presentation": "preparation_presentation",
         "/api/v1/reports": "report_list",
         "/api/v1/session": "session",
+        "/api/v1/quality-study": "quality_study",
         "/api/v1/sessions/revocation-intent": "session_confirmation",
     }
     if path in fixed:
@@ -464,6 +515,8 @@ def _operation(path: str) -> str:
         return "report_translation"
     if re.fullmatch(r"/api/v1/reports/report-[0-9a-f]{12}/pdf", path):
         return "report_pdf"
+    if path.startswith("/api/v1/administration/"):
+        return "administration"
     if path.startswith("/api/v1/research-reports/"):
         return "research"
     if path.startswith("/api/v1/reports/"):
@@ -488,8 +541,19 @@ def _edge_reference(scope: Scope) -> dict[str, str]:
 class RequestDiagnostics:
     """Pure ASGI observation; no body reads, extra requests or durable storage."""
 
-    def __init__(self, app: ASGIApp, sink: Callable[[str], None] = _stderr) -> None:
+    def __init__(
+        self,
+        app: ASGIApp,
+        sink: Callable[[str], None] = _stderr,
+        *,
+        release: str | None = None,
+    ) -> None:
         self.app, self.sink = app, sink
+        self.release = (
+            release
+            if type(release) is str and re.fullmatch("[0-9a-f]{40}", release)
+            else None
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or not scope.get("path", "").startswith("/api/v1/"):
@@ -504,7 +568,11 @@ class RequestDiagnostics:
             else str(uuid4())
         )
         trace = RequestTrace(
-            request_id, _operation(scope["path"]), time.monotonic(), self.sink
+            request_id,
+            _operation(scope["path"]),
+            time.monotonic(),
+            self.sink,
+            release=self.release,
         )
         scope[SCOPE_KEY] = trace
         token = _current.set(trace)

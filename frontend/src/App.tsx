@@ -197,8 +197,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}
   >
     {destination === "overview" && <OverviewPage />}
-    {destination === "account" && ready && account && location.search === "?quality-study=controlled" &&
-      <StudyCommands key={epoch} account={account} />}
+    {destination === "account" && account && location.search === "?quality-study=controlled" &&
+      <PrivateWorkspace label="Controlled comparison controls">
+        <StudyCommands key={epoch} account={account} />
+      </PrivateWorkspace>}
     {destination === "account" && ready && account && location.search === "?quality-study=exact-lookup" &&
       <LookupCommand key={epoch} account={account} />}
     {destination === "account" && ready && account && location.search === "?quality-study=profile-review" &&

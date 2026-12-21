@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC140](docs/project/runtime-baseline.md#sc140-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC141](docs/project/runtime-baseline.md#sc141-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -74,9 +74,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   1–3, renew the expired lease or reuse the closed approvals. The SC140
   [continuation from position four](docs/project/evidence-grounded-strategic-research.md#continuing-a-settled-draft)
   used its link and both reads, then withdrew without endorsement. Both
-  compatibility reads are spent. Four decisions remain after the
-  960-character check. Keep intake closed pending SC141 migration, controlled handoff,
-  timing checks and independent admission for the one new decision. Recheck
+  compatibility reads are spent. SC141 used the next link. Read 3590
+  exhausted its allowance when observation failed. Withdrawal 3592 closed
+  the window without endorsement. Four decisions remain. Keep intake
+  closed pending [SC142 review recovery](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation),
+  timed rehearsal, dual review, migration, deployment and fresh admission. Recheck
   scope, rights, custody, cutoff and each settlement. Notify the custodian
   before each review. Start both observers before the dedicated new lease.
   On lane two pause after answer two for the comparison observer. Finish
@@ -137,7 +139,11 @@ Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity 
 
 #### 全项目执行时限专项审查 (pending Goal 4 prerequisite)
 
-Review ordinary research and controlled studies separately. Trace database
+Unify time budgeting, fault classification, monitoring, automatic recovery,
+checkpoint handling and duplicate prevention across ordinary research and
+controlled experiments. Keep separate parameters, permissions, cost limits
+and independent checks for each workflow. Ordinary users must not need
+experiment observers or manual approvals to recover reports. Trace database
 connect and transaction limits, source collection, model generation, queue
 and Worker claims and renewals, independent approval and sealing, Web and
 PDF. Record each start event and deadline, compare time budgets across

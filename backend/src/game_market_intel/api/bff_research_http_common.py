@@ -31,6 +31,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     PreparedDirectReport,
 )
 from game_market_intel.api.bff_report_history_models import report_summary
+from game_market_intel.api.request_diagnostics import refusal
 from game_market_intel.authentication.current_session import (
     SafeAuthenticatedSessionContext,
 )
@@ -267,9 +268,10 @@ def safe_research_error(
     headers: dict[str, str] = dict(common.SECURITY_HEADERS)
     if clear:
         headers["Set-Cookie"] = common.clear_cookie(common.SESSION_COOKIE_NAME)
-    return Response(
+    response = Response(
         body, status_code=status, media_type="application/json", headers=headers
     )
+    return refusal(response, code)
 
 
 def _authorization(
@@ -294,11 +296,12 @@ def _authorization(
         "account_unavailable",
         "deletion_pending",
     ):
-        return safe_research_error(
+        response = safe_research_error(
             401,
             "authentication_required",
             clear=result.cookie_disposition == "clear_cookie",
         )
+        return refusal(response, result.outcome)
     if result.outcome == "rejected":
         return safe_research_error(403, "forbidden")
     return safe_research_error(503, "service_unavailable")

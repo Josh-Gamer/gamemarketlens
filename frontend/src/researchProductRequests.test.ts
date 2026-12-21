@@ -100,13 +100,38 @@ describe("product request ownership and read-only recovery", () => {
     expect(read).toHaveBeenCalledTimes(1);
     expect(storage.getItem(PRODUCT_JOURNAL_KEY)).toBe(JSON.stringify([ID]));
   });
-  it("stops automatic reads after 60 observations and leaves explicit reads available", async () => {
+  it("keeps long jobs visible past 60 observations until a confirmed end, with manual reads still available", async () => {
     const read = vi.fn(async id => status(id)), store = createProductRequests(read, () => true, () => true, journal([ID]));
     await store.ensure();
     for (let index = 0; index < 65; ++index) await store.poll();
-    expect(read).toHaveBeenCalledTimes(60);
-    await store.refresh(ID); expect(read).toHaveBeenCalledTimes(61);
+    expect(read).toHaveBeenCalledTimes(66);
+    read.mockImplementation(async id => status(id, "partial"));
+    await store.refresh(ID); await store.poll();
+    expect(read).toHaveBeenCalledTimes(67);
+    expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { state: "partial" } });
   });
+  it.each(["response_timeout", "network_unavailable"])("recovers a lost write receipt and %s by GET alone", async code => {
+    const storage = journal(), send = vi.fn(async () => unavailable);
+    const read = vi.fn().mockResolvedValueOnce({ ok: false, failure: { code, status: null, outcomeUncertain: false } })
+      .mockImplementation(async id => status(id, "completed"));
+    const store = createProductRequests(read, () => true, () => true, storage);
+    await store.execute("same", send);
+    const id = store.snapshot()[0].requestId;
+    expect(store.snapshot()[0]).toMatchObject({ phase: "unavailable", status: null });
+    await Promise.all([store.poll(), store.poll(), store.execute("same", send)]);
+    expect(read.mock.calls).toEqual([[id], [id]]);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { request_id: id } });
+    expect(storage.values.size).toBe(0);
+  });
+  it.each([[403, "forbidden"], [401, "response_timeout"], [null, "invalid_response"]] as const)(
+    "does not auto-read a refusal or invalid projection (%s, %s)", async (httpStatus, code) => {
+      const read = vi.fn().mockResolvedValue({ ok: false, failure: { code, status: httpStatus, outcomeUncertain: false } });
+      const store = createProductRequests(read, () => true, () => true, journal([ID]));
+      await store.ensure(); await store.poll();
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(store.snapshot()[0].phase).toBe("unavailable");
+    });
   it("does not count a partial saved response as a completed product", async () => {
     const read = vi.fn(async id => status(id, "partial")), storage = journal();
     const store = createProductRequests(read, () => true, () => true, storage);
@@ -162,7 +187,37 @@ describe("product request ownership and read-only recovery", () => {
     expect(read.mock.calls).toEqual([[ID], [ID], [second]]);
     expect(store.snapshot().every(row => row.phase === "finished")).toBe(true);
   });
-  it("clears an immediate read exception so a manual read can recover", async () => {
+  it("recovers a thrown submission by reading the original identifier after permission returns", async () => {
+    let current = true;
+    const read = vi.fn(async id => status(id, "completed")), send = vi.fn().mockRejectedValue(new Error("lost"));
+    const store = createProductRequests(read, () => current, () => true, journal());
+    await expect(store.execute("one", send)).rejects.toThrow("lost");
+    const id = store.snapshot()[0].requestId;
+    current = false;
+    await store.poll();
+    expect(read).not.toHaveBeenCalled();
+    current = true;
+    await store.poll(); await store.execute("one", send);
+    expect(read).toHaveBeenCalledExactlyOnceWith(id);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(store.snapshot()[0].phase).toBe("finished");
+  });
+  it("registers the status read before publishing and ignores a response after hard invalidation", async () => {
+    const response = deferred<BffReply<ResearchProductStatus>>();
+    const read = vi.fn(() => response.promise);
+    const store = createProductRequests(read, () => true, () => true, journal([ID]));
+    let joined: Promise<void> | undefined;
+    const unsubscribe = store.subscribe(() => {
+      if (store.snapshot()[0]?.phase === "reading") joined = store.refresh(ID);
+    });
+    const loading = store.ensure();
+    expect(joined).toBeDefined();
+    expect(read).toHaveBeenCalledTimes(1);
+    store.clear(); response.resolve(status(ID, "completed")); await loading; await joined;
+    unsubscribe();
+    expect(store.snapshot()).toEqual([]);
+  });
+  it("keeps a local read exception available for manual recovery", async () => {
     const read = vi.fn().mockImplementationOnce(() => { throw new Error("local failure"); })
       .mockImplementation(async id => status(id, "completed"));
     const store = createProductRequests(read, () => true, () => true, journal([ID]));

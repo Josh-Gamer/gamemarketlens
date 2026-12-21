@@ -18,7 +18,7 @@ import {
   AutomaticResearchReportResult,
   type AutomaticReportResultTab
 } from "./AutomaticResearchReportResult";
-import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
+import { needsReportStatus, ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
 import { LazyWorkspaceBoundary } from "./LazyWorkspaceBoundary";
 import { StatusChip } from "./components/StatusChip";
 import {
@@ -31,9 +31,9 @@ import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import dialogStyles from "./styles/shared/dialog.module.css";
-import { UiElement, UiText } from "./i18n/InterfaceLanguage";
+import { UiElement, UiText, useUiCopy } from "./i18n/InterfaceLanguage";
 
-type RunStatus = "idle" | "running" | "completed" | "failed";
+export type RunStatus = "idle" | "running" | "tracked" | "completed" | "failed";
 type SteamHandoffStatus =
   | "idle"
   | "source_age_gate_required"
@@ -176,6 +176,7 @@ export function AutomaticResearchReportWorkspace({
     cancelSteamBrowserPageHandoff, cancelSteamPlayerFeedbackBrowserPageHandoff, runIgdbGameProfileResearchReport, runItadPriceSnapshot,
     runIgdbSteamStoreResearchReport, runIgdbSteamPlayerFeedbackResearchReport,
     submitSteamBrowserPageHandoff, submitSteamPlayerFeedbackBrowserPageHandoff } = useReportWorkflow();
+  const t = useUiCopy();
   const resolvedSurface = surface ?? (active === false ? "hidden" : "combined");
   const showExamples = workflowKind === "local" && (resolvedSurface === "combined" || resolvedSurface === "examples");
   const showSelected = resolvedSurface === "combined" || resolvedSurface === "selected";
@@ -290,7 +291,7 @@ export function AutomaticResearchReportWorkspace({
         setInspectedClaimId(null);
         setRunStatus("completed");
       } else {
-        setRunStatus("failed");
+        setRunStatus(needsReportStatus(envelope.errors) ? "tracked" : "failed");
       }
     } catch (error) {
       if (!isAbortError(error) && isCurrent()) setRunStatus("failed");
@@ -341,7 +342,7 @@ export function AutomaticResearchReportWorkspace({
         setRunStatus("idle");
         setHandoffStatus("source_age_gate_required");
       } else if (!handleIdentityMismatch(envelope.errors)) {
-        setRunStatus("failed");
+        setRunStatus(needsReportStatus(envelope.errors) ? "tracked" : "failed");
       }
     } catch (error) {
       if (!isAbortError(error) && isCurrent()) setRunStatus("failed");
@@ -545,6 +546,11 @@ export function AutomaticResearchReportWorkspace({
             setRunStatus("completed");
             setHandoffStatus("completed");
             revealCompletedResult(completedResultIdPrefix, isCurrent);
+          } else if (needsReportStatus(envelope.errors)) {
+            setHandoffStatus("idle");
+            setHandoffEnvelope(null);
+            setRunEnvelope(envelope);
+            setRunStatus("tracked");
           } else if (!handleIdentityMismatch(envelope.errors)) {
             setHandoffStatus(classifyBrowserSubmitFailure(envelope.errors));
             queueFocus(() => handoffHeading.current);
@@ -1100,6 +1106,7 @@ export function AutomaticResearchReportWorkspace({
     {showSelected && (renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
       data={compatibleResult}
+      label={currentRunVisible && runStatus === "tracked" ? t("Previous successful result") : undefined}
       capture={completedCapture}
       downloadsEnabled={showSelected && workflowCurrent() && runStatus !== "running" && !handoffBusy}
       idPrefix={completedResultIdPrefix}
@@ -1107,7 +1114,7 @@ export function AutomaticResearchReportWorkspace({
       onCloseInspector={closeInspector}
       onInspect={inspectEvidence}
       onTabChange={changeResultTab}
-    /> : !renderCompletedResult || currentRunVisible && (runStatus === "running" || runStatus === "failed") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
+    /> : !renderCompletedResult || currentRunVisible && (runStatus === "running" || runStatus === "failed" || runStatus === "tracked") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
       <UiElement as={StatusChip} textProps={["label"]} label="No completed automatic report yet" tone="neutral" />
       <Typography component="p"><UiText text={emptyResultGuidance} /></Typography>
     </Card>)}

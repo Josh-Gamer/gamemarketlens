@@ -12,7 +12,8 @@ import { SessionConfirmation } from "./SessionConfirmation";
 import { JointReportResult } from "./JointReportResult";
 import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
 import { NativeSourcePanel } from "./NativeSourcePanel";
-import { ProductEnvelopeMessages as EnvelopeMessages } from "./ProductEnvelopeMessages";
+import { needsReportStatus, ProductEnvelopeMessages as EnvelopeMessages, RegenerationReadback,
+  usePendingRegeneration } from "./ProductEnvelopeMessages";
 import { ResearchPreparation } from "./components/ResearchPreparation";
 import { ResearchCapacityNotice } from "./ResearchCapacityNotice";
 import { ReportLanguageChoice } from "./components/ReportLanguageChoice";
@@ -35,6 +36,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     ? parent.value.json_export.descriptor.report_language ?? undefined : undefined;
   const reportLanguage = parent ? parentLanguage : identity?.private_access ? chosenLanguage ?? interfaceLanguage : undefined;
   const workflow = useReportWorkflow();
+  const pendingTask = usePendingRegeneration(workflow, parent);
   const [pending, setPending] = useState(false);
   const [supplementBusy, setSupplementBusy] = useState(false);
   const [nativeBusy, setNativeBusy] = useState(false);
@@ -84,7 +86,8 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     }
   }, [active, pending, supplementBusy, reply, supplementOpen, workflow]);
   async function generate(decision?: SteamAccessDecision) {
-    if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent) || (access && !decision)) return;
+    if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active ||
+        !workflow.canGenerate() || workflow.pendingRegeneration(parent) || (!identity && !parent) || (access && !decision)) return;
     const controller = new AbortController();
     request.current = controller;
     if (reportLanguage) setChosenLanguage(reportLanguage);
@@ -131,18 +134,21 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
           values={{ language: REPORT_LANGUAGE_NAMES[parentLanguage] }} /></p>}
         <ResearchCapacityNotice retention />
         {sameScopeUnavailable && <p><UiText text={"This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report."} /></p>}
-        <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !!access || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
+        <Button ref={generateButton} variant="contained" disabled={!active || pending || !!pendingTask || supplementBusy || sameScopeUnavailable || !!access || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Create same-scope report"} />}
         </Button>
         {pending && <ActivityStatus compact><UiText text={"Collecting bounded evidence and preparing one joint report…"} /></ActivityStatus>}
       </>}
+      {!pending && pendingTask && (!pendingTask.status ||
+        !reply?.errors.some(error => error.recovery_request_id === pendingTask.requestId)) &&
+        <RegenerationReadback row={pendingTask} />}
       {reply && <UiElement as={EnvelopeMessages} textProps={["label"]} label="Joint report messages" errors={reply.errors} warnings={reply.warnings} />}
       {insufficient && <UiElement as={"section"} textProps={["aria-label"]} aria-label="Insufficient evidence">
         <h4><UiText text={"Insufficient evidence"} /></h4><p><UiText text={"No substantive evidence was acquired. Model calls: 0. No report was published or saved."} /></p>
         <JointCoverage outcomes={insufficient.outcomes} />
       </UiElement>}
       {access && <SteamAccessChoice access={access}
-        enabled={active && !pending && !supplementBusy && !nativeBusy && !confirmationClosing && workflow.canGenerate()}
+        enabled={active && !pending && !pendingTask && !supplementBusy && !nativeBusy && !confirmationClosing && workflow.canGenerate()}
         onContinue={() => void generate("continue_without_store")}
         onCancel={() => { restoreGenerate.current = true; setReply(null); }}
         onSupplement={identity?.steam_candidate ? () => {
@@ -174,14 +180,15 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <DialogTitle id="joint-confirm-heading"><UiText text={"Generate a fresh report?"} /></DialogTitle>
         <DialogContent><UiText text={"This uses a new admitted source and model allowance and saves a separate child report. Your parent report remains unchanged."} /></DialogContent>
         <DialogActions><Button onClick={() => setConfirm(false)}><UiText text={"Cancel"} /></Button>
-          <Button disabled={!workflow.canGenerate() || pending} onClick={() => void generate()}><UiText text={"Confirm new report"} /></Button></DialogActions>
+          <Button disabled={!workflow.canGenerate() || pending || !!pendingTask} onClick={() => void generate()}><UiText text={"Confirm new report"} /></Button></DialogActions>
       </Dialog>
     </SessionConfirmation>
     {completed && <JointReportResult key={completed.data.run_metadata.report_id}
       value={completed.data.json_export} capture={completed.capture} enabled={active && !pending}
       idPrefix={parent ? "joint-child" : "joint-current"} before={
         (insufficient || access || (reply && reply.errors.length > 0)) ?
-          <p><UiText text={"Previous successful report — the latest attempt did not produce a new report."} /></p> : undefined
+          <p><UiText text={reply && needsReportStatus(reply.errors) ? "Previous successful result" :
+            "Previous successful report — the latest attempt did not produce a new report."} /></p> : undefined
       } />}
   </section>;
 }

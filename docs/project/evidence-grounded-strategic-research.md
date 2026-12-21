@@ -9424,6 +9424,36 @@ additional rights over originals, automatic analysis, model contexts,
 logs, ordinary reports or exports. The higher tiers have synthetic
 coverage only. A new adapter needs equivalent protections before use.
 
+### Interrupted independent observation
+
+On SC141, the first two registration refusals left no accepted write
+in independent reads 3577–3578. Registration succeeded with the intended
+account. A business refusal alone cannot establish session expiry.
+Recheck the session separately while shielding private content. Resolve
+uncertain writes against the original job before allowing another action.
+
+Read 3590 passed the 143 field checks and exceeded the eight-second
+observation limit during custody review. The underlying delay remains
+unknown. No endorsement was recorded. Withdrawal 3592 closed that
+attempt without a fourth dispatch. Preserve both closed slots, the
+original answers and their accounts. The [SC142 migration](../../backend/alembic/versions/r6rr0173_review_resume.py)
+adds a separate one-use association subject to fresh approval, independent
+readback and an unchanged history. Never reopen a spent read or extend a
+lease. Reconcile uncertain signatures before taking any further action.
+
+Before display, [time two independent metadata reads](../../backend/tools/experiment_monitor.py)
+and require a separate formal observation. Start at 15 seconds unless
+timely, consistent measurements justify up to 30. [Refresh](../../backend/tools/experiment_refresh.py)
+before expiry. Hide on disconnect or loss of observation. Only a fresh
+independent read begun after masking can re-establish continuity within
+the same review, material, authority, lease generation and ledger. Reject
+stale responses. Retain the proven margin for 30 seconds after recovery,
+then use recent gaps and jitter to [reduce it gradually](../../backend/tools/experiment_observation.py).
+Neither renewal nor recovery moves the hard deadline. Leave time for a
+separate final check, signature and independent readback. In rehearsal
+3625 one injected disconnect coincided with two pauses. The additional
+trigger was unobserved. Preserve that failed run separately.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

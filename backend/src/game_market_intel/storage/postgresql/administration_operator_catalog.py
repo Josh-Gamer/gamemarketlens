@@ -179,6 +179,7 @@ def admit_operator_administration_catalog(
     acquisition: bool = False,
     draft: bool = False,
     recheck: bool = False,
+    resume: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -298,12 +299,18 @@ def admit_operator_administration_catalog(
                 acquisition,
                 draft,
                 recheck,
+                resume,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if recheck:
+    if resume:
+        from game_market_intel.storage.postgresql import resume_catalog
+
+        catalog = resume_catalog
+        expected = resume_catalog.FULL_SHA256
+    elif recheck:
         from game_market_intel.storage.postgresql import recheck_catalog
 
         catalog = recheck_catalog

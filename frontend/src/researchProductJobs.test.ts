@@ -19,7 +19,7 @@ describe("durable task wire and recovery", () => {
   it.each([
     { code: "service_unavailable" },
     { code: "service_unavailable", message: "The research service is unavailable." }
-  ])("keeps a processing task after a guarded 503 and recovers only by an explicit read %#", async error => {
+  ])("keeps a processing task after a guarded 503 and recovers only by GET %#", async error => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue(JOB_ID);
     const fetcher = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ data: null, warnings: [],
       errors: [error] }),
@@ -35,10 +35,9 @@ describe("durable task wire and recovery", () => {
     expect(store.snapshot()[0]).toMatchObject({ requestId: JOB_ID, phase: "unavailable",
       status: { state: "processing" }, failure: { code: "service_unavailable", status: 503 } });
     expect(sessionStorage.length).toBe(1);
-    await store.poll();
     await store.execute("same game", send);
     expect(read).toHaveBeenCalledTimes(1); expect(send).toHaveBeenCalledTimes(1);
-    await store.refresh(JOB_ID);
+    await Promise.all([store.poll(), store.refresh(JOB_ID)]);
     expect(store.snapshot()[0]).toMatchObject({ requestId: JOB_ID, phase: "finished",
       status: { state: "completed" }, failure: null });
     expect(read.mock.calls).toEqual([[JOB_ID], [JOB_ID]]);

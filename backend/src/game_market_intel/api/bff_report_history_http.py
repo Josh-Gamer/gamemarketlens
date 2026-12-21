@@ -37,6 +37,7 @@ from game_market_intel.api.bff_report_languages import (
     parse_selection,
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.api.request_diagnostics import refusal
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -373,9 +374,10 @@ def _failure(outcome: str, disposition: str) -> Response:
         "account_unavailable",
         "deletion_pending",
     ):
-        return safe_report_error(
+        response = safe_report_error(
             401, "authentication_required", clear=disposition == "clear_cookie"
         )
+        return refusal(response, outcome)
     if outcome == "rejected":
         return safe_report_error(403, "forbidden", clear=disposition == "clear_cookie")
     return safe_report_error(503, "service_unavailable")

@@ -1,4 +1,7 @@
 import type { AccountSession } from "./accountSession";
+import type { BffFailure } from "./bffTransport";
+import { refusalNotice } from "./requestRefusal";
+import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import { envelopeGuard, HISTORY_ERRORS, keys, uuid, type Guard } from "./bffWire";
 
 type Phase = "enter" | "advance" | "inventory" | "blocked" | "complete";
@@ -46,6 +49,17 @@ function position(v: unknown): v is Position {
 const receipt = (v: unknown): v is Receipt => keys(v, ["status"]) && typeof v.status === "string" &&
   ["recorded", "wait", "answered", "pending", "closed"].includes(v.status);
 
+export class StudyRefusal extends Error {
+  readonly display: { notice?: string; detail?: string; requestId?: string };
+  constructor(failure: BffFailure) {
+    super("Study command failed.");
+    this.display = {
+      notice: refusalNotice(failure), detail: TRANSPORT_MESSAGES[failure.code],
+      requestId: failure.diagnostic?.requestId
+    };
+  }
+}
+
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
   report: (value: Position) => void, stopping: () => boolean
@@ -61,7 +75,7 @@ export async function command(
     const response = await account.transport.request("pairedStudy", envelopeGuard(guard, HISTORY_ERRORS),
       permit, { body, signal });
     current();
-    if (!response.ok) throw new Error("Study result unconfirmed.");
+    if (!response.ok) throw new StudyRefusal(response.failure);
     return response.data;
   }
   const observe = async () => {

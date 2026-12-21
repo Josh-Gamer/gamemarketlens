@@ -7,6 +7,7 @@ import { BffTransport } from "./bffTransport";
 import { JointReportWorkspace } from "./JointReportWorkspace";
 import { protectedReportSummary } from "./reportWorkflow";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
+import { syntheticJob } from "./test/researchProductJobFixture";
 import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
 import { JOINT_OPERATION, type JointIdentity } from "./jointReport";
 import { jointDetail, jointFixture, jointRun } from "./test/jointFixture";
@@ -86,6 +87,31 @@ const identity: JointIdentity = {
   fresh_source_requests: 0, report_generated: false
 };
 
+it("does not label an accepted joint task as failed alongside the previous report", async () => {
+  let submitted = 0;
+  const active = session();
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return json(active);
+    if (path === "/api/v1/reports") return json({ reports: [], active_count: 0, next_cursor: null, retention });
+    expect(path).toBe("/api/v1/research-reports/available-sources");
+    if (++submitted === 1) return json({ result: jointRun(value), history_capture: { status: "saved",
+      report_id: id, detail_path: "/api/v1/reports/" + id } });
+    const request = new Headers(init?.headers).get("Idempotency-Key")!;
+    return json({ ...syntheticJob(), request_id: request, status_url: "/api/v1/research-products/" + request }, [], 202);
+  }));
+  mount(<JointReportWorkspace identity={identity} />);
+  const generate = await screen.findByRole("button", { name: "Generate report" });
+  await waitFor(() => expect(generate).toBeEnabled());
+  fireEvent.click(generate);
+  await screen.findByRole("navigation", { name: "Joint report contents" });
+  await waitFor(() => expect(generate).toBeEnabled());
+  fireEvent.click(generate);
+  await screen.findByText("Request accepted. Waiting for its turn; processing has not started.");
+  expect(screen.queryByText(/latest attempt did not produce a new report/)).toBeNull();
+  expect(screen.getByText("Previous successful result")).toBeVisible();
+});
+
 it("generates once, exposes fourteen sections, keyboard navigation and exact original views", { timeout: 10_000 }, async () => {
   const paths: string[] = [], active = session();
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
@@ -154,9 +180,11 @@ it("reopens immutable history and creates a partial child with the same scope", 
   }));
   mount(<RecentReportsWorkspace />);
   fireEvent.click(await screen.findByRole("button", { name: "Open saved report: Clockwork Orchard" }));
-  expect(await screen.findByRole("heading", { name: "Contents · 14 sections" })).toBeVisible();
+  const contents = await screen.findByRole("navigation", { name: "Joint report contents" });
+  expect(await within(contents).findByRole("heading", { name: "Contents · 14 sections" })).toBeVisible();
   expect(paths.some((p) => p.includes("research-reports"))).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "Create same-scope report" }));
+  const continuation = screen.getByRole("region", { name: "Joint same-scope report" });
+  fireEvent.click(within(continuation).getByRole("button", { name: "Create same-scope report" }));
   const dialog = await screen.findByRole("dialog", { name: "Generate a fresh report?" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Confirm new report" }));
   await waitFor(() => expect(document.getElementById("joint-child-heading")).toBeInTheDocument());
