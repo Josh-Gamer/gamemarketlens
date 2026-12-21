@@ -50,7 +50,12 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_observation
-from game_market_intel.services.experiment_timing import Timing, transaction
+from game_market_intel.services.experiment_timing import (
+    Phase,
+    Timing,
+    margin,
+    transaction,
+)
 
 
 class Confirmation(Frozen):
@@ -133,20 +138,35 @@ class ContactWindow:
         # a journal read, a full independent review and a transaction checkout.
         # Budget another such pass, plus commit margin. Never extend a review.
         slack = max(timedelta(seconds=3), now - self.started + timedelta(seconds=1))
-        end = min(self.observed_until, self.lease, reviewed_until, self.deadline)
+        limits: dict[Phase, datetime] = {
+            "remaining_origin": self.observed_until,
+            "remaining_review": reviewed_until,
+            "remaining_lease": self.lease,
+            "remaining_lane": self.deadline,
+        }
         if self.dispatched is None:
-            tomorrow = self.started.replace(hour=0, minute=0, second=0, microsecond=0)
-            end = min(
-                end,
-                tomorrow + timedelta(days=1),
-                self.deadline - timedelta(seconds=MODEL_DISPATCH_MINIMUM_SECONDS),
+            midnight = self.started.replace(hour=0, minute=0, second=0, microsecond=0)
+            limits["remaining_day"] = midnight + timedelta(days=1)
+            limits["remaining_lane"] -= timedelta(
+                seconds=MODEL_DISPATCH_MINIMUM_SECONDS
             )
         else:
             require_utc(self.dispatched)
             if self.dispatched > self.started:
                 raise PermissionError("Future creation receipt.")
-            end = min(end, self.dispatched + timedelta(seconds=MODEL_RESPONSE_SECONDS))
-        if now < self.started or now + slack >= end:
+            limits["remaining_reply"] = self.dispatched + timedelta(
+                seconds=MODEL_RESPONSE_SECONDS
+            )
+        margin("model_elapsed", (now - self.started).total_seconds())
+        margin("required_slack", slack.total_seconds())
+        reason, end = min(limits.items(), key=lambda pair: pair[1])
+        for label, deadline in limits.items():
+            margin(
+                label,
+                (deadline - now).total_seconds(),
+                insufficient=label == reason and now + slack >= end,
+            )
+        if now + slack >= end or now < self.started:  # Fail closed on clock reversal.
             raise PermissionError("Insufficient contact review time.")
 
 
@@ -303,7 +323,10 @@ def _once(
         confirmation.require_live(now)
     elif after.references or isinstance(panel, CitedPanel):
         raise PermissionError("Missing independent dispatch review.")
+    fence = 5 - (now - confirmation.checked).total_seconds()
+    margin("remaining_fence", fence, insufficient=fence < 0 or fence > 5)
     left = (confirmation.deadline - now).total_seconds()
+
     if (
         left <= 0
         or now < confirmation.checked

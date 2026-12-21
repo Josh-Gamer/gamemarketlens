@@ -8,7 +8,11 @@ import styles from "./study-commands.module.css";
 
 const labels = {
   en: {
-    heading: "Controlled comparison", registration: "Registration digest (SHA-256)", stage: "Submit plan",
+    release: "Closed window. Release only the verified unsent reservation. Earlier charges stay unchanged. This will not restart the study.",
+    unresolved: "Release unconfirmed. Verify the ledger independently. Do not resubmit.",
+    releaseButton: "Release unsent reservation", released: "Release recorded. Verify the ledger independently.",
+    heading: "Controlled comparison",
+    registration: "Registration digest (SHA-256)", stage: "Submit plan",
     register: "Register approved plan", read: "Check status", permission: "Operator decision ID",
     enter: "Open approved window", inventory: "Apply approved scoring list", advance: "Run this window",
     stop: "Pause after this step", stopping: "Finishing the current step", contacts: "Model contacts",
@@ -29,6 +33,9 @@ const labels = {
     blocked: "Stopped for verification", complete: "Review recorded"
   },
   "zh-CN": {
+    release: "本时段已关闭。仅可释放已核实未派发的费用预留。既往结算不变，实验不会重启。",
+    unresolved: "释放结果未确认，请独立核对账目，勿重复提交。",
+    releaseButton: "释放未派发预留", released: "已记录释放，请独立核对账目。",
     heading: "受控对照实验", registration: "登记摘要（SHA-256）", stage: "提交计划", register: "登记已批准的计划",
     read: "核对状态", permission: "操作方批准编号", enter: "开启获准时段", inventory: "应用已批准的评分清单",
     advance: "执行当前时段", stop: "本步完成后暂停", stopping: "正在完成当前步骤", contacts: "模型请求及查询次数",
@@ -47,6 +54,9 @@ const labels = {
     advanceState: "可以执行", blocked: "已停止，待核查", complete: "已记录评审结果"
   },
   "zh-TW": {
+    release: "本時段已關閉。僅可釋放已核實未送出的費用預留。既往結算不變，實驗不會重啟。",
+    unresolved: "釋放結果未確認，請獨立核對帳目，勿重複提交。",
+    releaseButton: "釋放未送出預留", released: "已記錄釋放，請獨立核對帳目。",
     heading: "受控對照實驗", registration: "登記摘要（SHA-256）", stage: "提交計畫", register: "登記已核准的計畫",
     read: "核對狀態", permission: "操作方核准編號", enter: "開啟獲准時段", inventory: "套用已核准的評分清單",
     advance: "執行目前時段", stop: "完成這一步後暫停", stopping: "正在完成目前步驟", contacts: "模型請求及查詢次數",
@@ -72,7 +82,8 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   const [permission, setPermission] = useState("");
   const [position, setPosition] = useState<Position>();
   const [status, setStatus] = useState<"start" | "staged" | "stopped" | "observed" | "error" |
-    "unknown" | "failed" | "invalidResult" | "boundary">("start");
+    "unknown" | "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
+  const attempts = useRef(new Map<string, "released" | "unresolved">());
   const [busy, setBusy] = useState<Instruction["action"]>();
   const [refusal, setRefusal] = useState<StudyRefusal["display"]>();
   const [pausing, setPausing] = useState(false);
@@ -101,7 +112,19 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       if (instruction.action === "inventory" && instruction.position.review === "prepare") {
         review.current = { registration, position: instruction.position };
       }
+      const releaseKey = (p: Position) => [registration, p.ticket, p.head].join("/");
+      const releasing = instruction.action === "release" ? releaseKey(instruction.position) : undefined;
+      if (releasing) {
+        const previous = attempts.current.get(releasing);
+        if (previous) { setStatus(previous); return; }
+        attempts.current.set(releasing, "unresolved");
+      }
+      let priorRelease: "released" | "unresolved" | undefined;
       const observe = (next: Position) => {
+        if (next.status === "release") {
+          priorRelease = attempts.current.get(releaseKey(next));
+          if (priorRelease) return;
+        }
         const held = review.current?.registration === registration ? review.current.position : null;
         if (held && next.status === "inventory") {
           const unchanged = next.cursor === held.cursor;
@@ -118,7 +141,10 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
         setPosition(next);
       };
       const outcome = await command(account, registration, instruction, controller.signal, observe, () => stop.current);
-      if (!controller.signal.aborted) setStatus(outcome);
+      if (!controller.signal.aborted) {
+        if (releasing && outcome === "released") attempts.current.set(releasing, outcome);
+        setStatus(priorRelease ?? outcome);
+      }
     } catch (error) {
       if (!controller.signal.aborted) {
         setPosition(undefined);
@@ -127,7 +153,7 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
           const code = error.reason;
           setStatus(code === "invalid" ? "invalidResult" :
             code === "admission" || code === "complete" ? "boundary" : code);
-        } else setStatus("error");
+        } else setStatus(instruction.action === "release" ? "unresolved" : "error");
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -163,7 +189,8 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       {registration && !valid ? t.invalid : refusal?.notice ? <UiText text={refusal.notice} /> : note}
       {refusal?.detail && <span><UiText text={refusal.detail} /></span>}
       <RequestReference id={refusal?.requestId} />
-      {position && <span>{progress} · {t.contacts} {position.contacts}</span>}
+      {refusal?.notice && status === "unresolved" && <span>{t.unresolved}</span>}
+      {position && phase !== "release" && <span>{progress} · {t.contacts} {position.contacts}</span>}
     </p>
     <div className={styles.commands}>
       <button type="button" disabled={!valid || !!busy} onClick={() => void run({ action: "read" })}>{t.read}</button>
@@ -172,7 +199,10 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       {!busy && (status === "start" || status === "staged") &&
         <button type="button" disabled={!valid} onClick={() => void run({ action: "register" })}>{t.register}</button>}
     </div>
-    {!busy && status === "observed" && position && phase === "enter" && <>
+    {!busy && status === "observed" && position && phase === "release" &&
+      <button type="button" aria-describedby="study-note"
+        onClick={() => void run({ action: "release", position })}>{t.releaseButton}</button>}
+    {!busy && status === "observed" && phase === "enter" && position && <>
       <label>{t.permission}
         <input type="password" autoComplete="off" maxLength={36} value={permission}
           onChange={event => setPermission(event.target.value)} />

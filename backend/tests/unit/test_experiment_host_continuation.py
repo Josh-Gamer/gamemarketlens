@@ -110,7 +110,7 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     factory_for_startup = Mock(side_effect=AssertionError)
 
     def configured(value: Deployment, profile: str = adopted) -> Host | None:
-        return configured_host(
+        active_host = configured_host(
             value,
             profiles={profile},
             trial=reg.trial,
@@ -120,6 +120,8 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
             client=model,
             continuation=None,
         )
+        assert active_host is None or isinstance(active_host, Host)
+        return active_host
 
     for invalid in (
         replace(config, pin="0" * 64),

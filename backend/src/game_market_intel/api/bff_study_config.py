@@ -9,8 +9,10 @@ from hashlib import sha256
 from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
+    from game_market_intel.api.bff_study_release import Clearance
     from game_market_intel.services.experiment_repair import Repair
 
+CLEARANCE = "GMI_BFF_STUDY_CLEARANCE"
 REPAIR = "GMI_BFF_STUDY_REPAIR"
 PIN = "GMI_BFF_STUDY_SHA256"
 MANIFEST = "GMI_BFF_STUDY_MANIFEST"
@@ -26,6 +28,7 @@ class Deployment:
     registration: bytes
     release: str
     repair: Repair | None = None
+    clearance: Clearance | None = None
 
     @property
     def manifest_pin(self) -> str:
@@ -41,6 +44,27 @@ class Deployment:
         # closed. Never make ordinary report access depend on a study window.
         if PIN not in source:
             return None
+        if CLEARANCE in source:
+            from game_market_intel.api.bff_study_release import Clearance
+
+            raw = source[CLEARANCE]
+            if (
+                any(k in source for k in (REPAIR, MANIFEST, REGISTRATION))
+                or type(raw) is not str
+                or not 0 < len(raw) <= 3072
+            ):
+                return None
+            try:
+                grant = Clearance.model_validate_json(raw)
+                if (
+                    grant.model_dump_json() != raw
+                    or source[PIN] != grant.key
+                    or source.get(RELEASE) != grant.execution
+                ):
+                    return None
+            except ValueError:
+                return None
+            return cls(grant.key, b"", b"", grant.execution, clearance=grant)
         pin, manifest, registration, release = (source.get(name, "") for name in FIELDS)
         if (
             not all(type(v) is str for v in (pin, manifest, registration, release))

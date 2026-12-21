@@ -79,9 +79,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   the window without endorsement. SC142 read 3678 recovered from a gap,
   then stopped before submission on a distinct observer exception. Withdrawal
   3680 closed the third link. [SC143](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation)
-  recovered the first review. Preserve its endorsement, frozen inventory and
-  [fourth reservation](docs/project/evidence-grounded-strategic-research.md#retaining-a-reservation-across-a-reviewed-repair).
-  Reconcile before any action. Do not repeat the review, hold or request.
+  recovered the first review. Preserve the signed inventory and three answers.
+  [Withdrawal and separate reconciliation](docs/project/evidence-grounded-strategic-research.md#reconciling-a-withdrawn-reservation)
+  follow a pre-dispatch stop. The repair was used. Keep the ticket closed.
+  Require verified release of the unsent hold, a separate restricted link,
+  item-level equivalence and independent admission before any successor.
   Recheck scope, rights, custody, cutoff and each settlement. Notify the
   custodian before review two. Start both observers before the new lease.
   On lane two pause after answer two for the comparison observer. Finish

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import UUID
 
@@ -140,6 +140,21 @@ class Gate:
     expected: Decision
     approval: Hash
 
+    def _inspect(
+        self, bridge: Bridge, snapshot: Snapshot
+    ) -> tuple[Statement, Evidence]:
+        from .experiment_reference_reader import Reader
+        from .experiment_statement import independent
+
+        if type(self.auditor) is Reader:
+            # The supervisor attaches the gate and custody after enrollment.
+            if self.auditor.bridge != replace(
+                bridge, reference_gate=None, custody=None
+            ):
+                raise PermissionError("Different independent reader binding.")
+            return self.auditor.inspect(snapshot)
+        return independent(bridge, snapshot), self.auditor.read()
+
     def _books(
         self,
         snapshot: Snapshot,
@@ -147,6 +162,7 @@ class Gate:
         evidence: Evidence,
         at: datetime,
     ) -> Journal:
+        """Match both reads against the independently confirmed prefix."""
         require_utc(at)
         current = evidence.current
         target = current.suffix.target
@@ -196,15 +212,12 @@ class Gate:
         resume: bool = False,
     ) -> tuple[Snapshot, Journal, Recovered, Evidence]:
         """Join a closed origin to its independently approved first successor."""
-        from .experiment_statement import independent
-
         bridge = worker.bridge
 
         def fresh() -> tuple[Snapshot, Journal, Evidence]:
             bridge.current()
             snapshot = bridge.snapshot()
-            statement = independent(bridge, snapshot)
-            evidence = self.auditor.read()
+            statement, evidence = self._inspect(bridge, snapshot)
             current = evidence.current
             if (
                 bridge.reference_gate is not self
@@ -293,6 +306,72 @@ class Gate:
             again = replace(again, current=current)
         return snapshot, journal, payload, again
 
+    def dispatch_review(
+        self,
+        worker: Worker,
+        original: Evidence,
+        snapshot: Snapshot,
+        journal: Journal,
+        until: datetime,
+    ) -> tuple[datetime, datetime]:
+        """Hand off from reconstruction to one new, independently checked contact.
+
+        The original read must still be valid at both ends of the handoff.
+        No originals, new approvals, reservations or leases are acquired here.
+        """
+        bridge = worker.bridge
+        old = original.current
+        bridge.current()
+        worker.args(journal.head)
+        before = bridge.clock()
+        limit = min(
+            until,
+            old.prior.until,
+            worker.lease.until,
+            worker.ticket.deadline,
+            self.expected.expires,
+        )
+        if (
+            bridge.reference_gate is not self
+            or bridge.policy.synthetic
+            or worker.lease.head != journal.head
+            or worker.ticket != journal.ticket
+            or worker.ticket.lane != 1
+            or len(snapshot.slices) != 1
+            or not old.prior.now <= before < limit
+        ):
+            raise PermissionError("Inactive material review.")
+        pending = _pending(snapshot, journal, old.suffix.head)
+        if pending is None:
+            raise PermissionError("No reserved contact.")
+        fresh = bridge.snapshot()
+        if fresh != snapshot:
+            raise PermissionError("Changed journal before contact review.")
+        statement, evidence = self._inspect(bridge, fresh)
+        view = evidence.current.prior
+        same = replace(old.prior, now=view.now, until=view.until)
+        if (
+            evidence != replace(original, current=replace(old, prior=same))
+            or self._books(fresh, statement, evidence, bridge.clock()) != journal
+            or view.now <= old.prior.now
+            or view.now.date() != old.prior.now.date()
+            or view.until > view.now + timedelta(seconds=30)
+        ):
+            raise PermissionError("Changed independent review.")
+        self._permission(evidence, bridge.clock(), pending, synthetic=False)
+        bridge.current()
+        worker.args(journal.head)
+        now = bridge.clock()
+        end = min(
+            view.until,
+            worker.lease.until,
+            worker.ticket.deadline,
+            self.expected.expires,
+        )
+        if not max(view.now, before) <= now < min(limit, end):
+            raise PermissionError("Expired contact handoff.")
+        return view.now, end
+
     def _recover_paid(
         self,
         evidence: Evidence,
@@ -377,14 +456,11 @@ class Gate:
         args: tuple[object, ...],
     ) -> datetime:
         """Return the absolute independent deadline for this command only."""
-        from .experiment_statement import independent
-
         # Only the pure verifier accepts fixtures. No execution policy can
         # opt the authenticated command path into synthetic source authority.
         if bridge.policy.synthetic:
             raise PermissionError("No synthetic dispatch authority.")
         snapshot = bridge.snapshot()
-        statement = independent(bridge, snapshot)
         if not snapshot.slices or len(args) < 6:
             raise PermissionError("No ticket or missing command.")
         ticket = snapshot.slices[-1].ticket
@@ -413,7 +489,7 @@ class Gate:
             ):
                 raise PermissionError("Different contact.")
             attempt, contact = args[7], args[8]
-        evidence = self.auditor.read()
+        statement, evidence = self._inspect(bridge, snapshot)
         current = evidence.current
         if (
             bridge.registration != current.suffix.target

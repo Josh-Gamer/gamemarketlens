@@ -323,7 +323,12 @@ async def quality_study_request(
                 try:
                     if isinstance(command, StudySelection):
                         from game_market_intel.api.bff_study_publication import deliver
+                        from game_market_intel.api.bff_study_release import (
+                            Reconciliation,
+                        )
 
+                        if isinstance(host, Reconciliation):
+                            raise PermissionError("No study delivery.")
                         study_session = host.bind(
                             context.user_id,
                             context.session_id,

@@ -15,6 +15,7 @@ from openai import OpenAI
 
 from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_study_config import Deployment
+from game_market_intel.api.bff_study_release import Reconciliation
 from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
@@ -282,6 +283,8 @@ class Host:
         authorize: Callable[[], None],
         cancelled: Callable[[], bool],
     ) -> dict[str, object]:
+        if command.action == "release":
+            raise PermissionError("No reconciliation during study execution.")
         if self.config.repair is not None and (
             command.action in {"stage", "register"}
             or (command.action == "enter" and command.lane == "1")
@@ -375,8 +378,24 @@ def configured_host(
     keys: JointKeySource,
     client: Callable[[], OpenAIClient],
     continuation: Continuation | None,
-) -> Host | None:
+) -> Host | Reconciliation | None:
     """Select the pinned source route before discovering any credentials."""
+    if config.clearance is not None:
+        if (
+            profiles != {REVISIT_PROFILE}
+            or continuation is not None
+            or config.manifest
+            or config.registration
+            or config.repair is not None
+        ):
+            return None
+        try:
+            config.clearance.require(config.pin, config.release, trial, clock())
+        except (ValueError, PermissionError):
+            return None
+        return Reconciliation(
+            config.clearance, config.pin, config.release, trial, factory, clock
+        )
     try:
         manifest = Manifest.read(config.manifest, expected=config.manifest_pin)
         mandate = manifest.mandate

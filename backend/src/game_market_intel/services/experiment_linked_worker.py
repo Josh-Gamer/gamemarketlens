@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from datetime import datetime
 from hashlib import sha256
+from time import monotonic
 from typing import Protocol
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -35,6 +36,7 @@ from .experiment_prefix_decision import Decision
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 from .experiment_supervisor import Client, Status, attempt, dispatch
+from .experiment_timing import Timing, margin, transaction
 from .experiment_witness import Receipt
 
 
@@ -102,9 +104,10 @@ def confirmed(worker: Worker, head: Hash, *, terminal: bool = False) -> Journal:
 
 def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
     """Use an already claimed first lane, after both source checkpoints."""
+    rebuilding = monotonic()
     bridge = worker.bridge
-    custody = bridge.custody
     head = worker.lease.head
+    custody = bridge.custody
     if (
         not bridge.registration.continuation
         or bridge.reference_gate is None
@@ -129,12 +132,26 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         or marks[1].kind != "strategy"
     ):
         raise PermissionError("Missing reviewed source marks.")
+    gate = bridge.reference_gate
     pin = state.evidence.observed
+    reconstructed = monotonic()
+    since, horizon = state.evidence.current.prior.now, state.until
+
+    def handoff() -> datetime:
+        nonlocal since, horizon
+        with Timing(journal.position).turn():
+            margin("model_rebuild", reconstructed - rebuilding)
+            margin("model_inventory", monotonic() - reconstructed)
+            with transaction("model_handoff"):
+                since, horizon = gate.dispatch_review(
+                    worker, state.evidence, snapshot, journal, state.until
+                )
+        return horizon
 
     def current() -> None:
         bridge.current()
         worker.args(head)
-        if not state.evidence.current.prior.now <= bridge.clock() < state.until:
+        if not since <= bridge.clock() < horizon:
             raise PermissionError("Expired continuation review.")
 
     current()
@@ -182,6 +199,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         current,
         decide,
         freeze,
+        handoff=handoff if retained is not None else None,
     )
 
 
@@ -196,6 +214,8 @@ def perform(
     current: Callable[[], None],
     decide: Callable[[Hash | None], Action | Need | Checkpoint | Case],
     freeze: Callable[[Need, scoring.Approval, Hash, datetime], Checkpoint],
+    *,
+    handoff: Callable[[], datetime] | None = None,
 ) -> Status:
     """Share reservation, confirmation and marking after each lane's own replay."""
     bridge, ticket = worker.bridge, worker.ticket
@@ -265,6 +285,10 @@ def perform(
         index = attempt(snapshot, step, bridge.clock())
         if index is None:
             return "wait"
+        if handoff is not None:
+            if ticket.lane != 1 or approved is None:
+                raise PermissionError("Missing signed draft.")
+            until = handoff()
 
         def authorize() -> None:
             # Includes the last check after the committed confirmation. A

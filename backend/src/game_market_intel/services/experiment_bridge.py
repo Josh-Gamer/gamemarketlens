@@ -302,17 +302,17 @@ class Bridge:
         with self.factory(scope.owner) as tx:
             if method not in ("supply", "source_result"):
                 with transaction("before_sql"):
-                    if cutoff is not None and self.clock() >= cutoff:
-                        raise PermissionError("Review expired before write.")
                     if contact is not None and cutoff is not None:
                         contact.require(self.clock(), cutoff)
+                    elif cutoff is not None and self.clock() >= cutoff:
+                        raise PermissionError("Review expired before write.")
                 with transaction("claim_sql" if method == "claim" else "model_sql"):
                     result = tx.evaluation.apply(scope, method, args)
                 with transaction("precommit"):
-                    if cutoff is not None and self.clock() >= cutoff:
-                        raise PermissionError("Review expired during write.")
                     if contact is not None and cutoff is not None:
                         contact.require(self.clock(), cutoff)
+                    elif cutoff is not None and self.clock() >= cutoff:
+                        raise PermissionError("Review expired during write.")
                 with transaction(
                     "claim_commit" if method == "claim" else "model_commit"
                 ):

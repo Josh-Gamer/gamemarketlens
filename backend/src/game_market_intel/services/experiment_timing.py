@@ -39,6 +39,18 @@ type Phase = Literal[
     "model_read",
     "model_issue",
     "model_gate",
+    "model_handoff",
+    "model_rebuild",
+    "model_inventory",
+    "model_elapsed",
+    "remaining_fence",
+    "remaining_origin",
+    "remaining_review",
+    "remaining_lease",
+    "remaining_lane",
+    "remaining_day",
+    "remaining_reply",
+    "required_slack",
     "before_sql",
     "model_sql",
     "precommit",
@@ -253,6 +265,18 @@ class Timing:
         return remaining
 
 
+def margin(phase: Phase, seconds: float, *, insufficient: bool = False) -> None:
+    """Only elapsed and remaining durations, never absolute times or identifiers."""
+    active = _ACTIVE.get()
+    if active is not None and len(active.samples) < 48:
+        # A long lane or the UTC boundary must not suppress the turn in the
+        # one-hour diagnostic envelope. This cap never affects a deadline.
+        value = min(3_600_000, max(0, int(seconds * 1000)))
+        result: Outcome = "timeout" if insufficient else "ok"
+        active.samples.append((active.slot, phase, value, result))
+
+
 def transaction(phase: Phase) -> AbstractContextManager[None]:
+    """Measure only work performed inside this block."""
     timer = _ACTIVE.get()
     return nullcontext() if timer is None else timer.measure(phase)

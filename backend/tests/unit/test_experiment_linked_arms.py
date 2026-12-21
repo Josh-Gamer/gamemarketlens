@@ -328,6 +328,8 @@ def test_generators_from_two_linked_replies_to_both_arms(
         assert isinstance(action, prog.Action) and action.proposal.position == ordinal
         assert action.proposal.sample == successor.targets[0].sample
         store.record(action, answer.response_id, answer.value)
+        if inherit and ordinal == 4:
+            _fourth_contact(store, signed[0], action)
     mark = step()
     assert isinstance(mark, prog.Checkpoint) and mark.kind == "inputs"
     fixed = Inputs.model_validate_json(mark.payload)
@@ -482,6 +484,204 @@ def test_generators_from_two_linked_replies_to_both_arms(
         ),
     ):
         with pytest.raises(ValueError):
+            # No changed or incomplete ticket can reuse a closed delivery.
             restore(
-                where, source, POLICY, head=tip, approval=inventory_key, at=observed
+                where,
+                source,
+                POLICY,
+                head=tip,
+                approval=inventory_key,
+                at=observed,
+            )
+
+
+def _fourth_contact(store: Storage, signed: Receipt, action: prog.Action) -> None:
+    """Replay the synthetic fourth slot across real worker and transport checks.
+
+    Project DB rows and network delays only. The independent gate and SQL
+    transaction have separate tests. No live credentials or provider here.
+    """
+    from contextlib import nullcontext
+    from datetime import datetime
+    from unittest.mock import MagicMock
+
+    from game_market_intel.services import experiment_linked_worker as linked
+    from game_market_intel.services.experiment_bridge import Bridge, Lease, Worker
+    from game_market_intel.services.experiment_supervisor import attempt
+    from game_market_intel.services.experiment_timing import Sample, monitor
+
+    reg, ticket = store.registration, store.ticket
+    assert reg and store.last_simulation and len(store.rows) == 1
+    row = store.rows[0]
+    assert row.dispatched is not None
+    entries = tuple(store.entries)
+    sent, final = entries[-2:]
+    reserved = row.model_copy(
+        update=dict(
+            dispatched=None,
+            response=None,
+            state=None,
+            consumed=None,
+            evidence=None,
+            bill=None,
+            postings=row.postings[:1],
+        )
+    )
+    starting = Slice(ticket, entries[:-2], (reserved,), sent.prior, ())
+    held = Snapshot((starting,), (), {})
+    marker = replace(
+        starting,
+        head=sent.head,
+        entries=entries[:-1],
+        records=(reserved.model_copy(update={"dispatched": row.dispatched}),),
+    )
+    recorded = replace(marker, head=final.head, entries=entries, records=(row,))
+    data = signed.model_dump_json().encode()
+    origin = row.dispatched
+    for fault, cost, delay in (
+        ("normal", 0.2, 0.5),
+        ("slow", 1.17, 3.818),
+        ("short", 1.17, 11.2),
+        ("rollback", 1.17, 3.818),
+        ("lost_marker", 1.17, 3.818),
+        ("lost_result", 1.17, 3.818),
+        ("late_fence", 1.17, 3.818),
+    ):
+        now = origin
+        visible = held
+        pending = held
+        attempts = 0
+        writes: list[str] = []
+        samples: list[tuple[Sample, ...]] = []
+        old = origin + timedelta(seconds=10)
+        permit = origin + timedelta(seconds=40)
+        lease = Lease(permit=uuid4(), fence=2, head=sent.prior, until=permit)
+        factory = MagicMock()
+        tx = factory.return_value.__enter__.return_value
+        gate, inventory, wire = Mock(), Mock(), Mock()
+        approval = Mock()
+        approval.scope.seal = reg.seal
+        bridge = Bridge(
+            factory,
+            reg,
+            approval,
+            POLICY,
+            lambda: reg.deployment,
+            Mock(),
+            lambda: now,
+            permit=Mock(),
+            reference_gate=gate,
+        )
+        worker = Worker(bridge, ticket, store.agent, lease)
+
+        def fresh() -> datetime:
+            nonlocal now
+            now += timedelta(seconds=min(delay, 4))
+            assert now < old
+            return now + timedelta(seconds=29)
+
+        def check(*args: object) -> datetime:
+            nonlocal now
+            now += timedelta(seconds=delay)
+            return now + timedelta(seconds=30)
+
+        def signed_approval(*args: object) -> str:
+            nonlocal now
+            now += timedelta(seconds=cost)
+            return signed.approval
+
+        def query(scope: object, method: str, args: tuple[object, ...]) -> object:
+            nonlocal attempts, pending
+            if method == "attested":
+                return sha256(data).digest() + data
+            if method == "authorized":
+                return True
+            if method == "contact":
+                attempts += 1
+                assert args[6] == row.operation and args[7] == 0
+                if fault == "rollback":
+                    raise TimeoutError
+                pending = replace(held, slices=(marker,))
+                return sent.head
+            if method == "confirm":
+                return dict(
+                    head=sent.head,
+                    contact=str(args[-1]),
+                    operation=str(row.operation),
+                    request=row.request,
+                    ordinal=0,
+                    checked=now.isoformat(),
+                    deadline=min(
+                        ticket.deadline, origin + timedelta(seconds=240)
+                    ).isoformat(),
+                    response_id=None,
+                )
+            if method == "seen":
+                bound = marker.records[0].model_copy(update={"response": row.response})
+                pending = replace(held, slices=(replace(marker, records=(bound,)),))
+                return True
+            assert method == "complete" and args[-1] == final.content
+            pending = replace(held, slices=(recorded,))
+            return final.head
+
+        def commit() -> None:
+            nonlocal visible, now
+            kind = tx.evaluation.apply.call_args.args[1]
+            visible = pending
+            if kind == "confirm" and fault == "late_fence":
+                now += timedelta(seconds=4)
+            if kind in ("contact", "complete"):
+                writes.append(kind)
+                if (kind, fault) in (
+                    ("contact", "lost_marker"),
+                    ("complete", "lost_result"),
+                ):
+                    raise TimeoutError
+
+        tx.evaluation.apply.side_effect = query
+        tx.commit.side_effect = commit
+        gate.check.side_effect = check
+        inventory.approved.side_effect = signed_approval
+        wire.create.return_value = store.last_simulation
+        with pytest.MonkeyPatch.context() as patch, monitor(samples.append):
+            patch.setattr(Bridge, "snapshot", lambda _: visible)
+            journal = worker.read()
+            step = prog.compare(journal, action.proposal, POLICY)
+            assert isinstance(step, prog.Action) and step.kind == "reserved"
+            outcome = linked.perform(
+                worker,
+                inventory,
+                lambda: nullcontext(wire),
+                held,
+                journal,
+                Mock(),
+                old,
+                Mock(),
+                Mock(return_value=step),
+                Mock(),
+                handoff=fresh,
+            )
+            reread = worker.read()
+        assert len(reread.references) == 3 and len(reread.steps) == 1
+        assert attempts == int(fault != "short")
+        assert wire.create.call_count == int(fault in ("normal", "slow", "lost_result"))
+        wire.retrieve.assert_not_called()
+        if fault in ("short", "rollback"):
+            assert visible == held and writes == []
+            assert reread.steps[0].state == "reserved"
+        elif fault in ("lost_marker", "late_fence"):
+            assert writes == ["contact"] and reread.steps[0].state == "unknown"
+            unconfirmed = prog.compare(reread, action.proposal, POLICY)
+            assert isinstance(unconfirmed, prog.Action)
+            with pytest.raises(ValueError):
+                attempt(visible, unconfirmed, now)
+        else:
+            assert writes == ["contact", "complete"]
+            assert reread == store.recover()
+        assert outcome == ("answered" if fault in ("normal", "slow") else "unknown")
+        if fault == "short":
+            assert any(
+                phase == "remaining_origin" and result == "timeout"
+                for turn in samples
+                for _, phase, _, result in turn
             )

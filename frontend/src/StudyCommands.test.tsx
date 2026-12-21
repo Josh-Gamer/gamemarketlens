@@ -51,7 +51,41 @@ async function setup(...steps: unknown[]) {
 const click = async (text: string) => { fireEvent.click(await screen.findByText(text)); };
 const start = async () => { await click("Check status"); await click("Run this window"); };
 
-it("separates the plan, registration, operator decision and the first dispatch", async () => {
+it("requires an explicit withdrawal reconciliation and never advances the ticket", async () => {
+  const pending = { ...ready, status: "release" };
+  const { calls } = await setup(pending, { status: "released" }, pending);
+  await click("Check status");
+  await screen.findByText("Release unsent reservation");
+  const note = screen.getByRole("status");
+  expect(note).toHaveFocus();
+  expect(note).not.toHaveTextContent("Model contacts");
+  expect(screen.getByText("Release unsent reservation")).toHaveAccessibleDescription(/will not restart/);
+  expect(screen.queryByText("Run this window")).toBeNull();
+  expect(calls).toHaveLength(1);
+  await click("Release unsent reservation");
+  await screen.findByText(/Verify the ledger independently/);
+  expect(calls.map(c => c.action)).toEqual(["read", "release"]);
+  expect(calls[1]).toMatchObject({ ticket, expected: ready.cursor });
+  await click("Check status");
+  await screen.findByText(/Release recorded/);
+  expect(calls.map(c => c.action)).toEqual(["read", "release", "read"]);
+  expect(screen.queryByText("Release unsent reservation")).toBeNull();
+});
+
+it("does not reinterpret a normal step receipt as release or repeat a failed release", async () => {
+  const pending = { ...ready, status: "release" };
+  const { calls } = await setup(pending, recorded, { ...pending, cursor: "d".repeat(64) });
+  await click("Check status");
+  await screen.findByText("Release unsent reservation");
+  await click("Release unsent reservation");
+  await screen.findByText(/Release unconfirmed.*Do not resubmit/);
+  await click("Check status");
+  await screen.findByText(/Release unconfirmed.*Do not resubmit/);
+  expect(calls.map(c => c.action)).toEqual(["read", "release", "read"]);
+  expect(screen.queryByText("Release unsent reservation")).toBeNull();
+});
+
+it("separates the plan, registration, operator decision and first dispatch", async () => {
   const { calls } = await setup(recorded, recorded, initial, recorded,
     (log: Record<string, string>[]) => ({ ...ready, ticket: log[3].ticket }));
   await click("Submit plan");

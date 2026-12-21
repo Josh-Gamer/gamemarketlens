@@ -9493,6 +9493,33 @@ re-enroll or infer dispatch from a transport response. Preserve both the
 original cutoff and each earlier lane deadline. Stale evidence, a different
 prefix or a disputed dispatch stops execution pending independent review.
 
+### Reconciling a withdrawn reservation
+
+On the [deployed repair](runtime-baseline.md#sc143-production-adoption),
+the claim succeeded. The timing check then failed before contact SQL.
+Authorization took 1,102 and 1,169 ms and the journal read took 228 ms.
+The 4,024 ms issue stage included the 3,818 ms gate within a 6,529 ms
+turn. The limiting clock and the trigger of the earlier failure remain
+unknown. This differs from the isolated claim timeouts. Withdrawal 3761
+and independent readback 3763 confirmed a closed ticket, one endorsement,
+a USD 0.236644 reservation and zero dispatches. Preserve all three earlier
+settlements.
+
+The [reconciliation route](../../backend/src/game_market_intel/api/bff_study_release.py)
+requires a separate reviewed instruction and the original login. Keep
+execution disabled. The SQL gateway rechecks the binding, stopped ticket
+and unsent fourth request under lock. Independently verify the outcome
+and all three original-day balances even if the acknowledgement is lost.
+Never retry an uncertain write.
+
+The [contact handoff](../../backend/src/game_market_intel/services/experiment_reference_gate.py)
+requires fresh matching books, pending position, terms and journal before
+the original observation expires. Keep the lease and hard cutoffs. Check
+time before the marker and again before commit. Reconcile any unknown
+outcome. A successor requires confirmed release, a distinct restricted
+association and item-level verification of the original endorsement,
+rights, dependencies and scoring denominator.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

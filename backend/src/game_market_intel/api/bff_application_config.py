@@ -105,6 +105,7 @@ BFF_CONFIGURATION_KEYS = (
     *INPUT_LIMITS,
     *bff_study_config.FIELDS,
     bff_study_config.REPAIR,
+    bff_study_config.CLEARANCE,
     "GMI_BFF_RESEARCH_MODE",
     *RETIRED_RESEARCH_KEYS,
     "GMI_BFF_ITAD_API_KEY",

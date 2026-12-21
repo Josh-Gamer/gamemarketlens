@@ -390,7 +390,7 @@ def test_pinned_startup_selects_sc137_only(monkeypatch: pytest.MonkeyPatch) -> N
     def load(m: Manifest, profile: str) -> host.Host | None:
         raw = m.model_dump_json().encode()
         config = Deployment(sha256(raw).hexdigest(), raw, reg.pack(), reg.deployment)
-        return host.configured_host(
+        active_host = host.configured_host(
             config,
             profiles={profile},
             trial=reg.trial,
@@ -400,6 +400,8 @@ def test_pinned_startup_selects_sc137_only(monkeypatch: pytest.MonkeyPatch) -> N
             client=blocked,
             continuation=None,
         )
+        assert active_host is None or isinstance(active_host, host.Host)
+        return active_host
 
     # Route selection cannot confer runtime authority or accept synthetic grants.
     assert load(manifest, host.REVIEWED_PROFILE) is None

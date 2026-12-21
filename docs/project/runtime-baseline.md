@@ -16,7 +16,13 @@ from `r6rr0173` to `r6rv0174`, `gml-security-v143-review-revisit`.
 The service and persistent worker restarted. Independent checks through
 3731 confirmed catalogs, role boundaries, 151 reports, seven editions,
 prior accounting and restored controls at queue revision 272. See the
-[separate study evidence](evidence-grounded-strategic-research.md#retaining-a-reservation-across-a-reviewed-repair).
+[separate study evidence](evidence-grounded-strategic-research.md#reconciling-a-withdrawn-reservation).
+
+After the configuration fixture failure in CI 1324, [CI 1325](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50871982750)
+passed on `3282b5d1f5fbc784fd8889229eeb8338aa9402e4`. On December 21 UTC
+the restricted repair ran once. After withdrawal the original settings were
+restored on the same build. The service was live at 19:17:05 with its worker,
+and the prior instance finished shutdown at 19:19:05. No schema change.
 
 ### SC142 production adoption
 

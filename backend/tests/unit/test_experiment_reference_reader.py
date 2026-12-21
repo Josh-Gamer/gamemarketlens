@@ -157,7 +157,13 @@ def test_claim_read_after_independent_endorsement(
     )
     assert gate._permission(live, at, None, synthetic=True) == decision
     assert evaluator.reference.call_count == 2
+    snapshot = reader.bridge.snapshot()
+    before = evaluator.reference.call_count
+    statement, checked = reader.inspect(snapshot)
+    assert statement.registration == live.current.suffix.target.seal
+    assert checked == live and evaluator.reference.call_count == before + 1
     evaluator.cited.assert_not_called()
+    evaluator.terms.assert_called()
     evaluator.apply.assert_not_called()
     for change in (
         {"head": digest("stale")},

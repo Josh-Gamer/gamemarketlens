@@ -46,7 +46,9 @@ from game_market_intel.services.research_report_execution import (
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
     experiment: Literal["controlled-pair-v1"]
-    action: Literal["stage", "register", "read", "enter", "advance", "inventory"]
+    action: Literal[
+        "stage", "register", "read", "enter", "advance", "inventory", "release"
+    ]
     registration: Hash
     lane: str | None = Field(default=None, pattern=r"^(0|[1-9]|[1-5][0-9]|6[0-4])$")
     permission: UUID | None = Field(default=None, repr=False)
@@ -58,7 +60,7 @@ class Command(BaseModel):
         keys = {"experiment", "action", "registration"}
         if self.action == "enter":
             keys.update(("ticket", "permission", "expected", "lane"))
-        if self.action in {"advance", "inventory"}:
+        if self.action in {"advance", "inventory", "release"}:
             keys.update(("ticket", "expected"))
         if (
             self.model_fields_set != keys

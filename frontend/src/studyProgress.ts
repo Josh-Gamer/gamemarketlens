@@ -4,7 +4,7 @@ import { refusalNotice } from "./requestRefusal";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import { envelopeGuard, HISTORY_ERRORS, keys, uuid, type Guard } from "./bffWire";
 
-type Phase = "enter" | "advance" | "inventory" | "blocked" | "complete";
+type Phase = "enter" | "advance" | "inventory" | "release" | "blocked" | "complete";
 export interface Position {
   status: Phase;
   lane: number;
@@ -29,7 +29,7 @@ export class StudyHalt extends Error {
 export type Instruction =
   | { action: "stage" | "register" | "read" }
   | { action: "enter"; position: Position; permission: string }
-  | { action: "inventory" | "advance"; position: Position };
+  | { action: "inventory" | "advance" | "release"; position: Position };
 
 export const seal = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
 export const identifier = (v: unknown): v is string => uuid(v) && /[1-9a-f]/.test(v);
@@ -49,10 +49,11 @@ function position(v: unknown): v is Position {
     (complete && (typeof v.subjects !== "number" || !Number.isInteger(v.subjects) || v.subjects < 1 || v.subjects > 64)) ||
     typeof v.lane !== "number" || !Number.isInteger(v.lane) || v.lane < 0 || v.lane > 64 ||
     typeof v.contacts !== "number" || !Number.isInteger(v.contacts) || v.contacts < 0 || v.contacts > 64 * 731 ||
-    typeof v.status !== "string" || !["enter", "advance", "inventory", "blocked", "complete"].includes(v.status) ||
+    typeof v.status !== "string" || !["enter", "advance", "inventory", "release", "blocked", "complete"].includes(v.status) ||
     !seal(v.cursor) || (v.status === "complete" && v.lane !== 0) || (v.status === "inventory" && v.lane === 0)) return false;
   if (v.status === "enter" && v.lane === 1) return v.ticket === null && v.head === null && v.contacts === 0;
-  return identifier(v.ticket) && seal(v.head);
+  if (v.status === "release" && (v.lane !== 1 || v.contacts !== 0 || v.cursor === v.head)) return false;
+  return seal(v.head) && identifier(v.ticket);
 }
 
 const receipt = (v: unknown): v is Receipt => keys(v, ["status"]) && typeof v.status === "string" &&
@@ -72,7 +73,7 @@ export class StudyRefusal extends Error {
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
   report: (value: Position) => void, stopping: () => boolean
-): Promise<"staged" | "stopped" | "observed"> {
+): Promise<"staged" | "stopped" | "observed" | "released"> {
   if (!seal(registration)) throw new Error("Invalid registration.");
   const permit = account.lease();
   const current = () => {
@@ -102,8 +103,14 @@ export async function command(
   }
   let active = instruction.position;
   if (active.status !== action || !position(active) || active.review === "waiting") throw new Error("Wrong phase.");
+  if (action === "release") {
+    if (!identifier(active.ticket)) throw new Error("Missing release ticket.");
+    const released = (v: unknown): v is { status: "released" } => keys(v, ["status"]) && v.status === "released";
+    await send({ action, ticket: active.ticket, expected: active.cursor }, released);
+    return "released";
+  }
   if (instruction.action === "enter") {
-    const permission = instruction.permission;
+    const { permission } = instruction;
     if (!identifier(permission)) throw new Error("Missing permission.");
     const ticket = active.planned ?? crypto.randomUUID();
     if (ticket === permission) throw new Error("Wrong permission.");

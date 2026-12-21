@@ -39,7 +39,8 @@ from .experiment_permissions import Terms
 from .experiment_prefix_decision import Decision, SourceReview
 from .experiment_reference_gate import Evidence, Gate, Original
 from .experiment_reference_rights import Citation
-from .experiment_sequence import Slice
+from .experiment_sequence import Slice, Statement
+from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 
 
@@ -194,12 +195,21 @@ class Reader:
         return Gate(self, decision, decision.key)
 
     def read(self) -> Evidence:
+        if self.bridge.permit is None or self.expected != self.archive.key:
+            raise PermissionError("No independent archive.")
+        return self.inspect(self.bridge.snapshot())[1]
+
+    def inspect(self, snapshot: Snapshot) -> tuple[Statement, Evidence]:
+        """Confirm the exact snapshot from fresh DB hashes before reading rights.
+
+        Never trust a statement supplied by the worker. The transaction reading
+        terms and the committed reference is separate from both book reads.
+        """
         b, frozen = self.bridge, self.archive
         if b.permit is None or self.expected != frozen.key:
             raise PermissionError("No independent archive.")
-        b.current()
         scope = b.approval.scope
-        snapshot = b.snapshot()
+        b.current()
         statement = independent(b, snapshot)
         if not snapshot.slices:
             raise PermissionError("No issued ticket.")
@@ -280,4 +290,6 @@ class Reader:
         b.current()
         if not obs.observed <= b.clock() < until:
             raise PermissionError("Stale predecessor observation.")
-        return Evidence(frozen.event, frozen.citation, current, self.sources, decision)
+        return statement, Evidence(
+            frozen.event, frozen.citation, current, self.sources, decision
+        )
