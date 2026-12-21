@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v139-acquisition-lease":
+    if profile == "gml-security-v140-retained-draft":
+        from game_market_intel.storage.postgresql import draft_catalog
+
+        draft_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v139-acquisition-lease":
         from game_market_intel.storage.postgresql import acquisition_catalog
 
         acquisition_catalog.admit_catalog(connection)

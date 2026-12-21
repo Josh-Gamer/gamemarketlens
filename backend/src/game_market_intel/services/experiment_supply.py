@@ -7,6 +7,7 @@ HTTP client, retry, credential or stored source response lives here.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Awaitable, Callable
 from contextlib import nullcontext
 from dataclasses import dataclass, field
@@ -31,6 +32,7 @@ from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
 from game_market_intel.source_scheduling import (
+    SOURCE_TURN,
     SourceTurnResult,
     SourceWork,
     TurnAction,
@@ -60,6 +62,7 @@ class Supply:
     first: int
     executor: ResearchReportSyncExecutor
     deadline: float
+    before_permit: Callable[[Worker], None] | None = None
     timing: Timing = field(init=False)
     _work: SourceWork = field(init=False)
     _calls: tuple[Call, ...] = field(init=False)
@@ -177,6 +180,15 @@ class Supply:
             raise ValueError("Unconfirmed or repeated source step.")
         self._attempted.add(slot)
         identity = uuid4()
+        review = self.before_permit
+        if review is not None and not cleanup:
+            await self.executor.run(lambda: review(self.worker))
+            self.require_dispatch()
+            turn = SOURCE_TURN.get()
+            # A review during a multi-request turn can itself exhaust the
+            # scheduler grant. Reserve time for the permit and its readback.
+            if turn is None or turn.deadline - asyncio.get_running_loop().time() <= 2:
+                raise PermissionError("Insufficient reviewed source turn.")
 
         def reserve() -> datetime:
             return _stamp(

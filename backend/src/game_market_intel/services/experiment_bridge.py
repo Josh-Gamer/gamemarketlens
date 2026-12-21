@@ -176,7 +176,12 @@ class Bridge:
         origin: Worker | None = None,
         fresh: Sources | None = None,
         checkpoint_until: datetime | None = None,
+        contact: experiment_transmission.ContactWindow | None = None,
     ) -> object:
+        if (contact is not None) != (
+            method == "contact" and self.registration.continuation is not None
+        ):
+            raise PermissionError("Missing or misplaced contact timing.")
         cutoff = checkpoint_until
         if cutoff is not None:
             require_utc(cutoff)
@@ -287,9 +292,13 @@ class Bridge:
             if method not in ("supply", "source_result"):
                 if cutoff is not None and self.clock() >= cutoff:
                     raise PermissionError("Review expired before write.")
+                if contact is not None and cutoff is not None:
+                    contact.require(self.clock(), cutoff)
                 result = tx.evaluation.apply(scope, method, args)
                 if cutoff is not None and self.clock() >= cutoff:
                     raise PermissionError("Review expired during write.")
+                if contact is not None and cutoff is not None:
+                    contact.require(self.clock(), cutoff)
                 tx.commit()
             else:
                 permit = method == "supply"
@@ -443,6 +452,7 @@ class Worker:
     ticket: Ticket
     agent: UUID
     lease: Lease
+    window: experiment_transmission.ContactWindow | None = None
 
     @property
     def target(self) -> tuple[UUID, str]:
@@ -575,6 +585,7 @@ class Worker:
                 attempt,
                 identifier,
                 reviewed=action,
+                contact=self.window,
             )
         )
 

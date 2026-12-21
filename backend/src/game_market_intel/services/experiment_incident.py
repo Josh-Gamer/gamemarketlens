@@ -89,6 +89,7 @@ class Readback:
     policy: ResearchCostPolicy
     ordinary: dict[UUID, int]
     day: Hash | None
+    third: Record | None = None
 
 
 class Archive(Protocol):

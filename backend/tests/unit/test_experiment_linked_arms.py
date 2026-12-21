@@ -22,6 +22,7 @@ from game_market_intel.research_reports.quality_pair import (
 from game_market_intel.research_reports.quality_pair import experiment_progress as prog
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Destination,
+    SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_candidate import (
     candidate,
@@ -58,8 +59,12 @@ else:
     from tests.unit.test_experiment_stream import control, independent
 
 
-@pytest.mark.parametrize("legacy", [False, True])
-def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
+@pytest.mark.parametrize(
+    "legacy,inherit", [(False, False), (True, False), (False, True)]
+)
+def test_generators_from_two_linked_replies_to_both_arms(
+    legacy: bool, inherit: bool
+) -> None:
     # The separate gate tests cover the Operator, original custody and review.
     # Here only the post-source algorithm is in scope. No external clients.
     ref = independent()
@@ -75,7 +80,7 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
             plan.rules.model_copy(update={"study": uuid4()}),
             data.owner,
             uuid4(),
-            strategy.at,
+            strategy.at - timedelta(milliseconds=30 if inherit else 0),
         ).model_copy(update={"approval": digest("replacement")}),
         old,
     )
@@ -86,12 +91,14 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
         successor.order, 1, digest("independent binding"), registration=successor
     )
     store.ticket = store.ticket.model_copy(update={"ticket": link.ticket})
+    # Place the old selection between the recovered root and strategy marks.
     for kind, position, pin in prep.reference_marks(
         address, store.ticket.binding, strategy.key
     ):
         store.mark(prog.Checkpoint(kind, store.tip, pin, pin.encode()))
         assert store.entries[-1].position == position
     endorsement: str | None = None
+    retained: prep.RetainedDraft | None = None
     common = replies()
     paid = (common[0], common[1])
 
@@ -106,6 +113,7 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
             synthetic=False,
             destination=address,
             inventory=endorsement,
+            settled_draft=retained,
         )
         lane = Slice(
             store.ticket, tuple(store.entries), tuple(store.rows), store.tip, ()
@@ -150,6 +158,99 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     store.record(draft, common[2].response_id, common[2].value)
     ready = step()
     assert isinstance(ready, prep.Need) and isinstance(ready.source, Prepared)
+    if inherit:
+        row = store.rows[0]
+        assert row.response and row.consumed == 15000
+        original = store.recover()
+        retained = prep.RetainedDraft(
+            successor,
+            store.ticket.model_copy(update={"stopped": store.now}),
+            tuple(store.entries),
+            row,
+        )
+        frozen_draft = SettledDraft(
+            version="settled-draft-v1",
+            previous=link.ticket,
+            seal=successor.seal,
+            head=store.tip,
+            operation=row.operation,
+            ledger=digest(row.model_dump(mode="json")),
+            response_hash=row.response,
+            root=original.checkpoints[0].evidence,
+            strategy_proof=original.checkpoints[1].evidence,
+            trace=digest(["approved trace", str(link.ticket)]),
+            completed=store.now,
+            consumed=row.consumed,
+        )
+        next_plan = registration(
+            order(
+                plan.rules.model_copy(update={"study": uuid4()}),
+                data.owner,
+                uuid4(),
+                store.now + timedelta(seconds=1),
+            ).model_copy(update={"approval": digest("fourth")}),
+            old,
+        )
+        link = link.model_copy(
+            update={
+                "ticket": uuid4(),
+                "until": next_plan.order.closes,
+                "acquisition_seconds": 180,
+                "draft": frozen_draft,
+            }
+        )
+        successor = next_plan.model_copy(update={"continuation": link})
+        successor.pack()
+        address = Destination(old, successor, data.key, successor.seal)
+        store = Storage(
+            successor.order, 1, digest("new binding"), registration=successor
+        )
+        store.ticket = store.ticket.model_copy(update={"ticket": link.ticket})
+        for kind, position, pin in prep.reference_marks(
+            address, store.ticket.binding, strategy.key
+        ):
+            store.append(kind, position, pin.encode(), pin)
+        assert store.position == 3 and not store.rows and not store.spent
+        for bad in (
+            replace(
+                retained, ticket=retained.ticket.model_copy(update={"stopped": None})
+            ),
+            replace(
+                retained,
+                entries=tuple(
+                    entry.model_copy(update={"recorded": retained.ticket.opens})
+                    if i < 2
+                    else entry
+                    for i, entry in enumerate(retained.entries)
+                ),
+            ),
+            replace(retained, entries=retained.entries[:-1]),
+            replace(retained, record=row.model_copy(update={"consumed": 0})),
+            replace(retained, registration=successor),
+        ):
+            with pytest.raises(ValueError):
+                bad.recover(address, strategy, POLICY)
+        with pytest.raises(ValueError):
+            retained.recover(
+                address, strategy.model_copy(update={"proof": digest("other")}), POLICY
+            )
+        with pytest.raises(ValueError):
+            prep.after_root(
+                successor,
+                store.recover(),
+                data,
+                strategy,
+                paid,
+                POLICY,
+                synthetic=False,
+                destination=address,
+            )
+        resumed = step()
+        assert isinstance(resumed, prep.Need)
+        assert resumed.source == ready.source
+        assert resumed.head != ready.head
+        ready = resumed
+    assert isinstance(ready.source, Prepared)
     graph = ready.source.compile(ref.links)
     units, criteria = inv.questions(graph, ready.source)
     approval = inv.Approval(
@@ -187,6 +288,7 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
             origin=old,
             paid=paid,
             receipts=signed,
+            retained=retained,
         )
         == approval
     )
@@ -267,11 +369,16 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     assert isinstance(pair, Case)
     restored = pair.restore(store.now)
     assert restored.result.delivery.first_visible and restored.baseline == ref.baseline
-    assert [r.slot for r in store.rows] == list(range(3, 24))
-    assert set(link.operations).isdisjoint(r.operation for r in store.rows)
-    assert (
-        store.spent == 14 * 15000 and sum(r.state == "skipped" for r in store.rows) == 7
-    )
+    if inherit:
+        assert [r.slot for r in store.rows] == list(range(4, 24))
+        assert store.spent == 13 * 15000
+        assert rubric.inherited == digest(ref.spec.upstream)
+    else:
+        assert [r.slot for r in store.rows] == list(range(3, 24))
+        assert store.spent == 14 * 15000
+        assert rubric.inherited is None
+    assert set(link.positions).isdisjoint(r.operation for r in store.rows)
+    assert sum(r.state == "skipped" for r in store.rows) == 7
     assert old.order.closes < store.ticket.opens
     assert data.model_dump_json().encode() == old_bytes
 
@@ -306,11 +413,25 @@ def test_generators_from_two_linked_replies_to_both_arms(legacy: bool) -> None:
     def read(saved: Receipt) -> str:
         raw = saved.model_dump_json().encode()
         bridge.apply.return_value = sha256(raw).digest() + raw
-        return closed(bridge, data_plan, Mock(), snap).head
+        return closed(bridge, data_plan, sources, snap).head
 
-    bridge.source_trace.return_value.key = digest(
-        ["approved trace", str(lane.ticket.ticket)]
+    sources = Mock()
+    trace_key = digest(
+        [
+            "approved trace",
+            str(retained.ticket.ticket if retained else lane.ticket.ticket),
+        ]
     )
+    if retained:
+        sources.order.lanes = (Mock(),)
+        sources.order.lanes[0].retained.report.trace.key = trace_key
+        bridge.source_trace.return_value.receipts = (Mock(),)
+        with pytest.raises(PermissionError, match="mixed inherited"):
+            read(issued)
+        bridge.source_trace.return_value.receipts = ()
+        bridge.source_trace.return_value.key = digest("empty live ledger")
+    else:
+        bridge.source_trace.return_value.key = trace_key
     assert read(issued) == store.tip
     unknown = Mock(received=None, operation=uuid4())
     snap = replace(snap, events=(unknown,))

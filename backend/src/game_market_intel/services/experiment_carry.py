@@ -91,7 +91,40 @@ def _derive(
         )
     ):
         raise ValueError("Different cohort, charge history or daily authority.")
-    residual = original.budget.after_research(event.closure.posted)
+    link = draft.continuation
+    saved = link.draft if link else None
+    row = view.third
+    if (saved is None) != (row is None):
+        raise ValueError("Missing or unrelated historical ledger.")
+    if saved is not None:
+        if (
+            not link
+            or link.original_seal != original.seal
+            or link.operations != tuple(item.operation for item in view.records)
+            or row is None
+            or row.slot != 3
+            or row.state != "answered"
+            or row.owner != old.owner
+            or row.study in (old.rules.study, new.rules.study)
+            or row.sample in (*original.budget.samples, *draft.budget.samples)
+            or row.approval in (old.approval, new.approval)
+            or row.operation != saved.operation
+            or row.response != saved.response_hash
+            or row.issued is None
+            or row.dispatched is None
+            or not event.closure.stopped <= row.issued <= row.dispatched
+            or not row.dispatched <= saved.completed < new.opens
+            or row.consumed != saved.consumed
+            or row.reconcile(view.policy) != (0, saved.consumed)
+            or digest(row.model_dump(mode="json")) != saved.ledger
+            or any(r.response == row.response for r in view.records)
+            or event.closure.posted + saved.consumed
+            > min(original.budget.phases[0], draft.budget.phases[0])
+        ):
+            raise ValueError("Different or unsettled historical ledger.")
+    residual = original.budget.after_research(
+        event.closure.posted + (saved.consumed if saved else 0)
+    )
     limits = draft.budget
     research = min(residual.research, limits.research)
     review = min(residual.review, limits.review)
@@ -218,7 +251,9 @@ def _review(
     rows = current.records
     schedule = positions(order)
     prefix = view.records
-    index = len(rows) + len(prefix)
+    saved = target.continuation.draft if target.continuation else None
+    width = len(prefix) + int(saved is not None)
+    index = len(rows) + width
     if (
         proof.key != reviewed
         or current.head != head
@@ -248,7 +283,7 @@ def _review(
         prior.append((schedule[0][0], original.slot, original.consumed))
 
     def check(subject: UUID, position: int, used: int, allowance: int) -> None:
-        for budget, offset in ((whole, 0), (proof.budget, len(prefix))):
+        for budget, offset in ((whole, 0), (proof.budget, width)):
             budget.check(
                 tuple(prior[offset:]),
                 sample=subject,
@@ -260,13 +295,19 @@ def _review(
 
     operations = set(proof.operations)
     responses = {r.response for r in prefix}
+    historical = event.closure.posted
+    if saved is not None:
+        if saved.operation in operations or saved.response_hash in responses:
+            raise ValueError("Reused historical operation or response.")
+        operations.add(saved.operation)
+        responses.add(saved.response_hash)
+        prior.append((schedule[0][0], 3, saved.consumed))
+        historical += saved.consumed
     latest = order.opens
     held = additional = skipped = 0
-    answered = len(prefix)
+    answered = width
     status: Status = "complete" if index == len(schedule) else "open"
-    for i, (raw, key) in enumerate(
-        zip(rows, current.custody, strict=True), len(prefix)
-    ):
+    for i, (raw, key) in enumerate(zip(rows, current.custody, strict=True), width):
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
@@ -306,7 +347,7 @@ def _review(
             raise PermissionError("Missing or reused operation identity.")
         check(sample, slot, used=day_used, allowance=ordinary)
     return Balance(
-        event.closure.posted,
+        historical,
         additional,
         held,
         answered,

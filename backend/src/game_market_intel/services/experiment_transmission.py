@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from typing import Literal, Protocol
@@ -105,6 +106,47 @@ class Reviewed(Confirmation):
         require_utc(now)
         if not self.checked <= now < self.audit_until:
             raise PermissionError("Expired independent dispatch review.")
+
+
+@dataclass(frozen=True)
+class ContactWindow:
+    """Reserve the observed cost of the read/authorize/confirm path before commit."""
+
+    started: datetime
+    observed_until: datetime
+    lease: datetime
+    deadline: datetime
+    dispatched: datetime | None
+
+    def require(self, now: datetime, reviewed_until: datetime) -> None:
+        for stamp in (
+            now,
+            reviewed_until,
+            self.started,
+            self.observed_until,
+            self.lease,
+            self.deadline,
+        ):
+            require_utc(stamp)
+        # Before issue we have already paid for three authorization checks,
+        # a journal read, a full independent review and a transaction checkout.
+        # Budget another such pass, plus commit margin. Never extend a review.
+        slack = max(timedelta(seconds=3), now - self.started + timedelta(seconds=1))
+        end = min(self.observed_until, self.lease, reviewed_until, self.deadline)
+        if self.dispatched is None:
+            tomorrow = self.started.replace(hour=0, minute=0, second=0, microsecond=0)
+            end = min(
+                end,
+                tomorrow + timedelta(days=1),
+                self.deadline - timedelta(seconds=MODEL_DISPATCH_MINIMUM_SECONDS),
+            )
+        else:
+            require_utc(self.dispatched)
+            if self.dispatched > self.started:
+                raise PermissionError("Future creation receipt.")
+            end = min(end, self.dispatched + timedelta(seconds=MODEL_RESPONSE_SECONDS))
+        if now < self.started or now + slack >= end:
+            raise PermissionError("Insufficient contact review time.")
 
 
 class Port(Protocol):

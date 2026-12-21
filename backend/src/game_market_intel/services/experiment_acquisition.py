@@ -78,6 +78,7 @@ class Acquisition:
     executor: ResearchReportSyncExecutor
     resources: JointCollectorResources
     custody: Custodian | None
+    recheck: Callable[[Worker], None] | None = None
     steps: Steps = field(default_factory=Steps, init=False)
 
     async def start(self, *, strategy: bool) -> float:
@@ -93,6 +94,9 @@ class Acquisition:
         value: T | None,
         check: Callable[[], None],
     ) -> T:
+        recheck = self.recheck
+        if recheck is not None:
+            await self.executor.run(lambda: recheck(self.worker))
         return await self.executor.run(
             lambda: self.steps.confirm(
                 self.worker, first, proof, expected, value, check
@@ -103,6 +107,10 @@ class Acquisition:
         self, first: int, proof: str, check: Callable[[], None], end: float
     ) -> Supply:
         check()
+        recheck = self.recheck
+        if recheck is not None:
+            # Do the expensive review before the short scheduler grant starts.
+            await self.executor.run(lambda: recheck(self.worker))
         self.worker = await self.executor.run(lambda: self.worker.renew(self.head))
         remaining = (
             self.worker.lease.until - self.worker.bridge.clock()
@@ -114,6 +122,7 @@ class Acquisition:
             first,
             self.executor,
             min(end, monotonic() + remaining - 0.5),
+            before_permit=self.recheck,
         )
 
     async def turn[T: Result](

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import timedelta
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 import pytest
 from test_experiment_accounting import balances
@@ -17,11 +17,24 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
     positions,
 )
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Continuation,
     Registration,
+    SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
-from game_market_intel.services.experiment_carry import Carry, Suffix, check_next, quote
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    route,
+)
+from game_market_intel.research_reports.quality_pair.experiment_risk import _admission
+from game_market_intel.services.experiment_carry import (
+    Carry,
+    Suffix,
+    check_next,
+    quote,
+    reconcile,
+)
 from game_market_intel.services.experiment_incident import Incident, Readback
 from tools.verification.experiment_ledger_audit import invoice
 
@@ -241,6 +254,132 @@ def ledger(suffix: Suffix, *rows: Record) -> Suffix:
         custody=tuple(r.binding() for r in rows),
         ordinary={r.operation: 1 for r in rows},
     )
+
+
+def test_third_settlement_referenced_once_with_its_old_day_and_books() -> None:
+    event, view, _, initial = closed_prefix()
+    previous = uuid4()
+    when = initial.target.order.opens - timedelta(hours=5)
+    record = following(initial, 1, 3)
+    op = uuid5(previous, "control-v1/3")
+    third = record.model_copy(
+        update={
+            "operation": op,
+            "issued": when,
+            "dispatched": when,
+            "study": uuid4(),
+            "approval": digest("earlier grant"),
+            "sample": uuid4(),
+            "postings": tuple(
+                p.model_copy(update={"account_day": when.date()})
+                for p in record.postings
+            ),
+        }
+    )
+    assert third.response and third.consumed
+    view = replace(view, third=third)
+    reg = initial.target
+    intent = Continuation(
+        origin=uuid4(),
+        original_seal=view.registration.seal,
+        operations=(view.records[0].operation, view.records[1].operation),
+        ticket=uuid4(),
+        allocation=digest("new inventory"),
+        paths=tuple(
+            route(completed=i == 0, mapped=False, references=1)
+            for i in range(len(reg.targets))
+        ),
+        terms=digest("new rights"),
+        until=reg.order.closes,
+        acquisition_seconds=180,
+        draft=SettledDraft(
+            version="settled-draft-v1",
+            previous=previous,
+            seal=digest("prior seal"),
+            head=digest("last entry"),
+            operation=op,
+            ledger=digest(third.model_dump(mode="json")),
+            response_hash=third.response,
+            root=digest("original root"),
+            strategy_proof=digest("strategy"),
+            trace=digest("comparison"),
+            completed=when + timedelta(seconds=1),
+            consumed=third.consumed,
+        ),
+    )
+    proposed = reg.model_copy(
+        update={"version": "paired-continuation-v1", "continuation": intent}
+    )
+    proof = quote(event, view, proposed, batch=event.batch)
+    current = replace(
+        initial, target=proposed.model_copy(update={"budget": proof.budget})
+    )
+    paid = event.closure.posted + third.consumed
+    assert proof.budget.total == view.registration.budget.total - paid
+    assert proof.budget.research == view.registration.budget.research - paid
+    assert proof.budget.review == view.registration.budget.review
+    verify(event, view, proof, current, 4)
+    for bad in (1, 2, 3, 5):
+        with pytest.raises(PermissionError):
+            verify(event, view, proof, current, bad)
+    with pytest.raises(PermissionError):
+        verify(event, view, proof, current, 4, operation=op)
+    for altered in (
+        None,
+        third.model_copy(update={"consumed": 0}),
+        third.model_copy(update={"postings": third.postings[:1]}),
+        third.model_copy(update={"response": view.records[0].response}),
+        third.model_copy(update={"owner": uuid4()}),
+        third.model_copy(update={"state": None}),
+    ):
+        with pytest.raises(ValueError):
+            verify(event, replace(view, third=altered), proof, current, 4)
+    fourth = following(current, 1, 4)
+    for changed in ({"operation": op}, {"response": third.response}):
+        replay = ledger(current, fourth.model_copy(update=changed))
+        with pytest.raises(ValueError):
+            verify(event, view, proof, replay, 5)
+    successor = ledger(current, fourth)
+    verify(event, view, proof, successor, 5)
+    audit = reconcile(
+        event,
+        view,
+        successor,
+        batch=event.batch,
+        reviewed=proof.key,
+        head=successor.head,
+    )
+    assert (audit.original, audit.additional, audit.held) == (paid, 15000, 0)
+    assert audit.answered == 4 and audit.state == "open"
+    assert event.closure.unknown == 1 and view.third == third
+
+    # Independent opening risk on later tickets reads only physical settlements.
+    first = tuple(following(current, 1, i) for i in range(4, 24))
+    second = tuple(following(current, 2, i) for i in range(1, 24))
+    for lane, rows in ((2, first), (0, first + second)):
+        ticket = Ticket(
+            ticket=uuid4(),
+            binding=proposed.scope,
+            lane=lane,
+            opens=proposed.order.opens,
+            deadline=proposed.order.closes,
+            stopped=None,
+        )
+        spent = sum(row.state == "answered" for row in rows) * 15000
+        remaining = proof.budget.total - spent
+        review = proof.budget.review
+        expected = min(
+            remaining,
+            review + (proof.budget.research - spent if lane else 0),
+        )
+        assert _admission(current.target, ticket, rows) == expected
+        for invalid in (
+            rows[1:],
+            (third, *rows),
+            (rows[0].model_copy(update={"operation": op}), *rows[1:]),
+        ):
+            with pytest.raises(ValueError):
+                _admission(current.target, ticket, invalid)
 
 
 def test_lost_commit_old_response_and_truncated_suffix_do_not_permit_a_retry() -> None:

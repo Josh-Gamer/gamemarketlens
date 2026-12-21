@@ -60,7 +60,9 @@ class Prior:
         return bind(bridge.registration, (self.head,), (self.report,), sources, at)
 
 
-def recorded(bridge: Bridge, part: Slice) -> tuple[Journal, Receipt, Schedule, Trace]:
+def recorded(
+    bridge: Bridge, part: Slice, sources: SourceReview | None = None
+) -> tuple[Journal, Receipt, Schedule, Trace]:
     reg = bridge.registration
     t = part.ticket
     if t.lane not in (1, 2) or t.stopped is None:
@@ -78,7 +80,7 @@ def recorded(bridge: Bridge, part: Slice) -> tuple[Journal, Receipt, Schedule, T
     if len(audit.checkpoints) != 5 or audit.position != 23:
         raise PermissionError("Research delivery incomplete.")
     root, strategy, inventory = audit.checkpoints[:3]
-    draft = audit.steps[2 - len(audit.references)]
+    ready = audit.inventory_start(reg)
     raw, pin = Confirmations(bridge).receipt(
         reg.seal, t.ticket, t.binding, inventory.prior
     )
@@ -88,8 +90,7 @@ def recorded(bridge: Bridge, part: Slice) -> tuple[Journal, Receipt, Schedule, T
         schedule is None
         or receipt.review.batch != reg.scope
         or receipt.review.sample != reg.targets[t.lane - 1].key
-        or draft.completed is None
-        or not t.opens <= draft.completed <= receipt.frozen <= inventory.recorded
+        or not ready <= receipt.frozen <= inventory.recorded
         or root.evidence != receipt.root
         or receipt.proof != inventory.evidence
         or receipt.checksum != inventory.checksum
@@ -107,6 +108,15 @@ def recorded(bridge: Bridge, part: Slice) -> tuple[Journal, Receipt, Schedule, T
         raise PermissionError("Different prior scoring inventory.")
     verify_mark(bridge, audit, receipt, schedule)
     trace = bridge.source_trace(t, None)
+    link = reg.continuation
+    if t.lane == 1 and link and link.draft:
+        if trace.receipts or sources is None:
+            raise PermissionError("Missing or mixed inherited source records.")
+        sources.bind(reg)
+        retained = sources.order.lanes[0].retained
+        if retained is None or retained.report.trace.key != link.draft.trace:
+            raise PermissionError("Different inherited source records.")
+        trace = retained.report.trace
     if schedule.sources != trace.key:
         raise PermissionError("Different approved source ledger.")
     return audit, receipt, schedule, trace
@@ -127,7 +137,7 @@ def closed(
         or any(c.received is None for c in snapshot.events if c.operation in operations)
     ):
         raise PermissionError("No independently closed first lane.")
-    audit, receipt, schedule, trace = recorded(bridge, first)
+    audit, receipt, schedule, trace = recorded(bridge, first, sources)
     dest = Destination(
         data.archive.original.source.registration, reg, schedule.collection, reg.seal
     )

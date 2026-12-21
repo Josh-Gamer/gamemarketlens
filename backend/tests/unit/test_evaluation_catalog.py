@@ -78,6 +78,18 @@ def test_provider_disposition_revision() -> None:
         revision.module.downgrade()
 
 
+def test_draft_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6dr0171")
+    assert revision is not None
+    assert revision.revision == acceptance.draft.REVISION
+    assert revision.down_revision == acceptance.acquisition.REVISION == "r6ac0170"
+    assert revision.module.verify_upgrade is acceptance.draft.verify_upgrade
+    assert acceptance.draft.CONTRACT == "gml-security-v140-retained-draft"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_acquisition_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6ac0170")

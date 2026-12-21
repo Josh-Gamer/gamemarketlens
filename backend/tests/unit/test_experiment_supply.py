@@ -4,6 +4,7 @@ import asyncio
 from dataclasses import replace
 from datetime import timedelta
 from time import monotonic
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
@@ -15,6 +16,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
     GROUPS,
 )
 from game_market_intel.services.experiment_bridge import Bridge, Lease, Worker
+from game_market_intel.services.experiment_supervisor import dispatch
 from game_market_intel.services.experiment_supply import Supply
 from game_market_intel.services.research_report_execution import (
     InlineResearchReportExecutor,
@@ -161,6 +163,29 @@ def test_wrong_binding_phase_or_expiry_cannot_issue(
     with pytest.raises(ValueError):
         asyncio.run(replace(gate, deadline=monotonic() + 70).run(never))
     assert not calls
+
+
+def test_slow_authorization_stops_before_contact() -> None:
+    worker = build(1).worker
+    ticks = [NOW]
+    worker = replace(worker, bridge=replace(worker.bridge, clock=lambda: ticks[0]))
+    client = Mock()
+
+    def slow() -> None:
+        ticks[0] += timedelta(seconds=4)
+
+    with pytest.raises(PermissionError, match="too slow"):
+        dispatch(
+            worker,
+            client,
+            Mock(),
+            0,
+            panel=None,
+            check=slow,
+            isolated=True,
+            observed_until=NOW + timedelta(seconds=30),
+        )
+    client.assert_not_called()
 
 
 def test_wrong_trace_order_rejected(monkeypatch: pytest.MonkeyPatch) -> None:

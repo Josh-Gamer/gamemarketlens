@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from contextlib import AbstractContextManager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Literal, Protocol
 
@@ -124,9 +124,30 @@ def dispatch(
     panel: DispatchPanel | None,
     check: Callable[[], None],
     isolated: bool,
+    observed_until: datetime | None = None,
+    dispatched: datetime | None = None,
 ) -> transmission.Outcome:
     """Use the same transport and lease-fenced commands for every model step."""
-    check()
+    if observed_until is not None:
+        if (dispatched is not None) != bool(index):
+            raise PermissionError("Missing or unexpected creation time.")
+        window = transmission.ContactWindow(
+            worker.bridge.clock(),
+            observed_until,
+            worker.lease.until,
+            worker.ticket.deadline,
+            dispatched,
+        )
+        window.require(worker.bridge.clock(), observed_until)
+        worker = replace(worker, window=window)
+        check()
+        # The identical final authorization must fit the five-second
+        # confirmation fence, including commit and return from the server.
+        elapsed = worker.bridge.clock() - window.started
+        if not timedelta(0) <= elapsed < timedelta(seconds=4):
+            raise PermissionError("Authorization too slow for final confirmation.")
+    else:
+        check()
     with client() as transport:
         if type(isolated) is not bool or isolated == isinstance(
             transport, transmission.Responses

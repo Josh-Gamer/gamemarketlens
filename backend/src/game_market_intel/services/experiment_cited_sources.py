@@ -120,7 +120,7 @@ class Deferred:
         )
         use = self.use.resolve(request, now, b.registration.order.closes)
         route = replace(self.route, history_request=request.sha256, quote=quote.binding)
-        route.proof(worker, HISTORY, "itad", history=request)
+        route.validate_target(worker, HISTORY, "itad", history=request)
         return Plan(route, request, use, self.scopes)
 
 
@@ -168,7 +168,7 @@ class Comparisons[P: Plan | Deferred]:
         require_grants(worker, plan.scopes, self.grants, self.terms, required, runs)
         for group, scope in enumerate(plan.scopes):
             for i, stream in enumerate(STEAM):
-                plan.route.proof(
+                plan.route.validate_target(
                     worker, HISTORY + 1 + group * WIDTH + i, stream, scope=scope
                 )
 
@@ -350,6 +350,22 @@ class CitedSources:
 
     def strategy(self, worker: Worker, state: Origin) -> Reviewed:
         root, plan = self._root(worker, state)
+        sealed = state.evidence.sources.order.lanes[0].retained
+        if sealed is not None:
+            from .experiment_retained_sources import read, restore
+
+            marks = state.journal.checkpoints
+            if len(marks) < 2 or marks[1].prior != root:
+                raise PermissionError("Missing retained strategy.")
+            plan.route.validate_target(worker, HISTORY, "itad", history=plan.history)
+            audit = self.materials.inspect((), sealed.report.trace, marks[1].recorded)
+            frames = read(worker, state)
+            reviewed = restore(
+                state, frames, plan, audit, sealed, at=worker.bridge.clock()
+            )
+            if self._root(worker, state) != (root, plan):
+                raise PermissionError("Retained approval changed during restoration.")
+            return reviewed
         saved = Witness.read(worker, self.expected, "strategy", root)
         if saved is None or saved.approved is None:
             raise PermissionError("Missing independent comparison approval.")

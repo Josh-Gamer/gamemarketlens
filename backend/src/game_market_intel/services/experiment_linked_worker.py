@@ -54,7 +54,7 @@ def reviewed(worker: Worker, journal: Journal, head: Hash, expected: Hash) -> Re
     )
     review = result.review
     marks = journal.checkpoints
-    completed = journal.steps[2 - len(journal.references)].completed
+    ready = journal.inventory_start(reg)
     if (
         result.approval != expected
         or result.root != marks[0].evidence
@@ -63,12 +63,7 @@ def reviewed(worker: Worker, journal: Journal, head: Hash, expected: Hash) -> Re
         or review.sample != reg.targets[ticket.lane - 1].key
         or review.upstream
         != digest(["cited-draft-v1", reg.seal, result.root, marks[1].evidence, head])
-        or completed is None
-        or not ticket.opens
-        <= completed
-        <= result.frozen
-        <= bridge.clock()
-        < ticket.deadline
+        or not ready <= result.frozen <= bridge.clock() < ticket.deadline
     ):
         raise ValueError("Unconfirmed inventory or draft timing.")
     return result
@@ -143,7 +138,15 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             raise PermissionError("Expired continuation review.")
 
     current()
-    strategy = state.compare(worker, custody)
+    retained = None
+    if bridge.registration.continuation.draft is None:
+        strategy = state.compare(worker, custody)
+    else:
+        reviewed_data, _ = state.materials(worker, custody)
+        strategy = reviewed_data.strategy
+        retained = reviewed_data.retained
+        if retained is None:
+            raise PermissionError("Unconfirmed paid draft.")
     current()
     data = state.paid.root.collection
 
@@ -158,6 +161,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             synthetic=False,
             destination=state.destination,
             inventory=endorsement,
+            settled_draft=retained,
         )
 
     def freeze(
@@ -240,7 +244,7 @@ def perform(
         if (
             p.operation in journal.references
             or p.sample != bridge.registration.targets[ticket.lane - 1].sample
-            or not (3 if ticket.lane == 1 else 1) <= p.position == p.slot <= 23
+            or not len(journal.references) < p.position == p.slot <= 23
         ):
             raise PermissionError("Wrong successor position.")
         if step.kind in ("failed", "unknown"):
@@ -276,6 +280,8 @@ def perform(
             panel=None,
             check=authorize,
             isolated=bridge.policy.synthetic,
+            observed_until=until,
+            dispatched=journal.steps[-1].ledger.dispatched,
         )
 
     mark: Checkpoint

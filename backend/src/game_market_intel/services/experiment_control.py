@@ -126,7 +126,7 @@ class View:
             or ticket.lane != 1
             or ticket != snapshot.slices[0].ticket
             or journal.head != snapshot.slices[0].head
-            or len(journal.references) != 2
+            or len(journal.references) not in (2, 3)
         ):
             raise PermissionError("Different referenced study position.")
         phase: Phase = "advance"
@@ -134,8 +134,8 @@ class View:
             phase = "blocked"
         elif (
             len(journal.checkpoints) == 2
-            and len(journal.steps) == 1
-            and journal.steps[0].state == "done"
+            and journal.position == 3
+            and all(step.state == "done" for step in journal.steps)
         ):
             phase = "inventory"
         binding = canonical_sha256(["linked-cursor-v1", seal, sources.key])

@@ -151,6 +151,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v137-source-review'::text",
         "SELECT 'gml-security-v138-study-transfer'::text",
         "SELECT 'gml-security-v139-acquisition-lease'::text",
+        "SELECT 'gml-security-v140-retained-draft'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

@@ -23,6 +23,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Continuation,
     Registration,
+    SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -182,7 +183,11 @@ class Opening:
     directory: Hash
 
     def draft(
-        self, packet: Registration, *, acquisition_seconds: Literal[180] | None = None
+        self,
+        packet: Registration,
+        *,
+        acquisition_seconds: Literal[180] | None = None,
+        settled: SettledDraft | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
@@ -203,6 +208,7 @@ class Opening:
             raise PermissionError("Different mandate or records.")
         intent = Continuation(
             acquisition_seconds=acquisition_seconds,
+            draft=settled,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,
@@ -250,7 +256,7 @@ class Opening:
             or uses.closes != packet.order.closes
             or operation in (request, uses.ticket, self.prefix.ticket)
         ):
-            raise PermissionError("Expected the unopened third position.")
+            raise PermissionError("Expected an unopened physical suffix.")
         current = Current(
             prior=self.history,
             suffix=suffix,
@@ -265,7 +271,7 @@ class Opening:
             deadline=packet.order.closes,
             operation=operation,
             sample=packet.targets[0].sample,
-            slot=3,
+            slot=4 if self.history.third is not None else 3,
             used=day_used,
             ordinary=ordinary,
         )

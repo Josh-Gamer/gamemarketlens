@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 
 from game_market_intel.research_reports.quality_pair import (
     experiment_inventory as inv,
@@ -24,11 +24,13 @@ from .experiment_fresh_sources import Sources
 from .experiment_linked_worker import confirmed, perform
 from .experiment_native_reader import Reader
 from .experiment_native_replay import FreshLane
+from .experiment_native_request import Route
 from .experiment_native_root import _assemble
 from .experiment_native_strategy import Inspection, Lineage, Result, collect
 from .experiment_reference_inventory import OperatorInventory
 from .experiment_snapshot import Snapshot
 from .experiment_source_review import Phase, Proposal, Witness, submit
+from .experiment_statement import independent
 from .experiment_supervisor import Client, Status
 from .joint_game_evidence import JointCollectorResources
 from .research_report_execution import ResearchReportSyncExecutor
@@ -65,6 +67,49 @@ class Run:
         ):
             raise PermissionError("Different fresh execution scope.")
 
+    def _current(
+        self, w: Worker, head: Hash, route: Route, first: int, proof: Hash
+    ) -> bool:
+        return self.sources.current(w, head, route, first, proof)
+
+    def _recheck(self, w: Worker) -> None:
+        """Reobserve only between requests or before restoring a committed result."""
+        s, b = self.sources, w.bridge
+        s.check(w)
+        if s.until - b.clock() > timedelta(seconds=15):
+            return
+        gate = b.reference_gate
+        if (
+            gate is None
+            or b is not self.worker.bridge
+            or w.ticket != self.worker.ticket
+        ):
+            raise PermissionError("Different fresh source worker.")
+        Confirmations(b).active(s.evidence.observed.seal, w.ticket)
+        snap = b.snapshot()
+        statement = independent(b, snap)
+        evidence = gate.auditor.read()
+        prior = s.evidence.current.prior
+        view = evidence.current.prior
+        expected = replace(prior, now=view.now, until=view.until)
+        current = replace(s.evidence.current, prior=expected)
+        now = b.clock()
+        if (
+            snap != self.snapshot
+            or gate._books(snap, statement, evidence, now) != s.journal
+            or evidence != replace(s.evidence, current=current)
+            or view.now.date() != prior.now.date()
+            or not prior.now < view.now <= now < s.until
+            or view.until > view.now + timedelta(seconds=30)
+        ):
+            raise PermissionError("Fresh source review changed.")
+        until = min(view.until, w.lease.until, w.ticket.deadline, gate.expected.expires)
+        refreshed = replace(s, evidence=evidence, until=until)
+        refreshed.admit(w)
+        if min(s.until, until - timedelta(seconds=5)) <= b.clock():
+            raise PermissionError("Insufficient time for another source operation.")
+        self.sources = refreshed
+
     def _stage(self, phase: Phase, proposal: Proposal) -> Status:
         self.check()
         w = self.worker
@@ -99,14 +144,17 @@ class Run:
     async def _collect(self) -> Status:
         s, w = self.sources, self.worker
         terms = s.plan.root
-        run = Acquisition(w, w.lease.head, self.executor, self.resources, None)
-        reader = Reader(run, s.route, s.current)
+        run = Acquisition(
+            w, w.lease.head, self.executor, self.resources, None, self._recheck
+        )
+        reader = Reader(run, s.route, self._current)
         pair, quote = await reader.root(terms.steam)
         self.worker = run.worker
 
         def offer() -> Status:
             self.check()
             current = self.worker
+            s = self.sources
             plan = s.route.inventory[current.ticket.lane - 1].plan
             trace = current.trace()
             grants = terms.bind(plan, quote, trace)
@@ -122,12 +170,14 @@ class Run:
         original, materials = await self.executor.run(
             lambda: s.materials(w, lane, root)
         )
-        run = Acquisition(w, w.lease.head, self.executor, self.resources, None)
+        run = Acquisition(
+            w, w.lease.head, self.executor, self.resources, None, self._recheck
+        )
         plan = materials.plan
-        reader = Reader(run, plan.route, s.current)
+        reader = Reader(run, plan.route, self._current)
 
         def inspect(trace: Trace) -> Inspection:
-            s.check(run.worker)
+            self.sources.check(run.worker)
             return materials.inspect(lane.earlier, trace, run.worker.bridge.clock())
 
         result = await collect(
@@ -143,7 +193,7 @@ class Run:
         self.worker = run.worker
         return await self.executor.run(
             lambda: self._stage(
-                "strategy", s.offer(self.worker, lane, original, result)
+                "strategy", self.sources.offer(self.worker, lane, original, result)
             )
         )
 

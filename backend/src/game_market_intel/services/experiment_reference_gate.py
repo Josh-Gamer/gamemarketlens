@@ -544,7 +544,7 @@ def _pending(snapshot: Snapshot, journal: Journal, ledger: Hash) -> InFlight | N
         or not row.request
         or row.operation in journal.references
         or row.slot != journal.position
-        or not (1 if journal.ticket.lane > 1 else 3) <= row.slot <= 23
+        or not len(journal.references) < row.slot <= 23
         or (state == "reserved" and events)
         or (
             state == "bound"

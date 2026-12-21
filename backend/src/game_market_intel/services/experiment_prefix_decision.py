@@ -106,6 +106,16 @@ class SourceReview:
         if grant is None:
             raise PermissionError("Missing continuation.")
         budget(self.order, self.live, approved=grant.allocation, ledger=self.ledger)
+        saved = self.order.lanes[0].retained
+        if (saved is None) != (grant.draft is None) or (
+            saved is not None
+            and grant.draft is not None
+            and (
+                saved.report.receipt != grant.draft.trace
+                or saved.sealed > grant.draft.completed
+            )
+        ):
+            raise PermissionError("Wrong retained source ledger or approval.")
         if (
             tuple(lane.path for lane in self.order.lanes) != grant.paths
             or len(grant.paths) != len(packet.targets)
@@ -201,7 +211,9 @@ def evaluate(
         or link.carry != proof.key
         or not link.opens <= current.prior.now < link.closes == intent.until
         or not request.int
-        or request in (intent.origin, intent.ticket, *intent.operations, history.owner)
+        or request in (intent.origin, intent.ticket, *intent.positions, history.owner)
+        or intent.draft is not None
+        and request == intent.draft.previous
         or len(
             {binding, basis, link.key, link.carry, new.seal, original.seal, "0" * 64}
         )

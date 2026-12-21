@@ -23,6 +23,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     disposition_catalog as disposition,
 )
+from game_market_intel.storage.postgresql import draft_catalog as draft
 from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
@@ -625,6 +626,13 @@ ACQUISITION = Catalog(
     acquisition.COMPACT_SHA256,
     digest("acquisition review lease"),
 )
+DRAFT = Catalog(
+    draft.REVISION,
+    draft.CONTRACT,
+    draft.FULL_SHA256,
+    draft.COMPACT_SHA256,
+    digest("retained draft admission"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -709,6 +717,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (CITED, REVIEWED),
         (REVIEWED, TRANSFER),
         (TRANSFER, ACQUISITION),
+        (ACQUISITION, DRAFT),
     ],
 )
 def test_exact_order_before_single_claim(

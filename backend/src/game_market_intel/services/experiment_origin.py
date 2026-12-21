@@ -21,8 +21,10 @@ from game_market_intel.research_reports.quality_pair.experiment_fresh import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    RetainedDraft,
     cited_root,
     reference_marks,
+    retained_marks,
 )
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Checkpoint,
@@ -47,6 +49,7 @@ class Reviewed:
     report: Report
     strategy: ComparisonCustody
     approved: Hash
+    retained: RetainedDraft | None = None
 
     def pin(self, decision: Decision, root: Hash) -> Hash:
         r = self.report
@@ -108,7 +111,7 @@ class Origin:
             link is None
             or journal.ticket != ticket
             or journal.head != head
-            or journal.references != link.operations
+            or journal.references != link.positions
             or snapshot.slices[-1].head != head
             or data.run != link.origin
             or paid.root.key != current.prefix.collection
@@ -145,6 +148,10 @@ class Origin:
     def comparison(
         self, worker: Worker, custody: Custody
     ) -> tuple[StrategyCustody, datetime]:
+        reviewed, deadline = self.materials(worker, custody)
+        return reviewed.strategy, deadline
+
+    def materials(self, worker: Worker, custody: Custody) -> tuple[Reviewed, datetime]:
         """Reconcile each receipt and its original nonrenewable seal deadline."""
         self.require_root()
         j = self.journal
@@ -161,24 +168,48 @@ class Origin:
         at = worker.bridge.clock()
         require_utc(strategy.at)
         require_utc(at)
-        if (
+        link = self.destination.successor.continuation
+        if link is None:
+            raise PermissionError("Not a referenced study.")
+        prior = checked.retained
+        retained = sources.order.lanes[0].retained
+        if (prior is None) != (link.draft is None) or (prior is None) != (
+            retained is None
+        ):
+            raise PermissionError("Wrong acquisition mode.")
+        issued_after = entry.recorded
+        if prior and retained:
+            prior.recover(self.destination, strategy, worker.bridge.policy)
+            issued_after = prior.entries[0].recorded
+            if (
+                len(j.checkpoints) < 2
+                or r.checked != j.checkpoints[1].recorded
+                or worker.native_receipts().receipts
+                or strategy.at != retained.report.checked
+                or not strategy.at <= retained.sealed <= entry.recorded
+            ):
+                raise PermissionError("Different retained comparison timing.")
+        elif (
             checked.pin(decision, entry.head) != checked.approved
-            or not isinstance(strategy, ComparisonCustody)
+            or r.checked > strategy.at
+            or r.trace != worker.native_receipts()
+        ):
+            raise PermissionError("Changed source review.")
+        if (
+            not isinstance(strategy, ComparisonCustody)
             or strategy.target_kind is not None
             or strategy.proof != r.receipt
             or strategy.collection != self.destination.collection
             or r.directory.key != evidence.current.directory
             or r.rules.cutoff != evidence.current.cutoff
-            or not entry.recorded <= r.checked <= strategy.at <= at < self.until
-            or r.trace != worker.native_receipts()
-            or any(row.issued < entry.recorded for row in r.trace.receipts)
+            or not entry.recorded <= r.checked <= at < self.until
+            or strategy.at > at
+            or any(row.issued < issued_after for row in r.trace.receipts)
         ):
             raise PermissionError(
                 "Different strategy, cutoff or independent source review."
             )
-        link = self.destination.successor.continuation
-        if link is None:
-            raise PermissionError("Not a referenced study.")
+        # A current decision must still cover the exact original selection.
         before_strategy(
             sources.order,
             sources.live,
@@ -218,11 +249,13 @@ class Origin:
             or not history.observations
             or self.paid.report.pricing is None
             or request.binding != self.paid.report.pricing.binding
-            or not entry.recorded <= history.retrieved_at <= strategy.at
+            or not issued_after <= history.retrieved_at <= strategy.at
         ):
             raise PermissionError("Missing or different price history.")
         strategy.verify_acquisitions(
-            r, sources.live[0].plan, registration=self.destination.successor
+            retained.report if retained else r,
+            retained.plan if retained else sources.live[0].plan,
+            registration=prior.registration if prior else self.destination.successor,
         )
         deadline = self.destination.successor.order.closes
         strategy.validate_original(
@@ -231,14 +264,13 @@ class Origin:
             deadline=deadline,
             synthetic=False,
         )
-        deadline = receipt.issued + timedelta(
-            seconds=self.destination.successor.acquisition_seconds
-        )
+        source = prior.registration if prior else self.destination.successor
+        deadline = receipt.issued + timedelta(seconds=source.acquisition_seconds)
         if len(j.checkpoints) > 1:
-            sealed = j.checkpoints[1].recorded
+            sealed = retained.sealed if retained else j.checkpoints[1].recorded
             if not strategy.at <= sealed < deadline:
                 raise PermissionError("Invalid comparison seal time.")
-        return strategy, deadline
+        return checked, deadline
 
 
 def propose(
@@ -247,6 +279,43 @@ def propose(
     head: Hash,
     kind: Literal["collection", "strategy"],
 ) -> tuple[Checkpoint, datetime]:
+    b = worker.bridge
+    reg = b.registration
+    if reg.continuation and reg.continuation.draft:
+        from .experiment_statement import independent
+
+        gate = b.reference_gate
+        if gate is None or b.custody is not custody or b.policy.synthetic:
+            raise PermissionError("Missing independent citation authority.")
+        b.current()
+        worker.args(head)
+        snap = b.snapshot()
+        statement = independent(b, snap)
+        evidence = gate.auditor.read()
+        now = b.clock()
+        lane = gate._books(snap, statement, evidence, now)
+        pin = gate._permission(evidence, now, None, synthetic=False)
+        root, comparison = retained_marks(reg, lane.ticket.binding)
+        if (
+            len(snap.slices) != 1
+            or reg != evidence.current.suffix.target
+            or worker.ticket != lane.ticket
+            or lane.head != head
+            or lane.steps
+            or lane.references != reg.continuation.positions
+            or len(lane.checkpoints) != int(kind == "strategy")
+            or lane.checkpoints
+            and lane.checkpoints[0].evidence != root
+            or worker.native_receipts().receipts
+        ):
+            raise PermissionError("Wrong citation phase or fresh source activity.")
+        until = min(evidence.current.prior.until, worker.lease.until, pin.expires)
+        proof = root if kind == "collection" else comparison
+        b.current()
+        worker.args(head)
+        if not now <= b.clock() < until:
+            raise PermissionError("Reference decision expired.")
+        return Checkpoint(kind, head, proof, proof.encode("ascii")), until
     state = Origin.read(worker, custody, head)
     journal, dest = state.journal, state.destination
     marks = journal.checkpoints

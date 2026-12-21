@@ -62,7 +62,9 @@ class Ticket(Frozen):
             self.lane == 1
         ):
             raise ValueError("Wrong continuation lane.")
-        return prior.operations if self.lane == 1 else ()
+        if prior.draft and self.ticket == prior.draft.previous:
+            raise ValueError("Reused the closed draft ticket.")
+        return prior.positions if self.lane == 1 else ()
 
     def schedule(self, order: Order) -> tuple[tuple[UUID, int], ...]:
         """Compute the logical schedule including referenced positions."""
@@ -334,6 +336,43 @@ class Journal:
         """Last logical position. Only new operations have rows on this ticket."""
         return len(self.steps) + len(self.references)
 
+    def draft_completion(self, reg: Registration) -> datetime:
+        """Actual settlement time, including an endorsed prior third answer."""
+        ticket = self.ticket
+        if (
+            not ticket.lane
+            or self.references != ticket.references(reg)
+            or len(self.checkpoints) < 2
+            or self.position < 3
+        ):
+            raise ValueError("Missing settlement for the shared draft.")
+        offset = len(self.references)
+        if offset == 3:
+            link = reg.continuation
+            if (
+                not link
+                or not link.draft
+                or link.draft.completed >= reg.order.opens
+                or reg.order.opens > ticket.opens
+            ):
+                raise ValueError("Unbound historical draft.")
+            return link.draft.completed
+        step = self.steps[2 - offset]
+        at = step.completed
+        if (
+            step.ledger.state != "answered"
+            or step.ledger.slot != 3
+            or at is None
+            or not ticket.opens <= at < ticket.deadline
+        ):
+            raise ValueError("Unconfirmed strategic answer.")
+        return at
+
+    def inventory_start(self, reg: Registration) -> datetime:
+        """The last prerequisite on this ticket may post after the old reply."""
+        settled = self.draft_completion(reg)
+        return max(settled, self.ticket.opens, self.checkpoints[1].recorded)
+
     @classmethod
     def read(
         cls,
@@ -374,6 +413,8 @@ class Journal:
         if refs and (entries or rows):
             # SC135 collection remains at zero even with a cited strategy prefix.
             checkpoints.append(cursor.take("collection", 0))
+            if len(refs) == 3 and (cursor.index < len(entries) or rows):
+                checkpoints.append(cursor.take("strategy", 2))
         for idx in range(len(refs), len(refs) + len(rows) + 1):
             if steps and steps[-1].state != "done":
                 break

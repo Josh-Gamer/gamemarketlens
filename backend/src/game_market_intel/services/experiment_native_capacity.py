@@ -85,6 +85,12 @@ class Lane(Frozen):
     # Normal business only. The shared reserve needs a fresh allocation
     # before it can be assigned to any individual sample.
     normal_ceiling: Count
+    retained: SealedSources | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    def remaining(self) -> tuple[Call, ...]:
+        return () if self.retained is not None else self.calls()
 
     @property
     def path(self) -> Route:
@@ -211,6 +217,10 @@ def budget(
         plan = state.plan
         plan.check(lane.plan)
         _history(lane, state)
+        if lane.retained is not None:
+            if subjects or lane.completed is None:
+                raise ValueError("Only a completed first lane can cite a strategy.")
+            lane.retained.verify(lane, state)
         if permits.intersection(state.permits):
             raise ValueError("Permit reused across prior lanes.")
         permits.update(state.permits)
@@ -231,7 +241,7 @@ def budget(
             or pin in pins
             or (lane.completed is not None and lane.mapping is not None)
             or lane.prior.verification < plan.target.notice.verification_count
-            or lane.prior.business + len(lane.calls()) > lane.normal_ceiling
+            or lane.prior.business + len(lane.remaining()) > lane.normal_ceiling
         ):
             raise ValueError("Unbound source history or incomplete lane allowance.")
         subjects.add(plan.target.steam)
@@ -240,7 +250,7 @@ def budget(
             pins.add(pin)
 
     used = combine(*(lane.prior for lane in order.lanes))
-    required = amounts(tuple(c for lane in order.lanes for c in lane.calls()))
+    required = amounts(tuple(c for lane in order.lanes for c in lane.remaining()))
     total = combine(used, required.contacts, order.reserve.contacts)
     if (
         inventory(frozenset(permits)) != order.prior_permits
@@ -285,6 +295,71 @@ class Report:
         return tuple(c.steam for c in choices if c.reason == "keep")
 
 
+class SealedSources(Frozen):
+    """Physical calls stay on their original allocation and clock, once only."""
+
+    allocation: Hash
+    plan: Plan
+    report: Report = Field(repr=False)
+    sealed: datetime
+
+    def verify(self, lane: Lane, state: Snapshot) -> None:
+        r, plan = self.report, self.plan
+        current = state.plan
+        plan.check(r.rules.plan)
+        require_utc(self.sealed)
+        permits = frozenset(row.permit for row in r.trace.receipts)
+        if (
+            self.allocation == _EMPTY
+            or plan.version != current.version
+            or plan.batch != current.batch
+            or plan.owner != current.owner
+            or plan.study == current.study
+            or plan.approval == current.approval
+            or plan.run == current.run
+            or plan.target.sample == current.target.sample
+            or plan.target.title != current.target.title
+            or plan.target.steam != current.target.steam
+            or not plan.opens <= r.checked <= self.sealed < plan.closes
+            or self.sealed >= current.opens
+            or not permits.issubset(state.permits)
+            or len(permits) != len(lane.calls())
+            or r.rules.cutoff != state.generated
+            or r.trace.study != plan.study
+            or r.trace.sample != plan.target.sample
+            or r.trace.owner != plan.owner
+            or r.trace.approval != plan.approval
+            or r.receipt != r.trace.key
+            or any(s.expires <= self.sealed for s in plan.sources)
+            or any(s.expires < current.closes for s in current.sources)
+        ):
+            raise PermissionError("Different original strategy or source custody.")
+        picked = r.selected(plan, r.checked)
+        if len(picked) != lane.references:
+            raise ValueError("Changed original comparison count.")
+        _physical(
+            self.allocation, lane, plan, r, picked, state.permits.difference(permits)
+        )
+
+    def confirm(self, current: Report, picks: tuple[int, ...]) -> None:
+        old = self.report
+        assessments = current.review.assessments
+        if (
+            current.trace != old.trace
+            or current.receipt != old.receipt
+            or current.directory.entries != old.directory.entries
+            or current.rules.method != old.rules.method
+            or current.rules.criteria != old.rules.criteria
+            or current.rules.origin != old.rules.origin
+            or current.rules.target_features != old.rules.target_features
+            or current.rules.cutoff != old.rules.cutoff
+            or picks != old.selected(self.plan, old.checked)
+            or tuple(a.model_dump(exclude={"expires"}) for a in assessments)
+            != tuple(a.model_dump(exclude={"expires"}) for a in old.review.assessments)
+        ):
+            raise PermissionError("Changed screening, evidence or prior trace.")
+
+
 def binding(
     order: Allocation,
     lane: Lane,
@@ -293,6 +368,20 @@ def binding(
     reviewed: Hash | None,
     *,
     cutoff: datetime | None = None,
+) -> Hash:
+    if lane.retained is not None:
+        raise PermissionError("A retained comparison cannot issue permits.")
+    return _binding(order.key, lane, lane.plan, subject, call, reviewed, cutoff)
+
+
+def _binding(
+    allocation: Hash,
+    lane: Lane,
+    plan: Hash,
+    subject: int,
+    call: Call,
+    reviewed: Hash | None,
+    cutoff: datetime | None,
 ) -> Hash:
     """Only history needs generation time. References bind the later screen."""
     if (call.stage == "history") != (cutoff is not None):
@@ -308,8 +397,8 @@ def binding(
     return digest(
         [
             "native-source-turn-v1",
-            order.key,
-            lane.plan,
+            allocation,
+            plan,
             subject,
             reviewed,
             cutoff.isoformat() if cutoff else None,
@@ -411,45 +500,66 @@ def _match(
             or Trace.model_validate_json(trace.model_dump_json()) != trace
             or not trace.receipts
             or trace.owner != plan.owner
-            or trace.study != plan.study
-            or trace.sample != plan.target.sample
-            or trace.approval != plan.approval
+            or (
+                lane.retained is None
+                and (
+                    trace.study != plan.study
+                    or trace.sample != plan.target.sample
+                    or trace.approval != plan.approval
+                )
+            )
             or not plan.opens <= report.checked < plan.closes
             or report.checked > at
             or any(s.expires <= report.checked for s in plan.sources)
         ):
             raise PermissionError("Wrong subject, permission, window or comparison.")
-        calls = lane.calls()
-        bound = (plan.target.steam, *picks)
-        if tuple(item.call for item in trace.receipts) != calls:
-            raise ValueError("Source permit order differs from the approved route.")
-        trace.compare(
-            calls=calls,
-            expected=report.receipt,
-            bindings=tuple(
-                binding(
-                    order,
-                    lane,
-                    bound[c.group],
-                    c,
-                    report.reviewed if c.group else None,
-                    cutoff=state.generated if c.stage == "history" else None,
-                )
-                for c in calls
-            ),
-            seen=seen,
-            start=plan.opens,
-            end=report.checked,
-        )
-        for row in trace.receipts:
-            if row.call.group:
-                if row.issued < report.review.reviewed:
-                    raise ValueError("Reference opened before screening.")
-            elif row.call.stage == "history":
-                if row.issued < state.generated:
-                    raise ValueError("History opened before collection.")
-            elif row.observed is None or row.observed > state.generated:
-                raise ValueError("Target collected before all root responses.")
+        if lane.retained is not None:
+            lane.retained.confirm(report, picks)
+            continue
+        _physical(order.key, lane, plan, report, picks, seen)
         seen.update(r.permit for r in trace.receipts)
-        actual.extend(calls)
+        actual.extend(lane.remaining())
     return amounts(tuple(actual))
+
+
+def _physical(
+    allocation: Hash,
+    lane: Lane,
+    plan: Plan,
+    report: Report,
+    picks: tuple[int, ...],
+    seen: set[UUID] | frozenset[UUID],
+) -> None:
+    trace = report.trace
+    calls = lane.calls()
+    bound = (plan.target.steam, *picks)
+    if tuple(item.call for item in trace.receipts) != calls:
+        raise ValueError("Source permit order differs from the approved route.")
+    trace.compare(
+        calls=calls,
+        expected=report.receipt,
+        bindings=tuple(
+            _binding(
+                allocation,
+                lane,
+                plan.key,
+                bound[c.group],
+                c,
+                report.reviewed if c.group else None,
+                report.rules.cutoff if c.stage == "history" else None,
+            )
+            for c in calls
+        ),
+        seen=set(seen),
+        start=plan.opens,
+        end=report.checked,
+    )
+    for row in trace.receipts:
+        if row.call.group:
+            if row.issued < report.review.reviewed:
+                raise ValueError("Reference opened before screening.")
+        elif row.call.stage == "history":
+            if row.issued < report.rules.cutoff:
+                raise ValueError("History opened before collection.")
+        elif row.observed is None or row.observed > report.rules.cutoff:
+            raise ValueError("Target collected before all root responses.")

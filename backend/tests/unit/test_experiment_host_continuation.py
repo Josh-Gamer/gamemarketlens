@@ -16,6 +16,7 @@ from game_market_intel.api.bff_study_host import (
     ACQUISITION_PROFILE,
     CITED_PROFILE,
     CONTINUATION_PROFILE,
+    DRAFT_PROFILE,
     REVIEWED_PROFILE,
     TRANSFER_PROFILE,
     Channels,
@@ -42,7 +43,14 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 
 @pytest.mark.parametrize("through_host", [False, True])
 @pytest.mark.parametrize(
-    "adopted", [CITED_PROFILE, REVIEWED_PROFILE, TRANSFER_PROFILE, ACQUISITION_PROFILE]
+    "adopted",
+    [
+        CITED_PROFILE,
+        REVIEWED_PROFILE,
+        TRANSFER_PROFILE,
+        ACQUISITION_PROFILE,
+        DRAFT_PROFILE,
+    ],
 )
 def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     monkeypatch: pytest.MonkeyPatch, through_host: bool, adopted: str
@@ -138,6 +146,7 @@ def test_preclaim_enrollment_binds_independent_plan_and_first_ticket(
     keys.configured.assert_not_called()
     alternate = configured(extended, ACQUISITION_PROFILE)
     assert alternate is not None
+    assert configured(extended, DRAFT_PROFILE) is not None
     for mixed in ({TRANSFER_PROFILE}, {TRANSFER_PROFILE, ACQUISITION_PROFILE}):
         assert (
             host_if_adopted(
@@ -386,8 +395,10 @@ def test_host_routes_first_citation_without_online_identity_or_model(
         assert create(REVIEWED_PROFILE, changed) is None
         assert create(TRANSFER_PROFILE, changed) is None
         assert create(ACQUISITION_PROFILE, changed) is None
+        assert create(DRAFT_PROFILE, changed) is None
     assert create(REVIEWED_PROFILE, sources)
     assert create(ACQUISITION_PROFILE, sources)
+    assert create(DRAFT_PROFILE, sources)
     assert create(TRANSFER_PROFILE, sources)
     host = create(CITED_PROFILE, sources)
     assert host

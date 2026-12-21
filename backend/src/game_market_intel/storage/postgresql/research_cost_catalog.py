@@ -301,6 +301,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v137-source-review",
         "gml-security-v138-study-transfer",
         "gml-security-v139-acquisition-lease",
+        "gml-security-v140-retained-draft",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

@@ -242,6 +242,7 @@ def test_review_matches_all_six_steps_before_strategy(
     worker = Mock(spec=Worker)
     worker.bridge = Mock()
     worker.bridge.clock.return_value = NOW
+    worker.bridge.registration = dest.successor
     worker.native_receipts.return_value = r.trace
     custody = Mock(spec=origin.Custody)
     strategy = Mock(spec=ComparisonCustody)

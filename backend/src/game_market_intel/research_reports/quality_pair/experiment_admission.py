@@ -10,13 +10,14 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 from typing import TYPE_CHECKING, Literal, Self
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import Field, model_validator
 
 from game_market_intel.daily_product_usage import require_utc
 
 from ..joint_contract import ACQUISITION_SECONDS
+from ..model_recovery import canonical_sha256 as digest
 from ..strategy_contract import Hash
 from .claim_graph import Frozen
 from .experiment_batch import Order
@@ -30,6 +31,52 @@ if TYPE_CHECKING:
 
 MAX_BYTES = 262144
 TRANSFER_ACQUISITION_SECONDS = 180
+
+
+class SettledDraft(Frozen):
+    """Pins for a sealed strategy and its settled third position.
+
+    No response, provider identifier or credential. The new destination
+    still requires an independent decision and a fresh lease.
+    """
+
+    version: Literal["settled-draft-v1"]
+    previous: UUID
+    seal: Hash
+    head: Hash
+    operation: UUID
+    ledger: Hash
+    response_hash: Hash
+    root: Hash
+    strategy_proof: Hash
+    trace: Hash
+    completed: datetime
+    consumed: int = Field(strict=True, ge=0)
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        require_utc(self.completed)
+        pins = {
+            self.seal,
+            self.head,
+            self.ledger,
+            self.response_hash,
+            self.root,
+            self.strategy_proof,
+            self.trace,
+        }
+        if (
+            len(pins) != 7
+            or "0" * 64 in pins
+            or not self.previous.int
+            or not self.operation.int
+            or self.operation != uuid5(self.previous, "control-v1/3")
+        ):
+            raise ValueError("Incomplete settled draft.")
+        return self
+
+    def binds(self, strategy: Hash) -> bool:
+        return self.strategy_proof == digest(["cited-strategy-v1", self.root, strategy])
 
 
 class Continuation(Frozen):
@@ -53,6 +100,15 @@ class Continuation(Frozen):
     acquisition_seconds: Literal[180] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    draft: SettledDraft | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def positions(self) -> tuple[UUID, ...]:
+        if self.draft is None:
+            return self.operations
+        return (*self.operations, self.draft.operation)
 
 
 class Registration(Frozen):
@@ -86,6 +142,21 @@ class Registration(Frozen):
             require_utc(prior.until)
             ids = {prior.origin, prior.ticket, *prior.operations}
             pins = {prior.original_seal, prior.allocation, prior.terms}
+            if (draft := prior.draft) is not None:
+                reserved = {
+                    self.trial,
+                    order.rules.study,
+                    order.owner,
+                    *self.budget.samples,
+                }
+                if (
+                    prior.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
+                    or draft.seal in pins
+                    or draft.completed >= order.opens
+                    or draft.consumed > self.budget.items[2]
+                    or {draft.previous, draft.operation} & (ids | reserved)
+                ):
+                    raise ValueError("Unbound settled answer or duplicate identity.")
             if (
                 len(ids) != 4
                 or any(not item.int for item in ids)

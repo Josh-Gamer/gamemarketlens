@@ -42,10 +42,13 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     Need,
+    RetainedDraft,
     after_root,
 )
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    control_answer as _answer,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
-from game_market_intel.services.experiment_closed_pair import _answer
 from game_market_intel.services.experiment_evidence import Review
 from game_market_intel.services.experiment_reference_inventory import Schedule
 from game_market_intel.services.experiment_witness import Receipt
@@ -126,6 +129,7 @@ class Placement:
         paid: tuple[Answer, Answer] | None,
         policy: ResearchCostPolicy,
         at: datetime,
+        settled_draft: RetainedDraft | None = None,
     ) -> Receipt:
         require_utc(at)
         self.authority.check(packet)
@@ -151,7 +155,7 @@ class Placement:
             or journal.position != 3
             or journal.references != references
             or len(journal.checkpoints) != 2
-            or not journal.steps
+            or (len(references) == 3) != (settled_draft is not None)
             or any(step.state != "done" for step in journal.steps)
             or self.sources != sources
             or not self.links
@@ -163,16 +167,19 @@ class Placement:
         ):
             raise PermissionError("Not the reviewed shared draft.")
         root, strategy = journal.checkpoints
-        last = journal.steps[-1]
         sample = packet.targets[t.lane - 1]
         if (
             root.kind != "collection"
             or strategy.kind != "strategy"
-            or last.ledger.sample != sample.sample
-            or last.ledger.slot != 3
-            or last.ledger.state != "answered"
-            or last.completed is None
-            or not t.opens <= last.completed <= at
+            or journal.inventory_start(packet) > at
+            or settled_draft is None
+            and journal.steps[-1].ledger.sample != sample.sample
+            or settled_draft is not None
+            and (
+                not packet.continuation
+                or not packet.continuation.draft
+                or sources != packet.continuation.draft.trace
+            )
         ):
             raise PermissionError("Unconfirmed third answer.")
         # Reuse only the authorized in-memory pair or the actual matching
@@ -187,7 +194,8 @@ class Placement:
             if origin is not None or paid is not None:
                 raise PermissionError("Unexpected historical pair.")
             pair = (_answer(journal.steps[0]), _answer(journal.steps[1]))
-        _answer(last)
+        if settled_draft is None:
+            _answer(journal.steps[-1])
         if (
             after_root(
                 packet,
@@ -198,6 +206,7 @@ class Placement:
                 policy,
                 synthetic=not references and policy.synthetic,
                 destination=link,
+                settled_draft=settled_draft,
             )
             != need
         ):
@@ -281,6 +290,7 @@ class Placement:
                 expected=vote.key,
                 receipt=saved,
                 linked=True,
+                inherited=settled_draft is not None,
             )
             != vote
         ):
@@ -370,8 +380,17 @@ def inspect(
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Read-only verifier required.")
     args = review.parameters(packet, approved)
+    # Older catalogs do not contain the retained-draft relation.
+    predicate = "e.kind='response' AND e.position=3"
+    if len(review.ticket.references(packet)) == 3:
+        predicate = """
+            t.lane=1 AND e.seq=2 AND e.kind='strategy' AND e.position=2
+            AND EXISTS (SELECT FROM gmi.evaluation_drafts d WHERE d.ticket=t.ticket)
+            AND NOT EXISTS (SELECT FROM gmi.evaluation_positions x
+                WHERE x.ticket=t.ticket)
+        """
     row = reader.execute(
-        text("""
+        text(f"""
         SELECT t.opens,t.deadline,a.ticket,a.request,a.prior,
                a.proof,a.checksum,a.pin,a.actor,
                encode(sha256(a.document),'hex')=a.pin,
@@ -381,7 +400,8 @@ def inspect(
                  AND t.opens<=clock_timestamp() AND clock_timestamp()<t.deadline
                  AND EXISTS (SELECT FROM gmi.evaluation_entries e
                      WHERE e.ticket=t.ticket AND e.head=:prior
-                       AND e.kind='response' AND e.position=3
+                       AND e.recorded<=:observed
+                       AND ({predicate})
                        AND NOT EXISTS (SELECT FROM gmi.evaluation_entries z
                            WHERE z.ticket=t.ticket AND z.prior=e.head))
         FROM gmi.evaluation_tickets t

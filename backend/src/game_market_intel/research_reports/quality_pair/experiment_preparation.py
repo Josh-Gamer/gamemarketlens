@@ -22,14 +22,15 @@ from . import experiment_fresh as fresh
 from . import experiment_sources as sources
 from .claim_graph import Frozen, Link
 from .core import Answer, encoded
+from .experiment_accounting import Record
 from .experiment_admission import Destination, Registration
 from .experiment_batch import Batch, Selection
 from .experiment_delivery import Matched, advance
 from .experiment_freeze import Custody, Freeze, Rules
 from .experiment_input import Prepared
 from .experiment_intake import Declaration
-from .experiment_journal import Entry, Journal
-from .experiment_progress import Action, Checkpoint, replay
+from .experiment_journal import Entry, Journal, Ticket
+from .experiment_progress import Action, Checkpoint, control_answer, replay
 from .experiment_rounds import Case
 from .experiment_stream import Inputs
 from .experiment_target import Intake, Lookup
@@ -151,6 +152,8 @@ class Rubric(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    inherited: Hash | None = Field(default=None, exclude_if=lambda value: value is None)
+
     @property
     def key(self) -> Hash:
         legacy = digest(
@@ -160,6 +163,17 @@ class Rubric(Frozen):
                 self.criteria,
             ]
         )
+        if self.inherited is not None:
+            if self.excluded_inventory is None:
+                raise ValueError("Missing inherited evidence inventory.")
+            return digest(
+                [
+                    "settled-inventory-v1",
+                    legacy,
+                    self.excluded_inventory,
+                    self.inherited,
+                ]
+            )
         if self.excluded_inventory is None:
             return legacy
         return digest(["linked-inventory-v1", legacy, self.excluded_inventory])
@@ -185,6 +199,8 @@ class Rubric(Frozen):
             u.criterion for u in self.prior.inventory
         ) or any(not text.strip() or len(text) > 12000 for text in self.criteria):
             raise ValueError("Wrong pre-control criteria.")
+        if self.inherited is not None and digest(prepared.pins) != self.inherited:
+            raise ValueError("Changed inherited upstream.")
         self.prior.check(
             prepared,
             self.links,
@@ -359,7 +375,20 @@ def decide(
     )
 
 
+def retained_marks(reg: Registration, binding: Hash) -> tuple[Hash, Hash]:
+    """Link both old proofs without opening source bytes or creating a turn."""
+    link = reg.continuation
+    saved = link.draft if link else None
+    if saved is None:
+        raise PermissionError("No endorsed draft.")
+    root = digest(["retained-root-v1", reg.seal, binding, saved.root, saved.head])
+    return root, digest(["retained-strategy-v1", root, saved.strategy_proof])
+
+
 def cited_root(destination: Destination, binding: Hash) -> Hash:
+    packet = destination.successor
+    if packet.continuation and packet.continuation.draft:
+        return retained_marks(packet, binding)[0]
     return digest(
         ["cited-root-v1", destination.binding, binding, destination.collection]
     )
@@ -373,12 +402,97 @@ def reference_marks(
     tuple[Literal["collection"], int, Hash], tuple[Literal["strategy"], int, Hash]
 ]:
     """Persist links to originals and reviewed strategy, never duplicate them."""
-    root = cited_root(destination, binding)
-    return ("collection", 0, root), (
-        "strategy",
-        2,
-        digest(["cited-strategy-v1", root, strategy]),
-    )
+    packet = destination.successor
+    link = packet.continuation
+    if link and link.draft:
+        if not link.draft.binds(strategy):
+            raise ValueError("Different inherited comparison.")
+        root, proof = retained_marks(packet, binding)
+    else:
+        root = cited_root(destination, binding)
+        proof = digest(["cited-strategy-v1", root, strategy])
+    return ("collection", 0, root), ("strategy", 2, proof)
+
+
+@dataclass(frozen=True, repr=False)
+class RetainedDraft:
+    """A single, withdrawn two-reference predecessor. Never a dispatch source."""
+
+    registration: Registration
+    ticket: Ticket
+    entries: tuple[Entry, ...]
+    record: Record
+
+    def recover(
+        self,
+        destination: Destination,
+        strategy: fresh.StrategyCustody,
+        policy: ResearchCostPolicy,
+    ) -> Answer:
+        new = destination.successor
+        previous = self.registration
+        link, old = new.continuation, previous.continuation
+        t = self.ticket
+        row = self.record
+        previous.pack()
+        if (
+            not link
+            or not link.draft
+            or not old
+            or old.draft is not None
+            or old.operations != link.operations
+            or old.origin != link.origin
+            or old.original_seal != link.original_seal
+            or old.paths != link.paths
+            or old.ticket != link.draft.previous
+            or t.ticket != old.ticket
+            or t.lane != 1
+            or t.stopped is None
+            or not link.draft.completed <= t.stopped <= new.order.opens
+            or previous.seal != link.draft.seal
+            or previous.trial != new.trial
+            or previous.order.owner != new.order.owner
+            or previous.order.rules.study == new.order.rules.study
+            or previous.order.approval == new.order.approval
+            or not set(previous.budget.samples).isdisjoint(new.budget.samples)
+            or tuple((t.title, t.steam) for t in previous.targets)
+            != tuple((t.title, t.steam) for t in new.targets)
+        ):
+            raise ValueError("Unrelated or unclosed prior lane.")
+        saved = link.draft
+        prior = Journal.read(
+            previous.order,
+            t,
+            self.entries,
+            (row,),
+            expected=previous.scope,
+            head=saved.head,
+            policy=policy,
+            registration=previous,
+        )
+        address = Destination(
+            destination.original, previous, destination.collection, previous.seal
+        )
+        if (
+            row.operation != saved.operation
+            or row.response != saved.response_hash
+            or row.consumed != saved.consumed
+            or row.state != "answered"
+            or digest(row.model_dump(mode="json")) != saved.ledger
+            or prior.draft_completion(previous) != saved.completed
+            or len(prior.checkpoints) != 2
+            or saved.root != cited_root(address, t.binding)
+            or not t.opens <= strategy.at <= prior.checkpoints[1].recorded
+            or prior.checkpoints[0].recorded > strategy.at
+            or not saved.binds(strategy.key)
+        ):
+            raise ValueError("Wrong retained answer, cost or strategy.")
+        for entry, pin in zip(
+            prior.checkpoints, (saved.root, saved.strategy_proof), strict=True
+        ):
+            if entry.evidence != pin or entry.content != pin.encode("ascii"):
+                raise ValueError("Unrelated retained sources.")
+        return control_answer(prior.steps[0])
 
 
 def after_root(
@@ -392,6 +506,7 @@ def after_root(
     synthetic: bool,
     destination: Destination | None = None,
     inventory: Hash | None = None,
+    settled_draft: RetainedDraft | None = None,
 ) -> Need | Action | Checkpoint | Case:
     """Replay the draft, control and candidate after source and rights verification.
 
@@ -402,13 +517,17 @@ def after_root(
     order = registration.order
     ticket = journal.ticket
     offset = len(journal.references)
+    link = registration.continuation
+    saved = link.draft if link and ticket.lane == 1 else None
     if (
-        not 1 <= ticket.lane <= len(order.selections)
+        (saved is None) != (settled_draft is None)
+        or not 1 <= ticket.lane <= len(order.selections)
         or len(marks) < 2
         or journal.references != ticket.references(registration)
         or bool(offset) != (destination is not None)
         or (
             destination is not None
+            and saved is None
             and not ticket.opens <= strategy.at <= marks[1].recorded
         )
     ):
@@ -442,32 +561,42 @@ def after_root(
     if sample != order.selections[ticket.lane - 1].sample:
         raise ValueError("Wrong control sample.")
     answers = list(predecessors)
-    settled = replay(
-        journal,
-        sample,
-        fresh.shared(
-            data,
-            strategy,
-            (answers[0], answers[1]),
-            expected_collection=data.key,
-            expected_strategy=strategy.key,
-            deadline=order.closes,
-            synthetic=synthetic,
-        ),
-        policy,
-        3,
-        3,
-        answers,
+    flow = fresh.shared(
+        data,
+        strategy,
+        (answers[0], answers[1]),
+        expected_collection=data.key,
+        expected_strategy=strategy.key,
+        deadline=order.closes,
+        synthetic=synthetic,
     )
-    if isinstance(settled, Action):
-        return settled
-    prepared, upstream = settled
+    if saved is None:
+        settled = replay(journal, sample, flow, policy, 3, 3, answers)
+        if isinstance(settled, Action):
+            return settled
+        prepared, upstream = settled
+    else:
+        if (
+            not settled_draft
+            or destination is None
+            or not data.generated
+            <= strategy.at
+            <= journal.draft_completion(registration)
+            or not ticket.opens <= marks[0].recorded <= marks[1].recorded
+        ):
+            raise ValueError("Different sealed comparison or settlement.")
+        # Rebuild and validate the exact historical request. This branch
+        # cannot return a request for position three, even on a bad reply.
+        answer = settled_draft.recover(destination, strategy, policy)
+        prepared, upstream = fresh._resume(flow, 3, (answer,))
+        answers.append(answer)
     if len(marks) == 2:
         return Need("inventory", journal.head, prepared)
     rubric = Rubric.model_validate_json(marks[2].content)
     _check(marks[2], rubric.key)
-    draft_at = journal.steps[2 - offset].completed
-    if draft_at is None or rubric.prior.at < draft_at:
+    if (rubric.inherited is not None) != (saved is not None):
+        raise ValueError("Different historical inventory scope.")
+    if rubric.prior.at < journal.inventory_start(registration):
         raise ValueError("Inventory predates strategic draft.")
     rubric.check(
         prepared,

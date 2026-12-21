@@ -21,7 +21,10 @@ from game_market_intel.research_reports.quality_pair.experiment_fresh import (
     common_key,
 )
 from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
-from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    Need,
+    RetainedDraft,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Checkpoint,
 )
@@ -37,6 +40,7 @@ from game_market_intel.services.experiment_witness import Receipt
 from tools import experiment_common_review as common
 from tools.experiment_draft_review import Endorsement, Placement, endorse, inspect
 from tools.experiment_reference_operator import Evidence
+from tools.experiment_transfer import Transfer
 
 if TYPE_CHECKING:
     from test_experiment_progress import POLICY, Storage
@@ -56,6 +60,7 @@ def endorsed(
     origin: Registration | None,
     paid: tuple[Answer, Answer] | None = None,
     receipts: list[Receipt] | None = None,
+    retained: RetainedDraft | None = None,
 ) -> inv.Approval:
     """The synthetic Operator alone provides the complete item inventory."""
     ticket = store.ticket
@@ -77,7 +82,9 @@ def endorsed(
         carry=digest("test funding"),
         expires=reg.order.closes,
     )
-    sources = digest(["approved trace", str(ticket.ticket)])
+    sources = digest(
+        ["approved trace", str(retained.ticket.ticket if retained else ticket.ticket)]
+    )
     schedule = Schedule.capture(pin, approval, pin.expires, sources=sources)
     review = Review(
         version="paired-placement-review-v1",
@@ -111,7 +118,8 @@ def endorsed(
     b.approval.scope.owner = reg.order.owner
     b.clock.return_value = store.now
     b.policy = POLICY
-    b.source_trace.return_value.key = sources
+    b.source_trace.return_value.key = digest("no new calls") if retained else sources
+    b.source_trace.return_value.receipts = ()
 
     def observe() -> Snapshot:
         lane = Slice(
@@ -141,7 +149,22 @@ def endorsed(
     with pytest.raises(PermissionError, match="per-item"):
         read(saved)
     complete = saved.model_copy(update={"schedule": schedule})
-    authority = Evidence(pin, pin.key, reg.trial)
+    authority = Evidence(
+        pin,
+        pin.key,
+        reg.trial,
+        Transfer(retained.ticket.ticket, digest("settled"), settled=True)
+        if retained
+        else None,
+    )
+    if retained:
+        with pytest.raises(PermissionError):
+            replace(authority, transfer=None).check(reg)
+        with pytest.raises(PermissionError):
+            replace(
+                authority,
+                transfer=Transfer(retained.ticket.ticket, digest("interrupted")),
+            ).check(reg)
     reviewed = Placement(
         authority,
         ticket,
@@ -154,20 +177,27 @@ def endorsed(
         approval.evidence,
     )
 
-    def rebuild(value: Placement, draft: Need = need) -> Receipt:
+    def rebuild(
+        value: Placement, draft: Need = need, *, before: bool = False
+    ) -> Receipt:
         return value.evaluate(
             reg,
             store.recover(),
             draft,
             sources=sources,
-            at=store.now,
+            at=store.now - timedelta(milliseconds=1) if before else store.now,
             subject=subject,
             comparison=comparison,
             origin=origin,
             paid=paid,
             policy=POLICY,
+            settled_draft=retained,
         )
 
+    if retained:
+        assert store.now == strategy.recorded
+        with pytest.raises(PermissionError, match="Unconfirmed third"):
+            rebuild(reviewed, before=True)
     assert rebuild(reviewed) == complete
     data = need.source
     assert isinstance(data, Prepared)
@@ -277,7 +307,19 @@ def endorsed(
         inspect(owner, reg, request, approved=key, actor=actor)
     lookup.return_value = (*bounds, None, True)
     assert not inspect(owner, reg, request, approved=key, actor=actor)
-    assert "document" not in owner.execute.call_args.args[1]
+    statement, params = owner.execute.call_args.args
+    assert "document" not in params
+    # PostgreSQL resolves relation names even in unused boolean branches.
+    # A legacy ticket must still be inspectable on the predecessor schema.
+    lookup_sql = str(statement)
+    if retained is None:
+        assert "gmi.evaluation_drafts" not in lookup_sql
+        assert "e.kind='response' AND e.position=3" in lookup_sql
+    else:
+        assert "gmi.evaluation_drafts" in lookup_sql
+        assert "e.kind='strategy' AND e.position=2" in lookup_sql
+        assert "gmi.evaluation_positions" in lookup_sql
+        assert "e.kind='response'" not in lookup_sql
     for alternate_request in (
         replace(request, request=uuid4()),
         replace(request, until=store.now),
@@ -336,6 +378,11 @@ def endorsed(
     with pytest.raises(PermissionError, match="Read-only"):
         inspect(owner, reg, request, approved=key, actor=actor)
     operator.execute.assert_called_once()
+    if retained:
+        b.source_trace.return_value.receipts = (Mock(),)
+        with pytest.raises(PermissionError, match="no live source receipts"):
+            read(complete)
+        b.source_trace.return_value.receipts = ()
     assert read(complete) == approval
     for changed in (
         {"root": digest("different collection")},

@@ -6,57 +6,31 @@ It grants no right to read a slice, dispatch work, or claim a predecessor.
 """
 
 from datetime import datetime
-from uuid import uuid5
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Destination,
     Registration,
 )
-from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_delivery import advance
 from game_market_intel.research_reports.quality_pair.experiment_inventory import (
     verify_seal,
 )
-from game_market_intel.research_reports.quality_pair.experiment_journal import (
-    Journal,
-    Step,
-)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     Rubric,
     reference_marks,
 )
-from game_market_intel.research_reports.quality_pair.experiment_progress import answered
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    control_answer as _answer,
+)
 from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
 from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 
 from .experiment_sequence import Slice
-
-
-def _answer(step: Step) -> Answer:
-    row = step.ledger
-    reply = answered(step)
-    if step.request is None or reply.value is None or step.completed is None:
-        raise ValueError("No settled observation.")
-    binding = step.request.binding(row.operation, row.slot)
-    request = binding.request_sha256
-    parent = step.prepared.ticket
-    if row.operation != uuid5(parent, f"control-v1/{row.slot}") or row.pin != digest(
-        [
-            "control-v1",
-            str(parent),
-            str(row.sample),
-            row.slot,
-            request,
-            charges()[row.slot - 1],
-        ]
-    ):
-        raise ValueError("Different shared or control observation.")
-    return Answer(request, reply.remote.response_id, reply.value)
 
 
 def restore(
@@ -68,7 +42,7 @@ def restore(
     approval: Hash,
     at: datetime,
 ) -> Case:
-    """Require the complete sealed 3–23 transcript and the unchanged two references."""
+    """Require the full unpaid suffix and each unchanged inherited reference."""
     require_utc(at)
     old, new = destination.original, destination.successor
     old.pack()
@@ -107,7 +81,7 @@ def restore(
     if (
         journal.position != 23
         or len(marks) != 5
-        or journal.references != link.operations
+        or journal.references != link.positions
     ):
         raise ValueError("Incomplete cited first delivery.")
     rubric = Rubric.model_validate_json(marks[2].content)
@@ -163,16 +137,23 @@ def _delivery(
     prior = rubric.prior
     offset = len(journal.references)
     answers = tuple(_answer(step) for step in journal.steps[: 7 - offset])
-    draft_at = journal.steps[2 - offset].completed
+    ready = journal.inventory_start(new)
     last = journal.steps[6 - offset].completed
     if (
         rubric.excluded_inventory is None
         or inputs.spec.sample != new.targets[journal.ticket.lane - 1].sample
         or inputs.spec.study != new.order.rules.study
         or prior.deadline != new.order.closes
-        or draft_at is None
         or last is None
-        or not draft_at <= prior.at <= marks[2].recorded <= last <= marks[3].recorded
+        or not ready <= prior.at <= marks[2].recorded <= last <= marks[3].recorded
+        or (rubric.inherited is not None) != (offset == 3)
+        or offset == 3
+        and (
+            not new.continuation
+            or not new.continuation.draft
+            or not new.continuation.draft.binds(prior.strategy)
+            or digest(inputs.spec.upstream) != rubric.inherited
+        )
         or inputs.spec.upstream[offset:]
         != tuple(
             digest([i, a.request_hash, a.response_id, fingerprint(a.value)])

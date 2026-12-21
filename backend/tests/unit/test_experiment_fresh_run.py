@@ -14,7 +14,7 @@ import pytest
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.services import experiment_fresh_run as fresh
-from game_market_intel.services.experiment_bridge import Bridge
+from game_market_intel.services.experiment_bridge import Bridge, Worker
 from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_fresh_plan import (
     FreshPlan,
@@ -26,20 +26,24 @@ from game_market_intel.services.experiment_native import REQUIRED, STEAM
 from game_market_intel.services.experiment_native_root import TargetTerms
 from game_market_intel.services.experiment_native_strategy import Reference
 from game_market_intel.services.experiment_prefix_decision import SourceReview
+from game_market_intel.services.experiment_reference_gate import Evidence
 from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_source_review import Witness
+from game_market_intel.source_scheduling import SOURCE_TURN
 
 if TYPE_CHECKING:
     from test_experiment_material_recovery import registered
     from test_experiment_native_reader import fixture
     from test_experiment_native_strategy import previous, review
+    from test_experiment_prefix_decision import _case
     from test_experiment_progress import Storage
     from test_native_collection import subject
 else:
     from tests.unit.test_experiment_material_recovery import registered
     from tests.unit.test_experiment_native_reader import fixture
     from tests.unit.test_experiment_native_strategy import previous, review
+    from tests.unit.test_experiment_prefix_decision import _case
     from tests.unit.test_experiment_progress import Storage
     from tests.unit.test_native_collection import subject
 
@@ -170,6 +174,84 @@ def test_static_rejections_before_first_contact(
         with pytest.raises((ValueError, PermissionError)):
             asyncio.run(replace(run, sources=altered).step())
     assert not slots and not wires
+
+
+@pytest.mark.parametrize("fault", ["ok", "spent", "late", "withdrawn", "scope"])
+def test_reobserve_before_fresh_source_permit(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    event, _, prior = _case(monkeypatch)
+    run, slots, wires = setup(monkeypatch)
+    old = run.sources
+    start = run.worker.bridge.clock()
+    half = start + timedelta(seconds=16)
+    until = half + timedelta(seconds=30)
+    pin = old.evidence.observed
+    pin.expires = until + timedelta(seconds=1)
+    view = replace(prior.prior, now=start, until=old.until)
+    current = replace(
+        prior,
+        prior=view,
+        suffix=replace(prior.suffix, target=run.worker.bridge.registration),
+    )
+    proof = Evidence(event, Mock(), current, old.evidence.sources, pin)
+    run.sources = replace(old, evidence=proof)
+    fresh_view = replace(view, now=half, until=until)
+    observed = replace(
+        current, prior=fresh_view, used=current.used + int(fault == "spent")
+    )
+    gate = Mock(expected=pin, approval=pin.key)
+    gate.auditor.read.return_value = replace(proof, current=observed)
+    gate._books.return_value = old.journal
+    b = replace(run.worker.bridge, reference_gate=gate, clock=lambda: half)
+    run.worker = replace(run.worker, bridge=b)
+    monkeypatch.setattr(Bridge, "snapshot", Mock(return_value=run.snapshot))
+    monkeypatch.setattr(fresh, "independent", Mock())
+    active = Mock()
+    monkeypatch.setattr(Confirmations, "active", active)
+    if fault == "late":
+        gate.auditor.read.return_value = proof
+    if fault == "withdrawn":
+        active.side_effect = PermissionError("withdrawn")
+    if fault == "scope":
+        gate.auditor.read.return_value = replace(
+            proof, current=observed, sources=Mock()
+        )
+    if fault == "ok":
+        run._recheck(run.worker)
+        assert run.sources.until == min(until, run.worker.lease.until)
+        assert run.sources.evidence.current.prior == fresh_view
+        run._recheck(run.worker)
+        gate.auditor.read.assert_called_once()
+    else:
+        with pytest.raises(PermissionError):
+            run._recheck(run.worker)
+        assert run.sources.until == old.until
+    assert not wires and not slots
+
+
+def test_slow_observation_does_not_spend_source_permit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run, slots, wires = setup(monkeypatch)
+    checked: list[str] = []
+    original = fresh.Run._recheck
+
+    def slow_review(self: fresh.Run, worker: Worker) -> None:
+        original(self, worker)
+        turn = SOURCE_TURN.get()
+        if turn is None:
+            checked.append("before")
+        else:
+            checked.append("within")
+            turn.deadline = asyncio.get_running_loop().time() + 0.1
+
+    monkeypatch.setattr(fresh.Run, "_recheck", slow_review)
+    monkeypatch.setattr(Witness, "read", Mock(return_value=None))
+    with pytest.raises(PermissionError, match="Insufficient reviewed source turn"):
+        asyncio.run(run.step())
+    assert checked == ["before", "within"]
+    assert not wires and not slots
 
 
 def test_target_staged_once_then_rechecked_before_fee(

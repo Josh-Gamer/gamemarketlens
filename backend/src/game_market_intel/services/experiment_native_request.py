@@ -146,6 +146,30 @@ class Route:
         steam: int | None = None,
         history: HistoryRequest | None = None,
     ) -> Hash:
+        app, cutoff = self.validate_target(
+            w, first, stream, scope=scope, steam=steam, history=history
+        )
+        call = contacts((first,))[0]
+        return binding(
+            self.allocation,
+            self.allocation.lanes[w.ticket.lane - 1],
+            app,
+            call,
+            self.selection.reviewed if call.group and self.selection else None,
+            cutoff=cutoff,
+        )
+
+    def validate_target(
+        self,
+        w: Worker,
+        first: int,
+        stream: Stream,
+        *,
+        scope: JointScope | None = None,
+        steam: int | None = None,
+        history: HistoryRequest | None = None,
+    ) -> tuple[int, datetime | None]:
+        """Verify identity and rights without granting a new source permit."""
         snap, app, name = self.subject(w, first)
         call = contacts((first,))[0]
         cutoff: datetime | None = None
@@ -190,11 +214,4 @@ class Route:
             or not self._mapped(snap, app)
         ):
             raise PermissionError("Different price mapping.")
-        return binding(
-            self.allocation,
-            self.allocation.lanes[w.ticket.lane - 1],
-            app,
-            call,
-            self.selection.reviewed if call.group and self.selection else None,
-            cutoff=cutoff,
-        )
+        return app, cutoff

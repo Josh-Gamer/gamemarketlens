@@ -243,6 +243,7 @@ def _freeze(
     at: datetime,
     deadline: datetime,
     linked: bool = False,
+    inherited: bool = False,
 ) -> Checkpoint:
     source = need.source
     if (
@@ -263,7 +264,9 @@ def _freeze(
     ):
         raise ValueError("Different input, policy or purpose approval.")
 
-    rubric = reviewed_rubric(source, approval, at, deadline, linked=linked)
+    rubric = reviewed_rubric(
+        source, approval, at, deadline, linked=linked, inherited=inherited
+    )
     return Checkpoint("inventory", need.head, rubric.key, rubric.pack())
 
 
@@ -274,6 +277,7 @@ def reviewed_rubric(
     deadline: datetime,
     *,
     linked: bool,
+    inherited: bool = False,
 ) -> Rubric:
     """Recompute the frozen bytes. No authorization or checkpoint write."""
     units, criteria = questions(source.compile(approval.links), source)
@@ -295,6 +299,7 @@ def reviewed_rubric(
         links=approval.links,
         criteria=criteria,
         excluded_inventory=digest(source.excluded) if linked else None,
+        inherited=digest(source.pins) if inherited else None,
     )
     rubric.check(
         source,
@@ -402,10 +407,18 @@ class LinkedInventory:
         reg = self.destination.successor
         self.destination.identity(self.collection, reg.scope, reg.order.closes)
         self.ticket.schedule(reg.order)
+        saved = reg.continuation.draft if reg.continuation else None
         if (
             not self.ticket.references(reg)
             or self.strategy.collection != self.collection.key
-            or not self.ticket.opens <= self.strategy.at < self.ticket.deadline
+            or saved is None
+            and not self.ticket.opens <= self.strategy.at < self.ticket.deadline
+            or saved is not None
+            and (
+                not saved.binds(self.strategy.key)
+                or not self.collection.generated <= self.strategy.at <= saved.completed
+                or saved.completed >= self.ticket.opens
+            )
         ):
             raise ValueError("Different reference ticket or strategy.")
         return reg.scope, reg.order.selections[0].evidence_rights
@@ -417,7 +430,7 @@ class LinkedInventory:
         if (
             approval.rights != rights
             or self.ticket.stopped is not None
-            or not self.strategy.at <= at < self.ticket.deadline
+            or not max(self.ticket.opens, self.strategy.at) <= at < self.ticket.deadline
         ):
             raise ValueError("Unapproved or expired successor inventory.")
         return _freeze(
@@ -430,13 +443,16 @@ class LinkedInventory:
             at=at,
             deadline=self.destination.successor.order.closes,
             linked=True,
+            inherited=len(self.ticket.references(self.destination.successor)) == 3,
         )
 
     def verify(self, entry: Entry, *, expected: Hash) -> None:
         batch, rights = self._subject()
         if (
             entry.ticket != self.ticket.ticket
-            or not self.strategy.at <= entry.recorded < self.ticket.deadline
+            or not max(self.ticket.opens, self.strategy.at)
+            <= entry.recorded
+            < self.ticket.deadline
         ):
             raise ValueError("Unrelated inventory checkpoint.")
         entry.check()

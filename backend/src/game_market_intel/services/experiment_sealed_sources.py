@@ -20,14 +20,18 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
 )
 from game_market_intel.services.experiment_collection import Projected
-from game_market_intel.services.experiment_steps import Document, verify_captured
+from game_market_intel.services.experiment_steps import Document, verify_at
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.sources.itad_projection import ItadSnapshot
 
 if TYPE_CHECKING:
+    from game_market_intel.research_reports.quality_pair.experiment_admission import (
+        Registration,
+    )
     from game_market_intel.research_reports.quality_pair.experiment_journal import (
         Entry,
         Journal,
+        Ticket,
     )
     from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
     from game_market_intel.services.experiment_bridge import Worker
@@ -41,9 +45,21 @@ def unpack(
     rows: tuple[tuple[int, bytes], ...],
 ) -> tuple[Document, ...]:
     """Verify canonical projections against the actual grouped receipts."""
+    if worker.ticket.stopped is not None:
+        raise PermissionError("No active worker ticket.")
+    return documents(worker.bridge.registration, worker.ticket, entry, trace, rows)
+
+
+def documents(
+    reg: Registration,
+    ticket: Ticket,
+    entry: Entry,
+    trace: Trace,
+    rows: tuple[tuple[int, bytes], ...],
+) -> tuple[Document, ...]:
+    """Use the actual original ticket. No worker claim, clock reset or dispatch."""
     entry.check()
-    link = worker.bridge.registration.continuation
-    ticket = worker.ticket
+    link = reg.continuation
     root = entry.kind == "collection"
     if (
         link is None
@@ -74,7 +90,7 @@ def unpack(
             doc = Document.model_validate_json(raw)
         except ValueError:
             raise PermissionError("Invalid source projection.") from None
-        verify_captured(worker, doc, trace, entry.recorded, entry.prior)
+        verify_at(reg, ticket, doc, trace, entry.recorded, entry.prior)
         value = doc.data
         call = trace.receipts[path.index(first)]
         if (

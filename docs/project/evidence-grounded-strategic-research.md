@@ -9331,7 +9331,30 @@ Validate the scoring inventory and freeze shared inputs before position four.
 The second lane, both comparisons and independent blind review remain unrun.
 Keep the restricted Goal-3-A2-replacement-draft-ccca9a3a,
 Goal-3-A2-observation-ccca9a3a and Goal-3-A2-replacement-closure-ccca9a3a
-receipts. No further draft read has been authorized.
+receipts. Neither independent draft review was consumed.
+
+### Continuing a settled draft
+
+A later decision permits one conditional continuation. Keep the original
+claim and transfer closed. SC140 adds one reference to the stopped first
+ticket, its signed comparisons and third settlement. Match the original
+contact chain, projection digests, source clocks, rights, cutoff and
+three ledgers. Never recollect the first lane or dispatch positions 1–3.
+The other lane still needs its own acquisition and independent approval.
+The historical IGDB material does not authorize any online IGDB call.
+
+Check observer readiness before the dedicated lease. A separate read-only
+review must bind the inherited strategy, dependencies and scoring inventory
+to the new head. Operator endorsement and independent readback precede
+service access to the cited material. Only a matching inventory checkpoint
+allows position four. A new physical response at position three is required
+only on a lane that has not inherited it. The original two-position
+continuation and fresh second lane keep their original checks.
+
+Before opening, review timing for both lanes and the independent panel,
+including polling, lease handoff, delayed reads, signing and restart.
+The restricted Goal-3-A2-fourth-and-standing-35d33fb6 records the limits.
+This decision alone does not activate the service or start the window.
 
 For any newly admitted draft, replace the old single-reader prompt that
 subtracted 18 seconds. Use `draft_launch_before` in

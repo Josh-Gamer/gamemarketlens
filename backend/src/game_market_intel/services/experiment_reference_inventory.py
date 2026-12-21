@@ -40,6 +40,16 @@ if TYPE_CHECKING:
     from .experiment_witness import Receipt
 
 
+def _source_key(bridge: Bridge, ticket: Ticket) -> Hash:
+    trace = bridge.source_trace(ticket, None)
+    link = bridge.registration.continuation
+    if ticket.lane == 1 and link and link.draft:
+        if trace.receipts:
+            raise PermissionError("A cited strategy has no live source receipts.")
+        return link.draft.trace
+    return trace.key
+
+
 class Item(Frozen):
     identifier: Hash
     record: Hash
@@ -112,6 +122,7 @@ class Schedule(Frozen):
         expected: Hash,
         receipt: Receipt,
         linked: bool,
+        inherited: bool = False,
     ) -> inv.Approval:
         data = need.source
         if (
@@ -160,7 +171,12 @@ class Schedule(Frozen):
         if actual.key != expected:
             raise PermissionError("Different inventory decision.")
         rubric = inv.reviewed_rubric(
-            data, actual, receipt.frozen, decision.expires, linked=linked
+            data,
+            actual,
+            receipt.frozen,
+            decision.expires,
+            linked=linked,
+            inherited=inherited,
         )
         if (
             rubric.key != receipt.proof
@@ -243,7 +259,7 @@ class OperatorInventory:
         if len(marks) < 2 or journal.position < 3:
             raise PermissionError("Missing upstream.")
         root, strategy = marks[:2]
-        draft = journal.steps[2 - len(journal.references)]
+        ready = journal.inventory_start(reg)
         head = saved.review.head
         upstream = digest(
             ["cited-draft-v1", reg.seal, root.evidence, strategy.evidence, head]
@@ -251,9 +267,7 @@ class OperatorInventory:
         if (
             saved.root != root.evidence
             or saved.review.upstream != upstream
-            or draft.ledger.state != "answered"
-            or draft.completed is None
-            or draft.completed > saved.frozen
+            or ready > saved.frozen
         ):
             raise PermissionError("Mismatched shared draft.")
         if len(marks) == 2:
@@ -303,7 +317,7 @@ class OperatorInventory:
         if (
             schedule is None
             or schedule.decision != pin.key
-            or schedule.sources != b.source_trace(ticket, None).key
+            or schedule.sources != _source_key(b, ticket)
             or saved.review.batch != reg.scope
             or saved.review.policy != inv.POLICY
             or saved.review.sample != reg.targets[ticket.lane - 1].key
@@ -336,6 +350,7 @@ class OperatorInventory:
             expected=saved.approval,
             receipt=saved,
             linked=True,
+            inherited=len(self.ticket.references(reg)) == 3,
         )
         if saved != self._read(decision, need.head, proposing=True):
             raise PermissionError("Changed independent review.")

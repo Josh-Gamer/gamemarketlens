@@ -23,7 +23,11 @@ from game_market_intel.research_reports.joint_contract import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_fresh import Collection
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
 )
@@ -36,6 +40,7 @@ from game_market_intel.sources.itad_history_contract import (
     HistoryUse,
 )
 
+from .experiment_capabilities import Plan
 from .experiment_native import (
     ComparisonCustody,
     comparison_bundle,
@@ -297,6 +302,66 @@ def _join(
     )
     plan = route.inventory[lane - 1].plan
     synthetic = reader.synthetic
+    result = reconstruct(
+        target,
+        original,
+        scopes,
+        history,
+        pairs,
+        audit,
+        plan,
+        w.bridge.registration,
+        w.ticket,
+        cited=lineage.origin is not None,
+        synthetic=synthetic,
+    )
+    custody = result.strategy
+    entry = next(row for row in trace.receipts if row.call.stage == "history")
+    pin = result.pin(reader, target, original)
+    reader.check(HISTORY, pin)
+    custody.verify_acquisitions(
+        report, plan, registration=w.bridge.registration, synthetic=synthetic
+    )
+    custody.validate_original(
+        original, expected=custody.key, deadline=plan.closes, synthetic=synthetic
+    )
+    reader.check(HISTORY, pin)
+    route.subject(w, HISTORY)
+    if (
+        not at
+        <= reader.acquired_by()
+        < entry.issued + timedelta(seconds=w.bridge.registration.acquisition_seconds)
+    ):
+        raise JointStop("deadline")
+    return result
+
+
+def reconstruct(
+    target: Collection,
+    original: JointReportExport,
+    scopes: tuple[JointScope, ...],
+    history: HistorySnapshot,
+    pairs: tuple[Material, ...],
+    audit: Inspection,
+    plan: Plan,
+    registration: Registration,
+    ticket: Ticket,
+    *,
+    cited: bool,
+    synthetic: bool,
+) -> Result:
+    """Derive the same immutable strategy for an original turn or sealed replay."""
+    report = audit.reports[-1]
+    at = audit.at
+    trace = report.trace
+    if (
+        not report.checked <= at < min(ticket.deadline, plan.closes)
+        or not ticket.opens <= at
+        or (ticket.stopped is not None and at > ticket.stopped)
+        or not len(scopes) == len(pairs) == len(audit.grants)
+        or not any(r.call.stage == "history" for r in trace.receipts)
+    ):
+        raise PermissionError("Missing history, subject or valid original clock.")
     require_history(history.request, history.use, at, plan.closes, synthetic)
     permits = trace.receipts
     pos = next(i for i, r in enumerate(permits) if r.call.stage == "history")
@@ -306,7 +371,7 @@ def _join(
         or not entry.issued <= history.retrieved_at <= entry.observed
         or entry.received != history.response_bytes
         or not history.observations
-        or not w.ticket.opens <= entry.issued <= report.checked
+        or not ticket.opens <= entry.issued <= report.checked
         or any(
             a.observed is None or a.observed > b.issued
             for a, b in zip(permits[pos:], permits[pos + 1 :], strict=False)
@@ -326,7 +391,7 @@ def _join(
             reviews_grant=grant.reviews,
             store=pair.store,
             reviews=pair.reviews,
-            registration=w.bridge.registration,
+            registration=registration,
             generated=pair.captured,
             at=at,
             synthetic=synthetic,
@@ -344,7 +409,7 @@ def _join(
         audit.terms,
         at=at,
         deadline=plan.closes,
-        cited=lineage.origin is not None,
+        cited=cited,
     )
     custody = ComparisonCustody(
         version="paired-strategy-v1",
@@ -354,26 +419,9 @@ def _join(
         captured=bundle,
         grants=audit.terms,
         reports=refs,
-        target_kind="fresh" if lineage.origin is None else None,
+        target_kind="fresh" if not cited else None,
     )
-    result = Result(audit.reports, custody)
-    pin = result.pin(reader, target, original)
-    reader.check(HISTORY, pin)
-    custody.verify_acquisitions(
-        report, plan, registration=w.bridge.registration, synthetic=synthetic
-    )
-    custody.validate_original(
-        original, expected=custody.key, deadline=plan.closes, synthetic=synthetic
-    )
-    reader.check(HISTORY, pin)
-    route.subject(w, HISTORY)
-    if (
-        not at
-        <= reader.acquired_by()
-        < entry.issued + timedelta(seconds=w.bridge.registration.acquisition_seconds)
-    ):
-        raise JointStop("deadline")
-    return result
+    return Result(audit.reports, custody)
 
 
 async def collect(

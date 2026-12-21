@@ -1,0 +1,240 @@
+"""Reconstruct a sealed comparison and third answer without a source turn.
+
+Use the old allocation for physical provenance and acquisition clocks. The
+active window owns screening, current rights and the inventory endorsement.
+Neither the stored envelope nor this decoder authorizes a read.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from hashlib import sha256
+from typing import TYPE_CHECKING
+
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+    WIDTH,
+)
+from game_market_intel.research_reports.quality_pair.experiment_preparation import (
+    RetainedDraft,
+)
+from game_market_intel.research_reports.root_publication_sources import (
+    PublicationSource,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.sources.itad_history_contract import HistorySnapshot
+
+from .experiment_collection import Projected
+from .experiment_native import require_history
+from .experiment_native_capacity import SealedSources
+from .experiment_native_reader import Material
+from .experiment_native_strategy import Inspection, reconstruct
+from .experiment_origin import Origin, Reviewed
+from .experiment_sealed_sources import documents
+from .experiment_snapshot import Frame, Snapshot
+
+if TYPE_CHECKING:
+    from .experiment_bridge import Worker
+    from .experiment_linked_supervisor import Plan
+
+
+class _Projection(Frozen):
+    scope: Hash
+    checked: datetime
+    approved: datetime
+    proof: Hash
+    receipt: Hash
+    prior: Hash
+    checksum: Hash
+
+
+def restore(
+    state: Origin,
+    frames: tuple[Frame, ...],
+    plan: Plan,
+    audit: Inspection,
+    sealed: SealedSources,
+    *,
+    at: datetime,
+) -> Reviewed:
+    """Verify the journal, contact chain, three books and every old projection."""
+    reg = state.destination.successor
+    link = reg.continuation
+    if (
+        link is None
+        or link.draft is None
+        or len(audit.reports) != 1
+        or len(state.journal.checkpoints) < 2
+        or not state.evidence.current.prior.now <= at < state.until
+        or sealed != state.evidence.sources.order.lanes[0].retained
+    ):
+        raise PermissionError("Absent or unapproved retained strategy.")
+    saved = link.draft
+    policy = state.evidence.current.prior.policy
+    rows = tuple(row for row in frames if row[0] != "projection")
+    packets = [row[-1] for row in rows if row[0] == "packet"]
+    if (
+        len(packets) != 1
+        or not isinstance(packets[0], bytes)
+        or sha256(packets[0]).hexdigest() != saved.seal
+    ):
+        raise PermissionError("No exact prior registration.")
+    old = Registration.model_validate_json(packets[0])
+    prior = old.continuation
+    if (
+        not prior
+        or prior.allocation != sealed.allocation
+        or prior.ticket != saved.previous
+        or old.order.owner != sealed.plan.owner
+        or old.order.rules.study != sealed.plan.study
+        or old.order.approval != sealed.plan.approval
+        or old.targets[0] != sealed.plan.target
+        or (old.order.opens, old.order.closes)
+        != (sealed.plan.opens, sealed.plan.closes)
+    ):
+        raise PermissionError("Wrong original plan.")
+    snapshot = Snapshot.read(
+        old,
+        rows,
+        policy,
+        seal=saved.seal,
+        budget=old.budget.key,
+        day=old.budget.daily.receipt if old.budget.daily else None,
+    )
+    (lane,) = snapshot.slices
+    (record,) = lane.records
+    retained = RetainedDraft(old, lane.ticket, lane.entries, record)
+    root, mark, _, _, answer = lane.entries
+    original = sealed.report
+    current = audit.reports[0]
+    if (
+        lane.head != answer.head
+        or lane.head != saved.head
+        or mark.recorded != sealed.sealed
+        or original.receipt != saved.trace
+        or original.trace != current.trace
+        or not root.recorded <= original.checked <= sealed.sealed
+        or not state.journal.checkpoints[0].recorded <= current.checked <= at
+    ):
+        raise PermissionError("Changed journal, revalidation or trace.")
+    payload = []
+    proof = None
+    for tag, number, slot, meta, body in frames:
+        if tag != "projection":
+            continue
+        info = _Projection.model_validate_json(json.dumps(meta))
+        if (
+            type(number) is not int
+            or number != 1
+            or not isinstance(body, bytes)
+            or sha256(body).hexdigest() != info.checksum
+            or info.proof != saved.strategy_proof
+            or info.prior != root.head
+            or info.receipt != original.receipt
+            or info.checked != original.checked
+            or not info.checked <= info.approved <= sealed.sealed
+            or proof is not None
+            and info.model_copy(update={"checksum": proof.checksum}) != proof
+        ):
+            raise PermissionError("Changed source endorsement.")
+        proof = info
+        payload.append((slot, body))
+    history, *others = documents(old, lane.ticket, mark, original.trace, tuple(payload))
+    price = history.data
+    if (
+        proof is None
+        or history.slot != HISTORY
+        or not isinstance(price, HistorySnapshot)
+        or price.request != plan.history
+        or price.use != plan.use
+        or history.captured > original.checked
+        or len(others) != 2 * len(plan.scopes)
+    ):
+        raise PermissionError("Changed history or number of comparisons.")
+    require_history(price.request, price.use, at, reg.order.closes, policy.synthetic)
+    pairs = []
+    for n, scope in enumerate(plan.scopes):
+        first = HISTORY + 1 + n * WIDTH
+        store, reviews = others[2 * n : 2 * n + 2]
+        if (
+            (store.slot, reviews.slot) != (first, first + 1)
+            or not isinstance(store.data, Projected)
+            or not isinstance(reviews.data, Projected)
+        ):
+            raise PermissionError("Wrong comparison projections.")
+        for item in (store.data, reviews.data):
+            PublicationSource.capture(item.row).require_binding(
+                scope, reg.order.closes, policy.synthetic
+            )
+        pairs.append(Material(store.data.row, reviews.data.row, reviews.captured))
+    subject = state.paid.root.collection
+    report = state.paid.report
+    result = reconstruct(
+        subject,
+        report,
+        plan.scopes,
+        price,
+        tuple(pairs),
+        Inspection((original,), audit.grants, audit.terms, original.checked),
+        sealed.plan,
+        old,
+        lane.ticket,
+        cited=True,
+        synthetic=policy.synthetic,
+    )
+    if (
+        result.attestation(old.seal, saved.previous, root.head, subject, report)
+        != proof.scope
+    ):
+        raise PermissionError("Original comparison attestation differs.")
+    retained.recover(state.destination, result.strategy, policy)
+    return Reviewed(current, result.strategy, proof.scope, retained)
+
+
+def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:
+    """Authenticated service read, after the separate inventory endorsement."""
+    bridge = worker.bridge
+    pin = state.evidence.observed
+    scope = bridge.approval.scope
+    head = state.journal.head
+    if (
+        worker.ticket != state.journal.ticket
+        or bridge.registration != state.destination.successor
+        or not bridge.reference_gate
+        or bridge.reference_gate.expected != pin
+        or bridge.reference_gate.approval != pin.key
+        or worker.ticket.ticket != pin.ticket
+        or state.until > min(worker.lease.until, pin.expires)
+        or bridge.policy.synthetic
+    ):
+        raise PermissionError("Different live citation.")
+    with bridge.factory(scope.owner) as tx:
+        bridge.current()
+        if not state.evidence.current.prior.now <= bridge.clock() < state.until:
+            raise PermissionError("Expired before opening retained material.")
+        frames = tx.evaluation.cited(
+            scope,
+            (
+                *worker.args(head),
+                pin.request,
+                pin.origin,
+                *pin.operations,
+                pin.old,
+                pin.basis,
+                pin.rights,
+                pin.carry,
+                pin.expires,
+                state.until,
+            ),
+            retained=True,
+        )
+    bridge.current()
+    worker.args(head)
+    if not state.evidence.current.prior.now <= bridge.clock() < state.until:
+        raise PermissionError("Expired during retained read.")
+    return frames

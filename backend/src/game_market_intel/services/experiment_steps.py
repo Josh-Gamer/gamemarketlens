@@ -17,6 +17,10 @@ from game_market_intel.identity.models import IdentityResolveData
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
     TURNS,
     contacts,
@@ -91,11 +95,26 @@ def verify_captured(
     w: Worker, doc: Document, trace: Trace, at: datetime, prior: Hash
 ) -> None:
     """Shared checks at a live or independently sealed acquisition time."""
-    reg = w.bridge.registration
-    target = reg.targets[w.ticket.lane - 1]
+    if w.ticket.stopped is not None:
+        raise JointStop("identity_conflict")
+    verify_at(w.bridge.registration, w.ticket, doc, trace, at, prior)
+
+
+def verify_at(
+    reg: Registration,
+    ticket: Ticket,
+    doc: Document,
+    trace: Trace,
+    at: datetime,
+    prior: Hash,
+) -> None:
+    """Verify only original provenance and time. This grants no right to read."""
+    if not 1 <= ticket.lane <= len(reg.targets):
+        raise JointStop("identity_conflict")
+    target = reg.targets[ticket.lane - 1]
     if reg.continuation:
         first = doc.slot
-        last, _ = turn(reg.continuation.paths[w.ticket.lane - 1], first)
+        last, _ = turn(reg.continuation.paths[ticket.lane - 1], first)
     elif doc.slot <= len(CALLS):
         start_call = CALLS[doc.slot - 1]
         first, last, _ = group(start_call)
@@ -105,16 +124,16 @@ def verify_captured(
     require_utc(at)
     if (
         doc.slot != first
-        or doc.ticket != w.ticket.ticket
+        or doc.ticket != ticket.ticket
         or doc.prior != prior
-        or w.ticket.stopped is not None
-        or not w.ticket.opens <= doc.captured <= at < w.ticket.deadline
+        or (ticket.stopped is not None and at > ticket.stopped)
+        or not ticket.opens <= doc.captured <= at < ticket.deadline
         or trace.sample != doc.sample
         or doc.sample != target.sample
         or trace.owner != reg.order.owner
         or trace.study != reg.order.rules.study
         or trace.approval != reg.order.approval
-        or doc.context != _context(w, doc)
+        or doc.context != _digest(reg, ticket, doc)
     ):
         raise JointStop("identity_conflict")
     evidence = subset(trace, first)
@@ -123,7 +142,7 @@ def verify_captured(
         expected=doc.receipts,
         bindings=(doc.binding,) * (last - first + 1),
         seen=set(),
-        start=w.ticket.opens,
+        start=ticket.opens,
         end=doc.captured,
     )
     limit = timedelta(seconds=reg.acquisition_seconds)
@@ -132,11 +151,14 @@ def verify_captured(
 
 
 def _context(w: Worker, doc: Document) -> str:
-    reg = w.bridge.registration
+    return _digest(w.bridge.registration, w.ticket, doc)
+
+
+def _digest(reg: Registration, ticket: Ticket, doc: Document) -> str:
     return digest(
         [
             reg.seal,
-            reg.targets[w.ticket.lane - 1].key,
+            reg.targets[ticket.lane - 1].key,
             doc.model_dump(mode="json", exclude={"context"}, warnings="error"),
         ]
     )

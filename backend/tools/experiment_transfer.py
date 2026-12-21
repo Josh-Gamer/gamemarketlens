@@ -11,7 +11,7 @@ from sqlalchemy import Connection, text
 
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision
-from game_market_intel.storage.postgresql.evaluation_transfer import HISTORY
+from game_market_intel.storage.postgresql import evaluation_draft, evaluation_transfer
 from tools.database_plan import checksum
 
 
@@ -19,10 +19,12 @@ from tools.database_plan import checksum
 class Transfer:
     previous: UUID
     history: Hash
+    settled: bool = False
 
     def check(self, decision: Decision) -> None:
         if (
-            not self.previous.int
+            type(self.settled) is not bool
+            or not self.previous.int
             or self.previous in (decision.ticket, decision.origin, decision.request)
             or not checksum(self.history)
             or self.history == "0" * 64
@@ -30,8 +32,12 @@ class Transfer:
             raise PermissionError("Invalid previous destination.")
 
 
-def history(reader: Connection, previous: UUID, decision: Decision) -> Hash:
-    """Use the same closed, expired, wholly unspent destination as the gateway."""
+def history(
+    reader: Connection, previous: UUID, decision: Decision, *, settled: bool = False
+) -> Hash:
+    """Select the exact closed acquisition or the separately paid third position."""
+    if type(settled) is not bool:
+        raise PermissionError("Missing transfer mode.")
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Require a read-only auditor.")
     row = reader.execute(
@@ -42,7 +48,7 @@ def history(reader: Connection, previous: UUID, decision: Decision) -> Hash:
                   CAST(:second_op AS uuid) p_second)
                 SELECT digest FROM pins
                 CROSS JOIN LATERAL ("""
-            + HISTORY
+            + (evaluation_draft.HISTORY if settled else evaluation_transfer.HISTORY)
             + ") prior(digest)"
         ),
         {
@@ -63,7 +69,7 @@ def inspect(
     reader: Connection, link: Transfer, decision: Decision, actor: Hash
 ) -> bool:
     link.check(decision)
-    if history(reader, link.previous, decision) != link.history:
+    if history(reader, link.previous, decision, settled=link.settled) != link.history:
         raise PermissionError("Different predecessor history.")
     row = reader.execute(
         text(
@@ -71,7 +77,9 @@ def inspect(
                       d.rights,d.carry,d.actor,d.expires,t.binding,
                       d.approved<=clock_timestamp(),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
-               FROM gmi.evaluation_transfers d
+               FROM """
+            + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
+            + """ d
                JOIN gmi.evaluation_tickets t USING(ticket)
                WHERE d.ticket=:task OR d.predecessor=:previous
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights

@@ -95,6 +95,7 @@ class Scope:
             continuation_catalog,
             coverage_editions_catalog,
             disposition_catalog,
+            draft_catalog,
             evaluation_catalog,
             intake_catalog,
             lookup_catalog,
@@ -163,6 +164,10 @@ class Scope:
                 transfer_catalog.REVISION,
                 transfer_catalog.CONTRACT,
             ): acquisition_catalog.REVISION,
+            (
+                acquisition_catalog.REVISION,
+                acquisition_catalog.CONTRACT,
+            ): draft_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

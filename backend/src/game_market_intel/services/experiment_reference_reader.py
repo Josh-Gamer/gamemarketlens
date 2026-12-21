@@ -64,6 +64,9 @@ class Archive(Frozen):
     projections: tuple[Hash, Hash, Hash, Hash, Hash]
     rights: Hash
     carry: Hash
+    third: Record | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @property
     def key(self) -> Hash:
@@ -99,6 +102,15 @@ class Archive(Frozen):
             or self.rights != decision.rights
             or self.carry != use.carry
             or self.carry != decision.carry
+            or (grant.draft is None) != (self.third is None)
+            or (
+                grant.draft is not None
+                and self.third is not None
+                and (
+                    self.third.operation != grant.draft.operation
+                    or digest(self.third.model_dump(mode="json")) != grant.draft.ledger
+                )
+            )
             or decision.expires != reg.order.closes
             or grant.until != decision.expires
             or decision.basis == "0" * 64
@@ -233,6 +245,7 @@ class Reader:
             policy=b.policy,
             ordinary=dict(zip(frozen.prefix.operations, frozen.ordinary, strict=True)),
             day=frozen.day,
+            third=frozen.third,
         )
         check_history(frozen.event, prior)
         op, sample, slot = position(target, lane)

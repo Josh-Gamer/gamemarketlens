@@ -18,6 +18,12 @@ from pydantic import Field, StrictBool
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Continuation,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    TURNS,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_carry import Suffix, check_next, quote
@@ -31,7 +37,7 @@ _EMPTY = "0" * 64
 class Use(Frozen):
     """One independently reviewed original and its original retention end."""
 
-    kind: Literal["projection", "settled"]
+    kind: Literal["projection", "settled", "strategy"]
     position: int = Field(strict=True, gt=0)
     original: Hash
     permission: Hash
@@ -55,7 +61,7 @@ class References(Frozen):
     cutoff: datetime
     opens: datetime
     closes: datetime
-    uses: tuple[Use, ...] = Field(min_length=7, max_length=7)
+    uses: tuple[Use, ...] = Field(min_length=7, max_length=15)
 
     @property
     def key(self) -> Hash:
@@ -107,12 +113,39 @@ class Claim(Frozen):
         return digest(self.model_dump(mode="json"))
 
 
+def strategy_uses(grant: Continuation) -> tuple[tuple[str, int, Hash], ...]:
+    """Name each cited document by its original proof and physical turn."""
+    saved = grant.draft
+    if saved is None:
+        raise ValueError("Missing sealed strategy.")
+    return tuple(
+        (
+            "strategy",
+            slot,
+            digest(
+                ["strategy-use-v1", saved.seal, saved.strategy_proof, saved.trace, slot]
+            ),
+        )
+        for slot, _, _ in TURNS
+        if slot in grant.paths[0]
+    )
+
+
 def check_uses(link: References, current: Current) -> None:
-    """Match each finite permission with the corresponding original."""
-    expected = [
+    """Require separate approval for every original, including a cited draft."""
+    expected: list[tuple[str, int, Hash]] = [
         ("projection", pos, pin)
         for pos, pin in zip(sorted(ROOT), current.projections, strict=True)
     ] + [("settled", r.slot, r.binding()) for r in current.prior.records]
+    third = current.prior.third
+    grant = current.suffix.target.continuation
+    if grant and grant.draft:
+        if third is None or third.operation != grant.draft.operation:
+            raise PermissionError("Missing third settlement.")
+        expected.extend(strategy_uses(grant))
+        expected.append(("settled", 3, third.binding()))
+    elif third is not None:
+        raise PermissionError("Unbound third settlement.")
     if (
         [(r.kind, r.position, r.original) for r in link.uses] != expected
         or len({r.original for r in link.uses}) != len(expected)

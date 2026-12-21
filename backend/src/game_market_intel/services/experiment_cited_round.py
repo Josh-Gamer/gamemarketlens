@@ -176,7 +176,14 @@ class Round:
         if step.kind != "reserved" or step.proposal.request is None:
             raise PermissionError("No blind retry.")
         result = dispatch(
-            worker, client, step, 0, panel=self.panel, check=check, isolated=False
+            worker,
+            client,
+            step,
+            0,
+            panel=self.panel,
+            check=check,
+            isolated=False,
+            observed_until=limit,
         )
         return result, worker
 

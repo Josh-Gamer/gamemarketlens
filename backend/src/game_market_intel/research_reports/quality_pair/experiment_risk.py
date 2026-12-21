@@ -78,10 +78,10 @@ def _admission(
     expected = (
         (sample, slot)
         for i, sample in enumerate(budget.samples[:count])
-        for slot in range(3 if i == 0 else 1, 24)
+        for slot in range(len(link.positions) + 1 if i == 0 else 1, 24)
     )
     spent = 0
-    seen = set(link.operations)
+    seen = set(link.positions)
     for row, position in zip(previous, expected, strict=True):
         if (
             (row.sample, row.slot) != position

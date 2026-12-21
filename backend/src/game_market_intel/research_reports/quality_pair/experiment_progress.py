@@ -121,6 +121,28 @@ def answered(step: Step) -> Reply:
     return step.reply
 
 
+def control_answer(step: Step) -> Answer:
+    row = step.ledger
+    reply = answered(step)
+    if step.request is None or reply.value is None or step.completed is None:
+        raise ValueError("No settled observation.")
+    binding = step.request.binding(row.operation, row.slot)
+    request = binding.request_sha256
+    parent = step.prepared.ticket
+    if row.operation != uuid5(parent, f"control-v1/{row.slot}") or row.pin != digest(
+        [
+            "control-v1",
+            str(parent),
+            str(row.sample),
+            row.slot,
+            request,
+            charges()[row.slot - 1],
+        ]
+    ):
+        raise ValueError("Different shared or control observation.")
+    return Answer(request, reply.remote.response_id, reply.value)
+
+
 def packet(journal: Journal, sample: UUID, pending: Awaiting) -> Proposal:
     ordinal = pending.ordinal
     if not 1 <= ordinal <= 7:

@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 from uuid import UUID, uuid4
 
@@ -20,6 +20,7 @@ from game_market_intel.research_reports.quality_pair.experiment_budget import Bu
 from game_market_intel.services import experiment_review
 from game_market_intel.services.experiment_bridge import Approval, Bridge, Transaction
 from game_market_intel.services.experiment_sequence import Admission, Statement
+from game_market_intel.services.experiment_transmission import ContactWindow
 from game_market_intel.storage.postgresql.evaluation_store import EvaluationStore, Scope
 from tools.verification.experiment_admission_probe import registration
 
@@ -166,6 +167,66 @@ def test_no_retry_of_indeterminate_transaction() -> None:
     assert len(sessions) == 1
     sessions[0].execute.assert_called_once()
     transactions[0].commit.assert_called_once_with()
+
+
+def test_contact_reserves_time_before_irreversible_marker() -> None:
+    end = NOW + timedelta(minutes=1)
+    audit = NOW + timedelta(seconds=30)
+    poll = NOW - timedelta(seconds=237)
+    window = ContactWindow(NOW, audit, end, end, None)
+    window.require(NOW + timedelta(seconds=14), audit)
+    replace(window, dispatched=NOW - timedelta(seconds=236)).require(NOW, audit)
+    short = NOW + timedelta(seconds=3)
+    for changed in (
+        replace(window, dispatched=poll),
+        replace(window, observed_until=short),
+        replace(window, lease=short),
+        replace(window, deadline=NOW + timedelta(seconds=33)),
+        replace(window, started=short),
+    ):
+        with pytest.raises(PermissionError):
+            changed.require(NOW, audit)
+    with pytest.raises(PermissionError):
+        window.require(NOW + timedelta(seconds=15), audit)
+    with pytest.raises(PermissionError):
+        window.require(NOW, short)
+
+
+@pytest.mark.parametrize("consumed", ["before", "within", "neither"])
+def test_contact_delay_rolls_back_without_replay(
+    monkeypatch: pytest.MonkeyPatch, consumed: str
+) -> None:
+    b, sessions, txs = service()
+    gate = Mock()
+    audit = NOW + timedelta(seconds=30)
+    gate.check.return_value = audit
+    end = NOW + timedelta(minutes=1)
+    window = ContactWindow(NOW, audit, end, end, None)
+    clock = [NOW]
+    reg = b.registration.model_copy(update={"continuation": Mock()})
+    b = replace(b, registration=reg, reference_gate=gate, clock=lambda: clock[0])
+    monkeypatch.setattr(Bridge, "current", Mock())
+
+    def execute(*args: object) -> str:
+        if consumed == "within":
+            clock[0] += timedelta(seconds=15)
+        return "a" * 64
+
+    write = Mock(side_effect=execute)
+    monkeypatch.setattr(EvaluationStore, "apply", write)
+    with pytest.raises(PermissionError, match="timing"):
+        b.apply("contact", reviewed=Mock())
+    assert not sessions
+    if consumed == "neither":
+        assert b.apply("contact", reviewed=Mock(), contact=window) == "a" * 64
+        txs[0].commit.assert_called_once()
+    else:
+        if consumed == "before":
+            clock[0] += timedelta(seconds=15)
+        with pytest.raises(PermissionError, match="Insufficient"):
+            b.apply("contact", reviewed=Mock(), contact=window)
+        txs[0].commit.assert_not_called()
+    assert len(txs) == 1 and write.call_count == int(consumed != "before")
 
 
 def test_owner_and_operation_strict_before_query() -> None:

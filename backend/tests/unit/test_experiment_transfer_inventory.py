@@ -101,4 +101,85 @@ def test_transferred_reserve_preserves_exposure(fault: str) -> None:
     assert after.live[0].permits == PRIOR.union(r.permit for r in rows)
     assert first.normal_ceiling == 32 and second.normal_ceiling == 14
     assert len(first.calls()) == 6 and len(second.calls()) == 14
-    assert states[0].permits == PRIOR and order.key == original
+    assert original == order.key and states[0].permits == PRIOR
+
+
+def test_sealed_strategy_is_not_another_acquisition_or_recovery_debit() -> None:
+    order, states = proposal()
+    states = (states[0], replace(states[1], generated=None))
+    receipt = report(order, states[0].plan, 0)
+    study = uuid4()
+    plans = tuple(_new(s.plan, study) for s in states)
+    a = allocation(
+        SourceReview(order, states, LEDGER),
+        receipt,
+        plans,
+        approved=order.key,
+        closure=digest("third paid and withdrawn"),
+        permission=digest("continue at four"),
+        sealed=receipt.checked + timedelta(seconds=1),
+    )
+    restored = cap.Allocation.model_validate_json(a.order.model_dump_json())
+    assert restored == a.order and restored.reserve == order.reserve
+    first, second = restored.lanes
+    assert first.prior == contacts(7, 26, 3)
+    assert first.issued == 44 and first.normal_ceiling == 26
+    assert not first.remaining() and len(second.remaining()) == 14
+    assert restored.normal == cap.Requests(store=2, reviews=8, itad=4)
+    with pytest.raises(PermissionError, match="cannot issue"):
+        cap.binding(restored, first, plans[0].target.steam, first.calls()[0], None)
+
+    at = plans[0].opens + timedelta(seconds=1)
+    rules = receipt.rules.model_copy(
+        update={"plan": plans[0].key, "until": plans[0].closes}
+    )
+    directory = receipt.directory.model_copy(update={"rules": rules.key})
+    review = receipt.review.model_copy(
+        update={
+            "directory": directory.key,
+            "reviewed": at,
+            "assessments": tuple(
+                row.model_copy(update={"expires": rules.until})
+                for row in receipt.review.assessments
+            ),
+        }
+    )
+    checked = replace(
+        receipt,
+        rules=rules,
+        directory=directory,
+        review=review,
+        approved_method=rules.key,
+        current_method=rules.key,
+        reviewed=review.key,
+        checked=at,
+    )
+
+    def read(confirmation: cap.Report, source: cap.Allocation = restored) -> None:
+        bound = cap.before_strategy(
+            source,
+            a.live,
+            (confirmation,),
+            lane=1,
+            approved=source.key,
+            ledger=a.ledger,
+            at=at,
+        )
+        assert bound.contacts.total == 0
+
+    read(checked)
+    assert first.retained
+    for bad in (
+        first.retained.model_copy(update={"allocation": digest("wrong")}),
+        first.retained.model_copy(update={"sealed": at}),
+        first.retained.model_copy(update={"plan": plans[0]}),
+    ):
+        changed = first.model_copy(update={"retained": bad})
+        with pytest.raises((ValueError, PermissionError)):
+            read(checked, restored.model_copy(update={"lanes": (changed, second)}))
+    wrong = review.assessments[0].model_copy(update={"evidence": digest("other")})
+    mutated = review.model_copy(update={"assessments": (wrong,)})
+    with pytest.raises(PermissionError, match="Changed screening"):
+        read(replace(checked, review=mutated, reviewed=mutated.key))
+    with pytest.raises(PermissionError):
+        read(receipt)

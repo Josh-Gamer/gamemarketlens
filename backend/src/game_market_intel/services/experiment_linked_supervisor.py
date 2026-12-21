@@ -167,6 +167,8 @@ class FirstLane:
         )
 
         sources = b.source_trace(ticket, None)
+        if len(journal.references) == 3 and sources.receipts:
+            raise PermissionError("Unexpected live acquisition on a retained lane.")
         self._check()
         return snap, journal, sources
 
@@ -327,7 +329,7 @@ class FirstLane:
                 raise PermissionError(
                     "Missing source checkpoint before model position."
                 )
-            elif journal.checkpoints:
+            elif journal.checkpoints and len(journal.references) != 3:
                 outcome = await self._sources(worker, journal)
             else:
                 outcome = await execute(lambda: self._cite(worker, journal))

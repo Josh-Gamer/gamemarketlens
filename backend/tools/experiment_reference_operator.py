@@ -52,6 +52,10 @@ class Evidence:
             intent is None
             or self.trial != packet.trial
             or (intent.acquisition_seconds is not None and self.transfer is None)
+            or (intent.draft is not None)
+            != (self.transfer is not None and self.transfer.settled)
+            or intent.draft is not None
+            and (not self.transfer or intent.draft.previous != self.transfer.previous)
             or pin.seal != packet.seal
             or pin.owner != packet.order.owner
             or pin.release != packet.deployment
@@ -149,7 +153,12 @@ def endorse(
     fields = evidence.fields()
     if evidence.transfer is not None:
         call = text(
-            """SELECT gmi.study_transfer(
+            (
+                "SELECT gmi.study_retain("
+                if evidence.transfer.settled
+                else "SELECT gmi.study_transfer("
+            )
+            + """
                 :request,:who,:origin,:destination,:first_op,:second_op,
                 :old,:seal,:release,:head,:basis,:rights,:carry,:expires,
                 :previous,:history)
