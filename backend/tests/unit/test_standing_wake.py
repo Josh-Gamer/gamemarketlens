@@ -1,0 +1,273 @@
+"""Exercise the login path with synthetic DB, operator and source boundaries."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import replace
+from hashlib import sha256
+from pathlib import Path
+from threading import Event
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, Mock
+from uuid import uuid4
+
+import pytest
+from psycopg import Connection
+
+from game_market_intel.api import bff_standing_connection as bridge
+from game_market_intel.api import bff_standing_exchange as exchange
+from game_market_intel.api import bff_trial_identity as identity
+from game_market_intel.api.bff_provider_window import Discovery
+from game_market_intel.api.bff_standing_monitor import Pending
+from game_market_intel.api.bff_standing_wait import channel
+from game_market_intel.api.bff_standing_watch import Progress
+from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.storage.postgresql.acquisition_catalog import CONTRACT
+from tools.standing_inventory import Unobserved
+from tools.standing_queue import wake_name
+from tools.standing_session import EventTask
+
+if TYPE_CHECKING:
+    from test_game_identity_matches import _igdb_candidate
+    from test_private_research_identity import Wiki
+    from test_standing_connection import Setup
+    from test_standing_control import Rig
+    from test_standing_name_adapter import _REQUEST
+    from test_standing_queue import setup
+    from test_standing_runtime import Run
+else:
+    from tests.unit.test_game_identity_matches import _igdb_candidate
+    from tests.unit.test_private_research_identity import Wiki
+    from tests.unit.test_standing_connection import Setup
+    from tests.unit.test_standing_control import Rig
+    from tests.unit.test_standing_name_adapter import _REQUEST
+    from tests.unit.test_standing_queue import setup
+    from tests.unit.test_standing_runtime import Run
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "ok",
+        "nonempty",
+        "igdb-failed",
+        "cancel",
+        "revoked",
+        "wrong-channel",
+        "payload",
+        "late",
+        "no-room",
+        "draw",
+        "ordinal",
+        "denied",
+        "lost-submit",
+        "lost-receipt",
+    ],
+)
+def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    real = bridge.StandingConnection.admit
+    run = Run(monkeypatch)
+    monkeypatch.setattr(bridge.StandingConnection, "admit", real)
+    s = Setup(monkeypatch)
+    h = s.db
+    run.owner, run.trial, run.session = h.proof.owner, h.adapter.trial, h.proof
+    run.original, run.parent, run.permissions = _REQUEST, s.window, s.permissions
+    run.admission.window.return_value = run.parent
+    s.host.contract = s.worker.contract = CONTRACT
+    run.app = replace(
+        run.app,
+        configuration=run.app.configuration.model_copy(
+            update={"trial_id": run.trial, "owner_user_id": run.owner}
+        ),
+        serial_search=replace(s.service, intake=True),
+    )
+    monkeypatch.setattr(identity, "uuid4", lambda: h.parent)
+    monkeypatch.setattr(Discovery, "_worker", s.make_worker)
+
+    def bind(*args: object) -> Mock:
+        packet: Mock = s.binder(*args)
+        packet.search = h.search
+        return packet
+
+    monkeypatch.setattr(bridge, "_bind", bind)
+    monkeypatch.setattr(bridge, "Store", s.store)
+    s.store.return_value.enroll.side_effect = lambda: h.steps.append("enrolled")
+    s.worker.run.return_value = ()
+    events = run.events
+    listening, resume = Event(), Event()
+    if fault == "nonempty":
+        s.worker.run.return_value = (_igdb_candidate(123, _REQUEST.game_name),)
+    if fault == "igdb-failed":
+        s.worker.run.side_effect = TimeoutError("synthetic")
+        wiki = Wiki("name_only")
+        wiki.title = _REQUEST.game_name
+        run.app = replace(run.app, wikidata_identity=wiki)
+
+        def journal(
+            owner: object, operation: object, action: str, **values: int | str
+        ) -> dict[str, str]:
+            assert owner == run.owner and operation == h.parent
+            if action in {"begin", "close"}:
+                return run.record(run.owner, h.parent, action, **values)
+            events.append(action)
+            if action == "permit":
+                assert values["key"] in {"wikidata:search", "wikidata:match_enrichment"}
+                return {"outcome": "permitted"}
+            assert action == "observe" and int(values["maximum_bytes"]) > 0
+            return {"outcome": "completed"}
+
+        run.admission.discovery.side_effect = journal
+
+    sig = channel(h.adapter.window.permission, h.parent)
+    assert len(sig) <= 63 and str(h.parent) not in sig
+    peer = MagicMock(spec=Connection)
+
+    def listen(*args: object, **kwargs: object) -> Iterator[Mock]:
+        assert events[-1] == "submit" and not run.operation
+        events.append("wake")
+        if fault == "cancel":
+            listening.set()
+            assert resume.wait(5)
+        if fault == "late":
+            h.now = h.proof.admission_deadline
+        if fault == "revoked":
+            run.failure = "permissions"
+        yield Mock(
+            channel="other" if fault == "wrong-channel" else sig,
+            payload="other" if fault == "payload" else "",
+        )
+        raise AssertionError("second wake")
+
+    peer.notifies.side_effect = listen
+    listener = MagicMock()
+    listener.connection.driver_connection = peer
+    listener.in_transaction.return_value = False
+
+    @contextmanager
+    def connect() -> Iterator[MagicMock]:
+        if "listen" not in events:
+            events.append("listen")
+            try:
+                yield listener
+            finally:
+                events.append("disconnected")
+        else:
+            assert "disconnected" in events and run.operation == h.parent
+            with h.connect() as c:
+                yield c
+
+    h.engine.connect.side_effect = connect
+    db = MagicMock()
+
+    def scalar(query: object, args: dict[str, object]) -> int:
+        assert args["parent"] == h.parent
+        if query is exchange._START:
+            assert events[-1] == "listen" and run.operation is None
+            listener.detach.assert_called_once()
+            listener.begin.return_value.__exit__.assert_called_once()
+            events.append("submit")
+            if fault == "lost-submit":
+                raise TimeoutError("synthetic secret")
+            return 4 if fault == "ordinal" else 5
+        assert query is exchange._FINISH
+        assert args["observation"] == sha256(h.raw.encode()).hexdigest()
+        assert "close" in events and "enrolled" in h.steps
+        events.append("receive")
+        if fault == "lost-receipt":
+            raise TimeoutError("synthetic secret")
+        return True
+
+    monkeypatch.setattr(exchange, "Session", db)
+    monkeypatch.setattr(exchange, "bind_transaction_authorization", Mock())
+    db.return_value.__enter__.return_value.scalar.side_effect = scalar
+    if fault == "denied":
+        h.raw = "no-unclaimed-offer"
+    if fault == "no-room":
+        import json
+        from datetime import timedelta
+
+        raw = json.loads(h.raw)
+        raw["evidence"]["manifest"]["order"]["deadline"] = (
+            h.now + timedelta(seconds=24)
+        ).isoformat()
+        h.raw = json.dumps(raw)
+    if fault == "draw":
+        h.fault = "draw"
+    if fault == "cancel":
+
+        async def cancel() -> None:
+            task = asyncio.create_task(run.app.search(run.owner, run.original))
+            try:
+                assert await asyncio.to_thread(listening.wait, 3)
+                task.cancel()
+                await asyncio.sleep(0)
+            finally:
+                resume.set()
+            with pytest.raises(asyncio.CancelledError):
+                await asyncio.wait_for(task, timeout=4)
+
+        with authorization_scope(run.session):
+            asyncio.run(cancel())
+    elif fault == "igdb-failed":
+        response = run.execute()
+        independent, failed = response.matches.provider_statuses
+        assert independent.status == "completed" and failed.status == "failed"
+        assert response.matches.matches and events.count("close") == 1
+        assert events.count("permit") == events.count("observe") == 2
+        assert len(h.claims) == s.worker.run.call_count == 1
+        assert "receive" not in events
+        run.ordinary.assert_not_awaited()
+        return
+    elif fault in {"ok", "nonempty"}:
+        response = run.execute()
+        expected = "completed" if fault == "nonempty" else "empty"
+        assert response.matches.provider_statuses[-1].status == expected
+    else:
+        with pytest.raises(JointStop) as error:
+            run.execute()
+        assert "synthetic secret" not in str(error.value)
+    assert events.count("submit") == 1 and events.count("disconnected") == 1
+    if fault in {"ok", "nonempty", "lost-receipt"}:
+        assert events.index("wake") < events.index("begin") < events.index("close")
+        assert events[-1] == "receive" and events.count("receive") == 1
+        assert len(h.claims) == s.worker.run.call_count == events.count("wiki") == 1
+    else:
+        assert "receive" not in events and "enrolled" not in h.steps
+        s.worker.run.assert_not_called()
+        run.neither()
+        if fault in {"draw", "ordinal", "denied", "no-room"}:
+            assert len(h.claims) == 1
+        else:
+            assert not h.claims and "begin" not in events
+
+
+@pytest.mark.parametrize("fault", ["ok", "parent", "closed", "marker"])
+def test_only_independent_offer_can_wake(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
+) -> None:
+    r = Rig(monkeypatch, tmp_path)
+    _, work, _ = setup(r)
+    writer = MagicMock()
+    monitor = replace(r.monitor, watch=replace(r.monitor.watch, writer=writer))
+    event = EventTask(r.intent, monitor, None, work)
+    state = Pending("offered", Progress("offered", work.observation, "c" * 64, 0, 0))
+    if fault == "parent":
+        event = replace(event, intent=replace(r.intent, parent=uuid4()))
+    if fault == "closed":
+        state = replace(state, phase="settling")
+    if fault == "marker":
+        state = replace(state, progress=replace(state.progress, observation="d" * 64))
+    if fault == "ok":
+        wake_name(event, state)
+        args = writer.return_value.__enter__.return_value.execute.call_args.args
+        assert str(args[0]) == "SELECT pg_notify(:signal, '')"
+        assert args[1] == {
+            "signal": channel(work.item.window.permission, r.intent.parent)
+        }
+    else:
+        with pytest.raises(Unobserved):
+            wake_name(event, state)
+        writer.assert_not_called()

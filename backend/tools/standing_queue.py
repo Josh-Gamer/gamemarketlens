@@ -10,6 +10,10 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
+from sqlalchemy import text
+
+from game_market_intel.api.bff_standing_monitor import Pending
+from game_market_intel.api.bff_standing_wait import channel
 from game_market_intel.api.bff_standing_watch import Work
 
 from . import standing_tasks
@@ -124,8 +128,40 @@ def _read(control: Controller, previous: Verified | None) -> EventTask | Idle:
     return EventTask(intent, control.monitor, previous, work=None)
 
 
+def wake_name(event: EventTask, state: Pending) -> None:
+    """Wake a waiting login only after the watch read the committed offer."""
+    try:
+        work = event.work
+        watch = event.monitor.watch
+        intent = event.intent
+        binding = watch.binding
+        intent.key(binding)
+        if (
+            binding.intake is None
+            or work is None
+            or intent.lane != "name"
+            or work.parent != intent.parent
+            or work.item.window != binding.window
+            or work.item.ordinal != intent.ordinal
+            or work.item.intent != intent.intent
+            or work.item.lane != intent.lane
+            or state.phase != "offered"
+            or state.progress.state != "offered"
+            or state.progress.observation != work.observation
+            or watch.now() >= work.item.evidence.manifest.order.deadline
+        ):
+            raise Unobserved()
+        signal = channel(binding.window.permission, intent.parent)
+        with watch.writer() as conn:
+            conn.execute(text("SELECT pg_notify(:signal, '')"), {"signal": signal})
+        return
+    except Exception:
+        pass
+    raise Unobserved()
+
+
 def record_close(event: EventTask, state: Verified) -> bool:
-    """Publish the verified seal once. The callback is informational only."""
+    """Publish the verified seal once. The closing callback is informational."""
     try:
         if event.work != state.work or event.intent != state.intent:
             raise Unobserved()

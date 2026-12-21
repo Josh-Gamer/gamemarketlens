@@ -46,6 +46,7 @@ _CAPS: dict[str, int] = {
     "wikidata:alias_search": 131072,
     "wikidata:match_enrichment": 1572864,
 }
+IGDB_SOURCE_SECONDS = 24.0
 
 
 class TrialIdentityTransport:
@@ -99,7 +100,7 @@ class TrialIdentityTransport:
                 provider,
                 purpose,
                 deadline,
-                24.0 if provider == "igdb" else 16.0,
+                IGDB_SOURCE_SECONDS if provider == "igdb" else 16.0,
                 operation=self.operation,
                 step=step,
             ),

@@ -18,10 +18,12 @@ from game_market_intel import igdb_maintenance
 from game_market_intel.api import bff_lookup_keeper
 from game_market_intel.api import bff_standing_name as names
 from game_market_intel.api.bff_joint_config import JointKeySource
-from game_market_intel.api.bff_lookup_host import Host, Packet
+from game_market_intel.api.bff_lookup_host import Host, Packet, Search
 from game_market_intel.api.bff_lookup_store import Store
 from game_market_intel.api.bff_provider_window import Controller, Discovery, Window
 from game_market_intel.api.bff_search_admission import Key
+from game_market_intel.api.bff_standing_exchange import Job
+from game_market_intel.api.bff_standing_wait import Handoff, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.api.bff_trial_identity import _CAPS
 from game_market_intel.authentication.business_session import current_authorization
@@ -32,7 +34,10 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.trial_policy import ResearchTrialWindow
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
-from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
+from game_market_intel.storage.postgresql.intake_catalog import (
+    DUAL_RISK,
+    INTAKE_PROFILES,
+)
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_observation import UNITS
@@ -138,6 +143,8 @@ class StandingConnection:
 
     controller: Discovery
     audience: str
+    intake: bool = False
+    pending: Handoff | None = None
 
     def covers(self, owner: UUID) -> bool:
         # Eligibility is checked inside admit. A stale fence must not return
@@ -167,6 +174,55 @@ class StandingConnection:
             return None
         return base
 
+    def stage(
+        self,
+        owner: UUID,
+        trial: UUID,
+        operation: UUID,
+        request: GameIdentityMatchResolveRequest,
+        parent: ResearchTrialWindow,
+        permissions: TrialPermissions,
+        remaining: Callable[[], float],
+    ) -> Handoff:
+        """Only a short-lived intent. The discovery run has not begun."""
+        base = self.controller
+        host = base.controller
+        proof = current_authorization()
+        if (
+            not self.intake
+            or self.pending is not None
+            or not self.covers(owner)
+            or proof is None
+            or proof.owner != owner
+            or host.trial != trial
+            or host.contract not in INTAKE_PROFILES
+            or host.contract not in bff_lookup_keeper._CATALOGS
+            or type(request) is not GameIdentityMatchResolveRequest
+            or operation.version != 4
+        ):
+            raise Unconfirmed()
+        _limits()
+        _check_parent(owner, trial, parent, permissions)
+        original = GameIdentityMatchResolveRequest.model_validate(request.model_dump())
+        search = Search(mode="name", **original.model_dump())
+        key = Key(proof, trial, host.build, operation, search)
+        deadline = min(
+            names._now() + timedelta(seconds=remaining()),
+            proof.admission_deadline,
+            parent.ends_at,
+            permissions.retention_until or parent.ends_at,
+            base.window.ends,
+        )
+
+        def active() -> bool:
+            return (
+                remaining() > 0
+                and current_authorization() is proof
+                and names._now() < deadline
+            )
+
+        return await_offer(Job(base, key, proof.session, deadline, active), remaining)
+
     def admit(
         self,
         owner: UUID,
@@ -193,6 +249,7 @@ class StandingConnection:
             proof = current_authorization()
             if (
                 not self.covers(owner)
+                or self.intake != (self.pending is not None)
                 or proof is None
                 or proof.owner != owner
                 or host.trial != trial
@@ -213,6 +270,9 @@ class StandingConnection:
                     current_authorization() is proof
                     and base.active() is True
                     and parent_active() is True
+                    and (
+                        self.pending is None or self.pending.task.job.current() is True
+                    )
                     and names._now() < min(parent.ends_at, proof.admission_deadline)
                 )
 
@@ -268,10 +328,20 @@ class StandingConnection:
                 base.window,
                 enrol,
                 active,
+                self.pending.capture if self.pending is not None else None,
             )
             # Local preflight cannot consume an observation. The adapter repeats
             # it immediately before its own draw transaction.
             key = channel._key(owner, trial, operation, request)
+            if self.pending is not None:
+                job = self.pending.task.job
+                if (
+                    job.source is not base
+                    or job.request != key
+                    or job.current() is not True
+                    or self.pending.observation is not None
+                ):
+                    raise Unconfirmed()
             if not active():
                 raise Unconfirmed()
             stage = "claim"
@@ -338,6 +408,7 @@ def standing_boot(
     if (
         len(profiles) != 1
         or next(iter(profiles)) not in (CONTRACT, *DUAL_RISK)
+        or (controller.intake and next(iter(profiles)) not in INTAKE_PROFILES)
         or audience is None
         or not controller.require_product_claim
         or not controller.active()
@@ -370,9 +441,14 @@ def standing_boot(
         raise Unconfirmed()
     _limits()
     bff_lookup_keeper.check_admission(authenticated)
-    print(json.dumps({"event": "standing_name_boot", "pin": stamp}), flush=True)
+    event: dict[str, str | bool] = {"event": "standing_name_boot", "pin": stamp}
+    if controller.intake:
+        event["intake"] = True
+    print(json.dumps(event), flush=True)
     (contract,) = profiles
     host = Host(trial, build, keys, engine, authenticated, contract=contract)
     return StandingConnection(
-        Discovery(window, host, controller.observe, controller.active), audience
+        Discovery(window, host, controller.observe, controller.active),
+        audience,
+        intake=controller.intake,
     )

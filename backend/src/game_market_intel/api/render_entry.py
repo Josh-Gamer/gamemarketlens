@@ -258,12 +258,16 @@ def main() -> None:
         standing = None
         if pin is not None and pin.startswith("serial-v1:"):
             _, pin, audience = pin.split(":")
-        elif pin is not None and pin.startswith(("product-v1:", "standing-v1:")):
+        elif pin is not None and pin.startswith(
+            ("product-v1:", "standing-v1:", "standing-intake-v1:")
+        ):
             from game_market_intel.api.bff_provider_window import Controller
 
-            if pin.startswith("standing-v1:"):
-                _, audience, stamp, scope = pin.split(":", 3)
-                standing = Controller.from_product_hold(scope, standing=stamp)
+            if pin.startswith(("standing-v1:", "standing-intake-v1:")):
+                mode, audience, stamp, scope = pin.split(":", 3)
+                standing = Controller.from_product_hold(
+                    scope, standing=stamp, intake=mode == "standing-intake-v1"
+                )
                 pin = standing.window.pin
             else:
                 controller = Controller.from_product_hold(

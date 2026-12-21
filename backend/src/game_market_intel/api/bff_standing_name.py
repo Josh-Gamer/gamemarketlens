@@ -209,6 +209,7 @@ class NameAdapter:
     window: Window
     bind_and_enrol: Callable[[Window, Key, Packet], None]
     parent_active: Callable[[], bool]
+    capture: Callable[[Key, str], None] | None = None
 
     @property
     def fence(self) -> str:
@@ -301,6 +302,12 @@ class NameAdapter:
             if not self._valid(key, until):
                 raise Unconfirmed()
             value = session.scalar(_DRAW if draw else _CURRENT, args)
+            if draw and self.capture is not None:
+                if type(value) is not str or not 0 < len(value.encode()) <= 98304:
+                    raise Unconfirmed()
+                # Reject a different task before committing its draw. Full
+                # witness validation and enrolment still precede dispatch.
+                self.capture(key, value)
         if connection.in_transaction() or not self._valid(key, until):
             raise Unconfirmed()
         return value

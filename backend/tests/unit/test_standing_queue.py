@@ -143,9 +143,12 @@ def test_startup_uses_the_current_operator_record_and_exact_checkpoint(
     assert not r.reads and not h.issued
 
 
+@pytest.mark.parametrize("send_wake", [False, True])
 def test_event_only_wakes_the_session_and_cannot_submit_another_task(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, send_wake: bool
 ) -> None:
+    notice = MagicMock()
+    monkeypatch.setattr("tools.standing_queue.wake_name", notice)
     r = Rig(monkeypatch, tmp_path)
     data, work, task = setup(r)
     h = r.shared.loop
@@ -169,6 +172,11 @@ def test_event_only_wakes_the_session_and_cannot_submit_another_task(
             )
             h.view = h.view.model_copy(update={"history": (row,)})
         observed.append(work.observation)
+        if send_wake:
+            return Pending(
+                "offered",
+                Progress("offered", work.observation, h.view.commitment, 0, 0),
+            )
         return Pending(
             "settling", Progress("settling", work.observation, h.view.commitment, 0, 0)
         )
@@ -183,7 +191,7 @@ def test_event_only_wakes_the_session_and_cannot_submit_another_task(
 
     jobs = replace(
         scheduler(r),
-        receive=Intake(r.monitor, wake),
+        receive=Intake(r.monitor, wake, notify_names=send_wake),
         save=MagicMock(side_effect=AssertionError),
     )
     process = Session(jobs, lambda: r.clock, lambda: True)
@@ -191,6 +199,7 @@ def test_event_only_wakes_the_session_and_cannot_submit_another_task(
     process.run()
     assert process.stopped and not process.failed
     assert observed == [work.observation] * 2
+    assert notice.call_count == int(send_wake)
     prepared.assert_called_once()
     assert r.reads == 0 and not h.issued
 

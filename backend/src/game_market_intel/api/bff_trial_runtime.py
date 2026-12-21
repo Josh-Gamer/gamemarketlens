@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from functools import partial
 from threading import Event
@@ -36,7 +36,10 @@ from game_market_intel.api.bff_selected_product_identity import (
 from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_preparation import Preparation
 from game_market_intel.api.bff_trial_bindings import discover_bindings
-from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
+from game_market_intel.api.bff_trial_identity import (
+    IGDB_SOURCE_SECONDS,
+    TrialIdentityTransport,
+)
 from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.api.bff_trial_wikidata import TrialWikidataIdentityClient
 from game_market_intel.config import AppSettings
@@ -193,15 +196,20 @@ class BffTrialResearch:
         # Once admitted, a browser disconnect must not abandon token issuance
         # or durable completion. Drain the existing bounded operation; discard
         # its result on cancellation. Provider timeouts and uncertainty still fail.
-        operation = partial(self._search_owned, owner, request)
+        waiting = Event()
+        operation = partial(self._search_owned, owner, request, waiting)
         return await await_owned(
             operation
             if self.source_gate.scheduled
-            else lambda: self.source_gate.identity(operation)
+            else lambda: self.source_gate.identity(operation),
+            on_cancel=waiting.set,
         )
 
     async def _search_owned(
-        self, owner: UUID, request: GameIdentityMatchResolveRequest
+        self,
+        owner: UUID,
+        request: GameIdentityMatchResolveRequest,
+        abandoned: Event | None = None,
     ) -> TrialSearchData:
         self.require_owner(owner)
         scheduled = self.source_gate.scheduled
@@ -219,19 +227,85 @@ class BffTrialResearch:
             if scheduled
             else self.identity(owner)
         )
+        serial = self.serial_search
+        handoff = None
+        staged_permissions = None
+        if (
+            isinstance(serial, StandingConnection)
+            and serial.intake
+            and serial.covers(owner)
+        ):
+            if (
+                self.reviewed_search is not None
+                or not scheduled
+                or not window.private_access
+                or source_deadline is None
+            ):
+                raise JointStop("identity_admission")
+            before = asyncio.get_running_loop()
+            cancelled = abandoned if abandoned is not None else Event()
+            waiting_for_offer = True
+
+            def remaining() -> float:
+                if waiting_for_offer and cancelled.is_set():
+                    return 0.0
+                return source_deadline - before.time()
+
+            request = request.model_copy(deep=True)
+            try:
+                staged_permissions = await await_worker(
+                    partial(self.admission.permissions, owner)
+                )
+                handoff = await await_worker(
+                    partial(
+                        serial.stage,
+                        owner,
+                        self.configuration.trial_id,
+                        identity.transport.operation,
+                        request,
+                        window,
+                        staged_permissions,
+                        remaining,
+                    ),
+                    on_cancel=cancelled.set,
+                )
+                # No browser, scheduler turn or pending database transaction
+                # supplies authority. Recheck this login's original rights.
+                if (
+                    await await_worker(partial(self.admission.permissions, owner))
+                    != staged_permissions
+                    or remaining() <= IGDB_SOURCE_SECONDS
+                    or not handoff.task.job.current()
+                ):
+                    raise JointStop("identity_admission")
+                serial = replace(serial, pending=handoff)
+            except Exception:
+                if cancelled.is_set():
+                    raise asyncio.CancelledError() from None
+                raise JointStop("identity_admission") from None
+            # From begin onwards the owned operation must drain, even when
+            # the original caller is gone. No await between this and begin.
+            waiting_for_offer = False
         async with identity as (resolver, transport):
             reviewed = self.reviewed_search
-            if self.serial_search is not None and self.serial_search.covers(owner):
+            if handoff is not None and (serial is None or not serial.covers(owner)):
+                raise JointStop("identity_admission")
+            if serial is not None and serial.covers(owner):
                 if reviewed is not None or not scheduled or not window.private_access:
                     raise JointStop("identity_admission")
                 request = request.model_copy(deep=True)
                 try:
-                    if isinstance(self.serial_search, StandingConnection):
+                    if isinstance(serial, StandingConnection):
                         if source_deadline is None:
                             raise JointStop("identity_admission")
                         original = await await_worker(
                             partial(self.admission.permissions, owner)
                         )
+                        if (
+                            staged_permissions is not None
+                            and original != staged_permissions
+                        ):
+                            raise JointStop("identity_admission")
                         loop = asyncio.get_running_loop()
                         stop = Event()
 
@@ -240,7 +314,7 @@ class BffTrialResearch:
 
                         pair = await await_worker(
                             partial(
-                                self.serial_search.admit,
+                                serial.admit,
                                 owner,
                                 self.configuration.trial_id,
                                 transport.operation,
@@ -255,7 +329,7 @@ class BffTrialResearch:
                     else:
                         pair = await await_worker(
                             partial(
-                                self.serial_search.admit,
+                                serial.admit,
                                 owner,
                                 self.configuration.trial_id,
                                 transport.operation,
@@ -316,13 +390,31 @@ class BffTrialResearch:
             if window.private_access
             else None
         )
-        return TrialSearchData(
+        response = TrialSearchData(
             matches=found.data,
             ends_at=None if window.private_access else window.ends_at,
             canonical_sources=permissions.canonical_sources
             if permissions is not None
             else ("IGDB",),
         )
+        if handoff is not None:
+            if (
+                permissions != staged_permissions
+                or transport.failed
+                or handoff.task.job.source.active() is not True
+                or not handoff.task.job.current()
+            ):
+                raise JointStop("identity_admission")
+            # A failed IGDB lane cannot acknowledge its draw. Keep independent
+            # Wikidata results available without opening the following slot.
+            _, igdb = response.matches.provider_statuses
+            if igdb.status not in ("completed", "empty"):
+                return response
+            try:
+                await await_worker(partial(handoff.finish, response.matches))
+            except Exception:
+                raise JointStop("dispatch_unknown") from None
+        return response
 
     async def prepare(
         self,

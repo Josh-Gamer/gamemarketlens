@@ -331,14 +331,17 @@ class Controller:
     active: Callable[[], bool]
     require_product_claim: bool = False
     boot_pin: str | None = None
+    intake: bool = False
 
     @classmethod
-    def from_product_hold(cls, raw: str, *, standing: str | None = None) -> Controller:
+    def from_product_hold(
+        cls, raw: str, *, standing: str | None = None, intake: bool = False
+    ) -> Controller:
         """Parse a public scope commitment. Only the SQL channel supplies evidence."""
         from .bff_product_channel import _fence
 
         try:
-            if len(raw.encode()) > 2048:
+            if len(raw.encode()) > 2048 or (intake and standing is None):
                 raise Unconfirmed()
             window = Window.model_validate_json(raw)
             if raw != window.model_dump_json() or not window.scope_code:
@@ -367,6 +370,7 @@ class Controller:
             active,
             require_product_claim=True,
             boot_pin=standing,
+            intake=intake,
         )
 
     def connect(

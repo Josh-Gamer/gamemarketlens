@@ -104,6 +104,7 @@ class Intake:
 
     monitor: Monitor
     wake: Callable[[Event], bool]
+    notify_names: bool = False
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -280,6 +281,7 @@ class Session:
                 raise Unobserved()
             previous: Verified | None = None
             scan = True
+            signalled: set[str] = set()
             while self.ready():
                 event: EventTask | None
                 if isinstance(s.receive, Intake):
@@ -324,6 +326,20 @@ class Session:
                 if not self.ready():
                     return
                 state = control.advance(event.intent, work, event.previous)
+                if (
+                    isinstance(s.receive, Intake)
+                    and s.receive.notify_names
+                    and isinstance(state, Pending)
+                    and state.phase == "offered"
+                    and event.intent.lane == "name"
+                    and work.key not in signalled
+                ):
+                    from .standing_queue import wake_name
+
+                    if not self.ready():
+                        return
+                    signalled.add(work.key)
+                    wake_name(event, state)
                 if isinstance(state, Verified) and isinstance(s.receive, Intake):
                     from .standing_queue import record_close
 

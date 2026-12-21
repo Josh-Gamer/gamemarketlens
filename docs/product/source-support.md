@@ -647,11 +647,38 @@ checks the submitted slot again before sampling. After the service accepts
 the product result, compare its receipt with independent evidence and
 closure time. Reconcile any lost confirmation before taking another slot.
 
+For name searches on SC134 and later, the optional `standing-intake-v1`
+mode requires the matching scoped hold and a separate Operator scheduler
+with `notify_names` enabled. Verify the expected boot pin and `intake=true`.
+The [waiting service](../../backend/src/game_market_intel/api/bff_standing_wait.py)
+commits a dedicated listener before submitting the intent. It waits without
+an open transaction. The [Operator](../../backend/tools/standing_queue.py)
+sends an empty wake after reading back the committed offer. A wake conveys
+no authority. Check the original login, rights, time remaining and parent
+again. Only the matching SQL claim can consume the observation. Cancellation
+before admission stops the wait. Drain admitted work through cleanup.
+
+After successful close, acknowledge only a completed or valid empty IGDB
+result, using the original provider ordering. Keep eligible Wikidata matches
+if IGDB fails. No missing or uncertain acknowledgement may open another
+slot. Never resubmit on lost notification or acknowledgement. Leave this
+mode off until deployment observation, the independent projection check,
+prior settlement, controls and quotas all pass for the intended interval.
+
 An isolated SC134 run exercised five searches and four profiles with 51
 requests reserved and 41 simulated. Four search and four profile receipts
 came from product results. The concurrent replacement case used a simulated
 receipt. This covers the adapters. Live scheduling, grant binding and
 unattended operation still need separate verification.
+
+The later login-path exercise used a disconnected PostgreSQL 18.7 database
+on SC134. Two successive name requests completed through the search service,
+including real task commits, Operator wakeups, closure and product receipts.
+The allowance charged 14 calls for 10 simulated contacts. Each result had
+one IGDB candidate and an empty Wikidata result. Independent reads rejected
+a wrong projection and replay. The harness supplied deployment samples and
+passed the product projection to the verifier in memory. This does not
+verify a live cross-process result channel or a production login.
 
 ### Independent observer coverage
 

@@ -29,7 +29,9 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   accounting, a prepared preview and restart. The report adapters share
   [task and receipt checks](docs/product/source-support.md#report-turns).
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
-  has isolated coverage through product receipts for search and profiles.
+  has isolated adapter coverage for searches and profiles. The optional
+  name-search handoff needs the live independent result channel, scheduling,
+  deployment and trigger checks before use. Keep it disabled by default.
   Retain the interrupted suspension and failed first restart. The upgrade
   committed once. Service and settings were restored. No repeat upgrade.
   SC135 and its two extra normal profile draws are installed and verified.

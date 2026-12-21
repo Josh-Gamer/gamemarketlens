@@ -24,6 +24,9 @@ from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.acquisition_catalog import (
+    CONTRACT as ACQUISITION,
+)
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.disposition_catalog import (
     CONTRACT as DISPOSITION,
@@ -40,12 +43,16 @@ else:
     "drift",
     ["none", "trial", "build", "audience", "stamp", "origin", "contract", "url"],
 )
-@pytest.mark.parametrize("contract", [CONTRACT, DISPOSITION])
+@pytest.mark.parametrize(
+    "contract,intake",
+    [(CONTRACT, False), (DISPOSITION, False), (ACQUISITION, True)],
+)
 def test_boot_rejects_wrong_target_before_either_source(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     drift: str,
     contract: str,
+    intake: bool,
 ) -> None:
     original = Harness(monkeypatch).adapter
     trial, build, window = original.trial, original.build, original.window
@@ -77,7 +84,8 @@ def test_boot_rejects_wrong_target_before_either_source(
         raw = window.model_copy(
             update={"authorization": digest("different")}
         ).model_dump_json()
-    monkeypatch.setenv("GMI_RENDER_IGDB_HOLD", f"standing-v1:{audience}:{stamp}:{raw}")
+    mode = "standing-intake-v1" if intake else "standing-v1"
+    monkeypatch.setenv("GMI_RENDER_IGDB_HOLD", f"{mode}:{audience}:{stamp}:{raw}")
     monkeypatch.setenv("PORT", "10000")
     render_entry.main()
     serve.assert_called_once()
@@ -103,9 +111,14 @@ def test_boot_rejects_wrong_target_before_either_source(
     )
     profiles = {"earlier"} if drift == "contract" else {contract}
     if drift == "none":
+        if intake:
+            with pytest.raises(Unconfirmed):
+                standing_boot({DISPOSITION}, trial, keys, engine, dsn, controller)
+            keeper.assert_not_called()
         gate = standing_boot(profiles, trial, keys, engine, dsn, controller)
         assert gate.covers(original.owner) and not gate.covers(uuid4())
         assert gate.controller.controller.contract == contract
+        assert gate.intake is intake and gate.pending is None
         keeper.assert_called_once_with(dsn)
     else:
         with pytest.raises(Unconfirmed):
@@ -119,6 +132,7 @@ def test_boot_rejects_wrong_target_before_either_source(
         if "standing_name_boot" in line
     ]
     assert pins == ([expected] if drift == "none" else [])
+    assert ('"intake": true' in logs) == (intake and drift == "none")
     assert all(
         item not in logs
         for item in (str(trial), str(original.owner), audience, raw, "synthetic")
