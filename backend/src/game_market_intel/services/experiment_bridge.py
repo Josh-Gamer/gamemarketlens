@@ -60,7 +60,7 @@ from game_market_intel.services import experiment_review, experiment_transmissio
 from game_market_intel.services.experiment_observation import Match, Observation
 from game_market_intel.services.experiment_sequence import Admission, State, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
-from game_market_intel.services.experiment_timing import transaction
+from game_market_intel.services.experiment_timing import Timing, transaction
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
     Frame,
@@ -72,6 +72,7 @@ if TYPE_CHECKING:
     from .experiment_fresh_sources import Sources
     from .experiment_origin import Custody
     from .experiment_reference_gate import Gate
+    from .experiment_repair import Repair
 
 
 class Transaction(Protocol):
@@ -160,12 +161,18 @@ class Bridge:
     observation_seconds: int = 0
     reference_gate: Gate | None = None
     custody: Custody | None = None
+    repair: Repair | None = None
 
     def current(self) -> None:
         self.authorize()
         if self.permit is not None:
             self.permit()
-        self.approval.check(self.registration, self.clock(), self.release())
+        now, release = self.clock(), self.release()
+        if self.repair is not None:
+            if self.permit is None:
+                raise PermissionError("Inactive repair.")
+            release = self.repair.current(self.registration, release, now)
+        self.approval.check(self.registration, now, release)
         self.policy.check_execution()
 
     def apply(
@@ -199,7 +206,7 @@ class Bridge:
                 )
             ):
                 raise PermissionError("Wrong checkpoint deadline.")
-        if method == "stage":
+        if method == "stage" or (method == "register" and self.repair is not None):
             raise ValueError("Independent deployment mandate required.")
         if (
             method
@@ -227,7 +234,10 @@ class Bridge:
             # Authority for recording prior liabilities is distinct from
             # authority for a fresh dispatch. Still require the owner session.
             self.authorize()
-            self.approval.match(self.registration, self.release())
+            release = self.release()
+            if self.repair is not None:
+                release = self.repair.match(self.registration, release)
+            self.approval.match(self.registration, release)
         else:
             self.current()
             if self.registration.continuation and method == "checkpoint":
@@ -285,21 +295,28 @@ class Bridge:
                     raise PermissionError(
                         "A referenced model turn requires independent review."
                     )
-                cutoff = self.reference_gate.check(self, method, reviewed, args)
-                require_utc(cutoff)
+                with transaction("model_gate"):
+                    cutoff = self.reference_gate.check(self, method, reviewed, args)
+                    require_utc(cutoff)
         scope = self.approval.scope
         with self.factory(scope.owner) as tx:
             if method not in ("supply", "source_result"):
-                if cutoff is not None and self.clock() >= cutoff:
-                    raise PermissionError("Review expired before write.")
-                if contact is not None and cutoff is not None:
-                    contact.require(self.clock(), cutoff)
-                result = tx.evaluation.apply(scope, method, args)
-                if cutoff is not None and self.clock() >= cutoff:
-                    raise PermissionError("Review expired during write.")
-                if contact is not None and cutoff is not None:
-                    contact.require(self.clock(), cutoff)
-                tx.commit()
+                with transaction("before_sql"):
+                    if cutoff is not None and self.clock() >= cutoff:
+                        raise PermissionError("Review expired before write.")
+                    if contact is not None and cutoff is not None:
+                        contact.require(self.clock(), cutoff)
+                with transaction("claim_sql" if method == "claim" else "model_sql"):
+                    result = tx.evaluation.apply(scope, method, args)
+                with transaction("precommit"):
+                    if cutoff is not None and self.clock() >= cutoff:
+                        raise PermissionError("Review expired during write.")
+                    if contact is not None and cutoff is not None:
+                        contact.require(self.clock(), cutoff)
+                with transaction(
+                    "claim_commit" if method == "claim" else "model_commit"
+                ):
+                    tx.commit()
             else:
                 permit = method == "supply"
                 with transaction("permit_sql" if permit else "result_sql"):
@@ -340,7 +357,11 @@ class Bridge:
             )
         else:
             data = frames()
-        return Snapshot.read(
+        return self.decode_snapshot(data)
+
+    def decode_snapshot(self, data: tuple[Frame, ...]) -> Snapshot:
+        auth = self.approval
+        snapshot = Snapshot.read(
             self.registration,
             data,
             self.policy,
@@ -348,6 +369,9 @@ class Bridge:
             budget=auth.budget,
             day=auth.day,
         )
+        if self.repair is not None:
+            self.repair.verify(self.registration, snapshot)
+        return snapshot
 
     def restore(self, statement: Statement) -> tuple[Snapshot, State]:
         snapshot = self.snapshot()
@@ -364,6 +388,7 @@ class Bridge:
             state.registration != self.registration
             or state.reviewers != self.approval.reviewers
             or not isinstance(state.next_step, Admission)
+            or (self.repair is not None and state.next_step.lane == 1)
             or not ticket.int
             or not permission.int
         ):
@@ -385,9 +410,11 @@ class Bridge:
         return actual
 
     def claim(self, ticket: Ticket, head: Hash) -> Worker:
-        agent = uuid4()
-        raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
-        return self._worker(ticket, head, agent, raw)
+        # A claim is a standalone observation with a single attempt.
+        with Timing(1).turn(), transaction("claim_turn"):
+            agent = uuid4()
+            raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
+            return self._worker(ticket, head, agent, raw)
 
     def source_trace(self, ticket: Ticket, strategy: bool | None) -> Trace:
         """Read current, ordered supplier receipts independently of the lease."""
@@ -396,6 +423,13 @@ class Bridge:
         if not 1 <= ticket.lane <= len(order.selections):
             raise ValueError("Not a research lane.")
         raw = self.apply("source_trace", ticket.ticket, ticket.binding)
+        return self.decode_trace(ticket, strategy, raw)
+
+    def decode_trace(self, ticket: Ticket, strategy: bool | None, raw: object) -> Trace:
+        packet = self.registration
+        order = packet.order
+        if not 1 <= ticket.lane <= len(order.selections):
+            raise ValueError("Unexpected source lane.")
         if not isinstance(raw, list) or len(raw) > len(CALLS):
             raise ValueError("Invalid source ledger.")
         native = packet.continuation

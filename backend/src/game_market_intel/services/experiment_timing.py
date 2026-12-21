@@ -31,6 +31,22 @@ type Phase = Literal[
     "cleanup",
     "release",
     "withheld",
+    "claim_turn",
+    "claim_sql",
+    "claim_commit",
+    "model_turn",
+    "model_auth",
+    "model_read",
+    "model_issue",
+    "model_gate",
+    "before_sql",
+    "model_sql",
+    "precommit",
+    "model_commit",
+    "model_confirm",
+    "model_fence",
+    "model_wire",
+    "model_result",
 ]
 type Outcome = Literal["ok", "timeout", "cancelled", "transport", "failed"]
 type Sample = tuple[int, Phase, int, Outcome]

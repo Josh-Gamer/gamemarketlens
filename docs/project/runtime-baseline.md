@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC143 production adoption
+
+**December 21, 2026, UTC.** [CI 1323](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50840110857)
+passed on `b2d0dd6d5383f86bfa1d3ee22f4f6a4bfcf1d9a9` after the earlier
+type-check failure. Attempt 3724 had no driver code. Its connection failure
+remains unexplained. Independent verification found no write. After a new
+preflight, drain, suspension and zero other connections, 3730 applied the
+[upgrade](../../backend/alembic/versions/r6rv0174_review_revisit.py)
+from `r6rr0173` to `r6rv0174`, `gml-security-v143-review-revisit`.
+The service and persistent worker restarted. Independent checks through
+3731 confirmed catalogs, role boundaries, 151 reports, seven editions,
+prior accounting and restored controls at queue revision 272. See the
+[separate study evidence](evidence-grounded-strategic-research.md#retaining-a-reservation-across-a-reviewed-repair).
+
 ### SC142 production adoption
 
 **December 21, 2026, UTC.** [CI 1321](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50794931141)

@@ -35,13 +35,15 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 from game_market_intel.research_reports.strategy_contract import Hash
 
 if TYPE_CHECKING:
+    from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+
     from .experiment_bridge import Bridge
     from .experiment_prefix_decision import Decision
+    from .experiment_snapshot import Snapshot
     from .experiment_witness import Receipt
 
 
-def _source_key(bridge: Bridge, ticket: Ticket) -> Hash:
-    trace = bridge.source_trace(ticket, None)
+def _source_key(bridge: Bridge, ticket: Ticket, trace: Trace) -> Hash:
     link = bridge.registration.continuation
     if ticket.lane == 1 and link and link.draft:
         if trace.receipts:
@@ -234,10 +236,9 @@ class OperatorInventory:
     # or must rebuild the proposal from the independently endorsed scope.
     _rebuilt: set[Hash] = field(default_factory=set, init=False, compare=False)
 
-    def _journal(self) -> Journal:
+    def _journal(self, snapshot: Snapshot) -> Journal:
         b = self.bridge
         reg = b.registration
-        snapshot = b.snapshot()
         if not snapshot.slices or snapshot.slices[-1].ticket != self.ticket:
             raise PermissionError("Wrong current inventory ticket.")
         lane = snapshot.slices[-1]
@@ -252,9 +253,10 @@ class OperatorInventory:
             registration=reg,
         )
 
-    def _match(self, saved: Receipt, schedule: Schedule, *, proposing: bool) -> None:
+    def _match(
+        self, saved: Receipt, schedule: Schedule, journal: Journal, *, proposing: bool
+    ) -> None:
         reg = self.bridge.registration
-        journal = self._journal()
         marks = journal.checkpoints
         if len(marks) < 2 or journal.position < 3:
             raise PermissionError("Missing upstream.")
@@ -285,7 +287,6 @@ class OperatorInventory:
 
     def _read(self, pin: Decision, head: Hash, *, proposing: bool = False) -> Receipt:
         from .experiment_confirmation import Confirmations
-        from .experiment_witness import Receipt
 
         b, ticket = self.bridge, self.ticket
         reg = b.registration
@@ -308,24 +309,22 @@ class OperatorInventory:
         ):
             raise PermissionError("Different paired authorization.")
         ticket.references(reg)
-        issuer = Confirmations(b)
-        issuer.active(reg.seal, ticket)
-        saved = Receipt.read(
-            *issuer.receipt(reg.seal, ticket.ticket, ticket.binding, head)
-        )
+        saved, trace, snapshot = Confirmations(b).inventory(ticket, head)
         schedule = saved.schedule
         if (
             schedule is None
             or schedule.decision != pin.key
-            or schedule.sources != _source_key(b, ticket)
+            or schedule.sources != _source_key(b, ticket, trace)
             or saved.review.batch != reg.scope
             or saved.review.policy != inv.POLICY
             or saved.review.sample != reg.targets[ticket.lane - 1].key
             or not ticket.opens <= saved.frozen <= b.clock() < ticket.deadline
         ):
             raise PermissionError("Unconfirmed per-item rights.")
-        self._match(saved, schedule, proposing=proposing)
-        issuer.active(reg.seal, ticket)
+        self._match(saved, schedule, self._journal(snapshot), proposing=proposing)
+        b.current()
+        if not ticket.opens <= b.clock() < ticket.deadline:
+            raise PermissionError("Expired inventory.")
         return saved
 
     def confirmed(self, decision: Decision, head: Hash) -> Receipt:

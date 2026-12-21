@@ -269,8 +269,12 @@ def perform(
         def authorize() -> None:
             # Includes the last check after the committed confirmation. A
             # session alone is not permission to send a request.
-            Confirmations(bridge).active(bridge.registration.seal, worker.ticket)
             check()
+            # Re-check the live task after decoding the signed inventory. A
+            # valid login alone cannot rule out withdrawal during that work.
+            Confirmations(bridge).active(bridge.registration.seal, worker.ticket)
+            if bridge.clock() >= min(until, worker.lease.until, ticket.deadline):
+                raise PermissionError("Expired final continuation authorization.")
 
         return dispatch(
             worker,

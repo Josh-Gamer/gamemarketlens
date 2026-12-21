@@ -17,9 +17,11 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.services import experiment_review
 from game_market_intel.services.experiment_bridge import Approval, Bridge, Transaction
 from game_market_intel.services.experiment_sequence import Admission, Statement
+from game_market_intel.services.experiment_timing import Sample, monitor
 from game_market_intel.services.experiment_transmission import ContactWindow
 from game_market_intel.storage.postgresql.evaluation_store import EvaluationStore, Scope
 from tools.verification.experiment_admission_probe import registration
@@ -227,6 +229,64 @@ def test_contact_delay_rolls_back_without_replay(
             b.apply("contact", reviewed=Mock(), contact=window)
         txs[0].commit.assert_not_called()
     assert len(txs) == 1 and write.call_count == int(consumed != "before")
+
+
+@pytest.mark.parametrize("timeout", [False, True])
+def test_isolated_claim_timing(monkeypatch: pytest.MonkeyPatch, timeout: bool) -> None:
+    wire, sessions, txs = service()
+    ticket = Ticket(
+        ticket=uuid4(),
+        binding="c" * 64,
+        lane=1,
+        opens=NOW,
+        deadline=NOW + timedelta(minutes=5),
+        stopped=None,
+    )
+    lease = {
+        "permit": str(uuid4()),
+        "fence": 3,
+        "until": (NOW + timedelta(seconds=60)).isoformat(),
+        "head": "a" * 64,
+    }
+    write = Mock(return_value=lease, side_effect=TimeoutError if timeout else None)
+    monkeypatch.setattr(EvaluationStore, "apply", write)
+    rows: list[tuple[Sample, ...]] = []
+    with monitor(rows.append):
+        if timeout:
+            with pytest.raises(TimeoutError):
+                wire.claim(ticket, "a" * 64)
+            txs[0].commit.assert_not_called()
+        else:
+            assert wire.claim(ticket, "a" * 64).lease.fence == 3
+            txs[0].commit.assert_called_once()
+    assert len(sessions) == len(rows) == write.call_count == 1
+    phases = {name: status for slot, name, _, status in rows[0]}
+    expected = "timeout" if timeout else "ok"
+    assert phases["claim_sql"] == phases["claim_turn"] == expected
+    assert ("claim_commit" in phases) is not timeout
+    assert "model_sql" not in phases
+    assert str(ticket.ticket) not in repr(rows)
+
+
+def test_claim_plan_scope_and_no_replay() -> None:
+    wire, sessions, _ = service()
+    scope = wire.approval.scope
+    with wire.factory(scope.owner) as tx:
+        target = (uuid4(), "a" * 64)
+        with pytest.raises(ValueError):
+            tx.evaluation.apply(scope, "claim", target)
+        sessions[0].execute.assert_not_called()
+        tx.evaluation.apply(scope, "claim", (*target, uuid4()))
+        setup, claim = sessions[0].execute.call_args_list
+        sql = str(setup.args[0])
+        assert sql.count(",true)") == 3
+        assert "'join_collapse_limit','4'" in sql
+        assert "'from_collapse_limit','4'" in sql
+        assert "'jit','off'" in sql and "timeout" not in sql
+        assert str(claim.args[0]).startswith("SELECT * FROM gmi.study_claim(")
+        sessions[0].execute.reset_mock()
+        tx.evaluation.apply(scope, "authorized", target)
+        sessions[0].execute.assert_called_once()
 
 
 def test_owner_and_operation_strict_before_query() -> None:

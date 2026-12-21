@@ -10,7 +10,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
 Study intake, execution and publication stay closed. Decide defaults separately.
-- **IGDB (§6.1.12).** [SC142](docs/project/runtime-baseline.md#sc142-production-adoption) adopted.
+- **IGDB (§6.1.12).** [SC143](docs/project/runtime-baseline.md#sc143-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
   [Two ordered names](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
@@ -78,11 +78,12 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   exhausted its allowance when observation failed. Withdrawal 3592 closed
   the window without endorsement. SC142 read 3678 recovered from a gap,
   then stopped before submission on a distinct observer exception. Withdrawal
-  3680 closed the third link. No freeze or position four. Keep intake closed
-  pending [SC143 recovery](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation),
-  timed rehearsal, dual review, migration, deployment and fresh admission. Recheck
-  scope, rights, custody, cutoff and each settlement. Notify the custodian
-  before each review. Start both observers before the dedicated new lease.
+  3680 closed the third link. [SC143](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation)
+  recovered the first review. Preserve its endorsement, frozen inventory and
+  [fourth reservation](docs/project/evidence-grounded-strategic-research.md#retaining-a-reservation-across-a-reviewed-repair).
+  Reconcile before any action. Do not repeat the review, hold or request.
+  Recheck scope, rights, custody, cutoff and each settlement. Notify the
+  custodian before review two. Start both observers before the new lease.
   On lane two pause after answer two for the comparison observer. Finish
   answer three before preparing the separate review. Verify dependencies
   and scoring before freezing common inputs. Continue independent IGDB work.
@@ -94,8 +95,8 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   Prior retry counts were superseded. No probing, substitution or replay.
 - **Evidence.** Preserve [corrections and historical limits](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L34-L50).
   No prior GETs remain. No tuning or baseline rebuild. Protect the untouched second game.
-  Neither replacement has [frozen inputs](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs), both deliveries
-  or [blind votes](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds).
+  Verify each game's [frozen inputs](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
+  both deliveries and [blind votes](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds) separately.
   Separate first delivery, gaps, repairs, faults, costs, checks, votes and arbitration.
   Verify Web, Evidence and downloaded PDF per language. Use [reviewed plans](docs/contracts/contributing/environment.md#local-windows-credentials).
   Keep restricted evidence outside Git. Verify [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) before execution.
@@ -168,11 +169,40 @@ at and after the cutoff and crossings between checks, under normal and
 high latency. Verify continuous review on safe rotation and no duplicate
 reads, dispatch or billing.
 
+Unify failure categories and phase timings across the database, providers,
+Workers, frontend and backend. Correlate requests, decisions and recovery
+records without weakening permissions or duplicate prevention. Specify when
+to retry, stop, reconcile independently or keep an outcome unknown. Follow
+nested exception chains for safe driver types, SQLSTATE and system error
+codes when available. Preserve unknowns when codes or other evidence are
+missing. Never log raw errors, parameters or secrets. Measure DNS resolution,
+TCP connection, TLS negotiation, authentication and pool waits separately.
+Distinguish timeouts, disconnects and internal failures. Validate redacted
+failure counts, latency analysis and admin diagnostics with fault injection
+and regression tests.
+
+Automate the single authorized review start after both observers are ready.
+Use 3740 as the regression for missing the trigger deadline during manual
+handoff. Check notice and custodian readiness, current authority, continuous
+independent coverage, task binding and remaining time, then trigger once
+and independently verify the outcome. Pause and reconcile stale readiness
+or uncertain outcomes without duplicate reads or dispatch. Keep judgment,
+submission and independent sign-off separate. Test 3741's first connection
+handoff delay after launch separately from this pre-launch timing case.
+
 #### 现有网站整体交互审查及优化 (pending Goal 4 prerequisite)
 
 Alongside the architecture review and code simplification, assess and improve
 major pages and cross-page tasks against all six [product usability criteria](docs/contracts/contributing/engineering.md#product-usability).
 Keep the site-wide review in Goal 4. Apply the criteria now to affected Goal 3 flows.
+
+Distinguish expected review waits from failures. Regress the first A2 ticket
+that displayed “已停止，待核查” while waiting for historical results to be
+verified and linked. Show “等待历史研究成果核验与关联” or “等待独立签核”
+only when the backend confirms that reason. Identify who acts next and
+whether the user needs to do anything. Preserve warnings and reconciliation
+instructions for actual stops or uncertain outcomes. Do not relabel all
+blocked states as waits, encourage resubmission or change execution rights.
 
 #### Report library interactions (pending Goal 4 prerequisite)
 

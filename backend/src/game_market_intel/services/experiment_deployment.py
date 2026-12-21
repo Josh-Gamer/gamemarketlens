@@ -44,6 +44,7 @@ from game_market_intel.services.experiment_native_strategy import Reference
 from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_reader import Archive
+from game_market_intel.services.experiment_repair import Repair
 from game_market_intel.services.experiment_sequence import Admission, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
@@ -256,6 +257,7 @@ class Runtime:
     cost: ResearchCostPolicy
     clock: Callable[[], datetime]
     isolated: bool
+    repair: Repair | None = None
 
     def _permissions(self, caller: Identity) -> Terms:
         if self.terms is not None:
@@ -282,9 +284,15 @@ class Runtime:
             or (self.cost.synthetic and not self.isolated)
         ):
             raise PermissionError("Study deployment unavailable.")
-        manifest = Manifest.read(configuration, expected=digest)
+        repair = self.repair
+        if repair is not None and (repair.key != digest or self.isolated):
+            raise PermissionError("Missing independent production repair.")
+        manifest = Manifest.read(
+            configuration, expected=repair.manifest if repair else digest
+        )
         mandate = manifest.mandate
-        if (caller.owner, caller.trial, caller.release) != (
+        issuer = repair.issuer if repair else caller.release
+        if (caller.owner, caller.trial, issuer) != (
             mandate.owner,
             mandate.trial,
             mandate.deployment,
@@ -295,9 +303,13 @@ class Runtime:
             seal=mandate.seal,
             owner=caller.owner,
             trial=caller.trial,
-            deployment=caller.release,
+            deployment=issuer,
             scope=mandate.scope,
         )
+        if repair is not None:
+            if manifest.cited is None or manifest.enrollment is None:
+                raise PermissionError("Missing cited deployment.")
+            repair.current(packet, caller.release, self.clock())
         # Derive the inner pin only from the independently authenticated
         # configuration. The registration cannot supply either expected digest.
         for target in packet.targets:
@@ -305,9 +317,7 @@ class Runtime:
             if page is not None and page.synthetic != self.isolated:
                 raise PermissionError("Wrong official verification environment.")
         inner = sha256(mandate.model_dump_json().encode()).hexdigest()
-        proof = mandate.check(
-            packet, expected=inner, at=self.clock(), release=caller.release
-        )
+        proof = mandate.check(packet, expected=inner, at=self.clock(), release=issuer)
         recovery = manifest.recovery
         if review is not None:
             if recovery is not None or packet.continuation is None:
@@ -373,6 +383,7 @@ class Runtime:
             self.clock,
             permit,
             observation_seconds,
+            repair=repair,
         )
         roster = Roster.bind(bridge, terms, manifest.licenses, synthetic=self.isolated)
         return Study(bridge, roster, mandate, inner)

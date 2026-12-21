@@ -50,6 +50,7 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_observation
+from game_market_intel.services.experiment_timing import Timing, transaction
 
 
 class Confirmation(Frozen):
@@ -223,7 +224,10 @@ def run(
     No raw provider or storage error is safe to relay to the caller.
     """
     try:
-        return _once(port, transport, action, attempt, policy, panel, authorize, clock)
+        with Timing(action.proposal.slot).turn(), transaction("model_turn"):
+            return _once(
+                port, transport, action, attempt, policy, panel, authorize, clock
+            )
     except Exception:
         return "unknown"
 
@@ -249,11 +253,13 @@ def _once(
         or (attempt and panel is not None)
     ):
         raise ValueError("Not an eligible transport step.")
-    authorize()
-    policy.check_execution()
-    if panel is not None:
-        require_dispatch(panel, synthetic=policy.synthetic)
-    before = port.read()
+    with transaction("model_auth"):
+        authorize()
+        policy.check_execution()
+        if panel is not None:
+            require_dispatch(panel, synthetic=policy.synthetic)
+    with transaction("model_read"):
+        before = port.read()
     if (
         before.ticket.stopped is not None
         or (panel is not None and panel.key != before.ticket.binding)
@@ -266,9 +272,12 @@ def _once(
     request = Request.model_validate_json(prepared)
     request.cost(policy, p.operation, p.slot)
     identifier = uuid4()
-    authorize()
-    head = port.issue(action, attempt, identifier)
-    after = port.read()
+    with transaction("model_auth"):
+        authorize()
+    with transaction("model_issue"):
+        head = port.issue(action, attempt, identifier)
+    with transaction("model_read"):
+        after = port.read()
     sending = compare(after, p, policy)
     if (
         after.ticket != before.ticket
@@ -281,10 +290,13 @@ def _once(
         or (not attempt and head == action.head)
     ):
         raise ValueError("Dispatch readback mismatch.")
-    authorize()
-    confirmation = port.confirm(sending, attempt, identifier)
-    confirmation.verify(after, sending, attempt, identifier)
-    authorize()
+    with transaction("model_auth"):
+        authorize()
+    with transaction("model_confirm"):
+        confirmation = port.confirm(sending, attempt, identifier)
+        confirmation.verify(after, sending, attempt, identifier)
+    with transaction("model_fence"):
+        authorize()
     now = clock()
     require_utc(now)
     if isinstance(confirmation, Reviewed):
@@ -306,15 +318,19 @@ def _once(
         or prepared != p.content
     ):
         raise ValueError("Expired or changed contact.")
-    if confirmation.response_id is None:
-        raw = transport.create(p.operation, request.envelope, min(30.0, left))
-    else:
-        raw = transport.retrieve(
-            identifier, confirmation.response_id, min(RECOVERY_HTTP_SECONDS, left)
+    with transaction("model_wire"):
+        if confirmation.response_id is None:
+            raw = transport.create(p.operation, request.envelope, min(30.0, left))
+        else:
+            raw = transport.retrieve(
+                identifier, confirmation.response_id, min(RECOVERY_HTTP_SECONDS, left)
+            )
+    with transaction("model_result"):
+        result = experiment_observation.inspect(
+            after, sending, raw, policy, panel=panel
         )
-    result = experiment_observation.inspect(after, sending, raw, policy, panel=panel)
-    del raw
-    port.seen(sending, identifier, result.remote)
+        del raw
+        port.seen(sending, identifier, result.remote)
     if result.state == "unknown" or (attempt == 30 and result.state == "pending"):
         return "unknown"
     confirmed = port.receipt(identifier, result, None)

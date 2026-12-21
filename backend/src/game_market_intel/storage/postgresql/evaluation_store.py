@@ -185,7 +185,18 @@ class EvaluationStore:
         args = (*self._bind(scope), *values)
         if method not in _FIELDS or len(args) != len(_FIELDS[method]):
             raise ValueError("No matching worker operation.")
-        if method == "supply":
+        if method == "claim":
+            # This transaction has one claim and no other operation. Bound
+            # planning of the nested predecessor checks on a cold connection.
+            # Leave the statement, lock, lease and dispatch limits unchanged.
+            self._session.execute(
+                text(
+                    "SELECT pg_catalog.set_config('join_collapse_limit','4',true),"
+                    "pg_catalog.set_config('from_collapse_limit','4',true),"
+                    "pg_catalog.set_config('jit','off',true)"
+                )
+            )
+        elif method == "supply":
             bind_source_turn(self._session, self._owner)
         params = {
             f"a{i}": json.dumps(arg, allow_nan=False, separators=(",", ":"))

@@ -3,7 +3,7 @@ import type { AccountSession } from "./accountSession";
 import { ControlledReader } from "./StudyReader";
 import { UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { RequestReference } from "./components/RequestReference";
-import { command, identifier, seal, StudyRefusal, type Instruction, type Position } from "./studyProgress";
+import { command, identifier, seal, StudyHalt, StudyRefusal, type Instruction, type Position } from "./studyProgress";
 import styles from "./study-commands.module.css";
 
 const labels = {
@@ -14,7 +14,11 @@ const labels = {
     stop: "Pause after this step", stopping: "Finishing the current step", contacts: "Model contacts",
     active: "Checking this step", stopped: "Paused. Check status before continuing.",
     staged: "Plan submitted. Registration requires separate approval.",
-    error: "Result unconfirmed. Check the record independently before any further action.",
+    error: "Result unconfirmed. Check the record independently before continuing.",
+    unknown: "Result unconfirmed. Dispatch or outcome is uncertain. Check activity and charges before continuing. Do not resubmit.",
+    failed: "Result unconfirmed. This step failed. Check activity and charges before continuing. Do not resubmit.",
+    invalidResult: "Result unconfirmed. The result did not pass verification. Check activity and charges. Do not resubmit.",
+    boundary: "Execution paused. Check status to confirm the next step. Do not resubmit.",
     invalid: "Enter 64 lowercase hexadecimal characters.", study: "Research", panel: "Blind review",
     hint: "Running a window may incur charges. It stops at a new approval or a change of window.",
     start: "Use a new plan only once. For an existing registration, check its status.",
@@ -29,7 +33,12 @@ const labels = {
     read: "核对状态", permission: "操作方批准编号", enter: "开启获准时段", inventory: "应用已批准的评分清单",
     advance: "执行当前时段", stop: "本步完成后暂停", stopping: "正在完成当前步骤", contacts: "模型请求及查询次数",
     active: "正在核对本步", stopped: "已暂停。请先核对状态再继续。", staged: "已提交计划。登记前须另行批准。",
-    error: "结果未确认。请先独立核对记录，再决定下一步。", invalid: "请输入 64 位小写十六进制字符。",
+    error: "结果未确认。请先独立核对记录，再决定下一步。",
+    unknown: "请求是否发出或结果仍待确认。请先核对执行及费用记录，勿重复提交。",
+    failed: "本步执行失败。请先核对执行及费用记录，勿重复提交。",
+    invalidResult: "本步结果未通过核验。请核对执行及费用记录，勿重复提交。",
+    boundary: "执行已暂停。请核对状态，确认下一步，勿重复提交。",
+    invalid: "请输入 64 位小写十六进制字符。",
     study: "研究", panel: "独立盲评", hint: "执行可能产生费用。遇到新审批或时段切换时会停下。",
     start: "新计划只提交一次。已有登记请先核对状态。", enterState: "等待授权", inventoryState: "独立签核完成后，请应用已批准的评分清单。",
     prepare: "开始独立核验", prepareState: "请确认核验人已就绪，再开始核验。",
@@ -42,7 +51,12 @@ const labels = {
     read: "核對狀態", permission: "操作方核准編號", enter: "開啟獲准時段", inventory: "套用已核准的評分清單",
     advance: "執行目前時段", stop: "完成這一步後暫停", stopping: "正在完成目前步驟", contacts: "模型請求及查詢次數",
     active: "正在核對這一步", stopped: "已暫停。請先核對狀態再繼續。", staged: "已提交計畫。登記前須另行核准。",
-    error: "結果尚未確認。請先獨立核對記錄，再決定下一步。", invalid: "請輸入 64 位小寫十六進位字元。",
+    error: "結果尚未確認。請先獨立核對記錄，再決定下一步。",
+    unknown: "請求是否已送出或結果仍待確認。請先核對執行及費用記錄，請勿重複提交。",
+    failed: "這一步執行失敗。請先核對執行及費用記錄，請勿重複提交。",
+    invalidResult: "這一步的結果未通過核驗。請核對執行及費用記錄，請勿重複提交。",
+    boundary: "執行已暫停。請核對狀態，確認下一步，請勿重複提交。",
+    invalid: "請輸入 64 位小寫十六進位字元。",
     study: "研究", panel: "獨立盲評", hint: "執行可能產生費用。需要新核准或切換時段時會停止。",
     start: "新計畫只提交一次。已有登記請先核對狀態。", enterState: "等待授權", inventoryState: "獨立簽核完成後，請套用已核准的評分清單。",
     prepare: "開始獨立核驗", prepareState: "請確認核驗人已就緒，再開始核驗。",
@@ -57,7 +71,8 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   const [registration, setRegistration] = useState("");
   const [permission, setPermission] = useState("");
   const [position, setPosition] = useState<Position>();
-  const [status, setStatus] = useState<"start" | "staged" | "stopped" | "observed" | "error">("start");
+  const [status, setStatus] = useState<"start" | "staged" | "stopped" | "observed" | "error" |
+    "unknown" | "failed" | "invalidResult" | "boundary">("start");
   const [busy, setBusy] = useState<Instruction["action"]>();
   const [refusal, setRefusal] = useState<StudyRefusal["display"]>();
   const [pausing, setPausing] = useState(false);
@@ -108,7 +123,11 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       if (!controller.signal.aborted) {
         setPosition(undefined);
         if (error instanceof StudyRefusal) setRefusal(error.display);
-        setStatus("error");
+        if (error instanceof StudyHalt) {
+          const code = error.reason;
+          setStatus(code === "invalid" ? "invalidResult" :
+            code === "admission" || code === "complete" ? "boundary" : code);
+        } else setStatus("error");
       }
     } finally {
       if (!controller.signal.aborted) {

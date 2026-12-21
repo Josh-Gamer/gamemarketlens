@@ -16,7 +16,16 @@ export interface Position {
   planned?: string;
   review?: "prepare" | "waiting";
 }
-type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" };
+type Halt = "unknown" | "invalid" | "failed" | "admission" | "complete";
+type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" | Halt };
+
+export class StudyHalt extends Error {
+  readonly reason: Halt;
+  constructor(reason: Halt) {
+    super("Study stopped for reconciliation.");
+    this.reason = reason;
+  }
+}
 export type Instruction =
   | { action: "stage" | "register" | "read" }
   | { action: "enter"; position: Position; permission: string }
@@ -47,7 +56,7 @@ function position(v: unknown): v is Position {
 }
 
 const receipt = (v: unknown): v is Receipt => keys(v, ["status"]) && typeof v.status === "string" &&
-  ["recorded", "wait", "answered", "pending", "closed"].includes(v.status);
+  ["recorded", "wait", "answered", "pending", "closed", "unknown", "invalid", "failed", "admission", "complete"].includes(v.status);
 
 export class StudyRefusal extends Error {
   readonly display: { notice?: string; detail?: string; requestId?: string };
@@ -119,6 +128,10 @@ export async function command(
     if (!identifier(ticket) || seen.has(cursor)) throw new Error("Stale position.");
     seen.add(cursor);
     const result = await send({ action, ticket, expected: cursor }, receipt);
+    switch (result.status) {
+      case "unknown": case "failed": case "invalid": case "admission": case "complete":
+        throw new StudyHalt(result.status);
+    }
     if (action === "inventory" && active.review === "prepare") {
       if (result.status !== "wait") throw new Error("Review lease unconfirmed.");
       const held = await observe();

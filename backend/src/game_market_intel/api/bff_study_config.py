@@ -6,8 +6,12 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
+if TYPE_CHECKING:
+    from game_market_intel.services.experiment_repair import Repair
+
+REPAIR = "GMI_BFF_STUDY_REPAIR"
 PIN = "GMI_BFF_STUDY_SHA256"
 MANIFEST = "GMI_BFF_STUDY_MANIFEST"
 REGISTRATION = "GMI_BFF_STUDY_REGISTRATION"
@@ -21,6 +25,15 @@ class Deployment:
     manifest: bytes
     registration: bytes
     release: str
+    repair: Repair | None = None
+
+    @property
+    def manifest_pin(self) -> str:
+        if self.repair is None:
+            return self.pin
+        if self.repair.key != self.pin or self.repair.execution != self.release:
+            raise PermissionError("Different study repair.")
+        return self.repair.manifest
 
     @classmethod
     def load(cls, source: Mapping[str, str]) -> Self | None:
@@ -42,9 +55,24 @@ class Deployment:
             packet = registration.encode()
         except UnicodeError:
             return None
-        if (
-            max(len(approved), len(packet)) > 262144
-            or sha256(approved).hexdigest() != pin
-        ):
+        if max(len(approved), len(packet)) > 262144:
             return None
-        return cls(pin, approved, packet, release)
+        repair = None
+        if REPAIR in source:
+            from game_market_intel.services.experiment_repair import Repair
+
+            raw = source[REPAIR]
+            if type(raw) is not str or not 0 < len(raw) <= 2048:
+                return None
+            try:
+                repair = Repair.model_validate_json(raw)
+                if repair.model_dump_json() != raw:
+                    return None
+            except ValueError:
+                return None
+        result = cls(pin, approved, packet, release, repair)
+        try:
+            expected = result.manifest_pin
+        except PermissionError:
+            return None
+        return result if sha256(approved).hexdigest() == expected else None

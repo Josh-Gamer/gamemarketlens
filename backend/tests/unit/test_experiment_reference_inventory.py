@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 from uuid import uuid4
 
 import pytest
@@ -127,7 +127,19 @@ def endorsed(
         )
         return Snapshot((lane,), (), {})
 
-    b.snapshot.side_effect = observe
+    b.decode_trace.return_value = b.source_trace.return_value
+    b.decode_snapshot.side_effect = lambda _: observe()
+    db = Mock()
+    b.factory.return_value = MagicMock()
+    b.factory.return_value.__enter__.return_value.evaluation = db
+
+    def apply(scope: object, method: str, args: tuple[object, ...]) -> object:
+        assert scope is b.approval.scope
+        if method == "source_trace":
+            return []
+        return b.apply(method, *args)
+
+    db.apply.side_effect = apply
 
     def read(value: Receipt, *, revoke: bool = False) -> inv.Approval:
         raw = value.model_dump_json().encode()

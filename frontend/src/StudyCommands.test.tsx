@@ -236,6 +236,30 @@ it.each([
   expect(calls.map(c => c.action)).toEqual(next ? ["read", "advance", "read"] : ["read", "advance"]);
 });
 
+it.each([
+  ["unknown", "Dispatch or outcome is uncertain"],
+  ["invalid", "did not pass verification"],
+  ["failed", "This step failed"],
+  ["admission", "Execution paused"],
+  ["complete", "Execution paused"]
+])("recognizes a %s receipt but never advances or resubmits it", async (status, message) => {
+  const { calls } = await setup(ready, { status }, ready);
+  await start();
+  await screen.findByText(/Do not resubmit/);
+  expect(screen.getByRole("status")).toHaveTextContent(message);
+  expect(screen.queryByText(/failed validation|Run this window|Submit plan/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+});
+
+it("does not treat malformed status replies as a recognized halt", async () => {
+  const { calls } = await setup(ready, { status: "unknown", detail: "restricted" });
+  await start();
+  await screen.findByText(/failed validation/);
+  expect(screen.queryByText(/restricted|Do not resubmit/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+});
+
+// Keep a request open until the user explicitly pauses.
 function pendingStep() {
   let resolve!: (receipt: typeof recorded) => void;
   const promise = new Promise<typeof recorded>(done => { resolve = done; });

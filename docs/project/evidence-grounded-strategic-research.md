@@ -9473,6 +9473,26 @@ decisions and charges. The [SC143 association](../../backend/alembic/versions/r6
 requires all three earlier withdrawals, preserves the original accounts
 and cannot renew a closed review. Production use requires new admission.
 
+### Retaining a reservation across a reviewed repair
+
+On December 21, 2026 UTC the [SC143 deployment](runtime-baseline.md#sc143-production-adoption)
+admitted the fourth link. The first observer setup (3740) ended before
+trigger. The next review (3741) recovered from an observation gap, then
+completed endorsement and independent readback. Preserve the signed common
+inventory and the first three settlements. Checks through 3750 found the
+fourth request reserved with no contact, poll or settlement. The browser
+rejected a progress response. Neither its exact state nor the exception
+at the server is known. Reconcile before resuming any held operation.
+
+The [repair binding](../../backend/src/game_market_intel/services/experiment_repair.py)
+requires the issuing release and a distinct execution commit, reviewed
+authorization, both independent findings and a verified journal prefix.
+Keep the manifest, issued registration and database authorization unchanged.
+Match the same inventory, request and reserve on subsequent reads. Never
+re-enroll or infer dispatch from a transport response. Preserve both the
+original cutoff and each earlier lane deadline. Stale evidence, a different
+prefix or a disputed dispatch stops execution pending independent review.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

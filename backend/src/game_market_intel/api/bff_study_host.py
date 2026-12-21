@@ -263,6 +263,7 @@ class Host:
             calibrated_cost_policy(),
             self.clock,
             False,
+            repair=config.repair,
         )
         link = self.continuation
         if link is not None and not _native(self.resources):
@@ -281,7 +282,13 @@ class Host:
         authorize: Callable[[], None],
         cancelled: Callable[[], bool],
     ) -> dict[str, object]:
+        if self.config.repair is not None and (
+            command.action in {"stage", "register"}
+            or (command.action == "enter" and command.lane == "1")
+        ):
+            raise PermissionError("Repair cannot issue an enrollment.")
         study = self.bind(owner, session, authorize, cancelled)
+        # Only an existing, verified continuation can use a repair.
         with _study_checks(command.action):
             if isinstance(self.continuation, Enrollment):
                 # Startup data supports registration only. It says nothing
@@ -371,20 +378,29 @@ def configured_host(
 ) -> Host | None:
     """Select the pinned source route before discovering any credentials."""
     try:
-        manifest = Manifest.read(config.manifest, expected=config.pin)
+        manifest = Manifest.read(config.manifest, expected=config.manifest_pin)
         mandate = manifest.mandate
+        issuer = config.repair.issuer if config.repair else config.release
         packet = Registration.restore(
             config.registration,
             seal=mandate.seal,
             owner=mandate.owner,
             trial=trial,
-            deployment=config.release,
+            deployment=issuer,
             scope=mandate.scope,
         )
+        if config.repair is not None:
+            if (
+                profiles != {REVISIT_PROFILE}
+                or manifest.cited is None
+                or continuation is not None
+            ):
+                return None
+            config.repair.current(packet, config.release, clock())
         selected = continuation or manifest.enrollment
         if (
             trial != mandate.trial
-            or config.release != mandate.deployment
+            or issuer != mandate.deployment
             or not _timing_supported(packet, profiles)
             or (packet.continuation is None) != (selected is None)
         ):
@@ -441,9 +457,13 @@ def host_if_adopted(
         continuation is None
     ):
         return None
+    if config.repair is not None and (
+        profiles != {REVISIT_PROFILE} or not isinstance(continuation, Continuation)
+    ):
+        return None
     if isinstance(continuation, Enrollment):
         try:
-            manifest = Manifest.read(config.manifest, expected=config.pin)
+            manifest = Manifest.read(config.manifest, expected=config.manifest_pin)
         except ValueError:
             return None
         if manifest.enrollment != continuation or manifest.recovery is not None:

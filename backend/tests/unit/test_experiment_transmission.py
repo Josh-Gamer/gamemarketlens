@@ -328,7 +328,28 @@ class Server:
         )
 
 
-@pytest.mark.parametrize("fault", ["", "settle", "malformed"])
+def test_stage_diagnostics_for_refusal_do_not_record_the_exception(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.services.experiment_timing import Sample, monitor
+
+    server = Server("")
+    evidence: list[tuple[Sample, ...]] = []
+
+    def refuse(*args: object) -> None:
+        raise PermissionError("sensitive-example")
+
+    monkeypatch.setattr(server, "issue", refuse)
+    with monitor(evidence.append):
+        assert server.invoke(server.action) == "unknown"
+    assert server.calls == []
+    assert len(evidence) == 1
+    assert "sensitive-example" not in str(evidence)
+    failures = [event[1] for event in evidence[0] if event[3] == "failed"]
+    assert failures == ["model_issue", "model_turn"]
+
+
+@pytest.mark.parametrize("fault", ["", "malformed", "settle"])
 def test_single_charge_readback_after_ambiguous_settlement(fault: str) -> None:
     api = Server(fault)
     expected = "invalid" if fault == "malformed" else "answered"
