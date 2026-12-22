@@ -1,0 +1,242 @@
+"""Offline catalog-measurement checks, without any database connection."""
+
+import ast
+import inspect
+import json
+from dataclasses import replace
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+from uuid import UUID
+
+import pytest
+from sqlalchemy import URL, Connection
+
+from game_market_intel.storage.postgresql import inventory_transfer_catalog as prior
+from game_market_intel.storage.postgresql import provider_catalog as provider
+from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    CatalogLimits,
+    catalog_fingerprint,
+)
+from tools.verification import catalog_measurement as lab
+from tools.verification.offline_isolation import installed_offline_cli_guards
+
+TASK = UUID("00983452-1170-4666-9ae9-416fee0b0be1")
+SUFFIX = TASK.hex[:12]
+DB = "gmi_g16w_" + SUFFIX
+LOGIN = "gmi_g16k_migration_" + SUFFIX
+PRIVATE = "synthetic-private-definition"
+COUNTS = CatalogLimits(1, 13, 2, 1, 3, 2)._asdict()
+ENVELOPE = dict(
+    relations=[["a", "r"], ["z", "i"]],
+    triggers=[["a", "test", "O", PRIVATE]],
+    schema=[["owner", None]],
+    extra_types=False,
+)
+COMPACT = dict(**ENVELOPE, catalog=dict(sha256="a" * 64, counts=COUNTS))
+
+
+def _connection(*, installed: bool) -> MagicMock:
+    c = MagicMock(spec=Connection)
+    c.engine = SimpleNamespace()
+    c.engine.url = URL.create(
+        "postgresql+psycopg", host="127.0.0.1", port=5432, database=DB, username=LOGIN
+    )
+    c.connection.driver_connection = SimpleNamespace(
+        autocommit=False,
+        info=SimpleNamespace(hostaddr="127.0.0.1", port=5432, dbname=DB, user=LOGIN),
+    )
+    c.in_transaction.return_value = True
+    c.invalidated = False
+    marker = catalog.REVISION if installed else prior.REVISION
+    c.exec_driver_sql.return_value.one.return_value = (
+        DB,
+        LOGIN,
+        LOGIN,
+        True,
+        5432,
+        180007,
+    )
+    c.exec_driver_sql.return_value.scalars.return_value = (marker,)
+    c.execute.return_value.scalar_one.side_effect = [
+        f"SELECT '{catalog.CONTRACT}'::text",
+        {"function_count": 1, "snapshot": COMPACT},
+        f"SELECT '{catalog.CONTRACT}'::text",
+    ]
+    c.execute.return_value.one.side_effect = [
+        (["fn"], ENVELOPE["relations"], ENVELOPE["triggers"], False, [["owner", None]]),
+        ("b" * 64, 5_200_030, COUNTS),
+    ]
+    return c
+
+
+def _measure(c: MagicMock, *, installing: bool = False) -> lab.Measurement:
+    with (
+        patch.object(lab, "namespace_suffix", return_value=SUFFIX),
+        installed_offline_cli_guards(),
+    ):
+        return lab.measure(c, TASK, catalog, installing=installing)
+
+
+@pytest.mark.parametrize("installing", [True, False])
+def test_measures_current_or_in_transaction_upgrade(installing: bool) -> None:
+    c = _connection(installed=not installing)
+    row = _measure(c, installing=installing)
+    assert row.revision == catalog.REVISION
+    assert row.contract == catalog.CONTRACT
+    assert row.observed_revision == (prior.REVISION if installing else catalog.REVISION)
+    assert row.full_sha256 == "b" * 64 and row.full_bytes == 5_200_030
+    assert row.compact_sha256 == catalog_fingerprint(COMPACT)
+    assert row.counts == COUNTS
+    marker, compact, inventory, canonical, final = c.execute.call_args_list
+    assert marker.args[0] is final.args[0]
+    sql = str(marker.args[0])
+    assert "pg_catalog.pg_proc" in sql and "n.nspname='gmi'" in sql
+    assert "p.pronargs=0" in sql and "p.prokind='f'" in sql
+    assert "p.proname='security_contract_version'" in sql
+    assert "to_regprocedure" not in sql
+    assert str(compact.args[0]) == catalog.COMPACT_SQL
+    assert catalog.FUNCTION_NAMES_SQL in str(inventory.args[0])
+    assert catalog.RELATIONS_SQL in str(inventory.args[0])
+    assert str(canonical.args[0]).endswith(provider._CANONICAL)
+    assert canonical.args[1] == {
+        "functions": ["fn"],
+        "tables": ["a"],
+        "rest": json.dumps(ENVELOPE, sort_keys=True, separators=(",", ":"))[1:],
+    }
+    assert PRIVATE not in repr(row) + row.literal()
+    c.commit.assert_not_called()
+    c.rollback.assert_not_called()
+    with pytest.raises(ValueError):
+        row.verify(catalog)
+
+
+def test_grouped_verification_starts_at_review_transfer() -> None:
+    from tools.verification.evaluation_postgresql import LEGACY_PAIRS
+
+    assert len(LEGACY_PAIRS) == 19
+    assert LEGACY_PAIRS[-1][1] is prior
+    assert (prior, catalog) not in LEGACY_PAIRS
+    assert all(int(target.REVISION[-4:]) <= 175 for _, target in LEGACY_PAIRS)
+
+
+def _baseline() -> lab.Measurement:
+    return lab.Measurement(
+        catalog.REVISION,
+        catalog.CONTRACT,
+        catalog.REVISION,
+        catalog.FULL_SHA256,
+        catalog.COMPACT_SHA256,
+        catalog.FULL_BYTES,
+        CatalogLimits(**catalog.COUNTS),
+    )
+
+
+def test_complete_literal_matches_the_reviewed_assignment() -> None:
+    row = _baseline()
+    row.verify(catalog)
+    note, group = row.literal().split("\n", 1)
+    assert note == f"# {catalog.REVISION} / {catalog.CONTRACT}"
+    assert inspect.getsource(catalog).count(group) == 1
+    (assignment,) = ast.parse(group).body
+    assert isinstance(assignment, ast.Assign)
+    assert ast.literal_eval(assignment.value) == (
+        catalog.FULL_SHA256,
+        catalog.COMPACT_SHA256,
+        catalog.FULL_BYTES,
+        catalog.COUNTS,
+    )
+    detached = row.counts
+    detached["columns"] -= 1
+    with pytest.raises(ValueError):
+        replace(row, observed_revision=prior.REVISION).verify(catalog)
+    row.verify(catalog)
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("REVISION", prior.REVISION),
+        ("CONTRACT", prior.CONTRACT),
+        ("FULL_SHA256", "c" * 64),
+        ("COMPACT_SHA256", "c" * 64),
+        ("FULL_BYTES", catalog.FULL_BYTES - 1),
+        ("FULL_BYTES", float(catalog.FULL_BYTES)),
+        ("COUNTS", dict(catalog.COUNTS, columns=catalog.COUNTS["columns"] - 1)),
+        ("COUNTS", dict(catalog.COUNTS, policies=float(catalog.COUNTS["policies"]))),
+        ("COUNTS", dict(catalog.COUNTS, other=0)),
+    ],
+)
+def test_single_pin_or_profile_change_refused(name: str, value: object) -> None:
+    baseline = _baseline()
+    with patch.object(catalog, name, value), pytest.raises(ValueError):
+        baseline.verify(catalog)
+
+
+@pytest.mark.parametrize("fault", ["url", "role", "driver", "transaction", "task"])
+def test_non_task_connections_rejected_before_sql(fault: str) -> None:
+    c = _connection(installed=True)
+    if fault == "url":
+        c.engine.url = c.engine.url.set(host="remote.invalid")
+    elif fault == "role":
+        c.engine.url = c.engine.url.set(username="owner")
+    elif fault == "driver":
+        c.connection.driver_connection.info.hostaddr = "192.0.2.1"
+    elif fault == "transaction":
+        c.in_transaction.return_value = False
+    else:
+        c.engine.url = c.engine.url.set(
+            database="gmi_g16w_" + "f" * 12,
+            username="gmi_g16k_migration_" + "f" * 12,
+        )
+    with pytest.raises(ValueError):
+        _measure(c)
+    c.execute.assert_not_called()
+    c.exec_driver_sql.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["identity", "before", "after", "contract", "counts", "envelope", "size", "tx"],
+)
+def test_rejects_unverified_or_inconsistent_evidence(fault: str) -> None:
+    c = _connection(installed=True)
+    if fault == "identity":
+        c.exec_driver_sql.return_value.one.return_value = (
+            DB,
+            LOGIN,
+            "owner",
+            True,
+            5432,
+            180007,
+        )
+    elif fault == "before":
+        c = _connection(installed=False)
+    elif fault == "after":
+        c.exec_driver_sql.return_value.scalars.side_effect = [
+            (catalog.REVISION,),
+            (prior.REVISION,),
+        ]
+    elif fault == "contract":
+        c.execute.return_value.scalar_one.side_effect = [
+            f"SELECT '{prior.CONTRACT}'::text"
+        ]
+    elif fault == "tx":
+        c.get_transaction.side_effect = [1, 1, 2]
+    else:
+        changed = dict(COUNTS, tables=True) if fault == "counts" else COUNTS
+        extra = fault == "envelope"
+        size = -1 if fault == "size" else 5_200_030
+        c.execute.return_value.one.side_effect = [
+            (
+                ["fn"],
+                ENVELOPE["relations"],
+                ENVELOPE["triggers"],
+                extra,
+                [["owner", None]],
+            ),
+            ("b" * 64, size, changed),
+        ]
+    with pytest.raises(ValueError) as failure:
+        _measure(c)
+    assert PRIVATE not in str(failure.value)

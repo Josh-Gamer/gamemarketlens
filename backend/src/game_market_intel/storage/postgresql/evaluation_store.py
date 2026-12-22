@@ -87,6 +87,7 @@ _SNAPSHOT = text(_query("snapshot", _SCOPE))
 _REFERENCE = text(_query("reference", (*_SCOPE, "uuid", "text", "text")))
 _CITED = text(_query("cited", (*_SCOPE, *TYPES)))
 _RETAINED = text(_query("retained", (*_SCOPE, *TYPES)))
+_REVIEWED = text(_query("reviewed", (*_SCOPE, *TYPES)))
 _SEALED = text(_query("sealed_sources", (*_SCOPE, *evaluation_sealed_sources.TYPES)))
 # Verify a second observation without retransmitting report bodies, votes or
 # provider response identifiers. The original authenticated gate still applies.
@@ -139,9 +140,16 @@ class EvaluationStore:
         )
 
     def cited(
-        self, scope: Scope, values: tuple[object, ...], *, retained: bool = False
+        self,
+        scope: Scope,
+        values: tuple[object, ...],
+        *,
+        retained: bool = False,
+        reviewed: bool = False,
     ) -> tuple[Frame, ...]:
-        """Only a leased successor can request its exact predecessor."""
+        """Read one authorized predecessor through its distinct leased route."""
+        if retained and reviewed:
+            raise ValueError("Mixed citation paths.")
         args = (*self._bind(scope), *values)
         if len(values) != len(TYPES):
             raise ValueError("Missing worker or decision.")
@@ -149,7 +157,7 @@ class EvaluationStore:
         return tuple(
             (tag, lane, idx, info, body)
             for tag, lane, idx, info, body in self._session.execute(
-                _RETAINED if retained else _CITED, params
+                _REVIEWED if reviewed else _RETAINED if retained else _CITED, params
             )
         )
 

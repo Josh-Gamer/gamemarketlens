@@ -78,10 +78,12 @@ def _admission(
     expected = (
         (sample, slot)
         for i, sample in enumerate(budget.samples[:count])
-        for slot in range(len(link.positions) + 1 if i == 0 else 1, 24)
+        for slot in range(len(link.execution_positions) + 1 if i == 0 else 1, 24)
     )
     spent = 0
-    seen = set(link.positions)
+    seen = set(link.execution_positions)
+    if link.review:
+        seen.add(link.review.failed)
     for row, position in zip(previous, expected, strict=True):
         if (
             (row.sample, row.slot) != position
@@ -121,8 +123,12 @@ def reconcile(
         registration.order != order or registration.budget != budget
     ):
         raise ValueError("Foreign statement.")
-    refs = ticket.references(registration) if registration is not None else ()
+    refs = ticket.execution_references(registration) if registration else ()
     schedule = ticket.schedule(order)[len(refs) :]
+    link = registration.continuation if registration else None
+    blocked = set(link.execution_positions if link else ())
+    if link and link.review:
+        blocked.add(link.review.failed)
     if (
         not checks
         or len(records) > len(schedule)
@@ -165,10 +171,10 @@ def reconcile(
             or row.study != order.rules.study
             or row.owner != order.owner
             or row.approval != order.approval
-            or row.operation in ordinary
-            or row.operation in refs
+            or row.operation in blocked
         ):
             raise ValueError("Foreign operation.")
+        blocked.add(row.operation)
         if row.issued is None:
             if row.state != "skipped":
                 raise ValueError("Missing reservation.")

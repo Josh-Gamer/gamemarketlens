@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from uuid import UUID, uuid5
 
 from sqlalchemy import Connection, text
 
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_accounting import Record
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
@@ -17,8 +20,16 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Request,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_risk import (
+    Check,
+    reconcile,
+)
 from game_market_intel.research_reports.quality_pair.workflow import review_packet
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_review_books import ReviewBooks
+from game_market_intel.services.experiment_sequence import Statement
+from game_market_intel.storage.postgresql import review_transfer_upgrade as schema
+from game_market_intel.storage.postgresql.evaluation_statement import PROJECTION
 from tools.database_plan import checksum
 from tools.experiment_inventory_transfer import Signed
 from tools.experiment_reference_operator import Evidence
@@ -162,6 +173,185 @@ class Predecessor:
             event,
             old,
             row["released"],
+            review_books=None,
+        )
+        previous.verify()
+        return previous
+
+
+# Keep the terminal response and all paid prompts in the database. The
+# controller sees the inventory, the signed rubric and the ledger projection.
+_SETTLED = text(
+    """
+SELECT n.opens,n.deadline,n.stopped,a.pin,a.document,i.seq,i.kind,i.position,
+       i.prior,i.evidence,i.checksum,i.head,i.recorded,i.worker,i.generation,
+       i.content,books.spent,books.ops,failed_op.operation AS failed,b.day_receipt,
+       (SELECT jsonb_agg(to_jsonb(r) ORDER BY coalesce(v.position,0),
+                    CASE r.reason WHEN 'reserve' THEN 1 WHEN 'dispatch' THEN 2
+                                  WHEN 'confirm' THEN 3 ELSE 0 END)
+          FROM gmi.evaluation_risk_checks r
+          LEFT JOIN gmi.evaluation_positions v ON v.operation=r.operation
+          WHERE r.ticket=n.ticket) AS gates
+FROM gmi.evaluation_tickets n
+JOIN gmi.evaluation_plans b USING(study)
+JOIN gmi.evaluation_rosters s USING(study)
+JOIN gmi.evaluation_packets k USING(study)
+JOIN gmi.evaluation_drafts d ON d.ticket=n.ticket AND d.rebound
+    AND NOT coalesce((to_jsonb(d)->>'reviewed')::boolean,false)
+JOIN gmi.model_queue cancelled ON cancelled.kind='experiment'
+    AND cancelled.operation_id=n.ticket AND cancelled.state='cancelled'
+    AND cancelled.finished_at=b.withdrawn AND cancelled.owner_user_id=:owner
+JOIN gmi.evaluation_attestations a ON a.ticket=n.ticket
+JOIN gmi.evaluation_entries i ON i.ticket=n.ticket AND i.seq=3
+JOIN gmi.evaluation_attestations ancestor ON ancestor.ticket=:signed
+    AND ancestor.pin=:inherited
+"""
+    + schema._BOOKS
+    + schema._FAILURE
+    + """
+WHERE n.ticket=:ticket AND n.binding=:root AND n.study=:study AND n.lane=1
+  AND b.seal=:seal AND b.owner_id=:owner AND b.trial_id=:trial
+  AND b.seal=encode(sha256(k.packet),'hex')
+  AND s.owner_id=b.owner_id AND s.trial_id=b.trial_id AND s.approval=:approval
+  AND s.budget=CAST(:budget AS jsonb)
+  AND d.predecessor=:previous AND d.history=:history AND d.consent=:consent
+  AND d.basis=:basis AND d.rights=:rights AND d.carry=:carry AND d.expires=:expires
+  AND d.approved<=a.approved AND a.approved<=i.recorded
+  AND n.stopped=b.withdrawn AND s.stopped=b.withdrawn AND b.withdrawn<=clock_timestamp()
+  AND i.kind='inventory' AND i.position=3 AND i.prior=a.prior
+  AND i.evidence=a.proof AND i.checksum=a.checksum AND i.head=:inventory
+  AND last_reply.head=:tip AND last_reply.seq=27 AND last_reply.recorded<=b.withdrawn
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_entries
+                  WHERE ticket=n.ticket AND seq>27)
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_tickets
+                  WHERE study=n.study AND ticket<>n.ticket)
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_leases
+                  WHERE ticket=n.ticket AND until_at>clock_timestamp())
+"""
+    + schema._NULL_REPLY
+)
+
+
+@dataclass(frozen=True, repr=False)
+class ReviewedPredecessor:
+    """The SC144 closed lane, its inventory head and the earlier human pin."""
+
+    tip: Hash
+    inventory: Hash
+    inherited: Hash
+
+    def verify(
+        self,
+        c: Connection,
+        packet: Registration,
+        grant: Evidence,
+        destination: UUID,
+        policy: ResearchCostPolicy,
+    ) -> Signed:
+        grant.check(packet)
+        grant.fields()
+        chain, prior = grant.transfer, grant.expected
+        if (
+            chain is None
+            or chain.rebound_of is None
+            or chain.review_of is not None
+            or not destination.int
+            or destination in (prior.ticket, prior.origin, chain.previous)
+            or c.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on"
+            or c.exec_driver_sql("SHOW transaction_isolation").scalar_one()
+            != "repeatable read"
+            or c.exec_driver_sql("SHOW TimeZone").scalar_one() not in ("UTC", "Etc/UTC")
+        ):
+            raise PermissionError("No independent closed review snapshot.")
+        scoped = dict(
+            owner=packet.order.owner,
+            study=packet.order.rules.study,
+            approval=packet.order.approval,
+        )
+        row = (
+            c.execute(
+                _SETTLED,
+                dict(
+                    **scoped,
+                    trial=packet.trial,
+                    seal=packet.seal,
+                    ticket=prior.ticket,
+                    root=prior.head,
+                    inventory=self.inventory,
+                    inherited=self.inherited,
+                    signed=chain.rebound_of,
+                    tip=self.tip,
+                    budget=packet.budget.model_dump_json(),
+                    previous=chain.previous,
+                    history=chain.history,
+                    consent=prior.request,
+                    basis=prior.basis,
+                    rights=prior.rights,
+                    carry=prior.carry,
+                    expires=prior.expires,
+                ),
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if row is None:
+            raise PermissionError("No matching settled predecessor.")
+        ticket = Ticket(
+            ticket=prior.ticket,
+            binding=prior.head,
+            lane=1,
+            opens=row["opens"],
+            deadline=row["deadline"],
+            stopped=row["stopped"],
+        )
+        records = tuple(
+            Record.model_validate_json(json.dumps(item, allow_nan=False))
+            for item in c.execute(text(PROJECTION), scoped).scalars()
+        )
+        checks = tuple(
+            Check.model_validate_json(json.dumps(gate, allow_nan=False))
+            for gate in row["gates"]
+        )
+        ordinary = reconcile(
+            packet.order,
+            packet.budget,
+            ticket,
+            records,
+            checks,
+            seal=packet.budget.key,
+            day_receipt=row["day_receipt"],
+            registration=packet,
+        )
+        statement = Statement(
+            packet.seal,
+            packet.budget.key,
+            row["day_receipt"],
+            ordinary,
+            tuple(r.binding() for r in records),
+        )
+        books = ReviewBooks.from_ledger(
+            packet, ticket, self.tip, records, statement, policy
+        )
+        if (
+            books.consumed != row["spent"]
+            or [str(r.operation) for r in books.records[:-1]] != row["ops"]
+            or books.records[-1].operation != row["failed"]
+        ):
+            raise PermissionError("Disagreement between ledger projections.")
+        entry = Entry.model_validate(
+            {k: prior.ticket if k == "ticket" else row[k] for k in Entry.model_fields}
+        )
+        previous = Signed(
+            packet,
+            grant,
+            ticket,
+            row["pin"],
+            row["document"],
+            entry,
+            books.records[0].operation,
+            None,
+            books,
+            self.inherited,
         )
         previous.verify()
         return previous

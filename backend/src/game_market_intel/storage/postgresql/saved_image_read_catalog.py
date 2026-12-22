@@ -218,6 +218,7 @@ def install(connection: Connection) -> None:
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
         "gml-security-v144-inventory-transfer",
+        "gml-security-v145-review-transfer",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

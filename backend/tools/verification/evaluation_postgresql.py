@@ -30,6 +30,9 @@ from game_market_intel.storage.postgresql import product_observation_catalog as 
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
 from game_market_intel.storage.postgresql import resume_catalog as resume
+from game_market_intel.storage.postgresql import (
+    review_transfer_catalog as review_transfer,
+)
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import revisit_catalog as revisit
 from game_market_intel.storage.postgresql import search_catalog as search
@@ -55,6 +58,7 @@ __all__ = [
     "resume",
     "revisit",
     "inventory_transfer",
+    "review_transfer",
     "continuation",
     "disposition",
     "intake",
@@ -76,6 +80,7 @@ __all__ = [
     "verify_resume",
     "verify_revisit",
     "verify_inventory_transfer",
+    "verify_review_transfer",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -173,28 +178,39 @@ def verify_inventory_transfer(migration: Engine) -> None:
     _exercise(migration, revisit, inventory_transfer)
 
 
+def verify_review_transfer(migration: Engine) -> None:
+    _exercise(migration, inventory_transfer, review_transfer)
+
+
+# Frozen compatibility set. New migration pairs require grouped measurements.
+LEGACY_PAIRS = (
+    (prior, candidate),
+    (candidate, recovery),
+    (recovery, lookup),
+    (lookup, provider),
+    (provider, search),
+    (search, product),
+    (product, standing),
+    (standing, disposition),
+    (disposition, intake),
+    (intake, continuation),
+    (continuation, cited),
+    (cited, reviewed),
+    (reviewed, transfer),
+    (transfer, acquisition),
+    (acquisition, draft),
+    (draft, recheck),
+    (recheck, resume),
+    (resume, revisit),
+    (revisit, inventory_transfer),
+)
+
+
 def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
-            (prior, candidate),
-            (candidate, recovery),
-            (recovery, lookup),
-            (lookup, provider),
-            (provider, search),
-            (search, product),
-            (product, standing),
-            (standing, disposition),
-            (disposition, intake),
-            (intake, continuation),
-            (continuation, cited),
-            (cited, reviewed),
-            (reviewed, transfer),
-            (transfer, acquisition),
-            (acquisition, draft),
-            (draft, recheck),
-            (recheck, resume),
-            (resume, revisit),
-            (revisit, inventory_transfer),
+            *LEGACY_PAIRS,
+            (inventory_transfer, review_transfer),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

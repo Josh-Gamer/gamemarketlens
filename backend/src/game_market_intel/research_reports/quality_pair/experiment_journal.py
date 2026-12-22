@@ -26,6 +26,7 @@ from .content import Row
 from .core import MODEL, Packet
 from .experiment_accounting import Record
 from .experiment_batch import Order, charges, output_caps
+from .experiment_diagnostic import Failure
 
 if TYPE_CHECKING:
     from .experiment_admission import Registration
@@ -65,6 +66,12 @@ class Ticket(Frozen):
         if prior.draft and self.ticket == prior.draft.previous:
             raise ValueError("Reused the closed draft ticket.")
         return prior.positions if self.lane == 1 else ()
+
+    def execution_references(self, registration: Registration) -> tuple[UUID, ...]:
+        """Never dispatch these operations, even before sealing the input."""
+        refs = self.references(registration)
+        link = registration.continuation
+        return link.execution_positions if refs and link else refs
 
     def schedule(self, order: Order) -> tuple[tuple[UUID, int], ...]:
         """Compute the logical schedule including referenced positions."""
@@ -200,9 +207,21 @@ class Reply(Frozen):
     bill: Row = Field(repr=False)
     value: Row | None = Field(repr=False)
     review_seal: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Pre-diagnostic replies must still reproduce their original journal bytes.
+    failure: Failure | None = Field(default=None, exclude_if=lambda v: v is None)
 
     def check(self, row: Record, binding: ModelRequestBinding) -> None:
         obs = self.remote
+        if self.failure is not None:
+            code = self.failure.code
+            if (
+                row.state != "invalid"
+                or self.value is not None
+                or (code == "provider_terminal") != (obs.status != "completed")
+                or (code == "panel_unclassified")
+                != (row.slot >= 24 and obs.status == "completed")
+            ):
+                raise ValueError("Unbound failure receipt.")
         if (
             not obs.terminal
             or (self.review_seal is not None)
@@ -331,10 +350,18 @@ class Journal:
     head: Hash
     references: tuple[UUID, ...] = ()
 
+    carried: tuple[UUID, ...] = ()
+    review_protocol: Hash | None = None
+
+    @property
+    def prefix(self) -> tuple[UUID, ...]:
+        """Already executed positions after the independent input checkpoint."""
+        return (*self.references, *self.carried)
+
     @property
     def position(self) -> int:
-        """Last logical position. Only new operations have rows on this ticket."""
-        return len(self.steps) + len(self.references)
+        """The extra prefix is not eligible until its inputs are verified."""
+        return len(self.steps) + len(self.prefix)
 
     def draft_completion(self, reg: Registration) -> datetime:
         """Actual settlement time, including an endorsed prior third answer."""
@@ -393,9 +420,13 @@ class Journal:
         if registration is not None and registration.order != order:
             raise ValueError("Different active registration.")
         refs = ticket.references(registration) if registration is not None else ()
+        link = registration.continuation if registration else None
+        review = link.review if link else None
+        history = review if ticket.lane == 1 else None
+        carried: tuple[UUID, ...] = ()
         if (
             order.key != expected
-            or len(rows) + len(refs) > n
+            or len(rows) + len(refs) + (len(history.operations) if history else 0) > n
             or len(entries) > 3 * n + 5
         ):
             raise ValueError("Foreign study or excess operations.")
@@ -415,10 +446,21 @@ class Journal:
             checkpoints.append(cursor.take("collection", 0))
             if len(refs) == 3 and (cursor.index < len(entries) or rows):
                 checkpoints.append(cursor.take("strategy", 2))
-        for idx in range(len(refs), len(refs) + len(rows) + 1):
+        if history is not None:
+            # No local 4–11 rows. The independent endorsement and linked inputs
+            # are still required, in sequence, before a single physical row.
+            if cursor.index < len(entries) or rows:
+                checkpoints.append(cursor.take("inventory", 3))
+            if cursor.index < len(entries) or rows:
+                checkpoints.append(cursor.take("inputs", 7))
+            if len(checkpoints) == 4:
+                carried = history.operations
+            ids.update((*history.operations, history.failed))
+        offset = len(refs) + len(carried)
+        for idx in range(offset, offset + len(rows) + 1):
             if steps and steps[-1].state != "done":
                 break
-            physical = idx - len(refs)
+            physical = idx - offset
             if idx in milestones:
                 if physical == len(rows) and cursor.index == len(entries):
                     break
@@ -452,4 +494,12 @@ class Journal:
             or (len(checkpoints) == len(milestones) and ticket.stopped is None)
         ):
             raise ValueError("Extra, truncated or still open journal.")
-        return cls(ticket, tuple(checkpoints), tuple(steps), cursor.tip, refs)
+        return cls(
+            ticket,
+            tuple(checkpoints),
+            tuple(steps),
+            cursor.tip,
+            refs,
+            carried,
+            review.protocol if review else None,
+        )

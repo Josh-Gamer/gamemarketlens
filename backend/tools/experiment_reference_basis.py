@@ -23,6 +23,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Continuation,
     Registration,
+    ReviewTransfer,
     SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
@@ -42,6 +43,7 @@ from game_market_intel.services.experiment_prefix_decision import (
 )
 from game_market_intel.services.experiment_reference_gate import Original
 from game_market_intel.services.experiment_reference_rights import Citation
+from game_market_intel.services.experiment_review_books import opening_operation
 from tools.experiment_reference_claim import Observation
 
 
@@ -188,6 +190,7 @@ class Opening:
         *,
         acquisition_seconds: Literal[180] | None = None,
         settled: SettledDraft | None = None,
+        review: ReviewTransfer | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
@@ -209,6 +212,7 @@ class Opening:
         intent = Continuation(
             acquisition_seconds=acquisition_seconds,
             draft=settled,
+            review=review,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,
@@ -248,8 +252,12 @@ class Opening:
         packet = suffix.target
         packet.pack()
         uses = self.citation.decisions
+        link = packet.continuation
         if (
-            suffix.records
+            link is None
+            or link.review is not None
+            and operation != opening_operation(link.ticket)
+            or suffix.records
             or suffix.custody
             or suffix.ordinary
             or uses.opens != packet.order.opens
@@ -271,7 +279,7 @@ class Opening:
             deadline=packet.order.closes,
             operation=operation,
             sample=packet.targets[0].sample,
-            slot=4 if self.history.third is not None else 3,
+            slot=len(link.execution_positions) + 1,
             used=day_used,
             ordinary=ordinary,
         )

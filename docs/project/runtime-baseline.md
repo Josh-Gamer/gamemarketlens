@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC144 production adoption
+
+**December 22, 2026, UTC.** [CI 1327](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50970136069)
+passed on `804dd3460769e70e42929e3566b13418cf600c48`. After drain,
+suspension and independent verification of zero other connections, 3819
+applied the [upgrade](../../backend/alembic/versions/r6it0175_inventory_transfer.py)
+from `r6rv0174` to `r6it0175`, `gml-security-v144-inventory-transfer`.
+Independent readback through 3821 confirmed roles, catalogs, 151 reports,
+seven editions and restored controls at queue revision 274. After the
+[study interruption](evidence-grounded-strategic-research.md#continuing-after-an-invalid-language-review)
+the original configuration was restored on the same build. At 06:19:40
+the service was live, the worker started and the study adapter was closed.
+Readback 3860 found no active study or unresolved fee. See restricted
+Goal-3-SC144-production-804dd346 and Goal-3-A2-close-3859-804dd346.
+
 ### SC143 production adoption
 
 **December 21, 2026, UTC.** [CI 1323](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50840110857)

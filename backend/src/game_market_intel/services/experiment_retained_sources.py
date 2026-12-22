@@ -19,6 +19,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
     WIDTH,
@@ -318,7 +319,51 @@ def restore(
     return Reviewed(current, strategy, proof.scope, retained)
 
 
-def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:
+def review_history(worker: Worker, state: Origin) -> Journal:
+    """Compare service frames to the independent, closed account readback."""
+    from .experiment_review_books import ReviewBooks
+    from .experiment_sequence import Statement
+
+    prior = state.evidence.current.prior
+    books = prior.review_books
+    link = worker.bridge.registration.continuation
+    if (
+        not link
+        or books is None
+        or len(state.journal.checkpoints) < 3
+        or books.transfer() != link.review
+        or prior.policy != worker.bridge.policy
+    ):
+        raise PermissionError("No approved review transfer.")
+    books.verify(worker.bridge.registration, prior.policy, prior.records)
+    old = books.registration
+    snapshot = Snapshot.read(
+        old,
+        read(worker, state, reviewed=True),
+        prior.policy,
+        seal=old.seal,
+        budget=old.budget.key,
+        day=books.day,
+    )
+    statement = Statement(
+        old.seal, old.budget.key, books.day, snapshot.ordinary, books.custody
+    )
+    if ReviewBooks.from_snapshot(old, snapshot, statement, prior.policy) != books:
+        raise PermissionError("Unmatched predecessor ledger.")
+    (lane,) = snapshot.slices
+    return Journal.read(
+        old.order,
+        lane.ticket,
+        lane.entries,
+        lane.records,
+        head=books.head,
+        expected=old.scope,
+        policy=prior.policy,
+        registration=old,
+    )
+
+
+def read(worker: Worker, state: Origin, *, reviewed: bool = False) -> tuple[Frame, ...]:
     """Authenticated service read, after the separate inventory endorsement."""
     bridge = worker.bridge
     pin = state.evidence.observed
@@ -353,7 +398,7 @@ def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:
                 pin.expires,
                 state.until,
             ),
-            retained=True,
+            **({"reviewed": True} if reviewed else {"retained": True}),
         )
     bridge.current()
     worker.args(head)

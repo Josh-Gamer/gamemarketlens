@@ -211,7 +211,10 @@ def evaluate(
         or link.carry != proof.key
         or not link.opens <= current.prior.now < link.closes == intent.until
         or not request.int
-        or request in (intent.origin, intent.ticket, *intent.positions, history.owner)
+        or request
+        in (intent.origin, intent.ticket, *intent.execution_positions, history.owner)
+        or intent.review is not None
+        and request in (intent.review.ticket, intent.review.failed)
         or intent.draft is not None
         and request == intent.draft.previous
         or len(

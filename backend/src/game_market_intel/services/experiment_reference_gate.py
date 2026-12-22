@@ -557,7 +557,10 @@ class Gate:
                 or action.kind not in ("prepare", "skip")
                 or (proposal.operation, proposal.sample, proposal.slot)
                 != (current.operation, current.sample, current.slot)
-                or (proposal.slot <= 7 and action.kind != "prepare")
+                or (
+                    (proposal.slot <= 7 or proposal.slot in (12, 14, 16))
+                    and action.kind != "prepare"
+                )
             ):
                 raise PermissionError("Missing or mismatched reservation review.")
             check_next(
@@ -618,9 +621,9 @@ def _pending(snapshot: Snapshot, journal: Journal, ledger: Hash) -> InFlight | N
     if (
         state not in ("reserved", "bound")
         or not row.request
-        or row.operation in journal.references
+        or row.operation in journal.prefix
         or row.slot != journal.position
-        or not len(journal.references) < row.slot <= 23
+        or not len(journal.prefix) < row.slot <= 23
         or (state == "reserved" and events)
         or (
             state == "bound"

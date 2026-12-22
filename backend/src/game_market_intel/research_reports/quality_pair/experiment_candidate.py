@@ -17,6 +17,8 @@ from .claim_review import Decision, FieldCheck, Review, SourceCheck
 from .content import ContentChanges, Row
 from .core import Packet, encoded, wire
 from .editions import localized_fact_fields
+from .experiment_diagnostic import ReviewRejection
+from .experiment_field_review import PROTOCOL, bind_fields
 from .experiment_stream import Request, Stream
 
 PROMPT_SHA256 = "ab59b84a2b442fb0c8f322172aecf6dc67a49ac70b970a83639182ab743a320d"
@@ -69,7 +71,9 @@ def _source(c: Citation, claim: Claim, evidence: Row) -> SourceCheck:
         or text.find(c.excerpt, start + 1) >= 0
         or c.role != ("support" if c.evidence in claim.supports else "contrary")
     ):
-        raise ValueError("Evidence span or role is not uniquely bound.")
+        raise ReviewRejection(
+            "citation", "Evidence span or role is not uniquely bound."
+        )
     return SourceCheck(
         evidence=c.evidence,
         role=c.role,
@@ -85,18 +89,21 @@ def _review(req: Request, verdicts: Judgments) -> Review:
     evidence = req.packet["evidence"]
     words = {r.unit_id: r.fields for r in req.readings}
     if tuple(v.unit_id for v in verdicts.decisions) != req.targets:
-        raise ValueError("Unexpected decision inventory.")
+        raise ReviewRejection("targets", "Unexpected decision inventory.")
     decisions = []
     for v in verdicts.decisions:
         claim = index[v.unit_id]
         if tuple(c.evidence for c in v.checked) != claim.refs:
-            raise ValueError("Incomplete support or contrary evidence.")
+            raise ReviewRejection(
+                "references", "Incomplete support or contrary evidence."
+            )
         grades = []
-        for grade, a, b in zip(
-            v.fields, claim.fields, words.get(v.unit_id, claim.fields), strict=True
-        ):
+        reading = words.get(v.unit_id, claim.fields)
+        if len(v.fields) != len(claim.fields) or len(reading) != len(claim.fields):
+            raise ReviewRejection("fields", "Changed field count.")
+        for grade, a, b in zip(v.fields, claim.fields, reading, strict=True):
             if grade.field != a.field or b.field != a.field:
-                raise ValueError("Changed field order.")
+                raise ReviewRejection("fields", "Changed field order.")
             grades.append(
                 FieldCheck(
                     **grade.model_dump(),
@@ -158,7 +165,9 @@ class Candidate:
         return encoded(result)
 
 
-def candidate(stream: Stream) -> Candidate:
+def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
+    if protocol not in (None, PROTOCOL):
+        raise ValueError("Unknown candidate field contract.")
     req = stream.request()
     if not req:
         raise ValueError("No model step for a skipped operation.")
@@ -227,6 +236,7 @@ def candidate(stream: Stream) -> Candidate:
             schema = Language
         else:
             schema = Judgments
-    return Candidate(
-        req, wire(prompt, encoded(payload), schema, req.slot.node.output_cap), editable
-    )
+    output = wire(prompt, encoded(payload), schema, req.slot.node.output_cap)
+    if protocol is not None and purpose in ("final_review", "language_recheck"):
+        output = bind_fields(req, output)
+    return Candidate(req, output, editable)

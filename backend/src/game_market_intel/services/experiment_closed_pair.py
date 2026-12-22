@@ -26,6 +26,9 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     control_answer as _answer,
 )
+from game_market_intel.research_reports.quality_pair.experiment_review_prefix import (
+    Prefix,
+)
 from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
 from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
@@ -136,9 +139,15 @@ def _delivery(
     inputs = Inputs.model_validate_json(marks[3].content)
     prior = rubric.prior
     offset = len(journal.references)
-    answers = tuple(_answer(step) for step in journal.steps[: 7 - offset])
     ready = journal.inventory_start(new)
-    last = journal.steps[6 - offset].completed
+    prefix = None
+    if journal.carried:
+        link = new.continuation
+        if not link or not link.review or journal.carried != link.review.operations:
+            raise ValueError("Missing closed first review prefix.")
+        prefix = Prefix.closed(marks[4], inputs, link.review)
+    answers = () if prefix else tuple(_answer(s) for s in journal.steps[: 7 - offset])
+    last = marks[2].recorded if prefix else journal.steps[6 - offset].completed
     if (
         rubric.excluded_inventory is None
         or inputs.spec.sample != new.targets[journal.ticket.lane - 1].sample
@@ -168,8 +177,9 @@ def _delivery(
         inputs,
         new.order.rules,
         last,
+        verified_controls=prefix.pins.controls if prefix else None,
     )
-    result = advance(journal, matched, policy)
+    result = advance(journal, matched, policy, prefix=prefix)
     if not isinstance(result, Case):
         raise ValueError("Missing terminal delivery.")
     result.restore(at)

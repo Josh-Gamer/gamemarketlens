@@ -249,7 +249,7 @@ class Snapshot:
                     raise ValueError("Absent original.")
                 entries.append(_entry(info, content))
             data = extract(lane, "record")
-            start = len(hdr.ticket.references(reg)) + 1
+            start = len(hdr.ticket.execution_references(reg)) + 1
             if [k for k, _ in data] != list(range(start, start + len(data))):
                 raise ValueError("Non-contiguous statement.")
             records = tuple(Record.model_validate_json(row) for _, row in data)

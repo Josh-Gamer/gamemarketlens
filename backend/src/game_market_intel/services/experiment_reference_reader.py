@@ -39,6 +39,7 @@ from .experiment_permissions import Terms
 from .experiment_prefix_decision import Decision, SourceReview
 from .experiment_reference_gate import Evidence, Gate, Original
 from .experiment_reference_rights import Citation
+from .experiment_review_books import ReviewBooks, opening_operation
 from .experiment_sequence import Slice, Statement
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
@@ -66,6 +67,9 @@ class Archive(Frozen):
     rights: Hash
     carry: Hash
     third: Record | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+    review_books: ReviewBooks | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
@@ -103,6 +107,8 @@ class Archive(Frozen):
             or self.rights != decision.rights
             or self.carry != use.carry
             or self.carry != decision.carry
+            or grant.review
+            != (self.review_books.transfer() if self.review_books else None)
             or (grant.draft is None) != (self.third is None)
             or (
                 grant.draft is not None
@@ -151,7 +157,7 @@ def position(reg: Registration, lane: Slice) -> tuple[UUID, UUID, int]:
     """Derive the address from the independently verified physical prefix."""
     ticket = lane.ticket
     schedule = ticket.schedule(reg.order)
-    index = len(ticket.references(reg)) + len(lane.records)
+    index = len(ticket.execution_references(reg)) + len(lane.records)
     if index > len(schedule):
         raise PermissionError("Unexpected lane length.")
     if index == len(schedule):
@@ -164,6 +170,8 @@ def position(reg: Registration, lane: Slice) -> tuple[UUID, UUID, int]:
         return uuid5(ticket.ticket, f"control-v1/{slot}"), sample, slot
 
     marks = [e for e in lane.entries if e.kind == "inputs"]
+    if not marks and slot == 12 and ticket.lane == 1 and not lane.records:
+        return opening_operation(ticket.ticket), sample, slot
     if not marks and slot == 8:
         # The input seal itself has no dispatch position.
         return UUID(int=0), sample, slot
@@ -256,6 +264,7 @@ class Reader:
             ordinary=dict(zip(frozen.prefix.operations, frozen.ordinary, strict=True)),
             day=frozen.day,
             third=frozen.third,
+            review_books=frozen.review_books,
         )
         check_history(frozen.event, prior)
         op, sample, slot = position(target, lane)

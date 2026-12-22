@@ -235,6 +235,8 @@ class Receipt(Frozen):
     observation_sha256: Hash | None
     output_sha256: Hash | None
     decision: Decision | None
+    # A logical projection at the new inputs seal, never a new settlement.
+    inherited: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def shape(self) -> Self:
@@ -254,6 +256,15 @@ class Receipt(Frozen):
             != (self.state == "bound" or (settled and not skipped))
             or (self.actual or 0) > due
             or (skipped and self.actual != 0)
+            or (
+                self.inherited is not None
+                and (
+                    not settled
+                    or self.actual != 0
+                    or self.operation.slot.ordinal > 4
+                    or self.inherited == "0" * 64
+                )
+            )
         ):
             raise ValueError("Unreconciled study receipt.")
         return self

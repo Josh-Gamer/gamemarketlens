@@ -353,37 +353,41 @@ def _once(
             after, sending, raw, policy, panel=panel
         )
         del raw
-        port.seen(sending, identifier, result.remote)
+        with transaction("model_seen"):
+            port.seen(sending, identifier, result.remote)
     if result.state == "unknown" or (attempt == 30 and result.state == "pending"):
         return "unknown"
-    confirmed = port.receipt(identifier, result, None)
-    if isinstance(confirmed, experiment_observation.Match):
-        confirmed.verify(result, None)
-    elif (
-        confirmed.ticket.ticket != after.ticket.ticket
-        or confirmed.ticket.binding != after.ticket.binding
-        or confirmed.head != head
-        or confirmed.position != p.position
-        or confirmed.steps[-1].state != "bound"
-        or confirmed.steps[-1].ledger.response
-        != sha256(result.remote.response_id.encode()).hexdigest()
-    ):
-        raise ValueError("Unconfirmed observation.")
+    with transaction("model_seen_readback"):
+        confirmed = port.receipt(identifier, result, None)
+        if isinstance(confirmed, experiment_observation.Match):
+            confirmed.verify(result, None)
+        elif (
+            confirmed.ticket.ticket != after.ticket.ticket
+            or confirmed.ticket.binding != after.ticket.binding
+            or confirmed.head != head
+            or confirmed.position != p.position
+            or confirmed.steps[-1].state != "bound"
+            or confirmed.steps[-1].ledger.response
+            != sha256(result.remote.response_id.encode()).hexdigest()
+        ):
+            raise ValueError("Unconfirmed observation.")
     if result.state == "pending":
         return "pending"
     bill, document = result.settlement(confirmed)
-    final = port.complete(sending, identifier, bill, document)
-    settled = port.receipt(identifier, result, final)
-    if isinstance(settled, experiment_observation.Match):
-        settled.verify(result, final)
-    elif (
-        settled.ticket.ticket != after.ticket.ticket
-        or settled.head != final
-        or settled.ticket.binding != after.ticket.binding
-        or settled.position != p.position
-        or settled.steps[-1].reply != result.document
-        or settled.steps[-1].ledger.state != result.state
-        or settled.steps[-1].ledger.consumed != result.actual
-    ):
-        raise ValueError("Unconfirmed settlement.")
+    with transaction("model_settle"):
+        final = port.complete(sending, identifier, bill, document)
+    with transaction("model_settle_readback"):
+        settled = port.receipt(identifier, result, final)
+        if isinstance(settled, experiment_observation.Match):
+            settled.verify(result, final)
+        elif (
+            settled.ticket.ticket != after.ticket.ticket
+            or settled.head != final
+            or settled.ticket.binding != after.ticket.binding
+            or settled.position != p.position
+            or settled.steps[-1].reply != result.document
+            or settled.steps[-1].ledger.state != result.state
+            or settled.steps[-1].ledger.consumed != result.actual
+        ):
+            raise ValueError("Unconfirmed settlement.")
     return result.state

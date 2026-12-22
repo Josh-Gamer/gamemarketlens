@@ -25,7 +25,7 @@ from .core import Answer, encoded
 from .experiment_accounting import Record
 from .experiment_admission import Destination, Registration
 from .experiment_batch import Batch, Selection
-from .experiment_delivery import Matched, advance
+from .experiment_delivery import Matched, advance, inherited
 from .experiment_freeze import Custody, Freeze, Rules
 from .experiment_input import Prepared
 from .experiment_intake import Declaration
@@ -249,6 +249,8 @@ class Rubric(Frozen):
         inputs: Inputs,
         rules: Rules,
         at: datetime,
+        *,
+        verified_controls: tuple[Hash, Hash, Hash, Hash] | None = None,
     ) -> Matched:
         """Reproduce the same freeze from validated original and control pins."""
         prior = self.prior
@@ -257,11 +259,11 @@ class Rubric(Frozen):
         if (
             rules.study != spec.study
             or inputs.links != self.links
-            or len(controls) != 4
+            or len(controls) != (0 if verified_controls else 4)
         ):
             raise ValueError("Changed independent control.")
         original = JointReportExport.model_validate_json(inputs.canonical)
-        review, en, cn, tw = (
+        review, en, cn, tw = verified_controls or tuple(
             digest([i, a.request_hash, a.response_id, fingerprint(a.value)])
             for i, a in enumerate(controls, 4)
         )
@@ -507,6 +509,7 @@ def after_root(
     destination: Destination | None = None,
     inventory: Hash | None = None,
     settled_draft: RetainedDraft | None = None,
+    reviewed: Journal | None = None,
 ) -> Need | Action | Checkpoint | Case:
     """Replay the draft, control and candidate after source and rights verification.
 
@@ -606,9 +609,21 @@ def after_root(
         at=marks[2].recorded,
         deadline=order.closes,
     )
+    transfer = link.review if link and saved else None
+    if (transfer is None) != (reviewed is None) or (
+        reviewed is not None
+        and (
+            not transfer
+            or reviewed.ticket.ticket != transfer.ticket
+            or reviewed.head != transfer.head
+            or reviewed.references != journal.references
+            or len(reviewed.steps) != 9
+        )
+    ):
+        raise ValueError("Wrong historical control reference.")
     inputs = replay(
-        journal,
-        sample,
+        reviewed or journal,
+        reviewed.steps[0].ledger.sample if reviewed else sample,
         fresh.control(
             data,
             strategy,
@@ -630,10 +645,11 @@ def after_root(
         answers,
     )
     if isinstance(inputs, Action):
+        if reviewed:
+            raise ValueError("Cannot resume a missing control.")
         return inputs
-    # The inventory predates both arms. The control's last settled reply
-    # precedes the separate inputs checkpoint and its candidate grant.
-    last = journal.steps[6 - offset].completed
+    # For a transfer the new inventory records the reference, never a new charge.
+    last = marks[2].recorded if reviewed else journal.steps[6 - offset].completed
     if last is None:
         raise ValueError("Missing control reply.")
     matched = rubric.match(
@@ -645,6 +661,11 @@ def after_root(
         last,
         destination=destination,
     )
+    prefix = (
+        inherited(reviewed, transfer, matched, policy)
+        if reviewed and transfer
+        else None
+    )
     if len(marks) == 3:
         return matched.checkpoint(journal.head)
-    return advance(journal, matched, policy)
+    return advance(journal, matched, policy, prefix=prefix)

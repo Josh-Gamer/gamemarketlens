@@ -195,7 +195,8 @@ def rehearse(
     commit: str,
 ) -> tuple[Startup, Startup]:
     """Upgrade a disposable labelled fixture only. Never called by a live adapter."""
-    from tools.verification.evaluation_postgresql import _check
+    from tools.verification.catalog_measurement import measure
+    from tools.verification.evaluation_postgresql import LEGACY_PAIRS, _check
     from tools.verification.evaluation_postgresql import _exercise as rollback
 
     with capture(Stage.SETUP):
@@ -232,6 +233,8 @@ def rehearse(
         with capture(Stage.READBACK), migration.connect() as c:
             _check(c, contract)
             contract.verify_upgrade(c)
+            if contract is after and (before, after) not in LEGACY_PAIRS:
+                measure(c, task, contract).verify(contract)
         with capture(Stage.PREFLIGHT), TemporaryDirectory() as scratch:
             statuses, released = asyncio.run(
                 _exercise(resources, Path(scratch), web, contract.CONTRACT)

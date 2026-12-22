@@ -19,6 +19,7 @@ from game_market_intel.storage.postgresql import (
     inventory_transfer_upgrade,
     recheck_upgrade,
     resume_upgrade,
+    review_transfer_upgrade,
     revisit_upgrade,
 )
 from tools.database_plan import checksum
@@ -37,10 +38,42 @@ class Transfer:
     resume_approval: Hash | None = None
     rebound_of: UUID | None = None
     signed_approval: Hash | None = None
+    review_of: UUID | None = None
+    rebound_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         if (
-            type(self.settled) is not bool
+            (self.review_of is None) != (self.rebound_approval is None)
+            or self.review_of is not None
+            and (
+                self.rebound_of is None
+                or not isinstance(self.review_of, UUID)
+                or not self.review_of.int
+                or self.review_of
+                in (
+                    self.previous,
+                    self.recheck_of,
+                    self.resume_of,
+                    self.revisit_of,
+                    self.rebound_of,
+                    decision.ticket,
+                    decision.origin,
+                    decision.request,
+                    *decision.operations,
+                )
+                or not self.rebound_approval
+                or not checksum(self.rebound_approval)
+                or self.rebound_approval
+                in (
+                    "0" * 64,
+                    decision.key,
+                    self.prior_approval,
+                    self.recheck_approval,
+                    self.resume_approval,
+                    self.signed_approval,
+                )
+            )
+            or type(self.settled) is not bool
             or (self.rebound_of is None) != (self.signed_approval is None)
             or self.rebound_of is not None
             and (
@@ -146,10 +179,14 @@ def audit_history(
     resumed: bool = False,
     revisited: bool = False,
     rebound: bool = False,
+    reviewed: bool = False,
 ) -> str:
     """Reproduce the database history without granting the internal function."""
     if (
-        type(rebound) is not bool
+        type(reviewed) is not bool
+        or reviewed
+        and not rebound
+        or type(rebound) is not bool
         or rebound
         and not revisited
         or type(revisited) is not bool
@@ -162,7 +199,9 @@ def audit_history(
     ):
         raise PermissionError("Missing prior decision.")
     template = recheck_upgrade.HISTORY if recheck else evaluation_draft.HISTORY
-    if rebound:
+    if reviewed:
+        template = review_transfer_upgrade.HISTORY
+    elif rebound:
         template = inventory_transfer_upgrade.HISTORY
     elif revisited:
         template = revisit_upgrade.HISTORY
@@ -207,8 +246,9 @@ def history(
     resume_of: UUID | None = None,
     revisit_of: UUID | None = None,
     rebound_of: UUID | None = None,
+    review_of: UUID | None = None,
 ) -> Hash:
-    """Select the exact closed acquisition or the separately paid third position."""
+    """Reproduce exactly the requested predecessor and terminal debit, if any."""
     if type(settled) is not bool:
         raise PermissionError("Missing transfer mode.")
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
@@ -251,11 +291,35 @@ def history(
         ):
             raise PermissionError("Require the released fourth request.")
         source = audit_history(
-            recheck=True, resumed=True, revisited=True, rebound=True
+            recheck=True,
+            resumed=True,
+            revisited=True,
+            rebound=True,
+            reviewed=review_of is not None,
         ) + (
             " AND stopped.ticket=:abandoned AND later.ticket=:interrupted"
             " AND latest.ticket=:rotated AND signed.ticket=:signed"
         )
+    if review_of is not None:
+        if (
+            rebound_of is None
+            or not isinstance(review_of, UUID)
+            or not review_of.int
+            or review_of
+            in (
+                previous,
+                recheck_of,
+                resume_of,
+                revisit_of,
+                rebound_of,
+                decision.ticket,
+                decision.origin,
+                decision.request,
+                *decision.operations,
+            )
+        ):
+            raise PermissionError("Require the closed review ticket.")
+        source += " AND completed.ticket=:completed"
     row = reader.execute(
         text(
             """WITH pins AS (SELECT CAST(:previous AS uuid) p_previous,
@@ -278,6 +342,7 @@ def history(
             "interrupted": resume_of,
             "rotated": revisit_of,
             "signed": rebound_of,
+            "completed": review_of,
         },
     ).scalar_one_or_none()
     if not isinstance(row, str) or not checksum(row):
@@ -299,6 +364,7 @@ def inspect(
             resume_of=link.resume_of,
             revisit_of=link.revisit_of,
             rebound_of=link.rebound_of,
+            review_of=link.review_of,
         )
         != link.history
     ):
@@ -315,7 +381,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'revisited')::boolean,false)
                        =(CAST(:rotated AS uuid) IS NOT NULL)
                       AND coalesce((to_jsonb(d)->>'rebound')::boolean,false)
-                       =(CAST(:signed AS uuid) IS NOT NULL),
+                       =(CAST(:signed AS uuid) IS NOT NULL)
+                      AND coalesce((to_jsonb(d)->>'reviewed')::boolean,false)
+                       =(CAST(:completed AS uuid) IS NOT NULL),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -329,7 +397,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'revisited')::boolean,false)
                        =(CAST(:rotated AS uuid) IS NOT NULL)
                    AND coalesce((to_jsonb(d)->>'rebound')::boolean,false)
-                       =(CAST(:signed AS uuid) IS NOT NULL))
+                       =(CAST(:signed AS uuid) IS NOT NULL)
+                   AND coalesce((to_jsonb(d)->>'reviewed')::boolean,false)
+                       =(CAST(:completed AS uuid) IS NOT NULL))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -340,6 +410,7 @@ def inspect(
             "interrupted": link.resume_of,
             "rotated": link.revisit_of,
             "signed": link.rebound_of,
+            "completed": link.review_of,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

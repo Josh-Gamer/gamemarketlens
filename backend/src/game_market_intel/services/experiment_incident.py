@@ -38,6 +38,8 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 
+from .experiment_review_books import ReviewBooks
+
 
 class Incident(Frozen):
     """Original immutable scope. No credential, output, URL or payment data."""
@@ -90,6 +92,7 @@ class Readback:
     ordinary: dict[UUID, int]
     day: Hash | None
     third: Record | None = None
+    review_books: ReviewBooks | None = None
 
 
 class Archive(Protocol):

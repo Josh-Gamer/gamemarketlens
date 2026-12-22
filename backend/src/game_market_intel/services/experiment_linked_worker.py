@@ -168,6 +168,12 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
     data = state.paid.root.collection
 
     def decide(endorsement: Hash | None) -> Action | Need | Checkpoint | Case:
+        from .experiment_retained_sources import review_history
+
+        history = None
+        if endorsement is not None and journal.review_protocol is not None:
+            history = review_history(worker, state)
+            current()
         return after_root(
             bridge.registration,
             journal,
@@ -179,6 +185,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             destination=state.destination,
             inventory=endorsement,
             settled_draft=retained,
+            reviewed=history,
         )
 
     def freeze(
@@ -262,9 +269,9 @@ def perform(
     if isinstance(step, Action):
         p = step.proposal
         if (
-            p.operation in journal.references
+            p.operation in journal.prefix
             or p.sample != bridge.registration.targets[ticket.lane - 1].sample
-            or not len(journal.references) < p.position == p.slot <= 23
+            or not len(journal.prefix) < p.position == p.slot <= 23
         ):
             raise PermissionError("Wrong successor position.")
         if step.kind in ("failed", "unknown"):

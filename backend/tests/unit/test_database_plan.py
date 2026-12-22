@@ -47,6 +47,9 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
 from game_market_intel.storage.postgresql import resume_catalog as resume
+from game_market_intel.storage.postgresql import (
+    review_transfer_catalog as review_transfer,
+)
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import revisit_catalog as revisit
 from game_market_intel.storage.postgresql import (
@@ -667,6 +670,13 @@ INVENTORY_TRANSFER = Catalog(
     inventory_transfer.COMPACT_SHA256,
     digest("signed inventory and unsent release"),
 )
+REVIEW_TRANSFER = Catalog(
+    review_transfer.REVISION,
+    review_transfer.CONTRACT,
+    review_transfer.FULL_SHA256,
+    review_transfer.COMPACT_SHA256,
+    digest("settled invalid review with signed inventory"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -693,6 +703,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
     candidate = replace(plan, before=OBSERVATION, after=PRODUCT)
     interval = replace(plan, before=PRODUCT, after=STANDING)
     review = replace(plan, before=STANDING, after=DISPOSITION)
+    successor = replace(plan, before=INVENTORY_TRANSFER, after=REVIEW_TRANSFER)
     for n, other in enumerate(
         (
             PLAN,
@@ -723,6 +734,10 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             replace(review, after=replace(DISPOSITION, contract=PRODUCT.contract)),
             replace(review, after=replace(DISPOSITION, full=STANDING.full)),
             replace(review, after=replace(DISPOSITION, compact=STANDING.compact)),
+            replace(successor, before=REVISIT),
+            replace(successor, before=REVIEW_TRANSFER, after=INVENTORY_TRANSFER),
+            replace(successor, before=replace(INVENTORY_TRANSFER, full=REVISIT.full)),
+            replace(successor, after=replace(REVIEW_TRANSFER, compact=REVISIT.compact)),
             replace(plan, recovery=plan.deployment),
         )
     ):
@@ -756,6 +771,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (RECHECK, RESUME),
         (RESUME, REVISIT),
         (REVISIT, INVENTORY_TRANSFER),
+        (INVENTORY_TRANSFER, REVIEW_TRANSFER),
     ],
 )
 def test_exact_order_before_single_claim(

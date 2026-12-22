@@ -32,6 +32,7 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_reference_inventory import Schedule
+from game_market_intel.services.experiment_review_books import ReviewBooks
 from game_market_intel.services.experiment_witness import Receipt
 from tools.experiment_draft_review import Endorsement
 from tools.experiment_reference_operator import Evidence
@@ -62,7 +63,46 @@ class Signed:
     document: bytes
     inventory: Entry
     operation: UUID
-    released: datetime
+    released: datetime | None
+    review_books: ReviewBooks | None = None
+    inherited_pin: Hash | None = None
+
+    @property
+    def closed(self) -> datetime:
+        """A settled failure closes at withdrawal. It is never a release."""
+        if self.review_books is None:
+            if self.released is None or self.inherited_pin is not None:
+                raise PermissionError("Missing reservation release.")
+            return self.released
+        if self.released is not None or self.ticket.stopped is None:
+            raise PermissionError("Review settlement cannot be released.")
+        return self.ticket.stopped
+
+    def successor(self, packet: Registration, authority: Evidence) -> None:
+        """Bind exactly one further endorsement to the last closed decision."""
+        source = self.authority.transfer
+        transfer = authority.transfer
+        link = packet.continuation
+        if not source or not transfer or not link or source.history == transfer.history:
+            raise PermissionError("Missing independent predecessor.")
+        if self.review_books is None:
+            predecessor = replace(
+                transfer, history=source.history, rebound_of=None, signed_approval=None
+            )
+            ticket, approval = transfer.rebound_of, transfer.signed_approval
+        else:
+            if link.review != self.review_books.transfer():
+                raise PermissionError("Different settled history.")
+            predecessor = replace(
+                transfer, history=source.history, review_of=None, rebound_approval=None
+            )
+            ticket, approval = transfer.review_of, transfer.rebound_approval
+        if (
+            predecessor != source
+            or ticket != self.ticket.ticket
+            or approval != self.authority.approval
+        ):
+            raise PermissionError("Wrong signed predecessor or destination.")
 
     def verify(self) -> tuple[Receipt, Rubric, inv.Approval]:
         """Validate the prior approval at its own time, without granting new use."""
@@ -73,7 +113,7 @@ class Signed:
         grant = self.authority.expected
         t = self.ticket
         t.schedule(packet.order)
-        require_utc(self.released)
+        require_utc(self.closed)
         event.check()
         old = Receipt.read(self.document, self.pin)
         schedule = old.schedule
@@ -82,7 +122,17 @@ class Signed:
         if (
             chain is None
             or chain.revisit_of is None
-            or chain.rebound_of is not None
+            or chain.review_of is not None
+            or (chain.rebound_of is None) != (self.review_books is None)
+            or self.review_books is not None
+            and (
+                self.review_books.registration != packet
+                or self.review_books.ticket != t
+                or self.review_books.records[0].operation != self.operation
+                or self.inherited_pin in (None, self.pin, "0" * 64)
+                or schedule is None
+                or len(schedule.items) != 39
+            )
             or link is None
             or link.draft is None
             or t.lane != 1
@@ -90,7 +140,7 @@ class Signed:
             or t.ticket != grant.ticket
             or t.binding != grant.head
             or self.operation != uuid5(t.ticket, "control-v1/4")
-            or old.inherited_from is not None
+            or old.inherited_from != self.inherited_pin
             or old.registration != packet.seal
             or old.ticket != t.ticket
             or event.ticket != t.ticket
@@ -103,7 +153,7 @@ class Signed:
             or old.review.batch != packet.scope
             or (old.root, old.review.upstream) != (root, upstream)
             or not t.opens <= old.frozen <= event.recorded < t.deadline
-            or not event.recorded <= t.stopped <= self.released
+            or not event.recorded <= t.stopped <= self.closed
             or schedule is None
             or schedule.sources != link.draft.trace
             or not link.draft.binds(schedule.strategy)
@@ -154,25 +204,15 @@ class Signed:
         previous, current = self.packet.continuation, packet.continuation
         prior = self.authority.expected
         issued = authority.expected
-        transfer = authority.transfer
+        self.successor(packet, authority)
         old_order, order = self.packet.order, packet.order
         changed = {"study", "control", "candidate"}
-        source = self.authority.transfer
         grants = renewed.items
         if (
             renewed.signed != self.pin
             or renewed.seal != packet.seal
             or renewed.decision != authority.approval
             or renewed.ticket != ticket.ticket
-            or source is None
-            or transfer is None
-            or transfer.history == source.history
-            or replace(
-                transfer, history=source.history, rebound_of=None, signed_approval=None
-            )
-            != source
-            or transfer.rebound_of != self.ticket.ticket
-            or transfer.signed_approval != self.authority.approval
             or prior.owner != issued.owner
             or self.packet.trial != packet.trial
             or previous is None
@@ -194,7 +234,7 @@ class Signed:
             or ticket.lane != 1
             or ticket.binding != issued.head
             or ticket.stopped is not None
-            or not self.released <= order.opens <= ticket.opens
+            or not self.closed <= order.opens <= ticket.opens
             or not ticket.opens <= observed < until <= ticket.deadline
             or tuple((t.title, t.steam) for t in self.packet.targets)
             != tuple((t.title, t.steam) for t in packet.targets)

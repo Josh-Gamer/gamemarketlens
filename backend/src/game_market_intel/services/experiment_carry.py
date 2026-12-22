@@ -122,19 +122,26 @@ def _derive(
             > min(original.budget.phases[0], draft.budget.phases[0])
         ):
             raise ValueError("Different or unsettled historical ledger.")
-    residual = original.budget.after_research(
-        event.closure.posted + (saved.consumed if saved else 0)
-    )
-    limits = draft.budget
-    research = min(residual.research, limits.research)
-    review = min(residual.review, limits.review)
-    result = limits.model_copy(
+    books = view.review_books
+    if (link is not None and link.review is not None) != (books is not None):
+        raise ValueError("Missing or unrelated review history.")
+    paid = event.closure.posted + (saved.consumed if saved else 0)
+    caps = [draft.budget]
+    if books:
+        books.verify(draft, view.policy, view.records)
+        # The predecessor quote already deducted positions 1 through 3.
+        caps.append(books.registration.budget.after_research(books.consumed))
+        paid += books.consumed
+    caps.append(original.budget.after_research(paid))
+    research = min(b.research for b in caps)
+    review = min(b.review for b in caps)
+    result = draft.budget.model_copy(
         update={
-            "total": min(residual.total, limits.total, research + review),
+            "total": min(research + review, *(b.total for b in caps)),
             "research": research,
             "review": review,
-            "phases": tuple(map(min, limits.phases, residual.phases)),
-            "items": tuple(map(min, limits.items, residual.items)),
+            "phases": tuple(map(min, *(b.phases for b in caps))),
+            "items": tuple(map(min, *(b.items for b in caps))),
         }
     )
     result.bind(new, expected=result.key)
@@ -252,7 +259,9 @@ def _review(
     schedule = positions(order)
     prefix = view.records
     saved = target.continuation.draft if target.continuation else None
-    width = len(prefix) + int(saved is not None)
+    books = view.review_books
+    carried = books.records[:-1] if books else ()
+    width = len(prefix) + int(saved is not None) + len(carried)
     index = len(rows) + width
     if (
         proof.key != reviewed
@@ -282,8 +291,21 @@ def _review(
             raise ValueError("Incomplete predecessor.")
         prior.append((schedule[0][0], original.slot, original.consumed))
 
+    # A second logical slot 12 in prior would be a replay. Reserve the old
+    # failure's cost against this subject's language phase instead. The suffix
+    # ceiling already includes it for aggregate research and batch spending.
+    first = whole
+    if books:
+        debit = books.records[-1].consumed
+        if debit is None or debit >= whole.phases[3]:
+            raise ValueError("Uncovered prior review.")
+        phases = list(whole.phases)
+        phases[3] -= debit
+        first = whole.model_copy(update={"phases": tuple(phases)})
+
     def check(subject: UUID, position: int, used: int, allowance: int) -> None:
-        for budget, offset in ((whole, 0), (proof.budget, width)):
+        combined = first if subject == schedule[0][0] else whole
+        for budget, offset in ((combined, 0), (proof.budget, width)):
             budget.check(
                 tuple(prior[offset:]),
                 sample=subject,
@@ -303,14 +325,31 @@ def _review(
         responses.add(saved.response_hash)
         prior.append((schedule[0][0], 3, saved.consumed))
         historical += saved.consumed
+    if books:
+        for past in books.records:
+            if past.operation in operations or (
+                past.response is not None and past.response in responses
+            ):
+                raise ValueError("Reused historical review or response.")
+            operations.add(past.operation)
+            responses.add(past.response)
+        for past in carried:
+            if past.consumed is None:
+                raise ValueError("Missing predecessor charge.")
+            prior.append((schedule[0][0], past.slot, past.consumed))
+        historical += books.consumed
     latest = order.opens
-    held = additional = skipped = 0
-    answered = width
+    held = additional = 0
+    skipped = sum(r.state == "skipped" for r in carried)
+    answered = width - skipped
     status: Status = "complete" if index == len(schedule) else "open"
     for i, (raw, key) in enumerate(zip(rows, current.custody, strict=True), width):
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
+            or books is not None
+            and row.request is not None
+            and any(row.request == r.request for r in books.records)
             or row.state not in ("answered", "skipped")
             and (request is not None or i != index - 1)
             or row.state in ("answered", "invalid")

@@ -401,6 +401,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v142-review-resume",
                     "gml-security-v143-review-revisit",
                     "gml-security-v144-inventory-transfer",
+                    "gml-security-v145-review-transfer",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

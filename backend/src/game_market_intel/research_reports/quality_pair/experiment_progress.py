@@ -80,8 +80,8 @@ def compare(
 ) -> Step | Action:
     """Require the rebuilt request, including all metadata and any review nonce."""
     proposal.check(policy)
-    pos = proposal.position - len(journal.references)
-    if pos <= 0 or proposal.operation in journal.references:
+    pos = proposal.position - len(journal.prefix)
+    if pos <= 0 or proposal.operation in journal.prefix:
         raise ValueError("A referenced operation is never a new proposal.")
     if journal.references and (
         proposal.position != proposal.slot or len(journal.checkpoints) < 2

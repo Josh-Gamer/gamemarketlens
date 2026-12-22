@@ -267,6 +267,15 @@ principals, verified loopback TLS and deny-only transports. Retain separate
 schema, grants, protected data, rollback and recovery checks. Never exercise
 a production downgrade or dispatch business work during this rehearsal.
 
+For SC145 and later, use the [catalog measurement tool](../../../backend/tools/verification/catalog_measurement.py)
+in the guarded task database. Generate the complete and compact digests,
+canonical byte count and object counts together from one installation.
+Review the emitted group against the target revision and contract before
+updating the baseline as a unit. Keep the independent migration verifier.
+The lifecycle rehearsal checks the group again after upgrade. Reject
+partial updates, identity mismatches and any unexplained drift. Never
+generate or refresh expectations from a production database under test.
+
 Verify both cold starts through the real Render factory. Check identity,
 session, password roles, administration, history, research, continuation,
 experiment boundary, scheduler settings, persistent queue and worker.

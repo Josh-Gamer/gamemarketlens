@@ -59,6 +59,10 @@ type Phase = Literal[
     "model_fence",
     "model_wire",
     "model_result",
+    "model_seen",
+    "model_seen_readback",
+    "model_settle",
+    "model_settle_readback",
 ]
 type Outcome = Literal["ok", "timeout", "cancelled", "transport", "failed"]
 type Sample = tuple[int, Phase, int, Outcome]

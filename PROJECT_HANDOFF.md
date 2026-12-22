@@ -83,10 +83,14 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   [Withdrawal and separate reconciliation](docs/project/evidence-grounded-strategic-research.md#reconciling-a-withdrawn-reservation)
   follow a pre-dispatch stop. The repair was used. Keep the ticket closed.
   The unsent hold was released once. The original accounts reconcile.
-  [SC144](docs/project/evidence-grounded-strategic-research.md#carrying-a-signed-inventory-forward)
-  requires separate production adoption and admission. Reissue finite uses
-  from current rights, verify the signed inventory and bind one successor.
-  Do not repeat the first review or charge the three prior answers again.
+  [SC144](docs/project/runtime-baseline.md#sc144-production-adoption)
+  ran through the first English final review. Keep withdrawal 3859,
+  the original invalid result and its settlement. Diagnostic access is spent.
+  [SC145](docs/project/evidence-grounded-strategic-research.md#continuing-after-an-invalid-language-review)
+  requires independent admission. Bind one corrected position 12 only after
+  verifying the old inventory, both skips and every usable predecessor.
+  Preserve the first failure separately from any corrected delivery.
+  Do not repeat the first human review or the settled earlier operations.
   Recheck scope, rights, custody, cutoff and each settlement. Notify the
   custodian before review two. Start both observers before the new lease.
   On lane two pause after answer two for the comparison observer. Finish
@@ -116,6 +120,21 @@ match and remove redundant code. Retain distinct policies, data permissions
 and independent review. Prove equivalent unattended product behavior,
 source isolation and limited reports alongside complete common inputs,
 independent approval and blind review isolation for paired studies.
+
+**Goal 4 prerequisite, pending — Structured model output and independent
+validation.** Cover ordinary products, experiments, each language, final
+reviews, rechecks and blind scoring. Version the rules. Before generation,
+express deterministic field names, counts, required keys, allowed values,
+ID relationships, ordering and extra-field policy in the request and schema
+where supported. After generation, have the application independently check
+structure, completeness, correspondence, evidence and applicable meaning
+and quality against frozen rules and the original input. Distinguish provider
+completion, parsing, content acceptance and local faults in non-content
+diagnostics. No additional model call by default. Use the
+[position 12 mismatch](docs/project/evidence-grounded-strategic-research.md#continuing-after-an-invalid-language-review)
+to test missing, extra, misnamed, reordered and valid fields. Preserve
+existing product capabilities and experiment criteria.
+
 Audit transport, parsing, storage, queues, grants and budgets for truncation and double counting.
 Preserve old grants and versions. Track usable calls, actual cost, latency,
 response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent

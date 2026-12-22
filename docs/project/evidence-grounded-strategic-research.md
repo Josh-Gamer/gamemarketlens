@@ -9547,6 +9547,43 @@ Forced cancellation rolled back with no claim or charge. The synthetic
 successor reserved position four once. No production adoption, renewed
 use or arm result follows from these checks.
 
+### Continuing after an invalid language review
+
+After [SC144 adoption](runtime-baseline.md#sc144-production-adoption),
+readback 3840 verified the inherited first-lane inventory. Positions 4–7,
+8 and 11 yielded answers. Positions 9 and 10 were conditional skips.
+The provider completed position 12 and billed USD 0.007089050. The local
+English final review rejected it. This was a candidate operation before
+blind scoring. Withdrawal 3859 closed the window. Independent reconciliation
+confirmed USD 0.030286750 cumulative, including that failure and the three
+earlier common answers. Preserve the separate client status discrepancy.
+
+Restricted check 3867 exhausted both permitted historical reads. It matched
+the original request, input, terminal digest and settlement. All 31 decisions
+matched target and reference order. All 31 violated field membership or
+count. Order alone explained none. No conclusion follows about later
+semantic checks. Keep the original failure and its charge in all comparisons.
+
+The [revised format](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_field_review.py)
+binds each target to its ordered field inventory for final reviews and
+language rechecks in all three languages. Retain the same model inputs,
+criteria and thresholds. The [successor](../../backend/alembic/versions/r6rt0176_review_transfer.py)
+requires a separate grant and independent readback. Recheck each permitted
+use and the signed inventory. Replay positions 4–11 against their original
+receipts in memory. Only the earlier request and non-content failure record
+may be used for position 12. Bind a single new operation to the identical
+research input. Stop on another failure. Report any corrected result
+separately from first delivery. Keep the same aggregate and phase limits.
+
+[Failure records](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_diagnostic.py)
+classify provider, format, evidence, local exception and uncertain outcomes.
+Preserve the original response digest, settlement and request binding.
+A [restricted recheck](../../backend/src/game_market_intel/services/experiment_observation.py)
+requires separately permitted original material. A digest alone cannot
+recover text. A successful parse does not change an earlier verdict or
+authorize another charge. Uncertain dispatch or persistence requires
+independent reconciliation before any further action.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

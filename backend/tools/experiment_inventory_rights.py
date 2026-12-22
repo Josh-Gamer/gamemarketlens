@@ -116,6 +116,11 @@ def renew(
     authority.check(packet)
     authority.fields()
     old, _, decision = signed.verify()
+    if signed.review_books != current.prior.review_books:
+        raise PermissionError("Unrelated signed accounting evidence.")
+    if signed.review_books:
+        signed.successor(packet, authority)
+        signed.review_books.verify(packet, current.prior.policy, current.prior.records)
     checked = citation.verify(current, synthetic=synthetic)
     source, target = signed.packet.continuation, packet.continuation
     if (
@@ -127,7 +132,7 @@ def renew(
         or checked.key != authority.expected.rights
         or checked.closes != authority.expected.expires
         or checked.opens != packet.order.opens
-        or not signed.released <= checked.opens
+        or not signed.closed <= checked.opens
         or checked.protocol != signed.packet.order.rules.review_protocol
         or checked.protocol != packet.order.rules.review_protocol
         or checked.cutoff != current.prefix.generated

@@ -61,7 +61,8 @@ class References(Frozen):
     cutoff: datetime
     opens: datetime
     closes: datetime
-    uses: tuple[Use, ...] = Field(min_length=7, max_length=15)
+    # An endorsed language review adds six previously settled responses.
+    uses: tuple[Use, ...] = Field(min_length=7, max_length=21)
 
     @property
     def key(self) -> Hash:
@@ -146,8 +147,19 @@ def check_uses(link: References, current: Current) -> None:
         expected.append(("settled", 3, third.binding()))
     elif third is not None:
         raise PermissionError("Unbound third settlement.")
+    books = current.prior.review_books
+    if grant and grant.review:
+        if not books or books.transfer() != grant.review:
+            raise PermissionError("Missing independently audited review prefix.")
+        expected.extend(
+            ("settled", r.slot, r.binding())
+            for r in books.records
+            if r.state == "answered"
+        )
+    elif books is not None:
+        raise PermissionError("Unexpected review history.")
     if (
-        [(r.kind, r.position, r.original) for r in link.uses] != expected
+        [(use.kind, use.position, use.original) for use in link.uses] != expected
         or len({r.original for r in link.uses}) != len(expected)
         or len({r.permission for r in link.uses}) != len(expected)
     ):

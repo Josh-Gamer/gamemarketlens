@@ -79,8 +79,39 @@ class SettledDraft(Frozen):
         return self.strategy_proof == digest(["cited-strategy-v1", self.root, strategy])
 
 
+class ReviewTransfer(Frozen):
+    """One closed predecessor. The failed review contributes cost only."""
+
+    ticket: UUID
+    seal: Hash
+    head: Hash
+    protocol: Hash
+    ledger: Hash
+    operations: tuple[UUID, ...] = Field(min_length=8, max_length=8)
+    failed: UUID
+    consumed: int = Field(strict=True, gt=0)
+
+    @model_validator(mode="after")
+    def prefix(self) -> Self:
+        from .experiment_field_review import PROTOCOL
+
+        pins = {self.seal, self.head, self.protocol, self.ledger}
+        ids = {self.ticket, self.failed, *self.operations}
+        if (
+            self.protocol != PROTOCOL
+            or "0" * 64 in pins
+            or len(pins) != 4
+            or len(ids) != 10
+            or any(not key.int for key in ids)
+            or self.operations[:4]
+            != tuple(uuid5(self.ticket, f"control-v1/{i}") for i in range(4, 8))
+        ):
+            raise ValueError("Invalid historical review prefix.")
+        return self
+
+
 class Continuation(Frozen):
-    """Precommit the historical cohort before the first worker can claim it.
+    """Bind the paid research prefix before the first worker can claim it.
 
     The packet cannot contain its own seal. The separate decision checks
     the derived cost carry and the finite rights against that seal.
@@ -104,8 +135,19 @@ class Continuation(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    review: ReviewTransfer | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def execution_positions(self) -> tuple[UUID, ...]:
+        if self.review is None:
+            return self.positions
+        return (*self.positions, *self.review.operations)
+
     @property
     def positions(self) -> tuple[UUID, ...]:
+        """Only the common answers precede inventory approval."""
         if self.draft is None:
             return self.operations
         return (*self.operations, self.draft.operation)
@@ -157,6 +199,27 @@ class Registration(Frozen):
                     or {draft.previous, draft.operation} & (ids | reserved)
                 ):
                     raise ValueError("Unbound settled answer or duplicate identity.")
+            if review := prior.review:
+                if (
+                    not draft
+                    or len(self.targets) != 2
+                    or {review.ticket, review.failed, *review.operations}
+                    & (
+                        ids
+                        | {
+                            draft.previous,
+                            draft.operation,
+                            self.trial,
+                            order.owner,
+                            order.rules.study,
+                            *self.budget.samples,
+                        }
+                    )
+                    or {review.seal, review.ledger, review.head}
+                    & (pins | {draft.seal, draft.ledger, draft.head})
+                    or review.consumed > sum(self.budget.items[3:12])
+                ):
+                    raise ValueError("Overlapping or unbound review transfer.")
             if (
                 len(ids) != 4
                 or any(not item.int for item in ids)

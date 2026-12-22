@@ -164,7 +164,15 @@ class Claim:
             signed = self.journal / (fourth + ".attempt")
             if not link.signed_approval or not _matches(signed, link.signed_approval):
                 raise Unconfirmed("Missing signed predecessor receipt.")
-            return digest(["inherit-once-v1", fourth, str(link.rebound_of)])
+            fifth = digest(["inherit-once-v1", fourth, str(link.rebound_of)])
+            if link.review_of is None:
+                return fifth
+            reviewed = self.journal / (fifth + ".attempt")
+            if not link.rebound_approval or not _matches(
+                reviewed, link.rebound_approval
+            ):
+                raise Unconfirmed("Missing closed review predecessor receipt.")
+            return digest(["review-once-v1", fifth, str(link.review_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
