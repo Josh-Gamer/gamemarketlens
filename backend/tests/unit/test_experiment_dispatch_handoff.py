@@ -14,6 +14,10 @@ from game_market_intel.services.experiment_reference_gate import Gate
 def test_contact_handoff_cannot_reopen_old_review(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from game_market_intel.research_reports.quality_pair.experiment_journal import (
+        Journal,
+    )
+
     reader, evaluator, observed = setup_reader(monkeypatch)
     gate = reader.gate()
     initial = reader.read()
@@ -22,10 +26,15 @@ def test_contact_handoff_cannot_reopen_old_review(
     end = start + timedelta(seconds=30)
     snapshot = reader.bridge.snapshot()
     ticket = snapshot.slices[0].ticket
-    journal = Mock(ticket=ticket, head="5" * 64, position=4)
     row = Mock(operation=uuid4(), sample=uuid4(), slot=4, request="2" * 64)
-    journal.steps = (Mock(ledger=row, state="reserved"),)
-    journal.references = (uuid4(), uuid4(), uuid4())
+    step = Mock(ledger=row, state="reserved")
+    journal = Journal(
+        ticket=ticket,
+        head="5" * 64,
+        checkpoints=(),
+        steps=(step,),
+        references=(uuid4(), uuid4(), uuid4()),
+    )
     worker = Mock(ticket=ticket)
     worker.lease.head = journal.head
     worker.lease.until = start + timedelta(seconds=45)
@@ -67,10 +76,10 @@ def test_contact_handoff_cannot_reopen_old_review(
     with pytest.raises(PermissionError, match="Changed journal"):
         handoff()
     b.snapshot.return_value = snapshot
-    journal.steps[0].state = "unknown"
+    step.state = "unknown"
     with pytest.raises(PermissionError, match="prior contact"):
         handoff()
-    journal.steps[0].state = "reserved"
+    step.state = "reserved"
     permission.side_effect = PermissionError("withdrawn")
     with pytest.raises(PermissionError, match="withdrawn"):
         handoff()

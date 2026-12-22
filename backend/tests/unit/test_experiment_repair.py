@@ -81,13 +81,16 @@ def registration(patch: Repair) -> Mock:
 def test_retained_revocation_after_decoding_blocks_wire(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from game_market_intel.research_reports.quality_pair.experiment_journal import (
+        Journal,
+    )
     from game_market_intel.research_reports.quality_pair.experiment_progress import (
         Action,
     )
     from game_market_intel.services import experiment_linked_worker as linked
 
     approval = "b" * 64
-    worker, inv, journal, pin = Mock(), Mock(), Mock(), Mock()
+    worker, inv, pin = Mock(), Mock(), Mock()
     reg = registration(repair())
     b = worker.bridge
     ticket = worker.ticket
@@ -98,13 +101,18 @@ def test_retained_revocation_after_decoding_blocks_wire(
     ticket.opens = NOW - timedelta(seconds=2)
     ticket.deadline = worker.lease.until = NOW + timedelta(minutes=1)
     ticket.stopped = None
-    journal.head = worker.lease.head = "0" * 64
-    journal.ticket = ticket
-    journal.references = ticket.references.return_value = (uuid4(), uuid4(), uuid4())
+    worker.lease.head = "0" * 64
+    ticket.references.return_value = (uuid4(), uuid4(), uuid4())
     mark = Mock(content=b"scope")
-    journal.checkpoints = (Mock(), Mock(), mark)
-    journal.steps = [Mock()]
+    journal = Journal(
+        ticket=ticket,
+        checkpoints=(Mock(), Mock(), mark),
+        steps=(Mock(),),
+        head=worker.lease.head,
+        references=ticket.references.return_value,
+    )
     action = Mock(spec=Action, head=journal.head, kind="reserved", proposal=Mock())
+    action.proposal.operation = uuid4()
     action.proposal.sample = reg.targets[0].sample
     action.proposal.position = action.proposal.slot = 4
     observed = Mock(proof=mark.evidence, checksum=sha256(mark.content).hexdigest())
