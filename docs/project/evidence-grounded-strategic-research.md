@@ -9653,7 +9653,7 @@ the answer. Keep the original failure and cost. The window closed before
 the second sample or independent blind review. Do not retrieve that answer
 again.
 
-Under the SC147 [candidate protocol](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_scoped_review.py),
+Under the SC147 [scoped protocol](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_scoped_review.py),
 the first round of final review still covers every target in English,
 Simplified Chinese and Traditional Chinese. For a recheck, compare the edits
 with the frozen reading and permitted revision scope. Keep the full
@@ -9670,12 +9670,31 @@ revision cannot pass a required review or justify an empty paid request.
 Retain a valid return for revision as a quality decision. Reconcile any
 unknown dispatch or charge independently before continuing.
 
-Only one [conditional successor](../../backend/alembic/versions/r6sr0178_scoped_review.py)
-may inherit the verified work through 18. Require fresh checks of rights,
-custody, the signed inventory, common inputs and each original settlement.
-Record the one permitted replacement at 19 separately under the revised
-protocol. Stop on another failure. All prior charges count toward the
-same limits.
+The [single successor](../../backend/alembic/versions/r6sr0178_scoped_review.py)
+inherited the verified first delivery through position 18 after checking
+rights, custody, the signed inventory, common inputs and prior settlements.
+The permitted replacement at 19 and four subsequent calls settled once.
+The first delivery closed with all 23 positions. Its results have not
+undergone independent blind review.
+
+On the second sample all eight initial source requests returned before
+the observer closed. The proposal arrived after polling ended. No
+endorsement or model dispatch followed. The collection interval then
+expired. Withdrawal and independent readback confirmed no open work,
+unresolved contact or outstanding reservation. Preserve the requests,
+expired proposal and both original failure histories.
+
+The [observer handoff](../../backend/tools/experiment_review_window.py)
+budgets trigger-to-dispatch, collection, missed polling, fresh verification,
+endorsement, readback and sealing separately. A candidate seen by the
+poller requires a fresh independent check of the original task, phase,
+generation, proposal and lease. Each phase retains its own first dispatch
+time. No authority to send, endorse or replay transfers with a pointer.
+The [read-only probe](../../backend/tools/experiment_source_probe.py)
+checks the proposal again before commit. Use the independent committed
+readback after signature. Isolated PostgreSQL checks covered separate
+readers, a late proposal and a lost acknowledgement with synthetic data.
+The production controller has not exercised this handoff.
 
 For large approved startup manifests the restricted handoff may use the
 [versioned transport encoding](../../backend/src/game_market_intel/api/bff_study_config.py).

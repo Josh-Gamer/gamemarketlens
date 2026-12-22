@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC147 production adoption
+
+**December 22, 2026, UTC.** [CI 1333](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51132718448)
+passed on `0df547858576fab8941687f734f39c32f367bb93`. The
+[upgrade](../../backend/alembic/versions/r6sr0178_scoped_review.py)
+committed once from `r6ko0177` to `r6sr0178`. Independent readback verified
+the catalog, grants, accounting and original controls. The same release
+resumed with three checked principals, the persistent queue and Worker.
+After the [separate study](evidence-grounded-strategic-research.md#english-recheck-and-scoped-review)
+closed, the service returned to its original configuration with the
+study adapter closed. Restricted migration receipts 4098–4099 and closure
+receipts 4122–4123 distinguish deployment from study outcomes.
+
 ### SC146 production adoption
 
 **December 22, 2026, UTC.** [CI 1331](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51075742723)

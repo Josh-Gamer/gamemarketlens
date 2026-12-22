@@ -6,8 +6,9 @@ park an old snapshot. Each probe re-enters that scope on the same physical
 connection and rechecks live eligibility before inspecting metadata.
 """
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from math import ceil, isfinite
 from threading import Event
@@ -23,6 +24,12 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
+)
+from tools.experiment_source_timing import (
+    SourceInvitation,
+    SourceObserver,
+    SourceTiming,
+    check_pin,
 )
 
 
@@ -213,6 +220,37 @@ def wait_ready(
     acquisition_seconds: int = ACQUISITION_SECONDS,
 ) -> Pending:
     """Signal once after setup. Leave the successful snapshot with its owner."""
+    if isinstance(ready, SourceObserver):
+        raise PermissionError("Use the source verification handoff.")
+    return _poll(
+        reader,
+        draft=draft,
+        deadline=deadline,
+        authorized_until=authorized_until,
+        current=current,
+        resume=resume,
+        eligible=eligible,
+        now=now,
+        observe=observe,
+        ready=ready,
+        acquisition_seconds=acquisition_seconds,
+    )
+
+
+def _poll(
+    reader: Connection,
+    *,
+    draft: bool,
+    deadline: datetime,
+    authorized_until: datetime,
+    current: Callable[[], None],
+    resume: Callable[[], None],
+    eligible: Callable[[], None],
+    now: Callable[[], datetime],
+    observe: Callable[[], Pending | None],
+    ready: Callable[[datetime], None] | DraftObserver | SourceObserver,
+    acquisition_seconds: int,
+) -> Pending:
     require_utc(deadline)
     require_utc(authorized_until)
     wire = reader.connection.driver_connection
@@ -252,10 +290,24 @@ def wait_ready(
         require_utc(start)
         reset_snapshot()
         same(False)
-        wait = min(
-            timedelta(seconds=42 if draft else 48),
-            min(deadline, authorized_until) - start - reserve,
-        )
+        source = isinstance(ready, SourceObserver)
+        if isinstance(ready, SourceObserver):
+            if draft or acquisition_seconds != TRANSFER_ACQUISITION_SECONDS:
+                raise PermissionError("Unexpected observation scope.")
+            tick = monotonic()
+            # Deduct clock round trip and rollback before offering a trigger.
+            timing = ready.schedule(
+                tick=tick,
+                now=start + timedelta(seconds=tick - mark),
+                deadline=deadline,
+                authorized_until=authorized_until,
+            )
+            wait = timing.poll_until - start
+        else:
+            wait = min(
+                timedelta(seconds=42 if draft else 48),
+                min(deadline, authorized_until) - start - reserve,
+            )
         stop = mark + wait.total_seconds()
         if stop - monotonic() <= 25:
             raise TimeoutError("Observer did not finish setup in time.")
@@ -280,13 +332,44 @@ def wait_ready(
                     ready.scope, wire.info.backend_pid, until, stop, lag, finished
                 )
             )
+        elif isinstance(ready, SourceObserver):
+            if wire is None:
+                raise PermissionError("No source reader.")
+            backend = wire.info.backend_pid
+            latest = mark + (timing.trigger_before - start).total_seconds()
+
+            def check() -> None:
+                same(False)
+                if monotonic() >= latest:
+                    raise TimeoutError("Expired source trigger.")
+
+            lag_time = timedelta(seconds=sampled - mark)
+            if latest - monotonic() - lag_time.total_seconds() <= 4:
+                raise TimeoutError("Insufficient time to acknowledge readiness.")
+            conservative = replace(
+                timing,
+                trigger_before=timing.trigger_before - lag_time,
+                poll_until=timing.poll_until - lag_time,
+            )
+            invitation = SourceInvitation(
+                ready.scope, backend, conservative, finished, check
+            )
+            ready.signal(invitation)
+            if not invitation.claimed:
+                raise PermissionError("Unconfirmed source observer.")
         else:
             ready(until)
         while monotonic() < stop:
             same(False)
+            if monotonic() >= stop:
+                break
             resume()
             same(True)
             eligible()
+            if source:
+                same(True)
+                if monotonic() >= stop:
+                    raise TimeoutError("Source eligibility check was late.")
             result = observe()
             same(True)
             if result is not None:
@@ -298,9 +381,18 @@ def wait_ready(
                 for point in (result, recent):
                     point.require(
                         draft=draft,
-                        deadline=min(deadline, authorized_until),
+                        deadline=(
+                            deadline if source else min(deadline, authorized_until)
+                        ),
                         acquisition_seconds=acquisition_seconds,
                     )
+                if source:
+                    # No data transaction, signature or authority is passed to
+                    # the formal review. Return a pointer after verified rollback.
+                    reset_snapshot()
+                    same(False)
+                    if monotonic() >= stop:
+                        raise TimeoutError("Source observation expired at handoff.")
                 return recent
             reset_snapshot()
             same(False)
@@ -325,4 +417,154 @@ def wait_ready(
                 failure.add_note("Observer connection invalidation not confirmed.")
         raise
     finally:
+        # Observers cannot publish after the polling scope closes.
         finished.set()
+
+
+@dataclass(frozen=True, repr=False)
+class SourcePoint:
+    # Digest of the immutable scope, phase, ticket, head, generation, worker
+    # and proposal (including inventory). Never include a local observation time.
+    scope: str
+    binding: str
+    point: Pending
+
+    def __post_init__(self) -> None:
+        check_pin(self.scope)
+        check_pin(self.binding)
+        if self.point.first is None:
+            raise PermissionError("Missing source observation time.")
+
+
+@contextmanager
+def source_review(
+    reader: Connection,
+    *,
+    observer: SourceObserver,
+    deadline: datetime,
+    authorized_until: datetime,
+    current: Callable[[], None],
+    resume: Callable[[], None],
+    eligible: Callable[[Connection], None],
+    clock: Callable[[Connection], datetime],
+    observe: Callable[[Connection], SourcePoint | None],
+    fresh: Callable[[], AbstractContextManager[tuple[Connection, datetime]]],
+) -> Iterator[Connection]:
+    """Locate an unsigned proposal, then re-read it under a new Owner scope.
+
+    The caller supplies the pre-trigger baseline and independently audited
+    connections. Only the second, newly verified transaction may be used
+    by the existing dual-read, final-lease and single-write procedure.
+    """
+    found: SourcePoint | None = None
+    timing: SourceTiming | None = None
+    wire = reader.connection.driver_connection
+
+    if wire is None or wire.closed or wire.broken:
+        raise PermissionError("Missing source reader.")
+    original_pid = wire.info.backend_pid
+
+    def signal(invitation: SourceInvitation) -> None:
+        nonlocal timing
+        timing = invitation.timing
+        observer.signal(invitation)
+
+    def probe() -> Pending | None:
+        nonlocal found
+        found = observe(reader)
+        if found is not None and found.scope != observer.scope:
+            raise PermissionError("Different source scope.")
+        return None if found is None else found.point
+
+    noticed = _poll(
+        reader,
+        draft=False,
+        deadline=deadline,
+        authorized_until=authorized_until,
+        current=current,
+        resume=resume,
+        eligible=lambda: eligible(reader),
+        now=lambda: clock(reader),
+        observe=probe,
+        ready=replace(observer, signal=signal),
+        acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
+    )
+    if timing is None or found is None or noticed.first is None:
+        raise PermissionError("Incomplete source observation.")
+    timing.require(
+        noticed.observed,
+        first=noticed.first,
+        lease=noticed.lease,
+        deadline=deadline,
+        refreshed=False,
+    )
+    current()
+    with fresh() as (next_reader, until):
+        require_utc(until)
+        other = next_reader.connection.driver_connection
+        if (
+            other is None
+            or wire is other
+            or original_pid == other.info.backend_pid
+            or next_reader is reader
+        ):
+            raise PermissionError("A separate verification reader is required.")
+
+        def validate() -> None:
+            current()
+            if other is None:
+                raise PermissionError("Missing verification connection.")
+            if (
+                next_reader.closed
+                or next_reader.invalidated
+                or not next_reader.in_transaction()
+                or next_reader.in_nested_transaction()
+                or other.closed
+                or other.broken
+                or other.autocommit
+                or other.info.transaction_status is not TransactionStatus.INTRANS
+                or next_reader.connection.driver_connection is not other
+            ):
+                raise PermissionError("Independent verification unavailable.")
+
+        def checked_time() -> datetime:
+            mark = monotonic()
+            sample = clock(next_reader)
+            require_utc(sample)
+            validate()
+            at = sample + timedelta(seconds=monotonic() - mark)
+            if at + timedelta(seconds=plan.review_seconds + 7) >= until:
+                raise TimeoutError("Insufficient fresh reader time.")
+            plan.require(
+                at,
+                first=first,
+                lease=noticed.lease,
+                deadline=deadline,
+                refreshed=True,
+            )
+            return sample
+
+        plan = timing
+        first = noticed.first
+        validate()
+        eligible(next_reader)
+        validate()
+        before = checked_time()
+        again = observe(next_reader)
+        if (
+            again is None
+            or again.scope != observer.scope
+            or again.binding != found.binding
+            or again.point.first != noticed.first
+            or again.point.lease != noticed.lease
+            or again.point.observed < max(found.point.observed, before)
+        ):
+            raise PermissionError("Different source proposal or lease.")
+        again.point.require(
+            draft=False,
+            deadline=min(deadline, until),
+            acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
+        )
+        if checked_time() < again.point.observed:
+            raise TimeoutError("Unconfirmed verification time.")
+        yield next_reader

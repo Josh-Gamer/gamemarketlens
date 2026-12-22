@@ -95,17 +95,16 @@ other study intake and publication closed. Decide defaults separately.
   decision to return the draft for revision. The first sample resumed at
   13. Its window closed when the paid [English recheck at 19](docs/project/evidence-grounded-strategic-research.md#english-recheck-and-scoped-review)
   failed local validation. Preserve the failure and charge. Do not read
-  that answer again. The second sample and blind review remain pending.
-  SC147 is a candidate. Require isolated verification, independent reviews,
-  CI, deployment, migration and production admission before the single
-  conditional successor. Verify the build, scope, rights, custody, cutoff,
-  signed inventory, common inputs and settlements through 18. Never repeat
-  the first human review or earlier calls. Allow one replacement at 19.
-  Stop on failure. Notify the custodian before review two.
-  Start both observers before the new lease.
-  On lane two pause after answer two for the comparison observer. Finish
-  answer three before preparing the separate review. Verify dependencies
-  and scoring before freezing common inputs. Continue independent IGDB work.
+  that answer again. [SC147](docs/project/runtime-baseline.md#sc147-production-adoption)
+  closed after the first delivery and an unsigned second collection.
+  Preserve all 23 first-lane positions, the signed inventory, original
+  charges and failures. The one replacement at 19 was used. Do not
+  regenerate it or endorse the expired second proposal. No second-lane
+  model call, custodian review or blind review occurred. A successor needs
+  new authority, independent readback of the first delivery and its use
+  rights, and a separate tested handoff from polling to source review.
+  Notify the custodian before the unused second review. Keep independent
+  IGDB work separate.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
