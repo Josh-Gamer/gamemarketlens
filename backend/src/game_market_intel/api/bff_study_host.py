@@ -72,6 +72,7 @@ DRAFT_PROFILE = "gml-security-v140-retained-draft"
 RECHECK_PROFILE = "gml-security-v141-draft-recheck"
 RESUME_PROFILE = "gml-security-v142-review-resume"
 REVISIT_PROFILE = "gml-security-v143-review-revisit"
+INVENTORY_PROFILE = "gml-security-v144-inventory-transfer"
 _CITED_PROFILES = (
     {REVIEWED_PROFILE},
     {TRANSFER_PROFILE},
@@ -80,12 +81,14 @@ _CITED_PROFILES = (
     {RECHECK_PROFILE},
     {RESUME_PROFILE},
     {REVISIT_PROFILE},
+    {INVENTORY_PROFILE},
 )
 _DRAFT_PROFILES = (
     {DRAFT_PROFILE},
     {RECHECK_PROFILE},
     {RESUME_PROFILE},
     {REVISIT_PROFILE},
+    {INVENTORY_PROFILE},
 )
 _CONTINUATION_PROFILES = ({CITED_PROFILE}, *_CITED_PROFILES)
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(

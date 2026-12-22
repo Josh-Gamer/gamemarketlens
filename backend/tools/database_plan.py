@@ -98,6 +98,7 @@ class Scope:
             draft_catalog,
             evaluation_catalog,
             intake_catalog,
+            inventory_transfer_catalog,
             lookup_catalog,
             product_observation_catalog,
             provider_catalog,
@@ -183,6 +184,10 @@ class Scope:
                 resume_catalog.REVISION,
                 resume_catalog.CONTRACT,
             ): revisit_catalog.REVISION,
+            (
+                revisit_catalog.REVISION,
+                revisit_catalog.CONTRACT,
+            ): inventory_transfer_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

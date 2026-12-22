@@ -55,6 +55,7 @@ from tools.experiment_transfer import Transfer
         "recheck",
         "resume",
         "revisit",
+        "rebound",
         "cited",
         "fresh",
         "comparison",
@@ -72,7 +73,8 @@ def test_claim_preserves_originals(
     previous = None
     rechecked = None
     resumed = None
-    if phase in ("recheck", "resume", "revisit"):
+    signed = None
+    if phase in ("recheck", "resume", "revisit", "rebound"):
         assert packet.continuation
         prior = uuid4()
         draft = SettledDraft(
@@ -106,7 +108,7 @@ def test_claim_preserves_originals(
                 probe._key()
         previous.write_bytes(digest("earlier").encode())
         assert probe._key() != base
-        if phase in ("resume", "revisit"):
+        if phase in ("resume", "revisit", "rebound"):
             second = probe._key()
             rechecked = tmp_path / (second + ".attempt")
             link = replace(link, resume_of=uuid4(), recheck_approval=digest("second"))
@@ -119,7 +121,7 @@ def test_claim_preserves_originals(
                     probe._key()
             rechecked.write_bytes(digest("second").encode())
             assert probe._key() not in (base, second)
-            if phase == "revisit":
+            if phase in ("revisit", "rebound"):
                 third = probe._key()
                 resumed = tmp_path / (third + ".attempt")
                 link = replace(
@@ -140,13 +142,33 @@ def test_claim_preserves_originals(
                 ):
                     with pytest.raises(PermissionError):
                         replace(link, revisit_of=duplicate).check(pin)
+                if phase == "rebound":
+                    fourth = probe._key()
+                    signed = tmp_path / (fourth + ".attempt")
+                    link = replace(
+                        link, rebound_of=uuid4(), signed_approval=digest("signed")
+                    )
+                    probe = replace(
+                        probe, evidence=Evidence(pin, pin.key, packet.trial, link)
+                    )
+                    for wrong in (None, digest("third"), pin.key):
+                        if wrong:
+                            signed.write_bytes(wrong.encode())
+                        with pytest.raises(Unconfirmed, match="signed predecessor"):
+                            probe._key()
+                    signed.write_bytes(digest("signed").encode())
+                    assert probe._key() not in (base, second, third, fourth)
+                    with pytest.raises(PermissionError):
+                        replace(link, rebound_of=link.revisit_of).check(pin)
+                    with pytest.raises(PermissionError):
+                        replace(link, signed_approval=pin.key).check(pin)
         changed = pin.model_copy(update={"request": uuid4()})
         revised = Evidence(changed, changed.key, packet.trial, link)
         assert replace(probe, evidence=revised)._key() == probe._key()
     evidence = Evidence(pin, pin.key, packet.trial, link)
     actor = digest("operator")
     source = None
-    if phase not in ("prefix", "transfer", "recheck", "resume", "revisit"):
+    if phase in ("cited", "fresh", "comparison"):
         cited = phase == "cited"
         ticket = Ticket(
             ticket=pin.ticket if cited else uuid4(),
@@ -325,9 +347,8 @@ def test_claim_preserves_originals(
         assert run().result == "existing" and calls == 0
         if previous is not None:
             marks = list(tmp_path.iterdir())
-            assert len(marks) == 2 + int(rechecked is not None) + int(
-                resumed is not None
-            )
+            history = (previous, rechecked, resumed, signed)
+            assert len(marks) == 1 + sum(path is not None for path in history)
             for suspect in marks:
                 saved_key = suspect.read_bytes()
                 suspect.write_bytes(digest("wrong").encode())
@@ -377,7 +398,10 @@ def test_claim_preserves_originals(
         assert rechecked.read_bytes() == digest("second").encode()
     if resumed is not None:
         assert resumed.read_bytes() == digest("third").encode()
-    files = [p for p in tmp_path.iterdir() if p not in (previous, rechecked, resumed)]
+    if signed is not None:
+        assert signed.read_bytes() == digest("signed").encode()
+    markers = (previous, rechecked, resumed, signed)
+    files = [p for p in tmp_path.iterdir() if p not in markers]
     refused = {"dirty", "stale", "expired", "autocommit", "idle", "nested"}
     if mode in refused:
         assert not files

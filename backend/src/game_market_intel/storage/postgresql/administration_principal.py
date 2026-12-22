@@ -194,6 +194,7 @@ def admit_administration_principal(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -213,6 +214,7 @@ def admit_administration_principal(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
@@ -227,6 +229,7 @@ def admit_administration_principal(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -344,6 +347,7 @@ def admit_administration_principal(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -432,6 +436,7 @@ def admit_administration_principal(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

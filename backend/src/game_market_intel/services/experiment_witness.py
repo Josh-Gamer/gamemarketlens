@@ -54,6 +54,7 @@ class Receipt(Frozen):
     frozen: datetime
     proof: Hash
     checksum: Hash
+    inherited_from: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     schedule: Schedule | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )

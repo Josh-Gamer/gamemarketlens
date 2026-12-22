@@ -60,6 +60,7 @@ def endorsed(
     origin: Registration | None,
     paid: tuple[Answer, Answer] | None = None,
     receipts: list[Receipt] | None = None,
+    decisions: list[Evidence] | None = None,
     retained: RetainedDraft | None = None,
 ) -> inv.Approval:
     """The synthetic Operator alone provides the complete item inventory."""
@@ -485,4 +486,6 @@ def endorsed(
             restored(bad_receipt)
     if receipts is not None:
         receipts.append(complete)
+    if decisions is not None:
+        decisions.append(authority)
     return result

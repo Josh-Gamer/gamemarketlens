@@ -9520,6 +9520,33 @@ outcome. A successor requires confirmed release, a distinct restricted
 association and item-level verification of the original endorsement,
 rights, dependencies and scoring denominator.
 
+### Carrying a signed inventory forward
+
+Independent production readback 3768 verified a single offset against
+the original day. The USD 0.236644 hold is closed with no dispatch.
+Three earlier settlements total USD 0.006893400. On December 22 UTC,
+readback 3781 matched 39 evidence items, 38 links and 41 criteria.
+The [reader](../../backend/tools/experiment_transfer_readback.py)
+checked the deployed request shape against the old input in PostgreSQL
+with a distinct operation ID. This check issued no new license or order.
+
+SC144 requires a [separate association](../../backend/alembic/versions/r6it0175_inventory_transfer.py).
+Keep the withdrawn ticket and its spent approvals closed. The project
+owner confirmed continuing source permissions. Check source versions,
+purposes, withdrawals, actual retention limits and cutoff separately from
+the old execution deadline. The independent reader must [issue finite uses](../../backend/tools/experiment_inventory_rights.py)
+for the new ticket and [verify equivalence](../../backend/tools/experiment_inventory_transfer.py).
+The worker must reproduce the same evidence, dependencies, denominator,
+common input and request. Only the operation ID may change on the wire.
+
+Isolated PostgreSQL runs 3778 and 3782 retained the five-second statement
+limit. Only the prefix and retention proofs use local join planning limits
+of four and disabled JIT. Ten cold prefix calls took 0.188–0.596 seconds.
+The independent history query took 1.229–1.738 seconds in five checks.
+Forced cancellation rolled back with no claim or charge. The synthetic
+successor reserved position four once. No production adoption, renewed
+use or arm result follows from these checks.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

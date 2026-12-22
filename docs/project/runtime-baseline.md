@@ -24,6 +24,12 @@ the restricted repair ran once. After withdrawal the original settings were
 restored on the same build. The service was live at 19:17:05 with its worker,
 and the prior instance finished shutdown at 19:19:05. No schema change.
 
+[CI 1326](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50884884397)
+passed on `8227c4c44a95e8425306d318b2189b07b230fa96`. The restricted
+reconciliation on December 21 restored the original Render configuration
+on that build. The service was live at 20:22:12 UTC. SC143 remained in
+effect. See [the subsequent evidence checks](evidence-grounded-strategic-research.md#carrying-a-signed-inventory-forward).
+
 ### SC142 production adoption
 
 **December 21, 2026, UTC.** [CI 1321](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50794931141)

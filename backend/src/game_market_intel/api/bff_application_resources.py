@@ -1242,6 +1242,7 @@ class BffApplicationResources:
                 {"gml-security-v141-draft-recheck"},
                 {"gml-security-v142-review-resume"},
                 {"gml-security-v143-review-revisit"},
+                {"gml-security-v144-inventory-transfer"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

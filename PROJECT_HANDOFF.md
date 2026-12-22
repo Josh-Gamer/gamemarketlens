@@ -82,8 +82,11 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   recovered the first review. Preserve the signed inventory and three answers.
   [Withdrawal and separate reconciliation](docs/project/evidence-grounded-strategic-research.md#reconciling-a-withdrawn-reservation)
   follow a pre-dispatch stop. The repair was used. Keep the ticket closed.
-  Require verified release of the unsent hold, a separate restricted link,
-  item-level equivalence and independent admission before any successor.
+  The unsent hold was released once. The original accounts reconcile.
+  [SC144](docs/project/evidence-grounded-strategic-research.md#carrying-a-signed-inventory-forward)
+  requires separate production adoption and admission. Reissue finite uses
+  from current rights, verify the signed inventory and bind one successor.
+  Do not repeat the first review or charge the three prior answers again.
   Recheck scope, rights, custody, cutoff and each settlement. Notify the
   custodian before review two. Start both observers before the new lease.
   On lane two pause after answer two for the comparison observer. Finish

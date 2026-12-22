@@ -31,6 +31,9 @@ from game_market_intel.storage.postgresql import (
     intake_catalog as intake,
 )
 from game_market_intel.storage.postgresql import (
+    inventory_transfer_catalog as inventory_transfer,
+)
+from game_market_intel.storage.postgresql import (
     lookup_catalog as lookup,
 )
 from game_market_intel.storage.postgresql import (
@@ -657,6 +660,13 @@ REVISIT = Catalog(
     revisit.COMPACT_SHA256,
     digest("three closed reviews"),
 )
+INVENTORY_TRANSFER = Catalog(
+    inventory_transfer.REVISION,
+    inventory_transfer.CONTRACT,
+    inventory_transfer.FULL_SHA256,
+    inventory_transfer.COMPACT_SHA256,
+    digest("signed inventory and unsent release"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -745,6 +755,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (DRAFT, RECHECK),
         (RECHECK, RESUME),
         (RESUME, REVISIT),
+        (REVISIT, INVENTORY_TRANSFER),
     ],
 )
 def test_exact_order_before_single_claim(

@@ -40,11 +40,14 @@ from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_successor import closed
 from game_market_intel.services.experiment_witness import Receipt
+from tools.experiment_reference_operator import Evidence
 
 if TYPE_CHECKING:
     from test_experiment_assessment import freeze
     from test_experiment_fresh import records
     from test_experiment_input import replies
+    from test_experiment_inventory_renewal import LicensedHistory
+    from test_experiment_inventory_transfer import rebind_fourth
     from test_experiment_progress import POLICY, Storage, order, registration
     from test_experiment_reference_inventory import endorsed
     from test_experiment_responses import simulated
@@ -53,6 +56,8 @@ else:
     from tests.unit.test_experiment_assessment import freeze
     from tests.unit.test_experiment_fresh import records
     from tests.unit.test_experiment_input import replies
+    from tests.unit.test_experiment_inventory_renewal import LicensedHistory
+    from tests.unit.test_experiment_inventory_transfer import rebind_fourth
     from tests.unit.test_experiment_progress import POLICY, Storage, order, registration
     from tests.unit.test_experiment_reference_inventory import endorsed
     from tests.unit.test_experiment_responses import simulated
@@ -72,10 +77,13 @@ def test_generators_from_two_linked_replies_to_both_arms(
     old_bytes = data.model_dump_json().encode()
     plan, receipt = freeze(ref, data.owner, strategy.at)
     base = order(plan.rules, data.owner, data.sample, data.generated)
-    old = registration(
+    common = replies()
+    paid = (common[0], common[1])
+    register = LicensedHistory(data, paid) if inherit else registration
+    old = register(
         base.model_copy(update={"closes": data.generated + timedelta(seconds=5)})
     )
-    successor = registration(
+    successor = register(
         order(
             plan.rules.model_copy(update={"study": uuid4()}),
             data.owner,
@@ -99,8 +107,6 @@ def test_generators_from_two_linked_replies_to_both_arms(
         assert store.entries[-1].position == position
     endorsement: str | None = None
     retained: prep.RetainedDraft | None = None
-    common = replies()
-    paid = (common[0], common[1])
 
     def step() -> prog.Action | prep.Need | prog.Checkpoint | Case:
         result = prep.after_root(
@@ -182,7 +188,7 @@ def test_generators_from_two_linked_replies_to_both_arms(
             completed=store.now,
             consumed=row.consumed,
         )
-        next_plan = registration(
+        next_plan = register(
             order(
                 plan.rules.model_copy(update={"study": uuid4()}),
                 data.owner,
@@ -276,6 +282,7 @@ def test_generators_from_two_linked_replies_to_both_arms(
         )
     frozen = inventory.freeze(ready, approval, expected=approval.key, at=store.now)
     signed: list[Receipt] = []
+    decisions: list[Evidence] = []
     assert (
         endorsed(
             successor,
@@ -288,6 +295,7 @@ def test_generators_from_two_linked_replies_to_both_arms(
             origin=old,
             paid=paid,
             receipts=signed,
+            decisions=decisions,
             retained=retained,
         )
         == approval
@@ -327,6 +335,20 @@ def test_generators_from_two_linked_replies_to_both_arms(
         action = step()
         assert isinstance(action, prog.Action) and action.proposal.position == ordinal
         assert action.proposal.sample == successor.targets[0].sample
+        if retained and ordinal == 4:
+            assert isinstance(register, LicensedHistory)
+            rebind_fourth(
+                register,
+                store,
+                decisions[0],
+                signed[0],
+                action.proposal,
+                address,
+                data,
+                strategy,
+                paid,
+                retained,
+            )
         store.record(action, answer.response_id, answer.value)
         if inherit and ordinal == 4:
             _fourth_contact(store, signed[0], action)

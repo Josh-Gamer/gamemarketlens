@@ -118,6 +118,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -136,7 +137,11 @@ def admit_product_job_catalog(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v143-review-revisit":
+    if profile == "gml-security-v144-inventory-transfer":
+        from game_market_intel.storage.postgresql import inventory_transfer_catalog
+
+        inventory_transfer_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v143-review-revisit":
         from game_market_intel.storage.postgresql import revisit_catalog
 
         revisit_catalog.admit_catalog(connection)

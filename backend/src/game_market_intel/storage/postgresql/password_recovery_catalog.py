@@ -238,6 +238,7 @@ def password_catalog_snapshot(
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -592,6 +593,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v144-inventory-transfer":
+        from game_market_intel.storage.postgresql import inventory_transfer_catalog
+
+        inventory_transfer_catalog.admit_catalog(connection)
+        return
     if revision in (
         "gml-security-v143-review-revisit",
         "gml-security-v142-review-resume",

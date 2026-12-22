@@ -128,6 +128,7 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     ],
 )
 def test_closed_receipt_follows_three_matching_admissions(
@@ -196,6 +197,7 @@ def test_closed_receipt_follows_three_matching_admissions(
             "gml-security-v141-draft-recheck",
             "gml-security-v142-review-resume",
             "gml-security-v143-review-revisit",
+            "gml-security-v144-inventory-transfer",
         }
     )
     if adapters:

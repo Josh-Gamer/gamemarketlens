@@ -325,4 +325,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v141-draft-recheck",
         "gml-security-v142-review-resume",
         "gml-security-v143-review-revisit",
+        "gml-security-v144-inventory-transfer",
     }

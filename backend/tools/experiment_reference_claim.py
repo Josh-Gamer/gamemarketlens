@@ -158,7 +158,13 @@ class Claim:
                 interrupted, link.resume_approval
             ):
                 raise Unconfirmed("Missing interrupted resume receipt.")
-            return digest(["revisit-once-v1", third, str(link.revisit_of)])
+            fourth = digest(["revisit-once-v1", third, str(link.revisit_of)])
+            if link.rebound_of is None:
+                return fourth
+            signed = self.journal / (fourth + ".attempt")
+            if not link.signed_approval or not _matches(signed, link.signed_approval):
+                raise Unconfirmed("Missing signed predecessor receipt.")
+            return digest(["inherit-once-v1", fourth, str(link.rebound_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

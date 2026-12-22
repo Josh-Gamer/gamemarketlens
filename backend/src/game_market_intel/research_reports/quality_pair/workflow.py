@@ -124,6 +124,11 @@ def projection(
     )
 
 
+def review_packet(material: str) -> Packet:
+    """Use the same public request structure for execution and custody checks."""
+    return wire(_prompt("strategy_review", "v2"), material, DraftReview, 8192)
+
+
 def control_steps(
     original: JointReportExport,
     bundle: CompetitionBundle,
@@ -138,12 +143,7 @@ def control_steps(
     full, withheld = input_packet(original, bundle, draft, now, lineage)
     all_units = {u["unit_id"]: u for u in full["units"]}
     words = {row["finding_id"]: word_fields(row) for row in prepared["findings"]}
-    q = wire(
-        _prompt("strategy_review", "v2"),
-        encoded({**visible, "draft": prepared}),
-        DraftReview,
-        8192,
-    )
+    q = review_packet(encoded({**visible, "draft": prepared}))
     _, judgments = yield from submit(4, q)
     review = prepare_review(judgments, draft, bundle, now=now)
     approved = {d.finding_id for d in review.decisions}

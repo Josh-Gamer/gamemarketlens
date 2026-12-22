@@ -9,13 +9,18 @@ from uuid import uuid4
 
 import pytest
 
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Link
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
+from game_market_intel.research_reports.quality_pair.experiment_freeze import (
+    EvidenceUse,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
+from game_market_intel.services.experiment_continuation import References, Use
 from game_market_intel.services.experiment_evidence import Review
 from game_market_intel.services.experiment_permissions import License
 from game_market_intel.services.experiment_retained_sources import _rights
@@ -25,6 +30,7 @@ from game_market_intel.services.experiment_witness import (
     Roster,
     Witness,
 )
+from tools.experiment_inventory_rights import _horizon, _issue
 
 if TYPE_CHECKING:
     from test_experiment_bridge import NOW, service
@@ -72,6 +78,81 @@ def test_retained_rights_do_not_renew_or_replace_the_old_license() -> None:
     assert past.history.expires_at == original.valid_until < new.order.opens
     assert now.history.expires_at == current.valid_until > new.order.closes
     assert past.grants != now.grants and past.uses == now.uses
+    # Cross-window reissue uses fresh rights after expiry of the earlier receipt.
+    uses = tuple(
+        Use(
+            kind="projection" if i < 5 else "settled",
+            position=i + 1,
+            original=digest(["original", i]),
+            permission=digest(["new-use", i]),
+            purposes=current.purposes,
+            valid_from=new.order.opens,
+            right_end=current.valid_until,
+            retention_end=current.valid_until,
+            withdrawn=False,
+        )
+        for i in range(7)
+    )
+    checked = References(
+        version="completed-prefix-v1",
+        carry=digest("carry"),
+        ticket=uuid4(),
+        prefix=digest("prefix"),
+        protocol=first.rules.review_protocol,
+        common=digest("common"),
+        directory=digest("directory"),
+        cutoff=first.opens,
+        opens=new.order.opens,
+        closes=new.order.closes,
+        uses=uses,
+    )
+    end = _horizon(live, past, now, checked, synthetic=True)
+    assert end == current.valid_until
+    records = tuple(
+        EvidenceUse(
+            key=f"fact-{i}",
+            record=digest(["fact", i]),
+            license_sha256=digest(["old", i]),
+            control=frozenset({"review", "display", "export", "retain"}),
+            candidate=frozenset({"review", "display", "export", "retain"}),
+            valid_until=original.valid_until,
+            revoked=False,
+        )
+        for i in range(39)
+    )
+    renewed = _issue(records, first.closes, checked, end, checked.key)
+    assert len({i.license_sha256 for i in renewed}) == 39
+    assert renewed == _issue(records, first.closes, checked, end, checked.key)
+    for a, b in zip(records, renewed, strict=True):
+        assert a.valid_until < checked.opens < checked.closes < b.valid_until
+        assert a.record == b.record and a.license_sha256 != b.license_sha256
+    for change in (
+        {"withdrawn": True},
+        {"right_end": checked.closes},
+        {"retention_end": checked.closes},
+        {"purposes": "storage-only"},
+    ):
+        blocked = checked.model_copy(
+            update={"uses": (*uses[:-1], uses[-1].model_copy(update=change))}
+        )
+        with pytest.raises(PermissionError):
+            _horizon(live, past, now, blocked, synthetic=True)
+    short_term = live.policy.source_grants[0].model_copy(
+        update={"expires_at": checked.closes}
+    )
+    lapsed = replace(
+        live,
+        policy=live.policy.model_copy(
+            update={"source_grants": (short_term, *live.policy.source_grants[1:])}
+        ),
+    )
+    with pytest.raises(PermissionError):
+        _horizon(lapsed, past, now, checked, synthetic=True)
+    stale = replace(
+        now, history=now.history.model_copy(update={"retention_until": checked.closes})
+    )
+    with pytest.raises(PermissionError):
+        _horizon(live, past, stale, checked, synthetic=True)
     for invalid in (
         None,
         (original, original),

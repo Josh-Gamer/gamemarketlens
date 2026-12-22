@@ -90,9 +90,22 @@ def test_recheck_revision() -> None:
         revision.module.downgrade()
 
 
+def test_inventory_transfer_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6it0175")
+    assert revision is not None
+    latest = acceptance.inventory_transfer
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.revisit.REVISION == "r6rv0174"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v144-inventory-transfer"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_revisit_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
-    revision = scripts.get_revision("r6rv0174")
+    revision = scripts.get_revision(acceptance.revisit.REVISION)
     assert revision is not None
     assert revision.revision == acceptance.revisit.REVISION
     assert revision.down_revision == acceptance.resume.REVISION == "r6rr0173"
