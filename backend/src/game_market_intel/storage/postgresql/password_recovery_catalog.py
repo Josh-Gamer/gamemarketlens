@@ -599,7 +599,8 @@ def admit_password_catalog(
         from game_market_intel.storage.postgresql import key_order_catalog
 
         key_order_catalog.admit_catalog(connection)
-    elif revision == "gml-security-v145-review-transfer":
+        return
+    if revision == "gml-security-v145-review-transfer":
         from game_market_intel.storage.postgresql import review_transfer_catalog
 
         review_transfer_catalog.admit_catalog(connection)
