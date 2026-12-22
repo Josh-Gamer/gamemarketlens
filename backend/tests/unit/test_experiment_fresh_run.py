@@ -283,16 +283,20 @@ def test_static_rejections_before_first_contact(
     assert not slots and not wires
 
 
-@pytest.mark.parametrize("fault", ["ok", "spent", "late", "withdrawn", "scope"])
+@pytest.mark.parametrize(
+    "fault", ["ok", "spent", "late", "withdrawn", "scope", "overlong"]
+)
 def test_reobserve_before_fresh_source_permit(
     monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
     event, _, prior = _case(monkeypatch)
     run, slots, wires = setup(monkeypatch)
-    old = run.sources
     start = run.worker.bridge.clock()
-    half = start + timedelta(seconds=16)
-    until = half + timedelta(seconds=30)
+    old = replace(
+        run.sources, until=min(start + timedelta(seconds=60), run.worker.lease.until)
+    )
+    half = start + timedelta(seconds=15)
+    until = half + timedelta(seconds=60, microseconds=int(fault == "overlong"))
     pin = old.evidence.observed
     pin.expires = until + timedelta(seconds=1)
     view = replace(prior.prior, now=start, until=old.until)

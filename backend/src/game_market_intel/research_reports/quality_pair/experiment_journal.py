@@ -65,6 +65,8 @@ class Ticket(Frozen):
             raise ValueError("Wrong continuation lane.")
         if prior.draft and self.ticket == prior.draft.previous:
             raise ValueError("Reused the closed draft ticket.")
+        if prior.recovery and self.ticket == prior.recovery.ticket:
+            raise ValueError("Reused the closed review ticket.")
         return prior.positions if self.lane == 1 else ()
 
     def execution_references(self, registration: Registration) -> tuple[UUID, ...]:
@@ -352,6 +354,7 @@ class Journal:
 
     carried: tuple[UUID, ...] = ()
     review_protocol: Hash | None = None
+    recovery_key: Hash | None = None
 
     @property
     def prefix(self) -> tuple[UUID, ...]:
@@ -423,10 +426,12 @@ class Journal:
         link = registration.continuation if registration else None
         review = link.review if link else None
         history = review if ticket.lane == 1 else None
+        recovered = link.recovery if link else None
+        reserved = link.execution_positions if link and refs else ()
         carried: tuple[UUID, ...] = ()
         if (
             order.key != expected
-            or len(rows) + len(refs) + (len(history.operations) if history else 0) > n
+            or len(rows) + len(reserved) > n
             or len(entries) > 3 * n + 5
         ):
             raise ValueError("Foreign study or excess operations.")
@@ -439,23 +444,26 @@ class Journal:
         )
         checkpoints: list[Entry] = []
         steps: list[Step] = []
-        ids = set(refs)
+        ids = set(reserved)
         responses: set[str] = set()
+        if recovered:
+            ids.add(recovered.operation)
+            responses.add(recovered.response)
         if refs and (entries or rows):
             # SC135 collection remains at zero even with a cited strategy prefix.
             checkpoints.append(cursor.take("collection", 0))
             if len(refs) == 3 and (cursor.index < len(entries) or rows):
                 checkpoints.append(cursor.take("strategy", 2))
         if history is not None:
-            # No local 4–11 rows. The independent endorsement and linked inputs
-            # are still required, in sequence, before a single physical row.
+            # The reviewed prefix (through 11 or 12) becomes effective only
+            # after independent endorsement and the linked inputs checkpoint.
             if cursor.index < len(entries) or rows:
                 checkpoints.append(cursor.take("inventory", 3))
             if cursor.index < len(entries) or rows:
                 checkpoints.append(cursor.take("inputs", 7))
             if len(checkpoints) == 4:
-                carried = history.operations
-            ids.update((*history.operations, history.failed))
+                carried = reserved[len(refs) :]
+            ids.add(history.failed)
         offset = len(refs) + len(carried)
         for idx in range(offset, offset + len(rows) + 1):
             if steps and steps[-1].state != "done":
@@ -501,5 +509,6 @@ class Journal:
             cursor.tip,
             refs,
             carried,
-            review.protocol if review else None,
+            recovered.protocol if recovered else review.protocol if review else None,
+            recovered.key if recovered and history else None,
         )

@@ -143,9 +143,9 @@ def _delivery(
     prefix = None
     if journal.carried:
         link = new.continuation
-        if not link or not link.review or journal.carried != link.review.operations:
+        if not link or not link.review or journal.prefix != link.execution_positions:
             raise ValueError("Missing closed first review prefix.")
-        prefix = Prefix.closed(marks[4], inputs, link.review)
+        prefix = Prefix.closed(marks[4], inputs, link.review, link.recovery)
     answers = () if prefix else tuple(_answer(s) for s in journal.steps[: 7 - offset])
     last = marks[2].recorded if prefix else journal.steps[6 - offset].completed
     if (

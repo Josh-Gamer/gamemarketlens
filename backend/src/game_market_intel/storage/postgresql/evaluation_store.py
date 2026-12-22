@@ -88,6 +88,7 @@ _REFERENCE = text(_query("reference", (*_SCOPE, "uuid", "text", "text")))
 _CITED = text(_query("cited", (*_SCOPE, *TYPES)))
 _RETAINED = text(_query("retained", (*_SCOPE, *TYPES)))
 _REVIEWED = text(_query("reviewed", (*_SCOPE, *TYPES)))
+_KEY_ORDER = text(_query("key_order", (*_SCOPE, *TYPES)))
 _SEALED = text(_query("sealed_sources", (*_SCOPE, *evaluation_sealed_sources.TYPES)))
 # Verify a second observation without retransmitting report bodies, votes or
 # provider response identifiers. The original authenticated gate still applies.
@@ -150,16 +151,29 @@ class EvaluationStore:
         """Read one authorized predecessor through its distinct leased route."""
         if retained and reviewed:
             raise ValueError("Mixed citation paths.")
-        args = (*self._bind(scope), *values)
-        if len(values) != len(TYPES):
-            raise ValueError("Missing worker or decision.")
-        params = {f"a{i}": v for i, v in enumerate(args)}
+        params = self._citation_params(scope, values)
         return tuple(
             (tag, lane, idx, info, body)
             for tag, lane, idx, info, body in self._session.execute(
                 _REVIEWED if reviewed else _RETAINED if retained else _CITED, params
             )
         )
+
+    def _citation_params(
+        self, scope: Scope, values: tuple[object, ...]
+    ) -> dict[str, object]:
+        args = (*self._bind(scope), *values)
+        if len(values) != len(TYPES):
+            raise ValueError("Missing worker or decision.")
+        return {f"a{i}": v for i, v in enumerate(args)}
+
+    def key_order(self, scope: Scope, values: tuple[object, ...]) -> bytes:
+        """Read only the independently attested review under the live lease."""
+        params = self._citation_params(scope, values)
+        product = self._session.execute(_KEY_ORDER, params).scalar_one()
+        if type(product) is not bytes or not 0 < len(product) <= 1_048_576:
+            raise PermissionError("Unavailable recovered review.")
+        return product
 
     def sealed_sources(
         self, scope: Scope, values: tuple[object, ...]

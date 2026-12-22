@@ -32,7 +32,10 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_reference_inventory import Schedule
-from game_market_intel.services.experiment_review_books import ReviewBooks
+from game_market_intel.services.experiment_review_books import (
+    RecoveryBooks,
+    ReviewBooks,
+)
 from game_market_intel.services.experiment_witness import Receipt
 from tools.experiment_draft_review import Endorsement
 from tools.experiment_reference_operator import Evidence
@@ -66,6 +69,8 @@ class Signed:
     released: datetime | None
     review_books: ReviewBooks | None = None
     inherited_pin: Hash | None = None
+    recovery_books: RecoveryBooks | None = None
+    ancestor: Signed | None = None
 
     @property
     def closed(self) -> datetime:
@@ -90,9 +95,16 @@ class Signed:
                 transfer, history=source.history, rebound_of=None, signed_approval=None
             )
             ticket, approval = transfer.rebound_of, transfer.signed_approval
+        elif link.review != self.review_books.transfer():
+            raise PermissionError("Different settled history.")
+        elif self.recovery_books is not None:
+            if link.recovery != self.recovery_books.recovery:
+                raise PermissionError("Different recovered review.")
+            predecessor = replace(
+                transfer, history=source.history, recovery_of=None, review_approval=None
+            )
+            ticket, approval = transfer.recovery_of, transfer.review_approval
         else:
-            if link.review != self.review_books.transfer():
-                raise PermissionError("Different settled history.")
             predecessor = replace(
                 transfer, history=source.history, review_of=None, rebound_approval=None
             )
@@ -122,16 +134,21 @@ class Signed:
         if (
             chain is None
             or chain.revisit_of is None
-            or chain.review_of is not None
+            or chain.recovery_of is not None
+            or (chain.review_of is None) != (self.recovery_books is None)
+            or (self.ancestor is None) != (self.recovery_books is None)
             or (chain.rebound_of is None) != (self.review_books is None)
             or self.review_books is not None
             and (
-                self.review_books.registration != packet
-                or self.review_books.ticket != t
-                or self.review_books.records[0].operation != self.operation
-                or self.inherited_pin in (None, self.pin, "0" * 64)
+                self.inherited_pin in (None, self.pin, "0" * 64)
                 or schedule is None
                 or len(schedule.items) != 39
+                or self.recovery_books is None
+                and (
+                    self.review_books.registration != packet
+                    or self.review_books.ticket != t
+                    or self.review_books.records[0].operation != self.operation
+                )
             )
             or link is None
             or link.draft is None
@@ -139,7 +156,8 @@ class Signed:
             or t.stopped is None
             or t.ticket != grant.ticket
             or t.binding != grant.head
-            or self.operation != uuid5(t.ticket, "control-v1/4")
+            or self.recovery_books is None
+            and self.operation != uuid5(t.ticket, "control-v1/4")
             or old.inherited_from != self.inherited_pin
             or old.registration != packet.seal
             or old.ticket != t.ticket
@@ -180,6 +198,37 @@ class Signed:
             != schedule
         ):
             raise PermissionError("Non-equivalent signed evidence.")
+        if self.recovery_books is not None:
+            paid, source = self.recovery_books, self.ancestor
+            if (
+                source is None
+                or source.recovery_books is not None
+                or source.ancestor is not None
+                or source.review_books is None
+                or source.review_books != self.review_books
+                or source.pin != self.inherited_pin
+                or paid.registration != packet
+                or paid.ticket != t
+                or paid.record.operation != self.operation
+                or paid.recovery.operation != self.operation
+                or paid.head != paid.recovery.head
+                or source.closed > packet.order.opens
+            ):
+                raise PermissionError("Unrelated replacement ticket or approval.")
+            source.successor(packet, self.authority)
+            # Reconstruct the signed metadata only, using its original timestamp
+            # and grants. Do not authorize a new use or repeat the human vote.
+            expected = source._carried(
+                packet,
+                self.authority,
+                t,
+                event.prior,
+                old.frozen,
+                approval.evidence,
+                source.verify(),
+            )
+            if old != expected:
+                raise PermissionError("Changed inherited review or scoring schedule.")
         return old, rubric, approval
 
     def rebind(
@@ -261,8 +310,30 @@ class Signed:
             ):
                 raise PermissionError("Different common draft reference.")
             tip = event.head
+        if marks[1].recorded < marks[0].recorded:
+            raise PermissionError("Out-of-order evidence decisions.")
+        receipt = self._carried(
+            packet, authority, ticket, tip, observed, grants, (old, rubric, approval)
+        )
+        record = Endorsement(authority, ticket, request, receipt, until)
+        record.parameters(packet, record.key)
+        return record
+
+    def _carried(
+        self,
+        packet: Registration,
+        authority: Evidence,
+        ticket: Ticket,
+        tip: Hash,
+        observed: datetime,
+        grants: tuple[EvidenceUse, ...],
+        verified: tuple[Receipt, Rubric, inv.Approval],
+    ) -> Receipt:
+        old, rubric, approval = verified
+        current, order, issued = packet.continuation, packet.order, authority.expected
         if (
-            marks[1].recorded < marks[0].recorded
+            current is None
+            or current.draft is None
             or len(grants) != len(approval.evidence)
             or len({g.license_sha256 for g in grants}) != len(grants)
         ):
@@ -298,7 +369,7 @@ class Signed:
                 )
             }
         )
-        _, upstream = _upstream(packet, ticket.binding, tip)
+        root, upstream = _upstream(packet, ticket.binding, tip)
         review = old.review.model_copy(
             update=dict(
                 batch=packet.scope,
@@ -307,7 +378,7 @@ class Signed:
                 upstream=upstream,
             )
         )
-        receipt = Receipt(
+        return Receipt(
             version=old.version,
             registration=packet.seal,
             ticket=ticket.ticket,
@@ -322,6 +393,3 @@ class Signed:
                 issued, carried, issued.expires, sources=current.draft.trace
             ),
         )
-        record = Endorsement(authority, ticket, request, receipt, until)
-        record.parameters(packet, record.key)
-        return record

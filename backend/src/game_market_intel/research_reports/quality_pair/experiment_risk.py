@@ -90,6 +90,7 @@ def _admission(
             or (row.study, row.owner, row.approval)
             != (budget.study, budget.owner, budget.approval)
             or row.operation in seen
+            or (link.recovery is not None and row.response == link.recovery.response)
             or row.state not in ("answered", "skipped")
             or row.consumed is None
             or row.consumed < 0
@@ -172,6 +173,7 @@ def reconcile(
             or row.owner != order.owner
             or row.approval != order.approval
             or row.operation in blocked
+            or (link and link.recovery and row.response == link.recovery.response)
         ):
             raise ValueError("Foreign operation.")
         blocked.add(row.operation)

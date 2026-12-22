@@ -43,7 +43,7 @@ def test_contact_handoff_cannot_reopen_old_review(
     b.policy.synthetic = False
     b.clock.return_value = start + timedelta(seconds=20)
     b.snapshot.return_value = snapshot
-    later = replace(view, now=b.clock(), until=start + timedelta(seconds=50))
+    later = replace(view, now=b.clock(), until=b.clock() + timedelta(seconds=60))
     fresh = replace(initial, current=replace(initial.current, prior=later))
     inspect = Mock(return_value=(Mock(), fresh))
     permission = Mock()
@@ -62,7 +62,8 @@ def test_contact_handoff_cannot_reopen_old_review(
         replace(
             fresh,
             current=replace(
-                fresh.current, prior=replace(later, until=end + timedelta(seconds=21))
+                fresh.current,
+                prior=replace(later, until=later.until + timedelta(microseconds=1)),
             ),
         ),
         replace(fresh, observed=Mock(), current=initial.current),

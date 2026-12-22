@@ -43,6 +43,9 @@ from .experiment_transfer import Window
 if TYPE_CHECKING:
     from .experiment_bridge import Bridge, Worker
 
+# Measured from the independent read, never from receipt or handoff.
+REFERENCE_TTL = timedelta(seconds=60)
+
 type Phase = Literal["prepare", "contact", "confirm"]
 
 
@@ -355,7 +358,7 @@ class Gate:
             or self._books(fresh, statement, evidence, bridge.clock()) != journal
             or view.now <= old.prior.now
             or view.now.date() != old.prior.now.date()
-            or view.until > view.now + timedelta(seconds=30)
+            or view.until > view.now + REFERENCE_TTL
         ):
             raise PermissionError("Changed independent review.")
         self._permission(evidence, bridge.clock(), pending, synthetic=False)

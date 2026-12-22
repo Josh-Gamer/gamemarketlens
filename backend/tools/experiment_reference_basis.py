@@ -27,6 +27,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
+from game_market_intel.research_reports.quality_pair.experiment_key_order import (
+    Recovery,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_carry import Suffix, quote
 from game_market_intel.services.experiment_continuation import Current
@@ -191,6 +194,7 @@ class Opening:
         acquisition_seconds: Literal[180] | None = None,
         settled: SettledDraft | None = None,
         review: ReviewTransfer | None = None,
+        recovery: Recovery | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
@@ -213,6 +217,7 @@ class Opening:
             acquisition_seconds=acquisition_seconds,
             draft=settled,
             review=review,
+            recovery=recovery,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,
@@ -256,7 +261,7 @@ class Opening:
         if (
             link is None
             or link.review is not None
-            and operation != opening_operation(link.ticket)
+            and operation != opening_operation(link.ticket, 13 if link.recovery else 12)
             or suffix.records
             or suffix.custody
             or suffix.ordinary

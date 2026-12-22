@@ -172,7 +172,13 @@ class Claim:
                 reviewed, link.rebound_approval
             ):
                 raise Unconfirmed("Missing closed review predecessor receipt.")
-            return digest(["review-once-v1", fifth, str(link.review_of)])
+            sixth = digest(["review-once-v1", fifth, str(link.review_of)])
+            if link.recovery_of is None:
+                return sixth
+            failed = self.journal / (sixth + ".attempt")
+            if not link.review_approval or not _matches(failed, link.review_approval):
+                raise Unconfirmed("Missing paid replacement receipt.")
+            return digest(["verified-once-v1", sixth, str(link.recovery_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

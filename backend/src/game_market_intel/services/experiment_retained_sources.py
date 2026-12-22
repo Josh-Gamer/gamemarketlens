@@ -319,27 +319,33 @@ def restore(
     return Reviewed(current, strategy, proof.scope, retained)
 
 
-def review_history(worker: Worker, state: Origin) -> Journal:
-    """Compare service frames to the independent, closed account readback."""
+def review_history(worker: Worker, state: Origin) -> tuple[Journal, bytes | None]:
+    """Verify both original books before consuming an attested replacement."""
     from .experiment_review_books import ReviewBooks
     from .experiment_sequence import Statement
 
     prior = state.evidence.current.prior
     books = prior.review_books
-    link = worker.bridge.registration.continuation
+    successor = worker.bridge.registration
+    link = successor.continuation
     if (
         not link
         or books is None
         or len(state.journal.checkpoints) < 3
         or books.transfer() != link.review
         or prior.policy != worker.bridge.policy
+        or (prior.recovery_books is None) != (link.recovery is None)
+        or state.journal.recovery_key != (link.recovery.key if link.recovery else None)
     ):
         raise PermissionError("No approved review transfer.")
-    books.verify(worker.bridge.registration, prior.policy, prior.records)
+    books.verify(successor, prior.policy, prior.records)
+    if prior.recovery_books is not None:
+        prior.recovery_books.verify(successor, prior.policy, prior.records, books)
+    frames, product = _read(worker, state, reviewed=True)
     old = books.registration
     snapshot = Snapshot.read(
         old,
-        read(worker, state, reviewed=True),
+        frames,
         prior.policy,
         seal=old.seal,
         budget=old.budget.key,
@@ -351,7 +357,7 @@ def review_history(worker: Worker, state: Origin) -> Journal:
     if ReviewBooks.from_snapshot(old, snapshot, statement, prior.policy) != books:
         raise PermissionError("Unmatched predecessor ledger.")
     (lane,) = snapshot.slices
-    return Journal.read(
+    history = Journal.read(
         old.order,
         lane.ticket,
         lane.entries,
@@ -361,47 +367,66 @@ def review_history(worker: Worker, state: Origin) -> Journal:
         policy=prior.policy,
         registration=old,
     )
+    return history, product
 
 
-def read(worker: Worker, state: Origin, *, reviewed: bool = False) -> tuple[Frame, ...]:
-    """Authenticated service read, after the separate inventory endorsement."""
+def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:
+    """Read the retained strategy only, never the subsequent review."""
+    frames, _ = _read(worker, state, reviewed=False)
+    return frames
+
+
+def _read(
+    worker: Worker, state: Origin, *, reviewed: bool
+) -> tuple[tuple[Frame, ...], bytes | None]:
     bridge = worker.bridge
     pin = state.evidence.observed
     scope = bridge.approval.scope
     head = state.journal.head
+    link = bridge.registration.continuation
+    recovery = link.recovery if reviewed and link else None
+    prior = state.evidence.current.prior
     if (
         worker.ticket != state.journal.ticket
+        or worker.ticket.lane != 1
+        or worker.ticket.stopped is not None
         or bridge.registration != state.destination.successor
         or not bridge.reference_gate
         or bridge.reference_gate.expected != pin
         or bridge.reference_gate.approval != pin.key
         or worker.ticket.ticket != pin.ticket
-        or state.until > min(worker.lease.until, pin.expires)
+        or state.until
+        > min(worker.lease.until, pin.expires, worker.ticket.deadline, prior.until)
         or bridge.policy.synthetic
     ):
         raise PermissionError("Different live citation.")
-    with bridge.factory(scope.owner) as tx:
+
+    def checked() -> tuple[object, ...]:
         bridge.current()
-        if not state.evidence.current.prior.now <= bridge.clock() < state.until:
-            raise PermissionError("Expired before opening retained material.")
-        frames = tx.evaluation.cited(
-            scope,
-            (
-                *worker.args(head),
-                pin.request,
-                pin.origin,
-                *pin.operations,
-                pin.old,
-                pin.basis,
-                pin.rights,
-                pin.carry,
-                pin.expires,
-                state.until,
-            ),
-            **({"reviewed": True} if reviewed else {"retained": True}),
+        lease_args = worker.args(head)
+        if not prior.now <= bridge.clock() < state.until:
+            raise PermissionError("Expired retained read.")
+        return (
+            *lease_args,
+            pin.request,
+            pin.origin,
+            *pin.operations,
+            pin.old,
+            pin.basis,
+            pin.rights,
+            pin.carry,
+            pin.expires,
+            state.until,
         )
-    bridge.current()
-    worker.args(head)
-    if not state.evidence.current.prior.now <= bridge.clock() < state.until:
-        raise PermissionError("Expired during retained read.")
-    return frames
+
+    product = None
+    with bridge.factory(scope.owner) as tx:
+        frames = tx.evaluation.cited(
+            scope, checked(), reviewed=reviewed, retained=not reviewed
+        )
+        if recovery is not None:
+            product = tx.evaluation.key_order(scope, checked())
+            if sha256(product).hexdigest() != recovery.product:
+                raise PermissionError("Different attested review.")
+    checked()
+    return frames, product

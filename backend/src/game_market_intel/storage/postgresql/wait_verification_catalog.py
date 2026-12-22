@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v145-review-transfer":
+    if profile == "gml-security-v146-key-order":
+        from game_market_intel.storage.postgresql import key_order_catalog
+
+        key_order_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v145-review-transfer":
         from game_market_intel.storage.postgresql import review_transfer_catalog
 
         review_transfer_catalog.admit_catalog(connection)

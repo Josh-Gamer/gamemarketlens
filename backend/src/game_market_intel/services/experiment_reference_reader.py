@@ -37,9 +37,9 @@ from .experiment_incident import Incident, Readback, check_history
 from .experiment_paid import CompletedPrefix
 from .experiment_permissions import Terms
 from .experiment_prefix_decision import Decision, SourceReview
-from .experiment_reference_gate import Evidence, Gate, Original
+from .experiment_reference_gate import REFERENCE_TTL, Evidence, Gate, Original
 from .experiment_reference_rights import Citation
-from .experiment_review_books import ReviewBooks, opening_operation
+from .experiment_review_books import RecoveryBooks, ReviewBooks, opening_operation
 from .experiment_sequence import Slice, Statement
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
@@ -70,6 +70,9 @@ class Archive(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
     review_books: ReviewBooks | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+    recovery_books: RecoveryBooks | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
@@ -109,6 +112,8 @@ class Archive(Frozen):
             or self.carry != decision.carry
             or grant.review
             != (self.review_books.transfer() if self.review_books else None)
+            or grant.recovery
+            != (self.recovery_books.recovery if self.recovery_books else None)
             or (grant.draft is None) != (self.third is None)
             or (
                 grant.draft is not None
@@ -137,7 +142,7 @@ class Reading(Frozen):
         for stamp in (self.observed, self.decision.expires, now):
             require_utc(stamp)
         until = min(
-            self.observed + timedelta(seconds=30),
+            self.observed + REFERENCE_TTL,
             self.decision.expires,
             ticket.deadline,
             self.observed.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -170,8 +175,8 @@ def position(reg: Registration, lane: Slice) -> tuple[UUID, UUID, int]:
         return uuid5(ticket.ticket, f"control-v1/{slot}"), sample, slot
 
     marks = [e for e in lane.entries if e.kind == "inputs"]
-    if not marks and slot == 12 and ticket.lane == 1 and not lane.records:
-        return opening_operation(ticket.ticket), sample, slot
+    if not marks and slot in (12, 13) and ticket.lane == 1 and not lane.records:
+        return opening_operation(ticket.ticket, slot), sample, slot
     if not marks and slot == 8:
         # The input seal itself has no dispatch position.
         return UUID(int=0), sample, slot
@@ -265,6 +270,7 @@ class Reader:
             day=frozen.day,
             third=frozen.third,
             review_books=frozen.review_books,
+            recovery_books=frozen.recovery_books,
         )
         check_history(frozen.event, prior)
         op, sample, slot = position(target, lane)

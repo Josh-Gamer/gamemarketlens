@@ -9584,6 +9584,41 @@ recover text. A successful parse does not change an earlier verdict or
 authorize another charge. Uncertain dispatch or persistence requires
 independent reconciliation before any further action.
 
+### Recovering a paid review with reordered keys
+
+After [SC145 adoption](runtime-baseline.md#sc145-production-adoption),
+3943 confirmed inheritance of the signed 39-item inventory. The replacement
+English final review at 12 completed once with one poll. The application
+rejected it at the fields check. Readbacks 3945–3946 closed the window
+with no open hold or unresolved contact. Keep this charge of USD 0.006214550
+and the earlier USD 0.007089050 failure in the cumulative USD 0.036501300.
+
+Restricted diagnostic 3952 exhausted both historical reads. It matched
+the replacement request and response. All 31 decisions corresponded in
+order. Four named grade objects had permuted keys. All 39 grades and 41
+reference checks survived the structural comparison. The returned schema
+showed the same permutation. The evidence does not identify the component
+that changed the order. Keep the earlier membership failures separate.
+
+The [independent verifier](../../backend/src/game_market_intel/services/experiment_key_order_recovery.py)
+must first reproduce the rejection from the frozen request and original
+rules. Only a one-to-one reordering of named grades is eligible. Require
+exact reconstruction in reverse and identical typed results. Reject
+duplicate keys, changed membership, binding, types, references or meaningful
+order. Apply the original graph, quality and decision rules. Persist only
+an authorized verified product. Preserve the original decisions and ledger.
+Independently read back one [association](../../backend/alembic/versions/r6ko0177_key_order.py)
+before any successor uses it. Start at 13 under a fresh admission only.
+No third generation at 12 or retroactive success on either delivery.
+
+Recovery 3975 used its one authorized replacement response read after
+independent review and the closed-ledger checks. The signed inventory,
+prior outcomes, frozen request and original receipt matched. Reordering
+four objects restored all 31 decisions, 39 grades and 41 citations.
+The graph assessment returned `returned`. Preserve the correction route.
+The restricted product was staged under the original retention boundary.
+No new model request, charge or release followed from this check.
+
 ### Evaluation rules for the next decision
 
 Use the [runtime baseline](runtime-baseline.md) for adopted state and

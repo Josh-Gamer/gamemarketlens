@@ -61,8 +61,8 @@ class References(Frozen):
     cutoff: datetime
     opens: datetime
     closes: datetime
-    # An endorsed language review adds six previously settled responses.
-    uses: tuple[Use, ...] = Field(min_length=7, max_length=21)
+    # Six transferred answers, plus at most one separately recovered review.
+    uses: tuple[Use, ...] = Field(min_length=7, max_length=22)
 
     @property
     def key(self) -> Hash:
@@ -158,6 +158,13 @@ def check_uses(link: References, current: Current) -> None:
         )
     elif books is not None:
         raise PermissionError("Unexpected review history.")
+    recovered = current.prior.recovery_books
+    if grant and grant.recovery:
+        if not recovered or recovered.recovery != grant.recovery:
+            raise PermissionError("Missing independently verified review settlement.")
+        expected.append(("settled", 12, recovered.record.binding()))
+    elif recovered is not None:
+        raise PermissionError("Unexpected recovered review.")
     if (
         [(use.kind, use.position, use.original) for use in link.uses] != expected
         or len({r.original for r in link.uses}) != len(expected)

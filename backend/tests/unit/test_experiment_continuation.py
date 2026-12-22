@@ -10,6 +10,7 @@ from uuid import uuid4
 
 import pytest
 from test_experiment_carry import closed_prefix, following, ledger
+from test_experiment_review_books import recovered_case
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_continuation import (
@@ -18,8 +19,10 @@ from game_market_intel.services.experiment_continuation import (
     References,
     Unconfirmed,
     Use,
+    check_uses,
     prepare,
     resume,
+    strategy_uses,
 )
 from game_market_intel.services.experiment_incident import Incident
 from game_market_intel.services.experiment_paid import CompletedPrefix, Prefix
@@ -94,6 +97,48 @@ def ready() -> tuple[Incident, References, Current]:
         0,
     )
     return event, link, current
+
+
+def test_settled_review_needs_its_own_twelfth_use() -> None:
+    _, references, current = ready()
+    _, prior, _, suffix = recovered_case()
+    grant = suffix.target.continuation
+    books, verified = prior.review_books, prior.recovery_books
+    assert grant and books and verified and prior.third
+    current = replace(current, prior=prior, suffix=suffix)
+    positions = [("projection", u.position, u.original) for u in references.uses[:5]]
+    positions.extend(("settled", r.slot, r.binding()) for r in prior.records)
+    positions.extend(strategy_uses(grant))
+    positions.append(("settled", 3, prior.third.binding()))
+    positions.extend(
+        ("settled", r.slot, r.binding()) for r in books.records if r.state == "answered"
+    )
+    positions.append(("settled", 12, verified.record.binding()))
+    uses = tuple(
+        references.uses[0].model_copy(
+            update={
+                "kind": kind,
+                "position": slot,
+                "original": pin,
+                "permission": digest(["renewed", pin]),
+            }
+        )
+        for kind, slot, pin in positions
+    )
+    valid = references.model_copy(update={"uses": uses})
+    check_uses(valid, current)
+    for changed in (
+        uses[:-1],
+        (*uses[:-1], uses[-1].model_copy(update={"withdrawn": True})),
+        (
+            *uses[:-1],
+            uses[-1].model_copy(update={"original": books.records[-1].binding()}),
+        ),
+    ):
+        with pytest.raises(PermissionError):
+            check_uses(valid.model_copy(update={"uses": changed}), current)
+    with pytest.raises(PermissionError):
+        check_uses(valid, replace(current, prior=replace(prior, recovery_books=None)))
 
 
 @dataclass

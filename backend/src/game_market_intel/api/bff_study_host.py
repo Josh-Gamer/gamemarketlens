@@ -74,6 +74,7 @@ RESUME_PROFILE = "gml-security-v142-review-resume"
 REVISIT_PROFILE = "gml-security-v143-review-revisit"
 INVENTORY_PROFILE = "gml-security-v144-inventory-transfer"
 REVIEW_TRANSFER_PROFILE = "gml-security-v145-review-transfer"
+KEY_ORDER_PROFILE = "gml-security-v146-key-order"
 _CITED_PROFILES = (
     {REVIEWED_PROFILE},
     {TRANSFER_PROFILE},
@@ -84,6 +85,7 @@ _CITED_PROFILES = (
     {REVISIT_PROFILE},
     {INVENTORY_PROFILE},
     {REVIEW_TRANSFER_PROFILE},
+    {KEY_ORDER_PROFILE},
 )
 _DRAFT_PROFILES = (
     {DRAFT_PROFILE},
@@ -92,6 +94,7 @@ _DRAFT_PROFILES = (
     {REVISIT_PROFILE},
     {INVENTORY_PROFILE},
     {REVIEW_TRANSFER_PROFILE},
+    {KEY_ORDER_PROFILE},
 )
 _CONTINUATION_PROFILES = ({CITED_PROFILE}, *_CITED_PROFILES)
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
@@ -365,9 +368,12 @@ class Host:
 
 def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
+    if link is not None and link.recovery is not None:
+        if profiles != {KEY_ORDER_PROFILE} or link.review is None:
+            return False
     if link is not None and link.review is not None:
         return (
-            profiles == {REVIEW_TRANSFER_PROFILE}
+            profiles in ({REVIEW_TRANSFER_PROFILE}, {KEY_ORDER_PROFILE})
             and link.draft is not None
             and link.acquisition_seconds == 180
         )

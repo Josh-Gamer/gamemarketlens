@@ -2,14 +2,96 @@
 
 from dataclasses import replace
 from datetime import timedelta
+from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
 from test_experiment_carry import closed_prefix, following, ledger, setup, verify
+from test_experiment_review_books import recovered_case
 
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
+from game_market_intel.research_reports.quality_pair.experiment_journal import Entry
+from game_market_intel.research_reports.quality_pair.experiment_risk import Check
 from game_market_intel.services.experiment_carry import Suffix, quote, reconcile
+from game_market_intel.services.experiment_review_books import RecoveryBooks
+from game_market_intel.services.experiment_sequence import Slice, Statement
+from game_market_intel.services.experiment_snapshot import Contact, Snapshot
+
+
+def test_recovered_statement_demands_confirmation_and_exact_observation() -> None:
+    _, prior, _, _ = recovered_case()
+    books = prior.recovery_books
+    assert books
+    ticket, row = books.ticket, books.record
+    reg, budget = books.registration, books.registration.budget
+    assert budget.daily and row.issued and row.dispatched
+    admit = Check(
+        ticket=ticket.ticket,
+        operation=None,
+        reason="admit",
+        checked=ticket.opens,
+        policy_id="synthetic",
+        ordinary=books.ordinary,
+        day_receipt=books.day,
+        effective=budget.daily.nano,
+        owner_limit=None,
+        site_limit=None,
+        exposure=budget.total,
+        balances=row.postings[0].prior,
+    )
+    reserve = admit.model_copy(
+        update={
+            "operation": row.operation,
+            "reason": "reserve",
+            "checked": row.issued,
+            "exposure": charges()[11],
+            "balances": row.postings[0].balances,
+        }
+    )
+    dispatch = reserve.model_copy(update={"reason": "dispatch"})
+    confirm = reserve.model_copy(update={"reason": "confirm"})
+    checks = (admit, reserve, dispatch, confirm)
+    # Snapshot.read has already checked the journal. This layer sees its head.
+    end = Mock(spec=Entry, head=books.head)
+    lane = Slice(ticket, (end,), (row,), books.head, checks)
+    event = Contact(
+        operation=row.operation,
+        ordinal=0,
+        contact=uuid4(),
+        worker=uuid4(),
+        generation=1,
+        head=ticket.binding,
+        issued=row.dispatched,
+        checked=row.dispatched,
+        received=row.dispatched,
+        status="completed",
+        fingerprint=books.recovery.observation,
+    )
+    snapshot = Snapshot((lane,), (event,), {row.operation: books.ordinary})
+    statement = Statement(
+        reg.seal, budget.key, books.day, snapshot.ordinary, (books.custody,)
+    )
+    assert (
+        RecoveryBooks.from_snapshot(
+            reg, snapshot, statement, prior.policy, books.recovery
+        )
+        == books
+    )
+    for changed in (
+        replace(snapshot, slices=(replace(lane, checks=checks[:-1]),)),
+        replace(snapshot, events=(event.model_copy(update={"received": None}),)),
+        replace(snapshot, events=(event.model_copy(update={"status": "failed"}),)),
+        replace(
+            snapshot,
+            events=(event.model_copy(update={"fingerprint": books.recovery.output}),),
+        ),
+        replace(snapshot, events=(event, event)),
+    ):
+        with pytest.raises(ValueError):
+            RecoveryBooks.from_snapshot(
+                reg, changed, statement, prior.policy, books.recovery
+            )
 
 
 def test_successor_positions_are_bound_to_the_new_sample_not_the_old_id() -> None:

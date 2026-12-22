@@ -183,6 +183,7 @@ def admit_operator_administration_catalog(
     revisit: bool = False,
     inventory_transfer: bool = False,
     review_transfer: bool = False,
+    key_order: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -306,12 +307,18 @@ def admit_operator_administration_catalog(
                 revisit,
                 inventory_transfer,
                 review_transfer,
+                key_order,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if review_transfer:
+    if key_order:
+        from game_market_intel.storage.postgresql import key_order_catalog
+
+        catalog = key_order_catalog
+        expected = key_order_catalog.FULL_SHA256
+    elif review_transfer:
         from game_market_intel.storage.postgresql import review_transfer_catalog
 
         catalog = review_transfer_catalog

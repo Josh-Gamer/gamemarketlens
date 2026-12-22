@@ -72,6 +72,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             draft_catalog,
             intake_catalog,
             inventory_transfer_catalog,
+            key_order_catalog,
             lookup_catalog,
             product_observation_catalog,
             provider_catalog,
@@ -153,6 +154,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 review_transfer_catalog.CONTRACT,
                 review_transfer_catalog.FULL_SHA256,
                 review_transfer_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
+            review_transfer_catalog.REVISION,
+            review_transfer_catalog.CONTRACT,
+            review_transfer_catalog.FULL_SHA256,
+            review_transfer_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                key_order_catalog.REVISION,
+                key_order_catalog.CONTRACT,
+                key_order_catalog.FULL_SHA256,
+                key_order_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             acquisition_catalog.REVISION,

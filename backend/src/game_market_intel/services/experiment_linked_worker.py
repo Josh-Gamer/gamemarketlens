@@ -171,8 +171,9 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
         from .experiment_retained_sources import review_history
 
         history = None
+        recovered = None
         if endorsement is not None and journal.review_protocol is not None:
-            history = review_history(worker, state)
+            history, recovered = review_history(worker, state)
             current()
         return after_root(
             bridge.registration,
@@ -186,6 +187,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             inventory=endorsement,
             settled_draft=retained,
             reviewed=history,
+            recovered=recovered,
         )
 
     def freeze(

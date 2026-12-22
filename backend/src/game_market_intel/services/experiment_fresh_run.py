@@ -27,6 +27,7 @@ from .experiment_native_replay import FreshLane
 from .experiment_native_request import Route
 from .experiment_native_root import _assemble
 from .experiment_native_strategy import Inspection, Lineage, Result, collect
+from .experiment_reference_gate import REFERENCE_TTL
 from .experiment_reference_inventory import OperatorInventory
 from .experiment_snapshot import Snapshot
 from .experiment_source_review import Phase, Proposal, Witness, submit
@@ -76,7 +77,10 @@ class Run:
         """Reobserve only between requests or before restoring a committed result."""
         s, b = self.sources, w.bridge
         s.check(w)
-        if s.until - b.clock() > timedelta(seconds=15):
+        # Keep the original refresh cadence even with a longer snapshot.
+        at = b.clock()
+        interval = timedelta(seconds=15)
+        if at - s.evidence.current.prior.now < interval < s.until - at:
             return
         gate = b.reference_gate
         if (
@@ -100,7 +104,7 @@ class Run:
             or evidence != replace(s.evidence, current=current)
             or view.now.date() != prior.now.date()
             or not prior.now < view.now <= now < s.until
-            or view.until > view.now + timedelta(seconds=30)
+            or view.until > view.now + REFERENCE_TTL
         ):
             raise PermissionError("Fresh source review changed.")
         until = min(view.until, w.lease.until, w.ticket.deadline, gate.expected.expires)

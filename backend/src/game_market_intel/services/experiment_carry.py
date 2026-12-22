@@ -125,13 +125,24 @@ def _derive(
     books = view.review_books
     if (link is not None and link.review is not None) != (books is not None):
         raise ValueError("Missing or unrelated review history.")
+    recovered = view.recovery_books
+    if (link is not None and link.recovery is not None) != (recovered is not None):
+        raise ValueError("Missing or unrelated recovered settlement.")
     paid = event.closure.posted + (saved.consumed if saved else 0)
     caps = [draft.budget]
     if books:
         books.verify(draft, view.policy, view.records)
-        # The predecessor quote already deducted positions 1 through 3.
-        caps.append(books.registration.budget.after_research(books.consumed))
-        paid += books.consumed
+        # SC144 already deducted 1–3. SC145 also deducted the original failure.
+        debit = books.consumed
+        if recovered:
+            recovered.verify(draft, view.policy, view.records, books)
+            if row is None or recovered.record.request == row.request:
+                raise ValueError("Duplicate historical request.")
+            charge = recovered.recovery.consumed
+            caps.append(recovered.registration.budget.after_research(charge))
+            debit += charge
+        caps.append(books.registration.budget.after_research(debit))
+        paid += debit
     caps.append(original.budget.after_research(paid))
     research = min(b.research for b in caps)
     review = min(b.review for b in caps)
@@ -261,6 +272,11 @@ def _review(
     saved = target.continuation.draft if target.continuation else None
     books = view.review_books
     carried = books.records[:-1] if books else ()
+    recovery = view.recovery_books
+    history = books.records if books else ()
+    if recovery:
+        carried = (*carried, recovery.record)
+        history = (*history, recovery.record)
     width = len(prefix) + int(saved is not None) + len(carried)
     index = len(rows) + width
     if (
@@ -326,7 +342,7 @@ def _review(
         prior.append((schedule[0][0], 3, saved.consumed))
         historical += saved.consumed
     if books:
-        for past in books.records:
+        for past in history:
             if past.operation in operations or (
                 past.response is not None and past.response in responses
             ):
@@ -338,6 +354,8 @@ def _review(
                 raise ValueError("Missing predecessor charge.")
             prior.append((schedule[0][0], past.slot, past.consumed))
         historical += books.consumed
+        if recovery:
+            historical += recovery.recovery.consumed
     latest = order.opens
     held = additional = 0
     skipped = sum(r.state == "skipped" for r in carried)
@@ -347,9 +365,8 @@ def _review(
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
-            or books is not None
-            and row.request is not None
-            and any(row.request == r.request for r in books.records)
+            or row.request is not None
+            and any(row.request == r.request for r in history)
             or row.state not in ("answered", "skipped")
             and (request is not None or i != index - 1)
             or row.state in ("answered", "invalid")

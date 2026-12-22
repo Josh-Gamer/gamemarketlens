@@ -58,6 +58,8 @@ class Evidence:
             and (not self.transfer or intent.draft.previous != self.transfer.previous)
             or (intent.review.ticket if intent.review else None)
             != (self.transfer.review_of if self.transfer else None)
+            or (intent.recovery.ticket if intent.recovery else None)
+            != (self.transfer.recovery_of if self.transfer else None)
             or pin.seal != packet.seal
             or pin.owner != packet.order.owner
             or pin.release != packet.deployment

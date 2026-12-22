@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC145 production adoption
+
+**December 22, 2026, UTC.** [CI 1329](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51009491561)
+passed on `dc3d03bdf617594af44a88aa187273acca09fb0f` after correcting
+two fixtures from [1328](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51005538593).
+The [upgrade](../../backend/alembic/versions/r6rt0176_review_transfer.py)
+committed at 08:55:00 from `r6it0175` to `r6rt0176`,
+`gml-security-v145-review-transfer`. Readback 3919 verified restoration
+at queue revision 276 with 151 reports, seven editions and 47 daily records.
+After [withdrawal 3946](evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
+the same build resumed with the original configuration, durable worker and
+closed study adapter. The predecessor stopped at 10:24:25. See restricted
+Goal-3-SC145-production-dc3d03bd and Goal-3-A2-close-3946-dc3d03bd.
+
 ### SC144 production adoption
 
 **December 22, 2026, UTC.** [CI 1327](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50970136069)

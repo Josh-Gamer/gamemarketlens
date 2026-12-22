@@ -183,6 +183,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v143-review-revisit",
             "gml-security-v144-inventory-transfer",
             "gml-security-v145-review-transfer",
+            "gml-security-v146-key-order",
         )
 
     def retain_root_input(

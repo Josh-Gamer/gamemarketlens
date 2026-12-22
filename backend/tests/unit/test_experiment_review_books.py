@@ -10,11 +10,18 @@ from test_experiment_carry import closed_prefix, following, ledger, verify
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Continuation,
+    Registration,
     SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
+from game_market_intel.research_reports.quality_pair.experiment_field_review import (
+    KEY_ORDER,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_key_order import (
+    Recovery,
+)
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     route,
 )
@@ -23,6 +30,7 @@ from game_market_intel.services.experiment_carry import Carry, Suffix, quote, re
 from game_market_intel.services.experiment_incident import Incident, Readback
 from game_market_intel.services.experiment_reference_reader import position
 from game_market_intel.services.experiment_review_books import (
+    RecoveryBooks,
     ReviewBooks,
     opening_operation,
 )
@@ -112,6 +120,60 @@ def _case() -> tuple[Incident, Readback, Carry, Suffix]:
     books = ReviewBooks.from_ledger(
         old, ticket, digest("withdrawn"), tuple(records), statement, view.policy
     )
+    return _next(event, replace(view, review_books=books), old)
+
+
+def recovered_case() -> tuple[Incident, Readback, Carry, Suffix]:
+    event, view, _, initial = _case()
+    reg = initial.target
+    link = reg.continuation
+    assert link and link.review
+    ticket = Ticket(
+        ticket=link.ticket,
+        binding=digest("review admission"),
+        lane=1,
+        opens=reg.order.opens,
+        deadline=reg.order.opens + timedelta(hours=2),
+        stopped=reg.order.opens + timedelta(hours=1),
+    )
+    row = following(initial, 1, 12).model_copy(
+        update={
+            "state": "invalid",
+            "operation": uuid4(),
+            "request": digest("review request"),
+            "response": digest("review response"),
+        }
+    )
+    assert row.request and row.response and row.consumed
+    pin = Recovery(
+        ticket=ticket.ticket,
+        seal=reg.seal,
+        head=digest("closed review"),
+        operation=row.operation,
+        response=row.response,
+        request=row.request,
+        consumed=row.consumed,
+        protocol=KEY_ORDER,
+        product=digest("verified product"),
+        output=digest("normalized output"),
+        decision="usable",
+        observation=digest("completed"),
+    )
+    statement = Statement(
+        reg.seal, reg.budget.key, initial.day, {row.operation: 1}, (row.binding(),)
+    )
+    books = RecoveryBooks.from_ledger(
+        reg, ticket, pin.head, (row,), statement, view.policy, pin
+    )
+    return _next(event, replace(view, recovery_books=books), reg)
+
+
+def _next(
+    event: Incident, view: Readback, old: Registration
+) -> tuple[Incident, Readback, Carry, Suffix]:
+    books, recovery = view.review_books, view.recovery_books
+    link = old.continuation
+    assert books and link
     targets = tuple(t.model_copy(update={"sample": uuid4()}) for t in old.targets)
     selections = tuple(
         s.model_copy(update={"sample": t.sample, "target": t.key})
@@ -121,7 +183,7 @@ def _case() -> tuple[Incident, Readback, Carry, Suffix]:
     order = old.order.model_copy(
         update={
             "rules": old.order.rules.model_copy(update={"study": uuid4()}),
-            "approval": digest("new review decision"),
+            "approval": digest("key order" if recovery else "new review decision"),
             "opens": opens,
             "closes": old.order.closes + timedelta(days=1),
             "selections": selections,
@@ -129,9 +191,16 @@ def _case() -> tuple[Incident, Readback, Carry, Suffix]:
     )
     daily = old.budget.daily
     assert daily
-    fresh = daily.model_copy(update={"receipt": digest("review day")})
+    fresh = daily.model_copy(
+        update={"receipt": digest("new day for recovery" if recovery else "review day")}
+    )
     intent = link.model_copy(
-        update={"ticket": uuid4(), "until": order.closes, "review": books.transfer()}
+        update={
+            "ticket": uuid4(),
+            "until": order.closes,
+            "review": books.transfer(),
+            "recovery": recovery.recovery if recovery else None,
+        }
     )
     new = old.model_copy(
         update={
@@ -142,12 +211,113 @@ def _case() -> tuple[Incident, Readback, Carry, Suffix]:
             "targets": targets,
         }
     )
-    view = replace(
-        view, review_books=books, now=opens, until=opens + timedelta(seconds=10)
-    )
+    view = replace(view, now=opens, until=opens + timedelta(seconds=10))
     proof = quote(event, view, new, batch=event.batch)
     target = new.model_copy(update={"budget": proof.budget})
     return event, view, proof, Suffix(target, (), (), {}, fresh.receipt)
+
+
+def test_recovered_review_preserves_both_charges_and_opens_only_thirteen() -> None:
+    event, view, proof, suffix = recovered_case()
+    old, newer = view.review_books, view.recovery_books
+    assert old and newer and view.third and view.third.consumed
+    assert old.records[-1].state == newer.record.state == "invalid"
+    assert old.records[-1].operation != newer.record.operation
+    historical = event.closure.posted + view.third.consumed + 8 * 15000
+    assert proof.budget.total == view.registration.budget.total - historical
+    assert proof.budget.research == newer.registration.budget.research - 15000
+    assert proof.budget.review == newer.registration.budget.review
+    assert quote(event, view, suffix.target, batch=event.batch) == proof
+    balance = reconcile(
+        event, view, suffix, batch=event.batch, reviewed=proof.key, head=suffix.head
+    )
+    assert (balance.original, balance.additional, balance.held) == (historical, 0, 0)
+    assert (balance.answered, balance.skipped, balance.state) == (10, 2, "open")
+    link = suffix.target.continuation
+    assert link and link.review and link.recovery
+    ticket = Ticket(
+        ticket=link.ticket,
+        binding=digest("recovery admission"),
+        lane=1,
+        opens=suffix.target.order.opens,
+        deadline=suffix.target.order.opens + timedelta(minutes=10),
+        stopped=None,
+    )
+    lane = Slice(ticket, (), (), ticket.binding, ())
+    op, sample, slot = position(suffix.target, lane)
+    assert sample == suffix.target.targets[0].sample and slot == 13
+    assert op == opening_operation(link.ticket, 13) != opening_operation(link.ticket)
+    assert _admission(suffix.target, ticket, ()) == proof.budget.total
+    verify(event, view, proof, suffix, 13, operation=op)
+    for forbidden in (*link.execution_positions, link.review.failed):
+        with pytest.raises(PermissionError):
+            verify(event, view, proof, suffix, 13, operation=forbidden)
+    for wrong in (11, 12, 14):
+        with pytest.raises(PermissionError):
+            verify(event, view, proof, suffix, wrong)
+    row = following(suffix, 1, 13)
+    later = replace(view, now=view.now + timedelta(seconds=2))
+    verify(event, later, proof, ledger(suffix, row), 14)
+    for field in ("operation", "response", "request"):
+        duplicate = row.model_copy(update={field: getattr(newer.record, field)})
+        with pytest.raises(ValueError):
+            verify(event, later, proof, ledger(suffix, duplicate), 14)
+
+
+def test_recovered_settlement_checks_daily_limits_and_both_phase_debits() -> None:
+    event, view, proof, suffix = recovered_case()
+    budget = proof.budget
+    assert budget.daily
+    limit = budget.daily.nano - charges()[12]
+    verify(event, view, proof, suffix, 13, used=limit)
+    with pytest.raises(ValueError, match="ceiling"):
+        verify(event, view, proof, suffix, 13, used=limit + 1)
+    for delta in (0, -1):
+        phases = list(budget.phases)
+        phases[3] = charges()[12] + 3 * 15000 + delta
+        tight = budget.model_copy(update={"phases": tuple(phases)})
+        target = suffix.target.model_copy(update={"budget": tight})
+        proposal = quote(event, view, target, batch=event.batch)
+        current = replace(suffix, target=target)
+        if delta:
+            with pytest.raises(ValueError, match="ceiling"):
+                verify(event, view, proposal, current, 13)
+        else:
+            verify(event, view, proposal, current, 13)
+
+
+def test_recovery_must_match_closed_books_and_exact_decision() -> None:
+    event, view, proof, suffix = recovered_case()
+    fresh = view.recovery_books
+    assert fresh and view.review_books
+    for changed in (
+        None,
+        fresh.model_copy(update={"day": suffix.day}),
+        fresh.model_copy(update={"head": digest("different head")}),
+        fresh.model_copy(update={"custody": digest("different charge")}),
+        fresh.model_copy(
+            update={"ticket": fresh.ticket.model_copy(update={"stopped": None})}
+        ),
+        fresh.model_copy(
+            update={"recovery": fresh.recovery.model_copy(update={"output": digest(1)})}
+        ),
+    ):
+        with pytest.raises(ValueError):
+            verify(event, replace(view, recovery_books=changed), proof, suffix, 13)
+    for change in (
+        {"state": "answered"},
+        {"state": None},
+        {"consumed": 0},
+        {"sample": uuid4()},
+        {"postings": fresh.record.postings[:1]},
+        {"request": view.review_books.records[-1].request},
+        {"response": view.review_books.records[-1].response},
+        {"operation": view.review_books.records[-1].operation},
+    ):
+        row = fresh.record.model_copy(update=change)
+        damaged = fresh.model_copy(update={"record": row, "custody": row.binding()})
+        with pytest.raises(ValueError):
+            verify(event, replace(view, recovery_books=damaged), proof, suffix, 13)
 
 
 def test_recovery_includes_invalid_debit_but_quotes_only_the_new_twelfth() -> None:

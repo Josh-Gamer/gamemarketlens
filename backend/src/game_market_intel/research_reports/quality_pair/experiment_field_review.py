@@ -7,6 +7,7 @@ verdict, source, attribution and semantic checks run on every unit.
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from dataclasses import dataclass
 from hashlib import sha256
@@ -19,6 +20,7 @@ from .experiment_diagnostic import ReviewRejection
 from .experiment_stream import Request
 
 PROTOCOL = "7457ce04fc2ed682c7ce64984077abdb348bf65e54b358a3dfff959ff89839e4"
+KEY_ORDER = "f392c66b37256338088f86ebb16a694ee0de8c8c5f8dfc7c6ffd956733186ab3"
 _NOTE = (
     "\nFor final_review and language_recheck only, decisions must follow targets "
     "exactly. Use the fields object for that unit_id. Its keys are exactly the "
@@ -32,7 +34,7 @@ _NOTE = (
 
 @dataclass(frozen=True, repr=False)
 class FieldPacket(Packet):
-    """Reject missing, extra or reordered keys before decoding grades."""
+    """Preserve ordered SC145 checks. Only the new protocol permits key order."""
 
     inventories: tuple[tuple[str, ...], ...]
 
@@ -40,6 +42,8 @@ class FieldPacket(Packet):
         decisions = data.get("decisions")
         if not isinstance(decisions, list) or len(decisions) != len(self.inventories):
             raise ReviewRejection("targets", "Missing decision inventory.")
+        if sha256(self.wire["instructions"].encode()).hexdigest() == KEY_ORDER:
+            decisions = self._ordered(data)["decisions"]
         expanded = []
         for item, names in zip(decisions, self.inventories, strict=True):
             fields = item.get("fields") if isinstance(item, dict) else None
@@ -55,8 +59,57 @@ class FieldPacket(Packet):
             expanded.append(dict(item, fields=grades))
         return super().validate(dict(data, decisions=expanded))
 
+    def project_key_order(
+        self, data: dict[str, Any], *, echoed_schema: object
+    ) -> dict[str, Any]:
+        """Diagnose a reversible key permutation after strict duplicate rejection.
 
-def bind_fields(request: Request, original: Packet) -> FieldPacket:
+        Explicit comparison only. The original parser and verdict stay in force.
+        Callers must still bind the request, graph and response independently.
+        """
+        if (
+            set(data) != {"decisions"}
+            or echoed_schema != self.wire["text"]["format"]["schema"]
+        ):
+            raise ReviewRejection("fields", "Different review envelope.")
+        try:
+            self.validate(data)
+        except ReviewRejection as exc:
+            if exc.rule != "fields":
+                raise
+        else:
+            raise ValueError("No field rejection to diagnose.")
+
+        projected = self._ordered(data)
+        self.validate(projected)
+        return projected
+
+    def _ordered(self, data: dict[str, Any]) -> dict[str, Any]:
+        if set(data) != {"decisions"}:
+            raise ReviewRejection("targets", "Changed review envelope.")
+        targets = json.loads(self.wire["input"])["targets"]
+        if not targets or len(set(targets)) != len(targets):
+            raise ReviewRejection("targets", "Repeated review target.")
+        projected = deepcopy(data)
+        for item, names, target in zip(
+            projected["decisions"], self.inventories, targets, strict=True
+        ):
+            if not isinstance(item, dict) or item.get("unit_id") != target:
+                raise ReviewRejection("targets", "Changed review target.")
+            fields = item.get("fields")
+            if (
+                not isinstance(fields, dict)
+                or len(fields) != len(names)
+                or fields.keys() != set(names)
+            ):
+                raise ReviewRejection("fields", "Different field membership.")
+            item["fields"] = {name: fields[name] for name in names}
+        return projected
+
+
+def bind_fields(
+    request: Request, original: Packet, *, protocol: str = PROTOCOL
+) -> FieldPacket:
     """Group matching inventories to avoid a schema copy for every claim."""
     if request.slot.purpose not in ("final_review", "language_recheck"):
         raise ValueError("This operation has no language review.")
@@ -76,8 +129,16 @@ def bind_fields(request: Request, original: Packet) -> FieldPacket:
         raise ValueError("Invalid language review inventory.")
 
     body = deepcopy(original.wire)
-    body["instructions"] += _NOTE
-    if sha256(body["instructions"].encode()).hexdigest() != PROTOCOL:
+    note = _NOTE
+    if protocol == KEY_ORDER:
+        note = note.replace(
+            "in their listed order.", "in any key order. Preserve every other sequence."
+        )
+    body["instructions"] += note
+    if (
+        protocol not in (PROTOCOL, KEY_ORDER)
+        or sha256(body["instructions"].encode()).hexdigest() != protocol
+    ):
         raise ValueError("Unknown field review protocol.")
     fmt = body["text"]["format"]
     schema = fmt["schema"]

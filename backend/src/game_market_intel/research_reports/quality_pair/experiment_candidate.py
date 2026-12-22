@@ -18,7 +18,7 @@ from .content import ContentChanges, Row
 from .core import Packet, encoded, wire
 from .editions import localized_fact_fields
 from .experiment_diagnostic import ReviewRejection
-from .experiment_field_review import PROTOCOL, bind_fields
+from .experiment_field_review import KEY_ORDER, PROTOCOL, bind_fields
 from .experiment_stream import Request, Stream
 
 PROMPT_SHA256 = "ab59b84a2b442fb0c8f322172aecf6dc67a49ac70b970a83639182ab743a320d"
@@ -166,7 +166,7 @@ class Candidate:
 
 
 def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
-    if protocol not in (None, PROTOCOL):
+    if protocol not in (None, PROTOCOL, KEY_ORDER):
         raise ValueError("Unknown candidate field contract.")
     req = stream.request()
     if not req:
@@ -238,5 +238,5 @@ def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
             schema = Judgments
     output = wire(prompt, encoded(payload), schema, req.slot.node.output_cap)
     if protocol is not None and purpose in ("final_review", "language_recheck"):
-        output = bind_fields(req, output)
+        output = bind_fields(req, output, protocol=protocol)
     return Candidate(req, output, editable)

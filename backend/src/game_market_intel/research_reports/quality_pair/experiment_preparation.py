@@ -510,6 +510,7 @@ def after_root(
     inventory: Hash | None = None,
     settled_draft: RetainedDraft | None = None,
     reviewed: Journal | None = None,
+    recovered: bytes | None = None,
 ) -> Need | Action | Checkpoint | Case:
     """Replay the draft, control and candidate after source and rights verification.
 
@@ -522,8 +523,12 @@ def after_root(
     offset = len(journal.references)
     link = registration.continuation
     saved = link.draft if link and ticket.lane == 1 else None
+    recovery = link.recovery if link and saved else None
     if (
         (saved is None) != (settled_draft is None)
+        or journal.recovery_key != (recovery.key if recovery else None)
+        or recovered is not None
+        and not recovery
         or not 1 <= ticket.lane <= len(order.selections)
         or len(marks) < 2
         or journal.references != ticket.references(registration)
@@ -662,7 +667,14 @@ def after_root(
         destination=destination,
     )
     prefix = (
-        inherited(reviewed, transfer, matched, policy)
+        inherited(
+            reviewed,
+            transfer,
+            matched,
+            policy,
+            recovery=recovery,
+            recovered=recovered,
+        )
         if reviewed and transfer
         else None
     )

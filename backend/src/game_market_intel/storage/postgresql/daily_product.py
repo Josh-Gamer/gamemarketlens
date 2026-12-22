@@ -447,6 +447,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v143-review-revisit",
                     "gml-security-v144-inventory-transfer",
                     "gml-security-v145-review-transfer",
+                    "gml-security-v146-key-order",
                 }
             ):
                 raise PersistenceValidationError()
@@ -662,6 +663,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v143-review-revisit",
             "gml-security-v144-inventory-transfer",
             "gml-security-v145-review-transfer",
+            "gml-security-v146-key-order",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -923,6 +925,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v143-review-revisit",
                         "gml-security-v144-inventory-transfer",
                         "gml-security-v145-review-transfer",
+                        "gml-security-v146-key-order",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1278,6 +1281,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v143-review-revisit",
                     "gml-security-v144-inventory-transfer",
                     "gml-security-v145-review-transfer",
+                    "gml-security-v146-key-order",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1504,6 +1508,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v143-review-revisit",
             "gml-security-v144-inventory-transfer",
             "gml-security-v145-review-transfer",
+            "gml-security-v146-key-order",
         }:
             return None
         return self._product_change(

@@ -2,10 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from typing import TYPE_CHECKING
+from uuid import uuid4
 
 import pytest
+from openai._utils import maybe_transform
+from openai._utils._json import openapi_dumps
+from openai.types.responses.response_create_params import (
+    ResponseCreateParamsNonStreaming,
+)
 
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.experiment_candidate import (
@@ -16,7 +23,9 @@ from game_market_intel.research_reports.quality_pair.experiment_diagnostic impor
 )
 from game_market_intel.research_reports.quality_pair.experiment_field_review import (
     PROTOCOL,
+    FieldPacket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_journal import Request
 from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Observation,
     Stream,
@@ -35,6 +44,81 @@ def named(data: Row) -> Row:
     for vote in result["decisions"]:
         vote["fields"] = {f.pop("field"): f for f in vote["fields"]}
     return result
+
+
+def test_echoed_key_order_is_a_reversible_diagnostic_only() -> None:
+    stream = Stream(offers())
+    while len(stream.steps) < 4:
+        if stream.request() is None:
+            stream.skip()
+            continue
+        task = candidate(stream, protocol=PROTOCOL)
+        req = task.request
+        body = task.decode(simulated(stream, task, "clean"))
+        stream.accept(Observation(ordinal=req.slot.ordinal, pin=req.pin, body=body))
+
+    task = candidate(stream, protocol=PROTOCOL)
+    packet = task.packet
+    assert isinstance(packet, FieldPacket) and task.request.slot.language == "en"
+    original = named(simulated(stream, task, "clean"))
+    schema = packet.wire["text"]["format"]["schema"]
+    echoed = deepcopy(schema)
+    for name, variant in echoed["$defs"].items():
+        if name.startswith("Verdict"):
+            fields = variant["properties"]["fields"]
+            fields["properties"] = dict(sorted(fields["properties"].items()))
+    reordered = deepcopy(original)
+    for vote in reordered["decisions"]:
+        vote["fields"] = dict(sorted(vote["fields"].items()))
+    before = json.dumps(reordered)
+    assert original == reordered and json.dumps(original) != before
+    with pytest.raises(ReviewRejection, match="order"):
+        task.decode(reordered)
+    projected = packet.project_key_order(reordered, echoed_schema=echoed)
+    assert json.dumps(projected) == json.dumps(original)
+    assert json.dumps(reordered) == before
+    with pytest.raises(ValueError, match="No field rejection"):
+        packet.project_key_order(original, echoed_schema=echoed)
+    with pytest.raises(ReviewRejection, match="envelope"):
+        packet.project_key_order(reordered, echoed_schema={})
+    for key in ("unit_id", "fields"):
+        broken = deepcopy(reordered)
+        broken["decisions"][0][key] = "wrong"
+        with pytest.raises(ReviewRejection):
+            packet.project_key_order(broken, echoed_schema=echoed)
+    for change in ("missing", "extra", "wrong", "nested", "grade", "evidence"):
+        broken = deepcopy(reordered)
+        item = broken["decisions"][0]
+        grades = item["fields"]
+        first = next(iter(grades))
+        if change == "missing":
+            del grades[first]
+        if change == "extra":
+            grades["credit"] = grades[first]
+        if change == "wrong":
+            grades["new"] = grades.pop(first)
+        if change == "nested":
+            grades[first]["field"] = first
+        if change == "grade":
+            grades[first]["meaning"] = "unknown"
+        if change == "evidence":
+            item["checked"][0]["excerpt"] = "unbound evidence"
+        with pytest.raises(ValueError):
+            task.decode(packet.project_key_order(broken, echoed_schema=echoed))
+    expected = task.decode(original)
+    assert task.decode(projected) == expected
+    # Includes the original graph, version, text hashes and citation bindings.
+    observation = Observation(ordinal=5, pin=task.request.pin, body=expected)
+    stream.accept(observation)
+    assert not stream.failed and stream.finals
+
+    # Journal round trip and the installed SDK. No network or provider input.
+    operation = uuid4()
+    request = Request.research(packet, operation, 12)
+    saved = Request.model_validate_json(request.model_dump_json())
+    transformed = maybe_transform(saved.envelope, ResponseCreateParamsNonStreaming)
+    outbound = json.loads(openapi_dumps(transformed))["text"]["format"]["schema"]
+    assert json.dumps(outbound) == json.dumps(schema) != json.dumps(echoed)
 
 
 @pytest.mark.parametrize("mode", ["clean", "mixed", "number", "shared"])

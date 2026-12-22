@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC142 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC145 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -25,6 +25,7 @@ from game_market_intel.storage.postgresql import intake_catalog as intake
 from game_market_intel.storage.postgresql import (
     inventory_transfer_catalog as inventory_transfer,
 )
+from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
@@ -59,6 +60,7 @@ __all__ = [
     "revisit",
     "inventory_transfer",
     "review_transfer",
+    "key_order",
     "continuation",
     "disposition",
     "intake",
@@ -81,6 +83,7 @@ __all__ = [
     "verify_revisit",
     "verify_inventory_transfer",
     "verify_review_transfer",
+    "verify_key_order",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -182,6 +185,10 @@ def verify_review_transfer(migration: Engine) -> None:
     _exercise(migration, inventory_transfer, review_transfer)
 
 
+def verify_key_order(migration: Engine) -> None:
+    _exercise(migration, review_transfer, key_order)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -211,6 +218,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
         if (before, after) not in (
             *LEGACY_PAIRS,
             (inventory_transfer, review_transfer),
+            (review_transfer, key_order),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

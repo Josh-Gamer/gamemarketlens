@@ -23,6 +23,7 @@ from .claim_graph import Frozen
 from .experiment_batch import Order
 from .experiment_budget import Budget
 from .experiment_freeze import Commit
+from .experiment_key_order import Recovery
 from .experiment_native_steps import Route, alternatives
 from .experiment_target import Target
 
@@ -139,11 +140,16 @@ class Continuation(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    recovery: Recovery | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @property
     def execution_positions(self) -> tuple[UUID, ...]:
         if self.review is None:
             return self.positions
-        return (*self.positions, *self.review.operations)
+        positions = (*self.positions, *self.review.operations)
+        return (*positions, self.recovery.operation) if self.recovery else positions
 
     @property
     def positions(self) -> tuple[UUID, ...]:
@@ -200,26 +206,27 @@ class Registration(Frozen):
                 ):
                     raise ValueError("Unbound settled answer or duplicate identity.")
             if review := prior.review:
+                if not draft or len(self.targets) != 2:
+                    raise ValueError("Missing paired review predecessor.")
+                prior_ids = reserved | ids | {draft.previous, draft.operation}
+                prior_pins = pins | {draft.seal, draft.ledger, draft.head}
+                review_ids = {review.ticket, review.failed, *review.operations}
+                review_pins = {review.seal, review.ledger, review.head}
                 if (
-                    not draft
-                    or len(self.targets) != 2
-                    or {review.ticket, review.failed, *review.operations}
-                    & (
-                        ids
-                        | {
-                            draft.previous,
-                            draft.operation,
-                            self.trial,
-                            order.owner,
-                            order.rules.study,
-                            *self.budget.samples,
-                        }
-                    )
-                    or {review.seal, review.ledger, review.head}
-                    & (pins | {draft.seal, draft.ledger, draft.head})
+                    review_ids & prior_ids
+                    or review_pins & prior_pins
                     or review.consumed > sum(self.budget.items[3:12])
                 ):
                     raise ValueError("Overlapping or unbound review transfer.")
+                if (recovery := prior.recovery) and (
+                    {recovery.ticket, recovery.operation} & (prior_ids | review_ids)
+                    or {recovery.seal, recovery.head} & (prior_pins | review_pins)
+                    or recovery.response == draft.response_hash
+                    or recovery.consumed > self.budget.items[11]
+                ):
+                    raise ValueError("Overlapping or unbound recovered review.")
+            elif prior.recovery is not None:
+                raise ValueError("Recovery requires the prior review transfer.")
             if (
                 len(ids) != 4
                 or any(not item.int for item in ids)

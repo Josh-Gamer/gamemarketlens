@@ -33,6 +33,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     inventory_transfer_catalog as inventory_transfer,
 )
+from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import (
     lookup_catalog as lookup,
 )
@@ -677,6 +678,13 @@ REVIEW_TRANSFER = Catalog(
     review_transfer.COMPACT_SHA256,
     digest("settled invalid review with signed inventory"),
 )
+KEY_ORDER = Catalog(
+    key_order.REVISION,
+    key_order.CONTRACT,
+    key_order.FULL_SHA256,
+    key_order.COMPACT_SHA256,
+    digest("verified key order and prior settlement"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -704,6 +712,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
     interval = replace(plan, before=PRODUCT, after=STANDING)
     review = replace(plan, before=STANDING, after=DISPOSITION)
     successor = replace(plan, before=INVENTORY_TRANSFER, after=REVIEW_TRANSFER)
+    ordered = replace(plan, before=REVIEW_TRANSFER, after=KEY_ORDER)
     for n, other in enumerate(
         (
             PLAN,
@@ -738,6 +747,10 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             replace(successor, before=REVIEW_TRANSFER, after=INVENTORY_TRANSFER),
             replace(successor, before=replace(INVENTORY_TRANSFER, full=REVISIT.full)),
             replace(successor, after=replace(REVIEW_TRANSFER, compact=REVISIT.compact)),
+            replace(ordered, before=INVENTORY_TRANSFER),
+            replace(ordered, before=KEY_ORDER, after=REVIEW_TRANSFER),
+            replace(ordered, before=replace(REVIEW_TRANSFER, full=REVISIT.full)),
+            replace(ordered, after=replace(KEY_ORDER, compact=REVISIT.compact)),
             replace(plan, recovery=plan.deployment),
         )
     ):
@@ -772,6 +785,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (RESUME, REVISIT),
         (REVISIT, INVENTORY_TRANSFER),
         (INVENTORY_TRANSFER, REVIEW_TRANSFER),
+        (REVIEW_TRANSFER, KEY_ORDER),
     ],
 )
 def test_exact_order_before_single_claim(

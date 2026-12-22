@@ -143,6 +143,39 @@ def setup_reader(
     return rr.Reader(b, restored, sealed.key, sources), evaluator, observed
 
 
+def test_snapshot_uses_observation_time_and_earliest_expiry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reader, _, reading = setup_reader(monkeypatch)
+    ticket = reader.bridge.snapshot().slices[0].ticket
+    start = reading.observed
+    end = start + timedelta(seconds=60)
+    late = end - timedelta(microseconds=1)
+    assert reading.horizon(ticket, reading.head, late) == end
+    with pytest.raises(PermissionError):
+        reading.horizon(ticket, reading.head, end)
+    short = start + timedelta(seconds=30)
+    earlier = ticket.model_copy(update={"deadline": short})
+    assert reading.horizon(earlier, reading.head, start) == short
+    with pytest.raises(PermissionError):
+        reading.horizon(earlier, reading.head, short)
+    grant = reading.decision.model_copy(update={"expires": short})
+    restricted = reading.model_copy(update={"decision": grant})
+    assert restricted.horizon(ticket, reading.head, start) == short
+    with pytest.raises(PermissionError):
+        restricted.horizon(ticket, reading.head, short)
+
+    last = start.replace(hour=23, minute=59, second=30, microsecond=0)
+    day_end = last + timedelta(seconds=30)
+    after = day_end + timedelta(seconds=30)
+    late_ticket = ticket.model_copy(update={"deadline": after})
+    late_grant = reading.decision.model_copy(update={"expires": after})
+    evening = reading.model_copy(update={"decision": late_grant, "observed": last})
+    assert evening.horizon(late_ticket, evening.head, last) == day_end
+    with pytest.raises(PermissionError):
+        evening.horizon(late_ticket, evening.head, day_end)
+
+
 def test_claim_read_after_independent_endorsement(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -153,7 +186,7 @@ def test_claim_read_after_independent_endorsement(
     live = reader.read()
     assert live.current.operation == uuid5(decision.ticket, "control-v1/3")
     assert live.current.slot == 3 and live.current.prior.until == at + timedelta(
-        seconds=30
+        seconds=60
     )
     assert gate._permission(live, at, None, synthetic=True) == decision
     assert evaluator.reference.call_count == 2
@@ -169,7 +202,7 @@ def test_claim_read_after_independent_endorsement(
         {"head": digest("stale")},
         {"ticket": str(uuid4())},
         {"ordinary": True},
-        {"observed": (at - timedelta(seconds=30)).isoformat()},
+        {"observed": (at - timedelta(seconds=60)).isoformat()},
         {"observed": (at + timedelta(seconds=1)).isoformat()},
         {"used": -1},
         {"extra": "sensitive synthetic value"},

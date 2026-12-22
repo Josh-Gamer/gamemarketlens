@@ -20,18 +20,27 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Request,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_key_order import (
+    Recovery,
+)
 from game_market_intel.research_reports.quality_pair.experiment_risk import (
     Check,
     reconcile,
 )
 from game_market_intel.research_reports.quality_pair.workflow import review_packet
 from game_market_intel.research_reports.strategy_contract import Hash
-from game_market_intel.services.experiment_review_books import ReviewBooks
+from game_market_intel.services.experiment_review_books import (
+    RecoveryBooks,
+    ReviewBooks,
+)
 from game_market_intel.services.experiment_sequence import Statement
+from game_market_intel.storage.postgresql import key_order_upgrade
 from game_market_intel.storage.postgresql import review_transfer_upgrade as schema
 from game_market_intel.storage.postgresql.evaluation_statement import PROJECTION
+from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
 from tools.database_plan import checksum
 from tools.experiment_inventory_transfer import Signed
+from tools.experiment_order_evidence import ExpectedOrder
 from tools.experiment_reference_operator import Evidence
 
 # Return the signed scoring schedule (IDs, hashes and fixed rubric only).
@@ -232,9 +241,59 @@ WHERE n.ticket=:ticket AND n.binding=:root AND n.study=:study AND n.lane=1
 )
 
 
+def _replacement_query() -> str:
+    """Read only the closed SC145 attempt and its committed recovery proof."""
+    query = replace_once(
+        _SETTLED.text,
+        "AND NOT coalesce((to_jsonb(d)->>'reviewed')::boolean,false)",
+        "AND d.reviewed AND NOT d.verified12",
+    )
+    for old, new in (
+        (schema._BOOKS, key_order_upgrade._BOOKS),
+        (schema._FAILURE, key_order_upgrade._FAILURE),
+        (schema._NULL_REPLY, key_order_upgrade._REPLY),
+        ("last_reply.seq=27", "last_reply.seq=7"),
+        ("seq>27", "seq>7"),
+    ):
+        query = replace_once(query, old, new)
+    return (
+        query
+        + f"""
+  AND d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
+  AND terminal.fingerprint=:observation
+  AND failed_op.request=encode(sha256(last_request.content),'hex')
+  AND encode(sha256(convert_to(packet12->>'instructions','UTF8')),'hex')
+      ='{schema.PROTOCOL}'
+  AND EXISTS (SELECT FROM gmi.evaluation_drafts original
+      JOIN gmi.evaluation_entries signed_entry ON signed_entry.ticket=original.ticket
+          AND signed_entry.seq=3 AND signed_entry.head=:old_inventory
+          AND signed_entry.checksum=ancestor.checksum
+          AND signed_entry.evidence=ancestor.proof
+      WHERE original.ticket=ancestor.ticket AND original.rebound
+        AND NOT original.reviewed AND NOT original.verified12
+        AND original.predecessor=d.predecessor AND original.third_op=d.third_op
+        AND original.history=:old_history)
+  AND EXISTS (SELECT FROM gmi.evaluation_key_orders product12
+      WHERE product12.ticket=n.ticket AND product12.operation=failed_op.operation
+        AND product12.proof=CAST(:recovery AS jsonb)
+        AND product12.request_id=:order_request_id
+        AND product12.authority=:order_authority
+        AND product12.actor=:order_actor
+        AND product12.expires=:order_expires
+        AND product12.reviewed_at BETWEEN b.withdrawn AND clock_timestamp()
+        AND product12.expires>clock_timestamp()
+        AND product12.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
+        AND encode(sha256(product12.document),'hex')=product12.proof->>'product')
+"""
+    )
+
+
+_REPLACEMENT = text(_replacement_query())
+
+
 @dataclass(frozen=True, repr=False)
 class ReviewedPredecessor:
-    """The SC144 closed lane, its inventory head and the earlier human pin."""
+    """A closed paid lane, its inventory head and the preceding signed pin."""
 
     tip: Hash
     inventory: Hash
@@ -247,6 +306,10 @@ class ReviewedPredecessor:
         grant: Evidence,
         destination: UUID,
         policy: ResearchCostPolicy,
+        *,
+        ancestor: Signed | None = None,
+        recovery: Recovery | None = None,
+        expected_order: ExpectedOrder | None = None,
     ) -> Signed:
         grant.check(packet)
         grant.fields()
@@ -254,15 +317,63 @@ class ReviewedPredecessor:
         if (
             chain is None
             or chain.rebound_of is None
-            or chain.review_of is not None
+            or chain.recovery_of is not None
+            or (chain.review_of is None) != (recovery is None)
+            or (ancestor is None) != (recovery is None)
+            or (expected_order is None) != (recovery is None)
             or not destination.int
-            or destination in (prior.ticket, prior.origin, chain.previous)
+            or destination
+            in (
+                prior.ticket,
+                prior.origin,
+                chain.previous,
+                chain.rebound_of,
+                chain.review_of,
+            )
             or c.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on"
             or c.exec_driver_sql("SHOW transaction_isolation").scalar_one()
             != "repeatable read"
             or c.exec_driver_sql("SHOW TimeZone").scalar_one() not in ("UTC", "Etc/UTC")
         ):
             raise PermissionError("No independent closed review snapshot.")
+        params: dict[str, object] = {}
+        if ancestor is not None and recovery is not None:
+            if type(expected_order) is not ExpectedOrder:
+                raise PermissionError("Missing sealed operator evidence.")
+            expected_order.check()
+            previous_chain = ancestor.authority.transfer
+            if (
+                not previous_chain
+                or not ancestor.review_books
+                or ancestor.recovery_books is not None
+                or ancestor.pin != self.inherited
+                or recovery.ticket != prior.ticket
+                or recovery.seal != packet.seal
+                or recovery.head != self.tip
+                or expected_order.request_id
+                in (
+                    prior.owner,
+                    prior.ticket,
+                    prior.request,
+                    recovery.operation,
+                    destination,
+                )
+                or expected_order.authority == packet.seal
+            ):
+                raise PermissionError("Different signed predecessor or recovery.")
+            ancestor.verify()
+            ancestor.successor(packet, grant)
+            ancestor.review_books.audit(policy)
+            params = dict(
+                old_inventory=ancestor.inventory.head,
+                old_history=previous_chain.history,
+                recovery=recovery.model_dump_json(),
+                observation=recovery.observation,
+                order_request_id=expected_order.request_id,
+                order_authority=expected_order.authority,
+                order_actor=expected_order.actor,
+                order_expires=expected_order.expires,
+            )
         scoped = dict(
             owner=packet.order.owner,
             study=packet.order.rules.study,
@@ -270,16 +381,17 @@ class ReviewedPredecessor:
         )
         row = (
             c.execute(
-                _SETTLED,
+                _SETTLED if recovery is None else _REPLACEMENT,
                 dict(
                     **scoped,
+                    **params,
                     trial=packet.trial,
                     seal=packet.seal,
                     ticket=prior.ticket,
                     root=prior.head,
                     inventory=self.inventory,
                     inherited=self.inherited,
-                    signed=chain.rebound_of,
+                    signed=chain.review_of or chain.rebound_of,
                     tip=self.tip,
                     budget=packet.budget.model_dump_json(),
                     previous=chain.previous,
@@ -329,13 +441,26 @@ class ReviewedPredecessor:
             ordinary,
             tuple(r.binding() for r in records),
         )
-        books = ReviewBooks.from_ledger(
-            packet, ticket, self.tip, records, statement, policy
-        )
+        replacement = None
+        ops: list[str] | None
+        if recovery is None:
+            books = ReviewBooks.from_ledger(
+                packet, ticket, self.tip, records, statement, policy
+            )
+            spent = books.consumed
+            ops = [str(r.operation) for r in books.records[:-1]]
+        else:
+            if ancestor is None or ancestor.review_books is None:
+                raise PermissionError("Missing original signed accounting.")
+            books = ancestor.review_books
+            replacement = RecoveryBooks.from_ledger(
+                packet, ticket, self.tip, records, statement, policy, recovery
+            )
+            spent, ops = recovery.consumed, None
         if (
-            books.consumed != row["spent"]
-            or [str(r.operation) for r in books.records[:-1]] != row["ops"]
-            or books.records[-1].operation != row["failed"]
+            spent != row["spent"]
+            or ops != row["ops"]
+            or records[-1].operation != row["failed"]
         ):
             raise PermissionError("Disagreement between ledger projections.")
         entry = Entry.model_validate(
@@ -348,10 +473,12 @@ class ReviewedPredecessor:
             row["pin"],
             row["document"],
             entry,
-            books.records[0].operation,
+            records[0].operation,
             None,
             books,
             self.inherited,
+            replacement,
+            ancestor,
         )
         previous.verify()
         return previous

@@ -4,7 +4,7 @@ import ast
 import inspect
 import json
 from dataclasses import replace
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 from uuid import UUID
 
@@ -12,6 +12,7 @@ import pytest
 from sqlalchemy import URL, Connection
 
 from game_market_intel.storage.postgresql import inventory_transfer_catalog as prior
+from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
 from game_market_intel.storage.postgresql.research_cost_catalog import (
@@ -117,40 +118,44 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert len(LEGACY_PAIRS) == 19
     assert LEGACY_PAIRS[-1][1] is prior
     assert (prior, catalog) not in LEGACY_PAIRS
+    assert (catalog, key_order) not in LEGACY_PAIRS
     assert all(int(target.REVISION[-4:]) <= 175 for _, target in LEGACY_PAIRS)
+    assert lab._expected(key_order, installing=True) == catalog.REVISION
+    assert lab._expected(key_order, installing=False) == key_order.REVISION
 
 
-def _baseline() -> lab.Measurement:
+def _baseline(module: ModuleType = catalog) -> lab.Measurement:
     return lab.Measurement(
-        catalog.REVISION,
-        catalog.CONTRACT,
-        catalog.REVISION,
-        catalog.FULL_SHA256,
-        catalog.COMPACT_SHA256,
-        catalog.FULL_BYTES,
-        CatalogLimits(**catalog.COUNTS),
+        module.REVISION,
+        module.CONTRACT,
+        module.REVISION,
+        module.FULL_SHA256,
+        module.COMPACT_SHA256,
+        module.FULL_BYTES,
+        CatalogLimits(**module.COUNTS),
     )
 
 
-def test_complete_literal_matches_the_reviewed_assignment() -> None:
-    row = _baseline()
-    row.verify(catalog)
+@pytest.mark.parametrize("module", [catalog, key_order])
+def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
+    row = _baseline(module)
+    row.verify(module)
     note, group = row.literal().split("\n", 1)
-    assert note == f"# {catalog.REVISION} / {catalog.CONTRACT}"
-    assert inspect.getsource(catalog).count(group) == 1
+    assert note == f"# {module.REVISION} / {module.CONTRACT}"
+    assert inspect.getsource(module).count(group) == 1
     (assignment,) = ast.parse(group).body
     assert isinstance(assignment, ast.Assign)
     assert ast.literal_eval(assignment.value) == (
-        catalog.FULL_SHA256,
-        catalog.COMPACT_SHA256,
-        catalog.FULL_BYTES,
-        catalog.COUNTS,
+        module.FULL_SHA256,
+        module.COMPACT_SHA256,
+        module.FULL_BYTES,
+        module.COUNTS,
     )
     detached = row.counts
     detached["columns"] -= 1
     with pytest.raises(ValueError):
-        replace(row, observed_revision=prior.REVISION).verify(catalog)
-    row.verify(catalog)
+        replace(row, observed_revision=prior.REVISION).verify(module)
+    row.verify(module)
 
 
 @pytest.mark.parametrize(

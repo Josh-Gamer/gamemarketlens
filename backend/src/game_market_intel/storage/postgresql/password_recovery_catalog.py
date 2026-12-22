@@ -240,6 +240,7 @@ def password_catalog_snapshot(
         "gml-security-v143-review-revisit",
         "gml-security-v144-inventory-transfer",
         "gml-security-v145-review-transfer",
+        "gml-security-v146-key-order",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -594,7 +595,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v145-review-transfer":
+    if revision == "gml-security-v146-key-order":
+        from game_market_intel.storage.postgresql import key_order_catalog
+
+        key_order_catalog.admit_catalog(connection)
+    elif revision == "gml-security-v145-review-transfer":
         from game_market_intel.storage.postgresql import review_transfer_catalog
 
         review_transfer_catalog.admit_catalog(connection)

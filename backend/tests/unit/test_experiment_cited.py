@@ -2,6 +2,7 @@
 
 from contextlib import nullcontext
 from dataclasses import replace
+from hashlib import sha256
 from unittest.mock import Mock
 from uuid import uuid4
 
@@ -16,8 +17,102 @@ from game_market_intel.services.experiment_reference_gate import (
     Gate,
     Original,
 )
+from game_market_intel.services.experiment_retained_sources import (
+    _read,
+    read,
+    review_history,
+)
 from game_market_intel.services.experiment_transfer import Window
 from game_market_intel.storage.postgresql.evaluation_store import EvaluationStore, Scope
+
+
+def test_approved_replacement_read_is_leased_and_hash_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    case = _case(monkeypatch)
+    pin = _decision(case, uuid4())
+    current = case[2]
+    view = current.prior
+    study = current.suffix.target.order.rules.study
+    bound = Scope(pin.owner, study, pin.seal, pin.release)
+    active = Mock()
+    session = Mock()
+    lookup = EvaluationStore(session, pin.owner, active)
+    tx = Mock(evaluation=lookup)
+    bridge = Mock(spec=Bridge)
+    bridge.factory = Mock(return_value=nullcontext(tx))
+    bridge.approval = Mock(scope=bound)
+    bridge.reference_gate = Gate(Mock(), pin, pin.key)
+    bridge.clock = Mock(return_value=view.now)
+    bridge.policy = Mock(synthetic=False)
+    bridge.registration = Mock()
+    product = b"synthetic approved review"
+    link = bridge.registration.continuation
+    proof = Mock(product=sha256(product).hexdigest())
+    link.recovery = proof
+    lease = Lease(permit=uuid4(), fence=3, head=pin.head, until=pin.expires)
+    ticket = Ticket(
+        ticket=pin.ticket,
+        binding=pin.head,
+        lane=1,
+        opens=view.now,
+        deadline=pin.expires,
+        stopped=None,
+    )
+    worker = Worker(bridge, ticket, uuid4(), lease)
+    state = Mock(until=view.until)
+    state.evidence = Mock(current=current, observed=pin)
+    state.journal = Mock(head=pin.head, ticket=ticket, checkpoints=())
+    state.destination.successor = bridge.registration
+    with pytest.raises(PermissionError):
+        review_history(worker, state)
+    with pytest.raises(ValueError):
+        lookup.key_order(replace(bound, owner=uuid4()), (None,) * 16)
+    with pytest.raises(ValueError):
+        lookup.key_order(bound, ())
+    session.execute.assert_not_called()
+
+    session.execute.return_value = []
+    assert read(worker, state) == ()
+    assert "gmi.study_retained(" in str(session.execute.call_args.args[0])
+    link.recovery = None
+    assert _read(worker, state, reviewed=True) == ((), None)
+    assert session.execute.call_count == 2
+    link.recovery = proof
+    saved = Mock()
+    saved.scalar_one.return_value = product
+    session.execute.side_effect = [[], saved]
+    assert _read(worker, state, reviewed=True) == ((), product)
+    first, last = session.execute.call_args_list[-2:]
+    assert "gmi.study_reviewed(" in str(first.args[0])
+    assert "gmi.study_key_order(" in str(last.args[0])
+    assert first.args[1] == last.args[1]
+    assert tuple(last.args[1].values())[4:10] == worker.args(pin.head)
+    assert tuple(last.args[1].values())[-2:] == (pin.expires, view.until)
+
+    for changed in (None, b"", b"x" * 1_048_577, b"other"):
+        saved.scalar_one.return_value = changed
+        session.execute.side_effect = [[], saved]
+        with pytest.raises(PermissionError):
+            _read(worker, state, reviewed=True)
+    saved.scalar_one.return_value = product
+    session.execute.reset_mock()
+    session.execute.side_effect = [[]]
+    bridge.current.side_effect = [None, PermissionError("revoked")]
+    with pytest.raises(PermissionError, match="revoked"):
+        _read(worker, state, reviewed=True)
+    assert session.execute.call_count == 1
+    bridge.current.side_effect = None
+
+    def expire() -> bytes:
+        bridge.clock.return_value = view.until
+        return product
+
+    saved.scalar_one.side_effect = expire
+    session.execute.side_effect = [[], saved]
+    with pytest.raises(PermissionError, match="Expired"):
+        _read(worker, state, reviewed=True)
+    tx.commit.assert_not_called()
 
 
 def test_only_leased_worker_reads_under_the_separate_audit(

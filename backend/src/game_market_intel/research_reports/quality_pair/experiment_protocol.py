@@ -237,6 +237,7 @@ class Receipt(Frozen):
     decision: Decision | None
     # A logical projection at the new inputs seal, never a new settlement.
     inherited: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
+    recovery: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def shape(self) -> Self:
@@ -261,8 +262,17 @@ class Receipt(Frozen):
                 and (
                     not settled
                     or self.actual != 0
-                    or self.operation.slot.ordinal > 4
+                    or self.operation.slot.ordinal > (5 if self.recovery else 4)
                     or self.inherited == "0" * 64
+                )
+            )
+            or (
+                self.recovery is not None
+                and (
+                    self.inherited is None
+                    or self.recovery == "0" * 64
+                    or self.operation.slot != SLOTS[4]
+                    or self.decision not in ("usable", "returned", "disputed")
                 )
             )
         ):
@@ -310,6 +320,11 @@ def _verify_step(
     history: tuple[Receipt, ...], row: Receipt, parent: str, slot: Slot
 ) -> None:
     skip = skip_input(parent, slot)
+    if row.recovery and any(
+        not r.inherited or (r.worker, r.fence, r.at) != (row.worker, row.fence, row.at)
+        for r in history
+    ):
+        raise ValueError("Unrelated recovered review prefix.")
     if row.decision in REPAIRS:
         if slot.purpose != "adjudication" or any(
             REPAIRS.index(row.decision) & (1 << i)

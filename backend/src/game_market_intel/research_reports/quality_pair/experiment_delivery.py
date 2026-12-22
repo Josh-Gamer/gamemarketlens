@@ -11,8 +11,10 @@ from ..model_recovery import canonical_sha256 as digest
 from ..quality_review_manifest import POSTREVIEW_POLICY
 from .experiment_admission import ReviewTransfer
 from .experiment_candidate import Candidate, candidate
+from .experiment_field_review import PROTOCOL
 from .experiment_freeze import Custody, Freeze
 from .experiment_journal import Entry, Journal, Request, Step, Ticket
+from .experiment_key_order import Recovery
 from .experiment_progress import Action, Checkpoint, Proposal, answered, compare
 from .experiment_protocol import (
     MAXIMUM,
@@ -161,10 +163,34 @@ def _decode(task: Candidate | None, step: Step) -> str | None:
     return task.decode(data)
 
 
+def _recover_review(stream: Stream, op: Operation, prefix: Prefix) -> Result:
+    """Rebuild the paid SC145 request, then rerun the ordinary graph checks."""
+    link, body = prefix.recovery, prefix.recovered
+    if not link or body is None or op.slot != SLOTS[4]:
+        raise ValueError("Missing recovered language review.")
+    task = candidate(stream, protocol=PROTOCOL)
+    request = Request.research(task.packet, link.operation, 12)
+    if (
+        task.request.pin != op.input_sha256
+        or sha256(request.model_dump_json().encode()).hexdigest() != link.request
+    ):
+        raise ValueError("The paid review input changed.")
+    result = _accept(stream, op, body.decode("utf-8"))
+    if result.output_sha256 != link.output or result.decision != link.decision:
+        raise ValueError("Recovered review differs from the independent decision.")
+    return result
+
+
 def inherited(
-    prior: Journal, link: ReviewTransfer, matched: Matched, policy: ResearchCostPolicy
+    prior: Journal,
+    link: ReviewTransfer,
+    matched: Matched,
+    policy: ResearchCostPolicy,
+    *,
+    recovery: Recovery | None = None,
+    recovered: bytes | None = None,
 ) -> Prefix:
-    """Reproduce the old chain verbatim through the failed request, never its text."""
+    """Replay SC144 through its failed request, never the failed answer."""
     if (
         prior.ticket.stopped is None
         or prior.ticket.ticket != link.ticket
@@ -203,7 +229,7 @@ def inherited(
         result = _accept(stream, op, _decode(task, step))
         receipt = _settled(step, op, result)
         run = Run(spec=old.spec, grant=grant, history=(*run.history, receipt))
-    _, task, proposal = _propose(run, stream, SLOTS[4], None)
+    review_op, task, proposal = _propose(run, stream, SLOTS[4], None)
     failed = compare(prior, proposal, policy)
     last = prior.steps[-1].reply
     first, _, _, fourth = run.history
@@ -221,16 +247,24 @@ def inherited(
     ):
         raise ValueError("No unique, settled and unusable final review.")
     a, b = stream.records
-    return Prefix(
+    prefix = Prefix(
         Pins(
             ledger=link.ledger,
             controls=matched.receipt.control_receipts,
             observations=(first.observation_sha256, fourth.observation_sha256),
             outputs=(first.output_sha256, fourth.output_sha256),
             review=task.packet.fingerprint,
+            recovery=recovery.key if recovery else None,
         ),
         (a.body, b.body),
+        recovery,
+        recovered,
     )
+    if recovery:
+        if any(s.ledger.response == recovery.response for s in prior.steps):
+            raise ValueError("Reused original response.")
+        _recover_review(stream, review_op, prefix)
+    return prefix
 
 
 def advance(
@@ -253,18 +287,20 @@ def advance(
     run = Run(spec=matched.inputs.spec, grant=grant, history=())
     for slot in SLOTS:
         op, task, expected = _propose(run, stream, slot, journal.review_protocol)
+        if prefix and slot.ordinal == 5:
+            original = candidate(stream).packet
+            if (
+                original.fingerprint != prefix.pins.review
+                or task is None
+                or task.packet.wire["input"] != original.wire["input"]
+            ):
+                raise ValueError("The failed review subject changed.")
         if prefix and slot.ordinal <= 4:
             body = {1: prefix.bodies[0], 4: prefix.bodies[1]}.get(slot.ordinal)
             completed = prefix.project(journal, op, _accept(stream, op, body))
+        elif prefix and slot.ordinal == 5 and prefix.recovery:
+            completed = prefix.project(journal, op, _recover_review(stream, op, prefix))
         else:
-            if prefix and slot.ordinal == 5:
-                original = candidate(stream).packet
-                if (
-                    original.fingerprint != prefix.pins.review
-                    or task is None
-                    or task.packet.wire["input"] != original.wire["input"]
-                ):
-                    raise ValueError("The failed review subject changed.")
             step = compare(journal, expected, policy)
             if isinstance(step, Action):
                 return step
