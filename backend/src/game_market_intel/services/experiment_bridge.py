@@ -72,7 +72,7 @@ if TYPE_CHECKING:
     from .experiment_fresh_sources import Sources
     from .experiment_origin import Custody
     from .experiment_reference_gate import Gate
-    from .experiment_repair import Repair
+    from .experiment_repair import Association
 
 
 class Transaction(Protocol):
@@ -161,7 +161,7 @@ class Bridge:
     observation_seconds: int = 0
     reference_gate: Gate | None = None
     custody: Custody | None = None
-    repair: Repair | None = None
+    repair: Association | None = None
 
     def current(self) -> None:
         self.authorize()

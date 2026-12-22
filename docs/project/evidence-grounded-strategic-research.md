@@ -9617,7 +9617,28 @@ prior outcomes, frozen request and original receipt matched. Reordering
 four objects restored all 31 decisions, 39 grades and 41 citations.
 The graph assessment returned `returned`. Preserve the correction route.
 The restricted product was staged under the original retention boundary.
-No new model request, charge or release followed from this check.
+The check made no new model request or charge. Following [SC146 adoption](runtime-baseline.md#sc146-production-adoption),
+3999 confirmed one association through a separate read-only connection.
+Local staging ended immediately. Both original outcomes and charges stand.
+
+The successor adopted the signed inventory. After a service error,
+4016, 4018 and 4021 confirmed the same three checkpoints and no new
+position, reservation or contact. A synthetic PostgreSQL run (4019)
+reproduced lock contention when independent session validation followed
+the historical read inside its account-locking transaction. The production
+response supplied no SQLSTATE, leaving its direct cause unconfirmed.
+In isolated comparison 4022 the same negative control still timed out.
+The separate reads matched the historical frames and recovered product,
+then the SQL path recorded one synthetic position 13 and rejected
+duplicate settlement.
+
+Release the first transaction before independently authorizing the
+[product read](../../backend/src/game_market_intel/services/experiment_retained_sources.py).
+Both reads must pass their database fences with identical arguments.
+A [build association](../../backend/src/game_market_intel/services/experiment_repair.py)
+must preserve the issuer, registration, recovery digest, signed head
+and original deadlines. Only a later inputs checkpoint can precede the
+first new position. Rollout and execution need separate evidence.
 
 ### Evaluation rules for the next decision
 

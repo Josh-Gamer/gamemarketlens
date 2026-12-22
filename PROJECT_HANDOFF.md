@@ -9,7 +9,8 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 ### Acceptance by workstream
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
-Study intake, execution and publication stay closed. Decide defaults separately.
+Only the approved A2 successor may run within its original limits. Keep
+other study intake and publication closed. Decide defaults separately.
 - **IGDB (§6.1.12).** [SC143](docs/project/runtime-baseline.md#sc143-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
@@ -88,10 +89,13 @@ Study intake, execution and publication stay closed. Decide defaults separately.
   the original invalid result and its settlement. Diagnostic access is spent.
   [SC145](docs/project/runtime-baseline.md#sc145-production-adoption)
   closed at 3946. Keep both failed position 12 reviews and their charges.
-  [SC146 recovery](docs/project/evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
-  may use only the paid replacement. Require full graph verification,
-  separate custody and an independently confirmed unique reference.
-  No third generation. Resume at 13 only after fresh admission.
+  [SC146](docs/project/runtime-baseline.md#sc146-production-adoption)
+  has one [verified recovery](docs/project/evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
+  for the paid replacement. Keep its correction decision. The successor
+  adopted the signed inventory and stopped before freezing inputs.
+  Require independent readback and a reviewed build binding before
+  advancing from that checkpoint. No third generation. The first new
+  request is at 13.
   Do not repeat the first human review or the settled earlier operations.
   Recheck scope, rights, custody, cutoff and each settlement. Notify the
   custodian before review two. Start both observers before the new lease.

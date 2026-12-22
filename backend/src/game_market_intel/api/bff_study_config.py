@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Self
 
 if TYPE_CHECKING:
     from game_market_intel.api.bff_study_release import Clearance
-    from game_market_intel.services.experiment_repair import Repair
+    from game_market_intel.services.experiment_repair import Association
 
 CLEARANCE = "GMI_BFF_STUDY_CLEARANCE"
 REPAIR = "GMI_BFF_STUDY_REPAIR"
@@ -27,7 +27,7 @@ class Deployment:
     manifest: bytes
     registration: bytes
     release: str
-    repair: Repair | None = None
+    repair: Association | None = None
     clearance: Clearance | None = None
 
     @property
@@ -81,15 +81,17 @@ class Deployment:
             return None
         if max(len(approved), len(packet)) > 262144:
             return None
-        repair = None
+        repair: Association | None = None
         if REPAIR in source:
-            from game_market_intel.services.experiment_repair import Repair
+            from pydantic import TypeAdapter
+
+            from game_market_intel.services.experiment_repair import Association
 
             raw = source[REPAIR]
             if type(raw) is not str or not 0 < len(raw) <= 2048:
                 return None
             try:
-                repair = Repair.model_validate_json(raw)
+                repair = TypeAdapter(Association).validate_json(raw)
                 if repair.model_dump_json() != raw:
                     return None
             except ValueError:

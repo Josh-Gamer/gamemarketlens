@@ -44,7 +44,7 @@ from game_market_intel.services.experiment_native_strategy import Reference
 from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_reader import Archive
-from game_market_intel.services.experiment_repair import Repair
+from game_market_intel.services.experiment_repair import Association
 from game_market_intel.services.experiment_sequence import Admission, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
@@ -257,7 +257,7 @@ class Runtime:
     cost: ResearchCostPolicy
     clock: Callable[[], datetime]
     isolated: bool
-    repair: Repair | None = None
+    repair: Association | None = None
 
     def _permissions(self, caller: Identity) -> Terms:
         if self.terms is not None:

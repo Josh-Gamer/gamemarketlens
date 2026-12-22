@@ -16,8 +16,13 @@ from game_market_intel.api.bff_study_config import (
     REPAIR,
     Deployment,
 )
+from game_market_intel.api.bff_study_host import (
+    KEY_ORDER_PROFILE,
+    REVISIT_PROFILE,
+    _repair_profile,
+)
 from game_market_intel.services.experiment_bridge import Bridge
-from game_market_intel.services.experiment_repair import Repair
+from game_market_intel.services.experiment_repair import InventoryRepair, Repair
 
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 
@@ -69,7 +74,7 @@ def test_operator_pin_covers_both_versions_and_independent_review() -> None:
     assert Deployment.load(env) is None
 
 
-def registration(patch: Repair) -> Mock:
+def registration(patch: Repair | InventoryRepair) -> Mock:
     reg = Mock(seal=patch.seal, deployment=patch.issuer)
     reg.order.opens = NOW - timedelta(minutes=2)
     reg.order.closes = patch.until
@@ -245,5 +250,97 @@ def test_repair_requires_the_existing_held_prefix_even_on_following_lanes() -> N
             patch.verify(reg, snapshot)
         setattr(obj, key, original)
     row.dispatched = NOW + timedelta(seconds=1)
-    snapshot.slices = (part, Mock())
+    snapshot.slices = (part, Mock(), Mock())
     patch.verify(reg, snapshot)
+
+
+def test_only_the_verified_inventory_can_resume_before_inputs() -> None:
+    old = repair()
+    patch = InventoryRepair.model_validate(
+        old.model_dump(exclude={"anchor", "reserved", "request"})
+        | {
+            "version": "reviewed-inventory-repair-v1",
+            "schema_revision": "r6ko0177",
+            "product": "8" * 64,
+            "checksum": "9" * 64,
+        }
+    )
+    env = {
+        PIN: patch.key,
+        MANIFEST: "approved",
+        REGISTRATION: "unchanged",
+        RELEASE: patch.execution,
+        REPAIR: patch.model_dump_json(),
+    }
+    config = Deployment.load(env)
+    assert config and config.repair == patch and config.manifest_pin == old.manifest
+    assert _repair_profile(patch) == KEY_ORDER_PROFILE
+    assert _repair_profile(old) == REVISIT_PROFILE
+    for change in (
+        {RELEASE: patch.issuer},
+        {PIN: old.key},
+        {REPAIR: env[REPAIR].replace(patch.schema_revision, old.schema_revision)},
+        {REPAIR: env[REPAIR].replace(patch.checksum, patch.product)},
+    ):
+        assert Deployment.load(env | change) is None
+    reg = registration(patch)
+    link = reg.continuation
+    link.recovery.product = patch.product
+    assert patch.current(reg, patch.execution, NOW) == patch.issuer
+    with pytest.raises(PermissionError):
+        patch.current(reg, patch.execution, patch.until)
+    signed = Mock(
+        kind="inventory",
+        position=3,
+        head=patch.inventory,
+        checksum=patch.checksum,
+        recorded=NOW - timedelta(seconds=1),
+    )
+    ticket = Mock(
+        lane=1,
+        ticket=link.ticket,
+        opens=reg.order.opens,
+        deadline=patch.until,
+        stopped=None,
+    )
+    prefix = (
+        Mock(kind="collection", position=0),
+        Mock(kind="strategy", position=2),
+        signed,
+    )
+    part = Mock(ticket=ticket, entries=prefix, records=())
+    snapshot = Mock(slices=(part,))
+    patch.verify(reg, snapshot)
+    after = NOW + timedelta(seconds=1)
+    inputs = Mock(kind="inputs", position=7, prior=signed.head, recorded=after)
+    part.entries = (*prefix, inputs)
+    patch.verify(reg, snapshot)
+    row = Mock(slot=13, issued=after, sample=reg.targets[0].sample)
+    part.records = (row,)
+    ticket.stopped = after
+    snapshot.slices = (part, Mock())
+    assert len(part.entries) == 4
+    patch.verify(reg, snapshot)
+    for obj, key, value in (
+        (reg, "deployment", patch.execution),
+        (reg, "seal", patch.inventory),
+        (ticket, "ticket", uuid4()),
+        (ticket, "stopped", NOW),
+        (part, "entries", prefix),
+        (signed, "head", patch.product),
+        (signed, "checksum", patch.product),
+        (signed, "recorded", after),
+        (link.recovery, "product", patch.checksum),
+        (link, "recovery", None),
+        (inputs, "position", 3),
+        (inputs, "recorded", NOW),
+        (inputs, "prior", patch.product),
+        (row, "slot", 12),
+        (row, "issued", NOW),
+        (row, "sample", reg.targets[1].sample),
+    ):
+        original = getattr(obj, key)
+        setattr(obj, key, value)
+        with pytest.raises(PermissionError):
+            patch.verify(reg, snapshot)
+        setattr(obj, key, original)

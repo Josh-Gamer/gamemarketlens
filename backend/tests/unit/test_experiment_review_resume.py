@@ -56,8 +56,10 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
 from game_market_intel.services.experiment_closed_pair import restore
 from game_market_intel.services.experiment_key_order_recovery import PaidReview
 from game_market_intel.services.experiment_observation import inspect, recheck_key
+from game_market_intel.services.experiment_repair import InventoryRepair
 from game_market_intel.services.experiment_review_books import ReviewBooks
 from game_market_intel.services.experiment_sequence import Slice, Statement
+from game_market_intel.services.experiment_snapshot import Snapshot
 from tools.verification.experiment_journal_audit import fixture
 
 if TYPE_CHECKING:
@@ -502,6 +504,15 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
     assert again.proposal.content == resumed.proposal.content
     assert b'"recovery"' not in current.pack()
     body = None
+    patch: InventoryRepair | None = None
+
+    def verify_build(live: Lane, packet: Registration) -> None:
+        if patch is not None:
+            lane = Slice(
+                live.ticket, tuple(live.entries), tuple(live.rows), live.tip, ()
+            )
+            patch.verify(packet, Snapshot((lane,), (), {}))
+
     start_slot, protocol = 12, PROTOCOL
     if recover:
         previous_lane = new
@@ -551,12 +562,32 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
         new = start(current)
         after = freeze_lane(new, closed)
         assert new.position == 3
+        patch = InventoryRepair(
+            version="reviewed-inventory-repair-v1",
+            schema_revision="r6ko0177",
+            manifest=digest("manifest"),
+            seal=current.seal,
+            issuer=current.deployment,
+            execution=digest("reviewed release")[:40],
+            inventory=new.tip,
+            checksum=new.entries[2].checksum,
+            product=link.product,
+            authorization=digest("authorization"),
+            security=digest("security"),
+            compatibility=digest("compatibility"),
+            readback=digest("readback"),
+            observed=new.now,
+            until=current.order.closes,
+        )
+        assert patch.current(current, patch.execution, new.now) == current.deployment
+        verify_build(new, current)
         for altered in (None, body + b" ", b"{}"):
             with pytest.raises(ValueError):
                 step(new, after.key, closed, altered)
         mark = step(new, after.key, closed, body)
         assert isinstance(mark, prog.Checkpoint) and mark.kind == "inputs"
         new.append("inputs", 7, mark.payload, mark.proof)
+        verify_build(new, current)
         replayed = new.recover()
         assert replayed.position == 12 and not new.rows and not new.spent
         assert replayed.prefix == current.continuation.execution_positions
@@ -577,6 +608,7 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
         action = step(new, after.key, closed, body)
         assert isinstance(action, prog.Action) and action.proposal.position == idx
         answer_slot(new, action, protocol)
+        verify_build(new, current)
     seal = step(new, after.key, closed, body)
     assert isinstance(seal, prog.Checkpoint) and seal.kind == "pair"
     header, _, _ = seal.payload.partition(b"\n")

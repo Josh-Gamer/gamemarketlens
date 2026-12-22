@@ -1,6 +1,7 @@
 """Read a closed prefix only through the approved, active first successor."""
 
-from contextlib import nullcontext
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from hashlib import sha256
 from unittest.mock import Mock
@@ -72,17 +73,42 @@ def test_approved_replacement_read_is_leased_and_hash_bound(
         lookup.key_order(bound, ())
     session.execute.assert_not_called()
 
-    session.execute.return_value = []
+    fences: list[int] = []
+    held = False
+
+    @contextmanager
+    def transaction(owner: object) -> Iterator[Mock]:
+        nonlocal held
+        assert owner == pin.owner and not held
+        before = session.execute.call_count
+        try:
+            yield tx
+        finally:
+            fences.append(session.execute.call_count - before)
+            held = False
+
+    def lock(*args: object, **kwargs: object) -> list[object] | Mock:
+        nonlocal held
+        assert not held
+        held = True
+        return saved if "gmi.study_key_order(" in str(args[0]) else []
+
+    def authenticate() -> None:
+        assert not held, "Independent login check would wait on the account lock"
+
+    bridge.factory.side_effect = transaction
+    bridge.current.side_effect = authenticate
+    session.execute.side_effect = lock
     assert read(worker, state) == ()
     assert "gmi.study_retained(" in str(session.execute.call_args.args[0])
     link.recovery = None
     assert _read(worker, state, reviewed=True) == ((), None)
-    assert session.execute.call_count == 2
+    assert fences == [1, 1]
     link.recovery = proof
     saved = Mock()
     saved.scalar_one.return_value = product
-    session.execute.side_effect = [[], saved]
     assert _read(worker, state, reviewed=True) == ((), product)
+    assert fences == [1, 1, 1, 1]
     first, last = session.execute.call_args_list[-2:]
     assert "gmi.study_reviewed(" in str(first.args[0])
     assert "gmi.study_key_order(" in str(last.args[0])

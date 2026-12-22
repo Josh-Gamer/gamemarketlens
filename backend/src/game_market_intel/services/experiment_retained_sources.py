@@ -421,12 +421,19 @@ def _read(
 
     product = None
     with bridge.factory(scope.owner) as tx:
+        bound = checked()
         frames = tx.evaluation.cited(
-            scope, checked(), reviewed=reviewed, retained=not reviewed
+            scope, bound, reviewed=reviewed, retained=not reviewed
         )
-        if recovery is not None:
-            product = tx.evaluation.key_order(scope, checked())
+    if recovery is not None:
+        # The first fence locks the same account as independent session
+        # validation. Release it before opening and authorizing the next read.
+        with bridge.factory(scope.owner) as tx:
+            if checked() != bound:
+                raise PermissionError("Changed retained read.")
+            product = tx.evaluation.key_order(scope, bound)
             if sha256(product).hexdigest() != recovery.product:
                 raise PermissionError("Different attested review.")
-    checked()
+    if checked() != bound:
+        raise PermissionError("Changed retained read.")
     return frames, product

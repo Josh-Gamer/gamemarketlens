@@ -48,6 +48,7 @@ from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_gate import Gate
 from game_market_intel.services.experiment_reference_inventory import OperatorInventory
 from game_market_intel.services.experiment_reference_reader import MissingPrefix, Reader
+from game_market_intel.services.experiment_repair import Association, InventoryRepair
 from game_market_intel.services.experiment_successor import Successor
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
@@ -386,6 +387,10 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     )
 
 
+def _repair_profile(repair: Association) -> str:
+    return KEY_ORDER_PROFILE if isinstance(repair, InventoryRepair) else REVISIT_PROFILE
+
+
 def configured_host(
     config: Deployment,
     *,
@@ -428,7 +433,7 @@ def configured_host(
         )
         if config.repair is not None:
             if (
-                profiles != {REVISIT_PROFILE}
+                profiles != {_repair_profile(config.repair)}
                 or manifest.cited is None
                 or continuation is not None
             ):
@@ -495,7 +500,8 @@ def host_if_adopted(
     ):
         return None
     if config.repair is not None and (
-        profiles != {REVISIT_PROFILE} or not isinstance(continuation, Continuation)
+        profiles != {_repair_profile(config.repair)}
+        or not isinstance(continuation, Continuation)
     ):
         return None
     if isinstance(continuation, Enrollment):

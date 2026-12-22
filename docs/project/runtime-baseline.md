@@ -4,6 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC146 production adoption
+
+**December 22, 2026, UTC.** [CI 1331](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51075742723)
+passed on `8b07ee0706b655fb226eec905cc2f3eaeb8c8acb` after correcting
+the import check failure in [1330](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51051328052).
+The [upgrade](../../backend/alembic/versions/r6ko0177_key_order.py)
+committed once at 14:29:33 from `r6rt0176` to `r6ko0177`.
+The service and persistent worker resumed on the same build. Independent
+readback 3998 verified the catalog, role boundaries, prior settings and
+ledger conservation. See restricted Goal-3-SC146-production-8b07ee07 and
+[separate study evidence](evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys).
+
 ### SC145 production adoption
 
 **December 22, 2026, UTC.** [CI 1329](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51009491561)
