@@ -70,6 +70,12 @@ class Installation:
         None
     )
 
+    # Part of the restart marker. Historical grants must retain their old bytes.
+    client_delivery: Annotated[bool, Field(exclude_if=lambda v: v is False)] = False
+
+    def requires_client(self, lane: str) -> bool:
+        return self.client_delivery and lane in ("name", "profile")
+
     def read(self, c: Connection) -> Interval:
         current = read_interval(
             c,
@@ -103,6 +109,9 @@ class Installation:
             or self.registration.version != 4
             or type(self.cycle) is not int
             or not 1 <= self.cycle <= 3
+            or type(self.client_delivery) is not bool
+            or self.client_delivery
+            and self.intake is None
             or self.intake is not None
             and (
                 self.cycle == 1

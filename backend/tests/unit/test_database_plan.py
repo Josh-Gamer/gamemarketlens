@@ -63,6 +63,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     standing_catalog as standing,
 )
+from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_hosting import (
@@ -693,6 +694,36 @@ SCOPED = Catalog(
     scoped.COMPACT_SHA256,
     digest("scoped recheck and paid citation refusal"),
 )
+DELIVERY = Catalog(
+    delivery.REVISION,
+    delivery.CONTRACT,
+    delivery.FULL_SHA256,
+    delivery.COMPACT_SHA256,
+    digest("account-bound client delivery"),
+)
+
+
+def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
+    fixture = Transition()
+    for n, (before, after) in enumerate(
+        (
+            (KEY_ORDER, DELIVERY),
+            (DELIVERY, SCOPED),
+            (replace(SCOPED, contract=KEY_ORDER.contract), DELIVERY),
+            (replace(SCOPED, full=KEY_ORDER.full), DELIVERY),
+            (replace(SCOPED, compact=KEY_ORDER.compact), DELIVERY),
+            (SCOPED, replace(DELIVERY, contract=KEY_ORDER.contract)),
+            (SCOPED, replace(DELIVERY, full=KEY_ORDER.full)),
+            (SCOPED, replace(DELIVERY, compact=KEY_ORDER.compact)),
+        )
+    ):
+        # Even matching lifecycle receipts cannot authorize a different pair.
+        plan = hosted(before, after, adapter_pin(fixture))
+        auth = fixture.bind(tmp_path / f"mismatch-{n}.jsonl", plan)
+        with pytest.raises(Denied):
+            Coordinator(TARGET, auth, plan, fixture, scope_pin=auth.scope.key)
+        assert not auth.events
+    assert not fixture.writes and not list(tmp_path.glob("*.upgrade"))
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -800,6 +831,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (INVENTORY_TRANSFER, REVIEW_TRANSFER),
         (REVIEW_TRANSFER, KEY_ORDER),
         (KEY_ORDER, SCOPED),
+        (SCOPED, DELIVERY),
     ],
 )
 def test_exact_order_before_single_claim(

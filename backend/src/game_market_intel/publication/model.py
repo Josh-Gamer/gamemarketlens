@@ -38,6 +38,7 @@ from game_market_intel.publication.reader import (
     shown,
 )
 from game_market_intel.publication.reading_notes import (
+    MAX_READING_NOTES,
     analysis_notes,
     translation_notes,
 )
@@ -185,7 +186,9 @@ class Publication(Closed):
     canonical_sha256: str
     report_language: ReportLanguage | None = None
     translation_limitations: tuple[str, ...] = ()
-    reading_notes: tuple[tuple[str, str], ...] = Field(default=(), max_length=8)
+    reading_notes: tuple[tuple[str, str], ...] = Field(
+        default=(), max_length=MAX_READING_NOTES
+    )
     generated_at: str
     exported_at: str
     synthetic: bool

@@ -702,6 +702,43 @@ historical holds remained. The same deployment and projection limitations
 apply. Keep identity confirmation, images, comparison work and joint
 collection separate from these results.
 
+### Independent client receipts
+
+[SC148](../../backend/alembic/versions/r6cd0179_client_delivery.py) adds a
+second step for authenticated standing name searches and exact profiles.
+Keep intake off until the release, controls and remaining allowance have
+been independently verified. Bind `client_delivery=True` to intake and
+use [receiving_monitor](../../backend/tools/standing_tasks.py). Mixed
+schedules also require a separate verifier for the other operations.
+
+The [client](../../frontend/src/standingDelivery.ts) checks the received
+response under the current login. It commits ordered IGDB identifiers
+and candidate keys for a search, including a valid empty list. For a
+profile it commits the displayed projection including release evidence.
+The [service](../../backend/src/game_market_intel/api/bff_standing_delivery.py)
+binds the challenge to the task, independent observation and projection.
+Profile checks also bind the original source receipt and any applicable
+supplement. Keep source text, query text and full projections out of the
+confirmation and audit records.
+
+[Confirmation](../../backend/src/game_market_intel/api/bff_client_confirmation.py)
+requires a separate transaction and fresh authority within the original
+deadline. An earlier service receipt alone cannot settle these operations.
+The [independent reader](../../backend/src/game_market_intel/api/bff_standing_client_audit.py)
+reconciles the linked digests and times after restart. If confirmation is
+missing, keep the valid result available to its authorized recipient and
+stop progression pending independent reconciliation. Never repeat a
+supplier request to repair a missing receipt.
+
+An isolated PostgreSQL 18.7 run exercised the SC147 upgrade, rollback
+and four roles. Two authenticated searches started 601.012 seconds apart.
+The first task expired before the second began. The same authorization
+charged seven requests per task, 14 cumulatively, for ten simulated
+contacts. Separate transactions confirmed both results. Wrong digests,
+the old receipt path and duplicate confirmations were rejected. A fresh
+reader reconciled the chain. This test used a synthetic receiving client.
+Verify the deployed browser and each non-search operation separately.
+
 ### Independent observer coverage
 
 A synthetic SC133 run used five searches and two profiles, including a

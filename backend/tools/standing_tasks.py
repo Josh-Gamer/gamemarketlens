@@ -7,6 +7,7 @@ Owner ledger check or prove that a companion source completed successfully.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Self
 from uuid import UUID
@@ -14,8 +15,12 @@ from uuid import UUID
 from pydantic import Field, StrictInt, model_validator
 from sqlalchemy import Connection, text
 
-from game_market_intel.api.bff_standing_audit import Lane
+from game_market_intel.api.bff_standing_audit import Lane, audit_session
+from game_market_intel.api.bff_standing_client_audit import ClientResult
+from game_market_intel.api.bff_standing_lanes import LANES
+from game_market_intel.api.bff_standing_monitor import Monitor, Outcome
 from game_market_intel.api.bff_standing_observer import Installation
+from game_market_intel.api.bff_standing_watch import Transaction, Watch, Work
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -61,6 +66,105 @@ class Task(Frozen):
         ):
             raise ValueError("Inconsistent task receipt.")
         return self
+
+
+_GAME = text("""
+    SELECT d.game FROM gmi.provider_draws d
+    JOIN gmi.provider_observations o USING(execution_permit,ordinal,observation)
+    JOIN gmi.provider_deliveries v USING(execution_permit,ordinal,observation,parent)
+    JOIN gmi.provider_scopes s USING(execution_permit)
+    WHERE d.parent=:parent AND d.execution_permit=:scope AND d.ordinal=:ordinal
+      AND d.observation=:observation AND v.receipt=:receipt AND o.lane='profile'
+      AND s.owner_id=:owner AND s.deployment=:build AND d.rights=:intent
+      AND d.game=d.target AND d.slot=0
+""")
+
+
+def receiving_monitor(
+    watch: Watch,
+    owner: Transaction,
+    *,
+    other: Callable[[Work], Outcome | None] | None = None,
+) -> Monitor:
+    """Require a separate reader for any non-client lanes before registration."""
+    b = watch.binding
+    b.check()
+    if (
+        not b.client_delivery
+        or b.intake is None
+        or set(b.window.uses) - {"name", "profile"}
+        and not callable(other)
+    ):
+        raise Unsettled()
+
+    def result(work: Work) -> Outcome | None:
+        lane = work.trigger.lane
+        if (
+            work.item.window != b.window
+            or work.item.lane != lane
+            or LANES.get(lane) not in b.window.uses
+        ):
+            raise Unsettled()
+        if b.requires_client(lane):
+            return client_outcome(watch, owner, work)
+        if other is None:
+            raise Unsettled()
+        return other(work)
+
+    return Monitor(watch, owner, result)
+
+
+def client_outcome(watch: Watch, owner: Transaction, work: Work) -> Outcome | None:
+    """Monitor callback for login receipts, also usable after a lost HTTP reply.
+
+    Operator checks only this submission. Owner obtains a public game number
+    where applicable. audit() reconciles the client proof in the same snapshot
+    as the draw, closure and charge checks.
+    """
+    b = watch.binding
+    if (
+        b.intake is None
+        or work.parent is None
+        or work.item.window != b.window
+        or not b.requires_client(work.trigger.lane)
+    ):
+        raise Unsettled()
+    with watch.reader() as conn:
+        task = read(conn, b, work.item.ordinal)
+    if (
+        task is None
+        or task.parent != work.parent
+        or task.lane != work.trigger.lane
+        or task.intent != work.trigger.intent
+        or task.lane != work.item.lane
+        or task.intent != work.item.intent
+    ):
+        raise Unsettled()
+    if task.received is None:
+        return None
+    if task.observation != work.observation or task.receipt is None:
+        raise Unsettled()
+    game = None
+    if task.lane == "profile":
+        with owner() as conn:
+            if not audit_session(conn):
+                raise Unsettled()
+            game = conn.execute(
+                _GAME,
+                dict(
+                    parent=task.parent,
+                    scope=task.scope,
+                    ordinal=task.ordinal,
+                    observation=task.observation,
+                    receipt=task.receipt,
+                    owner=b.owner,
+                    build=b.build,
+                    intent=task.intent,
+                ),
+            ).scalar_one()
+        if type(game) is not int or not 0 < game <= 2_147_483_647:
+            raise Unsettled()
+    return Outcome(task.parent, game, ClientResult(task.receipt, task.received))
 
 
 def read(c: Connection, b: Installation, ordinal: int) -> Task | None:

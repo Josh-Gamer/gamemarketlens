@@ -95,7 +95,7 @@ def test_concurrent_restores_after_missing_acknowledgement(
 
 
 @pytest.mark.parametrize(
-    "fault", ["ok", "progress", "phase", "intent", "offer", "link"]
+    "fault", ["ok", "client", "progress", "phase", "intent", "offer", "link"]
 )
 def test_reopen_requires_the_preceding_independent_receipt(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
@@ -110,6 +110,14 @@ def test_reopen_requires_the_preceding_independent_receipt(
     s.start()
     checked = s.run()
     assert isinstance(checked, Checked)
+    if fault == "client":
+        prior_seal = checked.seal
+        checked = replace(
+            checked,
+            receipt=replace(checked.receipt, client_receipt=digest("client")),
+        )
+        assert checked.seal != prior_seal
+        (tmp_path / (h.work.key + ".settled")).write_bytes(checked.seal.encode())
     r = checked.receipt
     trigger = replace(
         h.work.trigger,
@@ -153,7 +161,7 @@ def test_reopen_requires_the_preceding_independent_receipt(
         Evidence(r.closed, r.closed, 2, digest("exit")),
     )
     next_task = EventTask(second, e.monitor, prev, None)
-    if fault != "ok":
+    if fault not in ("ok", "client"):
         with pytest.raises(Unobserved):
             save(next_task, job)
         assert not (tmp_path / (job.key + ".work")).exists()
@@ -162,7 +170,16 @@ def test_reopen_requires_the_preceding_independent_receipt(
                 restore(e.intent, e.monitor)
         return
     assert save(next_task, job) == job
+    path = tmp_path / (job.key + ".work")
+    original = path.read_bytes()
+    assert (b'"client_receipt":' in original) == (fault == "client")
     assert restore(second, e.monitor) == replace(next_task, work=job)
+    if fault == "client":
+        altered = original.replace(digest("client").encode(), digest("other").encode())
+        assert altered != original
+        path.write_bytes(altered)
+        with pytest.raises(Unobserved):
+            restore(second, e.monitor)
     assert h.issued == 1 and s.seen == 1
 
 

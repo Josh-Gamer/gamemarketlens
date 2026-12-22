@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from game_market_intel.publication.analysis_exclusion_notes import exclusion_notes
+from game_market_intel.publication.analysis_exclusion_notes import (
+    REASONS,
+    exclusion_notes,
+)
 from game_market_intel.publication.copy import chapter_title
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import (
@@ -16,6 +19,10 @@ from game_market_intel.research_reports.strategy_presentation import (
 from game_market_intel.research_reports.strategy_semantic_presentation import (
     SemanticPresentation,
 )
+
+# Each saved exclusion reason has one reader kind. A single translation
+# version can add permission and coverage notes for both passages and reviews.
+MAX_READING_NOTES = len(REASONS) + 2 * 2
 
 
 def label(language: ReportLanguage | None, en: str, cn: str, tw: str) -> str:

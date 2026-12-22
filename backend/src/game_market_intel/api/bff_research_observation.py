@@ -151,6 +151,7 @@ class BffResearchObservation:
             "gml-security-v145-review-transfer",
             "gml-security-v146-key-order",
             "gml-security-v147-scoped-review",
+            "gml-security-v148-client-delivery",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

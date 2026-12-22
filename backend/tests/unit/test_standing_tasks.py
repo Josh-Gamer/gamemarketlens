@@ -134,6 +134,75 @@ def test_recheck_before_render(
     assert r.reads == 0 and not h.issued
 
 
+@pytest.mark.parametrize("mode", ["lost", "absent", "parent", "observation", "old"])
+def test_receiving_monitor_reconciles_only_the_authenticated_task_after_restart(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    from game_market_intel.api.bff_standing_client_audit import ClientResult
+    from game_market_intel.api.bff_standing_monitor import Outcome
+    from tools.standing_tasks import receiving_monitor
+
+    rig = Rig(monkeypatch, tmp_path)
+    b, db, data = fixture(rig)
+    work = replace(rig.shared.loop.work, parent=rig.intent.parent)
+    binding = replace(b, client_delivery=True)
+    assert work.proof(binding) != work.proof(b)
+    reader = MagicMock()
+    reader.return_value.__enter__.return_value = db
+    watch = replace(rig.monitor.watch, binding=b, reader=reader)
+    owner = MagicMock(side_effect=AssertionError)
+    with pytest.raises(Unsettled):
+        receiving_monitor(watch, owner)
+    watch = replace(watch, binding=binding)
+    now = rig.clock
+    if mode != "absent":
+        data.update(
+            observation=work.observation,
+            receipt=pin("confirmed"),
+            received=now.isoformat(),
+        )
+    with pytest.raises(Unsettled):
+        receiving_monitor(watch, owner)
+    other = MagicMock()
+    monitor = receiving_monitor(watch, owner, other=other)
+    if mode in ("parent", "observation"):
+        data[mode] = str(uuid4()) if mode == "parent" else pin("wrong")
+        with pytest.raises(Unsettled):
+            monitor.result(work)
+    elif mode == "absent":
+        assert monitor.result(work) is None
+    elif mode == "old":
+        old = Outcome(rig.intent.parent, None, ())
+        result = MagicMock(client_receipt=None)
+        mocked = MagicMock(return_value=result)
+        monkeypatch.setattr("game_market_intel.api.bff_standing_monitor.audit", mocked)
+        monkeypatch.setattr(type(monitor), "_cut", MagicMock())
+        with pytest.raises(Unsettled):
+            replace(monitor, owner=MagicMock())._verify(work, MagicMock(), old)
+        mocked.assert_called_once()
+        assert not list(tmp_path.glob("*.settled"))
+    else:
+        for _ in range(2):
+            restored = receiving_monitor(watch, owner, other=other)
+            assert restored.result(work) == Outcome(
+                rig.intent.parent, None, ClientResult(pin("confirmed"), now)
+            )
+    other.assert_not_called()
+    for lane in ("identity", "prepared"):
+        item = work.item.model_copy(update={"lane": lane})
+        with pytest.raises(Unsettled):
+            monitor.result(replace(work, item=item))
+        routed = replace(work, item=item, trigger=replace(work.trigger, lane=lane))
+        if lane == "identity":
+            assert monitor.result(routed) is other.return_value
+            other.assert_called_once_with(routed)
+        else:
+            with pytest.raises(Unsettled):
+                monitor.result(routed)
+    owner.assert_not_called()
+    assert not rig.shared.loop.issued and not rig.reads
+
+
 @pytest.mark.parametrize("delivered", [False, True])
 def test_last_task_requires_recovery_or_ends_without_an_extra_read(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, delivered: bool

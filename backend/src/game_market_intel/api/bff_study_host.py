@@ -77,6 +77,8 @@ INVENTORY_PROFILE = "gml-security-v144-inventory-transfer"
 REVIEW_TRANSFER_PROFILE = "gml-security-v145-review-transfer"
 KEY_ORDER_PROFILE = "gml-security-v146-key-order"
 SCOPED_REVIEW_PROFILE = "gml-security-v147-scoped-review"
+CLIENT_DELIVERY_PROFILE = "gml-security-v148-client-delivery"
+_SCOPED_PROFILES = ({SCOPED_REVIEW_PROFILE}, {CLIENT_DELIVERY_PROFILE})
 _CITED_PROFILES = (
     {REVIEWED_PROFILE},
     {TRANSFER_PROFILE},
@@ -88,7 +90,7 @@ _CITED_PROFILES = (
     {INVENTORY_PROFILE},
     {REVIEW_TRANSFER_PROFILE},
     {KEY_ORDER_PROFILE},
-    {SCOPED_REVIEW_PROFILE},
+    *_SCOPED_PROFILES,
 )
 _DRAFT_PROFILES = (
     {DRAFT_PROFILE},
@@ -98,7 +100,7 @@ _DRAFT_PROFILES = (
     {INVENTORY_PROFILE},
     {REVIEW_TRANSFER_PROFILE},
     {KEY_ORDER_PROFILE},
-    {SCOPED_REVIEW_PROFILE},
+    *_SCOPED_PROFILES,
 )
 _CONTINUATION_PROFILES = ({CITED_PROFILE}, *_CITED_PROFILES)
 _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
@@ -373,9 +375,9 @@ class Host:
 def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     if link is not None and link.recheck is not None:
-        if profiles != {SCOPED_REVIEW_PROFILE} or link.recovery is None:
+        if profiles not in _SCOPED_PROFILES or link.recovery is None:
             return False
-    recovery_profiles = ({KEY_ORDER_PROFILE}, {SCOPED_REVIEW_PROFILE})
+    recovery_profiles = ({KEY_ORDER_PROFILE}, *_SCOPED_PROFILES)
     if link is not None and link.recovery is not None:
         if profiles not in recovery_profiles or link.review is None:
             return False

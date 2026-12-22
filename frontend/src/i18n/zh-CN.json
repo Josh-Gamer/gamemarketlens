@@ -2232,6 +2232,7 @@
   "Current stage: saving results": "当前阶段：保存结果",
   "Requesting cancellation…": "正在请求取消…",
   "Confirming the existing request…": "正在确认已有请求…",
+  "Search results arrived, but receipt is unconfirmed. Do not repeat the search. An administrator must verify delivery.": "已收到搜索结果，但回执尚未确认。请勿重复搜索，需由管理员核对接收记录。",
   "The previous action is unconfirmed. Do not repeat it. Check the existing task status only.": "上一次操作的结果尚未确认。请勿重复操作，仅查询已有任务的状态。",
   "The status check was refused. Check your access before continuing.": "状态查询被拒绝，请核对访问权限后再继续。",
   "Cancel this request": "取消此请求",

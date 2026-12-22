@@ -6,7 +6,9 @@ import { isJointReport } from "./jointReport";
 import { JointReportResult } from "./JointReportResult";
 import { formatUi, InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { SavedTranslation } from "./presentation/SavedTranslation";
-import { translationReadingNotes } from "./presentation/ReportReadingNotes";
+import { ReadingNotes, translationReadingNotes } from "./presentation/ReportReadingNotes";
+import { exclusionReadingNotes } from "./presentation/analysisExclusionNotes";
+import { EXCLUSION_REASONS, type ReaderExclusion } from "./strategyExclusions";
 import { missingReaderTranslations, translationSources, type ReportLanguage, type TranslationVersion } from "./reportLanguage";
 import fixture from "./test/reader-unselected.json";
 import inferenceFixture from "./test/joint-root.json";
@@ -103,6 +105,35 @@ it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("covers every retained critic 
   }
   value.presentation!.translations = value.presentation!.translations.filter(row => row.unit_id !== fact.fact_id);
   expect(isJointReport(value)).toBe(false);
+});
+
+it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("keeps analysis and translation disclosures together in %s", language => {
+  const value = translated("joint-report-translation-v3", language);
+  const saved = value.presentation!;
+  saved.translations = [];
+  saved.untranslated_unit_ids = translationSources(value).map(unit => unit.unitId);
+  saved.coverage = "partial";
+  expect(isJointReport(value)).toBe(true);
+  const exclusions = EXCLUSION_REASONS.map((reason, index): ReaderExclusion => {
+    if (reason === "review_limitations_invalid")
+      return { kind: "review_notes", unit_id: null, section: null, reason };
+    if (reason === "summary_reference_invalid")
+      return { kind: "summary", unit_id: "summary-missing", section: "executive_summary", reason };
+    return { kind: "finding", unit_id: "omitted-" + index, section: null, reason };
+  });
+  const notes = [...exclusionReadingNotes(exclusions, language), ...translationReadingNotes(value, language)];
+  expect(notes.length).toBeGreaterThan(8);
+  expect(notes.length).toBeLessThanOrEqual(13);
+  const network = vi.fn();
+  vi.stubGlobal("fetch", network);
+  const { container } = render(<ReadingNotes notes={notes} language={language} />);
+  const items = container.querySelectorAll("details li");
+  expect(items).toHaveLength(notes.length);
+  notes.forEach((note, i) => {
+    expect(items[i].textContent).toContain(note.summary);
+    expect(items[i].textContent).toContain(note.explanation);
+  });
+  expect(network).not.toHaveBeenCalled();
 });
 
 it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("keeps valid v3 units and originals readable with an explicit %s validation gap", language => {

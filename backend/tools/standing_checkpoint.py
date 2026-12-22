@@ -91,6 +91,8 @@ def _frame(event: EventTask, work: Work, payload: bytes) -> bytes:
             or checked.parent != task.parent
             or task.parent == x.parent
             or not r.bound_result
+            or b.requires_client(r.lane)
+            and not r.client_receipt
             or step.state != "verify"
             or step.observation != r.observation
             or step.observation != prior.observation

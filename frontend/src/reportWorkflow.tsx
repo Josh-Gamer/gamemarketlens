@@ -14,7 +14,8 @@ import { priceRefreshGuard, type RefreshScope } from "./priceRefreshWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
-import { exact, same } from "./jointSchema";
+import { exact, object, same } from "./jointSchema";
+import { confirmDelivery } from "./standingDelivery";
 import { isTrialSearch, trialSelectionMatches, type TrialSearch, type TrialSelection } from "./trialResearch";
 import { selectedJoint, type SelectedJointResearchObject } from "./jointSelection";
 import { nativeReviewGuard, confirmedIdentityGuard, type NativeRecord, type ReviewProvider } from "./nativeSourceReview";
@@ -256,6 +257,20 @@ export function createReportWorkflow(account: AccountSession | null) {
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
       requireCurrent(permit, controller.signal);
+      if (operation === "search" && result.ok && result.resultChallenge !== undefined &&
+          object(body) && typeof body.game_name === "string" && typeof body.language === "string") {
+        const input = { ...body, game_name: body.game_name, language: body.language };
+        const search = result.data;
+        const confirmed = isTrialSearch(search, input) && search.ends_at === null &&
+          search.canonical_sources?.includes("IGDB") &&
+          await confirmDelivery(account, permit, controller.signal, result.resultChallenge,
+            { lane: "name", data: search.matches, request: input });
+        requireCurrent(permit, controller.signal);
+        // Preserve the validated search, including independent source results.
+        if (!confirmed) return { ok: true, data: search, warnings: [...result.warnings, {
+          code: "Status", message: "Search results arrived, but receipt is unconfirmed. Do not repeat the search. An administrator must verify delivery."
+        }] };
+      }
       if (!result.ok && result.failure.code === "report_capacity_full") {
         invalidateCapacity(); refreshCapacity(true);
       }

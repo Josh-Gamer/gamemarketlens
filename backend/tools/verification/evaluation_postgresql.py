@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC145 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC147 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -42,6 +42,9 @@ from game_market_intel.storage.postgresql import revisit_catalog as revisit
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
 from game_market_intel.storage.postgresql import standing_catalog as standing
+from game_market_intel.storage.postgresql import (
+    standing_delivery_catalog as client_delivery,
+)
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
@@ -65,6 +68,7 @@ __all__ = [
     "review_transfer",
     "key_order",
     "scoped_review",
+    "client_delivery",
     "continuation",
     "disposition",
     "intake",
@@ -89,6 +93,7 @@ __all__ = [
     "verify_review_transfer",
     "verify_key_order",
     "verify_scoped_review",
+    "verify_client_delivery",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -198,6 +203,10 @@ def verify_scoped_review(migration: Engine) -> None:
     _exercise(migration, key_order, scoped_review)
 
 
+def verify_client_delivery(migration: Engine) -> None:
+    _exercise(migration, scoped_review, client_delivery)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -229,6 +238,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (inventory_transfer, review_transfer),
             (review_transfer, key_order),
             (key_order, scoped_review),
+            (scoped_review, client_delivery),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

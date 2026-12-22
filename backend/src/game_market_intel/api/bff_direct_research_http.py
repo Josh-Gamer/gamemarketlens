@@ -18,6 +18,7 @@ from game_market_intel.api.bff_available_report import (
     AvailableReportRequest,
     available_report_target,
 )
+from game_market_intel.api.bff_delivery_models import ConfirmDelivery
 from game_market_intel.api.bff_direct_research_models import (
     MAX_GENERATION_RESPONSE_BYTES,
     DirectFamily,
@@ -163,6 +164,7 @@ type ResearchRequest = (
     | NeutralTrialSelection
     | NativeBindingRequest
     | ProfileRequest
+    | ConfirmDelivery
     | PurchaseReviewRequest
     | DirectRequest
     | AvailableReportRequest
@@ -244,6 +246,11 @@ def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchReq
         ):
             model = ProfileRequest
         elif (
+            operation == "prepare_trial"
+            and document.get("action") == "confirm_delivery"
+        ):
+            model = ConfirmDelivery
+        elif (
             operation == "prepare_trial" and document.get("action") == "review_purchase"
         ):
             model = PurchaseReviewRequest
@@ -315,6 +322,21 @@ async def _submission_operation(
     if isinstance(context, Response):
         return context
     bind_session(context)
+    if operation == "search" or type(request) is ProfileRequest:
+        from . import bff_standing_delivery as delivery
+
+        with delivery.receiving() as reply:
+            response = await _authorized_operation(
+                runtime, value, operation, request, context
+            )
+            if reply.challenge is not None and response.status_code == 200:
+                try:
+                    response.headers[delivery.HEADER] = await common.await_worker(
+                        reply.header
+                    )
+                except Exception:
+                    return safe_research_error(503, "source_unavailable")
+            return response
     if products is None or control:
         return await _authorized_operation(runtime, value, operation, request, context)
     if value.product_request_id is None:
@@ -419,17 +441,21 @@ async def _authorized_operation(
             operation != "joint_game_evidence" or supplement_action is not None
         ):
             raise common.RejectedRequest()
+    confirming = operation == "prepare_trial" and type(request) is ConfirmDelivery
     flow: Literal["control", "search", "generation"] = (
         "control"
-        if supplement_action is not None
-        and supplement_action.handoff.handoff_stage != "submit"
+        if confirming
+        or (
+            supplement_action is not None
+            and supplement_action.handoff.handoff_stage != "submit"
+        )
         else "search"
         if operation in {"search", "prepare_trial"}
         else "generation"
     )
     async with runtime.admission.admit_request(flow, context.user_id):
         try:
-            if flow == "search":
+            if flow == "search" or confirming:
                 # Queueing must not extend or replace the original authorization.
                 refreshed = await completion_authorization(
                     runtime, value.metadata, context
@@ -460,7 +486,15 @@ async def _authorized_operation(
                         headers=dict(common.SECURITY_HEADERS),
                     )
                 supplement = action_result
-            if operation == "prepare_trial":
+            if operation == "prepare_trial" and type(request) is ConfirmDelivery:
+                from .bff_client_confirmation import confirm
+
+                receipt = await common.await_worker(
+                    partial(confirm, runtime._trial, context.user_id, request)
+                )
+                body = encode_envelope(ResearchEnvelope(data=receipt), 512)
+                prepared = None
+            elif operation == "prepare_trial":
                 assert isinstance(
                     request,
                     (

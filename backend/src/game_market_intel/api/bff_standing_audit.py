@@ -13,9 +13,10 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
+from pydantic import Field
 from sqlalchemy import Connection, text
 
 from game_market_intel.identity.discovery_recovery import DiscoveryPermitReceipt
@@ -26,6 +27,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.standing_history import Interval
 
+from . import bff_standing_client_audit as client
 from .bff_lookup_exchange import result_pin
 from .bff_provider_query import GameRead
 from .bff_provider_window import Window
@@ -40,6 +42,7 @@ from .bff_standing_selection import Selection, verify_selection
 # one to an operator or persist it as an independent audit input.
 type Result = (
     NameResult
+    | client.ClientResult
     | tuple[IdentityCandidate, ...]
     | ProjectedIgdbGameProfile
     | Selection
@@ -102,9 +105,19 @@ class AuditReceipt:
     withdrawn: bool
     selection: str | None = None
     preview: str | None = None
+    # Old predecessor frames are byte-sealed without this extension.
+    client_receipt: Annotated[
+        str | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
     @property
     def bound_result(self) -> bool:
+        if self.client_receipt is not None and (
+            self.lane not in ("name", "profile")
+            or type(self.client_receipt) is not str
+            or not _pin(self.client_receipt)
+        ):
+            return False
         if self.lane == "prepared":
             return (
                 self.selection is None
@@ -359,6 +372,8 @@ def _proof(
     operation = digest(["provider-draw-v1", t.window.pin, str(child)])
     if t.game is None:
         _require(child == search_draw(t.parent) and binding == t.intent)
+        if type(result) is client.ClientResult:
+            return result.projection, GAMES_RESPONSE_BYTES, None
         if type(result) is NameResult:
             return result.proof(operation, t.intent), GAMES_RESPONSE_BYTES, None
         if not isinstance(result, tuple):
@@ -410,7 +425,7 @@ def _proof(
         return p.projection, query.cap, query
     if t.selection:
         _require(type(result) is Selection)
-    elif type(result) is not ProjectedIgdbGameProfile:
+    elif type(result) not in (ProjectedIgdbGameProfile, client.ClientResult):
         raise AuditUnconfirmed()
     query = GameRead(
         purpose="identity" if t.selection else "profile",
@@ -433,6 +448,8 @@ def _proof(
         _require(
             result.query == binding and _pin(result.projection) and _pin(result.scope)
         )
+        return result.projection, query.cap, None
+    if type(result) is client.ClientResult:
         return result.projection, query.cap, None
     if type(result) is not ProjectedIgdbGameProfile or result.source_game_id != t.game:
         raise AuditUnconfirmed()
@@ -557,6 +574,10 @@ def _read(
     wiki = _history(c, t, view)
     proof, cap, visual = _proof(t, result, child, row.binding, row.valid_until)
     closure = verify_closure(c, child, proof, row.claimed, row.expires)
+    confirmation = None
+    if type(result) is client.ClientResult:
+        _require(_pin(result.projection))
+        confirmation = client.verify(c, t, result, closure.closed)
     calls, reserved, received = _calls(c, t, child, wiki, cap)
     selection = preview = None
     if type(result) is PreviewReadback and visual is not None:
@@ -605,6 +626,7 @@ def _read(
         row.withdrawn,
         selection,
         preview,
+        confirmation,
     )
 
 

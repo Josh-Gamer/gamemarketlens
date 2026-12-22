@@ -112,6 +112,7 @@ class Scope:
             search_catalog,
             source_checkpoint_catalog,
             standing_catalog,
+            standing_delivery_catalog,
             transfer_catalog,
         )
 
@@ -203,6 +204,10 @@ class Scope:
                 key_order_catalog.REVISION,
                 key_order_catalog.CONTRACT,
             ): recheck_transfer_catalog.REVISION,
+            (
+                recheck_transfer_catalog.REVISION,
+                recheck_transfer_catalog.CONTRACT,
+            ): standing_delivery_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

@@ -14,6 +14,7 @@ from pydantic import (
     model_validator,
 )
 
+from game_market_intel.api.bff_delivery_models import DeliveryConfirmed
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_native_binding_models import NativeBindingReview
 from game_market_intel.api.bff_profile_models import ProfileReview
@@ -611,6 +612,7 @@ class ResearchEnvelope(_Closed):
         | JointIdentityData
         | NativeBindingReview
         | ProfileReview
+        | DeliveryConfirmed
         | PurchaseReview
         | JointInsufficientData
         | JointSteamAccessRequired

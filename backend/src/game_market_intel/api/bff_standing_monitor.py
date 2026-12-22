@@ -46,7 +46,7 @@ class Checked:
     @property
     def seal(self) -> str:
         event = _RECEIPT.dump_python(self.receipt, mode="json", warnings="error")
-        # Preserve the pre-preview commitments for all earlier jobs.
+        # Preserve earlier commitments that predate client and preview proofs.
         if self.receipt.preview is None:
             del event["preview"]
         if self.receipt.selection is None:
@@ -125,6 +125,8 @@ class Monitor:
         # Do not publish the old head if the operator or a competing
         # controller moved the ledger during the audit.
         self._cut(progress)
+        if b.requires_client(t.lane) and not receipt.client_receipt:
+            raise Unsettled()
         checked = Checked(progress, receipt, work.proof(b), value.parent, value.game)
         path = self.watch.directory / (work.key + ".settled")
         raw = checked.seal.encode("ascii")
@@ -161,6 +163,8 @@ class Monitor:
                     previous is None
                     or previous.receipt.ordinal != work.item.ordinal - 1
                     or not previous.matches(work)
+                    or self.watch.binding.requires_client(previous.receipt.lane)
+                    and not previous.receipt.client_receipt
                 ):
                     raise Unsettled()
                 key = Work.slot(

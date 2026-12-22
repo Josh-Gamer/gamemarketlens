@@ -12,6 +12,7 @@ from game_market_intel.identity.game_match_models import (
     ProviderTerminalStatus,
     WikidataProviderIdentityRecord,
 )
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 
 from .bff_lookup_exchange import name_result_ids
 
@@ -83,6 +84,16 @@ class NameResult:
 
     def __reduce__(self) -> Never:
         raise TypeError("Name result is transient.")
+
+    def client_receipt(self, challenge: str) -> str:
+        """A different domain from the original provider draw commitment."""
+        if (
+            type(challenge) is not str
+            or challenge == "0" * 64
+            or not re.fullmatch("[0-9a-f]{64}", challenge)
+        ):
+            raise ValueError("Invalid result challenge.")
+        return digest(["gml-client-name-v1", challenge, self._pairs])
 
     def proof(self, operation: str, intent: str) -> str:
         if any(

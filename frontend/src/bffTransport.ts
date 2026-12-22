@@ -39,6 +39,7 @@ export interface BffFailure {
 }
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
+  resultChallenge?: string;
   productState?: { requestId: string; state: ProductStatus["state"] } } |
   { ok: false; failure: BffFailure };
 export const staleRequest = () => new DOMException("Request is no longer current.", "AbortError");
@@ -212,7 +213,7 @@ function transportFailure(error: unknown, fallback: string, outcomeUncertain: bo
     : error.diagnostic.reason === "network" ? "network_unavailable" : "invalid_response";
   return { code, status: error.status, outcomeUncertain, diagnostic: error.diagnostic };
 }
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
+export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes).buffer);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -441,6 +442,13 @@ export class BffTransport {
               if (requestId !== productId || (state !== "running" && state !== "completed" &&
                 state !== "partial" && state !== "failed")) throw new Error("Invalid product receipt.");
               return { ok: true, data: value.data, warnings: value.warnings, productState: { requestId, state } };
+            }
+            if ((operation === "search" && record(value.data) && value.data.operation === "trial_game_search") ||
+                (operation === "prepareTrial" && record(options.body) && options.body.action === "review_profile")) {
+              const pin = response.headers.get("X-GML-Result-Challenge");
+              // A malformed challenge cannot silently select the legacy path.
+              if (pin !== null) return { ok: true, data: value.data, warnings: value.warnings,
+                resultChallenge: /^[0-9a-f]{64}$/.test(pin) && pin !== "0".repeat(64) ? pin : "" };
             }
             return { ok: true, data: value.data, warnings: value.warnings };
           }

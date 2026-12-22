@@ -118,6 +118,19 @@ def test_key_order_revision() -> None:
         revision.module.downgrade()
 
 
+def test_client_delivery_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6cd0179")
+    assert revision is not None
+    latest = acceptance.client_delivery
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.scoped_review.REVISION == "r6sr0178"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v148-client-delivery"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_scoped_review_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6sr0178")

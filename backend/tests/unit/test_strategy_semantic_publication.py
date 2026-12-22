@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import io
 from pathlib import Path
-from typing import TYPE_CHECKING
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 import pytest
+from pydantic import ValidationError
 from pypdf import PdfReader
 
 from game_market_intel.publication.model import from_joint
@@ -15,15 +17,94 @@ from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_presentation import present_strategy
+from game_market_intel.research_reports.strategy_semantic_units import DraftSynthesis
 from tools.verification.competition_reader_fixture import reader_fixture
 from tools.verification.strategy_language_fixture import presentation
 
 if TYPE_CHECKING:
     from test_strategy_core import NOW
-    from test_strategy_semantic_generation import execute
+    from test_strategy_semantic_generation import SemanticResponses, execute
+    from test_strategy_semantic_units import word
 else:
     from tests.unit.test_strategy_core import NOW
-    from tests.unit.test_strategy_semantic_generation import execute
+    from tests.unit.test_strategy_semantic_generation import SemanticResponses, execute
+    from tests.unit.test_strategy_semantic_units import word
+
+
+class MixedOmissions(SemanticResponses):
+    """One retained finding plus distinct, legitimate disclosure groups."""
+
+    def parse(self, **kwargs: Any) -> SimpleNamespace:
+        schema = kwargs["text_format"]
+        data = super().parse(**kwargs).output_parsed.model_dump()
+        if schema is DraftSynthesis:
+            template = data["findings"][0]
+            rows = [{**template, "finding_id": f"finding-{i}"} for i in range(7)]
+            rows[0]["text"] = word("Unbound 999")
+            rows[1]["kind"] = "recommendation"
+            data["findings"] = tuple(rows)
+            data["executive_finding_ids"] = ("finding-6", "missing-feedback")
+        else:
+            rows = list(data["decisions"])[1:]
+            rows[0]["checked_evidence_ids"] = ()
+            rows[1]["status"] = "reject"
+            rows[2]["reason"] = word("Unsupported 999")
+            data["decisions"] = tuple(rows)
+            data["limitations"] = word("Wrong 999")
+        return SimpleNamespace(output_parsed=schema.model_validate(data))
+
+
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+def test_analysis_and_translation_notes_fit_the_same_publication(
+    language: ReportLanguage,
+) -> None:
+    raw, prior = reader_fixture()
+    client, transport, ledger, policy = execute()
+    transport.fake = MixedOmissions()
+    saved = generate_strategy(
+        prior.artifact.bundle,
+        client=client,
+        model=policy.cost.model,
+        run_id=UUID(int=152),
+        clock=lambda: NOW,
+        check=lambda: None,
+        semantic=True,
+    )
+    reader = present_strategy(saved, now=NOW)
+    assert len(reader.findings) == 1
+    full = presentation(raw, language)
+    baseline = from_joint(raw, exported_at=NOW, presentation=full, strategy=reader)
+    assert len(baseline.reading_notes) == 8
+    partial = full.model_copy(
+        update={
+            "translations": full.translations[:-1],
+            "untranslated_unit_ids": (full.translations[-1].unit_id,),
+            "coverage": "partial",
+        }
+    )
+    publication = from_joint(
+        raw, exported_at=NOW, presentation=partial, strategy=reader
+    )
+    assert publication.reading_notes[:-1] == baseline.reading_notes
+    assert len(publication.reading_notes) == 9
+    # Test the representation bound separately from the real nine-group case.
+    fields = publication.model_dump()
+    for size in (12, 13, 14):
+        notes = tuple((f"Group {i}", f"Reason {i}") for i in range(size))
+        fields["reading_notes"] = notes
+        if size == 14:
+            with pytest.raises(ValidationError) as rejected:
+                type(publication).model_validate(fields)
+            assert [e["loc"] for e in rejected.value.errors()] == [("reading_notes",)]
+        else:
+            assert type(publication).model_validate(fields).reading_notes == notes
+    pdf = PdfReader(io.BytesIO(render_pdf(publication)))
+    compact = "".join("".join(page.extract_text().split()) for page in pdf.pages)
+    for summary, explanation in publication.reading_notes:
+        assert "".join(summary.split()) in compact
+        assert "".join(explanation.split()) in compact
+    assert "Unbound999" not in compact and "Unsupported999" not in compact
+    assert len(transport.requests) == 2 and ledger.spent == 880
 
 
 @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])

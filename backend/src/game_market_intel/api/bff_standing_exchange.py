@@ -26,7 +26,10 @@ from game_market_intel.storage.postgresql.password_authorization import (
     bind_transaction_authorization,
 )
 
+from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
+from .bff_profile_models import ProfileRequest
+from .bff_profile_projection import project
 from .bff_provider_query import GameRead
 from .bff_provider_window import Discovery
 from .bff_search_admission import Key
@@ -39,6 +42,10 @@ from .bff_standing_selection import Selection
 _START = text(
     "SELECT gmi.provider_submit_task(:owner,:trial,:build,:scope,:decision,"
     ":parent,:lane,:intent,:deadline)"
+)
+_PRESENT = text(
+    "SELECT gmi.provider_present_task(:owner,:trial,:build,:scope,:decision,"
+    ":parent,:intent,:observation,:receipt,:original,:review,:challenge,:expected)"
 )
 _FINISH = text(
     "SELECT gmi.provider_receive_task(:owner,:trial,:build,:scope,:decision,"
@@ -127,6 +134,11 @@ class Job:
             proof = current_authorization()
             if proof is None:
                 raise Unconfirmed()
+            if self.source.controller.contract in delivery.CLIENT_PROFILES and lane in (
+                "name",
+                "profile",
+            ):
+                delivery.recipient()
             with Session(self.source.controller.engine) as db, db.begin():
                 bind_transaction_authorization(db, proof.owner)
                 n = db.scalar(_START, dict(args, lane=lane, deadline=self.deadline))
@@ -196,7 +208,14 @@ class Submitted:
                     return image.projection
         raise Unconfirmed()
 
-    def receive(self, observation: str, result: Delivery) -> None:
+    def receive(
+        self,
+        observation: str,
+        result: Delivery,
+        *,
+        display: delivery.Display | None = None,
+        authorized: Callable[[], bool] | None = None,
+    ) -> None:
         """Only the receiving product calls this after successful processing."""
         if not self._finish.acquire(blocking=False):
             raise Unconfirmed()
@@ -208,16 +227,72 @@ class Submitted:
             receipt = self._digest(result)
             if not _pin(receipt):
                 raise Unconfirmed()
+            statement = _FINISH
+            params = dict(args, observation=observation, receipt=receipt)
+            reply = None
+            if (
+                self.job.source.controller.contract in delivery.CLIENT_PROFILES
+                and lane in ("name", "profile")
+            ):
+                reply = delivery.recipient()
+                parent = args["parent"]
+                if not isinstance(parent, UUID):
+                    raise Unconfirmed()
+                if type(result) is NameResult and lane == "name" and display is None:
+                    value: NameResult | delivery.Display = result
+                elif (
+                    type(result) is ProjectedIgdbGameProfile
+                    and lane == "profile"
+                    and type(display) is delivery.Display
+                    and authorized is not None
+                    and display.original
+                    == project(
+                        ProfileRequest(
+                            action="review_profile",
+                            igdb_id=result.source_game_id,
+                            selected_title=result.title,
+                        ),
+                        result,
+                    )
+                ):
+                    value = display
+                else:
+                    raise Unconfirmed()
+                plan = delivery.expected(
+                    self.job.source.window.permission,
+                    self.ordinal,
+                    parent,
+                    observation,
+                    receipt,
+                    lane,
+                    value,
+                )
+                statement = _PRESENT
+                params.update(
+                    original=plan.original,
+                    review=plan.review,
+                    challenge=plan.challenge,
+                    expected=plan.receipt,
+                )
+
+            def current() -> bool:
+                return (
+                    (authorized is None or authorized() is True)
+                    and self.job.current() is True
+                    and self.job.source.active() is True
+                    and type(until) is datetime
+                    and names._now() < min(self.job.deadline, until)
+                )
+
             with Session(self.job.source.controller.engine) as db, db.begin():
                 bind_transaction_authorization(db, proof.owner)
-                if (
-                    db.scalar(
-                        _FINISH, dict(args, observation=observation, receipt=receipt)
-                    )
-                    is not True
-                    or (lane, args) != self.job._bindings()
+                until = db.scalar(statement, params)
+                if (lane, args) != self.job._bindings() or (
+                    until is not True if reply is None else not current()
                 ):
                     raise Unconfirmed()
+            if reply is not None:
+                reply.bind(plan.challenge, current)
             return
         except Exception:
             pass

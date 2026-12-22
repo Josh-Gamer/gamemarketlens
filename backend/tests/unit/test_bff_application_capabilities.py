@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 161
+    assert len(profiles) == 162
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -170,6 +170,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert scoped_review in profiles and application_capabilities(
         scoped_review
     ) == application_capabilities(key_order)
+    delivery = "gml-security-v148-client-delivery"
+    assert delivery in profiles and application_capabilities(
+        delivery
+    ) == application_capabilities(scoped_review)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -253,6 +257,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         review_transfer,
         key_order,
         scoped_review,
+        delivery,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -907,6 +912,8 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     packet.continuation = link
     current = {host.SCOPED_REVIEW_PROFILE}
     assert host._timing_supported(packet, current)
+    assert host._timing_supported(packet, {host.CLIENT_DELIVERY_PROFILE})
+    assert not host._timing_supported(packet, current | {host.CLIENT_DELIVERY_PROFILE})
     assert not host._timing_supported(packet, {host.KEY_ORDER_PROFILE})
     assert not host._timing_supported(packet, {host.REVIEW_TRANSFER_PROFILE})
     assert not host._timing_supported(packet, current | {host.KEY_ORDER_PROFILE})

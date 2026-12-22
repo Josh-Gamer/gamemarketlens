@@ -30,8 +30,10 @@ other study intake and publication closed. Decide defaults separately.
   accounting, a prepared preview and restart. The report adapters share
   [task and receipt checks](docs/product/source-support.md#report-turns).
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
-  covers search and profile handoffs. Keep both off until deployment, the
-  live independent result channel, scheduling and trigger checks pass.
+  covers search and profile handoffs. [SC148 client receipts](docs/product/source-support.md#independent-client-receipts)
+  require separate release, migration and independent readback. Verify
+  scheduling and browser delivery in an authorized interval before
+  accepting either entry as unattended.
   Preserve [CI 1314](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50700869805)
   and its disabled-factory import failure. [CI 1315](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50705001416)
   passed for 896545dc. Startup was confirmed with study execution closed.

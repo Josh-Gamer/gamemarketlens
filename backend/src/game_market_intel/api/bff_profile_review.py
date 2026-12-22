@@ -14,20 +14,19 @@ from uuid import UUID
 
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.research_reports.joint_contract import JointStop
-from game_market_intel.sources.igdb_game_profile import (
-    IgdbProjectionListTruncationEvent,
-    ProjectedIgdbGameProfile,
-)
+from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
 from game_market_intel.storage.postgresql.product_observation_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_catalog import (
     CONTRACT as STANDING,
 )
 
+from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
 from .bff_http_common import await_worker
 from .bff_neutral_identity import admitted
 from .bff_profile_models import ProfileRequest, ProfileReview
+from .bff_profile_projection import project as _review
 from .bff_provider_search import AuthorizedSearch
 from .bff_standing_connection import StandingConnection
 from .bff_standing_exchange import Job
@@ -36,45 +35,6 @@ from .bff_trial_identity import IGDB_SOURCE_SECONDS
 
 if TYPE_CHECKING:
     from .bff_trial_runtime import BffTrialResearch
-
-
-def _review(
-    request: ProfileRequest, profile: ProjectedIgdbGameProfile
-) -> ProfileReview:
-    data = profile.structured_projection
-    if (
-        profile.source_game_id != request.igdb_id
-        or data.source_game_id != request.igdb_id
-        or profile.title != request.selected_title
-        or data.canonical_title != request.selected_title
-    ):
-        raise JointStop("identity_conflict")
-    assessment = profile.release_assessment
-    if assessment is None or assessment.retained != len(data.release_dates):
-        raise JointStop("identity_conflict")
-    # Dates are a retained subset. The decision covers all checked rows.
-    return ProfileReview(
-        igdb_id=profile.source_game_id,
-        title=data.canonical_title,
-        game_type=data.game_type,
-        game_status=data.game_status,
-        release_assessment=assessment,
-        windows_dates=tuple(
-            date
-            for date, _, platform, _, _ in data.release_dates
-            if platform == "PC (Microsoft Windows)" and date is not None
-        ),
-        has_past_windows_full_release_row=assessment.windows_full > 0,
-        has_parent_or_version=any(
-            item is not None
-            for item in (data.version_title, data.version_parent, data.parent_game)
-        ),
-        truncated=any(
-            isinstance(event, IgdbProjectionListTruncationEvent)
-            and event.field == "release_dates"
-            for event in profile.limitation_events
-        ),
-    )
 
 
 async def review_profile(
@@ -193,6 +153,7 @@ async def review_profile(
 
     # The IGDB operation is closed. Only an independently retained, local
     # finding can supplement this observation. Never enter web discovery here.
+    original = observed
     check = runtime.saved_release
     assessment = observed.release_assessment
     if (
@@ -221,9 +182,32 @@ async def review_profile(
         if handoff.observation is None:
             raise JointStop("identity_admission")
         try:
-            await await_worker(
-                partial(handoff.task.receive, handoff.observation, result)
-            )
+            receive = partial(handoff.task.receive, handoff.observation, result)
+            if discovery.controller.contract in delivery.CLIENT_PROFILES:
+                review = None
+                if original != observed:
+                    if (
+                        check is None
+                        or check.current() != check.review.key
+                        or runtime.clock() >= check.review.scope.closes
+                    ):
+                        raise JointStop("identity_admission")
+                    review = check.review.key
+
+                def authorized() -> bool:
+                    return review is None or (
+                        check is not None
+                        and runtime.saved_release is check
+                        and check.current() == review
+                        and runtime.clock() < check.review.scope.closes
+                    )
+
+                display = delivery.Display(original, observed, review)
+                await await_worker(
+                    partial(receive, display=display, authorized=authorized)
+                )
+            else:
+                await await_worker(receive)
         except Exception:
             raise JointStop("identity_admission") from None
     return observed

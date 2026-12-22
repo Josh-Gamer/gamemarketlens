@@ -1,0 +1,112 @@
+"""Confirm only an existing delivery, with the same authenticated client."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import TYPE_CHECKING
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel import igdb_maintenance
+from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.storage.postgresql.password_authorization import (
+    bind_transaction_authorization,
+)
+
+from . import bff_standing_delivery as delivery
+from . import bff_standing_name as names
+from .bff_delivery_models import ConfirmDelivery, DeliveryConfirmed
+from .bff_standing_connection import StandingConnection
+
+if TYPE_CHECKING:
+    from .bff_trial_runtime import BffTrialResearch
+
+_CONFIRM = text(
+    "SELECT gmi.provider_confirm_delivery(:owner,:trial,:build,:scope,:decision,"
+    ":challenge,:receipt,:review)"
+)
+
+
+def confirm(
+    runtime: BffTrialResearch | None, owner: UUID, value: ConfirmDelivery
+) -> DeliveryConfirmed:
+    """No admission, source queue or automatic retries, even after commit loss."""
+    if runtime is None or type(value) is not ConfirmDelivery:
+        raise JointStop("identity_admission")
+    runtime.require_owner(owner)
+    serial = runtime.serial_search
+    if (
+        not isinstance(serial, StandingConnection)
+        or not serial.intake
+        or serial.pending is not None
+        or not serial.covers(owner)
+        or runtime.reviewed_search is not None
+        or not runtime.source_gate.scheduled
+    ):
+        raise JointStop("identity_admission")
+    source = serial.controller
+    host, window = source.controller, source.window
+    auth = current_authorization()
+    if (
+        host.contract not in delivery.CLIENT_PROFILES
+        or auth is None
+        or auth.owner != owner
+        or source.reserved is not None
+        or window.purpose != "product"
+        or host.trial != runtime.configuration.trial_id
+        or not names.direct_session(host.engine)
+        or host.engine.echo
+        or not host.engine.hide_parameters
+    ):
+        raise JointStop("identity_admission")
+
+    def check(cutoff: datetime) -> str | None:
+        hold = igdb_maintenance.issuance
+        if (
+            runtime.serial_search is not serial
+            or current_authorization() is not auth
+            or not hold.matches(names.name_fence(window))
+            or hold.audience() != serial.audience
+            or source.active() is not True
+        ):
+            raise JointStop("identity_admission")
+        end = min(cutoff, window.ends, auth.admission_deadline)
+        key = None
+        if value.challenge.startswith("1"):
+            saved = runtime.saved_release
+            if (
+                saved is None
+                or saved.review.scope.owner != owner
+                or saved.review.scope.study != host.trial
+                or saved.review.scope.purpose != "profile"
+                or saved.current() != saved.review.key
+            ):
+                raise JointStop("identity_admission")
+            end = min(end, saved.review.scope.closes)
+            key = saved.review.key
+        if not window.starts <= names._now() < end:
+            raise JointStop("identity_admission")
+        return key
+
+    review = check(window.ends)
+    with Session(host.engine) as db, db.begin():
+        bind_transaction_authorization(db, owner)
+        accepted = db.scalar(
+            _CONFIRM,
+            dict(
+                owner=owner,
+                trial=host.trial,
+                build=host.build,
+                scope=window.permission,
+                decision=window.authorization,
+                challenge=value.challenge,
+                receipt=value.receipt,
+                review=review,
+            ),
+        )
+        if type(accepted) is not datetime or check(accepted) != review:
+            raise JointStop("identity_admission")
+    return DeliveryConfirmed(action="confirm_delivery", challenge=value.challenge)
