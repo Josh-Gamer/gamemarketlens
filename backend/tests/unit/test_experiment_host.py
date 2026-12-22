@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
+import zlib
 from dataclasses import replace
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
@@ -16,6 +18,7 @@ from game_market_intel.api.bff_study_config import (
     REGISTRATION,
     RELEASE,
     Deployment,
+    manifest_value,
 )
 from game_market_intel.api.bff_study_host import PROFILE, Host, host_if_adopted
 from game_market_intel.services.experiment_control import Command
@@ -45,6 +48,53 @@ def test_no_partial_configuration_or_private_debug_output() -> None:
         {PIN: "A" * 64},
         {REGISTRATION: "\ud800"},
     ):
+        assert Deployment.load(settings | invalid) is None
+
+
+def test_study_handoff_keeps_original_pin_and_bounds_the_inflated_stream() -> None:
+    raw = b'{"checked":"' + b"a" * (262144 - 14) + b'"}'
+    assert len(raw) == 262144
+    field = manifest_value(raw)
+    assert len(field) <= 120 * 1024
+    original = raw.decode()
+    settings = {
+        MANIFEST: original,
+        REGISTRATION: "registration",
+        PIN: hashlib.sha256(raw).hexdigest(),
+        RELEASE: "d" * 40,
+    }
+    config = Deployment.load(settings)
+    assert config and config.manifest == raw
+    assert Deployment.load(settings | {MANIFEST: field}) == config
+    assert manifest_value(b"a" * 122880) == "a" * 122880
+    assert manifest_value(b"a" * 122881).startswith("gml-manifest-z1:")
+    with pytest.raises(ValueError):
+        manifest_value(raw + b"x")
+    with pytest.raises(ValueError):
+        manifest_value(field.encode())
+    high_entropy = hashlib.shake_256(b"synthetic handoff").hexdigest(131072)
+    with pytest.raises(ValueError, match="handoff limit"):
+        manifest_value(high_entropy.encode())
+    assert Deployment.load(settings | {MANIFEST: field, PIN: "b" * 64}) is None
+
+    def encoded(data: bytes) -> str:
+        return "gml-manifest-z1:" + base64.b64encode(data).decode()
+
+    stream = zlib.compress(raw)
+    for malformed in (
+        encoded(stream[:-1]),
+        encoded(stream + b"trailing"),
+        encoded(stream + stream),
+        field + "!",
+        "gml-manifest-z1:" + "A" * 122881,
+        "gml-manifest-z1:\ud800",
+    ):
+        assert Deployment.load(settings | {MANIFEST: malformed}) is None
+    for data in (b"short", raw + b"x", raw[:-1] + b"\xff", raw * 4):
+        invalid = {
+            MANIFEST: encoded(zlib.compress(data)),
+            PIN: hashlib.sha256(data).hexdigest(),
+        }
         assert Deployment.load(settings | invalid) is None
 
 

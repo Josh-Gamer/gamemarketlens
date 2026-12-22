@@ -178,7 +178,15 @@ class Claim:
             failed = self.journal / (sixth + ".attempt")
             if not link.review_approval or not _matches(failed, link.review_approval):
                 raise Unconfirmed("Missing paid replacement receipt.")
-            return digest(["verified-once-v1", sixth, str(link.recovery_of)])
+            seventh = digest(["verified-once-v1", sixth, str(link.recovery_of)])
+            if link.scoped_of is None:
+                return seventh
+            predecessor = self.journal / (seventh + ".attempt")
+            if not link.recovery_approval or not _matches(
+                predecessor, link.recovery_approval
+            ):
+                raise Unconfirmed("Missing paid recheck predecessor receipt.")
+            return digest(["scoped-once-v1", seventh, str(link.scoped_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

@@ -7,6 +7,7 @@ An interrupted call never supplies a new action to the next invocation.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from datetime import datetime
 from hashlib import sha256
@@ -16,6 +17,9 @@ from typing import Protocol
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import (
     experiment_inventory as scoring,
+)
+from game_market_intel.research_reports.quality_pair.experiment_field_review import (
+    SCOPED_REVIEW,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
@@ -27,6 +31,9 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Checkpoint,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
+from game_market_intel.research_reports.quality_pair.experiment_scoped_review import (
+    NoReviewChange,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Worker
@@ -172,8 +179,9 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
 
         history = None
         recovered = None
+        rechecked = None
         if endorsement is not None and journal.review_protocol is not None:
-            history, recovered = review_history(worker, state)
+            history, recovered, rechecked = review_history(worker, state)
             current()
         return after_root(
             bridge.registration,
@@ -188,6 +196,7 @@ def advance(worker: Worker, inventory: Inventory, client: Client) -> Status:
             settled_draft=retained,
             reviewed=history,
             recovered=recovered,
+            rechecked=rechecked,
         )
 
     def freeze(
@@ -262,7 +271,28 @@ def perform(
         ):
             raise PermissionError("Different signed inventory.")
         check()
-    step = decide(endorsement)
+    try:
+        step = decide(endorsement)
+    except NoReviewChange as stop:
+        # Only a fresh, required slot may stop this way. Rebuild the same
+        # decision on restart from the frozen votes and settled proposal.
+        check()
+        position = stop.slot.ordinal + 7
+        if (
+            journal.review_protocol != SCOPED_REVIEW
+            or len(marks) != 4
+            or journal.position + 1 != position
+            or any(s.state != "done" for s in journal.steps)
+            or confirmed(worker, head) != journal
+        ):
+            raise PermissionError("Unconfirmed language repair stop.") from None
+        check()
+        logging.getLogger(__name__).warning(
+            "study_review_blocked position=%d reason=%s", position, stop.reason
+        )
+        # Leave the required review unfilled for independent closeout. Never
+        # synthesize a skip, a replacement vote or a zero-cost settlement.
+        return "failed"
     check()
     if isinstance(step, Case):
         raise PermissionError("A sealed pair needs separate admission.")

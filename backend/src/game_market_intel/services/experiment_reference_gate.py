@@ -554,6 +554,13 @@ class Gate:
             raise PermissionError("Not the current position.")
         pending: InFlight | None = None
         if phase == "prepare":
+            link = target.continuation
+            must_recheck = (
+                link is not None
+                and link.recheck is not None
+                and last.ticket.lane == 1
+                and proposal.slot == 19
+            )
             if (
                 attempt is not None
                 or contact is not None
@@ -561,8 +568,12 @@ class Gate:
                 or (proposal.operation, proposal.sample, proposal.slot)
                 != (current.operation, current.sample, current.slot)
                 or (
-                    (proposal.slot <= 7 or proposal.slot in (12, 14, 16))
-                    and action.kind != "prepare"
+                    action.kind != "prepare"
+                    and (
+                        must_recheck
+                        or proposal.slot <= 7
+                        or proposal.slot in (12, 14, 16)
+                    )
                 )
             ):
                 raise PermissionError("Missing or mismatched reservation review.")

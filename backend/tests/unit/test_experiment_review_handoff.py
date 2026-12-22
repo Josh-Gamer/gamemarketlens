@@ -36,6 +36,7 @@ from game_market_intel.services.experiment_evidence import Review
 from game_market_intel.services.experiment_prefix_decision import Decision
 from game_market_intel.services.experiment_reference_inventory import Schedule
 from game_market_intel.services.experiment_review_books import (
+    RecheckBooks,
     RecoveryBooks,
     ReviewBooks,
 )
@@ -46,7 +47,7 @@ from tools.experiment_order_evidence import ExpectedOrder
 from tools.experiment_reference_claim import Claim, Unconfirmed
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_transfer import Transfer, audit_history, inspect
-from tools.experiment_transfer_readback import _SETTLED, ReviewedPredecessor
+from tools.experiment_transfer_readback import _SCOPED, _SETTLED, ReviewedPredecessor
 
 
 def _grant(reg: Registration, transfer: Transfer, head: str) -> Evidence:
@@ -432,7 +433,11 @@ def test_recovery_checks_both_debits_and_separates_readback_generations() -> Non
         inspect(c, link, p, actor)
     c.execute.assert_not_called()
     c.exec_driver_sql.return_value.scalar_one.return_value = "on"
-    for chain, decision in ((prior, old), (link, p)):
+    scoped = replace(
+        link, history=digest("scoped"), scoped_of=p.ticket, recovery_approval=p.key
+    )
+    target = p.model_copy(update={"ticket": uuid4(), "request": uuid4()})
+    for chain, decision in ((prior, old), (link, p), (scoped, target)):
         c.execute.return_value.scalar_one_or_none.return_value = chain.history
         c.execute.return_value.one_or_none.return_value = (
             decision.ticket,
@@ -467,14 +472,39 @@ def test_recovery_checks_both_debits_and_separates_readback_generations() -> Non
             assert "evaluation_key_orders" not in query
         status, params = c.execute.call_args.args
         assert str(status).count("->>'verified12'") == 2
+        assert str(status).count("->>'rechecked19'") == 2
         assert params["paid12"] == chain.recovery_of
+        assert params["paid19"] == chain.scoped_of
         assert set(status.compile().params) == params.keys()
+        if chain.scoped_of:
+            assert fields["paid19"] == p.ticket
+            assert "scoped-review-transfer-v1" in query
+            # Bind SC146's prior tickets within its own history, not SC147's.
+            assert "successor.ticket=paid19.ticket" in query
+            assert "completed.ticket=:completed AND paid12.ticket=:paid12)" in query
+            assert "paid19.ticket=:paid19) prior(digest)" in query
+        else:
+            assert "paid19" not in fields
+            assert "scoped-review-transfer-v1" not in query
+    row = c.execute.return_value.one_or_none
+    done = row.return_value
+    for wrong in ((p.ticket, *done[1:]), (*done[:-2], False, True)):
+        row.return_value = wrong
+        with pytest.raises(PermissionError, match="Conflicting transfer"):
+            inspect(c, scoped, target, actor)
+    row.return_value = None
+    assert not inspect(c, scoped, target, actor)
+    c.execute.return_value.scalar_one_or_none.return_value = link.history
+    with pytest.raises(PermissionError, match="Different predecessor history"):
+        inspect(c, scoped, target, actor)
     c.execute.return_value.scalar_one_or_none.return_value = prior.history
     with pytest.raises(PermissionError, match="Different predecessor history"):
         inspect(c, link, p, actor)
 
 
-def _checks(books: ReviewBooks | RecoveryBooks) -> list[dict[str, object]]:
+def _checks(
+    books: ReviewBooks | RecoveryBooks | RecheckBooks,
+) -> list[dict[str, object]]:
     budget = books.registration.budget
     assert budget.daily
     base = Check(
@@ -492,7 +522,7 @@ def _checks(books: ReviewBooks | RecoveryBooks) -> list[dict[str, object]]:
         balances=((0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0)),
     )
     gates = [base.model_dump(mode="json")]
-    rows = books.records if isinstance(books, ReviewBooks) else (books.record,)
+    rows = (books.record,) if isinstance(books, RecoveryBooks) else books.records
     for row in rows:
         if row.issued:
             for reason in ("reserve", "dispatch", "confirm"):
@@ -509,6 +539,141 @@ def _checks(books: ReviewBooks | RecoveryBooks) -> list[dict[str, object]]:
                 )
                 gates.append(gate.model_dump(mode="json"))
     return gates
+
+
+def test_scoped_transfer_requires_a_distinct_closed_ticket_and_consent() -> None:
+    from test_experiment_recheck_books import scoped_case, signed_scope
+
+    _, view, _, suffix = scoped_case()
+    source = signed_scope(view)
+    previous = source.authority.transfer
+    assert previous
+    link = replace(
+        previous,
+        history=digest("scope"),
+        scoped_of=source.ticket.ticket,
+        recovery_approval=source.authority.approval,
+    )
+    grant = _grant(suffix.target, link, digest("destination"))
+    p = grant.expected
+    grant.check(suffix.target)
+    link.check(p)
+    for bad in (
+        replace(link, scoped_of=None),
+        replace(link, scoped_of=link.recovery_of),
+        replace(link, scoped_of=link.review_of),
+        replace(link, scoped_of=p.ticket),
+        replace(link, scoped_of=p.operations[0]),
+        replace(link, recovery_of=None, review_approval=None),
+        replace(link, recovery_approval=None),
+        replace(link, recovery_approval=p.key),
+        replace(link, recovery_approval=link.review_approval),
+        replace(link, recovery_approval=link.prior_approval),
+        replace(link, recovery_approval="0" * 64),
+    ):
+        with pytest.raises(PermissionError):
+            bad.check(p)
+    for other in (previous, replace(link, scoped_of=uuid4())):
+        with pytest.raises(PermissionError):
+            replace(grant, transfer=other).check(suffix.target)
+    with pytest.raises(PermissionError, match="Missing prior decision"):
+        audit_history(
+            recheck=True,
+            resumed=True,
+            revisited=True,
+            rebound=True,
+            reviewed=True,
+            rechecked19=True,
+        )
+
+
+def test_scoped_readback_binds_paid_recovery_and_failed_recheck_separately() -> None:
+    from test_experiment_recheck_books import scoped_case, signed_scope
+
+    _, view, _, suffix = scoped_case()
+    source = signed_scope(view)
+    paid, books, prior = source.recovery_books, source.recheck_books, source.ancestor
+    link = suffix.target.continuation
+    assert paid and books and prior and prior.authority.transfer
+    assert link and link.recheck
+    reader = ReviewedPredecessor(books.head, source.inventory.head, prior.pin)
+    order = ExpectedOrder(
+        uuid4(), digest("authority"), digest("operator"), suffix.target.order.closes
+    )
+    row = {
+        **source.inventory.model_dump(),
+        "pin": source.pin,
+        "document": source.document,
+        "opens": source.ticket.opens,
+        "deadline": source.ticket.deadline,
+        "stopped": source.ticket.stopped,
+        "day_receipt": books.day,
+        "ops": [str(op) for op in link.recheck.operations],
+        "failed": link.recheck.failed,
+        "spent": link.recheck.consumed,
+        "gates": _checks(books),
+    }
+    c = Mock(spec=Connection)
+    c.execute.return_value.scalars.return_value = [
+        r.model_dump(mode="json") for r in books.records
+    ]
+
+    def read(before: Signed | None = prior, **changes: object) -> Signed:
+        c.exec_driver_sql.return_value.scalar_one.side_effect = (
+            "on",
+            "repeatable read",
+            "UTC",
+        )
+        c.execute.return_value.mappings.return_value.one_or_none.return_value = {
+            **row,
+            **changes,
+        }
+        return reader.verify(
+            c,
+            source.packet,
+            source.authority,
+            link.ticket,
+            view.policy,
+            ancestor=before,
+            recovery=paid.recovery,
+            expected_order=order,
+        )
+
+    assert read() == source
+    statement, fields = c.execute.call_args_list[0].args
+    assert statement is _SCOPED
+    assert set(_SCOPED.compile().params) == fields.keys()
+    assert fields["signed"] == paid.ticket.ticket
+    assert fields["ticket"] == books.ticket.ticket
+    assert fields["old_inventory"] == prior.inventory.head
+    assert fields["old_history"] == prior.authority.transfer.history
+    assert fields["recovery"] == paid.recovery.model_dump_json()
+    for key in ("request_id", "authority", "actor", "expires"):
+        assert fields[f"order_{key}"] == getattr(order, key)
+        assert f"product12.{key}=:order_{key}" in statement.text
+    assert "product12.expires>clock_timestamp()" in statement.text
+    assert "d.reviewed AND d.verified12" in statement.text
+    assert "coalesce((to_jsonb(d)->>'rechecked19')::boolean,false)" in statement.text
+    assert "d.rechecked19" not in statement.text
+    assert "ARRAY[13,14,15,16,17,18,19]" in statement.text
+    assert "failed_op.slot=19" in statement.text
+    assert "last_reply.seq=23" in statement.text
+    assert "'code','citation'" in statement.text
+    assert "terminal.fingerprint=:observation" not in statement.text
+    for wrong in (None, prior.ancestor, replace(prior, pin=source.pin)):
+        with pytest.raises(PermissionError):
+            read(wrong)
+    assert c.execute.call_count == 2
+    failed = books.records[-1]
+    assert failed.consumed
+    with pytest.raises(PermissionError, match="Disagreement"):
+        read(spent=books.consumed - failed.consumed)
+    with pytest.raises(PermissionError, match="Disagreement"):
+        read(failed=paid.record.operation)
+    with pytest.raises(PermissionError, match="Disagreement"):
+        read(ops=[str(r.operation) for r in books.records])
+    with pytest.raises(ValueError, match="Missing risk observation"):
+        read(gates=_checks(books)[:-1])
 
 
 def test_settled_readback_checks_two_projections_and_original_debits() -> None:

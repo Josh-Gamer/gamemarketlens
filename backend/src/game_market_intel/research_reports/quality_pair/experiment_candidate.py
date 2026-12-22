@@ -18,7 +18,14 @@ from .content import ContentChanges, Row
 from .core import Packet, encoded, wire
 from .editions import localized_fact_fields
 from .experiment_diagnostic import ReviewRejection
-from .experiment_field_review import KEY_ORDER, PROTOCOL, bind_fields
+from .experiment_field_review import (
+    KEY_ORDER,
+    PROTOCOL,
+    SCOPED_REVIEW,
+    FieldPacket,
+    bind_fields,
+)
+from .experiment_scoped_review import NoReviewChange, Recheck, recheck
 from .experiment_stream import Request, Stream
 
 PROMPT_SHA256 = "ab59b84a2b442fb0c8f322172aecf6dc67a49ac70b970a83639182ab743a320d"
@@ -83,27 +90,38 @@ def _source(c: Citation, claim: Claim, evidence: Row) -> SourceCheck:
     )
 
 
-def _review(req: Request, verdicts: Judgments) -> Review:
+def _review(req: Request, verdicts: Judgments, scope: Recheck | None = None) -> Review:
     lang = req.slot.language
+    frozen = {}
+    if scope:
+        frozen = {v.unit_id: v for v in scope.previous.decisions}
     index = req.graph.index
     evidence = req.packet["evidence"]
     words = {r.unit_id: r.fields for r in req.readings}
     if tuple(v.unit_id for v in verdicts.decisions) != req.targets:
         raise ReviewRejection("targets", "Unexpected decision inventory.")
     decisions = []
-    for v in verdicts.decisions:
+    for i, v in enumerate(verdicts.decisions):
         claim = index[v.unit_id]
         if tuple(c.evidence for c in v.checked) != claim.refs:
             raise ReviewRejection(
                 "references", "Incomplete support or contrary evidence."
             )
-        grades = []
+        grades: list[FieldCheck] = []
         reading = words.get(v.unit_id, claim.fields)
-        if len(v.fields) != len(claim.fields) or len(reading) != len(claim.fields):
+        names = scope.fields[i] if scope else tuple(f.field for f in claim.fields)
+        if len(v.fields) != len(names) or len(reading) != len(claim.fields):
             raise ReviewRejection("fields", "Changed field count.")
-        for grade, a, b in zip(v.fields, claim.fields, reading, strict=True):
-            if grade.field != a.field or b.field != a.field:
-                raise ReviewRejection("fields", "Changed field order.")
+        if tuple(g.field for g in v.fields) != names:
+            raise ReviewRejection("fields", "Changed field order.")
+        supplied = {g.field: g for g in v.fields}
+        for j, (a, b) in enumerate(zip(claim.fields, reading, strict=True)):
+            if b.field != a.field:
+                raise ReviewRejection("fields", "Changed reading order.")
+            if scope and a.field not in supplied:
+                grades.append(frozen[v.unit_id].fields[j])
+                continue
+            grade = supplied[a.field]
             grades.append(
                 FieldCheck(
                     **grade.model_dump(),
@@ -135,9 +153,18 @@ class Candidate:
     packet: Packet
     editable: tuple[str, ...]
 
+    @property
+    def scope(self) -> Recheck | None:
+        return self.packet.scope if isinstance(self.packet, FieldPacket) else None
+
     def decode(self, data: Row) -> str:
         req = self.request
         used = self.packet.validate(data)
+        if self.scope is not None:
+            if not isinstance(used, Judgments):
+                raise ReviewRejection("targets", "Missing recheck decisions.")
+            delta = _review(self.scope.selected, used, self.scope)
+            return self.scope.merge(req, delta).model_dump_json()
         if isinstance(used, ContentChanges):
             return used.model_dump_json()
         if isinstance(used, Judgments):
@@ -166,7 +193,7 @@ class Candidate:
 
 
 def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
-    if protocol not in (None, PROTOCOL, KEY_ORDER):
+    if protocol not in (None, PROTOCOL, KEY_ORDER, SCOPED_REVIEW):
         raise ValueError("Unknown candidate field contract.")
     req = stream.request()
     if not req:
@@ -226,6 +253,8 @@ def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
             )
             payload["editable"] = editable
             if purpose == "language_revision":
+                if protocol == SCOPED_REVIEW and not editable:
+                    raise NoReviewChange(req.slot)
                 payload["feedback"] = [
                     {"unit_id": v.unit_id, "explanation": v.explanation}
                     for f in stream.finals
@@ -236,7 +265,14 @@ def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
             schema = Language
         else:
             schema = Judgments
+    scope = None
+    selected = req
+    if protocol == SCOPED_REVIEW and purpose == "language_recheck":
+        scope = recheck(stream, req)
+        selected = scope.selected
+        payload["targets"] = selected.targets
+        payload["checked_spans"] = scope.checked_spans()
     output = wire(prompt, encoded(payload), schema, req.slot.node.output_cap)
     if protocol is not None and purpose in ("final_review", "language_recheck"):
-        output = bind_fields(req, output, protocol=protocol)
+        output = bind_fields(selected, output, protocol=protocol, scope=scope)
     return Candidate(req, output, editable)

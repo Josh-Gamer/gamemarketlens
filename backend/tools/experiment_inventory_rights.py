@@ -120,6 +120,7 @@ def renew(
     if (
         signed.review_books != prior.review_books
         or signed.recovery_books != prior.recovery_books
+        or signed.recheck_books != prior.recheck_books
     ):
         raise PermissionError("Unrelated signed accounting evidence.")
     if signed.review_books:
@@ -129,6 +130,14 @@ def renew(
             signed.recovery_books.verify(
                 packet, prior.policy, prior.records, signed.review_books
             )
+            if signed.recheck_books:
+                signed.recheck_books.verify(
+                    packet,
+                    prior.policy,
+                    prior.records,
+                    signed.review_books,
+                    signed.recovery_books,
+                )
     checked = citation.verify(current, synthetic=synthetic)
     source, target = signed.packet.continuation, packet.continuation
     if (

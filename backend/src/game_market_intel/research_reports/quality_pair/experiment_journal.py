@@ -65,6 +65,8 @@ class Ticket(Frozen):
             raise ValueError("Wrong continuation lane.")
         if prior.draft and self.ticket == prior.draft.previous:
             raise ValueError("Reused the closed draft ticket.")
+        if prior.recheck and self.ticket == prior.recheck.ticket:
+            raise ValueError("Reused the failed recheck ticket.")
         if prior.recovery and self.ticket == prior.recovery.ticket:
             raise ValueError("Reused the closed review ticket.")
         return prior.positions if self.lane == 1 else ()
@@ -355,6 +357,7 @@ class Journal:
     carried: tuple[UUID, ...] = ()
     review_protocol: Hash | None = None
     recovery_key: Hash | None = None
+    recheck_key: Hash | None = None
 
     @property
     def prefix(self) -> tuple[UUID, ...]:
@@ -427,6 +430,7 @@ class Journal:
         review = link.review if link else None
         history = review if ticket.lane == 1 else None
         recovered = link.recovery if link else None
+        recheck = link.recheck if link else None
         reserved = link.execution_positions if link and refs else ()
         carried: tuple[UUID, ...] = ()
         if (
@@ -446,6 +450,8 @@ class Journal:
         steps: list[Step] = []
         ids = set(reserved)
         responses: set[str] = set()
+        if recheck:
+            ids.update((recheck.failed, *recheck.operations))
         if recovered:
             ids.add(recovered.operation)
             responses.add(recovered.response)
@@ -455,7 +461,7 @@ class Journal:
             if len(refs) == 3 and (cursor.index < len(entries) or rows):
                 checkpoints.append(cursor.take("strategy", 2))
         if history is not None:
-            # The reviewed prefix (through 11 or 12) becomes effective only
+            # The reviewed prefix (through 11, 12 or 18) becomes effective only
             # after independent endorsement and the linked inputs checkpoint.
             if cursor.index < len(entries) or rows:
                 checkpoints.append(cursor.take("inventory", 3))
@@ -509,6 +515,13 @@ class Journal:
             cursor.tip,
             refs,
             carried,
-            recovered.protocol if recovered else review.protocol if review else None,
+            recheck.protocol
+            if recheck
+            else recovered.protocol
+            if recovered
+            else review.protocol
+            if review
+            else None,
             recovered.key if recovered and history else None,
+            recheck.ledger if recheck and history else None,
         )

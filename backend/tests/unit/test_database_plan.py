@@ -47,6 +47,7 @@ from game_market_intel.storage.postgresql import (
     reading_recovery_catalog as old,
 )
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
+from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import resume_catalog as resume
 from game_market_intel.storage.postgresql import (
     review_transfer_catalog as review_transfer,
@@ -685,6 +686,13 @@ KEY_ORDER = Catalog(
     key_order.COMPACT_SHA256,
     digest("verified key order and prior settlement"),
 )
+SCOPED = Catalog(
+    scoped.REVISION,
+    scoped.CONTRACT,
+    scoped.FULL_SHA256,
+    scoped.COMPACT_SHA256,
+    digest("scoped recheck and paid citation refusal"),
+)
 
 
 def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
@@ -713,6 +721,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
     review = replace(plan, before=STANDING, after=DISPOSITION)
     successor = replace(plan, before=INVENTORY_TRANSFER, after=REVIEW_TRANSFER)
     ordered = replace(plan, before=REVIEW_TRANSFER, after=KEY_ORDER)
+    revised = replace(plan, before=KEY_ORDER, after=SCOPED)
     for n, other in enumerate(
         (
             PLAN,
@@ -751,6 +760,10 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
             replace(ordered, before=KEY_ORDER, after=REVIEW_TRANSFER),
             replace(ordered, before=replace(REVIEW_TRANSFER, full=REVISIT.full)),
             replace(ordered, after=replace(KEY_ORDER, compact=REVISIT.compact)),
+            replace(revised, before=REVIEW_TRANSFER),
+            replace(revised, before=SCOPED, after=KEY_ORDER),
+            replace(revised, before=replace(KEY_ORDER, full=REVIEW_TRANSFER.full)),
+            replace(revised, after=replace(SCOPED, compact=REVIEW_TRANSFER.compact)),
             replace(plan, recovery=plan.deployment),
         )
     ):
@@ -786,6 +799,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (REVISIT, INVENTORY_TRANSFER),
         (INVENTORY_TRANSFER, REVIEW_TRANSFER),
         (REVIEW_TRANSFER, KEY_ORDER),
+        (KEY_ORDER, SCOPED),
     ],
 )
 def test_exact_order_before_single_claim(

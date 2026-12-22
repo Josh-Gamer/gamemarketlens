@@ -7,7 +7,7 @@ to 13 without changing either historical outcome or posting.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 from uuid import UUID, uuid5
 
 from pydantic import Field
@@ -21,6 +21,7 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
     checked_position,
 )
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    RecheckTransfer,
     Registration,
     ReviewTransfer,
 )
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
 
 def opening_operation(ticket_id: UUID, slot: int = 12) -> UUID:
     """Cost check only. The executable address requires the new input seal."""
-    if type(slot) is not int or slot not in (12, 13):
+    if type(slot) is not int or slot not in (12, 13, 19):
         raise ValueError("Unexpected review opening position.")
     return uuid5(ticket_id, f"review-transfer-quote-v1/{slot}")
 
@@ -102,15 +103,17 @@ def _transition(old: Registration, ticket: Ticket, new: Registration) -> None:
         raise ValueError("Different predecessor or review authority.")
 
 
-class ReviewBooks(Frozen):
-    """Restricted reviewed metadata, without prompts, replies or contact bodies."""
+class _SettledBooks(Frozen):
+    """Restricted metadata for a closed, paid prefix ending in one failure."""
 
+    start: ClassVar[int]
+    outcomes: ClassVar[tuple[str, ...]]
     registration: Registration = Field(repr=False)
     ticket: Ticket
     head: Hash
-    records: tuple[Record, ...] = Field(min_length=9, max_length=9, repr=False)
-    custody: tuple[Hash, ...] = Field(min_length=9, max_length=9)
-    ordinary: tuple[Amount | None, ...] = Field(min_length=9, max_length=9)
+    records: tuple[Record, ...] = Field(repr=False)
+    custody: tuple[Hash, ...]
+    ordinary: tuple[Amount | None, ...]
     day: Hash | None
 
     @property
@@ -121,20 +124,7 @@ class ReviewBooks(Frozen):
     def consumed(self) -> int:
         return sum(row.consumed or 0 for row in self.records)
 
-    def transfer(self) -> ReviewTransfer:
-        from ..research_reports.quality_pair.experiment_field_review import PROTOCOL
-
-        return ReviewTransfer(
-            ticket=self.ticket.ticket,
-            seal=self.registration.seal,
-            head=self.head,
-            protocol=PROTOCOL,
-            ledger=self.key,
-            operations=tuple(r.operation for r in self.records[:-1]),
-            failed=self.records[-1].operation,
-            consumed=self.consumed,
-        )
-
+    # Use the same physical accounting checks for both closed histories.
     @classmethod
     def from_snapshot(
         cls,
@@ -187,23 +177,29 @@ class ReviewBooks(Frozen):
         schedule = ticket.schedule(reg.order)
         if (
             not link
-            or link.review is not None
             or not link.draft
+            or link.recheck is not None
+            or len(link.execution_positions) + 1 != self.start
             or ticket.lane != 1
             or ticket.stopped is None
             or ticket.ticket != link.ticket
             or self.head in ("0" * 64, ticket.binding)
             or self.day != (budget.daily.receipt if budget.daily else None)
-            or tuple(r.state for r in self.records)
-            != ("answered",) * 5 + ("skipped",) * 2 + ("answered", "invalid")
+            or tuple(r.state for r in self.records) != self.outcomes
         ):
             raise ValueError("Wrong predecessor, period or review outcome.")
         latest = ticket.opens
         prior: list[tuple[UUID, int, int]] = []
-        operations = set(link.positions)
+        operations = set(link.execution_positions)
         responses = {link.draft.response_hash}
+        requests: set[Hash] = set()
+        if link.review:
+            operations.add(link.review.failed)
+        if link.recovery:
+            responses.add(link.recovery.response)
+            requests.add(link.recovery.request)
         for index, (raw, pin, allowance) in enumerate(
-            zip(self.records, self.custody, self.ordinary, strict=True), 3
+            zip(self.records, self.custody, self.ordinary, strict=True), self.start - 1
         ):
             row = checked_position(reg.order, schedule[index], raw, pin, latest)
             held, spent = row.reconcile(policy)
@@ -219,6 +215,8 @@ class ReviewBooks(Frozen):
                 if (
                     row.response is None
                     or row.response in responses
+                    or row.request is None
+                    or row.request in requests
                     or row.dispatched is None
                     or row.dispatched >= ticket.deadline
                     or row.dispatched > ticket.stopped
@@ -233,9 +231,32 @@ class ReviewBooks(Frozen):
                     authorized_day=self.day,
                 )
                 responses.add(row.response)
+                requests.add(row.request)
                 latest = row.dispatched
             operations.add(row.operation)
             prior.append((row.sample, row.slot, spent))
+
+
+class ReviewBooks(_SettledBooks):
+    start = 4
+    outcomes = ("answered",) * 5 + ("skipped",) * 2 + ("answered", "invalid")
+    records: tuple[Record, ...] = Field(min_length=9, max_length=9, repr=False)
+    custody: tuple[Hash, ...] = Field(min_length=9, max_length=9)
+    ordinary: tuple[Amount | None, ...] = Field(min_length=9, max_length=9)
+
+    def transfer(self) -> ReviewTransfer:
+        from ..research_reports.quality_pair.experiment_field_review import PROTOCOL
+
+        return ReviewTransfer(
+            ticket=self.ticket.ticket,
+            seal=self.registration.seal,
+            head=self.head,
+            protocol=PROTOCOL,
+            ledger=self.key,
+            operations=tuple(r.operation for r in self.records[:-1]),
+            failed=self.records[-1].operation,
+            consumed=self.consumed,
+        )
 
     def verify(
         self,
@@ -395,3 +416,58 @@ class RecoveryBooks(Frozen):
             )
         ):
             raise ValueError("Different predecessor or repeated recovery.")
+
+
+class RecheckBooks(_SettledBooks):
+    """Five validated answers and one skip carry forward. The failure costs only."""
+
+    start = 13
+    outcomes = ("answered",) * 4 + ("skipped", "answered", "invalid")
+    records: tuple[Record, ...] = Field(min_length=7, max_length=7, repr=False)
+    custody: tuple[Hash, ...] = Field(min_length=7, max_length=7)
+    ordinary: tuple[Amount | None, ...] = Field(min_length=7, max_length=7)
+
+    def transfer(self) -> RecheckTransfer:
+        from ..research_reports.quality_pair.experiment_field_review import (
+            SCOPED_REVIEW,
+        )
+
+        return RecheckTransfer(
+            ticket=self.ticket.ticket,
+            seal=self.registration.seal,
+            head=self.head,
+            protocol=SCOPED_REVIEW,
+            ledger=self.key,
+            operations=tuple(r.operation for r in self.records[:-1]),
+            failed=self.records[-1].operation,
+            consumed=self.consumed,
+        )
+
+    def verify(
+        self,
+        target: Registration,
+        policy: ResearchCostPolicy,
+        original: tuple[Record, ...],
+        books: ReviewBooks,
+        recovered: RecoveryBooks,
+    ) -> None:
+        self.audit(policy)
+        recovered.verify(self.registration, policy, original, books)
+        _transition(self.registration, self.ticket, target)
+        link = target.continuation
+        if (
+            not link
+            or link.recheck != self.transfer()
+            or link.recovery != recovered.recovery
+            or link.review != books.transfer()
+            or any(
+                row.operation == prior.operation
+                or row.response is not None
+                and row.response == prior.response
+                or row.request is not None
+                and row.request == prior.request
+                for row in self.records
+                for prior in (*original, *books.records, recovered.record)
+            )
+        ):
+            raise ValueError("Different predecessor or repeated recheck.")

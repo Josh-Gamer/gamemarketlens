@@ -217,6 +217,8 @@ def evaluate(
         and request in (intent.review.ticket, intent.review.failed)
         or intent.recovery is not None
         and request == intent.recovery.ticket
+        or intent.recheck is not None
+        and request in (intent.recheck.ticket, intent.recheck.failed)
         or intent.draft is not None
         and request == intent.draft.previous
         or len(

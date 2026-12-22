@@ -22,6 +22,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Continuation,
+    RecheckTransfer,
     Registration,
     ReviewTransfer,
     SettledDraft,
@@ -195,6 +196,7 @@ class Opening:
         settled: SettledDraft | None = None,
         review: ReviewTransfer | None = None,
         recovery: Recovery | None = None,
+        recheck: RecheckTransfer | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
@@ -218,6 +220,7 @@ class Opening:
             draft=settled,
             review=review,
             recovery=recovery,
+            recheck=recheck,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,
@@ -261,7 +264,8 @@ class Opening:
         if (
             link is None
             or link.review is not None
-            and operation != opening_operation(link.ticket, 13 if link.recovery else 12)
+            and operation
+            != opening_operation(link.ticket, len(link.execution_positions) + 1)
             or suffix.records
             or suffix.custody
             or suffix.ordinary

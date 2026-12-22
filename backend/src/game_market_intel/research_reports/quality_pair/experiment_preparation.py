@@ -25,7 +25,7 @@ from .core import Answer, encoded
 from .experiment_accounting import Record
 from .experiment_admission import Destination, Registration
 from .experiment_batch import Batch, Selection
-from .experiment_delivery import Matched, advance, inherited
+from .experiment_delivery import Matched, Rechecked, advance, inherited
 from .experiment_freeze import Custody, Freeze, Rules
 from .experiment_input import Prepared
 from .experiment_intake import Declaration
@@ -511,6 +511,7 @@ def after_root(
     settled_draft: RetainedDraft | None = None,
     reviewed: Journal | None = None,
     recovered: bytes | None = None,
+    rechecked: Rechecked | None = None,
 ) -> Need | Action | Checkpoint | Case:
     """Replay the draft, control and candidate after source and rights verification.
 
@@ -678,6 +679,19 @@ def after_root(
         if reviewed and transfer
         else None
     )
+    extra = link.recheck if link and saved else None
+    if extra:
+        if (
+            link is None
+            or prefix is None
+            or not rechecked
+            or journal.recheck_key != extra.ledger
+            or rechecked.history.prefix != link.execution_positions[:12]
+        ):
+            raise ValueError("Missing verified recheck references.")
+        prefix = rechecked.extend(prefix, extra, matched, policy)
+    elif rechecked is not None or journal.recheck_key is not None:
+        raise ValueError("Unexpected recheck transfer.")
     if len(marks) == 3:
         return matched.checkpoint(journal.head)
     return advance(journal, matched, policy, prefix=prefix)

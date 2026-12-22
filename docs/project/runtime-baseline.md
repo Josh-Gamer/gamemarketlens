@@ -16,6 +16,12 @@ readback 3998 verified the catalog, role boundaries, prior settings and
 ledger conservation. See restricted Goal-3-SC146-production-8b07ee07 and
 [separate study evidence](evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys).
 
+CI 1332 passed on [38edc5d8](https://github.com/Josh-Gamer/gamemarketlens/commit/38edc5d8bfe43f5e44688d04498d05065194d9a3).
+Render deployed that build on the same schema. The fix releases the first
+transaction before the second connection rechecks access. Isolation
+reproduced the lock wait. The cause of the production HTTP 503 remains
+unconfirmed. See the [subsequent study outcome](evidence-grounded-strategic-research.md#english-recheck-and-scoped-review).
+
 ### SC145 production adoption
 
 **December 22, 2026, UTC.** [CI 1329](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51009491561)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import Mock
+
 import pytest
 
 from game_market_intel.api.bff_application_capabilities import application_capabilities
@@ -13,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 160
+    assert len(profiles) == 161
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -164,6 +166,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert key_order in profiles and application_capabilities(
         key_order
     ) == application_capabilities(review_transfer)
+    scoped_review = "gml-security-v147-scoped-review"
+    assert scoped_review in profiles and application_capabilities(
+        scoped_review
+    ) == application_capabilities(key_order)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -246,6 +252,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         inventory,
         review_transfer,
         key_order,
+        scoped_review,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -890,6 +897,28 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         *followup_profiles,
     }:
         assert "official_web_product" not in application_capabilities(profile)
+
+
+def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
+    from game_market_intel.api import bff_study_host as host
+
+    packet = Mock()
+    link = Mock(acquisition_seconds=180)
+    packet.continuation = link
+    current = {host.SCOPED_REVIEW_PROFILE}
+    assert host._timing_supported(packet, current)
+    assert not host._timing_supported(packet, {host.KEY_ORDER_PROFILE})
+    assert not host._timing_supported(packet, {host.REVIEW_TRANSFER_PROFILE})
+    assert not host._timing_supported(packet, current | {host.KEY_ORDER_PROFILE})
+    for field in ("draft", "review", "recovery", "acquisition_seconds"):
+        original = getattr(link, field)
+        setattr(link, field, None)
+        assert not host._timing_supported(packet, current)
+        setattr(link, field, original)
+    link.recheck = None
+    assert host._timing_supported(packet, {host.KEY_ORDER_PROFILE})
+    assert host._timing_supported(packet, current)
+    assert not host._timing_supported(packet, {host.REVIEW_TRANSFER_PROFILE})
 
 
 @pytest.mark.parametrize(

@@ -128,19 +128,31 @@ def _derive(
     recovered = view.recovery_books
     if (link is not None and link.recovery is not None) != (recovered is not None):
         raise ValueError("Missing or unrelated recovered settlement.")
+    recheck = view.recheck_books
+    if (link is not None and link.recheck is not None) != (recheck is not None):
+        raise ValueError("Missing or unrelated recheck history.")
     paid = event.closure.posted + (saved.consumed if saved else 0)
     caps = [draft.budget]
+    # Each predecessor budget already excludes its own inherited charges.
+    # Walk backwards, subtracting only physical settlements since that issue.
+    debit = 0
+    if recheck:
+        if not books or not recovered or not row:
+            raise ValueError("Incomplete recheck history.")
+        recheck.verify(draft, view.policy, view.records, books, recovered)
+        if any(r.request == row.request for r in recheck.records):
+            raise ValueError("Duplicate historical request.")
+        debit += recheck.consumed
+        caps.append(recheck.registration.budget.after_research(debit))
     if books:
         books.verify(draft, view.policy, view.records)
-        # SC144 already deducted 1–3. SC145 also deducted the original failure.
-        debit = books.consumed
         if recovered:
             recovered.verify(draft, view.policy, view.records, books)
             if row is None or recovered.record.request == row.request:
                 raise ValueError("Duplicate historical request.")
-            charge = recovered.recovery.consumed
-            caps.append(recovered.registration.budget.after_research(charge))
-            debit += charge
+            debit += recovered.recovery.consumed
+            caps.append(recovered.registration.budget.after_research(debit))
+        debit += books.consumed
         caps.append(books.registration.budget.after_research(debit))
         paid += debit
     caps.append(original.budget.after_research(paid))
@@ -277,6 +289,10 @@ def _review(
     if recovery:
         carried = (*carried, recovery.record)
         history = (*history, recovery.record)
+    recheck = view.recheck_books
+    if recheck:
+        carried = (*carried, *recheck.records[:-1])
+        history = (*history, *recheck.records)
     width = len(prefix) + int(saved is not None) + len(carried)
     index = len(rows) + width
     if (
@@ -307,17 +323,17 @@ def _review(
             raise ValueError("Incomplete predecessor.")
         prior.append((schedule[0][0], original.slot, original.consumed))
 
-    # A second logical slot 12 in prior would be a replay. Reserve the old
-    # failure's cost against this subject's language phase instead. The suffix
-    # ceiling already includes it for aggregate research and batch spending.
-    first = whole
-    if books:
-        debit = books.records[-1].consumed
-        if debit is None or debit >= whole.phases[3]:
-            raise ValueError("Uncovered prior review.")
-        phases = list(whole.phases)
-        phases[3] -= debit
-        first = whole.model_copy(update={"phases": tuple(phases)})
+    # Never add a duplicate logical slot. Prior failures count against the
+    # first subject's language and resolution phases respectively. The suffix
+    # ceiling already includes both for aggregate research and batch spending.
+    phases = list(whole.phases)
+    for phase, closed in ((3, books), (4, recheck)):
+        if closed:
+            debit = closed.records[-1].consumed
+            if debit is None or debit >= phases[phase]:
+                raise ValueError("Uncovered prior review.")
+            phases[phase] -= debit
+    first = whole.model_copy(update={"phases": tuple(phases)})
 
     def check(subject: UUID, position: int, used: int, allowance: int) -> None:
         combined = first if subject == schedule[0][0] else whole
@@ -356,6 +372,8 @@ def _review(
         historical += books.consumed
         if recovery:
             historical += recovery.recovery.consumed
+        if recheck:
+            historical += recheck.consumed
     latest = order.opens
     held = additional = 0
     skipped = sum(r.state == "skipped" for r in carried)
@@ -365,6 +383,7 @@ def _review(
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
+            or (recheck and i == width and row.state == "skipped")
             or row.request is not None
             and any(row.request == r.request for r in history)
             or row.state not in ("answered", "skipped")

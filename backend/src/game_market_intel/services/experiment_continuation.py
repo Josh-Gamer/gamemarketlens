@@ -61,8 +61,8 @@ class References(Frozen):
     cutoff: datetime
     opens: datetime
     closes: datetime
-    # Six transferred answers, plus at most one separately recovered review.
-    uses: tuple[Use, ...] = Field(min_length=7, max_length=22)
+    # Additional answer uses cover 13–16 and 18. Skip and failure confer no use.
+    uses: tuple[Use, ...] = Field(min_length=7, max_length=27)
 
     @property
     def key(self) -> Hash:
@@ -165,6 +165,17 @@ def check_uses(link: References, current: Current) -> None:
         expected.append(("settled", 12, recovered.record.binding()))
     elif recovered is not None:
         raise PermissionError("Unexpected recovered review.")
+    recheck = current.prior.recheck_books
+    if grant and grant.recheck:
+        if not recheck or recheck.transfer() != grant.recheck:
+            raise PermissionError("Missing independently audited recheck prefix.")
+        expected.extend(
+            ("settled", r.slot, r.binding())
+            for r in recheck.records
+            if r.state == "answered"
+        )
+    elif recheck is not None:
+        raise PermissionError("Unexpected recheck history.")
     if (
         [(use.kind, use.position, use.original) for use in link.uses] != expected
         or len({r.original for r in link.uses}) != len(expected)

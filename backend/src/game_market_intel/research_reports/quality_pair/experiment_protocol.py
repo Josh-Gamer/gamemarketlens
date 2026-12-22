@@ -238,6 +238,7 @@ class Receipt(Frozen):
     # A logical projection at the new inputs seal, never a new settlement.
     inherited: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     recovery: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
+    recheck: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def shape(self) -> Self:
@@ -262,7 +263,8 @@ class Receipt(Frozen):
                 and (
                     not settled
                     or self.actual != 0
-                    or self.operation.slot.ordinal > (5 if self.recovery else 4)
+                    or self.operation.slot.ordinal
+                    > (11 if self.recheck else 5 if self.recovery else 4)
                     or self.inherited == "0" * 64
                 )
             )
@@ -273,6 +275,16 @@ class Receipt(Frozen):
                     or self.recovery == "0" * 64
                     or self.operation.slot != SLOTS[4]
                     or self.decision not in ("usable", "returned", "disputed")
+                )
+            )
+            or (
+                self.recheck is not None
+                and (
+                    self.inherited is None
+                    or self.recheck == "0" * 64
+                    or self.recovery is not None
+                    or not 6 <= self.operation.slot.ordinal <= 11
+                    or (self.operation.slot.ordinal == 10) != skipped
                 )
             )
         ):
@@ -320,7 +332,11 @@ def _verify_step(
     history: tuple[Receipt, ...], row: Receipt, parent: str, slot: Slot
 ) -> None:
     skip = skip_input(parent, slot)
-    if row.recovery and any(
+    if row.recheck and (
+        not history[4].recovery or any(r.recheck != row.recheck for r in history[5:])
+    ):
+        raise ValueError("Mixed inherited recheck prefix.")
+    if (row.recovery or row.recheck) and any(
         not r.inherited or (r.worker, r.fence, r.at) != (row.worker, row.fence, row.at)
         for r in history
     ):

@@ -90,15 +90,19 @@ other study intake and publication closed. Decide defaults separately.
   [SC145](docs/project/runtime-baseline.md#sc145-production-adoption)
   closed at 3946. Keep both failed position 12 reviews and their charges.
   [SC146](docs/project/runtime-baseline.md#sc146-production-adoption)
-  has one [verified recovery](docs/project/evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
-  for the paid replacement. Keep its correction decision. The successor
-  adopted the signed inventory and stopped before freezing inputs.
-  Require independent readback and a reviewed build binding before
-  advancing from that checkpoint. No third generation. The first new
-  request is at 13.
-  Do not repeat the first human review or the settled earlier operations.
-  Recheck scope, rights, custody, cutoff and each settlement. Notify the
-  custodian before review two. Start both observers before the new lease.
+  linked the [recovered review](docs/project/evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
+  at position 12 once. Independent readback confirmed the link. Keep the
+  decision to return the draft for revision. The first sample resumed at
+  13. Its window closed when the paid [English recheck at 19](docs/project/evidence-grounded-strategic-research.md#english-recheck-and-scoped-review)
+  failed local validation. Preserve the failure and charge. Do not read
+  that answer again. The second sample and blind review remain pending.
+  SC147 is a candidate. Require isolated verification, independent reviews,
+  CI, deployment, migration and production admission before the single
+  conditional successor. Verify the build, scope, rights, custody, cutoff,
+  signed inventory, common inputs and settlements through 18. Never repeat
+  the first human review or earlier calls. Allow one replacement at 19.
+  Stop on failure. Notify the custodian before review two.
+  Start both observers before the new lease.
   On lane two pause after answer two for the comparison observer. Finish
   answer three before preparing the separate review. Verify dependencies
   and scoring before freezing common inputs. Continue independent IGDB work.
@@ -126,6 +130,59 @@ match and remove redundant code. Retain distinct policies, data permissions
 and independent review. Prove equivalent unattended product behavior,
 source isolation and limited reports alongside complete common inputs,
 independent approval and blind review isolation for paired studies.
+
+**Goal 4 prerequisite, pending — Project-wide architecture and technical debt.**
+Review accepted and dormant modules and complete user journeys. Look for
+defects across product, experiment, source, model, Worker, database, access,
+billing, frontend, test, CI, deployment and recovery boundaries. Include
+third-party dependencies, dead code, redundant configuration and obsolete
+docs. Record impact, risk, priority, evidence or open hypotheses, remedy and
+acceptance for each finding. Redesign responsibilities and interfaces where
+appropriate. Check repeated conversions, access checks, duplicate tests,
+unnecessary model calls or manual recovery, and unrelated blocking.
+
+Compare incremental changes, consolidated migrations and a simpler fresh
+baseline with retained data migration. Verify clean initialization and the
+upgrade from production. Before destructive work verify dependencies,
+protected records, isolated rehearsal, application lifecycle and rollback.
+Measure code complexity, schema size, query and connection costs, startup,
+migration, rehearsal and CI time, useful coverage, research duration, calls,
+costs, recovery, manual interventions, multilingual quality and usability
+under equivalent conditions. Require independent architecture, security
+and compatibility review, full regression, deployment and live acceptance.
+
+**One-time historical report cleanup, pending Goal 4.** After Goal 3 is
+complete, the project owner authorizes one cleanup of historical reports
+across all accounts and their exclusive attachments and derived data in
+the Goal 4 prerequisite phase. Goal 3 §§18–19 and existing compatibility
+protections remain in force throughout Goal 3. Await the separate start
+of Goal 4. The cleanup excludes future reports, unrelated database
+content and any subsequent goal. Freeze the inventory and cutoff first.
+Include saved and generated language and reading variants, dedicated
+images, caches, project-managed exports and obsolete intermediates. Map
+foreign keys, replicas and backups. Unlink shared data only. Separate and
+verify retained evidence under applicable rights and custody obligations.
+Protect accounts, identities, permissions, configuration, credentials,
+reservations, actual and unknown charges, settlements, failures, security,
+approval and audit records, experiments, reviews and quality decisions.
+Independently reconcile deletion, retention, grants, balances and service
+health. Record residual links, unintended changes and unverifiable copies.
+Absence from the library cannot establish physical deletion.
+Retire compatibility code, protocols and schema objects used solely by the
+removed reports. Compare capabilities, quality, performance and recovery
+before and after the refactor using freshly generated reports and synthetic
+faults. Independently review all three languages, Web, downloaded PDF,
+images, source isolation, automatic recovery and duplicate charge prevention.
+
+**Goal 4 prerequisite, pending — Database transactions, permission checks
+and connection management.** Map when each product and experiment step
+opens a transaction, takes and releases locks, reuses a connection and
+rechecks identity, permissions, revocation and the current lease. Order
+checks across connections so a second check cannot wait on an account
+lock held by its own caller. Exercise connection failure, rollback and
+recovery with independent readback and no repeated dispatch or charge.
+Retain the isolated account-lock wait as a regression. The production
+503 lacked a driver code and its precise cause remains unconfirmed.
 
 **Goal 4 prerequisite, pending — Structured model output and independent
 validation.** Cover every model integration across ordinary products and

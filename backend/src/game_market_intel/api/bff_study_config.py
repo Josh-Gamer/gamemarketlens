@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import re
+import zlib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from hashlib import sha256
@@ -19,6 +21,49 @@ MANIFEST = "GMI_BFF_STUDY_MANIFEST"
 REGISTRATION = "GMI_BFF_STUDY_REGISTRATION"
 RELEASE = "RENDER_GIT_COMMIT"
 FIELDS = (PIN, MANIFEST, REGISTRATION, RELEASE)
+
+# One startup variable must fit the same restricted handoff as before.
+# Compression is transport only. Hashing and authorization use the original bytes.
+_PACKED = "gml-manifest-z1:"
+_HANDOFF = 120 * 1024
+_MAX_BYTES = 262144
+
+
+def manifest_value(raw: bytes) -> str:
+    """Encode a validated manifest for the startup snapshot, never a credential."""
+    if not 0 < len(raw) <= _MAX_BYTES:
+        raise ValueError("Invalid study manifest length.")
+    value = raw.decode("utf-8")
+    if len(raw) <= _HANDOFF:
+        if value.startswith(_PACKED):
+            raise ValueError("Reserved study manifest marker.")
+        return value
+    packed = _PACKED + base64.b64encode(zlib.compress(raw)).decode("ascii")
+    if len(packed) > _HANDOFF:
+        raise ValueError("Study manifest exceeds the handoff limit.")
+    return packed
+
+
+def _unpack(value: str) -> bytes:
+    if not value.startswith(_PACKED):
+        return value.encode()
+    if len(value) > _HANDOFF:
+        raise ValueError("Oversized study manifest envelope.")
+    data = value.removeprefix(_PACKED).encode("ascii")
+    payload = base64.b64decode(data, validate=True)
+    if base64.b64encode(payload) != data:
+        raise ValueError("Noncanonical study manifest encoding.")
+    reader = zlib.decompressobj()
+    raw = reader.decompress(payload, _MAX_BYTES + 1)
+    if (
+        not _HANDOFF < len(raw) <= _MAX_BYTES
+        or not reader.eof
+        or reader.unconsumed_tail
+        or reader.unused_data
+    ):
+        raise ValueError("Invalid study manifest stream.")
+    raw.decode("utf-8")
+    return raw
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -70,16 +115,16 @@ class Deployment:
             not all(type(v) is str for v in (pin, manifest, registration, release))
             or not re.fullmatch("[0-9a-f]{64}", pin)
             or not re.fullmatch("[0-9a-f]{40}", release)
-            or not 0 < len(manifest) <= 262144
-            or not 0 < len(registration) <= 262144
+            or not 0 < len(manifest) <= _MAX_BYTES
+            or not 0 < len(registration) <= _MAX_BYTES
         ):
             return None
         try:
-            approved = manifest.encode()
+            approved = _unpack(manifest)
             packet = registration.encode()
-        except UnicodeError:
+        except (ValueError, zlib.error):
             return None
-        if max(len(approved), len(packet)) > 262144:
+        if max(len(approved), len(packet)) > _MAX_BYTES:
             return None
         repair: Association | None = None
         if REPAIR in source:

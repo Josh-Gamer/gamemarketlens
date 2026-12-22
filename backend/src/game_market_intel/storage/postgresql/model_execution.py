@@ -139,6 +139,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v144-inventory-transfer",
                 "gml-security-v145-review-transfer",
                 "gml-security-v146-key-order",
+                "gml-security-v147-scoped-review",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

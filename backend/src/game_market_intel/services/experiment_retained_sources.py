@@ -19,6 +19,9 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
+from game_market_intel.research_reports.quality_pair.experiment_delivery import (
+    Rechecked,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
@@ -319,7 +322,9 @@ def restore(
     return Reviewed(current, strategy, proof.scope, retained)
 
 
-def review_history(worker: Worker, state: Origin) -> tuple[Journal, bytes | None]:
+def review_history(
+    worker: Worker, state: Origin
+) -> tuple[Journal, bytes | None, Rechecked | None]:
     """Verify both original books before consuming an attested replacement."""
     from .experiment_review_books import ReviewBooks
     from .experiment_sequence import Statement
@@ -335,12 +340,20 @@ def review_history(worker: Worker, state: Origin) -> tuple[Journal, bytes | None
         or books.transfer() != link.review
         or prior.policy != worker.bridge.policy
         or (prior.recovery_books is None) != (link.recovery is None)
+        or (prior.recheck_books is None) != (link.recheck is None)
         or state.journal.recovery_key != (link.recovery.key if link.recovery else None)
     ):
         raise PermissionError("No approved review transfer.")
     books.verify(successor, prior.policy, prior.records)
     if prior.recovery_books is not None:
         prior.recovery_books.verify(successor, prior.policy, prior.records, books)
+    extra = prior.recheck_books
+    if extra:
+        if prior.recovery_books is None:
+            raise PermissionError("Missing verified prior review.")
+        extra.verify(
+            successor, prior.policy, prior.records, books, prior.recovery_books
+        )
     frames, product = _read(worker, state, reviewed=True)
     old = books.registration
     snapshot = Snapshot.read(
@@ -367,7 +380,41 @@ def review_history(worker: Worker, state: Origin) -> tuple[Journal, bytes | None
         policy=prior.policy,
         registration=old,
     )
-    return history, product
+    if not extra:
+        return history, product, None
+    frames, _ = _read(worker, state, reviewed=False, recheck=True)
+    predecessor = extra.registration
+    before = Snapshot.read(
+        predecessor,
+        frames,
+        prior.policy,
+        seal=predecessor.seal,
+        budget=predecessor.budget.key,
+        day=extra.day,
+    )
+    (part,) = before.slices
+    if (
+        part.ticket != extra.ticket
+        or part.records != extra.records[:-1]
+        or before.ordinary
+        != {
+            r.operation: a
+            for r, a in zip(extra.records[:-1], extra.ordinary[:-1], strict=True)
+            if a is not None
+        }
+    ):
+        raise PermissionError("Unmatched recheck ledger.")
+    trail = Journal.read(
+        predecessor.order,
+        part.ticket,
+        part.entries,
+        part.records,
+        head=part.head,
+        expected=predecessor.scope,
+        policy=prior.policy,
+        registration=predecessor,
+    )
+    return history, product, Rechecked(trail, extra.records[-1])
 
 
 def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:
@@ -377,7 +424,7 @@ def read(worker: Worker, state: Origin) -> tuple[Frame, ...]:
 
 
 def _read(
-    worker: Worker, state: Origin, *, reviewed: bool
+    worker: Worker, state: Origin, *, reviewed: bool, recheck: bool = False
 ) -> tuple[tuple[Frame, ...], bytes | None]:
     bridge = worker.bridge
     pin = state.evidence.observed
@@ -422,9 +469,14 @@ def _read(
     product = None
     with bridge.factory(scope.owner) as tx:
         bound = checked()
-        frames = tx.evaluation.cited(
-            scope, bound, reviewed=reviewed, retained=not reviewed
-        )
+        if recheck:
+            if reviewed or not link or not link.recheck or not prior.recheck_books:
+                raise PermissionError("No independent recheck grant.")
+            frames = tx.evaluation.rechecked(scope, bound)
+        else:
+            frames = tx.evaluation.cited(
+                scope, bound, reviewed=reviewed, retained=not reviewed
+            )
     if recovery is not None:
         # The first fence locks the same account as independent session
         # validation. Release it before opening and authorizing the next read.

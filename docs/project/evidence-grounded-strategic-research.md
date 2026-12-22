@@ -9638,7 +9638,51 @@ Both reads must pass their database fences with identical arguments.
 A [build association](../../backend/src/game_market_intel/services/experiment_repair.py)
 must preserve the issuer, registration, recovery digest, signed head
 and original deadlines. Only a later inputs checkpoint can precede the
-first new position. Rollout and execution need separate evidence.
+first new position. See the [SC146 deployment](runtime-baseline.md#sc146-production-adoption).
+
+### English recheck and scoped review
+
+The first sample resumed at position 13. Positions 13–16 and 18 returned
+answers. The protocol skipped 17 conditionally. The provider completed
+the English recheck at 19 and the charge settled. Local validation rejected
+a citation. The one permitted diagnostic check found a quotation that
+could not be located verbatim, a mismatch in the citation inventory and
+changes to explanations, grades and decisions outside the allowed edits.
+Reordering named fields cannot repair those differences without changing
+the answer. Keep the original failure and cost. The window closed before
+the second sample or independent blind review. Do not retrieve that answer
+again.
+
+Under the SC147 [candidate protocol](../../backend/src/game_market_intel/research_reports/quality_pair/experiment_scoped_review.py),
+the first round of final review still covers every target in English,
+Simplified Chinese and Traditional Chinese. For a recheck, compare the edits
+with the frozen reading and permitted revision scope. Keep the full
+authorized context for that arm. Request decisions only for changed
+targets and grades only for changed fields. Show the exact frozen passages
+and their supporting or contrary roles. The reviewer judges whether the
+evidence supports each revision. Reject ambiguous passages and changes
+to citation identity, role or order.
+
+Inherit unchanged decisions and field grades verbatim. Independently
+verify the complete merged result against the original structure, evidence
+graph, dependencies and quality rules. An empty repair scope or unchanged
+revision cannot pass a required review or justify an empty paid request.
+Retain a valid return for revision as a quality decision. Reconcile any
+unknown dispatch or charge independently before continuing.
+
+Only one [conditional successor](../../backend/alembic/versions/r6sr0178_scoped_review.py)
+may inherit the verified work through 18. Require fresh checks of rights,
+custody, the signed inventory, common inputs and each original settlement.
+Record the one permitted replacement at 19 separately under the revised
+protocol. Stop on another failure. All prior charges count toward the
+same limits.
+
+For large approved startup manifests the restricted handoff may use the
+[versioned transport encoding](../../backend/src/game_market_intel/api/bff_study_config.py).
+Check the original manifest before encoding and compare the decoded bytes
+and registration before transfer. Bound the envelope to 120 KiB and the
+decoded manifest to 256 KiB. Keep the original byte digest, enrollment,
+access and expiry checks. Encoding provides no confidentiality.
 
 ### Evaluation rules for the next decision
 

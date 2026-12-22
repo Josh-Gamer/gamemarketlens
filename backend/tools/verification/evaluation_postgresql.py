@@ -30,6 +30,9 @@ from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
+from game_market_intel.storage.postgresql import (
+    recheck_transfer_catalog as scoped_review,
+)
 from game_market_intel.storage.postgresql import resume_catalog as resume
 from game_market_intel.storage.postgresql import (
     review_transfer_catalog as review_transfer,
@@ -61,6 +64,7 @@ __all__ = [
     "inventory_transfer",
     "review_transfer",
     "key_order",
+    "scoped_review",
     "continuation",
     "disposition",
     "intake",
@@ -84,6 +88,7 @@ __all__ = [
     "verify_inventory_transfer",
     "verify_review_transfer",
     "verify_key_order",
+    "verify_scoped_review",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -189,6 +194,10 @@ def verify_key_order(migration: Engine) -> None:
     _exercise(migration, review_transfer, key_order)
 
 
+def verify_scoped_review(migration: Engine) -> None:
+    _exercise(migration, key_order, scoped_review)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -219,6 +228,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             *LEGACY_PAIRS,
             (inventory_transfer, review_transfer),
             (review_transfer, key_order),
+            (key_order, scoped_review),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

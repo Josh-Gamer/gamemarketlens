@@ -131,6 +131,7 @@ def test_only_positive_absence_evidence_allows_startup() -> None:
         "gml-security-v144-inventory-transfer",
         "gml-security-v145-review-transfer",
         "gml-security-v146-key-order",
+        "gml-security-v147-scoped-review",
     ],
 )
 def test_closed_receipt_follows_three_matching_admissions(
@@ -202,6 +203,7 @@ def test_closed_receipt_follows_three_matching_admissions(
             "gml-security-v144-inventory-transfer",
             "gml-security-v145-review-transfer",
             "gml-security-v146-key-order",
+            "gml-security-v147-scoped-review",
         }
     )
     if adapters:

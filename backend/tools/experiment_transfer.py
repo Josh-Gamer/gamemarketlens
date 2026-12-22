@@ -18,6 +18,7 @@ from game_market_intel.storage.postgresql import (
     evaluation_transfer,
     inventory_transfer_upgrade,
     key_order_upgrade,
+    recheck_transfer_upgrade,
     recheck_upgrade,
     resume_upgrade,
     review_transfer_upgrade,
@@ -43,8 +44,42 @@ class Transfer:
     rebound_approval: Hash | None = None
     recovery_of: UUID | None = None
     review_approval: Hash | None = None
+    scoped_of: UUID | None = None
+    recovery_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
+        if self.scoped_of is not None:
+            _check_recovery(
+                self.scoped_of,
+                decision,
+                self.previous,
+                self.recheck_of,
+                self.resume_of,
+                self.revisit_of,
+                self.rebound_of,
+                self.review_of,
+                self.recovery_of,
+            )
+        if (
+            (self.scoped_of is None) != (self.recovery_approval is None)
+            or self.recovery_approval is not None
+            and (
+                not isinstance(self.recovery_approval, str)
+                or not checksum(self.recovery_approval)
+                or self.recovery_approval
+                in (
+                    "0" * 64,
+                    decision.key,
+                    self.prior_approval,
+                    self.recheck_approval,
+                    self.resume_approval,
+                    self.signed_approval,
+                    self.rebound_approval,
+                    self.review_approval,
+                )
+            )
+        ):
+            raise PermissionError("Different paid language predecessor.")
         if self.recovery_of is not None:
             _check_recovery(
                 self.recovery_of,
@@ -226,10 +261,14 @@ def audit_history(
     rebound: bool = False,
     reviewed: bool = False,
     verified12: bool = False,
+    rechecked19: bool = False,
 ) -> str:
     """Reproduce the database history without granting the internal function."""
     if (
-        type(verified12) is not bool
+        type(rechecked19) is not bool
+        or rechecked19
+        and not verified12
+        or type(verified12) is not bool
         or verified12
         and not reviewed
         or type(reviewed) is not bool
@@ -248,7 +287,9 @@ def audit_history(
     ):
         raise PermissionError("Missing prior decision.")
     template = recheck_upgrade.HISTORY if recheck else evaluation_draft.HISTORY
-    if verified12:
+    if rechecked19:
+        template = recheck_transfer_upgrade.HISTORY
+    elif verified12:
         template = key_order_upgrade.HISTORY
     elif reviewed:
         template = review_transfer_upgrade.HISTORY
@@ -299,6 +340,7 @@ def history(
     rebound_of: UUID | None = None,
     review_of: UUID | None = None,
     recovery_of: UUID | None = None,
+    scoped_of: UUID | None = None,
 ) -> Hash:
     """Reproduce the requested predecessor, its settlements and verified product."""
     if recovery_of is not None:
@@ -311,6 +353,18 @@ def history(
             revisit_of,
             rebound_of,
             review_of,
+        )
+    if scoped_of is not None:
+        _check_recovery(
+            scoped_of,
+            decision,
+            previous,
+            recheck_of,
+            resume_of,
+            revisit_of,
+            rebound_of,
+            review_of,
+            recovery_of,
         )
     if type(settled) is not bool:
         raise PermissionError("Missing transfer mode.")
@@ -386,6 +440,33 @@ def history(
         source += " AND completed.ticket=:completed"
     if recovery_of is not None:
         source += " AND paid12.ticket=:paid12"
+    if scoped_of is not None:
+        # SC146's predecessor aliases are local to its nested history.
+        # Bind all of them there, never against the outer successor.
+        base = audit_history(
+            recheck=True,
+            resumed=True,
+            revisited=True,
+            rebound=True,
+            reviewed=True,
+            verified12=True,
+        )
+        scoped = audit_history(
+            recheck=True,
+            resumed=True,
+            revisited=True,
+            rebound=True,
+            reviewed=True,
+            verified12=True,
+            rechecked19=True,
+        )
+        nested = base.replace(
+            "successor.ticket=p_task", "successor.ticket=paid19.ticket"
+        )
+        if scoped.count(nested) != 1 or not source.startswith(base):
+            raise PermissionError("Changed scoped history.")
+        source = scoped.replace(nested, nested + source[len(base) :])
+        source += " AND paid19.ticket=:paid19"
     row = reader.execute(
         text(
             """WITH pins AS (SELECT CAST(:previous AS uuid) p_previous,
@@ -410,6 +491,7 @@ def history(
             "signed": rebound_of,
             "completed": review_of,
             **({"paid12": recovery_of} if recovery_of is not None else {}),
+            **({"paid19": scoped_of} if scoped_of is not None else {}),
         },
     ).scalar_one_or_none()
     if not isinstance(row, str) or not checksum(row):
@@ -433,6 +515,7 @@ def inspect(
             rebound_of=link.rebound_of,
             review_of=link.review_of,
             recovery_of=link.recovery_of,
+            scoped_of=link.scoped_of,
         )
         != link.history
     ):
@@ -453,7 +536,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'reviewed')::boolean,false)
                        =(CAST(:completed AS uuid) IS NOT NULL)
                       AND coalesce((to_jsonb(d)->>'verified12')::boolean,false)
-                       =(CAST(:paid12 AS uuid) IS NOT NULL),
+                       =(CAST(:paid12 AS uuid) IS NOT NULL)
+                      AND coalesce((to_jsonb(d)->>'rechecked19')::boolean,false)
+                       =(CAST(:paid19 AS uuid) IS NOT NULL),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -471,7 +556,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'reviewed')::boolean,false)
                        =(CAST(:completed AS uuid) IS NOT NULL)
                    AND coalesce((to_jsonb(d)->>'verified12')::boolean,false)
-                       =(CAST(:paid12 AS uuid) IS NOT NULL))
+                       =(CAST(:paid12 AS uuid) IS NOT NULL)
+                   AND coalesce((to_jsonb(d)->>'rechecked19')::boolean,false)
+                       =(CAST(:paid19 AS uuid) IS NOT NULL))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -484,6 +571,7 @@ def inspect(
             "signed": link.rebound_of,
             "completed": link.review_of,
             "paid12": link.recovery_of,
+            "paid19": link.scoped_of,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

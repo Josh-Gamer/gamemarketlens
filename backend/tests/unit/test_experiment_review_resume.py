@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING, Any
@@ -34,9 +34,13 @@ from game_market_intel.research_reports.quality_pair.experiment_budget import Bu
 from game_market_intel.research_reports.quality_pair.experiment_candidate import (
     candidate,
 )
+from game_market_intel.research_reports.quality_pair.experiment_delivery import (
+    Rechecked,
+)
 from game_market_intel.research_reports.quality_pair.experiment_field_review import (
     KEY_ORDER,
     PROTOCOL,
+    SCOPED_REVIEW,
     FieldPacket,
 )
 from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
@@ -57,7 +61,11 @@ from game_market_intel.services.experiment_closed_pair import restore
 from game_market_intel.services.experiment_key_order_recovery import PaidReview
 from game_market_intel.services.experiment_observation import inspect, recheck_key
 from game_market_intel.services.experiment_repair import InventoryRepair
-from game_market_intel.services.experiment_review_books import ReviewBooks
+from game_market_intel.services.experiment_review_books import (
+    RecheckBooks,
+    RecoveryBooks,
+    ReviewBooks,
+)
 from game_market_intel.services.experiment_sequence import Slice, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
 from tools.verification.experiment_journal_audit import fixture
@@ -95,9 +103,14 @@ def _invalid(
     """Build a paid rejection with the actual request, parser and bill."""
     rid = "resp_old_final" if rejected is None else "resp_named_final"
     p = action.proposal
-    assert p.position == p.slot == 12 and p.request and action.head == store.tip
-    store.append("request", 12, p.content, p.proof)
-    due = charges()[11]
+    assert p.position == p.slot and p.request and action.head == store.tip
+    if p.slot == 19:
+        assert rejected
+        rid = "resp_key_order_recheck"
+    else:
+        assert p.slot == 12
+    store.append("request", p.slot, p.content, p.proof)
+    due = charges()[p.slot - 1]
     reserve = Posting(
         reason="reserve",
         account_day=store.now.date(),
@@ -108,7 +121,7 @@ def _invalid(
     )
     start = store.now
     store.append(
-        "dispatch", 12, p.operation.bytes + sha256(p.content).digest(), p.proof
+        "dispatch", p.slot, p.operation.bytes + sha256(p.content).digest(), p.proof
     )
     row = Record(
         study=store.order.rules.study,
@@ -159,10 +172,10 @@ def _invalid(
         legacy = seen.document.model_copy(update={"failure": None})
         event = replace(seen, document=legacy)
     else:
-        assert seen.document.failure.code == "fields"
+        assert seen.document.failure.code == ("citation" if p.slot == 19 else "fields")
         event = seen
     invoice, doc = event.settlement(journal)
-    store.append("response", 12, doc, invoice["evidence"])
+    store.append("response", p.slot, doc, invoice["evidence"])
     store.spent += seen.actual
     settle = Posting(
         reason="settle",
@@ -186,12 +199,21 @@ def _invalid(
 
 
 def _reordered(
-    lane: Lane, stream: Stream, action: prog.Action, books: ReviewBooks, prior: Journal
+    lane: Lane,
+    stream: Stream,
+    action: prog.Action,
+    books: ReviewBooks,
+    prior: Journal,
+    *,
+    returned: bool,
 ) -> tuple[Recovery, bytes]:
     task = candidate(stream, protocol=PROTOCOL)
     packet = task.packet
     assert isinstance(packet, FieldPacket) and lane.registration
     wire = named(simulated(stream, task, "clean"))
+    if returned:
+        index = next(i for i, r in enumerate(stream.rows) if not r.deterministic)
+        wire["decisions"][index].update(action="revise", explanation="Revise prose.")
     expected = task.decode(wire)
     for vote in wire["decisions"]:
         vote["fields"] = dict(reversed(vote["fields"].items()))
@@ -228,7 +250,8 @@ def _reordered(
     step = lane.recover().steps[0]
     row = step.ledger
     assert row.state == "invalid" and row.response and row.request and step.reply
-    assert row.consumed == lane.spent == 15000 and result.decision == "usable"
+    assert row.consumed == lane.spent == 15000
+    assert result.decision == ("returned" if returned else "usable")
     link = Recovery(
         ticket=lane.ticket.ticket,
         seal=lane.registration.seal,
@@ -249,6 +272,43 @@ def _reordered(
 
 @pytest.mark.parametrize("recover", [False, True], ids=["sc145", "sc146"])
 def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> None:
+    assert _resume(recover, recheck=False) is None
+
+
+@dataclass(frozen=True, repr=False)
+class RecheckFixture:
+    origin: Registration
+    old: Lane
+    paid: Lane
+    source: Lane
+    failure: prog.Action
+    valid: dict[str, Any]
+    current: Registration
+    new: Lane
+    recovered: bytes
+    before: inv.Approval
+    after: inv.Approval
+    retained: prep.RetainedDraft
+    history: Rechecked
+    books: RecheckBooks
+
+
+def recheck_fixture() -> RecheckFixture:
+    result = _resume(True, recheck=True)
+    assert result
+    return result
+
+
+def test_same_reading_retains_the_charges_and_cannot_seal(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    assert _resume(True, recheck=True, unchanged=True) is None
+    assert caplog.text.count("position=19 reason=unchanged_revision") == 2
+
+
+def _resume(
+    recover: bool, *, recheck: bool, unchanged: bool = False
+) -> RecheckFixture | None:
     ref = independent()
     data, strategy = records(ref)
     plan, receipt = freeze(ref, data.owner, strategy.at)
@@ -326,6 +386,7 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
         approval: str | None = None,
         reviewed: Journal | None = None,
         recovered: bytes | None = None,
+        rechecked: Rechecked | None = None,
     ) -> prep.Need | prog.Checkpoint | prog.Action | Case:
         reg = lane.registration
         assert reg and reg.continuation
@@ -342,6 +403,7 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
             settled_draft=retained if reg.continuation.draft else None,
             reviewed=reviewed,
             recovered=recovered,
+            rechecked=rechecked,
         )
 
     initial = enroll("draft", strategy.at - timedelta(milliseconds=30), origin)
@@ -425,6 +487,18 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
         value = simulated(stream, task, "clean")
         if protocol and request.slot.purpose in ("final_review", "language_recheck"):
             value = named(value)
+            if task.scope:
+                targets = task.scope.selected.targets
+                votes = [v for v in value["decisions"] if v["unit_id"] in targets]
+                for vote, names in zip(votes, task.scope.fields, strict=True):
+                    vote["fields"] = {k: vote["fields"][k] for k in names}
+                    for citation in vote["checked"]:
+                        del citation["excerpt"]
+                value["decisions"] = votes
+        if request.slot.purpose == "language_revision":
+            assert action.proposal.slot == 18 and len(value["items"]) == 1
+            if not unchanged:
+                value["items"][0]["fields"][0]["text"] += " Revised."
         assert action.proposal.request
         assert action.proposal.request.envelope["input"] == task.packet.wire["input"]
         stream.accept(
@@ -527,7 +601,9 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
             policy=POLICY,
             registration=prior,
         )
-        link, body = _reordered(previous_lane, stream, resumed, books, prior_prefix)
+        link, body = _reordered(
+            previous_lane, stream, resumed, books, prior_prefix, returned=recheck
+        )
         failed_journal = previous_lane.recover()
         assert failed_journal.steps[0].state == "failed"
         debit = draft.spent + books.consumed + previous_lane.spent
@@ -548,7 +624,7 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
             {"request": digest("other")},
             {"operation": uuid4()},
             {"output": digest("mismatch")},
-            {"decision": "returned"},
+            {"decision": "usable" if recheck else "returned"},
         ):
             wrong_lane = start(resume_packet(link.model_copy(update=mismatch)))
             wrong_inventory = freeze_lane(wrong_lane, closed)
@@ -604,23 +680,214 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
         assert previous_lane.recover() == failed_journal
         start_slot, protocol = 13, KEY_ORDER
 
+    history = None
+    tested = None
+    if recheck:
+        assert recover and body and current.continuation
+        source, original_grant, paid_lane = new, after, previous_lane
+        sc146 = current
+        grant = current.continuation
+        assert grant.recovery and grant.recovery.decision == "returned"
+        for idx in range(13, 19):
+            action = step(source, after.key, closed, body)
+            assert isinstance(action, prog.Action) and action.proposal.slot == idx
+            answer_slot(source, action, KEY_ORDER)
+        failure = step(source, after.key, closed, body)
+        assert isinstance(failure, prog.Action) and failure.proposal.slot == 19
+        original_task = candidate(stream, protocol=KEY_ORDER)
+        valid = named(simulated(stream, original_task, "clean"))
+        original_task.decode(valid)
+        broken = named(simulated(stream, original_task, "clean"))
+        broken["decisions"][0]["checked"][0]["excerpt"] = "Missing excerpt."
+        _invalid(source, failure, encoded(broken))
+
+        def statement_for(lane: Lane) -> Statement:
+            reg = lane.registration
+            assert reg
+            return Statement(
+                reg.seal,
+                reg.budget.key,
+                None,
+                {r.operation: reg.budget.total for r in lane.rows if r.issued},
+                tuple(r.binding() for r in lane.rows),
+            )
+
+        extra = RecheckBooks.from_ledger(
+            sc146,
+            source.ticket,
+            source.tip,
+            tuple(source.rows),
+            statement_for(source),
+            POLICY,
+        )
+        assert extra.consumed == 6 * 15000 and extra.records[-1].state == "invalid"
+        assert paid_lane.registration
+        original_books = RecoveryBooks.from_ledger(
+            paid_lane.registration,
+            paid_lane.ticket,
+            paid_lane.tip,
+            tuple(paid_lane.rows),
+            statement_for(paid_lane),
+            POLICY,
+            grant.recovery,
+        )
+        debit += extra.consumed
+        current = enroll(
+            "scoped",
+            sc146.order.closes,
+            origin,
+            grant.model_copy(update={"recheck": extra.transfer()}),
+            debit,
+        )
+        assert current.budget.total == current.order.total_nano - debit
+        extra.verify(current, POLICY, (), books, original_books)
+        new = start(current)
+        after = freeze_lane(new, closed)
+        assert original_grant.common == after.common
+        assert original_grant.denominator == after.denominator
+        # Exactly through 18. The invalid 19 contributes only its ledger entry.
+        trail = Journal.read(
+            sc146.order,
+            source.ticket,
+            tuple(source.entries[:-3]),
+            tuple(source.rows[:-1]),
+            head=source.entries[-4].head,
+            expected=sc146.scope,
+            policy=POLICY,
+            registration=sc146,
+        )
+        history = Rechecked(trail, source.rows[-1])
+        for invalid in (
+            None,
+            replace(history, history=source.recover()),
+            replace(history, history=replace(trail, review_protocol=SCOPED_REVIEW)),
+            replace(history, history=replace(trail, steps=trail.steps[::-1])),
+            replace(
+                history,
+                failed=history.failed.model_copy(update={"request": digest("foreign")}),
+            ),
+            replace(history, failed=history.failed.model_copy(update={"consumed": 1})),
+        ):
+            with pytest.raises(ValueError):
+                step(new, after.key, closed, body, invalid)
+        assert not new.rows and not new.spent
+        mark = step(new, after.key, closed, body, history)
+        assert isinstance(mark, prog.Checkpoint) and mark.kind == "inputs"
+        new.append("inputs", 7, mark.payload, mark.proof)
+        replayed = new.recover()
+        assert replayed.position == 18 and not replayed.steps
+        assert current.continuation
+        assert replayed.prefix == current.continuation.execution_positions
+        assert replayed.review_protocol == SCOPED_REVIEW
+        assert replayed.recheck_key == extra.key
+        assert replayed.carried[-6:] == extra.transfer().operations
+        if unchanged:
+            from unittest import mock
+
+            from game_market_intel.services import experiment_linked_worker as runner
+
+            # The inherited return and the failed historical review stay paid.
+            # Reconstruct twice from the actual journal with fresh workers.
+            assert stream.rows == stream.finals[0].readings
+            assert stream.steps[4] and stream.steps[4].decision == "returned"
+            signed = replayed.checkpoints[2]
+            witness = mock.Mock(proof=signed.evidence, checksum=signed.checksum)
+            lane = Slice(new.ticket, tuple(new.entries), (), new.tip, ())
+            snap = Snapshot((lane,), (), {})
+            for stale in (False, False, True):
+                worker = mock.Mock(ticket=new.ticket)
+                worker.lease.head = new.tip
+                bridge = worker.bridge
+                bridge.registration = current
+                bridge.policy = POLICY
+                bridge.clock.return_value = new.now
+                bridge.snapshot.return_value = (
+                    Snapshot((replace(lane, head=digest("drift")),), (), {})
+                    if stale
+                    else snap
+                )
+                inventory, client = mock.Mock(), mock.Mock()
+                inventory.approved.return_value = after.key
+
+                def execute() -> str:
+                    return runner.perform(
+                        worker,
+                        inventory,
+                        client,
+                        snap,
+                        new.recover(),
+                        mock.Mock(),
+                        new.ticket.deadline,
+                        mock.Mock(),
+                        lambda key: step(new, key, closed, body, history),
+                        mock.Mock(),
+                    )
+
+                with (
+                    mock.patch.object(runner, "reviewed", return_value=witness),
+                    mock.patch.object(runner, "independent") as readback,
+                ):
+                    if stale:
+                        with pytest.raises(PermissionError, match="Unconfirmed"):
+                            execute()
+                    else:
+                        assert execute() == "failed"
+                    readback.assert_called_once_with(
+                        bridge, bridge.snapshot.return_value
+                    )
+                client.assert_not_called()
+                worker.prepare.assert_not_called()
+                worker.checkpoint.assert_not_called()
+                assert new.recover() == replayed and not new.rows and not new.spent
+            assert extra.consumed == source.spent == 6 * 15000
+            assert old.recover() == closed
+            return None
+        retry = step(new, after.key, closed, body, history)
+        assert isinstance(retry, prog.Action) and retry.proposal.slot == 19
+        assert retry == step(new, after.key, closed, body, history)
+        assert retry.proposal.operation != failure.proposal.operation
+        assert retry.proposal.request and failure.proposal.request
+        old_wire = failure.proposal.request.envelope
+        assert retry.proposal.request.envelope["input"] != old_wire["input"]
+        assert retry.proposal.checksum != failure.proposal.checksum
+        tested = RecheckFixture(
+            origin,
+            old,
+            paid_lane,
+            source,
+            failure,
+            valid,
+            current,
+            new,
+            body,
+            original_grant,
+            after,
+            retained,
+            history,
+            extra,
+        )
+        patch = None
+        start_slot, protocol = 19, SCOPED_REVIEW
+
     for idx in range(start_slot, 24):
-        action = step(new, after.key, closed, body)
+        action = step(new, after.key, closed, body, history)
         assert isinstance(action, prog.Action) and action.proposal.position == idx
         answer_slot(new, action, protocol)
         verify_build(new, current)
-    seal = step(new, after.key, closed, body)
+    seal = step(new, after.key, closed, body, history)
     assert isinstance(seal, prog.Checkpoint) and seal.kind == "pair"
     header, _, _ = seal.payload.partition(b"\n")
-    assert len(header) <= 1024 and (b'"recovery"' in header) == recover
+    assert len(header) <= (2048 if recheck else 1024)
+    assert (b'"recovery"' in header) == recover
+    assert (b'"extension"' in header) == recheck
     new.mark(seal)
-    pair = step(new, after.key, closed, body)
+    pair = step(new, after.key, closed, body, history)
     assert isinstance(pair, Case)
     result = pair.restore(new.now)
     assert result.result.delivery.first_visible and result.baseline == ref.baseline
     assert tuple(r.slot for r in new.rows) == tuple(range(start_slot, 24))
     assert {r.operation for r in old.rows}.isdisjoint(r.operation for r in new.rows)
-    assert new.spent == (4 if recover else 5) * 15000
+    assert new.spent == (1 if recheck else 4 if recover else 5) * 15000
     # Simulate the later worker with only the sealed new ticket and its pins.
     address = Destination(origin, current, data.key, current.seal)
     lane = Slice(new.ticket, tuple(new.entries), tuple(new.rows), new.tip, ())
@@ -630,4 +897,38 @@ def test_paid_first_lane_resumes_only_at_the_revised_review(recover: bool) -> No
     )
     with pytest.raises(ValueError):
         restore(address, lane, POLICY, head=new.tip, approval=before.key, at=new.now)
-    assert old.recover() == closed and old.spent == books.consumed
+    assert old.recover() == closed
+    assert old.spent == books.consumed
+    return tested
+
+
+def test_recheck_redelivery_binds_the_original_settlements() -> None:
+    case = recheck_fixture()
+    current = case.current
+    new = case.new
+    closed = new.recover()
+    previous = case.source.recover()
+    assert previous.steps[-1].state == "failed"
+    assert closed.position == 23 and closed.ticket.stopped
+    states = tuple(s.ledger.state for s in closed.steps)
+    assert states == ("answered",) + ("skipped",) * 4
+    assert not set(closed.prefix).intersection(r.operation for r in new.rows)
+    assert case.books.consumed == case.source.spent == 6 * 15000
+    assert case.old.spent + case.paid.spent + case.source.spent == 14 * 15000
+    assert new.spent == 15000
+    with pytest.raises(ValueError):
+        prog.compare(closed, case.failure.proposal, POLICY)
+    first = new.rows[0]
+    for prior in (case.source.rows[-1], case.paid.rows[0], case.source.rows[0]):
+        substituted = first.model_copy(update={"operation": prior.operation})
+        with pytest.raises(ValueError, match="reused observation"):
+            Journal.read(
+                current.order,
+                new.ticket,
+                tuple(new.entries),
+                (substituted, *new.rows[1:]),
+                expected=current.scope,
+                head=new.tip,
+                policy=POLICY,
+                registration=current,
+            )

@@ -118,6 +118,19 @@ def test_key_order_revision() -> None:
         revision.module.downgrade()
 
 
+def test_scoped_review_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6sr0178")
+    assert revision is not None
+    latest = acceptance.scoped_review
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.key_order.REVISION == "r6ko0177"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v147-scoped-review"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_inventory_transfer_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision(acceptance.inventory_transfer.REVISION)
@@ -283,6 +296,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.inventory_transfer,
         acceptance.review_transfer,
         acceptance.key_order,
+        acceptance.scoped_review,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

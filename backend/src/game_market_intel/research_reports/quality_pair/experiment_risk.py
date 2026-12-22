@@ -84,12 +84,19 @@ def _admission(
     seen = set(link.execution_positions)
     if link.review:
         seen.add(link.review.failed)
+    if link.recheck:
+        seen.add(link.recheck.failed)
     for row, position in zip(previous, expected, strict=True):
         if (
             (row.sample, row.slot) != position
             or (row.study, row.owner, row.approval)
             != (budget.study, budget.owner, budget.approval)
             or row.operation in seen
+            or (
+                link.recheck
+                and position == (budget.samples[0], 19)
+                and row.state == "skipped"
+            )
             or (link.recovery is not None and row.response == link.recovery.response)
             or row.state not in ("answered", "skipped")
             or row.consumed is None
@@ -130,6 +137,8 @@ def reconcile(
     blocked = set(link.execution_positions if link else ())
     if link and link.review:
         blocked.add(link.review.failed)
+    if link and link.recheck:
+        blocked.add(link.recheck.failed)
     if (
         not checks
         or len(records) > len(schedule)
@@ -173,6 +182,12 @@ def reconcile(
             or row.owner != order.owner
             or row.approval != order.approval
             or row.operation in blocked
+            or (
+                link
+                and link.recheck
+                and schedule[i] == (budget.samples[0], 19)
+                and row.state == "skipped"
+            )
             or (link and link.recovery and row.response == link.recovery.response)
         ):
             raise ValueError("Foreign operation.")

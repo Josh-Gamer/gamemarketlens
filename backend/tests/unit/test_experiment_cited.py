@@ -116,6 +116,26 @@ def test_approved_replacement_read_is_leased_and_hash_bound(
     assert tuple(last.args[1].values())[4:10] == worker.args(pin.head)
     assert tuple(last.args[1].values())[-2:] == (pin.expires, view.until)
 
+    with pytest.raises(PermissionError, match="No independent recheck"):
+        _read(worker, state, reviewed=False, recheck=True)
+    state.evidence.current = replace(current, prior=replace(view, recheck_books=Mock()))
+    with pytest.raises(PermissionError, match="No independent recheck"):
+        _read(worker, state, reviewed=True, recheck=True)
+    assert fences[-2:] == [0, 0]
+    assert _read(worker, state, reviewed=False, recheck=True) == ((), None)
+    scoped = session.execute.call_args
+    assert "gmi.study_rechecked(" in str(scoped.args[0])
+    assert scoped.args[1] == last.args[1]
+    assert fences[-1] == 1
+    with pytest.raises(ValueError):
+        lookup.rechecked(replace(bound, owner=uuid4()), (None,) * 16)
+    bridge.current.side_effect = [None, PermissionError("revoked")]
+    with pytest.raises(PermissionError, match="revoked"):
+        _read(worker, state, reviewed=False, recheck=True)
+    assert fences[-1] == 1 and not held
+    bridge.current.side_effect = authenticate
+    state.evidence.current = current
+
     for changed in (None, b"", b"x" * 1_048_577, b"other"):
         saved.scalar_one.return_value = changed
         session.execute.side_effect = [[], saved]

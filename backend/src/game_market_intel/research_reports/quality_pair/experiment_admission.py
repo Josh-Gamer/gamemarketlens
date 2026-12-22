@@ -111,6 +111,35 @@ class ReviewTransfer(Frozen):
         return self
 
 
+class RecheckTransfer(Frozen):
+    """Closed SC146 positions 13–18 plus a paid, unusable position 19."""
+
+    ticket: UUID
+    seal: Hash
+    head: Hash
+    protocol: Hash
+    ledger: Hash
+    operations: tuple[UUID, ...] = Field(min_length=6, max_length=6)
+    failed: UUID
+    consumed: int = Field(strict=True, gt=0)
+
+    @model_validator(mode="after")
+    def prefix(self) -> Self:
+        from .experiment_field_review import SCOPED_REVIEW
+
+        pins = {self.seal, self.head, self.protocol, self.ledger}
+        ids = {self.ticket, self.failed, *self.operations}
+        if (
+            self.protocol != SCOPED_REVIEW
+            or "0" * 64 in pins
+            or len(pins) != 4
+            or len(ids) != 8
+            or any(not key.int for key in ids)
+        ):
+            raise ValueError("Invalid historical recheck prefix.")
+        return self
+
+
 class Continuation(Frozen):
     """Bind the paid research prefix before the first worker can claim it.
 
@@ -144,12 +173,19 @@ class Continuation(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    recheck: RecheckTransfer | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @property
     def execution_positions(self) -> tuple[UUID, ...]:
         if self.review is None:
             return self.positions
         positions = (*self.positions, *self.review.operations)
-        return (*positions, self.recovery.operation) if self.recovery else positions
+        if not self.recovery:
+            return positions
+        recovered = (*positions, self.recovery.operation)
+        return (*recovered, *self.recheck.operations) if self.recheck else recovered
 
     @property
     def positions(self) -> tuple[UUID, ...]:
@@ -225,7 +261,20 @@ class Registration(Frozen):
                     or recovery.consumed > self.budget.items[11]
                 ):
                     raise ValueError("Overlapping or unbound recovered review.")
-            elif prior.recovery is not None:
+                if recheck := prior.recheck:
+                    if not recovery:
+                        raise ValueError("Recheck requires the recovered review.")
+                    used = (
+                        prior_ids | review_ids | {recovery.ticket, recovery.operation}
+                    )
+                    known = prior_pins | review_pins | {recovery.seal, recovery.head}
+                    if (
+                        {recheck.ticket, recheck.failed, *recheck.operations} & used
+                        or {recheck.seal, recheck.ledger, recheck.head} & known
+                        or recheck.consumed > sum(self.budget.items[12:19])
+                    ):
+                        raise ValueError("Overlapping or unbound recheck transfer.")
+            elif prior.recovery is not None or prior.recheck is not None:
                 raise ValueError("Recovery requires the prior review transfer.")
             if (
                 len(ids) != 4

@@ -33,6 +33,7 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_reference_inventory import Schedule
 from game_market_intel.services.experiment_review_books import (
+    RecheckBooks,
     RecoveryBooks,
     ReviewBooks,
 )
@@ -71,6 +72,7 @@ class Signed:
     inherited_pin: Hash | None = None
     recovery_books: RecoveryBooks | None = None
     ancestor: Signed | None = None
+    recheck_books: RecheckBooks | None = None
 
     @property
     def closed(self) -> datetime:
@@ -97,6 +99,17 @@ class Signed:
             ticket, approval = transfer.rebound_of, transfer.signed_approval
         elif link.review != self.review_books.transfer():
             raise PermissionError("Different settled history.")
+        elif self.recheck_books is not None:
+            if (
+                not self.recovery_books
+                or link.recovery != self.recovery_books.recovery
+                or link.recheck != self.recheck_books.transfer()
+            ):
+                raise PermissionError("Different recheck predecessor.")
+            predecessor = replace(
+                transfer, history=source.history, scoped_of=None, recovery_approval=None
+            )
+            ticket, approval = transfer.scoped_of, transfer.recovery_approval
         elif self.recovery_books is not None:
             if link.recovery != self.recovery_books.recovery:
                 raise PermissionError("Different recovered review.")
@@ -134,7 +147,8 @@ class Signed:
         if (
             chain is None
             or chain.revisit_of is None
-            or chain.recovery_of is not None
+            or chain.scoped_of is not None
+            or (chain.recovery_of is None) != (self.recheck_books is None)
             or (chain.review_of is None) != (self.recovery_books is None)
             or (self.ancestor is None) != (self.recovery_books is None)
             or (chain.rebound_of is None) != (self.review_books is None)
@@ -202,17 +216,30 @@ class Signed:
             paid, source = self.recovery_books, self.ancestor
             if (
                 source is None
-                or source.recovery_books is not None
-                or source.ancestor is not None
+                or source.recheck_books is not None
                 or source.review_books is None
                 or source.review_books != self.review_books
                 or source.pin != self.inherited_pin
+                or source.closed > packet.order.opens
+            ):
+                raise PermissionError("Unrelated replacement ticket or approval.")
+            if recheck := self.recheck_books:
+                if (
+                    source.recovery_books != paid
+                    or source.ancestor is None
+                    or recheck.registration != packet
+                    or recheck.ticket != t
+                    or recheck.records[0].operation != self.operation
+                ):
+                    raise PermissionError("Different closed recheck or recovery.")
+            elif (
+                source.recovery_books is not None
+                or source.ancestor is not None
                 or paid.registration != packet
                 or paid.ticket != t
                 or paid.record.operation != self.operation
                 or paid.recovery.operation != self.operation
                 or paid.head != paid.recovery.head
-                or source.closed > packet.order.opens
             ):
                 raise PermissionError("Unrelated replacement ticket or approval.")
             source.successor(packet, self.authority)

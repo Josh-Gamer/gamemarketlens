@@ -30,11 +30,15 @@ from game_market_intel.research_reports.quality_pair.experiment_risk import (
 from game_market_intel.research_reports.quality_pair.workflow import review_packet
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_review_books import (
+    RecheckBooks,
     RecoveryBooks,
     ReviewBooks,
 )
 from game_market_intel.services.experiment_sequence import Statement
-from game_market_intel.storage.postgresql import key_order_upgrade
+from game_market_intel.storage.postgresql import (
+    key_order_upgrade,
+    recheck_transfer_upgrade,
+)
 from game_market_intel.storage.postgresql import review_transfer_upgrade as schema
 from game_market_intel.storage.postgresql.evaluation_statement import PROJECTION
 from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
@@ -291,6 +295,57 @@ def _replacement_query() -> str:
 _REPLACEMENT = text(_replacement_query())
 
 
+def _scoped_query() -> str:
+    """Match the closed SC146 failure by metadata, never return any model text."""
+    query = _SETTLED.text
+    for old, new in (
+        (
+            "AND NOT coalesce((to_jsonb(d)->>'reviewed')::boolean,false)",
+            "AND d.reviewed AND d.verified12"
+            " AND NOT coalesce((to_jsonb(d)->>'rechecked19')::boolean,false)",
+        ),
+        (schema._BOOKS, recheck_transfer_upgrade._books()),
+        (schema._FAILURE, recheck_transfer_upgrade._failure()),
+        (
+            schema._NULL_REPLY,
+            replace_once(key_order_upgrade._REPLY, "'fields'", "'citation'").replace(
+                "packet12", "packet19"
+            ),
+        ),
+        ("last_reply.seq=27", "last_reply.seq=23"),
+        ("seq>27", "seq>23"),
+    ):
+        query = replace_once(query, old, new)
+    return (
+        query
+        + f"""
+  AND d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
+  AND failed_op.request=encode(sha256(last_request.content),'hex')
+  AND encode(sha256(convert_to(packet19->>'instructions','UTF8')),'hex')
+      ='{key_order_upgrade.PROTOCOL}'
+  AND EXISTS (SELECT FROM gmi.evaluation_drafts original
+      JOIN gmi.evaluation_entries signed_entry ON signed_entry.ticket=original.ticket
+          AND signed_entry.seq=3 AND signed_entry.head=:old_inventory
+          AND signed_entry.checksum=ancestor.checksum
+          AND signed_entry.evidence=ancestor.proof
+      JOIN gmi.evaluation_key_orders product12 ON product12.ticket=original.ticket
+      WHERE original.ticket=ancestor.ticket
+        AND original.reviewed AND NOT original.verified12
+        AND original.predecessor=d.predecessor AND original.third_op=d.third_op
+        AND original.history=:old_history
+        AND product12.proof=CAST(:recovery AS jsonb)
+        AND product12.request_id=:order_request_id AND product12.actor=:order_actor
+        AND product12.authority=:order_authority AND product12.expires=:order_expires
+        AND product12.expires>clock_timestamp()
+        AND product12.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
+        AND encode(sha256(product12.document),'hex')=product12.proof->>'product')
+"""
+    )
+
+
+_SCOPED = text(_scoped_query())
+
+
 @dataclass(frozen=True, repr=False)
 class ReviewedPredecessor:
     """A closed paid lane, its inventory head and the preceding signed pin."""
@@ -317,7 +372,7 @@ class ReviewedPredecessor:
         if (
             chain is None
             or chain.rebound_of is None
-            or chain.recovery_of is not None
+            or chain.scoped_of is not None
             or (chain.review_of is None) != (recovery is None)
             or (ancestor is None) != (recovery is None)
             or (expected_order is None) != (recovery is None)
@@ -329,6 +384,7 @@ class ReviewedPredecessor:
                 chain.previous,
                 chain.rebound_of,
                 chain.review_of,
+                chain.recovery_of,
             )
             or c.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on"
             or c.exec_driver_sql("SHOW transaction_isolation").scalar_one()
@@ -336,6 +392,7 @@ class ReviewedPredecessor:
             or c.exec_driver_sql("SHOW TimeZone").scalar_one() not in ("UTC", "Etc/UTC")
         ):
             raise PermissionError("No independent closed review snapshot.")
+        successor = chain.recovery_of is not None
         params: dict[str, object] = {}
         if ancestor is not None and recovery is not None:
             if type(expected_order) is not ExpectedOrder:
@@ -345,11 +402,24 @@ class ReviewedPredecessor:
             if (
                 not previous_chain
                 or not ancestor.review_books
-                or ancestor.recovery_books is not None
+                or ancestor.recheck_books is not None
+                or (ancestor.recovery_books is not None) != successor
                 or ancestor.pin != self.inherited
-                or recovery.ticket != prior.ticket
-                or recovery.seal != packet.seal
-                or recovery.head != self.tip
+                or (
+                    ancestor.recovery_books is not None
+                    and (
+                        ancestor.recovery_books.recovery != recovery
+                        or recovery.ticket != chain.recovery_of
+                        or recovery.seal != ancestor.packet.seal
+                        or recovery.head != ancestor.recovery_books.head
+                    )
+                )
+                or not successor
+                and (
+                    recovery.ticket != prior.ticket
+                    or recovery.seal != packet.seal
+                    or recovery.head != self.tip
+                )
                 or expected_order.request_id
                 in (
                     prior.owner,
@@ -368,12 +438,13 @@ class ReviewedPredecessor:
                 old_inventory=ancestor.inventory.head,
                 old_history=previous_chain.history,
                 recovery=recovery.model_dump_json(),
-                observation=recovery.observation,
                 order_request_id=expected_order.request_id,
                 order_authority=expected_order.authority,
                 order_actor=expected_order.actor,
                 order_expires=expected_order.expires,
             )
+            if not successor:
+                params["observation"] = recovery.observation
         scoped = dict(
             owner=packet.order.owner,
             study=packet.order.rules.study,
@@ -381,7 +452,11 @@ class ReviewedPredecessor:
         )
         row = (
             c.execute(
-                _SETTLED if recovery is None else _REPLACEMENT,
+                _SCOPED
+                if successor
+                else _SETTLED
+                if recovery is None
+                else _REPLACEMENT,
                 dict(
                     **scoped,
                     **params,
@@ -391,7 +466,7 @@ class ReviewedPredecessor:
                     root=prior.head,
                     inventory=self.inventory,
                     inherited=self.inherited,
-                    signed=chain.review_of or chain.rebound_of,
+                    signed=chain.recovery_of or chain.review_of or chain.rebound_of,
                     tip=self.tip,
                     budget=packet.budget.model_dump_json(),
                     previous=chain.previous,
@@ -442,8 +517,20 @@ class ReviewedPredecessor:
             tuple(r.binding() for r in records),
         )
         replacement = None
+        rechecked = None
         ops: list[str] | None
-        if recovery is None:
+        if successor:
+            if not ancestor or not ancestor.review_books or not ancestor.recovery_books:
+                raise PermissionError("Missing checked predecessor.")
+            books = ancestor.review_books
+            replacement = ancestor.recovery_books
+            replacement.audit(policy)
+            rechecked = RecheckBooks.from_ledger(
+                packet, ticket, self.tip, records, statement, policy
+            )
+            spent = rechecked.consumed
+            ops = [str(r.operation) for r in records[:-1]]
+        elif recovery is None:
             books = ReviewBooks.from_ledger(
                 packet, ticket, self.tip, records, statement, policy
             )
@@ -479,6 +566,7 @@ class ReviewedPredecessor:
             self.inherited,
             replacement,
             ancestor,
+            rechecked,
         )
         previous.verify()
         return previous

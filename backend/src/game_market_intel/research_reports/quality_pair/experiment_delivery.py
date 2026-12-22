@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 from uuid import UUID, uuid5
 
 from ..cost_policy import ResearchCostPolicy
 from ..model_recovery import canonical_sha256 as digest
 from ..quality_review_manifest import POSTREVIEW_POLICY
-from .experiment_admission import ReviewTransfer
+from .experiment_accounting import Record
+from .experiment_admission import RecheckTransfer, ReviewTransfer
 from .experiment_candidate import Candidate, candidate
-from .experiment_field_review import PROTOCOL
+from .experiment_field_review import KEY_ORDER, PROTOCOL
 from .experiment_freeze import Custody, Freeze
 from .experiment_journal import Entry, Journal, Request, Step, Ticket
 from .experiment_key_order import Recovery
@@ -29,7 +30,7 @@ from .experiment_protocol import (
     skip_input,
 )
 from .experiment_replay import Result
-from .experiment_review_prefix import Pins, Prefix
+from .experiment_review_prefix import Extension, Pins, Prefix
 from .experiment_rounds import Case
 from .experiment_stream import Inputs, Observation, Stream
 
@@ -267,6 +268,103 @@ def inherited(
     return prefix
 
 
+@dataclass(frozen=True, repr=False)
+class Rechecked:
+    history: Journal
+    failed: Record
+
+    def extend(
+        self,
+        prefix: Prefix,
+        transfer: RecheckTransfer,
+        matched: Matched,
+        policy: ResearchCostPolicy,
+    ) -> Prefix:
+        """Recreate SC146 up to the rejected request, without its response."""
+        history = self.history
+        row = self.failed
+        if (
+            history.ticket.ticket != transfer.ticket
+            or history.ticket.stopped is None
+            or history.review_protocol != KEY_ORDER
+            or len(history.checkpoints) != 4
+            or len(history.prefix) != 12
+            or tuple(s.ledger.operation for s in history.steps) != transfer.operations
+            or row.operation != transfer.failed
+            or row.state != "invalid"
+            or row.slot != 19
+            or not row.consumed
+            or sum(s.ledger.consumed or 0 for s in history.steps) + row.consumed
+            != transfer.consumed
+        ):
+            raise ValueError("Unverified language recheck predecessor.")
+        entry = history.checkpoints[3]
+        entry.check()
+        old = Inputs.model_validate_json(entry.content)
+        Inputs.restore(entry.content, entry.checksum, old.spec)
+        fresh = matched.inputs
+        spec = fresh.spec.model_copy(
+            update={"study": old.spec.study, "sample": old.spec.sample}
+        )
+        if (
+            fresh.model_copy(update={"spec": spec, "lineage": old.lineage}) != old
+            or old.spec.study == fresh.spec.study
+            or old.spec.sample == fresh.spec.sample
+        ):
+            raise ValueError("Different original input for recheck.")
+        grant = candidate_grant(
+            history.ticket, entry, matched.receipt.owner, old.spec.root
+        )
+        run = Run(spec=old.spec, grant=grant, history=())
+        stream = Stream(old)
+        bodies: list[str | None] = []
+        outputs: list[str] = []
+        observations: list[str] = []
+        for slot in SLOTS[:11]:
+            op, task, proposed = _propose(run, stream, slot, KEY_ORDER)
+            if slot.ordinal <= 4:
+                body = {1: prefix.bodies[0], 4: prefix.bodies[1]}.get(slot.ordinal)
+                receipt = prefix.project(history, op, _accept(stream, op, body))
+            elif slot.ordinal == 5:
+                receipt = prefix.project(
+                    history, op, _recover_review(stream, op, prefix)
+                )
+            else:
+                step = compare(history, proposed, policy)
+                if isinstance(step, Action):
+                    raise ValueError("Missing settled language receipt.")
+                body = _decode(task, step)
+                result = _accept(stream, op, body)
+                receipt = _settled(step, op, result)
+                bodies.append(body)
+                if receipt.observation_sha256:
+                    outputs.append(result.output_sha256)
+                    observations.append(receipt.observation_sha256)
+            run = Run(spec=old.spec, grant=grant, history=(*run.history, receipt))
+        _, _, failed = _propose(run, stream, SLOTS[11], KEY_ORDER)
+        failed.check(policy)
+        if (
+            failed.request is None
+            or failed.operation != row.operation
+            or failed.sample != row.sample
+            or failed.checksum != row.request
+            or failed.proof != row.pin
+        ):
+            raise ValueError("Original paid recheck subject changed.")
+        extra = Extension.model_validate(
+            {
+                "ledger": transfer.ledger,
+                "observations": tuple(observations),
+                "outputs": tuple(outputs),
+            }
+        )
+        return replace(
+            prefix,
+            pins=prefix.pins.model_copy(update={"extension": extra}),
+            additional=tuple(bodies),
+        )
+
+
 def advance(
     journal: Journal,
     matched: Matched,
@@ -286,7 +384,12 @@ def advance(
     stream = Stream(matched.inputs)
     run = Run(spec=matched.inputs.spec, grant=grant, history=())
     for slot in SLOTS:
-        op, task, expected = _propose(run, stream, slot, journal.review_protocol)
+        protocol = (
+            KEY_ORDER
+            if prefix and prefix.additional and slot.ordinal <= 11
+            else journal.review_protocol
+        )
+        op, task, expected = _propose(run, stream, slot, protocol)
         if prefix and slot.ordinal == 5:
             original = candidate(stream).packet
             if (
@@ -300,6 +403,9 @@ def advance(
             completed = prefix.project(journal, op, _accept(stream, op, body))
         elif prefix and slot.ordinal == 5 and prefix.recovery:
             completed = prefix.project(journal, op, _recover_review(stream, op, prefix))
+        elif prefix and prefix.additional and slot.ordinal <= 11:
+            body = prefix.additional[slot.ordinal - 6]
+            completed = prefix.project(journal, op, _accept(stream, op, body))
         else:
             step = compare(journal, expected, policy)
             if isinstance(step, Action):

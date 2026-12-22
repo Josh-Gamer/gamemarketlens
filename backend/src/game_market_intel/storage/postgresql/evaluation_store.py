@@ -89,6 +89,7 @@ _CITED = text(_query("cited", (*_SCOPE, *TYPES)))
 _RETAINED = text(_query("retained", (*_SCOPE, *TYPES)))
 _REVIEWED = text(_query("reviewed", (*_SCOPE, *TYPES)))
 _KEY_ORDER = text(_query("key_order", (*_SCOPE, *TYPES)))
+_RECHECKED = text(_query("rechecked", (*_SCOPE, *TYPES)))
 _SEALED = text(_query("sealed_sources", (*_SCOPE, *evaluation_sealed_sources.TYPES)))
 # Verify a second observation without retransmitting report bodies, votes or
 # provider response identifiers. The original authenticated gate still applies.
@@ -166,6 +167,14 @@ class EvaluationStore:
         if len(values) != len(TYPES):
             raise ValueError("Missing worker or decision.")
         return {f"a{i}": v for i, v in enumerate(args)}
+
+    def rechecked(self, scope: Scope, values: tuple[object, ...]) -> tuple[Frame, ...]:
+        """Only the covered predecessor through the last usable language edit."""
+        params = self._citation_params(scope, values)
+        return tuple(
+            (tag, lane, idx, info, body)
+            for tag, lane, idx, info, body in self._session.execute(_RECHECKED, params)
+        )
 
     def key_order(self, scope: Scope, values: tuple[object, ...]) -> bytes:
         """Read only the independently attested review under the live lease."""
