@@ -31,9 +31,11 @@ other study intake and publication closed. Decide defaults separately.
   [task and receipt checks](docs/product/source-support.md#report-turns).
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   covers search and profile handoffs. [SC148 client receipts](docs/product/source-support.md#independent-client-receipts)
-  require separate release, migration and independent readback. Verify
-  scheduling and browser delivery in an authorized interval before
-  accepting either entry as unattended.
+  are [installed and independently verified](docs/project/runtime-baseline.md#sc148-production-adoption).
+  The scheduler and separate receiving client passed isolated search
+  and profile checks. Verify the deployed browser and actual independent
+  observations under an active authorization before accepting either
+  entry as unattended.
   Preserve [CI 1314](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50700869805)
   and its disabled-factory import failure. [CI 1315](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50705001416)
   passed for 896545dc. Startup was confirmed with study execution closed.

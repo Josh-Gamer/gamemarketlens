@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC148 production adoption
+
+**December 22, 2026, UTC.** [CI 1335](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51173934993)
+passed on `a88b5f59aee9f58d736197c859848d2a35fcc89e`. A read-only
+preflight stopped on an incomplete reconciliation of prior source usage.
+After checking all eight positions and scheduler changes, a fresh preflight
+passed. The [upgrade](../../backend/alembic/versions/r6cd0179_client_delivery.py)
+committed once from `r6sr0178` to `r6cd0179`. The same build resumed
+with all three principals checked, the persistent queue and Worker
+running and study execution closed. Independent readback verified the
+catalog, grants, original controls, retained records and cumulative
+charges. See restricted receipts 4199–4208. No supplier task ran during
+this maintenance. [Client confirmation](../product/source-support.md#independent-client-receipts)
+requires separate live acceptance.
+
 ### SC147 production adoption
 
 **December 22, 2026, UTC.** [CI 1333](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51132718448)

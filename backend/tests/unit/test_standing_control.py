@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
@@ -136,6 +136,7 @@ class Rig:
     def get(self, path: str) -> bytes:
         self.reads += 1
         t = self.target
+        assert isinstance(t.created, datetime)
         if path.endswith("instances"):
             if self.withdraw and self.reads == 4:
                 h = self.shared.loop

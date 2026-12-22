@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from tools.standing_inventory import Inventory, Target, Unobserved
+from tools.standing_inventory import Inventory, Startup, Target, Unobserved
 from tools.standing_render import Plan, Reader
 
 NOW = datetime(2026, 1, 2, 3, tzinfo=UTC)
@@ -34,6 +34,183 @@ T = Target(
 )
 
 
+LAUNCH = Startup(T.start, NOW - timedelta(minutes=2), digest("independent boot"))
+OBSERVED = replace(T, created=LAUNCH)
+
+
+@pytest.mark.parametrize("exact", [False, True])
+def test_submicrosecond_change_on_restart(tmp_path: Path, exact: bool) -> None:
+    journal = provision(tmp_path)
+
+    def stamp(fraction: str) -> bytes:
+        row = instance()
+        row["createdAt"] = "2026-01-02T02:57:00." + fraction + "Z"
+        return json.dumps([row]).encode()
+
+    first = "0000000" if exact else "0000001"
+    get = MagicMock(
+        side_effect=[
+            payload("deploys"),
+            stamp(first),
+            payload("deploys"),
+            stamp("0000009"),
+        ]
+    )
+    job = T if exact else OBSERVED
+    cut = replace(journal, fetch=get).sample(job, "name", JOB, "before")
+    assert journal.recorded(job, "name", JOB, "before") == cut
+    with pytest.raises(Unobserved):
+        replace(journal, fetch=get).sample(job, "name", JOB, "after")
+    assert get.call_count == 4
+
+
+@pytest.mark.parametrize("case", ["start", "end", "ready", "short", "imprecise"])
+def test_strict_api_timestamps(tmp_path: Path, case: str) -> None:
+    data = deployment()
+    deploy = data["deploy"]
+    assert isinstance(deploy, dict)
+    row = instance()
+    if case == "start":
+        deploy["startedAt"] = "2026-01-02T02:57:00.000000001Z"
+    elif case == "end":
+        deploy["finishedAt"] = "2026-01-02T03:00:00.000000001Z"
+    elif case == "ready":
+        row["createdAt"] = "2026-01-02T02:58:00.000000001Z"
+    elif case == "short":
+        row["createdAt"] = "2026-01-02T02:57Z"
+    else:
+        row["createdAt"] = "2026-01-02T02:57:00.0000000001Z"
+    get = MagicMock(
+        side_effect=[json.dumps([data]).encode(), json.dumps([row]).encode()]
+    )
+    with pytest.raises(Unobserved):
+        replace(provision(tmp_path), fetch=get).sample(OBSERVED, "name", JOB, "before")
+
+
+@pytest.mark.parametrize("milliseconds", [29_999, 30_000])
+def test_startup_observation_deadline(tmp_path: Path, milliseconds: int) -> None:
+    clock = NOW
+
+    def fetch(path: str) -> bytes:
+        nonlocal clock
+        if path.endswith("/instances"):
+            clock += timedelta(milliseconds=milliseconds)
+        return payload(path)
+
+    journal = replace(provision(tmp_path), now=lambda: clock, fetch=fetch)
+    if milliseconds == 30_000:
+        with pytest.raises(Unobserved):
+            journal.sample(OBSERVED, "name", JOB, "before")
+    else:
+        assert journal.sample(OBSERVED, "name", JOB, "before").through == clock
+
+
+def test_creation_time_bound_by_first_pair_across_restarts(tmp_path: Path) -> None:
+    get = MagicMock(side_effect=payload)
+    journal = replace(provision(tmp_path), fetch=get)
+    first = journal.sample(OBSERVED, "name", JOB, "before")
+    restarted = replace(journal)
+    assert restarted.recorded(OBSERVED, "name", JOB, "before") == first
+    assert get.call_count == 2
+    assert restarted.sample(OBSERVED, "name", JOB, "after").sequence == 2
+    next_job = digest("profile")
+    for change in (
+        T,
+        replace(OBSERVED, instance="test-2"),
+        replace(OBSERVED, boot=digest("foreign")),
+        replace(OBSERVED, created=replace(LAUNCH, receipt=digest("different"))),
+    ):
+        with pytest.raises(Unobserved):
+            restarted.sample(change, "profile", next_job, "before")
+    assert get.call_count == 4
+    assert restarted.sample(OBSERVED, "profile", next_job, "before").sequence == 3
+    assert restarted.sample(OBSERVED, "profile", next_job, "after").sequence == 4
+    later = replace(OBSERVED, scope=digest("new"), cycle=3, boot=digest("new boot"))
+    assert restarted.sample(later, "name", JOB, "before").sequence == 5
+    assert restarted.sample(later, "name", JOB, "after").sequence == 6
+    assert get.call_count == 12 and journal.debits() == 6
+    with pytest.raises(Unobserved):
+        journal.sample(OBSERVED, "name", digest("late"), "before")
+    assert get.call_count == 12
+
+
+@pytest.mark.parametrize("point", ["before", "after", "next"])
+def test_instance_change_within_bounds(tmp_path: Path, point: str) -> None:
+    journal = provision(tmp_path)
+    if point != "before":
+        journal.sample(OBSERVED, "name", JOB, "before")
+    if point == "next":
+        journal.sample(OBSERVED, "name", JOB, "after")
+    # Identical service and build, even a one microsecond change is significant.
+    row = instance()
+    if point == "before":
+        row["id"] = "other-" + T.instance
+    else:
+        assert isinstance(T.created, datetime)
+        row["createdAt"] = (T.created + timedelta(microseconds=1)).isoformat()
+    get = MagicMock(side_effect=[payload("deploys"), json.dumps([row]).encode()])
+    changed = replace(journal, fetch=get)
+    with pytest.raises(Unobserved):
+        if point == "next":
+            changed.sample(OBSERVED, "profile", digest("more"), "before")
+        else:
+            changed.sample(
+                OBSERVED, "name", JOB, "after" if point == "after" else "before"
+            )
+    assert get.call_count == 2
+    with pytest.raises(Unobserved):
+        journal.debits()
+    with pytest.raises(Unobserved):
+        changed.sample(OBSERVED, "name", JOB, "before")
+    assert get.call_count == 2
+
+
+@pytest.mark.parametrize(
+    "opening",
+    [
+        replace(LAUNCH, receipt=T.boot),
+        replace(LAUNCH, ready=NOW + timedelta(seconds=1)),
+        replace(LAUNCH, earliest=NOW),
+        replace(LAUNCH, earliest=NOW - timedelta(hours=4)),
+        replace(LAUNCH, receipt="0" * 64),
+    ],
+)
+def test_invalid_launch_denied_before_get(tmp_path: Path, opening: Startup) -> None:
+    get = MagicMock(side_effect=payload)
+    journal = replace(provision(tmp_path), fetch=get)
+    with pytest.raises(Unobserved):
+        journal.sample(replace(T, created=opening), "name", JOB, "before")
+    assert journal.debits() == 0
+    get.assert_not_called()
+
+
+@pytest.mark.parametrize("source", ["api", "dashboard", "overlap", "missing"])
+def test_both_creation_bounds_and_one_live_instance(
+    tmp_path: Path, source: str
+) -> None:
+    data = deployment()
+    job = OBSERVED
+    one = instance()
+    rows = [one]
+    if source == "api":
+        deploy = data["deploy"]
+        assert isinstance(deploy, dict)
+        deploy["startedAt"] = LAUNCH.ready.isoformat()
+    elif source == "dashboard":
+        job = replace(OBSERVED, created=replace(LAUNCH, ready=T.start))
+    elif source == "overlap":
+        rows.append(one)
+    else:
+        del one["ready"]
+    get = MagicMock(
+        side_effect=[json.dumps([data]).encode(), json.dumps(rows).encode()]
+    )
+    journal = replace(provision(tmp_path), fetch=get)
+    with pytest.raises(Unobserved):
+        journal.sample(job, "name", JOB, "before")
+    assert get.call_count == 2
+
+
 def deployment() -> dict[str, object]:
     return {
         "deploy": {
@@ -48,6 +225,7 @@ def deployment() -> dict[str, object]:
 
 
 def instance() -> dict[str, object]:
+    assert isinstance(T.created, datetime)
     return {
         "id": T.instance,
         "createdAt": T.created.isoformat(),
@@ -67,15 +245,18 @@ def provision(root: Path) -> Inventory:
     return Inventory(root, T.decision, T.service, lambda *_: True, lambda: NOW, payload)
 
 
-def test_across_restarts_and_cycles_no_new_allowance(tmp_path: Path) -> None:
+@pytest.mark.parametrize("base", [T, OBSERVED])
+def test_across_restarts_and_cycles_no_new_allowance(
+    tmp_path: Path, base: Target
+) -> None:
     h = provision(tmp_path)
     get = MagicMock(side_effect=payload)
     h = replace(h, fetch=get)
     for i in range(17):
         target = (
-            T
+            base
             if i < 8
-            else replace(T, scope=digest("later"), cycle=3, boot=digest("boot2"))
+            else replace(base, scope=digest("later"), cycle=3, boot=digest("boot2"))
         )
         job = digest(["task", i])
         before = replace(h).sample(target, "name", job, "before")
@@ -85,7 +266,7 @@ def test_across_restarts_and_cycles_no_new_allowance(tmp_path: Path) -> None:
         after = replace(h).sample(target, "name", job, "after")
         assert after.sequence == 2 * i + 2 and before.proof != after.proof
     with pytest.raises(Unobserved):
-        h.sample(replace(T, cycle=3), "web", digest("more"), "before")
+        h.sample(target, "web", digest("more"), "before")
     assert get.call_count == 68
     assert get.call_args_list[0].args == (
         "/v1/services/srv-offline1234/deploys?"

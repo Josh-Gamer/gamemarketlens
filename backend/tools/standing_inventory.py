@@ -47,6 +47,25 @@ def _pin(text: str) -> bool:
     )
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class Startup:
+    """Independent deployment start and application readiness, not an API guess."""
+
+    earliest: datetime
+    ready: datetime
+    receipt: str
+
+    def check(self, now: datetime) -> None:
+        require_utc(self.earliest)
+        require_utc(self.ready)
+        if not (
+            _pin(self.receipt)
+            and self.earliest <= self.ready <= now
+            and self.ready - self.earliest <= timedelta(hours=3)
+        ):
+            raise Unobserved()
+
+
 @dataclass(frozen=True, repr=False)
 class Target:
     """Expected values from the approved deployment and separate boot check."""
@@ -58,14 +77,22 @@ class Target:
     deployment: str
     build: str
     instance: str
-    created: datetime
+    created: datetime | Startup
     boot: str
     start: datetime
     until: datetime
 
     def check(self, now: datetime) -> None:
-        for t in (self.created, self.start, self.until, now):
+        for t in (self.start, self.until, now):
             require_utc(t)
+        if isinstance(self.created, Startup):
+            self.created.check(now)
+            if self.created.receipt in (self.decision, self.scope, self.boot):
+                raise Unobserved()
+        else:
+            require_utc(self.created)
+            if self.created > now:
+                raise Unobserved()
         if (
             not all(_pin(p) for p in (self.decision, self.scope, self.boot))
             or len({self.decision, self.scope, self.boot}) != 3
@@ -75,11 +102,32 @@ class Target:
             or not re.fullmatch("dep-[a-z0-9]{10,60}", self.deployment)
             or not re.fullmatch("[a-f0-9]{40}", self.build)
             or not re.fullmatch("[A-Za-z0-9_-]{3,128}", self.instance)
-            or not self.created <= now
             or not self.start <= now < self.until
             or self.until - self.start > timedelta(hours=3)
         ):
             raise Unobserved()
+
+    def witness(self) -> str:
+        if isinstance(self.created, datetime):
+            return self.created.isoformat()
+        return digest(
+            [
+                "standing-startup-v1",
+                self.decision,
+                self.service,
+                self.scope,
+                self.cycle,
+                self.deployment,
+                self.build,
+                self.instance,
+                self.boot,
+                self.created.earliest.isoformat(),
+                self.created.ready.isoformat(),
+                self.created.receipt,
+                self.start.isoformat(),
+                self.until.isoformat(),
+            ]
+        )
 
     def path(self, part: str) -> str:
         if part not in (_DEPLOYS, "instances"):
@@ -95,12 +143,31 @@ class Evidence:
     proof: str
 
 
-def _stamp(value: object) -> datetime:
-    if type(value) is not str or not ("T" in value and value.endswith(("Z", "+00:00"))):
+type _Instant = tuple[datetime, int]
+
+
+def _instant(value: object) -> _Instant:
+    # fromisoformat alone accepts partial times and discards sub-microseconds.
+    if type(value) is not str:
         raise Unobserved()
+    match = re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+        r"(?:\.([0-9]{1,9}))?(?:Z|\+00:00)",
+        value,
+    )
+    if not match:
+        raise Unobserved()
+    fraction = (match[1] or "").ljust(9, "0")
     moment = datetime.fromisoformat(value)
     require_utc(moment)
-    return moment.astimezone(UTC)
+    return moment.astimezone(UTC), int(fraction[6:])
+
+
+def _stamp(value: object) -> datetime:
+    moment, remainder = _instant(value)
+    if remainder:
+        raise Unobserved()
+    return moment
 
 
 def _unique(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -125,31 +192,43 @@ def _one(data: bytes) -> dict[str, object]:
     return dict(rows[0])
 
 
-def _live(data: bytes, t: Target, at: datetime) -> str:
+def _live(data: bytes, t: Target, at: datetime) -> tuple[str, _Instant, _Instant]:
     deploy = _one(data)["deploy"]
     if not isinstance(deploy, dict) or (
         deploy["id"] != t.deployment
         or deploy["status"] != "live"
         or deploy["commit"]["id"] != t.build
-        or not _stamp(deploy["startedAt"])
-        <= t.created
-        <= _stamp(deploy["finishedAt"])
-        <= at
     ):
         raise Unobserved()
-    return digest([t.deployment, t.build, deploy["startedAt"], deploy["finishedAt"]])
+    start = _instant(deploy["startedAt"])
+    end = _instant(deploy["finishedAt"])
+    if not start <= end <= (at, 0) or (
+        isinstance(t.created, datetime) and not start <= (t.created, 0) <= end
+    ):
+        raise Unobserved()
+    live = digest([t.deployment, t.build, deploy["startedAt"], deploy["finishedAt"]])
+    return live, start, end
 
 
-def _ready(data: bytes, t: Target) -> str:
+def _ready(data: bytes, t: Target, start: _Instant, end: _Instant) -> str:
     row = _one(data)
+    birth = _instant(row["createdAt"])
+    if isinstance(t.created, Startup):
+        if not (t.created.earliest, 0) <= birth <= (t.created.ready, 0):
+            raise Unobserved()
+    elif birth != (t.created, 0):
+        raise Unobserved()
     if (
         row["id"] != t.instance
-        or _stamp(row["createdAt"]) != t.created
+        or not start <= birth <= end
         or row["status"] != "RUNNING"
         or row["ready"] is not True
     ):
         raise Unobserved()
-    return digest([t.instance, t.created.isoformat(), "RUNNING", True])
+    stamp, nanos = birth
+    return digest(
+        [t.instance, stamp.isoformat(), "RUNNING", True, *([nanos] if nanos else [])]
+    )
 
 
 def _mark(path: Path, value: str) -> None:
@@ -181,7 +260,9 @@ class Inventory:
     def identity(decision: str, service: str) -> str:
         return digest(["standing-inventory-v1", decision, service, _MAX_PAIRS])
 
-    def _history(self) -> list[tuple[str, Evidence | None]]:
+    def _history(
+        self,
+    ) -> tuple[list[tuple[str, Evidence | None]], dict[int, tuple[str, str]]]:
         """Read only complete cuts from the protected controller directory."""
         home = self.directory
         root = self.identity(self.decision, self.service)
@@ -194,6 +275,7 @@ class Inventory:
             raise Unobserved()
         previous = root
         rows: list[tuple[str, Evidence | None]] = []
+        anchors: dict[int, tuple[str, str]] = {}
         for n in range(1, _MAX_PAIRS + 1):
             started = home / f"{n}.start"
             if not started.exists():
@@ -220,11 +302,28 @@ class Inventory:
                 continue
             if n % 2 == 0 and rows[-1][1] is None:
                 raise Unobserved()
-            proof, start, end, binding = raw.split("|")
+            proof, start, end, *anchor, binding = raw.split("|")
+            if anchor:
+                cycle, witness, instance = anchor
+                if (
+                    cycle not in ("2", "3")
+                    or not _pin(witness)
+                    or not _pin(instance)
+                    or n > 1
+                    and not anchors
+                    or int(cycle) < max(anchors, default=2)
+                    or n % 2 == 0
+                    and int(cycle) not in anchors
+                    or anchors.setdefault(int(cycle), (witness, instance))
+                    != (witness, instance)
+                ):
+                    raise Unobserved()
+            elif anchors:
+                raise Unobserved()
             item = Evidence(_stamp(start), _stamp(end), n, proof)
             if (
                 not _pin(proof)
-                or binding != digest([root, n, prior, proof, start, end])
+                or binding != digest([root, n, prior, proof, start, end, *anchor])
                 or not timedelta()
                 <= item.through - item.sampled
                 < timedelta(seconds=30)
@@ -241,12 +340,26 @@ class Inventory:
             and rows[-1][1] is None
         ):
             raise Unobserved()
-        return rows
+        return rows, anchors
+
+    def _bound(
+        self, target: Target
+    ) -> tuple[list[tuple[str, Evidence | None]], str | None]:
+        rows, anchors = self._history()
+        # An already provisioned journal cannot change modes on restart.
+        if rows and bool(anchors) != isinstance(target.created, Startup):
+            raise Unobserved()
+        if target.cycle < max(anchors, default=2):
+            raise Unobserved()
+        previous = anchors.get(target.cycle)
+        if previous is not None and previous[0] != target.witness():
+            raise Unobserved()
+        return rows, previous[1] if previous else None
 
     def debits(self) -> int:
         """Count complete pairs of reads, including earlier journal formats."""
         try:
-            return len(self._history())
+            return len(self._history()[0])
         except Exception:
             pass
         raise Unobserved()
@@ -269,7 +382,7 @@ class Inventory:
                 t.deployment,
                 t.instance,
                 t.build,
-                t.created.isoformat(),
+                t.witness(),
                 t.start.isoformat(),
                 t.until.isoformat(),
                 lane,
@@ -283,7 +396,8 @@ class Inventory:
         """No network, no authority. Reconcile loss of a local acknowledgement."""
         try:
             event = digest([self._pair(t, lane, job, phase), phase])
-            for prior, item in self._history():
+            rows, _ = self._bound(t)
+            for prior, item in rows:
                 if prior == event:
                     if item is None:
                         raise Unobserved()
@@ -297,9 +411,11 @@ class Inventory:
             pass
         raise Unobserved()
 
-    def _claim(self, event: str, pair: str, phase: Phase, begin: datetime) -> int:
+    def _claim(
+        self, t: Target, event: str, pair: str, phase: Phase, begin: datetime
+    ) -> tuple[int, str | None]:
         root = self.identity(self.decision, self.service)
-        rows = self._history()
+        rows, anchor = self._bound(t)
         n = len(rows) + 1
         previous = rows[-1][0] if rows else root
         if (
@@ -315,7 +431,7 @@ class Inventory:
         # Exclusive creation wins. Torn or competing markers stop the journal.
         _mark(self.directory / (event + ".event"), digest([root, n, previous]))
         _mark(self.directory / f"{n}.start", event)
-        return n
+        return n, anchor
 
     def sample(self, t: Target, lane: Lane, job: str, phase: Phase) -> Evidence:
         try:
@@ -336,12 +452,18 @@ class Inventory:
 
             check()
             event = digest([pair, phase])
-            slot = self._claim(event, pair, phase, begin)
+            slot, anchor = self._claim(t, event, pair, phase, begin)
             check()
-            live = _live(self.fetch(t.path(_DEPLOYS)), t, begin)
+            live, start, finish = _live(self.fetch(t.path(_DEPLOYS)), t, begin)
             check()
-            ready = _ready(self.fetch(t.path("instances")), t)
+            ready = _ready(self.fetch(t.path("instances")), t, start, finish)
             end = check()
+            extra: tuple[str, ...] = ()
+            if isinstance(t.created, Startup):
+                exact = digest(["standing-instance-v1", t.witness(), live, ready])
+                if anchor is not None and anchor != exact:
+                    raise Unobserved()
+                extra = (str(t.cycle), t.witness(), exact)
             stamp = digest(
                 [
                     "inventory-cut-v1",
@@ -360,7 +482,7 @@ class Inventory:
             )
             check()
             root = self.identity(self.decision, self.service)
-            fields = (stamp, begin.isoformat(), end.isoformat())
+            fields = (stamp, begin.isoformat(), end.isoformat(), *extra)
             mark = digest([root, slot, event, *fields])
             _mark(self.directory / f"{slot}.done", "|".join((*fields, mark)))
             item = Evidence(begin, end, slot, stamp)

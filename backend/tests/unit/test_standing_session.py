@@ -17,7 +17,7 @@ from game_market_intel.api.bff_standing_monitor import Pending
 from game_market_intel.api.bff_standing_watch import Progress, Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from tools.standing_control import Controller
-from tools.standing_inventory import Evidence, Lane, Phase, Unobserved
+from tools.standing_inventory import Evidence, Lane, Phase, Startup, Unobserved
 from tools.standing_render import Reader
 from tools.standing_session import EventTask, Review, Scheduler, Session
 
@@ -52,6 +52,27 @@ def scheduler(r: Rig) -> Scheduler:
         lambda stop: None,
         lambda *_: None,
     )
+
+
+def test_startup_requires_separate_approval(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    rig = Rig(monkeypatch, tmp_path)
+    s = scheduler(rig)
+    t = s.plan.target
+    start = Startup(rig.clock - timedelta(minutes=1), rig.clock, digest("launch"))
+    expected = replace(t, created=start)
+    new = replace(s.plan, target=expected)
+    with pytest.raises(Unobserved):
+        s.review.check(new, rig.clock)
+    review = replace(s.review, startup=expected.witness())
+    approved = replace(new, permissions=review.pin())
+    review.check(approved, rig.clock)
+    with pytest.raises(Unobserved):
+        review.check(replace(approved, target=t), rig.clock)
+    changed = replace(expected, instance="other")
+    with pytest.raises(Unobserved):
+        review.check(replace(approved, target=changed), rig.clock)
 
 
 @pytest.mark.parametrize(

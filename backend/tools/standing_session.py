@@ -25,7 +25,7 @@ from game_market_intel.storage.postgresql.standing_history import Interval
 
 from .render_credential import Entry, _open, current
 from .standing_control import Controller, Intent, Verified
-from .standing_inventory import Evidence, Inventory, Unobserved, _pin
+from .standing_inventory import Evidence, Inventory, Startup, Unobserved, _pin
 from .standing_render import Plan, Reader
 
 
@@ -42,6 +42,7 @@ class Review:
     checked: datetime
     until: datetime
     saved: Entry | None = None
+    startup: str | None = None
 
     def pin(self) -> str:
         return digest(
@@ -56,6 +57,7 @@ class Review:
                 self.checked.isoformat(),
                 self.until.isoformat(),
                 *([self.saved.pin()] if self.saved is not None else []),
+                *([self.startup] if self.startup is not None else []),
             ]
         )
 
@@ -79,6 +81,7 @@ class Review:
             and self.saved.scope.service != t.service
             or self.decision != t.decision
             or self.deployment != t.deployment
+            or self.startup != (t.witness() if isinstance(t.created, Startup) else None)
             or self.permissions != ("services:read", "deploys:read")
             or self.checked.utcoffset() != UTC.utcoffset(None)
             or self.until.utcoffset() != UTC.utcoffset(None)

@@ -737,7 +737,12 @@ charged seven requests per task, 14 cumulatively, for ten simulated
 contacts. Separate transactions confirmed both results. Wrong digests,
 the old receipt path and duplicate confirmations were rejected. A fresh
 reader reconciled the chain. This test used a synthetic receiving client.
-Verify the deployed browser and each non-search operation separately.
+Further isolated runs exercised independent scheduling after a prior
+closure. A second search brought the charged count to 14 for ten simulated
+contacts. In a separate search-to-profile run the totals were 11 charged
+and nine simulated contacts. Restart reconciled both chains without a
+second offer, provider request or debit. Verify the deployed browser and
+each actual operation separately.
 
 ### Independent observer coverage
 
@@ -797,6 +802,16 @@ Use the monitor and local inventory records for separately authorized
 read-only reconciliation. Neither a sample nor an audit grants a new task.
 Deployment and instance snapshots alone cannot prove retirement of the old
 worker, current login, application exclusivity or clean provider state.
+
+The [inventory check](../../backend/tools/standing_inventory.py) requires
+the exact instance identifier and either its known creation time or an
+independently reviewed startup interval for that instance. Bind the latter
+to the deployment, build, boot and observation period before sampling.
+Require one live deployment and one ready instance. The creation time must
+fall within both the deployment record and the independent interval.
+Keep the first precise time binding across samples and restarts, including
+sub-microsecond differences. A mismatch, missing proof or damaged marker
+stops the affected operation. Both modes use the same cumulative journal.
 
 Start the [desktop observer](../../backend/tools/standing_session.py) only
 in a reviewed, isolated Windows process. Its permission verifier must bind
