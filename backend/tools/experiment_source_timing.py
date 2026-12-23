@@ -16,7 +16,13 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     TRANSFER_ACQUISITION_SECONDS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    LOOKUP_LEASE_SECONDS,
     LOOKUP_TURN_SECONDS,
+    turn,
+)
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
+    HISTORY,
+    route,
 )
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
@@ -38,6 +44,10 @@ class SourceTiming:
     readback_seconds: float
     seal_seconds: float
     refresh_seconds: float
+    relay_delay: float = 0
+    fresh_delay: float | None = None
+    warm_at: datetime | None = None
+    handoff_seconds: float = 0
 
     def require(
         self,
@@ -51,8 +61,14 @@ class SourceTiming:
         """A candidate must still fit even when it arrives much later than forecast."""
         for stamp in (first, observed, lease, deadline):
             require_utc(stamp)
-        review = self.review_seconds + (0 if refreshed else self.refresh_seconds)
-        signed = observed + timedelta(seconds=review)
+        ready = observed
+        if not refreshed:
+            # Early proposals start a cold reader immediately. A later one
+            # may overlap setup, never the new transaction and rights check.
+            begin = min(observed, self.warm_at or observed)
+            ready = max(observed, begin + timedelta(seconds=self.refresh_seconds))
+            ready += timedelta(seconds=self.handoff_seconds)
+        signed = ready + timedelta(seconds=self.review_seconds)
         sealed = signed + timedelta(seconds=self.readback_seconds + self.seal_seconds)
         if (
             first > observed
@@ -72,6 +88,7 @@ class SourceInvitation:
     timing: SourceTiming
     finished: Event
     check: Callable[[], None]
+    signalled_at: float
     _used: Lock = field(default_factory=Lock, init=False)
     _claimed: Event = field(default_factory=Event, init=False)
 
@@ -109,6 +126,8 @@ class SourceObserver:
     # The retry has a separate, prewarmed metadata reader and an actual
     # lease renewal just before the last turn. Never assume either for SC149.
     lookup_retry: bool = False
+    lookup_lease: bool = False
+    strategy: bool = False
 
     def schedule(
         self,
@@ -125,6 +144,10 @@ class SourceObserver:
         values = self.rtt, setup, self.dispatch, self.collection
         if (
             type(self.lookup_retry) is not bool
+            or type(self.lookup_lease) is not bool
+            or type(self.strategy) is not bool
+            or (self.lookup_lease and not self.lookup_retry)
+            or (self.strategy and not self.lookup_lease)
             or not all(type(n) in (float, int) and isfinite(n) for n in values)
             or not 0 < self.rtt <= 1
             or not 0 <= setup < READER_START_LIMIT
@@ -136,37 +159,86 @@ class SourceObserver:
         poll = 1 + 16 * delay
         review = max(35.0, 105 * delay + 4)
         readback = 15 * delay + 2
-        # Reserve full cold setup for the next connection, even if warmed.
         refresh = max(22.0, setup) + 2
         seal = max(22.0, setup) + 17
-        # SC150 allows the extra lookup time, local checks and handoff.
-        # Opening the second reader overlaps collection, never final review.
         duration = max(30.0, self.collection)
+        relay_delay = handoff = 0.0
+        fresh_delay: float | None = None
+        warm_at: datetime | None = None
+        final_turn = LOOKUP_TURN_SECONDS
+        if self.strategy:
+            # Lane two: history, then one store and its reviews. Their
+            # turns are serial. Also allow five seconds for the proposal.
+            path = route(completed=False, mapped=False, references=1)
+            _, history = turn(path, HISTORY)
+            _, store = turn(path, HISTORY + 1)
+            _, final_turn = turn(path, HISTORY + 2)
+            duration = max(duration, history + store + final_turn + 5)
+            # Stagger connection setup from readiness, not first dispatch.
+            # Allow a full independent transaction after the connection warms.
+            relay_delay, fresh_delay = 21.0, 57.0
+            warm_at = now + timedelta(seconds=fresh_delay)
+            handoff = 15 * delay + 2
+        elif self.lookup_retry:
+            # The measured target path includes both Steam stages and the
+            # quote. Keep the earlier floor and any higher measured value.
+            duration = max(duration, final_turn + 14.0)
+
         reader_end = min(
             authorized_until - timedelta(seconds=7),
             now + timedelta(seconds=READER_START_LIMIT - setup),
         )
         if self.lookup_retry:
-            duration = max(duration, LOOKUP_TURN_SECONDS + 14.0)
-            # The initial connection must survive cold preparation of its
-            # replacement and a complete poll. The relay gets its own clock.
-            if reader_end <= now + timedelta(seconds=refresh + poll + 7):
+            # Leave time for one poll and independent relay preparation.
+            # The old connection cannot keep its authority beyond its cutoff.
+            overlap = max(relay_delay, poll) + refresh + 7
+            if reader_end <= now + timedelta(seconds=overlap):
                 raise TimeoutError("Insufficient time for source reader handoff.")
-            reader_end = now + timedelta(seconds=READER_START_LIMIT)
+            reader_end = now + timedelta(seconds=READER_START_LIMIT + relay_delay)
         work = max(16.0, self.dispatch) + duration + poll
-        # Acquisition.reserve_turn renews before each group. Allow five
-        # seconds to confirm and register after the last supplier turn.
-        lease = LOOKUP_TURN_SECONDS + 5 + poll if self.lookup_retry else work
+        # A renewal before the last turn gives that turn its own lease.
+        # Acquisition age still starts at the first send, possibly immediate.
+        lease = final_turn + 5 + poll if self.lookup_retry else work
+        limit = LOOKUP_LEASE_SECONDS if self.lookup_lease else ACQUISITION_LEASE_SECONDS
+        tail = review + readback + seal
+        setup_after_poll = handoff if self.strategy else refresh
         poll_until = min(
-            reader_end, deadline - timedelta(seconds=refresh + review + readback + seal)
+            reader_end, deadline - timedelta(seconds=setup_after_poll + tail)
         )
+        if warm_at is not None:
+            # A parked reader ages even while the proposal is outstanding.
+            # Retain the formal transaction, two reads and the signing margin
+            # inside its 99.5s authority as well as its 82s start boundary.
+            poll_until = min(
+                poll_until,
+                warm_at
+                + timedelta(
+                    seconds=min(READER_START_LIMIT, 99.5 - handoff - review - 7)
+                ),
+            )
         launch = poll_until - timedelta(microseconds=ceil(work * 1_000_000))
         if (
             launch <= now + timedelta(seconds=4)
-            or lease + refresh + review + 2 >= ACQUISITION_LEASE_SECONDS
-            or duration + poll + refresh + review + readback + seal
-            >= TRANSFER_ACQUISITION_SECONDS
+            or lease + refresh + handoff + review + 2 >= limit
+            or duration + poll + setup_after_poll + tail >= TRANSFER_ACQUISITION_SECONDS
+            or fresh_delay is not None
+            and (
+                fresh_delay + refresh + handoff + tail >= TRANSFER_ACQUISITION_SECONDS
+                or fresh_delay + refresh >= (poll_until - now).total_seconds()
+            )
             or review + 7 >= 60
         ):
             raise TimeoutError("Insufficient time for source observation and review.")
-        return SourceTiming(launch, poll_until, poll, review, readback, seal, refresh)
+        return SourceTiming(
+            launch,
+            poll_until,
+            poll,
+            review,
+            readback,
+            seal,
+            refresh,
+            relay_delay,
+            fresh_delay,
+            warm_at,
+            handoff,
+        )

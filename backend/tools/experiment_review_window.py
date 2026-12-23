@@ -22,6 +22,9 @@ from game_market_intel.research_reports.joint_contract import ACQUISITION_SECOND
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     TRANSFER_ACQUISITION_SECONDS,
 )
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    LOOKUP_LEASE_SECONDS,
+)
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
 )
@@ -29,12 +32,15 @@ from tools.experiment_observation import READER_START_LIMIT
 from tools.experiment_source_timing import (
     SourceInvitation,
     SourceObserver,
-    SourceTiming,
     check_pin,
 )
 
 
-def lease_seconds(*, draft: bool) -> int:
+def lease_seconds(*, draft: bool, lookup_lease: bool = False) -> int:
+    if type(lookup_lease) is not bool or (lookup_lease and draft):
+        raise PermissionError("Unexpected source lease.")
+    if lookup_lease:
+        return LOOKUP_LEASE_SECONDS
     return 60 if draft else ACQUISITION_LEASE_SECONDS
 
 
@@ -183,15 +189,17 @@ class Pending:
         draft: bool,
         deadline: datetime,
         acquisition_seconds: int = ACQUISITION_SECONDS,
+        lookup_lease: bool = False,
     ) -> None:
         for stamp in (self.observed, self.lease, deadline):
             require_utc(stamp)
+        limit = lease_seconds(draft=draft, lookup_lease=lookup_lease)
         if (
             (self.first is None) != draft
             or acquisition_seconds
             not in (ACQUISITION_SECONDS, TRANSFER_ACQUISITION_SECONDS)
-            or self.lease
-            > self.observed + timedelta(seconds=lease_seconds(draft=draft))
+            or (lookup_lease and acquisition_seconds != TRANSFER_ACQUISITION_SECONDS)
+            or self.lease > self.observed + timedelta(seconds=limit)
             or self.observed + timedelta(seconds=16 if draft else 35)
             >= min(self.lease, deadline)
         ):
@@ -360,15 +368,21 @@ def _poll(
                     raise TimeoutError("Expired source trigger.")
 
             lag_time = timedelta(seconds=sampled - mark)
-            if latest - monotonic() - lag_time.total_seconds() <= 4:
+            signalled_at = monotonic()
+            if latest - signalled_at - lag_time.total_seconds() <= 4:
                 raise TimeoutError("Insufficient time to acknowledge readiness.")
             conservative = replace(
                 timing,
                 trigger_before=timing.trigger_before - lag_time,
                 poll_until=timing.poll_until - lag_time,
+                warm_at=(
+                    timing.warm_at + timedelta(seconds=signalled_at - tick)
+                    if timing.warm_at is not None
+                    else None
+                ),
             )
             invitation = SourceInvitation(
-                ready.scope, backend, conservative, finished, check
+                ready.scope, backend, conservative, finished, check, signalled_at
             )
             ready.signal(invitation)
             if not invitation.claimed:
@@ -396,7 +410,6 @@ def _poll(
                     raise TimeoutError("Source reader already expired.")
                 other = relay()
                 relay = None
-                cutoff = stop
                 reader = other.connection
                 resume = other.resume
                 wire = reader.connection.driver_connection
@@ -405,7 +418,7 @@ def _poll(
                 if (
                     wire is None
                     or wire.info.backend_pid == original
-                    or not tick <= other.started <= monotonic() < stop
+                    or not tick <= other.started <= monotonic() < cutoff
                     or stop > other.started + READER_START_LIMIT
                     or other.authorized_until < start + wait + timedelta(seconds=7)
                 ):
@@ -413,6 +426,9 @@ def _poll(
                 eligible()
                 same(True)
                 reset_snapshot()
+                if monotonic() >= cutoff:
+                    raise TimeoutError("Late source observer handoff.")
+                cutoff = stop
                 continue
             resume()
             same(True)
@@ -440,6 +456,8 @@ def _poll(
                             deadline if source else min(deadline, authorized_until)
                         ),
                         acquisition_seconds=acquisition_seconds,
+                        lookup_lease=isinstance(ready, SourceObserver)
+                        and ready.lookup_lease,
                     )
                 if source:
                     # No data transaction, signature or authority is passed to
@@ -483,12 +501,24 @@ class SourcePoint:
     scope: str
     binding: str
     point: Pending
+    lookup_lease: bool = False
+    strategy: bool = False
 
     def __post_init__(self) -> None:
         check_pin(self.scope)
         check_pin(self.binding)
         if self.point.first is None:
             raise PermissionError("Missing source observation time.")
+
+    def matches(self, observer: SourceObserver) -> bool:
+        return (
+            self.scope == observer.scope
+            and self.lookup_lease is observer.lookup_lease
+            and self.strategy is observer.strategy
+        )
+
+
+type FreshReader = tuple[Connection, datetime] | tuple[Connection, datetime, float]
 
 
 @contextmanager
@@ -503,7 +533,7 @@ def source_review(
     eligible: Callable[[Connection], None],
     clock: Callable[[Connection], datetime],
     observe: Callable[[Connection], SourcePoint | None],
-    fresh: Callable[[], AbstractContextManager[tuple[Connection, datetime]]],
+    fresh: Callable[[], AbstractContextManager[FreshReader]],
     relay: Callable[[], PollReader] | None = None,
 ) -> Iterator[Connection]:
     """Locate an unsigned proposal, then re-read it under a new Owner scope.
@@ -513,17 +543,17 @@ def source_review(
     by the existing dual-read, final-lease and single-write procedure.
     """
     found: SourcePoint | None = None
-    timing: SourceTiming | None = None
+    invitation: SourceInvitation | None = None
     wire = reader.connection.driver_connection
 
     if wire is None or wire.closed or wire.broken:
         raise PermissionError("Missing source reader.")
     original_pid = wire.info.backend_pid
 
-    def signal(invitation: SourceInvitation) -> None:
-        nonlocal timing
-        timing = invitation.timing
-        observer.signal(invitation)
+    def signal(item: SourceInvitation) -> None:
+        nonlocal invitation
+        invitation = item
+        observer.signal(item)
 
     active = reader
     seen = {original_pid}
@@ -543,7 +573,7 @@ def source_review(
     def probe() -> Pending | None:
         nonlocal found
         found = observe(active)
-        if found is not None and found.scope != observer.scope:
+        if found is not None and not found.matches(observer):
             raise PermissionError("Different source scope.")
         return None if found is None else found.point
 
@@ -561,8 +591,9 @@ def source_review(
         ready=replace(observer, signal=signal),
         acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
     )
-    if timing is None or found is None or noticed.first is None:
+    if invitation is None or found is None or noticed.first is None:
         raise PermissionError("Incomplete source observation.")
+    timing = invitation.timing
     timing.require(
         noticed.observed,
         first=noticed.first,
@@ -571,8 +602,19 @@ def source_review(
         refreshed=False,
     )
     current()
-    with fresh() as (next_reader, until):
+    with fresh() as verifier:
+        if (len(verifier) == 3) != observer.strategy:
+            raise PermissionError("Unexpected source verification mode.")
+        next_reader, until = verifier[:2]
         require_utc(until)
+        began = verifier[2] if len(verifier) == 3 else None
+        if observer.strategy and (
+            began is None
+            or type(began) not in (float, int)
+            or not invitation.signalled_at <= began <= monotonic()
+            or monotonic() >= began + READER_START_LIMIT
+        ):
+            raise PermissionError("Expired or unrelated source reader.")
         other = next_reader.connection.driver_connection
         if (
             other is None
@@ -606,7 +648,10 @@ def source_review(
             require_utc(sample)
             validate()
             at = sample + timedelta(seconds=monotonic() - mark)
-            if at + timedelta(seconds=plan.review_seconds + 7) >= until:
+            reserve = plan.review_seconds + 7
+            if at + timedelta(seconds=reserve) >= until or (
+                began is not None and monotonic() + reserve >= began + 100
+            ):
                 raise TimeoutError("Insufficient fresh reader time.")
             plan.require(
                 at,
@@ -626,7 +671,7 @@ def source_review(
         again = observe(next_reader)
         if (
             again is None
-            or again.scope != observer.scope
+            or not again.matches(observer)
             or again.binding != found.binding
             or again.point.first != noticed.first
             or again.point.lease != noticed.lease
@@ -637,6 +682,7 @@ def source_review(
             draft=False,
             deadline=min(deadline, until),
             acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
+            lookup_lease=observer.lookup_lease,
         )
         if checked_time() < again.point.observed:
             raise TimeoutError("Unconfirmed verification time.")

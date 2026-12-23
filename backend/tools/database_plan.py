@@ -113,6 +113,7 @@ class Scope:
             sealed_pair_catalog,
             search_catalog,
             source_checkpoint_catalog,
+            source_lease_catalog,
             standing_catalog,
             standing_delivery_catalog,
             transfer_catalog,
@@ -218,6 +219,10 @@ class Scope:
                 sealed_pair_catalog.REVISION,
                 sealed_pair_catalog.CONTRACT,
             ): lookup_retry_catalog.REVISION,
+            (
+                lookup_retry_catalog.REVISION,
+                lookup_retry_catalog.CONTRACT,
+            ): source_lease_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

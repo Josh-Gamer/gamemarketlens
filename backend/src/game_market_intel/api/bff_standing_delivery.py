@@ -26,6 +26,7 @@ CLIENT_PROFILES: tuple[str, ...] = (
     "gml-security-v148-client-delivery",
     "gml-security-v149-sealed-pair",
     "gml-security-v150-lookup-retry",
+    "gml-security-v151-source-lease",
 )
 
 

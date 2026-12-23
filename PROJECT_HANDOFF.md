@@ -127,9 +127,20 @@ other study intake and publication closed. Decide defaults separately.
   The earlier service 503 cannot establish a supplier response.
   Isolated PostgreSQL rehearsal 4354 passed upgrade, rollback, the single
   concurrent claim and independent readback with both prior gaps preserved.
-  Verify actual relay, lease, signature and sealing margins, production
-  migration, independent readback and admission before opening.
-  Production recovery and paired quality assessment remain pending.
+  [SC150 production adoption](docs/project/runtime-baseline.md#sc150-production-adoption)
+  preserved the closed studies and original ledger. SC151 limits new
+  180-second claims and renewals to the approved second sample's two
+  collection stages. Collection still expires 180 seconds after first
+  dispatch. Keep the earlier authorization and connection cutoffs.
+  Isolated PostgreSQL rehearsal 4374 verified rollback, upgrade, both
+  180-second grants and renewals, a 60-second non-collection control,
+  a single concurrent winner and unchanged settlements. Synthetic relay
+  tests 4382 covered both stages at 22 and 24.826 seconds of preparation
+  with 319 ms round trips. Tests 4383 covered signature, readback and
+  sealing under the 38-second lookup and 44-second review turns, including
+  lost confirmation and refusal paths. Require independent verification of
+  the deployed migration and admission before opening. Live collection and
+  paired quality assessment remain pending.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -347,6 +358,28 @@ Assess whether the remaining evidence satisfies the specific task separately.
 | Steam News defaults / IGDB final search results | 5 → 10 each. Keep news and search working limits of 20 |
 
 Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity and model output limits.
+
+**Resource capacity and performance (§4A.3 item 7, §§4A.16–17), pending.**
+Record each environment's limits, workload and measurement method. Compare
+like-for-like baselines before and after changes, fix demonstrated issues,
+repeat the tests and quantify remaining headroom and any scaling case.
+Use approved telemetry and isolated loads. No production stress testing,
+capacity purchase or resource change is authorized by this plan.
+
+- On Render measure service and Worker peak memory, CPU, latency, failures
+  and restarts during research, three-language generation, PDF export and
+  large reports and overlapping jobs. Measure queue delays and scaling behavior.
+- On Neon measure compute and memory pressure, connection use, lock waits
+  and query latency for complex queries, migrations and concurrent work.
+- On local PostgreSQL capture stage peaks, trends, limit hits, OOM and
+  OOM-kill events during historical reconstruction, current upgrades and
+  full rehearsals. Correlate independent task and stage evidence. A local
+  database peak cannot establish Render capacity.
+- In long runs repeat, overlap, interrupt, fail and cancel work. Verify
+  that background work ends and caches stay bounded. Track growth over time,
+  verify memory, connection and file handle recovery and test leak fixes.
+  Check monitoring and alert coverage against the measured limits.
+
 
 ##### 全项目执行时限专项审查 (pending Goal 4 prerequisite)
 

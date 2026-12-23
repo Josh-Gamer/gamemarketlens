@@ -18,6 +18,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
 )
 from game_market_intel.services.experiment_source_review import Phase, Proposal
+from game_market_intel.storage.postgresql.source_lease_catalog import CONTRACT
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_source_probe import SourceProbe
 from tools.experiment_source_review import Review
@@ -68,6 +69,14 @@ def test_new_connection_matches_rebuilt_proposal(
     monkeypatch: pytest.MonkeyPatch, phase: Phase
 ) -> None:
     probe = baseline(monkeypatch, phase)
+    # Neither an earlier 180s acquisition clock nor an explicit version
+    # alone is a new lookup lease. Retain all earlier metadata checks.
+    with pytest.raises(PermissionError):
+        replace(probe, lookup_lease=True, catalog=CONTRACT)
+    with pytest.raises(PermissionError):
+        replace(probe, catalog=CONTRACT)
+    with pytest.raises(PermissionError):
+        replace(probe, lookup_lease=True)
     link = probe.packet.continuation
     assert link is not None
     path = [i for i in link.paths[1] if (i < HISTORY) == (phase == "collection")]

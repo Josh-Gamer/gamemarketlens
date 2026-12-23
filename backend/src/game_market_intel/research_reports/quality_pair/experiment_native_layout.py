@@ -41,6 +41,8 @@ def contacts(path: Route) -> tuple[Call, ...]:
 # The SC150 successor alone adds the 34-second quote plus scheduler overhead.
 # TURNS also generates the immutable earlier SQL migration definitions.
 LOOKUP_TURN_SECONDS = 38
+# SC151 changes only new acquisition leases, never the first-send clock.
+LOOKUP_LEASE_SECONDS = 180
 
 
 def turn(path: Route, first: int, *, lookup_retry: bool = False) -> tuple[int, int]:

@@ -4,9 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC150 production adoption
+
+**December 23, 2026, UTC.** [CI 1339](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51250653147)
+passed on `2611ce69063c8da3a7ed83c253182095618653e1`. After queue drain,
+verified suspension and an independent census with no other connections,
+the upgrade from `r6sp0180` to `r6lr0181` committed once. Independent checks
+verified the catalog, permissions, retained records and charges. The same
+build resumed with all three database roles checked, persistent Worker
+and queue running. The final readback confirmed the original fee switches,
+queue settings and closed experiments. See restricted receipts 4366–4367.
+No experiment or new supplier request was started by the migration.
+
 ### SC149 production adoption
 
-**December 23, 2026, UTC.** Retain CI 1337's failed test double.
+**December 23, 2026, UTC.** Preserve CI 1337's failed test double.
 [CI 1338](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51211625521)
 passed on `4c60d57879f4f60e7675e60be33e39e7c733af7a`. After drain,
 suspension and independent confirmation of zero other connections, one

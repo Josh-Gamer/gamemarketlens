@@ -188,6 +188,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v148-client-delivery",
             "gml-security-v149-sealed-pair",
             "gml-security-v150-lookup-retry",
+            "gml-security-v151-source-lease",
         )
 
     def retain_root_input(

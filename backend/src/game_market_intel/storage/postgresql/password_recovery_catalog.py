@@ -245,6 +245,7 @@ def password_catalog_snapshot(
         "gml-security-v148-client-delivery",
         "gml-security-v149-sealed-pair",
         "gml-security-v150-lookup-retry",
+        "gml-security-v151-source-lease",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -599,6 +600,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v151-source-lease":
+        from game_market_intel.storage.postgresql import source_lease_catalog
+
+        source_lease_catalog.admit_catalog(connection)
+        return
     if revision == "gml-security-v150-lookup-retry":
         from game_market_intel.storage.postgresql import lookup_retry_catalog
 

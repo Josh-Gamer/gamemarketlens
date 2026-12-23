@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
 )
 from game_market_intel.services.experiment_source_review import Phase, Proposal
+from game_market_intel.storage.postgresql.source_lease_catalog import CONTRACT
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_review_window import Pending, SourcePoint
 from tools.experiment_source_review import Review
@@ -95,6 +96,10 @@ class SourceProbe:
     generation: int
     worker: str | None
     baseline: datetime
+    # The controller supplies the independently checked deployed catalog.
+    # An older lookup packet alone never implies the longer worker lease.
+    lookup_lease: bool = False
+    catalog: str | None = None
 
     def __post_init__(self) -> None:
         self.authority.check(self.packet)
@@ -106,8 +111,12 @@ class SourceProbe:
         initial = self.phase == "collection"
         if self.worker is not None:
             check_pin(self.worker)
+        link = self.packet.continuation
         if (
-            self.packet.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
+            type(self.lookup_lease) is not bool
+            or self.catalog != (CONTRACT if self.lookup_lease else None)
+            or (self.lookup_lease and (link is None or link.lookup_retry is None))
+            or self.packet.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
             or self.ticket.lane != 2
             or self.ticket.stopped is not None
             or not self.ticket.opens <= self.baseline < self.ticket.deadline
@@ -133,6 +142,7 @@ class SourceProbe:
                 self.generation,
                 self.worker,
                 self.baseline.isoformat(),
+                *((self.catalog,) if self.lookup_lease else ()),
             ]
         )
 
@@ -222,7 +232,13 @@ class SourceProbe:
                 inventory,
             ]
         )
-        return SourcePoint(self.scope, binding, pending)
+        return SourcePoint(
+            self.scope,
+            binding,
+            pending,
+            lookup_lease=self.lookup_lease,
+            strategy=self.lookup_lease and self.phase == "strategy",
+        )
 
     def match(
         self,

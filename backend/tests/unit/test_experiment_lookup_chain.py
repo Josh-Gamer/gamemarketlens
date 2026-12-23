@@ -34,8 +34,9 @@ from game_market_intel.storage.postgresql.evaluation_store import Method
 
 
 @pytest.mark.parametrize("slow_every_call", (False, True))
+@pytest.mark.parametrize("lease_seconds", (120, 180))
 def test_fresh_lookup_chain(
-    monkeypatch: pytest.MonkeyPatch, slow_every_call: bool
+    monkeypatch: pytest.MonkeyPatch, slow_every_call: bool, lease_seconds: int
 ) -> None:
     """Share one virtual clock across the scheduler, source, worker and receipts."""
     clocks: list[Sources] = []
@@ -120,13 +121,15 @@ def test_fresh_lookup_chain(
                 first = args[-4]
                 assert type(first) is int
                 active = first
+                assert type(args[-1]) is int and 0 < args[-1] <= 120_000
                 _, duration = turn(path, first, lookup_retry=True)
                 advance(500 if first == 47 else 125)
                 return dict(outcome="running", remaining_ms=duration * 1000)
             active = 0
         if method == "renew":
             assert isinstance(result, dict)
-            result["until"] = (provider.at + timedelta(seconds=120)).isoformat()
+            expiry = provider.at + timedelta(seconds=lease_seconds)
+            result["until"] = expiry.isoformat()
         return result
 
     monkeypatch.setattr(Bridge, "apply", sql)

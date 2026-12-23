@@ -121,7 +121,8 @@ class Acquisition:
             proof,
             first,
             self.executor,
-            min(end, monotonic() + remaining - 0.5),
+            # The scheduler accepts at most 120,000 ms even on a longer lease.
+            min(end, monotonic() + min(120.0, remaining - 0.5)),
             before_permit=self.recheck,
         )
 

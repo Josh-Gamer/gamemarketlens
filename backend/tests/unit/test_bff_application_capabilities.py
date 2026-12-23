@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 164
+    assert len(profiles) == 165
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -182,6 +182,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert retry in profiles and application_capabilities(
         retry
     ) == application_capabilities(sealed)
+    lease = "gml-security-v151-source-lease"
+    assert lease in profiles and application_capabilities(
+        lease
+    ) == application_capabilities(retry)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -268,6 +272,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         delivery,
         sealed,
         retry,
+        lease,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -936,6 +941,9 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, retry)
     link.lookup_retry = Mock()
     assert host._timing_supported(packet, retry)
+    lease = {host.SOURCE_LEASE_PROFILE}
+    assert host._timing_supported(packet, lease)
+    assert not host._timing_supported(packet, retry | lease)
     assert not host._timing_supported(packet, sealed)
     assert not host._timing_supported(packet, sealed | retry)
     for field in (
@@ -949,6 +957,7 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
         original = getattr(link, field)
         setattr(link, field, None)
         assert not host._timing_supported(packet, retry)
+        assert not host._timing_supported(packet, lease)
         setattr(link, field, original)
     link.lookup_retry = None
     for profile in (host.CLIENT_DELIVERY_PROFILE, host.SCOPED_REVIEW_PROFILE):
