@@ -186,7 +186,7 @@ class Run:
             w, w.lease.head, self.executor, self.resources, None, self._recheck
         )
         plan = materials.plan
-        reader = Reader(run, plan.route, self._current)
+        reader = Reader(run, plan.route, self._current, lane.prefix)
 
         def inspect(trace: Trace) -> Inspection:
             self.sources.check(run.worker)
@@ -261,9 +261,21 @@ class Run:
             freeze,
         )
 
-    async def step(self) -> Status:
+    async def step(
+        self, *, collect_only: bool = False, require_witness: bool = False
+    ) -> Status:
         s, w = self.sources, self.worker
         j = s.journal
+        comparison = (
+            w.bridge.registration.comparison is not None
+            and j.ticket.lane == 2
+            and len(j.checkpoints) == 1
+            and j.position == 2
+        )
+        if (collect_only or require_witness) != comparison or (
+            comparison and (collect_only == require_witness or j.steps)
+        ):
+            raise PermissionError("Invalid comparison handoff.")
         run = self.executor.run
         self.check()
         await run(lambda: s.admit(w))
@@ -285,7 +297,7 @@ class Run:
             return await self._collect()
 
         lane, root = await run(lambda: s.target(w))
-        if (
+        if comparison or (
             len(j.checkpoints) == 1
             and len(j.steps) == 2
             and j.steps[-1].state == "done"
@@ -293,6 +305,10 @@ class Run:
             saved = await run(
                 lambda: Witness.read(w, s.evidence.observed, "strategy", j.head)
             )
+            if collect_only and saved is not None:
+                raise PermissionError("Comparison was already proposed.")
+            if require_witness and (saved is None or saved.approved is None):
+                raise PermissionError("Missing independent comparison approval.")
             if saved is not None:
                 return await run(lambda: self._seal("strategy", saved))
             return await self._compare(lane, root)

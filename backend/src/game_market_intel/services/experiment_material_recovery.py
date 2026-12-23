@@ -27,11 +27,12 @@ from game_market_intel.research_reports.root_publication_sources import (
     PublicationSource,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
-from game_market_intel.sources.itad_history_contract import HistorySnapshot
+from game_market_intel.sources.itad_history_contract import HistorySnapshot, HistoryUse
 from game_market_intel.sources.itad_projection import ItadSnapshot
 
 from .experiment_collection import Projected
-from .experiment_native import STEAM, require_history
+from .experiment_comparison_prefix import PaidComparison
+from .experiment_native import STEAM, require_history, retained_history
 from .experiment_native_capacity import Report
 from .experiment_native_reader import Material, SealedReader
 from .experiment_native_replay import FreshLane
@@ -52,6 +53,8 @@ def _documents(
     strategy: bool,
     scopes: tuple[JointScope, ...],
     target: Collection | None = None,
+    comparison_trace: Trace | None = None,
+    paid: list[PaidComparison] | None = None,
 ) -> tuple[Document, ...]:
     w, route, mark = reader.worker, reader.route, reader.mark
     inventory = evidence.sources.live
@@ -92,7 +95,10 @@ def _documents(
     if not strategy:
         slot = path.path[WIDTH]
         reader.check(slot, route.proof(w, slot, "itad", steam=app))
-    return read(w, journal, evidence, strategy=strategy, until=reader.until)
+    return read(
+        w, journal, evidence, strategy=strategy, until=reader.until,
+        comparison_trace=comparison_trace, paid=paid,
+    )
 
 
 def _material(
@@ -101,12 +107,18 @@ def _material(
     steam: JointScope,
     store: Document,
     reviews: Document,
+    prefix: PaidComparison | None = None,
 ) -> Material:
     rows = []
     for i, (document, stream) in enumerate(zip((store, reviews), STEAM, strict=True)):
         reader.check(first + i, steam.sha256)
         row = document.data
-        cited = first == ROOT[0] and reader.worker.bridge.registration.citation
+        cited = (
+            first == ROOT[0] and reader.worker.bridge.registration.citation is not None
+        ) or (
+            prefix is not None and first == HISTORY + 1 and i == 0
+            and document == prefix.store
+        )
         expected = reader.route.proof(reader.worker, first + i, stream, scope=steam)
         if (
             not isinstance(row, Projected)
@@ -132,6 +144,7 @@ def fresh(
     earlier: tuple[Report, ...],
     *,
     original_trace: Trace | None = None,
+    comparison_trace: Trace | None = None,
 ) -> FreshLane:
     """The price projection completes the fresh target and sets its cutoff."""
     w = reader.worker
@@ -139,8 +152,10 @@ def fresh(
         if steam != grants.steam:
             raise PermissionError("Different fresh target.")
         grants.check(reader.route.inventory[w.ticket.lane - 1].plan)
+    paid: list[PaidComparison] = []
     store, reviews, price = _documents(
-        reader, journal, evidence, strategy=False, scopes=(steam,)
+        reader, journal, evidence, strategy=False, scopes=(steam,),
+        comparison_trace=comparison_trace, paid=paid,
     )
     pair = _material(reader, ROOT[0], steam, store, reviews)
     quote = price.data
@@ -180,6 +195,7 @@ def fresh(
         data,
         trace,
         rebound=data.key if item is not None else None,
+        prefix=paid[0] if paid else None,
     )
     root = lane.root(w.ticket, reader.mark.recorded, synthetic=reader.synthetic)
     if root.proof != reader.mark.evidence or root.head != reader.parent:
@@ -197,28 +213,44 @@ def comparison(
     scopes: tuple[JointScope, ...],
     audit: Inspection,
     lineage: Lineage,
+    prefix: PaidComparison | None = None,
+    *,
+    current_use: HistoryUse | None = None,
 ) -> Result:
-    history, *remaining = _documents(
+    rows = _documents(
         reader, journal, evidence, strategy=True, scopes=scopes, target=target
     )
     w = reader.worker
+    if prefix is not None:
+        if (
+            w.ticket.lane != 2
+            or prefix.pin != w.bridge.registration.comparison
+            or len(rows) != 1
+            or rows[0].slot != HISTORY + 2
+        ):
+            raise PermissionError("Different signed comparison prefix.")
+        rows = (prefix.history, prefix.store, *rows)
+    history, *remaining = rows
     price = history.data
     if (
         not isinstance(price, HistorySnapshot)
         or history.slot != HISTORY
-        or history.binding
-        != reader.route.proof(w, HISTORY, "itad", history=price.request)
+        or (
+            prefix is None
+            and history.binding
+            != reader.route.proof(w, HISTORY, "itad", history=price.request)
+        )
         or len(remaining) != 2 * len(scopes)
         or not history.captured <= audit.at <= reader.mark.recorded
     ):
         raise PermissionError("Different history, comparison count or seal.")
-    require_history(
-        price.request,
-        price.use,
-        w.bridge.clock(),
-        w.bridge.registration.order.closes,
-        reader.synthetic,
-    )
+    now, end = w.bridge.clock(), w.bridge.registration.order.closes
+    if prefix is not None:
+        if current_use is None:
+            raise PermissionError("Missing comparison use.")
+        price = retained_history(price, current_use, now, end, reader.synthetic)
+    else:
+        require_history(price.request, price.use, now, end, reader.synthetic)
     reader.check(
         HISTORY, digest([price.request.sha256, price.use.model_dump(mode="json")])
     )
@@ -229,6 +261,7 @@ def comparison(
             scope,
             remaining[2 * n],
             remaining[2 * n + 1],
+            prefix,
         )
         for n, scope in enumerate(scopes)
     )

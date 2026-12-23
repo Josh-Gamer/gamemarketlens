@@ -14,6 +14,7 @@ from contextlib import nullcontext
 
 import httpx
 
+from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity.transport import (
     GAMES_URL,
     REVOKE_URL,
@@ -180,6 +181,12 @@ async def confirm_dispatch(gate: Supply, stage_end: float | None) -> None:
     if turn is None:
         raise JointStop("internal_contract")
     now = bridge.clock()
+    authority = min(link.until, packet.order.closes)
+    if packet.comparison is not None:
+        proof = current_authorization()
+        if proof is None or proof.owner != packet.order.owner:
+            raise PermissionError("Missing original comparison session.")
+        authority = min(authority, proof.admission_deadline)
     timer.quote_budget(
         required=1.0,  # At least half a second each for transport and receipt.
         group=stage_end,
@@ -187,7 +194,7 @@ async def confirm_dispatch(gate: Supply, stage_end: float | None) -> None:
         parent=gate.deadline,
         lease=(worker.lease.until - now).total_seconds(),
         ticket=(ticket.deadline - now).total_seconds(),
-        authority=(min(link.until, packet.order.closes) - now).total_seconds(),
+        authority=(authority - now).total_seconds(),
     )
 
 

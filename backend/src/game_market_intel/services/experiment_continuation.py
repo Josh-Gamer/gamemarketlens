@@ -255,7 +255,10 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
         or current.ticket == prefix.ticket
         or not target.order.opens <= link.opens <= view.now < link.closes
         or not link.closes <= current.deadline <= target.order.closes
-        or (sealed and (current.slot != 1 or suffix.records))
+        or (
+            sealed
+            and (current.slot != (3 if target.comparison else 1) or suffix.records)
+        )
         or (not sealed and current.slot < 3)
         or current.sample != first
         or any(r.sample != first for r in suffix.records)

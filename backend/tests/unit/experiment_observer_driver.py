@@ -70,7 +70,10 @@ from game_market_intel.services.joint_game_evidence import JointCollectorResourc
 from game_market_intel.services.research_report_execution import (
     InlineResearchReportExecutor,
 )
-from game_market_intel.storage.postgresql import observer_retry_catalog
+from game_market_intel.storage.postgresql import (
+    comparison_resume_catalog,
+    observer_retry_catalog,
+)
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
     Method,
@@ -207,6 +210,12 @@ class Driver:
     wires: list[Stream]
     _invited: dict[UUID, SourceProbe] = field(default_factory=dict, init=False)
 
+    @property
+    def contract(self) -> str:
+        if self.case.packet.comparison is not None:
+            return comparison_resume_catalog.CONTRACT
+        return observer_retry_catalog.CONTRACT
+
     def collection_probe(self, ticket: Ticket) -> SourceProbe:
         """A cited collection has no supplier turn to renew the initial lease."""
         if ticket != self.case.second(ticket.opens):
@@ -221,18 +230,21 @@ class Driver:
             None,
             self.bridge.clock(),
             lookup_lease=True,
-            catalog=observer_retry_catalog.CONTRACT,
+            catalog=self.contract,
         )
         self._invited[ticket.ticket] = probe
         return probe
 
-    def start(self, ticket: Ticket, held: Worker | None = None) -> Run:
+    def start(
+        self, ticket: Ticket, held: Worker | None = None, *, resume: str | None = None
+    ) -> Run:
         b, case = self.bridge, self.case
         gate = b.reference_gate
         if (
             gate is None
             or not b.policy.synthetic
             or ticket != case.second(ticket.opens)
+            or (resume is not None and (held is not None or not case.packet.comparison))
             or held is not None
             and (held.bridge is not b or held.ticket != ticket)
         ):
@@ -247,7 +259,11 @@ class Driver:
             raise PermissionError("No complete source checkpoint.")
         if not journal.checkpoints and ticket.ticket not in self._invited:
             self.collection_probe(ticket)
-        worker = held.renew(journal.head) if held else b.claim(ticket, journal.head)
+        worker = (
+            held.renew(journal.head)
+            if held
+            else b.claim(ticket, journal.head, resume=resume)
+        )
         Confirmations(b).active(case.packet.seal, worker.ticket)
         after = b.snapshot()
         statement = independent(b, after)
@@ -277,7 +293,12 @@ class Driver:
             worker,
             after,
             InlineResearchReportExecutor(),
-            _resources(case, bool(journal.steps), self.wires, b.clock()),
+            _resources(
+                case,
+                bool(journal.checkpoints and journal.position >= 2),
+                self.wires,
+                b.clock(),
+            ),
             _refuse,
         )
 
@@ -289,7 +310,8 @@ class Driver:
         if (
             w.bridge is not self.bridge
             or len(j.checkpoints) != int(strategy)
-            or len(j.steps) != (2 if strategy else 0)
+            or j.references != w.ticket.references(self.case.packet)
+            or len(j.steps) != (2 - len(j.references) if strategy else 0)
         ):
             raise PermissionError("Unexpected phase or observation baseline.")
         if not strategy:
@@ -312,7 +334,7 @@ class Driver:
             sha256(w.agent.bytes).hexdigest(),
             self.bridge.clock(),
             lookup_lease=True,
-            catalog=observer_retry_catalog.CONTRACT,
+            catalog=self.contract,
         )
 
     def middle(self, run: Run) -> Journal:
@@ -326,6 +348,8 @@ class Driver:
             or run.client is not _refuse
             or len(j.checkpoints) != 1
             or j.steps
+            or j.references
+            or self.case.packet.comparison
             or confirmed(w, j.head) != j
         ):
             raise PermissionError("Expected only a sealed synthetic collection.")
@@ -357,7 +381,8 @@ class Driver:
             or not run.resources.synthetic
             or run.client is not _refuse
             or len(j.checkpoints) != 2
-            or len(j.steps) != 2
+            or j.position != 2
+            or j.references != t.references(packet)
             or confirmed(w, j.head) != j
         ):
             raise PermissionError("Two recorded synthetic source phases required.")
@@ -491,7 +516,7 @@ class Driver:
             subject=lane.data,
             comparison=custody,
             origin=None,
-            paid=None,
+            paid=lane.prefix.answers if lane.prefix else None,
             policy=POLICY,
         )
         run.check()

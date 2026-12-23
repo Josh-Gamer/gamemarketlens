@@ -306,16 +306,15 @@ class Bridge:
                         contact.require(self.clock(), cutoff)
                     elif cutoff is not None and self.clock() >= cutoff:
                         raise PermissionError("Review expired before write.")
-                with transaction("claim_sql" if method == "claim" else "model_sql"):
+                claiming = method in ("claim", "comparison_resume")
+                with transaction("claim_sql" if claiming else "model_sql"):
                     result = tx.evaluation.apply(scope, method, args)
                 with transaction("precommit"):
                     if contact is not None and cutoff is not None:
                         contact.require(self.clock(), cutoff)
                     elif cutoff is not None and self.clock() >= cutoff:
                         raise PermissionError("Review expired during write.")
-                with transaction(
-                    "claim_commit" if method == "claim" else "model_commit"
-                ):
+                with transaction("claim_commit" if claiming else "model_commit"):
                     tx.commit()
             else:
                 permit = method == "supply"
@@ -409,11 +408,20 @@ class Bridge:
         actual.schedule(self.registration.order)
         return actual
 
-    def claim(self, ticket: Ticket, head: Hash) -> Worker:
+    def claim(
+        self, ticket: Ticket, head: Hash, *, resume: Hash | None = None
+    ) -> Worker:
         # A claim is a standalone observation with a single attempt.
         with Timing(1).turn(), transaction("claim_turn"):
             agent = uuid4()
-            raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
+            if resume is None:
+                raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
+            else:
+                if ticket.lane != 2 or self.registration.comparison is None:
+                    raise PermissionError("No authorized comparison.")
+                raw = self.apply(
+                    "comparison_resume", ticket.ticket, ticket.binding, agent, resume
+                )
             return self._worker(ticket, head, agent, raw)
 
     def source_trace(self, ticket: Ticket, strategy: bool | None) -> Trace:

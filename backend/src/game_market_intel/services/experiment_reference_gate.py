@@ -44,7 +44,7 @@ if TYPE_CHECKING:
     from .experiment_bridge import Bridge, Worker
 
 # Measured from the independent read, never from receipt or handoff.
-REFERENCE_TTL = timedelta(seconds=60)
+REFERENCE_TTL = timedelta(seconds=90)
 
 type Phase = Literal["prepare", "contact", "confirm"]
 

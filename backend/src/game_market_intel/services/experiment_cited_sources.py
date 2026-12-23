@@ -154,6 +154,7 @@ class Comparisons[P: Plan | Deferred]:
     plan: P
     grants: tuple[Reference, ...]
     terms: tuple[StrategySourceGrant, ...]
+    inherited: Trace | None = None
 
     def require(
         self, worker: Worker, original: JointReportExport, runs: set[UUID]
@@ -188,6 +189,7 @@ class Comparisons[P: Plan | Deferred]:
             at,
             trace,
             trace.key,
+            self.inherited,
         )
         return Inspection((*earlier, report), self.grants, self.terms, at)
 

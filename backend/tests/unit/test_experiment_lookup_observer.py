@@ -176,6 +176,14 @@ def test_strategy_schedule_and_scope(setup: float) -> None:
 
     plan = schedule(observer)
     assert plan == schedule(replace(observer, collection=75))
+    inherited = replace(observer, reviews_only=True)
+    fewer = schedule(inherited)
+    assert fewer == schedule(replace(inherited, collection=49))
+    assert (fewer.trigger_before - now).total_seconds() == pytest.approx(31.864)
+    assert fewer.poll_until == plan.poll_until
+    assert schedule(replace(inherited, collection=75)) == plan
+    with pytest.raises(TimeoutError):
+        schedule(replace(inherited, strategy=False))
     assert plan.relay_delay == 21 and plan.fresh_delay == 57
     assert plan.poll_until == now + timedelta(seconds=103)
     # 16s trigger, 12s history, 14s store, 44s reviews, 5s proposal, one poll.

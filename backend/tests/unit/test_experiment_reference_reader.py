@@ -17,7 +17,7 @@ from game_market_intel.services import experiment_reference_reader as rr
 from game_market_intel.services.experiment_bridge import Bridge
 from game_market_intel.services.experiment_permissions import Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
-from game_market_intel.services.experiment_reference_gate import Original
+from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL, Original
 from game_market_intel.services.experiment_sequence import Slice, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_transfer import Window
@@ -143,13 +143,16 @@ def setup_reader(
     return rr.Reader(b, restored, sealed.key, sources), evaluator, observed
 
 
+@pytest.mark.parametrize("seconds", [60, 90])
 def test_snapshot_uses_observation_time_and_earliest_expiry(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, seconds: int
 ) -> None:
+    assert REFERENCE_TTL == timedelta(seconds=90)
+    monkeypatch.setattr(rr, "REFERENCE_TTL", timedelta(seconds=seconds))
     reader, _, reading = setup_reader(monkeypatch)
     ticket = reader.bridge.snapshot().slices[0].ticket
     start = reading.observed
-    end = start + timedelta(seconds=60)
+    end = start + timedelta(seconds=seconds)
     late = end - timedelta(microseconds=1)
     assert reading.horizon(ticket, reading.head, late) == end
     with pytest.raises(PermissionError):
@@ -185,9 +188,7 @@ def test_claim_read_after_independent_endorsement(
     gate = reader.gate()
     live = reader.read()
     assert live.current.operation == uuid5(decision.ticket, "control-v1/3")
-    assert live.current.slot == 3 and live.current.prior.until == at + timedelta(
-        seconds=60
-    )
+    assert live.current.slot == 3 and live.current.prior.until == at + REFERENCE_TTL
     assert gate._permission(live, at, None, synthetic=True) == decision
     assert evaluator.reference.call_count == 2
     snapshot = reader.bridge.snapshot()
@@ -202,7 +203,7 @@ def test_claim_read_after_independent_endorsement(
         {"head": digest("stale")},
         {"ticket": str(uuid4())},
         {"ordinary": True},
-        {"observed": (at - timedelta(seconds=60)).isoformat()},
+        {"observed": (at - REFERENCE_TTL).isoformat()},
         {"observed": (at + timedelta(seconds=1)).isoformat()},
         {"used": -1},
         {"extra": "sensitive synthetic value"},

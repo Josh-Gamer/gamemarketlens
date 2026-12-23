@@ -22,6 +22,32 @@ from tools.experiment_transfer import Transfer
 START = datetime(2026, 12, 20, 15, 45, tzinfo=UTC)
 
 
+@pytest.mark.parametrize("seconds", [60, 90])
+def test_independent_source_snapshot_before_signature(seconds: int) -> None:
+    end = START + timedelta(seconds=seconds)
+    lease = START + timedelta(seconds=180)
+    near = end - window.SOURCE_REVIEW_MARGIN
+    before = near - timedelta(microseconds=1)
+    check = window.source_snapshot
+    assert check(START, end, before, lease) == end
+    for at in (near, end, end + timedelta(seconds=1)):
+        with pytest.raises(TimeoutError):
+            check(START, end, at, lease)
+    later = near + timedelta(seconds=1)
+    next_end = later + timedelta(seconds=seconds)
+    previous = (START, end)
+    assert check(later, next_end, later, lease, previous=previous) == next_end
+    with pytest.raises(TimeoutError, match="continuous"):
+        check(later, next_end, end, lease, previous=previous)
+    with pytest.raises(TimeoutError, match="continuous"):
+        check(START, end, START, lease, previous=previous)
+    for stop in (later, later + window.SOURCE_REVIEW_MARGIN):
+        with pytest.raises(TimeoutError, match="Insufficient"):
+            check(later, next_end, later, stop, previous=previous)
+    with pytest.raises(TimeoutError, match="Invalid"):
+        check(START, START + timedelta(seconds=91), START, lease)
+
+
 def test_transfer_must_be_independently_reviewed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -68,6 +68,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         from game_market_intel.storage.postgresql import (
             acquisition_catalog,
             cited_catalog,
+            comparison_resume_catalog,
             continuation_catalog,
             draft_catalog,
             intake_catalog,
@@ -232,6 +233,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 observer_retry_catalog.CONTRACT,
                 observer_retry_catalog.FULL_SHA256,
                 observer_retry_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
+            observer_retry_catalog.REVISION,
+            observer_retry_catalog.CONTRACT,
+            observer_retry_catalog.FULL_SHA256,
+            observer_retry_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                comparison_resume_catalog.REVISION,
+                comparison_resume_catalog.CONTRACT,
+                comparison_resume_catalog.FULL_SHA256,
+                comparison_resume_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,

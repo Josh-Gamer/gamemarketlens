@@ -31,12 +31,14 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "lookup_retry",
         "source_lease",
         "observer_retry",
+        "comparison_resume",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         acquisition_catalog,
         cited_catalog,
+        comparison_resume_catalog,
         continuation_catalog,
         coverage_editions_catalog,
         disposition_catalog,
@@ -78,6 +80,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "lookup_retry": lookup_retry_catalog,
         "source_lease": source_lease_catalog,
         "observer_retry": observer_retry_catalog,
+        "comparison_resume": comparison_resume_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:

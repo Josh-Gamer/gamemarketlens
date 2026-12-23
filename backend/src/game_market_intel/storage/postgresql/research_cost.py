@@ -190,6 +190,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v150-lookup-retry",
             "gml-security-v151-source-lease",
             "gml-security-v152-observer-retry",
+            "gml-security-v153-comparison-resume",
         )
 
     def retain_root_input(

@@ -1,4 +1,4 @@
-"""Synthetic SC152 data for a migrated, isolated source-worker rehearsal.
+"""Synthetic SC152 and SC153 data for the isolated source-worker rehearsal.
 
 Prepare before attaching any database sessions or starting observer threads.
 No connection string, model client or provider credential is accepted here.
@@ -89,11 +89,48 @@ class Scenario:
         day: DailyCeiling | None = None,
         transfer: Transfer | None = None,
         original_trace: Trace | None = None,
+        previous_case: "Scenario | None" = None,
+        comparison_trace: Trace | None = None,
     ) -> "Scenario":
         """Bind synthetic predecessor receipts before registration, never in place."""
         current = self.packet.continuation
         history = prior or current
         chain = transfer or self.authority.transfer
+        base, report = self.sources, self.report
+        retained = self
+        paid = retry.comparison
+        terms = self.plan
+        if paid is not None:
+            old = previous_case
+            if (
+                old is None
+                or old.packet.seal != paid.prior_seal
+                or old.plan.original_trace != original_trace
+                or old.plan.ticket != paid.ticket
+                or old.plan.sample != paid.sample
+                or old.packet.trial != trial
+                or not old.plan.history.synthetic
+                or comparison_trace is None
+                or comparison_trace.key != paid.receipt
+                or comparison_trace.sample != paid.sample
+                or paid.until != self.packet.order.closes
+                or trial != old.authority.trial
+                or chain is None
+                or chain.observer_approval != old.authority.approval
+            ):
+                raise ValueError("Unrelated paid comparison predecessor.")
+            retained = old
+            base, report = _inherit_first(self, old)
+            terms = self.plan.model_copy(
+                update={
+                    "root": old.plan.root,
+                    "history": self.plan.history,
+                    "scopes": old.plan.scopes,
+                    "comparison_trace": comparison_trace,
+                }
+            )
+        elif previous_case is not None or comparison_trace is not None:
+            raise ValueError("Unexpected comparison predecessor.")
         if (
             current is None
             or chain is None
@@ -102,10 +139,10 @@ class Scenario:
             or not history.review
             or not history.recovery
             or not history.recheck
-            or history.draft.trace != self.report.receipt
+            or history.draft.trace != report.receipt
         ):
             raise ValueError("Unrelated retained history.")
-        sources = _interrupted(self.sources, permits, retry)
+        sources = _interrupted(base, permits, retry)
         link = history.model_copy(
             update={
                 "ticket": current.ticket,
@@ -117,8 +154,10 @@ class Scenario:
             }
         )
         if spent is None:
-            spent = sum(r.consumed or 0 for r in (*self.positions, *self.failures))
-        if spent < sealed.consumed:
+            rows = (*retained.positions, *retained.failures)
+            spent = sum(r.consumed or 0 for r in rows)
+            spent += paid.consumed if paid else 0
+        if spent < sealed.consumed + (paid.consumed if paid else 0):
             raise ValueError("Missing historical charge.")
         budget = Budget.quoted(
             self.packet.order, daily=day or self.packet.budget.daily
@@ -156,7 +195,12 @@ class Scenario:
             approval=approval,
             sources=sources,
             permits=permits,
-            plan=_citation_plan(self.plan, packet, original_trace),
+            plan=_citation_plan(terms, packet, original_trace),
+            report=report,
+            citation=retained.citation,
+            study=retained.study,
+            positions=retained.positions,
+            failures=retained.failures,
         )
         if original_trace is not None:
             original(packet, result.ticket, original_trace, sources.live[1].permits)
@@ -246,7 +290,10 @@ def _terms(base: FreshPlan, packet: Registration) -> FreshPlan:
                 update={"captured": start, "through": end, "facts": facts}
             ),
             "history": base.history.model_copy(
-                update={"expires_at": extra, "retention_until": extra}
+                update={
+                    "expires_at": end + timedelta(minutes=1),
+                    "retention_until": None,
+                }
             ),
             "scopes": tuple(extend(scope) for scope in base.scopes),
             "terms": tuple(
@@ -306,25 +353,43 @@ def _sources(
     return replace(source, live=live), current
 
 
+def _inherit_first(case: Scenario, old: Scenario) -> tuple[SourceReview, cap.Report]:
+    """Use the original closed trace and permits with this new decision."""
+    sources = case.sources
+    first, second = sources.live
+    prior = replace(old.sources.live[0], plan=first.plan)
+    old_lane = old.sources.order.lanes[0].model_copy(update={"plan": first.plan.key})
+    order = sources.order.model_copy(
+        update={"lanes": (old_lane, sources.order.lanes[1])}
+    )
+    screen = review(first.plan, prior.generated, first.plan.opens)
+    report = record(screen, old.report.trace, first.plan.opens)
+    return SourceReview(order, (prior, second), order.ledger), report
+
+
 def _interrupted(
     source: SourceReview, permits: tuple[UUID, ...], retry: LookupRetry
 ) -> SourceReview:
+    paid = retry.comparison
+    count = 24 if paid else 22
     if (
         not retry.observer
-        or len(permits) != 22
-        or len(set(permits)) != 22
+        or len(permits) != count
+        or len(set(permits)) != count
+        or (paid is not None and permits[22:] != paid.permits)
         or permits[13] != retry.permit
         or cap.inventory(frozenset(permits[:14])) != retry.observer.history
     ):
         raise ValueError("Different interrupted collection or prior lookup.")
     item = retry.observer.citation
     first, second = source.live
-    second = replace(second, prior=contacts(0, 22, 3), permits=frozenset(permits))
+    second = replace(second, prior=contacts(0, count, 3), permits=frozenset(permits))
     a, b = source.order.lanes
     b = b.model_copy(
         update={
             "prior": second.prior,
-            "issued": 22,
+            "issued": count,
+            "comparison_receipt": paid.receipt if paid else None,
             "inventory_key": cap.inventory(second.permits),
             "normal_ceiling": 28 if item else 36,
             "reused_at": item.cutoff if item else None,

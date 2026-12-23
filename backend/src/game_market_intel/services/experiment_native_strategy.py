@@ -316,7 +316,10 @@ def _join(
         synthetic=synthetic,
     )
     custody = result.strategy
-    entry = next(row for row in trace.receipts if row.call.stage == "history")
+    entry = (
+        trace.receipts[0] if report.inherited is not None
+        else next(row for row in trace.receipts if row.call.stage == "history")
+    )
     pin = result.pin(reader, target, original)
     reader.check(HISTORY, pin)
     custody.verify_acquisitions(
@@ -354,16 +357,20 @@ def reconstruct(
     report = audit.reports[-1]
     at = audit.at
     trace = report.trace
+    paid = registration.comparison if ticket.lane == 2 else None
     if (
-        not report.checked <= at < min(ticket.deadline, plan.closes)
+        (report.inherited.key if report.inherited else None)
+        != (paid.receipt if paid else None)
+        or not trace.receipts
+        or not report.checked <= at < min(ticket.deadline, plan.closes)
         or not ticket.opens <= at
         or (ticket.stopped is not None and at > ticket.stopped)
         or not len(scopes) == len(pairs) == len(audit.grants)
-        or not any(r.call.stage == "history" for r in trace.receipts)
+        or not any(r.call.stage == "history" for r in report.evidence)
     ):
         raise PermissionError("Missing history, subject or valid original clock.")
     require_history(history.request, history.use, at, plan.closes, synthetic)
-    permits = trace.receipts
+    permits = report.evidence
     pos = next(i for i, r in enumerate(permits) if r.call.stage == "history")
     entry = permits[pos]
     if (
@@ -371,7 +378,9 @@ def reconstruct(
         or not entry.issued <= history.retrieved_at <= entry.observed
         or entry.received != history.response_bytes
         or not history.observations
-        or not ticket.opens <= entry.issued <= report.checked
+        or not ticket.opens <= trace.receipts[0].issued <= report.checked
+        or (paid is None and entry.issued < ticket.opens)
+        or (paid is not None and not paid.completed <= entry.issued < ticket.opens)
         or any(
             a.observed is None or a.observed > b.issued
             for a, b in zip(permits[pos:], permits[pos + 1 :], strict=False)

@@ -133,22 +133,38 @@ other study intake and publication closed. Decide defaults separately.
   collection stages. Collection still expires 180 seconds after first
   dispatch. Keep the earlier authorization and connection cutoffs.
   [SC151](docs/project/runtime-baseline.md#sc151-production-adoption)
-  is deployed. The independent controller applied the earlier 120-second
+  exposed a mismatch when the controller applied the earlier 120-second
   ceiling to a valid 180-second lease. Eight requests returned but the
   proposal expired unsigned. The window was withdrawn and independently
   reconciled. Preserve all 22 historical attempts, including the separate
   unresolved lookup. Do not reissue a spent ticket or endorse the old proposal.
-- **SC152 continuation.** The single authorized read-only inspection
-  (4437) verified all three retained groups against their eight original
-  receipts. Recheck rights, custody, identity and cutoff before new use.
-  Issue a new endorsement only for the approved successor. With all three
-  groups eligible, only six new requests remain. Inherit the first game's
-  23 positions without new charges. Isolated PostgreSQL runs 4451 and
-  4462 covered migration, rollback, concurrent claims, renewal,
-  authenticated retrieval of the first seal and a six-request synthetic
-  continuation. Require the actual controller exercise, independent reviews,
-  CI, deployment, migration and separate admission before live use.
-  The second review and both blind panels remain pending.
+- **[SC152](docs/project/runtime-baseline.md#sc152-production-adoption) and SC153.**
+  The first game's 23 positions were inherited. The second game's three
+  retained source groups passed a new sign-off. Two common responses
+  settled once. The comparison returned two projections before the server
+  observed an HTTP disconnect at about 62 seconds. Its request-bound
+  authorization check then stopped collection. The independent observer
+  timed out later. The initial transport cause remains unknown. The window
+  was withdrawn and reconciled. Four review pages were never scheduled.
+- **SC153, before live use.** Restricted inspection 4548 verified both
+  unsigned projections and both settled responses. Recheck rights, custody
+  and identity. Inherit the original timestamps, preserve all 24 prior
+  requests and the unresolved lookup, and collect only the four missing
+  review pages. Keep closed tickets closed.
+  The candidate uses the authenticated product queue and lease checks.
+  The study retains its own authorization, source ledger, independent
+  readiness for one same-version takeover, and sign-off. A client can
+  rediscover the task by reading its status. Reconcile unknown dispatch
+  before any further work. A saved result still requires approval.
+  Isolated checks covered client loss and recovery (4640), service
+  replacement and Worker exit (4622, 4635). The 60-second control in
+  4635 finished at normal latency but stopped with 34.281 seconds left
+  after added delay. Keep the 35-second guard. Verify the 90-second
+  candidate against the same delay before adoption. Refresh only with
+  continuous authority and unchanged evidence. Preserve the earlier
+  lease, source and task deadlines. Complete independent review, CI,
+  deployment, migration and admission. The second game's review and
+  both blind panels remain pending.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -167,7 +183,7 @@ other study intake and publication closed. Decide defaults separately.
 ### Goal 4 — two sequential stages in the seven-goal plan
 
 Keep new requirements tightly scoped during Goal 3. Prioritize clearing
-SC152 blockers and resuming Against the Storm. Preserve the first game's
+SC153 blockers and resuming Against the Storm. Preserve the first game's
 sealed results. Complete the live five-stage and six-stage comparison for
 both games with shared inputs, three languages and ≤3 references per game.
 Base the decision on independent blind reviews, any required arbitration
@@ -288,6 +304,19 @@ unnecessary model calls or manual recovery, and unrelated blocking.
   success, correct rejection, automatic recovery and reuse of prior
   results. Reconcile execution and fees independently to rule out
   duplicate dispatch or charges.
+  For shared defects (§4A.5 and §4A.17 item 20, points 2–4), trace the
+  common cause on the first fix and inventory every affected entry point.
+  Prefer one correction in the shared rule, component or execution path.
+  Preserve independent verification and permission boundaries. Where
+  implementations must differ, document why and apply the same behavioral
+  tests to each. Demonstrate detection of the original failure and matching
+  counterexamples through other paths, then show every affected path
+  passing after repair. Run these checks in continuous regression or CI,
+  with automated coverage for new modules, paths and architecture changes.
+  Search project-wide for the same cause, pattern, rule or risk. Submit
+  the affected-path inventory, evidence for the chosen fix, before/after
+  results and residual risks for independent review. Include applicable
+  static, contract and pre-deployment checks.
 
 For §4A.16 measure code complexity, schema size, query and connection costs, startup,
 migration, rehearsal and CI time, useful coverage, research duration, calls,

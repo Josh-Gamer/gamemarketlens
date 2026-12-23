@@ -20,6 +20,10 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
 )
 from game_market_intel.services.experiment_collection import Projected
+from game_market_intel.services.experiment_comparison_prefix import (
+    PaidComparison,
+    restore,
+)
 from game_market_intel.services.experiment_projection_citation import (
     documents as cited_documents,
 )
@@ -140,6 +144,8 @@ def read(
     *,
     strategy: bool,
     until: datetime,
+    comparison_trace: Trace | None = None,
+    paid: list[PaidComparison] | None = None,
 ) -> tuple[Document, ...]:
     """One independent transaction for the groups in a completed phase."""
     require_utc(until)
@@ -185,6 +191,15 @@ def read(
         check()
         rows = tx.evaluation.sealed_sources(scope, args)
     check()
-    result = unpack(worker, mark, trace, rows)
+    if b.registration.comparison is not None and ticket.lane == 2 and not strategy:
+        if comparison_trace is None or paid != [] or len(rows) != 7:
+            raise PermissionError("Missing comparison inheritance or duplicate read.")
+        prior_rows, rows = rows[3:], rows[:3]
+        result = unpack(worker, mark, trace, rows)
+        paid.append(restore(b.registration, comparison_trace, prior_rows))
+    else:
+        if comparison_trace is not None:
+            raise PermissionError("Unexpected comparison authority.")
+        result = unpack(worker, mark, trace, rows)
     check()
     return result

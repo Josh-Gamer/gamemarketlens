@@ -45,6 +45,11 @@ Read the current request first. For continuing work read
   simulated, isolated and live evidence. Explain approved restrictions and
   verify unaffected paths. Fix and retest regressions before accepting
   affected work. Continue independent tasks.
+- [Keep authorized cloud work independent of the client](docs/contracts/contributing/engineering.md#durable-cloud-tasks).
+  Continue durably accepted work while execution conditions hold. Client
+  disconnects do not cancel tasks or revoke authority. Recover by original
+  identity, reconcile unknown outcomes and prevent duplicate effects.
+  Preserve required live observation and personal verification.
 - For every new or changed interface or user flow, verify both function and
   [product usability](docs/contracts/contributing/engineering.md#product-usability).
   Check information architecture, task paths, cognitive load, visual hierarchy,

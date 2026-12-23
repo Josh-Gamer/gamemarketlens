@@ -27,7 +27,7 @@ from game_market_intel.services.experiment_native import REQUIRED, STEAM
 from game_market_intel.services.experiment_native_root import TargetTerms
 from game_market_intel.services.experiment_native_strategy import Reference
 from game_market_intel.services.experiment_prefix_decision import SourceReview
-from game_market_intel.services.experiment_reference_gate import Evidence
+from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL, Evidence
 from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_source_review import Witness
@@ -296,7 +296,9 @@ def test_reobserve_before_fresh_source_permit(
         run.sources, until=min(start + timedelta(seconds=60), run.worker.lease.until)
     )
     half = start + timedelta(seconds=15)
-    until = half + timedelta(seconds=60, microseconds=int(fault == "overlong"))
+    until = half + REFERENCE_TTL + timedelta(
+        microseconds=int(fault == "overlong")
+    )
     pin = old.evidence.observed
     pin.expires = until + timedelta(seconds=1)
     view = replace(prior.prior, now=start, until=old.until)

@@ -179,6 +179,7 @@ def expand_password_revalidation(
         "gml-security-v150-lookup-retry",
         "gml-security-v151-source-lease",
         "gml-security-v152-observer-retry",
+        "gml-security-v153-comparison-resume",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

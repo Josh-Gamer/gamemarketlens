@@ -172,6 +172,10 @@ def database(
         with migration.connect() as connection:
             pg._run_alembic(connection, "upgrade", "r5na0027")
         pg._configure_migration_bootstrap_privileges(admin, roles, enabled=False)
+        # The caller owns its own migration engine. Do not keep this private
+        # bootstrap pool connected across recovery or database-copy checks.
+        migration.dispose()
+        migration = None
         for category, engine in (
             ("authenticated", runtime.authenticated_engine),
             ("auth", runtime.auth_engine),

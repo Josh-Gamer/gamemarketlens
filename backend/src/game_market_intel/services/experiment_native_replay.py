@@ -41,6 +41,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import T
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 
+from .experiment_comparison_prefix import PaidComparison
 from .experiment_native import REQUIRED, _scope
 from .experiment_native_capacity import Report, before_strategy, binding, prior_lanes
 from .experiment_native_strategy import Result, _reports
@@ -109,6 +110,7 @@ class FreshLane:
     # Only a replay from the three sealed documents supplies this commitment.
     # The old mark covers their former grants, not the reissued purpose.
     rebound: Hash | None = None
+    prefix: PaidComparison | None = None
 
     def root(self, ticket: Ticket, at: datetime, *, synthetic: bool) -> Checkpoint:
         """Verify the independently assembled target and exact ordered permits."""
@@ -117,7 +119,10 @@ class FreshLane:
         ticket.schedule(reg.order)
         if (
             ticket.lane != len(self.previous) + 1
-            or ticket.references(reg)
+            or ticket.references(reg) != (
+                self.prefix.pin.operations if self.prefix else ()
+            )
+            or (self.prefix.pin if self.prefix else None) != reg.comparison
             or ticket.binding
             != bind(reg, self.previous, self.earlier, self.sources, ticket.opens)
             or not ticket.opens <= at < ticket.deadline
@@ -217,6 +222,20 @@ class FreshLane:
         self, journal: Journal, policy: ResearchCostPolicy, answers: list[Answer]
     ) -> Action | JointReportExport:
         data = self.data
+        if self.prefix is not None:
+            if (
+                answers or journal.ticket.lane != 2
+                or journal.references != self.prefix.pin.operations
+                or journal.ticket.references(self.registration) != journal.references
+            ):
+                raise PermissionError("Wrong paid control prefix.")
+            result = self.prefix.replay(
+                self.registration, data, synthetic=policy.synthetic
+            )
+            answers.extend(self.prefix.answers)
+            return result
+        if journal.references or self.registration.comparison is not None:
+            raise PermissionError("Missing paid control prefix.")
         return replay(
             journal,
             data.sample,
@@ -246,7 +265,7 @@ class FreshLane:
         marks, ticket = journal.checkpoints, journal.ticket
         if (
             not marks
-            or journal.references
+            or journal.references != ticket.references(reg)
             or marks[0].evidence != root
             or marks[0].content != root.encode("ascii")
             or self.root(ticket, marks[0].recorded, synthetic=policy.synthetic).proof
@@ -262,14 +281,16 @@ class FreshLane:
                 raise PermissionError("Premature strategy.")
             return original
         if result is None:
-            if len(marks) != 1 or len(journal.steps) != 2:
+            if len(marks) != 1 or journal.position != 2:
                 raise PermissionError("Missing strategy approval.")
             return Need("strategy", journal.head, original)
 
         link = reg.continuation
         prior = journal.head if len(marks) == 1 else marks[1].prior
         expected = result.attestation(reg.seal, ticket.ticket, prior, data, original)
-        finished = journal.steps[1].completed
+        finished = (
+            self.prefix.pin.completed if self.prefix else journal.steps[1].completed
+        )
         reports, custody = result.reports, result.strategy
         if (
             link is None
@@ -280,6 +301,7 @@ class FreshLane:
             or finished is None
             or custody.collection != data.key
             or not ticket.opens <= custody.at < ticket.deadline
+            or result.report.inherited != (self.prefix.trace if self.prefix else None)
             or not _ordered(result.report.trace)
         ):
             raise PermissionError("Different comparison authority.")
@@ -292,13 +314,14 @@ class FreshLane:
             ledger=self.sources.ledger,
             at=custody.at,
         )
-        trace = result.report.trace.receipts
+        trace = result.report.evidence
         current = () if reg.citation is not None else self.trace.receipts
         n = len(current)
         history = custody.captured.histories
         if len(trace) <= n:
             raise PermissionError("Missing history receipt.")
         observed = trace[n].observed
+        started = result.report.trace.receipts[n].issued
         if (
             trace[:n] != current
             or len(history) != 1
@@ -307,7 +330,7 @@ class FreshLane:
             or history[0].snapshot.retrieved_at > observed
             or history[0].snapshot.response_bytes != trace[n].received
             or history[0].snapshot.request.window_end != data.generated
-            or custody.at - trace[n].issued
+            or custody.at - started
             >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Changed root or history.")
@@ -324,7 +347,7 @@ class FreshLane:
             synthetic=policy.synthetic,
         )
         if len(marks) == 1:
-            if len(journal.steps) != 2:
+            if journal.position != 2:
                 raise PermissionError("Late strategy.")
             return Checkpoint("strategy", prior, expected, expected.encode("ascii"))
         saved = marks[1]
@@ -332,7 +355,7 @@ class FreshLane:
             saved.evidence != expected
             or saved.content != expected.encode("ascii")
             or not custody.at <= saved.recorded < ticket.deadline
-            or saved.recorded - trace[n].issued
+            or saved.recorded - started
             >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Unconfirmed comparison.")

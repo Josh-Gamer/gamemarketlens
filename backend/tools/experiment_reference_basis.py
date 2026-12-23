@@ -285,8 +285,11 @@ class Opening:
         if link is None:
             raise PermissionError("Expected an unopened physical suffix.")
         pair = link.sealed
+        slot = len(link.execution_positions) + 1
         if pair is not None:
-            # This is a quote against the next sample, never position 24.
+            # Quote the first unpaid position of the second sample only.
+            paid = packet.comparison
+            slot = len(paid.operations) + 1 if paid else 1
             if (
                 not isinstance(following, UUID)
                 or not following.int
@@ -312,13 +315,12 @@ class Opening:
                 or following in (link.recheck.ticket, link.recheck.failed)
                 or link.lookup_retry is not None
                 and {following, operation} & link.lookup_retry.identities
-                or operation != uuid5(following, "control-v1/1")
+                or operation != uuid5(following, f"control-v1/{slot}")
             ):
                 raise PermissionError("Different second sample opening.")
         elif following is not None or (
             link.review is not None
-            and operation
-            != opening_operation(link.ticket, len(link.execution_positions) + 1)
+            and operation != opening_operation(link.ticket, slot)
         ):
             raise PermissionError("Expected an unopened physical suffix.")
         if (
@@ -344,7 +346,7 @@ class Opening:
             deadline=packet.order.closes,
             operation=operation,
             sample=packet.targets[1 if pair else 0].sample,
-            slot=1 if pair else len(link.execution_positions) + 1,
+            slot=slot,
             used=day_used,
             ordinary=ordinary,
         )

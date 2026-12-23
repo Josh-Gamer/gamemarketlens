@@ -437,6 +437,8 @@ class Successor:
         current: Worker | None,
         resources: JointCollectorResources,
         client: Client,
+        *,
+        resume: Hash | None = None,
     ) -> Run:
         j, trace, gate = state.journal, state.trace, state.gate
         if (
@@ -452,7 +454,19 @@ class Successor:
         ):
             raise PermissionError("Unconfirmed fresh authority or contact.")
         b = replace(self.study.bridge, reference_gate=gate)
-        if current is not None:
+        if resume is not None:
+            if (
+                current is not None
+                or b.registration.comparison is None
+                or j.ticket.lane != 2
+                or j.steps
+                or j.position != 2
+                or len(j.checkpoints) != 1
+                or len(trace.receipts) not in (0, 4)
+            ):
+                raise PermissionError("Unconfirmed comparison recovery.")
+            worker = b.claim(j.ticket, j.head, resume=resume)
+        elif current is not None:
             if current.bridge is not self.study.bridge or current.ticket != j.ticket:
                 raise PermissionError("Foreign lease.")
             worker = replace(current, bridge=b).renew(j.head)

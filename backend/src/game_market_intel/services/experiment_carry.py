@@ -138,7 +138,9 @@ def _derive(
     caps = [draft.budget]
     # Each predecessor budget already excludes its own inherited charges.
     # Walk backwards, subtracting only physical settlements since that issue.
-    debit = 0
+    # The two paid controls belong to the other subject. Count them once
+    # against every earlier window, never against a reissued residual cap.
+    debit = draft.comparison.consumed if draft.comparison else 0
     if sealed:
         if not books or not recovered or not recheck or not row:
             raise ValueError("Incomplete first-lane settlement.")
@@ -308,8 +310,10 @@ def _review(
     if sealed:
         carried = (*carried, *sealed.records)
         history = (*history, *sealed.records)
+    comparison = target.comparison
     width = len(prefix) + int(saved is not None) + len(carried)
-    index = len(rows) + width
+    offset = width + (len(comparison.operations) if comparison else 0)
+    index = len(rows) + offset
     if (
         proof.key != reviewed
         or current.head != head
@@ -352,9 +356,19 @@ def _review(
 
     def check(subject: UUID, position: int, used: int, allowance: int) -> None:
         combined = first if subject == schedule[0][0] else whole
-        for budget, offset in ((combined, 0), (proof.budget, width)):
+        for budget, start in ((combined, 0), (proof.budget, width)):
+            if comparison and start == 0:
+                budget = budget.after_research(comparison.consumed)
+            if comparison and subject == proof.budget.samples[1] and position == 3:
+                # Only the whole-study view still includes these two costs.
+                # Both views must enforce the original per-sample phase cap.
+                budget = budget.model_copy(
+                    update={"phases": (
+                        budget.phases[0] - comparison.consumed, *budget.phases[1:]
+                    )}
+                )
             budget.check(
-                tuple(prior[offset:]),
+                tuple(prior[start:]),
                 sample=subject,
                 slot=position,
                 day_used=used,
@@ -394,12 +408,22 @@ def _review(
             historical += recheck.consumed
         if sealed:
             historical += sealed.consumed
+    if comparison:
+        if (
+            operations.intersection(comparison.operations)
+            or previous_requests.intersection(comparison.inputs)
+        ):
+            raise ValueError("Reused comparison operation.")
+        operations.update(comparison.operations)
+        previous_requests.update(comparison.inputs)
+        historical += comparison.consumed
     latest = order.opens
-    held = additional = 0
+    held = 0
+    additional = 0
     skipped = sum(r.state == "skipped" for r in carried)
-    answered = width - skipped
+    answered = offset - skipped
     status: Status = "complete" if index == len(schedule) else "open"
-    for i, (raw, key) in enumerate(zip(rows, current.custody, strict=True), width):
+    for i, (raw, key) in enumerate(zip(rows, current.custody, strict=True), offset):
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations

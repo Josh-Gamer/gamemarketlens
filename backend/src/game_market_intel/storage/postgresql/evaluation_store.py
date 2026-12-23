@@ -16,7 +16,10 @@ from uuid import UUID
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from game_market_intel.storage.postgresql import evaluation_sealed_sources
+from game_market_intel.storage.postgresql import (
+    comparison_delivery,
+    evaluation_sealed_sources,
+)
 from game_market_intel.storage.postgresql.evaluation_cited import TYPES
 from game_market_intel.storage.postgresql.evaluation_gateway import _ROUTES
 from game_market_intel.storage.postgresql.evaluation_source_review import (
@@ -54,6 +57,9 @@ type Method = Literal[
     "source_trace",
     "source_save",
     "source_review",
+    "comparison_accept",
+    "comparison_progress",
+    "comparison_resume",
     "propose_sources",
     "source_read",
     "checkpoint",
@@ -78,7 +84,13 @@ _SCOPE = ("uuid", "uuid", "text", "text")
 _FIELDS = {
     **{
         route.name: (*_SCOPE, *(pair.split()[1] for pair in route.fields.split(",")))
-        for route in (*_ROUTES, *ROUTES, *PROJECTIONS, *SOURCE_REVIEWS)
+        for route in (
+            *_ROUTES,
+            *ROUTES,
+            *PROJECTIONS,
+            *SOURCE_REVIEWS,
+            *comparison_delivery.ROUTES,
+        )
     },
     "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),
 }
@@ -235,7 +247,7 @@ class EvaluationStore:
         args = (*self._bind(scope), *values)
         if method not in _FIELDS or len(args) != len(_FIELDS[method]):
             raise ValueError("No matching worker operation.")
-        if method == "claim":
+        if method in ("claim", "comparison_resume"):
             # This transaction has one claim and no other operation. Bound
             # planning of the nested predecessor checks on a cold connection.
             # Leave the statement, lock, lease and dispatch limits unchanged.

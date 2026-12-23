@@ -64,7 +64,7 @@ def _receipts(
         or len({r.permit for r in trace.receipts}) != len(trace.receipts)
     ):
         raise PermissionError("Different study, selection, grant or observation.")
-    rows = tuple(r for r in trace.receipts if r.call.group == group)
+    rows = tuple(r for r in report.evidence if r.call.group == group)
     calls = tuple(
         c.model_copy(update={"group": group}) for c in CALLS if c.provider == "steam"
     )
@@ -75,8 +75,10 @@ def _receipts(
         or rows[0].scope == rows[1].scope
     ):
         raise PermissionError("Incomplete comparison receipts.")
-    cursor = report.review.reviewed
-    for row in rows:
+    cursor = report.rules.cutoff if report.inherited else report.review.reviewed
+    for index, row in enumerate(rows):
+        if report.inherited is not None and index == 1:
+            cursor = max(cursor, report.review.reviewed)
         if (
             row.observed is None
             or not cursor <= row.issued <= row.observed <= report.checked
@@ -176,7 +178,18 @@ def capture(
         or run == plan.run
         or not all(x.int for x in (run, manifest, store_grant, reviews_grant))
         or not report.review.reviewed <= generated <= at
-        or generated - attempts[0].issued
+        or (
+            report.inherited is not None
+            and (
+                registration is None
+                or registration.comparison is None
+                or registration.comparison.receipt != report.inherited.key
+                or attempts[0].permit != registration.comparison.permits[1]
+                or attempts[0].observed is None
+                or attempts[0].observed >= plan.opens
+            )
+        )
+        or generated - attempts[int(report.inherited is not None)].issued
         >= timedelta(
             seconds=registration.acquisition_seconds
             if registration is not None

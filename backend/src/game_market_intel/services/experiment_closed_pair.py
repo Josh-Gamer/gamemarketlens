@@ -120,7 +120,7 @@ def restore_fresh(
         or t.stopped is None
         or not t.stopped <= at < new.continuation.until
         or len(journal.checkpoints) != 5
-        or journal.references
+        or journal.references != t.references(new)
         or journal.position != 23
     ):
         raise ValueError("Missing closed fresh delivery.")

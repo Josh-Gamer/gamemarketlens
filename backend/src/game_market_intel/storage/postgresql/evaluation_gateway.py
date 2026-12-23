@@ -222,7 +222,7 @@ def _scope(route: _Route) -> str:
     THEN RAISE EXCEPTION 'Unapproved operation'; END IF;"""
 
 
-def authenticated(route: _Route) -> str:
+def authenticated(route: _Route, *, lookup: str = "") -> str:
     """Require the same session and deployment for scalar and table readers."""
     return f"""    IF current_setting('transaction_isolation')<>'read committed'
         OR p_owner IS NULL OR p_owner IS DISTINCT FROM
@@ -232,7 +232,7 @@ def authenticated(route: _Route) -> str:
         OR nullif(current_setting('app.password_session_id',true),'') IS NULL
         OR gmi.password_business_guard(p_owner) IS DISTINCT FROM true
     THEN RAISE EXCEPTION 'No authenticated worker'; END IF;
-{_scope(route)}"""
+{lookup}{_scope(route)}"""
 
 
 def _route(route: _Route) -> str:

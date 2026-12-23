@@ -29,6 +29,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 )
 from game_market_intel.services.experiment_source_review import Phase, Proposal
 from game_market_intel.storage.postgresql import (
+    comparison_resume_catalog,
     lookup_retry_catalog,
     observer_retry_catalog,
     sealed_pair_catalog,
@@ -37,7 +38,12 @@ from game_market_intel.storage.postgresql import (
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_review_window import Pending, SourcePoint
 from tools.experiment_source_review import Review, cited_inventory, cited_proposal
-from tools.experiment_source_timing import SourceObserver, check_pin, lease_seconds
+from tools.experiment_source_timing import (
+    SourceInvitation,
+    SourceObserver,
+    check_pin,
+    lease_seconds,
+)
 
 
 def fence_lease_seconds(
@@ -51,6 +57,7 @@ def fence_lease_seconds(
         lookup_retry_catalog.CONTRACT,
         source_lease_catalog.CONTRACT,
         observer_retry_catalog.CONTRACT,
+        comparison_resume_catalog.CONTRACT,
     ):
         raise PermissionError("Lease fence catalog not recognized.")
     if count == 3:
@@ -96,7 +103,7 @@ JOIN LATERAL (
                       WHERE d.ticket=t.ticket OR d.sample=w.sample)
 ) docs ON true
 """
-_FRESH = f"""
+_CALLS = f"""
 JOIN LATERAL (
     SELECT min(c.issued) AS first, array_agg(c.slot ORDER BY c.slot) AS slots,
            bool_and(x.complete IS TRUE AND x.status=200 AND x.cost_nano=0
@@ -105,6 +112,8 @@ JOIN LATERAL (
     LEFT JOIN gmi.evaluation_source_results x USING(permit)
     WHERE c.sample=w.sample AND (c.slot<{HISTORY})=(z.kind='collection')
 ) calls ON calls.valid
+"""
+_FRESH = _CALLS + """
 JOIN LATERAL (
     SELECT array_agg(d.slot ORDER BY d.slot) AS slots,
            count(DISTINCT d.generation)=count(*) AND min(d.generation)>:before
@@ -135,13 +144,42 @@ WHERE current_setting('transaction_read_only')='on'
   AND (SELECT count(*) FROM gmi.evaluation_positions WHERE ticket=t.ticket)=:positions
   AND coalesce((SELECT e.head FROM gmi.evaluation_entries e
                 WHERE e.ticket=t.ticket ORDER BY seq DESC LIMIT 1),t.binding)=z.prior
+"""
+_PRIOR = """
   AND (z.kind='collection' OR EXISTS (
        SELECT FROM gmi.evaluation_entries e WHERE e.ticket=t.ticket
        AND e.kind='response' AND e.position=2 AND e.head=z.prior
        AND e.recorded<=calls.first))
 """
-_LOOKUP = text(_LIVE + _FRESH + _FENCE)
-_CITED = text(_LIVE + _REFERENCE + _FENCE)
+_LOOKUP = text(_LIVE + _FRESH + _FENCE + _PRIOR)
+_CITED = text(_LIVE + _REFERENCE + _FENCE + _PRIOR)
+
+# SC153 has no local response at position two. The collection checkpoint
+# anchors the accepted task. A single saved review projection may belong to
+# the immediately preceding worker only after a committed recovery.
+_COMPARISON = text(
+    _LIVE
+    + _CALLS
+    + """
+JOIN gmi.evaluation_comparison_tasks a ON a.ticket=t.ticket AND a.head=z.prior
+  AND a.request_hash=:cursor AND a.accepted<=calls.first AND a.generation>:before
+JOIN gmi.evaluation_entries root ON root.ticket=t.ticket AND root.seq=1
+  AND root.kind='collection' AND root.position=0 AND root.prior=t.binding
+  AND root.head=a.head AND root.recorded<=a.accepted
+JOIN LATERAL (
+    SELECT array_agg(d.slot ORDER BY d.slot) AS slots
+    FROM gmi.evaluation_projections d
+    WHERE d.ticket=t.ticket AND d.sample=w.sample AND d.prior=z.prior
+    HAVING count(*)=1 AND bool_and(
+        d.generation>a.generation AND d.recorded BETWEEN calls.first AND z.checked
+        AND ((d.generation=l.fence AND d.worker=l.worker
+              AND d.generation>coalesce(a.resume_epoch,a.generation))
+             OR (a.resume_epoch=l.fence AND d.generation=l.fence-1
+                 AND d.worker<>l.worker)))
+) docs ON true
+"""
+    + _FENCE
+)
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -176,7 +214,9 @@ class SourceProbe:
                 raise PermissionError("Source probe lease requires a lookup decision.")
         else:
             catalogs: tuple[str, ...]
-            if retry.observer is not None:
+            if retry.comparison is not None:
+                catalogs = (comparison_resume_catalog.CONTRACT,)
+            elif retry.observer is not None:
                 catalogs = (observer_retry_catalog.CONTRACT,)
             else:
                 catalogs = (
@@ -220,6 +260,11 @@ class SourceProbe:
             raise PermissionError("Source observer strategy differs from phase.")
         if observer.lookup_lease is not self.lookup_lease:
             raise PermissionError("Source observer lookup_lease differs from catalog.")
+        remaining = self.phase == "strategy" and self.packet.comparison is not None
+        if observer.reviews_only is not remaining or (
+            remaining and self.packet.effective_path(2) != tuple(range(54, 58))
+        ):
+            raise PermissionError("Comparison source budget differs from packet.")
         if observer.worker_seconds != limit:
             raise PermissionError("Source observer worker_seconds differs from fence.")
         return self
@@ -240,6 +285,75 @@ class SourceProbe:
                 *((self.catalog,) if self.lookup_lease else ()),
             ]
         )
+
+    def signal_pickup(
+        self,
+        operator: Connection,
+        invitation: SourceInvitation,
+        *,
+        accepted_generation: int,
+        checked_until: datetime,
+    ) -> datetime:
+        """Bind a fresh independent observer to the original, verified baseline.
+
+        Only the controller commits. Do not retry a lost acknowledgement.
+        Neither the original dispatch clock nor the baseline moves forward.
+        """
+        require_utc(checked_until)
+        packet, ticket = self.packet, self.ticket
+        if (
+            self.phase != "strategy"
+            or packet.comparison is None
+            or self.catalog != comparison_resume_catalog.CONTRACT
+            or ticket.lane != 2
+            or not invitation.claimed
+            or invitation.scope != self.scope
+            or invitation.finished.is_set()
+            or type(accepted_generation) is not int
+            or accepted_generation <= self.generation
+            or not operator.in_transaction()
+            or operator.in_nested_transaction()
+        ):
+            raise PermissionError("Missing independent comparison observer.")
+        invitation.check()
+        pid, now = operator.execute(
+            text("SELECT pg_backend_pid(), clock_timestamp()")
+        ).one()
+        if type(pid) is not int or type(now) is not datetime:
+            raise PermissionError("Unconfirmed Operator clock.")
+        require_utc(now)
+        stop: datetime = min(
+            invitation.timing.trigger_before, checked_until,
+            ticket.deadline, self.authority.expected.expires,
+            now + timedelta(seconds=15),
+        )
+        if pid == invitation.backend or not self.baseline <= now < stop:
+            raise PermissionError("Inactive comparison observation.")
+        cursor = digest(["comparison-v1", packet.seal, str(ticket.ticket), self.head])
+        ok = operator.scalar(
+            text(
+                "SELECT gmi.study_comparison_ready(:owner,:study,:seal,"
+                ":release,:task,:request,:generation,:trigger)"
+            ),
+            {
+                "owner": packet.order.owner,
+                "study": packet.order.rules.study,
+                "seal": packet.seal,
+                "release": packet.deployment,
+                "task": ticket.ticket,
+                "request": cursor,
+                "generation": accepted_generation,
+                "trigger": stop,
+            },
+        )
+        invitation.check()
+        if (
+            ok is not True
+            or invitation.finished.is_set()
+            or operator.execute(text("SELECT clock_timestamp()")).scalar_one() >= stop
+        ):
+            raise PermissionError("Unconfirmed recovery signal.")
+        return stop
 
     def observe(self, reader: Connection) -> SourcePoint | None:
         row = self._read(reader)
@@ -295,28 +409,33 @@ class SourceProbe:
         initial = self.phase == "collection"
         cited = initial and p.citation is not None
         target = p.targets[1]
-        row = reader.execute(
-            _CITED if cited else _LOOKUP,
-            dict(
-                sample=target.sample,
-                before=self.generation,
-                study=p.order.rules.study,
-                seal=self.authority.expected.seal,
-                scope=p.scope,
-                owner=p.order.owner,
-                trial=p.trial,
-                ticket=t.ticket,
-                bound=t.binding,
-                opened=t.opens,
-                deadline=t.deadline,
-                target=target.key,
-                approval=p.order.approval,
-                phase=self.phase,
-                rights=self.authority.expected.rights,
-                head=self.head,
-                positions=self.positions,
-            ),
-        ).one_or_none()
+        query = _CITED if cited else _LOOKUP
+        args: dict[str, object] = dict(
+            sample=target.sample,
+            before=self.generation,
+            study=p.order.rules.study,
+            seal=self.authority.expected.seal,
+            scope=p.scope,
+            owner=p.order.owner,
+            trial=p.trial,
+            ticket=t.ticket,
+            bound=t.binding,
+            opened=t.opens,
+            deadline=t.deadline,
+            target=target.key,
+            approval=p.order.approval,
+            phase=self.phase,
+            rights=self.authority.expected.rights,
+            head=self.head,
+            positions=self.positions,
+        )
+        if not initial and p.comparison is not None:
+            query = _COMPARISON
+            args["positions"] = self.positions - len(p.comparison.operations)
+            args["cursor"] = digest(
+                ["comparison-v1", p.seal, str(t.ticket), self.head]
+            )
+        row = reader.execute(query, args).one_or_none()
         if row is None:
             return None
         generation, worker, until, checked, scope, receipt, review, proof = row[:8]

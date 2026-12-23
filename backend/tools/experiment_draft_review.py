@@ -185,7 +185,22 @@ class Placement:
         # Reuse only the authorized in-memory pair or the actual matching
         # ledger rows. Recompute the complete draft, not just the new pin.
         link = None
-        if references:
+        if references and t.lane == 2:
+            # A paid comparison references two answers, not the first lane's
+            # Destination. after_root replays their requests and checks the
+            # response identities against the reviewed draft's lineage.
+            prefix = packet.comparison
+            if (
+                origin is not None
+                or prefix is None
+                or paid is None
+                or prefix.operations != references
+                or tuple(digest(answer.value) for answer in paid) != prefix.outputs
+                or not prefix.completed < t.opens <= at < prefix.until
+            ):
+                raise PermissionError("Different paid comparison controls.")
+            pair = paid
+        elif references:
             if origin is None or paid is None:
                 raise PermissionError("Missing reviewed original.")
             link = Destination(origin, packet, self.collection, packet.seal)
@@ -204,7 +219,7 @@ class Placement:
                 comparison,
                 pair,
                 policy,
-                synthetic=not references and policy.synthetic,
+                synthetic=link is None and policy.synthetic,
                 destination=link,
                 settled_draft=settled_draft,
             )

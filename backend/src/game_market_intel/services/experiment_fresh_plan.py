@@ -153,6 +153,10 @@ class FreshPlan(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
+    comparison_trace: Trace | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
     def proposal(self, lane: FreshLane, ticket: Ticket, at: datetime) -> Proposal:
         data = lane.data
         idx = len(lane.previous)
@@ -247,5 +251,6 @@ class FreshPlan(Frozen):
             quote=quote.binding,
         )
         return Comparisons(
-            Plan(route, request, use, self.scopes), self.grants, self.terms
+            Plan(route, request, use, self.scopes), self.grants, self.terms,
+            self.comparison_trace,
         )

@@ -156,9 +156,13 @@ def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> H
         if retry.observer is not None:
             spent += 8  # Expiry never refunds the unsigned collection.
     cited = retry.observer.citation if retry and retry.observer else None
-    remaining = 6 if cited else 14
+    paid = retry.comparison if retry else None
+    if paid:
+        spent += len(paid.permits)
+    remaining = 4 if paid else 6 if cited else 14
     if (
-        lane.reused_at != (cited.cutoff if cited else None)
+        lane.comparison_receipt != (paid.receipt if paid else None)
+        or lane.reused_at != (cited.cutoff if cited else None)
         or lane.prior.business != spent
         or lane.issued != spent
         or lane.normal_ceiling != spent + remaining
@@ -173,7 +177,9 @@ def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> H
             len(permits) != spent
             or inventory(permits) != lane.inventory_key
             or lane.inventory_key != retry.history
-            or retry.identities & permits != {retry.permit}
+            or retry.identities & permits
+            != {retry.permit, *(paid.permits if paid else ())}
+            or (paid and inventory(permits.difference(paid.permits)) != paid.history)
         ):
             raise PermissionError("Different unresolved lookup inventory.")
     return lane.inventory_key

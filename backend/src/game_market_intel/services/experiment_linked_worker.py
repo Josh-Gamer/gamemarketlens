@@ -244,7 +244,7 @@ def perform(
         or worker.lease.head != head
         or ticket.stopped is not None
         or journal.references != ticket.references(bridge.registration)
-        or (ticket.lane == 1) != bool(journal.references)
+        or (ticket.lane == 1 and not journal.references)
     ):
         raise PermissionError("Wrong continuation lane.")
     approved: tuple[Hash, Hash] | None = None

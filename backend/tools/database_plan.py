@@ -92,6 +92,7 @@ class Scope:
         from game_market_intel.storage.postgresql import (
             acquisition_catalog,
             cited_catalog,
+            comparison_resume_catalog,
             continuation_catalog,
             coverage_editions_catalog,
             disposition_catalog,
@@ -228,6 +229,10 @@ class Scope:
                 source_lease_catalog.REVISION,
                 source_lease_catalog.CONTRACT,
             ): observer_retry_catalog.REVISION,
+            (
+                observer_retry_catalog.REVISION,
+                observer_retry_catalog.CONTRACT,
+            ): comparison_resume_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

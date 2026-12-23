@@ -183,6 +183,16 @@ class Steps:
         native = w.bridge.registration.continuation
         if native:
             path = w.bridge.registration.effective_path(w.ticket.lane)
+            if (
+                strategy
+                and w.ticket.lane == 2
+                and w.bridge.registration.comparison is not None
+                and trace.receipts
+                and tuple(row.call for row in trace.receipts) != contacts(path)
+            ):
+                # SC153 has a single review turn. Even three valid pages
+                # cannot represent its complete independently saved result.
+                raise JointStop("dispatch_unknown")
             starts = {
                 call: start
                 for start, _, _ in TURNS

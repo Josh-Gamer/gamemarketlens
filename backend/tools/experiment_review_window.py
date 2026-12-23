@@ -23,6 +23,7 @@ from game_market_intel.research_reports.joint_contract import ACQUISITION_SECOND
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     TRANSFER_ACQUISITION_SECONDS,
 )
+from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
 from tools.experiment_observation import READER_START_LIMIT
 from tools.experiment_source_timing import (
     SourceInvitation,
@@ -33,6 +34,37 @@ from tools.experiment_source_timing import lease_seconds as lease_seconds
 
 if TYPE_CHECKING:
     from tools.experiment_source_probe import SourceProbe
+
+
+SOURCE_REVIEW_MARGIN = timedelta(seconds=35)
+
+
+def source_snapshot(
+    observed: datetime,
+    until: datetime,
+    checked: datetime,
+    deadline: datetime,
+    *,
+    previous: tuple[datetime, datetime] | None = None,
+) -> datetime:
+    """Gate each independent read after matching its task, authority and ledger."""
+    for stamp in (observed, until, checked, deadline):
+        require_utc(stamp)
+    if not observed <= checked < until <= observed + REFERENCE_TTL:
+        raise TimeoutError("Invalid independent source snapshot.")
+    if previous is not None:
+        start, end = previous
+        require_utc(start)
+        require_utc(end)
+        if (
+            not start < observed <= checked < end <= start + REFERENCE_TTL
+            or start.date() != observed.date()
+        ):
+            raise TimeoutError("No continuous source snapshot.")
+    limit = min(deadline, until)
+    if checked + SOURCE_REVIEW_MARGIN >= limit:
+        raise TimeoutError("Insufficient source review time.")
+    return limit
 
 
 def runway(
@@ -188,14 +220,14 @@ class Pending:
         for stamp in (self.observed, self.lease, deadline):
             require_utc(stamp)
         limit = lease_seconds(draft=draft, lookup_lease=lookup_lease)
+        margin = timedelta(seconds=16) if draft else SOURCE_REVIEW_MARGIN
         if (
             (self.first is None) != draft
             or acquisition_seconds
             not in (ACQUISITION_SECONDS, TRANSFER_ACQUISITION_SECONDS)
             or (lookup_lease and acquisition_seconds != TRANSFER_ACQUISITION_SECONDS)
             or self.lease > self.observed + timedelta(seconds=limit)
-            or self.observed + timedelta(seconds=16 if draft else 35)
-            >= min(self.lease, deadline)
+            or self.observed + margin >= min(self.lease, deadline)
         ):
             raise TimeoutError("Insufficient verified lease or review time.")
         if self.first is not None:
@@ -268,7 +300,7 @@ def _poll(
     require_utc(deadline)
     require_utc(authorized_until)
     wire = reader.connection.driver_connection
-    reserve = timedelta(seconds=16 if draft else 35)
+    reserve = timedelta(seconds=16) if draft else SOURCE_REVIEW_MARGIN
     finished = Event()
     rollback_started = False
 

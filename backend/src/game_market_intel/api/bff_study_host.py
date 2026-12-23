@@ -6,16 +6,28 @@ import asyncio
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
-from contextvars import ContextVar, copy_context
+from contextvars import Context, ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
 from openai import OpenAI
+from sqlalchemy import Engine
 
 from game_market_intel.api.bff_joint_config import JointKeySource
+from game_market_intel.api.bff_study_collection import (
+    ComparisonNotReady,
+    ComparisonRequest,
+    Pickup,
+    Recovery,
+    wake,
+)
 from game_market_intel.api.bff_study_config import Deployment
 from game_market_intel.api.bff_study_release import Reconciliation
+from game_market_intel.authentication.password_revalidation_scope import (
+    execution_budget,
+    protected_session,
+)
 from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
@@ -82,10 +94,12 @@ SEALED_PAIR_PROFILE = "gml-security-v149-sealed-pair"
 LOOKUP_RETRY_PROFILE = "gml-security-v150-lookup-retry"
 SOURCE_LEASE_PROFILE = "gml-security-v151-source-lease"
 OBSERVER_RETRY_PROFILE = "gml-security-v152-observer-retry"
+COMPARISON_RESUME_PROFILE = "gml-security-v153-comparison-resume"
+_OBSERVER_PROFILES = ({OBSERVER_RETRY_PROFILE}, {COMPARISON_RESUME_PROFILE})
 _LOOKUP_PROFILES = (
     {LOOKUP_RETRY_PROFILE},
     {SOURCE_LEASE_PROFILE},
-    {OBSERVER_RETRY_PROFILE},
+    *_OBSERVER_PROFILES,
 )
 _SEALED_PROFILES = ({SEALED_PAIR_PROFILE}, *_LOOKUP_PROFILES)
 _SCOPED_PROFILES = (
@@ -125,7 +139,7 @@ _CHECKS: ContextVar[ThreadPoolExecutor | None] = ContextVar(
 def _study_checks(action: str) -> ExitStack:
     """Preserve immutable source exceptions while joining the password worker."""
     stack = ExitStack()
-    if action in {"advance", "inventory"}:
+    if action in {"advance", "resume", "inventory"}:
         pool = stack.enter_context(
             ThreadPoolExecutor(max_workers=1, thread_name_prefix="study-check")
         )
@@ -249,6 +263,90 @@ class Host:
     client: Callable[[], OpenAIClient]
     continuation: Continuation | Enrollment | None = None
     control: Control = field(init=False, default_factory=Control)
+    _comparisons: ThreadPoolExecutor = field(
+        init=False,
+        default_factory=lambda: ThreadPoolExecutor(
+            max_workers=1, thread_name_prefix="comparison"
+        ),
+    )
+
+    _pickup: Pickup = field(init=False, default_factory=Pickup)
+
+    def activate(
+        self, engine: Engine, revalidate: Callable[[UUID], None] | None = None
+    ) -> None:
+        """Only the deployed interrupted-comparison recipe can resume work."""
+        if not isinstance(self.continuation, Continuation) or self.config.repair:
+            return
+        packet = Registration.model_validate_json(self.config.registration)
+        if packet.comparison is None:
+            return
+        if packet.trial != self.trial or packet.deployment != self.config.release:
+            raise PermissionError("Different comparison deployment.")
+        owner = packet.order.owner
+        study = packet.order.rules.study
+        self._pickup.revalidate = revalidate
+        self._pickup.poll = lambda: wake(
+            engine, owner, study, packet.seal, self.config.release
+        )
+        self._schedule_pickup()
+
+    def _schedule_pickup(self) -> None:
+        if self._pickup.poll is not None and not self._pickup.stop.is_set():
+            self._comparisons.submit(
+                Context().run, self._pickup.listen,
+                self.control.collecting, self._recover,
+            )
+
+    def _recover(self, item: Recovery) -> None:
+        packet = Registration.model_validate_json(self.config.registration)
+
+        def cancelled() -> bool:
+            return self._pickup.stop.is_set() or self.clock() >= item.trigger_before
+
+        def authorize() -> None:
+            if (
+                cancelled()
+                or packet.comparison is None
+                or packet.order.owner != item.proof.owner
+                or packet.deployment != self.config.release
+                or packet.trial != self.trial
+                or self.clock() >= item.proof.admission_deadline
+            ):
+                raise PermissionError("Inactive comparison pickup.")
+
+        authorize()
+        if item.verification_required:
+            if self._pickup.revalidate is None:
+                raise PermissionError("Session verification required.")
+            proof = item.proof
+            expires = min(item.trigger_before, proof.admission_deadline)
+            remaining = expires - self.clock()
+            with (
+                execution_budget(remaining.total_seconds()),
+                protected_session(proof.owner, proof.session, proof.credential_digest),
+            ):
+                self._pickup.revalidate(proof.owner)
+            authorize()
+        self.handle(
+            Command(
+                experiment="controlled-pair-v1",
+                action="resume",
+                registration=packet.seal,
+                ticket=item.ticket,
+                expected=item.cursor,
+            ),
+            item.proof.owner,
+            item.proof.session,
+            authorize,
+            cancelled,
+            pickup_until=item.trigger_before,
+        )
+
+    def close(self) -> None:
+        """Drain admitted collection before closing its session and database."""
+        self._pickup.stop.set()
+        self._comparisons.shutdown(wait=True)
 
     @contextmanager
     def _open(self) -> Iterator[Responses]:
@@ -304,6 +402,33 @@ class Host:
             review=link.review if link else None,
         )
 
+    def locate(
+        self,
+        owner: UUID,
+        session: UUID,
+        authorize: Callable[[], None],
+        cancelled: Callable[[], bool],
+    ) -> dict[str, object]:
+        """An authenticated read, never an instruction to claim or collect."""
+        absent: dict[str, object] = {"found": False}
+        if not isinstance(self.continuation, Continuation):
+            return absent
+        study = self.bind(owner, session, authorize, cancelled)
+        packet = study.bridge.registration
+        if packet.comparison is None:
+            return absent
+        status = study.bridge.apply("comparison_progress", None, None)
+        authorize()
+        if cancelled():
+            raise PermissionError("Disconnected comparison lookup.")
+        if status in ("absent", "sealed"):
+            return absent
+        if type(status) is not str or status not in {
+            "running", "observing", "resumable", "proposed", "approved", "unknown"
+        }:
+            raise PermissionError("Unconfirmed comparison lookup.")
+        return {"found": True, "registration": packet.seal}
+
     def handle(
         self,
         command: Command,
@@ -311,7 +436,11 @@ class Host:
         session: UUID,
         authorize: Callable[[], None],
         cancelled: Callable[[], bool],
+        *,
+        pickup_until: datetime | None = None,
     ) -> dict[str, object]:
+        if (command.action == "resume") != (pickup_until is not None):
+            raise PermissionError("No independent comparison pickup.")
         if command.action == "release":
             raise PermissionError("No reconciliation during study execution.")
         if self.config.repair is not None and (
@@ -319,8 +448,44 @@ class Host:
             or (command.action == "enter" and command.lane == "1")
         ):
             raise PermissionError("Repair cannot issue an enrollment.")
-        study = self.bind(owner, session, authorize, cancelled)
+        transfer = None
+        if command.action in ("advance", "resume") and isinstance(
+            self.continuation, Continuation
+        ):
+            transfer = ComparisonRequest(
+                owner, session, self.clock, self._comparisons, _study_checks,
+                (authorize, cancelled),
+                self._schedule_pickup if command.action == "advance" else None,
+            )
+        study = self.bind(
+            owner,
+            session,
+            transfer.authorize if transfer else authorize,
+            transfer.cancelled if transfer else cancelled,
+        )
+        if command.action in ("progress", "resume"):
+            if (
+                not isinstance(self.continuation, Continuation)
+                or command.registration != study.bridge.registration.seal
+                or command.ticket is None
+                or command.expected is None
+            ):
+                raise PermissionError("Wrong comparison task.")
+            status = self.control.progress(study, command.ticket, command.expected)
+            authorize()
+            if cancelled():
+                raise PermissionError("Request disconnected.")
+            if command.action == "progress":
+                return dict(
+                    status=status, ticket=str(command.ticket), cursor=command.expected
+                )
+            if transfer is None or status != "resumable":
+                raise ComparisonNotReady("No recoverable accepted comparison.")
+            # This task predates the current HTTP request. Its original queue
+            # identity has been verified before any new lease can be acquired.
+            transfer.resume(command.ticket, command.expected)
         # Only an existing, verified continuation can use a repair.
+        result: View | str
         with _study_checks(command.action):
             if isinstance(self.continuation, Enrollment):
                 # Startup data supports registration only. It says nothing
@@ -351,7 +516,12 @@ class Host:
                     result = self.control.enroll(study, command)
                 elif isinstance(bound, Successor):
                     result = self.control.follow(
-                        bound, command, self.resources, self._open
+                        bound,
+                        command,
+                        self.resources,
+                        self._open,
+                        handoff=transfer.handoff if transfer else None,
+                        pickup_until=pickup_until,
                     )
                 else:
                     lane = FirstLane(
@@ -364,9 +534,14 @@ class Host:
                         self._open,
                     )
                     result = self.control.linked(lane, command)
-        authorize()
-        if cancelled():
-            raise PermissionError("Request disconnected.")
+        if command.action == "resume" and result == "accepted" and transfer:
+            # The database fenced the claim before the pickup deadline.
+            # Its worker now runs under the original queue authorization.
+            transfer.authorize()
+        else:
+            authorize()
+            if cancelled():
+                raise PermissionError("Request disconnected.")
         if isinstance(result, View):
             progress: dict[str, object] = dict(
                 status=result.phase,
@@ -380,20 +555,33 @@ class Host:
                 progress["planned"] = str(result.planned)
             if result.phase == "inventory" and result.review is not None:
                 progress["review"] = result.review
+                # _fresh_view verified the exact two paid references and the
+                # completed third response. Count only this window's contacts.
+                if result.lane == 2 and study.bridge.registration.comparison:
+                    progress["inherited"] = 2
+            if result.collection is not None:
+                progress["collection"] = result.collection
             if result.phase == "complete":
                 progress["subjects"] = len(study.bridge.registration.targets)
             return progress
+        if result == "accepted":
+            return dict(
+                status=result, ticket=str(command.ticket), cursor=command.expected
+            )
         return {"status": result}
 
 
 def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     if link is not None and link.lookup_retry is not None:
+        retry = link.lookup_retry
         if profiles not in _LOOKUP_PROFILES or link.sealed is None:
             return False
-        if link.lookup_retry.observer is not None and profiles != {
-            OBSERVER_RETRY_PROFILE
-        }:
+        if retry.observer is not None and profiles not in _OBSERVER_PROFILES:
+            return False
+        if retry.comparison is not None and (
+            retry.observer is None or profiles != {COMPARISON_RESUME_PROFILE}
+        ):
             return False
     if link is not None and link.sealed is not None:
         if profiles not in _SEALED_PROFILES or link.recheck is None:

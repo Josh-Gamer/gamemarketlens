@@ -12,6 +12,7 @@ from uuid import UUID
 from sqlalchemy import Connection, Row, text
 
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    ComparisonPrefix,
     LookupRetry,
     ObserverRetry,
     Registration,
@@ -19,8 +20,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
 from game_market_intel.services.experiment_prefix_decision import Decision
+from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
 from game_market_intel.storage.postgresql.observer_history import CLOSED
-from game_market_intel.storage.postgresql.observer_retry_upgrade import HISTORY_QUERY
+from tools import experiment_comparison_transfer as comparison
 from tools.database_plan import checksum
 
 if TYPE_CHECKING:
@@ -403,6 +405,7 @@ _BINDING = (
   AND NOT EXISTS (SELECT FROM gmi.evaluation_drafts x
       WHERE x.predecessor=completed.predecessor
         AND coalesce((to_jsonb(x)->>'observer_retry')::boolean,false)
+        AND NOT coalesce((to_jsonb(x)->>'comparison_retry')::boolean,false)
         AND x.ticket IS DISTINCT FROM CAST(:destination AS uuid))
   AND (CAST(:destination AS uuid) IS NULL OR EXISTS (
       SELECT FROM gmi.evaluation_plans fresh
@@ -606,6 +609,143 @@ WHERE t.ticket=:task OR (t.study=:study AND t.lane=1)
 """
 
 
+def _comparison(
+    reader: Connection,
+    old: Decision,
+    trial: UUID,
+    permits: frozenset[UUID],
+    retry: LookupRetry,
+    prefix: ComparisonPrefix,
+    *,
+    current: Decision | None = None,
+) -> tuple[
+    Decision, UUID, Decision, UUID, Decision, UUID, LookupRetry, frozenset[UUID]
+]:
+    """Check SC152 on its own clock, then bind only the newly reviewed use."""
+    observer = retry.observer
+    if (
+        not observer
+        or not observer.citation
+        or observer.citation.checked >= prefix.completed
+        or prefix.collection == observer.citation.scope
+        or (current and current.expires != prefix.until)
+    ):
+        raise PermissionError("Missing original citation or current comparison term.")
+    row = comparison.read(reader, old, trial, prefix, current, retry)
+    paid = _decision(old, prefix.prior_seal, row)
+    study = row[8]
+    marker = reader.execute(
+        text(_MARKER),
+        {"task": paid.ticket, "study": study, "owner": old.owner, "trial": trial},
+    ).one_or_none()
+    if marker is None or marker[0] is not True:
+        raise PermissionError("Executable or missing prior first sample.")
+    # The sealed SC152 registration preserved its original deadline and 22
+    # permits. Neither the new interval nor the next two calls belonged to it.
+    citation = observer.citation.model_copy(update={"until": paid.expires})
+    previous = retry.model_copy(
+        update={
+            "comparison": None,
+            "history": prefix.history,
+            "observer": observer.model_copy(update={"citation": citation}),
+        }
+    )
+    lookup = previous.model_copy(update={"history": observer.history, "observer": None})
+    closed, expired, earlier, stopped, observed, charged = _unsigned(
+        reader,
+        old,
+        trial,
+        permits,
+        lookup,
+        observer.prior_seal,
+        observer.authority,
+        current=paid,
+        retry=previous,
+    )
+    total = charged.union(prefix.permits)
+    if (
+        observed != previous
+        or (current is None and retry != previous)
+        or study in (expired, stopped)
+        or paid.ticket in (old.ticket, closed.ticket, earlier.ticket)
+        or prefix.authority in (old.key, earlier.key, closed.key, paid.key)
+        or len(total) != 24
+        or total & (prefix.identities | observed.identities)
+        != {retry.permit, *prefix.permits}
+    ):
+        raise PermissionError("Different paid predecessor or spent permits.")
+    use = citation.model_copy(update={"until": prefix.until})
+    successor = observed.model_copy(
+        update={
+            "history": inventory(total),
+            "observer": observer.model_copy(update={"citation": use}),
+            "comparison": prefix,
+        }
+    )
+    verified = LookupRetry.model_validate_json(successor.model_dump_json())
+    return paid, study, closed, expired, earlier, stopped, verified, total
+
+
+def comparison_inventory(
+    reader: Connection,
+    previous: Registration,
+    interrupted: Registration,
+    expired: Registration,
+    paid: Registration,
+    prefix: ComparisonPrefix,
+) -> tuple[LookupRetry, frozenset[UUID]]:
+    """Bind the inspected prefix before allocating the four remaining calls."""
+    packets = (previous, interrupted, expired, paid)
+    for packet in packets[1:]:
+        packet.pack()
+    link = paid.continuation
+    if (
+        not link
+        or not link.sealed
+        or not link.lookup_retry
+        or paid.comparison is not None
+        or paid.seal != prefix.prior_seal
+        or paid.targets[1].sample != prefix.sample
+        or link.sealed.seal != previous.seal
+        or len({p.trial for p in packets}) != 1
+        or len({p.order.owner for p in packets}) != 1
+        or len({p.order.rules.study for p in packets}) != 4
+        or len({i for p in packets for i in p.budget.samples}) != 8
+    ):
+        raise PermissionError("Wrong closed comparison study.")
+    old, permits = _sealed(reader, previous)
+    saved, study, closed, earlier, gap, stopped, retry, total = _comparison(
+        reader, old, paid.trial, permits, link.lookup_retry, prefix
+    )
+    if old.ticket != link.sealed.ticket or not retry.observer:
+        raise PermissionError("Different original sealed decision.")
+    for packet, decision, key, sample in (
+        (interrupted, gap, stopped, retry.sample),
+        (expired, closed, earlier, retry.observer.sample),
+        (paid, saved, study, prefix.sample),
+    ):
+        prior = packet.continuation
+        if (
+            not prior
+            or not prior.sealed
+            or prior.sealed.ticket != old.ticket
+            or prior.sealed.seal != previous.seal
+            or prior.paths != link.paths
+            or prior.origin != old.origin
+            or prior.original_seal != old.old
+            or prior.operations != old.operations
+            or prior.ticket != decision.ticket
+            or decision.seal != packet.seal
+            or decision.release != packet.deployment
+            or decision.head != prior.sealed.binding(packet.seal)
+            or decision.expires != packet.order.closes
+            or key != packet.order.rules.study
+            or sample != packet.targets[1].sample
+        ):
+            raise PermissionError("Different historical comparison decision.")
+    return retry, total
+
+
 def verify(
     reader: Connection, link: Transfer, decision: Decision, trial: UUID, found: bool
 ) -> None:
@@ -623,7 +763,21 @@ def verify(
         raise PermissionError("Different original decision.")
     retry = link.lookup_retry
     if retry is not None:
-        if observer := retry.observer:
+        if prefix := retry.comparison:
+            paid, prior, closed, expired, earlier, stopped, observed, permits = (
+                _comparison(
+                    reader, old, trial, permits, retry, prefix, current=decision
+                )
+            )
+            if (
+                paid.key != link.observer_approval
+                or closed.key != link.lookup_approval
+                or prior in (study, link.sealed_study)
+                or expired in (study, link.sealed_study)
+                or decision.ticket in (closed.ticket, paid.ticket)
+            ):
+                raise PermissionError("Different paid comparison decision.")
+        elif observer := retry.observer:
             lookup = retry.model_copy(
                 update={"history": observer.history, "observer": None}
             )

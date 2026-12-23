@@ -1,18 +1,27 @@
 """Synthetic inputs and isolation boundary, separate from the PG exercise."""
 
 from contextlib import nullcontext
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
 from experiment_observer_driver import _Isolated, _resources, driver
-from experiment_observer_worker import make_archive, make_scenario
+from experiment_observer_worker import Scenario, make_archive, make_scenario
+from test_experiment_comparison_transfer import _book
 from test_experiment_lookup_retry import _retry
 from test_experiment_progress import Storage
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    contacts,
+)
+from game_market_intel.research_reports.quality_pair.experiment_sources import (
+    Attempt,
+    Trace,
+)
+from game_market_intel.services.experiment_native_capacity import inventory
 from game_market_intel.services.experiment_projection_citation import require_group
 from game_market_intel.services.experiment_sealed_sources import documents
 from game_market_intel.services.experiment_source_review import Proposal
@@ -207,6 +216,94 @@ def test_cited_uses_old_projections_and_only_six_new_contacts() -> None:
         )
     with pytest.raises(ValueError, match="synthetic trace"):
         archive.with_trace(measured.model_copy(update={"sample": uuid4()}))
+
+
+def test_paid_prefix_uses_original_ledger_and_only_four_contacts() -> None:
+    case = make_scenario(_BASE)
+    link = case.packet.continuation
+    assert link and link.sealed
+    archive = make_archive(
+        case, at=_BASE - timedelta(minutes=5), retry=_retry(case.permits[:14])
+    )
+    old = case.with_history(
+        trial=case.packet.trial,
+        retry=archive.retry,
+        permits=archive.permits,
+        sealed=link.sealed,
+        original_trace=archive.original.trace,
+    )
+    p, chain = old.packet, old.authority.transfer
+    assert p.citation and chain and archive.retry.observer
+    pin, _, _ = _book(p, old.authority, archive.retry.history)
+    old = replace(old, plan=old.plan.model_copy(update={"ticket": pin.ticket}))
+    fresh = make_scenario(_BASE + timedelta(minutes=10), owner=p.order.owner)
+    trace = Trace(
+        version="paired-source-receipts-v1",
+        owner=p.order.owner,
+        study=p.order.rules.study,
+        sample=pin.sample,
+        approval=p.order.approval,
+        receipts=tuple(
+            Attempt(
+                call=call,
+                permit=pin.permits[i],
+                scope=digest(["binding", i]),
+                issued=pin.completed + timedelta(seconds=i),
+                observed=pin.completed + timedelta(seconds=i + 1),
+                status=200,
+                received=100,
+                complete=True,
+                cost_nano=0,
+            )
+            for i, call in enumerate(contacts((52, 53)))
+        ),
+    )
+    assert trace.key == pin.receipt
+    end = fresh.packet.order.closes
+    pin = pin.model_copy(update={"until": end})
+    permits = (*old.permits, *pin.permits)
+    citation = p.citation.model_copy(update={"until": end})
+    observer = archive.retry.observer.model_copy(update={"citation": citation})
+    retry = archive.retry.model_copy(
+        update={
+            "observer": observer,
+            "comparison": pin,
+            "history": inventory(frozenset(permits)),
+        }
+    )
+    approved = replace(
+        chain, observer_approval=old.authority.approval, history=digest("new basis")
+    )
+
+    def bind(previous: Scenario, paid: Trace) -> Scenario:
+        assert link and link.sealed
+        return fresh.with_history(
+            trial=p.trial,
+            prior=p.continuation,
+            retry=retry,
+            permits=permits,
+            sealed=link.sealed,
+            transfer=approved,
+            original_trace=archive.original.trace,
+            comparison_trace=paid,
+            previous_case=previous,
+        )
+
+    resumed = bind(old, trace)
+    assert resumed.packet.effective_path(2) == (54, 55, 56, 57)
+    assert resumed.packet.comparison == pin
+    assert resumed.plan.comparison_trace == trace
+    assert resumed.ticket.references(resumed.packet) == pin.operations
+    assert resumed.report.trace == old.report.trace
+    assert resumed.positions == old.positions and resumed.failures == old.failures
+    assert resumed.sources.live[1].permits == frozenset(permits)
+    assert len(resumed.sources.live[1].permits) == 24
+    assert old.packet.order.closes != resumed.packet.order.closes
+    assert old.packet.effective_path(2) == tuple(range(52, 58))
+    with pytest.raises(ValueError, match="predecessor"):
+        bind(old, trace.model_copy(update={"sample": uuid4()}))
+    with pytest.raises(ValueError, match="predecessor"):
+        bind(case, trace)
 
 
 @pytest.mark.parametrize("observed", [None, False, 1])

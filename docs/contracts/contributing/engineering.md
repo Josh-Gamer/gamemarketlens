@@ -63,6 +63,32 @@ custody, cost and independent review controls. Limit holds to affected work.
 Avoid open-ended investigations and unrelated prerequisites or delays.
 The comprehensive project refactor belongs to Goal 4A.
 
+### Durable cloud tasks
+
+- Bind durable acceptance to the authorized identity, original request,
+  task, scope and deadlines. Use a short acknowledgement and a separate
+  status read. Reuse the existing queue, Worker, lease and checkpoint
+  mechanisms where applicable. A dropped response, page refresh or close,
+  VPN or proxy disruption, or network switch affects client interaction.
+  It cannot by itself cancel accepted work, revoke access or fail a window.
+- Before each external action verify the applicable session, authority,
+  revocation, current lease, remaining time and budget. Keep live human
+  checks, independent observation and protected display requirements intact.
+  Distinguish client interruption from server and supplier failure, explicit
+  cancellation, revoked access and expiry. Record safe correlation and timing.
+- Reconnect under the original identity and read progress and results by the
+  original task identifier. On lost acknowledgement, reconcile before making
+  another submission. Recover from durable verified checkpoints under one
+  fenced owner. Preserve charges, decisions and clocks. Independently resolve
+  uncertain dispatch or settlement before proceeding. Never infer approval
+  from saved material or repeat a dispatch, charge or signature on recovery.
+- Test client disconnect and response loss, service replacement and Worker
+  crash separately in isolation. Remove all process state. Exercise pending
+  accepted work, ambiguous dispatch and stored results awaiting approval.
+  Check concurrent recovery, stale owners, revocation, expiry, cancellation,
+  result retrieval and accounting. Keep separate evidence for each failure
+  mode and for production observations within existing authority.
+
 ### Product-equivalent checks
 
 - Use the current product rules for identity, association and eligibility in

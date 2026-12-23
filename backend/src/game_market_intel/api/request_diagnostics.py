@@ -451,6 +451,7 @@ _REFUSALS = {
     "account_denied": (403, "account_denied", "access"),
     "authorization_denied": (403, "authorization_denied", "authorization"),
     "selection_not_supported": (409, "precondition", "selection"),
+    "comparison_not_ready": (403, "precondition", "execution"),
     "source_identity_mismatch": (409, "precondition", "identity"),
     "reauthentication_conflict": (409, "conflict", "confirmation"),
     "research_queue_duplicate": (409, "conflict", "queue"),

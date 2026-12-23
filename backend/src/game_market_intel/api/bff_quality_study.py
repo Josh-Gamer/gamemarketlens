@@ -50,6 +50,14 @@ from game_market_intel.services.paired_followup_study import PairedFollowupStudy
 _OBSERVATION = BffResearchObservation()
 
 
+class LocateComparison(BaseModel):
+    """Find the current account's accepted collection after a page reload."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    experiment: Literal["controlled-pair-v1"]
+    action: Literal["locate"]
+
+
 class StudyCommand(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     ordinal: str = Field(
@@ -101,9 +109,13 @@ def _wording(ordinal: int, text: str) -> dict[str, str]:
     return attribution_finals.approved_wording(ordinal, text)
 
 
-async def _study_command(
-    request: Request, length: int | None
-) -> ReadingCommand | StudyCommand | ControlledCommand | StudySelection:
+type _Instruction = (
+    ReadingCommand | StudyCommand | ControlledCommand
+    | StudySelection | LocateComparison
+)
+
+
+async def _study_command(request: Request, length: int | None) -> _Instruction:
     body = await common.bounded_body(
         request,
         length,
@@ -134,6 +146,8 @@ async def _study_command(
         if body.get("experiment") == "controlled-pair-v1":
             if "view" in body:
                 return StudySelection.model_validate(body)
+            if body.get("action") == "locate":
+                return LocateComparison.model_validate(body)
             return ControlledCommand.model_validate(body)
         command: ReadingCommand | StudyCommand
         if "view" in body:
@@ -248,6 +262,7 @@ async def quality_study_request(
         | QuoteCommand
         | ReturnedQuoteCommand
         | ControlledCommand
+        | LocateComparison
         | StudySelection
     )
     if valley_quotes:
@@ -295,7 +310,15 @@ async def quality_study_request(
         from game_market_intel.api.bff_report_history_http import safe_report_error
 
         try:
-            context = authorize_strategy(runtime, metadata, execute=True, activity=True)
+            automatic = isinstance(command, LocateComparison) or (
+                isinstance(command, ControlledCommand)
+                and command.action in {"progress", "read"}
+            )
+            if isinstance(command, ControlledCommand) and command.action == "resume":
+                return safe_report_error(403, "forbidden")
+            context = authorize_strategy(
+                runtime, metadata, execute=True, activity=not automatic
+            )
             if isinstance(context, Response):
                 return context
             strategy = runtime.strategy
@@ -316,7 +339,9 @@ async def quality_study_request(
                 ):
                     raise SessionAuthorizationRequired()
 
-            if isinstance(command, (ControlledCommand, StudySelection)):
+            if isinstance(
+                command, (ControlledCommand, StudySelection, LocateComparison)
+            ):
                 host = strategy.controlled_study
                 if host is None:
                     return safe_report_error(403, "forbidden")
@@ -344,6 +369,19 @@ async def quality_study_request(
                             min(context.idle_expires_at, context.absolute_expires_at),
                         )
                     with monitor(_OBSERVATION.study_timing):
+                        if isinstance(command, LocateComparison):
+                            from game_market_intel.api.bff_study_host import Host
+
+                            if not isinstance(host, Host):
+                                return safe_report_error(403, "forbidden")
+                            located = host.locate(
+                                context.user_id, context.session_id,
+                                authorize, cancelled.is_set,
+                            )
+                            return JSONResponse(
+                                {"data": located, "errors": [], "warnings": []},
+                                headers=dict(common.SECURITY_HEADERS),
+                            )
                         progress = host.handle(
                             command,
                             context.user_id,
@@ -361,6 +399,15 @@ async def quality_study_request(
                             safe_report_error(403, "forbidden"), "enrollment_mismatch"
                         )
                     if isinstance(error, PermissionError):
+                        from game_market_intel.api.bff_study_collection import (
+                            ComparisonNotReady,
+                        )
+
+                        if isinstance(error, ComparisonNotReady):
+                            return refusal(
+                                safe_report_error(403, "forbidden"),
+                                "comparison_not_ready",
+                            )
                         return safe_report_error(403, "forbidden")
                     return refusal(
                         safe_report_error(503, "service_unavailable"),
@@ -629,7 +676,7 @@ async def quality_study_request(
         except Exception as error:
             return strategy_failure(error)
 
-    if isinstance(command, (ControlledCommand, StudySelection)) or (
+    if isinstance(command, (ControlledCommand, StudySelection, LocateComparison)) or (
         isinstance(command, ReadingCommand)
         and delivery_id is None
         and not (command.ordinal is not None and command.view == "pdf")

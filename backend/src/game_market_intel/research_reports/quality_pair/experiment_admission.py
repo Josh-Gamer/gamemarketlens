@@ -245,8 +245,61 @@ class ObserverRetry(Frozen):
         return self
 
 
+class ComparisonPrefix(Frozen):
+    """Only two settled controls and two independently verified evidence groups."""
+
+    version: Literal["comparison-prefix-v1"]
+    prior_seal: Hash
+    ticket: UUID
+    sample: UUID
+    authority: Hash
+    history: Hash
+    operations: tuple[UUID, UUID]
+    permits: tuple[UUID, UUID]
+    checksums: tuple[Hash, Hash]
+    head: Hash
+    ledger: Hash
+    collection: Hash
+    inputs: tuple[Hash, Hash]
+    outputs: tuple[Hash, Hash]
+    receipt: Hash
+    check: Hash
+    completed: datetime
+    consumed: int = Field(strict=True, gt=0)
+    until: datetime
+
+    @property
+    def identities(self) -> frozenset[UUID]:
+        return frozenset((self.ticket, self.sample, *self.permits, *self.operations))
+
+    @property
+    def pins(self) -> frozenset[Hash]:
+        return frozenset((
+            self.prior_seal, self.authority, self.history, *self.checksums,
+            self.head, self.ledger, self.collection, *self.inputs, *self.outputs,
+            self.receipt, self.check,
+        ))
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        require_utc(self.completed)
+        require_utc(self.until)
+        if (
+            self.completed >= self.until
+            or self.operations != (
+                uuid5(self.ticket, "control-v1/1"), uuid5(self.ticket, "control-v1/2")
+            )
+            or len(self.identities) != 6
+            or any(not k.int for k in self.identities)
+            or len(self.pins) != 14
+            or "0" * 64 in self.pins
+        ):
+            raise ValueError("Unbound comparison evidence or control operations.")
+        return self
+
+
 class LookupRetry(Frozen):
-    """Keep the unresolved lookup occupied across both distinct approvals."""
+    """Keep the original lookup occupied across separately approved transfers."""
 
     prior_seal: Hash
     ticket: UUID
@@ -257,25 +310,32 @@ class LookupRetry(Frozen):
     observer: ObserverRetry | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    comparison: ComparisonPrefix | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @property
     def identities(self) -> frozenset[UUID]:
         keys = frozenset((self.ticket, self.sample, self.permit))
         if self.observer:
-            return keys.union((self.observer.ticket, self.observer.sample))
-        return keys
+            keys = keys.union((self.observer.ticket, self.observer.sample))
+        return keys.union(self.comparison.identities) if self.comparison else keys
 
     @property
     def pins(self) -> frozenset[Hash]:
         keys = frozenset((self.prior_seal, self.authority, self.history))
-        return keys.union(self.observer.pins) if self.observer else keys
+        if self.observer:
+            keys = keys.union(self.observer.pins)
+        return keys.union(self.comparison.pins) if self.comparison else keys
 
     @model_validator(mode="after")
     def exact(self) -> Self:
         if (
-            len(self.pins) != (7 if self.observer else 3)
+            (self.comparison and not (self.observer and self.observer.citation))
+            or len(self.pins) != (21 if self.comparison else 7 if self.observer else 3)
             or "0" * 64 in self.pins
-            or len(self.identities) != (5 if self.observer else 3)
+            or len(self.identities)
+            != (11 if self.comparison else 5 if self.observer else 3)
             or any(not key.int for key in self.identities)
         ):
             raise ValueError("Incomplete lookup risk decision.")
@@ -382,13 +442,19 @@ class Registration(Frozen):
             return link.lookup_retry.observer.citation
         return None
 
+    @property
+    def comparison(self) -> ComparisonPrefix | None:
+        link = self.continuation
+        return link.lookup_retry.comparison if link and link.lookup_retry else None
+
     def effective_path(self, lane: int) -> Route:
-        """Physical calls only. Keep the original layout for evidence replay."""
+        """Preserve the whole evidence layout while budgeting only new calls."""
         link = self.continuation
         if link is None or type(lane) is not int or not 1 <= lane <= len(link.paths):
             raise ValueError("Missing source lane.")
         if lane == 2 and self.citation is not None:
-            return route(completed=True, mapped=False, references=1)
+            remaining = route(completed=True, mapped=False, references=1)
+            return remaining[2:] if self.comparison else remaining
         return link.paths[lane - 1]
 
     @property
@@ -501,7 +567,20 @@ class Registration(Frozen):
                         or item.check in retry.pins
                     ):
                         raise ValueError("Wrong closed projection interval.")
-                    if retry.identities & (seen | reserved) or retry.pins & {
+                    if (paid := retry.comparison) is not None and (
+                        self.citation is None
+                        or paid.until != order.closes
+                        or not self.citation.checked < paid.completed < order.opens
+                        or paid.consumed > sum(self.budget.items[:2])
+                        or paid.pins & {
+                            self.citation.scope, self.citation.review,
+                            self.citation.receipt, self.citation.inventory,
+                            self.citation.prior, *self.citation.checksums,
+                        }
+                    ):
+                        raise ValueError("Wrong paid comparison interval or binding.")
+                    historical = seen | reserved
+                    if retry.identities & historical or retry.pins & {
                         *pins,
                         self.scope,
                         order.approval,

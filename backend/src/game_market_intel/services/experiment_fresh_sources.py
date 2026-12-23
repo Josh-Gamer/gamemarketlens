@@ -78,7 +78,7 @@ class Sources:
             or b.registration.targets[t.lane - 1].sample != self.plan.sample
             or self.plan.history.synthetic != b.policy.synthetic
             or t.stopped is not None
-            or self.journal.references
+            or self.journal.references != t.references(b.registration)
             or w.lease.head != self.journal.head
             or not view.prior.now
             <= b.clock()
@@ -99,6 +99,18 @@ class Sources:
         plan.root.check(target)
         if (reg.citation is None) != (plan.original_trace is None):
             raise PermissionError("Missing or unexpected historical metadata.")
+        inherited = plan.comparison_trace
+        prefix = reg.comparison
+        if (prefix is None) != (inherited is None) or (
+            prefix is not None
+            and (
+                inherited is None
+                or inherited.key != prefix.receipt
+                or inherited.key != s.order.lanes[t.lane - 1].comparison_receipt
+                or not set(prefix.permits) <= current.permits
+            )
+        ):
+            raise PermissionError("Missing or unrelated comparison receipts.")
         if plan.original_trace is not None:
             check_original(reg, t, plan.original_trace, current.permits)
         if (
@@ -200,6 +212,7 @@ class Sources:
                 self.previous,
                 self.earlier,
                 original_trace=self.plan.original_trace,
+                comparison_trace=self.plan.comparison_trace,
             )
         offer = self.plan.proposal(lane, w.ticket, saved.checked)
         if offer.values() != saved.values() or self.approved(w, "collection") != saved:
@@ -222,7 +235,7 @@ class Sources:
     ) -> tuple[JointReportExport, Comparisons[Plan]]:
         self.check(w)
         j = self.journal
-        if not j.checkpoints or len(j.steps) < 2:
+        if not j.checkpoints or j.position < 2:
             raise PermissionError("Incomplete upstream.")
         source = lane.original(j, w.bridge.policy, [])
         if isinstance(source, Action):
@@ -266,9 +279,11 @@ class Sources:
         audit = materials.inspect(self.earlier, trace, saved.checked)
         lineage = Lineage(self.earlier, None)
         if len(j.checkpoints) == 1:
-            if len(j.steps) != 2:
+            if j.position != 2:
                 raise PermissionError("Late comparison.")
-            pending = PendingReader(w, plan.route, j.head, self.until, self.current)
+            pending = PendingReader(
+                w, plan.route, j.head, self.until, self.current, lane.prefix
+            )
             history, pairs = pending.comparisons(plan.history, plan.use, plan.scopes)
             result = _join(
                 pending,
@@ -294,6 +309,8 @@ class Sources:
                 plan.scopes,
                 audit,
                 lineage,
+                lane.prefix,
+                current_use=plan.use,
             )
         item = result.strategy.captured.histories[0].snapshot
         if (

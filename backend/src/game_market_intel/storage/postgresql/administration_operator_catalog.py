@@ -190,6 +190,7 @@ def admit_operator_administration_catalog(
     lookup_retry: bool = False,
     source_lease: bool = False,
     observer_retry: bool = False,
+    comparison_resume: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -320,12 +321,18 @@ def admit_operator_administration_catalog(
                 lookup_retry,
                 source_lease,
                 observer_retry,
+                comparison_resume,
             )
         )
         > 1
     ):
         raise ValueError("Administration operator revision is ambiguous.")
-    if observer_retry:
+    if comparison_resume:
+        from game_market_intel.storage.postgresql import comparison_resume_catalog
+
+        catalog = comparison_resume_catalog
+        expected = comparison_resume_catalog.FULL_SHA256
+    elif observer_retry:
         from game_market_intel.storage.postgresql import observer_retry_catalog
 
         catalog = observer_retry_catalog

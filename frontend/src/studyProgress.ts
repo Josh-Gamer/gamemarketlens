@@ -3,9 +3,12 @@ import type { BffFailure } from "./bffTransport";
 import { refusalNotice } from "./requestRefusal";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import { envelopeGuard, HISTORY_ERRORS, keys, uuid, type Guard } from "./bffWire";
+import { collectionPhase, collectionTracker, followCollection, monitoring,
+  type Checking, type CheckResult, type Collection, type CollectionRequest } from "./studyCollection";
 
 type Phase = "enter" | "advance" | "inventory" | "release" | "blocked" | "complete";
 export interface Position {
+  collection?: Collection;
   status: Phase;
   lane: number;
   ticket: string | null;
@@ -15,6 +18,7 @@ export interface Position {
   subjects?: number;
   planned?: string;
   review?: "prepare" | "waiting";
+  inherited?: 2;
 }
 type Halt = "unknown" | "invalid" | "failed" | "admission" | "complete";
 type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" | Halt };
@@ -27,7 +31,8 @@ export class StudyHalt extends Error {
   }
 }
 export type Instruction =
-  | { action: "stage" | "register" | "read" }
+  | { action: "stage" | "register" }
+  | { action: "read"; restoring?: true }
   | { action: "enter"; position: Position; permission: string }
   | { action: "inventory" | "advance" | "release"; position: Position };
 
@@ -38,11 +43,17 @@ function position(v: unknown): v is Position {
   const complete = typeof v === "object" && v !== null && "status" in v && v.status === "complete";
   const planned = typeof v === "object" && v !== null && "planned" in v;
   const review = typeof v === "object" && v !== null && "review" in v;
+  const inherited = typeof v === "object" && v !== null && "inherited" in v;
+  const collection = typeof v === "object" && v !== null && "collection" in v;
   if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts",
-    ...(complete ? ["subjects"] : []), ...(planned ? ["planned"] : []), ...(review ? ["review"] : [])]) ||
+    ...(collection ? ["collection"] : []), ...(complete ? ["subjects"] : []),
+    ...(planned ? ["planned"] : []), ...(review ? ["review"] : []),
+    ...(inherited ? ["inherited"] : [])]) ||
+    (inherited && (!review || v.inherited !== 2 || v.lane !== 2)) ||
+    (collection && !collectionPhase(v.collection, v.lane, v.status)) ||
     (review && (v.status !== "inventory" ||
       !((v.lane === 1 && v.contacts === 0) ||
-        (v.lane === 2 && typeof v.contacts === "number" && v.contacts >= 3)) ||
+        (v.lane === 2 && typeof v.contacts === "number" && v.contacts >= (inherited ? 1 : 3))) ||
       (v.review !== "prepare" && v.review !== "waiting"))) ||
     (planned && (v.status !== "enter" || (v.lane !== 1 && v.lane !== 2) ||
       !identifier(v.planned) || v.planned === v.ticket)) ||
@@ -60,42 +71,142 @@ const receipt = (v: unknown): v is Receipt => keys(v, ["status"]) && typeof v.st
   ["recorded", "wait", "answered", "pending", "closed", "unknown", "invalid", "failed", "admission", "complete"].includes(v.status);
 
 export class StudyRefusal extends Error {
-  readonly display: { notice?: string; detail?: string; requestId?: string };
-  constructor(failure: BffFailure) {
+  readonly display: { notice?: string; detail?: string; requestId?: string; lookupFailed?: boolean };
+  constructor(failure: BffFailure, lookupFailed = false) {
     super("Study command failed.");
     this.display = {
-      notice: refusalNotice(failure), detail: TRANSPORT_MESSAGES[failure.code],
+      notice: refusalNotice(failure), detail: lookupFailed ? undefined : TRANSPORT_MESSAGES[failure.code],
+      lookupFailed,
       requestId: failure.diagnostic?.requestId
     };
   }
 }
 
+// Only the two reads needed to rediscover a durable task can use this retry.
+// Keep a single session permit and a finite retry budget, even across online events.
+async function recoveryRead<T>(
+  account: AccountSession, signal: AbortSignal, registration: string | null, guard: Guard<T>,
+  stopping: () => boolean, show?: (state: Checking) => void
+): Promise<T | undefined> {
+  const permit = account.lease();
+  const experiment = "controlled-pair-v1";
+  const body = registration === null ? { experiment, action: "locate" } : { experiment, action: "read", registration };
+  for (const delay of [1000, 2000, 4000, 0]) {
+    if (!permit.current()) await permit.confirmed?.(signal);
+    if (signal.aborted || !permit.current() || stopping()) return;
+    const response = await account.transport.request("qualityStudy", envelopeGuard(guard, HISTORY_ERRORS),
+      permit, { body, signal });
+    if (signal.aborted || !permit.current() || stopping()) return;
+    if (response.ok) return response.data;
+    const { code, status } = response.failure;
+    const transient = status === null && (code === "network_unavailable" || code === "response_timeout");
+    if (!delay || !transient) throw new StudyRefusal(response.failure, transient);
+    show?.(code === "response_timeout" ? "checkTimeout" : "reconnecting");
+    await new Promise<void>(resolve => {
+      const timer = setTimeout(finish, delay);
+      function finish() {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", finish);
+        window.removeEventListener("online", finish);
+        resolve();
+      }
+      signal.addEventListener("abort", finish, { once: true });
+      window.addEventListener("online", finish, { once: true });
+      if (signal.aborted) finish();
+    });
+  }
+}
+
+// No registration, session identifier or task reference in browser storage.
+export async function locateCollection(account: AccountSession, signal: AbortSignal) {
+  const found = (v: unknown): v is { found: false } | { found: true; registration: string } =>
+    (keys(v, ["found"]) && v.found === false) ||
+    (keys(v, ["found", "registration"]) && v.found === true && seal(v.registration));
+  const response = await recoveryRead(account, signal, null, found, () => false);
+  if (response?.found) return response.registration;
+}
+
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
-  report: (value: Position) => void, stopping: () => boolean
-): Promise<"staged" | "stopped" | "observed" | "released"> {
+  report: (value: Position) => void, stopping: () => boolean, show: (state: Checking) => void
+): Promise<"staged" | "stopped" | "released" | CheckResult> {
   if (!seal(registration)) throw new Error("Invalid registration.");
   const permit = account.lease();
+  let missing: Checking = "reconnecting";
+  const tracker = collectionTracker(account, state => show(state === "reconnecting" ? missing : state));
+  const key = account.snapshot().epoch + "/" + registration;
   const current = () => {
     if (signal.aborted || !permit.current()) throw new Error("Study session ended.");
   };
-  async function send<T>(fields: Record<string, string>, guard: Guard<T>) {
+  async function exchange<T>(fields: Record<string, string>, guard: Guard<T>, short: boolean) {
     current();
     const body = { experiment: "controlled-pair-v1", registration, ...fields };
-    const response = await account.transport.request("pairedStudy", envelopeGuard(guard, HISTORY_ERRORS),
-      permit, { body, signal });
+    // Same authenticated route. Small collection receipts use the 30 s response bound.
+    const response = await account.transport.request(short ? "qualityStudy" : "pairedStudy",
+      envelopeGuard(guard, HISTORY_ERRORS), permit, { body, signal });
     current();
+    return response;
+  }
+  async function send<T>(fields: Record<string, string>, guard: Guard<T>) {
+    const response = await exchange(fields, guard, false);
     if (!response.ok) throw new StudyRefusal(response.failure);
     return response.data;
   }
+  async function collectionRequest<T>(fields: CollectionRequest, guard: Guard<T>) {
+    // A soft foreground check may overlap a poll. Await only the same session.
+    if (fields.action !== "advance" && !permit.current()) {
+      await permit.confirmed?.(signal);
+      if (stopping()) return undefined;
+    }
+    const response = await exchange(fields, guard, true);
+    if (response.ok) return response.data;
+    const { code, status, diagnostic } = response.failure;
+    if (diagnostic?.errorClass === "outcome_unknown") {
+      missing = "serverUnconfirmed";
+      return undefined;
+    }
+    if (status === null && (code === "network_unavailable" || code === "response_timeout")) {
+      missing = code === "response_timeout" ? "checkTimeout" : "reconnecting";
+      return undefined;
+    }
+    throw new StudyRefusal(response.failure);
+  }
+  const checkSession = async () => {
+    current();
+    const before = account.snapshot();
+    if (before.busy) return false;
+    await account.check();
+    const after = account.snapshot();
+    return permit.current() && !after.busy && after.observation > before.observation;
+  };
+  const follow = (initial: Position, submit: boolean) =>
+    followCollection(initial, submit, key, tracker, collectionRequest, position, report, signal, stopping, checkSession);
   const observe = async () => {
     const value = await send({ action: "read" }, position);
     report(value);
     return value;
   };
   const action = instruction.action;
+  const pending = tracker.pending.get(key);
+  if (pending) {
+    if (action !== "read") throw new Error("Check the previous collection.");
+    return follow(pending.initial, false);
+  }
   if (!("position" in instruction)) {
-    if (action === "read") { await observe(); return "observed"; }
+    if (instruction.action === "read") {
+      const next = instruction.restoring
+        ? await recoveryRead(account, signal, registration, position, stopping, show)
+        : await send({ action: "read" }, position);
+      if (!next) return "checkStopped";
+      current();
+      // A located task was already accepted. Never present it as a new start.
+      if (instruction.restoring && (!next.collection || next.collection === "ready")) return "unconfirmed";
+      report(next);
+      if (monitoring(next.collection)) return follow(next, false);
+      return "observed";
+    }
+    // Reject obsolete recovery commands even from an untyped caller.
+    if (action !== "stage" && action !== "register") throw new Error("Unsupported study command.");
     if ((await send({ action }, receipt)).status !== "recorded") throw new Error("No confirmation.");
     if (action === "stage") return "staged";
     await observe();
@@ -103,6 +214,10 @@ export async function command(
   }
   let active = instruction.position;
   if (active.status !== action || !position(active) || active.review === "waiting") throw new Error("Wrong phase.");
+  if (active.collection && active.collection !== "approved") {
+    if (active.collection !== "ready" || stopping()) throw new Error("Collection cannot start.");
+    return follow(active, true);
+  }
   if (action === "release") {
     if (!identifier(active.ticket)) throw new Error("Missing release ticket.");
     const released = (v: unknown): v is { status: "released" } => keys(v, ["status"]) && v.status === "released";
@@ -143,13 +258,21 @@ export async function command(
       if (result.status !== "wait") throw new Error("Review lease unconfirmed.");
       const held = await observe();
       if (held.status !== "inventory" || held.review !== "waiting" || held.ticket !== ticket ||
-        held.lane !== active.lane || held.contacts !== active.contacts ||
+        held.lane !== active.lane || held.contacts !== active.contacts || held.inherited !== active.inherited ||
         held.head !== active.head || held.cursor !== cursor) throw new Error("Review position changed.");
       return "observed";
     }
     if (action === "inventory" && result.status !== "recorded") throw new Error("No inventory receipt.");
     if (result.status === "pending" && !stopping()) await new Promise(resolve => setTimeout(resolve, 2100));
     const next = await observe();
+    if (next.collection) {
+      if (next.ticket !== active.ticket || next.lane !== active.lane || next.contacts < active.contacts ||
+          next.cursor === cursor) throw new Error("Collection binding changed.");
+      // An observer must be ready before the operator explicitly starts collection.
+      if (stopping()) return "stopped";
+      if (monitoring(next.collection)) return follow(next, false);
+      return "observed";
+    }
     if (stopping() || result.status === "wait") return "stopped";
     if (action === "inventory" || result.status === "closed" || next.status !== "advance") return "observed";
     if (active.ticket !== next.ticket || active.lane !== next.lane || next.contacts < active.contacts) {

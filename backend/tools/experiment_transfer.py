@@ -29,6 +29,9 @@ from game_market_intel.storage.postgresql import (
 )
 from tools import experiment_sealed_transfer as sealed
 from tools.database_plan import checksum
+from tools.experiment_sealed_transfer import (
+    comparison_inventory as comparison_inventory,
+)
 from tools.experiment_sealed_transfer import observer_inventory as observer_inventory
 from tools.experiment_sealed_transfer import retry_inventory as retry_inventory
 from tools.experiment_sealed_transfer import sealed_inventory as sealed_inventory
@@ -60,6 +63,7 @@ class Transfer:
     lookup_retry: LookupRetry | None = None
     sealed_approval: Hash | None = None
     lookup_approval: Hash | None = None
+    observer_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         retry = self.lookup_retry
@@ -79,6 +83,17 @@ class Transfer:
                 "0" * 64,
                 *retry.pins,
             }
+            if retry.comparison and (
+                not isinstance(self.observer_approval, str)
+                or not checksum(self.observer_approval)
+                or self.observer_approval in reserved
+                or self.observer_approval in (
+                    self.sealed_approval,
+                    self.lookup_approval,
+                )
+                or retry.comparison.until != decision.expires
+            ):
+                raise PermissionError("Missing closed observer successor decision.")
             if retry.observer and (
                 not isinstance(self.lookup_approval, str)
                 or not checksum(self.lookup_approval)
@@ -117,6 +132,8 @@ class Transfer:
             raise PermissionError("Unexpected interrupted lookup approval.")
         if self.lookup_approval is not None and (not retry or not retry.observer):
             raise PermissionError("Unexpected closed lookup decision.")
+        if self.observer_approval is not None and (not retry or not retry.comparison):
+            raise PermissionError("Unexpected closed observer successor decision.")
         if self.sealed_of is not None:
             _check_recovery(
                 self.sealed_of,
@@ -669,7 +686,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'lookup_retry')::boolean,false)
                        =CAST(:lookup_retry AS boolean)
                       AND coalesce((to_jsonb(d)->>'observer_retry')::boolean,false)
-                       =CAST(:observer_retry AS boolean),
+                       =CAST(:observer_retry AS boolean)
+                      AND coalesce((to_jsonb(d)->>'comparison_retry')::boolean,false)
+                       =CAST(:comparison_retry AS boolean),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -695,7 +714,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'lookup_retry')::boolean,false)
                        =CAST(:lookup_retry AS boolean)
                    AND coalesce((to_jsonb(d)->>'observer_retry')::boolean,false)
-                       =CAST(:observer_retry AS boolean))
+                       =CAST(:observer_retry AS boolean)
+                   AND coalesce((to_jsonb(d)->>'comparison_retry')::boolean,false)
+                       =CAST(:comparison_retry AS boolean))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -712,6 +733,7 @@ def inspect(
             "sealed": link.sealed_of,
             "lookup_retry": link.lookup_retry is not None,
             "observer_retry": link.lookup_approval is not None,
+            "comparison_retry": link.observer_approval is not None,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

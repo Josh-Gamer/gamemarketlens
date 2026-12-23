@@ -435,6 +435,29 @@ def require_history(
         raise ValueError("Insufficient price history rights.")
 
 
+def retained_history(
+    price: HistorySnapshot,
+    use: HistoryUse,
+    at: datetime,
+    deadline: datetime,
+    synthetic: bool,
+) -> HistorySnapshot:
+    """Apply the independently approved use to a view, never to the signed document."""
+    original = price.use
+    require_history(
+        price.request, original, price.retrieved_at, price.retrieved_at, synthetic
+    )
+    require_history(price.request, use, at, deadline, synthetic)
+    if (
+        not price.observations
+        or price.retrieved_at > at
+        or original.model_dump(exclude={"expires_at"})
+        != use.model_dump(exclude={"expires_at"})
+    ):
+        raise PermissionError("Changed history evidence or rights.")
+    return HistorySnapshot.model_validate({**price.model_dump(), "use": use})
+
+
 def strategy_uses(
     scope: JointScope, used: set[Stream], deadline: datetime
 ) -> set[tuple[Stream, str]]:

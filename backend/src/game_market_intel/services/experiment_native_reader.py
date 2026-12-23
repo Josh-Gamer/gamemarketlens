@@ -44,8 +44,9 @@ from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 from .experiment_acquisition import Acquisition
 from .experiment_bridge import Worker
 from .experiment_collection import Projected
+from .experiment_comparison_prefix import PaidComparison
 from .experiment_history import collect_history
-from .experiment_native import REQUIRED, STEAM, require_history
+from .experiment_native import REQUIRED, STEAM, require_history, retained_history
 from .experiment_native_request import Route
 from .experiment_steps import Steps
 from .experiment_transport import StudyTransport
@@ -107,6 +108,7 @@ class PendingReader:
     parent: str
     until: datetime
     current: Callable[[Worker, str, Route, int, str], bool]
+    prefix: PaidComparison | None = None
 
     @property
     def synthetic(self) -> bool:
@@ -183,6 +185,18 @@ class PendingReader:
         steps = Steps()
         steps.start(w, self.parent, strategy=True)
 
+        saved = _retained(w, self.prefix, request, use, scopes, self.synthetic)
+        if saved is not None:
+            previous, store = saved
+            first, scope = HISTORY + 2, scopes[0]
+            proof = self.route.proof(w, first, STEAM[1], scope=scope)
+            row = self._restore(steps, first, scope.sha256, proof, Projected)
+            reviews = _projected(row, scope, STEAM[1], w, self.synthetic)
+            steps.finished()
+            if steps.last is None:
+                raise JointStop("internal_contract")
+            return previous, (_pair(store, reviews, steps.last),)
+
         history = self._restore(
             steps,
             HISTORY,
@@ -198,6 +212,35 @@ class PendingReader:
         )
         steps.finished()
         return history, pairs
+
+
+def _retained(
+    worker: Worker,
+    prefix: PaidComparison | None,
+    request: HistoryRequest,
+    use: HistoryUse,
+    scopes: tuple[JointScope, ...],
+    synthetic: bool,
+) -> tuple[HistorySnapshot, JointCollected] | None:
+    """Only a verified prefix can replace the two original source turns."""
+    reg = worker.bridge.registration
+    pin = reg.comparison if worker.ticket.lane == 2 else None
+    if pin is None and prefix is None:
+        return None
+    if (
+        prefix is None or prefix.pin != pin or len(scopes) != 1
+        or prefix.trace.key != prefix.pin.receipt
+        or not isinstance(prefix.history.data, HistorySnapshot)
+        or not isinstance(prefix.store.data, Projected)
+        or prefix.history.data.request != request
+    ):
+        raise JointStop("identity_conflict")
+    current = retained_history(
+        prefix.history.data, use, worker.bridge.clock(), reg.order.closes, synthetic
+    )
+    return current, _projected(
+        prefix.store.data, scopes[0], STEAM[0], worker, synthetic
+    )
 
 
 def _check_quote(route: Route, app: int, prices: ItadSnapshot) -> None:
@@ -246,6 +289,7 @@ class Reader:
     # The custodian verifies the exact source scope and independent pins
     # against the current ticket, terms, worker fence and grant on each use.
     current: Callable[[Worker, str, Route, int, str], bool]
+    prefix: PaidComparison | None = None
 
     @property
     def worker(self) -> Worker:
@@ -395,9 +439,17 @@ class Reader:
             self.check(first, scope.sha256)
             self.route.proof(run.worker, first, STEAM[0], scope=scope)
 
+        saved = _retained(run.worker, self.prefix, request, use, scopes, self.synthetic)
         remaining = await run.start(strategy=True)
         end = monotonic() + remaining
         async with asyncio.timeout(remaining):
+            if saved is not None:
+                previous, store = saved
+                reviews = await self._read(scopes[0], STEAM[1], HISTORY + 2, end)
+                run.steps.finished()
+                if run.steps.last is None:
+                    raise JointStop("internal_contract")
+                return previous, (_pair(store, reviews, run.steps.last),)
             history = await collect_history(
                 run, request, use, approved, end, route=self.route
             )

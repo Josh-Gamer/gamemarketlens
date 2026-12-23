@@ -409,6 +409,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v150-lookup-retry",
                     "gml-security-v151-source-lease",
                     "gml-security-v152-observer-retry",
+                    "gml-security-v153-comparison-resume",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

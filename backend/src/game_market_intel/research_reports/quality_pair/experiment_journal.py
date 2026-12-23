@@ -75,13 +75,15 @@ class Ticket(Frozen):
             raise ValueError("Reused the failed review ticket.")
         if prior.recovery and self.ticket == prior.recovery.ticket:
             raise ValueError("Reused the closed review ticket.")
-        return prior.positions if self.lane == 1 else ()
+        if self.lane == 2 and registration.comparison:
+            return registration.comparison.operations
+        return prior.positions if self.lane == 1 else tuple()
 
     def execution_references(self, registration: Registration) -> tuple[UUID, ...]:
         """Never dispatch these operations, even before sealing the input."""
         refs = self.references(registration)
         link = registration.continuation
-        return link.execution_positions if refs and link else refs
+        return link.execution_positions if self.lane == 1 and link else refs
 
     def schedule(self, order: Order) -> tuple[tuple[UUID, int], ...]:
         """Compute the logical schedule including referenced positions."""
@@ -437,7 +439,7 @@ class Journal:
         history = review if ticket.lane == 1 else None
         recovered = link.recovery if link else None
         recheck = link.recheck if link else None
-        reserved = link.execution_positions if link and refs else ()
+        reserved = ticket.execution_references(registration) if registration else ()
         carried: tuple[UUID, ...] = ()
         if (
             order.key != expected

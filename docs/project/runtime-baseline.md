@@ -4,6 +4,16 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC152 production adoption
+
+**December 23, 2026, UTC.** [CI 1342](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51301979533)
+passed on `eeff99c31fd3b1d7e73ad2aff42bbe7063b4f978`. The upgrade from
+`r6sl0182` to `r6or0183` committed and was independently read back.
+After the interrupted comparison was reconciled, the temporary experiment
+settings were removed. The same deployment resumed with the original
+configuration, three database principals, durable queue and Worker.
+The study remained closed. See restricted receipts 4516–4517 and 4534–4536.
+
 ### SC151 production adoption
 
 **December 23, 2026, UTC.** [CI 1340](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51260053273)

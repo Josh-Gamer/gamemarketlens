@@ -9,7 +9,9 @@ back, let any abandoned lease expire, and never replay that command here.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from threading import Lock
 from typing import Literal, Self
 from uuid import UUID
@@ -29,6 +31,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_bridge import Lease, Worker
 from game_market_intel.services.experiment_confirmation import Confirmations
 from game_market_intel.services.experiment_deployment import Study
+from game_market_intel.services.experiment_fresh_run import Run
 from game_market_intel.services.experiment_linked_supervisor import FirstLane
 from game_market_intel.services.experiment_panel import Reviewed
 from game_market_intel.services.experiment_reference_gate import resumable
@@ -47,7 +50,15 @@ class Command(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
     experiment: Literal["controlled-pair-v1"]
     action: Literal[
-        "stage", "register", "read", "enter", "advance", "inventory", "release"
+        "stage",
+        "register",
+        "read",
+        "enter",
+        "advance",
+        "inventory",
+        "release",
+        "progress",
+        "resume",
     ]
     registration: Hash
     lane: str | None = Field(default=None, pattern=r"^(0|[1-9]|[1-5][0-9]|6[0-4])$")
@@ -60,7 +71,7 @@ class Command(BaseModel):
         keys = {"experiment", "action", "registration"}
         if self.action == "enter":
             keys.update(("ticket", "permission", "expected", "lane"))
-        if self.action in {"advance", "inventory", "release"}:
+        if self.action in {"advance", "inventory", "release", "progress", "resume"}:
             keys.update(("ticket", "expected"))
         if (
             self.model_fields_set != keys
@@ -87,6 +98,7 @@ class View:
     contacts: int
     planned: UUID | None = None
     review: Literal["prepare", "waiting"] | None = None
+    collection: str | None = None
 
     @classmethod
     def current(cls, snapshot: Snapshot, state: State) -> Self:
@@ -176,7 +188,8 @@ class View:
             phase = "blocked"
         elif (
             len(j.checkpoints) == 2
-            and len(j.steps) == 3
+            and j.position == 3
+            and j.steps
             and j.steps[-1].state == "done"
         ):
             phase = "inventory"
@@ -218,8 +231,9 @@ class View:
         )
 
     def require(self, command: Command) -> None:
+        action = "resume" if self.collection == "resumable" else self.phase
         if (
-            self.phase != command.action
+            action != command.action
             or self.cursor != command.expected
             or (self.phase == "enter" and str(self.lane) != command.lane)
             or (self.phase != "enter" and self.ticket != command.ticket)
@@ -241,6 +255,58 @@ class Control:
 
     _gate: Lock = field(default_factory=Lock, init=False)
     _saved: _Continuation | None = field(default=None, init=False)
+    _running: View | None = field(default=None, init=False)
+
+    def collecting(self) -> bool:
+        return self._running is not None
+
+    def progress(self, study: Study, ticket: UUID, cursor: Hash) -> str:
+        """Read one original request without acquiring or extending a worker."""
+        bridge = study.bridge
+        if bridge.registration.comparison is None:
+            raise PermissionError("No independent comparison task.")
+        result = bridge.apply("comparison_progress", ticket, cursor)
+        if type(result) is not str or result not in {
+            "ready", "running", "proposed", "approved", "sealed", "unknown",
+            "resumable", "observing",
+        }:
+            raise PermissionError("Unconfirmed comparison status.")
+        # Do not interrupt a live local worker between saving and proposing.
+        active = self._running
+        if (
+            result in ("resumable", "observing")
+            and active is not None
+            and (active.ticket, active.cursor) == (ticket, cursor)
+        ):
+            return "running"
+        return result
+
+    def _comparison_view(self, study: Study, view: View) -> View:
+        if view.ticket is None or view.head is None or view.lane != 2:
+            raise PermissionError("No comparison head.")
+        # Source receipts change the normal view cursor during collection.
+        # Pin this single task to the original, immutable journal checkpoint.
+        cursor = canonical_sha256(
+            [
+                "comparison-v1",
+                study.bridge.registration.seal,
+                str(view.ticket),
+                view.head,
+            ]
+        )
+        status = self.progress(study, view.ticket, cursor)
+        if status == "sealed":
+            raise PermissionError("Changed comparison head.")
+        if view.phase != "advance":
+            status = "unknown"
+        if status == "approved":
+            cursor = canonical_sha256(["comparison-seal-v1", cursor])
+        return replace(
+            view,
+            cursor=cursor,
+            phase="blocked" if status == "unknown" else "advance",
+            collection=status,
+        )
 
     def enroll(self, study: Study, command: Command) -> View | Status:
         """Open only the predeclared first ticket. There is no model client here."""
@@ -406,7 +472,10 @@ class Control:
         if (
             journal is None
             or journal.ticket.lane != 2
-            or journal.references
+            or journal.references != journal.ticket.references(
+                lane.study.bridge.registration
+            )
+            or journal.carried
             or journal.position != 3
             or any(step.state != "done" for step in journal.steps)
             or journal.head != state.snapshot.slices[-1].head
@@ -437,7 +506,11 @@ class Control:
         command: Command,
         resources: JointCollectorResources,
         client: Client,
-    ) -> View | Status:
+        *,
+        handoff: Callable[[Run, Hash, Callable[[Worker | None], None]], None]
+        | None = None,
+        pickup_until: datetime | None = None,
+    ) -> View | Status | Literal["accepted"]:
         """Require a new cursor, permission and lease for each later lane."""
         b = lane.study.bridge
         seal = command.registration
@@ -445,12 +518,38 @@ class Control:
             Command.model_validate_json(command.model_dump_json(exclude_unset=True))
             != command
             or seal != b.registration.seal
-            or not self._gate.acquire(blocking=False)
         ):
-            raise PermissionError("Foreign or busy second lane.")
+            raise PermissionError("Foreign second lane.")
+        running = self._running
+        if command.action == "read" and running is not None:
+            return self._comparison_view(lane.study, running)
+        # Never discard a committed pickup merely because a page is reading
+        # progress. Only the cold claimant may wait, within the original signal.
+        wait = 0.0
+        if command.action == "resume" and pickup_until is not None:
+            wait = max(0.0, (pickup_until - b.clock()).total_seconds())
+        if not self._gate.acquire(timeout=wait):
+            raise PermissionError("Busy second lane.")
+        delegated = False
         try:
+            if pickup_until is not None and b.clock() >= pickup_until:
+                raise PermissionError("Comparison pickup expired.")
             state = lane.position()
             view = self._fresh_view(lane, state, seal)
+            journal = state.journal
+            if (
+                b.registration.comparison is not None
+                and journal is not None
+                and journal.ticket.lane == 2
+                and len(journal.checkpoints) == 1
+                and journal.position == 2
+            ):
+                view = self._comparison_view(lane.study, view)
+                if command.action != "read" and (
+                    view.collection not in ("ready", "resumable", "approved")
+                    or (view.collection != "approved" and handoff is None)
+                ):
+                    raise PermissionError("Comparison requires readback.")
             if command.action == "read":
                 if view.phase == "enter" and view.lane == 2:
                     return replace(view, planned=lane.plan.ticket)
@@ -495,7 +594,21 @@ class Control:
                 return result
             if ticket.ticket != lane.plan.ticket:
                 raise PermissionError("Wrong research ticket.")
-            run = lane.claim(state, held, resources, client)
+            if view.collection == "resumable" and held is not None:
+                raise PermissionError("Local worker is still active.")
+            # A cold host may also recover a verified, already endorsed
+            # proposal for explicit sealing. It shares the same one-shot
+            # database guard, with a distinct cursor and no collection path.
+            recover = view.collection == "resumable" or (
+                view.collection == "approved" and held is None
+            )
+            if pickup_until is not None and b.clock() >= pickup_until:
+                raise PermissionError("Comparison pickup elapsed before claim.")
+            run = (
+                lane.claim(state, None, resources, client, resume=view.cursor)
+                if recover
+                else lane.claim(state, held, resources, client)
+            )
             if view.phase == "inventory":
                 # No polling time or acquisition lease can stand in for the
                 # dedicated review lease. Recheck sign-off after rotation.
@@ -505,11 +618,32 @@ class Control:
                     run.sources.admit(run.worker)
                     self._remember("wait", run.worker, seal, ticket.ticket)
                     return "wait"
-            status = asyncio.run(run.step())
+            if view.collection in ("ready", "resumable"):
+                if handoff is None:
+                    raise PermissionError("Missing comparison worker.")
+
+                def finished(active: Worker | None) -> None:
+                    try:
+                        self._remember("wait", active, seal, ticket.ticket)
+                    finally:
+                        self._running = None
+                        self._gate.release()
+
+                self._running = view
+                handoff(run, view.cursor, finished)
+                delegated = True
+                return "accepted"
+            status = asyncio.run(
+                run.step(require_witness=True)
+                if view.collection == "approved"
+                else run.step()
+            )
             self._remember(status, run.worker, seal, ticket.ticket)
             return status
         finally:
-            self._gate.release()
+            if not delegated:
+                self._running = None
+                self._gate.release()
 
     def _remember(
         self, status: Status, worker: Worker | None, seal: Hash, ticket: UUID

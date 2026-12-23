@@ -3,8 +3,69 @@ import type { AccountSession } from "./accountSession";
 import { ControlledReader } from "./StudyReader";
 import { UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { RequestReference } from "./components/RequestReference";
-import { command, identifier, seal, StudyHalt, StudyRefusal, type Instruction, type Position } from "./studyProgress";
+import { command, identifier, locateCollection, seal, StudyHalt, StudyRefusal, type Instruction, type Position } from "./studyProgress";
+import type { Checking, CheckResult } from "./studyCollection";
 import styles from "./study-commands.module.css";
+
+const collectionLabels = {
+  en: {
+    ready: "Confirm the independent observer is ready before starting comparison data collection.",
+    collect: "Start comparison data collection", submitting: "Submitting the collection request once.",
+    checking: "Acceptance unconfirmed. Checking the original request without resubmitting.",
+    observing: "Waiting for a new independent observation before collection can continue. Do not resubmit.",
+    resumable: "The service is taking over the original collection. Do not resubmit.",
+    running: "Collection accepted. Checking progress in the background.",
+    proposed: "Data collected. Waiting for independent sign-off.",
+    approved: "Independent sign-off confirmed. Continue to seal the collection and run the next step.",
+    serverUnconfirmed: "The service could not confirm the result. Checking the original task without resubmitting.",
+    checkTimeout: "Progress check timed out. Checking the original task again.",
+    autoRecovery: "The service can resume accepted collections after verification. Checking progress never restarts collection.",
+    lookupFailed: "Automatic lookup failed. Collection was not resubmitted. Once connected, refresh this page to find the original task.",
+    reconnecting: "Connection or reply lost. Checking the original request. It will not be resent.",
+    stopChecking: "Stop checking progress", ending: "Stopping progress checks.",
+    checkStopped: "Progress checks stopped. This does not cancel collection. Check status to reconnect.",
+    checkExpired: "Progress checks timed out. Check status to confirm collection and sign-off. Do not resubmit.",
+    unconfirmed: "Collection status unconfirmed. Verify the original request and usage independently. Do not resubmit."
+  },
+  "zh-CN": {
+    ready: "开始采集竞品资料前，请确认独立观察程序已就绪。",
+    collect: "开始采集竞品资料", submitting: "正在提交采集请求，仅提交一次。",
+    checking: "尚未确认受理，正在核对原请求，不会重复提交。",
+    observing: "采集正在等待新的独立观察，请勿重复提交。",
+    resumable: "服务正在接手原采集任务，请勿重复提交。",
+    running: "采集请求已受理，正在核对后台进度。",
+    proposed: "资料已采集，正在等待独立签核。",
+    approved: "已确认独立签核。继续执行将封存采集结果并进入下一步。",
+    serverUnconfirmed: "服务未能确认执行结果，正在核对原任务，不会重复提交。",
+    checkTimeout: "本次进度查询超时，正在重新核对原任务。",
+    autoRecovery: "已受理的采集任务通过复核后可由服务自动续跑。查询进度不会重启采集。",
+    lookupFailed: "自动查找失败，未重新提交采集。恢复连接后，请刷新本页找回原任务。",
+    reconnecting: "连接中断或未收到回执，正在核对原请求，不会重复提交。",
+    stopChecking: "停止查询进度", ending: "正在停止查询进度。",
+    checkStopped: "已停止查询进度，未取消采集。请核对状态以重新连接。",
+    checkExpired: "进度查询超时。请核对采集和签核状态，勿重复提交。",
+    unconfirmed: "采集状态未确认。请独立核对原请求及用量，勿重复提交。"
+  },
+  "zh-TW": {
+    ready: "開始擷取競品資料前，請確認獨立觀察程式已就緒。",
+    collect: "開始擷取競品資料", submitting: "正在送出擷取請求，僅送出一次。",
+    checking: "尚未確認受理，正在核對原請求，不會重複送出。",
+    observing: "擷取正在等待新的獨立觀察，請勿重複送出。",
+    resumable: "服務正在接手原擷取任務，請勿重複送出。",
+    running: "擷取請求已受理，正在核對背景進度。",
+    proposed: "已取得資料，正在等待獨立簽核。",
+    approved: "已確認獨立簽核。繼續執行將封存擷取結果並進入下一步。",
+    serverUnconfirmed: "服務未能確認執行結果，正在核對原任務，不會重複送出。",
+    checkTimeout: "本次進度查詢逾時，正在重新核對原任務。",
+    autoRecovery: "已受理的擷取任務通過複核後可由服務自動繼續。查詢進度不會重新啟動擷取。",
+    lookupFailed: "自動查找失敗，未重新送出擷取。恢復連線後，請重新整理本頁找回原任務。",
+    reconnecting: "連線中斷或未收到回執，正在核對原請求，不會重複送出。",
+    stopChecking: "停止查詢進度", ending: "正在停止查詢進度。",
+    checkStopped: "已停止查詢進度，未取消擷取。請核對狀態以重新連線。",
+    checkExpired: "進度查詢逾時。請核對擷取和簽核狀態，請勿重複送出。",
+    unconfirmed: "擷取狀態未確認。請獨立核對原請求和用量，請勿重複送出。"
+  }
+};
 
 const labels = {
   en: {
@@ -76,13 +137,15 @@ const labels = {
   }
 };
 
-export default function StudyCommands({ account }: { account: AccountSession }) {
-  const t = labels[useWebsiteLanguage()];
+export default function StudyCommands({ account, restore = false }: { account: AccountSession; restore?: boolean }) {
+  const language = useWebsiteLanguage();
+  const t = { ...labels[language], ...collectionLabels[language] };
   const [registration, setRegistration] = useState("");
   const [permission, setPermission] = useState("");
   const [position, setPosition] = useState<Position>();
-  const [status, setStatus] = useState<"start" | "staged" | "stopped" | "observed" | "error" |
-    "unknown" | "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
+  const [status, setStatus] = useState<"start" | "staged" | "stopped" | CheckResult | "error" |
+    "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
+  const [checking, setChecking] = useState<Checking>();
   const attempts = useRef(new Map<string, "released" | "unresolved">());
   const [busy, setBusy] = useState<Instruction["action"]>();
   const [refusal, setRefusal] = useState<StudyRefusal["display"]>();
@@ -97,8 +160,46 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
   }), [account]);
 
   const valid = seal(registration);
-  async function run(instruction: Instruction) {
-    if (!valid || request.current || account.snapshot().status !== "authenticated") return;
+  const touched = useRef(false);
+  const discovery = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!restore || touched.current) return;
+    const controller = new AbortController();
+    discovery.current = controller;
+    const epoch = account.snapshot().epoch;
+    let started = false;
+    const find = async () => {
+      if (account.snapshot().epoch !== epoch) controller.abort();
+      if (controller.signal.aborted || started || touched.current || request.current ||
+          account.snapshot().status !== "authenticated") return;
+      started = true;
+      try {
+        const found = await locateCollection(account, controller.signal);
+        if (found && !controller.signal.aborted && !request.current && !touched.current) {
+          touched.current = true;
+          setRegistration(found);
+          await run({ action: "read", restoring: true }, found);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted && !touched.current) {
+          if (error instanceof StudyRefusal) setRefusal(error.display);
+          setStatus("error");
+        }
+      }
+    };
+    // A foreground session check may already be in progress at mount.
+    const unsubscribe = account.subscribe(() => { void find(); });
+    void find();
+    return () => {
+      unsubscribe();
+      controller.abort();
+      discovery.current = null;
+    };
+  }, [account, restore]);
+
+  async function run(instruction: Instruction, registrationOverride = registration) {
+    const registration = registrationOverride;
+    if (!seal(registration) || request.current || account.snapshot().status !== "authenticated") return;
     const controller = new AbortController();
     request.current = controller;
     stop.current = false;
@@ -140,7 +241,8 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
           next.head !== held.head && next.cursor !== held.cursor) review.current = null;
         setPosition(next);
       };
-      const outcome = await command(account, registration, instruction, controller.signal, observe, () => stop.current);
+      const outcome = await command(account, registration, instruction, controller.signal, observe,
+        () => stop.current, setChecking);
       if (!controller.signal.aborted) {
         if (releasing && outcome === "released") attempts.current.set(releasing, outcome);
         setStatus(priorRelease ?? outcome);
@@ -158,19 +260,22 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
     } finally {
       if (!controller.signal.aborted) {
         request.current = null;
+        setChecking(undefined);
         setBusy(undefined);
       }
     }
   }
 
   const phase = position?.status;
+  const collection = position?.collection;
   const progress = position && (position.lane === 0 ? t.panel : t.study + " " + position.lane);
   const inventory = position?.review === "prepare" ? t.prepareState :
     position?.review === "waiting" ? t.waiting : t.inventoryState;
   const advance = position?.lane === 2 ? t.handoff : t.advanceState;
-  const summary = phase === "enter" ? t.enterState : phase === "inventory" ? inventory :
+  const summary = collection ? t[collection] : phase === "enter" ? t.enterState : phase === "inventory" ? inventory :
     phase === "advance" ? advance : phase ? t[phase] : "";
-  const note = busy ? pausing ? t.stopping : t.active : status === "observed" ? summary :
+  const active = checking ? pausing ? t.ending : t[checking] : pausing ? t.stopping : t.active;
+  const note = busy ? active : status === "observed" ? summary :
     status === "stopped" && position?.lane === 2 && phase === "advance" ? t.stopped + " " + t.handoff : t[status];
   return <><section className={styles.study} aria-labelledby="controlled-title">
     <h2 id="controlled-title">{t.heading}</h2>
@@ -178,6 +283,8 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       <input maxLength={64} autoComplete="off" spellCheck={false} disabled={!!busy} value={registration}
         aria-invalid={!!registration && !valid} aria-describedby="study-note"
         onChange={event => {
+          touched.current = true;
+          discovery.current?.abort();
           setRegistration(event.target.value.trim());
           setPosition(undefined);
           setPermission("");
@@ -186,12 +293,14 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
         }} />
     </label>
     <p id="study-note" ref={message} tabIndex={-1} role="status">
-      {registration && !valid ? t.invalid : refusal?.notice ? <UiText text={refusal.notice} /> : note}
+      {registration && !valid ? t.invalid : refusal?.lookupFailed ? t.lookupFailed :
+        refusal?.notice ? <UiText text={refusal.notice} /> : note}
       {refusal?.detail && <span><UiText text={refusal.detail} /></span>}
       <RequestReference id={refusal?.requestId} />
       {refusal?.notice && status === "unresolved" && <span>{t.unresolved}</span>}
       {position && phase !== "release" && <span>{progress} · {t.contacts} {position.contacts}</span>}
     </p>
+    <p>{t.autoRecovery}</p>
     <div className={styles.commands}>
       <button type="button" disabled={!valid || !!busy} onClick={() => void run({ action: "read" })}>{t.read}</button>
       {!busy && status === "start" &&
@@ -214,16 +323,19 @@ export default function StudyCommands({ account }: { account: AccountSession }) 
       <button type="button" onClick={() => void run({ action: "inventory", position })}>
         {position.review === "prepare" ? t.prepare : t.inventory}
       </button>}
-    {!busy && status === "observed" && position && phase === "advance" && <>
+    {!busy && status === "observed" && position && phase === "advance" &&
+      (!collection || collection === "ready" || collection === "approved") && <>
       <p id="study-cost">{t.hint}</p>
-      <button type="button" aria-describedby="study-cost"
-        onClick={() => void run({ action: "advance", position })}>{t.advance}</button>
+      <button type="button" aria-describedby="study-note study-cost"
+        onClick={() => void run({ action: "advance", position })}>
+        {collection === "ready" ? t.collect : t.advance}
+      </button>
     </>}
-    {busy === "advance" && <button type="button" disabled={pausing} onClick={() => {
+    {(busy === "advance" || checking) && <button type="button" disabled={pausing} onClick={() => {
       stop.current = true;
       setPausing(true);
       message.current?.focus();
-    }}>{t.stop}</button>}
+    }}>{checking ? t.stopChecking : t.stop}</button>}
   </section>
     {!busy && status === "observed" && position?.status === "complete" && !!position.subjects &&
       <ControlledReader account={account} registration={registration} expected={position.cursor} subjects={position.subjects} />}

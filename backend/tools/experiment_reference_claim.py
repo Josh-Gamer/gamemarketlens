@@ -213,7 +213,13 @@ class Claim:
             closed = self.journal / (tenth + ".attempt")
             if not link.lookup_approval or not _matches(closed, link.lookup_approval):
                 raise Unconfirmed("Missing closed lookup successor receipt.")
-            return digest(["observer-retry-once-v1", tenth])
+            eleventh = digest(["observer-retry-once-v1", tenth])
+            if link.lookup_retry.comparison is None:
+                return eleventh
+            paid = self.journal / (eleventh + ".attempt")
+            if not link.observer_approval or not _matches(paid, link.observer_approval):
+                raise Unconfirmed("Missing closed observer successor receipt.")
+            return digest(["comparison-retry-once-v1", eleventh])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

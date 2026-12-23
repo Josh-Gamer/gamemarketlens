@@ -199,7 +199,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {destination === "overview" && <OverviewPage />}
     {destination === "account" && account && location.search === "?quality-study=controlled" &&
       <PrivateWorkspace label="Controlled comparison controls">
-        <StudyCommands key={epoch} account={account} />
+        <StudyCommands key={epoch} account={account} restore />
       </PrivateWorkspace>}
     {destination === "account" && ready && account && location.search === "?quality-study=exact-lookup" &&
       <LookupCommand key={epoch} account={account} />}

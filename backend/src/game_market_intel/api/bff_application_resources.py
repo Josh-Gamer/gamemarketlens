@@ -1169,6 +1169,8 @@ class BffApplicationResources:
                         client=strategy_client,
                         continuation=self._factories.study_continuation,
                     )
+                    if controlled_study is not None:
+                        owned.own_client(controlled_study)
                 strategy = BffStrategyRuntime(
                     strategy_service,
                     strategy_client,
@@ -1251,6 +1253,7 @@ class BffApplicationResources:
                 {"gml-security-v150-lookup-retry"},
                 {"gml-security-v151-source-lease"},
                 {"gml-security-v152-observer-retry"},
+                {"gml-security-v153-comparison-resume"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(
@@ -1426,6 +1429,11 @@ class BffApplicationResources:
                 )
 
                 owned.own_client(DispositionSchedule(engines[0]))
+            if strategy is not None and strategy.controlled_study is not None:
+                from game_market_intel.api.bff_study_host import Host
+
+                if isinstance(strategy.controlled_study, Host):
+                    strategy.controlled_study.activate(engines[0], revalidate)
             yield runtime
         except BaseException:
             failed = True

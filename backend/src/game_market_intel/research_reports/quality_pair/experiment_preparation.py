@@ -533,7 +533,8 @@ def after_root(
         or not 1 <= ticket.lane <= len(order.selections)
         or len(marks) < 2
         or journal.references != ticket.references(registration)
-        or bool(offset) != (destination is not None)
+        or (offset > 0 and ticket.lane == 1) != (destination is not None)
+        or (ticket.lane == 2 and offset > 0 and registration.comparison is None)
         or (
             destination is not None
             and saved is None

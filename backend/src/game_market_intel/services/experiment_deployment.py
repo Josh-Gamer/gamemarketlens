@@ -228,6 +228,18 @@ class Manifest(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
+    def check_comparison(self, roster: Roster) -> None:
+        """Match the replacement use against current, independently derived terms."""
+        following = self.cited.following if self.cited else None
+        if (
+            following is None
+            or len(roster.permissions) != 2
+            or roster.permissions[1].history.model_text
+            or following.history.model_dump()
+            != roster.permissions[1].history.model_dump(exclude={"model_text"})
+        ):
+            raise PermissionError("Unbound inherited price history rights.")
+
     @classmethod
     def read(cls, raw: bytes, *, expected: Hash) -> Self:
         if (
@@ -396,6 +408,8 @@ class Runtime:
             repair=repair,
         )
         roster = Roster.bind(bridge, terms, manifest.licenses, synthetic=self.isolated)
+        if packet.comparison is not None:
+            manifest.check_comparison(roster)
         return Study(bridge, roster, mandate, inner)
 
 

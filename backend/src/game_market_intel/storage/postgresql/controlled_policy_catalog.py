@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v152-observer-retry":
+    if profile == "gml-security-v153-comparison-resume":
+        from game_market_intel.storage.postgresql import comparison_resume_catalog
+
+        comparison_resume_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v152-observer-retry":
         from game_market_intel.storage.postgresql import observer_retry_catalog
 
         observer_retry_catalog.admit_catalog(connection)

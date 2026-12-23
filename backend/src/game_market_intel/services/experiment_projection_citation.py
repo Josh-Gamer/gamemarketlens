@@ -49,6 +49,15 @@ def original(
     rows = trace.receipts
     path = contacts(ROOT + LOOKUP)
     permits = {r.permit for r in rows}
+    paid = packet.comparison
+    if paid:
+        if (
+            retry is None
+            or not set(paid.permits) <= prior - permits
+            or digest(sorted(map(str, prior))) != retry.history
+        ):
+            raise PermissionError("Unverified prior comparison contacts.")
+        prior = prior.difference(paid.permits)
     if (
         old is None
         or retry is None
@@ -64,7 +73,7 @@ def original(
         or trace.approval == packet.order.approval
         or trace.sample != old.sample
         or len(prior) != 22
-        or digest(sorted(map(str, prior))) != retry.history
+        or digest(sorted(map(str, prior))) != (paid.history if paid else retry.history)
         or retry.permit not in prior - permits
         or not permits < prior
         or digest(sorted(map(str, prior - permits))) != old.history

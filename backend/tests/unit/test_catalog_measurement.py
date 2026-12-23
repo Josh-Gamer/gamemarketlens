@@ -11,6 +11,7 @@ from uuid import UUID
 import pytest
 from sqlalchemy import URL, Connection
 
+from game_market_intel.storage.postgresql import comparison_resume_catalog as comparison
 from game_market_intel.storage.postgresql import inventory_transfer_catalog as prior
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
@@ -146,6 +147,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (lease, observer) not in LEGACY_PAIRS
     assert lab._expected(observer, installing=True) == lease.REVISION
     assert lab._expected(observer, installing=False) == observer.REVISION
+    assert (observer, comparison) not in LEGACY_PAIRS
+    assert lab._expected(comparison, installing=True) == observer.REVISION
+    assert lab._expected(comparison, installing=False) == comparison.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:

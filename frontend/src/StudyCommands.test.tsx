@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
+import { command, type Instruction } from "./studyProgress";
 import StudyCommands from "./StudyCommands";
 
 const registration = "e".repeat(64);
@@ -17,12 +18,16 @@ afterEach(() => act(() => accounts.splice(0).forEach(account => account.dispose(
 
 async function setup(...steps: unknown[]) {
   const calls: Record<string, string>[] = [];
+  const identity = { id: permission };
+  const checks: number[] = [];
+  const issued = Date.now();
   const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: [], errors: [] }),
     { headers: { "Content-Type": "application/json" } });
   vi.stubGlobal("fetch", async (url: RequestInfo, init: RequestInit) => {
     if (String(url) === "/api/v1/session") {
-      const date = (offset: number) => new Date(Date.now() + offset).toISOString();
-      return json({ authenticated: true, csrf_token: csrf, session: { session_id: permission,
+      checks.push(calls.length);
+      const date = (offset: number) => new Date(issued + offset).toISOString();
+      return json({ authenticated: true, csrf_token: csrf, session: { session_id: identity.id,
         created_at: date(-1000), last_seen_at: date(0), idle_expires_at: date(1800000), absolute_expires_at: date(14400000) } });
     }
     const body = JSON.parse(String(init.body));
@@ -31,9 +36,11 @@ async function setup(...steps: unknown[]) {
     expect(init.credentials).toBe("same-origin");
     expect(init.cache).toBe("no-store");
     expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe(csrf);
-    expect(body).toMatchObject({ registration, experiment: "controlled-pair-v1" });
+    if (body.action === "locate") expect(body).toEqual({ experiment: "controlled-pair-v1", action: "locate" });
+    else expect(body).toMatchObject({ registration, experiment: "controlled-pair-v1" });
     const next = steps.shift();
-    return json(typeof next === "function" ? await next(calls) : next);
+    const value = typeof next === "function" ? await next(calls, new Headers(init.headers).get("X-GML-Request-ID")) : next;
+    return value instanceof Response ? value : json(value);
   });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
   accounts.push(account);
@@ -45,11 +52,471 @@ async function setup(...steps: unknown[]) {
   expect(screen.getByText("Submit plan")).toBeDisabled();
   fireEvent.change(digest, { target: { value: registration } });
   expect(calls).toHaveLength(0);
-  return { calls, unmount, account };
+  return { calls, unmount, account, checks, identity };
 }
 
 const click = async (text: string) => { fireEvent.click(await screen.findByText(text)); };
 const start = async () => { await click("Check status"); await click("Run this window"); };
+
+const collect = "Start comparison data collection";
+const comparison = { ...ready, lane: 2, contacts: 25, collection: "ready" };
+const signedCollection = { ...comparison, cursor: "d".repeat(64), collection: "approved" };
+const progress = (status: string) => ({ status, ticket, cursor: comparison.cursor });
+const lostReply = () => { throw new TypeError("private transport detail"); };
+const advanceTime = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
+afterEach(() => { vi.useRealTimers(); });
+
+const resumable = { ...comparison, collection: "resumable" };
+const located = { found: true, registration };
+
+it("waits for the same session at mount and only discovers the task once", async () => {
+  const { calls, account, unmount } = await setup(located, signedCollection);
+  unmount();
+  const pending = account.check();
+  expect(account.snapshot().status).toBe("checking");
+  render(<StudyCommands account={account} restore />);
+  expect(calls).toHaveLength(0);
+  await act(async () => { await pending; });
+  await screen.findByText(/Independent sign-off confirmed/);
+  await act(async () => { await account.check(); });
+  expect(calls.map(c => c.action)).toEqual(["locate", "read"]);
+});
+
+it("retries discovery and the first read independently after reopening, without a write", async () => {
+  const { calls, account, unmount } = await setup(lostReply, located, lostReply,
+    { ...comparison, collection: "running" }, progress("approved"), signedCollection);
+  unmount();
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(999);
+  expect(calls.map(c => c.action)).toEqual(["locate"]);
+  await advanceTime(1);
+  expect(calls.map(c => c.action)).toEqual(["locate", "locate", "read"]);
+  expect(screen.getByRole("status")).toHaveTextContent(/Connection or reply lost/);
+  fireEvent(window, new Event("online"));
+  await advanceTime(8000);
+  expect(calls.map(c => c.action)).toEqual(["locate", "locate", "read", "read", "progress", "read"]);
+  expect(screen.getByRole("status")).toHaveTextContent(/Independent sign-off confirmed/);
+});
+
+it.each(["locate", "read"])("bounds %s recovery even across repeated online events", async phase => {
+  const prefix = phase === "read" ? [located] : [];
+  const { calls, account, unmount } = await setup(...prefix, ...Array(4).fill(lostReply));
+  unmount();
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(6999);
+  expect(calls).toHaveLength(prefix.length + 3);
+  await advanceTime(1);
+  fireEvent(window, new Event("online"));
+  fireEvent(window, new Event("online"));
+  await advanceTime(10_000);
+  expect(calls.map(c => c.action)).toEqual([...prefix.map(() => "locate"), ...Array(4).fill(phase)]);
+  expect(screen.getByRole("status")).toHaveTextContent(/not resubmitted.*refresh this page/);
+  expect(screen.getByRole("status")).not.toHaveTextContent(/No automatic retry/);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+});
+
+it("times out a lost initial read after 30 seconds and discards its late reply", async () => {
+  let finish!: (value: unknown) => void;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const { calls, account, unmount } = await setup(located, () => pending, signedCollection);
+  unmount();
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(30_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Progress check timed out/);
+  await advanceTime(1000);
+  finish(comparison);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Independent sign-off confirmed/);
+  expect(calls.map(c => c.action)).toEqual(["locate", "read", "read"]);
+  expect(screen.queryByText(collect)).toBeNull();
+});
+
+it("cancels discovery backoff on manual selection", async () => {
+  const { calls, account, unmount } = await setup(lostReply, located);
+  unmount();
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(0);
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "8".repeat(64) } });
+  fireEvent(window, new Event("online"));
+  await advanceTime(10_000);
+  expect(calls.map(c => c.action)).toEqual(["locate"]);
+  expect(input).toHaveValue("8".repeat(64));
+});
+
+it.each(["locate", "read"])("abandons %s recovery when the session changes", async phase => {
+  const prefix = phase === "read" ? [located] : [];
+  const { calls, account, identity, unmount } = await setup(...prefix, lostReply, signedCollection);
+  unmount();
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(0);
+  identity.id = ticket;
+  await act(async () => { await account.check(); });
+  fireEvent(window, new Event("online"));
+  await advanceTime(8000);
+  expect(calls.map(c => c.action)).toEqual([...prefix.map(() => "locate"), phase]);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+});
+
+it.each(["locate", "read"])("never retries a trusted %s refusal on reconnect", async phase => {
+  const denied = (_: unknown, id: string) => new Response(
+    JSON.stringify({ data: null, errors: [{ code: "forbidden" }], warnings: [] }),
+    { status: 403, headers: { "Content-Type": "application/json", "X-GML-Request-ID": id, "X-GML-Error-Class": "authorization_denied" } });
+  const prefix = phase === "read" ? [located] : [];
+  const { calls, account, unmount } = await setup(...prefix, denied);
+  unmount();
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/requires current approval/);
+  fireEvent(window, new Event("online"));
+  await advanceTime(8000);
+  expect(calls.map(c => c.action)).toEqual([...prefix.map(() => "locate"), phase]);
+});
+
+it("does not restart a located collection when its first read unexpectedly reports ready", async () => {
+  const { calls, account, unmount } = await setup(located, comparison);
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await screen.findByText(/Collection status unconfirmed/);
+  expect(calls.map(c => c.action)).toEqual(["locate", "read"]);
+  expect(screen.queryByText(collect)).toBeNull();
+});
+
+it("never sends an obsolete recovery instruction from an untyped caller", async () => {
+  const { account, calls } = await setup();
+  const stale = { action: "resume", ticket, expected: comparison.cursor } as unknown as Instruction;
+  await expect(command(account, registration, stale, new AbortController().signal,
+    vi.fn(), () => false, vi.fn())).rejects.toThrow("Unsupported study command.");
+  expect(calls).toEqual([]);
+});
+
+it("restores the signed-in account's durable task without stored identifiers or a new submission", async () => {
+  const { calls, account, unmount } = await setup({ found: true, registration },
+    { ...comparison, collection: "running" }, progress("approved"), signedCollection);
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await screen.findByText(/Independent sign-off confirmed/);
+  expect(calls.map(c => c.action)).toEqual(["locate", "read", "progress", "read"]);
+  expect(screen.getByRole("textbox")).toHaveValue(registration);
+});
+
+it("keeps a late discovery from replacing a manual choice", async () => {
+  let finish!: (data: unknown) => void;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const { calls, account, unmount } = await setup(() => pending);
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await waitFor(() => expect(calls).toHaveLength(1));
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "8".repeat(64) } });
+  await act(async () => { finish({ found: true, registration }); await pending; });
+  expect(input).toHaveValue("8".repeat(64));
+  expect(calls.map(c => c.action)).toEqual(["locate"]);
+});
+
+it("distinguishes a server outcome that needs checking from a lost connection", async () => {
+  const unsure = (_: unknown, id: string) => new Response(
+    JSON.stringify({ data: null, errors: [{ code: "service_unavailable" }], warnings: [] }),
+    { status: 503, headers: { "Content-Type": "application/json", "X-GML-Request-ID": id, "X-GML-Error-Class": "outcome_unknown" } });
+  const { calls } = await setup(comparison, progress("accepted"), unsure, progress("unknown"));
+  await click("Check status");
+  await screen.findByText(collect);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText(collect));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/service could not confirm/);
+  await advanceTime(4000);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "progress", "progress"]);
+});
+
+it("submits once and only reads while the service waits for observation and takes over", async () => {
+  const { calls, checks } = await setup(comparison, progress("accepted"), progress("observing"),
+    progress("observing"), progress("resumable"), progress("running"), progress("proposed"),
+    progress("approved"), signedCollection);
+  await click("Check status");
+  await screen.findByText(collect);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText(collect));
+  await advanceTime(0);
+  expect(checks).toEqual([0, 3]);
+  expect(screen.getByRole("status")).toHaveTextContent(/new independent observation.*Do not resubmit/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "progress", "progress"]);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/service is taking over.*Do not resubmit/);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Collection accepted/);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Waiting for independent sign-off/);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Independent sign-off confirmed/);
+  expect(calls).toHaveLength(9);
+  for (const call of calls.slice(2, -1)) expect(call).toEqual({ ...calls[1], action: "progress" });
+  expect(calls.at(-1)?.action).toBe("read");
+  expect(checks).toEqual([0, 3]);
+});
+
+it("rechecks only the original task after a lost reply, route change and repeated handoff statuses", async () => {
+  const { calls, account, checks, unmount } = await setup(resumable, progress("resumable"),
+    lostReply, progress("resumable"), progress("resumable"), progress("approved"), signedCollection);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Connection or reply lost/);
+  unmount();
+  render(<StudyCommands account={account} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: registration } });
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/service is taking over/);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Independent sign-off confirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read", "progress", "progress", "progress", "progress", "progress", "read"]);
+  for (const call of calls.slice(1, -1)) expect(call).toEqual({ ...calls[0], action: "progress", ticket, expected: comparison.cursor });
+  expect(checks).toEqual([0, 2, 4]);
+});
+
+it.each(["resumable", "observing"])("drops %s progress after a session changes during confirmation", async collection => {
+  const { calls, checks, identity, account } = await setup({ ...comparison, collection }, progress(collection));
+  const permit = account.lease();
+  identity.id = ticket;
+  await click("Check status");
+  await screen.findByText(/Collection status unconfirmed/);
+  expect(permit.current()).toBe(false);
+  expect(checks).toEqual([0, 2]);
+  expect(calls.map(c => c.action)).toEqual(["read", "progress"]);
+});
+
+it.each([progress("unknown"), progress("ready"), { ...progress("resumable"), ticket: permission },
+  { ...progress("resumable"), cursor: initial.cursor }, { ...progress("observing"), ticket: permission },
+  { ...progress("observing"), cursor: initial.cursor }])(
+  "stops after an uncertain or unrelated second status %#", async result => {
+    const { calls, checks } = await setup(resumable, progress("resumable"), result);
+    await click("Check status");
+    await screen.findByText(/unconfirmed/);
+    expect(checks).toEqual([0, 2]);
+    expect(calls.map(c => c.action)).toEqual(["read", "progress", "progress"]);
+    expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  }
+);
+
+it.each(["resumable", "observing", "running"])("rejects %s after a proposal", async status => {
+  const { calls, checks } = await setup(resumable, progress("proposed"), progress(status));
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Collection status unconfirmed/);
+  expect(checks).toEqual([0]);
+  expect(calls.map(c => c.action)).toEqual(["read", "progress", "progress"]);
+});
+
+it("does not follow a stale handoff after a lost sign-off read and remount", async () => {
+  const { calls, account, unmount } = await setup(
+    resumable, progress("approved"), lostReply, progress("observing")
+  );
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Connection or reply lost/);
+  unmount();
+  render(<StudyCommands account={account} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: registration } });
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Collection status unconfirmed/);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "progress", "read", "progress"]);
+});
+
+it("stops local checks when the operator pauses during the second read", async () => {
+  let release!: (value: unknown) => void;
+  const pending = new Promise(resolve => { release = resolve; });
+  const { calls } = await setup(resumable, progress("resumable"), () => pending);
+  await click("Check status");
+  await waitFor(() => expect(calls).toHaveLength(3));
+  await click("Stop checking progress");
+  release(progress("resumable"));
+  await screen.findByText(/does not cancel collection/);
+  expect(calls.map(c => c.action)).toEqual(["read", "progress", "progress"]);
+});
+
+it("requires an explicit start and a new cursor after independent collection sign-off", async () => {
+  const previous = { ...ready, lane: 2, contacts: 24, cursor: "8".repeat(64) };
+  const { calls } = await setup(previous, { status: "answered" }, comparison, progress("accepted"),
+    progress("approved"), signedCollection, { status: "wait" }, { ...previous, contacts: 25 });
+  await start();
+  expect(await screen.findByText(collect)).toHaveAccessibleDescription(/observer.*charges/);
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  await click(collect);
+  await screen.findByText(/Independent sign-off confirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "advance", "progress", "read"]);
+  expect(calls[3]).toMatchObject({ ticket, expected: comparison.cursor });
+  expect(calls[4]).toEqual({ ...calls[3], action: "progress" });
+  await click("Run this window");
+  await screen.findByText(/Paused/);
+  expect(calls.filter(c => c.action === "advance").map(c => c.expected))
+    .toEqual([previous.cursor, comparison.cursor, signedCollection.cursor]);
+});
+
+it("recovers lost submission and progress replies by reading only the original request", async () => {
+  const { calls } = await setup(comparison, lostReply, lostReply, progress("running"),
+    progress("proposed"), progress("approved"), signedCollection);
+  await click("Check status");
+  await screen.findByText(collect);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText(collect));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Connection or reply lost/);
+  expect(screen.queryByText(/private transport detail/)).toBeNull();
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Collection accepted/);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Waiting for independent sign-off/);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Independent sign-off confirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "progress", "progress", "progress", "progress", "read"]);
+  for (const call of calls.slice(2, -1)) expect(call).toEqual({ ...calls[1], action: "progress" });
+});
+
+it("reconnects after the status connection drops 62 seconds into an accepted collection", async () => {
+  const disconnect = () => new Promise((_resolve, reject) =>
+    setTimeout(() => reject(new TypeError("synthetic disconnect")), 2000));
+  const { calls } = await setup(comparison, progress("accepted"), ...Array(15).fill(progress("running")),
+    disconnect, progress("proposed"), progress("approved"), signedCollection);
+  await click("Check status");
+  await screen.findByText(collect);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText(collect));
+  await advanceTime(61_999);
+  expect(screen.getByRole("status")).toHaveTextContent(/Collection accepted/);
+  await advanceTime(1);
+  expect(screen.getByRole("status")).toHaveTextContent(/Connection or reply lost/);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Waiting for independent sign-off/);
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Independent sign-off confirmed/);
+  expect(calls.filter(c => c.action === "advance")).toHaveLength(1);
+  expect(calls.at(-1)?.action).toBe("read");
+  for (const call of calls.slice(2, -1)) expect(call).toEqual({ ...calls[1], action: "progress" });
+});
+
+it("keeps the request binding after local polling expires and rechecks without resubmitting", async () => {
+  const { calls } = await setup(comparison, progress("accepted"), ...Array(60).fill(progress("running")),
+    progress("unknown"));
+  await click("Check status");
+  await screen.findByText(collect);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText(collect));
+  await advanceTime(240_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Progress checks timed out/);
+  expect(calls.filter(c => c.action === "progress")).toHaveLength(60);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/outcome is uncertain/);
+  expect(calls.at(-1)).toEqual({ ...calls[1], action: "progress" });
+  expect(calls.filter(c => c.action === "advance")).toHaveLength(1);
+});
+
+it("times out an unacknowledged submission at 30 seconds and never replays it after a late response", async () => {
+  let finish!: (value: unknown) => void;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const { calls } = await setup(comparison, () => delayed, progress("ready"), progress("running"), progress("unknown"));
+  await click("Check status");
+  await screen.findByText(collect);
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText(collect));
+  await advanceTime(29_999);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+  await advanceTime(1);
+  expect(screen.getByRole("status")).toHaveTextContent(/Acceptance unconfirmed/);
+  finish(progress("accepted"));
+  await advanceTime(8_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/outcome is uncertain/);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "progress", "progress", "progress"]);
+});
+
+it("reconnects to an already running collection and pauses only local checks", async () => {
+  const { calls } = await setup({ ...comparison, collection: "running" }, progress("proposed"),
+    progress("sealed"), { ...ready, lane: 2, contacts: 25, cursor: initial.cursor, head: "f".repeat(64) });
+  vi.useFakeTimers();
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Waiting for independent sign-off/);
+  fireEvent.click(screen.getByText("Stop checking progress"));
+  await advanceTime(4000);
+  expect(screen.getByRole("status")).toHaveTextContent(/does not cancel collection/);
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(calls.map(c => c.action)).toEqual(["read", "progress", "progress", "read"]);
+  expect(screen.getByText("Run this window")).toBeEnabled();
+});
+
+it.each(["authorization_denied", "precondition"])("stops polling on a trusted %s refusal", async reason => {
+  const denied = (_calls: unknown, id: string) => new Response(
+    JSON.stringify({ data: null, errors: [{ code: "forbidden" }], warnings: [] }),
+    { status: 403, headers: { "Content-Type": "application/json", "X-GML-Request-ID": id, "X-GML-Error-Class": reason } });
+  const { calls, account } = await setup(comparison, progress("accepted"), denied);
+  await click("Check status");
+  await click(collect);
+  await screen.findByText(reason === "authorization_denied" ? /requires current approval/ : /step is not ready/);
+  expect(account.snapshot().status).toBe("authenticated");
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "progress"]);
+  expect(screen.queryByText(/Run this window|Start comparison/)).toBeNull();
+});
+
+it.each([
+  [{ ...progress("accepted"), ticket: permission }, null, null],
+  [progress("accepted"), { ...progress("approved"), cursor: initial.cursor }, null],
+  [progress("accepted"), { ...progress("running"), text: "restricted" }, null],
+  [progress("accepted"), progress("approved"), { ...signedCollection, cursor: comparison.cursor }],
+  [progress("accepted"), progress("approved"), { ...signedCollection, contacts: 26 }],
+  [progress("accepted"), progress("approved"), { ...signedCollection, ticket: permission }],
+  [progress("accepted"), progress("approved"), { ...signedCollection, head: initial.cursor }]
+])("rejects mismatched collection responses without advancing %#", async (reply, check, next) => {
+  const { calls } = await setup(comparison, reply, check, next);
+  await click("Check status");
+  await click(collect);
+  await screen.findByText(/unconfirmed/);
+  expect(screen.queryByText(/restricted|Run this window|Start comparison/)).toBeNull();
+  expect(calls.filter(c => c.action === "advance")).toHaveLength(1);
+});
+
+it.each([{ lane: 1 }, { status: "inventory" }, { collection: "unknown" }, { collection: "other" },
+  { lane: 1, collection: "observing" }, { status: "blocked", collection: "resumable" }])(
+  "rejects an unrelated collection phase %#", async changed => {
+    const { calls } = await setup({ ...comparison, ...changed });
+    await click("Check status");
+    await screen.findByText(/Result unconfirmed/);
+    expect(calls.map(c => c.action)).toEqual(["read"]);
+  }
+);
+
+it("discards late progress when the original session has ended", async () => {
+  let finish!: (value: unknown) => void;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const { calls, account } = await setup(comparison, progress("accepted"), () => delayed, signedCollection);
+  await click("Check status");
+  await click(collect);
+  await waitFor(() => expect(calls).toHaveLength(3));
+  await act(async () => {
+    account.invalidate();
+    finish(progress("approved"));
+    await delayed;
+  });
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "progress"]);
+  expect(screen.queryByText(/Independent sign-off confirmed|Run this window|Start comparison/)).toBeNull();
+});
 
 it("requires an explicit withdrawal reconciliation and never advances the ticket", async () => {
   const pending = { ...ready, status: "release" };
@@ -236,7 +703,21 @@ it("blocks a stale first game receipt during the second independent review", asy
   expect(screen.queryByText(/Apply approved scoring list|Start independent check/)).toBeNull();
 });
 
-it.each([{ lane: 2, contacts: 2 }, { lane: 3, contacts: 7 }])("rejects an impossible draft %#", async value => {
+it.each([1, 2])("checks the third answer with two inherited positions and %i current contacts", async contacts => {
+  const draft = { ...ready, lane: 2, status: "inventory", contacts };
+  const { calls } = await setup({ ...draft, inherited: 2, review: "prepare" },
+    { status: "wait" }, { ...draft, inherited: 2, review: "waiting" }, { ...draft, cursor: "d".repeat(64) });
+  await click("Check status");
+  await click("Start independent check");
+  await screen.findByText(/Awaiting independent sign-off/);
+  await click("Check status");
+  expect(await screen.findByText("Apply approved scoring list")).toBeEnabled();
+  expect(calls.map(c => c.action)).toEqual(["read", "inventory", "read", "read"]);
+});
+
+it.each([{ lane: 2, contacts: 2 }, { lane: 3, contacts: 7 }, { lane: 2, contacts: 0, inherited: 2 },
+  { lane: 2, contacts: 2, inherited: 1 }, { lane: 1, contacts: 0, inherited: 2 }
+])("rejects an impossible draft %#", async value => {
   await setup({ ...ready, ...value, status: "inventory", review: "prepare" });
   await click("Check status");
   await screen.findByText(/Result unconfirmed/);

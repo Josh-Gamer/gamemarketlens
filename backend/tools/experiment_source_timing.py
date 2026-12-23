@@ -24,6 +24,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
     route,
 )
+from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
 )
@@ -139,6 +140,7 @@ class SourceObserver:
     lookup_retry: bool = False
     lookup_lease: bool = False
     strategy: bool = False
+    reviews_only: bool = False
 
     @property
     def worker_seconds(self) -> int:
@@ -161,6 +163,8 @@ class SourceObserver:
             type(self.lookup_retry) is not bool
             or type(self.lookup_lease) is not bool
             or type(self.strategy) is not bool
+            or type(self.reviews_only) is not bool
+            or (self.reviews_only and not self.strategy)
             or (self.lookup_lease and not self.lookup_retry)
             or (self.strategy and not self.lookup_lease)
             or not all(type(n) in (float, int) and isfinite(n) for n in values)
@@ -188,7 +192,10 @@ class SourceObserver:
             _, history = turn(path, HISTORY)
             _, store = turn(path, HISTORY + 1)
             _, final_turn = turn(path, HISTORY + 2)
-            duration = max(duration, history + store + final_turn + 5)
+            # Only SC153 can bind both historical permits. The independent
+            # probe checks the packet and exact four-page path before launch.
+            preceding = 0 if self.reviews_only else history + store
+            duration = max(duration, preceding + final_turn + 5)
             # Stagger connection setup from readiness, not first dispatch.
             # Allow a full independent transaction after the connection warms.
             relay_delay, fresh_delay = 21.0, 57.0
@@ -241,7 +248,9 @@ class SourceObserver:
                 fresh_delay + refresh + handoff + tail >= TRANSFER_ACQUISITION_SECONDS
                 or fresh_delay + refresh >= (poll_until - now).total_seconds()
             )
-            or review + 7 >= 60
+            # A longer snapshot does not relax the existing 60s review budget
+            # on the independent transaction, or the separate connection guard.
+            or review + 7 >= min(60, REFERENCE_TTL.total_seconds())
         ):
             raise TimeoutError("Insufficient time for source observation and review.")
         return SourceTiming(

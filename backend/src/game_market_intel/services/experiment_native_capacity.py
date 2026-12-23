@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field
@@ -36,6 +36,7 @@ from game_market_intel.research_reports.quality_pair.experiment_recovery import 
 )
 from game_market_intel.research_reports.quality_pair.experiment_sources import (
     CALLS,
+    Attempt,
     Call,
     Trace,
 )
@@ -96,7 +97,17 @@ class Lane(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    # A closed history and one comparison store projection. Never reissue
+    # these permits or count them as contacts in the replacement window.
+    comparison_receipt: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def remaining(self) -> tuple[Call, ...]:
+        if self.comparison_receipt is not None:
+            if self.reused_at is None or self.retained or self.references != 1:
+                raise ValueError("Wrong comparison prefix.")
+            return contacts(self.path[-4:])
         if self.retained is not None:
             return ()
         if self.reused_at is not None:
@@ -304,6 +315,13 @@ class Report:
     checked: datetime
     trace: Trace
     receipt: Hash
+    inherited: Annotated[Trace | None, Field(exclude_if=lambda v: v is None)] = None
+
+    @property
+    def evidence(self) -> tuple[Attempt, ...]:
+        """Evidence order includes originals. Only trace is a current charge."""
+        prior = self.inherited.receipts if self.inherited is not None else ()
+        return prior + self.trace.receipts
 
     def selected(self, plan: Plan, at: datetime) -> tuple[int, ...]:
         choices = screen(
@@ -566,6 +584,24 @@ def _physical(
     trace = report.trace
     calls = lane.remaining() if lane.reused_at is not None else lane.calls()
     bound = (plan.target.steam, *picks)
+    old = report.inherited
+    if (old is None) != (lane.comparison_receipt is None):
+        raise ValueError("Missing or unexpected inherited source calls.")
+    if old is not None:
+        if (
+            old.key != lane.comparison_receipt
+            or old.owner != plan.owner
+            or old.study == plan.study
+            or old.sample == plan.target.sample
+            or tuple(r.call for r in old.receipts) != contacts(lane.path[-6:-4])
+            or not {r.permit for r in old.receipts} <= seen
+            or any(
+                not r.confirmed or not r.received or r.observed is None
+                or not report.rules.cutoff <= r.issued <= r.observed < plan.opens
+                for r in old.receipts
+            )
+        ):
+            raise ValueError("Unrelated or unverified comparison history.")
     if tuple(item.call for item in trace.receipts) != calls:
         raise ValueError("Source permit order differs from the approved route.")
     trace.compare(

@@ -17,6 +17,20 @@ const accountB = { ...current, session: { ...current.session, session_id: "00000
 const sessionPath = "/api/v1/session";
 const planPath = "/api/v1/quality-study";
 const registration = "e".repeat(64);
+function isDiscovery(url: RequestInfo | URL, init?: RequestInit) {
+  return url === planPath && init?.method === "POST" &&
+    JSON.parse(String(init.body)).action === "locate";
+}
+function expectSingleSubmission(calls: [RequestInfo | URL, RequestInit?][], rechecked = false) {
+  expect(calls.map(([url, init]) => [url, init?.method])).toEqual([
+    [sessionPath, "GET"], [planPath, "POST"], [planPath, "POST"],
+    ...(rechecked ? [[sessionPath, "GET"]] : [])
+  ]);
+  expect(calls.slice(1, 3).map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
+    { experiment: "controlled-pair-v1", action: "locate" },
+    { experiment: "controlled-pair-v1", action: "stage", registration }
+  ]);
+}
 const ok = (data: unknown) => Response.json({ data, warnings: [], errors: [] });
 const denied = (id = "", reason = "") => Response.json({ data: null, warnings: [], errors: [{ code: "forbidden" }] },
   { status: 403, headers: { "X-GML-Request-ID": id, "X-GML-Error-Class": reason } });
@@ -62,6 +76,7 @@ it.each([
   let id = "";
   const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     if (input === sessionPath) return ok(current);
+    if (isDiscovery(input, init)) return ok({ found: false });
     id = new Headers(init?.headers).get("X-GML-Request-ID")!;
     return denied(id, reason);
   });
@@ -80,7 +95,7 @@ it.each([
   expect(lease.current()).toBe(true);
   expect(digest).toHaveValue(registration);
   expect(screen.queryByText(submit)).toBeNull();
-  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([sessionPath, planPath]);
+  expectSingleSubmission(fetcher.mock.calls);
   const diagnostic = JSON.stringify(log.mock.calls);
   expect(diagnostic).toContain(reason);
   expect(diagnostic).toContain(id);
@@ -93,6 +108,7 @@ it.each(["unrecognized", "account_denied", "session_invalid"])(
     let reads = 0;
     const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
       if (url === sessionPath) return ++reads === 1 ? ok(current) : fresh.promise;
+      if (isDiscovery(url, init)) return ok({ found: false });
       const id = new Headers(init?.headers).get("X-GML-Request-ID")!;
       return denied(reason === "account_denied" ? crypto.randomUUID() : id, reason);
     });
@@ -112,11 +128,9 @@ it.each(["unrecognized", "account_denied", "session_invalid"])(
     expect(digest).toHaveValue(registration);
     expect(screen.queryByText("Submit plan")).toBeNull();
     expect(screen.getByText("Check status")).toBeEnabled();
-    expect(fetcher.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
-      [sessionPath, "GET"], [planPath, "POST"], [sessionPath, "GET"]
-    ]);
-    expect(fetcher.mock.calls[2][1]?.body).toBeUndefined();
-    expect(new Headers(fetcher.mock.calls[2][1]?.headers).has("X-GMI-CSRF")).toBe(false);
+    expectSingleSubmission(fetcher.mock.calls, true);
+    expect(fetcher.mock.calls[3][1]?.body).toBeUndefined();
+    expect(new Headers(fetcher.mock.calls[3][1]?.headers).has("X-GMI-CSRF")).toBe(false);
   }
 );
 
@@ -194,6 +208,7 @@ it.each([
 ] as const)("keeps the %i / %s diagnostic and never resubmits a study", async (status, kind, note) => {
   const fetcher = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
     if (url === sessionPath) return ok(current);
+    if (isDiscovery(url, init)) return ok({ found: false });
     const id = new Headers(init?.headers).get("X-GML-Request-ID")!;
     return Response.json({ data: null, warnings: [], errors: [{ code: "service_unavailable" }] },
       { status, headers: { "X-GML-Request-ID": id, "X-GML-Error-Class": kind } });
@@ -207,7 +222,7 @@ it.each([
   expect(screen.queryByText("Submit plan")).toBeNull();
   expect(screen.getByText("Check status")).toBeEnabled();
   expect(account.snapshot().status).toBe("authenticated");
-  expect(fetcher.mock.calls.map(([url]) => url)).toEqual([sessionPath, planPath]);
+  expectSingleSubmission(fetcher.mock.calls);
 });
 
 it("discards a stale 403 arriving after another account took over", async () => {

@@ -1,4 +1,4 @@
-"""Exercise SC152 on the disposable, pre-populated PostgreSQL fixture only.
+"""Exercise SC152 and SC153 on the disposable, pre-populated PostgreSQL fixture only.
 
 The caller supplies a synthetic Driver, application authorization context and
 separate Owner and Operator engines. The persisted test stops after the two
@@ -16,6 +16,7 @@ from threading import Barrier
 from time import monotonic
 from uuid import UUID, uuid4
 
+from experiment_comparison_lab import Interrupted, confirmed_prefix, interrupt
 from experiment_observer_driver import Driver, _Isolated
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -46,6 +47,7 @@ from game_market_intel.services import experiment_projection_citation as cited
 from game_market_intel.services.experiment_bridge import Worker
 from game_market_intel.services.experiment_collection import Projected
 from game_market_intel.services.experiment_fresh_run import Run
+from game_market_intel.services.experiment_native import retained_history
 from game_market_intel.services.experiment_native_capacity import before_strategy
 from game_market_intel.services.experiment_native_reader import Material
 from game_market_intel.services.experiment_native_replay import FreshLane
@@ -53,7 +55,6 @@ from game_market_intel.services.experiment_native_strategy import reconstruct
 from game_market_intel.services.experiment_source_review import Proposal, Witness
 from game_market_intel.services.experiment_steps import Document, subset, verify_at
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
-from game_market_intel.storage.postgresql.observer_retry_catalog import CONTRACT
 from tools.experiment_observer_inventory import Projection, _Original
 from tools.experiment_reference_claim import _identity
 from tools.experiment_reference_operator import inspect_receipt
@@ -61,6 +62,7 @@ from tools.experiment_review_window import FreshReader, PollReader, source_revie
 from tools.experiment_source_probe import SourceProbe, fence_lease_seconds
 from tools.experiment_source_review import Review, endorse, inspect
 from tools.experiment_source_timing import SourceInvitation, SourceObserver
+from tools.verification.comparison_restart import Boundary, Handoff, acceptance, prepare
 
 type Context = Callable[[], AbstractContextManager[object]]
 type Decision = tuple[Review, int, str, datetime]
@@ -276,6 +278,8 @@ def _strategy(c: Connection, d: Driver, run: Run, w: Witness, trace: Trace) -> P
     ):
         raise PermissionError("Missing approved collection checkpoint.")
     lane = _root(c, d, t, trace, root)
+    if p.comparison is not None:
+        lane = replace(lane, prefix=confirmed_prefix(c, d, run, w.checked))
     original = lane.original(journal, d.bridge.policy, [])
     if isinstance(original, Action):
         raise PermissionError("Incomplete answer prefix.")
@@ -283,11 +287,12 @@ def _strategy(c: Connection, d: Driver, run: Run, w: Witness, trace: Trace) -> P
     plan, state = materials.plan, lane.sources
     (single,) = plan.scopes
     rows = _projections(c, t.ticket, case.plan.sample, w)
-    slots = (HISTORY, HISTORY + 1, HISTORY + 2)
+    prefix = lane.prefix
+    slots = (HISTORY + 2,) if prefix else (HISTORY, HISTORY + 1, HISTORY + 2)
     if tuple(r.slot for r in rows) != slots:
         raise PermissionError("Wrong comparison turns.")
     phase = subset(trace, *slots)
-    docs = []
+    docs = [prefix.history, prefix.store] if prefix else []
     for row in rows:
         doc = Document.model_validate_json(row.content)
         if (
@@ -299,6 +304,8 @@ def _strategy(c: Connection, d: Driver, run: Run, w: Witness, trace: Trace) -> P
         verify_at(p, t, doc, phase, w.checked, w.prior)
         docs.append(doc)
     history, store, reviews = (doc.data for doc in docs)
+    if prefix and isinstance(history, HistorySnapshot):
+        history = retained_history(history, plan.use, w.checked, p.order.closes, True)
     if (
         not isinstance(history, HistorySnapshot)
         or history.request != plan.history
@@ -458,6 +465,10 @@ def _race(d: Driver, context: Context, t: Ticket, prior: Worker | None) -> Run:
     return run
 
 
+class _Unconfirmed(Exception):
+    """The lost result was independently detected and takeover refused."""
+
+
 @dataclass(frozen=True, repr=False)
 class _Controller:
     d: Driver
@@ -470,6 +481,7 @@ class _Controller:
     review: Inspect | None
     final: Final | None
     readback: Readback | None
+    handoff: Handoff | None = None
 
     def _eligible(self, c: Connection) -> None:
         _identity(c, reader=True, actor=self.actor)
@@ -547,7 +559,17 @@ class _Controller:
                 self._begin(audit)
                 if ready is None:
                     _lease(audit, run.worker, probe.baseline, LOOKUP_LEASE_SECONDS)
-            if asyncio.run(run.step()) != "wait":
+            comparison = probe.packet.comparison is not None and probe.positions == 2
+            if self.handoff:
+                if not comparison or ready is not self.handoff.original:
+                    raise PermissionError("Wrong recovery invitation.")
+                recovered = self.handoff.launch()
+                if recovered is None:
+                    raise _Unconfirmed
+                return recovered
+            if comparison:
+                acceptance(run)
+            if asyncio.run(run.step(collect_only=comparison)) != "wait":
                 raise PermissionError("Expected an unsigned proposal.")
             return run
 
@@ -558,6 +580,9 @@ class _Controller:
         def current() -> None:
             if task and task.done():
                 task.result()
+            elif self.handoff is not None:
+                self.handoff.observer_current()
+                return
             d.bridge.current()
 
         def signal(invite: SourceInvitation) -> None:
@@ -568,6 +593,8 @@ class _Controller:
                 custom.signal(invite)
             if not invite.claimed:
                 invite.claim(probe.scope)
+            if self.handoff:
+                self.handoff.observe(invite, probe)
             task = pool.submit(self._launch, probe, ready)
 
         until: datetime | None = None
@@ -597,9 +624,9 @@ class _Controller:
                 reader.exec_driver_sql(
                     "SELECT gmi.security_contract_version()"
                 ).scalar_one()
-                != CONTRACT
+                != d.contract
             ):
-                raise PermissionError("Expected SC152.")
+                raise PermissionError("Wrong rehearsal contract.")
             tick = monotonic()
             now = _clock(reader)
             lag = max(0.001, monotonic() - tick)
@@ -615,11 +642,26 @@ class _Controller:
                     lookup_retry=True,
                     lookup_lease=True,
                     strategy=probe.phase == "strategy",
+                    reviews_only=(
+                        probe.phase == "strategy"
+                        and probe.packet.comparison is not None
+                    ),
                 )
             )
-            probe.preflight(observer, catalog=CONTRACT)
+            probe.preflight(observer, catalog=d.contract)
             try:
-                probe.preflight(replace(observer, lookup_lease=False), catalog=CONTRACT)
+                probe.preflight(
+                    replace(observer, reviews_only=not observer.reviews_only),
+                    catalog=d.contract,
+                )
+            except PermissionError:
+                pass
+            else:
+                raise PermissionError("Incorrect remaining source budget admitted.")
+            try:
+                probe.preflight(
+                    replace(observer, lookup_lease=False), catalog=d.contract
+                )
             except PermissionError:
                 pass
             else:
@@ -643,7 +685,10 @@ class _Controller:
                 run = task.result(timeout=10)
                 _lease(c, run.worker, probe.baseline, observer.worker_seconds)
                 self._approve(c, probe, run, until)
-        if asyncio.run(run.step()) != "recorded":
+        comparison = probe.packet.comparison is not None and probe.positions == 2
+        if self.handoff and self.handoff.boundary == "restart":
+            return self.handoff.seal(run)
+        if asyncio.run(run.step(require_witness=comparison)) != "recorded":
             raise PermissionError("No independently confirmed source mark.")
         return run
 
@@ -659,14 +704,27 @@ def exercise(
     review: Inspect | None = None,
     final: Final | None = None,
     readback: Readback | None = None,
-) -> Result:
+    interrupt_after_store: bool = False,
+    restart: Engine | None = None,
+    extra_engines: tuple[Engine, ...] = (),
+    crash_at: Boundary = "saved",
+) -> Result | Interrupted | None:
     """Start after the first closed lane. Call once per synthetic study.
 
     Each worker thread enters context() separately. Optional callbacks add
     controller checks before launch, at independent reconstruction, under
     the Operator lock and on the post-commit read. No write is retried.
+    SC152 can stop before reviews for a later SC153 registration. Only the
+    negative unknown-result fixture returns None, after proven refusal.
     """
     b = d.bridge
+    paid = d.case.packet.comparison
+    if interrupt_after_store and (paid or not d.case.packet.citation):
+        raise ValueError("Expected SC152 interruption.")
+    if restart is not None and paid is None:
+        raise ValueError("Only SC153 can restart here.")
+    if restart is None and (extra_engines or crash_at != "saved"):
+        raise ValueError("Missing restart fixture.")
     if (
         type(b.factory) is not _Isolated
         or not b.policy.synthetic
@@ -697,7 +755,14 @@ def exercise(
         if initial != (0 if d.case.packet.citation else 8):
             raise PermissionError("Wrong initial source count.")
         middle = d.start(t, held=first.worker)
-        journal = d.middle(middle)
+        if paid:
+            journal = middle.sources.journal
+            if journal.steps or journal.references != paid.operations:
+                raise PermissionError("Missing retained answers.")
+            baseline = d.probe(middle, "strategy")
+        else:
+            journal = d.middle(middle)
+            baseline = None
         earlier = b.clock()
         prepared = _race(d, context, t, middle.worker)
         if prepared.sources.journal != journal:
@@ -705,22 +770,54 @@ def exercise(
         with owner.connect() as c:
             controller._begin(c)
             _lease(c, prepared.worker, earlier, LOOKUP_LEASE_SECONDS)
-        second = controller.phase(d.probe(prepared, "strategy"), prepared)
-        if len(d.wires) != initial + 6:
+        if interrupt_after_store:
+            return interrupt(d, prepared, owner)
+        probe = baseline or d.probe(prepared, "strategy")
+        expected = 4 if paid else 6
+        if restart is None:
+            second = controller.phase(probe, prepared)
+            contacts_used = len(d.wires) - initial
+        else:
+            with prepare(
+                prepared,
+                owner=owner,
+                runtime=restart,
+                context=context,
+                start=lambda bridge, ticket, held, cursor: replace(
+                    d, bridge=bridge
+                ).start(ticket, held, resume=cursor),
+                wires=d.wires,
+                extra_engines=(operator, *extra_engines),
+                crash_at=crash_at,
+            ) as handoff:
+                if crash_at in ("accepted", "renewed"):
+                    handoff.expire_pending()
+                try:
+                    second = replace(controller, handoff=handoff).phase(probe, prepared)
+                except _Unconfirmed:
+                    if crash_at != "unknown":
+                        raise
+                    return None
+                if crash_at == "unknown":
+                    raise PermissionError("Unconfirmed result was replayed.")
+                handoff.verify_seal()
+                contacts_used = handoff.contacts
+        dispatched = len(d.wires)
+        if contacts_used != expected:
             raise PermissionError("Wrong comparison source count.")
         before = b.clock()
         sealed = d.start(t, held=second.worker)
-        draft = fence_lease_seconds(probe=None, lane=2, count=3, catalog=CONTRACT)
+        draft = fence_lease_seconds(probe=None, lane=2, count=3, catalog=d.contract)
         with owner.connect() as c:
             controller._begin(c)
             _lease(c, sealed.worker, before, draft)
             _entries(c, sealed)
         receipt = d.placement(sealed)
-        if receipt.schedule is None or len(d.wires) != initial + 6:
+        if receipt.schedule is None or len(d.wires) != dispatched:
             raise PermissionError("Missing placement or repeated provider call.")
         return Result(
             t,
-            (initial, 6),
+            (initial, contacts_used),
             (first.worker.lease.fence, second.worker.lease.fence),
             len(receipt.schedule.items),
         )

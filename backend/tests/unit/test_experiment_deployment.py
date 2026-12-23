@@ -1,6 +1,7 @@
 """A deployment pin and an operator decision are distinct controls."""
 
 from dataclasses import replace
+from datetime import timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
@@ -19,6 +20,7 @@ from game_market_intel.services.experiment_deployment import (
     Runtime,
 )
 from game_market_intel.services.experiment_enrollment import Mandate
+from game_market_intel.services.experiment_fresh_plan import HistoryRights
 from game_market_intel.services.experiment_permissions import License
 
 if TYPE_CHECKING:
@@ -78,6 +80,28 @@ def setup() -> tuple[Runtime, Manifest, Registration, list[Mock]]:
         True,
     )
     return runtime, manifest, value, queries
+
+
+def test_comparison_requires_exact_new_window_rights() -> None:
+    runtime, manifest, reg, _ = setup()
+    study = runtime.bind(manifest.model_dump_json().encode(), reg.pack())
+    roster = study.roster
+    assert len(roster.permissions) == 2
+    rights = HistoryRights.model_validate(
+        roster.permissions[1].history.model_dump(exclude={"model_text"})
+    )
+    cited = Mock()
+    cited.following.history = rights
+    scoped = manifest.model_copy(update={"cited": cited})
+    scoped.check_comparison(roster)
+    for seconds in (-1, 1):
+        cited.following.history = rights.model_copy(
+            update={"expires_at": rights.expires_at + timedelta(seconds=seconds)}
+        )
+        with pytest.raises(PermissionError, match="history rights"):
+            scoped.check_comparison(roster)
+    with pytest.raises(PermissionError, match="history rights"):
+        manifest.check_comparison(roster)
 
 
 def test_independent_digest_release_and_day_permit() -> None:
