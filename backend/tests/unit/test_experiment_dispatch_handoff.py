@@ -8,7 +8,7 @@ from uuid import uuid4
 import pytest
 from test_experiment_reference_reader import setup_reader
 
-from game_market_intel.services.experiment_reference_gate import Gate
+from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL, Gate
 
 
 def test_contact_handoff_cannot_reopen_old_review(
@@ -43,7 +43,7 @@ def test_contact_handoff_cannot_reopen_old_review(
     b.policy.synthetic = False
     b.clock.return_value = start + timedelta(seconds=20)
     b.snapshot.return_value = snapshot
-    later = replace(view, now=b.clock(), until=b.clock() + timedelta(seconds=60))
+    later = replace(view, now=b.clock(), until=b.clock() + REFERENCE_TTL)
     fresh = replace(initial, current=replace(initial.current, prior=later))
     inspect = Mock(return_value=(Mock(), fresh))
     permission = Mock()
@@ -56,6 +56,11 @@ def test_contact_handoff_cannot_reopen_old_review(
 
     assert handoff() == (later.now, worker.lease.until)
     permission.assert_called_once()
+    for ttl in (timedelta(seconds=60), timedelta(seconds=60, microseconds=1)):
+        shorter = replace(later, until=later.now + ttl)
+        changed = replace(initial.current, prior=shorter)
+        inspect.return_value = (Mock(), replace(initial, current=changed))
+        assert handoff() == (later.now, worker.lease.until)
     for other in (
         replace(fresh, current=replace(fresh.current, used=fresh.current.used + 1)),
         initial,

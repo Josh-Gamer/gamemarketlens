@@ -8,6 +8,7 @@ from uuid import UUID, uuid4, uuid5
 
 import pytest
 from sqlalchemy import Connection
+from test_experiment_lookup_retry import _sources
 from test_experiment_review_handoff import _grant
 from test_experiment_sealed_carry import Study, sealed_case, sealed_ready
 
@@ -126,13 +127,10 @@ def test_new_decision_targets_only_the_second_sample(pair: Example) -> None:
     link = grant.transfer
     assert link and current.prior.sealed_books
     assert current.prior.sealed_books.decision == link.scoped_approval
-    source = Mock()
-    lane = Mock(
-        issued=8, normal_ceiling=22, inventory_key=link.sealed_inventory, reused_at=None
-    )
-    lane.prior.business = 8
-    lane.remaining.return_value = tuple(range(14))
-    source.order.lanes = (Mock(), lane)
+    source = _sources(pair.permits)
+    first, lane = source.order.lanes
+    assert lane.comparison_receipt is None
+    assert lane.inventory_key == link.sealed_inventory
     opening = Opening(
         pair.study[0],
         current.prior,
@@ -178,13 +176,16 @@ def test_new_decision_targets_only_the_second_sample(pair: Example) -> None:
         observe(pin.ticket, uuid5(pin.ticket, "control-v1/1"))
     with pytest.raises(PermissionError):
         observe(second, uuid5(second, "control-v1/2"))
-    lane.normal_ceiling = 23
-    with pytest.raises(PermissionError):
-        observe(second, op)
-    lane.normal_ceiling = 22
-    lane.issued = 7
-    with pytest.raises(PermissionError):
-        observe(second, op)
+    for invalid in (
+        {"comparison_receipt": digest("unexpected comparison receipt")},
+        {"normal_ceiling": 23},
+        {"issued": 7},
+    ):
+        source.order.lanes = (first, lane.model_copy(update=invalid))
+        with pytest.raises(
+            PermissionError, match="Different interrupted source inventory"
+        ):
+            observe(second, op)
 
 
 def _row(value: object) -> Mock:

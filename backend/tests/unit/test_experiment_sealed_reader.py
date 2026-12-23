@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from test_experiment_lookup_retry import _sources
 from test_experiment_sealed_restore import Context, signed_context
 
 from game_market_intel.services import experiment_successor as successor
@@ -70,6 +71,7 @@ def test_register_waits_for_operator(authorized: Context) -> None:
         ("inactive", ()),
         ("old-usage", ()),
         ("unexpected-citation", ()),
+        ("unexpected-comparison", ()),
         ("allocation", ()),
         ("revoked", ()),
         ("spent", (False,)),
@@ -104,7 +106,7 @@ def test_gate_before_material(
         carry="3" * 64,
         expires=reg.order.closes,
     )
-    bridge, data, sources, snapshot, statement = (MagicMock() for _ in range(5))
+    bridge, data, snapshot, statement = (MagicMock() for _ in range(4))
     bridge.registration = reg
     bridge.clock.return_value = when
     data.archive.sealed_books = authorized.books
@@ -116,13 +118,16 @@ def test_gate_before_material(
     active.ticket.stopped = None
     active.ticket.deadline = deadline
     snapshot.slices = (marker, active)
-    first, second = MagicMock(), MagicMock()
-    sources.order.lanes = (first, second)
-    second.reused_at = when if fault == "unexpected-citation" else None
-    second.prior.business = 7 if fault == "old-usage" else 8
-    second.issued = 8
-    second.normal_ceiling = 22 if fault != "allocation" else 23
-    second.remaining.return_value = tuple(range(14))
+    sources = _sources(tuple(uuid4() for _ in range(8)))
+    first, second = sources.order.lanes
+    faults = {
+        "unexpected-citation": {"reused_at": when},
+        "unexpected-comparison": {"comparison_receipt": "4" * 64},
+        "old-usage": {"prior": second.prior.model_copy(update={"business": 7})},
+        "allocation": {"normal_ceiling": 23},
+    }
+    if fault in faults:
+        sources.order.lanes = (first, second.model_copy(update=faults[fault]))
     store = bridge.factory.return_value.__enter__.return_value.evaluation
     seen: list[bool] = []
 
