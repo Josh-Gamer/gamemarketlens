@@ -173,11 +173,40 @@ both games with shared inputs, three languages and ≤3 references per game.
 Base the decision on independent blind reviews, any required arbitration
 and the measured results. All existing Goal 3 acceptance criteria stand.
 
-Begin the comprehensive, project-wide architecture refactor in Goal 4A
-immediately upon Goal 3 completion. No further start decision is needed.
-All specific limits on data and cleanup, migrations, costs and independent
-review still apply. Defer major Goal 4B feature development until Goal 4A
-passes §4A.17.
+At Goal 3 final delivery, commit the completed handoff below and stop
+this conversation (§21.2 and §22). Only the owner can start Goal 4A
+explicitly in a new main conversation. Do not create that conversation,
+begin the refactor or remove data here. Defer major Goal 4B features
+until Goal 4A passes §4A.17, including item 20.
+
+**Goal 4A handoff for the next main conversation (pending Goal 3 delivery).**
+Complete this index with the measured outcomes and dated receipts at
+handoff. Label isolated checks, production observations and unverified
+claims separately. Keep private evidence in custody and cite it only by
+safe receipt names. Never publish account details, source text or secrets.
+
+- **Baseline.** Record the assigned worktree, exact commit, pushed main
+  and CI run. Link the [runtime baseline](docs/project/runtime-baseline.md)
+  for actual deployment, database revision, roles, queue and Worker health.
+- **Decision.** Use [workstream results](#acceptance-by-workstream) and
+  [study evidence](docs/project/evidence-grounded-strategic-research.md)
+  to locate paired results by game, arm and language, blind reviews,
+  arbitration, costs and limitations. Record adoption and the production
+  default separately. List confirmed defects, technical debt, unresolved
+  hypotheses, unfinished work and their regression cases.
+- **Scope.** Carry forward [source limits](docs/product/source-support.md),
+  [custody](docs/project/custody.md) and the one-time cleanup limits below.
+  Identify retained capabilities, shared dependencies, required data,
+  costs, unknowns and audit and study records. Recheck permissions before
+  migration, cleanup, spending or independent review.
+
+**Copy only into the owner's new main conversation after Goal 3 acceptance.**
+
+> 我明确启动 Goal 4A。请先读 AGENTS.md 和本交接，核实 Goal 3 最终验收、
+> 工作树与主线提交、CI、实际部署、数据库、Worker、未结事项和最新授权。
+> 先测基线，按风险和影响推进下列 4A 专项，优先解决已证实的共因。
+> 以真实业务回归、前后对照和独立复审逐项验收 §4A.17。沿用各项数据、
+> 费用和操作限制，清理前单独核实范围与保留责任。4A 通过前暂缓 4B 大规模功能建设。
 
 #### Goal 4A — Project-wide Engineering Excellence & Architecture Modernization
 
