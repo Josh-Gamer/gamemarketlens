@@ -286,6 +286,7 @@ def _assemble(
     captured = pair.captured
     manifest = grants.manifest
     rows = (store, reviews, price)
+    continuation = reader.worker.bridge.registration.continuation
     used = {
         "steam_store": _observation(
             attempts[:1], "steam_store", store, grants.store, manifest, captured
@@ -306,6 +307,11 @@ def _assemble(
             manifest,
             captured,
             mapping=reader.route.mapping,
+            lookup_retry=(
+                reader.worker.ticket.lane == 2
+                and continuation is not None
+                and continuation.lookup_retry is not None
+            ),
         ),
     }
     data = Collection(

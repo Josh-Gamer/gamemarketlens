@@ -14,8 +14,25 @@ from typing import Literal
 
 import httpx
 
+SAMPLES_PER_RECEIPT = 48
+_TURN_LIMIT = 2 * SAMPLES_PER_RECEIPT
+
 type Phase = Literal[
     "schedule",
+    "source_preflight",
+    "source_check",
+    "source_budget",
+    "source_group",
+    "source_turn",
+    "source_parent",
+    "source_lease",
+    "source_ticket",
+    "source_authority",
+    "source_recheck",
+    "response",
+    "http_5xx",
+    "http_error",
+    "timing_overflow",
     "connect",
     "tls",
     "headers",
@@ -197,11 +214,13 @@ class _Turn(_Scope["Timing"]):
         super().__exit__(kind, error, tb)
         sink = _SINK.get()
         if sink is not None:
-            try:
-                sink(tuple(self.value.samples))
-            except Exception:
-                # Diagnostics cannot change a completed operation.
-                pass
+            samples = tuple(self.value.samples)
+            for start in range(0, len(samples), SAMPLES_PER_RECEIPT):
+                try:
+                    sink(samples[start : start + SAMPLES_PER_RECEIPT])
+                except Exception:
+                    # A failed receipt cannot suppress the next or change the turn.
+                    pass
 
 
 @dataclass
@@ -212,19 +231,71 @@ class Timing:
     started: float | None = None
 
     def append(self, phase: Phase, start: float, outcome: Outcome) -> None:
-        if len(self.samples) < 48:
-            # Recover the clock's nanosecond precision before truncating to
-            # whole milliseconds. Binary subtraction can fall just below a
-            # millisecond boundary. Deadlines use the original clock directly.
-            nanos = round((self.clock() - start) * 1_000_000_000)
-            elapsed = max(0, nanos // 1_000_000)
-            self.samples.append((self.slot, phase, elapsed, outcome))
+        # Recover the clock's nanosecond precision before truncating to
+        # whole milliseconds. Binary subtraction can fall just below a
+        # millisecond boundary. Deadlines use the original clock directly.
+        nanos = round((self.clock() - start) * 1_000_000_000)
+        elapsed = max(0, nanos // 1_000_000)
+        self.record(phase, elapsed, outcome)
+
+    def record(self, phase: Phase, ms: int, result: Outcome) -> None:
+        sample: Sample = (self.slot, phase, ms, result)
+        if len(self.samples) < _TURN_LIMIT:
+            self.samples.append(sample)
+            return
+        # At most two receipts. Preserve the initial timeline and make
+        # diagnostic loss explicit even when the final operation succeeds.
+        if not any(p == "timing_overflow" for _, p, _, _ in self.samples):
+            self._retain((self.slot, "timing_overflow", 0, "failed"))
+        if result != "ok":
+            self._retain(sample)
+
+    def _retain(self, sample: Sample) -> None:
+        # Prefer dropping a success. If all failed, keep the earliest
+        # failures, the overflow marker and the newest failure.
+        for i in reversed(range(len(self.samples))):
+            if self.samples[i][3] == "ok":
+                break
+        else:
+            i = -2 if self.samples[-1][1] == "timing_overflow" else -1
+        self.samples.pop(i)
+        self.samples.append(sample)
 
     def measure(self, phase: Phase) -> AbstractContextManager[None]:
         return _Measure(self, phase)
 
     def turn(self) -> AbstractContextManager[None]:
         return _Turn(_ACTIVE, self)
+
+    def quote_budget(
+        self,
+        *,
+        required: float,
+        turn: float,
+        group: float,
+        parent: float,
+        lease: float,
+        ticket: float,
+        authority: float,
+    ) -> None:
+        """Record the binding deadline and demand before permit and before send."""
+        now = self.clock()
+        budgets: tuple[tuple[Phase, float], ...] = (
+            ("source_group", group - now),
+            ("source_turn", turn - now),
+            ("source_parent", parent - now),
+            ("source_lease", lease),
+            ("source_ticket", ticket),
+            ("source_authority", authority),
+        )
+        if not all(isfinite(value) for _, value in budgets):
+            raise ValueError("Invalid quote deadline.")
+        phase, remaining = min(budgets, key=lambda row: row[1])
+        insufficient = remaining <= required
+        margin(phase, remaining, insufficient=insufficient)
+        margin("source_budget", required, insufficient=insufficient)
+        if insufficient:
+            raise TimeoutError("Insufficient quote budget.")
 
     def remaining(
         self,
@@ -272,12 +343,12 @@ class Timing:
 def margin(phase: Phase, seconds: float, *, insufficient: bool = False) -> None:
     """Only elapsed and remaining durations, never absolute times or identifiers."""
     active = _ACTIVE.get()
-    if active is not None and len(active.samples) < 48:
+    if active is not None:
         # A long lane or the UTC boundary must not suppress the turn in the
         # one-hour diagnostic envelope. This cap never affects a deadline.
         value = min(3_600_000, max(0, int(seconds * 1000)))
         result: Outcome = "timeout" if insufficient else "ok"
-        active.samples.append((active.slot, phase, value, result))
+        active.record(phase, value, result)
 
 
 def transaction(phase: Phase) -> AbstractContextManager[None]:

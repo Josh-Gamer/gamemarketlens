@@ -101,6 +101,7 @@ class Scope:
             inventory_transfer_catalog,
             key_order_catalog,
             lookup_catalog,
+            lookup_retry_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -213,6 +214,10 @@ class Scope:
                 standing_delivery_catalog.REVISION,
                 standing_delivery_catalog.CONTRACT,
             ): sealed_pair_catalog.REVISION,
+            (
+                sealed_pair_catalog.REVISION,
+                sealed_pair_catalog.CONTRACT,
+            ): lookup_retry_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

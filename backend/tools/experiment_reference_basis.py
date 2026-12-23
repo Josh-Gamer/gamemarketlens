@@ -22,6 +22,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Continuation,
+    LookupRetry,
     RecheckTransfer,
     Registration,
     ReviewTransfer,
@@ -44,6 +45,7 @@ from game_market_intel.services.experiment_paid import CompletedPrefix
 from game_market_intel.services.experiment_prefix_decision import (
     SourceReview,
     evaluate,
+    interrupted_inventory,
     terms,
 )
 from game_market_intel.services.experiment_reference_gate import Original
@@ -189,25 +191,17 @@ class Opening:
     common: Hash
     directory: Hash
 
-    def _inventory(self, sealed: SealedTransfer | None) -> Hash | None:
+    def _inventory(
+        self, sealed: SealedTransfer | None, lookup_retry: LookupRetry | None
+    ) -> Hash | None:
         if sealed is None:
+            if lookup_retry is not None:
+                raise PermissionError("No sealed pair for lookup risk.")
             return None
         books = self.history.sealed_books
-        if (
-            books is None
-            or books.transfer() != sealed
-            or len(self.sources.order.lanes) != 2
-        ):
+        if books is None or books.transfer() != sealed:
             raise PermissionError("Different closed case or source assignment.")
-        lane = self.sources.order.lanes[1]
-        if (
-            lane.prior.business != 8
-            or lane.issued != 8
-            or lane.normal_ceiling != 22
-            or len(lane.remaining()) != 14
-        ):
-            raise PermissionError("Different interrupted source inventory.")
-        return lane.inventory_key
+        return interrupted_inventory(self.sources, lookup_retry)
 
     def draft(
         self,
@@ -219,10 +213,11 @@ class Opening:
         recovery: Recovery | None = None,
         recheck: RecheckTransfer | None = None,
         sealed: SealedTransfer | None = None,
+        lookup_retry: LookupRetry | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
-        self._inventory(sealed)
+        self._inventory(sealed, lookup_retry)
         prior = self.history.registration
         uses = self.citation.decisions
         if (
@@ -245,6 +240,7 @@ class Opening:
             recovery=recovery,
             recheck=recheck,
             sealed=sealed,
+            lookup_retry=lookup_retry,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,
@@ -314,6 +310,8 @@ class Opening:
                 or following == link.recovery.ticket
                 or link.recheck is None
                 or following in (link.recheck.ticket, link.recheck.failed)
+                or link.lookup_retry is not None
+                and {following, operation} & link.lookup_retry.identities
                 or operation != uuid5(following, "control-v1/1")
             ):
                 raise PermissionError("Different second sample opening.")
@@ -364,5 +362,5 @@ class Opening:
             decision,
             self.history.now,
             self.history.until,
-            sealed_inventory=self._inventory(pair),
+            sealed_inventory=self._inventory(pair, link.lookup_retry),
         )

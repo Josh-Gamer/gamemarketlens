@@ -330,6 +330,14 @@ before `Trace.watch`. Measure completed cursor calls, retain the actual
 timeouts and verify rollback from a separate connection. No production
 delay injection. A later successful run cannot identify an earlier cause.
 
+For local isolated PostgreSQL migration rehearsals, start the database
+container with `--memory=2g` by default. Match its task and isolation
+labels, verify the effective limit (2,147,483,648 bytes) independently,
+and record the cgroup peak, OOM and OOM-kill counters before cleanup.
+For memory pressure compare actual data-directory use, process memory
+and stage times. A tmpfs capacity is not its usage. A normal final exit
+cannot exclude an earlier OOM. Keep the client and hosted limits unchanged.
+
 Reconcile on a fresh connection against complete expected state, including
 both catalogs, grants, protected data, control audit, costs and service
 state. Preserve confirmed postimage, confirmed preimage and unresolved

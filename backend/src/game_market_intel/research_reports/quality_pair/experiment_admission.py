@@ -24,7 +24,7 @@ from .experiment_batch import Order
 from .experiment_budget import Budget
 from .experiment_freeze import Commit
 from .experiment_key_order import Recovery
-from .experiment_native_steps import Route, alternatives
+from .experiment_native_steps import Route, alternatives, route
 from .experiment_target import Target
 
 if TYPE_CHECKING:
@@ -175,8 +175,35 @@ class SealedTransfer(Frozen):
         ).hexdigest()
 
 
+class LookupRetry(Frozen):
+    """One prior unresolved ITAD lookup. Neither a result nor execution authority."""
+
+    prior_seal: Hash
+    ticket: UUID
+    sample: UUID
+    permit: UUID
+    authority: Hash
+    history: Hash
+
+    @property
+    def identities(self) -> frozenset[UUID]:
+        return frozenset((self.ticket, self.sample, self.permit))
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        pins = {self.prior_seal, self.authority, self.history}
+        if (
+            len(pins) != 3
+            or "0" * 64 in pins
+            or len(self.identities) != 3
+            or any(not key.int for key in self.identities)
+        ):
+            raise ValueError("Incomplete lookup risk decision.")
+        return self
+
+
 class Continuation(Frozen):
-    """Bind the paid research prefix before the first worker can claim it.
+    """Bind the paid prefix before the first worker can claim it.
 
     The packet cannot contain its own seal. The separate decision checks
     the derived cost carry and the finite rights against that seal.
@@ -215,6 +242,23 @@ class Continuation(Frozen):
     sealed: SealedTransfer | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    lookup_retry: LookupRetry | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    @model_validator(mode="after")
+    def lookup_scope(self) -> Self:
+        if self.lookup_retry is not None and (
+            self.sealed is None
+            or self.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
+            or self.paths
+            != (
+                route(completed=True, mapped=False, references=1),
+                route(completed=False, mapped=False, references=1),
+            )
+        ):
+            raise ValueError("Different lookup continuation.")
+        return self
 
     @property
     def execution_positions(self) -> tuple[UUID, ...]:
@@ -353,6 +397,27 @@ class Registration(Frozen):
                     }
                 ):
                     raise ValueError("Foreign, duplicated or late closed lane.")
+                if retry := prior.lookup_retry:
+                    if retry.identities & (seen | reserved) or {
+                        retry.prior_seal,
+                        retry.authority,
+                        retry.history,
+                    } & {
+                        *pins,
+                        self.scope,
+                        order.approval,
+                        prior.review.seal,
+                        prior.recovery.seal,
+                        prior.recheck.seal,
+                        prior.draft.seal,
+                        final.seal,
+                        final.ledger,
+                        final.head,
+                        final.case,
+                        final.receipt,
+                        final.usage,
+                    }:
+                        raise ValueError("Reused interrupted lookup identity.")
             if (
                 len(ids) != 4
                 or any(not item.int for item in ids)

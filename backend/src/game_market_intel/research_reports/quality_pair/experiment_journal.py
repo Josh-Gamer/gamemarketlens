@@ -67,6 +67,8 @@ class Ticket(Frozen):
             raise ValueError("Reused the closed draft ticket.")
         if prior.sealed and self.ticket == prior.sealed.ticket:
             raise ValueError("Reused the sealed ticket.")
+        if prior.lookup_retry and self.ticket in prior.lookup_retry.identities:
+            raise ValueError("Reused an interrupted lookup identity.")
         if prior.recheck and self.ticket == prior.recheck.ticket:
             raise ValueError("Reused the failed recheck ticket.")
         if prior.review and self.ticket == prior.review.ticket:

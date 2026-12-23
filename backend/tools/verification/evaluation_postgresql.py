@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC148 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC149 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -27,6 +27,7 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
+from game_market_intel.storage.postgresql import lookup_retry_catalog as lookup_retry
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
@@ -71,6 +72,7 @@ __all__ = [
     "scoped_review",
     "client_delivery",
     "sealed_pair",
+    "lookup_retry",
     "continuation",
     "disposition",
     "intake",
@@ -97,6 +99,7 @@ __all__ = [
     "verify_scoped_review",
     "verify_client_delivery",
     "verify_sealed_pair",
+    "verify_lookup_retry",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -214,6 +217,10 @@ def verify_sealed_pair(migration: Engine) -> None:
     _exercise(migration, client_delivery, sealed_pair)
 
 
+def verify_lookup_retry(migration: Engine) -> None:
+    _exercise(migration, sealed_pair, lookup_retry)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -247,6 +254,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (key_order, scoped_review),
             (scoped_review, client_delivery),
             (client_delivery, sealed_pair),
+            (sealed_pair, lookup_retry),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

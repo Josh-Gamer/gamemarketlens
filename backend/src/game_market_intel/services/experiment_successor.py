@@ -39,7 +39,7 @@ from .experiment_native import REQUIRED
 from .experiment_native_capacity import Report
 from .experiment_native_replay import bind
 from .experiment_permissions import Terms
-from .experiment_prefix_decision import Decision, SourceReview
+from .experiment_prefix_decision import Decision, SourceReview, interrupted_inventory
 from .experiment_reference_gate import REFERENCE_TTL, Gate, resumable
 from .experiment_reference_inventory import Schedule, verify_mark
 from .experiment_reference_reader import Reader
@@ -198,20 +198,16 @@ def _inherited(
     observed = bridge.clock()
     use.check(reg, books, observed)
     archive = data.archive
-    later = sources.order.lanes[1]
-    if (
-        later.prior.business != 8
-        or later.issued != 8
-        or later.normal_ceiling != 22
-        or len(later.remaining()) != 14
-    ):
-        raise PermissionError("Missing interrupted acquisition allowance.")
+    link = reg.continuation
+    if link is None or link.sealed is None:
+        raise PermissionError("Missing sealed pair.")
+    source_pin = interrupted_inventory(sources, link.lookup_retry)
     current = snapshot.slices[-1].ticket
     deadline = min(observed + REFERENCE_TTL, use.closes)
     if current.stopped is None:
         deadline = min(deadline, current.deadline)
         Confirmations(bridge).active(reg.seal, current)
-    mandate = (archive.request, archive.rights, archive.carry, later.inventory_key)
+    mandate = (archive.request, archive.rights, archive.carry, source_pin)
     with bridge.factory(scope.owner) as tx:
         if Terms.read(*tx.evaluation.terms(reg.trial)) != archive.citation.active:
             raise PermissionError("Changed use permissions.")
@@ -288,6 +284,9 @@ class Successor:
             or b.custody is not None
             or self.data.following != self.plan
             or not self.plan.ticket.int
+            or reg.continuation is not None
+            and reg.continuation.lookup_retry is not None
+            and self.plan.ticket in reg.continuation.lookup_retry.identities
             or len(reg.targets) != 2
             or reg.targets[1].sample != self.plan.sample
         ):

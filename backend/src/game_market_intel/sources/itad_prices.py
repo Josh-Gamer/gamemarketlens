@@ -31,6 +31,12 @@ from game_market_intel.sources.native_game_record import NativeGameRecord
 from game_market_intel.sources.source_title_aliases import retained_title_aliases
 from game_market_intel.sources.steam_catalog_title import same_app_catalog_title
 
+# Only for a managed lookup turn. The transport enforces each wire deadline
+# independently of local authorization, durable registration and readback.
+LOOKUP_NETWORK_SECONDS = 10.0
+QUOTE_NETWORK_SECONDS = 6.0
+LOOKUP_GROUP_SECONDS = LOOKUP_NETWORK_SECONDS + 2 * QUOTE_NETWORK_SECONDS + 12.0
+
 type ItadErrorCategory = Literal[
     "itad_identity_mismatch",
     "itad_unavailable",
@@ -192,7 +198,9 @@ class ItadPriceSource:
         on_projection: Callable[[int, tuple[ItadOmission, ...]], None] | None = None,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         clock: Callable[[], float] = time.monotonic,
+        before_stage: Callable[[float, float], Awaitable[None]] | None = None,
     ) -> None:
+        self._before_stage = before_stage
         if type(key) is not SecretStr or not key.get_secret_value().strip():
             raise invalid()
         self._key = key
@@ -273,9 +281,13 @@ class ItadPriceSource:
             or retained_title_aliases(verified_title_aliases) != verified_title_aliases
         ):
             raise ItadSourceError("itad_identity_mismatch")
-        deadline = self._clock() + 18.0
+        managed = self._before_stage is not None
+        if managed and (igdb_id is not None or expected_itad_id is not None):
+            raise ItadSourceError("itad_request_rejected")
+        group_seconds = LOOKUP_GROUP_SECONDS if managed else 18.0
+        deadline = self._clock() + group_seconds
         try:
-            async with asyncio.timeout(18.0):
+            async with asyncio.timeout(group_seconds):
                 async with httpx.AsyncClient(
                     transport=self._transport,
                     trust_env=False,
@@ -298,7 +310,7 @@ class ItadPriceSource:
                                 {"appid": str(steam_app_id)},
                                 None,
                                 65536,
-                                4.0,
+                                LOOKUP_NETWORK_SECONDS if managed else 4.0,
                                 deadline,
                             )
                         )
@@ -473,9 +485,16 @@ class ItadPriceSource:
         seconds: float,
         deadline: float,
     ) -> Any:
+        # With a managed transport this call includes local work on both sides
+        # of the exchange. The inner transport starts the network-only timer.
         started = self._clock()
-        stage_deadline = min(started + seconds, deadline)
-        remaining = stage_deadline - started
+        if self._before_stage is not None:
+            await self._before_stage(seconds, deadline)
+            stage_deadline = deadline
+            remaining = stage_deadline - self._clock()
+        else:
+            stage_deadline = min(started + seconds, deadline)
+            remaining = stage_deadline - started
         if remaining <= 0:
             raise ItadSourceError("itad_timeout")
         async with asyncio.timeout(remaining):
@@ -485,7 +504,7 @@ class ItadPriceSource:
                 params=params,
                 json=body,
                 headers={"ITAD-API-Key": self._key.get_secret_value()},
-                timeout=remaining,
+                timeout=min(seconds, remaining),
             ) as response:
                 status = response.status_code
                 if status in (401, 403):

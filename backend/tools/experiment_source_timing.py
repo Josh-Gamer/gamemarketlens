@@ -15,6 +15,9 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     TRANSFER_ACQUISITION_SECONDS,
 )
+from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    LOOKUP_TURN_SECONDS,
+)
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
 )
@@ -103,6 +106,9 @@ class SourceObserver:
     # supply larger measured budgets but never shrink the regression.
     dispatch: float = 16
     collection: float = 30
+    # The retry has a separate, prewarmed metadata reader and an actual
+    # lease renewal just before the last turn. Never assume either for SC149.
+    lookup_retry: bool = False
 
     def schedule(
         self,
@@ -118,7 +124,8 @@ class SourceObserver:
         setup = tick - self.started
         values = self.rtt, setup, self.dispatch, self.collection
         if (
-            not all(type(n) in (float, int) and isfinite(n) for n in values)
+            type(self.lookup_retry) is not bool
+            or not all(type(n) in (float, int) and isfinite(n) for n in values)
             or not 0 < self.rtt <= 1
             or not 0 <= setup < READER_START_LIMIT
             or not 0 <= self.dispatch <= 100
@@ -132,19 +139,32 @@ class SourceObserver:
         # Reserve full cold setup for the next connection, even if warmed.
         refresh = max(22.0, setup) + 2
         seal = max(22.0, setup) + 17
-        work = max(16.0, self.dispatch) + max(30.0, self.collection) + poll
-        # The old connection must be able to close, not to sign. Deduct the
-        # complete missed-probe allowance before inviting a product action.
-        poll_until = min(
+        # SC150 allows the extra lookup time, local checks and handoff.
+        # Opening the second reader overlaps collection, never final review.
+        duration = max(30.0, self.collection)
+        reader_end = min(
             authorized_until - timedelta(seconds=7),
             now + timedelta(seconds=READER_START_LIMIT - setup),
-            deadline - timedelta(seconds=refresh + review + readback + seal),
+        )
+        if self.lookup_retry:
+            duration = max(duration, LOOKUP_TURN_SECONDS + 14.0)
+            # The initial connection must survive cold preparation of its
+            # replacement and a complete poll. The relay gets its own clock.
+            if reader_end <= now + timedelta(seconds=refresh + poll + 7):
+                raise TimeoutError("Insufficient time for source reader handoff.")
+            reader_end = now + timedelta(seconds=READER_START_LIMIT)
+        work = max(16.0, self.dispatch) + duration + poll
+        # Acquisition.reserve_turn renews before each group. Allow five
+        # seconds to confirm and register after the last supplier turn.
+        lease = LOOKUP_TURN_SECONDS + 5 + poll if self.lookup_retry else work
+        poll_until = min(
+            reader_end, deadline - timedelta(seconds=refresh + review + readback + seal)
         )
         launch = poll_until - timedelta(microseconds=ceil(work * 1_000_000))
         if (
             launch <= now + timedelta(seconds=4)
-            or work + refresh + review + 2 >= ACQUISITION_LEASE_SECONDS
-            or max(30.0, self.collection) + poll + refresh + review + readback + seal
+            or lease + refresh + review + 2 >= ACQUISITION_LEASE_SECONDS
+            or duration + poll + refresh + review + readback + seal
             >= TRANSFER_ACQUISITION_SECONDS
             or review + 7 >= 60
         ):

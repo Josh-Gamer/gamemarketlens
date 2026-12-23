@@ -21,9 +21,10 @@ from game_market_intel.identity.transport import (
     TOKEN_URL,
     VALIDATE_URL,
 )
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import LAST
 from game_market_intel.services.experiment_bridge import Bridge
 from game_market_intel.services.experiment_supply import Supply
-from game_market_intel.services.experiment_timing import Timing, monitor
+from game_market_intel.services.experiment_timing import Timing, margin, monitor
 from game_market_intel.services.experiment_transport import (
     PROFILE_LIMITS,
     StudyTransport,
@@ -117,6 +118,91 @@ def test_complete_turn_and_frozen_failure(monkeypatch: pytest.MonkeyPatch) -> No
         reporter.study_timing(invalid)
     assert len(logs) == 3
     assert not any(CANARY in log or TOKEN_URL in log for log in logs)
+
+
+@pytest.mark.parametrize("slot", [1, 41, 42, 47, LAST])
+def test_native_and_original_timing_receipts(slot: int) -> None:
+    logs: list[str] = []
+    reporter = BffResearchObservation(logs.append)
+    timer = Timing(slot, clock=lambda: 1.0)
+    with monitor(reporter.study_timing), timer.turn():
+        timer.append("source_preflight", 0.0, "ok")
+        timer.append("source_check", 0.5, "ok")
+        margin("source_budget", 0.625)
+        timer.append("source_recheck", 0.75, "ok")
+        timer.append("network", 0.875, "timeout")
+    assert len(logs) == 1
+    receipt = json.loads(logs[0])
+    assert receipt["event"] == "study_turn_ms"
+    assert receipt["samples"] == [
+        [slot, "source_preflight", 1000, "ok"],
+        [slot, "source_check", 500, "ok"],
+        [slot, "source_budget", 625, "ok"],
+        [slot, "source_recheck", 250, "ok"],
+        [slot, "network", 125, "timeout"],
+    ]
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        (),
+        ((0, "network", 1, "ok"),),
+        ((True, "network", 1, "ok"),),
+        ((LAST + 1, "network", 1, "ok"),),
+        ((47, "network", -1, "ok"),),
+        ((47, "network", 1, CANARY),),
+        ((47, CANARY, 1, "ok"),),
+        ((47, "network", 1, "ok"),) * 49,
+    ],
+)
+def test_invalid_timing_never_emitted(invalid: Any) -> None:
+    logs: list[str] = []
+    with pytest.raises(ValueError):
+        BffResearchObservation(logs.append).study_timing(invalid)
+    assert not logs
+
+
+@pytest.mark.parametrize("count", [48, 49, 55, 96, 97, 128])
+def test_bounded_batches_keep_failure_and_mark_loss(count: int) -> None:
+    logs: list[str] = []
+    timer = Timing(47)
+    with monitor(BffResearchObservation(logs.append).study_timing), timer.turn():
+        timer.record("source_check", 1, "failed")
+        for i in range(count - 2):
+            margin("source_budget", float(i))
+        timer.record("network", 638, "timeout")
+    batches = [json.loads(line)["samples"] for line in logs]
+    sizes = [48] if count == 48 else [48, min(48, count - 48)]
+    assert [len(b) for b in batches] == sizes
+    result = [row for batch in batches for row in batch]
+    assert len(timer.samples) == len(result) == min(count, 96)
+    assert result[0] == [47, "source_check", 1, "failed"]
+    assert result[-1] == [47, "network", 638, "timeout"]
+    assert sum(row[1] == "timing_overflow" for row in result) == int(count > 96)
+
+
+def test_first_sink_failure_cannot_hide_second_batch_or_change_error() -> None:
+    logs: list[str] = []
+
+    def flaky(line: str) -> None:
+        logs.append(line)
+        if len(logs) == 1:
+            raise RuntimeError(CANARY)
+
+    timer = Timing(47)
+    original = TimeoutError(CANARY)
+    with pytest.raises(TimeoutError) as caught:
+        with monitor(BffResearchObservation(flaky).study_timing), timer.turn():
+            for i in range(100):
+                timer.record("network", i, "timeout")
+            raise original
+    assert caught.value is original
+    assert len(logs) == 2 and all(CANARY not in line for line in logs)
+    assert json.loads(logs[-1])["samples"][-2:] == [
+        [47, "timing_overflow", 0, "failed"],
+        [47, "network", 99, "timeout"],
+    ]
 
 
 @pytest.mark.parametrize(

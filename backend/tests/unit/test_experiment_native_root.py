@@ -9,12 +9,20 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 import pytest
+from test_experiment_lookup_retry import _retry
+from test_experiment_review_handoff import _mark
+from test_experiment_sealed_carry import sealed_case
 
 from game_market_intel.research_reports.joint_contract import JointScope, JointStop
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.services.experiment_bridge import Bridge
 from game_market_intel.services.experiment_native import REQUIRED
-from game_market_intel.services.experiment_native_reader import Material, PendingReader
+from game_market_intel.services.experiment_native_reader import (
+    Material,
+    PendingReader,
+    Reader,
+    SealedReader,
+)
 from game_market_intel.services.experiment_native_root import (
     Grants,
     TargetTerms,
@@ -334,6 +342,78 @@ def test_quote_must_follow_final_request(
     with pytest.raises(JointStop):
         _assemble(reader, trace, scope, pair, premature, grants)
     assert len(slots) == len(wires) == (7 if mapped else 8)
+
+
+def _sealed_lane(reader: Reader, *, retry: bool) -> Reader:
+    """Bind the synthetic ledger and clock to an SC149 or SC150 registration."""
+    signed = sealed_case()[3].target.continuation
+    assert signed and signed.draft and signed.sealed
+    w = reader.worker
+    packet = w.bridge.registration
+    prior = packet.order.opens - timedelta(seconds=1)
+    link = signed.model_copy(
+        update={
+            "allocation": reader.route.allocation.key,
+            "until": packet.order.closes,
+            "draft": signed.draft.model_copy(update={"completed": prior}),
+            "sealed": signed.sealed.model_copy(update={"withdrawn": prior}),
+            "lookup_retry": (
+                _retry(tuple(uuid4() for _ in range(14))) if retry else None
+            ),
+        }
+    )
+    reg = packet.model_copy(update={"continuation": link})
+    approval = w.bridge.approval
+    approval = replace(approval, scope=replace(approval.scope, seal=reg.seal))
+    bridge = replace(w.bridge, registration=reg, approval=approval)
+    return replace(
+        reader,
+        run=replace(reader.run, worker=replace(w, bridge=bridge)),
+        route=replace(reader.route, registration=reg.seal),
+    )
+
+
+@pytest.mark.parametrize(("retry", "limit"), ((False, 18), (True, 34)))
+def test_price_assembly_and_replay_enforce_the_sealed_lookup_limit(
+    monkeypatch: pytest.MonkeyPatch, retry: bool, limit: int
+) -> None:
+    reader, scope, _, _, slots, wires = fixture(monkeypatch, 2)
+    pair, quote = asyncio.run(reader.root(scope))
+    reader = _sealed_lane(reader, retry=retry)
+    monkeypatch.setattr(Bridge, "current", lambda b: None)
+    w = reader.worker
+    original = w.trace()
+    rows = original.receipts
+    assert slots == list(range(42, 50))
+    mark = _mark(w.ticket, 1, reader.parent, "collection", 0, "a" * 64, b"fixture")
+    for seconds in (18, 18.001, 34, 34.001):
+        end = rows[5].issued + timedelta(seconds=seconds)
+        worker = replace(w, bridge=replace(w.bridge, clock=lambda: end))
+        live = replace(reader, run=replace(reader.run, worker=worker))
+        pending = PendingReader(
+            worker, live.route, live.parent, worker.lease.until, live.current
+        )
+        sealed = SealedReader(
+            worker,
+            live.route,
+            mark.model_copy(update={"recorded": end}),
+            worker.lease.head,
+            worker.lease.until,
+            live.current,
+        )
+        tail = rows[-1].model_copy(update={"observed": end})
+        trace = original.model_copy(update={"receipts": (*rows[:-1], tail)})
+        captured = replace(pair, captured=end)
+        grant = approve(scope, captured, quote, trace)
+        args = (trace, scope, captured, quote, grant)
+        if seconds > limit:
+            for source in (live, pending, sealed):
+                with pytest.raises(JointStop, match="internal_contract"):
+                    _assemble(source, *args)
+        else:
+            data = _assemble(live, *args)
+            assert _assemble(pending, *args) == _assemble(sealed, *args) == data
+    assert len(slots) == len(wires) == 8
 
 
 def test_reviewed_shared_steam_grant(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -200,6 +200,7 @@ def admit_administration_principal(
         "gml-security-v147-scoped-review",
         "gml-security-v148-client-delivery",
         "gml-security-v149-sealed-pair",
+        "gml-security-v150-lookup-retry",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -225,6 +226,7 @@ def admit_administration_principal(
         "gml-security-v147-scoped-review",
         "gml-security-v148-client-delivery",
         "gml-security-v149-sealed-pair",
+        "gml-security-v150-lookup-retry",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
@@ -245,6 +247,7 @@ def admit_administration_principal(
         "gml-security-v147-scoped-review",
         "gml-security-v148-client-delivery",
         "gml-security-v149-sealed-pair",
+        "gml-security-v150-lookup-retry",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -368,6 +371,7 @@ def admit_administration_principal(
         "gml-security-v147-scoped-review",
         "gml-security-v148-client-delivery",
         "gml-security-v149-sealed-pair",
+        "gml-security-v150-lookup-retry",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -462,6 +466,7 @@ def admit_administration_principal(
         "gml-security-v147-scoped-review",
         "gml-security-v148-client-delivery",
         "gml-security-v149-sealed-pair",
+        "gml-security-v150-lookup-retry",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

@@ -16,6 +16,7 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    LookupRetry,
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
@@ -24,7 +25,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from .experiment_carry import Balance, quote, reconcile
 from .experiment_continuation import Current, prepare
 from .experiment_incident import Incident, Readback
-from .experiment_native_capacity import Allocation, Snapshot, budget
+from .experiment_native_capacity import Allocation, Snapshot, budget, inventory
 from .experiment_paid import CompletedPrefix
 from .experiment_reference_rights import Citation
 
@@ -106,6 +107,8 @@ class SourceReview:
         if grant is None:
             raise PermissionError("Missing continuation.")
         budget(self.order, self.live, approved=grant.allocation, ledger=self.ledger)
+        if grant.sealed is not None:
+            interrupted_inventory(self, grant.lookup_retry)
         saved = self.order.lanes[0].retained
         if (saved is None) != (grant.draft is None) or (
             saved is not None
@@ -136,6 +139,34 @@ class SourceReview:
                 or any(s.expires < approved.closes for s in plan.sources)
             ):
                 raise PermissionError("Wrong target, source authority or term.")
+
+
+def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> Hash:
+    """Count every prior permit, including the unresolved lookup, exactly once."""
+    if len(sources.order.lanes) != 2:
+        raise PermissionError("Missing interrupted pair.")
+    lane = sources.order.lanes[1]
+    spent = 8 if retry is None else 14
+    if (
+        lane.prior.business != spent
+        or lane.issued != spent
+        or lane.normal_ceiling != spent + 14
+        or len(lane.remaining()) != 14
+    ):
+        raise PermissionError("Different interrupted source inventory.")
+    if retry is not None:
+        if len(sources.live) != 2:
+            raise PermissionError("Missing prior permit inventory.")
+        permits = sources.live[1].permits
+        if (
+            len(permits) != spent
+            or inventory(permits) != lane.inventory_key
+            or lane.inventory_key != retry.history
+            or retry.permit not in permits
+            or {retry.sample, retry.ticket} & permits
+        ):
+            raise PermissionError("Different unresolved lookup inventory.")
+    return lane.inventory_key
 
 
 @dataclass(frozen=True, repr=False)
@@ -226,6 +257,8 @@ def evaluate(
         )
         or intent.draft is not None
         and request == intent.draft.previous
+        or intent.lookup_retry is not None
+        and request in intent.lookup_retry.identities
         or len(
             {binding, basis, link.key, link.carry, new.seal, original.seal, "0" * 64}
         )

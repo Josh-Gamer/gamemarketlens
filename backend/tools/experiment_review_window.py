@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
 )
+from tools.experiment_observation import READER_START_LIMIT
 from tools.experiment_source_timing import (
     SourceInvitation,
     SourceObserver,
@@ -237,6 +238,16 @@ def wait_ready(
     )
 
 
+@dataclass(frozen=True, repr=False)
+class PollReader:
+    """A separate Owner session for metadata only. The caller owns cleanup."""
+
+    connection: Connection
+    started: float
+    authorized_until: datetime
+    resume: Callable[[], None]
+
+
 def _poll(
     reader: Connection,
     *,
@@ -250,6 +261,7 @@ def _poll(
     observe: Callable[[], Pending | None],
     ready: Callable[[datetime], None] | DraftObserver | SourceObserver,
     acquisition_seconds: int,
+    relay: Callable[[], PollReader] | None = None,
 ) -> Pending:
     require_utc(deadline)
     require_utc(authorized_until)
@@ -292,7 +304,11 @@ def _poll(
         same(False)
         source = isinstance(ready, SourceObserver)
         if isinstance(ready, SourceObserver):
-            if draft or acquisition_seconds != TRANSFER_ACQUISITION_SECONDS:
+            if (
+                draft
+                or acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
+                or ready.lookup_retry != (relay is not None)
+            ):
                 raise PermissionError("Unexpected observation scope.")
             tick = monotonic()
             # Deduct clock round trip and rollback before offering a trigger.
@@ -359,19 +375,58 @@ def _poll(
                 raise PermissionError("Unconfirmed source observer.")
         else:
             ready(until)
+        # Leave a full probe and cleanup interval before the first cutoff.
+        rotation = cutoff = stop
+        if relay is not None and isinstance(ready, SourceObserver):
+            cutoff = min(
+                stop,
+                ready.started + READER_START_LIMIT,
+                mark + (authorized_until - start).total_seconds() - 7,
+            )
+            rotation = cutoff - timing.poll_seconds - 7
         while monotonic() < stop:
             same(False)
             if monotonic() >= stop:
                 break
+            if relay is not None and monotonic() >= rotation:
+                if wire is None:
+                    raise PermissionError("Missing initial reader.")
+                original = wire.info.backend_pid
+                if monotonic() >= cutoff:
+                    raise TimeoutError("Source reader already expired.")
+                other = relay()
+                relay = None
+                cutoff = stop
+                reader = other.connection
+                resume = other.resume
+                wire = reader.connection.driver_connection
+                same(True)
+                require_utc(other.authorized_until)
+                if (
+                    wire is None
+                    or wire.info.backend_pid == original
+                    or not tick <= other.started <= monotonic() < stop
+                    or stop > other.started + READER_START_LIMIT
+                    or other.authorized_until < start + wait + timedelta(seconds=7)
+                ):
+                    raise PermissionError("Invalid source observer handoff.")
+                eligible()
+                same(True)
+                reset_snapshot()
+                continue
             resume()
             same(True)
+            if source and monotonic() >= cutoff:
+                raise TimeoutError("Source reader expired at resume.")
             eligible()
             if source:
                 same(True)
-                if monotonic() >= stop:
+                if monotonic() >= cutoff:
                     raise TimeoutError("Source eligibility check was late.")
             result = observe()
             same(True)
+            if source and monotonic() >= cutoff:
+                raise TimeoutError("Late observation.")
             if result is not None:
                 if not start <= result.observed < start + wait or monotonic() >= stop:
                     raise TimeoutError("Late observation.")
@@ -391,7 +446,7 @@ def _poll(
                     # the formal review. Return a pointer after verified rollback.
                     reset_snapshot()
                     same(False)
-                    if monotonic() >= stop:
+                    if monotonic() >= cutoff:
                         raise TimeoutError("Source observation expired at handoff.")
                 return recent
             reset_snapshot()
@@ -449,6 +504,7 @@ def source_review(
     clock: Callable[[Connection], datetime],
     observe: Callable[[Connection], SourcePoint | None],
     fresh: Callable[[], AbstractContextManager[tuple[Connection, datetime]]],
+    relay: Callable[[], PollReader] | None = None,
 ) -> Iterator[Connection]:
     """Locate an unsigned proposal, then re-read it under a new Owner scope.
 
@@ -469,9 +525,24 @@ def source_review(
         timing = invitation.timing
         observer.signal(invitation)
 
+    active = reader
+    seen = {original_pid}
+
+    def switch() -> PollReader:
+        nonlocal active
+        if relay is None:
+            raise PermissionError("No independent poll relay.")
+        next_poll = relay()
+        active = next_poll.connection
+        driver = active.connection.driver_connection
+        if driver is None or driver.info.backend_pid in seen:
+            raise PermissionError("Repeated poll reader.")
+        seen.add(driver.info.backend_pid)
+        return next_poll
+
     def probe() -> Pending | None:
         nonlocal found
-        found = observe(reader)
+        found = observe(active)
         if found is not None and found.scope != observer.scope:
             raise PermissionError("Different source scope.")
         return None if found is None else found.point
@@ -483,9 +554,10 @@ def source_review(
         authorized_until=authorized_until,
         current=current,
         resume=resume,
-        eligible=lambda: eligible(reader),
-        now=lambda: clock(reader),
+        eligible=lambda: eligible(active),
+        now=lambda: clock(active),
         observe=probe,
+        relay=switch if relay is not None else None,
         ready=replace(observer, signal=signal),
         acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
     )
@@ -505,7 +577,8 @@ def source_review(
         if (
             other is None
             or wire is other
-            or original_pid == other.info.backend_pid
+            or other.info.backend_pid in seen
+            or next_reader is active
             or next_reader is reader
         ):
             raise PermissionError("A separate verification reader is required.")

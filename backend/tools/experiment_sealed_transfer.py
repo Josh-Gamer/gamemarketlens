@@ -1,4 +1,4 @@
-"""Body-free checks for a closed SC147 case and a new SC149 reference.
+"""Body-free checks for a closed SC147 case and its sealed successors.
 
 The previous permit IDs are used only for exclusion and cumulative accounting.
 Their results, proposals and signatures confer no current authority.
@@ -12,12 +12,13 @@ from uuid import UUID
 from sqlalchemy import Connection, text
 
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    LookupRetry,
     Registration,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
 from game_market_intel.services.experiment_prefix_decision import Decision
-from game_market_intel.storage.postgresql.sealed_pair_upgrade import HISTORY_QUERY
+from game_market_intel.storage.postgresql.lookup_retry_upgrade import HISTORY_QUERY
 from tools.database_plan import checksum
 
 if TYPE_CHECKING:
@@ -109,7 +110,7 @@ def _previous(
     row = reader.execute(
         text(_PREVIOUS), {"task": ticket, "owner": owner, "trial": trial}
     ).one_or_none()
-    if row is None:
+    if row is None or row[1] != owner or row[3] != ticket:
         raise PermissionError("No settled case and interrupted source inventory.")
     decision = Decision(
         request=row[0],
@@ -134,6 +135,12 @@ def _previous(
 
 def sealed_inventory(reader: Connection, previous: Registration) -> frozenset[UUID]:
     """Owner-only read of the second sample's historical permit identities."""
+    return _sealed(reader, previous)[1]
+
+
+def _sealed(
+    reader: Connection, previous: Registration
+) -> tuple[Decision, frozenset[UUID]]:
     previous.pack()
     link = previous.continuation
     if (
@@ -158,7 +165,201 @@ def sealed_inventory(reader: Connection, previous: Registration) -> frozenset[UU
         or decision.old != link.original_seal
     ):
         raise PermissionError("Different prior registration or sample.")
-    return permits
+    return decision, permits
+
+
+# Before any new registration, bind the interrupted case to the same SC147
+# receipt. Only the first five calls have answers. The sixth retains its
+# permit even though no status, usage or provider response can be inferred.
+_LOOKUP = """
+SELECT d.consent,t.ticket,doc->>'deployment',t.binding,d.basis,d.rights,d.carry,
+       d.expires,p.study,w.sample,s.ticket,calls.permits,gap.permit
+FROM gmi.evaluation_plans p
+JOIN gmi.evaluation_rosters r ON r.study=p.study AND r.stopped=p.withdrawn
+    AND r.owner_id=p.owner_id AND r.trial_id=p.trial_id AND cardinality(r.samples)=2
+JOIN gmi.evaluation_packets k ON k.study=p.study
+    AND encode(sha256(k.packet),'hex')=p.seal
+CROSS JOIN LATERAL (SELECT convert_from(k.packet,'UTF8')::jsonb doc) packet
+JOIN gmi.evaluation_decisions wd ON wd.study=p.study AND wd.lane=-2
+    AND wd.decided=p.withdrawn
+JOIN gmi.evaluation_tickets t ON t.study=p.study AND t.lane=1
+    AND t.ticket::text=doc#>>'{continuation,ticket}'
+JOIN gmi.evaluation_drafts d ON d.ticket=t.ticket AND d.sealed_pair
+    AND NOT coalesce((to_jsonb(d)->>'lookup_retry')::boolean,false)
+    AND d.approved=t.stopped AND d.expires=p.deadline
+JOIN gmi.evaluation_drafts orig ON orig.ticket=:previous AND NOT orig.sealed_pair
+    AND orig.rechecked19 AND orig.predecessor=d.predecessor AND orig.third_op=d.third_op
+JOIN gmi.evaluation_tickets s ON s.study=p.study AND s.lane=2
+    AND s.stopped=p.withdrawn AND s.opens>=t.stopped
+JOIN gmi.model_queue q ON q.operation_id=s.ticket AND q.kind='experiment'
+    AND q.owner_user_id=p.owner_id AND q.state='cancelled' AND q.finished_at=p.withdrawn
+JOIN gmi.evaluation_source_windows w ON w.study=p.study AND w.sample=r.samples[2]
+    AND w.owner_id=p.owner_id AND w.trial_id=p.trial_id AND w.approval=r.approval
+    AND w.target=doc#>>'{order,selections,1,target}'
+    AND w.activated_at>=s.opens AND w.stopped_at=p.withdrawn
+JOIN gmi.evaluation_source_calls gap ON gap.sample=w.sample AND gap.slot=47
+JOIN gmi.source_turns tr ON tr.operation_id=s.ticket AND tr.owner_user_id=p.owner_id
+    AND tr.purpose='experiment' AND tr.provider='itad' AND tr.step='study-47'
+    AND tr.state='cancelled' AND tr.granted_at<=gap.issued AND gap.issued<tr.lease_until
+    AND tr.finished_at BETWEEN gap.issued AND p.withdrawn
+    AND tr.lease_until<=clock_timestamp()
+JOIN LATERAL (
+    SELECT array_agg(c.permit ORDER BY c.slot) permits
+    FROM gmi.evaluation_source_calls c
+    LEFT JOIN gmi.evaluation_source_results j USING(permit)
+    WHERE c.sample=w.sample
+    HAVING array_agg(c.slot ORDER BY c.slot)=ARRAY[42,43,44,45,46,47]
+       AND bool_and(c.issued BETWEEN w.activated_at AND gap.issued
+           AND CASE WHEN c.slot=47 THEN j.permit IS NULL
+               ELSE (j.complete AND j.status=200 AND j.cost_nano=0
+                 AND j.observed BETWEEN c.issued AND gap.issued) IS TRUE END)
+) calls ON true
+WHERE p.owner_id=:owner AND p.trial_id=:trial AND p.seal=:prior_seal
+  AND current_setting('transaction_read_only')='on'
+  AND NOT (doc->'continuation' ? 'lookup_retry')
+  AND doc#>>'{continuation,sealed,ticket}'=orig.ticket::text
+  AND doc#>>'{continuation,sealed,seal}'=:original_seal
+  AND doc#>>'{targets,1,sample}'=w.sample::text
+  AND NOT EXISTS (SELECT FROM gmi.source_turns z WHERE z.operation_id=s.ticket
+      AND z.state IN ('waiting','running'))
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_leases z
+      WHERE z.ticket IN (s.ticket,t.ticket) AND z.until_at>clock_timestamp())
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_tickets z
+      WHERE z.study=p.study AND z.lane NOT IN (1,2))
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_positions z
+      WHERE z.ticket IN (s.ticket,t.ticket))
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_entries z
+      WHERE z.ticket IN (s.ticket,t.ticket))
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_source_proposals z WHERE z.ticket=s.ticket)
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_source_endorsements z
+      WHERE z.prior=s.binding)
+  AND EXISTS (
+      SELECT FROM gmi.evaluation_projections z
+      WHERE z.ticket=s.ticket OR z.sample=w.sample
+      HAVING array_agg(z.slot ORDER BY z.slot)=ARRAY[42,43]
+         AND bool_and(z.ticket=s.ticket AND z.sample=w.sample AND z.prior=s.binding
+           AND z.recorded BETWEEN w.activated_at AND gap.issued))
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_drafts z
+      WHERE z.predecessor=d.predecessor
+        AND coalesce((to_jsonb(z)->>'lookup_retry')::boolean,false)
+        AND z.ticket IS DISTINCT FROM CAST(:destination AS uuid))
+  AND (CAST(:destination AS uuid) IS NULL OR EXISTS (
+      SELECT FROM gmi.evaluation_plans n
+      JOIN gmi.evaluation_packets nk ON nk.study=n.study
+          AND encode(sha256(nk.packet),'hex')=n.seal
+      WHERE n.seal=:fresh AND n.owner_id=p.owner_id AND n.trial_id=p.trial_id
+        AND convert_from(nk.packet,'UTF8')::jsonb#>'{continuation,lookup_retry}'
+            =CAST(:retry AS jsonb)))
+"""
+
+
+def _interrupted(
+    reader: Connection,
+    old: Decision,
+    trial: UUID,
+    permits: frozenset[UUID],
+    prior_seal: Hash,
+    authority: Hash,
+    *,
+    current: Decision | None = None,
+    retry: LookupRetry | None = None,
+) -> tuple[Decision, UUID, LookupRetry, frozenset[UUID]]:
+    """Rebuild the exact historical decision without renewing its use or lease."""
+    row = reader.execute(
+        text(_LOOKUP),
+        {
+            "owner": old.owner,
+            "trial": trial,
+            "previous": old.ticket,
+            "original_seal": old.seal,
+            "prior_seal": prior_seal,
+            "destination": current.ticket if current else None,
+            "fresh": current.seal if current else None,
+            "retry": retry.model_dump_json() if retry else None,
+        },
+    ).one_or_none()
+    if row is None:
+        raise PermissionError("No closed interrupted lookup.")
+    decision = Decision(
+        request=row[0],
+        owner=old.owner,
+        origin=old.origin,
+        ticket=row[1],
+        operations=old.operations,
+        old=old.old,
+        seal=prior_seal,
+        release=row[2],
+        head=row[3],
+        basis=row[4],
+        rights=row[5],
+        carry=row[6],
+        expires=row[7],
+    )
+    calls = row[11]
+    all_permits = permits.union(calls)
+    if (
+        len(calls) != 6
+        or len(all_permits) != 14
+        or calls[-1] != row[12]
+        or {row[9], row[10]} & all_permits
+        or not checksum(authority)
+        or authority in (old.key, decision.key)
+    ):
+        raise PermissionError("Different unresolved permit or authority.")
+    observed = LookupRetry(
+        prior_seal=prior_seal,
+        ticket=row[10],
+        sample=row[9],
+        permit=row[12],
+        authority=authority,
+        history=inventory(all_permits),
+    )
+    return decision, row[8], observed, all_permits
+
+
+def retry_inventory(
+    reader: Connection,
+    previous: Registration,
+    interrupted: Registration,
+    authority: Hash,
+) -> tuple[LookupRetry, frozenset[UUID]]:
+    """Pin all fourteen prior permits before constructing any successor."""
+    interrupted.pack()
+    link = interrupted.continuation
+    parent = previous.continuation
+    if (
+        link is None
+        or link.sealed is None
+        or link.lookup_retry is not None
+        or parent is None
+        or link.sealed.ticket != parent.ticket
+        or link.sealed.seal != previous.seal
+        or link.paths != parent.paths
+        or link.origin != parent.origin
+        or link.original_seal != parent.original_seal
+        or link.operations != parent.operations
+        or interrupted.trial != previous.trial
+        or interrupted.order.owner != previous.order.owner
+        or interrupted.order.rules.study == previous.order.rules.study
+        or set(interrupted.budget.samples) & set(previous.budget.samples)
+        or not isinstance(authority, str)
+        or not checksum(authority)
+    ):
+        raise PermissionError("Wrong interrupted study or missing risk decision.")
+    old, permits = _sealed(reader, previous)
+    decision, study, retry, total = _interrupted(
+        reader, old, interrupted.trial, permits, interrupted.seal, authority
+    )
+    if (
+        study != interrupted.order.rules.study
+        or retry.sample != interrupted.targets[1].sample
+        or decision.ticket != link.ticket
+        or decision.release != interrupted.deployment
+        or decision.head != link.sealed.binding(interrupted.seal)
+        or decision.expires != interrupted.order.closes
+    ):
+        raise PermissionError("Different closed interrupted registration.")
+    return retry, total
 
 
 # A first sample is born closed without any executable admission or new call.
@@ -197,9 +398,29 @@ def verify(
         or old.operations != decision.operations
         or old.old != decision.old
         or study == link.sealed_study
-        or inventory(permits) != link.sealed_inventory
     ):
-        raise PermissionError("Different original decision or permit inventory.")
+        raise PermissionError("Different original decision.")
+    retry = link.lookup_retry
+    if retry is not None:
+        earlier, stopped, observed, permits = _interrupted(
+            reader,
+            old,
+            trial,
+            permits,
+            retry.prior_seal,
+            retry.authority,
+            current=decision,
+            retry=retry,
+        )
+        if (
+            observed != retry
+            or earlier.key != link.sealed_approval
+            or stopped in (study, link.sealed_study)
+            or earlier.ticket in (old.ticket, decision.ticket)
+        ):
+            raise PermissionError("Different interrupted lookup or decision.")
+    if inventory(permits) != link.sealed_inventory:
+        raise PermissionError("Different historical permit inventory.")
     row = reader.execute(
         text(_MARKER),
         {

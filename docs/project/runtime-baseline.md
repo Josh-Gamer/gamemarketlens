@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC149 production adoption
+
+**December 23, 2026, UTC.** Retain CI 1337's failed test double.
+[CI 1338](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51211625521)
+passed on `4c60d57879f4f60e7675e60be33e39e7c733af7a`. After drain,
+suspension and independent confirmation of zero other connections, one
+upgrade from `r6cd0179` to `r6sp0180` committed. Independent readback
+verified the catalog, privileges, retained records, charges, queue and
+original controls. After a failed page read, the operator verified the
+service was still suspended before resuming it once. The same build
+started with all three principals checked, the persistent queue and Worker
+running. After the subsequent study stopped, the same release returned
+to its prior configuration with the study adapter closed. See restricted
+receipts 4272–4276 and the separate SC149 lookup closure.
+
 ### SC148 production adoption
 
 **December 22, 2026, UTC.** [CI 1335](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51173934993)

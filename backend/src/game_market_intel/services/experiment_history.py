@@ -13,6 +13,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 from game_market_intel.sources.itad_history import ItadHistorySource
 from game_market_intel.sources.itad_history_contract import (
     HISTORY_BYTES,
+    HISTORY_SECONDS,
     HistoryRequest,
     HistorySnapshot,
     HistoryUse,
@@ -23,6 +24,7 @@ from .experiment_native import require_history
 from .experiment_native_request import Route
 from .experiment_supply import Permit
 from .experiment_timing import outcome
+from .experiment_transport import confirm_dispatch
 
 
 async def collect_history(
@@ -72,6 +74,7 @@ async def collect_history(
     gate = await run.reserve_turn(slot, proof, validate, end)
     permit: Permit | None = None
     started: float | None = None
+    history_end: float
 
     async def before(value: HistoryRequest) -> None:
         nonlocal permit, started
@@ -80,6 +83,8 @@ async def collect_history(
         validate()
         permit = await gate.issue("history", HISTORY_BYTES)
         validate()
+        if route is not None:
+            await confirm_dispatch(gate, history_end)
         gate.require_dispatch()
         started = gate.timing.clock()
 
@@ -93,6 +98,7 @@ async def collect_history(
         await gate.observe(permit, status, size, complete)
 
     async def collect() -> HistorySnapshot:
+        nonlocal history_end
         validate()
         factory = run.resources.transport_factory
         transport = factory("itad") if factory else None
@@ -100,6 +106,7 @@ async def collect_history(
             not use.synthetic and transport is not None
         ):
             raise JointStop("internal_contract")
+        history_end = gate.timing.clock() + HISTORY_SECONDS
         try:
             return await ItadHistorySource(
                 key(),

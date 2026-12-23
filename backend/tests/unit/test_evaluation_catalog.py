@@ -131,6 +131,19 @@ def test_sealed_pair_revision() -> None:
         revision.module.downgrade()
 
 
+def test_lookup_retry_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6lr0181")
+    assert revision is not None
+    latest = acceptance.lookup_retry
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.sealed_pair.REVISION == "r6sp0180"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v150-lookup-retry"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_client_delivery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6cd0179")
@@ -303,6 +316,17 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         intake_upgrade.require_idle(connection)
     answer.return_value = (False,) * 5
     intake_upgrade.require_idle(connection)
+    answer.return_value = tuple(values)
+    with pytest.raises(ValueError, match="Unsettled"):
+        intake_upgrade.require_idle(connection, closed_lookup=True)
+    retry = connection.exec_driver_sql.call_args_list[-1].args[0]
+    assert retry.endswith(query.args[0].split(STUDY_GUARD)[1])
+    assert "pending WHERE slot<>47)>1" in retry and "pending WHERE slot=47)>1" in retry
+    assert "q.slot NOT IN (17,47)" in retry
+    assert "tr.provider='itad'" in retry and "tr.state='cancelled'" in retry
+    assert "r.samples[2]=q.sample" in retry and "d.sealed_pair" in retry
+    assert "count(b.permit)=5" in retry and "ARRAY[42,43]" in retry
+    assert "lookup_retry" not in retry  # Column absent on SC149.
 
 
 @pytest.mark.parametrize(
@@ -325,6 +349,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.scoped_review,
         acceptance.client_delivery,
         acceptance.sealed_pair,
+        acceptance.lookup_retry,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

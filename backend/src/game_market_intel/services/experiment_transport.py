@@ -40,6 +40,13 @@ from game_market_intel.sources.itad_prices import bounded_json
 from game_market_intel.sources.itad_projection import as_object, valid_uuid
 from game_market_intel.sources.joint_request_boundary import request_boundary
 from game_market_intel.sources.joint_transport import CollectorTransport
+from game_market_intel.sources.steam_store_transport import (
+    STEAM_STORE_OVERALL_TIMEOUT_SECONDS,
+)
+from game_market_intel.sources.steam_user_reviews import (
+    STEAM_REVIEWS_REQUEST_TIMEOUT_SECONDS,
+    STEAM_REVIEWS_STAGE_TIMEOUT_SECONDS,
+)
 
 PROFILE_LIMITS = Budget(
     overall=OVERALL_TIMEOUT_SECONDS,
@@ -141,6 +148,49 @@ async def _read(response: httpx.Response, maximum: int) -> bytes:
     return bytes(data)
 
 
+async def confirm_dispatch(gate: Supply, stage_end: float | None) -> None:
+    """Read the operator decision in a fresh transaction after the permit commits."""
+    worker = gate.worker
+    bridge = worker.bridge
+    packet = bridge.registration
+    link = packet.continuation
+    if link is None or link.lookup_retry is None:
+        return
+    ticket = worker.ticket
+    timer = gate.timing
+    if ticket.lane != 2 or timer.slot not in link.paths[1]:
+        raise PermissionError("Unexpected lookup continuation route.")
+
+    def authorized() -> None:
+        scope = bridge.approval.scope
+        with bridge.factory(scope.owner) as tx:
+            if tx.evaluation.apply(scope, "authorized", worker.target) is not True:
+                raise PermissionError("Inactive source approval.")
+
+    with timer.measure("source_check"):
+        await gate.executor.run(authorized)
+    gate.require_dispatch()
+    # Lookup, info and prices recheck their complete remaining group budget
+    # immediately below in _exchange. Other collectors own their stage timer.
+    if stage_end is None:
+        if gate.first != 47:
+            raise PermissionError("Missing source deadline.")
+        return
+    turn = SOURCE_TURN.get()
+    if turn is None:
+        raise JointStop("internal_contract")
+    now = bridge.clock()
+    timer.quote_budget(
+        required=1.0,  # At least half a second each for transport and receipt.
+        group=stage_end,
+        turn=turn.deadline,
+        parent=gate.deadline,
+        lease=(worker.lease.until - now).total_seconds(),
+        ticket=(ticket.deadline - now).total_seconds(),
+        authority=(min(link.until, packet.order.closes) - now).total_seconds(),
+    )
+
+
 class StudyTransport(CollectorTransport):
     """Collectors may open several clients inside a single source turn."""
 
@@ -211,8 +261,13 @@ class StudyTransport(CollectorTransport):
             else httpx.AsyncHTTPTransport(retries=0, trust_env=False)
         )
 
+    async def prepare_price(self, seconds: float, deadline: float) -> None:
+        if self._closed or self._stream != "itad" or self._steam is None:
+            raise JointStop("internal_contract")
+        self._gate.prepare_price(seconds, deadline)
+
     async def aclose(self) -> None:
-        # The whole group, not an individual HTTPX client, owns this resource.
+        # The group owns this resource across individual HTTPX clients.
         return None
 
     async def close_owned(self) -> None:
@@ -269,7 +324,8 @@ class StudyTransport(CollectorTransport):
         timer.slot, _ = self._gate.position(key)
         request.headers["Accept-Encoding"] = "identity"
         if key != "revoke":
-            self._check()
+            with timer.measure("source_preflight") if self._steam else nullcontext():
+                self._check()
         if "trace" in request.extensions:
             raise JointStop("internal_contract")
         if profile:
@@ -283,7 +339,20 @@ class StudyTransport(CollectorTransport):
             )
         permit = await self._gate.issue(key, maximum)
         if key != "revoke":
-            self._check()
+            with timer.measure("source_check") if self._steam else nullcontext():
+                self._check()
+        if self._gate.first >= 42:
+            stage_end: float | None = None
+            if self._stream == "steam_store":
+                stage_end = start + STEAM_STORE_OVERALL_TIMEOUT_SECONDS
+            elif self._stream == "steam_reviews":
+                if timer.started is None:
+                    raise JointStop("internal_contract")
+                stage_end = min(
+                    start + STEAM_REVIEWS_REQUEST_TIMEOUT_SECONDS,
+                    timer.started + STEAM_REVIEWS_STAGE_TIMEOUT_SECONDS,
+                )
+            await confirm_dispatch(self._gate, stage_end)
         self._gate.require_dispatch()
         limit = (
             timer.remaining(
@@ -297,17 +366,33 @@ class StudyTransport(CollectorTransport):
             if profile
             else None
         )
+        if self._steam is not None and self._stream == "itad":
+            limit = self._gate.price_budget(timer.slot, issued=True)
         wire = Wire(timer)
         request.extensions["trace"] = wire.trace
+        entered = timer.clock()
         try:
             with timer.measure("network"):
                 async with asyncio.timeout(limit):
                     response = await self._inner.handle_async_request(request)
                     try:
+                        if self._steam and response.is_error:
+                            if response.is_server_error:
+                                timer.append("http_5xx", entered, "failed")
+                            else:
+                                timer.append("http_error", entered, "failed")
                         data = await _read(response, maximum)
                     finally:
                         await response.aclose()
+                    # A synchronous stall can outrun cancellation delivery.
+                    if self._steam and limit and timer.clock() >= entered + limit:
+                        raise TimeoutError("Quote network deadline.")
         except BaseException as exc:
+            if self._steam and not wire.pending:
+                if isinstance(exc, httpx.ConnectTimeout):
+                    timer.append("connect", entered, "timeout")
+                elif isinstance(exc, httpx.ReadTimeout):
+                    timer.append("response", entered, "timeout")
             wire.finish(exc)
             raise
         finally:

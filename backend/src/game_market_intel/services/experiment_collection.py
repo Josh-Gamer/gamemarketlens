@@ -37,6 +37,7 @@ from game_market_intel.research_reports.root_publication_sources import (
     PublicationSource,
 )
 from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
+from game_market_intel.sources.itad_prices import LOOKUP_GROUP_SECONDS
 from game_market_intel.sources.itad_projection import ItadSnapshot
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 from game_market_intel.sources.joint_transport import JointTransportReceipt
@@ -74,8 +75,18 @@ def _observation(
     at: datetime,
     *,
     mapping: NativePriceBinding | None = None,
+    lookup_retry: bool = False,
 ) -> SourceOutcome:
     expected = REQUEST_CAPS[stream]
+    limit: float = STREAM_SECONDS[stream]
+    if lookup_retry:
+        if (
+            stream != "itad"
+            or mapping is not None
+            or tuple(r.call.stage for r in rows) != ("lookup", "info", "prices")
+        ):
+            raise JointStop("identity_conflict")
+        limit = LOOKUP_GROUP_SECONDS
     if mapping is not None:
         if (
             stream != "itad"
@@ -98,7 +109,7 @@ def _observation(
     if (
         not start <= row.source.retrieved_at <= at
         or not start <= end <= at
-        or end - start > timedelta(seconds=STREAM_SECONDS[stream])
+        or end - start > timedelta(seconds=limit)
         or not row.facts
         or row.source.stream != stream
     ):

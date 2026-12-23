@@ -406,6 +406,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v147-scoped-review",
                     "gml-security-v148-client-delivery",
                     "gml-security-v149-sealed-pair",
+                    "gml-security-v150-lookup-retry",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

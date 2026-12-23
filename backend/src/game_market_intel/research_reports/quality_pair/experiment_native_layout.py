@@ -38,8 +38,17 @@ def contacts(path: Route) -> tuple[Call, ...]:
     return tuple(CONTACTS[i - FIRST] for i in path)
 
 
-def turn(path: Route, first: int) -> tuple[int, int]:
+# The SC150 successor alone adds the 34-second quote plus scheduler overhead.
+# TURNS also generates the immutable earlier SQL migration definitions.
+LOOKUP_TURN_SECONDS = 38
+
+
+def turn(path: Route, first: int, *, lookup_retry: bool = False) -> tuple[int, int]:
+    if type(lookup_retry) is not bool:
+        raise ValueError("Invalid lookup timing scope.")
     for start, end, duration in TURNS:
+        if lookup_retry and start == 47:
+            duration = LOOKUP_TURN_SECONDS
         if start == first and start in path:
             offset = path.index(start)
             if path[offset : offset + end - start + 1] == tuple(range(start, end + 1)):

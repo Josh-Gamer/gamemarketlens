@@ -21,7 +21,13 @@ from game_market_intel.research_reports.joint_contract import (
     StopReason,
     Stream,
 )
-from game_market_intel.services.experiment_timing import Outcome, Phase, Sample
+from game_market_intel.research_reports.quality_pair.experiment_native_steps import LAST
+from game_market_intel.services.experiment_timing import (
+    SAMPLES_PER_RECEIPT,
+    Outcome,
+    Phase,
+    Sample,
+)
 from game_market_intel.sources.database_failure_diagnostics import (
     database_failure_label,
     database_failure_state,
@@ -153,6 +159,7 @@ class BffResearchObservation:
             "gml-security-v147-scoped-review",
             "gml-security-v148-client-delivery",
             "gml-security-v149-sealed-pair",
+            "gml-security-v150-lookup-retry",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -211,9 +218,9 @@ class BffResearchObservation:
 
     def study_timing(self, samples: tuple[Sample, ...]) -> None:
         """Only fixed phase labels, slot numbers, monotonic durations and outcomes."""
-        if not 0 < len(samples) <= 48 or any(
+        if not 0 < len(samples) <= SAMPLES_PER_RECEIPT or any(
             type(slot) is not int
-            or not 1 <= slot <= 41
+            or not 1 <= slot <= LAST
             or type(ms) is not int
             or not 0 <= ms <= 3600000
             or type(phase) is not str
@@ -236,10 +243,19 @@ class BffResearchObservation:
                 IgdbGameProfileErrorCategory,
                 IgdbGameProfileSourceError,
             )
+            from game_market_intel.sources.itad_prices import (
+                ItadErrorCategory,
+                ItadSourceError,
+            )
 
             reason = "unknown"
             projection: str | None = None
-            if isinstance(error, IdentityServiceError):
+            if isinstance(error, ItadSourceError):
+                if type(error.category) is str and error.category in get_args(
+                    ItadErrorCategory.__value__
+                ):
+                    reason = error.category
+            elif isinstance(error, IdentityServiceError):
                 category = error.category
                 if type(category) is str and category in get_args(
                     IdentityErrorCategory

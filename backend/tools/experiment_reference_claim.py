@@ -198,7 +198,16 @@ class Claim:
                 completed, link.scoped_approval
             ):
                 raise Unconfirmed("Missing closed scoped decision receipt.")
-            return digest(["sealed-pair-once-v1", eighth, str(link.sealed_of)])
+            ninth = digest(["sealed-pair-once-v1", eighth, str(link.sealed_of)])
+            if link.lookup_retry is None:
+                return ninth
+            attempted = self.journal / (ninth + ".attempt")
+            if not link.sealed_approval or not _matches(
+                attempted, link.sealed_approval
+            ):
+                raise Unconfirmed("Missing interrupted pair receipt.")
+            # The retry consumes one slot per chain, even on a replacement build.
+            return digest(["lookup-retry-once-v1", ninth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

@@ -104,12 +104,32 @@ other study intake and publication closed. Decide defaults separately.
   Preserve all 23 first-lane positions, the signed inventory, original
   charges and failures. The one replacement at 19 was used. Do not
   regenerate it or endorse the expired second proposal. No second-lane
-  model call, custodian review or blind review occurred. The conditional
-  [sealed first delivery](docs/project/evidence-grounded-strategic-research.md#resuming-with-one-sealed-delivery)
-  allows one successor for the second sample and the paired blind panel.
-  Verify migration, rights, retention, independent readback and admission
-  before opening. Use the tested observer handoff and notify the custodian
+  model call, custodian review or blind review occurred.
+  [SC149](docs/project/runtime-baseline.md#sc149-production-adoption) inherited
+  the [sealed first delivery](docs/project/evidence-grounded-strategic-research.md#resuming-with-one-sealed-delivery).
+  The second sample stopped at ITAD lookup. Five HTTP successes yielded
+  two unsigned projections. Neither is reusable. Keep the later unknown
+  lookup and its full allowance, the earlier eight calls and both closures.
+  No proposal, new model charge or manual review followed the lookup.
+  See restricted receipt Goal-3-A2-SC149-lookup-stop.
+- **A2 lookup recovery (§6.1.11.6.1).** Keep the original windows closed.
+  A matching current quote and history for the same title remain required.
+  Only one conditional successor may collect the second sample and run
+  the paired panel. Recheck rights and custody, preserve the first seal,
+  charge prior usage and stop on any further unknown. Notify the custodian
   before the unused second review. Keep independent IGDB work separate.
+  SC150 isolates the ten-second lookup transport from authorization,
+  registration and readback within a 34-second price group and a 38-second
+  scheduler turn. Local checks still count toward the enclosing clocks.
+  Isolated tests cover slow checks, connect and response timeouts, HTTP
+  errors and insufficient time. With slow local checks and a 9.990-second
+  lookup, the simulated eight-call path reached readback at 44.347 seconds.
+  The earlier service 503 cannot establish a supplier response.
+  Isolated PostgreSQL rehearsal 4354 passed upgrade, rollback, the single
+  concurrent claim and independent readback with both prior gaps preserved.
+  Verify actual relay, lease, signature and sealing margins, production
+  migration, independent readback and admission before opening.
+  Production recovery and paired quality assessment remain pending.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -329,6 +349,16 @@ Assess whether the remaining evidence satisfies the specific task separately.
 Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity and model output limits.
 
 ##### 全项目执行时限专项审查 (pending Goal 4 prerequisite)
+
+**§4A.9, pending.** Audit Steam, IGDB, Wikidata and every other source
+in ordinary products and experiments. Measure each path from local
+authorization, registration and readback through network connection,
+response and parsing. Check whether local work consumes a network
+allowance, an outer deadline cuts off a valid request, or an internal
+failure appears as a supplier error. Fix demonstrated problems per
+source. Regress with slow local checks, late connections and responses,
+real error statuses and insufficient total time. Preserve independent
+sources, each path's limits and unknown outcomes.
 
 Unify time budgeting, fault classification, monitoring, automatic recovery,
 checkpoint handling and duplicate prevention across ordinary research and

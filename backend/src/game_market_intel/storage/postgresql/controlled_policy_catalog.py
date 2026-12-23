@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v149-sealed-pair":
+    if profile == "gml-security-v150-lookup-retry":
+        from game_market_intel.storage.postgresql import lookup_retry_catalog
+
+        lookup_retry_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v149-sealed-pair":
         from game_market_intel.storage.postgresql import sealed_pair_catalog
 
         sealed_pair_catalog.admit_catalog(connection)

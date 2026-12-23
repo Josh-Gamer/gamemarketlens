@@ -333,8 +333,13 @@ class Reader:
             self.check(price_slot, proof)
 
         async def quote(transport: StudyTransport) -> ItadSnapshot:
+            continuation = run.worker.bridge.registration.continuation
+            managed = continuation is not None and continuation.lookup_retry is not None
             return await ItadPriceSource(
-                key(), transport=transport, utc_clock=run.worker.bridge.clock
+                key(),
+                transport=transport,
+                utc_clock=run.worker.bridge.clock,
+                before_stage=transport.prepare_price if managed else None,
             ).acquire(
                 igdb_id=None,
                 steam_app_id=app,

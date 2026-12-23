@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 163
+    assert len(profiles) == 164
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -178,6 +178,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert sealed in profiles and application_capabilities(
         sealed
     ) == application_capabilities(delivery)
+    retry = "gml-security-v150-lookup-retry"
+    assert retry in profiles and application_capabilities(
+        retry
+    ) == application_capabilities(sealed)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -263,6 +267,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         scoped_review,
         delivery,
         sealed,
+        retry,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -913,7 +918,7 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     from game_market_intel.api import bff_study_host as host
 
     packet = Mock()
-    link = Mock(acquisition_seconds=180, sealed=None)
+    link = Mock(acquisition_seconds=180, sealed=None, lookup_retry=None)
     packet.continuation = link
     current = {host.SCOPED_REVIEW_PROFILE}
     assert host._timing_supported(packet, current)
@@ -927,6 +932,25 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     link.sealed = Mock()
     sealed = {host.SEALED_PAIR_PROFILE}
     assert host._timing_supported(packet, sealed)
+    retry = {host.LOOKUP_RETRY_PROFILE}
+    assert host._timing_supported(packet, retry)
+    link.lookup_retry = Mock()
+    assert host._timing_supported(packet, retry)
+    assert not host._timing_supported(packet, sealed)
+    assert not host._timing_supported(packet, sealed | retry)
+    for field in (
+        "sealed",
+        "recheck",
+        "recovery",
+        "review",
+        "draft",
+        "acquisition_seconds",
+    ):
+        original = getattr(link, field)
+        setattr(link, field, None)
+        assert not host._timing_supported(packet, retry)
+        setattr(link, field, original)
+    link.lookup_retry = None
     for profile in (host.CLIENT_DELIVERY_PROFILE, host.SCOPED_REVIEW_PROFILE):
         assert not host._timing_supported(packet, {profile})
         assert not host._timing_supported(packet, sealed | {profile})

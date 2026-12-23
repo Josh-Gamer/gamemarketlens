@@ -41,8 +41,13 @@ SELECT EXISTS (
 """
 
 
-def require_idle(c: Connection) -> None:
+def require_idle(c: Connection, *, closed_lookup: bool = False) -> None:
     """Lock the shared controls and reject pending work before schema changes."""
+    guard = STUDY_GUARD
+    if closed_lookup:
+        from game_market_intel.storage.postgresql.lookup_history import idle_guard
+
+        guard = idle_guard(guard)
     sql = c.exec_driver_sql
     options = {"no_parameters": True}
     sql(
@@ -60,7 +65,7 @@ def require_idle(c: Connection) -> None:
         ),
         execution_options=options,
     )
-    checks = (STUDY_GUARD, ACTIVE, PENDING, _ORPHAN, _UNSETTLED)
+    checks = (guard, ACTIVE, PENDING, _ORPHAN, _UNSETTLED)
     query = "SELECT " + ", ".join(f"({check})" for check in checks)
     observed = sql(query, execution_options=options).one()
     if len(observed) != len(checks) or any(value is not False for value in observed):

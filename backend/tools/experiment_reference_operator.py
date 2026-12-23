@@ -67,6 +67,8 @@ class Evidence:
             != (self.transfer.scoped_of if self.transfer else None)
             or (intent.sealed.ticket if intent.sealed else None)
             != (self.transfer.sealed_of if self.transfer else None)
+            or intent.lookup_retry
+            != (self.transfer.lookup_retry if self.transfer else None)
             or intent.sealed is not None
             and (
                 self.transfer is None

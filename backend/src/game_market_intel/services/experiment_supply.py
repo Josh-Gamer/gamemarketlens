@@ -17,6 +17,7 @@ from uuid import UUID, uuid4
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    LOOKUP_TURN_SECONDS,
     contacts,
     turn,
 )
@@ -27,16 +28,22 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
 )
 from game_market_intel.services.durable_source_scheduler import DurableSourceScheduler
 from game_market_intel.services.experiment_bridge import Worker
-from game_market_intel.services.experiment_timing import Timing, outcome
+from game_market_intel.services.experiment_timing import Timing, margin, outcome
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
 from game_market_intel.source_scheduling import (
     SOURCE_TURN,
     SourceTurnResult,
+    SourceWaitRejected,
     SourceWork,
     TurnAction,
     current_source_turn,
+)
+from game_market_intel.sources.itad_prices import (
+    LOOKUP_GROUP_SECONDS,
+    LOOKUP_NETWORK_SECONDS,
+    QUOTE_NETWORK_SECONDS,
 )
 
 
@@ -71,6 +78,8 @@ class Supply:
     _outstanding: dict[UUID, Permit] = field(default_factory=dict, init=False)
     _ok: set[int] = field(default_factory=set, init=False)
     _used: bool = field(default=False, init=False)
+    _price_stage: int | None = field(default=None, init=False)
+    _quote_end: float | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         if (
@@ -95,7 +104,11 @@ class Supply:
             if not 1 <= lane <= len(packet.continuation.paths):
                 raise ValueError("Unbound native lane.")
             start = self.first
-            last, seconds = turn(packet.continuation.paths[lane - 1], start)
+            last, seconds = turn(
+                packet.continuation.paths[lane - 1],
+                start,
+                lookup_retry=packet.continuation.lookup_retry is not None,
+            )
             self._calls = contacts(tuple(range(start, last + 1)))
         call = self._calls[0]
         self._scheduler = DurableSourceScheduler(self._command, self.executor)
@@ -157,8 +170,69 @@ class Supply:
             raise ValueError("Wrong source step.")
         return matches[0]
 
+    @property
+    def _managed_quote(self) -> bool:
+        return self.first == 47 and self._work.service_seconds == LOOKUP_TURN_SECONDS
+
+    def prepare_price(self, seconds: float, deadline: float) -> None:
+        """Bind one group deadline. Recheck authority in issue, before each permit."""
+        self.require_dispatch()
+        index = len(self._ok)
+        expected = LOOKUP_NETWORK_SECONDS if not index else QUOTE_NETWORK_SECONDS
+        if (
+            not self._managed_quote
+            or index >= len(self._calls)
+            or self._attempted != self._ok
+            or self._price_stage is not None
+            or (self._quote_end is not None and self._quote_end != deadline)
+            or not deadline <= self.timing.clock() + LOOKUP_GROUP_SECONDS
+            or seconds != expected
+        ):
+            raise PermissionError("Invalid quote preparation.")
+        self._quote_end = deadline
+        self._price_stage = self.first + index
+        self.timing.slot = self._price_stage
+
+    def price_budget(self, slot: int, *, issued: bool) -> float | None:
+        """This check runs both on the reserve thread and on the dispatch loop."""
+        if not self._managed_quote:
+            return None
+        turn = SOURCE_TURN.get()
+        if (
+            turn is None
+            or not turn.active
+            or turn.work != self._work
+            or self._price_stage != slot
+            or self._quote_end is None
+        ):
+            raise PermissionError("Different price slot.")
+        seconds = (
+            LOOKUP_NETWORK_SECONDS if slot == self.first else QUOTE_NETWORK_SECONDS
+        )
+        later = len(self._calls) - (slot - self.first) - 1
+        # Leave every remaining wire cap intact, plus minimum local permit
+        # and receipt time. The original scheduler clock is monotonic too.
+        required = seconds + (0.5 if issued else 1.25)
+        packet = self.worker.bridge.registration
+        signed = packet.continuation
+        if signed is None or signed.lookup_retry is None:
+            raise PermissionError("Missing lookup authority.")
+        now = self.worker.bridge.clock()
+        self.timing.quote_budget(
+            authority=(min(signed.until, packet.order.closes) - now).total_seconds(),
+            required=required + later * (QUOTE_NETWORK_SECONDS + 1.25),
+            group=self._quote_end,
+            turn=turn.deadline,
+            parent=self.deadline,
+            lease=(self.worker.lease.until - now).total_seconds(),
+            ticket=(self.worker.ticket.deadline - now).total_seconds(),
+        )
+        if issued:
+            self._price_stage = None
+        return seconds
+
     async def issue(self, stage: str, maximum: int) -> Permit:
-        """A timeout or missing commit confirmation is never a dispatch permit."""
+        """Missing or uncertain registration never grants permission to send."""
         self.require_dispatch()
         last = self.first + len(self._calls) - 1
         slot, call = self.position(stage)
@@ -182,15 +256,20 @@ class Supply:
         identity = uuid4()
         review = self.before_permit
         if review is not None and not cleanup:
-            await self.executor.run(lambda: review(self.worker))
+            with self.timing.measure("source_recheck"):
+                await self.executor.run(lambda: review(self.worker))
             self.require_dispatch()
             turn = SOURCE_TURN.get()
             # A review during a multi-request turn can itself exhaust the
             # scheduler grant. Reserve time for the permit and its readback.
-            if turn is None or turn.deadline - asyncio.get_running_loop().time() <= 2:
+            if self._managed_quote:
+                self.price_budget(slot, issued=False)
+            elif turn is None or turn.deadline - asyncio.get_running_loop().time() <= 2:
                 raise PermissionError("Insufficient reviewed source turn.")
 
         def reserve() -> datetime:
+            if self._managed_quote:
+                self.price_budget(slot, issued=False)
             return _stamp(
                 self.worker.bridge.apply(
                     "supply",
@@ -250,13 +329,35 @@ class Supply:
             raise ValueError("No source turn replay.")
         self._used = True
         work = self._work
-        seconds = (self.worker.lease.until - self.worker.bridge.clock()).total_seconds()
-        if not monotonic() < work.deadline <= monotonic() + min(120, seconds):
-            raise ValueError("Turn exceeds lease.")
         timer = self.timing
         with timer.turn():
             waiting = timer.clock()
             try:
+                now = self.worker.bridge.clock()
+                seconds = (self.worker.lease.until - now).total_seconds()
+                if self._managed_quote:
+                    packet = self.worker.bridge.registration
+                    link = packet.continuation
+                    if link is None or link.lookup_retry is None:
+                        raise PermissionError("Missing lookup authority.")
+                    remaining = work.deadline - timer.clock()
+                    ticket = (self.worker.ticket.deadline - now).total_seconds()
+                    until = min(link.until, packet.order.closes)
+                    authority = (until - now).total_seconds()
+                    required = work.service_seconds
+                    if min(remaining, seconds, ticket, authority) <= required:
+                        if remaining <= required:
+                            margin("source_parent", remaining, insufficient=True)
+                        if seconds <= required:
+                            margin("source_lease", seconds, insufficient=True)
+                        if ticket <= required:
+                            margin("source_ticket", ticket, insufficient=True)
+                        if authority <= required:
+                            margin("source_authority", authority, insufficient=True)
+                        margin("source_budget", required, insufficient=True)
+                        raise SourceWaitRejected("source_budget_insufficient")
+                if not monotonic() < work.deadline <= monotonic() + min(120, seconds):
+                    raise ValueError("Turn exceeds lease.")
                 async with self._scheduler.turn(work):
                     timer.append("schedule", waiting, "ok")
                     timer.started = timer.clock()

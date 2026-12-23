@@ -28,6 +28,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "recheck_transfer",
         "standing_delivery",
         "sealed_pair",
+        "lookup_retry",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -40,6 +41,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         draft_catalog,
         intake_catalog,
         key_order_catalog,
+        lookup_retry_catalog,
         market_version_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
@@ -69,6 +71,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "recheck_transfer": recheck_transfer_catalog,
         "standing_delivery": standing_delivery_catalog,
         "sealed_pair": sealed_pair_catalog,
+        "lookup_retry": lookup_retry_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
