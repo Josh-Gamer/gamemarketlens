@@ -113,7 +113,9 @@ JOIN LATERAL (
     WHERE c.sample=w.sample AND (c.slot<{HISTORY})=(z.kind='collection')
 ) calls ON calls.valid
 """
-_FRESH = _CALLS + """
+_FRESH = (
+    _CALLS
+    + """
 JOIN LATERAL (
     SELECT array_agg(d.slot ORDER BY d.slot) AS slots,
            count(DISTINCT d.generation)=count(*) AND min(d.generation)>:before
@@ -124,6 +126,7 @@ JOIN LATERAL (
     WHERE d.ticket=t.ticket AND d.sample=w.sample AND d.prior=z.prior
 ) docs ON docs.valid
 """
+)
 _FENCE = """
 WHERE current_setting('transaction_read_only')='on'
   AND t.study=:study AND p.seal=:seal AND p.scope=:scope AND p.owner_id=:owner
@@ -323,8 +326,10 @@ class SourceProbe:
             raise PermissionError("Unconfirmed Operator clock.")
         require_utc(now)
         stop: datetime = min(
-            invitation.timing.trigger_before, checked_until,
-            ticket.deadline, self.authority.expected.expires,
+            invitation.timing.trigger_before,
+            checked_until,
+            ticket.deadline,
+            self.authority.expected.expires,
             now + timedelta(seconds=15),
         )
         if pid == invitation.backend or not self.baseline <= now < stop:
@@ -432,9 +437,7 @@ class SourceProbe:
         if not initial and p.comparison is not None:
             query = _COMPARISON
             args["positions"] = self.positions - len(p.comparison.operations)
-            args["cursor"] = digest(
-                ["comparison-v1", p.seal, str(t.ticket), self.head]
-            )
+            args["cursor"] = digest(["comparison-v1", p.seal, str(t.ticket), self.head])
         row = reader.execute(query, args).one_or_none()
         if row is None:
             return None

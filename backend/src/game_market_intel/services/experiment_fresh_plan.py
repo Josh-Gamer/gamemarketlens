@@ -251,6 +251,8 @@ class FreshPlan(Frozen):
             quote=quote.binding,
         )
         return Comparisons(
-            Plan(route, request, use, self.scopes), self.grants, self.terms,
+            Plan(route, request, use, self.scopes),
+            self.grants,
+            self.terms,
             self.comparison_trace,
         )

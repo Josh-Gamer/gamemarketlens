@@ -95,8 +95,13 @@ def test_closed_second_scope_and_replay() -> None:
     assert len(set(paid.inputs + paid.outputs)) == 4
     for lane, rows, log, ledger, head in (
         (ctx, raw, original, records, store.tip),
-        (replace(frozen, proposal=w.model_copy(update={"approved": None})),
-         raw, original, records, store.tip),
+        (
+            replace(frozen, proposal=w.model_copy(update={"approved": None})),
+            raw,
+            original,
+            records,
+            store.tip,
+        ),
         (frozen, raw[::-1], original, records, store.tip),
         (frozen, raw, original[:-1], records, store.tip),
         (frozen, raw, original, records[::-1], store.tip),

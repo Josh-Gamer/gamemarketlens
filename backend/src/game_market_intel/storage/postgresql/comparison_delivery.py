@@ -23,8 +23,10 @@ from game_market_intel.storage.postgresql.evaluation_source_review import invent
 _ACCEPT = _Route("comparison_accept", f"{_LEASE},p_request text", "boolean", "")
 _PROGRESS = _Route("comparison_progress", "p_task uuid,p_request text", "text", "")
 _RESUME = _Route(
-    "comparison_resume", "p_task uuid,p_bound text,p_agent uuid,p_request text",
-    "jsonb", "",
+    "comparison_resume",
+    "p_task uuid,p_bound text,p_agent uuid,p_request text",
+    "jsonb",
+    "",
 )
 ROUTES = (_ACCEPT, _PROGRESS, _RESUME)
 
@@ -49,10 +51,13 @@ CREATE TABLE gmi.evaluation_comparison_tasks (
            AND trigger_before<=auth_until AND (picked_at IS NULL OR
                 (picked_at>=ready_at AND picked_at<trigger_before))))
 );
-{_protect(
-    "evaluation_comparison_tasks", "resume_epoch,ready_at,trigger_before,picked_at"
-)}
+{
+    _protect(
+        "evaluation_comparison_tasks", "resume_epoch,ready_at,trigger_before,picked_at"
+    )
+}
 """
+
 
 def _target(*, progress: bool = False) -> str:
     active = "w.stopped_at IS NULL"
@@ -66,7 +71,8 @@ def _target(*, progress: bool = False) -> str:
               AND mark.prior=e.head AND mark.evidence=z.proof
               AND y.approved BETWEEN z.proposed AND w.stopped_at
               AND y.accepted_tx<>z.issued_tx AND w.stopped_at<=mark.recorded))"""
-    return """
+    return (
+        """
     SELECT w.sample,e.head INTO STRICT subject,original_head
       FROM gmi.evaluation_tickets t
       JOIN gmi.evaluation_rosters r USING(study)
@@ -78,13 +84,17 @@ def _target(*, progress: bool = False) -> str:
         AND t.binding=p_bound AND t.stopped IS NULL AND r.owner_id=p_owner
         AND w.sample=r.samples[2] AND w.owner_id=p_owner AND w.trial_id=r.trial_id
         AND w.approval=r.approval AND w.activated_at IS NOT NULL
-        AND """ + active + """ AND w.deadline>=t.deadline
+        AND """
+        + active
+        + """ AND w.deadline>=t.deadline
         AND jsonb_typeof(convert_from(k.packet,'UTF8')::jsonb
             #>'{continuation,lookup_retry,comparison}')='object';
     IF p_request IS NULL OR p_request !~ '^[0-9a-f]{64}$'
        OR gmi.evaluation_source_steps(subject) IS DISTINCT FROM ARRAY[54,55,56,57]
     THEN RAISE EXCEPTION 'Invalid comparison request'; END IF;
 """
+    )
+
 
 # One indivisible, four-page review turn. Before it enters the scheduler,
 # only natural lease expiry permits takeover. Afterwards, only an intact

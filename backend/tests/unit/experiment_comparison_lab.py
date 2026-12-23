@@ -186,8 +186,14 @@ class Interrupted:
             )
         )
         journal = Journal.read(
-            p.order, t, entries, records, expected=p.scope, head=self.head,
-            policy=d.bridge.policy, registration=p,
+            p.order,
+            t,
+            entries,
+            records,
+            expected=p.scope,
+            head=self.head,
+            policy=d.bridge.policy,
+            registration=p,
         )
         lane = _root(c, d, t, self.trace, root)
         paid = verify_answers(lane, journal, d.bridge.policy)
@@ -200,10 +206,18 @@ class Interrupted:
             raise PermissionError("No native price binding.")
         rows = _rows(c, t.ticket, self.trace.sample, paid.head)
         review = inspect_comparisons(
-            packet=p, ticket=t, head=paid.head, sources=case.sources,
-            trace=self.trace, projections=rows, plan=case.plan,
-            generated=lane.data.generated, scope=paid.collection,
-            approved=root.approved, quote=quote.binding, previous=lane.previous,
+            packet=p,
+            ticket=t,
+            head=paid.head,
+            sources=case.sources,
+            trace=self.trace,
+            projections=rows,
+            plan=case.plan,
+            generated=lane.data.generated,
+            scope=paid.collection,
+            approved=root.approved,
+            quote=quote.binding,
+            previous=lane.previous,
             earlier=lane.earlier,
         )
         if not review.verified or review.reason != "verified_unsigned":
@@ -211,18 +225,33 @@ class Interrupted:
         sums = (rows[0].checksum.hex(), rows[1].checksum.hex())
         check = _inspection(p.seal, paid.head, paid.ledger, self.trace, sums)
         authority = comparison_authority(
-            prior_seal=p.seal, head=paid.head, inspection=check, opens=opens,
-            until=until, uses=_uses(records, sums, opens, until),
+            prior_seal=p.seal,
+            head=paid.head,
+            inspection=check,
+            opens=opens,
+            until=until,
+            uses=_uses(records, sums, opens, until),
         )
         return ComparisonPrefix(
-            version="comparison-prefix-v1", prior_seal=p.seal, ticket=t.ticket,
-            sample=self.trace.sample, authority=authority, history=retry.history,
+            version="comparison-prefix-v1",
+            prior_seal=p.seal,
+            ticket=t.ticket,
+            sample=self.trace.sample,
+            authority=authority,
+            history=retry.history,
             operations=(records[0].operation, records[1].operation),
             permits=(self.trace.receipts[0].permit, self.trace.receipts[1].permit),
-            checksums=sums, head=paid.head, ledger=paid.ledger,
-            collection=paid.collection, inputs=paid.inputs, outputs=paid.outputs,
-            receipt=self.trace.key, check=check, completed=paid.completed,
-            consumed=paid.consumed, until=until,
+            checksums=sums,
+            head=paid.head,
+            ledger=paid.ledger,
+            collection=paid.collection,
+            inputs=paid.inputs,
+            outputs=paid.outputs,
+            receipt=self.trace.key,
+            check=check,
+            completed=paid.completed,
+            consumed=paid.consumed,
+            until=until,
         )
 
 

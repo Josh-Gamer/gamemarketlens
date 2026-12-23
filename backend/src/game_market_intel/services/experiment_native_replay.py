@@ -119,9 +119,8 @@ class FreshLane:
         ticket.schedule(reg.order)
         if (
             ticket.lane != len(self.previous) + 1
-            or ticket.references(reg) != (
-                self.prefix.pin.operations if self.prefix else ()
-            )
+            or ticket.references(reg)
+            != (self.prefix.pin.operations if self.prefix else ())
             or (self.prefix.pin if self.prefix else None) != reg.comparison
             or ticket.binding
             != bind(reg, self.previous, self.earlier, self.sources, ticket.opens)
@@ -224,7 +223,8 @@ class FreshLane:
         data = self.data
         if self.prefix is not None:
             if (
-                answers or journal.ticket.lane != 2
+                answers
+                or journal.ticket.lane != 2
                 or journal.references != self.prefix.pin.operations
                 or journal.ticket.references(self.registration) != journal.references
             ):
@@ -330,8 +330,7 @@ class FreshLane:
             or history[0].snapshot.retrieved_at > observed
             or history[0].snapshot.response_bytes != trace[n].received
             or history[0].snapshot.request.window_end != data.generated
-            or custody.at - started
-            >= timedelta(seconds=reg.acquisition_seconds)
+            or custody.at - started >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Changed root or history.")
         custody.verify_acquisitions(
@@ -355,8 +354,7 @@ class FreshLane:
             saved.evidence != expected
             or saved.content != expected.encode("ascii")
             or not custody.at <= saved.recorded < ticket.deadline
-            or saved.recorded - started
-            >= timedelta(seconds=reg.acquisition_seconds)
+            or saved.recorded - started >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Unconfirmed comparison.")
         if inventory is not None:

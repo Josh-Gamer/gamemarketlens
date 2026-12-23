@@ -138,8 +138,12 @@ def _probe(
     uses = _uses(opens, pin.until, (*(r.binding() for r in records), *pin.checksums))
     inspection = digest("comparison check")
     approved = comparison_authority(
-        prior_seal=pin.prior_seal, head=pin.head, inspection=inspection,
-        opens=opens, until=pin.until, uses=uses,
+        prior_seal=pin.prior_seal,
+        head=pin.head,
+        inspection=inspection,
+        opens=opens,
+        until=pin.until,
+        uses=uses,
     )
     pin = pin.model_copy(update={"check": inspection, "authority": approved})
     citation = observer.citation.model_copy(update={"until": pin.until})
@@ -180,8 +184,13 @@ def test_inspection_binds_the_exact_non_content_receipt(pair: prior.Example) -> 
     pin = packet.comparison
     assert pin
     paid = Paid(
-        pin.head, pin.ledger, pin.collection, pin.inputs, pin.outputs,
-        pin.completed, pin.consumed,
+        pin.head,
+        pin.ledger,
+        pin.collection,
+        pin.inputs,
+        pin.outputs,
+        pin.completed,
+        pin.consumed,
     )
     groups = ((52, pin.checksums[0]), (53, pin.checksums[1]))
     metadata: dict[str, Any] = {
@@ -239,7 +248,10 @@ def test_review_needs_live_specific_rights_and_the_original_charges(
     assert pin
     checked = packet.order.opens
     metadata: dict[str, Any] = {
-        "checked": checked, "inspection": pin.check, "uses": uses, "records": records,
+        "checked": checked,
+        "inspection": pin.check,
+        "uses": uses,
+        "records": records,
     }
     verify_uses(packet, trace, **metadata)
     verify_uses(packet, trace, **{**metadata, "checked": probe.baseline})
@@ -294,7 +306,10 @@ def test_rebound_signoff_rejects_wrong_root_rights_or_inspection(
     verified = pin.check
 
     def check(
-        expected: str, *, inspection: str = verified, head: str = journal.head,
+        expected: str,
+        *,
+        inspection: str = verified,
+        head: str = journal.head,
         now: datetime = store.now,
     ) -> None:
         with pytest.raises(PermissionError, match=expected):
@@ -322,8 +337,14 @@ def test_rebound_signoff_rejects_wrong_root_rights_or_inspection(
 def test_probe_matches_the_four_new_calls_only(pair: prior.Example) -> None:
     probe, _, _, _ = _probe(pair)
     observer = SourceObserver(
-        0, 0.319, probe.scope, lambda _: None,
-        lookup_retry=True, lookup_lease=True, strategy=True, reviews_only=True,
+        0,
+        0.319,
+        probe.scope,
+        lambda _: None,
+        lookup_retry=True,
+        lookup_lease=True,
+        strategy=True,
+        reviews_only=True,
     )
     with pytest.raises(PermissionError, match="budget differs"):
         probe.preflight(replace(observer, reviews_only=False), catalog=CONTRACT)
@@ -367,12 +388,27 @@ def test_probe_matches_the_four_new_calls_only(pair: prior.Example) -> None:
     inventory = digest("one new projection")
     worker = digest("current worker")
     review = Review(
-        probe.authority, probe.ticket, "strategy", uuid4(), offer, inventory,
-        start, read, lease,
+        probe.authority,
+        probe.ticket,
+        "strategy",
+        uuid4(),
+        offer,
+        inventory,
+        start,
+        read,
+        lease,
     )
     row = (
-        4, worker, lease, *offer.values(), inventory, checked,
-        start, [54, 55, 56, 57], [54], read,
+        4,
+        worker,
+        lease,
+        *offer.values(),
+        inventory,
+        checked,
+        start,
+        [54, 55, 56, 57],
+        [54],
+        read,
     )
     result.return_value = row
     probe.match(reader, review, 4, worker, lease)

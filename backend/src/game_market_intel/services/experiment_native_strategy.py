@@ -317,7 +317,8 @@ def _join(
     )
     custody = result.strategy
     entry = (
-        trace.receipts[0] if report.inherited is not None
+        trace.receipts[0]
+        if report.inherited is not None
         else next(row for row in trace.receipts if row.call.stage == "history")
     )
     pin = result.pin(reader, target, original)

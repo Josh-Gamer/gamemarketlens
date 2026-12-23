@@ -65,9 +65,17 @@ def wake(
         return True
     if (
         type(row) is not dict
-        or set(row) != {
-            "ticket", "cursor", "session_id", "session_policy", "credential_digest",
-            "session_deadline", "session_idle_deadline", "trigger_before", "auth",
+        or set(row)
+        != {
+            "ticket",
+            "cursor",
+            "session_id",
+            "session_policy",
+            "credential_digest",
+            "session_deadline",
+            "session_idle_deadline",
+            "trigger_before",
+            "auth",
         }
         or not all(type(v) is str and 0 < len(v) <= 160 for v in row.values())
         or row["auth"] not in ("authorized", "verification_required")
@@ -79,15 +87,20 @@ def wake(
         raise PermissionError("Invalid comparison pickup.")
     try:
         proof = BusinessSessionAuthorization(
-            owner, UUID(row["session_id"]), bytes.fromhex(row["credential_digest"]),
-            datetime.fromisoformat(row["session_deadline"]), row["session_policy"],
+            owner,
+            UUID(row["session_id"]),
+            bytes.fromhex(row["credential_digest"]),
+            datetime.fromisoformat(row["session_deadline"]),
+            row["session_policy"],
             datetime.fromisoformat(row["session_idle_deadline"]),
         )
         ticket = UUID(row["ticket"])
         until = datetime.fromisoformat(row["trigger_before"])
         if (
-            not ticket.int or not proof.session.int
-            or until.tzinfo is None or until > proof.admission_deadline
+            not ticket.int
+            or not proof.session.int
+            or until.tzinfo is None
+            or until > proof.admission_deadline
         ):
             raise ValueError
     except (ValueError, TypeError, SessionAuthorizationRequired):
@@ -195,9 +208,12 @@ class ComparisonRequest:
             raise PermissionError("Inactive comparison handoff.")
         if self._recovery is None:
             proof = self._admit()
-            if worker.bridge.apply(
-                "comparison_accept", *worker.args(worker.lease.head), cursor
-            ) is not True:
+            if (
+                worker.bridge.apply(
+                    "comparison_accept", *worker.args(worker.lease.head), cursor
+                )
+                is not True
+            ):
                 raise RuntimeError("Comparison acceptance unconfirmed.")
             self.request = None
             self._proof = proof

@@ -267,8 +267,14 @@ class Control:
             raise PermissionError("No independent comparison task.")
         result = bridge.apply("comparison_progress", ticket, cursor)
         if type(result) is not str or result not in {
-            "ready", "running", "proposed", "approved", "sealed", "unknown",
-            "resumable", "observing",
+            "ready",
+            "running",
+            "proposed",
+            "approved",
+            "sealed",
+            "unknown",
+            "resumable",
+            "observing",
         }:
             raise PermissionError("Unconfirmed comparison status.")
         # Do not interrupt a live local worker between saving and proposing.
@@ -472,9 +478,8 @@ class Control:
         if (
             journal is None
             or journal.ticket.lane != 2
-            or journal.references != journal.ticket.references(
-                lane.study.bridge.registration
-            )
+            or journal.references
+            != journal.ticket.references(lane.study.bridge.registration)
             or journal.carried
             or journal.position != 3
             or any(step.state != "done" for step in journal.steps)

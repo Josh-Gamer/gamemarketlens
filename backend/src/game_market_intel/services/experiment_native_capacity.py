@@ -596,7 +596,9 @@ def _physical(
             or tuple(r.call for r in old.receipts) != contacts(lane.path[-6:-4])
             or not {r.permit for r in old.receipts} <= seen
             or any(
-                not r.confirmed or not r.received or r.observed is None
+                not r.confirmed
+                or not r.received
+                or r.observed is None
                 or not report.rules.cutoff <= r.issued <= r.observed < plan.opens
                 for r in old.receipts
             )

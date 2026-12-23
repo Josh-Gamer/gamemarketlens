@@ -461,7 +461,8 @@ class Handoff:
             ).scalar_one()
             _, now = _identity(op, reader=False, actor=actor)
             stop = probe.signal_pickup(
-                op, invite,
+                op,
+                invite,
                 accepted_generation=w.lease.fence,
                 checked_until=now + timedelta(seconds=10),
             )
@@ -495,9 +496,7 @@ class Handoff:
             raise PermissionError("Expected exactly one recovery claimant.")
         return winners[0]
 
-    def _confirm(
-        self, restored: Recovery | bool | None, previous: object
-    ) -> Recovery:
+    def _confirm(self, restored: Recovery | bool | None, previous: object) -> Recovery:
         w = self.original.worker
         if (
             not isinstance(restored, Recovery)
@@ -632,19 +631,26 @@ class Handoff:
         seal = b.registration.seal
         expected = canonical_sha256(["comparison-seal-v1", _cursor(self.original)])
         view = host.handle(
-            Command(
-                experiment="controlled-pair-v1", action="read", registration=seal
-            ),
-            proof.owner, proof.session, b.current, lambda: False,
+            Command(experiment="controlled-pair-v1", action="read", registration=seal),
+            proof.owner,
+            proof.session,
+            b.current,
+            lambda: False,
         )
         if view.get("collection") != "approved" or view.get("cursor") != expected:
             raise PermissionError("No independent comparison approval.")
         result = host.handle(
             Command(
-                experiment="controlled-pair-v1", action="advance", registration=seal,
-                ticket=w.ticket.ticket, expected=expected,
+                experiment="controlled-pair-v1",
+                action="advance",
+                registration=seal,
+                ticket=w.ticket.ticket,
+                expected=expected,
             ),
-            proof.owner, proof.session, b.current, lambda: False,
+            proof.owner,
+            proof.session,
+            b.current,
+            lambda: False,
         )
         renewed = self.adopted
         if (
@@ -692,9 +698,7 @@ def _replacement(h: Handoff, before: int) -> Host:
     ):
         raise PermissionError("Expected synthetic replacement.")
     recipe = s.plan.model_dump_json().encode()
-    config = Deployment(
-        sha256(recipe).hexdigest(), recipe, reg.pack(), reg.deployment
-    )
+    config = Deployment(sha256(recipe).hexdigest(), recipe, reg.pack(), reg.deployment)
 
     class Lane(Successor):
         def position(self) -> Position:
@@ -812,7 +816,12 @@ def _replacement(h: Handoff, before: int) -> Host:
         return Lane(study, plan, s.plan, s.evidence.sources)
 
     return Replacement(
-        config, reg.trial, b.factory, b.clock, original.resources, unavailable,
+        config,
+        reg.trial,
+        b.factory,
+        b.clock,
+        original.resources,
+        unavailable,
         Continuation(
             lambda packet: s.evidence.sources if packet == reg else unavailable(),
             channels,

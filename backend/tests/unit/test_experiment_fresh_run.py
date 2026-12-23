@@ -296,9 +296,7 @@ def test_reobserve_before_fresh_source_permit(
         run.sources, until=min(start + timedelta(seconds=60), run.worker.lease.until)
     )
     half = start + timedelta(seconds=15)
-    until = half + REFERENCE_TTL + timedelta(
-        microseconds=int(fault == "overlong")
-    )
+    until = half + REFERENCE_TTL + timedelta(microseconds=int(fault == "overlong"))
     pin = old.evidence.observed
     pin.expires = until + timedelta(seconds=1)
     view = replace(prior.prior, now=start, until=old.until)

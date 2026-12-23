@@ -294,8 +294,10 @@ class Host:
     def _schedule_pickup(self) -> None:
         if self._pickup.poll is not None and not self._pickup.stop.is_set():
             self._comparisons.submit(
-                Context().run, self._pickup.listen,
-                self.control.collecting, self._recover,
+                Context().run,
+                self._pickup.listen,
+                self.control.collecting,
+                self._recover,
             )
 
     def _recover(self, item: Recovery) -> None:
@@ -424,7 +426,12 @@ class Host:
         if status in ("absent", "sealed"):
             return absent
         if type(status) is not str or status not in {
-            "running", "observing", "resumable", "proposed", "approved", "unknown"
+            "running",
+            "observing",
+            "resumable",
+            "proposed",
+            "approved",
+            "unknown",
         }:
             raise PermissionError("Unconfirmed comparison lookup.")
         return {"found": True, "registration": packet.seal}
@@ -453,7 +460,11 @@ class Host:
             self.continuation, Continuation
         ):
             transfer = ComparisonRequest(
-                owner, session, self.clock, self._comparisons, _study_checks,
+                owner,
+                session,
+                self.clock,
+                self._comparisons,
+                _study_checks,
                 (authorize, cancelled),
                 self._schedule_pickup if command.action == "advance" else None,
             )

@@ -37,7 +37,8 @@ def claim(sql: str) -> str:
     # cannot take over an already accepted head, even with a valid session.
     anchor = "    token:=gen_random_uuid();"
     sql = replace_once(
-        sql, anchor,
+        sql,
+        anchor,
         f"""    IF t.lane=2 AND {_paid("t.study")} AND EXISTS (
         SELECT FROM gmi.evaluation_comparison_tasks a
         WHERE a.ticket=task AND a.head=gmi.evaluation_tip(task)

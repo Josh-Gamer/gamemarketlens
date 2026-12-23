@@ -363,9 +363,12 @@ def _review(
                 # Only the whole-study view still includes these two costs.
                 # Both views must enforce the original per-sample phase cap.
                 budget = budget.model_copy(
-                    update={"phases": (
-                        budget.phases[0] - comparison.consumed, *budget.phases[1:]
-                    )}
+                    update={
+                        "phases": (
+                            budget.phases[0] - comparison.consumed,
+                            *budget.phases[1:],
+                        )
+                    }
                 )
             budget.check(
                 tuple(prior[start:]),
@@ -409,10 +412,9 @@ def _review(
         if sealed:
             historical += sealed.consumed
     if comparison:
-        if (
-            operations.intersection(comparison.operations)
-            or previous_requests.intersection(comparison.inputs)
-        ):
+        if operations.intersection(
+            comparison.operations
+        ) or previous_requests.intersection(comparison.inputs):
             raise ValueError("Reused comparison operation.")
         operations.update(comparison.operations)
         previous_requests.update(comparison.inputs)

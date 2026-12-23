@@ -110,8 +110,11 @@ def _wording(ordinal: int, text: str) -> dict[str, str]:
 
 
 type _Instruction = (
-    ReadingCommand | StudyCommand | ControlledCommand
-    | StudySelection | LocateComparison
+    ReadingCommand
+    | StudyCommand
+    | ControlledCommand
+    | StudySelection
+    | LocateComparison
 )
 
 
@@ -375,8 +378,10 @@ async def quality_study_request(
                             if not isinstance(host, Host):
                                 return safe_report_error(403, "forbidden")
                             located = host.locate(
-                                context.user_id, context.session_id,
-                                authorize, cancelled.is_set,
+                                context.user_id,
+                                context.session_id,
+                                authorize,
+                                cancelled.is_set,
                             )
                             return JSONResponse(
                                 {"data": located, "errors": [], "warnings": []},

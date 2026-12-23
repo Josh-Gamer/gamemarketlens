@@ -145,8 +145,12 @@ def restore(
         ):
             raise PermissionError("Unbound comparison projection.")
         subset(trace, slot).compare(
-            (row.call,), expected=doc.receipts, bindings=(doc.binding,),
-            seen=set(), start=cursor, end=doc.captured,
+            (row.call,),
+            expected=doc.receipts,
+            bindings=(doc.binding,),
+            seen=set(),
+            start=cursor,
+            end=doc.captured,
         )
         docs.append(doc)
         cursor = doc.captured

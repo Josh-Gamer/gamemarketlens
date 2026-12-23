@@ -228,7 +228,9 @@ def _retained(
     if pin is None and prefix is None:
         return None
     if (
-        prefix is None or prefix.pin != pin or len(scopes) != 1
+        prefix is None
+        or prefix.pin != pin
+        or len(scopes) != 1
         or prefix.trace.key != prefix.pin.receipt
         or not isinstance(prefix.history.data, HistorySnapshot)
         or not isinstance(prefix.store.data, Projected)

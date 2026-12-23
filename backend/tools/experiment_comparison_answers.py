@@ -119,8 +119,12 @@ def inspect_prefix(
         or witness.approved is None
         or len(entries) != 7
         or len(records) != 2
-        or not t.opens <= witness.checked <= witness.proposed
-        <= witness.approved <= entries[0].recorded < t.stopped
+        or not t.opens
+        <= witness.checked
+        <= witness.proposed
+        <= witness.approved
+        <= entries[0].recorded
+        < t.stopped
     ):
         raise PermissionError("Missing closed lane or signed citation.")
     journal = Journal.read(

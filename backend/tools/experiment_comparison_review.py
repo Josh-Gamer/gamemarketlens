@@ -159,14 +159,17 @@ def verify_uses(
     pin = _inspected_pair(packet, trace, inspection)
     if not packet.order.opens <= checked < min(pin.until, packet.order.closes):
         raise PermissionError("Unconfirmed comparison inspection.")
-    if comparison_authority(
-        prior_seal=pin.prior_seal,
-        head=pin.head,
-        inspection=inspection,
-        opens=packet.order.opens,
-        until=packet.order.closes,
-        uses=uses,
-    ) != pin.authority:
+    if (
+        comparison_authority(
+            prior_seal=pin.prior_seal,
+            head=pin.head,
+            inspection=inspection,
+            opens=packet.order.opens,
+            until=packet.order.closes,
+            uses=uses,
+        )
+        != pin.authority
+    ):
         raise PermissionError("Changed comparison use decision.")
     if type(records) is not tuple or len(records) != 2:
         raise PermissionError("Missing comparison ledger metadata.")
@@ -185,7 +188,8 @@ def verify_uses(
     except (TypeError, ValueError):
         raise PermissionError("Invalid comparison ledger metadata.") from None
     if tuple(u.original for u in uses) != (
-        *(r.binding() for r in records), *pin.checksums
+        *(r.binding() for r in records),
+        *pin.checksums,
     ):
         raise PermissionError("Different paid or retained comparison inventory.")
 
@@ -225,9 +229,15 @@ def verify_inspection(
         )
         or groups != ((HISTORY, pin.checksums[0]), (HISTORY + 1, pin.checksums[1]))
         or type(paid.consumed) is not int
-        or paid != Paid(
-            pin.head, pin.ledger, pin.collection, pin.inputs,
-            pin.outputs, pin.completed, pin.consumed,
+        or paid
+        != Paid(
+            pin.head,
+            pin.ledger,
+            pin.collection,
+            pin.inputs,
+            pin.outputs,
+            pin.completed,
+            pin.consumed,
         )
     ):
         raise PermissionError("Different retained comparison inspection.")
@@ -280,8 +290,12 @@ def verify_prefix(
     ):
         raise PermissionError("Unconfirmed collection reference.")
     verify_uses(
-        packet, prefix.trace, checked=checked, inspection=inspection,
-        uses=uses, records=records,
+        packet,
+        prefix.trace,
+        checked=checked,
+        inspection=inspection,
+        uses=uses,
+        records=records,
     )
     documents = (prefix.history, prefix.store)
     for i, (row, reply, answer, document) in enumerate(

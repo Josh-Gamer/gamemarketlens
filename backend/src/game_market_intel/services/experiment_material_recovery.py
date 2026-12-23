@@ -96,8 +96,13 @@ def _documents(
         slot = path.path[WIDTH]
         reader.check(slot, route.proof(w, slot, "itad", steam=app))
     return read(
-        w, journal, evidence, strategy=strategy, until=reader.until,
-        comparison_trace=comparison_trace, paid=paid,
+        w,
+        journal,
+        evidence,
+        strategy=strategy,
+        until=reader.until,
+        comparison_trace=comparison_trace,
+        paid=paid,
     )
 
 
@@ -116,7 +121,9 @@ def _material(
         cited = (
             first == ROOT[0] and reader.worker.bridge.registration.citation is not None
         ) or (
-            prefix is not None and first == HISTORY + 1 and i == 0
+            prefix is not None
+            and first == HISTORY + 1
+            and i == 0
             and document == prefix.store
         )
         expected = reader.route.proof(reader.worker, first + i, stream, scope=steam)
@@ -154,8 +161,13 @@ def fresh(
         grants.check(reader.route.inventory[w.ticket.lane - 1].plan)
     paid: list[PaidComparison] = []
     store, reviews, price = _documents(
-        reader, journal, evidence, strategy=False, scopes=(steam,),
-        comparison_trace=comparison_trace, paid=paid,
+        reader,
+        journal,
+        evidence,
+        strategy=False,
+        scopes=(steam,),
+        comparison_trace=comparison_trace,
+        paid=paid,
     )
     pair = _material(reader, ROOT[0], steam, store, reviews)
     quote = price.data

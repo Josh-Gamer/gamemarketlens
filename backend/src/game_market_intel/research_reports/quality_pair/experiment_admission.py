@@ -274,11 +274,21 @@ class ComparisonPrefix(Frozen):
 
     @property
     def pins(self) -> frozenset[Hash]:
-        return frozenset((
-            self.prior_seal, self.authority, self.history, *self.checksums,
-            self.head, self.ledger, self.collection, *self.inputs, *self.outputs,
-            self.receipt, self.check,
-        ))
+        return frozenset(
+            (
+                self.prior_seal,
+                self.authority,
+                self.history,
+                *self.checksums,
+                self.head,
+                self.ledger,
+                self.collection,
+                *self.inputs,
+                *self.outputs,
+                self.receipt,
+                self.check,
+            )
+        )
 
     @model_validator(mode="after")
     def exact(self) -> Self:
@@ -286,9 +296,8 @@ class ComparisonPrefix(Frozen):
         require_utc(self.until)
         if (
             self.completed >= self.until
-            or self.operations != (
-                uuid5(self.ticket, "control-v1/1"), uuid5(self.ticket, "control-v1/2")
-            )
+            or self.operations
+            != (uuid5(self.ticket, "control-v1/1"), uuid5(self.ticket, "control-v1/2"))
             or len(self.identities) != 6
             or any(not k.int for k in self.identities)
             or len(self.pins) != 14
@@ -572,10 +581,14 @@ class Registration(Frozen):
                         or paid.until != order.closes
                         or not self.citation.checked < paid.completed < order.opens
                         or paid.consumed > sum(self.budget.items[:2])
-                        or paid.pins & {
-                            self.citation.scope, self.citation.review,
-                            self.citation.receipt, self.citation.inventory,
-                            self.citation.prior, *self.citation.checksums,
+                        or paid.pins
+                        & {
+                            self.citation.scope,
+                            self.citation.review,
+                            self.citation.receipt,
+                            self.citation.inventory,
+                            self.citation.prior,
+                            *self.citation.checksums,
                         }
                     ):
                         raise ValueError("Wrong paid comparison interval or binding.")

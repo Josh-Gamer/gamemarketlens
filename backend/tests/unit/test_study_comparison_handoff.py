@@ -156,8 +156,14 @@ def test_no_pickup_after_stop_contention_or_unknown_commit(
 @pytest.mark.parametrize(
     "outcome",
     [
-        "authorized", "reverified", "revoked", "missing", "late",
-        "idle_expired", "stopped", "different_owner",
+        "authorized",
+        "reverified",
+        "revoked",
+        "missing",
+        "late",
+        "idle_expired",
+        "stopped",
+        "different_owner",
     ],
 )
 def test_startup_revalidates_only_original_session_after_wake_commit(
@@ -286,12 +292,13 @@ def test_restart_waits_for_read_and_rechecks_before_one_claim(
     monkeypatch.setattr(Control, "_fresh_view", Mock(return_value=view))
     bridge.apply.return_value = "resumable"
     cursor = control._comparison_view(lane.study, view).cursor
-    read = Command(
-        experiment="controlled-pair-v1", action="read", registration=_SEAL
-    )
+    read = Command(experiment="controlled-pair-v1", action="read", registration=_SEAL)
     take = Command(
-        experiment="controlled-pair-v1", action="resume", registration=_SEAL,
-        ticket=ticket, expected=cursor,
+        experiment="controlled-pair-v1",
+        action="resume",
+        registration=_SEAL,
+        ticket=ticket,
+        expected=cursor,
     )
     started, release, waiting = Event(), Event(), Event()
     gate = control._gate
@@ -324,8 +331,13 @@ def test_restart_waits_for_read_and_rechecks_before_one_claim(
         try:
             assert started.wait(5)
             pickup = pool.submit(
-                control.follow, lane, take, Mock(), Mock(),
-                handoff=handoff, pickup_until=deadline,
+                control.follow,
+                lane,
+                take,
+                Mock(),
+                Mock(),
+                handoff=handoff,
+                pickup_until=deadline,
             )
             assert waiting.wait(5)
             assert gate.locked() and not lane.claim.called
@@ -348,9 +360,7 @@ def test_restart_waits_for_read_and_rechecks_before_one_claim(
     progress = control.follow(lane, read, Mock(), Mock())
     assert isinstance(progress, View) and progress.collection == "running"
     with pytest.raises(PermissionError):
-        control.follow(
-            lane, take, Mock(), Mock(), handoff=handoff, pickup_until=now
-        )
+        control.follow(lane, take, Mock(), Mock(), handoff=handoff, pickup_until=now)
     assert lane.position.call_count == 2
     lane.claim.assert_called_once()
     assert lane.claim.call_args.kwargs == {"resume": cursor}
@@ -405,7 +415,8 @@ def test_drop_http_receipt_read_after_restart_and_explicit_seal(
     host = _host(lane, lambda: now)
     restarted = _host(lane, lambda: now)
     context = Mock(
-        user_id=proof.owner, session_id=proof.session,
+        user_id=proof.owner,
+        session_id=proof.session,
         credential_digest=proof.credential_digest,
         policy_version=proof.policy_version,
     )
@@ -506,18 +517,14 @@ def test_drop_http_receipt_read_after_restart_and_explicit_seal(
     def call(
         target: Host, action: str, expected: object = None, *, code: int = 200
     ) -> dict[str, object]:
-        body = dict(
-            experiment="controlled-pair-v1", action=action, registration=_SEAL
-        )
+        body = dict(experiment="controlled-pair-v1", action=action, registration=_SEAL)
         if action == "locate":
             del body["registration"]
         if expected is not None:
             body.update(ticket=str(ticket), expected=str(expected))
         raw = json.dumps(body).encode()
         request = Mock(spec=Request)
-        request.receive = AsyncMock(
-            return_value={"type": "http.request", "body": raw}
-        )
+        request.receive = AsyncMock(return_value={"type": "http.request", "body": raw})
         request.is_disconnected = AsyncMock(return_value=False)
         if disconnect and action == "advance" and not writes:
             request.is_disconnected.side_effect = disconnect_after_acceptance
@@ -560,9 +567,12 @@ def test_drop_http_receipt_read_after_restart_and_explicit_seal(
                 Registration, "model_validate_json", Mock(return_value=packet)
             )
             assert isinstance(cursor, str)
-            pickup = Mock(side_effect=[
-                True, Recovery(proof, ticket, cursor, now + timedelta(seconds=10)),
-            ])
+            pickup = Mock(
+                side_effect=[
+                    True,
+                    Recovery(proof, ticket, cursor, now + timedelta(seconds=10)),
+                ]
+            )
             observed = Mock()
             monkeypatch.setattr(collection, "_OBSERVATION", observed)
             monkeypatch.setattr(adapter, "wake", pickup)
@@ -576,7 +586,9 @@ def test_drop_http_receipt_read_after_restart_and_explicit_seal(
             assert not bridge.cancelled() and host.control.collecting()
         else:
             assert call(host, "advance", cursor) == {
-                "status": "accepted", "ticket": str(ticket), "cursor": cursor
+                "status": "accepted",
+                "ticket": str(ticket),
+                "cursor": cursor,
             }
         assert started.wait(5)
         if recovering:
@@ -660,9 +672,12 @@ def test_recheck_after_commit_before_any_contact(outcome: str) -> None:
     host = _host(Mock(), lambda: _NOW)
     committed = False
     gate = ComparisonRequest(
-        proof.owner, proof.session,
+        proof.owner,
+        proof.session,
         lambda: proof.deadline if committed and outcome == "expired" else _NOW,
-        host._comparisons, _study_checks, (Mock(), lambda: False),
+        host._comparisons,
+        _study_checks,
+        (Mock(), lambda: False),
     )
     run = Mock()
     run.worker.ticket.lane = 2
@@ -728,7 +743,11 @@ def test_detached_resume_does_not_authorize_foreign_work(outcome: str) -> None:
     host = _host(Mock(), lambda: now)
     ticket = uuid4()
     request = ComparisonRequest(
-        proof.owner, proof.session, lambda: now, host._comparisons, _study_checks,
+        proof.owner,
+        proof.session,
+        lambda: now,
+        host._comparisons,
+        _study_checks,
         (Mock(), lambda: False),
     )
     run = Mock()
@@ -754,9 +773,7 @@ def test_detached_resume_does_not_authorize_foreign_work(outcome: str) -> None:
 
 @pytest.mark.parametrize("action", ["progress", "resume"])
 def test_progress_never_accepts_missing_or_extra_fields(action: str) -> None:
-    fields = dict(
-        experiment="controlled-pair-v1", action=action, registration=_SEAL
-    )
+    fields = dict(experiment="controlled-pair-v1", action=action, registration=_SEAL)
     for extra in ({}, {"ticket": str(uuid4())}, {"expected": _HEAD}):
         with pytest.raises(ValueError):
             Command.model_validate({**fields, **extra})
@@ -776,9 +793,7 @@ def test_no_downgrade_from_seal_to_collection_or_from_collection_to_model(
     j.ticket = worker.ticket
     j.steps, j.checkpoints, j.position = (), (Mock(),), 2
     sources.target.return_value = (Mock(), Mock())
-    run = Run(
-        sources, worker, Mock(), InlineResearchReportExecutor(), Mock(), Mock()
-    )
+    run = Run(sources, worker, Mock(), InlineResearchReportExecutor(), Mock(), Mock())
     monkeypatch.setattr(Run, "check", Mock())
     compare = AsyncMock(return_value="wait")
     monkeypatch.setattr(Run, "_compare", compare)

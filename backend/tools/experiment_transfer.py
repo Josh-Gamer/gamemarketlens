@@ -87,7 +87,8 @@ class Transfer:
                 not isinstance(self.observer_approval, str)
                 or not checksum(self.observer_approval)
                 or self.observer_approval in reserved
-                or self.observer_approval in (
+                or self.observer_approval
+                in (
                     self.sealed_approval,
                     self.lookup_approval,
                 )

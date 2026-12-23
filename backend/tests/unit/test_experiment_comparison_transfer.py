@@ -138,10 +138,27 @@ def _book(
         for r in trace.receipts
     ]
     row = (
-        p.request, p.ticket, p.release, p.head, p.basis, p.rights, p.carry, p.expires,
-        trace.study, trace.approval, trace.sample, t, end + timedelta(seconds=200),
-        head, end, *prefix.inputs, list(map(str, prefix.operations)), prefix.consumed,
-        list(map(str, prefix.permits)), list(prefix.checksums), raw,
+        p.request,
+        p.ticket,
+        p.release,
+        p.head,
+        p.basis,
+        p.rights,
+        p.carry,
+        p.expires,
+        trace.study,
+        trace.approval,
+        trace.sample,
+        t,
+        end + timedelta(seconds=200),
+        head,
+        end,
+        *prefix.inputs,
+        list(map(str, prefix.operations)),
+        prefix.consumed,
+        list(map(str, prefix.permits)),
+        list(prefix.checksums),
+        raw,
     )
     return prefix, row, rows
 
@@ -176,8 +193,11 @@ def _new(
         }
     )
     chain = replace(
-        link, sealed_study=order.rules.study, lookup_retry=retry,
-        sealed_inventory=retry.history, observer_approval=original.approval,
+        link,
+        sealed_study=order.rules.study,
+        lookup_retry=retry,
+        sealed_inventory=retry.history,
+        observer_approval=original.approval,
         history=digest("comparison history"),
     )
     grant = _grant(packet, chain, base.continuation.sealed.binding(packet.seal))
@@ -196,9 +216,7 @@ def test_comparison_history_and_restart_identity(
     previous, interrupted = books.registration, pair.study[3].target
     gap = lookup._interruption(pair, tuple(uuid4() for _ in range(6)))
     reader.execute.side_effect = [prior._row(pair.previous()), prior._row(gap)]
-    base, charged = retry_inventory(
-        reader, previous, interrupted, digest("risk")
-    )
+    base, charged = retry_inventory(reader, previous, interrupted, digest("risk"))
     expired, approval = lookup._successor(pair, base)
     eight = tuple(uuid4() for _ in range(8))
     raw = _observer(base, (*charged, *eight), expired.seal, expired.targets[1].sample)
@@ -225,9 +243,16 @@ def test_comparison_history_and_restart_identity(
     )
     closed = (
         *_expired(expired, approval, registered, eight),
-        approval.expected.rights, item.prior, item.checked, item.scope,
-        item.receipt, item.review, item.inventory, list(item.checksums),
-        item.cutoff, item.checked,
+        approval.expected.rights,
+        item.prior,
+        item.checked,
+        item.scope,
+        item.receipt,
+        item.review,
+        item.inventory,
+        list(item.checksums),
+        item.cutoff,
+        item.checked,
     )
     prefix, row, ledger = _book(paid, original, registered.history)
     packets = previous, interrupted, expired, paid
@@ -311,12 +336,23 @@ def test_comparison_history_and_restart_identity(
         replace(original.transfer, observer_approval=pin.key).check(original.expected)
     actor = digest("actor")
     confirmed = (
-        pin.ticket, chain.previous, chain.history, pin.request, pin.basis, pin.rights,
-        pin.carry, actor, pin.expires, pin.head, True, True,
+        pin.ticket,
+        chain.previous,
+        chain.history,
+        pin.request,
+        pin.basis,
+        pin.rights,
+        pin.carry,
+        actor,
+        pin.expires,
+        pin.head,
+        True,
+        True,
     )
     for found in (False, True):
         supply(
-            chain.history, confirmed if found else None,
+            chain.history,
+            confirmed if found else None,
             after=((True,) if found else None, pin.basis),
         )
         assert inspect_receipt(reader, grant, actor=actor) is found
@@ -363,6 +399,8 @@ def test_comparison_history_and_restart_identity(
     with pytest.raises(Unconfirmed):
         claim._key()
     mark.write_bytes(original.approval.encode("ascii"))
-    assert claim._key() == replace(claim)._key() == digest(
-        ["comparison-retry-once-v1", key]
+    assert (
+        claim._key()
+        == replace(claim)._key()
+        == digest(["comparison-retry-once-v1", key])
     )
