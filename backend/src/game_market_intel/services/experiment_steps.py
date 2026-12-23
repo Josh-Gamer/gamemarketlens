@@ -182,7 +182,7 @@ class Steps:
         trace = w.trace(strategy=strategy)
         native = w.bridge.registration.continuation
         if native:
-            path = native.paths[w.ticket.lane - 1]
+            path = w.bridge.registration.effective_path(w.ticket.lane)
             starts = {
                 call: start
                 for start, _, _ in TURNS

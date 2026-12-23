@@ -1250,6 +1250,7 @@ class BffApplicationResources:
                 {"gml-security-v149-sealed-pair"},
                 {"gml-security-v150-lookup-retry"},
                 {"gml-security-v151-source-lease"},
+                {"gml-security-v152-observer-retry"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

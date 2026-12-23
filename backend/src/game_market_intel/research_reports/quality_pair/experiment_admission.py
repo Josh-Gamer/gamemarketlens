@@ -175,8 +175,78 @@ class SealedTransfer(Frozen):
         ).hexdigest()
 
 
+class ProjectionCitation(Frozen):
+    """Independently verified original fingerprints and a finite new use."""
+
+    version: Literal["closed-projection-v1"]
+    scope: Hash
+    receipt: Hash
+    review: Hash
+    proof: Hash
+    inventory: Hash
+    prior: Hash
+    check: Hash
+    checksums: tuple[Hash, Hash, Hash]
+    checked: datetime
+    cutoff: datetime
+    until: datetime
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        for stamp in (self.cutoff, self.checked, self.until):
+            require_utc(stamp)
+        pins = {
+            self.scope,
+            self.receipt,
+            self.review,
+            self.proof,
+            self.inventory,
+            self.prior,
+            self.check,
+            *self.checksums,
+        }
+        if (
+            not self.cutoff <= self.checked < self.until
+            or len(pins) != 10
+            or "0" * 64 in pins
+        ):
+            raise ValueError("Incomplete closed projection evidence.")
+        return self
+
+
+class ObserverRetry(Frozen):
+    """No old lease or approval. Only an explicit citation avoids replacement."""
+
+    prior_seal: Hash
+    ticket: UUID
+    sample: UUID
+    authority: Hash
+    proposal: Hash
+    history: Hash
+    citation: ProjectionCitation | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    @property
+    def pins(self) -> frozenset[Hash]:
+        return frozenset((self.prior_seal, self.authority, self.proposal, self.history))
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        if (
+            not self.ticket.int
+            or not self.sample.int
+            or self.ticket == self.sample
+            or (self.citation is not None and self.citation.proof != self.proposal)
+            or len(self.pins) != 4
+            or "0" * 64 in self.pins
+        ):
+            raise ValueError("Incomplete unsigned collection decision.")
+        return self
+
+
 class LookupRetry(Frozen):
-    """One prior unresolved ITAD lookup. Neither a result nor execution authority."""
+    """Keep the unresolved lookup occupied across both distinct approvals."""
 
     prior_seal: Hash
     ticket: UUID
@@ -184,18 +254,28 @@ class LookupRetry(Frozen):
     permit: UUID
     authority: Hash
     history: Hash
+    observer: ObserverRetry | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @property
     def identities(self) -> frozenset[UUID]:
-        return frozenset((self.ticket, self.sample, self.permit))
+        keys = frozenset((self.ticket, self.sample, self.permit))
+        if self.observer:
+            return keys.union((self.observer.ticket, self.observer.sample))
+        return keys
+
+    @property
+    def pins(self) -> frozenset[Hash]:
+        keys = frozenset((self.prior_seal, self.authority, self.history))
+        return keys.union(self.observer.pins) if self.observer else keys
 
     @model_validator(mode="after")
     def exact(self) -> Self:
-        pins = {self.prior_seal, self.authority, self.history}
         if (
-            len(pins) != 3
-            or "0" * 64 in pins
-            or len(self.identities) != 3
+            len(self.pins) != (7 if self.observer else 3)
+            or "0" * 64 in self.pins
+            or len(self.identities) != (5 if self.observer else 3)
             or any(not key.int for key in self.identities)
         ):
             raise ValueError("Incomplete lookup risk decision.")
@@ -296,8 +376,25 @@ class Registration(Frozen):
     scope: Hash
 
     @property
+    def citation(self) -> ProjectionCitation | None:
+        link = self.continuation
+        if link and link.lookup_retry and link.lookup_retry.observer:
+            return link.lookup_retry.observer.citation
+        return None
+
+    def effective_path(self, lane: int) -> Route:
+        """Physical calls only. Keep the original layout for evidence replay."""
+        link = self.continuation
+        if link is None or type(lane) is not int or not 1 <= lane <= len(link.paths):
+            raise ValueError("Missing source lane.")
+        if lane == 2 and self.citation is not None:
+            return route(completed=True, mapped=False, references=1)
+        return link.paths[lane - 1]
+
+    @property
     def acquisition_seconds(self) -> int:
-        if self.continuation and self.continuation.acquisition_seconds is not None:
+        link = self.continuation
+        if link is not None and link.acquisition_seconds is not None:
             return TRANSFER_ACQUISITION_SECONDS
         return ACQUISITION_SECONDS
 
@@ -398,11 +495,13 @@ class Registration(Frozen):
                 ):
                     raise ValueError("Foreign, duplicated or late closed lane.")
                 if retry := prior.lookup_retry:
-                    if retry.identities & (seen | reserved) or {
-                        retry.prior_seal,
-                        retry.authority,
-                        retry.history,
-                    } & {
+                    if (item := self.citation) is not None and (
+                        item.checked >= order.opens
+                        or item.until != order.closes
+                        or item.check in retry.pins
+                    ):
+                        raise ValueError("Wrong closed projection interval.")
+                    if retry.identities & (seen | reserved) or retry.pins & {
                         *pins,
                         self.scope,
                         order.approval,

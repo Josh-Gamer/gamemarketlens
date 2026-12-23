@@ -30,6 +30,17 @@ from game_market_intel.storage.postgresql.acquisition_upgrade import (
 from tools.experiment_observation import READER_START_LIMIT
 
 
+def lease_seconds(*, draft: bool, lookup_lease: bool) -> int:
+    """Only an explicitly bound SC151+ source may use the longer worker lease."""
+    if type(draft) is not bool or type(lookup_lease) is not bool:
+        raise PermissionError("Missing lease policy.")
+    if draft:
+        if lookup_lease:
+            raise PermissionError("Unexpected draft lease.")
+        return 60
+    return LOOKUP_LEASE_SECONDS if lookup_lease else ACQUISITION_LEASE_SECONDS
+
+
 def check_pin(pin: str) -> None:
     if len(pin) != 64 or pin == "0" * 64 or not set(pin) <= set("0123456789abcdef"):
         raise PermissionError("Missing source observation binding.")
@@ -129,6 +140,10 @@ class SourceObserver:
     lookup_lease: bool = False
     strategy: bool = False
 
+    @property
+    def worker_seconds(self) -> int:
+        return lease_seconds(draft=False, lookup_lease=self.lookup_lease)
+
     def schedule(
         self,
         *,
@@ -199,7 +214,7 @@ class SourceObserver:
         # A renewal before the last turn gives that turn its own lease.
         # Acquisition age still starts at the first send, possibly immediate.
         lease = final_turn + 5 + poll if self.lookup_retry else work
-        limit = LOOKUP_LEASE_SECONDS if self.lookup_lease else ACQUISITION_LEASE_SECONDS
+        limit = self.worker_seconds
         tail = review + readback + seal
         setup_after_poll = handoff if self.strategy else refresh
         poll_until = min(

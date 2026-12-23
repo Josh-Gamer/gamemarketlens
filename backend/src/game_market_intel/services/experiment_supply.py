@@ -105,7 +105,7 @@ class Supply:
                 raise ValueError("Unbound native lane.")
             start = self.first
             last, seconds = turn(
-                packet.continuation.paths[lane - 1],
+                packet.effective_path(lane),
                 start,
                 lookup_retry=packet.continuation.lookup_retry is not None,
             )

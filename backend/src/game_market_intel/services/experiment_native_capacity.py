@@ -90,8 +90,18 @@ class Lane(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
+    # Only an explicitly reviewed second-lane citation may omit physical
+    # root requests. Its source time is never the clock for a new grant.
+    reused_at: datetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def remaining(self) -> tuple[Call, ...]:
-        return () if self.retained is not None else self.calls()
+        if self.retained is not None:
+            return ()
+        if self.reused_at is not None:
+            return tuple(c for c in self.calls() if c.group or c.stage == "history")
+        return self.calls()
 
     @property
     def path(self) -> Route:
@@ -218,6 +228,19 @@ def budget(
         plan = state.plan
         plan.check(lane.plan)
         _history(lane, state)
+        reused = lane.reused_at
+        if reused is not None:
+            require_utc(reused)
+            if (
+                len(subjects) != 1
+                or lane.completed is not None
+                or lane.mapping is not None
+                or lane.retained is not None
+                or lane.references != 1
+                or reused >= plan.opens
+                or state.generated not in (None, reused)
+            ):
+                raise ValueError("Wrong scope for previously collected evidence.")
         if lane.retained is not None:
             if subjects or lane.completed is None:
                 raise ValueError("Only a completed first lane can cite a strategy.")
@@ -502,7 +525,11 @@ def _match(
             len(picks) != lane.references
             or state.generated is None
             or state.generated != report.rules.cutoff
-            or (lane.completed is None and state.generated < plan.opens)
+            or (
+                lane.completed is None
+                and state.generated < plan.opens
+                and state.generated != lane.reused_at
+            )
             or Trace.model_validate_json(trace.model_dump_json()) != trace
             or not trace.receipts
             or trace.owner != plan.owner
@@ -537,7 +564,7 @@ def _physical(
     seen: set[UUID] | frozenset[UUID],
 ) -> None:
     trace = report.trace
-    calls = lane.calls()
+    calls = lane.remaining() if lane.reused_at is not None else lane.calls()
     bound = (plan.target.steam, *picks)
     if tuple(item.call for item in trace.receipts) != calls:
         raise ValueError("Source permit order differs from the approved route.")

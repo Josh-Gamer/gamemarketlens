@@ -158,7 +158,7 @@ async def confirm_dispatch(gate: Supply, stage_end: float | None) -> None:
         return
     ticket = worker.ticket
     timer = gate.timing
-    if ticket.lane != 2 or timer.slot not in link.paths[1]:
+    if ticket.lane != 2 or timer.slot not in packet.effective_path(2):
         raise PermissionError("Unexpected lookup continuation route.")
 
     def authorized() -> None:

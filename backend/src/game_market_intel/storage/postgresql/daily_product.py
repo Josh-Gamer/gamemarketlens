@@ -453,6 +453,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v149-sealed-pair",
                     "gml-security-v150-lookup-retry",
                     "gml-security-v151-source-lease",
+                    "gml-security-v152-observer-retry",
                 }
             ):
                 raise PersistenceValidationError()
@@ -674,6 +675,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v149-sealed-pair",
             "gml-security-v150-lookup-retry",
             "gml-security-v151-source-lease",
+            "gml-security-v152-observer-retry",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -941,6 +943,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v149-sealed-pair",
                         "gml-security-v150-lookup-retry",
                         "gml-security-v151-source-lease",
+                        "gml-security-v152-observer-retry",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1302,6 +1305,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v149-sealed-pair",
                     "gml-security-v150-lookup-retry",
                     "gml-security-v151-source-lease",
+                    "gml-security-v152-observer-retry",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1534,6 +1538,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v149-sealed-pair",
             "gml-security-v150-lookup-retry",
             "gml-security-v151-source-lease",
+            "gml-security-v152-observer-retry",
         }:
             return None
         return self._product_change(

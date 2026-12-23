@@ -14,6 +14,7 @@ from sqlalchemy import URL, Connection
 from game_market_intel.storage.postgresql import inventory_transfer_catalog as prior
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
+from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
@@ -142,6 +143,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (retry, lease) not in LEGACY_PAIRS
     assert lab._expected(lease, installing=True) == retry.REVISION
     assert lab._expected(lease, installing=False) == lease.REVISION
+    assert (lease, observer) not in LEGACY_PAIRS
+    assert lab._expected(observer, installing=True) == lease.REVISION
+    assert lab._expected(observer, installing=False) == observer.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:

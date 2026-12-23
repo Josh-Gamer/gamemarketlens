@@ -8,6 +8,9 @@ from typing import Literal, Self
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    ProjectionCitation,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Worker
@@ -23,6 +26,20 @@ class Proposal(Frozen):
     receipt: Hash
     review: Hash
     proof: Hash
+
+    @classmethod
+    def cited(cls, item: ProjectionCitation, head: Hash, at: datetime) -> Self:
+        require_utc(at)
+        if head == item.prior or not item.checked < at < item.until:
+            raise PermissionError("Invalid reference or review time.")
+        return cls(
+            prior=head,
+            checked=at,
+            scope=item.scope,
+            receipt=item.receipt,
+            review=item.review,
+            proof=item.proof,
+        )
 
     def values(self) -> tuple[object, ...]:
         return self.checked, self.scope, self.receipt, self.review, self.proof

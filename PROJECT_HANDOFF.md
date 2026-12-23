@@ -132,15 +132,23 @@ other study intake and publication closed. Decide defaults separately.
   180-second claims and renewals to the approved second sample's two
   collection stages. Collection still expires 180 seconds after first
   dispatch. Keep the earlier authorization and connection cutoffs.
-  Isolated PostgreSQL rehearsal 4374 verified rollback, upgrade, both
-  180-second grants and renewals, a 60-second non-collection control,
-  a single concurrent winner and unchanged settlements. Synthetic relay
-  tests 4382 covered both stages at 22 and 24.826 seconds of preparation
-  with 319 ms round trips. Tests 4383 covered signature, readback and
-  sealing under the 38-second lookup and 44-second review turns, including
-  lost confirmation and refusal paths. Require independent verification of
-  the deployed migration and admission before opening. Live collection and
-  paired quality assessment remain pending.
+  [SC151](docs/project/runtime-baseline.md#sc151-production-adoption)
+  is deployed. The independent controller applied the earlier 120-second
+  ceiling to a valid 180-second lease. Eight requests returned but the
+  proposal expired unsigned. The window was withdrawn and independently
+  reconciled. Preserve all 22 historical attempts, including the separate
+  unresolved lookup. Do not reissue a spent ticket or endorse the old proposal.
+- **SC152 continuation.** The single authorized read-only inspection
+  (4437) verified all three retained groups against their eight original
+  receipts. Recheck rights, custody, identity and cutoff before new use.
+  Issue a new endorsement only for the approved successor. With all three
+  groups eligible, only six new requests remain. Inherit the first game's
+  23 positions without new charges. Isolated PostgreSQL runs 4451 and
+  4462 covered migration, rollback, concurrent claims, renewal,
+  authenticated retrieval of the first seal and a six-request synthetic
+  continuation. Require the actual controller exercise, independent reviews,
+  CI, deployment, migration and separate admission before live use.
+  The second review and both blind panels remain pending.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -158,9 +166,18 @@ other study intake and publication closed. Decide defaults separately.
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan
 
-Goal 3 keeps shared inputs, both arms, three languages, independent review and ≤3 references per game.
-Stop at Goal 3 completion. Wait for the owner to start Goal 4. Both stages
-remain pending. The separate review, migration and data limits still apply.
+Keep new requirements tightly scoped during Goal 3. Prioritize clearing
+SC152 blockers and resuming Against the Storm. Preserve the first game's
+sealed results. Complete the live five-stage and six-stage comparison for
+both games with shared inputs, three languages and ≤3 references per game.
+Base the decision on independent blind reviews, any required arbitration
+and the measured results. All existing Goal 3 acceptance criteria stand.
+
+Begin the comprehensive, project-wide architecture refactor in Goal 4A
+immediately upon Goal 3 completion. No further start decision is needed.
+All specific limits on data and cleanup, migrations, costs and independent
+review still apply. Defer major Goal 4B feature development until Goal 4A
+passes §4A.17.
 
 #### Goal 4A — Project-wide Engineering Excellence & Architecture Modernization
 
@@ -214,11 +231,36 @@ acceptance for each finding. Redesign responsibilities and interfaces where
 appropriate. Check repeated conversions, access checks, duplicate tests,
 unnecessary model calls or manual recovery, and unrelated blocking.
 
-Compare incremental changes, consolidated migrations and a simpler fresh
-baseline with retained data migration. Verify clean initialization and the
-upgrade from production. Before destructive work verify dependencies,
-protected records, isolated rehearsal, application lifecycle and rollback.
-Measure code complexity, schema size, query and connection costs, startup,
+**Goal 4A completion criteria (§4A.17 item 20), pending independent acceptance.**
+
+- **Migration chain (§4A.8).** Compare incremental cleanup, consolidating
+  migrations and a fresh baseline with transfer of required data. Choose
+  by measured rebuild cost, complexity and risk. Before destructive work,
+  map dependencies and rehearse clean setup and upgrade from the current
+  production version in isolation. Verify the full application and Worker
+  lifecycle, transaction rollback and independent readback of retained
+  data, charges and audit records.
+- **Shared rules (§4A.6).** Give each business rule one traceable definition
+  by version and stage across database, backend, frontend, Workers,
+  controllers, independent verifiers and tools. Remove duplicate rules,
+  hardcoded legacy values and silent defaults. Preserve independent
+  decisions, permission boundaries and revocation checks.
+- **Automatic consistency checks (§§4A.6, 4A.8–9, 4A.15).** When rules,
+  contracts, schemas or settings change, identify affected entry points
+  automatically. Check leases, deadlines, permissions, metering, data
+  structures, state transitions and version compatibility in tests, CI,
+  deployment and applicable preflight. Locate missing arguments, wrong
+  defaults, version mismatches and missed updates. Block affected work
+  before external calls, charges or use of a formal review opportunity.
+- **End-to-end regression tests (§§4A.15–16).** Turn confirmed failures
+  into repeatable tests, including the SC151 case under §4A.9 below.
+  Show they catch the original defect. After migration, run complete
+  workflows through the candidate build's actual entry points. Verify
+  success, correct rejection, automatic recovery and reuse of prior
+  results. Reconcile execution and fees independently to rule out
+  duplicate dispatch or charges.
+
+For §4A.16 measure code complexity, schema size, query and connection costs, startup,
 migration, rehearsal and CI time, useful coverage, research duration, calls,
 costs, recovery, manual interventions, multilingual quality and usability
 under equivalent conditions. Require independent architecture, security
@@ -233,8 +275,8 @@ independent architecture and product review, fix significant findings and
 retest before handing off to 4B.
 
 **Goal 4 prerequisite, pending — 全项目文档体系重构、历史文档清理及 AI 开发上下文优化.**
-After Goal 3 and the owner's separate start of Goal 4, redesign navigation
-around real user, developer, operator, researcher and AI tasks. Compare
+In Goal 4A, redesign navigation around real user, developer, operator,
+researcher and AI tasks. Compare
 effective open-source projects. Deliver concise trilingual READMEs, agent
 instructions, handoff and index with task-specific reading paths. Give each
 current fact and rule one owner. Separate proposals, expired authority and
@@ -277,13 +319,13 @@ independent blind review and run automated checks. Compare correctness,
 regressions, costs and maintenance benefit. Report inconclusive evidence.
 Keep Goal 3 research experiments and independent blind review separate.
 
-**One-time historical report cleanup, pending Goal 4.** After Goal 3 is
-complete, the project owner authorizes one cleanup of historical reports
-across all accounts and their exclusive attachments and derived data in
-the Goal 4 prerequisite phase. Goal 3 §§18–19 and existing compatibility
-protections remain in force throughout Goal 3. Await the separate start
-of Goal 4. The cleanup excludes future reports, unrelated database
-content and any subsequent goal. Freeze the inventory and cutoff first.
+**One-time historical report cleanup, pending Goal 4A.** Goal 3 §§18–19
+and existing compatibility protections remain in force throughout Goal 3.
+After Goal 3, the owner's authorization covers one cleanup in Goal 4A of
+historical reports across all accounts and their exclusive attachments
+and derived data. Starting 4A does not trigger deletion. The cleanup
+excludes future reports, unrelated database content and any subsequent
+goal. Freeze the inventory and cutoff first.
 Include saved and generated language and reading variants, dedicated
 images, caches, project-managed exports and obsolete intermediates. Map
 foreign keys, replicas and backups. Unlink shared data only. Separate and
@@ -405,8 +447,16 @@ layers and measure how much connection setup, preparation, queueing and
 internal waits consume. Use phase timings under normal and high latency,
 timeouts and interrupted recovery. Verify that accepted results survive and
 are reused safely without duplicate dispatch or charges, expired evidence
-or changed authority. Keep the ordinary report policy separate. A2's
-120-second acquisition lease and 180-second collection limit apply only to A2.
+or changed authority. Keep ordinary report timing separate.
+
+Use the [SC151 A2 rules](#acceptance-by-workstream) as a regression.
+Only the second game's target and competitor collection stages allow
+180-second Worker claims and renewals. Reproduce the local verifier
+rejecting a valid database lease under its stale 120-second cap. Verify
+the fix accepts that lease and rejects expired or misbound grants.
+Each stage's 180-second collection limit runs from its first dispatch,
+independently of lease renewal or handoff. Preserve earlier cutoffs and
+other stages' limits. Attribute `P0002` only on evidence for that call.
 
 Centralize hardcoded limits and document their origins, ceilings and
 interactions. Measure connection setup, first handoff and queries to start
@@ -494,7 +544,8 @@ blocked states as waits, encourage resubmission or change execution rights.
 
 #### Goal 4B — Strategic Research Product Completion
 
-战略研究产品能力建设。After 4A acceptance and within applicable authority,
+战略研究产品能力建设。Defer major new features until Goal 4A passes the
+acceptance criteria in §4A.17. Then, within applicable authority,
 complete remaining C/D capabilities, pilot E strategy research and integrate
 the research product. Use the search baseline, capacity and UX checks from
 4A. Implement the search improvements first, then reuse them in competitor

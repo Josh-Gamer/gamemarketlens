@@ -20,6 +20,9 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
 )
 from game_market_intel.services.experiment_collection import Projected
+from game_market_intel.services.experiment_projection_citation import (
+    documents as cited_documents,
+)
 from game_market_intel.services.experiment_steps import Document, verify_at
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.sources.itad_projection import ItadSnapshot
@@ -72,7 +75,16 @@ def documents(
         or entry.content != entry.evidence.encode("ascii")
     ):
         raise PermissionError("Not the selected source checkpoint.")
-    path = tuple(k for k in link.paths[ticket.lane - 1] if (k < HISTORY) == root)
+    if root and reg.citation is not None:
+        if (
+            ticket.lane != 2
+            or entry.evidence != reg.citation.proof
+            or trace.receipts
+            or not ticket.opens <= entry.recorded < reg.citation.until
+        ):
+            raise PermissionError("No matching new-use checkpoint.")
+        return cited_documents(reg, rows)
+    path = tuple(k for k in reg.effective_path(ticket.lane) if (k < HISTORY) == root)
     starts = tuple(k for k, _, _ in TURNS if k in path)
     if (
         not starts

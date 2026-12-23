@@ -333,4 +333,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v149-sealed-pair",
         "gml-security-v150-lookup-retry",
         "gml-security-v151-source-lease",
+        "gml-security-v152-observer-retry",
     }

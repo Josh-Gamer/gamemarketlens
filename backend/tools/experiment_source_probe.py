@@ -7,7 +7,9 @@ replace the independent evidence inspection, endorsement or committed readback.
 """
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
+from typing import Self
+from uuid import UUID
 
 from sqlalchemy import Connection, text
 
@@ -19,21 +21,57 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
+    LOOKUP_LEASE_SECONDS,
     TURNS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
 )
 from game_market_intel.services.experiment_source_review import Phase, Proposal
-from game_market_intel.storage.postgresql.source_lease_catalog import CONTRACT
+from game_market_intel.storage.postgresql import (
+    lookup_retry_catalog,
+    observer_retry_catalog,
+    sealed_pair_catalog,
+    source_lease_catalog,
+)
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_review_window import Pending, SourcePoint
-from tools.experiment_source_review import Review
-from tools.experiment_source_timing import check_pin
+from tools.experiment_source_review import Review, cited_inventory, cited_proposal
+from tools.experiment_source_timing import SourceObserver, check_pin, lease_seconds
+
+
+def fence_lease_seconds(
+    *, probe: "SourceProbe | None", lane: int, count: int, catalog: str
+) -> int:
+    """Resolve every local fence from the verified catalog and task position."""
+    if type(lane) is not int or lane != 2 or type(count) is not int:
+        raise PermissionError("Lease fence requires a second-lane position.")
+    if catalog not in (
+        sealed_pair_catalog.CONTRACT,
+        lookup_retry_catalog.CONTRACT,
+        source_lease_catalog.CONTRACT,
+        observer_retry_catalog.CONTRACT,
+    ):
+        raise PermissionError("Lease fence catalog not recognized.")
+    if count == 3:
+        if probe is not None:
+            raise PermissionError("Draft fence cannot use a source probe.")
+        return lease_seconds(draft=True, lookup_lease=False)
+    if not isinstance(probe, SourceProbe) or probe.ticket.lane != lane:
+        raise PermissionError("Source fence missing matching probe.")
+    if count != probe.positions:
+        raise PermissionError("Source fence position differs from probe phase.")
+    if catalog != (probe.catalog or sealed_pair_catalog.CONTRACT):
+        raise PermissionError("Source fence and probe catalogs differ.")
+    limit = lease_seconds(draft=False, lookup_lease=probe.lookup_lease)
+    if probe.lookup_lease and limit != LOOKUP_LEASE_SECONDS:
+        raise PermissionError("Source fence worker_seconds differs from issuer policy.")
+    return limit
+
 
 # Bounded metadata only. Do not read a projection here. The full independent
 # verifier compares the material to the inventory before authorizing any write.
-_LOOKUP = text(f"""
+_LIVE = """
 SELECT l.fence, encode(sha256(uuid_send(l.worker)), 'hex'), l.until_at,
        z.checked,z.scope,z.receipt,z.review,z.proof,z.inventory,z.proposed,
        calls.first, calls.slots, docs.slots, clock_timestamp()
@@ -43,6 +81,22 @@ JOIN gmi.evaluation_source_windows w ON w.study=t.study AND w.sample=:sample
 JOIN gmi.evaluation_leases l USING(ticket)
 JOIN gmi.model_queue q ON q.operation_id=t.ticket AND q.owner_user_id=p.owner_id
 JOIN gmi.evaluation_source_proposals z ON z.ticket=t.ticket
+"""
+# The new use starts at the current check. It has no supplier turn or copies.
+_REFERENCE = """
+JOIN LATERAL (
+    SELECT z.checked AS first, ARRAY[]::integer[] AS slots
+    WHERE z.kind='collection' AND w.activated_at<=z.checked
+      AND NOT EXISTS (SELECT FROM gmi.evaluation_source_calls c WHERE c.sample=w.sample)
+      AND NOT EXISTS (SELECT FROM gmi.evaluation_source_plan a WHERE a.sample=w.sample)
+) calls ON true
+JOIN LATERAL (
+    SELECT ARRAY[]::integer[] AS slots
+    WHERE NOT EXISTS (SELECT FROM gmi.evaluation_projections d
+                      WHERE d.ticket=t.ticket OR d.sample=w.sample)
+) docs ON true
+"""
+_FRESH = f"""
 JOIN LATERAL (
     SELECT min(c.issued) AS first, array_agg(c.slot ORDER BY c.slot) AS slots,
            bool_and(x.complete IS TRUE AND x.status=200 AND x.cost_nano=0
@@ -60,6 +114,8 @@ JOIN LATERAL (
     FROM gmi.evaluation_projections d
     WHERE d.ticket=t.ticket AND d.sample=w.sample AND d.prior=z.prior
 ) docs ON docs.valid
+"""
+_FENCE = """
 WHERE current_setting('transaction_read_only')='on'
   AND t.study=:study AND p.seal=:seal AND p.scope=:scope AND p.owner_id=:owner
   AND p.withdrawn IS NULL AND p.trial_id=:trial AND w.trial_id=:trial
@@ -83,7 +139,9 @@ WHERE current_setting('transaction_read_only')='on'
        SELECT FROM gmi.evaluation_entries e WHERE e.ticket=t.ticket
        AND e.kind='response' AND e.position=2 AND e.head=z.prior
        AND e.recorded<=calls.first))
-""")
+"""
+_LOOKUP = text(_LIVE + _FRESH + _FENCE)
+_CITED = text(_LIVE + _REFERENCE + _FENCE)
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -112,11 +170,25 @@ class SourceProbe:
         if self.worker is not None:
             check_pin(self.worker)
         link = self.packet.continuation
+        retry = link.lookup_retry if link is not None else None
+        if retry is None:
+            if self.catalog is not None or self.lookup_lease is not False:
+                raise PermissionError("Source probe lease requires a lookup decision.")
+        else:
+            catalogs: tuple[str, ...]
+            if retry.observer is not None:
+                catalogs = (observer_retry_catalog.CONTRACT,)
+            else:
+                catalogs = (
+                    lookup_retry_catalog.CONTRACT,
+                    source_lease_catalog.CONTRACT,
+                )
+            if self.catalog not in catalogs:
+                raise PermissionError("Source probe catalog and retry version differ.")
+            if self.lookup_lease is not (self.catalog != lookup_retry_catalog.CONTRACT):
+                raise PermissionError("Source probe lookup_lease differs from catalog.")
         if (
-            type(self.lookup_lease) is not bool
-            or self.catalog != (CONTRACT if self.lookup_lease else None)
-            or (self.lookup_lease and (link is None or link.lookup_retry is None))
-            or self.packet.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
+            self.packet.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
             or self.ticket.lane != 2
             or self.ticket.stopped is not None
             or not self.ticket.opens <= self.baseline < self.ticket.deadline
@@ -128,6 +200,29 @@ class SourceProbe:
             or (self.worker is None) != initial
         ):
             raise PermissionError("Unverified source predecessor.")
+
+    @property
+    def positions(self) -> int:
+        return 0 if self.phase == "collection" else 2
+
+    def preflight(self, observer: SourceObserver, *, catalog: str) -> Self:
+        """Check the controller, observer and final fence before any invitation."""
+        limit = fence_lease_seconds(
+            probe=self, lane=self.ticket.lane, count=self.positions, catalog=catalog
+        )
+        if observer.scope != self.scope:
+            raise PermissionError("Source observer scope differs from probe.")
+        link = self.packet.continuation
+        retry = link is not None and link.lookup_retry is not None
+        if observer.lookup_retry is not retry:
+            raise PermissionError("Source observer lookup_retry differs from packet.")
+        if observer.strategy is not (self.lookup_lease and self.phase == "strategy"):
+            raise PermissionError("Source observer strategy differs from phase.")
+        if observer.lookup_lease is not self.lookup_lease:
+            raise PermissionError("Source observer lookup_lease differs from catalog.")
+        if observer.worker_seconds != limit:
+            raise PermissionError("Source observer worker_seconds differs from fence.")
+        return self
 
     @property
     def scope(self) -> str:
@@ -147,6 +242,48 @@ class SourceProbe:
         )
 
     def observe(self, reader: Connection) -> SourcePoint | None:
+        row = self._read(reader)
+        return row[0] if row else None
+
+    def cited_review(
+        self, reader: Connection, *, request: UUID, until: datetime
+    ) -> tuple[Review, int, str, datetime]:
+        """Use the fresh independent Owner session, never the polling result."""
+        require_utc(until)
+        p, t = self.packet, self.ticket
+        if p.citation is None or self.phase != "collection":
+            raise PermissionError("No authority for a closed collection.")
+        inventory = cited_inventory(reader, p)
+        row = self._read(reader)
+        if row is None:
+            raise PermissionError("No committed citation proposal.")
+        point, generation, worker = row
+        pending = point.point
+        checked = pending.first
+        if checked is None:
+            raise PermissionError("Missing citation time.")
+        limit = min(until, pending.lease, t.deadline, p.citation.until)
+        pending.require(
+            draft=False,
+            deadline=limit,
+            lookup_lease=self.lookup_lease,
+            acquisition_seconds=p.acquisition_seconds,
+        )
+        review = Review(
+            self.authority,
+            t,
+            self.phase,
+            request,
+            cited_proposal(p, t, checked),
+            inventory,
+            checked,
+            pending.observed,
+            min(limit, checked + timedelta(seconds=p.acquisition_seconds)),
+        )
+        review.parameters(p)
+        return review, generation, worker, pending.lease
+
+    def _read(self, reader: Connection) -> tuple[SourcePoint, int, str] | None:
         p, t = self.packet, self.ticket
         link = p.continuation
         if (
@@ -156,9 +293,10 @@ class SourceProbe:
         ):
             raise PermissionError("Missing independent observation.")
         initial = self.phase == "collection"
+        cited = initial and p.citation is not None
         target = p.targets[1]
         row = reader.execute(
-            _LOOKUP,
+            _CITED if cited else _LOOKUP,
             dict(
                 sample=target.sample,
                 before=self.generation,
@@ -176,7 +314,7 @@ class SourceProbe:
                 phase=self.phase,
                 rights=self.authority.expected.rights,
                 head=self.head,
-                positions=0 if initial else 2,
+                positions=self.positions,
             ),
         ).one_or_none()
         if row is None:
@@ -187,9 +325,9 @@ class SourceProbe:
             require_utc(at)
         check_pin(worker)
         check_pin(inventory)
-        route = [i for i in link.paths[1] if (i < HISTORY) == initial]
+        route = [i for i in p.effective_path(t.lane) if (i < HISTORY) == initial]
         if (
-            not route
+            bool(route) == cited
             or calls != route
             or docs != [i for i, _, _ in TURNS if i in route]
             or generation <= self.generation
@@ -206,9 +344,23 @@ class SourceProbe:
             review=review,
             proof=proof,
         )
-        return self._point(
+        if cited:
+            # The invitation predates the new claim. A short lease cannot be
+            # explained by elapsed polling time or an old worker policy.
+            earliest = self.baseline + timedelta(seconds=LOOKUP_LEASE_SECONDS)
+            if (
+                p.citation is None
+                or not self.lookup_lease
+                or until < min(t.deadline, earliest)
+                or first != checked
+                or offer != cited_proposal(p, t, first)
+                or inventory != p.citation.inventory
+            ):
+                raise PermissionError("Unrelated citation or worker lease.")
+        point = self._point(
             Pending(observed, until, first), generation, worker, offer, inventory
         )
+        return point, generation, worker
 
     def _point(
         self,
@@ -220,6 +372,11 @@ class SourceProbe:
     ) -> SourcePoint:
         if pending.first is None or type(generation) is not int:
             raise PermissionError("Missing first dispatch.")
+        # Both the poll and the final reconstruction check the actual lease.
+        # A renewal never changes pending.first or the acquisition budget.
+        limit = lease_seconds(draft=False, lookup_lease=self.lookup_lease)
+        if pending.lease > pending.observed + timedelta(seconds=limit):
+            raise PermissionError("Source probe lease exceeds worker_seconds.")
         binding = digest(
             [
                 "leased-source-proposal-v1",

@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC151 production adoption
+
+**December 23, 2026, UTC.** [CI 1340](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51260053273)
+passed on `62a9549fbecf21ee0571aba2675b7664caece04f`. After draining the queue,
+verifying suspension and independently confirming no other connections,
+the migration from `r6lr0181` to `r6sl0182` committed once. Independent
+readback verified the catalog, permissions, retained data and restored
+controls. The first ledger comparison failed to account for two queue
+revision increments. Receipt 4405 isolated that difference and confirmed
+unchanged charges. The same build resumed with three principals, durable
+queue and Worker. After the study stopped, the temporary settings were
+removed and normal service was verified again. See restricted receipts
+4401–4405 and 4411–4415.
+
 ### SC150 production adoption
 
 **December 23, 2026, UTC.** [CI 1339](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51250653147)

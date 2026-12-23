@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 165
+    assert len(profiles) == 166
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -186,6 +186,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert lease in profiles and application_capabilities(
         lease
     ) == application_capabilities(retry)
+    observer = "gml-security-v152-observer-retry"
+    assert observer in profiles and application_capabilities(
+        observer
+    ) == application_capabilities(lease)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -273,6 +277,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         sealed,
         retry,
         lease,
+        observer,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -939,11 +944,17 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, sealed)
     retry = {host.LOOKUP_RETRY_PROFILE}
     assert host._timing_supported(packet, retry)
-    link.lookup_retry = Mock()
+    link.lookup_retry = Mock(observer=None)
     assert host._timing_supported(packet, retry)
     lease = {host.SOURCE_LEASE_PROFILE}
     assert host._timing_supported(packet, lease)
     assert not host._timing_supported(packet, retry | lease)
+    observer = {host.OBSERVER_RETRY_PROFILE}
+    link.lookup_retry.observer = Mock()
+    assert host._timing_supported(packet, observer)
+    for earlier in (lease, retry, lease | observer, retry | observer):
+        assert not host._timing_supported(packet, earlier)
+    link.lookup_retry.observer = None
     assert not host._timing_supported(packet, sealed)
     assert not host._timing_supported(packet, sealed | retry)
     for field in (
@@ -958,6 +969,7 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
         setattr(link, field, None)
         assert not host._timing_supported(packet, retry)
         assert not host._timing_supported(packet, lease)
+        assert not host._timing_supported(packet, observer)
         setattr(link, field, original)
     link.lookup_retry = None
     for profile in (host.CLIENT_DELIVERY_PROFILE, host.SCOPED_REVIEW_PROFILE):

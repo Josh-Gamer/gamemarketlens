@@ -86,7 +86,7 @@ def test_read_only_registry_includes_the_unanswered_call(pair: prior.Example) ->
 
 
 def _successor(
-    example: prior.Example, retry: LookupRetry
+    example: prior.Example, retry: LookupRetry, *, lookup_approval: str | None = None
 ) -> tuple[Registration, Evidence]:
     stopped = example.study[3].target
     link = stopped.continuation
@@ -100,7 +100,7 @@ def _successor(
     order = stopped.order.model_copy(
         update={
             "rules": stopped.order.rules.model_copy(update={"study": uuid4()}),
-            "approval": digest("new approval"),
+            "approval": digest(["new approval", lookup_approval]),
             "selections": selections,
         }
     )
@@ -129,7 +129,8 @@ def _successor(
         sealed_inventory=retry.history,
         sealed_approval=example.authority.approval,
         lookup_retry=retry,
-        history=digest("updated history"),
+        lookup_approval=lookup_approval,
+        history=digest(["updated history", lookup_approval]),
     )
     fresh = _grant(renewed, transfer, link.sealed.binding(renewed.seal))
     fresh.check(renewed)

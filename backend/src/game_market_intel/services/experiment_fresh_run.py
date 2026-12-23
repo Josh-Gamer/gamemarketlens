@@ -120,7 +120,15 @@ class Run:
         s = self.sources
         Confirmations(w.bridge).active(s.evidence.observed.seal, w.ticket)
         actual = w.trace() if phase == "collection" else w.native_receipts()
-        if confirmed(w, w.lease.head) != s.journal or proposal.receipt != actual.key:
+        item = w.bridge.registration.citation if phase == "collection" else None
+        if item is not None and (
+            actual.receipts
+            or Proposal.cited(item, w.ticket.binding, proposal.checked) != proposal
+        ):
+            raise PermissionError("Unexpected acquisition before citation.")
+        if confirmed(w, w.lease.head) != s.journal or proposal.receipt != (
+            item.receipt if item else actual.key
+        ):
             raise PermissionError("Changed journal or transport before review.")
         self.check()
         submit(w, s.evidence.observed, phase, proposal)
@@ -267,7 +275,15 @@ class Run:
             )
             if prior is not None:
                 return await run(lambda: self._seal("collection", prior))
+            if item := w.bridge.registration.citation:
+                return await run(
+                    lambda: self._stage(
+                        "collection",
+                        Proposal.cited(item, w.ticket.binding, w.bridge.clock()),
+                    )
+                )
             return await self._collect()
+
         lane, root = await run(lambda: s.target(w))
         if (
             len(j.checkpoints) == 1

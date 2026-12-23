@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from math import ceil, isfinite
 from threading import Event
 from time import monotonic, sleep
+from typing import TYPE_CHECKING
 
 from psycopg.pq import TransactionStatus
 from sqlalchemy import Connection
@@ -22,26 +23,16 @@ from game_market_intel.research_reports.joint_contract import ACQUISITION_SECOND
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     TRANSFER_ACQUISITION_SECONDS,
 )
-from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
-    LOOKUP_LEASE_SECONDS,
-)
-from game_market_intel.storage.postgresql.acquisition_upgrade import (
-    ACQUISITION_LEASE_SECONDS,
-)
 from tools.experiment_observation import READER_START_LIMIT
 from tools.experiment_source_timing import (
     SourceInvitation,
     SourceObserver,
     check_pin,
 )
+from tools.experiment_source_timing import lease_seconds as lease_seconds
 
-
-def lease_seconds(*, draft: bool, lookup_lease: bool = False) -> int:
-    if type(lookup_lease) is not bool or (lookup_lease and draft):
-        raise PermissionError("Unexpected source lease.")
-    if lookup_lease:
-        return LOOKUP_LEASE_SECONDS
-    return 60 if draft else ACQUISITION_LEASE_SECONDS
+if TYPE_CHECKING:
+    from tools.experiment_source_probe import SourceProbe
 
 
 def runway(
@@ -71,7 +62,9 @@ def runway(
     delay = max(0.321, rtt)
     poll = 1 + 15 * delay
     sign = max(35.0, 105 * delay + 4)
-    lease_margin = lease_seconds(draft=draft) - 10.232 - poll - sign
+    # This helper covers drafts and legacy collections. New source probes
+    # budget renewal and relay setup in SourceObserver.schedule.
+    lease_margin = lease_seconds(draft=draft, lookup_lease=False) - 10.232 - poll - sign
     readback = 15 * delay + 2
     seal_margin = (
         acquisition_seconds - 20 - poll - sign - readback - max(22, setup) - 17
@@ -164,7 +157,8 @@ def draft_launch_before(
     # return trip precedes the one-second sleep and the next 15 trips.
     delay = max(0.321, *(reader.rtt for reader in readers))
     work = max(26.0, worker_seconds) + 1 + 16 * delay
-    if work + 16 >= lease_seconds(draft=True) or handoff_seconds >= 42:
+    limit = lease_seconds(draft=True, lookup_lease=False)
+    if work + 16 >= limit or handoff_seconds >= 42:
         raise TimeoutError("Insufficient time for both draft observers.")
     # Compare at timestamp precision. A fractional microsecond cannot buy
     # a launch at the exact four-second boundary.
@@ -188,8 +182,8 @@ class Pending:
         *,
         draft: bool,
         deadline: datetime,
+        lookup_lease: bool,
         acquisition_seconds: int = ACQUISITION_SECONDS,
-        lookup_lease: bool = False,
     ) -> None:
         for stamp in (self.observed, self.lease, deadline):
             require_utc(stamp)
@@ -535,6 +529,7 @@ def source_review(
     observe: Callable[[Connection], SourcePoint | None],
     fresh: Callable[[], AbstractContextManager[FreshReader]],
     relay: Callable[[], PollReader] | None = None,
+    lease_check: "SourceProbe | None" = None,
 ) -> Iterator[Connection]:
     """Locate an unsigned proposal, then re-read it under a new Owner scope.
 
@@ -542,6 +537,22 @@ def source_review(
     connections. Only the second, newly verified transaction may be used
     by the existing dual-read, final-lease and single-write procedure.
     """
+    # Check both ends before _poll can signal readiness. In particular an
+    # omitted observer flag must not send a new probe down the old path.
+    from tools.experiment_source_probe import SourceProbe
+
+    owner = getattr(observe, "__self__", None)
+    if (
+        observer.lookup_lease
+        or lease_check is not None
+        or isinstance(owner, SourceProbe)
+        and owner.lookup_lease
+    ):
+        if lease_check is None or lease_check.catalog is None:
+            raise PermissionError("Source review missing lease preflight.")
+        if observe != lease_check.observe:
+            raise PermissionError("Source review probe differs from preflight.")
+        lease_check.preflight(observer, catalog=lease_check.catalog)
     found: SourcePoint | None = None
     invitation: SourceInvitation | None = None
     wire = reader.connection.driver_connection

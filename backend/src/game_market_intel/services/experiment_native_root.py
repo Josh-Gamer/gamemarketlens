@@ -48,6 +48,7 @@ from .experiment_collection import _observation
 from .experiment_native import REQUIRED, STEAM, _scope
 from .experiment_native_capacity import binding
 from .experiment_native_reader import Material, PendingReader, Reader, SealedReader
+from .experiment_projection_citation import original
 from .experiment_supplement import steam_receipts
 from .joint_game_evidence import receipt_outcome
 
@@ -192,6 +193,23 @@ def _verify(
     calls = tuple(c for c in lane.calls() if not c.group and c.stage != "history")
     attempts = trace.receipts
     keys = (grants.manifest, grants.store, grants.reviews, grants.price)
+    if w.bridge.registration.citation is not None:
+        item = original(w.bridge.registration, w.ticket, trace, state.permits)
+        if (
+            not isinstance(reader, SealedReader)
+            or reader.mark.evidence != item.proof
+            or not w.ticket.opens <= at < min(w.ticket.deadline, item.until)
+            or trace.key != grants.trace
+            or lane.reused_at != captured
+            or captured != item.cutoff
+            or state.completed is not None
+            or state.generated is not None
+            or grants.price in (grants.store, grants.reviews)
+            or grants.manifest in keys[1:]
+            or not all(k.int for k in keys)
+        ):
+            raise PermissionError("Unapproved retained projection or custody.")
+        return plan
     if (
         state.completed is not None
         or state.generated is not None

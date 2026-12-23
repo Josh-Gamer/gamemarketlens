@@ -157,6 +157,19 @@ def test_source_lease_revision() -> None:
         revision.module.downgrade()
 
 
+def test_observer_retry_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6or0183")
+    assert revision is not None
+    latest = acceptance.observer_retry
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.source_lease.REVISION == "r6sl0182"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v152-observer-retry"
+    with pytest.raises(RuntimeError, match="Keep"):
+        revision.module.downgrade()
+
+
 def test_client_delivery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6cd0179")
@@ -364,6 +377,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.sealed_pair,
         acceptance.lookup_retry,
         acceptance.source_lease,
+        acceptance.observer_retry,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

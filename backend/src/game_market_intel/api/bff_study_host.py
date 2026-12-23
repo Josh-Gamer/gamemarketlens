@@ -81,7 +81,12 @@ CLIENT_DELIVERY_PROFILE = "gml-security-v148-client-delivery"
 SEALED_PAIR_PROFILE = "gml-security-v149-sealed-pair"
 LOOKUP_RETRY_PROFILE = "gml-security-v150-lookup-retry"
 SOURCE_LEASE_PROFILE = "gml-security-v151-source-lease"
-_LOOKUP_PROFILES = ({LOOKUP_RETRY_PROFILE}, {SOURCE_LEASE_PROFILE})
+OBSERVER_RETRY_PROFILE = "gml-security-v152-observer-retry"
+_LOOKUP_PROFILES = (
+    {LOOKUP_RETRY_PROFILE},
+    {SOURCE_LEASE_PROFILE},
+    {OBSERVER_RETRY_PROFILE},
+)
 _SEALED_PROFILES = ({SEALED_PAIR_PROFILE}, *_LOOKUP_PROFILES)
 _SCOPED_PROFILES = (
     {SCOPED_REVIEW_PROFILE},
@@ -385,6 +390,10 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     if link is not None and link.lookup_retry is not None:
         if profiles not in _LOOKUP_PROFILES or link.sealed is None:
+            return False
+        if link.lookup_retry.observer is not None and profiles != {
+            OBSERVER_RETRY_PROFILE
+        }:
             return False
     if link is not None and link.sealed is not None:
         if profiles not in _SEALED_PROFILES or link.recheck is None:

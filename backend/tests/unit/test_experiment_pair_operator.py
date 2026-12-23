@@ -127,7 +127,9 @@ def test_new_decision_targets_only_the_second_sample(pair: Example) -> None:
     assert link and current.prior.sealed_books
     assert current.prior.sealed_books.decision == link.scoped_approval
     source = Mock()
-    lane = Mock(issued=8, normal_ceiling=22, inventory_key=link.sealed_inventory)
+    lane = Mock(
+        issued=8, normal_ceiling=22, inventory_key=link.sealed_inventory, reused_at=None
+    )
     lane.prior.business = 8
     lane.remaining.return_value = tuple(range(14))
     source.order.lanes = (Mock(), lane)

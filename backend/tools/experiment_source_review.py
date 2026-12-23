@@ -24,7 +24,85 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_source_review import Phase, Proposal
 from game_market_intel.storage.postgresql.evaluation_source_review import inventory
+from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools.experiment_reference_operator import Evidence
+
+# CLOSED checks all eight results, the three ordered slots and their aggregate
+# digest, the old stopped ticket and the absence of a prior endorsement.
+# Do not hash or return content. The cutoff is from the original inspection.
+_CLOSED = text(f"""
+SELECT z.prior,z.checked,z.scope,z.receipt,z.review,z.proof,z.inventory,
+       ARRAY(SELECT encode(d.checksum,'hex') FROM gmi.evaluation_projections d
+             WHERE d.ticket=other.ticket ORDER BY d.slot)
+{CLOSED}
+  AND current_setting('transaction_read_only')='on'
+  AND b.owner_id=:owner AND b.trial_id=:trial AND b.seal=:prior_seal
+  AND b.withdrawn<=:opens AND released<=:opens AND b.study<>:study
+  AND other.ticket=:old_ticket AND w.sample=:old_sample
+  AND :cutoff BETWEEN (SELECT max(c.issued) FROM gmi.evaluation_source_calls c
+                       WHERE c.sample=w.sample)
+                  AND (SELECT d.recorded FROM gmi.evaluation_projections d
+                       WHERE d.ticket=other.ticket AND d.slot=47)
+  AND z.checked BETWEEN :cutoff AND z.proposed
+""")
+
+
+def cited_inventory(reader: Connection, packet: Registration) -> Hash:
+    """Reconcile metadata only. Neither a fresh observation nor a signature."""
+    packet.pack()
+    link, item = packet.continuation, packet.citation
+    retry = link.lookup_retry if link else None
+    old = retry.observer if retry else None
+    if (
+        item is None
+        or old is None
+        or not reader.in_transaction()
+        or reader.in_nested_transaction()
+    ):
+        raise PermissionError("Missing closed source inspection.")
+    row = reader.execute(
+        _CLOSED,
+        dict(
+            owner=packet.order.owner,
+            trial=packet.trial,
+            prior_seal=old.prior_seal,
+            opens=packet.order.opens,
+            study=packet.order.rules.study,
+            old_ticket=old.ticket,
+            old_sample=old.sample,
+            cutoff=item.cutoff,
+        ),
+    ).one_or_none()
+    if row is None or tuple(row) != (
+        item.prior,
+        item.checked,
+        item.scope,
+        item.receipt,
+        item.review,
+        item.proof,
+        item.inventory,
+        list(item.checksums),
+    ):
+        raise PermissionError("Closed source fingerprints differ.")
+    return item.inventory
+
+
+def cited_proposal(packet: Registration, ticket: Ticket, checked: datetime) -> Proposal:
+    """Rebind verified fingerprints to the new ticket and use time only."""
+    item, link = packet.citation, packet.continuation
+    require_utc(checked)
+    if (
+        item is None
+        or link is None
+        or link.lookup_retry is None
+        or ticket.lane != 2
+        or ticket.stopped is not None
+        or ticket.ticket in link.lookup_retry.identities
+        or not packet.order.opens <= ticket.opens <= checked < ticket.deadline
+        or ticket.deadline > item.until
+    ):
+        raise PermissionError("Unrelated or expired source citation.")
+    return Proposal.cited(item, ticket.binding, checked)
 
 
 @dataclass(frozen=True, repr=False)
@@ -65,6 +143,16 @@ class Review:
         ticket.references(packet)
         for stamp in (self.first, source.checked, self.observed, self.until):
             require_utc(stamp)
+        item = packet.citation
+        if (
+            item
+            and self.phase == "collection"
+            and (
+                source != cited_proposal(packet, ticket, self.first)
+                or self.projections != item.inventory
+            )
+        ):
+            raise PermissionError("Source citation differs from frozen evidence.")
         if (
             not self.request.int
             or self.request
@@ -127,10 +215,22 @@ def inspect(
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Read-only verifier required.")
     args = review.parameters(packet)
+    if packet.citation and review.phase == "collection":
+        args["cited"] = cited_inventory(reader, packet)
+        material = ":cited"
+        start = f"""z.checked=:first AND w.activated_at<=z.checked
+          AND NOT EXISTS (SELECT FROM gmi.evaluation_source_calls c
+               WHERE c.sample=w.sample AND c.slot<{HISTORY})
+          AND NOT EXISTS (SELECT FROM gmi.evaluation_projections d
+               WHERE (d.ticket=t.ticket OR d.sample=w.sample) AND d.slot<{HISTORY})"""
+    else:
+        material = inventory("w.sample", "z.prior")
+        start = f""":first=(SELECT min(c.issued) FROM gmi.evaluation_source_calls c
+               WHERE c.sample=w.sample AND (c.slot<{HISTORY})=(z.kind='collection'))"""
     result = reader.execute(
         text(f"""
         SELECT z.checked,z.scope,z.receipt,z.review,z.proof,z.inventory,
-             ({inventory("w.sample", "z.prior")}),
+             ({material}),
              y.request,y.actor,y.approved BETWEEN :observed AND clock_timestamp(),
              y.approved < :until, y.accepted_tx IS DISTINCT FROM z.issued_tx
         FROM gmi.evaluation_source_proposals z
@@ -140,8 +240,7 @@ def inspect(
         WHERE t.study=:study AND w.owner_id=:who AND w.sample=:sample
           AND t.lane=:lane AND t.ticket=:task AND t.binding=:bound
           AND t.opens=:opened AND t.deadline=:deadline
-          AND :first=(SELECT min(c.issued) FROM gmi.evaluation_source_calls c
-               WHERE c.sample=w.sample AND (c.slot<{HISTORY})=(z.kind='collection'))
+          AND {start}
           AND z.kind=:kind AND z.prior=:prior AND z.rights=:rights
           AND z.proposed<=:observed AND z.proposed<=clock_timestamp()
           AND z.issued_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()

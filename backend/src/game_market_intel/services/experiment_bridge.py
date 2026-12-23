@@ -433,7 +433,7 @@ class Bridge:
         if not isinstance(raw, list) or len(raw) > len(CALLS):
             raise ValueError("Invalid source ledger.")
         native = packet.continuation
-        path = native.paths[ticket.lane - 1] if native else ()
+        path = packet.effective_path(ticket.lane) if native else ()
         attempts = []
         prev = 0
         for offset, row in enumerate(raw):

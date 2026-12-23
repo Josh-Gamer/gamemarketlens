@@ -22,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     reference_marks,
 )
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.root_publication_sources import (
     PublicationSource,
 )
@@ -37,6 +38,7 @@ from .experiment_native_replay import FreshLane
 from .experiment_native_root import Grants, TargetTerms, _assemble
 from .experiment_native_strategy import Inspection, Lineage, Result, _join
 from .experiment_prefix_decision import SourceReview
+from .experiment_projection_citation import require_group
 from .experiment_reference_gate import Evidence
 from .experiment_sealed_sources import read
 from .experiment_steps import Document
@@ -104,11 +106,13 @@ def _material(
     for i, (document, stream) in enumerate(zip((store, reviews), STEAM, strict=True)):
         reader.check(first + i, steam.sha256)
         row = document.data
+        cited = first == ROOT[0] and reader.worker.bridge.registration.citation
+        expected = reader.route.proof(reader.worker, first + i, stream, scope=steam)
         if (
             not isinstance(row, Projected)
             or document.slot != first + i
-            or document.binding
-            != reader.route.proof(reader.worker, first + i, stream, scope=steam)
+            or row.row.source.stream != stream
+            or (not cited and document.binding != expected)
         ):
             raise PermissionError("Different store or review projection.")
         PublicationSource.capture(row.row).require_binding(
@@ -126,6 +130,8 @@ def fresh(
     grants: Grants | TargetTerms,
     previous: tuple[Hash, ...],
     earlier: tuple[Report, ...],
+    *,
+    original_trace: Trace | None = None,
 ) -> FreshLane:
     """The price projection completes the fresh target and sets its cutoff."""
     w = reader.worker
@@ -139,14 +145,23 @@ def fresh(
     pair = _material(reader, ROOT[0], steam, store, reviews)
     quote = price.data
     snap, app, _ = reader.route.subject(w, ROOT[0])
+    item = w.bridge.registration.citation
+    expected = reader.route.proof(w, price.slot, "itad", steam=app)
     if (
         not isinstance(quote, ItadSnapshot)
         or price.slot != reader.route.allocation.lanes[w.ticket.lane - 1].path[WIDTH]
-        or price.binding != reader.route.proof(w, price.slot, "itad", steam=app)
+        or (item is None and price.binding != expected)
+        or (item is None) != (original_trace is None)
     ):
         raise PermissionError("Different price projection.")
     reader.check(price.slot, price.binding)
     trace = w.trace()
+    if original_trace is not None:
+        if trace.receipts or item is None or item.receipt != original_trace.key:
+            raise PermissionError("Duplicate or unrelated acquisition.")
+        trace = original_trace
+        for doc in (store, reviews, price):
+            require_group(doc, trace, item.cutoff)
     if isinstance(grants, TargetTerms):
         grants = grants.bind(snap.plan, quote, trace)
     data = _assemble(
@@ -157,7 +172,15 @@ def fresh(
     review = SourceReview(
         reader.route.allocation, tuple(inventory), reader.route.ledger
     )
-    lane = FreshLane(w.bridge.registration, previous, earlier, review, data, trace)
+    lane = FreshLane(
+        w.bridge.registration,
+        previous,
+        earlier,
+        review,
+        data,
+        trace,
+        rebound=data.key if item is not None else None,
+    )
     root = lane.root(w.ticket, reader.mark.recorded, synthetic=reader.synthetic)
     if root.proof != reader.mark.evidence or root.head != reader.parent:
         raise PermissionError("Changed native collection.")

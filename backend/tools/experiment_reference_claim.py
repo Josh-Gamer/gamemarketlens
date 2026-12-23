@@ -206,8 +206,14 @@ class Claim:
                 attempted, link.sealed_approval
             ):
                 raise Unconfirmed("Missing interrupted pair receipt.")
-            # The retry consumes one slot per chain, even on a replacement build.
-            return digest(["lookup-retry-once-v1", ninth])
+            # Each approved reason gets one slot per chain across builds.
+            tenth = digest(["lookup-retry-once-v1", ninth])
+            if link.lookup_retry.observer is None:
+                return tenth
+            closed = self.journal / (tenth + ".attempt")
+            if not link.lookup_approval or not _matches(closed, link.lookup_approval):
+                raise Unconfirmed("Missing closed lookup successor receipt.")
+            return digest(["observer-retry-once-v1", tenth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

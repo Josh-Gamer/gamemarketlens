@@ -319,7 +319,7 @@ class Successor:
                 or any(
                     c.received is None for c in snap.events if c.operation in operations
                 )
-                or len(settled.receipts) != len(link.paths[1])
+                or len(settled.receipts) != len(reg.effective_path(2))
                 or any(not item.confirmed for item in settled.receipts)
             ):
                 raise PermissionError("Incomplete second-lane evidence.")

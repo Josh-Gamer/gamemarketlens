@@ -38,6 +38,7 @@ from game_market_intel.storage.postgresql import (
     lookup_catalog as lookup,
 )
 from game_market_intel.storage.postgresql import lookup_retry_catalog as lookup_retry
+from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import (
     product_observation_catalog as product,
 )
@@ -725,6 +726,13 @@ LEASE = Catalog(
     lease.COMPACT_SHA256,
     digest("second lane acquisition lease"),
 )
+OBSERVER = Catalog(
+    observer.REVISION,
+    observer.CONTRACT,
+    observer.FULL_SHA256,
+    observer.COMPACT_SHA256,
+    digest("one unendorsed observation successor"),
+)
 
 
 def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
@@ -763,6 +771,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (RETRY, replace(LEASE, contract=SEALED.contract)),
             (RETRY, replace(LEASE, full=SEALED.full)),
             (RETRY, replace(LEASE, compact=SEALED.compact)),
+            (RETRY, OBSERVER),
+            (OBSERVER, LEASE),
+            (replace(LEASE, contract=RETRY.contract), OBSERVER),
+            (replace(LEASE, full=RETRY.full), OBSERVER),
+            (replace(LEASE, compact=RETRY.compact), OBSERVER),
+            (LEASE, replace(OBSERVER, contract=RETRY.contract)),
+            (LEASE, replace(OBSERVER, full=RETRY.full)),
+            (LEASE, replace(OBSERVER, compact=RETRY.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -883,6 +899,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (DELIVERY, SEALED),
         (SEALED, RETRY),
         (RETRY, LEASE),
+        (LEASE, OBSERVER),
     ],
 )
 def test_exact_order_before_single_claim(

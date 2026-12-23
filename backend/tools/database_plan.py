@@ -102,6 +102,7 @@ class Scope:
             key_order_catalog,
             lookup_catalog,
             lookup_retry_catalog,
+            observer_retry_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -223,6 +224,10 @@ class Scope:
                 lookup_retry_catalog.REVISION,
                 lookup_retry_catalog.CONTRACT,
             ): source_lease_catalog.REVISION,
+            (
+                source_lease_catalog.REVISION,
+                source_lease_catalog.CONTRACT,
+            ): observer_retry_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

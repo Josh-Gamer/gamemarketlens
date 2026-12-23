@@ -18,6 +18,7 @@ from game_market_intel.research_reports.joint_contract import JointScope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
 from game_market_intel.sources.itad_history_contract import HistoryRequest, HistoryUse
@@ -86,9 +87,13 @@ class ScreeningBasis(Frozen):
         for fact in self.facts:
             require_utc(fact.as_of)
             require_utc(fact.expires)
+        citation = lane.registration.citation
         if (
             len({f.evidence for f in self.facts}) != len(self.facts)
-            or not plan.opens <= self.captured <= at <= reviewed < plan.closes
+            or not plan.opens <= self.captured <= reviewed < plan.closes
+            or not at <= reviewed
+            or (citation is None and self.captured > at)
+            or (citation is not None and at != citation.cutoff)
             or at > self.through
             or any(
                 f.as_of > at or f.evidence == "0" * 64 or f.expires <= reviewed
@@ -144,6 +149,9 @@ class FreshPlan(Frozen):
     grants: tuple[Reference, ...] = Field(min_length=1, max_length=3, repr=False)
     terms: tuple[StrategySourceGrant, ...] = Field(min_length=1, repr=False)
     mapping: NativePriceBinding | None = None
+    original_trace: Trace | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     def proposal(self, lane: FreshLane, ticket: Ticket, at: datetime) -> Proposal:
         data = lane.data
@@ -159,6 +167,10 @@ class FreshPlan(Frozen):
             raise PermissionError("Changed target or scope.")
         self.root.check(lane.sources.live[idx].plan)
         mark = lane.root(ticket, at, synthetic=self.history.synthetic)
+        if (citation := lane.registration.citation) is not None:
+            if self.original_trace != lane.trace or citation.proof != mark.proof:
+                raise PermissionError("Different original source reference.")
+            return Proposal.cited(citation, ticket.binding, at)
         return Proposal(
             prior=ticket.binding,
             checked=at,

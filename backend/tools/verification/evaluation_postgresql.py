@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC150 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC151 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -28,6 +28,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_catalog as lookup
 from game_market_intel.storage.postgresql import lookup_retry_catalog as lookup_retry
+from game_market_intel.storage.postgresql import (
+    observer_retry_catalog as observer_retry,
+)
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
@@ -75,6 +78,7 @@ __all__ = [
     "sealed_pair",
     "lookup_retry",
     "source_lease",
+    "observer_retry",
     "continuation",
     "disposition",
     "intake",
@@ -103,6 +107,7 @@ __all__ = [
     "verify_sealed_pair",
     "verify_lookup_retry",
     "verify_source_lease",
+    "verify_observer_retry",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -228,6 +233,10 @@ def verify_source_lease(migration: Engine) -> None:
     _exercise(migration, lookup_retry, source_lease)
 
 
+def verify_observer_retry(migration: Engine) -> None:
+    _exercise(migration, source_lease, observer_retry)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -263,6 +272,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (client_delivery, sealed_pair),
             (sealed_pair, lookup_retry),
             (lookup_retry, source_lease),
+            (source_lease, observer_retry),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

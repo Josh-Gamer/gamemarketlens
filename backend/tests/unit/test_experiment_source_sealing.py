@@ -7,10 +7,10 @@ of the handoff. A scheduled proposal is neither an approval nor a checkpoint.
 import asyncio
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
-from typing import cast
 from unittest.mock import Mock
 from uuid import uuid4
 
@@ -20,6 +20,7 @@ import test_experiment_pair_operator as prior
 from sqlalchemy import Connection
 from test_experiment_fresh import records
 from test_experiment_input import replies
+from test_experiment_observer_retry import _expired, _observer
 from test_experiment_progress import POLICY, Storage
 from test_experiment_source_timing import _reader
 from test_experiment_stream import independent
@@ -46,11 +47,12 @@ from game_market_intel.services.experiment_source_review import (
     Witness,
     submit,
 )
+from game_market_intel.storage.postgresql import observer_retry_catalog
 from game_market_intel.storage.postgresql.source_lease_catalog import CONTRACT
 from tools import experiment_review_window as window
 from tools.database_diagnostics import Role, Trace
 from tools.experiment_reference_claim import Claim, Observation, Unconfirmed
-from tools.experiment_source_probe import SourceProbe
+from tools.experiment_source_probe import SourceProbe, fence_lease_seconds
 from tools.experiment_source_review import Review
 from tools.experiment_source_timing import (
     SourceInvitation,
@@ -80,9 +82,11 @@ def _root_history(store: Storage) -> None:
         store.record(step, answer.response_id, answer.value)
 
 
+@pytest.mark.parametrize("catalog", [CONTRACT, observer_retry_catalog.CONTRACT])
 @pytest.mark.parametrize(
     "setup,phase,fault",
     [
+        # Rehearse the original handoff and the new observer continuation.
         (22.0, "collection", ""),
         (24.826, "collection", ""),
         (22.0, "strategy", ""),
@@ -95,6 +99,7 @@ def test_authorized_source_to_seal(
     pair: prior.Example,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    catalog: str,
     setup: float,
     phase: Phase,
     fault: str,
@@ -106,10 +111,20 @@ def test_authorized_source_to_seal(
     audit = _reader(11)
     audit.exec_driver_sql.return_value.scalar_one.return_value = "on"
     audit.execute.side_effect = [prior._row(previous), prior._row(last)]
-    retry, _ = retry_inventory(
+    retry, permits = retry_inventory(
         audit, books.registration, pair.study[3].target, digest("independent decision")
     )
     packet, authority = lookup._successor(pair, retry)
+    closed: tuple[tuple[object, ...], ...] = ()
+    if catalog == observer_retry_catalog.CONTRACT:
+        eight = tuple(uuid4() for _ in range(8))
+        retry = _observer(
+            retry, (*permits, *eight), packet.seal, packet.targets[1].sample
+        )
+        closed = (_expired(packet, authority, retry, eight),)
+        packet, authority = lookup._successor(
+            pair, retry, lookup_approval=authority.approval
+        )
     chain, pin = authority.transfer, authority.expected
     link = packet.continuation
     assert chain and link and link.lookup_retry == retry
@@ -130,8 +145,24 @@ def test_authorized_source_to_seal(
         digest("previous") if strategy else None,
         store.now,
         lookup_lease=True,
-        catalog=CONTRACT,
+        catalog=catalog,
     )
+    count = 2 if strategy else 0
+    cap = fence_lease_seconds(probe=probe, lane=2, count=count, catalog=catalog)
+    assert cap == LOOKUP_LEASE_SECONDS == 180
+    assert fence_lease_seconds(probe=None, lane=2, count=3, catalog=catalog) == 60
+    with pytest.raises(PermissionError, match="catalog"):
+        replace(probe, catalog=None, lookup_lease=False)
+    with pytest.raises(PermissionError, match="catalog"):
+        other = CONTRACT if retry.observer else observer_retry_catalog.CONTRACT
+        replace(probe, catalog=other)
+    with pytest.raises(PermissionError, match="lookup_lease"):
+        replace(probe, lookup_lease=False)
+    for lane, index in ((1, count), (2, 2 - count), (2, 3)):
+        with pytest.raises(PermissionError):
+            fence_lease_seconds(probe=probe, lane=lane, count=index, catalog=catalog)
+    with pytest.raises(PermissionError, match="probe"):
+        fence_lease_seconds(probe=None, lane=2, count=count, catalog=catalog)
     route = link.paths[1]
     slots = [i for i in route if (i >= HISTORY) == strategy]
     docs = [i for i, _, _ in TURNS if i in slots]
@@ -251,8 +282,11 @@ def test_authorized_source_to_seal(
         elif reader is second:
             advance(0.319)
 
-    def observe(reader: Connection) -> window.SourcePoint | None:
-        advance(4.815 if reader is final_read else 4.4)
+    def observe(reader: Connection, fields: dict[str, object]) -> Mock:
+        assert fields["positions"] == count and fields["phase"] == phase
+        # The final comparison falls within the separately timed signing work.
+        if reader is not final_read or final_read.execute.call_count == 1:
+            advance(4.815 if reader is final_read else 4.4)
         assert plan
         if elapsed >= start and not dispatched:
             for slot in docs:
@@ -273,9 +307,11 @@ def test_authorized_source_to_seal(
             docs,
             now(),
         )
-        db = cast(Mock, reader).execute.return_value.one_or_none
-        db.return_value = row if pending else None
-        return probe.observe(reader)
+        return prior._row(row if pending else None)
+
+    first.execute.side_effect = lambda _, fields: observe(first, fields)
+    second.execute.side_effect = lambda _, fields: observe(second, fields)
+    final_read.execute.side_effect = lambda _, fields: observe(final_read, fields)
 
     actor = digest("operator")
     reader_ids: list[int] = []
@@ -329,6 +365,7 @@ def test_authorized_source_to_seal(
                 chain.history,
                 prefix,
                 previous,
+                *closed,
                 last,
                 (True,),
                 pin.basis,
@@ -385,20 +422,51 @@ def test_authorized_source_to_seal(
             lookup_lease=True,
             strategy=strategy,
         )
-        with window.source_review(
-            first,
-            observer=observer,
-            deadline=limit,
-            authorized_until=at(100),
-            current=bridge.current,
-            resume=first.begin,
-            eligible=eligible,
-            clock=lambda _: now(),
-            observe=observe,
-            fresh=fresh,
-            relay=relay,
-        ) as verified:
+        for changed, reason in (
+            (replace(observer, lookup_lease=False), "lookup_lease"),
+            (replace(observer, lookup_retry=False), "lookup_retry"),
+            (replace(observer, scope=digest("other scope")), "scope"),
+            (replace(observer, strategy=not strategy), "strategy"),
+        ):
+            with pytest.raises(PermissionError, match=reason):
+                probe.preflight(changed, catalog=catalog)
+        with pytest.raises(PermissionError, match="catalog"):
+            probe.preflight(observer, catalog=other)
+
+        @contextmanager
+        def handoff(check: SourceProbe | None) -> Iterator[Connection]:
+            with window.source_review(
+                first,
+                observer=observer,
+                deadline=limit,
+                authorized_until=at(100),
+                current=bridge.current,
+                resume=first.begin,
+                eligible=eligible,
+                clock=lambda _: now(),
+                observe=probe.observe,
+                fresh=fresh,
+                relay=relay,
+                lease_check=check,
+            ) as channel:
+                yield channel
+
+        with pytest.raises(PermissionError, match="preflight"), handoff(None):
+            pytest.fail("Missing lease policy reached independent verification.")
+        checked = probe.preflight(observer, catalog=catalog)
+        with monkeypatch.context() as drift:
+            drift.setattr("tools.experiment_source_timing.LOOKUP_LEASE_SECONDS", 120)
+            with pytest.raises(PermissionError, match="issuer"), handoff(checked):
+                pytest.fail("Old fence reached the source trigger.")
+        assert not plan and not dispatched and not pending
+        first.execute.assert_not_called()
+
+        with handoff(probe.preflight(observer, catalog=catalog)) as verified:
             assert verified is final_read
+            # Before the cold or parked reader, both original turns retain
+            # more than 120s. The actual remaining lease shrinks throughout.
+            assert 120 < (lease.until - at(ready)).total_seconds() <= cap
+            assert 35 < (lease.until - now()).total_seconds() <= cap
             review = Review(
                 authority,
                 store.ticket,

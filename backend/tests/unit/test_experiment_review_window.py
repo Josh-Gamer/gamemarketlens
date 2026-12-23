@@ -93,12 +93,18 @@ def test_amended_runway_preserves_observer_and_lease_deadlines() -> None:
     for age in (45, 104, 105, 121, 180):
         point = window.Pending(START, end, START - timedelta(seconds=age))
         with pytest.raises(TimeoutError):
-            point.require(draft=False, deadline=end)
+            point.require(draft=False, deadline=end, lookup_lease=False)
+
+        def check_transfer() -> None:
+            point.require(
+                draft=False, deadline=end, lookup_lease=False, acquisition_seconds=180
+            )
+
         if age < 105:
-            point.require(draft=False, deadline=end, acquisition_seconds=180)
+            check_transfer()
         else:
             with pytest.raises(TimeoutError):
-                point.require(draft=False, deadline=end, acquisition_seconds=180)
+                check_transfer()
 
 
 @pytest.mark.parametrize("draft", [False, True])
@@ -225,32 +231,36 @@ def test_wait_starts_idle_after_qualification(
 def test_new_lease_and_source_age_are_separate() -> None:
     deadline = START + timedelta(minutes=3)
     full = START + timedelta(seconds=120)
-    assert window.lease_seconds(draft=False) == 120
-    assert window.lease_seconds(draft=True) == 60
+    assert window.lease_seconds(draft=False, lookup_lease=False) == 120
+    assert window.lease_seconds(draft=True, lookup_lease=False) == 60
     for seconds in (60, 61, 120):
         draft = window.Pending(START, START + timedelta(seconds=seconds), None)
         if seconds == 60:
-            draft.require(draft=True, deadline=deadline)
+            draft.require(draft=True, deadline=deadline, lookup_lease=False)
         else:
             with pytest.raises(TimeoutError):
-                draft.require(draft=True, deadline=deadline)
+                draft.require(draft=True, deadline=deadline, lookup_lease=False)
     for seconds in (60, 61, 119, 120):
         live = START + timedelta(seconds=seconds)
-        window.Pending(START, live, START).require(draft=False, deadline=deadline)
+        window.Pending(START, live, START).require(
+            draft=False, deadline=deadline, lookup_lease=False
+        )
     for late in (
         START,
         START + timedelta(seconds=35),
         full + timedelta(microseconds=1),
     ):
         with pytest.raises(TimeoutError):
-            window.Pending(START, late, START).require(draft=False, deadline=deadline)
+            window.Pending(START, late, START).require(
+                draft=False, deadline=deadline, lookup_lease=False
+            )
     with pytest.raises(TimeoutError):
         window.Pending(START, full, START - timedelta(seconds=45)).require(
-            draft=False, deadline=deadline
+            draft=False, deadline=deadline, lookup_lease=False
         )
     with pytest.raises(TimeoutError):
         window.Pending(START, full, START).require(
-            draft=False, deadline=START + timedelta(seconds=35)
+            draft=False, deadline=START + timedelta(seconds=35), lookup_lease=False
         )
 
 
@@ -279,9 +289,9 @@ def test_insufficient_time_for_readback_never_extends_source_clock(age: int) -> 
     finish = START + timedelta(seconds=60)
     point = window.Pending(START, finish, START - timedelta(seconds=age))
     with pytest.raises(TimeoutError):
-        point.require(draft=False, deadline=finish)
+        point.require(draft=False, deadline=finish, lookup_lease=False)
     with pytest.raises(TimeoutError):
-        point.require(draft=True, deadline=finish)
+        point.require(draft=True, deadline=finish, lookup_lease=False)
 
 
 def _reader() -> Mock:

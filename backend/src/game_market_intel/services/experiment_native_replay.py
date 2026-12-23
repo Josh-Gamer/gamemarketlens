@@ -45,6 +45,7 @@ from .experiment_native import REQUIRED, _scope
 from .experiment_native_capacity import Report, before_strategy, binding, prior_lanes
 from .experiment_native_strategy import Result, _reports
 from .experiment_prefix_decision import SourceReview
+from .experiment_projection_citation import original
 from .experiment_supplement import steam_receipts
 
 
@@ -105,6 +106,9 @@ class FreshLane:
     sources: SourceReview
     data: Collection
     trace: Trace
+    # Only a replay from the three sealed documents supplies this commitment.
+    # The old mark covers their former grants, not the reissued purpose.
+    rebound: Hash | None = None
 
     def root(self, ticket: Ticket, at: datetime, *, synthetic: bool) -> Checkpoint:
         """Verify the independently assembled target and exact ordered permits."""
@@ -116,7 +120,9 @@ class FreshLane:
             or ticket.references(reg)
             or ticket.binding
             != bind(reg, self.previous, self.earlier, self.sources, ticket.opens)
-            or not ticket.opens <= data.generated <= at < ticket.deadline
+            or not ticket.opens <= at < ticket.deadline
+            or data.generated > at
+            or (reg.citation is None and data.generated < ticket.opens)
         ):
             raise PermissionError("Wrong target lane or clock.")
         i = ticket.lane - 1
@@ -130,28 +136,46 @@ class FreshLane:
             state.generated != data.generated
             or (data.owner, data.study, data.sample, data.run)
             != (plan.owner, plan.study, target.sample, plan.run)
-            or (trace.owner, trace.study, trace.sample, trace.approval)
-            != (plan.owner, plan.study, target.sample, plan.approval)
+            or (
+                reg.citation is None
+                and (trace.owner, trace.study, trace.sample, trace.approval)
+                != (plan.owner, plan.study, target.sample, plan.approval)
+            )
             or _scope(data.descriptor.scope, REQUIRED, plan.closes) != str(target.steam)
             or data.descriptor.scope.research_object.title != target.title
             or tuple(r.call for r in receipts) != calls
             or not _ordered(trace)
             or not all(r.received for r in receipts)
-            or at - receipts[0].issued >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Different collection or source clock.")
-        seen = {p for s in self.sources.live for p in s.permits}
-        seen.update(r.permit for report in self.earlier for r in report.trace.receipts)
-        trace.compare(
-            calls,
-            expected=trace.key,
-            seen=seen,
-            start=ticket.opens,
-            end=data.generated,
-            bindings=tuple(
-                binding(self.sources.order, lane, target.steam, c, None) for c in calls
-            ),
-        )
+        item = reg.citation
+        if item is not None:
+            original(reg, ticket, trace, state.permits)
+            if (
+                lane.reused_at != data.generated
+                or item.cutoff != data.generated
+                or self.rebound != data.key
+            ):
+                raise PermissionError("Different retained collection or price cutoff.")
+        else:
+            if self.rebound is not None or at - receipts[0].issued >= timedelta(
+                seconds=reg.acquisition_seconds
+            ):
+                raise PermissionError("Expired collection.")
+            seen = {p for s in self.sources.live for p in s.permits}
+            for report in self.earlier:
+                seen.update(r.permit for r in report.trace.receipts)
+            trace.compare(
+                calls,
+                expected=trace.key,
+                seen=seen,
+                start=ticket.opens,
+                end=data.generated,
+                bindings=tuple(
+                    binding(self.sources.order, lane, target.steam, c, None)
+                    for c in calls
+                ),
+            )
         rows = data.resolve(
             expected=data.key, deadline=plan.closes, synthetic=synthetic
         )
@@ -174,14 +198,18 @@ class FreshLane:
             )
         ):
             raise PermissionError("Missing target pricing.")
-        proof = digest(
-            [
-                "native-root-mark-v1",
-                str(ticket.ticket),
-                ticket.binding,
-                data.key,
-                trace.key,
-            ]
+        proof = (
+            item.proof
+            if item is not None
+            else digest(
+                [
+                    "native-root-mark-v1",
+                    str(ticket.ticket),
+                    ticket.binding,
+                    data.key,
+                    trace.key,
+                ]
+            )
         )
         return Checkpoint("collection", ticket.binding, proof, proof.encode("ascii"))
 
@@ -265,11 +293,14 @@ class FreshLane:
             at=custody.at,
         )
         trace = result.report.trace.receipts
-        n = len(self.trace.receipts)
+        current = () if reg.citation is not None else self.trace.receipts
+        n = len(current)
         history = custody.captured.histories
+        if len(trace) <= n:
+            raise PermissionError("Missing history receipt.")
         observed = trace[n].observed
         if (
-            trace[:n] != self.trace.receipts
+            trace[:n] != current
             or len(history) != 1
             or not finished <= trace[n].issued <= history[0].snapshot.retrieved_at
             or observed is None

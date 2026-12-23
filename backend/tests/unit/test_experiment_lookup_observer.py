@@ -5,11 +5,14 @@ from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 from sqlalchemy import Connection
 
+from game_market_intel.storage.postgresql.source_lease_catalog import CONTRACT
 from tools import experiment_review_window as window
+from tools.experiment_source_probe import SourceProbe
 from tools.experiment_source_timing import (
     SourceInvitation,
     SourceObserver,
@@ -241,9 +244,39 @@ def test_only_new_collection_may_use_longer_lease() -> None:
         replace(point, first=None).require(
             draft=True, deadline=deadline, lookup_lease=True, acquisition_seconds=180
         )
-    assert window.lease_seconds(draft=True) == 60
-    assert window.lease_seconds(draft=False) == 120
+    assert window.lease_seconds(draft=True, lookup_lease=False) == 60
+    assert window.lease_seconds(draft=False, lookup_lease=False) == 120
     assert window.lease_seconds(draft=False, lookup_lease=True) == 180
+
+
+def test_4411_legacy_limit_refuses_every_longer_valid_source_lease() -> None:
+    from inspect import signature
+
+    deadline = START + timedelta(seconds=300)
+    point = window.Pending(START, deadline, START)
+    with pytest.raises(TypeError, match="lookup_lease"):
+        signature(window.lease_seconds).bind(draft=False)
+    with pytest.raises(TypeError, match="lookup_lease"):
+        signature(point.require).bind(draft=False, deadline=deadline)
+    for remaining in range(121, 181):
+        current = replace(point, lease=START + timedelta(seconds=remaining))
+        with pytest.raises(TimeoutError):
+            current.require(
+                draft=False,
+                deadline=deadline,
+                lookup_lease=False,
+                acquisition_seconds=180,
+            )
+        current.require(
+            draft=False, deadline=deadline, lookup_lease=True, acquisition_seconds=180
+        )
+        with pytest.raises(TimeoutError, match="acquisition"):
+            replace(current, first=START - timedelta(seconds=105)).require(
+                draft=False,
+                deadline=deadline,
+                lookup_lease=True,
+                acquisition_seconds=180,
+            )
 
 
 @pytest.mark.parametrize(
@@ -377,6 +410,7 @@ def test_sc151_handoff(
             observe=probe,
             fresh=fresh,
             relay=relay,
+            lease_check=Mock(spec=SourceProbe, catalog=CONTRACT, observe=probe),
         ) as verified:
             assert verified is final
             plan = scheduled[0]

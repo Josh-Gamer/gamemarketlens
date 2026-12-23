@@ -36,6 +36,7 @@ INTAKE_PROFILES = (
     "gml-security-v149-sealed-pair",
     "gml-security-v150-lookup-retry",
     "gml-security-v151-source-lease",
+    "gml-security-v152-observer-retry",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

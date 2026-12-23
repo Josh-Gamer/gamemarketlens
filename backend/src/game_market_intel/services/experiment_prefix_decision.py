@@ -107,8 +107,12 @@ class SourceReview:
         if grant is None:
             raise PermissionError("Missing continuation.")
         budget(self.order, self.live, approved=grant.allocation, ledger=self.ledger)
-        if grant.sealed is not None:
+        if grant.sealed:
             interrupted_inventory(self, grant.lookup_retry)
+        for number, source in enumerate(self.order.lanes, 1):
+            item = packet.citation if number == 2 else None
+            if source.reused_at != (item.cutoff if item else None):
+                raise PermissionError("Wrong retained projection scope.")
         saved = self.order.lanes[0].retained
         if (saved is None) != (grant.draft is None) or (
             saved is not None
@@ -146,12 +150,19 @@ def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> H
     if len(sources.order.lanes) != 2:
         raise PermissionError("Missing interrupted pair.")
     lane = sources.order.lanes[1]
-    spent = 8 if retry is None else 14
+    spent = 8
+    if retry is not None:
+        spent += 6  # Includes the unconfirmed lookup.
+        if retry.observer is not None:
+            spent += 8  # Expiry never refunds the unsigned collection.
+    cited = retry.observer.citation if retry and retry.observer else None
+    remaining = 6 if cited else 14
     if (
-        lane.prior.business != spent
+        lane.reused_at != (cited.cutoff if cited else None)
+        or lane.prior.business != spent
         or lane.issued != spent
-        or lane.normal_ceiling != spent + 14
-        or len(lane.remaining()) != 14
+        or lane.normal_ceiling != spent + remaining
+        or len(lane.remaining()) != remaining
     ):
         raise PermissionError("Different interrupted source inventory.")
     if retry is not None:
@@ -162,8 +173,7 @@ def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> H
             len(permits) != spent
             or inventory(permits) != lane.inventory_key
             or lane.inventory_key != retry.history
-            or retry.permit not in permits
-            or {retry.sample, retry.ticket} & permits
+            or retry.identities & permits != {retry.permit}
         ):
             raise PermissionError("Different unresolved lookup inventory.")
     return lane.inventory_key

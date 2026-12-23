@@ -237,7 +237,20 @@ class Placement:
                 or subject.study != packet.order.rules.study
                 or subject.sample != sample.sample
                 or subject.owner != packet.order.owner
-                or not t.opens <= subject.generated <= comparison.at <= at
+                or not t.opens <= comparison.at <= at
+                or subject.generated > comparison.at
+                or (packet.citation is None and subject.generated < t.opens)
+                or (
+                    (item := packet.citation) is not None
+                    and (
+                        t.lane != 2
+                        or subject.generated != item.cutoff
+                        or root.evidence != item.proof
+                        or root.prior != t.binding
+                        or not item.checked < t.opens <= root.recorded <= comparison.at
+                        or at >= item.until
+                    )
+                )
             ):
                 raise PermissionError("Wrong fresh subject or provenance.")
             mark = inv._freeze(

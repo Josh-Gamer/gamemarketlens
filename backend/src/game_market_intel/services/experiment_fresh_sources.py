@@ -33,6 +33,7 @@ from .experiment_native_request import Route
 from .experiment_native_root import _assemble
 from .experiment_native_strategy import Lineage, Result, _join
 from .experiment_prefix_decision import SourceReview
+from .experiment_projection_citation import original as check_original
 from .experiment_reference_gate import Evidence
 from .experiment_source_review import Phase, Proposal, Witness
 
@@ -93,8 +94,13 @@ class Sources:
         if t.binding != bind(reg, self.previous, self.earlier, s, t.opens):
             raise PermissionError("Changed prior terminal delivery.")
         plan = self.plan
-        target = s.live[t.lane - 1].plan
+        current = s.live[t.lane - 1]
+        target = current.plan
         plan.root.check(target)
+        if (reg.citation is None) != (plan.original_trace is None):
+            raise PermissionError("Missing or unexpected historical metadata.")
+        if plan.original_trace is not None:
+            check_original(reg, t, plan.original_trace, current.permits)
         if (
             len(plan.scopes) != s.order.lanes[t.lane - 1].references
             or not plan.history.collection
@@ -193,6 +199,7 @@ class Sources:
                 terms,
                 self.previous,
                 self.earlier,
+                original_trace=self.plan.original_trace,
             )
         offer = self.plan.proposal(lane, w.ticket, saved.checked)
         if offer.values() != saved.values() or self.approved(w, "collection") != saved:
@@ -305,11 +312,32 @@ class Sources:
         j = self.journal
         if head != j.head or len(j.checkpoints) != int(kind == "strategy"):
             raise PermissionError("Unexpected source phase.")
+        reg = worker.bridge.registration
+        if kind == "collection" and (item := reg.citation) is not None:
+            self.admit(worker)
+            review = self.approved(worker, kind)
+            proposal = Proposal.cited(item, head, review.checked)
+            if (
+                review.values() != proposal.values()
+                or review.inventory != item.inventory
+                or worker.trace().receipts
+            ):
+                raise PermissionError(
+                    "Wrong retained proposal or duplicated transport."
+                )
+            until = min(
+                self.until,
+                review.checked + timedelta(seconds=reg.acquisition_seconds),
+            )
+            self.check(worker)
+            if worker.bridge.clock() >= until:
+                raise PermissionError("Expired reference.")
+            proof = item.proof
+            return Checkpoint(kind, head, proof, proof.encode("ascii")), until
         lane, root = self.target(worker)
         trace = worker.trace(strategy=kind == "strategy")
-        deadline = trace.receipts[0].issued + timedelta(
-            seconds=lane.registration.acquisition_seconds
-        )
+        first = trace.receipts[0].issued
+        deadline = first + timedelta(seconds=lane.registration.acquisition_seconds)
         at = worker.bridge.clock()
         until = min(self.until, deadline)
         if kind == "collection":

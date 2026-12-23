@@ -186,6 +186,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v149-sealed-pair'::text",
         "SELECT 'gml-security-v150-lookup-retry'::text",
         "SELECT 'gml-security-v151-source-lease'::text",
+        "SELECT 'gml-security-v152-observer-retry'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -289,6 +290,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v149-sealed-pair'::text",
                 "SELECT 'gml-security-v150-lookup-retry'::text",
                 "SELECT 'gml-security-v151-source-lease'::text",
+                "SELECT 'gml-security-v152-observer-retry'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

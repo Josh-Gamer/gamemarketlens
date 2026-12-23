@@ -163,6 +163,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v149-sealed-pair'::text",
         "SELECT 'gml-security-v150-lookup-retry'::text",
         "SELECT 'gml-security-v151-source-lease'::text",
+        "SELECT 'gml-security-v152-observer-retry'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:
