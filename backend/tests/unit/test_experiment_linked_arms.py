@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import pytest
@@ -35,6 +35,7 @@ from game_market_intel.research_reports.quality_pair.experiment_stream import (
     Stream,
 )
 from game_market_intel.services.experiment_closed_pair import restore
+from game_market_intel.services.experiment_deployment import CitedPlan
 from game_market_intel.services.experiment_reference_reader import position as cursor
 from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Snapshot
@@ -423,8 +424,13 @@ def test_generators_from_two_linked_replies_to_both_arms(
     bridge.clock.return_value = at
     bridge.approval.scope.seal = successor.seal
     history = strategy.captured.histories[0].snapshot
+    # The linked draft is not a transfer of an already sealed first case.
     data_plan = Mock(
-        version="cited-source-plan-v1", history=history.request, use=history.use
+        spec_set=[*CitedPlan.model_fields, "route"],
+        version="cited-source-plan-v1",
+        history=history.request,
+        use=history.use,
+        sealed_use=None,
     )
     data_plan.route.return_value.ticket = lane.ticket.ticket
     data_plan.route.return_value.history_request = history.request.sha256
@@ -440,6 +446,11 @@ def test_generators_from_two_linked_replies_to_both_arms(
         return closed(bridge, data_plan, sources, snap).head
 
     sources = Mock()
+    with (
+        patch.object(data_plan, "sealed_use", object()),
+        pytest.raises(PermissionError, match="No independent statement"),
+    ):
+        read(issued)
     trace_key = digest(
         [
             "approved trace",
