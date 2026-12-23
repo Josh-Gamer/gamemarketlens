@@ -69,6 +69,7 @@ def test_register_waits_for_operator(authorized: Context) -> None:
     (
         ("inactive", ()),
         ("old-usage", ()),
+        ("unexpected-citation", ()),
         ("allocation", ()),
         ("revoked", ()),
         ("spent", (False,)),
@@ -117,6 +118,7 @@ def test_gate_before_material(
     snapshot.slices = (marker, active)
     first, second = MagicMock(), MagicMock()
     sources.order.lanes = (first, second)
+    second.reused_at = when if fault == "unexpected-citation" else None
     second.prior.business = 7 if fault == "old-usage" else 8
     second.issued = 8
     second.normal_ceiling = 22 if fault != "allocation" else 23
