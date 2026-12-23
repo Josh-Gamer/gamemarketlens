@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import StrictInt
 
@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     RecheckTransfer,
     Registration,
     ReviewTransfer,
+    SealedTransfer,
     SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
@@ -188,6 +189,26 @@ class Opening:
     common: Hash
     directory: Hash
 
+    def _inventory(self, sealed: SealedTransfer | None) -> Hash | None:
+        if sealed is None:
+            return None
+        books = self.history.sealed_books
+        if (
+            books is None
+            or books.transfer() != sealed
+            or len(self.sources.order.lanes) != 2
+        ):
+            raise PermissionError("Different closed case or source assignment.")
+        lane = self.sources.order.lanes[1]
+        if (
+            lane.prior.business != 8
+            or lane.issued != 8
+            or lane.normal_ceiling != 22
+            or len(lane.remaining()) != 14
+        ):
+            raise PermissionError("Different interrupted source inventory.")
+        return lane.inventory_key
+
     def draft(
         self,
         packet: Registration,
@@ -197,9 +218,11 @@ class Opening:
         review: ReviewTransfer | None = None,
         recovery: Recovery | None = None,
         recheck: RecheckTransfer | None = None,
+        sealed: SealedTransfer | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
+        self._inventory(sealed)
         prior = self.history.registration
         uses = self.citation.decisions
         if (
@@ -221,6 +244,7 @@ class Opening:
             review=review,
             recovery=recovery,
             recheck=recheck,
+            sealed=sealed,
             origin=self.prefix.ticket,
             original_seal=prior.seal,
             operations=self.prefix.operations,
@@ -255,18 +279,52 @@ class Opening:
         day_used: int,
         ordinary: int,
         synthetic: bool = False,
+        following: UUID | None = None,
     ) -> Observation:
         """Re-evaluate the independent snapshot before claiming."""
         packet = suffix.target
         packet.pack()
         uses = self.citation.decisions
         link = packet.continuation
-        if (
-            link is None
-            or link.review is not None
+        if link is None:
+            raise PermissionError("Expected an unopened physical suffix.")
+        pair = link.sealed
+        if pair is not None:
+            # This is a quote against the next sample, never position 24.
+            if (
+                not isinstance(following, UUID)
+                or not following.int
+                or following
+                in (
+                    request,
+                    link.ticket,
+                    link.origin,
+                    pair.ticket,
+                    packet.order.owner,
+                    packet.order.rules.study,
+                    packet.trial,
+                    *packet.budget.samples,
+                    *link.execution_positions,
+                )
+                or link.draft is None
+                or following == link.draft.previous
+                or link.review is None
+                or following in (link.review.ticket, link.review.failed)
+                or link.recovery is None
+                or following == link.recovery.ticket
+                or link.recheck is None
+                or following in (link.recheck.ticket, link.recheck.failed)
+                or operation != uuid5(following, "control-v1/1")
+            ):
+                raise PermissionError("Different second sample opening.")
+        elif following is not None or (
+            link.review is not None
             and operation
             != opening_operation(link.ticket, len(link.execution_positions) + 1)
-            or suffix.records
+        ):
+            raise PermissionError("Expected an unopened physical suffix.")
+        if (
+            suffix.records
             or suffix.custody
             or suffix.ordinary
             or uses.opens != packet.order.opens
@@ -287,8 +345,8 @@ class Opening:
             ticket=uses.ticket,
             deadline=packet.order.closes,
             operation=operation,
-            sample=packet.targets[0].sample,
-            slot=len(link.execution_positions) + 1,
+            sample=packet.targets[1 if pair else 0].sample,
+            slot=1 if pair else len(link.execution_positions) + 1,
             used=day_used,
             ordinary=ordinary,
         )
@@ -302,4 +360,9 @@ class Opening:
             sources=self.sources,
             synthetic=synthetic,
         )
-        return Observation(decision, self.history.now, self.history.until)
+        return Observation(
+            decision,
+            self.history.now,
+            self.history.until,
+            sealed_inventory=self._inventory(pair),
+        )

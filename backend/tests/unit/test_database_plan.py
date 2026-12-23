@@ -54,6 +54,7 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import revisit_catalog as revisit
+from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import (
     search_catalog as serial,
 )
@@ -701,6 +702,13 @@ DELIVERY = Catalog(
     delivery.COMPACT_SHA256,
     digest("account-bound client delivery"),
 )
+SEALED = Catalog(
+    sealed.REVISION,
+    sealed.CONTRACT,
+    sealed.FULL_SHA256,
+    sealed.COMPACT_SHA256,
+    digest("one retained sealed pair"),
+)
 
 
 def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
@@ -715,6 +723,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (SCOPED, replace(DELIVERY, contract=KEY_ORDER.contract)),
             (SCOPED, replace(DELIVERY, full=KEY_ORDER.full)),
             (SCOPED, replace(DELIVERY, compact=KEY_ORDER.compact)),
+            (SCOPED, SEALED),
+            (SEALED, DELIVERY),
+            (replace(DELIVERY, contract=SCOPED.contract), SEALED),
+            (replace(DELIVERY, full=SCOPED.full), SEALED),
+            (replace(DELIVERY, compact=SCOPED.compact), SEALED),
+            (DELIVERY, replace(SEALED, contract=SCOPED.contract)),
+            (DELIVERY, replace(SEALED, full=SCOPED.full)),
+            (DELIVERY, replace(SEALED, compact=SCOPED.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -832,6 +848,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (REVIEW_TRANSFER, KEY_ORDER),
         (KEY_ORDER, SCOPED),
         (SCOPED, DELIVERY),
+        (DELIVERY, SEALED),
     ],
 )
 def test_exact_order_before_single_claim(

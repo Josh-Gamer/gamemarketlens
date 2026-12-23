@@ -8,6 +8,7 @@ from a stopped ticket.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 from datetime import datetime
 from uuid import UUID
@@ -25,6 +26,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import T
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Bridge, Worker
+from .experiment_carry import Suffix
 from .experiment_cited_round import Round, roster
 from .experiment_cited_sources import comparisons
 from .experiment_closed_pair import restore, restore_fresh
@@ -36,11 +38,13 @@ from .experiment_fresh_sources import Sources
 from .experiment_native import REQUIRED
 from .experiment_native_capacity import Report
 from .experiment_native_replay import bind
-from .experiment_prefix_decision import SourceReview
-from .experiment_reference_gate import Gate, resumable
+from .experiment_permissions import Terms
+from .experiment_prefix_decision import Decision, SourceReview
+from .experiment_reference_gate import REFERENCE_TTL, Gate, resumable
 from .experiment_reference_inventory import Schedule, verify_mark
 from .experiment_reference_reader import Reader
-from .experiment_sequence import Slice
+from .experiment_sealed_restore import restore as restore_sealed
+from .experiment_sequence import Slice, Statement
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 from .experiment_supervisor import Client
@@ -123,7 +127,11 @@ def recorded(
 
 
 def closed(
-    bridge: Bridge, data: CitedPlan, sources: SourceReview, snapshot: Snapshot
+    bridge: Bridge,
+    data: CitedPlan,
+    sources: SourceReview,
+    snapshot: Snapshot,
+    statement: Statement | None = None,
 ) -> Prior:
     reg = bridge.registration
     route = data.route(reg, sources)
@@ -137,6 +145,10 @@ def closed(
         or any(c.received is None for c in snapshot.events if c.operation in operations)
     ):
         raise PermissionError("No independently closed first lane.")
+    if data.sealed_use is not None:
+        if statement is None:
+            raise PermissionError("No independent statement.")
+        return _inherited(bridge, data, sources, snapshot, statement)
     audit, receipt, schedule, trace = recorded(bridge, first, sources)
     dest = Destination(
         data.archive.original.source.registration, reg, schedule.collection, reg.seal
@@ -154,6 +166,95 @@ def closed(
     materials = comparisons(data, route)
     report = materials.inspect((), trace, audit.checkpoints[1].recorded).reports[0]
     return Prior(first.head, report, schedule.decision, case)
+
+
+def _inherited(
+    bridge: Bridge,
+    data: CitedPlan,
+    sources: SourceReview,
+    snapshot: Snapshot,
+    statement: Statement,
+) -> Prior:
+    """Read only the authorized original lane under a new Operator decision."""
+    reg = bridge.registration
+    scope = bridge.approval.scope
+    first = snapshot.slices[0]
+    books, use = data.archive.sealed_books, data.sealed_use
+    retained = sources.order.lanes[0].retained
+    closed_at = first.ticket.stopped
+    if (
+        books is None
+        or use is None
+        or retained is None
+        or closed_at is None
+        or closed_at > bridge.clock()
+        or bridge.permit is None
+        or first.entries
+        or first.records
+        or first.checks
+    ):
+        raise PermissionError("Invalid inheritance scope.")
+    bridge.current()
+    observed = bridge.clock()
+    use.check(reg, books, observed)
+    archive = data.archive
+    later = sources.order.lanes[1]
+    if (
+        later.prior.business != 8
+        or later.issued != 8
+        or later.normal_ceiling != 22
+        or len(later.remaining()) != 14
+    ):
+        raise PermissionError("Missing interrupted acquisition allowance.")
+    current = snapshot.slices[-1].ticket
+    deadline = min(observed + REFERENCE_TTL, use.closes)
+    if current.stopped is None:
+        deadline = min(deadline, current.deadline)
+        Confirmations(bridge).active(reg.seal, current)
+    mandate = (archive.request, archive.rights, archive.carry, later.inventory_key)
+    with bridge.factory(scope.owner) as tx:
+        if Terms.read(*tx.evaluation.terms(reg.trial)) != archive.citation.active:
+            raise PermissionError("Changed use permissions.")
+        (reference,) = tx.evaluation.sealed_frames(scope, mandate, material=False)
+    bridge.current()
+    _, lane, idx, metadata, body = reference
+    pin = Decision.model_validate_json(json.dumps(metadata, allow_nan=False))
+    if (
+        (reference[0], lane, idx, body) != ("reference", 1, 0, None)
+        or pin.head != first.head
+        or pin.key == books.decision
+    ):
+        raise PermissionError("Missing distinct, confirmed transfer.")
+    suffix = Suffix(
+        reg,
+        tuple(r for part in snapshot.slices for r in part.records),
+        statement.receipts,
+        statement.ordinary,
+        statement.day,
+    )
+    reader = Reader(bridge, archive, archive.key, sources)
+    reader.verify_use(pin, observed, deadline, suffix)
+    bridge.current()
+    with bridge.factory(scope.owner) as tx:
+        if (
+            Terms.read(*tx.evaluation.terms(reg.trial)) != archive.citation.active
+            or not observed <= bridge.clock() < deadline
+        ):
+            raise PermissionError("Expired or changed material permission.")
+        rows = tx.evaluation.sealed_frames(scope, mandate, material=True)
+    bridge.current()
+    if not observed <= bridge.clock() < deadline or tuple(
+        r for r in rows if r[0] == "reference"
+    ) != (reference,):
+        raise PermissionError("Different or expired transfer during read.")
+    frames = tuple(row for row in rows if row[0] != "reference")
+    case = restore_sealed(data, reg, frames, bridge.policy, bridge.clock())
+    materials = comparisons(data, data.route(reg, sources))
+    report = materials.inspect((), retained.report.trace, closed_at).reports[0]
+    bridge.current()
+    if not observed <= bridge.clock() < deadline:
+        raise PermissionError("Expired sealed readback.")
+    return Prior(first.head, report, pin.key, case)
 
 
 @dataclass(frozen=True, repr=False)
@@ -195,7 +296,7 @@ class Successor:
         statement = independent(b, snap)
         if len(snap.slices) not in (1, 2, 3):
             raise PermissionError("Unexpected study lane.")
-        prior = closed(b, self.data, self.review, snap)
+        prior = closed(b, self.data, self.review, snap, statement)
         if len(snap.slices) == 1:
             prior.binding(b, self.review, b.clock())
             return Position(snap, prior)

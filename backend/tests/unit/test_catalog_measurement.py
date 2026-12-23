@@ -16,6 +16,7 @@ from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
+from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     CatalogLimits,
@@ -130,6 +131,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (scoped, delivery) not in LEGACY_PAIRS
     assert lab._expected(delivery, installing=True) == scoped.REVISION
     assert lab._expected(delivery, installing=False) == delivery.REVISION
+    assert (delivery, sealed) not in LEGACY_PAIRS
+    assert lab._expected(sealed, installing=True) == delivery.REVISION
+    assert lab._expected(sealed, installing=False) == sealed.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -144,7 +148,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
     )
 
 
-@pytest.mark.parametrize("module", [catalog, key_order, scoped, delivery])
+@pytest.mark.parametrize("module", [catalog, key_order, scoped, delivery, sealed])
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
     row = _baseline(module)
     row.verify(module)

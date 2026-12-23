@@ -243,6 +243,7 @@ def password_catalog_snapshot(
         "gml-security-v146-key-order",
         "gml-security-v147-scoped-review",
         "gml-security-v148-client-delivery",
+        "gml-security-v149-sealed-pair",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -597,6 +598,11 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    if revision == "gml-security-v149-sealed-pair":
+        from game_market_intel.storage.postgresql import sealed_pair_catalog
+
+        sealed_pair_catalog.admit_catalog(connection)
+        return
     if revision == "gml-security-v148-client-delivery":
         from game_market_intel.storage.postgresql import standing_delivery_catalog
 

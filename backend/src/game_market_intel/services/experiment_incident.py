@@ -39,6 +39,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_review_books import RecheckBooks, RecoveryBooks, ReviewBooks
+from .experiment_sealed_books import SealedBooks
 
 
 class Incident(Frozen):
@@ -95,6 +96,7 @@ class Readback:
     review_books: ReviewBooks | None = None
     recovery_books: RecoveryBooks | None = None
     recheck_books: RecheckBooks | None = None
+    sealed_books: SealedBooks | None = None
 
 
 class Archive(Protocol):

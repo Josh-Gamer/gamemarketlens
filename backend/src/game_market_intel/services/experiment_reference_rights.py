@@ -15,7 +15,7 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.strategy_contract import Hash
 
-from .experiment_continuation import Current, References, check_uses
+from .experiment_continuation import References, UseScope, check_uses
 from .experiment_permissions import License, Terms
 
 
@@ -31,7 +31,7 @@ class Citation:
     holder: Hash
     decisions: References
 
-    def intersect(self, current: Current, *, synthetic: bool = False) -> References:
+    def intersect(self, current: UseScope, *, synthetic: bool = False) -> References:
         """Derive one finite review packet, even for open-ended source rights."""
         link = self.decisions
         old = current.prior.registration
@@ -107,7 +107,7 @@ class Citation:
             }
         )
 
-    def verify(self, current: Current, *, synthetic: bool = False) -> References:
+    def verify(self, current: UseScope, *, synthetic: bool = False) -> References:
         """Use on every host read, including under the worker's dispatch fence."""
         require_utc(current.prior.until)
         checked = self.intersect(current, synthetic=synthetic)

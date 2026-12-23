@@ -104,11 +104,12 @@ other study intake and publication closed. Decide defaults separately.
   Preserve all 23 first-lane positions, the signed inventory, original
   charges and failures. The one replacement at 19 was used. Do not
   regenerate it or endorse the expired second proposal. No second-lane
-  model call, custodian review or blind review occurred. A successor needs
-  new authority, independent readback of the first delivery and its use
-  rights, and a separate tested handoff from polling to source review.
-  Notify the custodian before the unused second review. Keep independent
-  IGDB work separate.
+  model call, custodian review or blind review occurred. The conditional
+  [sealed first delivery](docs/project/evidence-grounded-strategic-research.md#resuming-with-one-sealed-delivery)
+  allows one successor for the second sample and the paired blind panel.
+  Verify migration, rights, retention, independent readback and admission
+  before opening. Use the tested observer handoff and notify the custodian
+  before the unused second review. Keep independent IGDB work separate.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -123,10 +124,48 @@ other study intake and publication closed. Decide defaults separately.
   Verify Web, Evidence and downloaded PDF per language. Use [reviewed plans](docs/contracts/contributing/environment.md#local-windows-credentials).
   Keep restricted evidence outside Git. Verify [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) before execution.
 
-### Goal 4 — Strategic Research Product Completion
+<a id="goal-4--strategic-research-product-completion"></a>
+### Goal 4 — two sequential stages in the seven-goal plan
 
 Goal 3 keeps shared inputs, both arms, three languages, independent review and ≤3 references per game.
-Await Goal 4 authorization. First compare ordinary product and experimental
+Stop at Goal 3 completion. Wait for the owner to start Goal 4. Both stages
+remain pending. The separate review, migration and data limits still apply.
+
+#### Goal 4A — Project-wide Engineering Excellence & Architecture Modernization
+
+全项目工程质量提升及架构现代化重构。The engineering lead owns proactive
+review beyond reported issues. The existing prerequisites below are the
+minimum scope. Trace real tasks through strategy, research methods, evidence
+independence, model and language quality, architecture, data, Workers,
+performance and capacity, recovery, sources, UX, security and privacy,
+cost, tests, CI, operations, documentation and AI context. Question test
+assumptions as well as accepted and dormant code. Baseline first. Exercise
+load growth, combined failures and a representative feature addition.
+Compare alternatives and trade-offs. Rank findings by evidence and impact,
+trace common causes across entry points and fix material, tractable issues
+in 4A. Verify changes against the baseline with regressions and independent
+review. Bound remaining work with evidence, reasons for deferral, unresolved
+hypotheses and closure criteria. A backlog alone cannot pass 4A.
+
+Two mandatory investigations come from static observations. Neither
+establishes a production incident.
+
+- Compare the fixed five-group and six-stream descriptions in
+  `render_joint_markdown` and `JointCoverage` with the supported catalog in
+  `publication/evidence_copy.py`. Regress `frontend/src/test/bundle-edition-root.json`
+  (only IGDB obtained). Separate support, requests, acquisition, actual use
+  in claims and independent corroboration. Test single, partial, complete,
+  conflicting and syndicated evidence in all three languages on Web,
+  exports and downloaded PDFs. Count shared origins once.
+- Trace `api/bff_product_status.py` → `services/owned_product_request.py` →
+  `storage/postgresql/daily_product.py`. Measure query counts, elapsed time
+  and account lock waits for 0, 1 and 20 failed jobs with and without
+  concurrent generation. Check the per-failure read even for translations
+  and strategy jobs. Exclude reads that cannot inform `evidence_refusal`,
+  then compare a minimal account-scoped batch projection with equivalent
+  read consistency. Preserve session, ownership, revocation and fee checks.
+
+Compare ordinary product and experimental
 paths for source acquisition, evidence handling, scheduling, checkpoint
 recovery, metering and settlement. Share execution where responsibilities
 match and remove redundant code. Retain distinct policies, data permissions
@@ -153,6 +192,59 @@ migration, rehearsal and CI time, useful coverage, research duration, calls,
 costs, recovery, manual interventions, multilingual quality and usability
 under equivalent conditions. Require independent architecture, security
 and compatibility review, full regression, deployment and live acceptance.
+
+Test real user outcomes across modules. Check mock fidelity, obsolete fixtures
+and coupling to implementation names. Compare defect detection and feedback
+time across unit, contract, integration, end-to-end, performance and recovery
+suites. Reuse verified isolated database baselines. Measure current performance
+separately from historical compatibility. After the first refactor, repeat the
+independent architecture and product review, fix significant findings and
+retest before handing off to 4B.
+
+**Goal 4 prerequisite, pending — 全项目文档体系重构、历史文档清理及 AI 开发上下文优化.**
+After Goal 3 and the owner's separate start of Goal 4, redesign navigation
+around real user, developer, operator, researcher and AI tasks. Compare
+effective open-source projects. Deliver concise trilingual READMEs, agent
+instructions, handoff and index with task-specific reading paths. Give each
+current fact and rule one owner. Separate proposals, expired authority and
+historical evidence. Check the adoption status of competitor B, obsolete
+development guidance and long delivery histories against code and runtime.
+
+Rewrite, merge, move or remove verified duplication and obsolete prose.
+Splitting, concatenating or archiving text alone does not simplify it.
+First check links, anchors, fixtures, CI, deployment and external consumers.
+Decouple tests from incidental narrative without reducing coverage. Preserve
+unique evidence, financial audits, unresolved obligations and necessary
+compatibility routes. Do not rewrite Git history or delete required records.
+
+Independently review the redesign. Compare real tasks before and after
+with new users, developers and AI agents starting without prior context.
+Measure active file count and length, navigation complexity, lookup time
+and accuracy, duplicate or contradictory rules, setup effort, context
+volume, correct understanding of capabilities and permissions, upkeep and
+growth per task. Require substantive reduction. Test commands, anchors,
+links, consistency across languages, agreement with code, database and
+live behavior, and public disclosure boundaries. Add lightweight checks
+for drift, competing authorities and stale guidance.
+
+**Goal 4A engineering acceptance and AI context trial, pending.** Apply
+the [engineering principles](docs/contracts/contributing/engineering.md#proactive-engineering-responsibility)
+across the project. Record baselines, matched results, historical failures,
+critical invariants, fault injection and counterexamples. Demonstrate
+equivalent coverage for rules moved into executable checks. Measure whether
+to retain, simplify or retire each relevant prompt, Skill, handoff or
+adapter. Keep the evidence and required independent decisions.
+
+Choose one or two representative real development tasks. Before testing,
+fix scoring, stress cases and simplification criteria. For each task run
+each condition at least three times in fresh, isolated environments. A uses
+full instructions and Skills, B only necessary domain guidance and C only
+minimal root instructions. Vary only that context. Hold code, task, model,
+tools, permissions, budget and required protections constant. Check actual
+reads and context leakage. Anonymize diffs and build artifacts for
+independent blind review and run automated checks. Compare correctness,
+regressions, costs and maintenance benefit. Report inconclusive evidence.
+Keep Goal 3 research experiments and independent blind review separate.
 
 **One-time historical report cleanup, pending Goal 4.** After Goal 3 is
 complete, the project owner authorizes one cleanup of historical reports
@@ -236,7 +328,7 @@ Assess whether the remaining evidence satisfies the specific task separately.
 
 Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity and model output limits.
 
-#### 全项目执行时限专项审查 (pending Goal 4 prerequisite)
+##### 全项目执行时限专项审查 (pending Goal 4 prerequisite)
 
 Unify time budgeting, fault classification, monitoring, automatic recovery,
 checkpoint handling and duplicate prevention across ordinary research and
@@ -265,6 +357,32 @@ at and after the cutoff and crossings between checks, under normal and
 high latency. Verify continuous review on safe rotation and no duplicate
 reads, dispatch or billing.
 
+At startup and each critical handoff, compute the remaining end-to-end
+budget. Include connection warm-up, queueing, trigger to dispatch,
+collection, material registration, a missed poll, independent verification,
+sign-off, readback, sealing and cleanup. Respect different clock origins,
+parallel and sequential work. Adapt margins to observed latency, history
+and jitter within current permissions and hard deadlines. On any change to
+a linked parameter or execution path, automatically check feasibility across
+modules in configuration validation, regression tests and actual startup
+preflight. Report the limiting step and shortfall before dispatch. Regress
+the 4119 failure with the isolated timing case where the observer has
+37.53 seconds and registration needs 40.86 seconds. Reject a predictably
+late dispatch.
+
+Keep business results independent of observer lifetime. Within authorized
+custody, persist verifiable results, state and receipts across observer exit,
+timeout or restart. Distinguish collected pending review from signed. A new
+observer may resume verification at a checkpoint only after rechecking the
+original deadline, authority, task identity, integrity, cost and required
+independence. Never infer approval or continuous observation, revive expired
+material or reset clocks. The expired second-game proposal remains excluded.
+Inject delays, disconnections, late registration, observer and Worker
+restarts, failed handoffs, deadline crossings, revocation and unknown
+outcomes end to end. Check safe recovery or a precise stop, independent
+reconciliation and no needless recollection, new window, repeat dispatch
+or charge.
+
 Unify failure categories and phase timings across the database, providers,
 Workers, frontend and backend. Correlate requests, decisions and recovery
 records without weakening permissions or duplicate prevention. Specify when
@@ -286,7 +404,7 @@ or uncertain outcomes without duplicate reads or dispatch. Keep judgment,
 submission and independent sign-off separate. Test 3741's first connection
 handoff delay after launch separately from this pre-launch timing case.
 
-#### 现有网站整体交互审查及优化 (pending Goal 4 prerequisite)
+##### 现有网站整体交互审查及优化 (pending Goal 4 prerequisite)
 
 Alongside the architecture review and code simplification, assess and improve
 major pages and cross-page tasks against all six [product usability criteria](docs/contracts/contributing/engineering.md#product-usability).
@@ -300,7 +418,7 @@ whether the user needs to do anything. Preserve warnings and reconciliation
 instructions for actual stops or uncertain outcomes. Do not relabel all
 blocked states as waits, encourage resubmission or change execution rights.
 
-#### Report library interactions (pending Goal 4 prerequisite)
+##### Report library interactions (pending Goal 4 prerequisite)
 
 - Add a Report Library switch between 图文视图 (thumbnails and summaries)
   and 紧凑列表 (no list thumbnail requests).
@@ -311,7 +429,15 @@ blocked states as waits, encourage resubmission or change execution rights.
 - Remove 浏览报告库（不加载缩略图） from Research only when users can still
   enter the library without requesting thumbnails from the very first load.
 
-#### Game search quality
+#### Goal 4B — Strategic Research Product Completion
+
+战略研究产品能力建设。After 4A acceptance and within applicable authority,
+complete remaining C/D capabilities, pilot E strategy research and integrate
+the research product. Use the search baseline, capacity and UX checks from
+4A. Implement the search improvements first, then reuse them in competitor
+research. Keep the separate usage, release and acceptance requirements.
+
+##### Game search quality
 
 Keep Stardew Valley as a [fixed regression](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
 for base versus edition, source order, ambiguous links and independent preparation.
@@ -329,7 +455,7 @@ edition checks with deduplication for competitors. Keep permissions, uses and ac
    zero wrong auto-bindings or base/DLC merges, 100% independent recall under one-source failure.
    Record strata, denominators, ambiguities and negatives. Separate isolation from production.
 
-#### Competitor research
+##### Competitor research
 
 With permission, reconcile identity, edition and platform
 across sources. Deduplicate and document conflicts, exclusions and uncertainty.
@@ -337,6 +463,22 @@ Test 15–30 candidates and 6–12 comparisons per game for relevance, evidence
 and diversity. Allow overlap among 3–5 rivals, 2–3 substitutes or adjacent
 games, 2–3 pricing or business references and 1–2 counterexamples. Report gaps.
 Use permitted price histories, player feedback and commercial evidence to distinguish similarity from market competition.
+Test competing explanations across markets, platforms and editions. Explain
+audience overlap, substitution and counterexamples separately from genre,
+tags and recommendation rankings.
+
+##### Strategy pilot and acceptance
+
+Reconcile C/D gaps with the adopted A–E definitions and deployed behavior.
+Before E, freeze questions, samples, sources, market, platform, currency,
+dates, versions, model, budget, quality measures and decision criteria.
+Assess first delivery and repairs separately. Compare decision value, cost,
+duration and reliability. State limits and justify adoption or rejection.
+For adopted paths, verify the full ordinary journey with eligible accounts,
+including permissions, pricing, multilingual evidence and charts, library,
+Web, images, downloaded PDF, exports, recovery and fee reconciliation.
+Require independent review, regression, deployment and actual use evidence.
+Record unresolved work for Goal 5 without opening public access.
 
 ## Current state and next steps
 

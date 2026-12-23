@@ -219,6 +219,11 @@ def evaluate(
         and request == intent.recovery.ticket
         or intent.recheck is not None
         and request in (intent.recheck.ticket, intent.recheck.failed)
+        or intent.sealed is not None
+        and (
+            request == intent.sealed.ticket
+            or binding != intent.sealed.binding(new.seal)
+        )
         or intent.draft is not None
         and request == intent.draft.previous
         or len(

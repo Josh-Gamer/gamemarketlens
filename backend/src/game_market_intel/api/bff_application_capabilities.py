@@ -262,6 +262,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v146-key-order", ()),
     ("gml-security-v147-scoped-review", ()),
     ("gml-security-v148-client-delivery", ()),
+    ("gml-security-v149-sealed-pair", ()),
 )
 
 

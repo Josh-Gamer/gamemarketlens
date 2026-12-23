@@ -84,6 +84,9 @@ _FIELDS = {
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+_SEALED_FRAMES = text(
+    _query("sealed_frames", (*_SCOPE, "uuid", "text", "text", "text", "boolean"))
+)
 _REFERENCE = text(_query("reference", (*_SCOPE, "uuid", "text", "text")))
 _CITED = text(_query("cited", (*_SCOPE, *TYPES)))
 _RETAINED = text(_query("retained", (*_SCOPE, *TYPES)))
@@ -139,6 +142,22 @@ class EvaluationStore:
         return tuple(
             (tag, lane, idx, info, body)
             for tag, lane, idx, info, body in self._session.execute(_SNAPSHOT, params)
+        )
+
+    def sealed_frames(
+        self,
+        scope: Scope,
+        mandate: tuple[UUID, str, str, str],
+        *,
+        material: bool,
+    ) -> tuple[Frame, ...]:
+        values = (*self._bind(scope), *mandate, material)
+        params = {f"a{i}": v for i, v in enumerate(values)}
+        return tuple(
+            (tag, lane, idx, info, body)
+            for tag, lane, idx, info, body in self._session.execute(
+                _SEALED_FRAMES, params
+            )
         )
 
     def cited(

@@ -22,7 +22,10 @@ from .bff_standing_result import NameResult
 
 HEADER = "X-GML-Result-Challenge"
 # Reached only for a separately approved standing intake with this catalog.
-CLIENT_PROFILES: tuple[str, ...] = ("gml-security-v148-client-delivery",)
+CLIENT_PROFILES: tuple[str, ...] = (
+    "gml-security-v148-client-delivery",
+    "gml-security-v149-sealed-pair",
+)
 
 
 @dataclass(slots=True, repr=False)

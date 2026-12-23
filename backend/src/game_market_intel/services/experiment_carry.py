@@ -131,11 +131,22 @@ def _derive(
     recheck = view.recheck_books
     if (link is not None and link.recheck is not None) != (recheck is not None):
         raise ValueError("Missing or unrelated recheck history.")
+    sealed = view.sealed_books
+    if (link is not None and link.sealed is not None) != (sealed is not None):
+        raise ValueError("Missing or unrelated sealed pair.")
     paid = event.closure.posted + (saved.consumed if saved else 0)
     caps = [draft.budget]
     # Each predecessor budget already excludes its own inherited charges.
     # Walk backwards, subtracting only physical settlements since that issue.
     debit = 0
+    if sealed:
+        if not books or not recovered or not recheck or not row:
+            raise ValueError("Incomplete first-lane settlement.")
+        sealed.verify(draft, view.policy, view.records, books, recovered, recheck)
+        if any(r.request == row.request for r in sealed.records):
+            raise ValueError("Repeated completed first-lane request.")
+        debit += sealed.consumed
+        caps.append(sealed.registration.budget.after_research(debit))
     if recheck:
         if not books or not recovered or not row:
             raise ValueError("Incomplete recheck history.")
@@ -293,6 +304,10 @@ def _review(
     if recheck:
         carried = (*carried, *recheck.records[:-1])
         history = (*history, *recheck.records)
+    sealed = view.sealed_books
+    if sealed:
+        carried = (*carried, *sealed.records)
+        history = (*history, *sealed.records)
     width = len(prefix) + int(saved is not None) + len(carried)
     index = len(rows) + width
     if (
@@ -347,6 +362,9 @@ def _review(
                 authorized_day=current.day,
             )
 
+    previous_requests = {row.request for row in (*prefix, *history)}
+    if view.third:
+        previous_requests.add(view.third.request)
     operations = set(proof.operations)
     responses = {r.response for r in prefix}
     historical = event.closure.posted
@@ -374,6 +392,8 @@ def _review(
             historical += recovery.recovery.consumed
         if recheck:
             historical += recheck.consumed
+        if sealed:
+            historical += sealed.consumed
     latest = order.opens
     held = additional = 0
     skipped = sum(r.state == "skipped" for r in carried)
@@ -383,9 +403,9 @@ def _review(
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
-            or (recheck and i == width and row.state == "skipped")
+            or (recheck and not sealed and i == width and row.state == "skipped")
             or row.request is not None
-            and any(row.request == r.request for r in history)
+            and row.request in previous_requests
             or row.state not in ("answered", "skipped")
             and (request is not None or i != index - 1)
             or row.state in ("answered", "invalid")

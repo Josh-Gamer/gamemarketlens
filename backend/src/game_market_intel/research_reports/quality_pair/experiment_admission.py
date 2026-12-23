@@ -140,6 +140,41 @@ class RecheckTransfer(Frozen):
         return self
 
 
+class SealedTransfer(Frozen):
+    """One completed SC147 lane. The five final settlements have no new addresses."""
+
+    ticket: UUID
+    seal: Hash
+    head: Hash
+    ledger: Hash
+    operations: tuple[UUID, ...] = Field(min_length=5, max_length=5)
+    consumed: int = Field(strict=True, gt=0)
+    case: Hash
+    receipt: Hash
+    withdrawn: datetime
+    usage: Hash
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        require_utc(self.withdrawn)
+        pins = {self.seal, self.head, self.ledger, self.case, self.usage, self.receipt}
+        ids = {self.ticket, *self.operations}
+        if (
+            len(pins) != 6
+            or "0" * 64 in pins
+            or len(ids) != 6
+            or any(not i.int for i in ids)
+        ):
+            raise ValueError("Invalid sealed research result.")
+        return self
+
+    def binding(self, seal: Hash) -> Hash:
+        """New ticket is never an execution ticket, only a reference."""
+        return sha256(
+            f"sealed-pair-v1:{seal}:{self.head}:{self.usage}".encode()
+        ).hexdigest()
+
+
 class Continuation(Frozen):
     """Bind the paid research prefix before the first worker can claim it.
 
@@ -177,6 +212,10 @@ class Continuation(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    sealed: SealedTransfer | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
     @property
     def execution_positions(self) -> tuple[UUID, ...]:
         if self.review is None:
@@ -185,7 +224,10 @@ class Continuation(Frozen):
         if not self.recovery:
             return positions
         recovered = (*positions, self.recovery.operation)
-        return (*recovered, *self.recheck.operations) if self.recheck else recovered
+        if not self.recheck:
+            return recovered
+        prefix = (*recovered, *self.recheck.operations)
+        return (*prefix, *self.sealed.operations) if self.sealed else prefix
 
     @property
     def positions(self) -> tuple[UUID, ...]:
@@ -274,8 +316,43 @@ class Registration(Frozen):
                         or recheck.consumed > sum(self.budget.items[12:19])
                     ):
                         raise ValueError("Overlapping or unbound recheck transfer.")
-            elif prior.recovery is not None or prior.recheck is not None:
+            elif prior.recovery or prior.recheck:
                 raise ValueError("Recovery requires the prior review transfer.")
+            if final := prior.sealed:
+                if not (
+                    prior.draft and prior.review and prior.recovery and prior.recheck
+                ):
+                    raise ValueError("Missing predecessor to the sealed result.")
+                seen = {
+                    *prior.execution_positions,
+                    prior.origin,
+                    prior.ticket,
+                    prior.draft.previous,
+                    prior.review.ticket,
+                    prior.review.failed,
+                    prior.recovery.ticket,
+                    prior.recheck.ticket,
+                    prior.recheck.failed,
+                    final.ticket,
+                }
+                if (
+                    len(seen) != 32
+                    or seen
+                    & {self.trial, order.rules.study, order.owner, *self.budget.samples}
+                    or final.withdrawn > order.opens
+                    or final.consumed > sum(self.budget.items[18:23])
+                    or {final.seal, final.ledger, final.head, final.case, final.usage}
+                    & {
+                        prior.original_seal,
+                        prior.review.seal,
+                        prior.recovery.seal,
+                        prior.recheck.seal,
+                        prior.draft.seal,
+                        self.scope,
+                        order.approval,
+                    }
+                ):
+                    raise ValueError("Foreign, duplicated or late closed lane.")
             if (
                 len(ids) != 4
                 or any(not item.int for item in ids)

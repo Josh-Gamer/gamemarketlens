@@ -24,7 +24,9 @@ from game_market_intel.storage.postgresql import (
     review_transfer_upgrade,
     revisit_upgrade,
 )
+from tools import experiment_sealed_transfer as sealed
 from tools.database_plan import checksum
+from tools.experiment_sealed_transfer import sealed_inventory as sealed_inventory
 
 
 @dataclass(frozen=True, repr=False)
@@ -46,8 +48,51 @@ class Transfer:
     review_approval: Hash | None = None
     scoped_of: UUID | None = None
     recovery_approval: Hash | None = None
+    sealed_of: UUID | None = None
+    scoped_approval: Hash | None = None
+    sealed_study: UUID | None = None
+    sealed_inventory: Hash | None = None
 
     def check(self, decision: Decision) -> None:
+        if self.sealed_of is not None:
+            _check_recovery(
+                self.sealed_of,
+                decision,
+                self.previous,
+                self.recheck_of,
+                self.resume_of,
+                self.revisit_of,
+                self.rebound_of,
+                self.review_of,
+                self.recovery_of,
+                self.scoped_of,
+                self.sealed_study,
+            )
+            if (
+                not isinstance(self.scoped_approval, str)
+                or not checksum(self.scoped_approval)
+                or self.scoped_approval
+                in (
+                    "0" * 64,
+                    decision.key,
+                    self.prior_approval,
+                    self.recheck_approval,
+                    self.resume_approval,
+                    self.signed_approval,
+                    self.rebound_approval,
+                    self.review_approval,
+                    self.recovery_approval,
+                )
+                or not isinstance(self.sealed_inventory, str)
+                or not checksum(self.sealed_inventory)
+                or self.sealed_inventory in (self.scoped_approval, "0" * 64)
+            ):
+                raise PermissionError("Missing closed case or permit evidence.")
+        elif any(
+            pin is not None
+            for pin in (self.scoped_approval, self.sealed_study, self.sealed_inventory)
+        ):
+            raise PermissionError("Unexpected closed case evidence.")
         if self.scoped_of is not None:
             _check_recovery(
                 self.scoped_of,
@@ -341,6 +386,7 @@ def history(
     review_of: UUID | None = None,
     recovery_of: UUID | None = None,
     scoped_of: UUID | None = None,
+    sealed_of: UUID | None = None,
 ) -> Hash:
     """Reproduce the requested predecessor, its settlements and verified product."""
     if recovery_of is not None:
@@ -370,6 +416,21 @@ def history(
         raise PermissionError("Missing transfer mode.")
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Require a read-only auditor.")
+    if sealed_of is not None:
+        if not settled:
+            raise PermissionError("Missing closed reference chain.")
+        chain = (
+            recheck_of,
+            resume_of,
+            revisit_of,
+            rebound_of,
+            review_of,
+            recovery_of,
+            scoped_of,
+            sealed_of,
+        )
+        _check_recovery(sealed_of, decision, previous, *chain[:-1])
+        return sealed.history(reader, previous, decision, chain)
     source = audit_history(recheck=False) if settled else evaluation_transfer.HISTORY
     if recheck_of is not None:
         if not settled or not isinstance(recheck_of, UUID) or not recheck_of.int:
@@ -516,6 +577,7 @@ def inspect(
             review_of=link.review_of,
             recovery_of=link.recovery_of,
             scoped_of=link.scoped_of,
+            sealed_of=link.sealed_of,
         )
         != link.history
     ):
@@ -538,7 +600,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'verified12')::boolean,false)
                        =(CAST(:paid12 AS uuid) IS NOT NULL)
                       AND coalesce((to_jsonb(d)->>'rechecked19')::boolean,false)
-                       =(CAST(:paid19 AS uuid) IS NOT NULL),
+                       =(CAST(:paid19 AS uuid) IS NOT NULL)
+                      AND coalesce((to_jsonb(d)->>'sealed_pair')::boolean,false)
+                       =(CAST(:sealed AS uuid) IS NOT NULL),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -558,7 +622,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'verified12')::boolean,false)
                        =(CAST(:paid12 AS uuid) IS NOT NULL)
                    AND coalesce((to_jsonb(d)->>'rechecked19')::boolean,false)
-                       =(CAST(:paid19 AS uuid) IS NOT NULL))
+                       =(CAST(:paid19 AS uuid) IS NOT NULL)
+                   AND coalesce((to_jsonb(d)->>'sealed_pair')::boolean,false)
+                       =(CAST(:sealed AS uuid) IS NOT NULL))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -572,6 +638,7 @@ def inspect(
             "completed": link.review_of,
             "paid12": link.recovery_of,
             "paid19": link.scoped_of,
+            "sealed": link.sealed_of,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

@@ -9696,6 +9696,27 @@ readback after signature. Isolated PostgreSQL checks covered separate
 readers, a late proposal and a lost acknowledgement with synthetic data.
 The production controller has not exercised this handoff.
 
+#### Resuming with one sealed delivery
+
+The [SC149 association](../../backend/alembic/versions/r6sp0180_sealed_pair.py)
+requires a separate Operator decision after registration. Until it commits,
+an independently empty registration can return only a blocked position.
+The first lane is created closed, without a queue entry, lease or spending
+authority. Compare the original signed receipt, ledger, common inputs,
+23 completed positions including protocol skips and both paid failures.
+Check current uses, retention, revocation and the independent decision
+before reading any sealed content. Recheck the same decision on return.
+Reconstruct the original case before projecting it for the new panel.
+Keep old deadlines and judgments unchanged. A new use receipt cannot
+restore expired rights or authorize another collection for that case.
+
+The [independent reader](../../backend/tools/experiment_sealed_transfer.py)
+checks prior approvals and all eight spent source permits. Exclude those
+permits and the unsigned proposal. Enforce the remaining 14 opportunities
+within 22 cumulative requests for the second sample. Count all previous
+charges exactly once. Only the second sample may start new research.
+The panel still requires both complete deliveries and separate admission.
+
 For large approved startup manifests the restricted handoff may use the
 [versioned transport encoding](../../backend/src/game_market_intel/api/bff_study_config.py).
 Check the original manifest before encoding and compare the decoded bytes

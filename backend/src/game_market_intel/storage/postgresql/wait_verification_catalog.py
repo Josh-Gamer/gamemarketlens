@@ -69,7 +69,11 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v148-client-delivery":
+    if profile == "gml-security-v149-sealed-pair":
+        from game_market_intel.storage.postgresql import sealed_pair_catalog
+
+        sealed_pair_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v148-client-delivery":
         from game_market_intel.storage.postgresql import standing_delivery_catalog
 
         standing_delivery_catalog.admit_catalog(connection)

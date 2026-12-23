@@ -244,6 +244,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v146-key-order",
             "gml-security-v147-scoped-review",
             "gml-security-v148-client-delivery",
+            "gml-security-v149-sealed-pair",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

@@ -104,7 +104,7 @@ def _transition(old: Registration, ticket: Ticket, new: Registration) -> None:
 
 
 class _SettledBooks(Frozen):
-    """Restricted metadata for a closed, paid prefix ending in one failure."""
+    """Restricted metadata for the physical suffix of a closed research lane."""
 
     start: ClassVar[int]
     outcomes: ClassVar[tuple[str, ...]]
@@ -178,7 +178,8 @@ class _SettledBooks(Frozen):
         if (
             not link
             or not link.draft
-            or link.recheck is not None
+            or link.sealed is not None
+            or (link.recheck is not None) != (self.start == 19)
             or len(link.execution_positions) + 1 != self.start
             or ticket.lane != 1
             or ticket.stopped is None
@@ -195,6 +196,8 @@ class _SettledBooks(Frozen):
         requests: set[Hash] = set()
         if link.review:
             operations.add(link.review.failed)
+        if link.recheck:
+            operations.add(link.recheck.failed)
         if link.recovery:
             responses.add(link.recovery.response)
             requests.add(link.recovery.request)

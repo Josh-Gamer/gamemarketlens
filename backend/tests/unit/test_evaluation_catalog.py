@@ -118,6 +118,19 @@ def test_key_order_revision() -> None:
         revision.module.downgrade()
 
 
+def test_sealed_pair_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6sp0180")
+    assert revision is not None
+    latest = acceptance.sealed_pair
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.client_delivery.REVISION == "r6cd0179"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v149-sealed-pair"
+    with pytest.raises(RuntimeError, match="Retain"):
+        revision.module.downgrade()
+
+
 def test_client_delivery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6cd0179")
@@ -310,6 +323,8 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.review_transfer,
         acceptance.key_order,
         acceptance.scoped_review,
+        acceptance.client_delivery,
+        acceptance.sealed_pair,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

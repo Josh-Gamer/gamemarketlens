@@ -65,8 +65,12 @@ class Ticket(Frozen):
             raise ValueError("Wrong continuation lane.")
         if prior.draft and self.ticket == prior.draft.previous:
             raise ValueError("Reused the closed draft ticket.")
+        if prior.sealed and self.ticket == prior.sealed.ticket:
+            raise ValueError("Reused the sealed ticket.")
         if prior.recheck and self.ticket == prior.recheck.ticket:
             raise ValueError("Reused the failed recheck ticket.")
+        if prior.review and self.ticket == prior.review.ticket:
+            raise ValueError("Reused the failed review ticket.")
         if prior.recovery and self.ticket == prior.recovery.ticket:
             raise ValueError("Reused the closed review ticket.")
         return prior.positions if self.lane == 1 else ()

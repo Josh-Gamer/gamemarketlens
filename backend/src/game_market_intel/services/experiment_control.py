@@ -266,8 +266,21 @@ class Control:
             if command.action == "register":
                 study.register()
                 return "recorded"
+            if grant.sealed is not None and command.action != "read":
+                raise PermissionError("Only the independent sealed transfer can enter.")
             snapshot = bridge.snapshot()
             statement = independent(bridge, snapshot)
+            if grant.sealed is not None:
+                if snapshot.slices or snapshot.events or snapshot.ordinary:
+                    raise PermissionError("Transfer state changed during registration.")
+                # The client reads back immediately after register. Expose the
+                # planned pointer only as blocked. No ticket or lease is issued.
+                head = grant.sealed.binding(registration.seal)
+                cursor = canonical_sha256(
+                    ["pending-sealed-pair-v1", registration.seal, head]
+                )
+                bridge.current()
+                return View("blocked", 1, grant.ticket, cursor, head, 0)
             if snapshot.slices or snapshot.events or snapshot.ordinary:
                 # An entry acknowledgement may be lost. Recover only a pristine,
                 # independently confirmed ticket. No claim or lease follows a read.

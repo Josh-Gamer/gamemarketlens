@@ -293,8 +293,8 @@ class RecheckFixture:
     books: RecheckBooks
 
 
-def recheck_fixture() -> RecheckFixture:
-    result = _resume(True, recheck=True)
+def recheck_fixture(*, all_languages: bool = False) -> RecheckFixture:
+    result = _resume(True, recheck=True, all_languages=all_languages)
     assert result
     return result
 
@@ -307,8 +307,14 @@ def test_same_reading_retains_the_charges_and_cannot_seal(
 
 
 def _resume(
-    recover: bool, *, recheck: bool, unchanged: bool = False
+    recover: bool,
+    *,
+    recheck: bool,
+    unchanged: bool = False,
+    all_languages: bool = False,
 ) -> RecheckFixture | None:
+    if all_languages:
+        assert recheck and not unchanged
     ref = independent()
     data, strategy = records(ref)
     plan, receipt = freeze(ref, data.owner, strategy.at)
@@ -487,6 +493,15 @@ def _resume(
         value = simulated(stream, task, "clean")
         if protocol and request.slot.purpose in ("final_review", "language_recheck"):
             value = named(value)
+            if all_languages and request.slot.purpose == "final_review":
+                # English was returned by the recovered answer at position 12.
+                assert action.proposal.slot in (14, 16)
+                index = next(
+                    i for i, r in enumerate(stream.rows) if not r.deterministic
+                )
+                value["decisions"][index].update(
+                    action="revise", explanation="Revise prose."
+                )
             if task.scope:
                 targets = task.scope.selected.targets
                 votes = [v for v in value["decisions"] if v["unit_id"] in targets]
@@ -496,7 +511,8 @@ def _resume(
                         del citation["excerpt"]
                 value["decisions"] = votes
         if request.slot.purpose == "language_revision":
-            assert action.proposal.slot == 18 and len(value["items"]) == 1
+            expected = (18, 20, 22) if all_languages else (18,)
+            assert action.proposal.slot in expected and len(value["items"]) == 1
             if not unchanged:
                 value["items"][0]["fields"][0]["text"] += " Revised."
         assert action.proposal.request
@@ -887,7 +903,12 @@ def _resume(
     assert result.result.delivery.first_visible and result.baseline == ref.baseline
     assert tuple(r.slot for r in new.rows) == tuple(range(start_slot, 24))
     assert {r.operation for r in old.rows}.isdisjoint(r.operation for r in new.rows)
-    assert new.spent == (1 if recheck else 4 if recover else 5) * 15000
+    if all_languages:
+        assert tuple(row.state for row in new.rows) == ("answered",) * 5
+        assert new.spent == 5 * 15000
+    else:
+        paid_count = 1 if recheck else 4 if recover else 5
+        assert new.spent == paid_count * 15000
     # Simulate the later worker with only the sealed new ticket and its pins.
     address = Destination(origin, current, data.key, current.seal)
     lane = Slice(new.ticket, tuple(new.entries), tuple(new.rows), new.tip, ())

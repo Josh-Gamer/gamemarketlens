@@ -42,10 +42,14 @@ class Observation:
     until: datetime
     source_approval: Hash | None = None
     transfer: Transfer | None = None
+    sealed_inventory: Hash | None = None
 
     def check(self, evidence: Evidence, at: datetime) -> None:
         require_utc(self.observed)
-        if self.transfer != evidence.transfer:
+        expected = evidence.transfer
+        if self.transfer != expected or self.sealed_inventory != (
+            expected.sealed_inventory if expected else None
+        ):
             raise PermissionError("Unreviewed transfer or predecessor.")
         if self.observed > at:
             raise PermissionError("Premature review.")
@@ -186,7 +190,15 @@ class Claim:
                 predecessor, link.recovery_approval
             ):
                 raise Unconfirmed("Missing paid recheck predecessor receipt.")
-            return digest(["scoped-once-v1", seventh, str(link.scoped_of)])
+            eighth = digest(["scoped-once-v1", seventh, str(link.scoped_of)])
+            if link.sealed_of is None:
+                return eighth
+            completed = self.journal / (eighth + ".attempt")
+            if not link.scoped_approval or not _matches(
+                completed, link.scoped_approval
+            ):
+                raise Unconfirmed("Missing closed scoped decision receipt.")
+            return digest(["sealed-pair-once-v1", eighth, str(link.sealed_of)])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

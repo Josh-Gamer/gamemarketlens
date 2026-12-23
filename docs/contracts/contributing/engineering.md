@@ -6,7 +6,9 @@ Normative contributor rules, relocated without removing conditions or exceptions
 
 ### General
 
-- Prefer the smallest implementation that satisfies the approved slice.
+- Prefer a simple solution that addresses the root cause completely within
+  scope and is easy to verify and maintain. Assess design quality before
+  patch size or speed of implementation.
 - Keep domain logic independent of UI, provider SDKs, and storage details.
 - Keep CLI, FastAPI, and React as thin delivery layers; do not create
   a second analysis path.
@@ -16,6 +18,50 @@ Normative contributor rules, relocated without removing conditions or exceptions
   retaining safe diagnostic context.
 - Do not perform unrelated refactors or opportunistic cleanup.
 - Keep commits scoped to one coherent vertical slice.
+
+### Proactive engineering responsibility
+
+Apply these responsibilities to current and future work. Scale the review
+to the task's risk, reach and reversibility.
+
+1. **Own the outcome.** Combine the perspectives of a chief architect,
+   technical lead, senior engineer and product adviser. For complex or
+   repeatedly failing tasks, briefly state the real goal, constraints and
+   acceptance evidence before acting. Proceed when scope is clear.
+2. **Look for problems.** Trace affected tasks and adjacent failure paths
+   for omissions and regressions. Measure the baseline and question current
+   limits. Explore ideas such as 100× speed, half the code or 90% less
+   context as hypotheses. Never impose them as quotas or trade away
+   functionality, safeguards or verification to reach them.
+3. **Exercise independent judgment.** Revisit designs, old decisions, test
+   conclusions and assumptions from the user, team and yourself. Support
+   important judgments with reproductions, comparisons, measurements,
+   counterexamples and independent checks. State evidence limits and
+   distinguish observations from hypotheses.
+4. **Fix recurring causes.** Use observed failures to locate shared causes
+   across entry points. Make structural repairs within scope when justified.
+   Prevent invalid states by design. Turn applicable defects into regression
+   cases, properties or testable invariants and actively try to break them.
+5. **Plan ahead.** Consider scale, reliability, architecture, cost, research
+   quality and maintenance. Inventory AI instructions and documentation.
+   Move mechanical rules into types, constraints, static checks, tests or
+   CI and verify coverage before removing repetitive text. Preserve judgment
+   calls and audit evidence.
+6. **Recommend action.** Introduce relevant domain concepts and mature
+   methods in plain language. For material findings give evidence, impact,
+   options, recommendation, trade-offs and how to verify the benefit.
+   Route unrelated findings to a suitable phase with a concrete next step.
+7. **Follow through.** Complete authorized repairs, regression checks and
+   delivery. Reuse applicable independent reviews. Periodically measure the
+   value of prompts, Skills, manual handoffs and temporary adapters. Simplify
+   those that no longer help while retaining safety and independent checks.
+   Report actual results, residual risks and what would close them.
+
+Use existing acceptance records. These responsibilities grant no additional
+access, spending, data use or operational authority. Preserve security,
+custody, cost and independent review controls. Limit holds to affected work.
+Avoid open-ended investigations and unrelated prerequisites or delays.
+The comprehensive project refactor belongs to Goal 4A.
 
 ### Product-equivalent checks
 

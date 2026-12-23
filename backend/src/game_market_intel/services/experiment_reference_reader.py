@@ -32,7 +32,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Bridge
 from .experiment_carry import Suffix
-from .experiment_continuation import Current
+from .experiment_continuation import Current, UseScope
 from .experiment_incident import Incident, Readback, check_history
 from .experiment_paid import CompletedPrefix
 from .experiment_permissions import Terms
@@ -45,6 +45,7 @@ from .experiment_review_books import (
     ReviewBooks,
     opening_operation,
 )
+from .experiment_sealed_books import SealedBooks
 from .experiment_sequence import Slice, Statement
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
@@ -81,6 +82,10 @@ class Archive(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
     recheck_books: RecheckBooks | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    sealed_books: SealedBooks | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
@@ -122,6 +127,8 @@ class Archive(Frozen):
             != (self.review_books.transfer() if self.review_books else None)
             or grant.recovery
             != (self.recovery_books.recovery if self.recovery_books else None)
+            or grant.sealed
+            != (self.sealed_books.transfer() if self.sealed_books else None)
             or grant.recheck
             != (self.recheck_books.transfer() if self.recheck_books else None)
             or (grant.draft is None) != (self.third is None)
@@ -222,6 +229,56 @@ class Reader:
             raise PermissionError("No independent archive.")
         return self.inspect(self.bridge.snapshot())[1]
 
+    def verify_use(
+        self,
+        decision: Decision,
+        observed: datetime,
+        until: datetime,
+        suffix: Suffix,
+    ) -> Readback:
+        """Check the current grant without requiring a running job or a body."""
+        b, frozen = self.bridge, self.archive
+        if b.permit is None or self.expected != frozen.key:
+            raise PermissionError("No independent archive.")
+        frozen.bind(decision, b)
+        old = frozen.original.source
+        prior = Readback(
+            now=observed,
+            until=until,
+            incident=frozen.event.key,
+            approved="0" * 64,
+            registration=old.registration,
+            trace=frozen.trace,
+            records=frozen.records,
+            custody=frozen.custody,
+            policy=b.policy,
+            ordinary=dict(zip(frozen.prefix.operations, frozen.ordinary, strict=True)),
+            day=frozen.day,
+            third=frozen.third,
+            review_books=frozen.review_books,
+            recovery_books=frozen.recovery_books,
+            recheck_books=frozen.recheck_books,
+            sealed_books=frozen.sealed_books,
+        )
+        check_history(frozen.event, prior)
+        use = frozen.citation.decisions
+        context = UseScope(
+            prior=prior,
+            suffix=suffix,
+            prefix=frozen.prefix,
+            projections=frozen.projections,
+            approved=decision.rights,
+            protocol=use.protocol,
+            common=use.common,
+            directory=use.directory,
+            cutoff=frozen.prefix.generated,
+            ticket=decision.ticket,
+            deadline=decision.expires,
+        )
+        frozen.citation.verify(context, synthetic=b.policy.synthetic)
+        self.sources.preflight(suffix.target, frozen.event.batch, frozen.prefix, prior)
+        return prior
+
     def inspect(self, snapshot: Snapshot) -> tuple[Statement, Evidence]:
         """Confirm the exact snapshot from fresh DB hashes before reading rights.
 
@@ -264,26 +321,6 @@ class Reader:
             or (ticket != first.ticket and first.ticket.stopped is None)
         ):
             raise PermissionError("Different rights or predecessor.")
-        frozen.bind(decision, b)
-        old = frozen.original.source
-        prior = Readback(
-            now=obs.observed,
-            until=until,
-            incident=frozen.event.key,
-            approved="0" * 64,
-            registration=old.registration,
-            trace=frozen.trace,
-            records=frozen.records,
-            custody=frozen.custody,
-            policy=b.policy,
-            ordinary=dict(zip(frozen.prefix.operations, frozen.ordinary, strict=True)),
-            day=frozen.day,
-            third=frozen.third,
-            review_books=frozen.review_books,
-            recovery_books=frozen.recovery_books,
-            recheck_books=frozen.recheck_books,
-        )
-        check_history(frozen.event, prior)
         op, sample, slot = position(target, lane)
         suffix = Suffix(
             target,
@@ -292,6 +329,7 @@ class Reader:
             statement.ordinary,
             statement.day,
         )
+        prior = self.verify_use(decision, obs.observed, until, suffix)
         use = frozen.citation.decisions
         current = Current(
             prior=prior,
@@ -311,8 +349,6 @@ class Reader:
             used=obs.used,
             ordinary=obs.ordinary,
         )
-        frozen.citation.verify(current, synthetic=b.policy.synthetic)
-        self.sources.verify(current, frozen.event.batch)
         b.current()
         if not obs.observed <= b.clock() < until:
             raise PermissionError("Stale predecessor observation.")

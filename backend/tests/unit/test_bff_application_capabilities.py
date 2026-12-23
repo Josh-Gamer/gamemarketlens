@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 162
+    assert len(profiles) == 163
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -174,6 +174,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert delivery in profiles and application_capabilities(
         delivery
     ) == application_capabilities(scoped_review)
+    sealed = "gml-security-v149-sealed-pair"
+    assert sealed in profiles and application_capabilities(
+        sealed
+    ) == application_capabilities(delivery)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -258,6 +262,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         key_order,
         scoped_review,
         delivery,
+        sealed,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -908,15 +913,29 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     from game_market_intel.api import bff_study_host as host
 
     packet = Mock()
-    link = Mock(acquisition_seconds=180)
+    link = Mock(acquisition_seconds=180, sealed=None)
     packet.continuation = link
     current = {host.SCOPED_REVIEW_PROFILE}
     assert host._timing_supported(packet, current)
     assert host._timing_supported(packet, {host.CLIENT_DELIVERY_PROFILE})
+    assert host._timing_supported(packet, {host.SEALED_PAIR_PROFILE})
+    assert not host._timing_supported(packet, current | {host.SEALED_PAIR_PROFILE})
     assert not host._timing_supported(packet, current | {host.CLIENT_DELIVERY_PROFILE})
     assert not host._timing_supported(packet, {host.KEY_ORDER_PROFILE})
     assert not host._timing_supported(packet, {host.REVIEW_TRANSFER_PROFILE})
     assert not host._timing_supported(packet, current | {host.KEY_ORDER_PROFILE})
+    link.sealed = Mock()
+    sealed = {host.SEALED_PAIR_PROFILE}
+    assert host._timing_supported(packet, sealed)
+    for profile in (host.CLIENT_DELIVERY_PROFILE, host.SCOPED_REVIEW_PROFILE):
+        assert not host._timing_supported(packet, {profile})
+        assert not host._timing_supported(packet, sealed | {profile})
+    for field in ("draft", "review", "recovery", "recheck", "acquisition_seconds"):
+        original = getattr(link, field)
+        setattr(link, field, None)
+        assert not host._timing_supported(packet, sealed)
+        setattr(link, field, original)
+    link.sealed = None
     for field in ("draft", "review", "recovery", "acquisition_seconds"):
         original = getattr(link, field)
         setattr(link, field, None)

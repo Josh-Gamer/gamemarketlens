@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal, Protocol
+from typing import Annotated, Literal, Protocol
 from uuid import UUID
 
 from pydantic import Field, StrictBool
@@ -62,7 +62,8 @@ class References(Frozen):
     opens: datetime
     closes: datetime
     # Additional answer uses cover 13–16 and 18. Skip and failure confer no use.
-    uses: tuple[Use, ...] = Field(min_length=7, max_length=27)
+    # A completely closed lane adds five original settlement permissions.
+    uses: tuple[Use, ...] = Field(min_length=7, max_length=32)
 
     @property
     def key(self) -> Hash:
@@ -70,7 +71,7 @@ class References(Frozen):
 
 
 @dataclass(frozen=True, repr=False)
-class Current:
+class UseScope:
     """Authenticated inputs from the archive, reviewer and new worker.
 
     The approval covers the exact reference set, input freeze, version
@@ -89,6 +90,12 @@ class Current:
     cutoff: datetime
     ticket: UUID
     deadline: datetime
+
+
+@dataclass(frozen=True, repr=False)
+class Current(UseScope):
+    """A verified use plus the actual next operation and current account limits."""
+
     operation: UUID
     sample: UUID
     slot: int
@@ -106,7 +113,10 @@ class Claim(Frozen):
     head: Hash
     operation: UUID
     sample: UUID
-    slot: int = Field(strict=True, ge=3, le=41)
+    slot: (
+        Annotated[int, Field(strict=True, ge=3, le=41)]
+        | Annotated[int, Field(strict=True, ge=1, le=1)]
+    )
     until: datetime
 
     @property
@@ -132,7 +142,7 @@ def strategy_uses(grant: Continuation) -> tuple[tuple[str, int, Hash], ...]:
     )
 
 
-def check_uses(link: References, current: Current) -> None:
+def check_uses(link: References, current: UseScope) -> None:
     """Require separate approval for every original, including a cited draft."""
     expected: list[tuple[str, int, Hash]] = [
         ("projection", pos, pin)
@@ -176,6 +186,13 @@ def check_uses(link: References, current: Current) -> None:
         )
     elif recheck is not None:
         raise PermissionError("Unexpected recheck history.")
+    sealed = current.prior.sealed_books
+    if grant and grant.sealed:
+        if not sealed or sealed.transfer() != grant.sealed:
+            raise PermissionError("Missing first-lane settlement permissions.")
+        expected.extend(("settled", r.slot, r.binding()) for r in sealed.records)
+    elif sealed is not None:
+        raise PermissionError("Unexpected first-lane settlements.")
     if (
         [(use.kind, use.position, use.original) for use in link.uses] != expected
         or len({r.original for r in link.uses}) != len(expected)
@@ -203,7 +220,9 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
         raise PermissionError("Missing original collection time.")
     target = suffix.target
     require_utc(prefix.generated)
-    first = target.targets[0].sample
+    grant = target.continuation
+    sealed = grant is not None and grant.sealed is not None
+    first = target.targets[1 if sealed else 0].sample
     for stamp in (
         link.cutoff,
         link.opens,
@@ -236,6 +255,8 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
         or current.ticket == prefix.ticket
         or not target.order.opens <= link.opens <= view.now < link.closes
         or not link.closes <= current.deadline <= target.order.closes
+        or (sealed and (current.slot != 1 or suffix.records))
+        or (not sealed and current.slot < 3)
         or current.sample != first
         or any(r.sample != first for r in suffix.records)
         or link.prefix != prefix.key

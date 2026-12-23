@@ -45,6 +45,7 @@ from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_reader import Archive
 from game_market_intel.services.experiment_repair import Association
+from game_market_intel.services.experiment_sealed_restore import SealedUse
 from game_market_intel.services.experiment_sequence import Admission, State
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_statement import independent
@@ -128,6 +129,9 @@ class CitedPlan(Frozen):
     grants: tuple[Reference, ...] = Field(min_length=1, max_length=3, repr=False)
     terms: tuple[StrategySourceGrant, ...] = Field(min_length=1, repr=False)
 
+    sealed_use: SealedUse | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     following: FreshPlan | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
@@ -160,6 +164,12 @@ class CitedPlan(Frozen):
         else:
             raise PermissionError("Different cited price history.")
         later = self.following
+        if link and link.sealed:
+            if later is None or old.sealed_books is None or self.sealed_use is None:
+                raise PermissionError("Missing closed study or current use.")
+            self.sealed_use.check(packet, old.sealed_books, packet.order.opens)
+        elif old.sealed_books is not None or self.sealed_use is not None:
+            raise PermissionError("Unrelated closed study.")
         if later is not None:
             if (
                 link is None

@@ -18,8 +18,11 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision, confirm
+from game_market_intel.storage.postgresql import sealed_pair_upgrade
 from game_market_intel.storage.postgresql.evaluation_prefix import BASIS_QUERY
+from tools import experiment_sealed_transfer as sealed
 from tools import experiment_transfer as handoff
+from tools.database_plan import checksum
 
 
 @dataclass(frozen=True, repr=False)
@@ -62,6 +65,14 @@ class Evidence:
             != (self.transfer.recovery_of if self.transfer else None)
             or (intent.recheck.ticket if intent.recheck else None)
             != (self.transfer.scoped_of if self.transfer else None)
+            or (intent.sealed.ticket if intent.sealed else None)
+            != (self.transfer.sealed_of if self.transfer else None)
+            or intent.sealed is not None
+            and (
+                self.transfer is None
+                or self.transfer.sealed_study != packet.order.rules.study
+                or pin.head != intent.sealed.binding(packet.seal)
+            )
             or pin.seal != packet.seal
             or pin.owner != packet.order.owner
             or pin.release != packet.deployment
@@ -72,6 +83,50 @@ class Evidence:
             or pin.ticket != intent.ticket
         ):
             raise PermissionError("Wrong authority, account or registration.")
+
+
+def _virtual_basis(
+    reader: Connection, fields: dict[str, object], study: UUID, head: Hash
+) -> Hash:
+    row = reader.execute(
+        text(
+            sealed_pair_upgrade.BASIS_QUERY
+            + """
+            AND current_setting('TimeZone') IN ('UTC','Etc/UTC')
+            AND NOT EXISTS (SELECT FROM gmi.evaluation_tickets v
+                WHERE v.ticket=:destination OR v.study=:new_study)
+            """
+        ),
+        {**fields, "new_study": study, "new_head": head},
+    ).scalar_one_or_none()
+    if not isinstance(row, str) or not checksum(row) or row == "0" * 64:
+        raise PermissionError("No exact unopened reference basis.")
+    return row
+
+
+def sealed_basis(reader: Connection, packet: Registration) -> Hash:
+    """Compute the reviewed basis after registration, before any ticket exists."""
+    packet.pack()
+    intent = packet.continuation
+    if (
+        intent is None
+        or intent.sealed is None
+        or reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on"
+    ):
+        raise PermissionError("Require a read-only sealed case audit.")
+    return _virtual_basis(
+        reader,
+        {
+            "who": packet.order.owner,
+            "origin": intent.origin,
+            "destination": intent.ticket,
+            "first_op": intent.operations[0],
+            "second_op": intent.operations[1],
+            "trial": packet.trial,
+        },
+        packet.order.rules.study,
+        intent.sealed.binding(packet.seal),
+    )
 
 
 def inspect_receipt(
@@ -85,6 +140,21 @@ def inspect_receipt(
         raise PermissionError("Require a read-only auditor.")
     params = evidence.fields()
     decision = evidence.expected
+    link = evidence.transfer
+    if link is not None and link.sealed_of is not None:
+        if link.sealed_study is None:
+            raise PermissionError("Missing destination study.")
+        committed = handoff.inspect(reader, link, decision, actor)
+        sealed.verify(reader, link, decision, evidence.trial, committed)
+        # Once committed, always recalculate against the actual closed ticket.
+        basis = (
+            reader.execute(text(BASIS_QUERY), params).scalar_one_or_none()
+            if committed
+            else _virtual_basis(reader, params, link.sealed_study, decision.head)
+        )
+        if basis != decision.basis:
+            raise PermissionError("Different sealed case basis.")
+        return committed
     if reader.execute(text(BASIS_QUERY), params).scalar_one_or_none() != decision.basis:
         raise PermissionError("Different origin or destination.")
     if evidence.transfer is not None:
@@ -158,21 +228,22 @@ def endorse(
     )
     fields = evidence.fields()
     if evidence.transfer is not None:
+        link = evidence.transfer
+        if link.sealed_of is not None:
+            action = "SELECT gmi.study_sealed_pair("
+        elif link.settled:
+            action = "SELECT gmi.study_retain("
+        else:
+            action = "SELECT gmi.study_transfer("
         call = text(
-            (
-                "SELECT gmi.study_retain("
-                if evidence.transfer.settled
-                else "SELECT gmi.study_transfer("
-            )
+            action
             + """
                 :request,:who,:origin,:destination,:first_op,:second_op,
                 :old,:seal,:release,:head,:basis,:rights,:carry,:expires,
                 :previous,:history)
                 WHERE clock_timestamp()<:audit_until"""
         )
-        fields.update(
-            previous=evidence.transfer.previous, history=evidence.transfer.history
-        )
+        fields.update(previous=link.sealed_of or link.previous, history=link.history)
     ok = operator.execute(
         call,
         {

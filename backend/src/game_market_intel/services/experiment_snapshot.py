@@ -278,6 +278,32 @@ class Snapshot:
                 raise ValueError("Unrelated position.")
 
             part = Slice(hdr.ticket, tuple(entries), records, hdr.head, checks)
+            link = reg.continuation
+            if lane == 1 and link and link.sealed:
+                marker = part.ticket
+                marker.schedule(reg.order)
+                if (
+                    marker.ticket != link.ticket
+                    or marker.binding != link.sealed.binding(reg.seal)
+                    or marker.binding != part.head
+                    or marker.opens != reg.order.opens
+                    or marker.deadline
+                    != min(
+                        reg.order.closes,
+                        marker.opens + timedelta(seconds=reg.order.rules.max_seconds),
+                    )
+                    or marker.stopped is None
+                    or marker.stopped >= marker.deadline
+                    or entries
+                    or records
+                    or checks
+                    or events
+                ):
+                    raise ValueError("Different sealed first-lane marker.")
+                # A closed pointer has no executable journal in the new study.
+                # The successor authenticates the original journal separately.
+                slices.append(part)
+                continue
             trail = Journal.read(
                 reg.order,
                 part.ticket,

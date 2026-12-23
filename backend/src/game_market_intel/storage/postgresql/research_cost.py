@@ -186,6 +186,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v146-key-order",
             "gml-security-v147-scoped-review",
             "gml-security-v148-client-delivery",
+            "gml-security-v149-sealed-pair",
         )
 
     def retain_root_input(
