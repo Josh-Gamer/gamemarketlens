@@ -25,6 +25,7 @@ from game_market_intel.storage.postgresql import (
     registered_recovery_catalog as registered,
 )
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
+from game_market_intel.storage.postgresql import seal_recovery_catalog as closing
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import source_lease_catalog as lease
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
@@ -172,6 +173,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (renewal, handoff) not in LEGACY_PAIRS
     assert lab._expected(handoff, installing=True) == renewal.REVISION
     assert lab._expected(handoff, installing=False) == handoff.REVISION
+    assert (handoff, closing) not in LEGACY_PAIRS
+    assert lab._expected(closing, installing=True) == handoff.REVISION
+    assert lab._expected(closing, installing=False) == closing.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -188,7 +192,18 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
 
 @pytest.mark.parametrize(
     "module",
-    [catalog, key_order, scoped, delivery, sealed, retry, registered, renewal, handoff],
+    [
+        catalog,
+        key_order,
+        scoped,
+        delivery,
+        sealed,
+        retry,
+        registered,
+        renewal,
+        handoff,
+        closing,
+    ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
     row = _baseline(module)
@@ -214,7 +229,9 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
 @pytest.mark.parametrize(
     "name", ["FULL_SHA256", "COMPACT_SHA256", "FULL_BYTES", "COUNTS"]
 )
-@pytest.mark.parametrize("before,after", [(registered, renewal), (renewal, handoff)])
+@pytest.mark.parametrize(
+    "before,after", [(registered, renewal), (renewal, handoff), (handoff, closing)]
+)
 def test_rejects_a_mixed_catalog(
     name: str, before: ModuleType, after: ModuleType
 ) -> None:

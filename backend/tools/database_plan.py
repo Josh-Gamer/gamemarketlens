@@ -121,6 +121,7 @@ class Scope:
             review_transfer_catalog,
             reviewed_catalog,
             revisit_catalog,
+            seal_recovery_catalog,
             sealed_pair_catalog,
             search_catalog,
             source_checkpoint_catalog,
@@ -263,6 +264,10 @@ class Scope:
                 standing_extension_catalog.REVISION,
                 standing_extension_catalog.CONTRACT,
             ): operator_recovery_catalog.REVISION,
+            (
+                operator_recovery_catalog.REVISION,
+                operator_recovery_catalog.CONTRACT,
+            ): seal_recovery_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

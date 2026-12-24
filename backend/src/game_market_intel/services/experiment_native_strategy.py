@@ -376,7 +376,7 @@ def _join(
     if (
         not at
         <= reader.acquired_by()
-        < started + timedelta(seconds=w.bridge.registration.acquisition_seconds)
+        < started + timedelta(seconds=w.bridge.registration.comparison_seal_seconds)
     ):
         raise JointStop("deadline")
     return result

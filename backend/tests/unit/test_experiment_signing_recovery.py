@@ -31,6 +31,7 @@ from game_market_intel.services.experiment_witness import Receipt
 from game_market_intel.storage.postgresql import (
     operator_recovery_catalog,
     registered_recovery_catalog,
+    seal_recovery_catalog,
 )
 from tools import experiment_draft_review as drafts
 from tools import experiment_reference_claim as claims
@@ -162,9 +163,12 @@ class Prepared:
             p.match(c, v, epoch, agent, lease)
 
 
-def _prepare(probe: SourceProbe, phase: str) -> Prepared:
+def _prepare(probe: SourceProbe, phase: str, *, seal: bool = False) -> Prepared:
     previous = admission._successor(probe, registered_recovery_catalog.CONTRACT)
     p = admission._successor(previous, operator_recovery_catalog.CONTRACT)
+    if seal:
+        p = admission._successor(p, seal_recovery_catalog.CONTRACT)
+        assert p.packet.seal_retry and p.catalog == seal_recovery_catalog.CONTRACT
     assert p.packet.effective_path(2) == ()
     if phase == "draft":
         return Prepared(p, _draft(p))
@@ -216,6 +220,7 @@ def _prepare(probe: SourceProbe, phase: str) -> Prepared:
     return Prepared(root, vote, original, offer)
 
 
+@pytest.mark.parametrize("seal", [False, True])
 @pytest.mark.parametrize("phase", ["collection", "strategy", "draft"])
 @pytest.mark.parametrize(
     "fault", ["recover", "lost_ack", "changed", "expired", "revoked", "unknown_write"]
@@ -227,8 +232,9 @@ def test_probe_loss_after_review(
     monkeypatch: pytest.MonkeyPatch,
     phase: str,
     fault: str,
+    seal: bool,
 ) -> None:
-    data = _prepare(probe, phase)
+    data = _prepare(probe, phase, seal=seal)
     p, vote = data.probe, data.vote
     auth = p.authority
     assert auth.transfer

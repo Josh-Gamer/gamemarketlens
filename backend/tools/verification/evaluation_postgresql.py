@@ -58,6 +58,7 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import revisit_catalog as revisit
+from game_market_intel.storage.postgresql import seal_recovery_catalog as seal_recovery
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed_pair
 from game_market_intel.storage.postgresql import search_catalog as search
 from game_market_intel.storage.postgresql import source_checkpoint_catalog as recovery
@@ -106,6 +107,7 @@ __all__ = [
     "registered_recovery",
     "standing_extension",
     "operator_recovery",
+    "seal_recovery",
     "continuation",
     "disposition",
     "intake",
@@ -141,6 +143,7 @@ __all__ = [
     "verify_registered_recovery",
     "verify_standing_extension",
     "verify_operator_recovery",
+    "verify_seal_recovery",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -298,6 +301,10 @@ def verify_operator_recovery(migration: Engine) -> None:
     _exercise(migration, standing_extension, operator_recovery)
 
 
+def verify_seal_recovery(migration: Engine) -> None:
+    _exercise(migration, operator_recovery, seal_recovery)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -373,6 +380,7 @@ def _exercise(
             (dispatch_recovery, registered_recovery),
             (registered_recovery, standing_extension),
             (standing_extension, operator_recovery),
+            (operator_recovery, seal_recovery),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

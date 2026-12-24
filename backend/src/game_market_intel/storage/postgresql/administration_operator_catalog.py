@@ -196,6 +196,7 @@ def admit_operator_administration_catalog(
     registered_recovery: bool = False,
     standing_extension: bool = False,
     operator_recovery: bool = False,
+    seal_recovery: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -332,6 +333,7 @@ def admit_operator_administration_catalog(
                 registered_recovery,
                 standing_extension,
                 operator_recovery,
+                seal_recovery,
             )
         )
         > 1
@@ -357,6 +359,11 @@ def admit_operator_administration_catalog(
 
         catalog = operator_recovery_catalog
         expected = operator_recovery_catalog.FULL_SHA256
+    elif seal_recovery:
+        from game_market_intel.storage.postgresql import seal_recovery_catalog
+
+        catalog = seal_recovery_catalog
+        expected = seal_recovery_catalog.FULL_SHA256
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

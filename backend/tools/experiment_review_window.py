@@ -8,7 +8,7 @@ connection and rechecks live eligibility before inspecting metadata.
 
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from math import ceil, isfinite
 from threading import Event
@@ -26,17 +26,16 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
 from tools.experiment_observation import READER_START_LIMIT
 from tools.experiment_source_timing import (
+    PENDING_MARGIN,
     SourceInvitation,
     SourceObserver,
     check_pin,
 )
+from tools.experiment_source_timing import SOURCE_REVIEW_MARGIN as SOURCE_REVIEW_MARGIN
 from tools.experiment_source_timing import lease_seconds as lease_seconds
 
 if TYPE_CHECKING:
     from tools.experiment_source_probe import SourceProbe
-
-
-SOURCE_REVIEW_MARGIN = timedelta(seconds=35)
 
 
 def source_snapshot(
@@ -208,6 +207,7 @@ class Pending:
     observed: datetime
     lease: datetime
     first: datetime | None
+    lease_scope: str | None = field(default=None, repr=False)
 
     def require(
         self,
@@ -216,10 +216,26 @@ class Pending:
         deadline: datetime,
         lookup_lease: bool,
         acquisition_seconds: int = ACQUISITION_SECONDS,
+        lease_check: "SourceProbe | None" = None,
     ) -> None:
         for stamp in (self.observed, self.lease, deadline):
             require_utc(stamp)
-        limit = lease_seconds(draft=draft, lookup_lease=lookup_lease)
+        if self.first is not None:
+            require_utc(self.first)
+        limit = lease_seconds(
+            draft=draft, lookup_lease=lookup_lease, lease_check=lease_check
+        )
+        if (
+            lease_check is not None
+            and lease_check.adaptive_lease is True
+            and (
+                self.lease_scope != lease_check.scope
+                or self.lease > lease_check.ticket.deadline
+                or self.first is None
+                or self.first < lease_check.baseline
+            )
+        ):
+            raise PermissionError("Different adaptive lease observation.")
         margin = timedelta(seconds=16) if draft else SOURCE_REVIEW_MARGIN
         if (
             (self.first is None) != draft
@@ -231,12 +247,10 @@ class Pending:
         ):
             raise TimeoutError("Insufficient verified lease or review time.")
         if self.first is not None:
-            require_utc(self.first)
             # Leave time for independent readback and application consumption
             # after the endorsement. The database checks the real cutoff again.
-            if self.first > self.observed or self.observed + timedelta(
-                seconds=75
-            ) >= self.first + timedelta(seconds=acquisition_seconds):
+            end = self.first + timedelta(seconds=acquisition_seconds)
+            if self.first > self.observed or self.observed + PENDING_MARGIN >= end:
                 raise TimeoutError("Insufficient acquisition time.")
 
 
@@ -296,6 +310,7 @@ def _poll(
     ready: Callable[[datetime], None] | DraftObserver | SourceObserver,
     acquisition_seconds: int,
     relay: Callable[[], PollReader] | None = None,
+    lease_check: "SourceProbe | None" = None,
 ) -> Pending:
     require_utc(deadline)
     require_utc(authorized_until)
@@ -474,7 +489,12 @@ def _poll(
                     raise TimeoutError("Late observation.")
                 # Include the return trip and any checks after the DB sample.
                 end = start + timedelta(seconds=monotonic() - mark)
-                recent = Pending(max(end, result.observed), result.lease, result.first)
+                recent = Pending(
+                    max(end, result.observed),
+                    result.lease,
+                    result.first,
+                    result.lease_scope,
+                )
                 for point in (result, recent):
                     point.require(
                         draft=draft,
@@ -484,6 +504,7 @@ def _poll(
                         acquisition_seconds=acquisition_seconds,
                         lookup_lease=isinstance(ready, SourceObserver)
                         and ready.lookup_lease,
+                        lease_check=lease_check,
                     )
                 if source:
                     # No data transaction, signature or authority is passed to
@@ -633,6 +654,7 @@ def source_review(
         relay=switch if relay is not None else None,
         ready=replace(observer, signal=signal),
         acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
+        lease_check=lease_check,
     )
     if invitation is None or found is None or noticed.first is None:
         raise PermissionError("Incomplete source observation.")
@@ -691,7 +713,7 @@ def source_review(
             require_utc(sample)
             validate()
             at = sample + timedelta(seconds=monotonic() - mark)
-            reserve = plan.review_seconds + 7
+            reserve = plan.reader_seconds
             if at + timedelta(seconds=reserve) >= until or (
                 began is not None and monotonic() + reserve >= began + 100
             ):
@@ -726,6 +748,7 @@ def source_review(
             deadline=min(deadline, until),
             acquisition_seconds=TRANSFER_ACQUISITION_SECONDS,
             lookup_lease=observer.lookup_lease,
+            lease_check=lease_check,
         )
         if checked_time() < again.point.observed:
             raise TimeoutError("Unconfirmed verification time.")

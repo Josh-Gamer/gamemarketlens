@@ -32,6 +32,9 @@ if TYPE_CHECKING:
 
 MAX_BYTES = 262144
 TRANSFER_ACQUISITION_SECONDS = 180
+# Only the end of a newly endorsed SC159 retained comparison moves.
+# The original material, proposal, readback and lease clocks do not.
+RETAINED_SEAL_SECONDS = 240
 
 
 class SettledDraft(Frozen):
@@ -333,6 +336,9 @@ class LookupRetry(Frozen):
     operator_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    seal_retry: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     citation_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
@@ -359,6 +365,7 @@ class LookupRetry(Frozen):
             self.dispatch_retry,
             self.registered_retry,
             self.operator_retry,
+            self.seal_retry,
         )
 
     @model_validator(mode="after")
@@ -500,6 +507,17 @@ class Registration(Frozen):
     def operator_retry(self) -> Hash | None:
         link = self.continuation
         return link.lookup_retry.operator_retry if link and link.lookup_retry else None
+
+    @property
+    def seal_retry(self) -> Hash | None:
+        link = self.continuation
+        return link.lookup_retry.seal_retry if link and link.lookup_retry else None
+
+    @property
+    def comparison_seal_seconds(self) -> int:
+        if self.seal_retry is not None:
+            return RETAINED_SEAL_SECONDS
+        return self.acquisition_seconds
 
     def effective_path(self, lane: int) -> Route:
         """Only new calls consume the successor's acquisition budget."""

@@ -37,6 +37,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "registered_recovery",
         "standing_extension",
         "operator_recovery",
+        "seal_recovery",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -61,6 +62,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         registered_recovery_catalog,
         review_transfer_catalog,
         reviewed_catalog,
+        seal_recovery_catalog,
         sealed_pair_catalog,
         source_lease_catalog,
         standing_delivery_catalog,
@@ -96,6 +98,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "registered_recovery": registered_recovery_catalog,
         "standing_extension": standing_extension_catalog,
         "operator_recovery": operator_recovery_catalog,
+        "seal_recovery": seal_recovery_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -116,6 +119,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "registered_recovery",
         "standing_extension",
         "operator_recovery",
+        "seal_recovery",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -129,6 +133,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         model_capacity_catalog,
         operator_recovery_catalog,
         registered_recovery_catalog,
+        seal_recovery_catalog,
         security_contract,
         standing_extension_catalog,
         wait_verification_catalog,
@@ -141,6 +146,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "registered_recovery": registered_recovery_catalog,
         "standing_extension": standing_extension_catalog,
         "operator_recovery": operator_recovery_catalog,
+        "seal_recovery": seal_recovery_catalog,
     }
     selected = profiles[profile]
     other = (

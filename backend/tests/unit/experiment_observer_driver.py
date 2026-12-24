@@ -78,6 +78,7 @@ from game_market_intel.storage.postgresql import (
     observer_retry_catalog,  # SC152
     operator_recovery_catalog,
     registered_recovery_catalog,
+    seal_recovery_catalog,
 )
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
@@ -218,6 +219,8 @@ class Driver:
     @property
     def contract(self) -> str:
         link = self.case.packet.continuation
+        if self.case.packet.seal_retry is not None:
+            return seal_recovery_catalog.CONTRACT
         if self.case.packet.operator_retry is not None:
             return operator_recovery_catalog.CONTRACT
         if self.case.packet.registered_retry is not None:

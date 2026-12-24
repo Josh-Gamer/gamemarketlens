@@ -22,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
     LOOKUP_LEASE_SECONDS,
+    MAX_SOURCE_LEASE_SECONDS,
     TURNS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
@@ -36,6 +37,7 @@ from game_market_intel.storage.postgresql import (
     observer_retry_catalog,
     operator_recovery_catalog,
     registered_recovery_catalog,
+    seal_recovery_catalog,
     sealed_pair_catalog,
     source_lease_catalog,
     standing_extension_catalog,
@@ -65,6 +67,7 @@ _RETAINED_CATALOGS = (
     dispatch_recovery_catalog.CONTRACT,
     *_REGISTERED_CATALOGS,
     operator_recovery_catalog.CONTRACT,
+    seal_recovery_catalog.CONTRACT,
 )
 _COMPARISON_CATALOGS = (
     comparison_resume_catalog.CONTRACT,
@@ -97,8 +100,15 @@ def fence_lease_seconds(
         raise PermissionError("Source fence position differs from probe phase.")
     if catalog != (probe.catalog or sealed_pair_catalog.CONTRACT):
         raise PermissionError("Source fence and probe catalogs differ.")
-    limit = lease_seconds(draft=False, lookup_lease=probe.lookup_lease)
-    if probe.lookup_lease and limit != LOOKUP_LEASE_SECONDS:
+    limit = lease_seconds(
+        draft=False, lookup_lease=probe.lookup_lease, lease_check=probe
+    )
+    expected = (
+        MAX_SOURCE_LEASE_SECONDS
+        if catalog == seal_recovery_catalog.CONTRACT and count == 2
+        else LOOKUP_LEASE_SECONDS
+    )
+    if probe.lookup_lease and limit != expected:
         raise PermissionError("Source fence worker_seconds differs from issuer policy.")
     return limit
 
@@ -265,6 +275,16 @@ class SourceProbe:
     def _retained(self) -> bool:
         return self.phase == "strategy" and self.packet.dispatch_retry is not None
 
+    @property
+    def adaptive_lease(self) -> bool:
+        """Only position 2 has the signed same-ticket sample required by SC159."""
+        return (
+            self._retained
+            and self.lookup_lease
+            and self.catalog == seal_recovery_catalog.CONTRACT
+            and isinstance(self.packet.seal_retry, str)
+        )
+
     def __post_init__(self) -> None:
         self.authority.check(self.packet)
         self.authority.fields()
@@ -283,7 +303,9 @@ class SourceProbe:
         else:
             catalogs: tuple[str, ...]
             if retry.dispatch_retry is not None:
-                if retry.operator_retry is not None:
+                if retry.seal_retry is not None:
+                    catalogs = (seal_recovery_catalog.CONTRACT,)
+                elif retry.operator_retry is not None:
                     catalogs = (operator_recovery_catalog.CONTRACT,)
                 elif retry.registered_retry is not None:
                     catalogs = _REGISTERED_CATALOGS
@@ -355,13 +377,26 @@ class SourceProbe:
             or observer.cited_only is not (recovery and not strategy)
         ):
             raise PermissionError("Wrong timing profile for source catalog or phase.")
+        retained_seal = self._retained and isinstance(self.packet.seal_retry, str)
+        if (
+            retained_seal != (observer.seal_ack_seconds is not None)
+            or retained_seal
+            and catalog != seal_recovery_catalog.CONTRACT
+            or not retained_seal
+            and observer.seal_service_seconds is not None
+        ):
+            raise PermissionError("Wrong retained seal timing profile.")
         remaining = strategy and self.packet.comparison is not None
+        # A signed, retained comparison has no new four-page source budget.
         route = () if dispatch else tuple(range(54, 58))
         if observer.reviews_only is not remaining or (
             (remaining or recovery) and self.packet.effective_path(2) != route
         ):
             raise PermissionError("Comparison source budget differs from packet.")
-        if observer.worker_seconds != limit:
+        # No extended lease has been issued at invitation time. Check the
+        # ordinary launch budget separately from the actual lease ceiling.
+        default = LOOKUP_LEASE_SECONDS if self.adaptive_lease else limit
+        if observer.worker_seconds != default:
             raise PermissionError("Source observer worker_seconds differs from fence.")
         return self
 
@@ -484,6 +519,7 @@ class SourceProbe:
             draft=False,
             deadline=limit,
             lookup_lease=self.lookup_lease,
+            lease_check=self,
             acquisition_seconds=p.acquisition_seconds,
         )
         review = Review(
@@ -539,6 +575,7 @@ class SourceProbe:
             draft=False,
             deadline=limit,
             lookup_lease=self.lookup_lease,
+            lease_check=self,
             acquisition_seconds=p.acquisition_seconds,
         )
         inventory = retained_inventory(
@@ -672,9 +709,13 @@ class SourceProbe:
                 or (self._retained and receipt != self.retained_receipt)
             ):
                 raise PermissionError("Unrelated citation or worker lease.")
-        point = self._point(
-            Pending(observed, until, first), generation, worker, offer, inventory
+        pending = Pending(
+            observed,
+            until,
+            first,
+            lease_scope=self.scope if self.adaptive_lease else None,
         )
+        point = self._point(pending, generation, worker, offer, inventory)
         return point, generation, worker
 
     def _point(
@@ -689,7 +730,12 @@ class SourceProbe:
             raise PermissionError("Missing first dispatch.")
         # Both the poll and the final reconstruction check the actual lease.
         # A renewal never changes pending.first or the acquisition budget.
-        limit = lease_seconds(draft=False, lookup_lease=self.lookup_lease)
+        limit = fence_lease_seconds(
+            probe=self,
+            lane=self.ticket.lane,
+            count=self.positions,
+            catalog=self.catalog or sealed_pair_catalog.CONTRACT,
+        )
         if pending.lease > pending.observed + timedelta(seconds=limit):
             raise PermissionError("Source probe lease exceeds worker_seconds.")
         binding = digest(

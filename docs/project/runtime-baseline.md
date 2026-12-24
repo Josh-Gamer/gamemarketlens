@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC158 production adoption
+
+**December 24, 2026, UTC.** [CI 1352](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51665423714)
+passed on `053bdd9f51e623b2ef5dcbb6ab21cab55bf78fc3`. The build ran on
+SC157 before maintenance and SC158 after restart. After drain, two
+suspension observations and a zero-peer check, 5255 committed
+`r6sx0188` to `r6or0189` once. Independent checks verified the directory,
+grants, standing renewal, historic drafts and unchanged balances.
+Readback 5256 matched ten snapshots and 40 events, including queue
+revisions 300 → 301 → 302. All three principals, durable queue and
+Worker started. The study adapter returned to its closed state after
+the subsequent interrupted study. Preserve the withdrawal and its
+separate reconciliation. Do not replay either operation.
+
 ### SC157 production adoption
 
 **December 24, 2026, UTC.** [CI 1350](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51648737629)

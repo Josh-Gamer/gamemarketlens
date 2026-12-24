@@ -415,6 +415,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v156-registered-recovery",
                     "gml-security-v157-standing-extension",
                     "gml-security-v158-operator-recovery",
+                    "gml-security-v159-seal-recovery",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

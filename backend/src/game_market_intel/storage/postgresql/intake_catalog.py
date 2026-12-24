@@ -43,6 +43,7 @@ INTAKE_PROFILES = (
     "gml-security-v156-registered-recovery",
     "gml-security-v157-standing-extension",
     "gml-security-v158-operator-recovery",
+    "gml-security-v159-seal-recovery",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

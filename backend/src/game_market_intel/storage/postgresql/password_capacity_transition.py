@@ -185,6 +185,7 @@ def expand_password_revalidation(
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
         "gml-security-v158-operator-recovery",
+        "gml-security-v159-seal-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

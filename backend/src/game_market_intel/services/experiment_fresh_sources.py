@@ -37,7 +37,30 @@ from .experiment_prefix_decision import SourceReview
 from .experiment_projection_citation import original as check_original
 from .experiment_reference_gate import Evidence
 from .experiment_source_review import Phase, Proposal, Witness
-from .experiment_timing import expiry_cause, stop_cause
+from .experiment_timing import Phase as TimingPhase
+from .experiment_timing import Timing, expiry_cause, margin, stop_cause
+
+
+def _seal_margins(
+    worker: Worker, source: datetime, evidence: Evidence, now: datetime | None = None
+) -> None:
+    """Report separate remaining durations. Never emit bindings or absolute times."""
+    try:
+        if now is None:
+            now = worker.bridge.clock()
+        limits: tuple[tuple[TimingPhase, datetime], ...] = (
+            ("source_parent", source),
+            ("source_lease", worker.lease.until),
+            ("source_ticket", worker.ticket.deadline),
+            ("source_authority", evidence.observed.expires),
+            ("remaining_review", evidence.current.prior.until),
+        )
+        with Timing(HISTORY).turn():
+            for phase, end in limits:
+                margin(phase, (end - now).total_seconds(), insufficient=now >= end)
+    except Exception:
+        # This observer cannot authorize or veto a seal.
+        pass
 
 
 @dataclass(frozen=True, repr=False)
@@ -404,6 +427,9 @@ class Sources:
         self.check(w)
         return result
 
+    def _seal_scope(self, until: datetime) -> Sources:
+        return replace(self, until=min(self.until, until))
+
     def propose(
         self, worker: Worker, head: Hash, kind: Phase
     ) -> tuple[Checkpoint, datetime]:
@@ -432,34 +458,58 @@ class Sources:
                 raise PermissionError("Expired reference.")
             proof = item.proof
             return Checkpoint(kind, head, proof, proof.encode("ascii")), until
-        lane, root = self.target(worker)
-        trace = worker.trace(strategy=kind == "strategy")
-        if kind == "strategy" and reg.dispatch_retry is not None:
-            if trace.receipts:
+        retained = kind == "strategy" and reg.dispatch_retry is not None
+        scoped = self
+        if retained:
+            review = self.approved(worker, kind)
+            first = review.checked
+            if worker.trace(strategy=True).receipts:
                 raise PermissionError("New comparison acquisition is forbidden.")
-            first = self.approved(worker, kind).checked
+            deadline = first + timedelta(seconds=reg.comparison_seal_seconds)
+            at = worker.bridge.clock()
+            _seal_margins(worker, deadline, self.evidence, at)
+            if at >= min(self.until, deadline):
+                raise PermissionError("Expired comparison before reconstruction.")
+            # Bind both historical readers and their current() callbacks to
+            # the approved proposal's original limit, including target work.
+            scoped = self._seal_scope(deadline)
+            until = scoped.until
         else:
+            lane, root = self.target(worker)
+            trace = worker.trace(strategy=kind == "strategy")
             first = trace.receipts[0].issued
-        deadline = first + timedelta(seconds=lane.registration.acquisition_seconds)
-        at = worker.bridge.clock()
-        until = min(self.until, deadline)
-        if kind == "collection":
-            mark = lane.root(
-                worker.ticket, at, synthetic=worker.bridge.policy.synthetic
-            )
-        else:
-            result = self.strategy(worker, lane, root)
-            step = lane.decide(
-                j,
-                worker.bridge.policy,
-                root=root.proof,
-                result=result,
-                strategy=self.approved(worker, "strategy").proof,
-            )
-            if not isinstance(step, Checkpoint) or step.kind != kind:
-                raise PermissionError("Wrong strategy mark.")
-            mark = step
+            deadline = first + timedelta(seconds=lane.registration.acquisition_seconds)
+            until = min(self.until, deadline)
+            at = worker.bridge.clock()
+        try:
+            if retained:
+                lane, root = scoped.target(worker)
+            if kind == "collection":
+                mark = lane.root(
+                    worker.ticket, at, synthetic=worker.bridge.policy.synthetic
+                )
+            else:
+                result = scoped.strategy(worker, lane, root)
+                step = lane.decide(
+                    j,
+                    worker.bridge.policy,
+                    root=root.proof,
+                    result=result,
+                    strategy=scoped.approved(worker, "strategy").proof,
+                )
+                if not isinstance(step, Checkpoint) or step.kind != kind:
+                    raise PermissionError("Wrong strategy mark.")
+                mark = step
+        except Exception:
+            if retained:
+                _seal_margins(worker, deadline, self.evidence)
+            raise
         self.check(worker)
-        if mark.head != head or worker.bridge.clock() >= until:
+        if mark.head != head:
+            raise PermissionError("Different source checkpoint parent.")
+        now = worker.bridge.clock()
+        if now >= until:
+            if retained:
+                _seal_margins(worker, deadline, self.evidence, now)
             raise PermissionError("Expired source authority.")
         return mark, until

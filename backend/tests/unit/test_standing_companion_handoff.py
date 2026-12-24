@@ -27,6 +27,9 @@ from game_market_intel.storage.postgresql.operator_recovery_catalog import (
 from game_market_intel.storage.postgresql.registered_recovery_catalog import (
     CONTRACT,
 )
+from game_market_intel.storage.postgresql.seal_recovery_catalog import (
+    CONTRACT as SEAL_RECOVERY,
+)
 from game_market_intel.storage.postgresql.standing_extension_catalog import (
     CONTRACT as EXTENDED,
 )
@@ -71,7 +74,9 @@ _RECEIPT_CASES = (
     [(lane, mode) for lane in ("identity", "prepared") for mode in _DRAW_CASES]
     + [("identity", mode) for mode in _RECEIPT_CASES],
 )
-@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY])
+@pytest.mark.parametrize(
+    "catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY, SEAL_RECOVERY]
+)
 def test_task_handoff(
     monkeypatch: pytest.MonkeyPatch, lane: lanes.Lane, fault: str, catalog: str
 ) -> None:

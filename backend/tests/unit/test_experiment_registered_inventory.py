@@ -1,4 +1,4 @@
-"""SC155/156/158. Synthetic independent registration and historical inventory checks."""
+"""SC155/156/158/159. Synthetic registration and historical inventory checks."""
 
 from dataclasses import dataclass, replace
 from unittest.mock import Mock
@@ -36,6 +36,7 @@ class Chain:
     retired: Registration
     registered: Registration | None
     operator: Registration | None
+    sealing: Registration | None
     current: Registration
     evidence: Evidence
     permits: frozenset[UUID]
@@ -44,11 +45,11 @@ class Chain:
     def reader(self, *, before: bool = False, **overrides: object) -> Mock:
         reader = _connection()
         rows = {**self.rows, **{k: prior._row(v) for k, v in overrides.items()}}
+        closed = ["abandoned", "retired", "registered", "operator", "sealing"]
         if before:
-            steps = ["root", "abandoned", "retired", "registered", "operator"]
+            steps = ["root", *closed]
         else:
-            steps = ["history", "receipt", "root", "operator", "registered"]
-            steps.extend(("retired", "abandoned"))
+            steps = ["history", "receipt", "root", *reversed(closed)]
         steps.extend(("paid", "ledger", "marker", "unsigned", "interruption"))
         if not before:
             steps.extend(("inherited", "basis"))
@@ -67,6 +68,7 @@ class Chain:
                 retired=self.retired,
                 registered=self.registered,
                 operator=self.operator,
+                sealing=self.sealing,
             )
         return sealed.registered_comparison_inventory(
             reader,
@@ -76,13 +78,14 @@ class Chain:
             retired=self.retired,
             registered=self.registered,
             operator=self.operator,
+            sealing=self.sealing,
             current=self.current,
             evidence=self.evidence,
             actor=ACTOR,
         )
 
 
-@pytest.fixture(scope="module", params=(155, 156, 158), ids=lambda n: f"sc{n}")
+@pytest.fixture(scope="module", params=(155, 156, 158, 159), ids=lambda n: f"sc{n}")
 def chain(request: pytest.FixtureRequest, pair: prior.Example) -> Chain:
     books = pair.study[1].sealed_books
     assert books
@@ -158,7 +161,12 @@ def chain(request: pytest.FixtureRequest, pair: prior.Example) -> Chain:
                 if terms.registered_retry
                 else None
             ),
-            operator_approval=old.approval if terms.operator_retry else None,
+            operator_approval=(
+                old.transfer.operator_approval or old.approval
+                if terms.operator_retry
+                else None
+            ),
+            seal_approval=old.approval if terms.seal_retry else None,
         )
         return packet, _grant(packet, transfer, link.sealed.binding(packet.seal))
 
@@ -189,9 +197,15 @@ def chain(request: pytest.FixtureRequest, pair: prior.Example) -> Chain:
         current, grant = successor(grant, retry)
     operator = None
     latest = _record(grant.expected)
-    if request.param == 158:
+    if request.param >= 158:
         operator = current
         retry = retry.model_copy(update={"operator_retry": operator.seal})
+        current, grant = successor(grant, retry)
+    sealing = None
+    signed = _record(grant.expected)
+    if request.param == 159:
+        sealing = current
+        retry = retry.model_copy(update={"seal_retry": sealing.seal})
         current, grant = successor(grant, retry)
     pin, chain_link = grant.expected, grant.transfer
     assert chain_link
@@ -229,6 +243,8 @@ def chain(request: pytest.FixtureRequest, pair: prior.Example) -> Chain:
         rows["registered"] = prior._row(stopped)
     if operator:
         rows["operator"] = prior._row(latest)
+    if sealing:
+        rows["sealing"] = prior._row(signed)
     return Chain(
         (previous, interrupted, expired, paid),
         historical,
@@ -236,6 +252,7 @@ def chain(request: pytest.FixtureRequest, pair: prior.Example) -> Chain:
         retired,
         registered,
         operator,
+        sealing,
         current,
         grant,
         permits,
@@ -286,6 +303,13 @@ def test_registered_matches_prelink_with_no_extra_permit(chain: Chain) -> None:
             assert params["operator_ticket"] == chain.operator.continuation.ticket
         else:
             assert params["operator_ticket"] is None
+        if chain.sealing:
+            assert chain.sealing.continuation
+            assert params["seal_ticket"] == chain.sealing.continuation.ticket
+            assert historical.seal_retry == chain.sealing.seal
+        else:
+            assert params["seal_ticket"] is None
+            assert historical.seal_retry is None
         applicable = len(chain.rows)
         assert len(calls) == (applicable if live else applicable - 4)
 
@@ -315,6 +339,7 @@ def test_foreign_approval_prior_or_changed_contents_are_rejected(chain: Chain) -
         replace(chain, withdrawn=chain.retired),
         replace(chain, registered=None if chain.registered else chain.current),
         replace(chain, operator=None if chain.operator else chain.current),
+        replace(chain, sealing=None if chain.sealing else chain.current),
     ):
         with pytest.raises(PermissionError):
             bad.read(chain.reader())
@@ -343,6 +368,16 @@ def test_no_implicit_exclusions_or_late_approval(chain: Chain) -> None:
         wrong = replace(chain.evidence, transfer=changed)
         with pytest.raises(PermissionError, match="operator predecessor approval"):
             replace(chain, evidence=wrong).read(chain.reader())
+    if chain.sealing:
+        with pytest.raises(PermissionError, match="stopped registration"):
+            chain.read(chain.reader(sealing=None))
+        with pytest.raises(PermissionError):
+            replace(chain, sealing=chain.operator).read(chain.reader())
+        assert chain.evidence.transfer
+        changed = replace(chain.evidence.transfer, seal_approval=digest("another"))
+        wrong = replace(chain.evidence, transfer=changed)
+        with pytest.raises(PermissionError, match="signed predecessor approval"):
+            replace(chain, evidence=wrong).read(chain.reader())
     row = chain.rows["retired"].one_or_none.return_value
     for bad in (
         (*row[:8], inventory(chain.permits), *row[9:]),
@@ -370,21 +405,40 @@ def test_stopped_receipt_precedes_the_original_four_pages(
             sealed.registered_inventory(*args)
         reader.execute.assert_not_called()
         return
-    prior_rows = [chain.rows["registered"]]
+    prior_rows: list[Mock] = []
+    if chain.sealing:
+        prior_rows.append(chain.rows["sealing"])
+        reader.execute.side_effect = prior_rows
+        signed = sealed.seal_inventory(*args)
+        assert signed.seal == chain.sealing.seal
+        assert signed.key == link.seal_approval
+        query, args_used = reader.execute.call_args.args
+        assert args_used["retry"] == link.lookup_retry.model_dump_json()
+        assert "link159.operator_retry AND NOT link159.seal_retry" in str(query)
+        assert "endorsement159.prior=strategy159.prior" in str(query)
+        assert "endorsement159.accepted_tx<>strategy159.issued_tx" in str(query)
+        assert "endorsement159.approved<second159.deadline" in str(query)
+        reader.reset_mock()
+    else:
+        with pytest.raises(PermissionError, match="mode"):
+            sealed.seal_inventory(*args)
+        reader.execute.assert_not_called()
+    prior_retry = link.lookup_retry.model_copy(update={"seal_retry": None})
     if chain.operator:
-        prior_rows.insert(0, chain.rows["operator"])
-        reader.execute.side_effect = [chain.rows["operator"]]
+        prior_rows.append(chain.rows["operator"])
+        reader.execute.side_effect = prior_rows
         latest = sealed.operator_inventory(*args)
         assert latest.seal == chain.operator.seal
         assert latest.key == link.operator_approval
         query, args_used = reader.execute.call_args.args
-        assert args_used["retry"] == link.lookup_retry.model_dump_json()
+        assert args_used["retry"] == prior_retry.model_dump_json()
         assert "link158.registered_retry AND NOT link158.operator_retry" in str(query)
         reader.reset_mock()
     else:
         with pytest.raises(PermissionError, match="mode"):
             sealed.operator_inventory(*args)
         reader.execute.assert_not_called()
+    prior_rows.append(chain.rows["registered"])
     reader.execute.side_effect = prior_rows
     decision = sealed.registered_inventory(*args)
     assert decision.seal == chain.registered.seal
@@ -395,7 +449,7 @@ def test_stopped_receipt_precedes_the_original_four_pages(
     assert pages.decision.seal == chain.retired.seal
     assert len(reader.execute.call_args_list) == len(prior_rows) + 1
     first, second = reader.execute.call_args_list[-2:]
-    original = link.lookup_retry.model_copy(update={"operator_retry": None})
+    original = prior_retry.model_copy(update={"operator_retry": None})
     assert first.args[1]["retry"] == original.model_dump_json()
     older = original.model_copy(update={"registered_retry": None})
     assert second.args[1]["retry"] == older.model_dump_json()

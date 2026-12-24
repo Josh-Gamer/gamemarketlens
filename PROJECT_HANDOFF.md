@@ -176,24 +176,41 @@ Keep other study intake and publication closed. Decide defaults separately.
   signed once, read back and sealed with four simulated pages and both
   earlier settlements preserved. This does not identify the original
   production exception.
-- **A2 after [SC156](docs/project/runtime-baseline.md#sc156-production-adoption).**
-  Keep the withdrawn windows closed. Do not repeat the [SC155 reservation release](docs/project/runtime-baseline.md#sc155-production-adoption)
-  or reuse the spent in-memory check. Never sign the expired comparison
-  proposal. The two checks in 5009 completed before the Operator connection
-  failed at handoff. The underlying driver cause remains unknown.
-  Preserve the first game's 23 sealed positions, the second game's signed
-  materials, four review pages, two settled answers, the unresolved lookup
-  and the original ledger. SC158 is a candidate for one conditional
-  continuation. Check deployment, migration, rights, custody, admission
-  and the registered ticket chain before using the single new memory check.
-  Isolated PostgreSQL runs 5227 and 5232 exercised replacement connections
-  for target, comparison and common draft. The delayed comparison took
-  80.298 seconds. The draft read back one signature after a lost receipt.
-  Verify the deployed path separately.
-  Require independent comparison sign-off and readback before resuming
-  Against the Storm at position three without recollection or duplicate
-  charges. Notify the custodian before review of the common draft. Both
-  blind panels and the adoption decision remain open.
+- **A2 after [SC158](docs/project/runtime-baseline.md#sc158-production-adoption).**
+  Keep the withdrawn windows closed, including [SC156](docs/project/runtime-baseline.md#sc156-production-adoption).
+  Never repeat the [SC155 reservation release](docs/project/runtime-baseline.md#sc155-production-adoption).
+  In 5009 the Operator connection failed after both checks. The driver
+  cause remains unknown. Isolated runs 5227 and 5232 verified replacement
+  connections for target, comparison and draft, including lost readback.
+  In production the SC158 comparison was signed on time and independently
+  read back. The seal failed with a refusal after the deadline. The first
+  server-side refusal condition is unknown. Preserve 5274–5276, both spent
+  checks, the first game's 23 sealed positions, the second game's signed
+  materials, four review pages, two settled answers, unresolved lookup
+  and original ledger.
+  SC159 is a candidate for one conditional continuation. Verify the
+  actual deployment, migration, rights, custody, accounting and admission.
+  Check signature and digest equivalence first. Only if insufficient,
+  use the one approved, time-limited memory check for the same materials.
+  Keep the original 180 seconds for source acquisition, the limited
+  memory check and the endorsement notification. Their clocks start
+  separately. Only the new retained comparison can seal within 240
+  seconds of its original check. Never restart this clock on approval
+  or renewal. Source leases default to 180 seconds. Before the comparison
+  proposal, measured intervals on the same ticket can raise a grant to
+  at most 240 seconds. No rotation while its readback is pending.
+  In isolated PostgreSQL, 5322 exercised the installed lease rules on
+  synthetic records with fixture admission. Grants included 180, 203.065
+  and 240 seconds. Notification and seal in one transaction were refused.
+  Runs 5317 and 5334 started with 139 and 199 seconds of lease remaining,
+  respectively. The latter included a 24-second handoff, one checkpoint
+  and independent readback with 47.293 seconds left on the simulated
+  lease. Neither run dispatched a model request. Verify production
+  independently. Require new-use approval
+  and independent seal readback before continuing Against the Storm at
+  position three without recollection or duplicate charges. Notify the
+  custodian before common draft review. Both blind panels and the
+  adoption decision remain open.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+
+from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.research_reports.quality_pair import (
     experiment_inventory as inv,
@@ -16,6 +18,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
 from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.storage.persistence_errors import PersistenceUnavailableError
 
 from .experiment_acquisition import Acquisition
 from .experiment_bridge import Worker
@@ -33,6 +36,7 @@ from .experiment_snapshot import Snapshot
 from .experiment_source_review import Phase, Proposal, Witness, submit
 from .experiment_statement import independent
 from .experiment_supervisor import Client, Status
+from .experiment_timing import transaction
 from .joint_game_evidence import JointCollectorResources
 from .research_report_execution import ResearchReportSyncExecutor
 
@@ -45,6 +49,7 @@ class Run:
     executor: ResearchReportSyncExecutor
     resources: JointCollectorResources
     client: Client
+    pending_seal: Witness | None = field(default=None, init=False)
 
     def check(self) -> None:
         self.sources.check(self.worker)
@@ -131,8 +136,24 @@ class Run:
         ):
             raise PermissionError("Changed journal or transport before review.")
         self.check()
-        submit(w, s.evidence.observed, phase, proposal)
+        posted = submit(w, s.evidence.observed, phase, proposal)
+        if phase == "strategy" and isinstance(w.bridge.registration.seal_retry, str):
+            self.pending_seal = posted
         return "wait"
+
+    def seal_comparison(self, witness: Witness) -> Status:
+        """A handoff can write only a strategy checkpoint for this parent."""
+        j = self.sources.journal
+        if (
+            witness.approved is None
+            or witness.prior != j.head
+            or len(j.checkpoints) != 1
+            or j.position != 2
+            or j.steps
+            or not isinstance(self.worker.bridge.registration.seal_retry, str)
+        ):
+            raise PermissionError("Different comparison seal.")
+        return self._seal("strategy", witness)
 
     def _seal(self, phase: Phase, witness: Witness) -> Status:
         self.check()
@@ -140,8 +161,34 @@ class Run:
             return "wait"
         w, s = self.worker, self.sources
         prior = s.journal
-        head = w.seal_fresh(prior.head, phase, s)
-        saved = confirmed(w, head)
+        try:
+            with transaction("seal_write"):
+                head = w.seal_fresh(prior.head, phase, s)
+            with transaction("seal_readback"):
+                saved = confirmed(w, head)
+        except (ConnectionError, TimeoutError, DBAPIError, PersistenceUnavailableError):
+            # The receipt can be lost on either side of commit. Only an exact,
+            # independently accounted checkpoint can resolve this attempt.
+            if phase != "strategy" or not isinstance(
+                w.bridge.registration.seal_retry, str
+            ):
+                raise
+            with transaction("seal_readback"):
+                self.check()
+                observed = w.read()
+                if (
+                    observed.head == prior.head
+                    or observed.steps != prior.steps
+                    or observed.references != prior.references
+                    or len(observed.checkpoints) != len(prior.checkpoints) + 1
+                    or observed.checkpoints[-1].worker != w.agent
+                    or observed.checkpoints[-1].generation != w.lease.fence
+                ):
+                    raise
+                saved = confirmed(w, observed.head)
+                if saved != observed:
+                    raise
+                self.check()
         if (
             len(saved.checkpoints) != len(prior.checkpoints) + 1
             or saved.checkpoints[:-1] != prior.checkpoints
@@ -151,9 +198,12 @@ class Run:
             or saved.checkpoints[-1].content != witness.proof.encode("ascii")
         ):
             raise PermissionError("Unconfirmed source mark.")
-        # No comparison queue is opened for retained reviews. Yield at the
-        # new head so its independent observer can start before the proposal.
-        if phase == "collection" and w.bridge.registration.dispatch_retry is not None:
+        # Stop the client's advance loop at the confirmed handoff. In SC159
+        # the model step requires another decision against the new head.
+        reg = w.bridge.registration
+        if (phase == "collection" and reg.dispatch_retry is not None) or (
+            phase == "strategy" and isinstance(reg.seal_retry, str)
+        ):
             return "wait"
         return "recorded"
 
@@ -322,15 +372,26 @@ class Run:
                 )
             return await self._collect()
 
+        # The authenticated metadata read selects only the next step. A signed
+        # inheritance gets its full target reconstruction inside seal_fresh,
+        # under the final fence. Never reuse an earlier reconstruction there.
+        def witness() -> Witness | None:
+            return Witness.read(w, s.evidence.observed, "strategy", j.head)
+
+        retained = await run(witness) if carry else None
+        if retained is not None:
+            if isinstance(reg.seal_retry, str):
+                self.pending_seal = retained
+                return "wait"
+            return await run(lambda: self._seal("strategy", retained))
+
         lane, root = await run(lambda: s.target(w))
         if pending or (
             len(j.checkpoints) == 1
             and len(j.steps) == 2
             and j.steps[-1].state == "done"
         ):
-            saved = await run(
-                lambda: Witness.read(w, s.evidence.observed, "strategy", j.head)
-            )
+            saved = None if carry else await run(witness)
             if collect_only and saved is not None:
                 raise PermissionError("Comparison was already proposed.")
             if require_witness and (saved is None or saved.approved is None):

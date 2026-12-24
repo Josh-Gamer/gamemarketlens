@@ -27,6 +27,7 @@ from game_market_intel.storage.postgresql import (
     dispatch_history,
     operator_history,
     registered_history,
+    seal_history,
 )
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
 from game_market_intel.storage.postgresql.observer_history import CLOSED
@@ -95,10 +96,13 @@ def history(
     dispatch_retry: bool = False,
     registered_retry: bool = False,
     operator_retry: bool = False,
+    seal_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
     if (
-        type(operator_retry) is not bool
+        type(seal_retry) is not bool
+        or (seal_retry and not operator_retry)
+        or type(operator_retry) is not bool
         or type(registered_retry) is not bool
         or (operator_retry and not registered_retry)
         or type(dispatch_retry) is not bool
@@ -109,7 +113,9 @@ def history(
         raise PermissionError("Invalid sealed history mode.")
     if dispatch_retry:
         plan_history(reader, dispatch=True)
-        if operator_retry:
+        if seal_retry:
+            query = seal_history.HISTORY_QUERY
+        elif operator_retry:
             query = operator_history.HISTORY_QUERY
         elif registered_retry:
             query = registered_history.HISTORY_QUERY
@@ -700,10 +706,7 @@ def retired_inventory(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> Retired:
     """Check the exact closed SC154 registration in a dedicated Owner snapshot."""
-    plan_history(reader, dispatch=True)
-    if retry.operator_retry is not None:
-        _registered(reader, old, trial, retry, operator=True)
-        retry = retry.model_copy(update={"operator_retry": None})
+    retry = _before_operator(reader, old, trial, retry)
     if retry.registered_retry is not None:
         _registered(reader, old, trial, retry)
         retry = retry.model_copy(update={"registered_retry": None})
@@ -812,10 +815,7 @@ def registered_inventory(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> Decision:
     """Check the stopped registration separately before pinning its approval."""
-    plan_history(reader, dispatch=True)
-    if retry.operator_retry is not None:
-        _registered(reader, old, trial, retry, operator=True)
-        retry = retry.model_copy(update={"operator_retry": None})
+    retry = _before_operator(reader, old, trial, retry)
     return _registered(reader, old, trial, retry)
 
 
@@ -823,8 +823,36 @@ def operator_inventory(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> Decision:
     """Identify the one withdrawn SC156 decision without reading its payloads."""
-    plan_history(reader, dispatch=True)
+    retry = _before_seal(reader, old, trial, retry)
     return _registered(reader, old, trial, retry, operator=True)
+
+
+def seal_inventory(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Decision:
+    """Identify SC158's signed but unsealed comparison without reading payloads."""
+    plan_history(reader, dispatch=True)
+    return _registered(reader, old, trial, retry, sealing=True)
+
+
+def _before_seal(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> LookupRetry:
+    plan_history(reader, dispatch=True)
+    if retry.seal_retry is not None:
+        _registered(reader, old, trial, retry, sealing=True)
+        retry = retry.model_copy(update={"seal_retry": None})
+    return retry
+
+
+def _before_operator(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> LookupRetry:
+    retry = _before_seal(reader, old, trial, retry)
+    if retry.operator_retry is not None:
+        _registered(reader, old, trial, retry, operator=True)
+        retry = retry.model_copy(update={"operator_retry": None})
+    return retry
 
 
 def _registered(
@@ -834,17 +862,25 @@ def _registered(
     retry: LookupRetry,
     *,
     operator: bool = False,
+    sealing: bool = False,
 ) -> Decision:
     if not retry.registered_retry or not retry.dispatch_retry:
         raise PermissionError("Missing stopped registration.")
-    if operator != (retry.operator_retry is not None):
+    if (
+        (operator and sealing)
+        or sealing != (retry.seal_retry is not None)
+        or (operator or sealing) != (retry.operator_retry is not None)
+    ):
         raise PermissionError("Wrong operator predecessor mode.")
-    seal = retry.operator_retry if operator else retry.registered_retry
+    # Each frozen SQL fragment sees only its own version of the retry pins.
+    if sealing:
+        suffix, closed, seal = "159", seal_history.CLOSED, retry.seal_retry
+    elif operator:
+        suffix, closed, seal = "158", operator_history.CLOSED, retry.operator_retry
+    else:
+        suffix, closed, seal = "156", registered_history.CLOSED, retry.registered_retry
     if not seal:
         raise PermissionError("Missing operator predecessor seal.")
-    # Each frozen SQL fragment sees only its own version of the retry pins.
-    suffix = "158" if operator else "156"
-    closed = operator_history.CLOSED if operator else registered_history.CLOSED
     row = reader.execute(
         text(
             f"""
@@ -897,6 +933,7 @@ class ComparisonHistory:
     registered: Decision | None
     rows: _Comparison
     operator: Decision | None = None
+    sealing: Decision | None = None
 
 
 def _comparison(
@@ -911,6 +948,7 @@ def _comparison(
     retired: Retired | None = None,
     registered: Decision | None = None,
     operator: Decision | None = None,
+    sealing: Decision | None = None,
     current: Decision | None = None,
 ) -> _Comparison:
     """Check SC152 on its own clock, then bind only the newly reviewed use."""
@@ -934,6 +972,7 @@ def _comparison(
         retired=retired.decision.ticket if retired else None,
         **({"registered": registered.ticket} if registered else {}),
         **({"operator": operator.ticket} if operator else {}),
+        **({"sealing": sealing.ticket} if sealing else {}),
     )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
@@ -953,6 +992,7 @@ def _comparison(
             "dispatch_retry": None,
             "registered_retry": None,
             "operator_retry": None,
+            "seal_retry": None,
             "history": prefix.history,
             "observer": observer.model_copy(update={"citation": citation}),
         }
@@ -991,36 +1031,18 @@ def _comparison(
         ):
             raise PermissionError("Different retired inventory or duplicate permit.")
         total = total.union(retired.permits)
-    if registered and (
-        not retired
-        or not abandoned
-        or registered.ticket
-        in (
-            old.ticket,
-            earlier.ticket,
-            closed.ticket,
-            paid.ticket,
-            abandoned.ticket,
-            retired.decision.ticket,
-        )
+    seen = {old.ticket, earlier.ticket, closed.ticket, paid.ticket}
+    if retired and abandoned:
+        seen.update((abandoned.ticket, retired.decision.ticket))
+    for entry, previous_link, kind in (
+        (registered, retired, "comparison"),
+        (operator, registered, "operator"),
+        (sealing, operator, "signed"),
     ):
-        raise PermissionError("Different stopped comparison registration.")
-    if operator and (
-        not registered
-        or not retired
-        or not abandoned
-        or operator.ticket
-        in (
-            old.ticket,
-            earlier.ticket,
-            closed.ticket,
-            paid.ticket,
-            abandoned.ticket,
-            retired.decision.ticket,
-            registered.ticket,
-        )
-    ):
-        raise PermissionError("Different stopped operator registration.")
+        if entry:
+            if not previous_link or not abandoned or entry.ticket in seen:
+                raise PermissionError(f"Different stopped {kind} registration.")
+            seen.add(entry.ticket)
     use = citation.model_copy(update={"until": prefix.until})
     successor = observed.model_copy(
         update={
@@ -1031,6 +1053,7 @@ def _comparison(
             "dispatch_retry": retired.decision.seal if retired else None,
             "registered_retry": registered.seal if registered else None,
             "operator_retry": operator.seal if operator else None,
+            "seal_retry": sealing.seal if sealing else None,
         }
     )
     verified = LookupRetry.model_validate_json(successor.model_dump_json())
@@ -1049,6 +1072,7 @@ def comparison_inventory(
     retired: Registration | None = None,
     registered: Registration | None = None,
     operator: Registration | None = None,
+    sealing: Registration | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     """Count retained turns before linking. No current draft may exist."""
     return _inventory(
@@ -1059,6 +1083,7 @@ def comparison_inventory(
         retired,
         registered,
         operator,
+        sealing,
         None,
     )
 
@@ -1075,6 +1100,7 @@ def registered_comparison_inventory(
     retired: Registration,
     registered: Registration | None = None,
     operator: Registration | None = None,
+    sealing: Registration | None = None,
     current: Registration,
     evidence: Evidence,
     actor: Hash,
@@ -1101,6 +1127,7 @@ def registered_comparison_inventory(
         retired,
         registered,
         operator,
+        sealing,
         proof,
     )
 
@@ -1113,6 +1140,7 @@ def _inventory(
     retired: Registration | None,
     registered: Registration | None,
     operator: Registration | None,
+    sealing: Registration | None,
     proof: ComparisonHistory | None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     previous, interrupted, expired, paid = packets
@@ -1139,6 +1167,7 @@ def _inventory(
         or not retired
         or (registered is None) != (proof.registered is None)
         or (operator is None) != (proof.operator is None)
+        or (sealing is None) != (proof.sealing is None)
     ):
         raise PermissionError("Incomplete registered comparison chain.")
     if not proof and retired is not None:
@@ -1200,7 +1229,11 @@ def _inventory(
         ):
             raise PermissionError("Different retired citation receipt.")
     closed_links: list[Decision] = []
-    for is_operator, entry in ((False, registered), (True, operator)):
+    for field, entry, checked in (
+        ("registered_retry", registered, proof.registered if proof else None),
+        ("operator_retry", operator, proof.operator if proof else None),
+        ("seal_retry", sealing, proof.sealing if proof else None),
+    ):
         if entry is None:
             continue
         entry.pack()
@@ -1213,10 +1246,13 @@ def _inventory(
             or not prior_link.lookup_retry
             or prior_link.sealed.ticket != old.ticket
             or prior_link.sealed.seal != old.seal
-            or entry.operator_retry is not None
-            or (is_operator and registered is None)
+            or entry.seal_retry is not None
+            or (field == "seal_retry" and not operator)
+            or entry.operator_retry
+            != (operator.seal if field == "seal_retry" and operator else None)
+            or (field != "registered_retry" and not registered)
             or entry.registered_retry
-            != (registered.seal if is_operator and registered else None)
+            != (registered.seal if field != "registered_retry" and registered else None)
             or entry.dispatch_retry != retired.seal
             or prior_link.lookup_retry.citation_retry != withdrawn.seal
             or entry.order.owner != old.owner
@@ -1227,15 +1263,15 @@ def _inventory(
         ):
             raise PermissionError("Unrelated stopped registration.")
         if proof:
-            stopped_link = proof.operator if is_operator else proof.registered
+            stopped_link = checked
         else:
-            field = "operator_retry" if is_operator else "registered_retry"
             stopped_link = _registered(
                 reader,
                 old,
                 paid.trial,
                 prior_link.lookup_retry.model_copy(update={field: entry.seal}),
-                operator=is_operator,
+                operator=field == "operator_retry",
+                sealing=field == "seal_retry",
             )
         if (
             not stopped_link
@@ -1261,10 +1297,11 @@ def _inventory(
             retired=spent,
             registered=closed_links[0] if registered else None,
             operator=closed_links[1] if operator else None,
+            sealing=closed_links[2] if sealing else None,
         )
     )
     saved, study, closed, earlier, gap, stopped, retry, total = rows
-    for entry in (registered, operator):
+    for entry in (registered, operator, sealing):
         if entry and (
             not entry.continuation
             or not entry.continuation.lookup_retry
@@ -1337,18 +1374,27 @@ def verify(
     retry = link.lookup_retry
     if retry is not None:
         if prefix := retry.comparison:
+            sealing = None
             operator = None
             registered = None
             retired = None
             citation = retry
+            if retry.seal_retry is not None:
+                sealing = _registered(reader, old, trial, citation, sealing=True)
+                if (
+                    sealing.key != link.seal_approval
+                    or sealing.ticket == decision.ticket
+                ):
+                    raise PermissionError("Changed signed predecessor approval.")
+                citation = citation.model_copy(update={"seal_retry": None})
             if retry.operator_retry is not None:
-                operator = _registered(reader, old, trial, retry, operator=True)
+                operator = _registered(reader, old, trial, citation, operator=True)
                 if (
                     operator.key != link.operator_approval
                     or operator.ticket == decision.ticket
                 ):
                     raise PermissionError("Changed operator predecessor approval.")
-                citation = retry.model_copy(update={"operator_retry": None})
+                citation = citation.model_copy(update={"operator_retry": None})
             if retry.registered_retry is not None:
                 registered = _registered(reader, old, trial, citation)
                 if (
@@ -1389,11 +1435,12 @@ def verify(
                 retired=retired,
                 registered=registered,
                 operator=operator,
+                sealing=sealing,
             )
             paid, prior, closed, expired, earlier, stopped, observed, permits = rows
             if found and retired and abandoned:
                 proof = ComparisonHistory(
-                    original, abandoned, retired, registered, rows, operator
+                    original, abandoned, retired, registered, rows, operator, sealing
                 )
             if (
                 paid.key != link.observer_approval

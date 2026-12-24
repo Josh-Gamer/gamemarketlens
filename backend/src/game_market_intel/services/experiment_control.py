@@ -38,8 +38,10 @@ from game_market_intel.services.experiment_fresh_run import Run
 from game_market_intel.services.experiment_linked_supervisor import FirstLane
 from game_market_intel.services.experiment_panel import Reviewed
 from game_market_intel.services.experiment_reference_gate import resumable
+from game_market_intel.services.experiment_seal_handoff import finish
 from game_market_intel.services.experiment_sequence import Admission, Blocked, State
 from game_market_intel.services.experiment_snapshot import Snapshot
+from game_market_intel.services.experiment_source_review import Witness
 from game_market_intel.services.experiment_statement import independent
 from game_market_intel.services.experiment_successor import Position, Successor
 from game_market_intel.services.experiment_supervisor import Client, Status
@@ -666,6 +668,20 @@ class Control:
                 if view.collection == "approved"
                 else run.step()
             )
+            if (
+                status == "wait"
+                and isinstance(b.registration.seal_retry, str)
+                and isinstance(run.pending_seal, Witness)
+            ):
+                # Hold the same request lock. No new command or model advance.
+                run = finish(
+                    lane,
+                    run,
+                    run.pending_seal,
+                    remember=lambda active: self._remember(
+                        "wait", active, seal, ticket.ticket
+                    ),
+                )
             self._remember(status, run.worker, seal, ticket.ticket)
             return status
         finally:

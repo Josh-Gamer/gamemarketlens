@@ -359,7 +359,8 @@ class FreshLane:
             saved.evidence != expected
             or saved.content != expected.encode("ascii")
             or not custody.at <= saved.recorded < ticket.deadline
-            or saved.recorded - started >= timedelta(seconds=reg.acquisition_seconds)
+            or saved.recorded - started
+            >= timedelta(seconds=reg.comparison_seal_seconds)
         ):
             raise PermissionError("Unconfirmed comparison.")
         if inventory is not None:

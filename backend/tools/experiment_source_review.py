@@ -123,6 +123,8 @@ WHERE current_setting('transaction_read_only')='on'
       =CAST(:registered AS boolean)
   AND coalesce((to_jsonb(auth)->>'operator_retry')::boolean,false)
       =CAST(:operator_retry AS boolean)
+  AND coalesce((to_jsonb(auth)->>'seal_retry')::boolean,false)
+      =CAST(:seal_retry AS boolean)
   AND root_mark.head=:head AND root_mark.recorded<=:checked
   AND NOT EXISTS (SELECT FROM gmi.evaluation_source_calls WHERE sample=:sample)
   AND NOT EXISTS (SELECT FROM gmi.evaluation_source_plan WHERE sample=:sample)
@@ -171,6 +173,7 @@ def retained_inventory(
             previous=packet.dispatch_retry,
             registered=packet.registered_retry is not None,
             operator_retry=packet.operator_retry is not None,
+            seal_retry=packet.seal_retry is not None,
             rights=rights,
             head=head,
             checked=checked,
@@ -401,18 +404,68 @@ def endorse(
     args.update(observed=observed, until=audit_until)
     if packet.dispatch_retry:
         plan_history(operator, dispatch=True, operator=True)
-    accepted = operator.execute(
-        text("""
-        SELECT gmi.study_endorse_sources(
-            :who,:study,:seal,:release,:task,:bound,:prior,:kind,:rights,
-            :checked,:scope,:receipt,:review,:proof,:inventory,:request)
-        WHERE clock_timestamp() >= :observed AND clock_timestamp() < :until
-        """),
-        args,
-    ).scalar_one_or_none()
+    accepted = operator.execute(text(_OPERATOR_SQL), args).scalar_one_or_none()
     if accepted is not True:
         raise PermissionError("Source approval unavailable.")
     stamp = operator.exec_driver_sql("SELECT clock_timestamp()").scalar_one()
     require_utc(stamp)
     if not observed <= stamp < audit_until:
         raise PermissionError("Expired source observation.")
+
+
+_OPERATOR_SQL = """
+SELECT gmi.study_endorse_sources(
+    :who,:study,:seal,:release,:task,:bound,:prior,:kind,:rights,
+    :checked,:scope,:receipt,:review,:proof,:inventory,:request)
+WHERE clock_timestamp() >= :observed AND clock_timestamp() < :until
+"""
+_READBACK = text(
+    _OPERATOR_SQL
+    + """
+  AND session_user=current_user AND NOT pg_is_in_recovery()
+  AND current_setting('TimeZone')='UTC'
+  AND pg_has_role(session_user,'gmi_operator_runtime','USAGE')
+  AND encode(sha256(convert_to(session_user::text,'UTF8')),'hex')=:actor
+  AND pg_current_xact_id_if_assigned() IS NULL
+"""
+)
+
+
+def notify_readback(
+    operator: Connection,
+    packet: Registration,
+    review: Review,
+    *,
+    verified: datetime,
+    actor: Hash,
+) -> None:
+    """Signal a verified Owner readback once in a new Operator transaction.
+
+    The caller checks the matching receipt, owns the write fence and commits.
+    Any uncertain outcome requires separate reconciliation.
+    """
+    require_utc(verified)
+    check_pin(actor)
+    args = review.parameters(packet)
+    if (
+        not packet.seal_retry
+        or not packet.dispatch_retry
+        or packet.effective_path(2)
+        or packet.comparison is None
+        or review.phase != "strategy"
+        or review.ticket.lane != 2
+        or review.retained_scope is None
+    ):
+        raise PermissionError("Unrelated seal handoff.")
+    # The extended seal deadline never extends this approval or its readback.
+    cutoff = min(review.until, packet.comparison.until) - timedelta(seconds=7)
+    if not review.observed <= verified < cutoff:
+        raise PermissionError("Invalid seal readback interval.")
+    args.update(kind="strategy_readback", actor=actor, observed=verified, until=cutoff)
+    plan_history(operator, dispatch=True, operator=True)
+    if operator.execute(_READBACK, args).scalar_one_or_none() is not True:
+        raise PermissionError("Seal readback unavailable.")
+    stamp = operator.exec_driver_sql("SELECT clock_timestamp()").scalar_one()
+    require_utc(stamp)
+    if not verified <= stamp < cutoff:
+        raise PermissionError("Insufficient seal readback margin.")

@@ -271,7 +271,51 @@ def next_worker(worker: Worker, journal: Journal, pin: Decision) -> Worker:
         proof = Witness.read(worker, pin, "collection", journal.head)
         if proof is not None and proof.approved is None:
             return worker
+    if (
+        journal.ticket.lane == 2
+        and len(journal.checkpoints) == 1
+        and journal.position == 2
+        and not journal.steps
+        and worker.lease.head == journal.head
+        and isinstance(worker.bridge.registration.seal_retry, str)
+    ):
+        # The two independent checks and acknowledgement bind one generation.
+        proof = Witness.read(worker, pin, "strategy", journal.head)
+        if proof is not None and proof.approved is None:
+            return worker
     return worker.renew(journal.head)
+
+
+def claim_worker(
+    base: Bridge,
+    gate: Gate,
+    j: Journal,
+    current: Worker | None,
+    trace: Trace,
+    *,
+    resume: Hash | None = None,
+) -> Worker:
+    """Attach only this observation to the verified base worker."""
+    b = replace(base, reference_gate=gate)
+    if resume is not None:
+        if (
+            current is not None
+            or b.registration.comparison is None
+            or j.ticket.lane != 2
+            or j.steps
+            or j.position != 2
+            or len(j.checkpoints) != 1
+            or len(trace.receipts) not in (0, 4)
+        ):
+            raise PermissionError("Unconfirmed comparison recovery.")
+        worker = b.claim(j.ticket, j.head, resume=resume)
+    elif current is not None:
+        if current.bridge is not base or current.ticket != j.ticket:
+            raise PermissionError("Foreign lease.")
+        worker = next_worker(replace(current, bridge=b), j, gate.expected)
+    else:
+        worker = b.claim(j.ticket, j.head)
+    return worker
 
 
 @dataclass(frozen=True, repr=False)
@@ -474,25 +518,8 @@ class Successor:
             or set(resources.configured_streams) != set(REQUIRED)
         ):
             raise PermissionError("Unconfirmed fresh authority or contact.")
-        b = replace(self.study.bridge, reference_gate=gate)
-        if resume is not None:
-            if (
-                current is not None
-                or b.registration.comparison is None
-                or j.ticket.lane != 2
-                or j.steps
-                or j.position != 2
-                or len(j.checkpoints) != 1
-                or len(trace.receipts) not in (0, 4)
-            ):
-                raise PermissionError("Unconfirmed comparison recovery.")
-            worker = b.claim(j.ticket, j.head, resume=resume)
-        elif current is not None:
-            if current.bridge is not self.study.bridge or current.ticket != j.ticket:
-                raise PermissionError("Foreign lease.")
-            worker = next_worker(replace(current, bridge=b), j, gate.expected)
-        else:
-            worker = b.claim(j.ticket, j.head)
+        worker = claim_worker(self.study.bridge, gate, j, current, trace, resume=resume)
+        b = worker.bridge
         Confirmations(b).active(b.registration.seal, j.ticket)
         after = b.snapshot()
         statement = independent(b, after)

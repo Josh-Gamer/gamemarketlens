@@ -340,4 +340,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
         "gml-security-v158-operator-recovery",
+        "gml-security-v159-seal-recovery",
     }

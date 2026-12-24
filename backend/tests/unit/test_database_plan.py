@@ -68,6 +68,7 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import reviewed_catalog as reviewed
 from game_market_intel.storage.postgresql import revisit_catalog as revisit
+from game_market_intel.storage.postgresql import seal_recovery_catalog as seal_recovery
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import (
     search_catalog as serial,
@@ -791,6 +792,13 @@ OPERATOR_RECOVERY = Catalog(
     operator_recovery.COMPACT_SHA256,
     digest("interrupted comparison handoff"),
 )
+SEAL_RECOVERY = Catalog(
+    seal_recovery.REVISION,
+    seal_recovery.CONTRACT,
+    seal_recovery.FULL_SHA256,
+    seal_recovery.COMPACT_SHA256,
+    digest("signed comparison without checkpoint"),
+)
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
@@ -957,6 +965,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (EXTENSION, replace(OPERATOR_RECOVERY, contract=REGISTERED.contract)),
             (EXTENSION, replace(OPERATOR_RECOVERY, full=REGISTERED.full)),
             (EXTENSION, replace(OPERATOR_RECOVERY, compact=REGISTERED.compact)),
+            (EXTENSION, SEAL_RECOVERY),
+            (SEAL_RECOVERY, OPERATOR_RECOVERY),
+            (replace(OPERATOR_RECOVERY, contract=EXTENSION.contract), SEAL_RECOVERY),
+            (replace(OPERATOR_RECOVERY, full=EXTENSION.full), SEAL_RECOVERY),
+            (replace(OPERATOR_RECOVERY, compact=EXTENSION.compact), SEAL_RECOVERY),
+            (OPERATOR_RECOVERY, replace(SEAL_RECOVERY, contract=EXTENSION.contract)),
+            (OPERATOR_RECOVERY, replace(SEAL_RECOVERY, full=EXTENSION.full)),
+            (OPERATOR_RECOVERY, replace(SEAL_RECOVERY, compact=EXTENSION.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -1084,6 +1100,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (DISPATCH, REGISTERED),
         (REGISTERED, EXTENSION),
         (EXTENSION, OPERATOR_RECOVERY),
+        (OPERATOR_RECOVERY, SEAL_RECOVERY),
     ],
 )
 def test_exact_order_before_single_claim(

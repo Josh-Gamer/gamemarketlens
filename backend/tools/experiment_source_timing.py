@@ -10,14 +10,17 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from math import ceil, isfinite
 from threading import Event, Lock
+from typing import TYPE_CHECKING
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    RETAINED_SEAL_SECONDS,
     TRANSFER_ACQUISITION_SECONDS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
     LOOKUP_LEASE_SECONDS,
     LOOKUP_TURN_SECONDS,
+    MAX_SOURCE_LEASE_SECONDS,
     turn,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
@@ -25,22 +28,36 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     route,
 )
 from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
+from game_market_intel.services.experiment_seal_handoff import LAST_SEAL_SECONDS, SAFETY
 from game_market_intel.storage.postgresql.acquisition_upgrade import (
     ACQUISITION_LEASE_SECONDS,
 )
 from tools.experiment_observation import READER_START_LIMIT
 
+if TYPE_CHECKING:
+    from tools.experiment_source_probe import SourceProbe
+
 SOURCE_REVIEW_BUDGET_SECONDS = 90
+SOURCE_REVIEW_MARGIN = timedelta(seconds=35)
+PENDING_MARGIN = timedelta(seconds=75)
 
 
-def lease_seconds(*, draft: bool, lookup_lease: bool) -> int:
-    """Only an explicitly bound SC151+ source may use the longer worker lease."""
+def lease_seconds(
+    *, draft: bool, lookup_lease: bool, lease_check: "SourceProbe | None" = None
+) -> int:
+    """Forecast at the default. Only a bound probe can check a longer grant."""
     if type(draft) is not bool or type(lookup_lease) is not bool:
         raise PermissionError("Missing lease policy.")
     if draft:
-        if lookup_lease:
+        if lookup_lease or lease_check is not None:
             raise PermissionError("Unexpected draft lease.")
         return 60
+    if lease_check is not None and lease_check.adaptive_lease is True:
+        from tools.experiment_source_probe import SourceProbe
+
+        if type(lease_check) is not SourceProbe or not lookup_lease:
+            raise PermissionError("Unbound adaptive source lease.")
+        return MAX_SOURCE_LEASE_SECONDS
     return LOOKUP_LEASE_SECONDS if lookup_lease else ACQUISITION_LEASE_SECONDS
 
 
@@ -65,6 +82,39 @@ class SourceTimingError(TimeoutError):
 
 
 @dataclass(frozen=True, slots=True)
+class _RetainedReads:
+    """Elapsed from the first formal read, excluding concurrent connection setup."""
+
+    first: float
+    second: float
+    baseline: float
+    observation: float
+
+    @property
+    def both(self) -> float:
+        return self.first + self.baseline + self.second
+
+    @property
+    def reader_seconds(self) -> float:
+        # Each snapshot keeps its own guard. The original need only stay
+        # continuous into the second independent read.
+        return max(self.first + SOURCE_REVIEW_MARGIN.total_seconds(), self.both + 7)
+
+    def margins(
+        self, ready: datetime, checked: datetime, lease: datetime, deadline: datetime
+    ) -> dict[str, float]:
+        # Pending.require samples the DB inside retained_review, before
+        # inventory and replay. The later match is a different live check.
+        end = checked + timedelta(seconds=TRANSFER_ACQUISITION_SECONDS)
+        pending = ready + timedelta(seconds=self.observation) + PENDING_MARGIN
+        reviewed = ready + timedelta(seconds=self.both) + SOURCE_REVIEW_MARGIN
+        return {
+            "pending": (end - pending).total_seconds(),
+            "review_margin": (min(end, lease, deadline) - reviewed).total_seconds(),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class SourceTiming:
     """A forecast. Its diagnostic values never authorize an operation."""
 
@@ -81,6 +131,14 @@ class SourceTiming:
     handoff_seconds: float = 0
     timings: dict[str, float] = field(default_factory=dict, compare=False, repr=False)
     margins: dict[str, float] = field(default_factory=dict, compare=False, repr=False)
+    seal_ack_seconds: float | None = None
+    retained: _RetainedReads | None = None
+
+    @property
+    def reader_seconds(self) -> float:
+        if self.retained is not None:
+            return self.retained.reader_seconds
+        return self.review_seconds + 7
 
     def require(
         self,
@@ -102,13 +160,26 @@ class SourceTiming:
             ready = max(observed, begin + timedelta(seconds=self.refresh_seconds))
             ready += timedelta(seconds=self.handoff_seconds)
         signed = ready + timedelta(seconds=self.review_seconds)
-        sealed = signed + timedelta(seconds=self.readback_seconds + self.seal_seconds)
-        age = (sealed - first).total_seconds()
+        ack = self.seal_ack_seconds
+        delivery = self.readback_seconds + (ack or 0)
+        sealed = signed + timedelta(seconds=delivery + self.seal_seconds)
+        notified = signed + timedelta(seconds=delivery)
+        # The service may renew only after the confirmed notification. The
+        # seven-second guard constrains the old clocks, not an extra wait.
+        held = signed if ack is None else notified + timedelta(seconds=7)
+        age = ((sealed if ack is None else held) - first).total_seconds()
         margins = {
-            "lease": (lease - signed).total_seconds(),
+            "lease": (lease - held).total_seconds(),
             "window": (deadline - sealed).total_seconds(),
             "acquisition": TRANSFER_ACQUISITION_SECONDS - age,
         }
+        if ack is not None:
+            if self.retained is None:
+                raise SourceTimingError("seal_policy")
+            margins.update(self.retained.margins(ready, first, lease, deadline))
+            margins["retained_seal"] = (
+                RETAINED_SEAL_SECONDS - (sealed - first).total_seconds()
+            )
         reasons = [key for key, margin in margins.items() if margin <= 0]
         if first > observed:
             reasons.append("future_dispatch")
@@ -184,6 +255,10 @@ class SourceObserver:
     # Inclusive elapsed times. Supply a higher observed cost for either read.
     first_seconds: float = 0
     second_seconds: float = 0
+    # Only a retained SC159 comparison has a committed readback notification.
+    # Times include receipt by the service and its complete post-receipt path.
+    seal_ack_seconds: float | None = None
+    seal_service_seconds: float | None = None
 
     @property
     def worker_seconds(self) -> int:
@@ -240,6 +315,7 @@ class SourceObserver:
         seal = max(22.0, setup) + 17
         timings: dict[str, float] = {}
         margins: dict[str, float] = {}
+        retained: _RetainedReads | None = None
         if self.cold is not None:
             receipt = self.receipt_seconds
             if (
@@ -266,8 +342,21 @@ class SourceObserver:
             first = max(self.first_seconds, 32 * delay + receipt)
             second = max(self.second_seconds, 40 * delay + receipt)
             finish = 15 * delay + 2
-            review = max(review, first + second + finish)
             readback += receipt
+            baseline = 0.0
+            if self.seal_ack_seconds is not None:
+                # 5267: 27.453s + 7.461s baseline + 27.404s; 9.605s readback.
+                # The second read spent 6.589s on sources. Allow 21s plus
+                # one RTT to the DB observation and charge any slower excess
+                # before that sample. Do not add it to the inclusive read.
+                first, second = max(first, 28.0), max(second, 28.0)
+                baseline = max(8.0, 24 * delay)
+                before_sample = 21 + delay + (second - 28)
+                observation = first + baseline + before_sample
+                retained = _RetainedReads(first, second, baseline, observation)
+                readback = max(readback, 10.0)
+                timings.update(baseline=baseline, second_observation=observation)
+            review = max(review, first + baseline + second + finish)
             timings.update(
                 cold=self.cold,
                 receipt=receipt,
@@ -315,7 +404,35 @@ class SourceObserver:
         remaining = (deadline - now).total_seconds()
         grant = (authorized_until - now).total_seconds()
         reader_end = min(grant - 7, READER_START_LIMIT - setup)
-        tail = review + readback + seal
+        ack = self.seal_ack_seconds
+        service = self.seal_service_seconds
+        if ack is not None:
+            if not self.cited_only or self.cold is None:
+                raise SourceTimingError("seal_policy")
+            if type(ack) not in (int, float) or not 0 < ack <= acquisition:
+                raise SourceTimingError("seal_ack")
+            if service is not None and (
+                type(service) not in (int, float)
+                or not 0 < service <= RETAINED_SEAL_SECONDS
+            ):
+                raise SourceTimingError("seal_service")
+            # A cold reconnect and the final live checks are part of the
+            # inclusive service timing. Do not add them to a measured total.
+            reconnect = max(22.0, self.cold) + 17 + 15 * delay + 2
+            # Match the extra observation margin in the service's require_time.
+            # The poll budget includes one second asleep between observations.
+            latency = max(1.0, poll - 1)
+            seal = max(LAST_SEAL_SECONDS, reconnect, service or 0) + latency + SAFETY
+            timings.update(
+                seal_ack=ack,
+                seal_latency=latency,
+                seal_reconnect=reconnect,
+                seal_limit=RETAINED_SEAL_SECONDS,
+            )
+        elif service is not None:
+            raise SourceTimingError("seal_policy")
+        controller = review + readback + (ack or 0)
+        tail = controller + seal
         if measured and self.strategy:
             # Advance the relay if the initial history check consumed its lead.
             # Warm the formal reader during collection. It ages from actual
@@ -385,6 +502,31 @@ class SourceObserver:
             review=SOURCE_REVIEW_BUDGET_SECONDS - (review + 7),
             snapshot=snapshot - (review + 7),
         )
+        if retained is not None:
+            # Run._inherit sets checked *after* material preparation. Keep the
+            # full trigger cost on the lease. Budget from checked through
+            # registration, polling and handoff once (5267: ~20.5s inclusive).
+            registration = max(8.0, 15 * delay + 2) + (duration - 30)
+            age = max(25.0, registration + poll + after)
+            timings.update(registration=registration, ready_age=age)
+            guard = SOURCE_REVIEW_MARGIN.total_seconds()
+            margins.update(
+                warm_connection=99.5 - (after + retained.reader_seconds),
+                first_snapshot=snapshot - (retained.first + guard),
+                second_snapshot=snapshot - (retained.second + guard),
+                lease=limit - (work + after + controller + 7),
+                acquisition=acquisition - (age + controller + 7),
+                retained_seal=RETAINED_SEAL_SECONDS - (age + tail),
+            )
+            ready = now + timedelta(seconds=work + after)
+            margins.update(
+                retained.margins(
+                    ready,
+                    ready - timedelta(seconds=age),
+                    now + timedelta(seconds=limit),
+                    deadline,
+                )
+            )
         reasons = [
             name
             for name, margin in margins.items()
@@ -406,4 +548,6 @@ class SourceObserver:
             handoff,
             timings,
             margins,
+            seal_ack_seconds=ack,
+            retained=retained,
         )

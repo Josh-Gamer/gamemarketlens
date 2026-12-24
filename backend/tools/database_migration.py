@@ -101,6 +101,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             review_transfer_catalog,
             reviewed_catalog,
             revisit_catalog,
+            seal_recovery_catalog,
             sealed_pair_catalog,
             search_catalog,
             source_lease_catalog,
@@ -322,6 +323,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 operator_recovery_catalog.CONTRACT,
                 operator_recovery_catalog.FULL_SHA256,
                 operator_recovery_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
+            operator_recovery_catalog.REVISION,
+            operator_recovery_catalog.CONTRACT,
+            operator_recovery_catalog.FULL_SHA256,
+            operator_recovery_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                seal_recovery_catalog.REVISION,
+                seal_recovery_catalog.CONTRACT,
+                seal_recovery_catalog.FULL_SHA256,
+                seal_recovery_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,

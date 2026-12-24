@@ -31,6 +31,10 @@ type Phase = Literal[
     "source_ticket",
     "source_authority",
     "source_recheck",
+    "seal_wait",
+    "seal_refresh",
+    "seal_write",
+    "seal_readback",
     "response",
     "http_5xx",
     "http_error",
@@ -334,7 +338,11 @@ class Timing:
         # diagnostic loss explicit even when the final operation succeeds.
         if not any(p == "timing_overflow" for _, p, _, _ in self.samples):
             self._retain((self.slot, "timing_overflow", 0, "failed"))
-        if result != "ok":
+        # Preserve the aggregate handoff duration too, without dropping a
+        # failure when all the available slots already describe errors.
+        if result != "ok" or (
+            phase == "seal_wait" and any(s[3] == "ok" for s in self.samples)
+        ):
             self._retain(sample)
 
     def _retain(self, sample: Sample) -> None:

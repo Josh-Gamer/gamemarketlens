@@ -35,6 +35,7 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
     LOOKUP_LEASE_SECONDS,
+    MAX_SOURCE_LEASE_SECONDS,
     contacts,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
@@ -70,7 +71,13 @@ from tools.experiment_reference_operator import inspect_receipt
 from tools.experiment_review_window import FreshReader, PollReader, source_review
 from tools.experiment_source_probe import SourceProbe, fence_lease_seconds
 from tools.experiment_source_replay import RetainedReplay, ScopedReplay
-from tools.experiment_source_review import Review, cited_inventory, endorse, inspect
+from tools.experiment_source_review import (
+    Review,
+    cited_inventory,
+    endorse,
+    inspect,
+    notify_readback,
+)
 from tools.experiment_source_timing import SourceInvitation, SourceObserver
 from tools.verification.comparison_restart import (
     Boundary,
@@ -540,6 +547,14 @@ def _lease(c: Connection, w: Worker, since: datetime, seconds: int) -> None:
         dict(ticket=w.ticket.ticket),
     ).one()
     ttl = timedelta(seconds=seconds)
+    ceiling = ttl
+    if (
+        seconds == LOOKUP_LEASE_SECONDS
+        and w.ticket.lane == 2
+        and w.lease.head != w.ticket.binding
+        and isinstance(w.bridge.registration.seal_retry, str)
+    ):
+        ceiling = timedelta(seconds=MAX_SOURCE_LEASE_SECONDS)
     if (
         tuple(row[:4])
         != (
@@ -549,7 +564,7 @@ def _lease(c: Connection, w: Worker, since: datetime, seconds: int) -> None:
             sha256(w.lease.permit.bytes).digest(),
         )
         or not since <= row[4] < w.lease.until
-        or not min(w.ticket.deadline, since + ttl) <= w.lease.until <= row[4] + ttl
+        or not min(w.ticket.deadline, since + ttl) <= w.lease.until <= row[4] + ceiling
     ):
         raise PermissionError("Unexpected lease generation or duration.")
 
@@ -624,7 +639,14 @@ class _Controller:
         packet, w = probe.packet, run.worker
         request = uuid4()
         self._link(c, probe)
-        stop = min(until, run.sources.until, probe.authority.expected.expires)
+        notify = probe._retained and isinstance(packet.seal_retry, str)
+        # The Owner has a separate reader and a live lease to verify. A
+        # short worker snapshot is refreshed independently after notification.
+        stop = min(
+            until,
+            w.lease.until if notify else run.sources.until,
+            probe.authority.expected.expires,
+        )
         if probe._retained:
             marked = False
 
@@ -707,8 +729,31 @@ class _Controller:
                         raise PermissionError("No committed source approval.")
                     if self.readback:
                         self.readback(audit, probe, vote)
-                    if _clock(audit) >= vote.until:
+                    verified = _clock(audit)
+                    if verified >= vote.until:
                         raise TimeoutError("Late source readback.")
+        if notify:
+            # Owner can see the endorsement, but the service must still see
+            # the original pending proposal until the notification commits.
+            pending = run.pending_seal
+            if (
+                pending is None
+                or pending.approved is not None
+                or Witness.read(w, probe.authority.expected, "strategy", probe.head)
+                != pending
+            ):
+                raise PermissionError("Premature approval visibility.")
+            self.d.bridge.current()
+            with self.operator.connect() as signal:
+                _start(signal, self.dbname, read=False)
+                _identity(signal, reader=False, actor=self.actor)
+                notify_readback(
+                    signal, packet, vote, verified=verified, actor=self.actor
+                )
+                self.d.bridge.current()
+                if _clock(signal) + timedelta(seconds=7) >= vote.until:
+                    raise TimeoutError("Late source notification.")
+                signal.commit()
 
     def _launch(self, probe: SourceProbe, ready: Run | None) -> Run:
         with self.context():
@@ -820,6 +865,9 @@ class _Controller:
                     cited_only=recovery and not strategy,
                     strategy=strategy,
                     reviews_only=strategy and probe.packet.comparison is not None,
+                    seal_ack_seconds=8.0
+                    if probe._retained and isinstance(probe.packet.seal_retry, str)
+                    else None,
                 )
             )
             probe.preflight(observer, catalog=d.contract)
@@ -862,11 +910,138 @@ class _Controller:
         comparison = strategy and probe.packet.comparison is not None
         if self.handoff and self.handoff.boundary == "restart":
             return self.handoff.seal(run)
+        if probe._retained and isinstance(probe.packet.seal_retry, str):
+            return _finish_retained(d, run)
         pause = probe.phase == "collection" and probe.packet.dispatch_retry is not None
         status = asyncio.run(run.step(require_witness=comparison))
         if status != ("wait" if pause else "recorded"):
             raise PermissionError("No independently confirmed source mark.")
         return run
+
+
+def _finish_retained(d: Driver, run: Run) -> Run:
+    """Use the deployed seal and lease transition, with fixture-only admission."""
+    from unittest.mock import Mock
+
+    from experiment_observer_driver import _Audit, _refuse
+
+    from game_market_intel.services.experiment_confirmation import Confirmations
+    from game_market_intel.services.experiment_reference_gate import resumable
+    from game_market_intel.services.experiment_seal_handoff import finish
+    from game_market_intel.services.experiment_statement import independent
+    from game_market_intel.services.experiment_successor import (
+        Position,
+        Prior,
+        Successor,
+        claim_worker,
+    )
+    from game_market_intel.services.experiment_supervisor import Client
+    from game_market_intel.services.joint_game_evidence import JointCollectorResources
+
+    pending, w = run.pending_seal, run.worker
+    previous = d.bridge.reference_gate
+    if (
+        pending is None
+        or pending.approved is not None
+        or w.bridge is not d.bridge
+        or type(w.bridge.factory) is not _Isolated
+        or not w.bridge.policy.synthetic
+        or previous is None
+        or type(previous.auditor) is not _Audit
+        or run.client is not _refuse
+        or not run.resources.synthetic
+        or run.resources.transport_factory is None
+        or run.resources.igdb_credentials is not None
+        or d.wires
+    ):
+        raise PermissionError("Expected pending isolated comparison.")
+    base = previous.auditor.base
+    gate = replace(previous)
+    if (
+        base.reference_gate is not None
+        or replace(base, reference_gate=gate) != d.bridge
+    ):
+        raise PermissionError("Wrong synthetic admission bridge.")
+
+    # Successor.position and claim exclude synthetic rosters and transports.
+    # Keep those guards intact. Supply only the isolated lane and its prefix,
+    # with both sets of books read independently from the actual test database.
+    def position() -> Position:
+        base.current()
+        snapshot = base.snapshot()
+        statement = independent(base, snapshot)
+        Confirmations(base).active(base.registration.seal, w.ticket)
+        evidence = gate.auditor.read()
+        journal = gate._books(snapshot, statement, evidence, base.clock())
+        trace = base.source_trace(w.ticket, None)
+        prior = Mock(spec=Prior, head=gate.expected.head, report=d.case.report)
+        return Position(snapshot, prior, journal, trace, gate)
+
+    def claim(
+        state: Position,
+        held: Worker | None,
+        resources: JointCollectorResources,
+        client: Client,
+    ) -> Run:
+        j, trace = state.journal, state.trace
+        if (
+            j is None
+            or trace is None
+            or state.gate is not gate
+            or not resumable(state.snapshot, j, trace)
+            or resources is not run.resources
+            or client is not run.client
+            or held is None
+            or held.bridge is not base
+            or replace(held, bridge=d.bridge) != w
+        ):
+            raise PermissionError("Missing original live worker on the base bridge.")
+        worker = claim_worker(base, gate, j, held, trace)
+        b = worker.bridge
+        Confirmations(b).active(b.registration.seal, j.ticket)
+        after = b.snapshot()
+        statement = independent(b, after)
+        evidence = gate.auditor.read()
+        if (
+            b.reference_gate is not gate
+            or b != d.bridge
+            or worker.lease.fence != w.lease.fence + 1
+            or worker.agent == w.agent
+            or worker.lease.permit == w.lease.permit
+            or after != state.snapshot
+            or gate._books(after, statement, evidence, b.clock()) != j
+            or b.source_trace(j.ticket, None) != trace
+            or evidence.sources != d.case.sources
+        ):
+            raise PermissionError("Changed comparison or invalid lease rotation.")
+        sources = replace(
+            run.sources,
+            evidence=evidence,
+            journal=j,
+            previous=(state.prior.head,),
+            earlier=(state.prior.report,),
+            until=min(
+                evidence.current.prior.until,
+                worker.lease.until,
+                j.ticket.deadline,
+                gate.expected.expires,
+            ),
+        )
+        return Run(sources, worker, after, run.executor, resources, client)
+
+    lane = Mock(
+        spec=Successor,
+        study=Mock(bridge=base),
+        plan=d.case.plan,
+        position=position,
+        claim=claim,
+    )
+    remembered: list[Worker] = []
+    fresh = finish(lane, run, pending, remember=remembered.append)
+    if remembered != [w, fresh.worker] or fresh.worker.bridge != d.bridge or d.wires:
+        raise PermissionError("Unconfirmed isolated worker handoff.")
+    # Driver.start requires its own equivalent bridge for the next draft turn.
+    return replace(fresh, worker=replace(fresh.worker, bridge=d.bridge))
 
 
 def exercise(

@@ -43,6 +43,8 @@ def contacts(path: Route) -> tuple[Call, ...]:
 LOOKUP_TURN_SECONDS = 38
 # SC151 changes only new acquisition leases, never the first-send clock.
 LOOKUP_LEASE_SECONDS = 180
+# SC159 bounds a single adaptive source grant, independent of material age.
+MAX_SOURCE_LEASE_SECONDS = 240
 
 
 def turn(path: Route, first: int, *, lookup_retry: bool = False) -> tuple[int, int]:
