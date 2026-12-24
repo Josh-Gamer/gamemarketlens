@@ -448,7 +448,13 @@ def standing_boot(
     (contract,) = profiles
     host = Host(trial, build, keys, engine, authenticated, contract=contract)
     return StandingConnection(
-        Discovery(window, host, controller.observe, controller.active),
+        Discovery(
+            window,
+            host,
+            controller.observe,
+            controller.active,
+            companion_intake=controller.intake,
+        ),
         audience,
         intake=controller.intake,
     )

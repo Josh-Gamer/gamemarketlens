@@ -16,6 +16,7 @@ from game_market_intel.api.bff_standing_lanes import LANES, Use
 from game_market_intel.api.bff_standing_name import Observation, _Evidence
 from game_market_intel.api.bff_standing_observer import Trigger
 from game_market_intel.api.bff_standing_watch import Work
+from game_market_intel.api.bff_trial_identity import IGDB_SOURCE_SECONDS
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services import experiment_quiescence as drain
@@ -284,8 +285,9 @@ class Composer:
             facts.original.evidence.until,
             facts.joint.expires,
         )
-        # A deadline is never extended to cover setup or cleanup.
-        if at + timedelta(seconds=10) >= maximum or prior.withdrawn:
+        # The receiving product needs a complete turn before it can claim.
+        # Do not issue an unusable witness at the end of a shorter period.
+        if at + timedelta(seconds=IGDB_SOURCE_SECONDS) >= maximum or prior.withdrawn:
             raise Unobserved()
         evidence = _packet(event, cut, facts, at, maximum)
         purposes: tuple[Use, ...] = ("name", "identity", "profile", "image")

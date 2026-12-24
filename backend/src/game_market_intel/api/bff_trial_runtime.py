@@ -444,7 +444,8 @@ class BffTrialResearch:
             discovery = self.reviewed_search
             standing = False
             preparation = None
-            if isinstance(self.serial_search, StandingConnection):
+            serial = self.serial_search
+            if isinstance(serial, StandingConnection):
                 standing = True
                 if (
                     discovery is not None
@@ -453,8 +454,13 @@ class BffTrialResearch:
                     or not window.private_access
                 ):
                     raise JointStop("identity_admission")
-                discovery = self.serial_search.accompanied("identity", owner=owner)
-                if discovery is None or not discovery.active():
+                discovery = serial.accompanied("identity", owner=owner)
+                if (
+                    discovery is None
+                    or not discovery.active()
+                    or discovery.companion_intake is not serial.intake
+                    or (serial.intake and serial.pending is not None)
+                ):
                     raise JointStop("identity_admission")
                 preparation = Preparation(discovery, source_deadline)
             if standing or selected.exclude_ambiguous_wikidata:
@@ -473,18 +479,54 @@ class BffTrialResearch:
                 if selected_adapter is not None
                 else prepare_identity(owner)
             )
+            search = None
+            if discovery is not None:
+                search = AuthorizedSearch(
+                    discovery,
+                    owner,
+                    identity_context.transport.operation,
+                    self.configuration.trial_id,
+                    source_deadline,
+                    preparation,
+                )
+                if preparation is not None and discovery.companion_intake:
+                    item = search.selected_query(
+                        selected, window, permissions, private=True
+                    )
+                    await preparation.stage(item)
+                    # A fresh private receipt may slide forward. Never replace
+                    # the original window, selection, rights or task deadline.
+                    fresh = await await_worker(partial(self.admission.window, owner))
+                    fresh.require_configuration(self.configuration)
+                    rights = await await_worker(
+                        partial(self.admission.permissions, owner)
+                    )
+                    now = self.clock()
+                    window.require_active(owner, now)
+                    fresh.require_active(owner, now)
+                    note = preparation.handoff
+                    if (
+                        not fresh.private_access
+                        or fresh.spend_policy != window.spend_policy
+                        or fresh.retention_until != window.retention_until
+                        or fresh.starts_at < window.starts_at
+                        or fresh.ends_at < window.ends_at
+                        or rights != permissions
+                        or note is None
+                        or note.task.job.request != item
+                        or note.task.job.current() is not True
+                        or preparation.deadline - asyncio.get_running_loop().time()
+                        <= IGDB_SOURCE_SECONDS
+                        or (note.task.job.deadline - now).total_seconds()
+                        <= IGDB_SOURCE_SECONDS
+                    ):
+                        raise JointStop("identity_admission")
             reviewed_requests = 0
             async with identity_context as (resolver, transport):
-                if discovery is not None:
+                if search is not None:
                     try:
-                        search = AuthorizedSearch(
-                            discovery,
-                            owner,
-                            transport.operation,
-                            self.configuration.trial_id,
-                            source_deadline,
-                            preparation,
-                        )
+                        if search.operation != transport.operation:
+                            raise JointStop("identity_admission")
                         found = await search.select(
                             selected, window, permissions, selected_adapter
                         )
@@ -832,7 +874,7 @@ class BffTrialResearch:
                 ),
             )
             if preparation is not None:
-                preparation.complete(identity.fresh_source_requests, manifest)
+                await preparation.complete(identity.fresh_source_requests, manifest)
             return identity  # Product result only.
         except Exception as error:
             if self.observation is not None:

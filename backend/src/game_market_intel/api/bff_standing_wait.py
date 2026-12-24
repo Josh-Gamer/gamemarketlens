@@ -8,9 +8,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from hashlib import sha256
+from threading import Lock
+from time import monotonic
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from game_market_intel.authentication.business_session import current_authorization
@@ -22,8 +25,14 @@ from . import bff_standing_name as names
 from .bff_provider_query import GameRead
 from .bff_search_admission import Key
 from .bff_standing_exchange import Job, Submitted
+from .bff_standing_lanes import CompanionLease, read_lane
 from .bff_standing_result import NameResult
 from .bff_trial_identity import IGDB_SOURCE_SECONDS
+
+if TYPE_CHECKING:
+    from .bff_provider_window import Discovery
+    from .bff_standing_preview import PreviewReadback
+    from .bff_standing_selection import Selection
 
 
 def channel(scope: str, parent: UUID) -> str:
@@ -37,6 +46,72 @@ def channel(scope: str, parent: UUID) -> str:
 class Handoff:
     task: Submitted
     observation: str | None = None
+    _draw: Lock = field(default_factory=Lock, init=False)
+    _lease: CompanionLease | None = field(default=None, init=False)
+    _remaining: Callable[[], float] | None = field(default=None, init=False)
+
+    def _can_draw(self) -> bool:
+        return (
+            self._remaining is not None
+            and self._remaining() > IGDB_SOURCE_SECONDS
+            and names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS)
+            < self.task.job.deadline
+        )
+
+    def claim(self, source: Discovery, query: GameRead, session: UUID) -> None:
+        job = self.task.job
+        if (
+            not self._draw.acquire(blocking=False)
+            or self.observation is not None
+            or job.source is not source
+            or job.session != session
+            or job.request != query
+            or read_lane(query) not in ("identity", "prepared")
+            or not source.companion_intake
+            or not self._can_draw()
+            or job.current() is not True
+        ):
+            raise Unconfirmed()
+
+    def reconciled(self, lease: CompanionLease) -> None:
+        # Capture precedes commit. Require a successful, reconciled IGDB turn
+        # before the product can submit even a perfectly matching digest.
+        job = self.task.job
+        key = job.request
+        if (
+            not self._draw.locked()
+            or self.observation is None
+            or self._lease is not None
+            or not isinstance(key, GameRead)
+            or lease.session != job.session
+            or lease.until > job.deadline
+            or job.current() is not True
+            or not lease.current(job.source, key)
+        ):
+            raise Unconfirmed()
+        self._lease = lease
+
+    def deliver(
+        self,
+        result: Selection | PreviewReadback,
+        authorized: Callable[[], bool],
+    ) -> None:
+        lease = self._lease
+        job = self.task.job
+        if lease is None or self.observation is None:
+            raise Unconfirmed()
+
+        def current() -> bool:
+            return authorized() is True and job.current() is True and lease.live()
+
+        key = job.request
+        if not isinstance(key, GameRead):
+            raise Unconfirmed()
+        self.task.receive(self.observation, result, authorized=current)
+        # A committed receipt survives a later revocation. Withhold the result
+        # and reconcile the existing task without submitting a second time.
+        if not lease.current(job.source, key) or not current():
+            raise Unconfirmed()
 
     def capture(self, key: Key | GameRead, raw: str) -> None:
         job = self.task.job
@@ -48,8 +123,14 @@ class Handoff:
             if key.proof is not proof:
                 raise Unconfirmed()
             lane, intent = "name", key.name
-        elif key.purpose == "profile" and key.owner == proof.owner:
-            lane, intent = "profile", key.rights
+        elif key.owner == proof.owner:
+            lane, intent = read_lane(key), key.rights
+            if lane != "profile" and (
+                lane not in ("identity", "prepared")
+                or not self._draw.locked()
+                or not self._can_draw()
+            ):
+                raise Unconfirmed()
         else:
             raise Unconfirmed()
         if (
@@ -73,8 +154,69 @@ class Handoff:
         self.task.receive(self.observation, NameResult.from_matches(data))
 
 
+def stage_companion(
+    source: Discovery,
+    query: GameRead,
+    session: UUID,
+    remaining: Callable[[], float],
+    active: Callable[[], bool],
+) -> Handoff:
+    """Wait on an owned worker before the source clock or an image claim starts."""
+    proof = current_authorization()
+    lane = read_lane(query)
+    if (
+        proof is None
+        or proof.session != session
+        or proof.owner != query.owner
+        or not source.companion_intake
+        or source.companion_current is None
+        or lane not in ("identity", "prepared")
+        or (lane == "identity" and not callable(source.selection_result))
+        or (lane == "prepared" and not callable(source.preview_delivery))
+    ):
+        raise Unconfirmed()
+    started = monotonic()
+    now = names._now()
+    deadline = min(
+        now + timedelta(seconds=min(remaining(), 600)),
+        source.window.ends,
+        query.until,
+        proof.admission_deadline,
+    )
+    stop = started + (deadline - now).total_seconds()
+
+    def left() -> float:
+        return min(remaining(), stop - monotonic())
+
+    def current() -> bool:
+        # The final presentation may have refreshed the same login. Never
+        # renew the task or the earlier session cutoff with the new proof.
+        latest = current_authorization()
+        return (
+            latest is not None
+            and latest == proof
+            and active() is True
+            and left() > 0
+            and names._now() < min(deadline, latest.admission_deadline)
+        )
+
+    job = Job(source, query, session, deadline, current)
+    note = await_offer(job, left)
+    if (
+        note.task.job is not job
+        or note.observation is not None
+        or note._remaining is not None
+        or not current()
+    ):
+        raise Unconfirmed()
+    note._remaining = left
+    if not note._can_draw():
+        raise Unconfirmed()
+    return note
+
+
 def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
-    """Wait off the event loop, without a transaction, scheduler turn or draw."""
+    """Wait without holding a transaction or consuming a scheduler turn or draw."""
     try:
         # Disabled web factories must not load a database driver or its metadata.
         from psycopg import Connection, sql

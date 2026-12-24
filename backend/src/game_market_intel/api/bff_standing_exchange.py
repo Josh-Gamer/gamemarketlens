@@ -103,7 +103,12 @@ class Job:
                 or GameRead.model_validate_json(request.model_dump_json()) != request
                 or lane not in ("profile", "identity", "prepared")
                 or lane != "profile"
-                and self.source.companion_current is None
+                and (
+                    self.source.companion_current is None
+                    or self.source.companion_current(request, self.session) is not True
+                    or current_authorization() is not proof
+                    or names._now() >= self.deadline
+                )
             ):
                 raise Unconfirmed()
             parent, intent = request.parent, request.rights
@@ -222,7 +227,15 @@ class Submitted:
         try:
             lane, args = self.job._bindings()
             proof = current_authorization()
-            if proof is None or not _pin(observation):
+            if (
+                proof is None
+                or not _pin(observation)
+                or (
+                    lane in ("identity", "prepared")
+                    and self.job.source.companion_intake
+                    and authorized is None
+                )
+            ):
                 raise Unconfirmed()
             receipt = self._digest(result)
             if not _pin(receipt):
@@ -286,10 +299,17 @@ class Submitted:
 
             with Session(self.job.source.controller.engine) as db, db.begin():
                 bind_transaction_authorization(db, proof.owner)
+                if authorized is not None and authorized() is not True:
+                    raise Unconfirmed()
                 until = db.scalar(statement, params)
-                if (lane, args) != self.job._bindings() or (
-                    until is not True if reply is None else not current()
-                ):
+                if (lane, args) != self.job._bindings():
+                    raise Unconfirmed()
+                if reply is None:
+                    if until is not True or (
+                        authorized is not None and authorized() is not True
+                    ):
+                        raise Unconfirmed()
+                elif not current():
                     raise Unconfirmed()
             if reply is not None:
                 reply.bind(plan.challenge, current)

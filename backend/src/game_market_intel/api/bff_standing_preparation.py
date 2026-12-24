@@ -8,9 +8,13 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from functools import partial
+from threading import Event
 from typing import TYPE_CHECKING, Never, final
 from uuid import UUID, uuid5
 
+from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity.discovery_recovery import (
     _CAPS,
     RequestKey,
@@ -23,11 +27,13 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.storage.postgresql.research_trial import selection_manifest
 from game_market_intel.storage.postgresql.standing_observation import UNITS
 
+from .bff_http_common import await_worker
 from .bff_standing_lanes import CompanionLease, read_lane
 
 if TYPE_CHECKING:
     from .bff_provider_query import GameRead, Selected
     from .bff_provider_window import Discovery
+    from .bff_standing_wait import Handoff
 
 STEPS: tuple[RequestKey, ...] = (
     "wikidata:match_enrichment",
@@ -66,9 +72,57 @@ class Preparation:
     _sent: set[str] = field(default_factory=set, init=False)
     _stopped: bool = field(default=False, init=False)
     _projection: str | None = field(default=None, init=False)
+    _staged: bool = field(default=False, init=False)
+    handoff: Handoff | None = field(default=None, init=False)
 
     def __post_init__(self) -> None:
         verify_limits()
+
+    async def stage(self, query: GameRead) -> None:
+        """Reserve the exact selection before starting its discovery operation."""
+        from .bff_standing_wait import stage_companion
+
+        source = self.source
+        proof = current_authorization()
+        receive, check = source.selection_result, source.companion_current
+        if (
+            self._staged
+            or self._stopped
+            or self._lease is not None
+            or source.companion_intake is not True
+            or not callable(receive)
+            or not callable(check)
+            or proof is None
+            or read_lane(query) != "identity"
+        ):
+            self.stop()
+        self._staged = True
+        loop = asyncio.get_running_loop()
+        cancelled = Event()
+
+        def remaining() -> float:
+            return self.deadline - loop.time()
+
+        def active() -> bool:
+            return (
+                not cancelled.is_set()
+                and current_authorization() is proof
+                and source.companion_intake is True
+                and source.companion_current is check
+                and source.selection_result is receive
+            )
+
+        try:
+            self.handoff = await await_worker(
+                partial(
+                    stage_companion, source, query, proof.session, remaining, active
+                ),
+                on_cancel=cancelled.set,
+            )
+        except Exception:
+            if cancelled.is_set():
+                raise asyncio.CancelledError() from None
+            raise JointStop("identity_admission") from None
 
     def retain(self, lease: CompanionLease) -> None:
         if self._stopped or self._lease is not None:
@@ -96,9 +150,22 @@ class Preparation:
     def require_current(self) -> GameRead:
         if self._binding is None or self._stopped:
             self.stop()
-        query, _ = self._binding
+        query, session = self._binding
+        note = self.handoff
         if (
             self._lease is None
+            or self._staged != (note is not None)
+            or self.source.companion_intake is not self._staged
+            or (
+                note is not None
+                and (
+                    note.observation is None
+                    or note.task.job.source is not self.source
+                    or note.task.job.request != query
+                    or note.task.job.session != session
+                    or note.task.job.current() is not True
+                )
+            )
             or not self._lease.current(self.source, query)
             or asyncio.get_running_loop().time() >= self.deadline
         ):
@@ -146,7 +213,7 @@ class Preparation:
             self.stop()
         return query.parent
 
-    def complete(self, requests: int, manifest: JointIdentityManifest) -> None:
+    async def complete(self, requests: int, manifest: JointIdentityManifest) -> None:
         from .bff_standing_selection import Selection
 
         parent = self.reconciled(requests)
@@ -159,17 +226,48 @@ class Preparation:
         query, _ = self._binding
         self._stopped = True
         receive = self.source.selection_result
-        if receive is not None:
-            receive(
-                Selection(
-                    parent,
-                    query.game,
-                    query.key,
-                    self._projection,
-                    manifest.scope.research_object.revision,
-                    manifest.scope.sha256,
-                    manifest.verified_at,
-                    manifest.expires_at,
-                    requests,
-                )
+        note = self.handoff
+        if receive is None:
+            if note is not None:
+                self.stop()
+            return
+        result = Selection(
+            parent,
+            query.game,
+            query.key,
+            self._projection,
+            manifest.scope.research_object.revision,
+            manifest.scope.sha256,
+            manifest.verified_at,
+            manifest.expires_at,
+            requests,
+        )
+        if note is None:
+            receive(result)
+            return
+
+        def authorized() -> bool:
+            return (
+                self.source.selection_result is receive
+                and result.verified <= datetime.now(UTC) < result.expires
             )
+
+        # Keep both synchronous sinks off the event loop. A lost acknowledgement
+        # consumes the handoff and must be reconciled against the original task.
+        lease = self._lease
+
+        def commit() -> None:
+            if (
+                lease is None
+                or not lease.current(self.source, query)
+                or note.task.job.current() is not True
+                or not authorized()
+            ):
+                self.stop()
+            receive(result)
+            note.deliver(result, authorized)
+
+        try:
+            await await_worker(commit)
+        except Exception:
+            raise JointStop("identity_admission") from None

@@ -78,8 +78,13 @@ class CompanionLease:
             raise Unconfirmed()
         return cls(query.key, session, until, start + seconds)
 
+    def remaining(self) -> float:
+        return min(
+            (self.until - datetime.now(UTC)).total_seconds(), self.stop - monotonic()
+        )
+
     def live(self) -> bool:
-        return datetime.now(UTC) < self.until and monotonic() < self.stop
+        return self.remaining() > 0
 
     def current(self, source: Discovery, query: GameRead) -> bool:
         proof = current_authorization()

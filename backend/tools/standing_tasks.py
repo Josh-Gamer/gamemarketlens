@@ -20,6 +20,8 @@ from game_market_intel.api.bff_standing_client_audit import ClientResult
 from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor, Outcome
 from game_market_intel.api.bff_standing_observer import Installation
+from game_market_intel.api.bff_standing_preview import PreviewReadback
+from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.api.bff_standing_watch import Transaction, Watch, Work
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
@@ -107,11 +109,54 @@ def receiving_monitor(
             raise Unsettled()
         if b.requires_client(lane):
             return client_outcome(watch, owner, work)
-        if other is None:
+        if other is None or lane not in ("identity", "prepared"):
             raise Unsettled()
-        return other(work)
+        # The product can preserve a candidate before its receiving transaction
+        # commits. In that gap the independent monitor must keep waiting.
+        task = _received(watch, work)
+        if task is None:
+            return None
+        outcome = other(work)
+        if outcome is None:
+            return None
+        value = outcome.projection
+        if lane == "identity" and type(value) is Selection:
+            parent, game, proof = value.parent, value.game, value.projection
+        elif lane == "prepared" and type(value) is PreviewReadback:
+            image = value.download
+            parent, game, proof = image.claim, image.game, image.projection
+        else:
+            raise Unsettled()
+        if (
+            parent != task.parent
+            or outcome.parent != parent
+            or outcome.game != game
+            or proof != task.receipt
+        ):
+            raise Unsettled()
+        return outcome
 
     return Monitor(watch, owner, result)
+
+
+def _received(watch: Watch, work: Work) -> Task | None:
+    b = watch.binding
+    with watch.reader() as conn:
+        task = read(conn, b, work.item.ordinal)
+    if (
+        task is None
+        or task.parent != work.parent
+        or task.lane != work.trigger.lane
+        or task.intent != work.trigger.intent
+        or task.lane != work.item.lane
+        or task.intent != work.item.intent
+    ):
+        raise Unsettled()
+    if task.received is None:
+        return None
+    if task.observation != work.observation or task.receipt is None:
+        raise Unsettled()
+    return task
 
 
 def client_outcome(watch: Watch, owner: Transaction, work: Work) -> Outcome | None:
@@ -129,20 +174,10 @@ def client_outcome(watch: Watch, owner: Transaction, work: Work) -> Outcome | No
         or not b.requires_client(work.trigger.lane)
     ):
         raise Unsettled()
-    with watch.reader() as conn:
-        task = read(conn, b, work.item.ordinal)
-    if (
-        task is None
-        or task.parent != work.parent
-        or task.lane != work.trigger.lane
-        or task.intent != work.trigger.intent
-        or task.lane != work.item.lane
-        or task.intent != work.item.intent
-    ):
-        raise Unsettled()
-    if task.received is None:
+    task = _received(watch, work)
+    if task is None:
         return None
-    if task.observation != work.observation or task.receipt is None:
+    if task.receipt is None or task.received is None:
         raise Unsettled()
     game = None
     if task.lane == "profile":

@@ -29,6 +29,7 @@ from .bff_lookup_host import Packet
 from .bff_provider_window import Window
 from .bff_standing_lanes import LANES
 from .bff_standing_name import Observation, name_fence, owner_pin
+from .bff_trial_identity import IGDB_SOURCE_SECONDS
 
 _OFFER = text(
     "SELECT gmi.provider_observe(:command,:scope,:ordinal,:previous,:proof,"
@@ -256,6 +257,10 @@ class Trigger:
             or order.deadline != policy.until
             or order.deadline > min(self.until, w.lease_end(policy.approved))
             or now + timedelta(seconds=order.cleanup_seconds) >= ticket.until
+            or (
+                binding.intake is not None
+                and now + timedelta(seconds=IGDB_SOURCE_SECONDS) >= ticket.until
+            )
         ):
             raise Unsettled()
         spec.verify()

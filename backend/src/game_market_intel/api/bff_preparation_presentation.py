@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from functools import partial
+from time import monotonic
 from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, Request
@@ -14,6 +15,7 @@ from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
+from game_market_intel.api.bff_provider_visual import ArtworkReceipt
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
     _authorization,
@@ -33,6 +35,8 @@ if TYPE_CHECKING:
 
 PATH = "/api/v1/game-identities/trial/presentation"
 _SELECTION: TypeAdapter[JointSelection] = TypeAdapter(JointSelection)
+# Match the whole #image exchange in bffTransport, including admission and waiting.
+_IMAGE_EXCHANGE_SECONDS = 60.0
 
 
 async def _operation(
@@ -40,6 +44,7 @@ async def _operation(
     value: _Input,
     selected: JointSelection,
     cancelled: threading.Event,
+    deadline: float,
 ) -> Response:
     context = await common.await_worker(
         partial(_authorization, runtime, value.metadata)
@@ -60,8 +65,15 @@ async def _operation(
         )
         manifest.require_current(trial.clock())
         artwork = trial.artwork
+        receipt = ArtworkReceipt(lambda: deadline - monotonic())
         item = await common.await_worker(
-            partial(artwork.prepare, context.user_id, manifest, cancelled)
+            partial(
+                artwork.prepare,
+                context.user_id,
+                manifest,
+                cancelled,
+                stage=receipt.stage,
+            )
         )
         completed = await completion_authorization(runtime, value.metadata, context)
         if isinstance(completed, Response):
@@ -74,7 +86,7 @@ async def _operation(
         )
         if cancelled.is_set() or image is None:
             return safe_research_error(404, "source_unavailable")
-        return Response(
+        response = Response(
             image.data,
             headers={
                 **common.SECURITY_HEADERS,
@@ -85,6 +97,20 @@ async def _operation(
                 "X-GML-Image-Synthetic": "true" if image.synthetic else "false",
             },
         )
+        if receipt.handoff is not None:
+            # Acknowledge the actual product encoding, never browser display.
+            await common.await_worker(
+                partial(receipt.deliver, item, image, artwork.clock)
+            )
+        # The return to the event loop can outlive the original request or
+        # presentation, including on a later read of a published cache entry.
+        if (
+            cancelled.is_set()
+            or monotonic() >= deadline
+            or artwork.clock() >= item.ends_at
+        ):
+            return safe_research_error(404, "source_unavailable")
+        return response
 
 
 async def _owned(
@@ -92,9 +118,12 @@ async def _owned(
     runtime: BffDirectResearchRuntime,
     value: _Input,
     selected: JointSelection,
+    deadline: float,
 ) -> Response:
     cancelled = threading.Event()
-    task = asyncio.create_task(_operation(runtime, value, selected, cancelled))
+    task = asyncio.create_task(
+        _operation(runtime, value, selected, cancelled, deadline)
+    )
 
     async def observe_disconnect() -> None:
         while not task.done():
@@ -125,6 +154,7 @@ def build_preparation_presentation_router(
 
     @router.post(PATH, response_model=None)
     async def handle(request: Request) -> Response:
+        deadline = monotonic() + _IMAGE_EXCHANGE_SECONDS
         try:
             async with borrow_runtime() as runtime:
                 if (
@@ -140,7 +170,7 @@ def build_preparation_presentation_router(
                     selected = _SELECTION.validate_json(body, strict=True)
                 except ValidationError:
                     raise common.RejectedRequest() from None
-                return await _owned(request, runtime, value, selected)
+                return await _owned(request, runtime, value, selected, deadline)
         except common.RejectedRequest as error:
             return safe_research_error(
                 error.status, "forbidden" if error.status == 403 else "invalid_request"

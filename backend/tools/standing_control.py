@@ -17,6 +17,7 @@ from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Checked, Monitor, Pending
 from game_market_intel.api.bff_standing_observer import Installation, Trigger
 from game_market_intel.api.bff_standing_watch import Work
+from game_market_intel.api.bff_trial_identity import IGDB_SOURCE_SECONDS
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_quiescence import Observation, Population
 from game_market_intel.storage.postgresql.standing_history import Interval
@@ -157,7 +158,13 @@ class Controller:
                 and view.next_slot(intent.lane, at) == n
                 and self.authorized(intent, view) is True
             ):
-                return intent
+                # Use the deadline read with this ledger, including any time
+                # spent verifying authority. Recovery reads never enter here.
+                ready = self.monitor.watch.now()
+                if at <= ready and ready + timedelta(seconds=IGDB_SOURCE_SECONDS) < min(
+                    task.deadline, b.window.lease_end(ready)
+                ):
+                    return intent
         except Exception:
             pass
         raise Unobserved()

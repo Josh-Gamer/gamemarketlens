@@ -13,6 +13,7 @@ import httpx
 from game_market_intel import igdb_maintenance
 from game_market_intel.publication.assets import (
     IgdbPresentationAssets,
+    ReviewedMetadata,
     ReviewedRoute,
     VisualAdmission,
 )
@@ -57,6 +58,13 @@ class PreparedArtwork:
     claim: UUID
     ends_at: datetime
     presentation: WebPresentation
+    # Only this gate is shared. The originating request owns its task and proof.
+    published: threading.Event | None = None
+
+
+type StagePreview = Callable[
+    [ReviewedMetadata, VisualAdmission, Callable[[], float]], ReviewedMetadata | None
+]
 
 
 class PreparedVisualDelivery:
@@ -98,6 +106,8 @@ class PreparedVisualDelivery:
         owner: UUID,
         manifest: JointIdentityManifest,
         cancelled: threading.Event,
+        *,
+        stage: StagePreview | None = None,
     ) -> PreparedArtwork | None:
         manifest.require_current(self.clock())
         game = prepared_game_id(manifest)
@@ -120,6 +130,8 @@ class PreparedVisualDelivery:
                 return None
             cached = self._cache.get(key)
             if cached is not None:
+                if cached.published is not None and not cached.published.is_set():
+                    return None
                 return cached if cached.manifest == manifest else None
             if (
                 (igdb_maintenance.issuance.held() and self.reviewed is None)
@@ -159,7 +171,23 @@ class PreparedVisualDelivery:
                     and self.admission.check(owner, manifest, game, claim)
                 )
 
-            # Use exactly the same scoped grant throughout preparation.
+            def remaining() -> float:
+                now = self.clock()
+                if (
+                    cancelled.is_set()
+                    or self._cancelled.is_set()
+                    or not grant.permits(game, manifest.scope.sha256, now, owner)
+                ):
+                    return 0.0
+                return (ends_at - now).total_seconds()
+
+            # Wait only on a fresh claim, before the image transport clock.
+            reader = route(claim, manifest.manifest_id, "prepared") if route else None
+            staged = (
+                stage(reader, grant, remaining)
+                if stage is not None and reader is not None
+                else None
+            )
             assets = IgdbPresentationAssets(
                 grant,
                 self.credentials,
@@ -168,9 +196,7 @@ class PreparedVisualDelivery:
                 current,
                 image_limit=1,
                 single_wide_hero=True,
-                reviewed=route(claim, manifest.manifest_id, "prepared")
-                if route
-                else None,
+                reviewed=staged if staged is not None else reader,
                 consume=reserve if route else None,
             ).prepare(
                 game,
@@ -186,7 +212,15 @@ class PreparedVisualDelivery:
             if not assets.images or assets.cleanup != "confirmed" or not current():
                 return None
             presentation = WebPresentation(grant, assets, synthetic=self._synthetic)
-            item = PreparedArtwork(owner, manifest, game, claim, ends_at, presentation)
+            item = PreparedArtwork(
+                owner,
+                manifest,
+                game,
+                claim,
+                ends_at,
+                presentation,
+                published=threading.Event() if staged is not None else None,
+            )
             with self._guard:
                 if self._cancelled.is_set() or cancelled.is_set():
                     presentation.close()

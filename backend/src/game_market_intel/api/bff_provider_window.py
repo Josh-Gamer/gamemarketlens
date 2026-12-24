@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field, SecretStr
@@ -45,9 +45,12 @@ from .bff_lookup_keeper import check_admission
 from .bff_provider_query import GameRead, Projection, Purpose
 from .bff_report_channel import Channel, Task
 from .bff_standing_lanes import CompanionCheck, CompanionLease, read_lane
-from .bff_standing_preview import Preview
+from .bff_standing_preview import Preview, PreviewReadback
 from .bff_standing_selection import Selection
 from .bff_study_config import RELEASE
+
+if TYPE_CHECKING:
+    from .bff_standing_wait import Handoff
 
 _STANDING = (STANDING, *DUAL_RISK)
 _DRAWS = (CONTRACT, OBSERVED, PRODUCT, *_STANDING)
@@ -448,6 +451,8 @@ class Discovery:
     selection_result: Callable[[Selection], None] | None = None
     preview_result: Callable[[Preview], None] | None = None
     report_channel: Channel | None = None
+    companion_intake: bool = False
+    preview_delivery: Callable[[PreviewReadback], None] | None = None
 
     def run(
         self,
@@ -486,8 +491,9 @@ class Discovery:
         consume: Callable[[], bool] | None = None,
         retain: Callable[[CompanionLease], None] | None = None,
         profile_claim: Callable[[GameRead, str], None] | None = None,
+        companion_task: Handoff | None = None,
     ) -> Projection:
-        """Retain the exact cutoff for companions after the primary draw."""
+        """Retain the original handoff and cutoff across the primary draw."""
 
         standing = self.controller.contract in _STANDING
         companion = standing and query.purpose != "profile"
@@ -495,9 +501,21 @@ class Discovery:
             raise Unconfirmed()
         if companion != (retain is not None):
             raise Unconfirmed()
+        needs_task = companion and self.companion_intake
+        if needs_task != (companion_task is not None):
+            raise Unconfirmed()
+        if companion_task is not None:
+            companion_task.claim(self, query, session)
 
         def parent_active() -> bool:
-            if datetime.now(UTC) >= query.until or permitted(query) is not True:
+            if (
+                datetime.now(UTC) >= query.until
+                or permitted(query) is not True
+                or (
+                    companion_task is not None
+                    and companion_task.task.job.current() is not True
+                )
+            ):
                 return False
             return not companion or (
                 self.companion_current is not None
@@ -561,6 +579,11 @@ class Discovery:
                         query,
                         session,
                         companion_current=self.companion_current,
+                        companion_claim=(
+                            companion_task.capture
+                            if companion_task is not None
+                            else None
+                        ),
                     )
                 elif note is not None:
                     evidence = take(
@@ -603,7 +626,11 @@ class Discovery:
             if query.purpose == "image":
                 raise ImageAccessEnded()
             raise Unconfirmed()
-        if port is not None:
+        if companion_task is not None:
+            if lease is None:
+                raise Unconfirmed()
+            companion_task.reconciled(lease)
+        elif port is not None:
             if note is None or note.task != Task.bind(
                 self, query, session, datetime.now(UTC)
             ):

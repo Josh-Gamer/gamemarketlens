@@ -12,6 +12,7 @@ import pytest
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_archive_grant import ArchivedGrant
+from game_market_intel.storage.postgresql.standing_history import Unsettled
 from tools.standing_checkpoint import save
 from tools.standing_control import verify_cut
 from tools.standing_inventory import Evidence, Unobserved
@@ -93,7 +94,23 @@ def survey(r: Rig, event: EventTask, cut: Evidence) -> Survey:
 
 @pytest.mark.parametrize(
     "fault",
-    ["ok", "login", "stale", "case", "early", "drain", "expires", "prior", "withdrawn"],
+    [
+        "ok",
+        "login",
+        "stale",
+        "case",
+        "early",
+        "drain",
+        "expires",
+        "no-turn",
+        "slow-commit",
+        "task-10",
+        "task-11",
+        "task-23",
+        "task-24",
+        "prior",
+        "withdrawn",
+    ],
 )
 def test_independent_composition_across_a_closed_scope(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
@@ -158,8 +175,9 @@ def test_independent_composition_across_a_closed_scope(
             return replace(
                 facts, interval=facts.interval.model_copy(update={"in_flight": 1})
             )
-        if fault == "expires":
-            return replace(facts, until=r.clock + timedelta(seconds=10))
+        if fault in ("expires", "no-turn", "slow-commit"):
+            limit = {"expires": 10, "no-turn": 24, "slow-commit": 25}[fault]
+            return replace(facts, until=r.clock + timedelta(seconds=limit))
         if fault == "prior":
             prior.return_value = replace(sealed, observation=digest("other draw"))
         if fault == "withdrawn":
@@ -167,6 +185,24 @@ def test_independent_composition_across_a_closed_scope(
         return facts
 
     builder = Composer(observe)
+    if fault.startswith("task-"):
+        seconds = int(fault.removeprefix("task-"))
+        data["deadline"] = (r.clock + timedelta(seconds=seconds)).isoformat()
+        with pytest.raises(Unobserved):
+            control.prepare(event.intent, lambda cut: builder(event, cut))
+        assert not r.reads and not h.issued
+        return
+    if fault == "slow-commit":
+        data["deadline"] = (r.clock + timedelta(seconds=25)).isoformat()
+        ready = control.prepare(event.intent, lambda cut: builder(event, cut))
+        binding = event.monitor.watch.binding
+        assert ready.trigger.validate(binding, h.view, ready.item, r.clock)
+        with pytest.raises(Unsettled):
+            ready.trigger.validate(
+                binding, h.view, ready.item, r.clock + timedelta(seconds=1)
+            )
+        assert not h.issued
+        return
     if fault != "ok":
         with pytest.raises(Unobserved):
             control.prepare(event.intent, lambda cut: builder(event, cut))

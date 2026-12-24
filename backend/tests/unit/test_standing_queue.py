@@ -15,7 +15,10 @@ from uuid import uuid4
 
 import pytest
 
+from game_market_intel.api.bff_standing_audit import Lane
 from game_market_intel.api.bff_standing_monitor import Pending
+from game_market_intel.api.bff_standing_name import name_fence, owner_pin
+from game_market_intel.api.bff_standing_wait import channel
 from game_market_intel.api.bff_standing_watch import Progress, Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as pin
 from tools.standing_checkpoint import save
@@ -204,6 +207,200 @@ def test_event_only_wakes_the_session_and_cannot_submit_another_task(
     assert notice.call_count == int(send_wake)
     prepared.assert_called_once()
     assert r.reads == 0 and not h.issued
+
+
+def _pending_companion(r: Rig, lane: Lane) -> tuple[dict[str, object], Work, MagicMock]:
+    data, work, _ = setup(r)
+    h = r.shared.loop
+    b = r.monitor.watch.binding
+    window = b.window.model_copy(update={"uses": ("name", "identity", "image")})
+    boot = pin(
+        [
+            "standing-name-boot-v1",
+            name_fence(window),
+            window.permission,
+            owner_pin(b.build, b.trial, b.owner),
+            b.build,
+            str(b.trial),
+        ]
+    )
+    binding = replace(b, boot=boot, window=window)
+    writer = MagicMock()
+    watch = replace(r.monitor.watch, binding=binding, writer=writer)
+    r.monitor = replace(r.monitor, watch=watch)
+    r.target = replace(r.target, boot=boot, scope=window.permission)
+    r.plan = replace(r.plan, target=r.target)
+    r.intent = replace(r.intent, lane=lane)
+    data.update(scope=window.permission)
+    for forbidden in ("web", "pdf"):
+        data.update(lane=forbidden)
+        with pytest.raises(Unobserved):
+            receive(r.open(), None)
+    data.update(lane=lane)
+    purpose = "image" if lane == "prepared" else "identity"
+    h.work = replace(
+        work,
+        trigger=replace(work.trigger, lane=lane),
+        item=work.item.model_copy(
+            update={"lane": lane, "purpose": purpose, "window": window}
+        ),
+    )
+
+    # Reconstruct a committed offer, then use the real monitor and checkpoint.
+    event = receive(r.open(), None)
+    assert isinstance(event, EventTask) and event.intent == r.intent
+    job = r.open().prepare(
+        r.intent, lambda cut: replace(r.compose(cut), parent=r.intent.parent)
+    )
+    return data, job, writer
+
+
+@pytest.mark.parametrize("lane", ["identity", "prepared"])
+@pytest.mark.parametrize(
+    "fault", ["ok", "not-ready", "parent", "receipt", "game", "observation", "lane"]
+)
+def test_companion_waits_for_the_committed_product_after_restart(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lane: Lane, fault: str
+) -> None:
+    from game_market_intel.api.bff_standing_monitor import Outcome
+    from game_market_intel.api.bff_standing_preview import Preview, PreviewReadback
+    from game_market_intel.api.bff_standing_selection import Selection
+    from game_market_intel.storage.postgresql.standing_history import Unsettled
+    from tools.standing_tasks import receiving_monitor
+
+    r = Rig(monkeypatch, tmp_path)
+    data, work, writer = _pending_companion(r, lane)
+    watch = r.monitor.watch
+    watch = replace(watch, binding=replace(watch.binding, client_delivery=True))
+    parent = r.intent.parent
+    game = 7
+    projection = pin("projection")
+    item = uuid4() if fault == "parent" else parent
+    selection = Selection(
+        item,
+        game,
+        pin("query"),
+        projection,
+        1,
+        pin("scope"),
+        r.clock,
+        r.target.until,
+        4,
+    )
+    picture = PreviewReadback(
+        Preview(
+            item,
+            uuid4(),
+            game,
+            pin("scope"),
+            pin("query"),
+            projection,
+            r.clock,
+            4,
+            pin("wire"),
+            3,
+            pin("safe"),
+            2,
+            pin("encoded"),
+            "artwork",
+        ),
+        pin("delivery"),
+    )
+    result = Outcome(
+        parent,
+        8 if fault == "game" else game,
+        selection if (lane == "identity") != (fault == "lane") else picture,
+    )
+    other = MagicMock(return_value=result)
+    owner = MagicMock(side_effect=AssertionError)
+    assert receiving_monitor(watch, owner, other=other).result(work) is None
+    other.assert_not_called()
+    data.update(
+        observation=pin("other") if fault == "observation" else work.observation,
+        receipt=pin("different") if fault == "receipt" else projection,
+        received=r.clock.isoformat(),
+    )
+    recovered = receiving_monitor(watch, owner, other=other)
+    if fault == "ok":
+        assert recovered.result(work) == result
+    elif fault == "not-ready":
+        other.return_value = None
+        assert recovered.result(work) is None
+    else:
+        with pytest.raises(Unsettled):
+            recovered.result(work)
+    assert other.call_count == int(fault != "observation")
+    assert not list(tmp_path.glob("*.settled"))
+    writer.assert_not_called()
+    owner.assert_not_called()
+    assert not r.shared.loop.issued and r.reads == 2
+
+
+@pytest.mark.parametrize("lane", ["identity", "prepared"])
+@pytest.mark.parametrize("mode", ["enabled", "disabled", "withdrawn"])
+def test_recovered_companion_offer_only_wakes_the_matching_listener(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lane: Lane, mode: str
+) -> None:
+    r = Rig(monkeypatch, tmp_path)
+    _, job, writer = _pending_companion(r, lane)
+    h = r.shared.loop
+    binding = r.monitor.watch.binding
+    window = binding.window
+    event = receive(r.open(), None)
+    assert isinstance(event, EventTask)
+    save(event, job)
+    (tmp_path / (job.key + ".offer")).write_bytes(job.proof(binding).encode())
+    claimed = debit(2, 1, False, lane).model_copy(
+        update={
+            "observation": job.observation,
+            "expires": job.item.evidence.manifest.order.deadline,
+        }
+    )
+    offered = claimed.model_copy(
+        update={
+            "claimed": False,
+            "registered": False,
+            "closed_stage": False,
+            "igdb_reconciled": False,
+            "http": 0,
+            "bytes": 0,
+        }
+    )
+    h.view = h.view.model_copy(
+        update={"history": (offered,), "withdrawn": mode == "withdrawn"}
+    )
+    intake = Intake(
+        r.monitor,
+        MagicMock(side_effect=[True, False]),
+        notify_names=True,
+        notify_profiles=True,
+        notify_identity=mode != "disabled" or lane != "identity",
+        notify_prepared=mode != "disabled" or lane != "prepared",
+    )
+    monkeypatch.setattr("tools.standing_session.Reader", lambda *args: r.open().reader)
+    jobs = replace(scheduler(r), receive=intake)
+    process = Session(jobs, lambda: r.clock, lambda: True)
+    process.load(KEY)
+    process.run()
+    assert process.stopped and process.failed == (mode == "withdrawn")
+    if mode == "enabled":
+        writer.assert_called_once()
+        execute = writer.return_value.__enter__.return_value.execute
+        execute.assert_called_once()
+        statement, args = execute.call_args.args
+        assert str(statement) == "SELECT pg_notify(:signal, '')"
+        assert args == {"signal": channel(window.permission, r.intent.parent)}
+        # After a claim a restart may reconcile, but cannot offer or wake again.
+        h.view = h.view.model_copy(update={"history": (claimed,)})
+        intake = replace(intake, wake=lambda _: False)
+        process = Session(replace(jobs, receive=intake), lambda: r.clock, lambda: True)
+        process.load(KEY)
+        process.run()
+        assert process.stopped and not process.failed
+        writer.assert_called_once()
+    else:
+        writer.assert_not_called()
+    assert r.reads == 2 and not h.issued and not h.h.claims
 
 
 @pytest.mark.parametrize(

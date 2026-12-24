@@ -176,6 +176,28 @@ class AuthorizedSearch:
                         item, auth.session, permitted, profile_claim=profile_claim
                     )
                 if self.preparation is not None:
+                    note = self.preparation.handoff
+                    if self.discovery.companion_intake is not (note is not None):
+                        self.preparation.stop()
+                    if note is not None:
+                        # The parent opened after the offer. Rebuilding the request
+                        # must preserve every commitment, including the old cutoff.
+                        job = note.task.job
+                        if (
+                            job.source is not self.discovery
+                            or job.request != item
+                            or job.session != auth.session
+                            or job.current() is not True
+                            or not permitted(item)
+                        ):
+                            self.preparation.stop()
+                        return self.discovery.read(
+                            item,
+                            auth.session,
+                            permitted,
+                            retain=self.preparation.retain,
+                            companion_task=note,
+                        )
                     return self.discovery.read(
                         item, auth.session, permitted, retain=self.preparation.retain
                     )

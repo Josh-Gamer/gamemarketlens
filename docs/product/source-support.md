@@ -825,8 +825,23 @@ registering the observation. On restart, authenticate the original intent
 independently and restore the same slot. Check the previous settlement
 against the journal and repeat the current rights and ledger checks.
 A damaged record, foreign login or missing acknowledgement requires
-reconciliation. Missing product evidence leaves the task pending. Never
-persist session credentials or response bodies in these records.
+reconciliation. Never persist session credentials or response bodies in
+these records.
+
+For [identity and preparation previews](../../backend/src/game_market_intel/api/bff_standing_wait.py),
+check the remaining time for a full IGDB turn before spending a pair of
+deployment reads, issuing the observation and claiming it. A preview must
+also fit the original image request and order when consuming the picture
+permit. The [receiver](../../backend/tools/standing_tasks.py) waits for a
+committed task receipt and a separate matching product result. A candidate
+digest saved before that commit cannot close the task. Keep the original
+deadline and ledger across restart.
+
+Offline tests use synthetic authority and transport. They cover lost
+acknowledgements, withdrawal and late claims. The preparation response
+checks the encoded image. Browser delivery and fresh Web and PDF downloads
+require separate verification. Production startup still lacks the live
+companion permission check and the independent result channel.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

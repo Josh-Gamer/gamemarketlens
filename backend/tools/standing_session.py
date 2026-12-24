@@ -109,6 +109,21 @@ class Intake:
     wake: Callable[[Event], bool]
     notify_names: bool = False
     notify_profiles: bool = False
+    notify_identity: bool = False
+    notify_prepared: bool = False
+
+    def notifier(self, intent: Intent) -> Callable[[EventTask, Pending], None] | None:
+        from . import standing_queue
+
+        if intent.lane == "name" and self.notify_names is True:
+            return standing_queue.wake_name
+        if intent.lane == "profile" and self.notify_profiles is True:
+            return standing_queue.wake_profile
+        if intent.lane == "identity" and self.notify_identity is True:
+            return standing_queue.wake_identity
+        if intent.lane == "prepared" and self.notify_prepared is True:
+            return standing_queue.wake_prepared
+        return None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -334,21 +349,13 @@ class Session:
                     isinstance(s.receive, Intake)
                     and isinstance(state, Pending)
                     and state.phase == "offered"
-                    and (
-                        (s.receive.notify_names and event.intent.lane == "name")
-                        or (
-                            s.receive.notify_profiles and event.intent.lane == "profile"
-                        )
-                    )
                     and work.key not in signalled
+                    and (notify := s.receive.notifier(event.intent)) is not None
                 ):
-                    from .standing_queue import wake_name, wake_profile
-
                     if not self.ready():
                         return
+                    notify(event, state)
                     signalled.add(work.key)
-                    wake = wake_name if event.intent.lane == "name" else wake_profile
-                    wake(event, state)
                 if isinstance(state, Verified) and isinstance(s.receive, Intake):
                     from .standing_queue import record_close
 

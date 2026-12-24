@@ -157,15 +157,19 @@ def take(
     companion_current: CompanionCheck | None = None,
     report_observation: str | None = None,
     profile_claim: Callable[[GameRead, str], None] | None = None,
+    companion_claim: Callable[[GameRead, str], None] | None = None,
 ) -> Packet:
-    """Consume once, then validate the committed witness before binding the draw."""
+    """Validate a task before commit and its committed witness before dispatch."""
     try:
         proof = current_authorization()
         hold = igdb_maintenance.issuance
         serial = host.contract in (STANDING, *DUAL_RISK)
         lane = read_lane(query) if serial else None
-        if profile_claim is not None and (
-            host.contract not in INTAKE_PROFILES or lane != "profile"
+        capture = companion_claim if companion_claim is not None else profile_claim
+        if capture is not None and (
+            host.contract not in INTAKE_PROFILES
+            or (profile_claim is not None and lane != "profile")
+            or (companion_claim is not None and lane not in ("identity", "prepared"))
         ):
             raise Unconfirmed()
         if serial:
@@ -216,9 +220,25 @@ def take(
                 and companion_current(query, session) is True
             )
 
+        def checked(raw: object) -> Packet:
+            if lane is None:
+                raise Unconfirmed()
+            return standing.checked_template(
+                raw,
+                window,
+                fence,
+                proof,
+                query.trial,
+                host.build,
+                query.parent,
+                query.request,
+                lane,
+                query.rights,
+            )
+
         if not companion_ready():
             raise Unconfirmed()
-        if now >= window.ends:
+        if (standing._now() if serial else now) >= window.ends:
             raise Unavailable()
         with Session(host.engine) as db, db.begin():
             bind_transaction_authorization(db, proof.owner)
@@ -271,12 +291,13 @@ def take(
                     or sha256(raw.encode()).hexdigest() != report_observation
                 ):
                     raise Unconfirmed()
-            # A stale or late profile offer must roll back the draw. A captured
-            # digest cannot authorize execution before commit and template checks.
-            if profile_claim is not None and raw != "no-unclaimed-offer":
-                if type(raw) is not str or len(raw.encode()) > _LIMIT:
+            # Keep ill-formed offers from spending the draw. A callback alone
+            # never proves that the transaction committed.
+            if capture is not None and raw != "no-unclaimed-offer":
+                if type(raw) is not str:
                     raise Unconfirmed()
-                profile_claim(query, raw)
+                checked(raw)
+                capture(query, raw)
         # An invalid witness or lost commit acknowledgement never authorizes
         # a second attempt. Reconcile the original claim independently.
         if type(raw) is str and raw == "no-unclaimed-offer":
@@ -284,18 +305,7 @@ def take(
         if current_authorization() is not proof or not hold.matches(fence):
             raise Unconfirmed()
         if lane is not None:
-            item_packet = standing.checked_template(
-                raw,
-                window,
-                fence,
-                proof,
-                query.trial,
-                host.build,
-                query.parent,
-                query.request,
-                lane,
-                query.rights,
-            )
+            item_packet = checked(raw)
             if (
                 not companion_ready()
                 or hold.audience()

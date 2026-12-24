@@ -199,6 +199,7 @@ def test_exact_preparation_rechecks_release_before_other_sources(case: str) -> N
     route.controller.contract = CONTRACT
     route.controller.build = "b" * 40
     route.reserved = None
+    route.companion_intake = False
     route.companion_current = None if case == "unfenced" else Mock(return_value=True)
     uses = ("name",) if case == "name" else ("name", "identity")
     route.window = route.window.model_copy(update={"uses": uses})
@@ -256,3 +257,119 @@ def test_exact_preparation_rechecks_release_before_other_sources(case: str) -> N
             "failed": case != "allowed"
         }
     assert not sample.raw.mock_calls and not sample.resolver.mock_calls
+
+
+@pytest.mark.parametrize("lane", ("identity", "prepared"))
+@pytest.mark.parametrize(
+    "fault",
+    (
+        "ok",
+        "authority",
+        "late",
+        "withdrawn",
+        "after-commit",
+        "unrelated",
+        "repeated",
+        "ordinal",
+        "lane",
+        "intent",
+        "purpose",
+        "previous",
+        "duplicate",
+        "lost-ack",
+        "legacy",
+        "wrong-hook",
+    ),
+)
+def test_preparation_draw_captures_only_its_own_observation(
+    monkeypatch: pytest.MonkeyPatch, lane: Lane, fault: str
+) -> None:
+    from datetime import timedelta
+    from hashlib import sha256
+
+    from game_market_intel.api.bff_standing_exchange import Job, Submitted
+    from game_market_intel.api.bff_standing_name import Observation
+    from game_market_intel.api.bff_standing_wait import Handoff
+    from game_market_intel.storage.postgresql import intake_catalog
+
+    h = fixtures.Harness(monkeypatch, image=lane == "prepared")
+    query = _read(h, lane)
+    session = h.proof.session
+    contract = CONTRACT if fault == "legacy" else intake_catalog.CONTRACT
+    current = Mock(return_value=True)
+    if fault == "after-commit":
+        current.side_effect = [True, False]
+    route = replace(
+        _discovery(h, contract), companion_current=current, companion_intake=True
+    )
+    host = route._worker()
+    row = json.loads(h.raw)
+    row.update(lane=lane, purpose=LANES[lane], intent=query.rights)
+    if fault == "ordinal":
+        row["ordinal"] += 1
+    if fault == "intent":
+        row["intent"] = digest("other")
+    if fault == "lane":
+        row["lane"] = "pdf"
+    if fault == "purpose":
+        row["purpose"] = "name"
+    if fault == "previous":
+        row["previous"] = str(query.parent)
+    raw = json.dumps(row)
+    if fault == "duplicate":
+        raw = '{"ordinal":5,' + raw[1:]
+    until = Observation.model_validate_json(raw).evidence.manifest.order.deadline
+    if fault == "late":
+        until -= timedelta(microseconds=1)
+    original = (
+        query.model_copy(update={"parent": uuid4()}) if fault == "unrelated" else query
+    )
+    live = Mock(return_value=True)
+    note = Handoff(Submitted(Job(route, original, session, until, live), 5))
+    note._remaining = lambda: 60.0
+    note.claim(route, original, session)
+    live.return_value = fault != "withdrawn"
+    db = MagicMock()
+    db.__enter__.return_value = db
+    db.scalar.return_value = raw
+    if fault == "lost-ack":
+        db.begin.return_value.__exit__.side_effect = TimeoutError("synthetic")
+    monkeypatch.setattr(channel, "Session", Mock(return_value=db))
+    monkeypatch.setattr(channel, "bind_transaction_authorization", h.bind)
+
+    def capture(item: GameRead, value: str) -> None:
+        note.capture(item, value)
+        if fault == "repeated":
+            note.capture(item, value)
+
+    def draw() -> None:
+        packet = channel.take(
+            host,
+            route.window,
+            query,
+            session,
+            companion_current=None if fault == "authority" else current,
+            companion_claim=capture,
+            profile_claim=capture if fault == "wrong-hook" else None,
+        )
+        assert packet.title == lane
+
+    with authorization_scope(h.proof):
+        if fault == "ok":
+            draw()
+            assert db.scalar.call_count == 1 and current.call_count == 2
+            assert db.scalar.call_args.args[1]["binding"] == query.key
+            assert note.observation == sha256(raw.encode()).hexdigest()
+            return
+        with pytest.raises(Unconfirmed):
+            draw()
+    if fault in ("legacy", "wrong-hook", "authority"):
+        db.scalar.assert_not_called()
+        return
+    assert db.scalar.call_count == 1
+    if fault in ("lost-ack", "after-commit"):
+        assert note.observation is not None
+    else:
+        assert db.begin.return_value.__exit__.call_args.args[0] is not None
+        if fault != "repeated":
+            assert note.observation is None

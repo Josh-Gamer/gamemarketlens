@@ -10,6 +10,8 @@ from collections.abc import (
 )
 from dataclasses import replace
 from datetime import timedelta
+from hashlib import sha256
+from threading import get_ident
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, Mock
 from uuid import UUID, uuid4
@@ -17,19 +19,23 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 
+from game_market_intel.api import bff_standing_wait as waiting
 from game_market_intel.api.bff_identity_session import IdentityDiscoverySession
 from game_market_intel.api.bff_provider_query import GameRead, Selected
 from game_market_intel.api.bff_standing_connection import StandingConnection
+from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_lanes import CompanionLease
-from game_market_intel.api.bff_standing_name import owner_pin
+from game_market_intel.api.bff_standing_name import Observation, owner_pin
 from game_market_intel.api.bff_standing_preparation import (
     Preparation,
     companion_id,
 )
+from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.api.bff_trial_bindings import TrialBindingTransport
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.identity.service import IdentityServiceError
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.identity.wikidata_transport import WikidataHttpResponse
 from game_market_intel.research_reports.joint_contract import (
@@ -49,16 +55,19 @@ else:
     from tests.unit.test_profile_review import Lane
 
 
-def _standing() -> Lane:
+def _standing(*, intake: bool = False) -> Lane:
     h = Lane()
     route = h.channel
     route.controller.contract = CONTRACT
     route.controller.build = "b" * 40
     route.reserved = None
     route.companion_current = Mock(return_value=True)
+    route.companion_intake = intake
     route.window = route.window.model_copy(update={"uses": ("name", "identity")})
     h.runtime.serial_search = StandingConnection(
-        route, owner_pin(route.controller.build, route.controller.trial, h.owner)
+        route,
+        owner_pin(route.controller.build, route.controller.trial, h.owner),
+        intake=intake,
     )
     h.runtime.reviewed_search = None
     h.runtime.observation = None
@@ -218,6 +227,176 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
     h.channel.read.assert_called_once()
     h.admission.prepare.assert_called_once()
     h.admission.manifest.assert_called_once()
+    assert not h.raw.mock_calls and not h.resolver.mock_calls
+
+
+@pytest.mark.parametrize(
+    "fault",
+    (
+        "ok",
+        "no-check",
+        "no-receiver",
+        "intake-mismatch",
+        "other-task",
+        "window-closed",
+        "permission",
+        "receiver-replaced",
+        "time",
+        "other-parent",
+        "no-witness",
+        "withdrawn",
+        "other-manifest",
+        "capture-failed",
+        "lost-ack",
+    ),
+)
+def test_selection_intake(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    h = _standing(intake=True)
+    route = h.channel
+    main = get_ident()
+    events: list[str] = []
+    raw = "synthetic selection witness"
+    witness = Mock(ordinal=1, window=route.window, lane="identity")
+    monkeypatch.setattr(Observation, "model_validate_json", lambda _: witness)
+    original = h.admission.window.return_value
+    assert h.login
+    login = replace(h.login, deadline=original.ends_at + timedelta(hours=1))
+    if fault == "no-check":
+        route.companion_current = None
+    if fault == "intake-mismatch":
+        route.companion_intake = False
+
+    def offer(job: Job, remaining: Callable[[], float]) -> waiting.Handoff:
+        events.append("offer")
+        assert get_ident() != main and not h.admission.discovery.called
+        assert job.source is route and job.session == login.session and job.current()
+        assert remaining() > 24 and isinstance(job.request, GameRead)
+        assert job.request.parent == h.parent.operation
+        assert job.request.until == original.ends_at
+        witness.intent = job.request.rights
+        witness.evidence.manifest.order.deadline = job.deadline
+        if fault == "receiver-replaced":
+            route.selection_result = Mock()
+        if fault == "permission":
+            h.admission.permissions.return_value = Mock()
+        if fault == "time":
+            h.runtime.clock = lambda: job.deadline - timedelta(seconds=24)
+        h.admission.window.return_value = original.model_copy(
+            update={
+                "starts_at": original.starts_at + timedelta(seconds=1),
+                "ends_at": original.ends_at + timedelta(seconds=1),
+                "closed": fault == "window-closed",
+            }
+        )
+        submitted = Submitted(replace(job) if fault == "other-task" else job, 1)
+        return waiting.Handoff(submitted)
+
+    def read(
+        query: GameRead,
+        session: UUID,
+        permitted: Callable[[GameRead], bool],
+        *,
+        retain: Callable[[CompanionLease], None],
+        companion_task: waiting.Handoff,
+    ) -> object:
+        events.append("read")
+        assert get_ident() != main and h.admission.discovery.call_count == 1
+        assert h.admission.permissions.call_count == h.admission.window.call_count == 2
+        assert query.until == original.ends_at and permitted(query)
+        companion_task.claim(route, query, session)
+        if fault != "no-witness":
+            companion_task.capture(
+                query.model_copy(update={"parent": uuid4()})
+                if fault == "other-parent"
+                else query,
+                raw,
+            )
+        lease = CompanionLease.bind(query, session, companion_task.task.job.deadline)
+        retain(lease)
+        if fault != "no-witness":
+            companion_task.reconciled(lease)
+        data = json.dumps([_row(h)]).encode()
+        reply = IdentityHttpResponse(200, "application/json", str(len(data)), data)
+        return query.project(reply, h.at)
+
+    def persist(owner: UUID, scope: JointScope, *, standing_parent: UUID) -> UUID:
+        events.append("persist")
+        assert h.admission.discovery.call_count == 2
+        assert owner == h.owner and standing_parent == h.parent.operation
+        manifest = selection_manifest(standing_parent)
+        h.admission.manifest.return_value = JointIdentityManifest(
+            manifest_id=uuid4() if fault == "other-manifest" else manifest,
+            scope=scope,
+            verified_at=h.at,
+            expires_at=h.at + timedelta(minutes=5),
+        )
+        if fault == "withdrawn":
+            route.companion_current.return_value = False
+        return manifest
+
+    def capture(result: Selection) -> None:
+        events.append("selection")
+        assert get_ident() != main
+        h.admission.manifest.assert_called_once()
+        assert result.parent == h.parent.operation and result.calls == 4
+        assert result.scope == h.admission.manifest.return_value.scope.sha256
+        if fault == "capture-failed":
+            raise TimeoutError()
+
+    def receive(
+        task: Submitted,
+        observation: str,
+        result: Selection,
+        *,
+        authorized: Callable[[], bool],
+    ) -> None:
+        events.append("receipt")
+        assert get_ident() != main and authorized()
+        assert observation == sha256(raw.encode()).hexdigest()
+        assert result is route.selection_result.call_args.args[0]
+        assert task._digest(result) == result.projection
+        if fault == "lost-ack":
+            raise TimeoutError()
+
+    monkeypatch.setattr(waiting, "await_offer", offer)
+    monkeypatch.setattr(Submitted, "receive", receive)
+    route.selection_result = (
+        None if fault == "no-receiver" else Mock(side_effect=capture)
+    )
+    route.read.side_effect = read
+    h.admission.prepare.side_effect = persist
+    h.admission.revision.return_value = 1
+
+    async def scenario() -> None:
+        result = await BffTrialResearch.prepare(
+            h.runtime,
+            h.owner,
+            TrialSelection(
+                igdb_id=1950, selected_title="Clockwork Orchard", language="en"
+            ),
+            source_deadline=asyncio.get_running_loop().time() + 90,
+        )
+        assert result.fresh_source_requests == 4
+
+    with authorization_scope(login):
+        if fault == "ok":
+            asyncio.run(scenario())
+        else:
+            with pytest.raises((JointStop, IdentityServiceError)):
+                asyncio.run(scenario())
+    if fault in ("no-check", "no-receiver", "intake-mismatch"):
+        assert not events
+    elif fault in ("other-parent", "no-witness"):
+        assert events == ["offer", "read"]
+    elif fault in ("withdrawn", "other-manifest"):
+        assert events == ["offer", "read", "persist"]
+    elif fault == "capture-failed":
+        assert events == ["offer", "read", "persist", "selection"]
+    elif fault in ("ok", "lost-ack"):
+        assert events == ["offer", "read", "persist", "selection", "receipt"]
+    else:
+        assert events == ["offer"]
+    assert h.admission.discovery.call_count == (2 if "read" in events else 0)
     assert not h.raw.mock_calls and not h.resolver.mock_calls
 
 

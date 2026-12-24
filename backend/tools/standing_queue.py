@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Literal
 
 from sqlalchemy import text
 
+from game_market_intel.api.bff_standing_audit import Lane
 from game_market_intel.api.bff_standing_monitor import Pending
 from game_market_intel.api.bff_standing_wait import channel
 from game_market_intel.api.bff_standing_watch import Work
@@ -137,7 +137,15 @@ def wake_profile(event: EventTask, state: Pending) -> None:
     _wake(event, state, "profile")
 
 
-def _wake(event: EventTask, state: Pending, lane: Literal["name", "profile"]) -> None:
+def wake_identity(event: EventTask, state: Pending) -> None:
+    _wake(event, state, "identity")
+
+
+def wake_prepared(event: EventTask, state: Pending) -> None:
+    _wake(event, state, "prepared")
+
+
+def _wake(event: EventTask, state: Pending, lane: Lane) -> None:
     """Wake a waiting login only after the watch read the committed offer."""
     try:
         work = event.work
@@ -154,6 +162,9 @@ def _wake(event: EventTask, state: Pending, lane: Literal["name", "profile"]) ->
             or work.item.ordinal != intent.ordinal
             or work.item.intent != intent.intent
             or work.item.lane != intent.lane
+            or work.trigger.lane != intent.lane
+            or work.trigger.intent != intent.intent
+            or work.trigger.before != intent.ledger
             or state.phase != "offered"
             or state.progress.state != "offered"
             or state.progress.observation != work.observation

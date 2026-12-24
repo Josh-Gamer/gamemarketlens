@@ -193,12 +193,10 @@ def test_receiving_monitor_reconciles_only_the_authenticated_task_after_restart(
         with pytest.raises(Unsettled):
             monitor.result(replace(work, item=item))
         routed = replace(work, item=item, trigger=replace(work.trigger, lane=lane))
-        if lane == "identity":
-            assert monitor.result(routed) is other.return_value
-            other.assert_called_once_with(routed)
-        else:
-            with pytest.raises(Unsettled):
-                monitor.result(routed)
+        # A name task cannot be used to deliver a different product.
+        with pytest.raises(Unsettled):
+            monitor.result(routed)
+    other.assert_not_called()
     owner.assert_not_called()
     assert not rig.shared.loop.issued and not rig.reads
 

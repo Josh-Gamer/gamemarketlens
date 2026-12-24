@@ -2,32 +2,55 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
+from functools import partial
 from hashlib import sha256
-from threading import Event
+from threading import Event, get_ident
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 from uuid import UUID, uuid4
 
 import pytest
+from starlette.responses import Response
 
+from game_market_intel.api import bff_preparation_presentation as presentation_api
 from game_market_intel.api import bff_provider_visual as visual_api
+from game_market_intel.api import bff_research_http_common as research
+from game_market_intel.api import bff_standing_lanes as lanes
+from game_market_intel.api import bff_standing_name as names
+from game_market_intel.api import bff_standing_wait as waiting
 from game_market_intel.api.bff_provider_query import GameRead
 from game_market_intel.api.bff_standing_audit import AuditUnconfirmed, audit
+from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_lanes import CompanionLease
 from game_market_intel.api.bff_standing_preview import (
     Preview,
     PreviewReadback,
     admission_pin,
 )
-from game_market_intel.publication.assets import AssetBundle, _Candidate, safe_image
-from game_market_intel.publication.preparation_visual import prepared_grant
+from game_market_intel.api.bff_standing_wait import Handoff
+from game_market_intel.authentication.current_session import (
+    SafeAuthenticatedSessionContext,
+)
+from game_market_intel.publication.assets import (
+    AssetBundle,
+    AssetUnavailable,
+    _Candidate,
+    safe_image,
+)
+from game_market_intel.publication.preparation_visual import (
+    PreparedArtwork,
+    prepared_grant,
+)
 from game_market_intel.publication.web_images import WebImage, WebPresentation
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.disposition_catalog import CONTRACT
+from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
 from tools.verification.publication_asset_scenario import VisualScenario
 from tools.verification.publication_fixtures import visual
 
@@ -212,6 +235,242 @@ def test_preview_receipt_checks_the_actual_delivery(
     assert record.received == 400 + p.received
     assert not replace(record, preview=None).bound_result
     assert not replace(record, calls=4).bound_result
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "ok",
+        "no-fence",
+        "no-receiver",
+        "late-wake",
+        "late-claim",
+        "order-utc",
+        "order-clock",
+        "cache-deadline",
+        "cache-expiry",
+        "late-release",
+        "session",
+        "revoked",
+        "expired",
+        "changed-image",
+        "withdrawn",
+        "lost-save",
+        "lost-ack",
+    ],
+)
+def test_prepared_intake_acknowledges_only_the_released_image(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    origin = get_ident()
+    elapsed = [5.0]  # Already spent before admission.
+    monkeypatch.setattr(presentation_api, "monotonic", lambda: elapsed[0])
+    now = [NOW]
+    cutoff = [0.0]
+    monkeypatch.setattr(lanes, "monotonic", lambda: cutoff[0])
+    short = fault in {"order-clock", "order-utc"}
+    claims, scenario = Claims(), VisualScenario(game_id=1950)
+    selected = manifest(scope())
+    context = SafeAuthenticatedSessionContext(
+        OWNER,
+        "user",
+        uuid4(),
+        NOW,
+        NOW,
+        NOW + timedelta(seconds=44 if fault == "expired" else 90),
+        selected.expires_at,
+        bytes(32),
+    )
+    runtime, source, clock, witness = (MagicMock() for _ in range(4))
+    clock.now.side_effect = lambda *_: now[0]
+    monkeypatch.setattr(lanes, "datetime", clock)
+    monkeypatch.setattr(names, "_now", lambda: now[0])
+    monkeypatch.setattr(names.Observation, "model_validate_json", lambda _: witness)
+    monkeypatch.setattr(presentation_api, "_authorization", lambda *_: context)
+
+    def refreshed(*args: object) -> SafeAuthenticatedSessionContext:
+        if fault == "expired":
+            now[0] = context.idle_expires_at
+        if fault == "revoked":
+            claims.allowed = False
+        if fault == "withdrawn":
+            source.companion_current.return_value = False
+        return replace(
+            context,
+            session_id=uuid4() if fault == "session" else context.session_id,
+            idle_expires_at=context.absolute_expires_at,
+        )
+
+    monkeypatch.setattr(research, "_authorization", refreshed)
+    service = delivery(claims, scenario, now)
+    trial = runtime._trial
+    trial.artwork = service
+    trial.clock = service.clock
+    trial.configuration.version = "private-research-v2"
+    trial.admission.manifest_selection.return_value = selected
+    source.controller.trial = uuid4()
+    source.controller.contract = INTAKE_PROFILES[0]
+    source.companion_intake = True
+    source.active.return_value = True
+    source.companion_current.return_value = True
+    if fault == "no-fence":
+        source.companion_current = None
+    source.window.pin = digest("synthetic")
+    source.window.uses = ("image",)
+    source.window.starts, source.window.ends = NOW, selected.expires_at
+    service.reviewed = partial(visual_api.ImageRead, source)
+    events: list[str] = []
+    saved: list[PreviewReadback] = []
+    captured: list[Preview] = []
+    source.preview_result = captured.append
+
+    def offer(job: Job, remaining: Callable[[], float]) -> Handoff:
+        assert get_ident() != origin and not claims.rows and not scenario.calls
+        assert job.current() and job.deadline == min(
+            context.idle_expires_at, NOW + timedelta(seconds=55)
+        )
+        assert isinstance(job.request, GameRead) and 24 < remaining() <= 55
+        witness.window, witness.ordinal = source.window, 1
+        witness.lane, witness.intent = "prepared", job.request.rights
+        witness.evidence.manifest.order.deadline = (
+            NOW + timedelta(seconds=26) if short else job.deadline
+        )
+        events.append("offer")
+        if fault == "late-wake":
+            elapsed[0] = 36.0
+            assert remaining() <= 24
+        return Handoff(Submitted(job, 1))
+
+    def read(
+        job: GameRead,
+        session: UUID,
+        permitted: Callable[[GameRead], bool],
+        *,
+        consume: Callable[[], bool],
+        retain: Callable[[CompanionLease], None],
+        companion_task: Handoff,
+    ) -> tuple[_Candidate, ...]:
+        assert get_ident() != origin and permitted(job)
+        companion_task.claim(source, job, session)
+        companion_task.capture(job, "synthetic")
+        lease = CompanionLease.bind(
+            job, session, witness.evidence.manifest.order.deadline
+        )
+        retain(lease)
+        if fault == "late-claim" or short:
+            if fault == "order-clock":
+                cutoff[0] = 2.0
+            elif fault == "order-utc":
+                now[0] += timedelta(seconds=5)
+            else:
+                elapsed[0] = 36.1
+            assert lease.live()
+            if not consume():
+                events.append("claim-denied")
+            raise Unconfirmed()
+        assert consume() and not consume() and permitted(job)
+        companion_task.reconciled(lease)
+        events.append("read")
+        return (_Candidate("artwork", 22, "synthetic-preview", 1600, 900),)
+
+    source.read.side_effect = read
+    release = service.release
+
+    def actual(item: PreparedArtwork, owner: UUID) -> WebImage | None:
+        image = release(item, owner)
+        if image:
+            events.append("release")
+            if fault == "late-release":
+                elapsed[0] = 60.0
+            if events.count("release") == 2:
+                if fault == "cache-deadline":
+                    elapsed[0] = 60.0
+                if fault == "cache-expiry":
+                    now[0] = item.ends_at
+            elif fault == "changed-image":
+                return replace(image, data=image.data + b"x")
+        return image
+
+    def save(result: PreviewReadback) -> None:
+        assert get_ident() != origin and captured == [result.download]
+        assert service.prepare(OWNER, selected, Event()) is None
+        events.append("save")
+        if fault == "lost-save":
+            raise TimeoutError()
+        saved.append(result)
+
+    def receive(
+        task: Submitted,
+        observation: str,
+        result: PreviewReadback,
+        *,
+        authorized: Callable[[], bool],
+    ) -> None:
+        assert get_ident() != origin and authorized()
+        assert observation == sha256(b"synthetic").hexdigest()
+        assert saved == [result] and task._digest(result) == result.download.projection
+        events.append("receive")
+        if fault == "lost-ack":
+            raise Unconfirmed()
+
+    source.preview_delivery = None if fault == "no-receiver" else save
+    monkeypatch.setattr(waiting, "await_offer", offer)
+    monkeypatch.setattr(service, "release", actual)
+    monkeypatch.setattr(Submitted, "receive", receive)
+
+    def request() -> Response:
+        return asyncio.run(
+            presentation_api._operation(
+                runtime,
+                MagicMock(),
+                MagicMock(),
+                Event(),
+                presentation_api._IMAGE_EXCHANGE_SECONDS,
+            )
+        )
+
+    try:
+        if fault == "late-wake":
+            with pytest.raises(Unconfirmed):
+                request()
+            source.read.assert_not_called()
+            assert events == ["offer"] and not claims.rows and not scenario.calls
+            return
+        if fault == "late-claim" or short:
+            assert request().status_code == 404
+            assert events == ["offer", "claim-denied"]
+            assert not claims.rows and not scenario.calls
+            return
+        if fault in {"no-fence", "no-receiver"}:
+            with pytest.raises(Unconfirmed):
+                request()
+            assert not events and not claims.rows and not scenario.calls
+            return
+        if fault in {"ok", "cache-deadline", "cache-expiry"}:
+            response = request()
+            assert response.status_code == 200
+            assert events == ["offer", "read", "release", "save", "receive"]
+            (proof,) = saved
+            assert sha256(response.body).hexdigest() == proof.download.published_digest
+            cached = request()
+            if fault == "ok":
+                assert cached.body == response.body
+            else:
+                assert cached.status_code == 404
+            assert events[-2:] == ["receive", "release"]
+        else:
+            if fault in {"session", "revoked"}:
+                assert request().status_code == (401 if fault == "session" else 404)
+            else:
+                with pytest.raises((AssetUnavailable, Unconfirmed, TimeoutError)):
+                    request()
+            assert request().status_code in (401, 404)
+            assert events.count("receive") == int(fault == "lost-ack")
+            assert events.count("save") == int(fault in {"lost-save", "lost-ack"})
+        assert len(captured) == len(claims.rows) == source.read.call_count == 1
+        assert scenario.calls == ["cdn"]
+    finally:
+        service.close()
 
 
 def test_actual_preparation_and_release_do_not_charge_a_cache_hit(
