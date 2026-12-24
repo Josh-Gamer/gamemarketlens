@@ -364,6 +364,84 @@ class Inventory:
             pass
         raise Unobserved()
 
+    def preflight(
+        self,
+        target: Target,
+        now: datetime,
+        *,
+        previous: Target | None,
+        verified: tuple[tuple[Lane, str, Evidence, Evidence], ...],
+        planned: int,
+    ) -> int:
+        """Return GETs left before this plan. Inspect one local cut only.
+
+        The caller checks the stopped scope and supplies its independently
+        verified work in ledger order. Each sample debits two GETs. An orphan
+        opening cut stays charged and cannot close under the new target.
+        """
+        try:
+            if (
+                type(target) is not Target
+                or target.decision != self.decision
+                or target.service != self.service
+                or type(verified) is not tuple
+                or type(planned) is not int
+                or planned <= 0
+                or (target.cycle == 2) != (previous is None)
+            ):
+                raise Unobserved()
+            target.check(now)
+            if previous is not None:
+                if (
+                    type(previous) is not Target
+                    or previous.cycle != 2
+                    or previous.service != self.service
+                    or previous.decision != self.decision
+                    or previous.start >= target.start
+                    or previous.scope == target.scope
+                    or previous.boot == target.boot
+                ):
+                    raise Unobserved()
+                # Early closure can precede the previous technical deadline.
+                previous.check(min(target.start, previous.until - timedelta.resolution))
+            elif verified:
+                raise Unobserved()
+
+            rows, anchors = self._bound(previous or target)
+            if (
+                len(rows) != 2 * len(verified)
+                or len(rows) + 2 * planned > _MAX_PAIRS
+                or rows
+                and bool(anchors) != isinstance(target.created, Startup)
+            ):
+                raise Unobserved()
+            seen: set[str] = set()
+            for n, entry in enumerate(verified):
+                if previous is None or type(entry) is not tuple:
+                    raise Unobserved()
+                lane, job, opening, closing = entry
+                pair = self._pair(previous, lane, job, "before")
+                if job in seen:
+                    raise Unobserved()
+                seen.add(job)
+                for index, cut in enumerate((opening, closing), start=2 * n):
+                    event, saved = rows[index]
+                    phase = "before" if index % 2 == 0 else "after"
+                    if (
+                        type(cut) is not Evidence
+                        or type(cut.sequence) is not int
+                        or event != digest([pair, phase])
+                        or saved != cut
+                        or cut.through > target.start
+                    ):
+                        raise Unobserved()
+                    previous.check(cut.sampled)
+                    previous.check(cut.through)
+            return 2 * (_MAX_PAIRS - len(rows))
+        except Exception:
+            pass
+        raise Unobserved()
+
     def _pair(self, t: Target, lane: Lane, job: str, phase: Phase) -> str:
         if (
             self.service != t.service

@@ -89,7 +89,8 @@ class Monitor:
     owner: Transaction
     result: Callable[[Work], Outcome | None]
 
-    def _verify(self, work: Work, progress: Progress, value: Outcome) -> Checked:
+    def inspect(self, work: Work, progress: Progress, value: Outcome) -> Checked:
+        """Reconcile the current head and Owner receipt without creating a seal."""
         b = self.watch.binding
         t = work.trigger
         if (
@@ -127,7 +128,10 @@ class Monitor:
         self._cut(progress)
         if b.requires_client(t.lane) and not receipt.client_receipt:
             raise Unsettled()
-        checked = Checked(progress, receipt, work.proof(b), value.parent, value.game)
+        return Checked(progress, receipt, work.proof(b), value.parent, value.game)
+
+    def _verify(self, work: Work, progress: Progress, value: Outcome) -> Checked:
+        checked = self.inspect(work, progress, value)
         path = self.watch.directory / (work.key + ".settled")
         raw = checked.seal.encode("ascii")
         try:

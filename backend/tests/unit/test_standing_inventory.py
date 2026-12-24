@@ -13,7 +13,14 @@ from unittest.mock import MagicMock
 import pytest
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from tools.standing_inventory import Inventory, Startup, Target, Unobserved
+from tools.standing_inventory import (
+    Evidence,
+    Inventory,
+    Lane,
+    Startup,
+    Target,
+    Unobserved,
+)
 from tools.standing_render import Plan, Reader
 
 NOW = datetime(2026, 1, 2, 3, tzinfo=UTC)
@@ -243,6 +250,125 @@ def payload(path: str) -> bytes:
 def provision(root: Path) -> Inventory:
     (root / "authority").write_bytes(Inventory.identity(T.decision, T.service).encode())
     return Inventory(root, T.decision, T.service, lambda *_: True, lambda: NOW, payload)
+
+
+type _VerifiedPair = tuple[Lane, str, Evidence, Evidence]
+
+
+def test_preflight_requires_the_right_round_for_empty_history(tmp_path: Path) -> None:
+    get = MagicMock()
+    journal = replace(provision(tmp_path), fetch=get)
+    third = replace(T, cycle=3, scope=digest("later"), boot=digest("new"), start=NOW)
+    assert journal.preflight(T, NOW, previous=None, verified=(), planned=17) == 68
+    assert journal.preflight(third, NOW, previous=T, verified=(), planned=1) == 68
+    for previous in (
+        None,
+        third,
+        replace(T, decision=digest("foreign")),
+        replace(T, service="srv-other12345"),
+        replace(T, scope=third.scope),
+        replace(T, boot=third.boot),
+        replace(T, start=NOW),
+    ):
+        with pytest.raises(Unobserved):
+            journal.preflight(third, NOW, previous=previous, verified=(), planned=1)
+    for count in (0, 18, True):
+        with pytest.raises(Unobserved):
+            journal.preflight(T, NOW, previous=None, verified=(), planned=count)
+    for target in (replace(T, decision=digest("other")), replace(T, until=NOW)):
+        with pytest.raises(Unobserved):
+            journal.preflight(target, NOW, previous=None, verified=(), planned=1)
+    get.assert_not_called()
+
+
+@pytest.mark.parametrize("prior", [T, OBSERVED])
+def test_preflight_checks_each_previous_sample_and_budget(
+    tmp_path: Path, prior: Target
+) -> None:
+    journal = provision(tmp_path)
+    get = MagicMock()
+    offline = replace(journal, fetch=get, current=MagicMock(return_value=False))
+    later = replace(
+        prior, cycle=3, scope=digest("new scope"), boot=digest("new boot"), start=NOW
+    )
+
+    def pair(lane: Lane, job: str) -> _VerifiedPair:
+        return (
+            lane,
+            job,
+            journal.sample(prior, lane, job, "before"),
+            journal.sample(prior, lane, job, "after"),
+        )
+
+    first = pair("name", JOB)
+    last = pair("profile", digest("second"))
+
+    def check(
+        rows: tuple[_VerifiedPair, ...],
+        previous: Target = prior,
+        target: Target = later,
+        count: int = 15,
+    ) -> int:
+        return offline.preflight(
+            target, NOW, previous=previous, verified=rows, planned=count
+        )
+
+    complete = (first, last)
+    assert check(complete) == 60
+    assert check(complete, count=1) == 60
+    with pytest.raises(Unobserved):
+        check(complete, count=16)
+    bad: tuple[tuple[_VerifiedPair, ...], ...] = (
+        (first,),
+        (first, last, last),
+        (last, first),
+        (first, first),
+        (("identity", JOB, first[2], first[3]), last),
+        (("name", digest("wrong"), first[2], first[3]), last),
+        (("name", JOB, first[3], first[2]), last),
+        (("name", JOB, replace(first[2], proof=digest("wrong")), first[3]), last),
+    )
+    for mismatch in bad:
+        with pytest.raises(Unobserved):
+            check(mismatch)
+    with pytest.raises(Unobserved):
+        check(complete, previous=replace(prior, instance="foreign"))
+    with pytest.raises(Unobserved):
+        check(complete, target=replace(later, start=NOW - timedelta(seconds=1)))
+    with pytest.raises(Unobserved):
+        different = LAUNCH if prior == T else T.created
+        check(complete, target=replace(later, created=different))
+    if prior == OBSERVED:
+        changed = replace(LAUNCH, receipt=digest("different startup"))
+        with pytest.raises(Unobserved):
+            check(complete, previous=replace(prior, created=changed))
+    get.assert_not_called()
+
+
+def test_preflight_never_reuses_unpaired_torn_or_untimed_rows(tmp_path: Path) -> None:
+    journal = provision(tmp_path)
+    get = MagicMock()
+    offline = replace(journal, fetch=get)
+    third = replace(T, cycle=3, scope=digest("later"), boot=digest("new"), start=NOW)
+    before = journal.sample(T, "name", JOB, "before")
+    with pytest.raises(Unobserved):
+        offline.preflight(third, NOW, previous=T, verified=(), planned=1)
+    assert journal.debits() == 1
+    after = journal.sample(T, "name", JOB, "after")
+    rows: tuple[_VerifiedPair, ...] = (("name", JOB, before, after),)
+    root = journal.identity(T.decision, T.service)
+    for item in (before, after):
+        n = item.sequence
+        event = (tmp_path / f"{n}.start").read_text("ascii")
+        tail = digest([root, n, event, item.proof])
+        (tmp_path / f"{n}.done").write_text(item.proof + ":" + tail, encoding="ascii")
+    assert journal.debits() == 2
+    with pytest.raises(Unobserved):
+        offline.preflight(third, NOW, previous=T, verified=rows, planned=1)
+    (tmp_path / "2.done").write_bytes(b"torn")
+    with pytest.raises(Unobserved):
+        offline.preflight(third, NOW, previous=T, verified=rows, planned=1)
+    get.assert_not_called()
 
 
 @pytest.mark.parametrize("base", [T, OBSERVED])

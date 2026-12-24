@@ -58,6 +58,34 @@ class Search(NameIdentityRequest):
     model_config = ConfigDict(frozen=True)
 
 
+def reviewed_scope_pin(
+    trial: UUID,
+    build: str,
+    owner: UUID,
+    origin: UUID,
+    application: str,
+    permission: str,
+    acceptance: str,
+    security: str | None,
+    compatibility: str | None,
+) -> str:
+    """Bind the reviewed scope identically before enrolment and at each draw."""
+    return digest(
+        [
+            "reviewed-discovery-scope-v1",
+            str(trial),
+            build,
+            str(owner),
+            str(origin),
+            application,
+            permission,
+            acceptance,
+            security,
+            compatibility,
+        ]
+    )
+
+
 class Packet(Frozen):
     search: Search | None = Field(default=None, repr=False)
     product: GameRead | None = Field(default=None, repr=False)
@@ -88,19 +116,16 @@ class Packet(Frozen):
         """Stable across turns under one independently registered scope."""
         o = self.manifest.order
         r = self.manifest.clearance
-        return digest(
-            [
-                "reviewed-discovery-scope-v1",
-                str(trial),
-                o.deployment,
-                str(o.owner_id),
-                str(o.origin),
-                o.application,
-                r.decision.permission,
-                r.decision.acceptance,
-                r.case.security,
-                r.case.compatibility,
-            ]
+        return reviewed_scope_pin(
+            trial,
+            o.deployment,
+            o.owner_id,
+            o.origin,
+            o.application,
+            r.decision.permission,
+            r.decision.acceptance,
+            r.case.security,
+            r.case.compatibility,
         )
 
     def check(

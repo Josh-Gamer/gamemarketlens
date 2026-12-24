@@ -1,0 +1,417 @@
+"""Open a renewed interval only after reconciling the two independent ledgers.
+
+The reviewed controller supplies the authorized target and evidence. There
+is no key, service request, provider transport, retry or implicit commit here.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime
+
+from pydantic import TypeAdapter
+from sqlalchemy import Connection, text
+
+from game_market_intel.api.bff_lookup_host import reviewed_scope_pin
+from game_market_intel.api.bff_standing_monitor import Monitor
+from game_market_intel.api.bff_standing_observer import Installation
+from game_market_intel.storage.postgresql.standing_history import Interval
+from tools import standing_checkpoint, standing_tasks
+from tools.database_diagnostics import Denied
+from tools.database_plan import digest
+from tools.standing_control import Intent, Verified
+from tools.standing_extension import Extension, Renewal
+from tools.standing_inventory import Evidence, Inventory, Lane, Target
+
+_CONTEXT = TypeAdapter(tuple[Installation, Target])
+_SCOPE = text("""
+SELECT gmi.provider_scope_install(:command,:scope,:origin,:owner,:app,
+    :build,:security,:compatibility,:risk,:isolation,:starts,:deadline,
+    ARRAY[]::integer[],:turns,:purpose,:period)
+""")
+_ENABLE = text("""
+SELECT gmi.provider_enable_intake(:command,:scope,:decision,:approval,:supplement)
+""")
+_CUT = text("SELECT gmi.provider_interval_receipt(:command,:scope,:decision)")
+
+
+def _context(binding: Installation, target: Target) -> str:
+    binding.check()
+    w = binding.window
+    if (
+        not binding.client_delivery
+        or binding.intake is None
+        or (target.decision, target.cycle, target.scope, target.boot)
+        != (w.authorization, binding.cycle, w.permission, binding.boot)
+        or (target.build, target.start, target.until)
+        != (binding.build, w.starts, w.ends)
+    ):
+        raise Denied
+    return digest(
+        _CONTEXT.dump_python((binding, target), mode="json", warnings="error")
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class Prior:
+    """Independent sealed work for the stopped second interval, in journal order."""
+
+    monitor: Monitor
+    target: Target
+    verified: tuple[Verified, ...]
+
+    @classmethod
+    def recover(
+        cls, monitor: Monitor, target: Target, journal: Inventory, previous: Interval
+    ) -> Prior:
+        """Only recheck a stopped, sealed interval. Never issue or repair work.
+
+        Earlier checks are in the next work record. For the last one consult
+        the original product receipt and both independent readers. Missing
+        files, absent results or withdrawals cannot create a new audit marker.
+        """
+        try:
+            watch = monitor.watch
+            b = watch.binding
+            _context(b, target)
+            if (
+                b.cycle != 2
+                or not previous.stopped
+                or previous.withdrawn
+                or previous.cycle != b.cycle
+            ):
+                raise Denied
+            rows = tuple(r for r in previous.history if r.cycle == b.cycle)
+            with watch.reader() as c:
+                if b.read(c) != previous:
+                    raise Denied
+                if not rows:
+                    return cls(monitor, target, ())
+                last = rows[-1]
+                task = standing_tasks.read(c, b, last.ordinal)
+            if (
+                task is None
+                or task.received is None
+                or task.observation != last.observation
+                or not all(r.closed for r in rows)
+            ):
+                raise Denied
+            before = previous.model_copy(
+                update={"history": previous.history[:-1], "stopped": False}
+            )
+            intent = Intent(
+                task.parent,
+                task.login,
+                task.intent,
+                task.lane,
+                task.ordinal,
+                before.commitment,
+            )
+            event = standing_checkpoint.restore(intent, monitor)
+            work = event.work
+            if work is None or work.observation != last.observation:
+                raise Denied
+            path = watch.directory / work.key
+            offer = path.with_suffix(".offer")
+            if standing_checkpoint._read(offer, 64) != work.proof(b).encode():
+                raise Denied
+            settled = standing_checkpoint._read(path.with_suffix(".settled"), 64)
+            seal = standing_checkpoint._read(path.with_suffix(".verified"), 64)
+            key = intent.key(b)
+            opening = journal.recorded(target, intent.lane, key, "before")
+            closing = journal.recorded(target, intent.lane, key, "after")
+            if opening is None or closing is None:
+                raise Denied
+            progress = watch._status(work, offer, previous)
+            value = monitor.result(work)
+            if progress.state != "verify" or value is None:
+                raise Denied
+            checked = monitor.inspect(work, progress, value)
+            state = Verified(intent, work, checked, opening, closing)
+            if (
+                not checked.receipt.stopped
+                or checked.receipt.withdrawn
+                or checked.receipt.proof != task.receipt
+                or not checked.receipt.closed <= task.received < last.expires
+                or settled != checked.seal.encode()
+                or seal != state.seal.encode()
+            ):
+                raise Denied
+            chain = [state]
+            while event.previous is not None:
+                path = watch.directory / (event.previous.work.key + ".verified")
+                saved = standing_checkpoint._read(path, 64)
+                if len(chain) >= len(rows) or saved != event.previous.seal.encode():
+                    raise Denied
+                chain.append(event.previous)
+                event = standing_checkpoint.restore(event.previous.intent, monitor)
+            if len(chain) == len(rows):
+                return cls(monitor, target, tuple(reversed(chain)))
+        except Exception:
+            pass
+        raise Denied
+
+    def proofs(
+        self, previous: Interval, binding: Installation
+    ) -> tuple[tuple[Lane, str, Evidence, Evidence], ...]:
+        watch = self.monitor.watch
+        b = watch.binding
+        _context(b, self.target)
+        if (
+            b.cycle != 2
+            or previous.cycle != 2
+            or not previous.stopped
+            or previous.withdrawn
+            or b.window.authorization != binding.window.authorization
+            or b.intake != (previous.approval, previous.supplement)
+            or b.ends != previous.ends
+            or b.window.ends != previous.deadline
+            or (b.origin, b.trial, b.application, b.owner, b.study, b.gap)
+            != (
+                binding.origin,
+                binding.trial,
+                binding.application,
+                binding.owner,
+                binding.study,
+                binding.gap,
+            )
+        ):
+            raise Denied
+        rows = tuple(r for r in previous.history if r.cycle == 2)
+        # An expired unclaimed offer can be counted in the business balance,
+        # but cannot prove a completed pair of deployment observations.
+        if len(rows) != len(self.verified):
+            raise Denied
+        prior = None
+        cuts = []
+        # Work and Operator progress committed to the then-live ledger.
+        # Recompute those digests without altering the stopped receipt.
+        prefix = previous.model_copy(
+            update={
+                "history": tuple(r for r in previous.history if r.cycle == 1),
+                "stopped": False,
+            }
+        )
+        for row, state in zip(rows, self.verified, strict=True):
+            work, task, checked = state.work, state.intent, state.result
+            event = standing_checkpoint.restore(task, self.monitor)
+            path = watch.directory / work.key
+            receipt = checked.receipt
+            before = prefix.commitment
+            prefix = prefix.model_copy(update={"history": (*prefix.history, row)})
+            step = checked.progress
+            # Reopening the final receipt after stopping changes the head
+            # only by its stop flag. Its original verified seal must match.
+            expected = previous if receipt.stopped else prefix
+            if (
+                receipt.stopped
+                and row != rows[-1]
+                or not row.closed
+                or (task.ordinal, task.lane) != (row.ordinal, row.lane)
+                or task.ledger != before
+                or step.state != "verify"
+                or step.observation != row.observation
+                or step.ledger != expected.commitment
+                or (step.charged_http, step.charged_bytes) != prefix.reserved
+                or row.expires != work.item.evidence.manifest.order.deadline
+                or event.work != work
+                or event.previous != prior
+                or checked.marker != work.proof(b)
+                or checked.parent != task.parent
+                or not receipt.bound_result
+                or receipt.withdrawn
+                or b.requires_client(row.lane)
+                and not receipt.client_receipt
+                or row.observation != work.observation
+                or (receipt.observation, receipt.ordinal, receipt.lane)
+                != (row.observation, row.ordinal, row.lane)
+                or (receipt.charged_http, receipt.charged_bytes)
+                != (row.http, row.bytes)
+                or not state.opening.through <= receipt.closed <= state.closing.sampled
+                or state.closing.through > binding.window.starts
+                or standing_checkpoint._read(path.with_suffix(".offer"), 64)
+                != checked.marker.encode()
+                or standing_checkpoint._read(path.with_suffix(".settled"), 64)
+                != checked.seal.encode()
+                or standing_checkpoint._read(path.with_suffix(".verified"), 64)
+                != state.seal.encode()
+            ):
+                raise Denied
+            cuts.append((row.lane, task.key(b), state.opening, state.closing))
+            prior = state
+        return tuple(cuts)
+
+
+@dataclass(frozen=True, repr=False)
+class Admission:
+    """One approved installation. Supply its independent pin at every boundary."""
+
+    plan: Extension
+    renewal: Renewal
+    binding: Installation
+    target: Target
+    prior: Prior | None = None
+
+    def pin(self) -> str:
+        prior = self.prior
+        return digest(
+            (
+                "standing-renewed-admission-v1",
+                self.plan.evidence,
+                self.renewal.recorded.isoformat(),
+                _context(self.binding, self.target),
+                None
+                if prior is None
+                else (
+                    _context(prior.monitor.watch.binding, prior.target),
+                    [v.seal for v in prior.verified],
+                ),
+            )
+        )
+
+    def _previous(self) -> str | None:
+        if self.prior is None:
+            return None
+        intake = self.prior.monitor.watch.binding.intake
+        if intake is None:
+            raise Denied
+        return intake[0]
+
+    def check(
+        self, previous: Interval, journal: Inventory, reviewed: str, now: datetime
+    ) -> int:
+        """Read-only reconciliation. Return remaining GETs, before this cycle."""
+        try:
+            b = self.binding
+            first = self.plan.amendment
+            w = b.window
+            prior = self.prior
+            if (
+                type(self.plan) is not Extension
+                or type(b) is not Installation
+                or type(self.target) is not Target
+                or type(journal) is not Inventory
+                or b.intake is None
+                or b.intake[1] != self.plan.supplement
+                or b.ends != self.plan.until_at
+                or (b.origin, b.trial) != (self.plan.origin, self.plan.trial)
+                or (b.owner, b.application, b.study, b.gap, w.authorization)
+                != (
+                    first.owner,
+                    first.application,
+                    first.study,
+                    first.gap,
+                    first.decision,
+                )
+                or (prior is not None) != (b.cycle == 3)
+                or w.pin
+                != reviewed_scope_pin(
+                    b.trial,
+                    b.build,
+                    b.owner,
+                    b.origin,
+                    b.application,
+                    w.permission,
+                    b.acceptance,
+                    b.security,
+                    b.compatibility,
+                )
+                or reviewed != self.pin()
+            ):
+                raise Denied
+            self.plan.before_enrol(
+                self.renewal,
+                previous,
+                b.intake[0],
+                now,
+                cycle=b.cycle,
+                starts=w.starts,
+                deadline=w.ends,
+                previous_approval=self._previous(),
+            )
+            return journal.preflight(
+                self.target,
+                now,
+                previous=prior.target if prior else None,
+                verified=prior.proofs(previous, b) if prior else (),
+                planned=w.turns,
+            )
+        except Exception:
+            pass
+        raise Denied
+
+    def _compare(self, previous: Interval, current: Interval, at: datetime) -> None:
+        b = self.binding
+        if b.intake is None:
+            raise Denied
+        self.plan.confirm(
+            self.renewal,
+            previous,
+            current,
+            b.intake[0],
+            at,
+            cycle=b.cycle,
+            starts=b.window.starts,
+            deadline=b.window.ends,
+            previous_approval=self._previous(),
+        )
+
+    def enrol(
+        self, c: Connection, previous: Interval, journal: Inventory, reviewed: str
+    ) -> None:
+        """Rollback both writes on any mismatch, including a late, wrong cycle."""
+        if not c.in_transaction() or self.binding.intake is None:
+            raise Denied
+        b = self.binding
+        w = b.window
+        args = dict(
+            command=b.registration,
+            scope=w.permission,
+            decision=w.authorization,
+            approval=self.binding.intake[0],
+            supplement=self.plan.supplement,
+            origin=b.origin,
+            owner=b.owner,
+            app=b.application,
+            build=b.build,
+            security=b.security,
+            compatibility=b.compatibility,
+            risk=b.acceptance,
+            isolation=b.check(),
+            starts=w.starts,
+            deadline=w.ends,
+            turns=w.turns,
+            purpose=w.scope_code,
+            period=w.period_seconds,
+        )
+        with c.begin_nested():
+            self.check(previous, journal, reviewed, _now(c))
+            if (
+                c.scalar(_SCOPE, args) is not True
+                or c.scalar(_ENABLE, args) is not True
+            ):
+                raise Denied
+            data = c.scalar(_CUT, args)
+            current = Interval.model_validate_json(json.dumps(data, allow_nan=False))
+            self._compare(previous, current, _now(c))
+
+    def confirm(
+        self, c: Connection, previous: Interval, journal: Inventory, reviewed: str
+    ) -> Interval:
+        """New Operator read-only cut, also used on lost commit acknowledgement."""
+        current = self.binding.read(c)
+        now = _now(c)
+        self.check(previous, journal, reviewed, now)
+        self._compare(previous, current, _now(c))
+        return current
+
+
+def _now(c: Connection) -> datetime:
+    now, ready = c.exec_driver_sql(
+        "SELECT clock_timestamp(), current_user=session_user "
+        "AND NOT pg_is_in_recovery()"
+    ).one()
+    if ready is not True or not isinstance(now, datetime):
+        raise Denied
+    return now
