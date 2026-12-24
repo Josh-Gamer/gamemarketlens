@@ -4,6 +4,27 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC156 production adoption
+
+**December 24, 2026, UTC.** [CI 1349](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51610368187)
+passed on `25c63f0de6c1011d5423ce67cab4416621146205`. The upgrade from
+`r6dr0186` to `r6rg0187` committed once (restricted receipt 4990). The
+recovery handoff lacked a valid acknowledgement. Recovery 4994 restored
+only the original settings. Cross-check and independent readback in 4996
+confirmed the upgrade and restoration. Do not repeat the migration.
+
+The first game's seal carried forward (5004). The second game's target
+materials were linked, signed, independently read back and sealed (5006).
+Both checks of the registered comparison passed in 5009. The Operator
+handoff then failed before the signing write. The driver supplied no
+SQLSTATE. The cause remains unknown, including whether TLS or a lost
+connection contributed. In 5012 the comparison proposal had expired
+unsigned and no lease was active. Withdrawal and independent readback
+(5013–5014) confirmed no work in flight, new dispatches or charges.
+The single restricted in-memory check was used. The custodian review
+remained unused. The same release was ready again with the original
+settings, all three database roles, persistent queue and Worker.
+
 ### SC155 production adoption
 
 **December 24, 2026, UTC.** [CI 1347](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51575558201)

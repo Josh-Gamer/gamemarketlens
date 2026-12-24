@@ -9,8 +9,8 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 ### Acceptance by workstream
 
 Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
-Only the approved A2 successor may run within its original limits. Keep
-other study intake and publication closed. Decide defaults separately.
+Require explicit authority and independent admission for any A2 continuation.
+Keep other study intake and publication closed. Decide defaults separately.
 - **IGDB (§6.1.12).** [SC143](docs/project/runtime-baseline.md#sc143-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
@@ -114,10 +114,8 @@ other study intake and publication closed. Decide defaults separately.
   See restricted receipt Goal-3-A2-SC149-lookup-stop.
 - **A2 lookup recovery (§6.1.11.6.1).** Keep the original windows closed.
   A matching current quote and history for the same title remain required.
-  Only one conditional successor may collect the second sample and run
-  the paired panel. Recheck rights and custody, preserve the first seal,
-  charge prior usage and stop on any further unknown. Notify the custodian
-  before the unused second review. Keep independent IGDB work separate.
+  The original conditional collection authority is spent. Preserve prior
+  usage and stop on any further unknown. Keep independent IGDB work separate.
   SC150 isolates the ten-second lookup transport from authorization,
   registration and readback within a 34-second price group and a 38-second
   scheduler turn. Local checks still count toward the enclosing clocks.
@@ -175,18 +173,17 @@ other study intake and publication closed. Decide defaults separately.
   signed once, read back and sealed with four simulated pages and both
   earlier settlements preserved. This does not identify the original
   production exception.
-- **SC156, pending.** The [SC155 production record](docs/project/runtime-baseline.md#sc155-production-adoption)
-  closes the unsent registration and records the subsequent withdrawal.
-  Never replay either operation. Check the registered ticket and its
-  predecessors in both comparison reviews and the common draft. Exercise
-  the actual controller with competing and mismatched tickets. Before one
-  conditional continuation, verify isolation, both independent reviews,
-  CI, deployment, minimal migration, rights, custody and admission.
-  Inherit the first game's 23 positions, the second game's signed sources,
-  four review pages and two paid answers. Resume at position three without
-  collection. Transfer only the unused checks and notify the custodian
-  before review. Keep the unknown lookup, existing costs and limits.
-  Both blind panels and the adoption decision remain open.
+- **A2 after [SC156](docs/project/runtime-baseline.md#sc156-production-adoption).**
+  Keep the withdrawn windows closed. Do not repeat the [SC155 reservation release](docs/project/runtime-baseline.md#sc155-production-adoption)
+  or the spent in-memory check. Never sign the expired comparison proposal.
+  Preserve the first game's 23 sealed positions, the second game's signed
+  materials, four review pages, two settled answers, the unresolved lookup
+  and the original ledger. Verify authority, rights, custody and admission
+  before any continuation. Check the registered ticket and its predecessors.
+  Require independent comparison sign-off and readback before resuming
+  Against the Storm at position three without recollection or duplicate
+  charges. Notify the custodian before review of the common draft. Both
+  blind panels and the adoption decision remain open.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the
@@ -212,9 +209,9 @@ other study intake and publication closed. Decide defaults separately.
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan
 
-Keep new requirements tightly scoped during Goal 3. Prioritize clearing
-SC156 blockers and resuming Against the Storm. Preserve the first game's
-sealed results. Complete the live five-stage and six-stage comparison for
+Keep new requirements tightly scoped during Goal 3. Prioritize the
+comparison sign-off needed to resume Against the Storm. Preserve the first
+game's sealed results. Complete the live five-stage and six-stage comparison for
 both games with shared inputs, three languages and ≤3 references per game.
 Base the decision on independent blind reviews, any required arbitration
 and the measured results. All existing Goal 3 acceptance criteria stand.

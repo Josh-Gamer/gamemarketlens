@@ -89,6 +89,7 @@ def _cause(result: Outcome, code: str) -> str:
     return {
         "25P04": "transaction_timeout",
         "25P03": "idle_transaction_timeout",
+        "57P05": "idle_session_timeout",
         "55P03": "lock_timeout" if result is Outcome.LOCK else "lock_not_available",
         "57014": "statement_timeout"
         if result is Outcome.STATEMENT
@@ -393,9 +394,13 @@ class Trace:
         if left <= reserve:
             raise TimeoutError
 
+    @property
+    def stage_started(self) -> float:
+        return self._began
+
     def enter(self, stage: Stage) -> None:
         now = monotonic()
-        self._times.append(f"{self.stage}={int((now - self._began) * 1000)}ms")
+        self._times.append(f"{self.stage}={int((now - self.stage_started) * 1000)}ms")
         self.stage, self._began = stage, now
 
     def failure(self, error: BaseException) -> Failure:

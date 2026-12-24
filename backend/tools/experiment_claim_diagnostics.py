@@ -13,9 +13,17 @@ from sqlalchemy import Connection, event
 from tools.database_diagnostics import Stage, record_failure
 
 _PHASES = {
-    "operator_prewarm": Stage.CONNECT,
+    "operator_prewarm": Stage.PREFLIGHT,
+    "operator_dns": Stage.DNS,
+    "operator_connect": Stage.CONNECT,
     "operator_reuse": Stage.IDENTITY,
+    "operator_idle": Stage.IDENTITY,
     "operator_handoff": Stage.IDENTITY,
+    "operator_probe": Stage.IDENTITY,
+    "operator_reconcile": Stage.RECONCILE,
+    "operator_reconnect": Stage.PREFLIGHT,
+    "operator_role": Stage.IDENTITY,
+    "operator_principal": Stage.IDENTITY,
     "eligibility_first": Stage.READ,
     "eligibility_second": Stage.READ,
     "lease_wait": Stage.READ,
@@ -36,7 +44,9 @@ _PHASES = {
     "review": Stage.READ,
     "review_validation": Stage.PREFLIGHT,
     "review_freshness": Stage.PREFLIGHT,
-    "operator_session": Stage.CONNECT,
+    # Covers handoff, authentication and submission. Only a real connection
+    # attempt may interpret a deadline or an SSL detail as a dial failure.
+    "operator_session": Stage.PREFLIGHT,
     "operator_identity": Stage.IDENTITY,
     "operator_approval": Stage.PREFLIGHT,
     "operator_current": Stage.PREFLIGHT,

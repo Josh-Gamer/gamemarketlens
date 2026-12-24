@@ -22,6 +22,12 @@ MARK = "sensitive_test_payload"
             "driver",
             "transaction_timeout",
         ),
+        (
+            psycopg.errors.IdleSessionTimeout(MARK),
+            "57P05",
+            "driver",
+            "idle_session_timeout",
+        ),
         (psycopg.errors.InsufficientPrivilege(MARK), "42501", "driver", "permission"),
         (psycopg.errors.QueryCanceled(MARK), "57014", "driver", "query_cancelled"),
         (
