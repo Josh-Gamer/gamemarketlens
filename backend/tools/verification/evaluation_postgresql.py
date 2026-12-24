@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC154 task DB.
+"""Exercise one approved migration on its quiescent predecessor task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -63,6 +63,9 @@ from game_market_intel.storage.postgresql import standing_catalog as standing
 from game_market_intel.storage.postgresql import (
     standing_delivery_catalog as client_delivery,
 )
+from game_market_intel.storage.postgresql import (
+    standing_extension_catalog as standing_extension,
+)
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
@@ -98,6 +101,7 @@ __all__ = [
     "citation_recovery",
     "dispatch_recovery",
     "registered_recovery",
+    "standing_extension",
     "continuation",
     "disposition",
     "intake",
@@ -131,6 +135,7 @@ __all__ = [
     "verify_citation_recovery",
     "verify_dispatch_recovery",
     "verify_registered_recovery",
+    "verify_standing_extension",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -280,6 +285,10 @@ def verify_registered_recovery(migration: Engine) -> None:
     _exercise(migration, dispatch_recovery, registered_recovery)
 
 
+def verify_standing_extension(migration: Engine) -> None:
+    _exercise(migration, registered_recovery, standing_extension)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -353,6 +362,7 @@ def _exercise(
             (comparison_resume, citation_recovery),
             (citation_recovery, dispatch_recovery),
             (dispatch_recovery, registered_recovery),
+            (registered_recovery, standing_extension),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

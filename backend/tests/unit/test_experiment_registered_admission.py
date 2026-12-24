@@ -17,6 +17,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 )
 from game_market_intel.storage.postgresql import registered_history
 from game_market_intel.storage.postgresql.registered_recovery_catalog import CONTRACT
+from game_market_intel.storage.postgresql.standing_extension_catalog import (
+    CONTRACT as EXTENDED,
+)
 from tools import experiment_comparison_transfer as comparison
 from tools import experiment_transfer as transfer
 from tools.experiment_reference_claim import Claim, Unconfirmed, _matches
@@ -185,13 +188,15 @@ def test_conflicting_successors_never_pass_as_history(
     assert params["retry"] == retry.model_dump_json()
 
 
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
 def test_both_phases_retain_only_original_sources(
-    probe: SourceProbe, registered: SourceProbe
+    probe: SourceProbe, registered: SourceProbe, catalog: str
 ) -> None:
+    registered = replace(registered, catalog=catalog)
     with pytest.raises(PermissionError, match="catalog"):
         replace(registered, catalog=probe.catalog)
     with pytest.raises(PermissionError, match="catalog"):
-        replace(probe, catalog=CONTRACT)
+        replace(probe, catalog=catalog)
     root = replace(
         registered,
         phase="collection",
@@ -213,7 +218,7 @@ def test_both_phases_retain_only_original_sources(
             cold=1.5,
             receipt_seconds=1.2,
         )
-        assert source.preflight(observer, catalog=CONTRACT) is source
+        assert source.preflight(observer, catalog=catalog) is source
         reader = prior._connection()
         reader.execute.return_value.one_or_none.return_value = None
         assert source.observe(reader) is None

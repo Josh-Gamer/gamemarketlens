@@ -251,6 +251,7 @@ def password_catalog_snapshot(
         "gml-security-v154-citation-recovery",
         "gml-security-v155-dispatch-recovery",
         "gml-security-v156-registered-recovery",
+        "gml-security-v157-standing-extension",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -614,6 +615,11 @@ def admit_password_catalog(
         from game_market_intel.storage.postgresql import registered_recovery_catalog
 
         registered_recovery_catalog.admit_catalog(connection)
+        return
+    if revision == "gml-security-v157-standing-extension":
+        from game_market_intel.storage.postgresql import standing_extension_catalog
+
+        standing_extension_catalog.admit_catalog(connection)
         return
     if revision == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog

@@ -104,12 +104,14 @@ COMPARISON_RESUME_PROFILE = "gml-security-v153-comparison-resume"
 CITATION_RECOVERY_PROFILE = "gml-security-v154-citation-recovery"
 DISPATCH_RECOVERY_PROFILE = "gml-security-v155-dispatch-recovery"
 REGISTERED_RECOVERY_PROFILE = "gml-security-v156-registered-recovery"
+STANDING_EXTENSION_PROFILE = "gml-security-v157-standing-extension"
+_REGISTERED_PROFILES = ({REGISTERED_RECOVERY_PROFILE}, {STANDING_EXTENSION_PROFILE})
 _OBSERVER_PROFILES = (
     {OBSERVER_RETRY_PROFILE},
     {COMPARISON_RESUME_PROFILE},
     {CITATION_RECOVERY_PROFILE},
     {DISPATCH_RECOVERY_PROFILE},
-    {REGISTERED_RECOVERY_PROFILE},
+    *_REGISTERED_PROFILES,
 )
 _LOOKUP_PROFILES = (
     {LOOKUP_RETRY_PROFILE},
@@ -615,13 +617,11 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     recovered = isinstance(packet.dispatch_retry, str)
     registered = isinstance(packet.registered_retry, str)
-    if registered != (REGISTERED_RECOVERY_PROFILE in profiles):
+    if registered != (profiles in _REGISTERED_PROFILES):
         return False
     if registered and not recovered:
         return False
-    if recovered != (
-        DISPATCH_RECOVERY_PROFILE in profiles or REGISTERED_RECOVERY_PROFILE in profiles
-    ):
+    if recovered != (profiles == {DISPATCH_RECOVERY_PROFILE} or registered):
         return False
     if recovered and (
         link is None
@@ -638,16 +638,16 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
         if retry.citation_retry is not None and retry.comparison is None:
             return False
         if retry.comparison is not None:
-            required = (
-                REGISTERED_RECOVERY_PROFILE
+            allowed = (
+                _REGISTERED_PROFILES
                 if registered
-                else DISPATCH_RECOVERY_PROFILE
+                else ({DISPATCH_RECOVERY_PROFILE},)
                 if recovered
-                else CITATION_RECOVERY_PROFILE
+                else ({CITATION_RECOVERY_PROFILE},)
                 if retry.citation_retry is not None
-                else COMPARISON_RESUME_PROFILE
+                else ({COMPARISON_RESUME_PROFILE},)
             )
-            if retry.observer is None or profiles != {required}:
+            if retry.observer is None or profiles not in allowed:
                 return False
     if link is not None and link.sealed is not None:
         if profiles not in _SEALED_PROFILES or link.recheck is None:

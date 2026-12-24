@@ -2,11 +2,11 @@
 
 import re
 from types import ModuleType
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock, call, patch
 
 import pytest
 from alembic.script import ScriptDirectory
-from sqlalchemy.engine import Connection
+from sqlalchemy.engine import URL, Connection, Engine
 
 from game_market_intel.api.bff_study_host import LOOKUP_PROFILE, PROFILE
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
@@ -20,6 +20,9 @@ from game_market_intel.storage.postgresql.provider_upgrade import ACTIVE
 from game_market_intel.storage.postgresql.search_upgrade import PENDING
 from game_market_intel.storage.postgresql.source_checkpoint_upgrade import (
     install as install_checkpoints,
+)
+from game_market_intel.storage.postgresql.standing_extension_upgrade import (
+    install as install_extension,
 )
 from tools.verification import evaluation_postgresql as acceptance
 from tools.verification import postgresql_foundation as pg
@@ -220,6 +223,53 @@ def test_registered_recovery_revision() -> None:
     assert latest.CONTRACT == "gml-security-v156-registered-recovery"
     with pytest.raises(RuntimeError, match="Keep"):
         revision.module.downgrade()
+
+
+def test_standing_extension_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6sx0188")
+    assert revision is not None
+    prior, latest = acceptance.registered_recovery, acceptance.standing_extension
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == prior.REVISION == "r6rg0187"
+    assert revision.module.install is install_extension
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v157-standing-extension"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
+def test_standing_extension_rehearsal_rolls_back_before_readback() -> None:
+    before, after = acceptance.registered_recovery, acceptance.standing_extension
+    database, login = "gmi_g16w_0123456789ab", "gmi_g16k_migration_0123456789ab"
+    migration = Mock(spec=Engine)
+    migration.url = URL.create(
+        "postgresql+psycopg", host="127.0.0.1", database=database, username=login
+    )
+    writer, reader = MagicMock(spec=Connection), MagicMock(spec=Connection)
+    writer.exec_driver_sql.return_value.one.return_value = (database, login, login)
+    reader.__enter__.return_value = reader
+    migration.connect.side_effect = [writer, reader]
+    with pytest.raises(ValueError, match="Unexpected revision pair"):
+        acceptance._exercise(migration, acceptance.dispatch_recovery, after)
+    migration.connect.assert_not_called()
+    steps = Mock()
+    writer.begin.return_value.rollback = steps.rollback
+    with (
+        patch.object(acceptance, "_check", steps.check),
+        patch("alembic.command.upgrade", steps.upgrade),
+    ):
+        acceptance.verify_standing_extension(migration)
+    config = steps.upgrade.call_args.args[0]
+    assert config.attributes["connection"] is writer
+    writer.commit.assert_not_called()
+    assert steps.mock_calls == [
+        call.check(writer, before),
+        call.upgrade(config, after.REVISION),
+        call.check(writer, after),
+        call.rollback(),
+        call.check(reader, before),
+    ]
 
 
 def test_client_delivery_revision() -> None:
@@ -433,6 +483,8 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.comparison_resume,
         acceptance.citation_recovery,
         acceptance.dispatch_recovery,
+        acceptance.registered_recovery,
+        acceptance.standing_extension,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

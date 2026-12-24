@@ -35,6 +35,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "citation_recovery",
         "dispatch_recovery",
         "registered_recovery",
+        "standing_extension",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -61,6 +62,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         sealed_pair_catalog,
         source_lease_catalog,
         standing_delivery_catalog,
+        standing_extension_catalog,
         transfer_catalog,
         verified_reading_catalog,
     )
@@ -90,6 +92,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "citation_recovery": citation_recovery_catalog,
         "dispatch_recovery": dispatch_recovery_catalog,
         "registered_recovery": registered_recovery_catalog,
+        "standing_extension": standing_extension_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -108,6 +111,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "citation_recovery",
         "dispatch_recovery",
         "registered_recovery",
+        "standing_extension",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -121,6 +125,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         model_capacity_catalog,
         registered_recovery_catalog,
         security_contract,
+        standing_extension_catalog,
         wait_verification_catalog,
     )
 
@@ -129,6 +134,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "citation_recovery": citation_recovery_catalog,
         "dispatch_recovery": dispatch_recovery_catalog,
         "registered_recovery": registered_recovery_catalog,
+        "standing_extension": standing_extension_catalog,
     }
     selected = profiles[profile]
     other = (

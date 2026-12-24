@@ -21,8 +21,11 @@ from tools.database_archive import BATCH, Inventory, checked
 from tools.database_diagnostics import Denied, Outcome, Role
 
 if TYPE_CHECKING:
+    from sqlalchemy import Connection
+
     from tools.database_session import Target
     from tools.database_suspension import RecoveryEvidence
+    from tools.standing_extension import Extension
 
 
 class Purpose(StrEnum):
@@ -55,6 +58,8 @@ UPGRADE_ROLES = {
     "final": Role.OWNER,
     "reconcile": Role.OWNER,
 }
+
+RENEWAL_CHECKS = frozenset({"conservation", "readiness", "final"})
 
 _SUPPORT_READS = {
     "catalog_read": Role.MIGRATION,
@@ -121,6 +126,7 @@ class Scope:
             source_lease_catalog,
             standing_catalog,
             standing_delivery_catalog,
+            standing_extension_catalog,
             transfer_catalog,
         )
 
@@ -248,6 +254,10 @@ class Scope:
                 dispatch_recovery_catalog.REVISION,
                 dispatch_recovery_catalog.CONTRACT,
             ): registered_recovery_catalog.REVISION,
+            (
+                registered_recovery_catalog.REVISION,
+                registered_recovery_catalog.CONTRACT,
+            ): standing_extension_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -331,7 +341,8 @@ class Authority:
         self._registered = False
         self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
-        self._dispatch_bound = False
+        self._upgrade_data: str | None = None
+        self._renewal_read: tuple[UUID, str, str, str] | None = None
         self._progress: list[str] = []
         self._failed = False
         self.events: list[Event] = []
@@ -605,18 +616,90 @@ class Authority:
 
     @property
     def dispatch_bound(self) -> bool:
-        return self._dispatch_bound
+        return self._upgrade_data == "closeout"
 
-    def bind_dispatch(self, target: Target, ticket: UUID, until: datetime) -> None:
-        """Consume the optional closeout handoff once on the claimed upgrade."""
+    @property
+    def renewal_bound(self) -> bool:
+        return self._upgrade_data == "renewal"
+
+    def _bind_data(
+        self, target: Target, ticket: UUID, until: datetime, action: str
+    ) -> None:
+        """At most one plan-specific data handoff on the claimed upgrade."""
         if (
-            self._dispatch_bound
+            self._upgrade_data is not None
             or not self._claimed
             or not self.scope.controlled_upgrade
             or self.in_flight(target, Role.MIGRATION, until) != (ticket, "upgrade")
         ):
             raise Denied
-        self._dispatch_bound = True
+        self._upgrade_data = action
+
+    def bind_dispatch(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import dispatch_recovery_catalog
+
+        if self.scope.successor != dispatch_recovery_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "closeout")
+
+    def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import standing_extension_catalog
+
+        if self.scope.successor != standing_extension_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "renewal")
+
+    def observe_renewal(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        decision: Extension,
+        reviewed: str,
+    ) -> str:
+        """Issue evidence only after this Owner ticket reads back the renewal."""
+        from sqlalchemy import Connection
+
+        from tools.database_standing_extension import read_renewal
+
+        ticket, step = self.in_flight(target, Role.OWNER, until)
+        if (
+            not self.renewal_bound
+            or self._renewal_read is not None
+            or step not in RENEWAL_CHECKS
+            or not isinstance(c, Connection)
+            or c.closed
+            or c.invalidated
+            or not c.in_transaction()
+            or c.in_nested_transaction()
+        ):
+            raise Denied
+        tx = c.get_transaction()
+        row = c.exec_driver_sql(
+            "SELECT current_database(),session_user,current_user=session_user "
+            "AND NOT pg_is_in_recovery() "
+            "AND current_setting('transaction_isolation')='repeatable read',"
+            "(SELECT version_num FROM public.gmi_alembic_version)"
+        ).one()
+        if tuple(row) != (target.database, target.owner, True, self.scope.successor):
+            raise Denied
+        record = read_renewal(c, decision, reviewed=reviewed)
+        if (
+            record.evidence != reviewed
+            or tx is None
+            or c.get_transaction() is not tx
+            or c.invalidated
+            or self.in_flight(target, Role.OWNER, until) != (ticket, step)
+        ):
+            raise Denied
+        proof = digest([ticket.hex, step, reviewed, uuid4().hex])
+        self._renewal_read = (ticket, step, reviewed, proof)
+        return proof
+
+    def observed_renewal(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        return self._renewal_read == (ticket, step, reviewed, proof)
 
     def finish(
         self, ticket: UUID, outcome: Outcome, *, inventory: Inventory | None = None
@@ -636,8 +719,11 @@ class Authority:
             raise Denied
         if self.scope.controlled_upgrade and ticket != next(reversed(self._open)):
             raise Denied
+        if self._renewal_read is not None and self._renewal_read[0] == ticket:
+            self._renewal_read = None
         del self._open[ticket]
-        self._record(Event(ticket, role, action, outcome, datetime.now(UTC), inventory))
+        event = Event(ticket, role, action, outcome, datetime.now(UTC), inventory)
+        self._record(event)
         if self.scope.controlled_upgrade:
             expected = (
                 Outcome.ACK

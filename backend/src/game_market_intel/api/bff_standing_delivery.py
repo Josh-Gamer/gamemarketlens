@@ -32,6 +32,7 @@ CLIENT_PROFILES: tuple[str, ...] = (
     "gml-security-v154-citation-recovery",
     "gml-security-v155-dispatch-recovery",
     "gml-security-v156-registered-recovery",
+    "gml-security-v157-standing-extension",
 )
 
 

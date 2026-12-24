@@ -143,4 +143,10 @@ def install(
         _row(c, plan, reviewed)
         c.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
         c.exec_driver_sql(f"REVOKE INSERT {_COLUMNS} ON {_TABLE} FROM {_OWNER}")
+        # The migration login need not have USAGE on gmi after RESET ROLE.
+        remaining = c.exec_driver_sql(
+            f"SELECT has_any_column_privilege('{_OWNER}', '{_TABLE}', 'INSERT')"
+        ).scalar_one()
+        if remaining is not False:
+            raise Denied
         c.exec_driver_sql("RESET ROLE")

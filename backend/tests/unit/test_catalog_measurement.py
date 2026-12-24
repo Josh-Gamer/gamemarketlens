@@ -27,6 +27,7 @@ from game_market_intel.storage.postgresql import review_transfer_catalog as cata
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import source_lease_catalog as lease
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
+from game_market_intel.storage.postgresql import standing_extension_catalog as renewal
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     CatalogLimits,
     catalog_fingerprint,
@@ -164,6 +165,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (dispatch, registered) not in LEGACY_PAIRS
     assert lab._expected(registered, installing=True) == dispatch.REVISION
     assert lab._expected(registered, installing=False) == registered.REVISION
+    assert (registered, renewal) not in LEGACY_PAIRS
+    assert lab._expected(renewal, installing=True) == registered.REVISION
+    assert lab._expected(renewal, installing=False) == renewal.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -179,7 +183,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
 
 
 @pytest.mark.parametrize(
-    "module", [catalog, key_order, scoped, delivery, sealed, retry]
+    "module", [catalog, key_order, scoped, delivery, sealed, retry, registered, renewal]
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
     row = _baseline(module)
@@ -200,6 +204,18 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
     with pytest.raises(ValueError):
         replace(row, observed_revision=prior.REVISION).verify(module)
     row.verify(module)
+
+
+@pytest.mark.parametrize(
+    "name", ["FULL_SHA256", "COMPACT_SHA256", "FULL_BYTES", "COUNTS"]
+)
+def test_standing_extension_rejects_a_mixed_catalog(name: str) -> None:
+    row = _baseline(renewal)
+    with (
+        patch.object(renewal, name, getattr(registered, name)),
+        pytest.raises(ValueError, match="Versioned catalog pins differ"),
+    ):
+        row.verify(renewal)
 
 
 @pytest.mark.parametrize(

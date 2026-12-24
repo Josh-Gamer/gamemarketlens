@@ -21,6 +21,7 @@ from uuid import UUID
 from alembic.config import Config
 from sqlalchemy import Connection
 
+from game_market_intel.storage.postgresql.standing_history import Interval
 from tools.database_diagnostics import (
     Denied,
     Failure,
@@ -34,7 +35,14 @@ from tools.database_diagnostics import (
 )
 from tools.database_hosting import PlatformBudget, Verified, verify_confirmation
 from tools.database_lifecycle import Lifecycle
-from tools.database_plan import UPGRADE_ROLES, Authority, Purpose, checksum, digest
+from tools.database_plan import (
+    RENEWAL_CHECKS,
+    UPGRADE_ROLES,
+    Authority,
+    Purpose,
+    checksum,
+    digest,
+)
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
 from tools.database_suspension import (
@@ -43,6 +51,7 @@ from tools.database_suspension import (
     ReleaseRecovery,
     SuspensionRecovery,
 )
+from tools.standing_extension import Extension
 
 
 @dataclass(frozen=True)
@@ -96,6 +105,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             source_lease_catalog,
             standing_catalog,
             standing_delivery_catalog,
+            standing_extension_catalog,
             transfer_catalog,
         )
         from game_market_intel.storage.postgresql import (
@@ -287,6 +297,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 registered_recovery_catalog.CONTRACT,
                 registered_recovery_catalog.FULL_SHA256,
                 registered_recovery_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
+            registered_recovery_catalog.REVISION,
+            registered_recovery_catalog.CONTRACT,
+            registered_recovery_catalog.FULL_SHA256,
+            registered_recovery_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                standing_extension_catalog.REVISION,
+                standing_extension_catalog.CONTRACT,
+                standing_extension_catalog.FULL_SHA256,
+                standing_extension_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -601,6 +623,93 @@ class DispatchUpgrade(HostedUpgrade):
 
 
 @dataclass(frozen=True)
+class StandingUpgrade(HostedUpgrade):
+    """One reviewed renewal inside the same transaction as its schema change."""
+
+    renewal: str = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            registered_recovery_catalog,
+            standing_extension_catalog,
+        )
+
+        super().validate(authority)
+        if (
+            type(self) is not StandingUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != registered_recovery_catalog.REVISION
+            or self.after.revision != standing_extension_catalog.REVISION
+            or type(self.renewal) is not str
+            or not checksum(self.renewal)
+        ):
+            raise Denied
+
+    def append_renewal(
+        self,
+        c: Connection,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+        decision: Extension,
+        previous: Interval,
+    ) -> None:
+        from tools.database_standing_extension import install
+
+        self.validate(authority)
+        if (
+            authority.in_flight(target, Role.MIGRATION, until) != (ticket, "upgrade")
+            or authority.renewal_bound
+            or type(decision) is not Extension
+            or type(previous) is not Interval
+            or previous != decision.amendment.previous
+            or decision.evidence != self.renewal
+            or not isinstance(c, Connection)
+            or c.closed
+            or c.invalidated
+            or not c.in_transaction()
+            or c.in_nested_transaction()
+        ):
+            raise Denied
+        # The pinned writer has already verified the connected project, prior
+        # catalog, locks and actual Alembic script on this connection.
+        identity = c.exec_driver_sql(
+            "SELECT current_database(),session_user,current_user=session_user,"
+            "(SELECT version_num FROM public.gmi_alembic_version)"
+        ).one()
+        expected = (target.database, target.migration, True, self.after.revision)
+        if tuple(identity) != expected:
+            raise Denied
+        tx = c.get_transaction()
+        if tx is None:
+            raise Denied
+        authority.bind_renewal(target, ticket, until)
+        install(c, decision, reviewed=self.renewal, previous=previous)
+        if (
+            c.get_transaction() is not tx
+            or c.in_nested_transaction()
+            or c.invalidated
+            or authority.in_flight(target, Role.MIGRATION, until) != (ticket, "upgrade")
+        ):
+            raise Denied
+
+    def confirm_renewal(
+        self,
+        c: Connection,
+        authority: Authority,
+        target: Target,
+        until: datetime,
+        decision: Extension,
+    ) -> str:
+        """Independent evidence for this Owner observation only."""
+        self.validate(authority)
+        if type(decision) is not Extension or decision.evidence != self.renewal:
+            raise Denied
+        return authority.observe_renewal(c, target, until, decision, self.renewal)
+
+
+@dataclass(frozen=True)
 class Observation:
     connection: UUID
     target_hash: str
@@ -617,6 +726,13 @@ class Observation:
     clients: int
     online: bool
     worker_ready: bool
+
+
+@dataclass(frozen=True)
+class RenewalObservation(Observation):
+    """An Owner verified the original grant and the new row in this read."""
+
+    renewal_proof: str = field(repr=False)
 
 
 class Adapter(Protocol):
@@ -687,7 +803,7 @@ class Coordinator:
         if authority.scope.controlled_upgrade:
             if (
                 scope_pin is None
-                or type(plan) not in (HostedUpgrade, DispatchUpgrade)
+                or type(plan) not in (HostedUpgrade, DispatchUpgrade, StandingUpgrade)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -767,6 +883,16 @@ class Coordinator:
                 or row.connection in self._seen
                 or not isinstance(row.connection, UUID)
                 or row.role is not role
+                or (
+                    type(self._plan) is StandingUpgrade
+                    and step in RENEWAL_CHECKS
+                    and (
+                        type(row) is not RenewalObservation
+                        or not self._auth.observed_renewal(
+                            ticket, step, self._plan.renewal, row.renewal_proof
+                        )
+                    )
+                )
                 or row.target_hash != self._auth.scope.target_hash
                 or row.deployment != self._plan.deployment
                 or row.risk != 0
@@ -816,8 +942,9 @@ class Coordinator:
             with capture(self._stage):
                 async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
                     proof = await self._adapter.change(step, ticket, row, until)
-                if step == "upgrade" and self._auth.dispatch_bound != (
-                    type(self._plan) is DispatchUpgrade
+                if step == "upgrade" and (
+                    self._auth.dispatch_bound != (type(self._plan) is DispatchUpgrade)
+                    or self._auth.renewal_bound != (type(self._plan) is StandingUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

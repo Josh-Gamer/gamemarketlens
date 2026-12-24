@@ -194,6 +194,7 @@ def admit_operator_administration_catalog(
     citation_recovery: bool = False,
     dispatch_recovery: bool = False,
     registered_recovery: bool = False,
+    standing_extension: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -328,6 +329,7 @@ def admit_operator_administration_catalog(
                 citation_recovery,
                 dispatch_recovery,
                 registered_recovery,
+                standing_extension,
             )
         )
         > 1
@@ -343,6 +345,11 @@ def admit_operator_administration_catalog(
 
         catalog = registered_recovery_catalog
         expected = registered_recovery_catalog.FULL_SHA256
+    elif standing_extension:
+        from game_market_intel.storage.postgresql import standing_extension_catalog
+
+        catalog = standing_extension_catalog
+        expected = standing_extension_catalog.FULL_SHA256
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

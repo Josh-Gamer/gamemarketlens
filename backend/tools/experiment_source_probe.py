@@ -37,6 +37,7 @@ from game_market_intel.storage.postgresql import (
     registered_recovery_catalog,
     sealed_pair_catalog,
     source_lease_catalog,
+    standing_extension_catalog,
 )
 from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from tools.experiment_reference_operator import Evidence
@@ -55,10 +56,11 @@ from tools.experiment_source_timing import (
     lease_seconds,
 )
 
-_RETAINED_CATALOGS = (
-    dispatch_recovery_catalog.CONTRACT,
+_REGISTERED_CATALOGS = (
     registered_recovery_catalog.CONTRACT,
+    standing_extension_catalog.CONTRACT,
 )
+_RETAINED_CATALOGS = (dispatch_recovery_catalog.CONTRACT, *_REGISTERED_CATALOGS)
 _COMPARISON_CATALOGS = (
     comparison_resume_catalog.CONTRACT,
     citation_recovery_catalog.CONTRACT,
@@ -277,9 +279,9 @@ class SourceProbe:
             catalogs: tuple[str, ...]
             if retry.dispatch_retry is not None:
                 catalogs = (
-                    registered_recovery_catalog.CONTRACT
+                    _REGISTERED_CATALOGS
                     if retry.registered_retry is not None
-                    else dispatch_recovery_catalog.CONTRACT,
+                    else (dispatch_recovery_catalog.CONTRACT,)
                 )
                 if self.packet.effective_path(2):
                     raise PermissionError("Comparison cannot acquire new sources.")

@@ -31,6 +31,10 @@ from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql import standing_delivery as sql
+from game_market_intel.storage.postgresql.registered_recovery_catalog import CONTRACT
+from game_market_intel.storage.postgresql.standing_extension_catalog import (
+    CONTRACT as EXTENDED,
+)
 
 if TYPE_CHECKING:
     from test_standing_audit import Snapshot
@@ -126,11 +130,12 @@ def test_only_an_independent_release_can_change_the_display() -> None:
 
 
 @pytest.mark.parametrize("failure", ["none", "commit", "unbound"])
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
 def test_server_does_not_confirm_its_own_projection(
-    monkeypatch: pytest.MonkeyPatch, failure: str
+    monkeypatch: pytest.MonkeyPatch, failure: str, catalog: str
 ) -> None:
     s, job, db = fixture(monkeypatch)
-    monkeypatch.setattr(delivery, "CLIENT_PROFILES", (s.host.contract,))
+    s.host.contract = catalog
     with authorization_scope(s.db.proof):
         if failure == "unbound":
             with pytest.raises(Unconfirmed):
@@ -170,11 +175,12 @@ def test_server_does_not_confirm_its_own_projection(
     "mode",
     ["direct", "linked", "expired", "rotation", "slow", "operator", "lost", "login"],
 )
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
 def test_only_used_release_is_checked_before_commit(
-    monkeypatch: pytest.MonkeyPatch, mode: str
+    monkeypatch: pytest.MonkeyPatch, mode: str, catalog: str
 ) -> None:
     s, job, db = fixture(monkeypatch)
-    monkeypatch.setattr(delivery, "CLIENT_PROFILES", (s.host.contract,))
+    s.host.contract = catalog
     session = MagicMock()
     session.return_value.__enter__.return_value = db
     monkeypatch.setattr(client, "Session", session)
@@ -273,8 +279,9 @@ def test_restart_audit_needs_actual_client_record(profile: bool, change: str) ->
 
 
 @pytest.mark.parametrize("change", ["none", "version", "revoked"])
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
 def test_profile_rebuilt_from_projection_before_presenting(
-    monkeypatch: pytest.MonkeyPatch, change: str
+    monkeypatch: pytest.MonkeyPatch, change: str, catalog: str
 ) -> None:
     sample = Snapshot(True)
     profile = sample.result
@@ -291,7 +298,7 @@ def test_profile_rebuilt_from_projection_before_presenting(
         actual = actual.model_copy(update={"has_parent_or_version": True})
     display = delivery.Display(actual, actual, None)
     s, job, db = fixture(monkeypatch)
-    monkeypatch.setattr(delivery, "CLIENT_PROFILES", (s.host.contract,))
+    s.host.contract = catalog
     target = profile.source_game_id
     item = GameRead(
         purpose="profile",

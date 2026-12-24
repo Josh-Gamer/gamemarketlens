@@ -77,6 +77,10 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         from game_market_intel.storage.postgresql import registered_recovery_catalog
 
         registered_recovery_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v157-standing-extension":
+        from game_market_intel.storage.postgresql import standing_extension_catalog
+
+        standing_extension_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

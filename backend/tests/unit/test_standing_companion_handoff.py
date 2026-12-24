@@ -24,6 +24,9 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.registered_recovery_catalog import (
     CONTRACT,
 )
+from game_market_intel.storage.postgresql.standing_extension_catalog import (
+    CONTRACT as EXTENDED,
+)
 
 if TYPE_CHECKING:
     from test_standing_bound import _discovery
@@ -65,8 +68,9 @@ _RECEIPT_CASES = (
     [(lane, mode) for lane in ("identity", "prepared") for mode in _DRAW_CASES]
     + [("identity", mode) for mode in _RECEIPT_CASES],
 )
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
 def test_task_handoff(
-    monkeypatch: pytest.MonkeyPatch, lane: lanes.Lane, fault: str
+    monkeypatch: pytest.MonkeyPatch, lane: lanes.Lane, fault: str, catalog: str
 ) -> None:
     h = Harness(monkeypatch, image=lane == "prepared")
     proof = h.proof
@@ -80,7 +84,7 @@ def test_task_handoff(
     current = Mock(return_value=fault != "before-submit")
     sink = None if fault == "no-receiver" else Mock()
     source = replace(
-        _discovery(h, CONTRACT),
+        _discovery(h, catalog),
         companion_current=current,
         companion_intake=True,
         selection_result=sink,

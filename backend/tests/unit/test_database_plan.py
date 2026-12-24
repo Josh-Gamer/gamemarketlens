@@ -77,6 +77,9 @@ from game_market_intel.storage.postgresql import (
     standing_catalog as standing,
 )
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
+from game_market_intel.storage.postgresql import (
+    standing_extension_catalog as extension,
+)
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_hosting import (
@@ -771,6 +774,13 @@ REGISTERED = Catalog(
     registered.COMPACT_SHA256,
     digest("one withdrawn registration successor"),
 )
+EXTENSION = Catalog(
+    extension.REVISION,
+    extension.CONTRACT,
+    extension.FULL_SHA256,
+    extension.COMPACT_SHA256,
+    digest("one standing extension"),
+)
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
@@ -921,6 +931,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (DISPATCH, replace(REGISTERED, contract=CITATION.contract)),
             (DISPATCH, replace(REGISTERED, full=CITATION.full)),
             (DISPATCH, replace(REGISTERED, compact=CITATION.compact)),
+            (DISPATCH, EXTENSION),
+            (EXTENSION, REGISTERED),
+            (replace(REGISTERED, contract=DISPATCH.contract), EXTENSION),
+            (replace(REGISTERED, full=DISPATCH.full), EXTENSION),
+            (replace(REGISTERED, compact=DISPATCH.compact), EXTENSION),
+            (REGISTERED, replace(EXTENSION, contract=DISPATCH.contract)),
+            (REGISTERED, replace(EXTENSION, full=DISPATCH.full)),
+            (REGISTERED, replace(EXTENSION, compact=DISPATCH.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -1046,6 +1064,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (COMPARISON, CITATION),
         (CITATION, DISPATCH),
         (DISPATCH, REGISTERED),
+        (REGISTERED, EXTENSION),
     ],
 )
 def test_exact_order_before_single_claim(
