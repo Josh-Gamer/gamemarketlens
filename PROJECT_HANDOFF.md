@@ -146,25 +146,41 @@ other study intake and publication closed. Decide defaults separately.
   authorization check then stopped collection. The independent observer
   timed out later. The initial transport cause remains unknown. The window
   was withdrawn and reconciled. Four review pages were never scheduled.
-- **SC153, before live use.** Restricted inspection 4548 verified both
-  unsigned projections and both settled responses. Recheck rights, custody
-  and identity. Inherit the original timestamps, preserve all 24 prior
-  requests and the unresolved lookup, and collect only the four missing
-  review pages. Keep closed tickets closed.
-  The candidate uses the authenticated product queue and lease checks.
-  The study retains its own authorization, source ledger, independent
-  readiness for one same-version takeover, and sign-off. A client can
-  rediscover the task by reading its status. Reconcile unknown dispatch
-  before any further work. A saved result still requires approval.
-  Isolated checks covered client loss and recovery (4640), service
-  replacement and Worker exit (4622, 4635). The 60-second control in
-  4635 finished at normal latency but stopped with 34.281 seconds left
-  after added delay. Keep the 35-second guard. Verify the 90-second
-  candidate against the same delay before adoption. Refresh only with
-  continuous authority and unchanged evidence. Preserve the earlier
-  lease, source and task deadlines. Complete independent review, CI,
-  deployment, migration and admission. The second game's review and
-  both blind panels remain pending.
+- **[SC153](docs/project/runtime-baseline.md#sc153-production-adoption).**
+  Restricted inspection 4548 verified the two comparison projections and
+  both settled responses. The authenticated queue and lease checks survive
+  a client disconnect. Study-specific authority, accounting, independent
+  readiness for one same-version takeover and sign-off still apply.
+  Isolated checks covered client loss (4640), service replacement and
+  Worker exit (4622, 4635, 4650). With added delay the 60-second snapshot
+  left 34.281 seconds in 4635. The 90-second snapshot in 4650 preserved
+  the 35-second guard. Keep the earlier task, lease and evidence limits.
+  In production two readiness checks stopped before signalling. A later
+  attempt passed both reads, then stopped before the signing marker.
+  The first exception was not retained. The subsequent expiry does not
+  establish its cause. The window closed without new requests or charges.
+- **SC154, pending acceptance.** Only the approved successor may inherit
+  the sealed first game, the second game's signed materials, both comparison
+  projections and both settled answers. Recheck rights, retention, identity
+  and original timestamps. Keep all 24 prior requests and the unresolved
+  lookup charged to the ledger. Only four missing review pages remain.
+  An internal fault in this new window may allow one replacement of an
+  expired, unsigned target citation with the same evidence and no outbound
+  call. Independently verify absence of a commit and outstanding work,
+  recheck authority and require a fresh signature. Never revive old tickets
+  or reset deadlines. Reconcile uncertain writes before resuming.
+  Isolated PostgreSQL evidence under §6.1.11.6.1 retains the failed
+  33 + 27 second case (4756, fixture assertion with 22.798 seconds left)
+  and the separate 22 + 21 second success (4774, 42.841 seconds left).
+  In 4788 the first 33 + 27 second check hit the unchanged 35-second
+  guard with 22.616 seconds left. Independent reconciliation found no
+  write or dispatch. After expiry, one same-window successor used the
+  same materials and a fresh lease. Replay was rejected. Both stages
+  signed once, read back and sealed with four simulated pages and both
+  earlier settlements preserved. This does not identify the original
+  production exception. Verify CI, deployment, migration and independent
+  admission before use. The second game's custodian review and both
+  blind panels remain pending.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -183,7 +199,7 @@ other study intake and publication closed. Decide defaults separately.
 ### Goal 4 — two sequential stages in the seven-goal plan
 
 Keep new requirements tightly scoped during Goal 3. Prioritize clearing
-SC153 blockers and resuming Against the Storm. Preserve the first game's
+SC154 blockers and resuming Against the Storm. Preserve the first game's
 sealed results. Complete the live five-stage and six-stage comparison for
 both games with shared inputs, three languages and ≤3 references per game.
 Base the decision on independent blind reviews, any required arbitration

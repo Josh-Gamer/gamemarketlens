@@ -47,8 +47,25 @@ def check_pin(pin: str) -> None:
         raise PermissionError("Missing source observation binding.")
 
 
+class SourceTimingError(TimeoutError):
+    """Safe reason codes and relative seconds only. No identifiers or raw inputs."""
+
+    def __init__(
+        self,
+        *reasons: str,
+        timings: dict[str, float] | None = None,
+        margins: dict[str, float] | None = None,
+    ) -> None:
+        self.reasons = reasons
+        self.timings = timings or {}
+        self.margins = margins or {}
+        super().__init__("Source timing refused: " + ", ".join(reasons))
+
+
 @dataclass(frozen=True, slots=True)
 class SourceTiming:
+    """A forecast. Its diagnostic values never authorize an operation."""
+
     trigger_before: datetime
     poll_until: datetime
     poll_seconds: float
@@ -60,6 +77,8 @@ class SourceTiming:
     fresh_delay: float | None = None
     warm_at: datetime | None = None
     handoff_seconds: float = 0
+    timings: dict[str, float] = field(default_factory=dict, compare=False, repr=False)
+    margins: dict[str, float] = field(default_factory=dict, compare=False, repr=False)
 
     def require(
         self,
@@ -82,13 +101,27 @@ class SourceTiming:
             ready += timedelta(seconds=self.handoff_seconds)
         signed = ready + timedelta(seconds=self.review_seconds)
         sealed = signed + timedelta(seconds=self.readback_seconds + self.seal_seconds)
-        if (
-            first > observed
-            or signed >= lease
-            or sealed
-            >= min(deadline, first + timedelta(seconds=TRANSFER_ACQUISITION_SECONDS))
-        ):
-            raise TimeoutError("Insufficient time to confirm the source proposal.")
+        age = (sealed - first).total_seconds()
+        margins = {
+            "lease": (lease - signed).total_seconds(),
+            "window": (deadline - sealed).total_seconds(),
+            "acquisition": TRANSFER_ACQUISITION_SECONDS - age,
+        }
+        reasons = [key for key, margin in margins.items() if margin <= 0]
+        if first > observed:
+            reasons.append("future_dispatch")
+        if reasons:
+            raise SourceTimingError(
+                *reasons,
+                timings={
+                    "dispatch_age": (observed - first).total_seconds(),
+                    "preparation": (ready - observed).total_seconds(),
+                    "review": self.review_seconds,
+                    "readback": self.readback_seconds,
+                    "seal": self.seal_seconds,
+                },
+                margins=margins,
+            )
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -141,6 +174,14 @@ class SourceObserver:
     lookup_lease: bool = False
     strategy: bool = False
     reviews_only: bool = False
+    # Opt in only after the probe binds the cited root or remaining four pages.
+    # Cold connection setup excludes the initial, one-time history inspection.
+    cold: float | None = None
+    cited_only: bool = False
+    receipt_seconds: float | None = None
+    # Inclusive elapsed times. Supply a higher observed cost for either read.
+    first_seconds: float = 0
+    second_seconds: float = 0
 
     @property
     def worker_seconds(self) -> int:
@@ -157,29 +198,93 @@ class SourceObserver:
         check_pin(self.scope)
         for stamp in (now, deadline, authorized_until):
             require_utc(stamp)
-        setup = tick - self.started
-        values = self.rtt, setup, self.dispatch, self.collection
         if (
             type(self.lookup_retry) is not bool
             or type(self.lookup_lease) is not bool
             or type(self.strategy) is not bool
             or type(self.reviews_only) is not bool
+            or type(self.cited_only) is not bool
             or (self.reviews_only and not self.strategy)
             or (self.lookup_lease and not self.lookup_retry)
             or (self.strategy and not self.lookup_lease)
-            or not all(type(n) in (float, int) and isfinite(n) for n in values)
-            or not 0 < self.rtt <= 1
-            or not 0 <= setup < READER_START_LIMIT
-            or not 0 <= self.dispatch <= 100
-            or not 0 <= self.collection <= TRANSFER_ACQUISITION_SECONDS
         ):
-            raise TimeoutError("Invalid source timing measurements.")
+            raise SourceTimingError("policy")
+        if not all(
+            type(v) in (float, int) and isfinite(v) for v in (tick, self.started)
+        ):
+            raise SourceTimingError("clock")
+        setup = tick - self.started
+        measured = self.cold is not None
+        acquisition = TRANSFER_ACQUISITION_SECONDS
+        snapshot = REFERENCE_TTL.total_seconds()
+        limit = self.worker_seconds
+        for key, value, ceiling in (
+            ("dispatch", self.dispatch, 100),
+            ("collection", self.collection, acquisition),
+            ("first", self.first_seconds, acquisition),
+            ("second", self.second_seconds, acquisition),
+        ):
+            if type(value) not in (float, int) or not 0 <= value <= ceiling:
+                raise SourceTimingError(key)
+        if type(self.rtt) not in (float, int) or not 0 < self.rtt <= 1:
+            raise SourceTimingError("rtt")
+        if not 0 <= setup < READER_START_LIMIT:
+            raise SourceTimingError("setup")
         delay = max(0.321, self.rtt)
         poll = 1 + 16 * delay
         review = max(35.0, 105 * delay + 4)
         readback = 15 * delay + 2
         refresh = max(22.0, setup) + 2
         seal = max(22.0, setup) + 17
+        timings: dict[str, float] = {}
+        margins: dict[str, float] = {}
+        if self.cold is not None:
+            receipt = self.receipt_seconds
+            if (
+                not self.lookup_lease
+                or self.cited_only is self.strategy
+                or self.reviews_only is not self.strategy
+                or (limit, acquisition, snapshot, READER_START_LIMIT)
+                != (180, 180, 90, 82)
+            ):
+                raise SourceTimingError("bound_policy")
+            if type(self.cold) not in (float, int) or not 0 < self.cold <= setup:
+                raise SourceTimingError("cold")
+            if (
+                receipt is None
+                or type(receipt) not in (float, int)
+                or not 0 < receipt <= acquisition
+            ):
+                raise SourceTimingError("receipt")
+            # With the history lookup removed, the two 4736 read intervals
+            # correspond to 32 and 40 round trips at 309 ms, rounded up.
+            # Final lease and Operator connections warm concurrently. Charge
+            # their checks after both reads, not another pair of cold starts.
+            refresh = max(22.0, self.cold + 1) + 2
+            first = max(self.first_seconds, 32 * delay + receipt)
+            second = max(self.second_seconds, 40 * delay + receipt)
+            finish = 15 * delay + 2
+            review = max(review, first + second + finish)
+            readback += receipt
+            timings.update(
+                cold=self.cold,
+                receipt=receipt,
+                first=first,
+                second=second,
+                final=finish,
+            )
+            margins.update(
+                first_transaction=60 - first - 7,
+                second_transaction=60 - second - 7,
+                readback_transaction=60 - readback - 7,
+            )
+        elif (
+            self.cited_only
+            or self.receipt_seconds is not None
+            or self.first_seconds
+            or self.second_seconds
+        ):
+            raise SourceTimingError("missing_cold")
         duration = max(30.0, self.collection)
         relay_delay = handoff = 0.0
         fresh_delay: float | None = None
@@ -199,60 +304,91 @@ class SourceObserver:
             # Stagger connection setup from readiness, not first dispatch.
             # Allow a full independent transaction after the connection warms.
             relay_delay, fresh_delay = 21.0, 57.0
-            warm_at = now + timedelta(seconds=fresh_delay)
             handoff = 15 * delay + 2
-        elif self.lookup_retry:
-            # The measured target path includes both Steam stages and the
-            # quote. Keep the earlier floor and any higher measured value.
+        elif self.lookup_retry and not self.cited_only:
+            # A newly acquired root includes both Steam stages and the quote.
+            # A bound prior collection has neither a quote nor a renewal.
             duration = max(duration, final_turn + 14.0)
 
-        reader_end = min(
-            authorized_until - timedelta(seconds=7),
-            now + timedelta(seconds=READER_START_LIMIT - setup),
-        )
-        if self.lookup_retry:
-            # Leave time for one poll and independent relay preparation.
-            # The old connection cannot keep its authority beyond its cutoff.
-            overlap = max(relay_delay, poll) + refresh + 7
-            if reader_end <= now + timedelta(seconds=overlap):
-                raise TimeoutError("Insufficient time for source reader handoff.")
-            reader_end = now + timedelta(seconds=READER_START_LIMIT + relay_delay)
-        work = max(16.0, self.dispatch) + duration + poll
-        # A renewal before the last turn gives that turn its own lease.
-        # Acquisition age still starts at the first send, possibly immediate.
-        lease = final_turn + 5 + poll if self.lookup_retry else work
-        limit = self.worker_seconds
+        remaining = (deadline - now).total_seconds()
+        grant = (authorized_until - now).total_seconds()
+        reader_end = min(grant - 7, READER_START_LIMIT - setup)
         tail = review + readback + seal
-        setup_after_poll = handoff if self.strategy else refresh
-        poll_until = min(
-            reader_end, deadline - timedelta(seconds=setup_after_poll + tail)
-        )
-        if warm_at is not None:
-            # A parked reader ages even while the proposal is outstanding.
-            # Retain the formal transaction, two reads and the signing margin
-            # inside its 99.5s authority as well as its 82s start boundary.
-            poll_until = min(
-                poll_until,
-                warm_at
-                + timedelta(
-                    seconds=min(READER_START_LIMIT, 99.5 - handoff - review - 7)
-                ),
+        if measured and self.strategy:
+            # Advance the relay if the initial history check consumed its lead.
+            # Warm the formal reader during collection. It ages from actual
+            # connection start, never from discovery of the proposal.
+            relay_delay = max(0.0, min(21.0, reader_end - refresh - 10))
+            fresh_delay = min(
+                57.0,
+                acquisition - refresh - handoff - tail - 4,
+                READER_START_LIMIT + relay_delay - refresh - 4,
             )
+            margins["cold_preparation"] = fresh_delay - 32
+        if self.lookup_retry:
+            overlap = max(relay_delay, poll) + refresh + 7
+            margins["overlap"] = reader_end - overlap
+            reader_end = READER_START_LIMIT + relay_delay - (0.5 if measured else 0)
+        work = max(16.0, self.dispatch) + duration + poll
+        # No renewal credit on an inherited path. Always keep the original
+        # acquisition clock, even if the first dispatch was immediate.
+        lease = final_turn + 5 + poll if self.lookup_retry and not measured else work
+        after = handoff if self.strategy else refresh
+        wait = min(reader_end, remaining - after - tail)
+        if fresh_delay is not None:
+            warm_at = now + timedelta(seconds=fresh_delay)
+            wait = min(
+                wait, fresh_delay + min(READER_START_LIMIT, 99.5 - handoff - review - 7)
+            )
+            timings["fresh_start"] = fresh_delay
+            margins.update(
+                warm=acquisition - (fresh_delay + refresh + handoff + tail),
+                ready=wait - (fresh_delay + refresh),
+            )
+            if measured:
+                margins["wall"] = remaining - (fresh_delay + refresh + handoff + tail)
+        if measured:
+            margins["warm_connection"] = 99.5 - (refresh + handoff + review + 7)
+        poll_until = now + timedelta(seconds=wait)
         launch = poll_until - timedelta(microseconds=ceil(work * 1_000_000))
-        if (
-            launch <= now + timedelta(seconds=4)
-            or lease + refresh + handoff + review + 2 >= limit
-            or duration + poll + setup_after_poll + tail >= TRANSFER_ACQUISITION_SECONDS
-            or fresh_delay is not None
-            and (
-                fresh_delay + refresh + handoff + tail >= TRANSFER_ACQUISITION_SECONDS
-                or fresh_delay + refresh >= (poll_until - now).total_seconds()
-            )
-            # A longer snapshot does not relax the existing 60s review budget
-            # on the independent transaction, or the separate connection guard.
-            or review + 7 >= min(60, REFERENCE_TTL.total_seconds())
-        ):
-            raise TimeoutError("Insufficient time for source observation and review.")
+        timings.update(
+            setup=setup,
+            rtt=self.rtt,
+            grant=grant,
+            start_limit=READER_START_LIMIT,
+            transaction=60,
+            snapshot=snapshot,
+            connection=99.5,
+            window=remaining,
+            worker=limit,
+            acquisition=acquisition,
+            dispatch=max(16.0, self.dispatch),
+            collection=duration,
+            poll=poll,
+            relay=relay_delay,
+            refresh=refresh,
+            handoff=handoff,
+            review=review,
+            readback=readback,
+            seal=seal,
+            wait=wait,
+        )
+        margins.update(
+            launch=(launch - now).total_seconds() - 4,
+            lease=limit - (lease + refresh + handoff + review + 2),
+            acquisition=acquisition - (duration + poll + after + tail),
+            # The formal reader can remain open through the signing handoff.
+            # A longer snapshot must not relax its existing 60s review guard.
+            review=60 - (review + 7),
+            snapshot=snapshot - (review + 7),
+        )
+        reasons = [
+            name
+            for name, margin in margins.items()
+            if margin < 0 or (margin == 0 and name != "cold_preparation")
+        ]
+        if reasons:
+            raise SourceTimingError(*reasons, timings=timings, margins=margins)
         return SourceTiming(
             launch,
             poll_until,
@@ -265,4 +401,6 @@ class SourceObserver:
             fresh_delay,
             warm_at,
             handoff,
+            timings,
+            margins,
         )

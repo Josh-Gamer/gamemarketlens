@@ -55,6 +55,7 @@ from game_market_intel.services.experiment_native_strategy import reconstruct
 from game_market_intel.services.experiment_source_review import Proposal, Witness
 from game_market_intel.services.experiment_steps import Document, subset, verify_at
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
+from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from tools.experiment_observer_inventory import Projection, _Original
 from tools.experiment_reference_claim import _identity
 from tools.experiment_reference_operator import inspect_receipt
@@ -119,12 +120,15 @@ def _actor(operator: Engine, dbname: str) -> str:
         return actor
 
 
-def _proposal(c: Connection, ticket: UUID, head: str) -> Witness:
+def _proposal(
+    c: Connection, ticket: UUID, head: str, *, recovery: bool = False
+) -> Witness:
+    source = EFFECTIVE if recovery else "gmi.evaluation_source_proposals"
     row = c.execute(
-        text("""
+        text(f"""
         SELECT z.prior,z.checked,z.scope,z.receipt,z.review,z.proof,
                z.inventory,z.proposed,y.approved
-        FROM gmi.evaluation_source_proposals z
+        FROM {source} z
         LEFT JOIN gmi.evaluation_source_endorsements y USING(prior)
         WHERE z.ticket=:ticket AND z.prior=:head
         """),
@@ -268,7 +272,13 @@ def _entries(c: Connection, run: Run) -> None:
 
 def _strategy(c: Connection, d: Driver, run: Run, w: Witness, trace: Trace) -> Proposal:
     case, p, t = d.case, d.case.packet, run.worker.ticket
-    root = _proposal(c, t.ticket, t.binding)
+    link = p.continuation
+    root = _proposal(
+        c,
+        t.ticket,
+        t.binding,
+        recovery=bool(link and link.lookup_retry and link.lookup_retry.citation_retry),
+    )
     journal = run.sources.journal
     if (
         root.approved is None
@@ -619,7 +629,13 @@ class _Controller:
             start = monotonic()
             reader = opened.enter_context(self.owner.connect())
             self._begin(reader)
+            connected = monotonic()
             self._link(reader, probe)
+            receipt = monotonic() - connected
+            link = probe.packet.continuation
+            recovery = bool(
+                link and link.lookup_retry and link.lookup_retry.citation_retry
+            )
             if (
                 reader.exec_driver_sql(
                     "SELECT gmi.security_contract_version()"
@@ -641,6 +657,9 @@ class _Controller:
                     signal,
                     lookup_retry=True,
                     lookup_lease=True,
+                    cold=connected - start if recovery else None,
+                    receipt_seconds=receipt if recovery else None,
+                    cited_only=recovery and probe.phase == "collection",
                     strategy=probe.phase == "strategy",
                     reviews_only=(
                         probe.phase == "strategy"

@@ -23,6 +23,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_source_review import Phase, Proposal
+from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from game_market_intel.storage.postgresql.evaluation_source_review import inventory
 from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools.experiment_reference_operator import Evidence
@@ -215,7 +216,25 @@ def inspect(
     if reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Read-only verifier required.")
     args = review.parameters(packet)
+    link = packet.continuation
+    recovery = bool(link and link.lookup_retry and link.lookup_retry.citation_retry)
+    available = (
+        "NOT EXISTS (SELECT FROM gmi.evaluation_citation_checks WHERE request=:request)"
+        if recovery
+        else "TRUE"
+    )
+    proposals = "gmi.evaluation_source_proposals"
     if packet.citation and review.phase == "collection":
+        if recovery:
+            # Reconciliation retires the original even before a successor exists.
+            proposals = EFFECTIVE
+            available += """
+              AND (y.prior IS NOT NULL OR NOT EXISTS (
+                   SELECT FROM gmi.evaluation_citation_successors u
+                   WHERE u.prior=z.prior AND NOT EXISTS (
+                       SELECT FROM gmi.evaluation_leases l
+                       WHERE l.ticket=t.ticket AND l.fence=u.generation
+                         AND l.until_at>clock_timestamp())))"""
         args["cited"] = cited_inventory(reader, packet)
         material = ":cited"
         start = f"""z.checked=:first AND w.activated_at<=z.checked
@@ -233,14 +252,14 @@ def inspect(
              ({material}),
              y.request,y.actor,y.approved BETWEEN :observed AND clock_timestamp(),
              y.approved < :until, y.accepted_tx IS DISTINCT FROM z.issued_tx
-        FROM gmi.evaluation_source_proposals z
+        FROM {proposals} z
         JOIN gmi.evaluation_tickets t USING(ticket)
         JOIN gmi.evaluation_source_windows w ON w.study=t.study
         LEFT JOIN gmi.evaluation_source_endorsements y ON y.prior=z.prior
         WHERE t.study=:study AND w.owner_id=:who AND w.sample=:sample
           AND t.lane=:lane AND t.ticket=:task AND t.binding=:bound
           AND t.opens=:opened AND t.deadline=:deadline
-          AND {start}
+          AND {available} AND {start}
           AND z.kind=:kind AND z.prior=:prior AND z.rights=:rights
           AND z.proposed<=:observed AND z.proposed<=clock_timestamp()
           AND z.issued_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()

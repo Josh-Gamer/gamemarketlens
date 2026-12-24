@@ -46,6 +46,7 @@ from .experiment_reference_reader import Reader
 from .experiment_sealed_restore import restore as restore_sealed
 from .experiment_sequence import Slice, Statement
 from .experiment_snapshot import Snapshot
+from .experiment_source_review import Witness
 from .experiment_statement import independent
 from .experiment_supervisor import Client
 from .experiment_witness import Receipt
@@ -251,6 +252,24 @@ def _inherited(
     if not observed <= bridge.clock() < deadline:
         raise PermissionError("Expired sealed readback.")
     return Prior(first.head, report, pin.key, case)
+
+
+def next_worker(worker: Worker, journal: Journal, pin: Decision) -> Worker:
+    """Hold the current fence on a repeated advance while a citation is unsigned."""
+    link = worker.bridge.registration.continuation
+    if (
+        not journal.checkpoints
+        and journal.ticket.lane == 2
+        and link is not None
+        and link.lookup_retry is not None
+        and link.lookup_retry.citation_retry is not None
+    ):
+        # The same gate and fence must attest to an actual pending proposal.
+        # The independent books and Run.step still check it before sealing.
+        proof = Witness.read(worker, pin, "collection", journal.head)
+        if proof is not None and proof.approved is None:
+            return worker
+    return worker.renew(journal.head)
 
 
 @dataclass(frozen=True, repr=False)
@@ -469,7 +488,7 @@ class Successor:
         elif current is not None:
             if current.bridge is not self.study.bridge or current.ticket != j.ticket:
                 raise PermissionError("Foreign lease.")
-            worker = replace(current, bridge=b).renew(j.head)
+            worker = next_worker(replace(current, bridge=b), j, gate.expected)
         else:
             worker = b.claim(j.ticket, j.head)
         Confirmations(b).active(b.registration.seal, j.ticket)

@@ -29,12 +29,14 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 )
 from game_market_intel.services.experiment_source_review import Phase, Proposal
 from game_market_intel.storage.postgresql import (
+    citation_recovery_catalog,
     comparison_resume_catalog,
     lookup_retry_catalog,
     observer_retry_catalog,
     sealed_pair_catalog,
     source_lease_catalog,
 )
+from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_review_window import Pending, SourcePoint
 from tools.experiment_source_review import Review, cited_inventory, cited_proposal
@@ -43,6 +45,11 @@ from tools.experiment_source_timing import (
     SourceObserver,
     check_pin,
     lease_seconds,
+)
+
+_COMPARISON_CATALOGS = (
+    comparison_resume_catalog.CONTRACT,
+    citation_recovery_catalog.CONTRACT,
 )
 
 
@@ -57,7 +64,7 @@ def fence_lease_seconds(
         lookup_retry_catalog.CONTRACT,
         source_lease_catalog.CONTRACT,
         observer_retry_catalog.CONTRACT,
-        comparison_resume_catalog.CONTRACT,
+        *_COMPARISON_CATALOGS,
     ):
         raise PermissionError("Lease fence catalog not recognized.")
     if count == 3:
@@ -78,7 +85,7 @@ def fence_lease_seconds(
 
 # Bounded metadata only. Do not read a projection here. The full independent
 # verifier compares the material to the inventory before authorizing any write.
-_LIVE = """
+_TASK = """
 SELECT l.fence, encode(sha256(uuid_send(l.worker)), 'hex'), l.until_at,
        z.checked,z.scope,z.receipt,z.review,z.proof,z.inventory,z.proposed,
        calls.first, calls.slots, docs.slots, clock_timestamp()
@@ -87,8 +94,9 @@ JOIN gmi.evaluation_plans p USING(study)
 JOIN gmi.evaluation_source_windows w ON w.study=t.study AND w.sample=:sample
 JOIN gmi.evaluation_leases l USING(ticket)
 JOIN gmi.model_queue q ON q.operation_id=t.ticket AND q.owner_user_id=p.owner_id
-JOIN gmi.evaluation_source_proposals z ON z.ticket=t.ticket
+JOIN {proposals} z ON z.ticket=t.ticket
 """
+_LIVE = _TASK.format(proposals="gmi.evaluation_source_proposals")
 # The new use starts at the current check. It has no supplier turn or copies.
 _REFERENCE = """
 JOIN LATERAL (
@@ -156,8 +164,18 @@ _PRIOR = """
 """
 _LOOKUP = text(_LIVE + _FRESH + _FENCE + _PRIOR)
 _CITED = text(_LIVE + _REFERENCE + _FENCE + _PRIOR)
+_RECOVERABLE = text(
+    _TASK.format(proposals=EFFECTIVE)
+    + _REFERENCE
+    + _FENCE
+    + _PRIOR
+    + """
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_citation_successors u
+                  WHERE u.prior=z.prior AND u.generation<>l.fence)
+"""
+)
 
-# SC153 has no local response at position two. The collection checkpoint
+# SC153 and SC154 inherit the response at position two. The collection checkpoint
 # anchors the accepted task. A single saved review projection may belong to
 # the immediately preceding worker only after a committed recovery.
 _COMPARISON = text(
@@ -217,7 +235,9 @@ class SourceProbe:
                 raise PermissionError("Source probe lease requires a lookup decision.")
         else:
             catalogs: tuple[str, ...]
-            if retry.comparison is not None:
+            if retry.citation_retry is not None:
+                catalogs = (citation_recovery_catalog.CONTRACT,)
+            elif retry.comparison is not None:
                 catalogs = (comparison_resume_catalog.CONTRACT,)
             elif retry.observer is not None:
                 catalogs = (observer_retry_catalog.CONTRACT,)
@@ -263,9 +283,17 @@ class SourceProbe:
             raise PermissionError("Source observer strategy differs from phase.")
         if observer.lookup_lease is not self.lookup_lease:
             raise PermissionError("Source observer lookup_lease differs from catalog.")
+        recovery = catalog == citation_recovery_catalog.CONTRACT
+        if (
+            (observer.cold is not None) != recovery
+            or (observer.receipt_seconds is not None) != recovery
+            or observer.cited_only is not (recovery and self.phase == "collection")
+        ):
+            raise PermissionError("Wrong timing profile for source catalog or phase.")
         remaining = self.phase == "strategy" and self.packet.comparison is not None
         if observer.reviews_only is not remaining or (
-            remaining and self.packet.effective_path(2) != tuple(range(54, 58))
+            (remaining or recovery)
+            and self.packet.effective_path(2) != tuple(range(54, 58))
         ):
             raise PermissionError("Comparison source budget differs from packet.")
         if observer.worker_seconds != limit:
@@ -307,7 +335,7 @@ class SourceProbe:
         if (
             self.phase != "strategy"
             or packet.comparison is None
-            or self.catalog != comparison_resume_catalog.CONTRACT
+            or self.catalog not in _COMPARISON_CATALOGS
             or ticket.lane != 2
             or not invitation.claimed
             or invitation.scope != self.scope
@@ -414,7 +442,13 @@ class SourceProbe:
         initial = self.phase == "collection"
         cited = initial and p.citation is not None
         target = p.targets[1]
-        query = _CITED if cited else _LOOKUP
+        query = _LOOKUP
+        if cited:
+            query = (
+                _RECOVERABLE
+                if self.catalog == citation_recovery_catalog.CONTRACT
+                else _CITED
+            )
         args: dict[str, object] = dict(
             sample=target.sample,
             before=self.generation,

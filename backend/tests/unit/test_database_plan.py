@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
+from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import cited_catalog as cited
 from game_market_intel.storage.postgresql import comparison_resume_catalog as comparison
 from game_market_intel.storage.postgresql import (
@@ -741,6 +742,13 @@ COMPARISON = Catalog(
     comparison.COMPACT_SHA256,
     digest("one interrupted comparison continuation"),
 )
+CITATION = Catalog(
+    citation.REVISION,
+    citation.CONTRACT,
+    citation.FULL_SHA256,
+    citation.COMPACT_SHA256,
+    digest("one unsigned comparison citation recovery"),
+)
 
 
 def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
@@ -795,6 +803,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (OBSERVER, replace(COMPARISON, contract=LEASE.contract)),
             (OBSERVER, replace(COMPARISON, full=LEASE.full)),
             (OBSERVER, replace(COMPARISON, compact=LEASE.compact)),
+            (OBSERVER, CITATION),
+            (CITATION, COMPARISON),
+            (replace(COMPARISON, contract=OBSERVER.contract), CITATION),
+            (replace(COMPARISON, full=OBSERVER.full), CITATION),
+            (replace(COMPARISON, compact=OBSERVER.compact), CITATION),
+            (COMPARISON, replace(CITATION, contract=OBSERVER.contract)),
+            (COMPARISON, replace(CITATION, full=OBSERVER.full)),
+            (COMPARISON, replace(CITATION, compact=OBSERVER.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -917,6 +933,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (RETRY, LEASE),
         (LEASE, OBSERVER),
         (OBSERVER, COMPARISON),
+        (COMPARISON, CITATION),
     ],
 )
 def test_exact_order_before_single_claim(

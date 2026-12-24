@@ -20,6 +20,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
 from game_market_intel.services.experiment_prefix_decision import Decision
+from game_market_intel.storage.postgresql import citation_history
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
 from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools import experiment_comparison_transfer as comparison
@@ -47,10 +48,15 @@ def history(
     previous: UUID,
     decision: Decision,
     chain: tuple[UUID | None, ...],
+    *,
+    citation_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
     row = reader.execute(
-        text(HISTORY_QUERY + _CHAIN),
+        text(
+            (citation_history.HISTORY_QUERY if citation_retry else HISTORY_QUERY)
+            + _CHAIN
+        ),
         {
             "root": previous,
             "chain": list(chain),
@@ -609,6 +615,45 @@ WHERE t.ticket=:task OR (t.study=:study AND t.lane=1)
 """
 
 
+def _abandoned(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Decision:
+    """Independently identify the unsigned predecessor before excluding it."""
+    row = reader.execute(
+        text(
+            """
+            SELECT prior_record.*
+            FROM (SELECT CAST(:retry AS jsonb) pins, CAST(:owner AS uuid) who,
+                CAST(:trial AS uuid) trial,transaction_timestamp() opens) replacement
+            CROSS JOIN LATERAL (SELECT prior154.consent,inherited154.ticket,
+                archived.doc->>'deployment' release,inherited154.binding,
+                prior154.basis,prior154.rights,prior154.carry,prior154.expires
+            """
+            + citation_history.CLOSED
+            + """
+              AND current_setting('transaction_read_only')='on'
+              AND current_setting('transaction_isolation')='repeatable read'
+              AND archived.doc#>>'{continuation,sealed,seal}'=:original
+              AND archived.doc#>>'{continuation,sealed,ticket}'=CAST(:task AS text)
+              AND EXISTS (SELECT FROM gmi.evaluation_drafts t
+                  WHERE t.ticket=:task AND t.predecessor=prior154.predecessor
+                    AND t.third_op=prior154.third_op)
+            ) prior_record
+            """
+        ),
+        dict(
+            retry=retry.model_dump_json(),
+            owner=old.owner,
+            trial=trial,
+            original=old.seal,
+            task=old.ticket,
+        ),
+    ).one_or_none()
+    if row is None or not retry.citation_retry:
+        raise PermissionError("No exact unsigned citation predecessor.")
+    return _decision(old, retry.citation_retry, row)
+
+
 def _comparison(
     reader: Connection,
     old: Decision,
@@ -617,6 +662,7 @@ def _comparison(
     retry: LookupRetry,
     prefix: ComparisonPrefix,
     *,
+    abandoned: Decision | None = None,
     current: Decision | None = None,
 ) -> tuple[
     Decision, UUID, Decision, UUID, Decision, UUID, LookupRetry, frozenset[UUID]
@@ -631,7 +677,15 @@ def _comparison(
         or (current and current.expires != prefix.until)
     ):
         raise PermissionError("Missing original citation or current comparison term.")
-    row = comparison.read(reader, old, trial, prefix, current, retry)
+    row = comparison.read(
+        reader,
+        old,
+        trial,
+        prefix,
+        current,
+        retry,
+        abandoned=abandoned.ticket if abandoned else None,
+    )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
     marker = reader.execute(
@@ -646,6 +700,7 @@ def _comparison(
     previous = retry.model_copy(
         update={
             "comparison": None,
+            "citation_retry": None,
             "history": prefix.history,
             "observer": observer.model_copy(update={"citation": citation}),
         }
@@ -680,6 +735,7 @@ def _comparison(
             "history": inventory(total),
             "observer": observer.model_copy(update={"citation": use}),
             "comparison": prefix,
+            "citation_retry": abandoned.seal if abandoned else None,
         }
     )
     verified = LookupRetry.model_validate_json(successor.model_dump_json())
@@ -693,6 +749,8 @@ def comparison_inventory(
     expired: Registration,
     paid: Registration,
     prefix: ComparisonPrefix,
+    *,
+    withdrawn: Registration | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     """Bind the inspected prefix before allocating the four remaining calls."""
     packets = (previous, interrupted, expired, paid)
@@ -714,8 +772,29 @@ def comparison_inventory(
     ):
         raise PermissionError("Wrong closed comparison study.")
     old, permits = _sealed(reader, previous)
+    abandoned = None
+    if withdrawn is not None:
+        withdrawn.pack()
+        closed_link = withdrawn.continuation
+        if (
+            not closed_link
+            or not closed_link.lookup_retry
+            or not withdrawn.comparison
+            or closed_link.lookup_retry.citation_retry is not None
+            or withdrawn.order.owner != old.owner
+            or withdrawn.trial != paid.trial
+            or withdrawn.comparison.model_dump(exclude={"authority", "until"})
+            != prefix.model_dump(exclude={"authority", "until"})
+        ):
+            raise PermissionError("Unrelated unsigned citation window.")
+        candidate = closed_link.lookup_retry.model_copy(
+            update={"citation_retry": withdrawn.seal}
+        )
+        abandoned = _abandoned(reader, old, paid.trial, candidate)
+        if abandoned.ticket != closed_link.ticket or abandoned.seal != withdrawn.seal:
+            raise PermissionError("Different closed citation receipt.")
     saved, study, closed, earlier, gap, stopped, retry, total = _comparison(
-        reader, old, paid.trial, permits, link.lookup_retry, prefix
+        reader, old, paid.trial, permits, link.lookup_retry, prefix, abandoned=abandoned
     )
     if old.ticket != link.sealed.ticket or not retry.observer:
         raise PermissionError("Different original sealed decision.")
@@ -764,9 +843,24 @@ def verify(
     retry = link.lookup_retry
     if retry is not None:
         if prefix := retry.comparison:
+            abandoned = None
+            if retry.citation_retry is not None:
+                abandoned = _abandoned(reader, old, trial, retry)
+                if (
+                    abandoned.key != link.comparison_approval
+                    or abandoned.ticket == decision.ticket
+                ):
+                    raise PermissionError("Changed unsigned predecessor approval.")
             paid, prior, closed, expired, earlier, stopped, observed, permits = (
                 _comparison(
-                    reader, old, trial, permits, retry, prefix, current=decision
+                    reader,
+                    old,
+                    trial,
+                    permits,
+                    retry,
+                    prefix,
+                    current=decision,
+                    abandoned=abandoned,
                 )
             )
             if (

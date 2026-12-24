@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC152 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC153 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -11,6 +11,9 @@ from sqlalchemy.engine import Connection, Engine
 
 from alembic import command
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
+from game_market_intel.storage.postgresql import (
+    citation_recovery_catalog as citation_recovery,
+)
 from game_market_intel.storage.postgresql import cited_catalog as cited
 from game_market_intel.storage.postgresql import (
     comparison_resume_catalog as comparison_resume,
@@ -83,6 +86,7 @@ __all__ = [
     "source_lease",
     "observer_retry",
     "comparison_resume",
+    "citation_recovery",
     "continuation",
     "disposition",
     "intake",
@@ -113,6 +117,7 @@ __all__ = [
     "verify_source_lease",
     "verify_observer_retry",
     "verify_comparison_resume",
+    "verify_citation_recovery",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -246,6 +251,10 @@ def verify_comparison_resume(migration: Engine) -> None:
     _exercise(migration, observer_retry, comparison_resume)
 
 
+def verify_citation_recovery(migration: Engine) -> None:
+    _exercise(migration, comparison_resume, citation_recovery)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -283,6 +292,7 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (lookup_retry, source_lease),
             (source_lease, observer_retry),
             (observer_retry, comparison_resume),
+            (comparison_resume, citation_recovery),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

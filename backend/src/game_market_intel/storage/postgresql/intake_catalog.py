@@ -38,6 +38,7 @@ INTAKE_PROFILES = (
     "gml-security-v151-source-lease",
     "gml-security-v152-observer-retry",
     "gml-security-v153-comparison-resume",
+    "gml-security-v154-citation-recovery",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

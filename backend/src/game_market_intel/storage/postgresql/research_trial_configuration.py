@@ -249,6 +249,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v151-source-lease",
             "gml-security-v152-observer-retry",
             "gml-security-v153-comparison-resume",
+            "gml-security-v154-citation-recovery",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

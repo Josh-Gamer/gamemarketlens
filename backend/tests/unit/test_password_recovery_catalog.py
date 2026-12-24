@@ -32,11 +32,13 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "source_lease",
         "observer_retry",
         "comparison_resume",
+        "citation_recovery",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         acquisition_catalog,
+        citation_recovery_catalog,
         cited_catalog,
         comparison_resume_catalog,
         continuation_catalog,
@@ -81,6 +83,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "source_lease": source_lease_catalog,
         "observer_retry": observer_retry_catalog,
         "comparison_resume": comparison_resume_catalog,
+        "citation_recovery": citation_recovery_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -89,6 +92,54 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         exact.side_effect = ValueError("Changed catalog")
         with pytest.raises(ValueError, match="Changed catalog"):
             catalog.admit_password_catalog(connection, revision=target.CONTRACT)
+    connection.execute.assert_not_called()
+
+
+@pytest.mark.parametrize("recovery", [False, True])
+def test_comparison_and_citation_catalogs_cannot_substitute(recovery: bool) -> None:
+    from game_market_intel.storage.postgresql import (
+        account_disablement,
+        administration_operator_catalog,
+        citation_recovery_catalog,
+        comparison_resume_catalog,
+        controlled_policy_catalog,
+        model_capacity_catalog,
+        security_contract,
+        wait_verification_catalog,
+    )
+
+    selected = citation_recovery_catalog if recovery else comparison_resume_catalog
+    other = comparison_resume_catalog if recovery else citation_recovery_catalog
+    connection = MagicMock()
+    with (
+        patch.object(
+            security_contract, "latest_security_profile", return_value=selected.CONTRACT
+        ),
+        patch.object(other, "admit_catalog") as fallback,
+    ):
+        for admit in (
+            controlled_policy_catalog.admit_administration_version,
+            model_capacity_catalog.admit_product_job_catalog,
+            wait_verification_catalog.admit_supported_web_wait_catalog,
+        ):
+            with patch.object(selected, "admit_catalog") as exact:
+                admit(connection)
+                exact.assert_called_once_with(connection)
+                exact.side_effect = ValueError("Changed catalog")
+                with pytest.raises(ValueError, match="Changed catalog"):
+                    admit(connection)
+        fallback.assert_not_called()
+    with patch.object(
+        administration_operator_catalog, "admit_operator_administration_catalog"
+    ) as operator:
+        account_disablement._password_catalog(connection, selected.CONTRACT)
+        operator.assert_called_once()
+        assert operator.call_args.kwargs["citation_recovery"] is recovery
+        assert operator.call_args.kwargs["comparison_resume"] is not recovery
+    with pytest.raises(ValueError, match="ambiguous"):
+        administration_operator_catalog.admit_operator_administration_catalog(
+            connection, comparison_resume=True, citation_recovery=True
+        )
     connection.execute.assert_not_called()
 
 

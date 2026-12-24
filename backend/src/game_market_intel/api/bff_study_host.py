@@ -95,7 +95,12 @@ LOOKUP_RETRY_PROFILE = "gml-security-v150-lookup-retry"
 SOURCE_LEASE_PROFILE = "gml-security-v151-source-lease"
 OBSERVER_RETRY_PROFILE = "gml-security-v152-observer-retry"
 COMPARISON_RESUME_PROFILE = "gml-security-v153-comparison-resume"
-_OBSERVER_PROFILES = ({OBSERVER_RETRY_PROFILE}, {COMPARISON_RESUME_PROFILE})
+CITATION_RECOVERY_PROFILE = "gml-security-v154-citation-recovery"
+_OBSERVER_PROFILES = (
+    {OBSERVER_RETRY_PROFILE},
+    {COMPARISON_RESUME_PROFILE},
+    {CITATION_RECOVERY_PROFILE},
+)
 _LOOKUP_PROFILES = (
     {LOOKUP_RETRY_PROFILE},
     {SOURCE_LEASE_PROFILE},
@@ -590,10 +595,16 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
             return False
         if retry.observer is not None and profiles not in _OBSERVER_PROFILES:
             return False
-        if retry.comparison is not None and (
-            retry.observer is None or profiles != {COMPARISON_RESUME_PROFILE}
-        ):
+        if retry.citation_retry is not None and retry.comparison is None:
             return False
+        if retry.comparison is not None:
+            required = (
+                CITATION_RECOVERY_PROFILE
+                if retry.citation_retry is not None
+                else COMPARISON_RESUME_PROFILE
+            )
+            if retry.observer is None or profiles != {required}:
+                return False
     if link is not None and link.sealed is not None:
         if profiles not in _SEALED_PROFILES or link.recheck is None:
             return False

@@ -322,6 +322,10 @@ class LookupRetry(Frozen):
     comparison: ComparisonPrefix | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    # The seal of the withdrawn, entirely unsent citation window.
+    citation_retry: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @property
     def identities(self) -> frozenset[UUID]:
@@ -335,13 +339,18 @@ class LookupRetry(Frozen):
         keys = frozenset((self.prior_seal, self.authority, self.history))
         if self.observer:
             keys = keys.union(self.observer.pins)
+        if self.citation_retry is not None:
+            keys = keys.union((self.citation_retry,))
         return keys.union(self.comparison.pins) if self.comparison else keys
 
     @model_validator(mode="after")
     def exact(self) -> Self:
         if (
             (self.comparison and not (self.observer and self.observer.citation))
-            or len(self.pins) != (21 if self.comparison else 7 if self.observer else 3)
+            or (self.citation_retry is not None and not self.comparison)
+            or len(self.pins)
+            != (21 if self.comparison else 7 if self.observer else 3)
+            + int(self.citation_retry is not None)
             or "0" * 64 in self.pins
             or len(self.identities)
             != (11 if self.comparison else 5 if self.observer else 3)

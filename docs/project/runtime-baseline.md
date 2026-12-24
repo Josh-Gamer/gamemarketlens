@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC153 production adoption
+
+**December 23, 2026, UTC.** [CI 1345](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51432107478)
+passed on `198b37513e0bcd85cb664fcf76ab1bcc6ac224bf`. After queue drain,
+confirmed suspension and a check for other connections, the migration from
+`r6or0183` to `r6cr0184` committed once. Independent readback verified
+the version and preserved accounts and ledgers (restricted receipts 4691–4693).
+
+**December 24, 2026, UTC.** The study was withdrawn before the second
+game's inherited collection could be signed. The original configuration
+was restored and independently checked on the same application release.
+The three database roles, persistent queue and Worker started with study
+intake disabled (restricted receipts 4736–4740).
+
 ### SC152 production adoption
 
 **December 23, 2026, UTC.** [CI 1342](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51301979533)

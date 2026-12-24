@@ -62,7 +62,10 @@ from game_market_intel.services.experiment_statement import independent
 from game_market_intel.services.experiment_successor import Position, Prior, Successor
 from game_market_intel.services.experiment_supervisor import Client
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
-from game_market_intel.storage.postgresql.comparison_resume_catalog import CONTRACT
+from game_market_intel.storage.postgresql import (
+    citation_recovery_catalog,
+    comparison_resume_catalog,
+)
 from game_market_intel.storage.postgresql.evaluation_store import Method
 from tools.experiment_reference_claim import _identity
 from tools.experiment_source_probe import SourceProbe
@@ -270,6 +273,12 @@ class Handoff:
         self, *, sealed: bool = False, restored: Recovery | None = None
     ) -> tuple[int, float]:
         w = self.original.worker
+        link = w.bridge.registration.continuation
+        contract = (
+            citation_recovery_catalog.CONTRACT
+            if link and link.lookup_retry and link.lookup_retry.citation_retry
+            else comparison_resume_catalog.CONTRACT
+        )
         with self.owner.connect() as c:
             c.exec_driver_sql("SET TRANSACTION READ ONLY")
             row = c.execute(
@@ -288,7 +297,7 @@ class Handoff:
                     ),
                     untouched=self.contacts == 0,
                     db=self.db,
-                    contract=CONTRACT,
+                    contract=contract,
                 ),
             ).one()
         epoch, fence, remaining, slots, ok, docs = row[:6]

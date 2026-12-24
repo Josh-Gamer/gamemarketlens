@@ -127,7 +127,8 @@ WHERE current_setting('transaction_read_only')='on'
   AND NOT EXISTS (SELECT FROM gmi.evaluation_drafts x
       WHERE x.predecessor=d.predecessor
         AND coalesce((to_jsonb(x)->>'comparison_retry')::boolean,false)
-        AND x.ticket IS DISTINCT FROM CAST(:destination AS uuid))
+        AND x.ticket IS DISTINCT FROM CAST(:destination AS uuid)
+        AND x.ticket IS DISTINCT FROM CAST(:abandoned AS uuid))
 """
 
 
@@ -224,6 +225,8 @@ def read(
     prefix: ComparisonPrefix,
     current: Decision | None,
     retry: LookupRetry,
+    *,
+    abandoned: UUID | None = None,
 ) -> Row[Any]:
     """Use the caller's single independent transaction for every comparison."""
     row = reader.execute(
@@ -235,6 +238,7 @@ def read(
             "original_seal": old.seal,
             "prefix": prefix.model_dump_json(),
             "destination": current.ticket if current else None,
+            "abandoned": abandoned,
             "fresh": current.seal if current else None,
             "retry": retry.model_dump_json() if current else None,
         },

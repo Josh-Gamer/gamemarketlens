@@ -29,6 +29,8 @@ from tools import experiment_draft_review as drafts
 from tools import experiment_source_review as sources
 from tools.database_diagnostics import Role, Trace, WriteFence, WriteState
 from tools.database_plan import checksum
+from tools.experiment_citation_recovery import CitationRecovery
+from tools.experiment_claim_diagnostics import ClaimDiagnostics as ClaimDiagnostics
 from tools.experiment_reference_operator import Evidence, endorse, inspect_receipt
 from tools.experiment_transfer import Transfer
 
@@ -72,6 +74,8 @@ class Receipt:
 
 class Unconfirmed(Exception):
     """Read-only reconciliation required. This is never permission to retry."""
+
+    diagnostic: str | None = None
 
 
 def _identity(c: Connection, *, reader: bool, actor: Hash) -> tuple[int, datetime]:
@@ -122,19 +126,36 @@ class Claim:
     evidence: Evidence
     actor: Hash
     journal: Path
-    source: sources.Review | drafts.Endorsement | None = None
+    source: sources.Review | drafts.Endorsement | CitationRecovery | None = None
 
     def _key(self) -> str:
         pin = self.evidence.expected
-        if self.source is not None:
+        if (item := self.source) is not None:
+            grant = self.evidence.transfer
+            if (
+                isinstance(item, sources.Review)
+                and item.phase == "collection"
+                and grant is not None
+                and grant.lookup_retry is not None
+                and grant.lookup_retry.citation_retry is not None
+            ):
+                # inspect() must first match the sole effective proposal in the
+                # independent snapshot. Changes of request UUID, review time or
+                # lease cannot give that proposal another signing slot.
+                return digest(
+                    [
+                        "claim-citation-v1",
+                        str(pin.owner),
+                        str(item.ticket.ticket),
+                        item.expected.checked.isoformat(),
+                    ]
+                )
             return digest(
                 [
                     "claim-source-v1",
                     str(pin.owner),
-                    str(self.source.ticket.ticket),
-                    "inventory"
-                    if isinstance(self.source, drafts.Endorsement)
-                    else self.source.phase,
+                    str(item.ticket.ticket),
+                    "inventory" if isinstance(item, drafts.Endorsement) else item.phase,
                 ]
             )
         link = self.evidence.transfer
@@ -219,7 +240,15 @@ class Claim:
             paid = self.journal / (eleventh + ".attempt")
             if not link.observer_approval or not _matches(paid, link.observer_approval):
                 raise Unconfirmed("Missing closed observer successor receipt.")
-            return digest(["comparison-retry-once-v1", eleventh])
+            twelfth = digest(["comparison-retry-once-v1", eleventh])
+            if link.lookup_retry.citation_retry is None:
+                return twelfth
+            unsigned = self.journal / (twelfth + ".attempt")
+            if not link.comparison_approval or not _matches(
+                unsigned, link.comparison_approval
+            ):
+                raise Unconfirmed("Missing closed comparison receipt.")
+            return digest(["citation-retry-once-v1", twelfth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
@@ -230,31 +259,53 @@ class Claim:
         review: Callable[[], Observation],
         current: Callable[[], None],
         trace: Trace,
+        diagnostics: ClaimDiagnostics | None = None,
+        final_check: Callable[[], None] | None = None,
     ) -> Receipt:
         """Read first, consume before SQL, close the writer, then read independently.
 
         Owner always rolls back. Operator never commits on context exit. A
         consumed slot without an exact committed record is deliberately held.
         """
+        diag = diagnostics if diagnostics is not None else ClaimDiagnostics()
+        try:
+            return await self._settle(
+                owner, operator, review, current, trace, diag, final_check
+            )
+        except Unconfirmed as exc:
+            exc.diagnostic = diag.safe()
+            raise
+
+    async def _settle(
+        self,
+        owner: Callable[[], AbstractContextManager[Connection]],
+        operator: Callable[[], AbstractContextManager[Connection]],
+        review: Callable[[], Observation],
+        current: Callable[[], None],
+        trace: Trace,
+        diag: ClaimDiagnostics,
+        final_check: Callable[[], None] | None,
+    ) -> Receipt:
         evidence = self.evidence
-        evidence.check(self.packet)
-        evidence.fields()
-        if (
-            trace.role is not Role.OPERATOR
-            or not self.journal.is_dir()
-            or not checksum(self.actor)
-        ):
-            raise PermissionError("No protected journal or operator authority.")
         source = self.source
-        key = evidence.approval
-        if source is not None:
-            if source.authority != evidence:
-                raise PermissionError("Unrelated source inspection.")
-            key = source.key
-            if isinstance(source, drafts.Endorsement):
-                source.parameters(self.packet, key)
-            else:
-                source.parameters(self.packet)
+        with diag.step("preflight"):
+            evidence.check(self.packet)
+            evidence.fields()
+            if (
+                trace.role is not Role.OPERATOR
+                or not self.journal.is_dir()
+                or not checksum(self.actor)
+            ):
+                raise PermissionError("No protected journal or operator authority.")
+            key = evidence.approval
+            if source is not None:
+                if source.authority != evidence:
+                    raise PermissionError("Unrelated source inspection.")
+                key = source.key
+                if isinstance(source, drafts.Endorsement):
+                    source.parameters(self.packet, key)
+                else:
+                    source.parameters(self.packet)
         pids: set[int] = set()
 
         def session(c: Connection, reader: bool) -> datetime:
@@ -264,32 +315,39 @@ class Claim:
             pids.add(pid)
             return at
 
-        def inspect() -> tuple[bool, datetime]:
-            with owner() as c:
+        def inspected(c: Connection) -> bool:
+            linked = inspect_receipt(c, evidence, actor=self.actor)
+            if source is None:
+                return linked
+            if not linked:
+                raise PermissionError("No settled reference.")
+            if isinstance(source, CitationRecovery):
+                return source.inspect(c, self.packet, self.actor)
+            if isinstance(source, drafts.Endorsement):
+                return drafts.inspect(
+                    c, self.packet, source, approved=key, actor=self.actor
+                )
+            return sources.inspect(c, self.packet, source, self.actor)
+
+        def inspect(*, baseline: bool) -> tuple[bool, datetime]:
+            diag.observed(None, baseline=baseline)
+            with diag.step("baseline" if baseline else "readback"), owner() as c:
                 try:
-                    at = session(c, True)
-                    linked = inspect_receipt(c, evidence, actor=self.actor)
-                    if source is None:
-                        found = linked
-                    else:
-                        if not linked:
-                            raise PermissionError("No settled reference.")
-                        if isinstance(source, drafts.Endorsement):
-                            found = drafts.inspect(
-                                c, self.packet, source, approved=key, actor=self.actor
-                            )
-                        else:
-                            found = sources.inspect(c, self.packet, source, self.actor)
+                    with diag.step("reader_identity"):
+                        at = session(c, True)
+                    with diag.step("receipt"):
+                        found = inspected(c)
                 finally:
-                    c.rollback()
+                    with diag.step("reader_rollback"):
+                        c.rollback()
+            diag.observed(found, baseline=baseline)
             return found, at
 
         # Reconciliation does not convey active rights, even on a match.
         try:
-            found, at = inspect()
+            found, at = inspect(baseline=True)
         except Exception:
             raise Unconfirmed("Independent baseline unavailable.") from None
-        path = self.journal / (self._key() + ".attempt")
 
         def original() -> None:
             link = evidence.transfer
@@ -298,54 +356,71 @@ class Claim:
             if path.stem != self._key() or not _matches(path, key):
                 raise Unconfirmed("Original approval not corroborated.")
 
-        if found:
-            original()
-            return Receipt(key, "existing", at, None)
-        if path.exists():
-            raise Unconfirmed("Prior attempt. Inspect the original receipt.")
+        with diag.step("journal"):
+            path = self.journal / (self._key() + ".attempt")
+            if found:
+                original()
+                return Receipt(key, "existing", at, None)
+            if path.exists():
+                raise Unconfirmed("Prior attempt. Inspect the original receipt.")
         try:
-            current()
-            approval = review()
-            require_utc(approval.observed)
-            require_utc(approval.until)
-            if approval.transfer != evidence.transfer:
-                raise PermissionError("Unrelated predecessor.")
-            if source is None:
-                if approval.source_approval is not None:
-                    raise PermissionError("Unexpected source inspection.")
-            elif (
-                approval.source_approval != key
-                or not (
-                    source.receipt.frozen
-                    if isinstance(source, drafts.Endorsement)
-                    else source.observed
-                )
-                <= approval.observed
-                < approval.until
-                <= source.until
-            ):
-                raise PermissionError("Unrelated source approval.")
+            with diag.step("review_current"):
+                current()
+            with diag.step("review"):
+                approval = review()
+            with diag.step("review_validation"):
+                require_utc(approval.observed)
+                require_utc(approval.until)
+                if approval.transfer != evidence.transfer:
+                    raise PermissionError("Unrelated predecessor.")
+                if source is None:
+                    if approval.source_approval is not None:
+                        raise PermissionError("Unexpected source inspection.")
+                elif (
+                    approval.source_approval != key
+                    or not (
+                        source.receipt.frozen
+                        if isinstance(source, drafts.Endorsement)
+                        else source.observed
+                    )
+                    <= approval.observed
+                    < approval.until
+                    <= source.until
+                ):
+                    raise PermissionError("Unrelated source approval.")
         except Exception:
             raise Unconfirmed("No current independent review.") from None
-        if approval.observed < max(self.packet.order.opens, at):
-            raise PermissionError("Review predates the independent observation.")
+        with diag.step("review_freshness"):
+            if approval.observed < max(self.packet.order.opens, at):
+                raise PermissionError("Review predates the independent observation.")
         fence = WriteFence(Role.OPERATOR)
         report = None
         try:
-            with operator() as c:
-                at = session(c, False)
-                approval.check(evidence, at)
-                current()
-                with path.open("xb") as slot:
+            with diag.step("operator_session"), operator() as c:
+                with diag.step("operator_identity"):
+                    at = session(c, False)
+                with diag.step(
+                    "operator_approval", remaining=(approval.until - at).total_seconds()
+                ):
+                    approval.check(evidence, at)
+                with diag.step("operator_current"):
+                    current()
+                with diag.step("marker"), path.open("xb") as slot:
                     if slot.write(key.encode("ascii")) != 64:
                         raise Unconfirmed("Incomplete review marker.")
                     slot.flush()
                     os.fsync(slot.fileno())
 
-                async def send() -> None:
-                    current()
-                    original()
+                def submit() -> None:
                     if source is not None:
+                        if isinstance(source, CitationRecovery):
+                            source.endorse(
+                                c,
+                                self.packet,
+                                observed=approval.observed,
+                                audit_until=approval.until,
+                            )
+                            return
                         if isinstance(source, drafts.Endorsement):
                             drafts.endorse(
                                 c,
@@ -373,32 +448,51 @@ class Claim:
                         audit_until=approval.until,
                     )
 
+                async def send() -> None:
+                    with diag.step("send_current"):
+                        current()
+                    with diag.step("send_original"):
+                        original()
+                    with diag.endorsement(c):
+                        submit()
+
                 async def commit() -> None:
-                    at_commit = c.exec_driver_sql(
-                        "SELECT clock_timestamp()"
-                    ).scalar_one()
-                    original()
-                    approval.check(evidence, at_commit)
-                    current()
-                    c.commit()
+                    if final_check is not None:
+                        # Keep the actual SQLAlchemy connection visible to the
+                        # write marker. A failed lease check is pre-commit.
+                        with diag.step("lease_final"):
+                            final_check()
+                    with diag.step("commit_clock"):
+                        at_commit = c.exec_driver_sql(
+                            "SELECT clock_timestamp()"
+                        ).scalar_one()
+                        left = (approval.until - at_commit).total_seconds()
+                    with diag.step("commit_approval", remaining=left):
+                        original()
+                        approval.check(evidence, at_commit)
+                    with diag.step("commit_current"):
+                        current()
+                    diag.commit(c)
 
                 try:
                     report = await fence.once(Role.OPERATOR, trace, send, commit)
                 finally:
-                    if c.in_transaction():
-                        c.rollback()
+                    with diag.step("writer_rollback"):
+                        if c.in_transaction():
+                            c.rollback()
         except FileExistsError:
             raise Unconfirmed("Prior attempt. Inspect the original receipt.") from None
         except Exception:
             if fence.state is WriteState.UNUSED:
                 raise Unconfirmed("Reference preflight stopped.") from None
         try:
-            found, at = inspect()
+            found, at = inspect(baseline=False)
         except Exception:
             raise Unconfirmed("Independent reference read failed.") from None
-        if not found or fence.state is WriteState.UNUSED or at < approval.observed:
-            raise Unconfirmed("No exact committed reference.")
-        original()
+        with diag.step("reconcile"):
+            if not found or fence.state is WriteState.UNUSED or at < approval.observed:
+                raise Unconfirmed("No exact committed reference.")
+            original()
         result: Literal["committed", "reconciled"] = (
             "committed" if fence.state is WriteState.ACKNOWLEDGED else "reconciled"
         )

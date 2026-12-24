@@ -64,6 +64,7 @@ from game_market_intel.services.experiment_reference_gate import (
 from game_market_intel.services.experiment_reference_reader import position
 from game_market_intel.services.experiment_source_review import Phase
 from game_market_intel.services.experiment_statement import independent
+from game_market_intel.services.experiment_successor import next_worker
 from game_market_intel.services.experiment_transmission import Confirmation
 from game_market_intel.services.experiment_witness import Receipt
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
@@ -71,8 +72,9 @@ from game_market_intel.services.research_report_execution import (
     InlineResearchReportExecutor,
 )
 from game_market_intel.storage.postgresql import (
+    citation_recovery_catalog,
     comparison_resume_catalog,
-    observer_retry_catalog,
+    observer_retry_catalog,  # SC152
 )
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
@@ -212,7 +214,10 @@ class Driver:
 
     @property
     def contract(self) -> str:
-        if self.case.packet.comparison is not None:
+        link = self.case.packet.continuation
+        if link and link.lookup_retry and link.lookup_retry.citation_retry:
+            return citation_recovery_catalog.CONTRACT
+        if self.case.packet.comparison:
             return comparison_resume_catalog.CONTRACT
         return observer_retry_catalog.CONTRACT
 
@@ -260,7 +265,7 @@ class Driver:
         if not journal.checkpoints and ticket.ticket not in self._invited:
             self.collection_probe(ticket)
         worker = (
-            held.renew(journal.head)
+            next_worker(held, journal, gate.expected)
             if held
             else b.claim(ticket, journal.head, resume=resume)
         )
