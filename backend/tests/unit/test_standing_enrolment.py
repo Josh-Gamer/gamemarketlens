@@ -136,6 +136,148 @@ def test_admission_rechecks_without_gets_or_new_debits(journal: Inventory) -> No
             item.check(changed, journal, reviewed, _LATER)
 
 
+def test_live_activity_is_distinct_from_empty_admission(journal: Inventory) -> None:
+    from test_standing_extension import _charge
+    from test_standing_intake import debit
+
+    item = _candidate()
+    first = item.plan.amendment.previous
+    reviewed = item.pin()
+    opening = _cycle(item.plan, 2)
+    assert item.check(first, journal, reviewed, _LATER) == 68
+    assert not item.activity(first, opening, opening, reviewed, _LATER)
+    profile = _charge()
+    name = debit(2, 2, True, "name").model_copy(update={"expires": profile.expires})
+    current = _cycle(item.plan, 2, profile, name)
+    assert first.ends < _LATER < current.deadline
+    with pytest.raises(Denied):
+        item._compare(first, current, _LATER)
+    # Process restart with separately retained cuts. No admission or transport.
+    for entry in (name.model_copy(update={"delivered": False}), name):
+        cut = _cycle(item.plan, 2, profile, entry)
+        reopened = replace(item, renewal=replace(item.renewal))
+        assert reopened.activity(first, opening, cut, reviewed, _LATER) == (
+            profile,
+            entry,
+        )
+    assert current.reserved == (33, 8755200)
+    assert first.reserved == (22, 5836800)
+    assert item.plan.amendment.remainder() == ((83, 42151936), (21, 5819392))
+
+
+def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
+    from test_standing_extension import _THIRD, _charge
+
+    from tools.standing_enrolment import Prior
+
+    item = _candidate()
+    b = item.binding
+    second = _cycle(item.plan, 2).model_copy(update={"stopped": True})
+    monitor = MagicMock()
+    monitor.watch.binding = b
+    prior = Prior(monitor, item.target, ())
+    opening = _cycle(item.plan, 3)
+    w = b.window.model_copy(update={"starts": _LATER, "ends": opening.deadline})
+    pin = reviewed_scope_pin(
+        b.trial,
+        b.build,
+        b.owner,
+        b.origin,
+        b.application,
+        w.permission,
+        b.acceptance,
+        b.security,
+        b.compatibility,
+    )
+    w = w.model_copy(update={"pin": pin})
+    boot = digest(
+        [
+            "standing-name-boot-v1",
+            name_fence(w),
+            w.permission,
+            owner_pin(b.build, b.trial, b.owner),
+            b.build,
+            str(b.trial),
+        ]
+    )
+    third = replace(
+        b,
+        cycle=3,
+        registration=uuid4(),
+        intake=(_THIRD, item.plan.supplement),
+        window=w,
+        boot=boot,
+    )
+    target = replace(
+        item.target,
+        cycle=3,
+        start=w.starts,
+        until=w.ends,
+        scope=w.permission,
+        boot=boot,
+    )
+    live = replace(item, binding=third, target=target, prior=prior)
+    reviewed = live.pin()
+    assert not live.activity(second, opening, opening, reviewed, _LATER)
+    # Even three matching cuts cannot invent an unsealed second-cycle job.
+    wrong = _charge().model_copy(update={"expires": _LATER - timedelta(seconds=1)})
+    entries = (*second.history, wrong)
+    forged = second.model_copy(update={"history": entries})
+    shifted = opening.model_copy(update={"history": entries})
+    live._compare(forged, shifted, _LATER)
+    with pytest.raises(Denied):
+        live.activity(forged, shifted, shifted, reviewed, _LATER)
+    with pytest.raises(Denied):
+        live.activity(
+            second.model_copy(update={"deadline": _LATER}),
+            opening,
+            opening,
+            reviewed,
+            _LATER,
+        )
+
+
+def test_live_activity_rejects_drift_and_pending_predecessors() -> None:
+    from test_standing_extension import _charge
+    from test_standing_intake import debit
+
+    item = _candidate()
+    first = item.plan.amendment.previous
+    reviewed = item.pin()
+    opening = _cycle(item.plan, 2)
+    row = _charge()
+    cut = _cycle(item.plan, 2, row)
+    second = debit(2, 2, True, "name").model_copy(update={"expires": row.expires})
+    third = second.model_copy(update={"ordinal": 3, "observation": digest("extra")})
+    for invalid in (
+        cut.model_copy(update={"stopped": True}),
+        cut.model_copy(update={"withdrawn": True}),
+        cut.model_copy(update={"approval": digest("changed")}),
+        cut.model_copy(update={"history": (*first.history[:-1], row)}),
+        cut.model_copy(update={"history": (*first.history, row, row)}),
+        cut.model_copy(update={"history": (*first.history, row, second, third)}),
+        _cycle(item.plan, 2, row.model_copy(update={"expires": item.target.start})),
+        _cycle(item.plan, 2, row.model_copy(update={"delivered": False}), second),
+        _cycle(item.plan, 2, row, second.model_copy(update={"search_failed": True})),
+        _cycle(
+            item.plan,
+            2,
+            debit(2, 1, True, "identity").model_copy(update={"expires": row.expires}),
+        ),
+    ):
+        with pytest.raises(Denied):
+            item.activity(first, opening, invalid, reviewed, _LATER)
+    with pytest.raises(Denied):
+        item.activity(first, cut, cut, reviewed, _LATER)
+    with pytest.raises(Denied):
+        item.activity(first, opening, cut, reviewed, cut.deadline)
+    with pytest.raises(Denied):
+        item.activity(first, opening, cut, digest("other"), _LATER)
+    changed = replace(item, renewal=replace(item.renewal, evidence=digest("foreign")))
+    with pytest.raises(Denied):
+        changed.activity(first, opening, cut, reviewed, _LATER)
+
+
 def test_review_binds_the_cycle_approval_and_deployment(journal: Inventory) -> None:
     item = _candidate()
     reviewed = item.pin()

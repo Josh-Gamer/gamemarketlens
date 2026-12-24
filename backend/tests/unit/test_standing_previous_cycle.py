@@ -124,7 +124,29 @@ def test_recover_checks_first_marker_and_work_before_returning_prior(
     audit = MagicMock()
     monkeypatch.setattr("game_market_intel.api.bff_standing_monitor.audit", audit)
 
+    tail = prefix[-1]
+    trigger = replace(loop.work.trigger, previous_closed=tail.expires)
+    loop.work = replace(loop.work, trigger=trigger)
+    sealed = AuditReceipt(
+        "profile",
+        tail.ordinal,
+        tail.observation,
+        trigger.predecessor,
+        trigger.proof,
+        15,
+        4,
+        tail.bytes,
+        948,
+        tail.http,
+        tail.bytes,
+        tail.expires,
+        True,
+        False,
+    )
+    first_watch = replace(watch, prior_audit=lambda *_: sealed)
+    rig.monitor = replace(rig.monitor, watch=first_watch)
     one = _seal(rig, first, audit, None)
+    rig.monitor = replace(rig.monitor, watch=watch)
     two = _seal(rig, second, audit, one)
     loop.view = stopped = loop.view.model_copy(update={"stopped": True})
     assert stopped.history[:4] == prefix and len(stopped.history) == 6
@@ -148,8 +170,23 @@ def test_recover_checks_first_marker_and_work_before_returning_prior(
         ("name", two.intent.key(binding), two.opening, two.closing),
     )
 
-    # A complete predecessor in the second .work file cannot replace a
-    # missing first checkpoint or its independent verification marker.
+    from game_market_intel.storage.postgresql.standing_history import Unsettled
+
+    last = prior.verified[-1]
+    receipt = last.result.receipt
+    after = replace(watch, binding=following, prior_audit=lambda *_: receipt)
+    head = stopped.model_copy(update={"cycle": 3, "stopped": False})
+    assert after._check_prior_cycle(1, head) == receipt
+    absent = replace(receipt, client_receipt=None)
+    with pytest.raises(Unsettled):
+        replace(after, prior_audit=lambda *_: absent)._check_prior_cycle(1, head)
+    # A well-formed client digest still has to match the sealed original.
+    forged = replace(receipt, client_receipt=digest("unrelated delivery"))
+    wrong = replace(last, result=replace(last.result, receipt=forged))
+    with pytest.raises(Denied):
+        replace(prior, verified=(one, wrong)).proofs(stopped, following)
+
+    # A later .work file cannot replace a missing first checkpoint or seal.
     path = tmp_path / (one.work.key + ".verified")
     if fault == "wrong":
         path.write_bytes(two.seal.encode())

@@ -28,7 +28,7 @@ from game_market_intel.storage.postgresql.standing_history import (
     Unsettled,
 )
 
-from .bff_standing_audit import AuditReceipt
+from .bff_standing_audit import AuditReceipt, _pin
 from .bff_standing_name import Observation
 from .bff_standing_observer import Installation, Trigger, offer
 
@@ -59,6 +59,16 @@ class Work:
     @property
     def key(self) -> str:
         return self.slot(self.item.window.permission, self.item.ordinal, self.parent)
+
+    def check_predecessor(self, prior: AuditReceipt | None) -> None:
+        if prior is not None and (
+            self.trigger.predecessor != prior.request
+            or self.trigger.proof != prior.proof
+            or self.trigger.previous_closed != prior.closed
+            or self.item.previous != prior.request
+            or self.item.result != prior.proof
+        ):
+            raise Unsettled()
 
     def proof(self, binding: Installation) -> str:
         context = _CONTEXT.dump_python(
@@ -93,41 +103,43 @@ class Watch:
     now: Callable[[], datetime]
     prior_audit: Callable[[Installation, Interval], AuditReceipt] | None = None
 
-    def _check_prior_cycle(self, work: Work, view: Interval) -> None:
-        """Require independent custody of the latest settled draw across scopes.
+    def _check_prior_cycle(self, ordinal: int, view: Interval) -> AuditReceipt | None:
+        """Check the last claimed draw before deployment reads and again at offer.
 
         The controller retrieves a verified audit from the previous scope's
         sealed records. Scope closure is required by enrolment. Decision
         withdrawal, in contrast, bars every scope. Never reissue an old job.
         """
-        if self.binding.cycle == 1 or work.item.ordinal != 1:
-            return
+        b = self.binding
+        if b.cycle == 1 or ordinal != 1:
+            return None
         last = next((row for row in reversed(view.history) if row.claimed), None)
         if last is None:
             # No standing draw in any earlier scope. The independent
             # pre-standing predecessor check in current still applies.
-            return
-        if self.prior_audit is None:
+            return None
+        if self.prior_audit is None or last.cycle >= b.cycle or not last.closed:
             raise Unsettled()
-        receipt = self.prior_audit(self.binding, view)
-        t = work.trigger
+        receipt = self.prior_audit(b, view)
         if (
-            last.cycle >= self.binding.cycle
-            or not last.closed
-            or type(receipt) is not AuditReceipt
-            or receipt.withdrawn
+            type(receipt) is not AuditReceipt
+            or receipt.withdrawn is not False
             or receipt.observation != last.observation
             or receipt.ordinal != last.ordinal
             or receipt.lane != last.lane
-            or receipt.request != t.predecessor
-            or receipt.proof != t.proof
-            or receipt.closed != t.previous_closed
+            or type(receipt.request) is not UUID
+            or not receipt.request.int
+            or receipt.request in (b.registration, b.trial, b.owner, b.origin)
+            or not _pin(receipt.proof)
             or receipt.closed > last.expires
-            or receipt.closed > self.binding.window.starts
+            or receipt.closed > b.window.starts
             or receipt.phases != 15
             or receipt.charged_http != last.http
             or receipt.charged_bytes != last.bytes
             or not receipt.bound_result
+            or last.cycle > 1
+            and b.requires_client(last.lane)
+            and (last.delivered is not True or receipt.client_receipt is None)
             or receipt.calls < 4
             or (
                 last.lane not in ("identity", "prepared")
@@ -137,6 +149,8 @@ class Watch:
             or not 0 < receipt.received <= receipt.reserved <= last.bytes
         ):
             raise Unsettled()
+        require_utc(receipt.closed)
+        return receipt
 
     def _read(self) -> Interval:
         with self.reader() as connection:
@@ -160,7 +174,7 @@ class Watch:
         if not marker.exists():
             if self.current(trigger, view) is not True:
                 raise Unsettled()
-            self._check_prior_cycle(work, view)
+            work.check_predecessor(self._check_prior_cycle(item.ordinal, view))
             trigger.validate(self.binding, view, item, self.now())
             # Create exclusively before the only possible write. A torn
             # marker blocks this slot. It never authorizes a new attempt.

@@ -4,6 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC157 production adoption
+
+**December 24, 2026, UTC.** [CI 1350](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51648737629)
+passed on `1788daa874944ed3b6fbbaf90ed9e15d07d18cfe`. The same build ran
+on SC156 before maintenance and SC157 after restart. Preserve the stopped
+archive comparison in 5178. The revised check verified the previous
+projection and all current retry flags separately (5181–5182).
+
+After drain, two platform observations and zero other clients, 5185
+committed `r6rg0187` to `r6sx0188` and the [standing renewal](../product/source-support.md#standing-renewal)
+once in one transaction. Independent reads confirmed the catalog, grants,
+renewal and unchanged charges. The new deployment started with all three
+principals, the durable queue and Worker. Study intake stayed closed.
+Both queue and cost settings returned to their original values.
+Reconciliation 5186 verified ten snapshots and 40 audit events, including
+queue revisions 298 → 299 → 300. No new experiment or supplier work ran.
+
 ### SC156 production adoption
 
 **December 24, 2026, UTC.** [CI 1349](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51610368187)

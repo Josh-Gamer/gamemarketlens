@@ -261,7 +261,8 @@ class Controller:
             spent = self._count(view)
             if self.reader.journal().debits() != spent + int(evidence is not None):
                 raise Unobserved()
-            # Last independent check before spending either deployment read.
+            # Resolve the previous scope before charging either deployment GET.
+            prior = watch._check_prior_cycle(intent.ordinal, view)
             if b.intake is not None and self.next_intent() != intent:
                 raise Unobserved()
             if evidence is None:
@@ -269,6 +270,7 @@ class Controller:
             if evidence.sequence != spent + 1 or not self._fresh(evidence):
                 raise Unobserved()
             work = compose(evidence)
+            work.check_predecessor(prior)
             self._match(intent, work, evidence)
             return work
         except Exception:

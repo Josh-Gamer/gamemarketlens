@@ -261,13 +261,9 @@ class Composer:
         ):
             raise Unobserved()
         if n == 1:
-            if (
-                event.previous is not None
-                or watch.prior_audit is None
-                or not any(row.claimed for row in view.history)
-            ):
+            prior = watch._check_prior_cycle(n, view)
+            if event.previous is not None or prior is None:
                 raise Unobserved()
-            prior = watch.prior_audit(b, view)
         else:
             if event.previous is None:
                 raise Unobserved()
@@ -320,7 +316,6 @@ class Composer:
         work = Work(trigger, item, intent.parent)
         if event.previous is not None and not event.previous.result.matches(work):
             raise Unobserved()
-        watch._check_prior_cycle(work, view)
         trigger.validate(b, view, item, watch.now())
         if watch.current(trigger, view) is not True:
             raise Unobserved()

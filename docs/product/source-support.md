@@ -702,9 +702,29 @@ historical holds remained. The same deployment and projection limitations
 apply. Keep identity confirmation, images, comparison work and joint
 collection separate from these results.
 
+#### Standing renewal
+
+[SC157](../../backend/alembic/versions/r6sx0188_standing_extension.py)
+records the time-only amendment to STANDING-01. Approval preceded the old
+cutoff. [Installation and independent readback](../project/runtime-baseline.md#sc157-production-adoption)
+followed it. The amendment opens no interval and revives no ticket.
+Only rounds two and three remain eligible, through December 30, 2026
+at 01:51 UTC at latest. Earlier limits and revocation still apply.
+
+Carry forward the [original allocation](#first-standing-round), both
+historical uncertainties, the two extra normal profile draws and the
+shared deployment observation ledger. At installation, the remaining
+normal allowance was 83 requests and 42,151,936 bytes. Keep the separate
+21 requests and 5,819,392 bytes for recovery. Before enrolment, verify
+the original decision, prior closure, effective rights, independent
+observations and cumulative charges. Reconcile missing receipts before
+continuing. Isolated PostgreSQL runs 5131–5132 covered concurrent
+registration, lost acknowledgement, restart and refusal of a fourth
+round. Live acceptance remains separate for each operation.
+
 ### Independent client receipts
 
-[SC148](../../backend/alembic/versions/r6cd0179_client_delivery.py) adds a
+The [SC148 migration](../../backend/alembic/versions/r6cd0179_client_delivery.py) adds a
 second step for authenticated standing name searches and exact profiles.
 Keep intake off until the release, controls and remaining allowance have
 been independently verified. Bind `client_delivery=True` to intake and

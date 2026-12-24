@@ -19,7 +19,10 @@ Keep other study intake and publication closed. Decide defaults separately.
   [One profile closed](docs/product/source-support.md#sc131-profile-and-health-evidence).
   Retain the separate earlier discovery cleanup gap. No repeat log sweeps.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
-  Reuse the restricted STANDING-01 decision. No activation by receipt alone.
+  The [STANDING-01 renewal](docs/product/source-support.md#standing-renewal)
+  is [installed](docs/project/runtime-baseline.md#sc157-production-adoption).
+  Check remaining rights and the previous settlement before activation.
+  Unattended production acceptance remains open for all six entries.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)

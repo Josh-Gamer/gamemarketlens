@@ -108,7 +108,18 @@ def survey(r: Rig, event: EventTask, cut: Evidence) -> Survey:
         "task-11",
         "task-23",
         "task-24",
+        "before-missing",
+        "before-empty",
+        "before-older",
+        "before-withdrawn",
+        "before-bad-request",
+        "before-bad-proof",
+        "before-charges",
+        "before-late",
+        "before-calls",
         "prior",
+        "changed-proof",
+        "at-write",
         "withdrawn",
     ],
 )
@@ -128,24 +139,38 @@ def test_independent_composition_across_a_closed_scope(
     h.view = h.view.model_copy(update={"history": previous})
     r.intent = replace(r.intent, ledger=h.view.commitment)
     sealed = replace(
-        Snapshot(False).run(),
+        Snapshot(True).run(),
         ordinal=4,
-        lane="profile",
-        charged_http=previous[-1].http,
-        charged_bytes=previous[-1].bytes,
         observation=previous[-1].observation,
         closed=closed,
         stopped=True,
-        calls=4,
-        received=400,
-        reserved=541696,
     )
     prior = Mock(return_value=sealed)
-    r.monitor = replace(r.monitor, watch=replace(r.monitor.watch, prior_audit=prior))
+    hook = None if fault == "before-missing" else prior
+    r.monitor = replace(r.monitor, watch=replace(r.monitor.watch, prior_audit=hook))
     control = r.open()
     event = receive(control, None)
     assert isinstance(event, EventTask)
     assert event.intent == r.intent
+    if fault.startswith("before-"):
+        prior.return_value = {
+            "before-missing": None,
+            "before-empty": None,
+            "before-older": replace(sealed, observation=previous[1].observation),
+            "before-withdrawn": replace(sealed, withdrawn=True),
+            "before-bad-request": replace(sealed, request=h.install.owner),
+            "before-bad-proof": replace(sealed, proof="0" * 64),
+            "before-charges": replace(sealed, charged_http=sealed.charged_http - 1),
+            "before-late": replace(sealed, closed=closed + timedelta(seconds=1)),
+            "before-calls": replace(sealed, calls=3),
+        }[fault]
+        compose = Mock(side_effect=AssertionError)
+        with pytest.raises(Unobserved):
+            control.prepare(event.intent, compose)
+        compose.assert_not_called()
+        assert not r.reads and not control.reader.journal().debits()
+        assert not h.issued and not h.h.claims
+        return
 
     def observe(task: EventTask, cut: Evidence) -> Survey:
         facts = survey(r, task, cut)
@@ -180,6 +205,8 @@ def test_independent_composition_across_a_closed_scope(
             return replace(facts, until=r.clock + timedelta(seconds=limit))
         if fault == "prior":
             prior.return_value = replace(sealed, observation=digest("other draw"))
+        if fault == "changed-proof":
+            prior.return_value = replace(sealed, proof=digest("different receipt"))
         if fault == "withdrawn":
             h.active = False
         return facts
@@ -203,12 +230,21 @@ def test_independent_composition_across_a_closed_scope(
             )
         assert not h.issued
         return
-    if fault != "ok":
+    if fault not in ("ok", "at-write"):
         with pytest.raises(Unobserved):
             control.prepare(event.intent, lambda cut: builder(event, cut))
         assert not h.issued and not list(tmp_path.glob("*.work"))
         return
     work = control.prepare(event.intent, lambda cut: builder(event, cut))
+    assert r.reads == 2 and control.reader.journal().debits() == 1
+    if fault == "at-write":
+        prior.reset_mock()
+        prior.return_value = replace(sealed, withdrawn=True)
+        with pytest.raises(Unsettled):
+            event.monitor.watch.advance(work)
+        prior.assert_called_once()
+        assert not h.issued and not list(tmp_path.glob("*.offer"))
+        return
     assert work.parent == event.intent.parent and work.item.ordinal == 1
     assert work.item.previous == sealed.request and work.item.result == sealed.proof
     assert work.item.evidence.review.capacity

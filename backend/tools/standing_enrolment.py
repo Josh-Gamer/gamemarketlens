@@ -14,9 +14,10 @@ from pydantic import TypeAdapter
 from sqlalchemy import Connection, text
 
 from game_market_intel.api.bff_lookup_host import reviewed_scope_pin
+from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor
 from game_market_intel.api.bff_standing_observer import Installation
-from game_market_intel.storage.postgresql.standing_history import Interval
+from game_market_intel.storage.postgresql.standing_history import Entry, Interval
 from tools import standing_checkpoint, standing_tasks
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
@@ -278,52 +279,107 @@ class Admission:
             raise Denied
         return intake[0]
 
+    def _review(self, reviewed: str, now: datetime) -> str:
+        """Verify the pinned installation without assuming an empty GET journal."""
+        b = self.binding
+        first = self.plan.amendment
+        w = b.window
+        if (
+            type(self.plan) is not Extension
+            or type(b) is not Installation
+            or type(self.target) is not Target
+            or b.intake is None
+            or b.intake[1] != self.plan.supplement
+            or b.ends != self.plan.until_at
+            or (b.origin, b.trial) != (self.plan.origin, self.plan.trial)
+            or (b.owner, b.application, b.study, b.gap, w.authorization)
+            != (
+                first.owner,
+                first.application,
+                first.study,
+                first.gap,
+                first.decision,
+            )
+            or (self.prior is not None) != (b.cycle == 3)
+            or w.pin
+            != reviewed_scope_pin(
+                b.trial,
+                b.build,
+                b.owner,
+                b.origin,
+                b.application,
+                w.permission,
+                b.acceptance,
+                b.security,
+                b.compatibility,
+            )
+            or reviewed != self.pin()
+        ):
+            raise Denied
+        self.target.check(now)
+        return b.intake[0]
+
+    def activity(
+        self,
+        previous: Interval,
+        opening: Interval,
+        current: Interval,
+        reviewed: str,
+        now: datetime,
+    ) -> tuple[Entry, ...]:
+        """Check a fresh live cut against the independently saved opening.
+
+        Use the original stopped predecessor and confirm receipt on restart.
+        Never truncate the live ledger to manufacture either receipt. The
+        controller still checks the task, deployment journal and independent
+        result before advancing. This check cannot authorize a retry.
+        """
+        try:
+            self._review(reviewed, now)
+            self._compare(previous, opening, now)
+            if self.prior is not None:
+                # Equal prefixes alone do not prove the previous cycle's results.
+                self.prior.proofs(previous, self.binding)
+            w = self.binding.window
+            prefix = opening.history
+            encoded = current.model_dump_json(warnings="error")
+            rows = current.history[len(prefix) :]
+            if (
+                type(current) is not Interval
+                or Interval.model_validate_json(encoded) != current
+                or current.history[: len(prefix)] != prefix
+                or current.model_copy(update={"history": prefix}) != opening
+                or len(rows) > w.turns
+                or any(
+                    row.cycle != opening.cycle
+                    or LANES[row.lane] not in w.uses
+                    or row.expires <= w.starts
+                    or row.search_failed is True
+                    for row in rows
+                )
+                or not all(row.closed for row in rows[:-1])
+            ):
+                raise Denied
+            return rows
+        except Exception:
+            pass
+        raise Denied
+
     def check(
         self, previous: Interval, journal: Inventory, reviewed: str, now: datetime
     ) -> int:
         """Read-only reconciliation. Return remaining GETs, before this cycle."""
         try:
-            b = self.binding
-            first = self.plan.amendment
-            w = b.window
-            prior = self.prior
-            if (
-                type(self.plan) is not Extension
-                or type(b) is not Installation
-                or type(self.target) is not Target
-                or type(journal) is not Inventory
-                or b.intake is None
-                or b.intake[1] != self.plan.supplement
-                or b.ends != self.plan.until_at
-                or (b.origin, b.trial) != (self.plan.origin, self.plan.trial)
-                or (b.owner, b.application, b.study, b.gap, w.authorization)
-                != (
-                    first.owner,
-                    first.application,
-                    first.study,
-                    first.gap,
-                    first.decision,
-                )
-                or (prior is not None) != (b.cycle == 3)
-                or w.pin
-                != reviewed_scope_pin(
-                    b.trial,
-                    b.build,
-                    b.owner,
-                    b.origin,
-                    b.application,
-                    w.permission,
-                    b.acceptance,
-                    b.security,
-                    b.compatibility,
-                )
-                or reviewed != self.pin()
-            ):
+            if type(journal) is not Inventory:
                 raise Denied
+            approval = self._review(reviewed, now)
+            b = self.binding
+            prior = self.prior
+            w = b.window
             self.plan.before_enrol(
                 self.renewal,
                 previous,
-                b.intake[0],
+                approval,
                 now,
                 cycle=b.cycle,
                 starts=w.starts,
