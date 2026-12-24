@@ -1,4 +1,4 @@
-"""SC156. The expired registration cannot supply new calls or approvals."""
+"""SC156/158. The expired registration cannot supply new calls or approvals."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -15,7 +15,10 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     LookupRetry,
 )
-from game_market_intel.storage.postgresql import registered_history
+from game_market_intel.storage.postgresql import operator_history, registered_history
+from game_market_intel.storage.postgresql.operator_recovery_catalog import (
+    CONTRACT as OPERATOR,
+)
 from game_market_intel.storage.postgresql.registered_recovery_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_extension_catalog import (
     CONTRACT as EXTENDED,
@@ -32,62 +35,94 @@ case = prior.case
 probe = dispatch.probe
 
 
-@pytest.fixture(scope="module")
-def registered(probe: SourceProbe) -> SourceProbe:
+def _successor(probe: SourceProbe, catalog: str) -> SourceProbe:
     p, chain = probe.packet, probe.authority.transfer
     link = p.continuation
     assert link and link.lookup_retry and link.sealed and chain
-    retry = link.lookup_retry.model_copy(update={"registered_retry": p.seal})
+    latest = catalog == OPERATOR
+    field = "operator_retry" if latest else "registered_retry"
+    retry = link.lookup_retry.model_copy(update={field: p.seal})
     new_link = link.model_copy(update={"lookup_retry": retry, "ticket": uuid4()})
     new = p.model_copy(update={"continuation": new_link})
     handoff = replace(
         chain,
         lookup_retry=retry,
-        registered_approval=probe.authority.approval,
-        history=digest("registered history"),
+        registered_approval=(
+            chain.registered_approval if latest else probe.authority.approval
+        ),
+        operator_approval=probe.authority.approval if latest else None,
+        history=digest(["history", new.seal]),
     )
     grant = _grant(new, handoff, link.sealed.binding(new.seal))
-    return replace(probe, packet=new, authority=grant, catalog=CONTRACT)
+    return replace(probe, packet=new, authority=grant, catalog=catalog)
 
 
-def test_one_more_seal_and_no_new_permits(
-    probe: SourceProbe, registered: SourceProbe
-) -> None:
+type Successors = tuple[SourceProbe, SourceProbe]
+
+
+@pytest.fixture(scope="module", params=(CONTRACT, EXTENDED, OPERATOR))
+def successors(request: pytest.FixtureRequest, probe: SourceProbe) -> Successors:
+    previous = _successor(probe, CONTRACT) if request.param == OPERATOR else probe
+    return previous, _successor(previous, request.param)
+
+
+def test_one_more_seal_and_no_new_permits(successors: Successors) -> None:
+    probe, registered = successors
     p = registered.packet
+    field = "operator_retry" if p.operator_retry else "registered_retry"
     prior_link, current = probe.packet.continuation, p.continuation
     assert current and prior_link and prior_link.lookup_retry and current.lookup_retry
     old, now = prior_link.lookup_retry, current.lookup_retry
     assert now.pins == old.pins | {probe.packet.seal}
     assert now.identities == old.identities
     assert p.dispatch_retry == probe.packet.dispatch_retry != p.registered_retry
-    assert p.registered_retry == probe.packet.seal
+    if p.operator_retry:
+        assert p.registered_retry == probe.packet.registered_retry
+    assert getattr(p, field) == probe.packet.seal
     assert p.comparison == probe.packet.comparison and p.effective_path(2) == ()
-    assert b"registered_retry" not in probe.packet.pack()
-    assert now.model_dump_json(exclude={"registered_retry"}) == old.model_dump_json()
+    assert field.encode() not in probe.packet.pack()
+    assert now.model_dump_json(exclude={field}) == old.model_dump_json()
     assert LookupRetry.model_validate_json(now.model_dump_json()) == now
     for key in ("0" * 64, *old.pins):
         with pytest.raises(ValueError):
             LookupRetry.model_validate_json(
-                now.model_copy(update={"registered_retry": key}).model_dump_json()
+                now.model_copy(update={field: key}).model_dump_json()
             )
-    with pytest.raises(ValueError):
-        LookupRetry.model_validate_json(now.model_dump_json(exclude={"dispatch_retry"}))
+    for missing in ("dispatch_retry", "citation_retry", "registered_retry"):
+        if missing != field:
+            with pytest.raises(ValueError):
+                LookupRetry.model_validate_json(now.model_dump_json(exclude={missing}))
 
 
 def test_sole_marker_binds_previous_decision(
-    probe: SourceProbe, registered: SourceProbe, tmp_path: Path
+    successors: Successors, tmp_path: Path
 ) -> None:
+    probe, registered = successors
     grant, packet = registered.authority, registered.packet
+    kind = "operator" if packet.operator_retry else "registered"
     link = grant.transfer
     assert link and link.lookup_retry and probe.authority.transfer
     bad = (None, grant.approval, link.citation_approval, *link.lookup_retry.pins)
+    if packet.operator_retry:
+        with pytest.raises(PermissionError):
+            duplicate = replace(link, operator_approval=link.registered_approval)
+            duplicate.check(grant.expected)
     for value in bad:
         with pytest.raises(PermissionError):
-            replace(link, registered_approval=value).check(grant.expected)
+            wrong = (
+                replace(link, operator_approval=value)
+                if packet.operator_retry
+                else replace(link, registered_approval=value)
+            )
+            wrong.check(grant.expected)
     with pytest.raises(PermissionError):
-        replace(probe.authority.transfer, registered_approval=grant.approval).check(
-            probe.authority.expected
+        old = probe.authority.transfer
+        injected = (
+            replace(old, operator_approval=grant.approval)
+            if packet.operator_retry
+            else replace(old, registered_approval=grant.approval)
         )
+        injected.check(probe.authority.expected)
     actor = digest("operator")
     with patch("tools.experiment_reference_claim._matches", return_value=True):
         before = Claim(probe.packet, probe.authority, actor, tmp_path)._key()
@@ -100,14 +135,16 @@ def test_sole_marker_binds_previous_decision(
         for invalid in (None, probe.packet.seal, grant.approval):
             if invalid:
                 marker.write_bytes(invalid.encode("ascii"))
-            with pytest.raises(Unconfirmed, match="registered"):
+            with pytest.raises(Unconfirmed, match=kind):
                 claim._key()
         marker.write_bytes(probe.authority.approval.encode("ascii"))
-        key = digest(["registered-retry-once-v1", before])
+        key = digest([f"{kind}-retry-once-v1", before])
         assert claim._key() == replace(claim)._key() == key
 
 
-def test_approval_history_and_duplicate_search(registered: SourceProbe) -> None:
+def test_approval_history_and_duplicate_search(successors: Successors) -> None:
+    _, registered = successors
+    latest = registered.packet.operator_retry is not None
     pin, link = registered.authority.expected, registered.authority.transfer
     assert link
     reader = prior._connection()
@@ -135,19 +172,25 @@ def test_approval_history_and_duplicate_search(registered: SourceProbe) -> None:
             with pytest.raises(PermissionError, match="Conflicting"):
                 transfer.inspect(reader, link, pin, actor)
         first, second = reader.execute.call_args_list
-        assert registered_history.HISTORY_QUERY in str(first.args[0])
+        history = operator_history if latest else registered_history
+        assert history.HISTORY_QUERY in str(first.args[0])
         assert set(first.args[0].compile().params) == first.args[1].keys()
         sql, params = second.args
         assert str(sql).count("->>'registered_retry'") == 2
         assert params["registered_retry"] and params["dispatch_retry"]
+        assert str(sql).count("->>'operator_retry'") == 2
+        assert params["operator_retry"] is latest
         assert set(sql.compile().params) == params.keys()
     with pytest.raises(PermissionError, match="mode"):
         transfer.history(reader, link.previous, pin, registered_retry=True)
+    with pytest.raises(PermissionError, match="mode"):
+        transfer.history(reader, link.previous, pin, operator_retry=True)
 
 
 def test_conflicting_successors_never_pass_as_history(
-    pair: original.Example, case: prior.Case, registered: SourceProbe
+    pair: original.Example, case: prior.Case, successors: Successors
 ) -> None:
+    previous_probe, registered = successors
     p = registered.packet
     assert p.comparison and p.continuation and p.continuation.lookup_retry
     retry = p.continuation.lookup_retry
@@ -157,6 +200,7 @@ def test_conflicting_successors_never_pass_as_history(
     abandoned = case.unsigned.expected.ticket
     retired = case.prior.expected.ticket
     old = case.fresh.expected.ticket
+    operator = previous_probe.authority.expected.ticket if p.operator_retry else None
     args = (reader, previous, p.trial, p.comparison, current, retry)
     for wrong in (
         None,
@@ -171,14 +215,31 @@ def test_conflicting_successors_never_pass_as_history(
             comparison.read(
                 *args, abandoned=abandoned, retired=retired, registered=wrong
             )
+    invalid = None if operator else uuid4()
+    for bad in (invalid, UUID(int=0), current.ticket, old, retired):
+        with pytest.raises(PermissionError, match="operator"):
+            comparison.read(
+                *args,
+                abandoned=abandoned,
+                retired=retired,
+                registered=old,
+                operator=bad,
+            )
     reader.execute.assert_not_called()
     reader.execute.return_value.one_or_none.return_value = None
     with pytest.raises(PermissionError, match="No exact closed"):
-        comparison.read(*args, abandoned=abandoned, retired=retired, registered=old)
+        comparison.read(
+            *args,
+            abandoned=abandoned,
+            retired=retired,
+            registered=old,
+            operator=operator,
+        )
     sql, params = reader.execute.call_args.args
     assert set(sql.compile().params) == params.keys()
     for role, ticket in (
         ("registered", old),
+        ("operator_ticket", operator),
         ("destination", current.ticket),
         ("abandoned", abandoned),
         ("retired", retired),
@@ -188,11 +249,13 @@ def test_conflicting_successors_never_pass_as_history(
     assert params["retry"] == retry.model_dump_json()
 
 
-@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
-def test_both_phases_retain_only_original_sources(
-    probe: SourceProbe, registered: SourceProbe, catalog: str
-) -> None:
-    registered = replace(registered, catalog=catalog)
+def test_both_phases_retain_only_original_sources(successors: Successors) -> None:
+    probe, registered = successors
+    catalog = registered.catalog
+    assert catalog
+    if catalog == OPERATOR:
+        with pytest.raises(PermissionError, match="catalog"):
+            replace(registered, catalog=EXTENDED)
     with pytest.raises(PermissionError, match="catalog"):
         replace(registered, catalog=probe.catalog)
     with pytest.raises(PermissionError, match="catalog"):
@@ -239,4 +302,6 @@ def test_both_phases_retain_only_original_sources(
     assert set(sql.compile().params) == params.keys()
     assert params["previous"] == probe.packet.dispatch_retry
     assert params["registered"] is True
+    assert params["operator_retry"] is (catalog == OPERATOR)
+    assert "operator_retry" in str(sql)
     assert "registered_retry" in str(sql) and "stored.content" not in str(sql)

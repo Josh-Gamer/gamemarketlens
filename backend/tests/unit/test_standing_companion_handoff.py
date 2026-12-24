@@ -21,6 +21,9 @@ from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.operator_recovery_catalog import (
+    CONTRACT as OPERATOR_RECOVERY,
+)
 from game_market_intel.storage.postgresql.registered_recovery_catalog import (
     CONTRACT,
 )
@@ -68,7 +71,7 @@ _RECEIPT_CASES = (
     [(lane, mode) for lane in ("identity", "prepared") for mode in _DRAW_CASES]
     + [("identity", mode) for mode in _RECEIPT_CASES],
 )
-@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY])
 def test_task_handoff(
     monkeypatch: pytest.MonkeyPatch, lane: lanes.Lane, fault: str, catalog: str
 ) -> None:

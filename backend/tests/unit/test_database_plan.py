@@ -46,6 +46,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import lookup_retry_catalog as lookup_retry
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import (
+    operator_recovery_catalog as operator_recovery,
+)
+from game_market_intel.storage.postgresql import (
     product_observation_catalog as product,
 )
 from game_market_intel.storage.postgresql import (
@@ -781,6 +784,13 @@ EXTENSION = Catalog(
     extension.COMPACT_SHA256,
     digest("one standing extension"),
 )
+OPERATOR_RECOVERY = Catalog(
+    operator_recovery.REVISION,
+    operator_recovery.CONTRACT,
+    operator_recovery.FULL_SHA256,
+    operator_recovery.COMPACT_SHA256,
+    digest("interrupted comparison handoff"),
+)
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
@@ -939,6 +949,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (REGISTERED, replace(EXTENSION, contract=DISPATCH.contract)),
             (REGISTERED, replace(EXTENSION, full=DISPATCH.full)),
             (REGISTERED, replace(EXTENSION, compact=DISPATCH.compact)),
+            (REGISTERED, OPERATOR_RECOVERY),
+            (OPERATOR_RECOVERY, EXTENSION),
+            (replace(EXTENSION, contract=REGISTERED.contract), OPERATOR_RECOVERY),
+            (replace(EXTENSION, full=REGISTERED.full), OPERATOR_RECOVERY),
+            (replace(EXTENSION, compact=REGISTERED.compact), OPERATOR_RECOVERY),
+            (EXTENSION, replace(OPERATOR_RECOVERY, contract=REGISTERED.contract)),
+            (EXTENSION, replace(OPERATOR_RECOVERY, full=REGISTERED.full)),
+            (EXTENSION, replace(OPERATOR_RECOVERY, compact=REGISTERED.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -1065,6 +1083,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (CITATION, DISPATCH),
         (DISPATCH, REGISTERED),
         (REGISTERED, EXTENSION),
+        (EXTENSION, OPERATOR_RECOVERY),
     ],
 )
 def test_exact_order_before_single_claim(

@@ -225,7 +225,22 @@ def test_registered_recovery_revision() -> None:
         revision.module.downgrade()
 
 
-def test_standing_extension_revision() -> None:
+def test_operator_recovery_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6or0189")
+    assert revision is not None
+    latest = acceptance.operator_recovery
+    assert revision.revision == latest.REVISION
+    assert (
+        revision.down_revision == acceptance.standing_extension.REVISION == "r6sx0188"
+    )
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v158-operator-recovery"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
+def test_time_only_standing_extension_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6sx0188")
     assert revision is not None
@@ -239,8 +254,16 @@ def test_standing_extension_revision() -> None:
         revision.module.downgrade()
 
 
-def test_standing_extension_rehearsal_rolls_back_before_readback() -> None:
-    before, after = acceptance.registered_recovery, acceptance.standing_extension
+@pytest.mark.parametrize(
+    "before,after",
+    [
+        (acceptance.registered_recovery, acceptance.standing_extension),
+        (acceptance.standing_extension, acceptance.operator_recovery),
+    ],
+)
+def test_rehearsal_rolls_back_before_readback(
+    before: ModuleType, after: ModuleType
+) -> None:
     database, login = "gmi_g16w_0123456789ab", "gmi_g16k_migration_0123456789ab"
     migration = Mock(spec=Engine)
     migration.url = URL.create(
@@ -259,7 +282,10 @@ def test_standing_extension_rehearsal_rolls_back_before_readback() -> None:
         patch.object(acceptance, "_check", steps.check),
         patch("alembic.command.upgrade", steps.upgrade),
     ):
-        acceptance.verify_standing_extension(migration)
+        if after is acceptance.standing_extension:
+            acceptance.verify_standing_extension(migration)
+        else:
+            acceptance.verify_operator_recovery(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -485,6 +511,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.dispatch_recovery,
         acceptance.registered_recovery,
         acceptance.standing_extension,
+        acceptance.operator_recovery,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

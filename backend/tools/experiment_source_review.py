@@ -121,6 +121,8 @@ WHERE current_setting('transaction_read_only')='on'
   AND old_case.seal=:previous AND encode(sha256(k.packet),'hex')=:seal
   AND coalesce((to_jsonb(auth)->>'registered_retry')::boolean,false)
       =CAST(:registered AS boolean)
+  AND coalesce((to_jsonb(auth)->>'operator_retry')::boolean,false)
+      =CAST(:operator_retry AS boolean)
   AND root_mark.head=:head AND root_mark.recorded<=:checked
   AND NOT EXISTS (SELECT FROM gmi.evaluation_source_calls WHERE sample=:sample)
   AND NOT EXISTS (SELECT FROM gmi.evaluation_source_plan WHERE sample=:sample)
@@ -168,6 +170,7 @@ def retained_inventory(
             sample=packet.targets[1].sample,
             previous=packet.dispatch_retry,
             registered=packet.registered_retry is not None,
+            operator_retry=packet.operator_retry is not None,
             rights=rights,
             head=head,
             checked=checked,

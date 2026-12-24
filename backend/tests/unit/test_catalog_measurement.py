@@ -18,6 +18,7 @@ from game_market_intel.storage.postgresql import inventory_transfer_catalog as p
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
+from game_market_intel.storage.postgresql import operator_recovery_catalog as handoff
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import (
@@ -168,6 +169,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (registered, renewal) not in LEGACY_PAIRS
     assert lab._expected(renewal, installing=True) == registered.REVISION
     assert lab._expected(renewal, installing=False) == renewal.REVISION
+    assert (renewal, handoff) not in LEGACY_PAIRS
+    assert lab._expected(handoff, installing=True) == renewal.REVISION
+    assert lab._expected(handoff, installing=False) == handoff.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -183,7 +187,8 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
 
 
 @pytest.mark.parametrize(
-    "module", [catalog, key_order, scoped, delivery, sealed, retry, registered, renewal]
+    "module",
+    [catalog, key_order, scoped, delivery, sealed, retry, registered, renewal, handoff],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
     row = _baseline(module)
@@ -209,13 +214,16 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
 @pytest.mark.parametrize(
     "name", ["FULL_SHA256", "COMPACT_SHA256", "FULL_BYTES", "COUNTS"]
 )
-def test_standing_extension_rejects_a_mixed_catalog(name: str) -> None:
-    row = _baseline(renewal)
+@pytest.mark.parametrize("before,after", [(registered, renewal), (renewal, handoff)])
+def test_rejects_a_mixed_catalog(
+    name: str, before: ModuleType, after: ModuleType
+) -> None:
+    row = _baseline(after)
     with (
-        patch.object(renewal, name, getattr(registered, name)),
+        patch.object(after, name, getattr(before, name)),
         pytest.raises(ValueError, match="Versioned catalog pins differ"),
     ):
-        row.verify(renewal)
+        row.verify(after)
 
 
 @pytest.mark.parametrize(

@@ -25,6 +25,7 @@ from game_market_intel.services.experiment_prefix_decision import Decision
 from game_market_intel.storage.postgresql import (
     citation_history,
     dispatch_history,
+    operator_history,
     registered_history,
 )
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
@@ -93,10 +94,13 @@ def history(
     citation_retry: bool = False,
     dispatch_retry: bool = False,
     registered_retry: bool = False,
+    operator_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
     if (
-        type(registered_retry) is not bool
+        type(operator_retry) is not bool
+        or type(registered_retry) is not bool
+        or (operator_retry and not registered_retry)
         or type(dispatch_retry) is not bool
         or type(citation_retry) is not bool
         or (registered_retry and not dispatch_retry)
@@ -105,11 +109,12 @@ def history(
         raise PermissionError("Invalid sealed history mode.")
     if dispatch_retry:
         plan_history(reader, dispatch=True)
-        query = (
-            registered_history.HISTORY_QUERY
-            if registered_retry
-            else dispatch_history.HISTORY_QUERY
-        )
+        if operator_retry:
+            query = operator_history.HISTORY_QUERY
+        elif registered_retry:
+            query = registered_history.HISTORY_QUERY
+        else:
+            query = dispatch_history.HISTORY_QUERY
     else:
         query = citation_history.HISTORY_QUERY if citation_retry else HISTORY_QUERY
     row = reader.execute(
@@ -696,6 +701,9 @@ def retired_inventory(
 ) -> Retired:
     """Check the exact closed SC154 registration in a dedicated Owner snapshot."""
     plan_history(reader, dispatch=True)
+    if retry.operator_retry is not None:
+        _registered(reader, old, trial, retry, operator=True)
+        retry = retry.model_copy(update={"operator_retry": None})
     if retry.registered_retry is not None:
         _registered(reader, old, trial, retry)
         retry = retry.model_copy(update={"registered_retry": None})
@@ -805,33 +813,59 @@ def registered_inventory(
 ) -> Decision:
     """Check the stopped registration separately before pinning its approval."""
     plan_history(reader, dispatch=True)
+    if retry.operator_retry is not None:
+        _registered(reader, old, trial, retry, operator=True)
+        retry = retry.model_copy(update={"operator_retry": None})
     return _registered(reader, old, trial, retry)
 
 
-def _registered(
+def operator_inventory(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Decision:
+    """Identify the one withdrawn SC156 decision without reading its payloads."""
+    plan_history(reader, dispatch=True)
+    return _registered(reader, old, trial, retry, operator=True)
+
+
+def _registered(
+    reader: Connection,
+    old: Decision,
+    trial: UUID,
+    retry: LookupRetry,
+    *,
+    operator: bool = False,
 ) -> Decision:
     if not retry.registered_retry or not retry.dispatch_retry:
         raise PermissionError("Missing stopped registration.")
+    if operator != (retry.operator_retry is not None):
+        raise PermissionError("Wrong operator predecessor mode.")
+    seal = retry.operator_retry if operator else retry.registered_retry
+    if not seal:
+        raise PermissionError("Missing operator predecessor seal.")
+    # Each frozen SQL fragment sees only its own version of the retry pins.
+    suffix = "158" if operator else "156"
+    closed = operator_history.CLOSED if operator else registered_history.CLOSED
     row = reader.execute(
         text(
-            """
+            f"""
             SELECT prior_record.*
             FROM (SELECT CAST(:retry AS jsonb) pins, CAST(:owner AS uuid) who,
                 CAST(:trial AS uuid) trial,transaction_timestamp() opens) replacement
-            CROSS JOIN LATERAL (SELECT link156.consent,first156.ticket,
-                oldpage156.page->>'deployment' release,first156.binding,
-                link156.basis,link156.rights,link156.carry,link156.expires
+            CROSS JOIN LATERAL (SELECT link{suffix}.consent,first{suffix}.ticket,
+                oldpage{suffix}.page->>'deployment' release,first{suffix}.binding,
+                link{suffix}.basis,link{suffix}.rights,link{suffix}.carry,
+                link{suffix}.expires
             """
-            + registered_history.CLOSED
-            + """
+            + closed
+            + f"""
               AND current_setting('transaction_read_only')='on'
               AND current_setting('transaction_isolation')='repeatable read'
-              AND oldpage156.page#>>'{continuation,sealed,seal}'=:original
-              AND oldpage156.page#>>'{continuation,sealed,ticket}'=CAST(:task AS text)
+              AND oldpage{suffix}.page#>>'{{continuation,sealed,seal}}'=:original
+              AND oldpage{suffix}.page#>>'{{continuation,sealed,ticket}}'
+                  =CAST(:task AS text)
               AND EXISTS (SELECT FROM gmi.evaluation_drafts t
-                  WHERE t.ticket=:task AND t.predecessor=link156.predecessor
-                    AND t.third_op=link156.third_op)
+                  WHERE t.ticket=:task AND t.predecessor=link{suffix}.predecessor
+                    AND t.third_op=link{suffix}.third_op)
             ) prior_record
             """
         ),
@@ -845,7 +879,7 @@ def _registered(
     ).one_or_none()
     if row is None:
         raise PermissionError("No exact stopped registration.")
-    return _decision(old, retry.registered_retry, row)
+    return _decision(old, seal, row)
 
 
 type _Comparison = tuple[
@@ -862,6 +896,7 @@ class ComparisonHistory:
     retired: Retired
     registered: Decision | None
     rows: _Comparison
+    operator: Decision | None = None
 
 
 def _comparison(
@@ -875,6 +910,7 @@ def _comparison(
     abandoned: Decision | None = None,
     retired: Retired | None = None,
     registered: Decision | None = None,
+    operator: Decision | None = None,
     current: Decision | None = None,
 ) -> _Comparison:
     """Check SC152 on its own clock, then bind only the newly reviewed use."""
@@ -897,6 +933,7 @@ def _comparison(
         abandoned=abandoned.ticket if abandoned else None,
         retired=retired.decision.ticket if retired else None,
         **({"registered": registered.ticket} if registered else {}),
+        **({"operator": operator.ticket} if operator else {}),
     )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
@@ -915,6 +952,7 @@ def _comparison(
             "citation_retry": None,
             "dispatch_retry": None,
             "registered_retry": None,
+            "operator_retry": None,
             "history": prefix.history,
             "observer": observer.model_copy(update={"citation": citation}),
         }
@@ -967,6 +1005,22 @@ def _comparison(
         )
     ):
         raise PermissionError("Different stopped comparison registration.")
+    if operator and (
+        not registered
+        or not retired
+        or not abandoned
+        or operator.ticket
+        in (
+            old.ticket,
+            earlier.ticket,
+            closed.ticket,
+            paid.ticket,
+            abandoned.ticket,
+            retired.decision.ticket,
+            registered.ticket,
+        )
+    ):
+        raise PermissionError("Different stopped operator registration.")
     use = citation.model_copy(update={"until": prefix.until})
     successor = observed.model_copy(
         update={
@@ -976,6 +1030,7 @@ def _comparison(
             "citation_retry": abandoned.seal if abandoned else None,
             "dispatch_retry": retired.decision.seal if retired else None,
             "registered_retry": registered.seal if registered else None,
+            "operator_retry": operator.seal if operator else None,
         }
     )
     verified = LookupRetry.model_validate_json(successor.model_dump_json())
@@ -993,6 +1048,7 @@ def comparison_inventory(
     withdrawn: Registration | None = None,
     retired: Registration | None = None,
     registered: Registration | None = None,
+    operator: Registration | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     """Count retained turns before linking. No current draft may exist."""
     return _inventory(
@@ -1002,6 +1058,7 @@ def comparison_inventory(
         withdrawn,
         retired,
         registered,
+        operator,
         None,
     )
 
@@ -1017,6 +1074,7 @@ def registered_comparison_inventory(
     withdrawn: Registration,
     retired: Registration,
     registered: Registration | None = None,
+    operator: Registration | None = None,
     current: Registration,
     evidence: Evidence,
     actor: Hash,
@@ -1042,6 +1100,7 @@ def registered_comparison_inventory(
         withdrawn,
         retired,
         registered,
+        operator,
         proof,
     )
 
@@ -1053,6 +1112,7 @@ def _inventory(
     withdrawn: Registration | None,
     retired: Registration | None,
     registered: Registration | None,
+    operator: Registration | None,
     proof: ComparisonHistory | None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     previous, interrupted, expired, paid = packets
@@ -1078,6 +1138,7 @@ def _inventory(
         not withdrawn
         or not retired
         or (registered is None) != (proof.registered is None)
+        or (operator is None) != (proof.operator is None)
     ):
         raise PermissionError("Incomplete registered comparison chain.")
     if not proof and retired is not None:
@@ -1138,47 +1199,54 @@ def _inventory(
             or spent.history != citation.lookup_retry.history
         ):
             raise PermissionError("Different retired citation receipt.")
-    stopped_link = None
-    if registered is not None:
-        registered.pack()
-        prior_link = registered.continuation
+    closed_links: list[Decision] = []
+    for is_operator, entry in ((False, registered), (True, operator)):
+        if entry is None:
+            continue
+        entry.pack()
+        prior_link = entry.continuation
         if (
             not retired
             or not withdrawn
             or not prior_link
             or not prior_link.sealed
             or not prior_link.lookup_retry
-            or prior_link.lookup_retry.registered_retry is not None
-            or registered.dispatch_retry != retired.seal
+            or prior_link.sealed.ticket != old.ticket
+            or prior_link.sealed.seal != old.seal
+            or entry.operator_retry is not None
+            or (is_operator and registered is None)
+            or entry.registered_retry
+            != (registered.seal if is_operator and registered else None)
+            or entry.dispatch_retry != retired.seal
             or prior_link.lookup_retry.citation_retry != withdrawn.seal
-            or registered.order.owner != old.owner
-            or registered.trial != paid.trial
-            or not registered.comparison
-            or registered.comparison.model_dump(exclude={"authority", "until"})
+            or entry.order.owner != old.owner
+            or entry.trial != paid.trial
+            or not entry.comparison
+            or entry.comparison.model_dump(exclude={"authority", "until"})
             != prefix.model_dump(exclude={"authority", "until"})
         ):
             raise PermissionError("Unrelated stopped registration.")
-        stopped_link = (
-            proof.registered
-            if proof
-            else _registered(
+        if proof:
+            stopped_link = proof.operator if is_operator else proof.registered
+        else:
+            field = "operator_retry" if is_operator else "registered_retry"
+            stopped_link = _registered(
                 reader,
                 old,
                 paid.trial,
-                prior_link.lookup_retry.model_copy(
-                    update={"registered_retry": registered.seal}
-                ),
+                prior_link.lookup_retry.model_copy(update={field: entry.seal}),
+                operator=is_operator,
             )
-        )
         if (
             not stopped_link
             or stopped_link.ticket != prior_link.ticket
-            or stopped_link.seal != registered.seal
-            or stopped_link.head != prior_link.sealed.binding(registered.seal)
-            or stopped_link.release != registered.deployment
-            or stopped_link.expires != registered.order.closes
+            or stopped_link.seal != entry.seal
+            or stopped_link.head != prior_link.sealed.binding(entry.seal)
+            or stopped_link.release != entry.deployment
+            or stopped_link.expires != entry.order.closes
         ):
             raise PermissionError("Different stopped registration receipt.")
+        closed_links.append(stopped_link)
     rows = (
         proof.rows
         if proof
@@ -1191,16 +1259,18 @@ def _inventory(
             prefix,
             abandoned=abandoned,
             retired=spent,
-            registered=stopped_link,
+            registered=closed_links[0] if registered else None,
+            operator=closed_links[1] if operator else None,
         )
     )
     saved, study, closed, earlier, gap, stopped, retry, total = rows
-    if registered and (
-        not registered.continuation
-        or not registered.continuation.lookup_retry
-        or registered.continuation.lookup_retry.history != retry.history
-    ):
-        raise PermissionError("Different stopped permit inventory.")
+    for entry in (registered, operator):
+        if entry and (
+            not entry.continuation
+            or not entry.continuation.lookup_retry
+            or entry.continuation.lookup_retry.history != retry.history
+        ):
+            raise PermissionError("Different stopped permit inventory.")
     if old.ticket != link.sealed.ticket or not retry.observer:
         raise PermissionError("Different original sealed decision.")
     for packet, decision, key, sample in (
@@ -1267,17 +1337,26 @@ def verify(
     retry = link.lookup_retry
     if retry is not None:
         if prefix := retry.comparison:
+            operator = None
             registered = None
             retired = None
             citation = retry
+            if retry.operator_retry is not None:
+                operator = _registered(reader, old, trial, retry, operator=True)
+                if (
+                    operator.key != link.operator_approval
+                    or operator.ticket == decision.ticket
+                ):
+                    raise PermissionError("Changed operator predecessor approval.")
+                citation = retry.model_copy(update={"operator_retry": None})
             if retry.registered_retry is not None:
-                registered = _registered(reader, old, trial, retry)
+                registered = _registered(reader, old, trial, citation)
                 if (
                     registered.key != link.registered_approval
                     or registered.ticket == decision.ticket
                 ):
                     raise PermissionError("Changed stopped registration approval.")
-                citation = retry.model_copy(update={"registered_retry": None})
+                citation = citation.model_copy(update={"registered_retry": None})
             if retry.dispatch_retry is not None:
                 retired = _retired(reader, old, trial, citation)
                 if (
@@ -1309,11 +1388,12 @@ def verify(
                 abandoned=abandoned,
                 retired=retired,
                 registered=registered,
+                operator=operator,
             )
             paid, prior, closed, expired, earlier, stopped, observed, permits = rows
             if found and retired and abandoned:
                 proof = ComparisonHistory(
-                    original, abandoned, retired, registered, rows
+                    original, abandoned, retired, registered, rows, operator
                 )
             if (
                 paid.key != link.observer_approval

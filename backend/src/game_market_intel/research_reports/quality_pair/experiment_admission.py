@@ -330,6 +330,9 @@ class LookupRetry(Frozen):
     registered_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    operator_retry: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     citation_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
@@ -346,26 +349,27 @@ class LookupRetry(Frozen):
         keys = frozenset((self.prior_seal, self.authority, self.history))
         if self.observer:
             keys = keys.union(self.observer.pins)
-        if self.citation_retry is not None:
-            keys = keys.union((self.citation_retry,))
-        if self.dispatch_retry is not None:
-            keys = keys.union((self.dispatch_retry,))
-        if self.registered_retry is not None:
-            keys = keys.union((self.registered_retry,))
+        keys = keys.union(pin for pin in self.attempts if pin is not None)
         return keys.union(self.comparison.pins) if self.comparison else keys
+
+    @property
+    def attempts(self) -> tuple[Hash | None, ...]:
+        return (
+            self.citation_retry,
+            self.dispatch_retry,
+            self.registered_retry,
+            self.operator_retry,
+        )
 
     @model_validator(mode="after")
     def exact(self) -> Self:
+        count = sum(pin is not None for pin in self.attempts)
+        expected = 21 if self.comparison else 7 if self.observer else 3
         if (
             (self.comparison and not (self.observer and self.observer.citation))
-            or (self.citation_retry is not None and not self.comparison)
-            or len(self.pins)
-            != (21 if self.comparison else 7 if self.observer else 3)
-            + int(self.citation_retry is not None)
-            + int(self.dispatch_retry is not None)
-            + int(self.registered_retry is not None)
-            or (self.registered_retry is not None and self.dispatch_retry is None)
-            or (self.dispatch_retry is not None and self.citation_retry is None)
+            or (count and not self.comparison)
+            or None in self.attempts[:count]
+            or len(self.pins) != expected + count
             or "0" * 64 in self.pins
             or len(self.identities)
             != (11 if self.comparison else 5 if self.observer else 3)
@@ -491,6 +495,11 @@ class Registration(Frozen):
         return (
             link.lookup_retry.registered_retry if link and link.lookup_retry else None
         )
+
+    @property
+    def operator_retry(self) -> Hash | None:
+        link = self.continuation
+        return link.lookup_retry.operator_retry if link and link.lookup_retry else None
 
     def effective_path(self, lane: int) -> Route:
         """Only new calls consume the successor's acquisition budget."""

@@ -130,7 +130,8 @@ WHERE current_setting('transaction_read_only')='on'
         AND x.ticket IS DISTINCT FROM CAST(:destination AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:abandoned AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:retired AS uuid)
-        AND x.ticket IS DISTINCT FROM CAST(:registered AS uuid))
+        AND x.ticket IS DISTINCT FROM CAST(:registered AS uuid)
+        AND x.ticket IS DISTINCT FROM CAST(:operator_ticket AS uuid))
 """
 
 
@@ -231,6 +232,7 @@ def read(
     abandoned: UUID | None = None,
     retired: UUID | None = None,
     registered: UUID | None = None,
+    operator: UUID | None = None,
 ) -> Row[Any]:
     """Use the caller's single independent transaction for every comparison."""
     if retired is not None and (
@@ -252,6 +254,18 @@ def read(
         or registered in prefix.identities
     ):
         raise PermissionError("Unverified registered predecessor.")
+    if current and (retry.operator_retry is None) != (operator is None):
+        raise PermissionError("Missing or unexpected operator predecessor.")
+    if operator is not None and (
+        not isinstance(operator, UUID)
+        or not operator.int
+        or not registered
+        or operator in (old.ticket, abandoned, retired, registered)
+        or (current and operator == current.ticket)
+        or operator in prefix.identities
+        or operator in retry.identities
+    ):
+        raise PermissionError("Unverified operator predecessor.")
     row = reader.execute(
         text(_READ + PAID_METADATA + _GUARDS),
         {
@@ -264,6 +278,7 @@ def read(
             "abandoned": abandoned,
             "retired": retired,
             "registered": registered,
+            "operator_ticket": operator,
             "fresh": current.seal if current else None,
             "retry": retry.model_dump_json() if current else None,
         },

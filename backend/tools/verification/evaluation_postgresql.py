@@ -40,6 +40,9 @@ from game_market_intel.storage.postgresql import lookup_retry_catalog as lookup_
 from game_market_intel.storage.postgresql import (
     observer_retry_catalog as observer_retry,
 )
+from game_market_intel.storage.postgresql import (
+    operator_recovery_catalog as operator_recovery,
+)
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
@@ -102,6 +105,7 @@ __all__ = [
     "dispatch_recovery",
     "registered_recovery",
     "standing_extension",
+    "operator_recovery",
     "continuation",
     "disposition",
     "intake",
@@ -136,6 +140,7 @@ __all__ = [
     "verify_dispatch_recovery",
     "verify_registered_recovery",
     "verify_standing_extension",
+    "verify_operator_recovery",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -289,6 +294,10 @@ def verify_standing_extension(migration: Engine) -> None:
     _exercise(migration, registered_recovery, standing_extension)
 
 
+def verify_operator_recovery(migration: Engine) -> None:
+    _exercise(migration, standing_extension, operator_recovery)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -363,6 +372,7 @@ def _exercise(
             (citation_recovery, dispatch_recovery),
             (dispatch_recovery, registered_recovery),
             (registered_recovery, standing_extension),
+            (standing_extension, operator_recovery),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

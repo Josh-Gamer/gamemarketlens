@@ -178,11 +178,18 @@ Keep other study intake and publication closed. Decide defaults separately.
   production exception.
 - **A2 after [SC156](docs/project/runtime-baseline.md#sc156-production-adoption).**
   Keep the withdrawn windows closed. Do not repeat the [SC155 reservation release](docs/project/runtime-baseline.md#sc155-production-adoption)
-  or the spent in-memory check. Never sign the expired comparison proposal.
+  or reuse the spent in-memory check. Never sign the expired comparison
+  proposal. The two checks in 5009 completed before the Operator connection
+  failed at handoff. The underlying driver cause remains unknown.
   Preserve the first game's 23 sealed positions, the second game's signed
   materials, four review pages, two settled answers, the unresolved lookup
-  and the original ledger. Verify authority, rights, custody and admission
-  before any continuation. Check the registered ticket and its predecessors.
+  and the original ledger. SC158 is a candidate for one conditional
+  continuation. Check deployment, migration, rights, custody, admission
+  and the registered ticket chain before using the single new memory check.
+  Isolated PostgreSQL runs 5227 and 5232 exercised replacement connections
+  for target, comparison and common draft. The delayed comparison took
+  80.298 seconds. The draft read back one signature after a lost receipt.
+  Verify the deployed path separately.
   Require independent comparison sign-off and readback before resuming
   Against the Storm at position three without recollection or duplicate
   charges. Notify the custodian before review of the common draft. Both

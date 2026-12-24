@@ -31,6 +31,9 @@ from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql import standing_delivery as sql
+from game_market_intel.storage.postgresql.operator_recovery_catalog import (
+    CONTRACT as OPERATOR_RECOVERY,
+)
 from game_market_intel.storage.postgresql.registered_recovery_catalog import CONTRACT
 from game_market_intel.storage.postgresql.standing_extension_catalog import (
     CONTRACT as EXTENDED,
@@ -130,7 +133,7 @@ def test_only_an_independent_release_can_change_the_display() -> None:
 
 
 @pytest.mark.parametrize("failure", ["none", "commit", "unbound"])
-@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY])
 def test_server_does_not_confirm_its_own_projection(
     monkeypatch: pytest.MonkeyPatch, failure: str, catalog: str
 ) -> None:
@@ -175,7 +178,7 @@ def test_server_does_not_confirm_its_own_projection(
     "mode",
     ["direct", "linked", "expired", "rotation", "slow", "operator", "lost", "login"],
 )
-@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY])
 def test_only_used_release_is_checked_before_commit(
     monkeypatch: pytest.MonkeyPatch, mode: str, catalog: str
 ) -> None:
@@ -279,7 +282,7 @@ def test_restart_audit_needs_actual_client_record(profile: bool, change: str) ->
 
 
 @pytest.mark.parametrize("change", ["none", "version", "revoked"])
-@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED])
+@pytest.mark.parametrize("catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY])
 def test_profile_rebuilt_from_projection_before_presenting(
     monkeypatch: pytest.MonkeyPatch, change: str, catalog: str
 ) -> None:

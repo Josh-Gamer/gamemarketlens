@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 171
+    assert len(profiles) == 172
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -210,6 +210,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert extension in profiles and application_capabilities(
         extension
     ) == application_capabilities(registered)
+    operator = "gml-security-v158-operator-recovery"
+    assert operator in profiles and application_capabilities(
+        operator
+    ) == application_capabilities(extension)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -303,6 +307,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         dispatch,
         registered,
         extension,
+        operator,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -995,18 +1000,29 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, dispatch | citation)
     extension = {host.STANDING_EXTENSION_PROFILE}
     registered = {host.REGISTERED_RECOVERY_PROFILE}
-    for candidate in (registered, extension):
+    operator = {host.OPERATOR_RECOVERY_PROFILE}
+    for candidate in (registered, extension, operator):
         assert not host._timing_supported(packet, candidate)
     packet.registered_retry = "c" * 64
+    assert not host._timing_supported(packet, operator)
     for candidate in (registered, extension):
         assert host._timing_supported(packet, candidate)
         assert not host._timing_supported(packet, candidate | dispatch)
+    packet.operator_retry = "d" * 64
+    assert host._timing_supported(packet, operator)
+    for older in (registered, extension, dispatch):
+        assert not host._timing_supported(packet, older)
+        assert not host._timing_supported(packet, older | operator)
     assert not host._timing_supported(packet, registered | extension)
+    assert not host._timing_supported(packet, registered | operator)
+    assert not host._timing_supported(packet, extension | operator)
     assert not host._timing_supported(packet, dispatch)
     packet.dispatch_retry = None
-    for candidate in (registered, extension):
+    for candidate in (registered, extension, operator):
         assert not host._timing_supported(packet, candidate)
     packet.registered_retry = None
+    assert not host._timing_supported(packet, operator)
+    packet.operator_retry = None
     assert not host._timing_supported(packet, dispatch)
     assert host._timing_supported(packet, citation)
     for mismatched in (retry, lease, observer, comparison, comparison | citation):

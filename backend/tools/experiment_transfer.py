@@ -69,6 +69,7 @@ class Transfer:
     comparison_approval: Hash | None = None
     citation_approval: Hash | None = None
     registered_approval: Hash | None = None
+    operator_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         retry = self.lookup_retry
@@ -88,41 +89,31 @@ class Transfer:
                 "0" * 64,
                 *retry.pins,
             }
-            if retry.registered_retry is not None and (
-                not isinstance(self.registered_approval, str)
-                or not checksum(self.registered_approval)
-                or self.registered_approval in reserved
-                or self.registered_approval
-                in (
-                    self.sealed_approval,
-                    self.lookup_approval,
-                    self.observer_approval,
-                    self.comparison_approval,
-                    self.citation_approval,
-                )
+            earlier = {
+                self.sealed_approval,
+                self.lookup_approval,
+                self.observer_approval,
+            }
+            for seal, (approval, kind) in zip(
+                retry.attempts,
+                (
+                    (self.comparison_approval, "unsigned citation"),
+                    (self.citation_approval, "retired citation"),
+                    (self.registered_approval, "registered predecessor"),
+                    (self.operator_approval, "operator predecessor"),
+                ),
+                strict=True,
             ):
-                raise PermissionError("Missing registered predecessor decision.")
-            if retry.dispatch_retry is not None and (
-                not isinstance(self.citation_approval, str)
-                or not checksum(self.citation_approval)
-                or self.citation_approval in reserved
-                or self.citation_approval
-                in (
-                    self.sealed_approval,
-                    self.lookup_approval,
-                    self.observer_approval,
-                    self.comparison_approval,
-                )
-            ):
-                raise PermissionError("Missing retired citation decision.")
-            if retry.citation_retry is not None and (
-                not isinstance(self.comparison_approval, str)
-                or not checksum(self.comparison_approval)
-                or self.comparison_approval in reserved
-                or self.comparison_approval
-                in (self.sealed_approval, self.lookup_approval, self.observer_approval)
-            ):
-                raise PermissionError("Missing unsigned citation decision.")
+                if seal is None:
+                    continue
+                if (
+                    not isinstance(approval, str)
+                    or not checksum(approval)
+                    or approval in reserved
+                    or approval in earlier
+                ):
+                    raise PermissionError(f"Missing {kind} decision.")
+                earlier.add(approval)
             if retry.comparison is not None and (
                 not isinstance(self.observer_approval, str)
                 or not checksum(self.observer_approval)
@@ -187,6 +178,10 @@ class Transfer:
             not retry or retry.registered_retry is None
         ):
             raise PermissionError("Unexpected registered predecessor decision.")
+        if self.operator_approval is not None and (
+            not retry or retry.operator_retry is None
+        ):
+            raise PermissionError("Unexpected operator predecessor decision.")
         if self.sealed_of is not None:
             _check_recovery(
                 self.sealed_of,
@@ -523,12 +518,15 @@ def history(
     citation_retry: bool = False,
     dispatch_retry: bool = False,
     registered_retry: bool = False,
+    operator_retry: bool = False,
 ) -> Hash:
     """Reproduce the requested predecessor, its settlements and verified product."""
     if (
         type(citation_retry) is not bool
         or type(dispatch_retry) is not bool
         or type(registered_retry) is not bool
+        or type(operator_retry) is not bool
+        or (operator_retry and not registered_retry)
         or (registered_retry and not dispatch_retry)
         or (dispatch_retry and not citation_retry)
         or (citation_retry and sealed_of is None)
@@ -583,6 +581,7 @@ def history(
             citation_retry=citation_retry,
             dispatch_retry=dispatch_retry,
             registered_retry=registered_retry,
+            operator_retry=operator_retry,
         )
     source = audit_history(recheck=False) if settled else evaluation_transfer.HISTORY
     if recheck_of is not None:
@@ -734,6 +733,7 @@ def inspect(
             citation_retry=link.comparison_approval is not None,
             dispatch_retry=link.citation_approval is not None,
             registered_retry=link.registered_approval is not None,
+            operator_retry=link.operator_approval is not None,
         )
         != link.history
     ):
@@ -770,7 +770,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'dispatch_retry')::boolean,false)
                        =CAST(:dispatch_retry AS boolean)
                       AND coalesce((to_jsonb(d)->>'registered_retry')::boolean,false)
-                       =CAST(:registered_retry AS boolean),
+                       =CAST(:registered_retry AS boolean)
+                      AND coalesce((to_jsonb(d)->>'operator_retry')::boolean,false)
+                       =CAST(:operator_retry AS boolean),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -804,7 +806,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'dispatch_retry')::boolean,false)
                        =CAST(:dispatch_retry AS boolean)
                    AND coalesce((to_jsonb(d)->>'registered_retry')::boolean,false)
-                       =CAST(:registered_retry AS boolean))
+                       =CAST(:registered_retry AS boolean)
+                   AND coalesce((to_jsonb(d)->>'operator_retry')::boolean,false)
+                       =CAST(:operator_retry AS boolean))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -825,6 +829,7 @@ def inspect(
             "citation_retry": link.comparison_approval is not None,
             "dispatch_retry": link.citation_approval is not None,
             "registered_retry": link.registered_approval is not None,
+            "operator_retry": link.operator_approval is not None,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

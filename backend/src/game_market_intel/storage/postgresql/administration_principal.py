@@ -208,6 +208,7 @@ def admit_administration_principal(
         "gml-security-v155-dispatch-recovery",
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
+        "gml-security-v158-operator-recovery",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -241,6 +242,7 @@ def admit_administration_principal(
         "gml-security-v155-dispatch-recovery",
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
+        "gml-security-v158-operator-recovery",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
@@ -269,6 +271,7 @@ def admit_administration_principal(
         "gml-security-v155-dispatch-recovery",
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
+        "gml-security-v158-operator-recovery",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -400,6 +403,7 @@ def admit_administration_principal(
         "gml-security-v155-dispatch-recovery",
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
+        "gml-security-v158-operator-recovery",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -502,6 +506,7 @@ def admit_administration_principal(
         "gml-security-v155-dispatch-recovery",
         "gml-security-v156-registered-recovery",
         "gml-security-v157-standing-extension",
+        "gml-security-v158-operator-recovery",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

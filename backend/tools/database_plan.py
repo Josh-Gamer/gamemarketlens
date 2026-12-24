@@ -111,6 +111,7 @@ class Scope:
             lookup_catalog,
             lookup_retry_catalog,
             observer_retry_catalog,
+            operator_recovery_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -258,6 +259,10 @@ class Scope:
                 registered_recovery_catalog.REVISION,
                 registered_recovery_catalog.CONTRACT,
             ): standing_extension_catalog.REVISION,
+            (
+                standing_extension_catalog.REVISION,
+                standing_extension_catalog.CONTRACT,
+            ): operator_recovery_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

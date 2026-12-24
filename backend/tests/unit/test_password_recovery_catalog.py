@@ -36,6 +36,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "dispatch_recovery",
         "registered_recovery",
         "standing_extension",
+        "operator_recovery",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -54,6 +55,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         lookup_retry_catalog,
         market_version_catalog,
         observer_retry_catalog,
+        operator_recovery_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
         registered_recovery_catalog,
@@ -93,6 +95,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "dispatch_recovery": dispatch_recovery_catalog,
         "registered_recovery": registered_recovery_catalog,
         "standing_extension": standing_extension_catalog,
+        "operator_recovery": operator_recovery_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -112,6 +115,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "dispatch_recovery",
         "registered_recovery",
         "standing_extension",
+        "operator_recovery",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -123,6 +127,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         controlled_policy_catalog,
         dispatch_recovery_catalog,
         model_capacity_catalog,
+        operator_recovery_catalog,
         registered_recovery_catalog,
         security_contract,
         standing_extension_catalog,
@@ -135,6 +140,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "dispatch_recovery": dispatch_recovery_catalog,
         "registered_recovery": registered_recovery_catalog,
         "standing_extension": standing_extension_catalog,
+        "operator_recovery": operator_recovery_catalog,
     }
     selected = profiles[profile]
     other = (

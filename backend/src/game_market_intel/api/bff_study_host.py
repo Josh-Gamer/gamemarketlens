@@ -105,7 +105,12 @@ CITATION_RECOVERY_PROFILE = "gml-security-v154-citation-recovery"
 DISPATCH_RECOVERY_PROFILE = "gml-security-v155-dispatch-recovery"
 REGISTERED_RECOVERY_PROFILE = "gml-security-v156-registered-recovery"
 STANDING_EXTENSION_PROFILE = "gml-security-v157-standing-extension"
-_REGISTERED_PROFILES = ({REGISTERED_RECOVERY_PROFILE}, {STANDING_EXTENSION_PROFILE})
+OPERATOR_RECOVERY_PROFILE = "gml-security-v158-operator-recovery"
+_REGISTERED_PROFILES = (
+    {REGISTERED_RECOVERY_PROFILE},
+    {STANDING_EXTENSION_PROFILE},
+    {OPERATOR_RECOVERY_PROFILE},
+)
 _OBSERVER_PROFILES = (
     {OBSERVER_RETRY_PROFILE},
     {COMPARISON_RESUME_PROFILE},
@@ -617,6 +622,9 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     recovered = isinstance(packet.dispatch_retry, str)
     registered = isinstance(packet.registered_retry, str)
+    operator = isinstance(packet.operator_retry, str)
+    if operator != (profiles == {OPERATOR_RECOVERY_PROFILE}):
+        return False
     if registered != (profiles in _REGISTERED_PROFILES):
         return False
     if registered and not recovered:

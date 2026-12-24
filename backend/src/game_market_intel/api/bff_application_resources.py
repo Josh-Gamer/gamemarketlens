@@ -1258,6 +1258,7 @@ class BffApplicationResources:
                 {"gml-security-v155-dispatch-recovery"},
                 {"gml-security-v156-registered-recovery"},
                 {"gml-security-v157-standing-extension"},
+                {"gml-security-v158-operator-recovery"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(
