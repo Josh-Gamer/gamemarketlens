@@ -268,6 +268,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v152-observer-retry", ()),
     ("gml-security-v153-comparison-resume", ()),
     ("gml-security-v154-citation-recovery", ()),
+    ("gml-security-v155-dispatch-recovery", ()),
 )
 
 

@@ -111,7 +111,10 @@ class SourceReview:
             interrupted_inventory(self, grant.lookup_retry)
         for number, source in enumerate(self.order.lanes, 1):
             item = packet.citation if number == 2 else None
-            if source.reused_at != (item.cutoff if item else None):
+            if source.reused_at != (item.cutoff if item else None) or (
+                number == 2
+                and (source.retained is None) != (packet.dispatch_retry is None)
+            ):
                 raise PermissionError("Wrong retained projection scope.")
         saved = self.order.lanes[0].retained
         if (saved is None) != (grant.draft is None) or (
@@ -157,11 +160,16 @@ def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> H
             spent += 8  # Expiry never refunds the unsigned collection.
     cited = retry.observer.citation if retry and retry.observer else None
     paid = retry.comparison if retry else None
+    reused = retry is not None and retry.dispatch_retry is not None
     if paid:
         spent += len(paid.permits)
-    remaining = 4 if paid else 6 if cited else 14
+    if reused:
+        spent += 4
+    remaining = 0 if reused else 4 if paid else 6 if cited else 14
     if (
-        lane.comparison_receipt != (paid.receipt if paid else None)
+        (lane.retained is not None) != reused
+        or (reused and paid is None)
+        or lane.comparison_receipt != (paid.receipt if paid else None)
         or lane.reused_at != (cited.cutoff if cited else None)
         or lane.prior.business != spent
         or lane.issued != spent
@@ -179,9 +187,12 @@ def interrupted_inventory(sources: SourceReview, retry: LookupRetry | None) -> H
             or lane.inventory_key != retry.history
             or retry.identities & permits
             != {retry.permit, *(paid.permits if paid else ())}
-            or (paid and inventory(permits.difference(paid.permits)) != paid.history)
         ):
             raise PermissionError("Different unresolved lookup inventory.")
+        if paid:
+            from .experiment_projection_citation import comparison_history
+
+            comparison_history(retry, lane.retained, permits)
     return lane.inventory_key
 
 

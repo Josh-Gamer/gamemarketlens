@@ -40,6 +40,9 @@ from game_market_intel.storage.postgresql.issuer_cutover import (
     migrate_issuer,
     review_issuer_inventory,
 )
+from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+    admit_revalidation_principal,
+)
 from game_market_intel.storage.postgresql.password_revalidation_gateway import (
     PasswordRevalidationGateway,
 )
@@ -76,6 +79,7 @@ NEW = "https://login.synthetic-gmi.example.invalid/"
 
 def gateway_for(resources, issuer, *, absent_first=True, wire_sink=None):
     admin, _, _, _, _, checker, owners = resources
+    shared = admit_revalidation_principal(checker)
     cfg = replace(MANAGEMENT, issuer=issuer, tenant_issuer=ISSUER)
     reset = (
         (datetime.now(UTC) - timedelta(minutes=10)).isoformat().replace("+00:00", "Z")
@@ -137,7 +141,37 @@ def gateway_for(resources, issuer, *, absent_first=True, wire_sink=None):
         SecretStr(checker.url.render_as_string(hide_password=False)),
         cfg,
         TaskClient(cfg, transport=httpx.MockTransport(respond)),
+        shared_probe=shared,
     )
+
+
+def readmit_gateway(resources, previous):
+    """After a fixture migration, keep the same synthetic reset and client.
+
+    Recreating the simulated account would change its password-reset time.
+    The admitted checker must still be the original task-local principal.
+    """
+    checker = resources[5]
+    if previous._closed or checker.url.host != "127.0.0.1":
+        raise ValueError("Inactive or nonlocal checker.")
+    url = SecretStr(checker.url.render_as_string(hide_password=False))
+    # Constructor validates the URL without opening a connection. Never probe
+    # another task, including on a reused loopback endpoint.
+    candidate = PasswordRevalidationGateway(
+        url, previous._configuration, previous._client
+    )
+    if candidate._parameters != previous._parameters:
+        raise ValueError("Different checker identity.")
+    shared = admit_revalidation_principal(checker)
+    current = PasswordRevalidationGateway(
+        url,
+        previous._configuration,
+        previous._client,
+        shared_probe=shared,
+    )
+    if current._parameters != previous._parameters:
+        raise ValueError("Different checker identity.")
+    return current
 
 
 def unchanged_rows(admin):

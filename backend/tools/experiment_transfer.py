@@ -29,10 +29,12 @@ from game_market_intel.storage.postgresql import (
 )
 from tools import experiment_sealed_transfer as sealed
 from tools.database_plan import checksum
+from tools.experiment_sealed_transfer import Retired as Retired
 from tools.experiment_sealed_transfer import (
     comparison_inventory as comparison_inventory,
 )
 from tools.experiment_sealed_transfer import observer_inventory as observer_inventory
+from tools.experiment_sealed_transfer import retired_inventory as retired_inventory
 from tools.experiment_sealed_transfer import retry_inventory as retry_inventory
 from tools.experiment_sealed_transfer import sealed_inventory as sealed_inventory
 
@@ -65,6 +67,7 @@ class Transfer:
     lookup_approval: Hash | None = None
     observer_approval: Hash | None = None
     comparison_approval: Hash | None = None
+    citation_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         retry = self.lookup_retry
@@ -84,6 +87,19 @@ class Transfer:
                 "0" * 64,
                 *retry.pins,
             }
+            if retry.dispatch_retry is not None and (
+                not isinstance(self.citation_approval, str)
+                or not checksum(self.citation_approval)
+                or self.citation_approval in reserved
+                or self.citation_approval
+                in (
+                    self.sealed_approval,
+                    self.lookup_approval,
+                    self.observer_approval,
+                    self.comparison_approval,
+                )
+            ):
+                raise PermissionError("Missing retired citation decision.")
             if retry.citation_retry is not None and (
                 not isinstance(self.comparison_approval, str)
                 or not checksum(self.comparison_approval)
@@ -148,6 +164,10 @@ class Transfer:
             not retry or retry.citation_retry is None
         ):
             raise PermissionError("Unexpected unsigned citation decision.")
+        if self.citation_approval is not None and (
+            not retry or retry.dispatch_retry is None
+        ):
+            raise PermissionError("Unexpected retired citation decision.")
         if self.sealed_of is not None:
             _check_recovery(
                 self.sealed_of,
@@ -482,8 +502,16 @@ def history(
     scoped_of: UUID | None = None,
     sealed_of: UUID | None = None,
     citation_retry: bool = False,
+    dispatch_retry: bool = False,
 ) -> Hash:
     """Reproduce the requested predecessor, its settlements and verified product."""
+    if (
+        type(citation_retry) is not bool
+        or type(dispatch_retry) is not bool
+        or (dispatch_retry and not citation_retry)
+        or (citation_retry and sealed_of is None)
+    ):
+        raise PermissionError("Different sealed history mode.")
     if recovery_of is not None:
         _check_recovery(
             recovery_of,
@@ -526,7 +554,12 @@ def history(
         )
         _check_recovery(sealed_of, decision, previous, *chain[:-1])
         return sealed.history(
-            reader, previous, decision, chain, citation_retry=citation_retry
+            reader,
+            previous,
+            decision,
+            chain,
+            citation_retry=citation_retry,
+            dispatch_retry=dispatch_retry,
         )
     source = audit_history(recheck=False) if settled else evaluation_transfer.HISTORY
     if recheck_of is not None:
@@ -676,6 +709,7 @@ def inspect(
             scoped_of=link.scoped_of,
             sealed_of=link.sealed_of,
             citation_retry=link.comparison_approval is not None,
+            dispatch_retry=link.citation_approval is not None,
         )
         != link.history
     ):
@@ -708,7 +742,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'comparison_retry')::boolean,false)
                        =CAST(:comparison_retry AS boolean)
                       AND coalesce((to_jsonb(d)->>'citation_retry')::boolean,false)
-                       =CAST(:citation_retry AS boolean),
+                       =CAST(:citation_retry AS boolean)
+                      AND coalesce((to_jsonb(d)->>'dispatch_retry')::boolean,false)
+                       =CAST(:dispatch_retry AS boolean),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -738,7 +774,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'comparison_retry')::boolean,false)
                        =CAST(:comparison_retry AS boolean)
                    AND coalesce((to_jsonb(d)->>'citation_retry')::boolean,false)
-                       =CAST(:citation_retry AS boolean))
+                       =CAST(:citation_retry AS boolean)
+                   AND coalesce((to_jsonb(d)->>'dispatch_retry')::boolean,false)
+                       =CAST(:dispatch_retry AS boolean))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -757,6 +795,7 @@ def inspect(
             "observer_retry": link.lookup_approval is not None,
             "comparison_retry": link.observer_approval is not None,
             "citation_retry": link.comparison_approval is not None,
+            "dispatch_retry": link.citation_approval is not None,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

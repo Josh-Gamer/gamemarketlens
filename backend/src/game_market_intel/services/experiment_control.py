@@ -19,6 +19,9 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
@@ -86,6 +89,11 @@ class Command(BaseModel):
 
 
 type Phase = Literal["enter", "advance", "inventory", "blocked", "complete"]
+
+
+def comparison_queue(packet: Registration) -> bool:
+    """The recovered dispatch inherits its comparison without a new source task."""
+    return packet.comparison is not None and not isinstance(packet.dispatch_retry, str)
 
 
 @dataclass(frozen=True, repr=False)
@@ -263,7 +271,7 @@ class Control:
     def progress(self, study: Study, ticket: UUID, cursor: Hash) -> str:
         """Read one original request without acquiring or extending a worker."""
         bridge = study.bridge
-        if bridge.registration.comparison is None:
+        if not comparison_queue(bridge.registration):
             raise PermissionError("No independent comparison task.")
         result = bridge.apply("comparison_progress", ticket, cursor)
         if type(result) is not str or result not in {
@@ -515,6 +523,7 @@ class Control:
         handoff: Callable[[Run, Hash, Callable[[Worker | None], None]], None]
         | None = None,
         pickup_until: datetime | None = None,
+        accepted: Callable[[], None] | None = None,
     ) -> View | Status | Literal["accepted"]:
         """Require a new cursor, permission and lease for each later lane."""
         b = lane.study.bridge
@@ -523,6 +532,13 @@ class Control:
             Command.model_validate_json(command.model_dump_json(exclude_unset=True))
             != command
             or seal != b.registration.seal
+            or command.action == "resume"
+            and not comparison_queue(b.registration)
+            or accepted is not None
+            and (
+                command.action != "advance"
+                or not isinstance(b.registration.dispatch_retry, str)
+            )
         ):
             raise PermissionError("Foreign second lane.")
         running = self._running
@@ -543,7 +559,7 @@ class Control:
             view = self._fresh_view(lane, state, seal)
             journal = state.journal
             if (
-                b.registration.comparison is not None
+                comparison_queue(b.registration)
                 and journal is not None
                 and journal.ticket.lane == 2
                 and len(journal.checkpoints) == 1
@@ -593,7 +609,7 @@ class Control:
                 ):
                     raise PermissionError("No active review.")
                 result, worker = state.vote.execute(
-                    b, state.gate, state.snapshot, held, client
+                    b, state.gate, state.snapshot, held, client, accepted=accepted
                 )
                 self._remember(result, worker, seal, ticket.ticket)
                 return result
@@ -638,6 +654,13 @@ class Control:
                 handoff(run, view.cursor, finished)
                 delegated = True
                 return "accepted"
+            if accepted is not None:
+                # claim() committed and independently checked the ticket and
+                # journal under the original cursor. Keep this single step
+                # under the same lock, lease and live authorization.
+                if run.worker.ticket != ticket or run.worker.lease.head != view.head:
+                    raise PermissionError("Different accepted study position.")
+                accepted()
             status = asyncio.run(
                 run.step(require_witness=True)
                 if view.collection == "approved"

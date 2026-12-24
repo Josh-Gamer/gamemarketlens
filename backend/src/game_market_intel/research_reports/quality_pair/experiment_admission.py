@@ -322,7 +322,11 @@ class LookupRetry(Frozen):
     comparison: ComparisonPrefix | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
-    # The seal of the withdrawn, entirely unsent citation window.
+    # Separate seals for the unsigned citation and the later unconfirmed
+    # dispatch. Neither predecessor can acquire new permissions.
+    dispatch_retry: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     citation_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
@@ -341,6 +345,8 @@ class LookupRetry(Frozen):
             keys = keys.union(self.observer.pins)
         if self.citation_retry is not None:
             keys = keys.union((self.citation_retry,))
+        if self.dispatch_retry is not None:
+            keys = keys.union((self.dispatch_retry,))
         return keys.union(self.comparison.pins) if self.comparison else keys
 
     @model_validator(mode="after")
@@ -351,6 +357,8 @@ class LookupRetry(Frozen):
             or len(self.pins)
             != (21 if self.comparison else 7 if self.observer else 3)
             + int(self.citation_retry is not None)
+            + int(self.dispatch_retry is not None)
+            or (self.dispatch_retry is not None and self.citation_retry is None)
             or "0" * 64 in self.pins
             or len(self.identities)
             != (11 if self.comparison else 5 if self.observer else 3)
@@ -465,11 +473,18 @@ class Registration(Frozen):
         link = self.continuation
         return link.lookup_retry.comparison if link and link.lookup_retry else None
 
+    @property
+    def dispatch_retry(self) -> Hash | None:
+        link = self.continuation
+        return link.lookup_retry.dispatch_retry if link and link.lookup_retry else None
+
     def effective_path(self, lane: int) -> Route:
-        """Preserve the whole evidence layout while budgeting only new calls."""
+        """Only new calls consume the successor's acquisition budget."""
         link = self.continuation
         if link is None or type(lane) is not int or not 1 <= lane <= len(link.paths):
             raise ValueError("Missing source lane.")
+        if lane == 2 and self.dispatch_retry is not None:
+            return ()
         if lane == 2 and self.citation is not None:
             remaining = route(completed=True, mapped=False, references=1)
             return remaining[2:] if self.comparison else remaining

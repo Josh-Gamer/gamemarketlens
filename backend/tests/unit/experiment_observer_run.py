@@ -16,7 +16,14 @@ from threading import Barrier
 from time import monotonic
 from uuid import UUID, uuid4
 
-from experiment_comparison_lab import Interrupted, confirmed_prefix, interrupt
+from experiment_comparison_lab import (
+    Interrupted,
+    _inspection,
+    _records,
+    _uses,
+    confirmed_prefix,
+    interrupt,
+)
 from experiment_observer_driver import Driver, _Isolated
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -56,14 +63,22 @@ from game_market_intel.services.experiment_source_review import Proposal, Witnes
 from game_market_intel.services.experiment_steps import Document, subset, verify_at
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
+from tools.experiment_comparison_review import verify_prefix
 from tools.experiment_observer_inventory import Projection, _Original
 from tools.experiment_reference_claim import _identity
 from tools.experiment_reference_operator import inspect_receipt
 from tools.experiment_review_window import FreshReader, PollReader, source_review
 from tools.experiment_source_probe import SourceProbe, fence_lease_seconds
-from tools.experiment_source_review import Review, endorse, inspect
+from tools.experiment_source_replay import RetainedReplay, ScopedReplay
+from tools.experiment_source_review import Review, cited_inventory, endorse, inspect
 from tools.experiment_source_timing import SourceInvitation, SourceObserver
-from tools.verification.comparison_restart import Boundary, Handoff, acceptance, prepare
+from tools.verification.comparison_restart import (
+    Boundary,
+    Handoff,
+    acceptance,
+    observe_pending,
+    prepare,
+)
 
 type Context = Callable[[], AbstractContextManager[object]]
 type Decision = tuple[Review, int, str, datetime]
@@ -141,6 +156,8 @@ def _trace(c: Connection, probe: SourceProbe) -> Trace:
     packet = probe.packet
     order, sample = packet.order, packet.targets[1].sample
     route = packet.effective_path(2)
+    if probe._retained and route:
+        raise PermissionError("Unexpected new source path for retained comparison.")
     if not probe.positions:
         route = tuple(i for i in route if i < HISTORY)
     rows = (
@@ -160,7 +177,8 @@ def _trace(c: Connection, probe: SourceProbe) -> Trace:
     if tuple(row["slot"] for row in rows) != route:
         raise PermissionError("Unexpected current physical receipt set.")
     attempts = []
-    for call, row in zip(contacts(route), rows, strict=True):
+    calls = () if probe._retained else contacts(route)
+    for call, row in zip(calls, rows, strict=True):
         values = dict(row)
         del values["slot"]
         attempts.append(Attempt(call=call, **values))
@@ -219,7 +237,13 @@ def _root(
         # and its mark is present in the independently checked journal.
         if root.approved is None:
             raise PermissionError("No independent reference approval.")
-        item = cited.original(p, t, historical, states.live[1].permits)
+        item = cited.original(
+            p,
+            t,
+            historical,
+            states.live[1].permits,
+            retained=states.order.lanes[1].retained,
+        )
         link = p.continuation
         retry = link.lookup_retry if link else None
         old = retry.observer if retry else None
@@ -373,12 +397,102 @@ def _strategy(c: Connection, d: Driver, run: Run, w: Witness, trace: Trace) -> P
 
 
 def _review(
-    c: Connection, d: Driver, run: Run, probe: SourceProbe, request: UUID, end: datetime
+    c: Connection,
+    d: Driver,
+    run: Run,
+    probe: SourceProbe,
+    request: UUID,
+    end: datetime,
+    *,
+    scope: ScopedReplay | None = None,
+    second: bool = False,
 ) -> Decision:
     _entries(c, run)
     t = probe.ticket
     if probe.phase == "collection" and probe.packet.citation is not None:
         return probe.cited_review(c, request=request, until=end)
+    if probe._retained:
+        if scope is None:
+            raise PermissionError("Missing one-shot comparison scope.")
+        root = _proposal(c, t.ticket, t.binding, recovery=True)
+        w = _proposal(c, t.ticket, probe.head)
+        p = probe.packet
+        if root.approved is None or root.inventory != cited_inventory(c, p):
+            raise PermissionError("Changed signed target.")
+        stop = min(
+            end,
+            run.worker.lease.until,
+            w.checked + timedelta(seconds=p.acquisition_seconds),
+        )
+
+        def load() -> RetainedReplay:
+            lane = _root(c, d, t, _trace(c, probe), root)
+            prefix = confirmed_prefix(c, d, run, w.checked)
+            held = lane.sources.order.lanes[1].retained
+            if held is None:
+                raise PermissionError("Missing prior sealed comparison.")
+            raw = c.execute(
+                text("""
+                SELECT x.content FROM gmi.evaluation_projections x
+                JOIN gmi.evaluation_tickets prior ON prior.ticket=x.ticket
+                JOIN gmi.evaluation_plans p ON p.study=prior.study
+                WHERE p.seal=:seal AND p.owner_id=:owner AND prior.lane=2
+                  AND x.sample=:sample AND x.slot=54 AND x.checksum=sha256(x.content)
+                """),
+                dict(
+                    seal=probe.packet.dispatch_retry,
+                    owner=probe.packet.order.owner,
+                    sample=held.report.trace.sample,
+                ),
+            ).scalar_one()
+            reviews = Document.model_validate_json(raw)
+            if reviews.pack() != raw:
+                raise PermissionError("Noncanonical prior projection.")
+            independent = replace(lane, prefix=replace(prefix, reviews=reviews))
+            return RetainedReplay(
+                independent, d.case.plan, run.sources.journal, root, d.bridge.policy
+            )
+
+        def check(replay: RetainedReplay) -> Decision:
+            prefix = replay.lane.prefix
+            if replay.root != root or prefix is None:
+                raise PermissionError("Different sealed comparison.")
+            if second:
+                # First pass already verified these in confirmed_prefix.
+                pin, trace = prefix.pin, prefix.trace
+                records = _records(c, trace)
+                sums = c.execute(
+                    text("""
+                    SELECT encode(checksum,'hex') FROM gmi.evaluation_projections
+                    WHERE ticket=:ticket AND sample=:sample AND prior=:head
+                    ORDER BY slot
+                    """),
+                    dict(ticket=pin.ticket, sample=pin.sample, head=pin.head),
+                ).scalars()
+                if tuple(sums) != pin.checksums:
+                    raise PermissionError("Changed original comparison inventory.")
+                verify_prefix(
+                    packet=p,
+                    authority=probe.authority,
+                    ticket=t,
+                    journal=run.sources.journal,
+                    prefix=prefix,
+                    checked=w.checked,
+                    inspection=_inspection(
+                        pin.prior_seal, pin.head, pin.ledger, trace, pin.checksums
+                    ),
+                    uses=_uses(records, pin.checksums, p.order.opens, p.order.closes),
+                    records=records,
+                )
+            return probe.retained_review(c, request=request, until=stop, rebuild=replay)
+
+        return scope.use(
+            probe,
+            request=request,
+            until=stop,
+            load=None if second else load,
+            check=check,
+        )
     reading = probe._read(c)
     if reading is None:
         raise PermissionError("No committed source proposal.")
@@ -511,7 +625,43 @@ class _Controller:
         request = uuid4()
         self._link(c, probe)
         stop = min(until, run.sources.until, probe.authority.expected.expires)
-        original = _review(c, self.d, run, probe, request, stop)
+        if probe._retained:
+            marked = False
+
+            def mark() -> None:
+                nonlocal marked
+                if marked:
+                    raise PermissionError("Second Owner material read.")
+                marked = True
+
+            with ScopedReplay(marker=mark, clock=lambda: _clock(c)) as scope:
+                original = _review(c, self.d, run, probe, request, stop, scope=scope)
+                with self.owner.connect() as fresh:
+                    self._begin(fresh)
+                    self._link(fresh, probe)
+                    probe.match(fresh, *original)
+                    again = _review(
+                        fresh,
+                        self.d,
+                        run,
+                        probe,
+                        request,
+                        stop,
+                        scope=scope,
+                        second=True,
+                    )
+                    if (
+                        not marked
+                        or again[1:] != original[1:]
+                        or again[0].expected != original[0].expected
+                        or again[0].projections != original[0].projections
+                        or again[0].first != original[0].first
+                        or again[0].until != original[0].until
+                    ):
+                        raise PermissionError("Changed comparison between checks.")
+        else:
+            original = _review(c, self.d, run, probe, request, stop)
+
         if self.review:
             other = self.review(c, probe, request, stop)
             if (
@@ -569,7 +719,11 @@ class _Controller:
                 self._begin(audit)
                 if ready is None:
                     _lease(audit, run.worker, probe.baseline, LOOKUP_LEASE_SECONDS)
-            comparison = probe.packet.comparison is not None and probe.positions == 2
+            comparison = (
+                probe.packet.comparison is not None
+                and probe.positions == 2
+                and probe.packet.dispatch_retry is None
+            )
             if self.handoff:
                 if not comparison or ready is not self.handoff.original:
                     raise PermissionError("Wrong recovery invitation.")
@@ -592,6 +746,9 @@ class _Controller:
                 task.result()
             elif self.handoff is not None:
                 self.handoff.observer_current()
+                return
+            elif task is not None and d.bridge.permit is not None:
+                observe_pending(d.bridge)
                 return
             d.bridge.current()
 
@@ -616,7 +773,7 @@ class _Controller:
             with self.owner.connect() as c:
                 self._begin(c)
                 until = _clock(c) + timedelta(seconds=99 - (monotonic() - began))
-                yield (c, until, began) if probe.positions else (c, until)
+                yield (c, until, began) if observer.strategy else (c, until)
 
         def relay() -> PollReader:
             began = monotonic()
@@ -647,6 +804,7 @@ class _Controller:
             now = _clock(reader)
             lag = max(0.001, monotonic() - tick)
             custom = self.preflight(probe) if self.preflight else None
+            strategy = probe.phase == "strategy" and probe.packet.dispatch_retry is None
             observer = (
                 replace(custom, signal=signal)
                 if custom
@@ -659,12 +817,9 @@ class _Controller:
                     lookup_lease=True,
                     cold=connected - start if recovery else None,
                     receipt_seconds=receipt if recovery else None,
-                    cited_only=recovery and probe.phase == "collection",
-                    strategy=probe.phase == "strategy",
-                    reviews_only=(
-                        probe.phase == "strategy"
-                        and probe.packet.comparison is not None
-                    ),
+                    cited_only=recovery and not strategy,
+                    strategy=strategy,
+                    reviews_only=strategy and probe.packet.comparison is not None,
                 )
             )
             probe.preflight(observer, catalog=d.contract)
@@ -704,10 +859,12 @@ class _Controller:
                 run = task.result(timeout=10)
                 _lease(c, run.worker, probe.baseline, observer.worker_seconds)
                 self._approve(c, probe, run, until)
-        comparison = probe.packet.comparison is not None and probe.positions == 2
+        comparison = strategy and probe.packet.comparison is not None
         if self.handoff and self.handoff.boundary == "restart":
             return self.handoff.seal(run)
-        if asyncio.run(run.step(require_witness=comparison)) != "recorded":
+        pause = probe.phase == "collection" and probe.packet.dispatch_retry is not None
+        status = asyncio.run(run.step(require_witness=comparison))
+        if status != ("wait" if pause else "recorded"):
             raise PermissionError("No independently confirmed source mark.")
         return run
 
@@ -792,7 +949,7 @@ def exercise(
         if interrupt_after_store:
             return interrupt(d, prepared, owner)
         probe = baseline or d.probe(prepared, "strategy")
-        expected = 4 if paid else 6
+        expected = 0 if d.case.packet.dispatch_retry else 4 if paid else 6
         if restart is None:
             second = controller.phase(probe, prepared)
             contacts_used = len(d.wires) - initial

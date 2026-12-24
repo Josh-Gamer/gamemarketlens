@@ -30,6 +30,8 @@ from game_market_intel.storage.postgresql.acquisition_upgrade import (
 )
 from tools.experiment_observation import READER_START_LIMIT
 
+SOURCE_REVIEW_BUDGET_SECONDS = 90
+
 
 def lease_seconds(*, draft: bool, lookup_lease: bool) -> int:
     """Only an explicitly bound SC151+ source may use the longer worker lease."""
@@ -357,6 +359,7 @@ class SourceObserver:
             grant=grant,
             start_limit=READER_START_LIMIT,
             transaction=60,
+            review_budget=SOURCE_REVIEW_BUDGET_SECONDS,
             snapshot=snapshot,
             connection=99.5,
             window=remaining,
@@ -377,9 +380,9 @@ class SourceObserver:
             launch=(launch - now).total_seconds() - 4,
             lease=limit - (lease + refresh + handoff + review + 2),
             acquisition=acquisition - (duration + poll + after + tail),
-            # The formal reader can remain open through the signing handoff.
-            # A longer snapshot must not relax its existing 60s review guard.
-            review=60 - (review + 7),
+            # Both reads and the final check share this budget. Each actual
+            # transaction, snapshot and physical connection keeps its own cap.
+            review=SOURCE_REVIEW_BUDGET_SECONDS - (review + 7),
             snapshot=snapshot - (review + 7),
         )
         reasons = [

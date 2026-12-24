@@ -47,11 +47,16 @@ from .experiment_native import (
     require_history,
     selections,
 )
-from .experiment_native_capacity import Report, before_strategy, prior_lanes
+from .experiment_native_capacity import (
+    Report,
+    SealedSources,
+    before_strategy,
+    prior_lanes,
+)
 from .experiment_native_reader import Material, PendingReader, Reader, SealedReader
 from .experiment_native_request import Selection
 from .experiment_origin import Origin
-from .experiment_supplement import capture
+from .experiment_supplement import capture, verify
 
 
 @dataclass(frozen=True, repr=False)
@@ -163,6 +168,40 @@ class Result:
     @property
     def report(self) -> Report:
         return self.reports[-1]
+
+    def verify_acquisitions(
+        self,
+        plan: Plan,
+        registration: Registration,
+        retained: SealedSources | None,
+        *,
+        synthetic: bool,
+    ) -> None:
+        """Verify the original physical ledger separately from current use."""
+        report, custody = self.report, self.strategy
+        if retained is None:
+            custody.verify_acquisitions(
+                report, plan, registration=registration, synthetic=synthetic
+            )
+            return
+        _retained(report, plan, registration, retained, custody.at)
+        if (
+            custody.proof != report.receipt
+            or len(custody.reports) != 1
+            or not isinstance(custody.reports[0], Collection)
+        ):
+            raise PermissionError("Unbound sealed review projection.")
+        item = custody.reports[0]
+        verify(
+            item,
+            retained.report,
+            retained.plan,
+            group=1,
+            at=retained.report.checked,
+            registration=registration,
+            synthetic=synthetic,
+        )
+        item.resolve(expected=item.key, deadline=plan.closes, synthetic=synthetic)
 
     def pin(
         self,
@@ -301,6 +340,7 @@ def _join(
         at=at,
     )
     plan = route.inventory[lane - 1].plan
+    retained = route.allocation.lanes[1].retained if lane == 2 else None
     synthetic = reader.synthetic
     result = reconstruct(
         target,
@@ -314,6 +354,7 @@ def _join(
         w.ticket,
         cited=lineage.origin is not None,
         synthetic=synthetic,
+        retained=retained,
     )
     custody = result.strategy
     entry = (
@@ -321,10 +362,11 @@ def _join(
         if report.inherited is not None
         else next(row for row in trace.receipts if row.call.stage == "history")
     )
+    started = report.checked if retained is not None else entry.issued
     pin = result.pin(reader, target, original)
     reader.check(HISTORY, pin)
-    custody.verify_acquisitions(
-        report, plan, registration=w.bridge.registration, synthetic=synthetic
+    result.verify_acquisitions(
+        plan, w.bridge.registration, retained, synthetic=synthetic
     )
     custody.validate_original(
         original, expected=custody.key, deadline=plan.closes, synthetic=synthetic
@@ -334,10 +376,45 @@ def _join(
     if (
         not at
         <= reader.acquired_by()
-        < entry.issued + timedelta(seconds=w.bridge.registration.acquisition_seconds)
+        < started + timedelta(seconds=w.bridge.registration.acquisition_seconds)
     ):
         raise JointStop("deadline")
     return result
+
+
+def _retained(
+    report: Report,
+    plan: Plan,
+    registration: Registration,
+    retained: SealedSources,
+    at: datetime,
+) -> None:
+    """A new-use check cannot restart the old physical acquisition clock."""
+    paid = registration.comparison
+    old = retained.report
+    calls = old.trace.receipts
+    picks = report.selected(plan, at)
+    retained.confirm(report, picks)
+    if (
+        registration.dispatch_retry is None
+        or registration.effective_path(2)
+        or registration.citation is None
+        or registration.citation.cutoff != old.rules.cutoff
+        or paid is None
+        or old.inherited is None
+        or old.inherited.key != paid.receipt
+        or tuple(r.permit for r in old.inherited.receipts) != paid.permits
+        or len(picks) != 1
+        or len(calls) != 4
+        or retained.collection is None
+        or not retained.plan.opens <= calls[0].issued <= old.checked <= retained.sealed
+        or retained.sealed >= min(plan.opens, retained.plan.closes)
+        or retained.sealed - calls[0].issued
+        >= timedelta(seconds=registration.acquisition_seconds)
+        or report.checked != at
+        or not plan.opens <= at < plan.closes
+    ):
+        raise PermissionError("Unverified comparison citation or timing.")
 
 
 def reconstruct(
@@ -353,14 +430,18 @@ def reconstruct(
     *,
     cited: bool,
     synthetic: bool,
+    retained: SealedSources | None = None,
 ) -> Result:
     """Derive the same immutable strategy for an original turn or sealed replay."""
     report = audit.reports[-1]
     at = audit.at
     trace = report.trace
     paid = registration.comparison if ticket.lane == 2 else None
+    reuse = ticket.lane == 2 and registration.dispatch_retry is not None
     if (
-        (report.inherited.key if report.inherited else None)
+        (retained is not None) != reuse
+        or (reuse and (cited or len(pairs) != 1))
+        or (report.inherited.key if report.inherited else None)
         != (paid.receipt if paid else None)
         or not trace.receipts
         or not report.checked <= at < min(ticket.deadline, plan.closes)
@@ -371,6 +452,11 @@ def reconstruct(
     ):
         raise PermissionError("Missing history, subject or valid original clock.")
     require_history(history.request, history.use, at, plan.closes, synthetic)
+    physical, source, observed = report, plan, at
+    if retained is not None:
+        _retained(report, plan, registration, retained, at)
+        physical, source = retained.report, retained.plan
+        observed = physical.checked
     permits = report.evidence
     pos = next(i for i, r in enumerate(permits) if r.call.stage == "history")
     entry = permits[pos]
@@ -379,20 +465,22 @@ def reconstruct(
         or not entry.issued <= history.retrieved_at <= entry.observed
         or entry.received != history.response_bytes
         or not history.observations
-        or not ticket.opens <= trace.receipts[0].issued <= report.checked
+        or (
+            not reuse and not ticket.opens <= trace.receipts[0].issued <= report.checked
+        )
         or (paid is None and entry.issued < ticket.opens)
         or (paid is not None and not paid.completed <= entry.issued < ticket.opens)
         or any(
             a.observed is None or a.observed > b.issued
             for a, b in zip(permits[pos:], permits[pos + 1 :], strict=False)
         )
-        or any(pair.captured > report.checked for pair in pairs)
+        or any(pair.captured > physical.checked for pair in pairs)
     ):
         raise PermissionError("Incomplete history or out-of-order observation.")
     refs = tuple(
         capture(
-            report,
-            plan,
+            physical,
+            source,
             group=n,
             descriptor=JointDescriptor(scope=scope),
             run=grant.run,
@@ -403,7 +491,7 @@ def reconstruct(
             reviews=pair.reviews,
             registration=registration,
             generated=pair.captured,
-            at=at,
+            at=observed,
             synthetic=synthetic,
         )
         for n, (grant, scope, pair) in enumerate(

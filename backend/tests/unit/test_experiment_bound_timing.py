@@ -104,11 +104,11 @@ def test_4736_slow_receipt_in_each_transaction(comparison: bool) -> None:
     assert error.timings["second"] == pytest.approx(26.408)
     assert error.timings["review"] == pytest.approx(57.063)
     assert error.timings["readback"] == pytest.approx(20.383)
-    assert error.margins["review"] == pytest.approx(-4.063)
+    assert error.margins["review"] == pytest.approx(25.937)
     assert error.margins["first_transaction"] > 0
     assert error.margins["second_transaction"] > 0
     assert error.margins["snapshot"] > 0
-    assert {"review", "acquisition"}.issubset(error.reasons)
+    assert "review" not in error.reasons and "acquisition" in error.reasons
     if comparison:
         assert "cold_preparation" in error.reasons
 
@@ -164,6 +164,67 @@ def test_expired_or_short_grants_never_restart_elapsed_clocks() -> None:
             deadline=stop,
             refreshed=False,
         )
+
+
+@pytest.mark.parametrize(
+    ("setup", "rtt", "cold", "receipt", "previous_margin"),
+    [
+        (26.7947351, 0.3418696, 11.8146133, 11.3455351, -1.434),
+        (25.7675391, 0.3360798, 11.1485628, 11.0279053, -0.295),
+        (25.112, 0.323, 10.783, 11.047, 0.805),
+    ],
+)
+def test_measured_review_budget_is_separate_from_transaction(
+    setup: float, rtt: float, cold: float, receipt: float, previous_margin: float
+) -> None:
+    reader = replace(_bound(False), rtt=rtt, cold=cold, receipt_seconds=receipt)
+    result = reader.schedule(
+        tick=setup,
+        now=NOW,
+        deadline=NOW + timedelta(seconds=510),
+        authorized_until=NOW + timedelta(seconds=99.5 - setup),
+    )
+    assert result.timings["review_budget"] == 90
+    assert result.timings["transaction"] == 60
+    assert result.margins["review"] == pytest.approx(previous_margin + 30, abs=0.001)
+    assert result.margins["first_transaction"] == pytest.approx(
+        60 - result.timings["first"] - 7
+    )
+    assert result.margins["second_transaction"] == pytest.approx(
+        60 - result.timings["second"] - 7
+    )
+
+
+def test_comparison_still_needs_launch_and_handoff_time() -> None:
+    setup = 25.2417225
+    sample = replace(
+        _bound(True), rtt=0.3117642, cold=10.6678853, receipt_seconds=11.4594599
+    )
+
+    def measured(reader: SourceObserver, elapsed: float) -> SourceTiming:
+        return reader.schedule(
+            tick=elapsed,
+            now=NOW,
+            deadline=NOW + timedelta(seconds=510),
+            authorized_until=NOW + timedelta(seconds=99.5 - elapsed),
+        )
+
+    with pytest.raises(SourceTimingError) as failure:
+        measured(sample, setup)
+    error = failure.value
+    assert set(error.reasons) == {"cold_preparation", "launch"}
+    assert error.margins["launch"] == pytest.approx(-10.474, abs=0.001)
+    # An isolated speedup removes elapsed work once, with the same cold start.
+    assert sample.receipt_seconds is not None
+    reduced = 5.0
+    result = measured(
+        replace(sample, receipt_seconds=sample.receipt_seconds - reduced),
+        setup - reduced,
+    )
+    assert result.margins["cold_preparation"] > 0
+    assert result.margins["launch"] > 0
+    assert result.fresh_delay is not None and result.relay_delay > 0
+    assert result.margins["review"] > 0
 
 
 def test_partial_measurements_and_unbound_modes_are_refused() -> None:

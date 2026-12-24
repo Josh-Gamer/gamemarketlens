@@ -22,7 +22,7 @@ from game_market_intel.api.bff_study_reading import (
     deliver_single_pdf,
     study_reading,
 )
-from game_market_intel.api.request_diagnostics import refusal
+from game_market_intel.api.request_diagnostics import refusal, request_reference
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -371,10 +371,13 @@ async def quality_study_request(
                             cancelled,
                             min(context.idle_expires_at, context.absolute_expires_at),
                         )
-                    with monitor(_OBSERVATION.study_timing):
-                        if isinstance(command, LocateComparison):
-                            from game_market_intel.api.bff_study_host import Host
+                    with monitor(_OBSERVATION.study_timing, **request_reference()):
+                        from game_market_intel.api.bff_study_collection import (
+                            AdvanceConnection,
+                        )
+                        from game_market_intel.api.bff_study_host import Host
 
+                        if isinstance(command, LocateComparison):
                             if not isinstance(host, Host):
                                 return safe_report_error(403, "forbidden")
                             located = host.locate(
@@ -392,7 +395,9 @@ async def quality_study_request(
                             context.user_id,
                             context.session_id,
                             authorize,
-                            cancelled.is_set,
+                            AdvanceConnection(cancelled.is_set, host.clock)
+                            if isinstance(host, Host) and command.action == "advance"
+                            else cancelled.is_set,
                         )
                 except (SessionAuthorizationRequired, ReportAuthorizationResponse):
                     raise

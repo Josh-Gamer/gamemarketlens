@@ -87,6 +87,17 @@ class Route:
         snap = self.inventory[i]
         plan = snap.plan
         order = packet.order
+        if i == 1:
+            lane = self.allocation.lanes[i]
+            if (lane.retained is None) != (packet.dispatch_retry is None) or (
+                lane.retained is not None
+                and (
+                    packet.comparison is None
+                    or packet.comparison.receipt != lane.comparison_receipt
+                    or packet.effective_path(2)
+                )
+            ):
+                raise PermissionError("Unbound retained comparison route.")
         if (
             plan.target != packet.targets[i]
             or plan.owner != order.owner

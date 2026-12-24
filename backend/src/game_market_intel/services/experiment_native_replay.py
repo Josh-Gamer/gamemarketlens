@@ -154,7 +154,7 @@ class FreshLane:
             raise PermissionError("Different collection or source clock.")
         item = reg.citation
         if item is not None:
-            original(reg, ticket, trace, state.permits)
+            original(reg, ticket, trace, state.permits, retained=lane.retained)
             if (
                 lane.reused_at != data.generated
                 or item.cutoff != data.generated
@@ -321,7 +321,12 @@ class FreshLane:
         if len(trace) <= n:
             raise PermissionError("Missing history receipt.")
         observed = trace[n].observed
-        started = result.report.trace.receipts[n].issued
+        lane = self.sources.order.lanes[ticket.lane - 1]
+        started = (
+            result.report.checked
+            if lane.retained is not None
+            else result.report.trace.receipts[n].issued
+        )
         if (
             trace[:n] != current
             or len(history) != 1
@@ -333,10 +338,10 @@ class FreshLane:
             or custody.at - started >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Changed root or history.")
-        custody.verify_acquisitions(
-            result.report,
+        result.verify_acquisitions(
             self.sources.live[ticket.lane - 1].plan,
-            registration=reg,
+            reg,
+            lane.retained,
             synthetic=policy.synthetic,
         )
         custody.validate_original(

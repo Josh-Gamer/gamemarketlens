@@ -33,6 +33,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "observer_retry",
         "comparison_resume",
         "citation_recovery",
+        "dispatch_recovery",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -43,6 +44,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         comparison_resume_catalog,
         continuation_catalog,
         coverage_editions_catalog,
+        dispatch_recovery_catalog,
         disposition_catalog,
         draft_catalog,
         intake_catalog,
@@ -84,6 +86,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "observer_retry": observer_retry_catalog,
         "comparison_resume": comparison_resume_catalog,
         "citation_recovery": citation_recovery_catalog,
+        "dispatch_recovery": dispatch_recovery_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -95,21 +98,33 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
     connection.execute.assert_not_called()
 
 
-@pytest.mark.parametrize("recovery", [False, True])
-def test_comparison_and_citation_catalogs_cannot_substitute(recovery: bool) -> None:
+@pytest.mark.parametrize(
+    "profile", ["comparison_resume", "citation_recovery", "dispatch_recovery"]
+)
+def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         account_disablement,
         administration_operator_catalog,
         citation_recovery_catalog,
         comparison_resume_catalog,
         controlled_policy_catalog,
+        dispatch_recovery_catalog,
         model_capacity_catalog,
         security_contract,
         wait_verification_catalog,
     )
 
-    selected = citation_recovery_catalog if recovery else comparison_resume_catalog
-    other = comparison_resume_catalog if recovery else citation_recovery_catalog
+    profiles = {
+        "comparison_resume": comparison_resume_catalog,
+        "citation_recovery": citation_recovery_catalog,
+        "dispatch_recovery": dispatch_recovery_catalog,
+    }
+    selected = profiles[profile]
+    other = (
+        comparison_resume_catalog
+        if selected is citation_recovery_catalog
+        else citation_recovery_catalog
+    )
     connection = MagicMock()
     with (
         patch.object(
@@ -134,12 +149,13 @@ def test_comparison_and_citation_catalogs_cannot_substitute(recovery: bool) -> N
     ) as operator:
         account_disablement._password_catalog(connection, selected.CONTRACT)
         operator.assert_called_once()
-        assert operator.call_args.kwargs["citation_recovery"] is recovery
-        assert operator.call_args.kwargs["comparison_resume"] is not recovery
-    with pytest.raises(ValueError, match="ambiguous"):
-        administration_operator_catalog.admit_operator_administration_catalog(
-            connection, comparison_resume=True, citation_recovery=True
-        )
+        for name in profiles:
+            assert operator.call_args.kwargs[name] is (name == profile)
+    for conflict in profiles.keys() - {profile}:
+        with pytest.raises(ValueError, match="ambiguous"):
+            administration_operator_catalog.admit_operator_administration_catalog(
+                connection, **{profile: True, conflict: True}
+            )
     connection.execute.assert_not_called()
 
 

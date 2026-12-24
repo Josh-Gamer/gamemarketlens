@@ -194,7 +194,13 @@ def _verify(
     attempts = trace.receipts
     keys = (grants.manifest, grants.store, grants.reviews, grants.price)
     if w.bridge.registration.citation is not None:
-        item = original(w.bridge.registration, w.ticket, trace, state.permits)
+        item = original(
+            w.bridge.registration,
+            w.ticket,
+            trace,
+            state.permits,
+            retained=lane.retained,
+        )
         if (
             not isinstance(reader, SealedReader)
             or reader.mark.evidence != item.proof

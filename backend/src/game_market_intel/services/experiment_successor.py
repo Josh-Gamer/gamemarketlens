@@ -41,7 +41,7 @@ from .experiment_native_replay import bind
 from .experiment_permissions import Terms
 from .experiment_prefix_decision import Decision, SourceReview, interrupted_inventory
 from .experiment_reference_gate import REFERENCE_TTL, Gate, resumable
-from .experiment_reference_inventory import Schedule, verify_mark
+from .experiment_reference_inventory import Schedule, source_key, verify_mark
 from .experiment_reference_reader import Reader
 from .experiment_sealed_restore import restore as restore_sealed
 from .experiment_sequence import Slice, Statement
@@ -113,6 +113,10 @@ def recorded(
         raise PermissionError("Different prior scoring inventory.")
     verify_mark(bridge, audit, receipt, schedule)
     trace = bridge.source_trace(t, None)
+    # A signed schedule can refer to earlier evidence. The physical ledger
+    # returned for second-lane accounting still belongs to this window.
+    if schedule.sources != source_key(bridge, t, trace, sources):
+        raise PermissionError("Different approved source ledger.")
     link = reg.continuation
     if t.lane == 1 and link and link.draft:
         if trace.receipts or sources is None:
@@ -122,8 +126,6 @@ def recorded(
         if retained is None or retained.report.trace.key != link.draft.trace:
             raise PermissionError("Different inherited source records.")
         trace = retained.report.trace
-    if schedule.sources != trace.key:
-        raise PermissionError("Different approved source ledger.")
     return audit, receipt, schedule, trace
 
 
@@ -329,7 +331,7 @@ class Successor:
         ):
             raise PermissionError("Different prior pair, timing or allocation.")
         if ticket.stopped is not None:
-            audit, _, schedule, settled = recorded(b, last)
+            audit, _, schedule, settled = recorded(b, last, self.review)
             link = reg.continuation
             operations = {r.operation for r in last.records}
             if (

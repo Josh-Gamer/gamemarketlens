@@ -11,12 +11,15 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import inspect
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import monotonic
 from typing import Protocol
 from uuid import UUID
+
+from alembic.config import Config
+from sqlalchemy import Connection
 
 from tools.database_diagnostics import (
     Denied,
@@ -71,6 +74,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             cited_catalog,
             comparison_resume_catalog,
             continuation_catalog,
+            dispatch_recovery_catalog,
             draft_catalog,
             intake_catalog,
             inventory_transfer_catalog,
@@ -258,6 +262,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 citation_recovery_catalog.CONTRACT,
                 citation_recovery_catalog.FULL_SHA256,
                 citation_recovery_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
+            citation_recovery_catalog.REVISION,
+            citation_recovery_catalog.CONTRACT,
+            citation_recovery_catalog.FULL_SHA256,
+            citation_recovery_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                dispatch_recovery_catalog.REVISION,
+                dispatch_recovery_catalog.CONTRACT,
+                dispatch_recovery_catalog.FULL_SHA256,
+                dispatch_recovery_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -523,6 +539,54 @@ class HostedUpgrade(Upgrade):
         )
 
 
+DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
+
+
+@dataclass(frozen=True)
+class DispatchUpgrade(HostedUpgrade):
+    """Bind one approved SC154 closeout without changing any earlier plan digest."""
+
+    closeout_seal: str = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            citation_recovery_catalog,
+            dispatch_recovery_catalog,
+        )
+
+        super().validate(authority)
+        if (
+            type(self) is not DispatchUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != citation_recovery_catalog.REVISION
+            or self.after.revision != dispatch_recovery_catalog.REVISION
+            or type(self.closeout_seal) is not str
+            or not checksum(self.closeout_seal)
+        ):
+            raise Denied
+
+    def bind_closeout(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        """Recheck the reviewed plan at the writer, immediately before upgrade."""
+        self.validate(authority)
+        connection = config.attributes.get("connection")
+        if (
+            DISPATCH_CLOSEOUT in config.attributes
+            or not isinstance(connection, Connection)
+            or connection.closed
+            or connection.invalidated
+        ):
+            raise Denied
+        authority.bind_dispatch(target, ticket, until)
+        config.attributes[DISPATCH_CLOSEOUT] = self.closeout_seal
+
+
 @dataclass(frozen=True)
 class Observation:
     connection: UUID
@@ -610,7 +674,7 @@ class Coordinator:
         if authority.scope.controlled_upgrade:
             if (
                 scope_pin is None
-                or type(plan) is not HostedUpgrade
+                or type(plan) not in (HostedUpgrade, DispatchUpgrade)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -739,6 +803,10 @@ class Coordinator:
             with capture(self._stage):
                 async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
                     proof = await self._adapter.change(step, ticket, row, until)
+                if step == "upgrade" and self._auth.dispatch_bound != (
+                    type(self._plan) is DispatchUpgrade
+                ):
+                    raise Denied
                 if policy and step in ("suspend", "resume"):
                     verify_confirmation(
                         proof,

@@ -20,6 +20,9 @@ from game_market_intel.authentication.password_revalidation import (
     PasswordRevalidationUnavailable,
 )
 from game_market_intel.authentication.password_revalidation_capacity import permit_delay
+from game_market_intel.storage.postgresql import (
+    password_revalidation_diagnostics as diagnostics,
+)
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 
 
@@ -67,6 +70,7 @@ class PasswordRevalidationGateway:
         )
 
         connection = None
+        trace = diagnostics.current()
 
         async def transaction() -> object:
             nonlocal connection
@@ -74,12 +78,15 @@ class PasswordRevalidationGateway:
             # implicit transaction finish server-side before the result arrives;
             # a CPU-busy application must not retain the tenant mutex while it
             # schedules a separate COMMIT. Unknown results still never retry.
+            trace.step("connect")
             connection = await AsyncConnection.connect(
                 **self._parameters, autocommit=True
             )
             if self._closed:
                 raise PasswordRevalidationUnavailable()
+            trace.step("execute")
             cursor = await connection.execute(sql, values)
+            trace.step("fetch")
             row = await cursor.fetchone()
             if row is None:
                 raise PasswordRevalidationUnavailable()
@@ -87,40 +94,93 @@ class PasswordRevalidationGateway:
             return result
 
         work = asyncio.create_task(transaction())
+        failed = False
+        refused = False
+
+        async def release() -> None:
+            if connection is None:
+                return
+            try:
+                if not work.done():
+                    # Spend only the reserved budget on server cancellation.
+                    async with asyncio.timeout(0.075):
+                        await connection.cancel_safe(timeout=0.05)
+                        await asyncio.wait({work}, timeout=0.02)
+            except Exception:
+                pass
+            finally:
+                # A second cancellation cannot skip either unregister or close.
+                try:
+                    if not connection.closed:
+                        loop = asyncio.get_running_loop()
+                        socket = connection.pgconn.socket
+                        try:
+                            loop.remove_reader(socket)
+                        except Exception as reader_error:
+                            trace.failure(reader_error)
+                            raise
+                        finally:
+                            loop.remove_writer(socket)
+                except Exception as selector_error:
+                    trace.failure(selector_error)
+                    raise
+                finally:
+                    await connection.close()
+
         try:
             # asyncio.wait never propagates caller cancellation into psycopg.
             await asyncio.wait({work})
-            return work.result()
-        except Error as error:
-            # A closed SQLSTATE, never provider text or an exception message.
+            result = work.result()
+            # Keep a definitive refusal even if releasing its connection fails.
+            refused = (
+                trace.operation in {"probe", "claim"}
+                and type(result) is dict
+                and result == {"outcome": "invalid_session"}
+            )
+            if refused:
+                trace.step("result")
+                trace.failure(SessionAuthorizationRequired())
+        except BaseException as error:
+            failed = True
+            # A completed driver error can precede the caller's cancellation.
+            first = work.exception() if work.done() and not work.cancelled() else None
+            trace.failure(first if first is not None else error)
+            if not isinstance(error, Error):
+                raise
             if error.sqlstate == "GM401":
                 raise SessionAuthorizationRequired() from None
             raise PasswordRevalidationUnavailable() from None
         finally:
-            # Spend only the reserved cleanup budget on server cancellation.
-            if connection is not None and not work.done():
+            trace.step("cleanup")
+            try:
+                await release()
+            except (Exception, asyncio.CancelledError) as cleanup:
+                if not failed and (
+                    not refused or isinstance(cleanup, asyncio.CancelledError)
+                ):
+                    failed = True
+                    trace.failure(cleanup)
+                    raise
+            finally:
+                if not work.done():
+                    work.cancel()
                 try:
-                    async with asyncio.timeout(0.075):
-                        await connection.cancel_safe(timeout=0.05)
-                        await asyncio.wait({work}, timeout=0.02)
-                except Exception:
-                    pass
-            # Remove the owned socket from the selector before closing it.
-            # must never poll a closed descriptor while the task drains.
-            if connection is not None:
-                if not connection.closed:
-                    loop = asyncio.get_running_loop()
-                    loop.remove_reader(connection.pgconn.socket)
-                    loop.remove_writer(connection.pgconn.socket)
-                await connection.close()
-            if not work.done():
-                work.cancel()
-            await asyncio.gather(work, return_exceptions=True)
+                    await asyncio.gather(work, return_exceptions=True)
+                except (Exception, asyncio.CancelledError) as drain:
+                    if not failed and (
+                        not refused or isinstance(drain, asyncio.CancelledError)
+                    ):
+                        trace.failure(drain)
+                        raise
+        trace.step("result")
+        return result
 
     async def _claim(self, values: tuple[object, ...], deadline: float) -> object:
         if monotonic() >= deadline:
             raise PasswordRevalidationUnavailable()
+        trace = diagnostics.current()
         if self._shared_probe:
+            trace.enter("probe")
             result = await self._command(
                 "SELECT gmi.check_password_revalidation(%s,%s,%s,%s,%s)", values
             )
@@ -147,6 +207,7 @@ class PasswordRevalidationGateway:
         while True:
             if monotonic() >= deadline:
                 raise PasswordRevalidationUnavailable()
+            trace.enter("claim")
             result = await self._command(
                 "SELECT gmi.claim_password_revalidation(%s,%s,%s,%s,%s)", values
             )
@@ -174,9 +235,14 @@ class PasswordRevalidationGateway:
             if deadline <= monotonic():
                 raise PasswordRevalidationUnavailable()
             # Every poll rechecks this waiter's own session and current identity.
+            trace.step("wait")
             await asyncio.sleep(min(0.25, deadline - monotonic()))
 
     async def ensure_async(self, owner: UUID) -> None:
+        with diagnostics.monitoring() as trace:
+            await self._ensure(owner, trace)
+
+    async def _ensure(self, owner: UUID, trace: diagnostics.Check) -> None:
         if type(owner) is not UUID or self._closed:
             raise PasswordRevalidationUnavailable()
         from game_market_intel.authentication.business_session import (
@@ -192,11 +258,13 @@ class PasswordRevalidationGateway:
             raise SessionAuthorizationRequired()
         request = uuid4()
         deadline = check_deadline(CHECK_SECONDS)
+        trace.outer = deadline
         remaining = deadline - monotonic() - 0.1
         if remaining <= 0:
             raise PasswordRevalidationUnavailable()
         try:
-            async with asyncio.timeout(remaining):
+            async with asyncio.timeout(remaining) as timer:
+                trace.timer = timer
                 claim = await self._claim(
                     (
                         owner,
@@ -217,6 +285,7 @@ class PasswordRevalidationGateway:
                     "outcome",
                     "request_id",
                 }:
+                    trace.enter("confirm")
                     confirmed = await self._command(
                         "SELECT gmi.confirm_password_revalidation(%s)",
                         (UUID(claim["request_id"]),),
@@ -250,6 +319,7 @@ class PasswordRevalidationGateway:
 
                 async def permit(kind: Literal["token", "user"]) -> None:
                     while monotonic() < deadline:
+                        trace.enter("permit")
                         result = await self._command(
                             "SELECT gmi.permit_password_revalidation(%s,%s)",
                             (request, kind),
@@ -258,14 +328,17 @@ class PasswordRevalidationGateway:
                         if monotonic() >= deadline:
                             raise PasswordRevalidationUnavailable()
                         if delay is None:
+                            trace.enter("observe")
                             return
                         if delay >= deadline - monotonic():
                             raise PasswordRevalidationUnavailable()
                         # Only an explicit no-charge wait can be repeated.
                         # Unknown commits, exhaustion and HTTP failures never retry.
+                        trace.step("wait")
                         await asyncio.sleep(delay)
                     raise PasswordRevalidationUnavailable()
 
+                trace.enter("observe")
                 observed = await self._client.observe(
                     claim["subject"], deadline=deadline, permit=permit
                 )
@@ -278,6 +351,7 @@ class PasswordRevalidationGateway:
                     reset = observed.reset_text
                     value = observed.reset_value
                     cutoff = observed.cutoff_second
+                trace.enter("complete")
                 accepted = await self._command(
                     "SELECT gmi.complete_password_revalidation(%s,%s,%s,%s,%s,%s)",
                     (
@@ -290,6 +364,7 @@ class PasswordRevalidationGateway:
                     ),
                 )
                 if accepted is not True:
+                    trace.evidence(claim["valid_until"])
                     if (
                         accepted is False
                         and isinstance(observed, AbsentPasswordObservation)
@@ -301,10 +376,12 @@ class PasswordRevalidationGateway:
                     raise PasswordRevalidationUnavailable()
                 # A separate transaction confirms the committed observation.
                 # An unknown commit never returns success.
+                trace.enter("confirm")
                 confirmed = await self._command(
                     "SELECT gmi.confirm_password_revalidation(%s)", (request,)
                 )
                 if confirmed is not True or monotonic() >= deadline:
+                    trace.evidence(claim["valid_until"])
                     raise PasswordRevalidationUnavailable()
         except (
             asyncio.CancelledError,
@@ -312,7 +389,8 @@ class PasswordRevalidationGateway:
             PasswordEvidenceUnavailable,
         ):
             raise
-        except Exception:
+        except Exception as error:
+            trace.failure(error)
             raise PasswordRevalidationUnavailable() from None
 
     def ensure(self, owner: UUID) -> None:

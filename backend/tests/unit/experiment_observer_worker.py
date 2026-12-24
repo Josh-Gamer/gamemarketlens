@@ -91,6 +91,8 @@ class Scenario:
         original_trace: Trace | None = None,
         previous_case: "Scenario | None" = None,
         comparison_trace: Trace | None = None,
+        sealed_reviews: cap.SealedSources | None = None,
+        screened_through: datetime | None = None,
     ) -> "Scenario":
         """Bind synthetic predecessor receipts before registration, never in place."""
         current = self.packet.continuation
@@ -142,7 +144,17 @@ class Scenario:
             or history.draft.trace != report.receipt
         ):
             raise ValueError("Unrelated retained history.")
-        sources = _interrupted(base, permits, retry)
+        if (retry.dispatch_retry is None) != (screened_through is None):
+            raise ValueError("Missing or unexpected prior screening basis.")
+        if screened_through is not None:
+            terms = terms.model_copy(
+                update={
+                    "screening": terms.screening.model_copy(
+                        update={"through": screened_through}
+                    )
+                }
+            )
+        sources = _interrupted(base, permits, retry, sealed_reviews)
         link = history.model_copy(
             update={
                 "ticket": current.ticket,
@@ -203,7 +215,13 @@ class Scenario:
             failures=retained.failures,
         )
         if original_trace is not None:
-            original(packet, result.ticket, original_trace, sources.live[1].permits)
+            original(
+                packet,
+                result.ticket,
+                original_trace,
+                sources.live[1].permits,
+                retained=sources.order.lanes[1].retained,
+            )
         return result
 
     def with_decision(self, pin: Decision, transfer: Transfer) -> "Scenario":
@@ -368,28 +386,42 @@ def _inherit_first(case: Scenario, old: Scenario) -> tuple[SourceReview, cap.Rep
 
 
 def _interrupted(
-    source: SourceReview, permits: tuple[UUID, ...], retry: LookupRetry
+    source: SourceReview,
+    permits: tuple[UUID, ...],
+    retry: LookupRetry,
+    retained: cap.SealedSources | None = None,
 ) -> SourceReview:
     paid = retry.comparison
-    count = 24 if paid else 22
+    if (retained is None) != (retry.dispatch_retry is None):
+        raise ValueError("Missing or unexpected comparison receipts.")
+    count = 28 if retained else 24 if paid else 22
     if (
         not retry.observer
         or len(permits) != count
         or len(set(permits)) != count
-        or (paid is not None and permits[22:] != paid.permits)
+        or (paid is not None and permits[22:24] != paid.permits)
+        or (
+            retained is not None
+            and permits[24:] != tuple(r.permit for r in retained.report.trace.receipts)
+        )
         or permits[13] != retry.permit
         or cap.inventory(frozenset(permits[:14])) != retry.observer.history
     ):
         raise ValueError("Different interrupted collection or prior lookup.")
     item = retry.observer.citation
     first, second = source.live
+    if retained is not None:
+        # A new research window has its own run, even with no new contacts.
+        second = replace(second, plan=second.plan.model_copy(update={"run": uuid4()}))
     second = replace(second, prior=contacts(0, count, 3), permits=frozenset(permits))
     a, b = source.order.lanes
     b = b.model_copy(
         update={
+            "plan": second.plan.key,
             "prior": second.prior,
             "issued": count,
             "comparison_receipt": paid.receipt if paid else None,
+            "retained": retained,
             "inventory_key": cap.inventory(second.permits),
             "normal_ceiling": 28 if item else 36,
             "reused_at": item.cutoff if item else None,
@@ -399,6 +431,10 @@ def _interrupted(
         update={
             "lanes": (a, b),
             "prior_permits": cap.inventory(first.permits | second.permits),
+            # SC155 moves four calls from remaining to spent. The prior
+            # synthetic envelope covered only 59, but both lanes now have
+            # 32 + 28 receipts. Keep the same total and recovery reserve.
+            "previous": contacts(20, 60, 6) if retained else source.order.previous,
             "maximum": contacts(7, 92 if item else 100, 6),
         }
     )

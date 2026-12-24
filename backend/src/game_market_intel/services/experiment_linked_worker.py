@@ -43,7 +43,7 @@ from .experiment_prefix_decision import Decision
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 from .experiment_supervisor import Client, Status, attempt, dispatch
-from .experiment_timing import Timing, margin, transaction
+from .experiment_timing import Timing, expiry_cause, margin, stop_cause, transaction
 from .experiment_witness import Receipt
 
 
@@ -256,6 +256,7 @@ def perform(
                 raise PermissionError("Inventory approval changed during execution.")
         current()
         if bridge.clock() >= until:
+            stop_cause(expiry_cause(until, worker.lease.until, ticket.deadline))
             raise PermissionError("Expired continuation review.")
 
     check()
@@ -336,7 +337,10 @@ def perform(
             # Re-check the live task after decoding the signed inventory. A
             # valid login alone cannot rule out withdrawal during that work.
             Confirmations(bridge).active(bridge.registration.seal, worker.ticket)
-            if bridge.clock() >= min(until, worker.lease.until, ticket.deadline):
+            now = bridge.clock()
+            end = min(until, worker.lease.until, ticket.deadline)
+            if now >= end:
+                stop_cause(expiry_cause(until, worker.lease.until, ticket.deadline))
                 raise PermissionError("Expired final continuation authorization.")
 
         return dispatch(

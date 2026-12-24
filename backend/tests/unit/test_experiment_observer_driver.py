@@ -306,6 +306,119 @@ def test_paid_prefix_uses_original_ledger_and_only_four_contacts() -> None:
         bind(case, trace)
 
 
+def test_retained_strategy_has_no_new_calls_only_on_the_bound_empty_route() -> None:
+    from experiment_observer_run import _trace
+
+    packet = make_scenario(_BASE).packet
+    probe = Mock(_retained=True, positions=(1, 2))
+    probe.packet.order = packet.order
+    probe.packet.targets = packet.targets
+    probe.packet.effective_path.return_value = ()
+    c = Mock()
+    rows = c.execute.return_value.mappings.return_value.all
+    rows.return_value = []
+    trace = _trace(c, probe)
+    assert trace.receipts == () and trace.sample == packet.targets[1].sample
+    assert trace.owner == packet.order.owner and trace.approval == packet.order.approval
+    rows.return_value = [{"slot": 54}]
+    with pytest.raises(PermissionError, match="physical receipt"):
+        _trace(c, probe)
+    probe.packet.effective_path.return_value = (54,)
+    with pytest.raises(PermissionError, match="new source path"):
+        _trace(c, probe)
+    rows.return_value = []
+    probe.packet.effective_path.return_value = ()
+    probe._retained = False
+    with pytest.raises(ValueError, match="physical source slots"):
+        _trace(c, probe)
+
+
+def test_two_retained_lanes_keep_all_spent_calls_and_recovery_margin() -> None:
+    from experiment_observer_worker import _interrupted
+    from test_experiment_native_capacity import contacts as amounts
+    from test_experiment_native_strategy import record, review
+
+    from game_market_intel.research_reports.quality_pair.experiment_recovery import (
+        Contacts,
+    )
+    from game_market_intel.services import experiment_native_capacity as cap
+
+    case = make_scenario(_BASE)
+    old = make_scenario(_BASE - timedelta(minutes=2), owner=case.packet.order.owner)
+    order = old.sources.order
+    plan = old.sources.live[1].plan
+    lane = order.lanes[1]
+    cutoff = plan.opens - timedelta(minutes=1)
+    checked = plan.opens + timedelta(seconds=1)
+    screen = review(plan, cutoff, checked)
+    app = screen.directory.entries[0].steam
+    # Only the shape of the first lane's six calls is shared. Bind the
+    # two paid prefix receipts and four review pages to separate histories.
+    prior = old.report.trace.model_copy(
+        update={
+            "study": uuid4(),
+            "sample": uuid4(),
+            "receipts": tuple(
+                row.model_copy(
+                    update={"permit": uuid4(), "issued": cutoff, "observed": cutoff}
+                )
+                for row in old.report.trace.receipts[:2]
+            ),
+        }
+    )
+    pages = Trace(
+        version="paired-source-receipts-v1",
+        owner=plan.owner,
+        study=plan.study,
+        sample=plan.target.sample,
+        approval=plan.approval,
+        receipts=tuple(
+            row.model_copy(
+                update={
+                    "permit": uuid4(),
+                    "scope": cap.binding(order, lane, app, row.call, screen.reviewed),
+                    "issued": checked,
+                    "observed": checked,
+                }
+            )
+            for row in old.report.trace.receipts[2:]
+        ),
+    )
+    saved = cap.SealedSources(
+        allocation=order.key,
+        plan=plan,
+        report=replace(record(screen, pages, checked), inherited=prior),
+        sealed=checked,
+        collection=digest("closed strategy"),
+    )
+    paid = tuple(r.permit for r in prior.receipts)
+    retry = Mock(
+        comparison=Mock(receipt=prior.key, permits=paid),
+        permit=case.permits[13],
+        dispatch_retry=old.packet.seal,
+    )
+    retry.observer.history = inventory(frozenset(case.permits[:14]))
+    retry.observer.citation.cutoff = cutoff
+    permits = (*case.permits, *paid, *(r.permit for r in pages.receipts))
+    source = _interrupted(case.sources, permits, retry, saved)
+    active = source.order
+    assert [x.prior.business for x in active.lanes] == [32, 28]
+    assert all(not x.remaining() for x in active.lanes)
+    assert active.reserve == case.sources.order.reserve
+    assert active.reserve.contacts.business == 32
+    assert active.previous == amounts(20, 60, 6)
+    assert active.maximum == amounts(7, 92, 6)
+
+    def quote(order: cap.Allocation) -> Contacts:
+        return cap.budget(order, source.live, approved=order.key, ledger=source.ledger)
+
+    assert quote(active) == active.maximum
+    with pytest.raises(ValueError, match="Incomplete provider path"):
+        quote(active.model_copy(update={"previous": amounts(20, 59, 6)}))
+    with pytest.raises(ValueError, match="Incomplete provider path"):
+        quote(active.model_copy(update={"maximum": amounts(7, 86, 6)}))
+
+
 @pytest.mark.parametrize("observed", [None, False, 1])
 def test_isolation_is_mandatory_for_each_transaction(observed: object) -> None:
     owner = uuid4()
@@ -323,6 +436,36 @@ def test_isolation_is_mandatory_for_each_transaction(observed: object) -> None:
         assert valid is tx
     with pytest.raises(PermissionError, match="Isolated database"):
         with checked(owner):
-            pytest.fail("Entered an unverified database.")
+            pytest.fail("Unverified database admitted.")
     assert session.execute.call_count == 2
     tx.commit.assert_not_called()
+
+
+def test_independent_poll_does_not_acquire_the_workers_session_lock() -> None:
+    from tools.verification.comparison_restart import observe_pending
+
+    b = Mock(repair=None)
+    b.policy.synthetic = True
+    b.authorize.side_effect = AssertionError("second business lock")
+    observe_pending(b)
+    b.authorize.assert_not_called()
+    b.permit.assert_called_once_with()
+    b.approval.check.assert_called_once_with(
+        b.registration, b.clock.return_value, b.release.return_value
+    )
+    b.policy.check_execution.assert_called_once_with()
+    b.permit.side_effect = PermissionError("revoked")
+    with pytest.raises(PermissionError, match="revoked"):
+        observe_pending(b)
+    b.permit = None
+    with pytest.raises(PermissionError, match="scope"):
+        observe_pending(b)
+    b.permit = Mock()
+    b.policy.synthetic = False
+    with pytest.raises(PermissionError, match="scope"):
+        observe_pending(b)
+    b.policy.synthetic = True
+    b.repair = Mock()
+    with pytest.raises(PermissionError, match="scope"):
+        observe_pending(b)
+    b.permit.assert_not_called()

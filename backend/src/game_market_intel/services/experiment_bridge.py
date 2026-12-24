@@ -60,7 +60,7 @@ from game_market_intel.services import experiment_review, experiment_transmissio
 from game_market_intel.services.experiment_observation import Match, Observation
 from game_market_intel.services.experiment_sequence import Admission, State, Statement
 from game_market_intel.services.experiment_snapshot import Snapshot
-from game_market_intel.services.experiment_timing import Timing, transaction
+from game_market_intel.services.experiment_timing import Timing, stop_cause, transaction
 from game_market_intel.storage.postgresql.evaluation_store import (
     EvaluationStore,
     Frame,
@@ -299,12 +299,13 @@ class Bridge:
                     cutoff = self.reference_gate.check(self, method, reviewed, args)
                     require_utc(cutoff)
         scope = self.approval.scope
-        with self.factory(scope.owner) as tx:
+        with transaction("model_unit"), self.factory(scope.owner) as tx:
             if method not in ("supply", "source_result"):
                 with transaction("before_sql"):
                     if contact is not None and cutoff is not None:
                         contact.require(self.clock(), cutoff)
                     elif cutoff is not None and self.clock() >= cutoff:
+                        stop_cause("review_expired")
                         raise PermissionError("Review expired before write.")
                 claiming = method in ("claim", "comparison_resume")
                 with transaction("claim_sql" if claiming else "model_sql"):
@@ -313,6 +314,7 @@ class Bridge:
                     if contact is not None and cutoff is not None:
                         contact.require(self.clock(), cutoff)
                     elif cutoff is not None and self.clock() >= cutoff:
+                        stop_cause("review_expired")
                         raise PermissionError("Review expired during write.")
                 with transaction("claim_commit" if claiming else "model_commit"):
                     tx.commit()
@@ -323,9 +325,13 @@ class Bridge:
                 with transaction("permit_commit" if permit else "result_commit"):
                     tx.commit()
         if cutoff is not None:
-            self.current()
-            if self.clock() >= cutoff:
-                raise PermissionError("Reconcile committed operation. Review expired.")
+            with transaction("model_commit_check"):
+                self.current()
+                if self.clock() >= cutoff:
+                    stop_cause("review_expired")
+                    raise PermissionError(
+                        "Reconcile committed operation. Review expired."
+                    )
             if method == "confirm":
                 receipt = experiment_transmission.Confirmation.model_validate_json(
                     json.dumps(result, allow_nan=False)
@@ -502,6 +508,7 @@ class Worker:
 
     def args(self, head: Hash) -> tuple[object, ...]:
         if self.bridge.clock() >= self.lease.until:
+            stop_cause("lease_expired")
             raise ValueError("Expired lease.")
         return (*self.target, self.agent, self.lease.fence, self.lease.permit, head)
 

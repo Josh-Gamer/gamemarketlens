@@ -105,9 +105,10 @@ class Lane(Frozen):
 
     def remaining(self) -> tuple[Call, ...]:
         if self.comparison_receipt is not None:
-            if self.reused_at is None or self.retained or self.references != 1:
+            if self.reused_at is None or self.references != 1:
                 raise ValueError("Wrong comparison prefix.")
-            return contacts(self.path[-4:])
+            # A signed review set closes the four calls after the paid prefix.
+            return () if self.retained is not None else contacts(self.path[-4:])
         if self.retained is not None:
             return ()
         if self.reused_at is not None:
@@ -246,15 +247,17 @@ def budget(
                 len(subjects) != 1
                 or lane.completed is not None
                 or lane.mapping is not None
-                or lane.retained is not None
                 or lane.references != 1
                 or reused >= plan.opens
                 or state.generated not in (None, reused)
             ):
                 raise ValueError("Wrong scope for previously collected evidence.")
         if lane.retained is not None:
-            if subjects or lane.completed is None:
-                raise ValueError("Only a completed first lane can cite a strategy.")
+            if reused is None:
+                if subjects or lane.completed is None:
+                    raise ValueError("Only a completed first lane can cite a strategy.")
+            elif lane.comparison_receipt is None:
+                raise ValueError("Missing second-lane comparison prefix.")
             lane.retained.verify(lane, state)
         if permits.intersection(state.permits):
             raise ValueError("Permit reused across prior lanes.")
@@ -350,14 +353,22 @@ class SealedSources(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
+    # SC155 pins the predecessor strategy proposal's target collection.
+    collection: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
+
     def verify(self, lane: Lane, state: Snapshot) -> None:
         r, plan = self.report, self.plan
         current = state.plan
         plan.check(r.rules.plan)
         require_utc(self.sealed)
         permits = frozenset(row.permit for row in r.trace.receipts)
+        # Match the physical calls against the predecessor route. Its own
+        # permits are spent, even before the new root has been reconstructed.
+        historical = lane.model_copy(update={"retained": None})
         if (
             self.allocation == _EMPTY
+            or (self.collection is None) != (lane.reused_at is None)
+            or self.collection == _EMPTY
             or plan.version != current.version
             or plan.batch != current.batch
             or plan.owner != current.owner
@@ -370,8 +381,8 @@ class SealedSources(Frozen):
             or not plan.opens <= r.checked <= self.sealed < plan.closes
             or self.sealed >= current.opens
             or not permits.issubset(state.permits)
-            or len(permits) != len(lane.calls())
-            or r.rules.cutoff != state.generated
+            or len(permits) != len(historical.remaining())
+            or r.rules.cutoff != (lane.reused_at or state.generated)
             or r.trace.study != plan.study
             or r.trace.sample != plan.target.sample
             or r.trace.owner != plan.owner
@@ -385,7 +396,12 @@ class SealedSources(Frozen):
         if len(picked) != lane.references:
             raise ValueError("Changed original comparison count.")
         _physical(
-            self.allocation, lane, plan, r, picked, state.permits.difference(permits)
+            self.allocation,
+            historical,
+            plan,
+            r,
+            picked,
+            state.permits.difference(permits),
         )
 
     def confirm(self, current: Report, picks: tuple[int, ...]) -> None:
@@ -393,6 +409,7 @@ class SealedSources(Frozen):
         assessments = current.review.assessments
         if (
             current.trace != old.trace
+            or current.inherited != old.inherited
             or current.receipt != old.receipt
             or current.directory.entries != old.directory.entries
             or current.rules.method != old.rules.method

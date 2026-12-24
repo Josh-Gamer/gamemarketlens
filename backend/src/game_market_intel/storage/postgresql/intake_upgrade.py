@@ -41,6 +41,21 @@ SELECT EXISTS (
 """
 
 
+_CONTROL_LOCKS = (
+    "SET LOCAL ROLE gmi_auth_function_owner",
+    "SELECT pg_advisory_xact_lock(18417,1)",
+    "SELECT pg_advisory_xact_lock(18413,14)",
+    "SELECT pg_advisory_xact_lock(18413,15)",
+)
+
+
+def lock_controls(c: Connection) -> None:
+    """Take the normal migration locks before the SC155 closeout posting."""
+    c.exec_driver_sql(
+        ";\n".join(_CONTROL_LOCKS), execution_options={"no_parameters": True}
+    )
+
+
 def require_idle(c: Connection, *, closed_lookup: bool = False) -> None:
     """Lock the shared controls and reject pending work before schema changes."""
     guard = STUDY_GUARD
@@ -53,10 +68,7 @@ def require_idle(c: Connection, *, closed_lookup: bool = False) -> None:
     sql(
         ";\n".join(
             (
-                "SET LOCAL ROLE gmi_auth_function_owner",
-                "SELECT pg_advisory_xact_lock(18417,1)",
-                "SELECT pg_advisory_xact_lock(18413,14)",
-                "SELECT pg_advisory_xact_lock(18413,15)",
+                *_CONTROL_LOCKS,
                 QUIESCENT,
                 BOUND_WORK,
                 PRODUCTS_QUIESCENT,

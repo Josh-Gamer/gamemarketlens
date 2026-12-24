@@ -24,6 +24,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.quality_pair.experiment_admission import (
+        LookupRetry,
         ProjectionCitation,
         Registration,
     )
@@ -32,7 +33,41 @@ if TYPE_CHECKING:
     )
     from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 
+    from .experiment_native_capacity import SealedSources
     from .experiment_steps import Document
+
+
+def comparison_history(
+    retry: LookupRetry, retained: SealedSources | None, prior: frozenset[UUID]
+) -> frozenset[UUID]:
+    """Remove only the already charged physical comparison permits for this check."""
+    paid = retry.comparison
+    if (
+        paid is None
+        or not set(paid.permits) <= prior
+        or digest(sorted(map(str, prior))) != retry.history
+        or (retry.dispatch_retry is None) != (retained is None)
+    ):
+        raise PermissionError("Unverified prior comparison contacts.")
+    previous = prior.difference(paid.permits)
+    if retained is not None:
+        report = retained.report
+        receipts = report.trace.receipts
+        keys = {r.permit for r in receipts}
+        if (
+            report.inherited is None
+            or report.inherited.key != paid.receipt
+            or tuple(r.permit for r in report.inherited.receipts) != paid.permits
+            or report.receipt != report.trace.key
+            or len(keys) != 4
+            or not keys <= previous - retry.identities
+            or any(not r.confirmed or not r.received for r in receipts)
+        ):
+            raise PermissionError("Wrong prior review receipts.")
+        previous = previous.difference(keys)
+    if digest(sorted(map(str, previous))) != paid.history:
+        raise PermissionError("Different pre-comparison permit ledger.")
+    return previous
 
 
 def original(
@@ -40,6 +75,8 @@ def original(
     ticket: Ticket,
     trace: Trace,
     prior: frozenset[UUID],
+    *,
+    retained: SealedSources | None = None,
 ) -> ProjectionCitation:
     """Validate the original eight permits as historical obligations only."""
     link = packet.continuation
@@ -50,14 +87,10 @@ def original(
     path = contacts(ROOT + LOOKUP)
     permits = {r.permit for r in rows}
     paid = packet.comparison
-    if paid:
-        if (
-            retry is None
-            or not set(paid.permits) <= prior - permits
-            or digest(sorted(map(str, prior))) != retry.history
-        ):
-            raise PermissionError("Unverified prior comparison contacts.")
-        prior = prior.difference(paid.permits)
+    if paid and retry is not None:
+        prior = comparison_history(retry, retained, prior)
+    elif retained is not None:
+        raise PermissionError("Unexpected retained comparison.")
     if (
         old is None
         or retry is None

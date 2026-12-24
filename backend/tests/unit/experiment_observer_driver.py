@@ -74,6 +74,7 @@ from game_market_intel.services.research_report_execution import (
 from game_market_intel.storage.postgresql import (
     citation_recovery_catalog,
     comparison_resume_catalog,
+    dispatch_recovery_catalog,
     observer_retry_catalog,  # SC152
 )
 from game_market_intel.storage.postgresql.evaluation_store import (
@@ -215,6 +216,8 @@ class Driver:
     @property
     def contract(self) -> str:
         link = self.case.packet.continuation
+        if self.case.packet.dispatch_retry is not None:
+            return dispatch_recovery_catalog.CONTRACT
         if link and link.lookup_retry and link.lookup_retry.citation_retry:
             return citation_recovery_catalog.CONTRACT
         if self.case.packet.comparison:
@@ -329,6 +332,7 @@ class Driver:
             ):
                 raise PermissionError("Missing pre-claim invitation.")
             return invitation
+        held = self.case.sources.order.lanes[1].retained
         return SourceProbe(
             self.case.packet,
             self.case.authority,
@@ -340,6 +344,8 @@ class Driver:
             self.bridge.clock(),
             lookup_lease=True,
             catalog=self.contract,
+            retained_scope=held.collection if held else None,
+            retained_receipt=held.report.receipt if held else None,
         )
 
     def middle(self, run: Run) -> Journal:
@@ -395,7 +401,17 @@ class Driver:
         result = s.strategy(w, lane, root)
         saved = j.checkpoints[1]
         custody, source = result.strategy, result.report.trace
-        if len(source.receipts) != len(packet.effective_path(2)):
+        if packet.dispatch_retry:
+            retained = self.case.sources.order.lanes[1].retained
+            if (
+                retained is None
+                or retained.report.trace != source
+                or self.wires
+                or w.native_receipts().receipts
+                or packet.effective_path(2)
+            ):
+                raise ValueError("Unexpected comparison dispatch or binding.")
+        elif len(source.receipts) != len(packet.effective_path(2)):
             raise ValueError("Wrong number of physical contacts.")
 
         def decide(book: Journal) -> Action | Need:
@@ -529,7 +545,7 @@ class Driver:
             not receipt.schedule
             or receipt.schedule.sources != source.key
             or confirmed(w, j.head) != j
-            or w.native_receipts() != source
+            or s.physical(w) != source
         ):
             raise ValueError("Unconfirmed projection or changed source ledger.")
         return receipt

@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 168
+    assert len(profiles) == 169
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -198,6 +198,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert citation in profiles and application_capabilities(
         citation
     ) == application_capabilities(comparison)
+    dispatch = "gml-security-v155-dispatch-recovery"
+    assert dispatch in profiles and application_capabilities(
+        dispatch
+    ) == application_capabilities(citation)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -288,6 +292,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         observer,
         comparison,
         citation,
+        dispatch,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -937,7 +942,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
 def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     from game_market_intel.api import bff_study_host as host
 
-    packet = Mock()
+    packet = Mock(dispatch_retry=None)
     link = Mock(acquisition_seconds=180, sealed=None, lookup_retry=None)
     packet.continuation = link
     current = {host.SCOPED_REVIEW_PROFILE}
@@ -971,7 +976,15 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     citation = {host.CITATION_RECOVERY_PROFILE}
     for older in (retry, lease, observer, comparison | observer, citation):
         assert not host._timing_supported(packet, older)
+    dispatch = {host.DISPATCH_RECOVERY_PROFILE}
+    packet.dispatch_retry = "b" * 64
+    assert not host._timing_supported(packet, dispatch)
     link.lookup_retry.citation_retry = "a" * 64
+    assert host._timing_supported(packet, dispatch)
+    assert not host._timing_supported(packet, citation)
+    assert not host._timing_supported(packet, dispatch | citation)
+    packet.dispatch_retry = None
+    assert not host._timing_supported(packet, dispatch)
     assert host._timing_supported(packet, citation)
     for mismatched in (retry, lease, observer, comparison, comparison | citation):
         assert not host._timing_supported(packet, mismatched)

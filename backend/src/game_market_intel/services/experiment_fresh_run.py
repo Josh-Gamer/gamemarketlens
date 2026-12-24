@@ -119,7 +119,7 @@ class Run:
         w = self.worker
         s = self.sources
         Confirmations(w.bridge).active(s.evidence.observed.seal, w.ticket)
-        actual = w.trace() if phase == "collection" else w.native_receipts()
+        actual = w.trace() if phase == "collection" else s.physical(w)
         item = w.bridge.registration.citation if phase == "collection" else None
         if item is not None and (
             actual.receipts
@@ -151,6 +151,10 @@ class Run:
             or saved.checkpoints[-1].content != witness.proof.encode("ascii")
         ):
             raise PermissionError("Unconfirmed source mark.")
+        # No comparison queue is opened for retained reviews. Yield at the
+        # new head so its independent observer can start before the proposal.
+        if phase == "collection" and w.bridge.registration.dispatch_retry is not None:
+            return "wait"
         return "recorded"
 
     async def _collect(self) -> Status:
@@ -177,8 +181,17 @@ class Run:
 
         return await self.executor.run(offer)
 
+    def _inherit(self, lane: FreshLane, root: Witness) -> Status:
+        """Propose the retained comparison without a transport or new permits."""
+        s, w = self.sources, self.worker
+        original, materials = s.materials(w, lane, root)
+        result = s.replay_pages(w, lane, original, materials, w.bridge.clock())
+        return self._stage("strategy", s.offer(w, lane, original, result))
+
     async def _compare(self, lane: FreshLane, root: Witness) -> Status:
         s, w = self.sources, self.worker
+        if w.bridge.registration.dispatch_retry is not None:
+            raise PermissionError("Retained comparison cannot be acquired again.")
         original, materials = await self.executor.run(
             lambda: s.materials(w, lane, root)
         )
@@ -250,7 +263,7 @@ class Run:
 
         return perform(
             w,
-            OperatorInventory(b, w.ticket, pin),
+            OperatorInventory(b, w.ticket, pin, sources=s.evidence.sources),
             self.client,
             self.snapshot,
             j,
@@ -266,14 +279,27 @@ class Run:
     ) -> Status:
         s, w = self.sources, self.worker
         j = s.journal
-        comparison = (
-            w.bridge.registration.comparison is not None
+        reg = w.bridge.registration
+        reuse = isinstance(reg.dispatch_retry, str)
+        if reuse and (
+            j.ticket.lane != 2
+            or reg.comparison is None
+            or reg.citation is None
+            or reg.effective_path(2)
+        ):
+            raise PermissionError("Invalid retained source authority.")
+        pending = (
+            reg.comparison is not None
             and j.ticket.lane == 2
             and len(j.checkpoints) == 1
             and j.position == 2
         )
-        if (collect_only or require_witness) != comparison or (
-            comparison and (collect_only == require_witness or j.steps)
+        carry = pending and reuse
+        comparison = pending and not carry
+        if (
+            (collect_only or require_witness) != comparison
+            or (pending and j.steps)
+            or (comparison and collect_only == require_witness)
         ):
             raise PermissionError("Invalid comparison handoff.")
         run = self.executor.run
@@ -297,7 +323,7 @@ class Run:
             return await self._collect()
 
         lane, root = await run(lambda: s.target(w))
-        if comparison or (
+        if pending or (
             len(j.checkpoints) == 1
             and len(j.steps) == 2
             and j.steps[-1].state == "done"
@@ -311,6 +337,8 @@ class Run:
                 raise PermissionError("Missing independent comparison approval.")
             if saved is not None:
                 return await run(lambda: self._seal("strategy", saved))
+            if carry:
+                return await run(lambda: self._inherit(lane, root))
             return await self._compare(lane, root)
         outcome = await run(lambda: self._advance(lane, root))
         # The next step is external acquisition. Yield after the confirmed

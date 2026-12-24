@@ -191,6 +191,13 @@ class Comparisons[P: Plan | Deferred]:
             trace.key,
             self.inherited,
         )
+        if self.inherited is not None:
+            route = self.plan.route
+            if len(earlier) != 1 or len(route.allocation.lanes) != 2:
+                raise PermissionError("Wrong comparison lane.")
+            prior = route.allocation.lanes[1].retained
+            if prior is not None:
+                prior.confirm(report, report.selected(route.inventory[1].plan, at))
         return Inspection((*earlier, report), self.grants, self.terms, at)
 
 

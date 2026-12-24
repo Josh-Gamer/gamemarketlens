@@ -196,6 +196,19 @@ def test_citation_recovery_revision() -> None:
         revision.module.downgrade()
 
 
+def test_dispatch_recovery_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6dr0186")
+    assert revision is not None
+    latest = acceptance.dispatch_recovery
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.citation_recovery.REVISION == "r6cy0185"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v155-dispatch-recovery"
+    with pytest.raises(RuntimeError, match="Keep"):
+        revision.module.downgrade()
+
+
 def test_client_delivery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6cd0179")
@@ -406,6 +419,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.observer_retry,
         acceptance.comparison_resume,
         acceptance.citation_recovery,
+        acceptance.dispatch_recovery,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

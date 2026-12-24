@@ -1255,6 +1255,7 @@ class BffApplicationResources:
                 {"gml-security-v152-observer-retry"},
                 {"gml-security-v153-comparison-resume"},
                 {"gml-security-v154-citation-recovery"},
+                {"gml-security-v155-dispatch-recovery"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

@@ -75,7 +75,11 @@ def admit_administration_version(connection: Connection) -> str:
     )
 
     profile = latest_security_profile(connection)
-    if profile == "gml-security-v154-citation-recovery":
+    if profile == "gml-security-v155-dispatch-recovery":
+        from game_market_intel.storage.postgresql import dispatch_recovery_catalog
+
+        dispatch_recovery_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 
         citation_recovery_catalog.admit_catalog(connection)

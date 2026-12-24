@@ -44,6 +44,7 @@ from game_market_intel.research_reports.model_dispatch_scope import (
 from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
 from game_market_intel.research_reports.strategy_presentation import present_strategy
+from game_market_intel.services.experiment_timing import stop_cause
 from game_market_intel.services.owned_strategy import (
     StrategyExecutionFailed,
     StrategyView,
@@ -164,6 +165,19 @@ def authorize_strategy(
         if type(result) is not SessionMutationAuthorizationResult:
             raise ValueError("Strategic authorization is unavailable.")
         if result.outcome != "authorized":
+            # The study callback wraps this response in an opaque exception.
+            # Record only what the guard established, before HTTP conversion.
+            if result.outcome in (
+                "anonymous",
+                "invalid_session",
+                "account_unavailable",
+                "deletion_pending",
+            ):
+                stop_cause("session")
+            elif result.outcome == "rejected":
+                stop_cause("permission")
+            elif result.outcome == "service_unavailable":
+                stop_cause("unavailable")
             return _failure(result.outcome, result.cookie_disposition)
         context = result.context
     else:

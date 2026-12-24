@@ -6,9 +6,11 @@ Their results, proposals and signatures confer no current authority.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
+from psycopg.pq import TransactionStatus
 from sqlalchemy import Connection, Row, text
 
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
@@ -20,7 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
 from game_market_intel.services.experiment_prefix_decision import Decision
-from game_market_intel.storage.postgresql import citation_history
+from game_market_intel.storage.postgresql import citation_history, dispatch_history
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
 from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools import experiment_comparison_transfer as comparison
@@ -43,6 +45,40 @@ WHERE current_setting('TimeZone') IN ('UTC','Etc/UTC')
 """
 
 
+def plan_history(
+    connection: Connection, *, dispatch: bool, operator: bool = False
+) -> None:
+    """Plan a bounded history read or link in its original dedicated transaction."""
+    raw = connection.connection.driver_connection
+    if (
+        not connection.in_transaction()
+        or connection.in_nested_transaction()
+        or raw is None
+        or raw.autocommit is not False
+        or raw.info.transaction_status is not TransactionStatus.INTRANS
+        or type(dispatch) is not bool
+        or type(operator) is not bool
+        or (operator and not dispatch)
+    ):
+        raise PermissionError("Require a dedicated audit transaction.")
+    bound = "1" if dispatch else "4"
+    mode, isolation = (
+        ("off", "read committed") if operator else ("on", "repeatable read")
+    )
+    settings = connection.exec_driver_sql(
+        f"""SELECT pg_catalog.set_config('join_collapse_limit','{bound}',true),
+                   pg_catalog.set_config('from_collapse_limit','{bound}',true),
+                   pg_catalog.set_config('jit','off',true)
+            WHERE pg_catalog.current_setting('transaction_read_only')='{mode}'
+              AND pg_catalog.current_setting('transaction_isolation')='{isolation}'
+        """
+    ).one_or_none()
+    if settings is None or tuple(settings) != (bound, bound, "off"):
+        if operator:
+            raise PermissionError("Require a dedicated Operator transaction and plan.")
+        raise PermissionError("Require a read-only snapshot with local planner limits.")
+
+
 def history(
     reader: Connection,
     previous: UUID,
@@ -50,13 +86,22 @@ def history(
     chain: tuple[UUID | None, ...],
     *,
     citation_retry: bool = False,
+    dispatch_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
+    if (
+        type(dispatch_retry) is not bool
+        or type(citation_retry) is not bool
+        or (dispatch_retry and not citation_retry)
+    ):
+        raise PermissionError("Invalid sealed history mode.")
+    if dispatch_retry:
+        plan_history(reader, dispatch=True)
+        query = dispatch_history.HISTORY_QUERY
+    else:
+        query = citation_history.HISTORY_QUERY if citation_retry else HISTORY_QUERY
     row = reader.execute(
-        text(
-            (citation_history.HISTORY_QUERY if citation_retry else HISTORY_QUERY)
-            + _CHAIN
-        ),
+        text(query + _CHAIN),
         {
             "root": previous,
             "chain": list(chain),
@@ -615,6 +660,84 @@ WHERE t.ticket=:task OR (t.study=:study AND t.lane=1)
 """
 
 
+@dataclass(frozen=True, repr=False)
+class Retired:
+    """SC154 metadata for independent comparison with the retained strategy."""
+
+    decision: Decision
+    history: Hash
+    permits: frozenset[UUID]
+    scope: Hash
+    receipt: Hash
+
+
+def retired_inventory(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Retired:
+    """Check the exact closed SC154 registration in a dedicated Owner snapshot."""
+    plan_history(reader, dispatch=True)
+    return _retired(reader, old, trial, retry)
+
+
+def _retired(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Retired:
+    if not retry.dispatch_retry or not retry.citation_retry:
+        raise PermissionError("Missing dispatch predecessor.")
+    row = reader.execute(
+        text(
+            """
+            SELECT prior_record.*
+            FROM (SELECT CAST(:retry AS jsonb) pins, CAST(:owner AS uuid) who,
+                CAST(:trial AS uuid) trial,transaction_timestamp() opens) replacement
+            CROSS JOIN LATERAL (SELECT link155.consent,first155.ticket,
+                oldpage.page->>'deployment' release,first155.binding,
+                link155.basis,link155.rights,link155.carry,link155.expires,
+                original155.pins->>'history',pages155.scope,pages155.receipt,
+                ARRAY(SELECT c.permit FROM gmi.evaluation_source_calls c
+                    WHERE c.sample=win155.sample ORDER BY c.slot)
+            """
+            + dispatch_history.CLOSED
+            + """
+              AND current_setting('transaction_read_only')='on'
+              AND current_setting('transaction_isolation')='repeatable read'
+              AND oldpage.page#>>'{continuation,sealed,seal}'=:original
+              AND oldpage.page#>>'{continuation,sealed,ticket}'=CAST(:task AS text)
+              AND EXISTS (SELECT FROM gmi.evaluation_drafts t
+                  WHERE t.ticket=:task AND t.predecessor=link155.predecessor
+                    AND t.third_op=link155.third_op)
+            ) prior_record
+            """
+        ),
+        dict(
+            retry=retry.model_dump_json(),
+            owner=old.owner,
+            trial=trial,
+            original=old.seal,
+            task=old.ticket,
+        ),
+    ).one_or_none()
+    if (
+        row is None
+        or len(row) != 12
+        or any(not isinstance(pin, str) or not checksum(pin) for pin in row[8:11])
+        or "0" * 64 in row[8:11]
+        or not isinstance(row[11], list)
+        or len(row[11]) != 4
+        or any(not isinstance(p, UUID) or not p.int for p in row[11])
+        or len(set(row[11])) != 4
+        or retry.identities.intersection(row[11])
+    ):
+        raise PermissionError("No exact retired citation predecessor.")
+    return Retired(
+        _decision(old, retry.dispatch_retry, row),
+        row[8],
+        frozenset(row[11]),
+        row[9],
+        row[10],
+    )
+
+
 def _abandoned(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> Decision:
@@ -663,6 +786,7 @@ def _comparison(
     prefix: ComparisonPrefix,
     *,
     abandoned: Decision | None = None,
+    retired: Retired | None = None,
     current: Decision | None = None,
 ) -> tuple[
     Decision, UUID, Decision, UUID, Decision, UUID, LookupRetry, frozenset[UUID]
@@ -685,6 +809,7 @@ def _comparison(
         current,
         retry,
         abandoned=abandoned.ticket if abandoned else None,
+        retired=retired.decision.ticket if retired else None,
     )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
@@ -701,6 +826,7 @@ def _comparison(
         update={
             "comparison": None,
             "citation_retry": None,
+            "dispatch_retry": None,
             "history": prefix.history,
             "observer": observer.model_copy(update={"citation": citation}),
         }
@@ -729,6 +855,16 @@ def _comparison(
         != {retry.permit, *prefix.permits}
     ):
         raise PermissionError("Different paid predecessor or spent permits.")
+    if retired is not None:
+        if (
+            not abandoned
+            or retired.history != inventory(total)
+            or retired.decision.ticket in (closed.ticket, earlier.ticket, paid.ticket)
+            or retired.permits & (total | prefix.identities | observed.identities)
+            or len(retired.permits) != 4
+        ):
+            raise PermissionError("Different retired inventory or duplicate permit.")
+        total = total.union(retired.permits)
     use = citation.model_copy(update={"until": prefix.until})
     successor = observed.model_copy(
         update={
@@ -736,6 +872,7 @@ def _comparison(
             "observer": observer.model_copy(update={"citation": use}),
             "comparison": prefix,
             "citation_retry": abandoned.seal if abandoned else None,
+            "dispatch_retry": retired.decision.seal if retired else None,
         }
     )
     verified = LookupRetry.model_validate_json(successor.model_dump_json())
@@ -751,8 +888,9 @@ def comparison_inventory(
     prefix: ComparisonPrefix,
     *,
     withdrawn: Registration | None = None,
+    retired: Registration | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
-    """Bind the inspected prefix before allocating the four remaining calls."""
+    """Count retained turns, including the four spent before a dispatch recovery."""
     packets = (previous, interrupted, expired, paid)
     for packet in packets[1:]:
         packet.pack()
@@ -772,6 +910,8 @@ def comparison_inventory(
     ):
         raise PermissionError("Wrong closed comparison study.")
     old, permits = _sealed(reader, previous)
+    if retired is not None:
+        plan_history(reader, dispatch=True)
     abandoned = None
     if withdrawn is not None:
         withdrawn.pack()
@@ -793,8 +933,46 @@ def comparison_inventory(
         abandoned = _abandoned(reader, old, paid.trial, candidate)
         if abandoned.ticket != closed_link.ticket or abandoned.seal != withdrawn.seal:
             raise PermissionError("Different closed citation receipt.")
+    spent = None
+    if retired is not None:
+        retired.pack()
+        citation = retired.continuation
+        if (
+            not withdrawn
+            or not abandoned
+            or not citation
+            or not citation.lookup_retry
+            or not citation.sealed
+            or citation.lookup_retry.citation_retry != withdrawn.seal
+            or retired.dispatch_retry is not None
+            or retired.order.owner != old.owner
+            or retired.trial != paid.trial
+            or not retired.comparison
+            or retired.comparison.model_dump(exclude={"authority", "until"})
+            != prefix.model_dump(exclude={"authority", "until"})
+        ):
+            raise PermissionError("Unrelated retired citation window.")
+        bound = citation.lookup_retry.model_copy(
+            update={"dispatch_retry": retired.seal}
+        )
+        spent = _retired(reader, old, paid.trial, bound)
+        if (
+            spent.decision.ticket != citation.ticket
+            or spent.decision.head != citation.sealed.binding(retired.seal)
+            or spent.decision.release != retired.deployment
+            or spent.decision.expires != retired.order.closes
+            or spent.history != citation.lookup_retry.history
+        ):
+            raise PermissionError("Different retired citation receipt.")
     saved, study, closed, earlier, gap, stopped, retry, total = _comparison(
-        reader, old, paid.trial, permits, link.lookup_retry, prefix, abandoned=abandoned
+        reader,
+        old,
+        paid.trial,
+        permits,
+        link.lookup_retry,
+        prefix,
+        abandoned=abandoned,
+        retired=spent,
     )
     if old.ticket != link.sealed.ticket or not retry.observer:
         raise PermissionError("Different original sealed decision.")
@@ -843,9 +1021,23 @@ def verify(
     retry = link.lookup_retry
     if retry is not None:
         if prefix := retry.comparison:
+            retired = None
+            citation = retry
+            if retry.dispatch_retry is not None:
+                retired = _retired(reader, old, trial, retry)
+                if (
+                    retired.decision.key != link.citation_approval
+                    or retired.decision.ticket == decision.ticket
+                ):
+                    raise PermissionError("Changed retired citation approval.")
+                # SC153 and SC154 saw only the first 24 permits. Reconstruct
+                # that snapshot and verify its digest before admitting all 28.
+                citation = retry.model_copy(
+                    update={"history": retired.history, "dispatch_retry": None}
+                )
             abandoned = None
             if retry.citation_retry is not None:
-                abandoned = _abandoned(reader, old, trial, retry)
+                abandoned = _abandoned(reader, old, trial, citation)
                 if (
                     abandoned.key != link.comparison_approval
                     or abandoned.ticket == decision.ticket
@@ -861,6 +1053,7 @@ def verify(
                     prefix,
                     current=decision,
                     abandoned=abandoned,
+                    retired=retired,
                 )
             )
             if (

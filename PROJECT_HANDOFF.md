@@ -159,16 +159,12 @@ other study intake and publication closed. Decide defaults separately.
   attempt passed both reads, then stopped before the signing marker.
   The first exception was not retained. The subsequent expiry does not
   establish its cause. The window closed without new requests or charges.
-- **SC154, pending acceptance.** Only the approved successor may inherit
-  the sealed first game, the second game's signed materials, both comparison
-  projections and both settled answers. Recheck rights, retention, identity
-  and original timestamps. Keep all 24 prior requests and the unresolved
-  lookup charged to the ledger. Only four missing review pages remain.
-  An internal fault in this new window may allow one replacement of an
-  expired, unsigned target citation with the same evidence and no outbound
-  call. Independently verify absence of a commit and outstanding work,
-  recheck authority and require a fresh signature. Never revive old tickets
-  or reset deadlines. Reconcile uncertain writes before resuming.
+- **[SC154](docs/project/runtime-baseline.md#sc154-production-adoption).**
+  The first game remains sealed. The second game's signed target and
+  comparison and both earlier answers were verified. Four review pages
+  completed the comparison. Preserve all 28 prior source requests and
+  the unresolved lookup. The window was withdrawn before the third
+  request cleared its mandatory pre-send confirmation.
   Isolated PostgreSQL evidence under §6.1.11.6.1 retains the failed
   33 + 27 second case (4756, fixture assertion with 22.798 seconds left)
   and the separate 22 + 21 second success (4774, 42.841 seconds left).
@@ -178,9 +174,25 @@ other study intake and publication closed. Decide defaults separately.
   same materials and a fresh lease. Replay was rejected. Both stages
   signed once, read back and sealed with four simulated pages and both
   earlier settlements preserved. This does not identify the original
-  production exception. Verify CI, deployment, migration and independent
-  admission before use. The second game's custodian review and both
-  blind panels remain pending.
+  production exception.
+- **SC155, pending acceptance.** Reconcile only the proven unsent
+  registration against the stopped predecessor. A single append-only
+  release requires independent approval, exact protected ledgers,
+  isolation tests, reviewed deployment and a separate readback. Any
+  conflict blocks release. A separate conditional window may continue
+  the second game at position three with no source calls. Verify rights,
+  original times, the two paid responses, both signed source groups and
+  the first game's seal. Keep failure evidence, earlier costs, deadlines
+  and the outstanding lookup. Notify the custodian before the one
+  remaining review. Both blind panels and the adoption decision are open.
+  Isolated run 4896 verified rollback, one release, denial of a second
+  release and original charges. It stopped at the successor fixture's
+  source budget. Keep this separate from production. Run 4900 used the
+  application's role and catalog checks to select a shared password
+  probe or the legacy claim. Under held account and session locks, the
+  shared probe succeeded and the legacy claim hit the one-second limit.
+  Preserve normal refresh and the existing timeouts. The first fault
+  in run 4891 remains unknown.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -199,7 +211,7 @@ other study intake and publication closed. Decide defaults separately.
 ### Goal 4 — two sequential stages in the seven-goal plan
 
 Keep new requirements tightly scoped during Goal 3. Prioritize clearing
-SC154 blockers and resuming Against the Storm. Preserve the first game's
+SC155 blockers and resuming Against the Storm. Preserve the first game's
 sealed results. Complete the live five-stage and six-stage comparison for
 both games with shared inputs, three languages and ≤3 references per game.
 Base the decision on independent blind reviews, any required arbitration
@@ -334,7 +346,38 @@ unnecessary model calls or manual recovery, and unrelated blocking.
   results and residual risks for independent review. Include applicable
   static, contract and pre-deployment checks.
 
-For §4A.16 measure code complexity, schema size, query and connection costs, startup,
+**Six before-and-after measures (§4A.16 and §4A.17 item 20(5)), pending.**
+Record the baseline before refactoring. Repeat with equivalent workflows,
+samples, environments and counting rules. Report versions, sample sizes,
+differences, causes and supporting evidence. Mark missing data unverified.
+
+1. For each database upgrade, count files changed and the subset changed
+   only for version identifiers. Separate manual edits from generated files.
+2. For each representative rule change, count distinct definitions, settings
+   or implementations that require manual synchronization. Keep independent
+   verification intact.
+3. Add a game under the same study protocol. Record whether core code must
+   change and how many core files are affected, separate from sample settings.
+4. Time full isolated acceptance end to end. Separate historical reconstruction
+   from current-version verification and include failed attempts and reruns.
+5. Report the count and share of all acceptance failures caused by the test
+   harness, fixtures or environment configuration. List product defects,
+   external failures and unknown causes separately.
+6. After a fix, count recurrences of its root cause at other entry points
+   and distinct entry points affected. State coverage and observation period.
+   Separate pre-existing defects found later.
+
+Prioritize scattered database compatibility lists, repeated version constants
+and discrepancies between acceptance and real workflows. Recheck the
+SC153–155 version-only edit sample against the delivered revisions. Use
+the incorrect synthetic allowances in run 4896 and obsolete checker identity
+assertion in run 4899 as regression cases. Preserve access controls, audit
+evidence, test depth, independent checks and existing business coverage.
+Submit measured gains, unchanged or worse results, causes and residual risks
+for independent review. For major shortfalls, improve and retest or document
+the technical justification, owner and concrete plan for resolution.
+
+Measure code complexity, schema size, query and connection costs, startup,
 migration, rehearsal and CI time, useful coverage, research duration, calls,
 costs, recovery, manual interventions, multilingual quality and usability
 under equivalent conditions. Require independent architecture, security
@@ -518,10 +561,18 @@ connect and transaction limits, source collection, model generation, queue
 and Worker claims and renewals, independent approval and sealing, Web and
 PDF. Record each start event and deadline, compare time budgets across
 layers and measure how much connection setup, preparation, queueing and
-internal waits consume. Use phase timings under normal and high latency,
-timeouts and interrupted recovery. Verify that accepted results survive and
-are reused safely without duplicate dispatch or charges, expired evidence
-or changed authority. Keep ordinary report timing separate.
+internal waits consume. Keep ordinary report timing separate.
+
+**Reduce sensitivity to network and timing variations across GML.** Run
+ordinary reports, controlled experiments and other critical paths before
+and after the refactor with identical normal and high latency, jitter,
+brief outages and reconnects, slow queries and delayed handoffs. Compare
+avoidable refusals, interrupted tasks, automatic resumptions and time to
+recover for each scenario. Remove redundant waits and needless sequencing.
+Protect accepted cloud tasks and reusable results while enforcing real
+deadlines, permissions, independent checks and single dispatch and billing.
+Replay the 4842 preflight and the 180 isolated timing combinations in 4853.
+Keep necessary stops. Boundary tests cannot estimate production failure rates.
 
 Use the [SC151 A2 rules](#acceptance-by-workstream) as a regression.
 Only the second game's target and competitor collection stages allow
@@ -532,13 +583,18 @@ Each stage's 180-second collection limit runs from its first dispatch,
 independently of lease renewal or handoff. Preserve earlier cutoffs and
 other stages' limits. Attribute `P0002` only on evidence for that call.
 
-Centralize hardcoded limits and document their origins, ceilings and
-interactions. Measure connection setup, first handoff and queries to start
-a replacement early. Verify the new observer independently before retiring
-the old one where possible. If coverage lapses, pause without extending it.
-Reassess the 100-second per-connection authority and its 82-second start
-boundary against measured rotation and cleanup margins. Before starting a
-transaction check the actual time left for work and cleanup. Distinguish
+Centralize time limits. Reassess the rationale, start, expiry and interaction
+of the 60, 82, 90, 99.5 and 180 second limits for individual transactions,
+reader starts, snapshots, aggregate review, connections, leases and
+collection. Separate authority and safety deadlines from internal estimates.
+Check the 100-second connection grant against the 99.5-second planning
+limit, the 82-second start boundary and measured cleanup time. Use measured
+cold starts, queries, network jitter and stage durations to allocate time.
+Where permitted, renew leases early, prewarm and verify replacement
+connections before rotation, and refresh snapshots. Recheck identity,
+access, version and result integrity without extending the task or resetting
+deadlines. Pause if coverage lapses. Before starting a transaction check
+the actual time left for work and cleanup. Distinguish
 unstarted work, started work and unknown outcomes. Automate cases before,
 at and after the cutoff and crossings between checks, under normal and
 high latency. Verify continuous review on safe rotation and no duplicate
@@ -566,9 +622,10 @@ independence. Never infer approval or continuous observation, revive expired
 material or reset clocks. The expired second-game proposal remains excluded.
 Inject delays, disconnections, late registration, observer and Worker
 restarts, failed handoffs, deadline crossings, revocation and unknown
-outcomes end to end. Check safe recovery or a precise stop, independent
-reconciliation and no needless recollection, new window, repeat dispatch
-or charge.
+outcomes end to end. Reconcile unknown outcomes independently first.
+Where safe, resume automatically in the original window from verified
+checkpoints and results. Verify necessary stops and prevent repeat
+collection, dispatch, charges or approval.
 
 Unify failure categories and phase timings across the database, providers,
 Workers, frontend and backend. Correlate requests, decisions and recovery
@@ -579,8 +636,14 @@ codes when available. Preserve unknowns when codes or other evidence are
 missing. Never log raw errors, parameters or secrets. Measure DNS resolution,
 TCP connection, TLS negotiation, authentication and pool waits separately.
 Distinguish timeouts, disconnects and internal failures. Validate redacted
-failure counts, latency analysis and admin diagnostics with fault injection
-and regression tests.
+failure counts, latency analysis and admin diagnostics with fault injection.
+Carry one non-secret correlation reference through each affected workflow.
+Preserve the last successful stage, first fault, timing and commit evidence
+even if cancellation or cleanup fails later. Automate regressions that
+compare the injected fault with the reported stage, reason, transaction
+state and correlation across components. Test that redaction and diagnostic
+failures cannot alter the outcome, authorize replay or release funds.
+Require independent reconciliation of ambiguous effects.
 
 Automate the single authorized review start after both observers are ready.
 Use 3740 as the regression for missing the trigger deadline during manual

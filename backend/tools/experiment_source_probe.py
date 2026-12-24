@@ -31,6 +31,7 @@ from game_market_intel.services.experiment_source_review import Phase, Proposal
 from game_market_intel.storage.postgresql import (
     citation_recovery_catalog,
     comparison_resume_catalog,
+    dispatch_recovery_catalog,
     lookup_retry_catalog,
     observer_retry_catalog,
     sealed_pair_catalog,
@@ -39,7 +40,13 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_review_window import Pending, SourcePoint
-from tools.experiment_source_review import Review, cited_inventory, cited_proposal
+from tools.experiment_source_replay import RetainedReplay as RetainedReplay
+from tools.experiment_source_review import (
+    Review,
+    cited_inventory,
+    cited_proposal,
+    retained_inventory,
+)
 from tools.experiment_source_timing import (
     SourceInvitation,
     SourceObserver,
@@ -64,6 +71,7 @@ def fence_lease_seconds(
         lookup_retry_catalog.CONTRACT,
         source_lease_catalog.CONTRACT,
         observer_retry_catalog.CONTRACT,
+        dispatch_recovery_catalog.CONTRACT,
         *_COMPARISON_CATALOGS,
     ):
         raise PermissionError("Lease fence catalog not recognized.")
@@ -101,7 +109,7 @@ _LIVE = _TASK.format(proposals="gmi.evaluation_source_proposals")
 _REFERENCE = """
 JOIN LATERAL (
     SELECT z.checked AS first, ARRAY[]::integer[] AS slots
-    WHERE z.kind='collection' AND w.activated_at<=z.checked
+    WHERE z.kind=:phase AND w.activated_at<=z.checked
       AND NOT EXISTS (SELECT FROM gmi.evaluation_source_calls c WHERE c.sample=w.sample)
       AND NOT EXISTS (SELECT FROM gmi.evaluation_source_plan a WHERE a.sample=w.sample)
 ) calls ON true
@@ -164,6 +172,27 @@ _PRIOR = """
 """
 _LOOKUP = text(_LIVE + _FRESH + _FENCE + _PRIOR)
 _CITED = text(_LIVE + _REFERENCE + _FENCE + _PRIOR)
+_RETAINED = text(
+    _LIVE
+    + _REFERENCE
+    + _FENCE
+    + f"""
+  AND z.kind='strategy'
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_comparison_tasks WHERE ticket=t.ticket)
+  AND NOT EXISTS (SELECT FROM gmi.source_turns WHERE operation_id=t.ticket)
+  AND EXISTS (
+      SELECT FROM gmi.evaluation_entries root
+      JOIN {EFFECTIVE} signed_root ON signed_root.ticket=root.ticket
+        AND signed_root.kind='collection' AND signed_root.prior=root.prior
+        AND signed_root.proof=root.evidence AND signed_root.rights=z.rights
+      JOIN gmi.evaluation_source_endorsements approval ON approval.prior=root.prior
+        AND approval.accepted_tx<>signed_root.issued_tx
+        AND approval.approved BETWEEN signed_root.proposed AND root.recorded
+      WHERE root.ticket=t.ticket AND root.seq=1 AND root.kind='collection'
+        AND root.position=0 AND root.prior=t.binding AND root.head=z.prior
+        AND root.evidence=:root_proof AND root.recorded<=z.checked)
+"""
+)
 _RECOVERABLE = text(
     _TASK.format(proposals=EFFECTIVE)
     + _REFERENCE
@@ -217,6 +246,12 @@ class SourceProbe:
     # An older lookup packet alone never implies the longer worker lease.
     lookup_lease: bool = False
     catalog: str | None = None
+    retained_scope: str | None = None
+    retained_receipt: str | None = None
+
+    @property
+    def _retained(self) -> bool:
+        return self.phase == "strategy" and self.packet.dispatch_retry is not None
 
     def __post_init__(self) -> None:
         self.authority.check(self.packet)
@@ -235,7 +270,11 @@ class SourceProbe:
                 raise PermissionError("Source probe lease requires a lookup decision.")
         else:
             catalogs: tuple[str, ...]
-            if retry.citation_retry is not None:
+            if retry.dispatch_retry is not None:
+                catalogs = (dispatch_recovery_catalog.CONTRACT,)
+                if self.packet.effective_path(2):
+                    raise PermissionError("Comparison cannot acquire new sources.")
+            elif retry.citation_retry is not None:
                 catalogs = (citation_recovery_catalog.CONTRACT,)
             elif retry.comparison is not None:
                 catalogs = (comparison_resume_catalog.CONTRACT,)
@@ -250,6 +289,13 @@ class SourceProbe:
                 raise PermissionError("Source probe catalog and retry version differ.")
             if self.lookup_lease is not (self.catalog != lookup_retry_catalog.CONTRACT):
                 raise PermissionError("Source probe lookup_lease differs from catalog.")
+        if self._retained:
+            if self.retained_scope is None or self.retained_receipt is None:
+                raise PermissionError("Missing sealed comparison reference.")
+            check_pin(self.retained_scope)
+            check_pin(self.retained_receipt)
+        elif self.retained_scope is not None or self.retained_receipt is not None:
+            raise PermissionError("Unexpected sealed comparison reference.")
         if (
             self.packet.acquisition_seconds != TRANSFER_ACQUISITION_SECONDS
             or self.ticket.lane != 2
@@ -279,21 +325,23 @@ class SourceProbe:
         retry = link is not None and link.lookup_retry is not None
         if observer.lookup_retry is not retry:
             raise PermissionError("Source observer lookup_retry differs from packet.")
-        if observer.strategy is not (self.lookup_lease and self.phase == "strategy"):
+        strategy = self.phase == "strategy" and not self._retained
+        if observer.strategy is not (self.lookup_lease and strategy):
             raise PermissionError("Source observer strategy differs from phase.")
         if observer.lookup_lease is not self.lookup_lease:
             raise PermissionError("Source observer lookup_lease differs from catalog.")
-        recovery = catalog == citation_recovery_catalog.CONTRACT
+        dispatch = catalog == dispatch_recovery_catalog.CONTRACT
+        recovery = dispatch or catalog == citation_recovery_catalog.CONTRACT
         if (
             (observer.cold is not None) != recovery
             or (observer.receipt_seconds is not None) != recovery
-            or observer.cited_only is not (recovery and self.phase == "collection")
+            or observer.cited_only is not (recovery and not strategy)
         ):
             raise PermissionError("Wrong timing profile for source catalog or phase.")
-        remaining = self.phase == "strategy" and self.packet.comparison is not None
+        remaining = strategy and self.packet.comparison is not None
+        route = () if dispatch else tuple(range(54, 58))
         if observer.reviews_only is not remaining or (
-            (remaining or recovery)
-            and self.packet.effective_path(2) != tuple(range(54, 58))
+            (remaining or recovery) and self.packet.effective_path(2) != route
         ):
             raise PermissionError("Comparison source budget differs from packet.")
         if observer.worker_seconds != limit:
@@ -314,6 +362,11 @@ class SourceProbe:
                 self.worker,
                 self.baseline.isoformat(),
                 *((self.catalog,) if self.lookup_lease else ()),
+                *(
+                    (self.retained_scope, self.retained_receipt)
+                    if self._retained
+                    else ()
+                ),
             ]
         )
 
@@ -430,6 +483,85 @@ class SourceProbe:
         review.parameters(p)
         return review, generation, worker, pending.lease
 
+    def retained_review(
+        self,
+        reader: Connection,
+        *,
+        request: UUID,
+        until: datetime,
+        rebuild: RetainedReplay,
+    ) -> tuple[Review, int, str, datetime]:
+        """Reconstruct a current-use proposal without any acquisition or model."""
+        require_utc(until)
+        p, t = self.packet, self.ticket
+        if (
+            not self._retained
+            or p.comparison is None
+            or self.retained_scope is None
+            or self.retained_receipt is None
+            or len(rebuild.journal.checkpoints) != 1
+        ):
+            raise PermissionError("Missing bound comparison reference.")
+        row = self._read(reader)
+        if row is None:
+            raise PermissionError("No committed comparison reference.")
+        point, generation, worker = row
+        pending = point.point
+        checked = pending.first
+        if checked is None:
+            raise PermissionError("Missing reference clock.")
+        limit = min(
+            until,
+            pending.lease,
+            t.deadline,
+            p.comparison.until,
+            self.authority.expected.expires,
+            checked + timedelta(seconds=p.acquisition_seconds),
+        )
+        pending.require(
+            draft=False,
+            deadline=limit,
+            lookup_lease=self.lookup_lease,
+            acquisition_seconds=p.acquisition_seconds,
+        )
+        inventory = retained_inventory(
+            reader,
+            p,
+            t,
+            self.head,
+            checked,
+            rights=self.authority.expected.rights,
+            scope=self.retained_scope,
+            receipt=self.retained_receipt,
+            approved=(rebuild.root, rebuild.journal.checkpoints[0].recorded),
+        )
+        offer = rebuild.verify(
+            p,
+            t,
+            self.head,
+            checked,
+            inventory,
+            self.retained_scope,
+            self.retained_receipt,
+        )
+        expected = self._point(pending, generation, worker, offer, inventory)
+        if expected.binding != point.binding:
+            raise PermissionError("Different comparison reference or proof.")
+        review = Review(
+            self.authority,
+            t,
+            self.phase,
+            request,
+            offer,
+            inventory,
+            checked,
+            pending.observed,
+            limit,
+            retained_scope=self.retained_scope,
+        )
+        review.parameters(self.packet)
+        return review, generation, worker, pending.lease
+
     def _read(self, reader: Connection) -> tuple[SourcePoint, int, str] | None:
         p, t = self.packet, self.ticket
         link = p.continuation
@@ -446,7 +578,11 @@ class SourceProbe:
         if cited:
             query = (
                 _RECOVERABLE
-                if self.catalog == citation_recovery_catalog.CONTRACT
+                if self.catalog
+                in (
+                    citation_recovery_catalog.CONTRACT,
+                    dispatch_recovery_catalog.CONTRACT,
+                )
                 else _CITED
             )
         args: dict[str, object] = dict(
@@ -469,9 +605,17 @@ class SourceProbe:
             positions=self.positions,
         )
         if not initial and p.comparison is not None:
-            query = _COMPARISON
             args["positions"] = self.positions - len(p.comparison.operations)
-            args["cursor"] = digest(["comparison-v1", p.seal, str(t.ticket), self.head])
+            if self._retained:
+                if p.citation is None:
+                    raise PermissionError("Missing target reference.")
+                query = _RETAINED
+                args["root_proof"] = p.citation.proof
+            else:
+                query = _COMPARISON
+                args["cursor"] = digest(
+                    ["comparison-v1", p.seal, str(t.ticket), self.head]
+                )
         row = reader.execute(query, args).one_or_none()
         if row is None:
             return None
@@ -483,7 +627,7 @@ class SourceProbe:
         check_pin(inventory)
         route = [i for i in p.effective_path(t.lane) if (i < HISTORY) == initial]
         if (
-            bool(route) == cited
+            bool(route) == (cited or self._retained)
             or calls != route
             or docs != [i for i, _, _ in TURNS if i in route]
             or generation <= self.generation
@@ -500,7 +644,7 @@ class SourceProbe:
             review=review,
             proof=proof,
         )
-        if cited:
+        if cited or self._retained:
             # The invitation predates the new claim. A short lease cannot be
             # explained by elapsed polling time or an old worker policy.
             earliest = self.baseline + timedelta(seconds=LOOKUP_LEASE_SECONDS)
@@ -509,8 +653,9 @@ class SourceProbe:
                 or not self.lookup_lease
                 or until < min(t.deadline, earliest)
                 or first != checked
-                or offer != cited_proposal(p, t, first)
-                or inventory != p.citation.inventory
+                or (cited and offer != cited_proposal(p, t, first))
+                or (cited and inventory != p.citation.inventory)
+                or (self._retained and receipt != self.retained_receipt)
             ):
                 raise PermissionError("Unrelated citation or worker lease.")
         point = self._point(
@@ -550,7 +695,9 @@ class SourceProbe:
             binding,
             pending,
             lookup_lease=self.lookup_lease,
-            strategy=self.lookup_lease and self.phase == "strategy",
+            strategy=self.lookup_lease
+            and self.phase == "strategy"
+            and not self._retained,
         )
 
     def match(
@@ -568,6 +715,8 @@ class SourceProbe:
             or review.ticket != self.ticket
             or review.phase != self.phase
             or review.expected.prior != self.head
+            or review.retained_scope != self.retained_scope
+            or (self._retained and review.expected.receipt != self.retained_receipt)
             or review.until > lease
         ):
             raise PermissionError("Unbound source confirmation.")

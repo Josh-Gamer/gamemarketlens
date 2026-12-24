@@ -4,6 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC154 production adoption
+
+**December 24, 2026, UTC.** [CI 1346](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51513753785)
+passed on `8bb5974d9b597d7a361032ed4698b2f602b59100`. Restricted receipts
+4811–4812 confirm the single migration from `r6cr0184` to `r6cy0185`
+and an independent check of the 214-table catalog.
+
+Receipts 4841 and 4867 cover both second-game source approvals. The
+comparison checkpoint persisted despite the lost client response.
+After withdrawal, receipt 4878 matched the prior primary ledger read.
+The third model operation reached local dispatch registration only.
+The deployed paths require committed confirmation before sending. That
+confirmation was absent and withdrawal fenced the old Worker. The cause
+of the interruption remains unknown. The reservation was still held at
+that readback. The original service configuration was restored, the
+persistent queue and Worker restarted and the previous instance stopped.
+
 ### SC153 production adoption
 
 **December 23, 2026, UTC.** [CI 1345](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51432107478)

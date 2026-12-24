@@ -245,6 +245,39 @@ def _retained(
     )
 
 
+def inherited_comparison(
+    reader: PendingReader | SealedReader,
+    prefix: PaidComparison | None,
+    request: HistoryRequest,
+    use: HistoryUse,
+    scopes: tuple[JointScope, ...],
+) -> tuple[HistorySnapshot, tuple[Material, ...]]:
+    """Verify a sealed group under the current grant without starting Steps."""
+    w = reader.worker
+    reader.check(HISTORY, digest([request.sha256, use.model_dump(mode="json")]))
+    if (
+        w.ticket.lane != 2
+        or w.bridge.registration.dispatch_retry is None
+        or prefix is None
+        or prefix.reviews is None
+        or not isinstance(prefix.reviews.data, Projected)
+        or prefix.reviews.slot != HISTORY + 2
+        or len(scopes) != 1
+    ):
+        raise JointStop("identity_conflict")
+    saved = _retained(w, prefix, request, use, scopes, reader.synthetic)
+    if saved is None:
+        raise JointStop("identity_conflict")
+    previous, store = saved
+    scope = scopes[0]
+    for i, stream in enumerate(STEAM, HISTORY + 1):
+        reader.route.validate_target(w, i, stream, scope=scope)
+        reader.check(i, scope.sha256)
+    reviews = _projected(prefix.reviews.data, scope, STEAM[1], w, reader.synthetic)
+    reader.check(HISTORY + 2, scope.sha256)
+    return previous, (_pair(store, reviews, prefix.reviews.captured),)
+
+
 def _check_quote(route: Route, app: int, prices: ItadSnapshot) -> None:
     if (
         not isinstance(prices.binding, NativePriceBinding)

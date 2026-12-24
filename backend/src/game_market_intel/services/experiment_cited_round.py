@@ -7,6 +7,7 @@ reopens a research lease or collects a new source.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Literal
@@ -117,6 +118,8 @@ class Round:
         snap: Snapshot,
         held: Worker | None,
         client: Client,
+        *,
+        accepted: Callable[[], None] | None = None,
     ) -> tuple[Status, Worker]:
         step, j = self.step, self.journal
         head, t = j.head, j.ticket
@@ -162,6 +165,8 @@ class Round:
                 raise PermissionError("Review evidence expired.")
 
         check()
+        if accepted is not None:
+            accepted()
         if isinstance(step, Checkpoint):
             if step.kind not in ("panel", "review"):
                 raise PermissionError("Wrong review checkpoint.")

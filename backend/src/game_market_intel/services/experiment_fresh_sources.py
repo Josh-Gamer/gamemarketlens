@@ -18,6 +18,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Action,
     Checkpoint,
 )
+from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Worker
@@ -27,7 +28,7 @@ from .experiment_linked_supervisor import Plan
 from .experiment_material_recovery import comparison, fresh
 from .experiment_native import STEAM, strategy_uses
 from .experiment_native_capacity import Report
-from .experiment_native_reader import PendingReader, SealedReader
+from .experiment_native_reader import PendingReader, SealedReader, inherited_comparison
 from .experiment_native_replay import FreshLane, bind
 from .experiment_native_request import Route
 from .experiment_native_root import _assemble
@@ -36,6 +37,7 @@ from .experiment_prefix_decision import SourceReview
 from .experiment_projection_citation import original as check_original
 from .experiment_reference_gate import Evidence
 from .experiment_source_review import Phase, Proposal, Witness
+from .experiment_timing import expiry_cause, stop_cause
 
 
 @dataclass(frozen=True, repr=False)
@@ -80,10 +82,18 @@ class Sources:
             or t.stopped is not None
             or self.journal.references != t.references(b.registration)
             or w.lease.head != self.journal.head
-            or not view.prior.now
-            <= b.clock()
-            < self.until
-            <= min(view.prior.until, decision.expires, t.deadline, w.lease.until)
+        ):
+            raise PermissionError("No fresh source authority.")
+        now = b.clock()
+        if not view.prior.now <= now < self.until:
+            stop_cause(
+                "clock_reversal"
+                if now < view.prior.now
+                else expiry_cause(self.until, w.lease.until, t.deadline)
+            )
+            raise PermissionError("No fresh source authority.")
+        if not self.until <= min(
+            view.prior.until, decision.expires, t.deadline, w.lease.until
         ):
             raise PermissionError("No fresh source authority.")
 
@@ -112,7 +122,13 @@ class Sources:
         ):
             raise PermissionError("Missing or unrelated comparison receipts.")
         if plan.original_trace is not None:
-            check_original(reg, t, plan.original_trace, current.permits)
+            check_original(
+                reg,
+                t,
+                plan.original_trace,
+                current.permits,
+                retained=s.order.lanes[t.lane - 1].retained,
+            )
         if (
             len(plan.scopes) != s.order.lanes[t.lane - 1].references
             or not plan.history.collection
@@ -130,10 +146,11 @@ class Sources:
         require_grants(
             w, plan.scopes, plan.grants, plan.terms, uses, {x.plan.run for x in s.live}
         )
+        check = self.route.validate_target if reg.dispatch_retry else self.route.proof
         for n, stream in enumerate(self.plan.root.steam.requested_streams):
-            self.route.proof(w, ROOT[0] + n, stream, scope=self.plan.root.steam)
+            check(w, ROOT[0] + n, stream, scope=self.plan.root.steam)
         price = s.order.lanes[t.lane - 1].path[WIDTH]
-        self.route.proof(w, price, "itad", steam=reg.targets[t.lane - 1].steam)
+        check(w, price, "itad", steam=reg.targets[t.lane - 1].steam)
 
     def current(
         self, w: Worker, head: Hash, route: Route, first: int, proof: Hash
@@ -221,12 +238,15 @@ class Sources:
         # history window or scoped rights before even the first reservation.
         comparisons = self.plan.comparisons(lane, w.ticket, saved, w.bridge.clock())
         plan = comparisons.plan
-        plan.route.proof(w, HISTORY, "itad", history=plan.history)
+        check = (
+            plan.route.validate_target
+            if lane.registration.dispatch_retry
+            else plan.route.proof
+        )
+        check(w, HISTORY, "itad", history=plan.history)
         for group, scope in enumerate(plan.scopes):
             for i, stream in enumerate(STEAM):
-                plan.route.proof(
-                    w, HISTORY + 1 + group * WIDTH + i, stream, scope=scope
-                )
+                check(w, HISTORY + 1 + group * WIDTH + i, stream, scope=scope)
         self.check(w)
         return lane, saved
 
@@ -244,6 +264,16 @@ class Sources:
         materials.require(w, source, {s.plan.run for s in lane.sources.live})
         return source, materials
 
+    def physical(self, w: Worker) -> Trace:
+        """A new citation has no current calls. Never merge the two books."""
+        actual = w.native_receipts()
+        if w.bridge.registration.dispatch_retry is None:
+            return actual
+        prior = self.evidence.sources.order.lanes[w.ticket.lane - 1].retained
+        if w.ticket.lane != 2 or prior is None or actual.receipts:
+            raise PermissionError("Missing or duplicated retained source group.")
+        return prior.report.trace
+
     def offer(
         self, w: Worker, lane: FreshLane, original: JointReportExport, result: Result
     ) -> Proposal:
@@ -255,7 +285,7 @@ class Sources:
         )
         if (
             result.reports[:-1] != self.earlier
-            or result.report.trace != w.native_receipts()
+            or result.report.trace != self.physical(w)
             or result.report.checked != result.strategy.at
             or result.strategy.target_kind != "fresh"
             or result.report.receipt != result.report.trace.key
@@ -270,48 +300,99 @@ class Sources:
             proof=proof,
         )
 
-    def strategy(self, w: Worker, lane: FreshLane, root: Witness) -> Result:
+    def replay_pages(
+        self,
+        w: Worker,
+        lane: FreshLane,
+        original: JointReportExport,
+        materials: Comparisons[Plan],
+        checked: datetime,
+    ) -> Result:
+        """Bind the existing group to the current screening, rights and ticket."""
+        self.check(w)
         j = self.journal
-        saved = self.approved(w, "strategy")
-        original, materials = self.materials(w, lane, root)
         plan = materials.plan
-        trace = w.native_receipts()
-        audit = materials.inspect(self.earlier, trace, saved.checked)
-        lineage = Lineage(self.earlier, None)
+        if (
+            not j.checkpoints
+            or w.bridge.registration.dispatch_retry is None
+            or lane.prefix is None
+            or (len(j.checkpoints) == 1 and j.position != 2)
+        ):
+            raise PermissionError("Wrong source history.")
+        reader: PendingReader | SealedReader
         if len(j.checkpoints) == 1:
-            if j.position != 2:
-                raise PermissionError("Late comparison.")
-            pending = PendingReader(
+            reader = PendingReader(
                 w, plan.route, j.head, self.until, self.current, lane.prefix
-            )
-            history, pairs = pending.comparisons(plan.history, plan.use, plan.scopes)
-            result = _join(
-                pending,
-                lane.data,
-                original,
-                plan.scopes,
-                history,
-                pairs,
-                trace,
-                audit,
-                lineage,
             )
         else:
             reader = SealedReader(
                 w, plan.route, j.checkpoints[1], j.head, self.until, self.current
             )
-            result = comparison(
-                reader,
-                j,
-                self.evidence,
-                lane.data,
-                original,
-                plan.scopes,
-                audit,
-                lineage,
-                lane.prefix,
-                current_use=plan.use,
-            )
+        trace = self.physical(w)
+        history, pairs = inherited_comparison(
+            reader, lane.prefix, plan.history, plan.use, plan.scopes
+        )
+        result = _join(
+            reader,
+            lane.data,
+            original,
+            plan.scopes,
+            history,
+            pairs,
+            trace,
+            materials.inspect(self.earlier, trace, checked),
+            Lineage(self.earlier, None),
+        )
+        self.check(w)
+        return result
+
+    def strategy(self, w: Worker, lane: FreshLane, root: Witness) -> Result:
+        j = self.journal
+        saved = self.approved(w, "strategy")
+        original, materials = self.materials(w, lane, root)
+        plan = materials.plan
+        if w.bridge.registration.dispatch_retry is not None:
+            result = self.replay_pages(w, lane, original, materials, saved.checked)
+        else:
+            trace = self.physical(w)
+            audit = materials.inspect(self.earlier, trace, saved.checked)
+            lineage = Lineage(self.earlier, None)
+            if len(j.checkpoints) == 1:
+                if j.position != 2:
+                    raise PermissionError("Late comparison.")
+                pending = PendingReader(
+                    w, plan.route, j.head, self.until, self.current, lane.prefix
+                )
+                history, pairs = pending.comparisons(
+                    plan.history, plan.use, plan.scopes
+                )
+                result = _join(
+                    pending,
+                    lane.data,
+                    original,
+                    plan.scopes,
+                    history,
+                    pairs,
+                    trace,
+                    audit,
+                    lineage,
+                )
+            else:
+                reader = SealedReader(
+                    w, plan.route, j.checkpoints[1], j.head, self.until, self.current
+                )
+                result = comparison(
+                    reader,
+                    j,
+                    self.evidence,
+                    lane.data,
+                    original,
+                    plan.scopes,
+                    audit,
+                    lineage,
+                    lane.prefix,
+                    current_use=plan.use,
+                )
         item = result.strategy.captured.histories[0].snapshot
         if (
             self.offer(w, lane, original, result).values() != saved.values()
@@ -353,7 +434,12 @@ class Sources:
             return Checkpoint(kind, head, proof, proof.encode("ascii")), until
         lane, root = self.target(worker)
         trace = worker.trace(strategy=kind == "strategy")
-        first = trace.receipts[0].issued
+        if kind == "strategy" and reg.dispatch_retry is not None:
+            if trace.receipts:
+                raise PermissionError("New comparison acquisition is forbidden.")
+            first = self.approved(worker, kind).checked
+        else:
+            first = trace.receipts[0].issued
         deadline = first + timedelta(seconds=lane.registration.acquisition_seconds)
         at = worker.bridge.clock()
         until = min(self.until, deadline)

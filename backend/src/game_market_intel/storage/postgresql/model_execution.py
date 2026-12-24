@@ -147,6 +147,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v152-observer-retry",
                 "gml-security-v153-comparison-resume",
                 "gml-security-v154-citation-recovery",
+                "gml-security-v155-dispatch-recovery",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

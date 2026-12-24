@@ -22,11 +22,14 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
     HISTORY,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
-from game_market_intel.services.experiment_source_review import Phase, Proposal
+from game_market_intel.services.experiment_source_review import Phase, Proposal, Witness
+from game_market_intel.storage.postgresql import dispatch_reference_sql
 from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from game_market_intel.storage.postgresql.evaluation_source_review import inventory
 from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools.experiment_reference_operator import Evidence
+from tools.experiment_sealed_transfer import plan_history
+from tools.experiment_source_timing import check_pin
 
 # CLOSED checks all eight results, the three ordered slots and their aggregate
 # digest, the old stopped ticket and the absence of a prior endorsement.
@@ -106,6 +109,81 @@ def cited_proposal(packet: Registration, ticket: Ticket, checked: datetime) -> P
     return Proposal.cited(item, ticket.binding, checked)
 
 
+_RETAINED = text(f"""
+SELECT former.inventory, former.scope, former.receipt,
+       fresh_z.checked, fresh_z.proposed, decision.approved, root_mark.recorded
+{dispatch_reference_sql._MATERIAL}
+WHERE current_setting('transaction_read_only')='on'
+  AND current_setting('transaction_isolation')='repeatable read'
+  AND live.ticket=:ticket AND live.study=:study AND live.lane=2
+  AND live.binding=:binding AND live.stopped IS NULL AND reg.owner_id=:owner
+  AND reg.trial_id=:trial AND auth.rights=:rights AND win.sample=:sample
+  AND old_case.seal=:previous AND encode(sha256(k.packet),'hex')=:seal
+  AND root_mark.head=:head AND root_mark.recorded<=:checked
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_source_calls WHERE sample=:sample)
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_source_plan WHERE sample=:sample)
+  AND NOT EXISTS (SELECT FROM gmi.evaluation_projections
+                  WHERE ticket=:ticket OR sample=:sample)
+  AND NOT EXISTS (SELECT FROM gmi.source_turns WHERE operation_id=:ticket)
+""")
+
+
+def retained_inventory(
+    reader: Connection,
+    packet: Registration,
+    ticket: Ticket,
+    head: Hash,
+    checked: datetime,
+    *,
+    rights: Hash,
+    scope: Hash,
+    receipt: Hash,
+    approved: tuple[Witness, datetime] | None = None,
+) -> Hash:
+    """Bind the old signed page group to the newly signed root, metadata only."""
+    require_utc(checked)
+    if (
+        not packet.dispatch_retry
+        or ticket.lane != 2
+        or ticket.stopped is not None
+        or not ticket.opens <= checked < ticket.deadline
+        or not reader.in_transaction()
+        or reader.in_nested_transaction()
+    ):
+        raise PermissionError("Missing independent retained strategy snapshot.")
+    check_pin(scope)
+    check_pin(receipt)
+    plan_history(reader, dispatch=True)
+    row = reader.execute(
+        _RETAINED,
+        dict(
+            owner=packet.order.owner,
+            study=packet.order.rules.study,
+            trial=packet.trial,
+            seal=packet.seal,
+            ticket=ticket.ticket,
+            binding=ticket.binding,
+            sample=packet.targets[1].sample,
+            previous=packet.dispatch_retry,
+            rights=rights,
+            head=head,
+            checked=checked,
+        ),
+    ).one_or_none()
+    if (
+        row is None
+        or tuple(row[1:3]) != (scope, receipt)
+        or not isinstance(row[0], str)
+    ):
+        raise PermissionError("Different historical strategy.")
+    if approved is not None:
+        root, recorded = approved
+        if tuple(row[3:]) != (root.checked, root.proposed, root.approved, recorded):
+            raise PermissionError("Different signed target reference.")
+    check_pin(row[0])
+    return row[0]
+
+
 @dataclass(frozen=True, repr=False)
 class Review:
     authority: Evidence
@@ -117,6 +195,7 @@ class Review:
     first: datetime
     observed: datetime
     until: datetime
+    retained_scope: Hash | None = None
 
     @property
     def key(self) -> Hash:
@@ -133,6 +212,7 @@ class Review:
                 self.first.isoformat(),
                 self.observed.isoformat(),
                 self.until.isoformat(),
+                *((self.retained_scope,) if self.retained_scope is not None else ()),
             ]
         )
 
@@ -145,6 +225,12 @@ class Review:
         for stamp in (self.first, source.checked, self.observed, self.until):
             require_utc(stamp)
         item = packet.citation
+        if packet.dispatch_retry and self.phase == "strategy" and ticket.lane == 2:
+            if self.retained_scope is None or source.checked != self.first:
+                raise PermissionError("Unbound or mistimed comparison reference.")
+            check_pin(self.retained_scope)
+        elif self.retained_scope is not None:
+            raise PermissionError("Unexpected comparison reference.")
         if (
             item
             and self.phase == "collection"
@@ -242,6 +328,19 @@ def inspect(
                WHERE c.sample=w.sample AND c.slot<{HISTORY})
           AND NOT EXISTS (SELECT FROM gmi.evaluation_projections d
                WHERE (d.ticket=t.ticket OR d.sample=w.sample) AND d.slot<{HISTORY})"""
+    elif review.retained_scope is not None:
+        args["cited"] = retained_inventory(
+            reader,
+            packet,
+            review.ticket,
+            review.expected.prior,
+            review.first,
+            rights=review.authority.expected.rights,
+            scope=review.retained_scope,
+            receipt=review.expected.receipt,
+        )
+        material = ":cited"
+        start = "z.checked=:first AND w.activated_at<=z.checked"
     else:
         material = inventory("w.sample", "z.prior")
         start = f""":first=(SELECT min(c.issued) FROM gmi.evaluation_source_calls c
@@ -294,6 +393,8 @@ def endorse(
     if not review.observed <= observed < audit_until <= review.until:
         raise PermissionError("Unrelated approval interval.")
     args.update(observed=observed, until=audit_until)
+    if packet.dispatch_retry:
+        plan_history(operator, dispatch=True, operator=True)
     accepted = operator.execute(
         text("""
         SELECT gmi.study_endorse_sources(

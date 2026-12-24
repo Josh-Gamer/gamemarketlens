@@ -145,6 +145,43 @@ class ComparisonNotReady(PermissionError):
 
 
 @dataclass(repr=False)
+class AdvanceConnection:
+    """One HTTP advance. Only its checked claim can outlive the response."""
+
+    disconnected: Callable[[], bool]
+    clock: Callable[[], datetime]
+    _proof: BusinessSessionAuthorization | None = field(
+        default_factory=current_authorization, init=False
+    )
+    claimed: bool = field(default=False, init=False)
+
+    def __call__(self) -> bool:
+        if not self.claimed:
+            return self.disconnected()
+        self._session()
+        return False
+
+    def _session(self) -> None:
+        # The request still runs the normal live authorization on every check.
+        # Identity changes or a later touch cannot extend its original grant.
+        proof = current_authorization()
+        if (
+            proof is None
+            or self._proof is None
+            or proof != self._proof
+            or self.clock()
+            >= min(proof.admission_deadline, self._proof.admission_deadline)
+        ):
+            raise SessionAuthorizationRequired()
+
+    def accept(self) -> None:
+        self._session()
+        if self.claimed:
+            raise PermissionError("Repeated study claim.")
+        self.claimed = True
+
+
+@dataclass(repr=False)
 class ComparisonRequest:
     owner: UUID
     session: UUID

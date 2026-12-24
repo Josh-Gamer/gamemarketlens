@@ -354,6 +354,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v152-observer-retry",
                 "gml-security-v153-comparison-resume",
                 "gml-security-v154-citation-recovery",
+                "gml-security-v155-dispatch-recovery",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

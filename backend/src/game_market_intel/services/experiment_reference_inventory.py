@@ -38,13 +38,25 @@ if TYPE_CHECKING:
     from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 
     from .experiment_bridge import Bridge
-    from .experiment_prefix_decision import Decision
+    from .experiment_prefix_decision import Decision, SourceReview
     from .experiment_snapshot import Snapshot
     from .experiment_witness import Receipt
 
 
-def _source_key(bridge: Bridge, ticket: Ticket, trace: Trace) -> Hash:
-    link = bridge.registration.continuation
+def source_key(
+    bridge: Bridge, ticket: Ticket, trace: Trace, sources: SourceReview | None = None
+) -> Hash:
+    """Bind the scoring schedule to its evidence without moving physical calls."""
+    reg = bridge.registration
+    link = reg.continuation
+    if ticket.lane == 2 and reg.dispatch_retry is not None:
+        if trace.receipts or reg.effective_path(2) or sources is None:
+            raise PermissionError("Missing or mixed comparison history.")
+        sources.bind(reg)
+        retained = sources.order.lanes[1].retained
+        if retained is None or retained.sealed >= ticket.opens:
+            raise PermissionError("Missing earlier comparison signature.")
+        return retained.report.trace.key
     if ticket.lane == 1 and link and link.draft:
         if trace.receipts:
             raise PermissionError("A cited strategy has no live source receipts.")
@@ -231,6 +243,7 @@ class OperatorInventory:
     bridge: Bridge
     ticket: Ticket
     decision: Decision
+    sources: SourceReview | None = None
     # A pending digest can only bridge proposal and freeze in this command.
     # It never replaces a fresh read. A restarted worker needs the saved mark
     # or must rebuild the proposal from the independently endorsed scope.
@@ -314,7 +327,7 @@ class OperatorInventory:
         if (
             schedule is None
             or schedule.decision != pin.key
-            or schedule.sources != _source_key(b, ticket, trace)
+            or schedule.sources != source_key(b, ticket, trace, self.sources)
             or saved.review.batch != reg.scope
             or saved.review.policy != inv.POLICY
             or saved.review.sample != reg.targets[ticket.lane - 1].key

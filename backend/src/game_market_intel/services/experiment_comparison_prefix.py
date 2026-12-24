@@ -49,6 +49,8 @@ class PaidComparison:
     answers: tuple[Answer, Answer]
     history: Document
     store: Document
+    # Available only through an authorized sealed SC155 material read.
+    reviews: Document | None = None
 
     def replay(
         self, reg: Registration, data: Collection, *, synthetic: bool

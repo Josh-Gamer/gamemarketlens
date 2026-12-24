@@ -16,6 +16,7 @@ from sqlalchemy import Engine
 
 from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_study_collection import (
+    AdvanceConnection,
     ComparisonNotReady,
     ComparisonRequest,
     Pickup,
@@ -40,7 +41,12 @@ from game_market_intel.services.experiment_cited_sources import (
     CitedSources,
     comparisons,
 )
-from game_market_intel.services.experiment_control import Command, Control, View
+from game_market_intel.services.experiment_control import (
+    Command,
+    Control,
+    View,
+    comparison_queue,
+)
 from game_market_intel.services.experiment_deployment import (
     CitedPlan,
     Enrollment,
@@ -96,10 +102,12 @@ SOURCE_LEASE_PROFILE = "gml-security-v151-source-lease"
 OBSERVER_RETRY_PROFILE = "gml-security-v152-observer-retry"
 COMPARISON_RESUME_PROFILE = "gml-security-v153-comparison-resume"
 CITATION_RECOVERY_PROFILE = "gml-security-v154-citation-recovery"
+DISPATCH_RECOVERY_PROFILE = "gml-security-v155-dispatch-recovery"
 _OBSERVER_PROFILES = (
     {OBSERVER_RETRY_PROFILE},
     {COMPARISON_RESUME_PROFILE},
     {CITATION_RECOVERY_PROFILE},
+    {DISPATCH_RECOVERY_PROFILE},
 )
 _LOOKUP_PROFILES = (
     {LOOKUP_RETRY_PROFILE},
@@ -284,7 +292,7 @@ class Host:
         if not isinstance(self.continuation, Continuation) or self.config.repair:
             return
         packet = Registration.model_validate_json(self.config.registration)
-        if packet.comparison is None:
+        if not comparison_queue(packet):
             return
         if packet.trial != self.trial or packet.deployment != self.config.release:
             raise PermissionError("Different comparison deployment.")
@@ -314,7 +322,7 @@ class Host:
         def authorize() -> None:
             if (
                 cancelled()
-                or packet.comparison is None
+                or not comparison_queue(packet)
                 or packet.order.owner != item.proof.owner
                 or packet.deployment != self.config.release
                 or packet.trial != self.trial
@@ -422,7 +430,7 @@ class Host:
             return absent
         study = self.bind(owner, session, authorize, cancelled)
         packet = study.bridge.registration
-        if packet.comparison is None:
+        if not comparison_queue(packet):
             return absent
         status = study.bridge.apply("comparison_progress", None, None)
         authorize()
@@ -531,13 +539,23 @@ class Host:
                 if bound is None:
                     result = self.control.enroll(study, command)
                 elif isinstance(bound, Successor):
+                    recovered = isinstance(
+                        study.bridge.registration.dispatch_retry, str
+                    )
+                    if recovered and bound.study is not study:
+                        raise PermissionError("Different recovery session.")
                     result = self.control.follow(
                         bound,
                         command,
                         self.resources,
                         self._open,
-                        handoff=transfer.handoff if transfer else None,
+                        handoff=transfer.handoff
+                        if transfer and not recovered
+                        else None,
                         pickup_until=pickup_until,
+                        accepted=cancelled.accept
+                        if recovered and isinstance(cancelled, AdvanceConnection)
+                        else None,
                     )
                 else:
                     lane = FirstLane(
@@ -558,6 +576,10 @@ class Host:
             authorize()
             if cancelled():
                 raise PermissionError("Request disconnected.")
+            if isinstance(cancelled, AdvanceConnection) and cancelled.disconnected():
+                # Never release private output or report this as a denied step.
+                # The next client must read the journal, not replay the command.
+                raise ConnectionError("Study response unavailable.")
         if isinstance(result, View):
             progress: dict[str, object] = dict(
                 status=result.phase,
@@ -589,6 +611,15 @@ class Host:
 
 def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
+    recovered = isinstance(packet.dispatch_retry, str)
+    if recovered != (DISPATCH_RECOVERY_PROFILE in profiles):
+        return False
+    if recovered and (
+        link is None
+        or link.lookup_retry is None
+        or link.lookup_retry.citation_retry is None
+    ):
+        return False
     if link is not None and link.lookup_retry is not None:
         retry = link.lookup_retry
         if profiles not in _LOOKUP_PROFILES or link.sealed is None:
@@ -599,7 +630,9 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
             return False
         if retry.comparison is not None:
             required = (
-                CITATION_RECOVERY_PROFILE
+                DISPATCH_RECOVERY_PROFILE
+                if recovered
+                else CITATION_RECOVERY_PROFILE
                 if retry.citation_retry is not None
                 else COMPARISON_RESUME_PROFILE
             )

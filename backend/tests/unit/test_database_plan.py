@@ -8,9 +8,12 @@ import json
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 
 import pytest
+from alembic.config import Config
+from sqlalchemy import Connection
 
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
@@ -22,6 +25,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     coverage_editions_catalog as new,
 )
+from game_market_intel.storage.postgresql import dispatch_recovery_catalog as dispatch
 from game_market_intel.storage.postgresql import (
     disposition_catalog as disposition,
 )
@@ -84,6 +88,7 @@ from tools.database_lifecycle import CHECKS, Lifecycle, Startup
 from tools.database_migration import (
     Catalog,
     Coordinator,
+    DispatchUpgrade,
     HostedUpgrade,
     Observation,
     Upgrade,
@@ -749,6 +754,85 @@ CITATION = Catalog(
     citation.COMPACT_SHA256,
     digest("one unsigned comparison citation recovery"),
 )
+DISPATCH = Catalog(
+    dispatch.REVISION,
+    dispatch.CONTRACT,
+    dispatch.FULL_SHA256,
+    dispatch.COMPACT_SHA256,
+    digest("one proven pre-wire registration"),
+)
+
+
+def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
+    seal = digest("independently checked predecessor")
+    key = "gmi_dispatch_closeout_seal"
+
+    def config() -> Config:
+        cfg = Config()
+        cfg.attributes["connection"] = Mock(
+            spec=Connection, closed=False, invalidated=False
+        )
+        return cfg
+
+    class Writer(Transition):
+        async def change(
+            self, action: str, ticket: UUID, previous: Observation, until: datetime
+        ) -> Verified | None:
+            cfg = config()
+            if action == "upgrade":
+                with pytest.raises(Denied):
+                    plan.bind_closeout(cfg, auth, TARGET, uuid4(), until)
+                with pytest.raises(Denied):
+                    plan.bind_closeout(Config(), auth, TARGET, ticket, until)
+                with pytest.raises(Denied):
+                    changed = replace(plan, closeout_seal=digest("different old plan"))
+                    changed.bind_closeout(cfg, auth, TARGET, ticket, until)
+                cfg.attributes[key] = seal
+                with pytest.raises(Denied):
+                    plan.bind_closeout(cfg, auth, TARGET, ticket, until)
+                del cfg.attributes[key]
+                plan.bind_closeout(cfg, auth, TARGET, ticket, until)
+                assert cfg.attributes.pop(key) == seal
+                with pytest.raises(Denied):
+                    plan.bind_closeout(config(), auth, TARGET, ticket, until)
+            else:
+                with pytest.raises(Denied):
+                    plan.bind_closeout(cfg, auth, TARGET, ticket, until)
+            assert key not in cfg.attributes
+            return await super().change(action, ticket, previous, until)
+
+    writer = Writer()
+    base = hosted(CITATION, DISPATCH, adapter_pin(writer))
+    plan = DispatchUpgrade(**vars(base), closeout_seal=seal)
+    assert seal not in repr(plan) and digest(asdict(plan)) != digest(asdict(base))
+    auth = writer.bind(tmp_path / "closeout.jsonl", plan)
+    migration = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
+    assert asyncio.run(migration.run()).connections == 10
+    assert auth.dispatch_bound and auth.revoked
+    assert seal not in (tmp_path / "closeout.jsonl").read_text(encoding="utf-8")
+
+
+def test_closeout_must_match_the_reviewed_transition_and_writer(tmp_path: Path) -> None:
+    writer = Transition()
+    pin = adapter_pin(writer)
+    seal = digest("fixed registration")
+    for index, (before, after, supplied) in enumerate(
+        [(COMPARISON, CITATION, seal), (CITATION, DISPATCH, "f" * 64)]
+    ):
+        bad = DispatchUpgrade(
+            **vars(hosted(before, after, pin)), closeout_seal=supplied
+        )
+        auth = writer.bind(tmp_path / f"reject-{index}.jsonl", bad)
+        with pytest.raises(Denied):
+            Coordinator(TARGET, auth, bad, writer, scope_pin=auth.scope.key)
+    plan = DispatchUpgrade(**vars(hosted(CITATION, DISPATCH, pin)), closeout_seal=seal)
+    auth = writer.bind(tmp_path / "missing.jsonl", plan)
+    run = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
+    with pytest.raises(Denied):
+        asyncio.run(run.run())
+    assert run.uncertain == "upgrade" and auth.events[-1].action == "reconcile"
+    assert writer.writes == ["pause", "suspend", "upgrade"]
+    assert auth.revoked and not auth.dispatch_bound
 
 
 def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
@@ -811,6 +895,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (COMPARISON, replace(CITATION, contract=OBSERVER.contract)),
             (COMPARISON, replace(CITATION, full=OBSERVER.full)),
             (COMPARISON, replace(CITATION, compact=OBSERVER.compact)),
+            (COMPARISON, DISPATCH),
+            (DISPATCH, CITATION),
+            (replace(CITATION, contract=COMPARISON.contract), DISPATCH),
+            (replace(CITATION, full=COMPARISON.full), DISPATCH),
+            (replace(CITATION, compact=COMPARISON.compact), DISPATCH),
+            (CITATION, replace(DISPATCH, contract=COMPARISON.contract)),
+            (CITATION, replace(DISPATCH, full=COMPARISON.full)),
+            (CITATION, replace(DISPATCH, compact=COMPARISON.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -934,6 +1026,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (LEASE, OBSERVER),
         (OBSERVER, COMPARISON),
         (COMPARISON, CITATION),
+        (CITATION, DISPATCH),
     ],
 )
 def test_exact_order_before_single_claim(

@@ -90,11 +90,18 @@ def _documents(
     for group, scope in enumerate(scopes):
         start = HISTORY + 1 + group * WIDTH if strategy else ROOT[0]
         for i, stream in enumerate(STEAM):
-            route.proof(w, start + i, stream, scope=scope)
+            if lane == 2 and path.retained is not None:
+                route.validate_target(w, start + i, stream, scope=scope)
+            else:
+                route.proof(w, start + i, stream, scope=scope)
             reader.check(start + i, scope.sha256)
     if not strategy:
         slot = path.path[WIDTH]
-        reader.check(slot, route.proof(w, slot, "itad", steam=app))
+        if lane == 2 and path.retained is not None:
+            route.validate_target(w, slot, "itad", steam=app)
+            reader.check(slot, mark.evidence)
+        else:
+            reader.check(slot, route.proof(w, slot, "itad", steam=app))
     return read(
         w,
         journal,
@@ -126,7 +133,11 @@ def _material(
             and i == 0
             and document == prefix.store
         )
-        expected = reader.route.proof(reader.worker, first + i, stream, scope=steam)
+        if cited and reader.worker.bridge.registration.dispatch_retry is not None:
+            reader.route.validate_target(reader.worker, first + i, stream, scope=steam)
+            expected = document.binding
+        else:
+            expected = reader.route.proof(reader.worker, first + i, stream, scope=steam)
         if (
             not isinstance(row, Projected)
             or document.slot != first + i
@@ -173,7 +184,11 @@ def fresh(
     quote = price.data
     snap, app, _ = reader.route.subject(w, ROOT[0])
     item = w.bridge.registration.citation
-    expected = reader.route.proof(w, price.slot, "itad", steam=app)
+    if item is not None and w.bridge.registration.dispatch_retry is not None:
+        reader.route.validate_target(w, price.slot, "itad", steam=app)
+        expected = price.binding
+    else:
+        expected = reader.route.proof(w, price.slot, "itad", steam=app)
     if (
         not isinstance(quote, ItadSnapshot)
         or price.slot != reader.route.allocation.lanes[w.ticket.lane - 1].path[WIDTH]

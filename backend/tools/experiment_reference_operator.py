@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
-from psycopg.pq import TransactionStatus
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
@@ -133,28 +132,8 @@ def sealed_basis(reader: Connection, packet: Registration) -> Hash:
 
 
 def _plan_citation_inspection(reader: Connection) -> None:
-    """Bound planning of the expanded history in the Owner's existing snapshot."""
-    raw = reader.connection.driver_connection
-    if (
-        not reader.in_transaction()
-        or reader.in_nested_transaction()
-        or raw is None
-        or raw.autocommit is not False
-        or raw.info.transaction_status is not TransactionStatus.INTRANS
-    ):
-        raise PermissionError("Require a dedicated audit transaction.")
-    # Use the same planner limits as the Worker, without another round trip.
-    # The host rolls back this transaction, restoring all three settings.
-    settings = reader.exec_driver_sql(
-        """SELECT pg_catalog.set_config('join_collapse_limit','4',true),
-                  pg_catalog.set_config('from_collapse_limit','4',true),
-                  pg_catalog.set_config('jit','off',true)
-           WHERE pg_catalog.current_setting('transaction_read_only')='on'
-             AND pg_catalog.current_setting('transaction_isolation')='repeatable read'
-        """
-    ).one_or_none()
-    if settings is None or tuple(settings) != ("4", "4", "off"):
-        raise PermissionError("Require a read-only snapshot with local planner limits.")
+    """Preserve the Owner's SC154 planning profile."""
+    sealed.plan_history(reader, dispatch=False)
 
 
 def inspect_receipt(
@@ -166,7 +145,10 @@ def inspect_receipt(
     """Read exact original basis plus unique, committed link. No output bodies."""
     link = evidence.transfer
     if link is not None and link.comparison_approval is not None:
-        _plan_citation_inspection(reader)
+        # SC155 uses the same plan for direct history, preflight and readback.
+        # Its dedicated transaction is checked immediately before the query.
+        if not isinstance(link.citation_approval, str):
+            _plan_citation_inspection(reader)
     elif reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
         raise PermissionError("Require a read-only auditor.")
     params = evidence.fields()
@@ -260,6 +242,8 @@ def endorse(
     if evidence.transfer is not None:
         link = evidence.transfer
         if link.sealed_of is not None:
+            if packet.dispatch_retry is not None:
+                sealed.plan_history(operator, dispatch=True, operator=True)
             action = "SELECT gmi.study_sealed_pair("
         elif link.settled:
             action = "SELECT gmi.study_retain("

@@ -248,7 +248,15 @@ class Claim:
                 unsigned, link.comparison_approval
             ):
                 raise Unconfirmed("Missing closed comparison receipt.")
-            return digest(["citation-retry-once-v1", twelfth])
+            thirteenth = digest(["citation-retry-once-v1", twelfth])
+            if link.lookup_retry.dispatch_retry is None:
+                return thirteenth
+            retired = self.journal / (thirteenth + ".attempt")
+            if not link.citation_approval or not _matches(
+                retired, link.citation_approval
+            ):
+                raise Unconfirmed("Missing retired citation receipt.")
+            return digest(["dispatch-retry-once-v1", thirteenth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(

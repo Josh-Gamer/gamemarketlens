@@ -8,10 +8,12 @@ subject, selection, rights and strategy verification.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime
 from typing import TYPE_CHECKING
 
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
     TURNS,
     contacts,
@@ -27,6 +29,7 @@ from game_market_intel.services.experiment_comparison_prefix import (
 from game_market_intel.services.experiment_projection_citation import (
     documents as cited_documents,
 )
+from game_market_intel.services.experiment_projection_citation import require_group
 from game_market_intel.services.experiment_steps import Document, verify_at
 from game_market_intel.sources.itad_history_contract import HistorySnapshot
 from game_market_intel.sources.itad_projection import ItadSnapshot
@@ -43,6 +46,67 @@ if TYPE_CHECKING:
     from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
     from game_market_intel.services.experiment_bridge import Worker
     from game_market_intel.services.experiment_reference_gate import Evidence
+
+
+def _pages(
+    reg: Registration,
+    evidence: Evidence,
+    ticket: Ticket,
+    row: tuple[int, bytes],
+) -> Document:
+    """Reconcile the original signed page group before exposing it to replay."""
+    retained = evidence.sources.order.lanes[ticket.lane - 1].retained
+    slot, raw = row
+    if (
+        ticket.lane != 2
+        or retained is None
+        or reg.dispatch_retry is None
+        or type(slot) is not int
+        or slot != HISTORY + 2
+        or type(raw) is not bytes
+        or not 0 < len(raw) <= 4194304
+    ):
+        raise PermissionError("Missing the closed comparison.")
+    prior = retained.plan
+    report = retained.report
+    trace = report.trace
+    try:
+        doc = Document.model_validate_json(raw)
+    except ValueError:
+        raise PermissionError("Invalid retained review projection.") from None
+    data = doc.data
+    require_utc(doc.captured)
+    if (
+        doc.pack() != raw
+        or doc.slot != slot
+        or doc.ticket == ticket.ticket
+        or doc.sample != trace.sample
+        or doc.sample != prior.target.sample
+        or report.receipt != trace.key
+        or (trace.owner, trace.study, trace.approval)
+        != (prior.owner, prior.study, prior.approval)
+        or trace.owner != reg.order.owner
+        or doc.context
+        != digest(
+            [
+                reg.dispatch_retry,
+                prior.target.key,
+                doc.model_dump(mode="json", exclude={"context"}, warnings="error"),
+            ]
+        )
+        or not prior.opens <= doc.captured <= report.checked <= retained.sealed
+        or retained.sealed >= min(ticket.opens, prior.closes)
+        or tuple(r.call for r in trace.receipts) != contacts((54, 55, 56, 57))
+        or not isinstance(data, Projected)
+        or data.igdb is not None
+        or data.steam is not None
+        or data.row.source.stream != "steam_reviews"
+        or data.row.official_site_record is not None
+        or not data.row.has_substantive_evidence
+    ):
+        raise PermissionError("Different or incomplete comparison.")
+    require_group(doc, trace, report.checked)
+    return doc
 
 
 def unpack(
@@ -192,11 +256,16 @@ def read(
         rows = tx.evaluation.sealed_sources(scope, args)
     check()
     if b.registration.comparison is not None and ticket.lane == 2 and not strategy:
-        if comparison_trace is None or paid != [] or len(rows) != 7:
+        inherited = b.registration.dispatch_retry is not None
+        if comparison_trace is None or paid != [] or len(rows) != 7 + int(inherited):
             raise PermissionError("Missing comparison inheritance or duplicate read.")
-        prior_rows, rows = rows[3:], rows[:3]
-        result = unpack(worker, mark, trace, rows)
-        paid.append(restore(b.registration, comparison_trace, prior_rows))
+        result = unpack(worker, mark, trace, rows[:3])
+        prefix = restore(b.registration, comparison_trace, rows[3:7])
+        if inherited:
+            pages = _pages(b.registration, evidence, ticket, rows[7])
+            check()
+            prefix = replace(prefix, reviews=pages)
+        paid.append(prefix)
     else:
         if comparison_trace is not None:
             raise PermissionError("Unexpected comparison authority.")

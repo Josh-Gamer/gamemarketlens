@@ -1,4 +1,4 @@
-"""Exercise one approved migration on a quiescent SC125–SC153 task DB.
+"""Exercise one approved migration on a quiescent SC125–SC154 task DB.
 
 The migration maintainer uses the offline task-PG fixture with assertions
 enabled. Only the fixture can commit and compare protected rows on a new
@@ -23,6 +23,9 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import (
     coverage_editions_catalog as prior,
+)
+from game_market_intel.storage.postgresql import (
+    dispatch_recovery_catalog as dispatch_recovery,
 )
 from game_market_intel.storage.postgresql import disposition_catalog as disposition
 from game_market_intel.storage.postgresql import draft_catalog as draft
@@ -62,9 +65,12 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
 from tools.database_diagnostics import Stage, capture
+from tools.database_migration import DISPATCH_CLOSEOUT
+from tools.database_plan import checksum
 from tools.verification import postgresql_foundation as pg
 from tools.verification.commercial_catalog_equivalence import verify as verify_parity
-from tools.verification.migration_rehearsal import rollback_only
+from tools.verification.migration_rehearsal import _target, rollback_only
+from tools.verification.offline_isolation import attest_offline_cli_guards
 
 __all__ = [
     "candidate",
@@ -87,6 +93,7 @@ __all__ = [
     "observer_retry",
     "comparison_resume",
     "citation_recovery",
+    "dispatch_recovery",
     "continuation",
     "disposition",
     "intake",
@@ -118,6 +125,7 @@ __all__ = [
     "verify_observer_retry",
     "verify_comparison_resume",
     "verify_citation_recovery",
+    "verify_dispatch_recovery",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -255,6 +263,14 @@ def verify_citation_recovery(migration: Engine) -> None:
     _exercise(migration, comparison_resume, citation_recovery)
 
 
+def verify_dispatch_recovery(
+    migration: Engine, *, closeout_seal: str | None = None
+) -> None:
+    _exercise(
+        migration, citation_recovery, dispatch_recovery, closeout_seal=closeout_seal
+    )
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -279,7 +295,40 @@ LEGACY_PAIRS = (
 )
 
 
-def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
+def _closeout_upgrade(
+    connection: Connection, before: ModuleType, after: ModuleType, seal: str
+) -> None:
+    """Use the same explicit Alembic handoff on both isolated passes."""
+    if (
+        before is not citation_recovery
+        or after is not dispatch_recovery
+        or type(seal) is not str
+        or not checksum(seal)
+    ):
+        raise ValueError("Invalid isolated closeout plan.")
+    attest_offline_cli_guards()
+    database, login = _target(connection.engine)
+    identity = connection.exec_driver_sql(
+        "SELECT current_database(), session_user, current_user"
+    ).one()
+    if tuple(identity) != (database, login, login) or pg._current_revision(
+        connection
+    ) != (before.REVISION,):
+        raise ValueError("Unconfirmed task database or predecessor.")
+    config = pg._alembic_config(connection)
+    config.attributes[DISPATCH_CLOSEOUT] = seal
+    command.upgrade(config, after.REVISION)
+    if DISPATCH_CLOSEOUT in config.attributes:
+        raise ValueError("Closeout handoff was not consumed.")
+
+
+def _exercise(
+    migration: Engine,
+    before: ModuleType,
+    after: ModuleType,
+    *,
+    closeout_seal: str | None = None,
+) -> None:
     with capture(Stage.SETUP):
         if (before, after) not in (
             *LEGACY_PAIRS,
@@ -293,13 +342,17 @@ def _exercise(migration: Engine, before: ModuleType, after: ModuleType) -> None:
             (source_lease, observer_retry),
             (observer_retry, comparison_resume),
             (comparison_resume, citation_recovery),
+            (citation_recovery, dispatch_recovery),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:
         with capture(Stage.BEFORE):
             _check(connection, before)
         with capture(Stage.UPGRADE):
-            command.upgrade(pg._alembic_config(connection), after.REVISION)
+            if closeout_seal is None:
+                command.upgrade(pg._alembic_config(connection), after.REVISION)
+            else:
+                _closeout_upgrade(connection, before, after, closeout_seal)
         with capture(Stage.AFTER):
             _check(connection, after)
             assert connection.in_transaction()

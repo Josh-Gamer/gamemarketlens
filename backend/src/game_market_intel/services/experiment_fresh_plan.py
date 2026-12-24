@@ -118,17 +118,44 @@ class ScreeningBasis(Frozen):
         )
         # Preserve each original observation inside the evidence digest. A
         # fresh as-of judgment is valid only for the endorsed capture.
+        collection = data.key
+        observations = self.facts
+        prior = lane.sources.order.lanes[len(lane.previous)].retained
+        if prior is not None:
+            if (
+                lane.registration.dispatch_retry is None
+                or prior.collection is None
+                or prior.report.rules.cutoff != at
+            ):
+                raise PermissionError("Unbound predecessor screening.")
+            collection = prior.collection
+            # Verify the old signed observation on its original clock. A new
+            # term applies only to the current assessment and its own review.
+            observations = tuple(
+                f.model_copy(update={"expires": old.expires})
+                for f, old in zip(
+                    self.facts, prior.report.review.assessments, strict=True
+                )
+            )
         assessment = tuple(
             f.model_copy(
                 update={
                     "as_of": at,
                     "evidence": digest(
-                        [f.model_dump(mode="json"), self.through.isoformat(), data.key]
+                        [
+                            observed.model_dump(mode="json"),
+                            self.through.isoformat(),
+                            collection,
+                        ]
                     ),
                 }
             )
-            for f in self.facts
+            for f, observed in zip(self.facts, observations, strict=True)
         )
+        if prior is not None and tuple(a.evidence for a in assessment) != tuple(
+            a.evidence for a in prior.report.review.assessments
+        ):
+            raise PermissionError("Different original comparison evidence.")
         review = Screening(
             directory=directory.key,
             cutoff=at,

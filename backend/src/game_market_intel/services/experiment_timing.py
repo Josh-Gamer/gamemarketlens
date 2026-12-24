@@ -7,10 +7,12 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
+from datetime import datetime
 from math import isfinite
 from time import monotonic
 from types import TracebackType
-from typing import Literal
+from typing import Literal, Protocol, get_args
+from uuid import UUID
 
 import httpx
 
@@ -52,10 +54,23 @@ type Phase = Literal[
     "claim_sql",
     "claim_commit",
     "model_turn",
+    "model_eligibility",
     "model_auth",
     "model_read",
+    "model_reservation",
+    "model_prior_binding",
+    "model_request",
+    "model_issue_auth",
     "model_issue",
+    "model_issue_readback",
+    "model_issue_check",
+    "model_confirm_auth",
+    "model_confirm_check",
+    "model_fence_auth",
+    "model_settle_prepare",
     "model_gate",
+    "model_unit",
+    "model_commit_check",
     "model_handoff",
     "model_rebuild",
     "model_inventory",
@@ -84,7 +99,21 @@ type Phase = Literal[
 type Outcome = Literal["ok", "timeout", "cancelled", "transport", "failed"]
 type Sample = tuple[int, Phase, int, Outcome]
 type Sink = Callable[[tuple[Sample, ...]], None]
-_SINK: ContextVar[Sink | None] = ContextVar("study_timing", default=None)
+type StopCause = Literal[
+    "session",
+    "permission",
+    "unavailable",
+    "revoked",
+    "ticket_stopped",
+    "lease_expired",
+    "lease_margin",
+    "review_expired",
+    "deadline_margin",
+    "clock_reversal",
+    "binding_mismatch",
+]
+type _Monitor = tuple[Sink, str | None]
+_SINK: ContextVar[_Monitor | None] = ContextVar("study_timing", default=None)
 _ACTIVE: ContextVar[Timing | None] = ContextVar("study_turn", default=None)
 _TRACE: dict[str, Phase] = {
     "connection.connect_tcp": "connect",
@@ -182,8 +211,53 @@ class _Scope[T]:
         self.key.reset(self.token)
 
 
-def monitor(sink: Sink) -> AbstractContextManager[None]:
-    return _Scope(_SINK, sink)
+def monitor(
+    sink: Sink, *, request_id: str | None = None
+) -> AbstractContextManager[None]:
+    """Only the existing HTTP boundary supplies a non-secret request reference."""
+    reference = None
+    if type(request_id) is str and len(request_id) == 36:
+        try:
+            parsed = UUID(request_id)
+            if parsed.version == 4 and str(parsed) == request_id:
+                reference = request_id
+        except ValueError:
+            pass
+    return _Scope(_SINK, (sink, reference))
+
+
+def request_reference() -> str | None:
+    observer = _SINK.get()
+    return observer[1] if observer is not None else None
+
+
+class ModelObserver(Protocol):
+    cause: StopCause | None
+    first: int | None
+
+    def finish(self, phase: Phase, error: BaseException | None) -> None: ...
+
+
+def expiry_cause(review: datetime, lease: datetime, deadline: datetime) -> StopCause:
+    """Classify the binding deadline consistently when the review inherits a lease."""
+    end = min(review, lease, deadline)
+    if end == lease:
+        return "lease_expired"
+    return "deadline_margin" if end == deadline else "review_expired"
+
+
+def stop_cause(cause: StopCause) -> None:
+    """Mark an explicit decision only. Never infer revocation from an exception."""
+    timer = _ACTIVE.get()
+    if (
+        timer is not None
+        and timer.model is not None
+        and timer.model.first is None
+        and timer.model.cause is None
+        and type(cause) is str
+        and cause in get_args(StopCause.__value__)
+    ):
+        timer.model.cause = cause
 
 
 @dataclass
@@ -201,7 +275,18 @@ class _Measure:
         error: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
-        self.timer.append(self.phase, self.start, outcome(error))
+        if self.timer.model is not None:
+            try:
+                self.timer.model.finish(self.phase, error)
+            except Exception:
+                # Preserve the operation even if the ancillary observer fails.
+                pass
+        try:
+            self.timer.append(self.phase, self.start, outcome(error))
+        except Exception:
+            if self.timer.model is None:
+                raise
+            # Contact stop evidence is independent of the timing buffer.
 
 
 class _Turn(_Scope["Timing"]):
@@ -212,8 +297,9 @@ class _Turn(_Scope["Timing"]):
         tb: TracebackType | None,
     ) -> None:
         super().__exit__(kind, error, tb)
-        sink = _SINK.get()
-        if sink is not None:
+        observer = _SINK.get()
+        if observer is not None:
+            sink, _ = observer
             samples = tuple(self.value.samples)
             for start in range(0, len(samples), SAMPLES_PER_RECEIPT):
                 try:
@@ -229,6 +315,7 @@ class Timing:
     clock: Callable[[], float] = monotonic
     samples: list[Sample] = field(default_factory=list, init=False)
     started: float | None = None
+    model: ModelObserver | None = field(default=None, init=False, repr=False)
 
     def append(self, phase: Phase, start: float, outcome: Outcome) -> None:
         # Recover the clock's nanosecond precision before truncating to
@@ -348,10 +435,19 @@ def margin(phase: Phase, seconds: float, *, insufficient: bool = False) -> None:
         # one-hour diagnostic envelope. This cap never affects a deadline.
         value = min(3_600_000, max(0, int(seconds * 1000)))
         result: Outcome = "timeout" if insufficient else "ok"
-        active.record(phase, value, result)
+        try:
+            active.record(phase, value, result)
+        except Exception:
+            if active.model is None:
+                raise
+            # The caller's original deadlines still decide the model turn.
 
 
 def transaction(phase: Phase) -> AbstractContextManager[None]:
     """Measure only work performed inside this block."""
     timer = _ACTIVE.get()
-    return nullcontext() if timer is None else timer.measure(phase)
+    if timer is None or (
+        timer.model is None and phase in ("model_unit", "model_commit_check")
+    ):
+        return nullcontext()
+    return timer.measure(phase)

@@ -128,7 +128,8 @@ WHERE current_setting('transaction_read_only')='on'
       WHERE x.predecessor=d.predecessor
         AND coalesce((to_jsonb(x)->>'comparison_retry')::boolean,false)
         AND x.ticket IS DISTINCT FROM CAST(:destination AS uuid)
-        AND x.ticket IS DISTINCT FROM CAST(:abandoned AS uuid))
+        AND x.ticket IS DISTINCT FROM CAST(:abandoned AS uuid)
+        AND x.ticket IS DISTINCT FROM CAST(:retired AS uuid))
 """
 
 
@@ -227,8 +228,15 @@ def read(
     retry: LookupRetry,
     *,
     abandoned: UUID | None = None,
+    retired: UUID | None = None,
 ) -> Row[Any]:
     """Use the caller's single independent transaction for every comparison."""
+    if retired is not None and (
+        abandoned is None
+        or retired in (old.ticket, abandoned, current.ticket if current else None)
+        or (current and not retry.dispatch_retry)
+    ):
+        raise PermissionError("Unverified retired predecessor.")
     row = reader.execute(
         text(_READ + PAID_METADATA + _GUARDS),
         {
@@ -239,6 +247,7 @@ def read(
             "prefix": prefix.model_dump_json(),
             "destination": current.ticket if current else None,
             "abandoned": abandoned,
+            "retired": retired,
             "fresh": current.seal if current else None,
             "retry": retry.model_dump_json() if current else None,
         },

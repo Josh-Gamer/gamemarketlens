@@ -96,6 +96,7 @@ class Scope:
             comparison_resume_catalog,
             continuation_catalog,
             coverage_editions_catalog,
+            dispatch_recovery_catalog,
             disposition_catalog,
             draft_catalog,
             evaluation_catalog,
@@ -238,6 +239,10 @@ class Scope:
                 comparison_resume_catalog.REVISION,
                 comparison_resume_catalog.CONTRACT,
             ): citation_recovery_catalog.REVISION,
+            (
+                citation_recovery_catalog.REVISION,
+                citation_recovery_catalog.CONTRACT,
+            ): dispatch_recovery_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -321,6 +326,7 @@ class Authority:
         self._registered = False
         self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
+        self._dispatch_bound = False
         self._progress: list[str] = []
         self._failed = False
         self.events: list[Event] = []
@@ -591,6 +597,21 @@ class Authority:
         if bound is not role or until != deadline:
             raise Denied
         return ticket, action
+
+    @property
+    def dispatch_bound(self) -> bool:
+        return self._dispatch_bound
+
+    def bind_dispatch(self, target: Target, ticket: UUID, until: datetime) -> None:
+        """Consume the optional closeout handoff once on the claimed upgrade."""
+        if (
+            self._dispatch_bound
+            or not self._claimed
+            or not self.scope.controlled_upgrade
+            or self.in_flight(target, Role.MIGRATION, until) != (ticket, "upgrade")
+        ):
+            raise Denied
+        self._dispatch_bound = True
 
     def finish(
         self, ticket: UUID, outcome: Outcome, *, inventory: Inventory | None = None

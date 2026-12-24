@@ -239,6 +239,20 @@ WHERE a.ticket=:ticket AND a.head=:head AND a.request_hash=:cursor
 """)
 
 
+def observe_pending(b: Bridge) -> None:
+    """Check the independent invitation while the synthetic Worker is busy.
+
+    No authenticated transition takes place here. The Worker still checks
+    its own session and locks before each transition. A concurrent second
+    business guard in the poller would contend for the same account.
+    """
+    if not b.policy.synthetic or b.repair is not None or b.permit is None:
+        raise PermissionError("Missing comparison observation scope.")
+    b.permit()
+    b.approval.check(b.registration, b.clock(), b.release())
+    b.policy.check_execution()
+
+
 @dataclass(repr=False)
 class Handoff:
     owner: Engine
@@ -395,13 +409,7 @@ class Handoff:
         if not self._pending:
             b.current()
             return
-        # Only Owner observation is in progress. The service must obtain and
-        # revalidate its own queue proof before any authenticated transition.
-        if b.repair is not None or b.permit is None:
-            raise PermissionError("Missing comparison observation scope.")
-        b.permit()
-        b.approval.check(b.registration, b.clock(), b.release())
-        b.policy.check_execution()
+        observe_pending(b)
 
     def _wake(self) -> Recovery | bool | None:
         packet = self.original.worker.bridge.registration

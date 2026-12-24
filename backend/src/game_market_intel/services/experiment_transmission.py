@@ -8,17 +8,23 @@ and authority. No external calls are scheduled by importing this module.
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
-from typing import Literal, Protocol
+from typing import Literal, Protocol, get_args
 from uuid import UUID, uuid4
 
-from openai import OpenAI
+import httpx
+from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 from pydantic import Field
 
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.automatic_model_lookup import (
     OpenAIResponseLookup,
@@ -26,6 +32,8 @@ from game_market_intel.research_reports.automatic_model_lookup import (
 )
 from game_market_intel.research_reports.automatic_model_recovery import (
     RECOVERY_HTTP_SECONDS,
+    ResponseLookupMissing,
+    ResponseLookupUnavailable,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.cost_provider import (
@@ -52,9 +60,20 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_observation
 from game_market_intel.services.experiment_timing import (
     Phase,
+    StopCause,
     Timing,
     margin,
-    transaction,
+    outcome,
+    request_reference,
+    stop_cause,
+)
+from game_market_intel.sources.database_failure_diagnostics import (
+    database_failure_label,
+    database_failure_state,
+)
+from game_market_intel.storage.persistence_errors import (
+    PersistenceError,
+    PersistenceUnavailableError,
 )
 
 
@@ -99,6 +118,7 @@ class Confirmation(Frozen):
             != row.response
             or (not attempt and self.checked.date() != row.dispatched.date())
         ):
+            stop_cause("binding_mismatch")
             raise ValueError("Unverified transport receipt.")
 
 
@@ -111,6 +131,7 @@ class Reviewed(Confirmation):
         require_utc(self.audit_until)
         require_utc(now)
         if not self.checked <= now < self.audit_until:
+            stop_cause("clock_reversal" if now < self.checked else "review_expired")
             raise PermissionError("Expired independent dispatch review.")
 
 
@@ -167,6 +188,13 @@ class ContactWindow:
                 insufficient=label == reason and now + slack >= end,
             )
         if now + slack >= end or now < self.started:  # Fail closed on clock reversal.
+            stop_cause(
+                "clock_reversal"
+                if now < self.started
+                else "lease_margin"
+                if reason == "remaining_lease"
+                else "deadline_margin"
+            )
             raise PermissionError("Insufficient contact review time.")
 
 
@@ -222,6 +250,183 @@ class Responses:
 type Outcome = Literal["pending", "unknown", "invalid", "answered"]
 
 
+def _reason(error: BaseException) -> str:
+    if isinstance(error, SessionAuthorizationRequired):
+        return "session"
+    if isinstance(error, PermissionError):
+        return "permission"
+    if isinstance(error, PersistenceUnavailableError):
+        return "unavailable"
+    if isinstance(error, ResponseLookupMissing):
+        return "lookup_missing"
+    if isinstance(error, ResponseLookupUnavailable):
+        # GET deliberately suppresses the SDK exception. Only its immediate
+        # typed transport failure is evidence. Never inspect messages or bodies.
+        source = error.__cause__ or error.__context__
+        if not isinstance(
+            source,
+            (
+                APIConnectionError,
+                APIStatusError,
+                httpx.TransportError,
+                TimeoutError,
+                ConnectionError,
+            ),
+        ):
+            return "unknown"
+        error = source
+    if isinstance(error, APITimeoutError):
+        return "timeout"
+    if isinstance(error, (APIConnectionError, ConnectionError)):
+        return "connection"
+    if isinstance(error, APIStatusError):
+        return "provider_status"
+    if isinstance(error, ValueError):
+        return "validation"
+    return outcome(error)
+
+
+@dataclass
+class _Step:
+    """One local step. Capture first failure before transaction cleanup unwinds."""
+
+    cause: StopCause | None = None
+    first: int | None = None
+    phase: Phase | None = None
+    reason: str = "unknown"
+    detail: str = "none"
+    commit: str = "unobserved"
+    database: str | None = None
+    sqlstate: str | None = None
+
+    def finish(self, phase: Phase, error: BaseException | None) -> None:
+        if self.first is not None or type(phase) is not str:
+            return
+        if phase not in get_args(Phase.__value__):
+            return
+        if phase == "model_commit":
+            # A failed commit may already have reached the server. Never infer
+            # rollback, delivery or a new dispatch opportunity from this log.
+            self.commit = "ack" if error is None else "unknown"
+            self.detail = "commit_" + self.commit
+        elif phase in ("model_gate", "before_sql", "model_sql", "precommit"):
+            self.commit = "not_attempted"
+            if error is not None:
+                self.detail = phase
+        if error is None:
+            return
+        # Authenticated UoW entry can replace a session refusal with a translated
+        # rollback/close error. Preserve only direct evidence before command SQL.
+        if (
+            phase == "model_unit"
+            and self.commit in ("unobserved", "not_attempted")
+            and isinstance(error, PersistenceError)
+            and error.__cause__ is None
+            and isinstance(error.__context__, SessionAuthorizationRequired)
+        ):
+            error = error.__context__
+            self.commit = "not_attempted"
+            self.detail = "session_entry"
+        # Keep no exception, traceback, SQL or request object. Object identity
+        # distinguishes propagation from a second failure and is never logged.
+        self.first = id(error)
+        self.phase = phase
+        self.reason = _reason(error)
+        if self.reason == "failed" and self.cause in (
+            "session",
+            "permission",
+            "unavailable",
+        ):
+            self.reason = self.cause
+        self.sqlstate = database_failure_state(error)
+        self.database = database_failure_label(error)
+        if self.sqlstate == "57014":
+            # The code also covers explicit cancellation, not only timeouts.
+            self.database = "query_cancelled"
+
+    def category(self) -> str:
+        return "unknown" if self.reason in ("failed", "validation") else self.reason
+
+
+@dataclass
+class _ContactTiming(Timing):
+    """Track sequential local steps independently of nested SQL and margin samples.
+
+    A return is local evidence only. In particular model_issue is registration,
+    model_confirm is a pre-send check and model_wire is a transport attempt.
+    No diagnostic can prove delivery or authorize a retry or release.
+    """
+
+    last: Phase | None = None
+    current: Phase = "model_eligibility"
+    model: _Step = field(default_factory=_Step, init=False)
+    last_tx_ack: Phase | None = None
+    last_write_ack: Phase | None = None
+    emitted: bool = False
+
+    def _remember_commit(self) -> None:
+        if self.model.commit == "ack":
+            self.last_tx_ack = self.current
+            # authorized and matches also commit, but only read the journal.
+            if self.current in (
+                "model_issue",
+                "model_confirm",
+                "model_seen",
+                "model_settle",
+            ):
+                self.last_write_ack = self.current
+
+    def step(self, phase: Phase) -> AbstractContextManager[None]:
+        self._remember_commit()
+        self.last, self.current = self.current, phase
+        self.model = _Step()
+        return self.measure(phase)
+
+    def stop(
+        self,
+        attempt: int,
+        error: BaseException | None,
+        *,
+        pending: bool = False,
+    ) -> None:
+        if self.emitted:
+            return
+        self.emitted = True
+        try:
+            slot = self.slot if type(self.slot) is int and 1 <= self.slot <= 41 else 0
+            step = self.model
+            if error is not None and step.first is None:
+                step.finish(self.current, error)
+            later = error is not None and step.first != id(error)
+            self._remember_commit()
+            logging.getLogger(__name__).warning(
+                "study_model_stop slot=%d contact=%s last_ok=%s first_stop=%s "
+                "detail=%s reason=%s database=%s sqlstate=%s "
+                "stage=%s cause=%s commit=%s last_tx_ack=%s last_write_ack=%s "
+                "secondary=%s request_id=%s",
+                slot,
+                "poll" if attempt else "create",
+                (self.last or "none") if error is not None else self.current,
+                self.current if error is not None else "model_status",
+                step.detail,
+                step.reason
+                if error is not None
+                else ("poll_limit" if pending else "unresolved"),
+                step.database,
+                step.sqlstate,
+                step.phase or "model_status",
+                step.cause or step.database or step.category(),
+                step.commit,
+                self.last_tx_ack,
+                self.last_write_ack,
+                _reason(error) if later and error is not None else "none",
+                request_reference(),
+            )
+        except Exception:
+            # Diagnostics must never alter the uncertainty or mask cancellation.
+            return
+
+
 def _now() -> datetime:
     return datetime.now(UTC)
 
@@ -243,12 +448,25 @@ def run(
     operation. Independently reconcile before considering any further work.
     No raw provider or storage error is safe to relay to the caller.
     """
+    timing = _ContactTiming(0)
     try:
-        with Timing(action.proposal.slot).turn(), transaction("model_turn"):
+        timing.slot = action.proposal.slot
+        with timing.turn(), timing.measure("model_turn"):
             return _once(
-                port, transport, action, attempt, policy, panel, authorize, clock
+                port,
+                transport,
+                action,
+                attempt,
+                policy,
+                panel,
+                authorize,
+                clock,
+                timing,
             )
-    except Exception:
+    except BaseException as error:
+        timing.stop(attempt, error)
+        if not isinstance(error, Exception):
+            raise
         return "unknown"
 
 
@@ -261,8 +479,11 @@ def _once(
     panel: DispatchPanel | None,
     authorize: Callable[[], None],
     clock: Callable[[], datetime],
+    timing: _ContactTiming | None = None,
 ) -> Outcome:
     p = action.proposal
+    if timing is None:
+        timing = _ContactTiming(p.slot)
     req = p.request
     if (
         type(attempt) is not int
@@ -273,91 +494,106 @@ def _once(
         or (attempt and panel is not None)
     ):
         raise ValueError("Not an eligible transport step.")
-    with transaction("model_auth"):
+    with timing.step("model_auth"):
         authorize()
         policy.check_execution()
         if panel is not None:
             require_dispatch(panel, synthetic=policy.synthetic)
-    with transaction("model_read"):
+    with timing.step("model_read"):
         before = port.read()
-    if (
-        before.ticket.stopped is not None
-        or (panel is not None and panel.key != before.ticket.binding)
-        or compare(before, p, policy) != action
-        or p.position != before.position
-    ):
-        raise ValueError("Stale transport step.")
-    # Freeze bytes independently of any mutable reference during database I/O.
-    prepared = p.content
-    request = Request.model_validate_json(prepared)
-    request.cost(policy, p.operation, p.slot)
-    identifier = uuid4()
-    with transaction("model_auth"):
-        authorize()
-    with transaction("model_issue"):
-        head = port.issue(action, attempt, identifier)
-    with transaction("model_read"):
-        after = port.read()
-    sending = compare(after, p, policy)
-    if (
-        after.ticket != before.ticket
-        or after.head != head
-        or after.position != p.position
-        or not isinstance(sending, Action)
-        or sending.kind != ("bound" if attempt else "unknown")
-        or after.steps[-1].prepared.content != prepared
-        or (attempt and head != action.head)
-        or (not attempt and head == action.head)
-    ):
-        raise ValueError("Dispatch readback mismatch.")
-    with transaction("model_auth"):
-        authorize()
-    with transaction("model_confirm"):
-        confirmation = port.confirm(sending, attempt, identifier)
-        confirmation.verify(after, sending, attempt, identifier)
-    with transaction("model_fence"):
-        authorize()
-    now = clock()
-    require_utc(now)
-    if isinstance(confirmation, Reviewed):
-        confirmation.require_live(now)
-    elif after.references or isinstance(panel, CitedPanel):
-        raise PermissionError("Missing independent dispatch review.")
-    fence = 5 - (now - confirmation.checked).total_seconds()
-    margin("remaining_fence", fence, insufficient=fence < 0 or fence > 5)
-    left = (confirmation.deadline - now).total_seconds()
-
-    if (
-        left <= 0
-        or now < confirmation.checked
-        or now - confirmation.checked > timedelta(seconds=5)
-        or (
-            not attempt
-            and (
-                now.date() != confirmation.checked.date()
-                or left < MODEL_DISPATCH_MINIMUM_SECONDS
+    with timing.step("model_prior_binding" if attempt else "model_reservation"):
+        if (
+            before.ticket.stopped is not None
+            or (panel is not None and panel.key != before.ticket.binding)
+            or compare(before, p, policy) != action
+            or p.position != before.position
+        ):
+            stop_cause(
+                "ticket_stopped" if before.ticket.stopped else "binding_mismatch"
             )
-        )
-        or prepared != p.content
-    ):
-        raise ValueError("Expired or changed contact.")
-    with transaction("model_wire"):
+            raise ValueError("Stale transport step.")
+    with timing.step("model_request"):
+        # Freeze bytes independently of any mutable reference during database I/O.
+        prepared = p.content
+        request = Request.model_validate_json(prepared)
+        request.cost(policy, p.operation, p.slot)
+        identifier = uuid4()
+    with timing.step("model_issue_auth"):
+        authorize()
+    with timing.step("model_issue"):
+        head = port.issue(action, attempt, identifier)
+    with timing.step("model_issue_readback"):
+        after = port.read()
+    with timing.step("model_issue_check"):
+        sending = compare(after, p, policy)
+        if (
+            after.ticket != before.ticket
+            or after.head != head
+            or after.position != p.position
+            or not isinstance(sending, Action)
+            or sending.kind != ("bound" if attempt else "unknown")
+            or after.steps[-1].prepared.content != prepared
+            or (attempt and head != action.head)
+            or (not attempt and head == action.head)
+        ):
+            stop_cause("binding_mismatch")
+            raise ValueError("Dispatch readback mismatch.")
+    with timing.step("model_confirm_auth"):
+        authorize()
+    with timing.step("model_confirm"):
+        confirmation = port.confirm(sending, attempt, identifier)
+    with timing.step("model_confirm_check"):
+        confirmation.verify(after, sending, attempt, identifier)
+    with timing.step("model_fence_auth"):
+        authorize()
+    with timing.step("model_fence"):
+        now = clock()
+        require_utc(now)
+        if isinstance(confirmation, Reviewed):
+            confirmation.require_live(now)
+        elif after.references or isinstance(panel, CitedPanel):
+            raise PermissionError("Missing independent dispatch review.")
+        fence = 5 - (now - confirmation.checked).total_seconds()
+        margin("remaining_fence", fence, insufficient=fence < 0 or fence > 5)
+        left = (confirmation.deadline - now).total_seconds()
+
+        if (
+            left <= 0
+            or now < confirmation.checked
+            or now - confirmation.checked > timedelta(seconds=5)
+            or (
+                not attempt
+                and (
+                    now.date() != confirmation.checked.date()
+                    or left < MODEL_DISPATCH_MINIMUM_SECONDS
+                )
+            )
+        ):
+            stop_cause(
+                "clock_reversal" if now < confirmation.checked else "deadline_margin"
+            )
+            raise ValueError("Expired or changed contact.")
+        if prepared != p.content:
+            stop_cause("binding_mismatch")
+            raise ValueError("Expired or changed contact.")
+    with timing.step("model_wire"):
         if confirmation.response_id is None:
             raw = transport.create(p.operation, request.envelope, min(30.0, left))
         else:
             raw = transport.retrieve(
                 identifier, confirmation.response_id, min(RECOVERY_HTTP_SECONDS, left)
             )
-    with transaction("model_result"):
+    with timing.step("model_result"):
         result = experiment_observation.inspect(
             after, sending, raw, policy, panel=panel
         )
         del raw
-        with transaction("model_seen"):
-            port.seen(sending, identifier, result.remote)
+    with timing.step("model_seen"):
+        port.seen(sending, identifier, result.remote)
     if result.state == "unknown" or (attempt == 30 and result.state == "pending"):
+        timing.stop(attempt, None, pending=result.state == "pending")
         return "unknown"
-    with transaction("model_seen_readback"):
+    with timing.step("model_seen_readback"):
         confirmed = port.receipt(identifier, result, None)
         if isinstance(confirmed, experiment_observation.Match):
             confirmed.verify(result, None)
@@ -373,10 +609,11 @@ def _once(
             raise ValueError("Unconfirmed observation.")
     if result.state == "pending":
         return "pending"
-    bill, document = result.settlement(confirmed)
-    with transaction("model_settle"):
+    with timing.step("model_settle_prepare"):
+        bill, document = result.settlement(confirmed)
+    with timing.step("model_settle"):
         final = port.complete(sending, identifier, bill, document)
-    with transaction("model_settle_readback"):
+    with timing.step("model_settle_readback"):
         settled = port.receipt(identifier, result, final)
         if isinstance(settled, experiment_observation.Match):
             settled.verify(result, final)

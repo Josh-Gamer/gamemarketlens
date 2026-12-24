@@ -136,11 +136,12 @@ class CitationRecovery:
         require_utc(self.until)
         link = packet.continuation
         retry = link.lookup_retry if link else None
+        remaining = () if packet.dispatch_retry is not None else (54, 55, 56, 57)
         if (
             retry is None
             or retry.citation_retry is None
             or packet.comparison is None
-            or packet.effective_path(2) != (54, 55, 56, 57)
+            or packet.effective_path(2) != remaining
             or type(self.generation) is not int
             or not 0 < self.generation < 2**63 - 1
             or type(self.reason) is not str
