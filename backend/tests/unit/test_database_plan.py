@@ -56,6 +56,9 @@ from game_market_intel.storage.postgresql import (
 )
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
+from game_market_intel.storage.postgresql import (
+    registered_recovery_catalog as registered,
+)
 from game_market_intel.storage.postgresql import resume_catalog as resume
 from game_market_intel.storage.postgresql import (
     review_transfer_catalog as review_transfer,
@@ -761,6 +764,13 @@ DISPATCH = Catalog(
     dispatch.COMPACT_SHA256,
     digest("one proven pre-wire registration"),
 )
+REGISTERED = Catalog(
+    registered.REVISION,
+    registered.CONTRACT,
+    registered.FULL_SHA256,
+    registered.COMPACT_SHA256,
+    digest("one withdrawn registration successor"),
+)
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
@@ -903,6 +913,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (CITATION, replace(DISPATCH, contract=COMPARISON.contract)),
             (CITATION, replace(DISPATCH, full=COMPARISON.full)),
             (CITATION, replace(DISPATCH, compact=COMPARISON.compact)),
+            (CITATION, REGISTERED),
+            (REGISTERED, DISPATCH),
+            (replace(DISPATCH, contract=CITATION.contract), REGISTERED),
+            (replace(DISPATCH, full=CITATION.full), REGISTERED),
+            (replace(DISPATCH, compact=CITATION.compact), REGISTERED),
+            (DISPATCH, replace(REGISTERED, contract=CITATION.contract)),
+            (DISPATCH, replace(REGISTERED, full=CITATION.full)),
+            (DISPATCH, replace(REGISTERED, compact=CITATION.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -1027,6 +1045,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (OBSERVER, COMPARISON),
         (COMPARISON, CITATION),
         (CITATION, DISPATCH),
+        (DISPATCH, REGISTERED),
     ],
 )
 def test_exact_order_before_single_claim(

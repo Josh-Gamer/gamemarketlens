@@ -209,6 +209,19 @@ def test_dispatch_recovery_revision() -> None:
         revision.module.downgrade()
 
 
+def test_registered_recovery_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6rg0187")
+    assert revision is not None
+    latest = acceptance.registered_recovery
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.dispatch_recovery.REVISION == "r6dr0186"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v156-registered-recovery"
+    with pytest.raises(RuntimeError, match="Keep"):
+        revision.module.downgrade()
+
+
 def test_client_delivery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6cd0179")

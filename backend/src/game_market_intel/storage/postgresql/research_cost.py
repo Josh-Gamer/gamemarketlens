@@ -193,6 +193,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v153-comparison-resume",
             "gml-security-v154-citation-recovery",
             "gml-security-v155-dispatch-recovery",
+            "gml-security-v156-registered-recovery",
         )
 
     def retain_root_input(

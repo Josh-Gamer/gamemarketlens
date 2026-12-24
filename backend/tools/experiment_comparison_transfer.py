@@ -129,7 +129,8 @@ WHERE current_setting('transaction_read_only')='on'
         AND coalesce((to_jsonb(x)->>'comparison_retry')::boolean,false)
         AND x.ticket IS DISTINCT FROM CAST(:destination AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:abandoned AS uuid)
-        AND x.ticket IS DISTINCT FROM CAST(:retired AS uuid))
+        AND x.ticket IS DISTINCT FROM CAST(:retired AS uuid)
+        AND x.ticket IS DISTINCT FROM CAST(:registered AS uuid))
 """
 
 
@@ -229,6 +230,7 @@ def read(
     *,
     abandoned: UUID | None = None,
     retired: UUID | None = None,
+    registered: UUID | None = None,
 ) -> Row[Any]:
     """Use the caller's single independent transaction for every comparison."""
     if retired is not None and (
@@ -237,6 +239,19 @@ def read(
         or (current and not retry.dispatch_retry)
     ):
         raise PermissionError("Unverified retired predecessor.")
+    # The caller has matched the closed registration independently. Only that
+    # predecessor can coexist with the current destination, never a sibling.
+    if current and (retry.registered_retry is None) != (registered is None):
+        raise PermissionError("Missing or unexpected registered predecessor.")
+    if registered is not None and (
+        not isinstance(registered, UUID)
+        or not registered.int
+        or not retired
+        or registered in (old.ticket, abandoned, retired)
+        or (current and registered == current.ticket)
+        or registered in prefix.identities
+    ):
+        raise PermissionError("Unverified registered predecessor.")
     row = reader.execute(
         text(_READ + PAID_METADATA + _GUARDS),
         {
@@ -248,6 +263,7 @@ def read(
             "destination": current.ticket if current else None,
             "abandoned": abandoned,
             "retired": retired,
+            "registered": registered,
             "fresh": current.seal if current else None,
             "retry": retry.model_dump_json() if current else None,
         },

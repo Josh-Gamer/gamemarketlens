@@ -34,6 +34,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "comparison_resume",
         "citation_recovery",
         "dispatch_recovery",
+        "registered_recovery",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -54,6 +55,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         observer_retry_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
+        registered_recovery_catalog,
         review_transfer_catalog,
         reviewed_catalog,
         sealed_pair_catalog,
@@ -87,6 +89,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "comparison_resume": comparison_resume_catalog,
         "citation_recovery": citation_recovery_catalog,
         "dispatch_recovery": dispatch_recovery_catalog,
+        "registered_recovery": registered_recovery_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -99,7 +102,13 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
 
 
 @pytest.mark.parametrize(
-    "profile", ["comparison_resume", "citation_recovery", "dispatch_recovery"]
+    "profile",
+    [
+        "comparison_resume",
+        "citation_recovery",
+        "dispatch_recovery",
+        "registered_recovery",
+    ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
@@ -110,6 +119,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         controlled_policy_catalog,
         dispatch_recovery_catalog,
         model_capacity_catalog,
+        registered_recovery_catalog,
         security_contract,
         wait_verification_catalog,
     )
@@ -118,6 +128,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "comparison_resume": comparison_resume_catalog,
         "citation_recovery": citation_recovery_catalog,
         "dispatch_recovery": dispatch_recovery_catalog,
+        "registered_recovery": registered_recovery_catalog,
     }
     selected = profiles[profile]
     other = (

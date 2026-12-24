@@ -110,6 +110,7 @@ class Scope:
             provider_catalog,
             recheck_catalog,
             recheck_transfer_catalog,
+            registered_recovery_catalog,
             resume_catalog,
             review_transfer_catalog,
             reviewed_catalog,
@@ -243,6 +244,10 @@ class Scope:
                 citation_recovery_catalog.REVISION,
                 citation_recovery_catalog.CONTRACT,
             ): dispatch_recovery_catalog.REVISION,
+            (
+                dispatch_recovery_catalog.REVISION,
+                dispatch_recovery_catalog.CONTRACT,
+            ): registered_recovery_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

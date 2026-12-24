@@ -4,6 +4,29 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC155 production adoption
+
+**December 24, 2026, UTC.** [CI 1347](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51575558201)
+failed on a test expecting a later rejection. After correcting the test,
+[CI 1348](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51587806411)
+passed on `f38859be3f788d01d51dde676c6875dd58691239`. Restricted receipts
+4933–4934 confirm one upgrade from `r6cy0185` to `r6dr0186`. Independent
+readback of 20 tickets and 40 audit rows confirmed one release of the
+proven unsent reservation and its balancing entry. Earlier charges and
+the unresolved lookup remained intact.
+
+In 4943–4945 the first game's seal carried forward and the second game's
+collection was approved, independently read back and sealed. In 4946 the
+local reviewer ran a pre-registration check after registration. The
+current ticket itself met the conflicting-link condition. In 4949 the
+registered check accepted the same chain. The comparison proposal had
+expired unsigned. Withdrawal and independent readback (4950–4951)
+confirmed no outstanding work, new dispatches or charges in that window.
+Neither restricted material review nor custodian review began. The
+original service configuration was restored. The closed study adapter,
+three roles, queue and Worker started on the same release, and the
+outgoing process shut down.
+
 ### SC154 production adoption
 
 **December 24, 2026, UTC.** [CI 1346](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51513753785)

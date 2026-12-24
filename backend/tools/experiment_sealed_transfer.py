@@ -22,13 +22,18 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
 from game_market_intel.services.experiment_prefix_decision import Decision
-from game_market_intel.storage.postgresql import citation_history, dispatch_history
+from game_market_intel.storage.postgresql import (
+    citation_history,
+    dispatch_history,
+    registered_history,
+)
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
 from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools import experiment_comparison_transfer as comparison
 from tools.database_plan import checksum
 
 if TYPE_CHECKING:
+    from tools.experiment_reference_operator import Evidence
     from tools.experiment_transfer import Transfer
 
 
@@ -87,17 +92,24 @@ def history(
     *,
     citation_retry: bool = False,
     dispatch_retry: bool = False,
+    registered_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
     if (
-        type(dispatch_retry) is not bool
+        type(registered_retry) is not bool
+        or type(dispatch_retry) is not bool
         or type(citation_retry) is not bool
+        or (registered_retry and not dispatch_retry)
         or (dispatch_retry and not citation_retry)
     ):
         raise PermissionError("Invalid sealed history mode.")
     if dispatch_retry:
         plan_history(reader, dispatch=True)
-        query = dispatch_history.HISTORY_QUERY
+        query = (
+            registered_history.HISTORY_QUERY
+            if registered_retry
+            else dispatch_history.HISTORY_QUERY
+        )
     else:
         query = citation_history.HISTORY_QUERY if citation_retry else HISTORY_QUERY
     row = reader.execute(
@@ -194,7 +206,7 @@ def sealed_inventory(reader: Connection, previous: Registration) -> frozenset[UU
 
 
 def _sealed(
-    reader: Connection, previous: Registration
+    reader: Connection, previous: Registration, proof: ComparisonHistory | None = None
 ) -> tuple[Decision, frozenset[UUID]]:
     previous.pack()
     link = previous.continuation
@@ -203,14 +215,22 @@ def _sealed(
         or link.recheck is None
         or link.sealed is not None
         or len(previous.targets) != 2
-        or reader.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on"
+        or (
+            proof is None
+            and reader.exec_driver_sql("SHOW transaction_read_only").scalar_one()
+            != "on"
+        )
     ):
         raise PermissionError("Require a read-only scoped predecessor audit.")
-    decision, study, sample, permits = _previous(
-        reader, link.ticket, previous.order.owner, previous.trial
+    decision, study, sample, permits = (
+        proof.original
+        if proof
+        else _previous(reader, link.ticket, previous.order.owner, previous.trial)
     )
     if (
-        study != previous.order.rules.study
+        decision.ticket != link.ticket
+        or decision.owner != previous.order.owner
+        or study != previous.order.rules.study
         or sample != previous.targets[1].sample
         or decision.seal != previous.seal
         or decision.release != previous.deployment
@@ -676,6 +696,9 @@ def retired_inventory(
 ) -> Retired:
     """Check the exact closed SC154 registration in a dedicated Owner snapshot."""
     plan_history(reader, dispatch=True)
+    if retry.registered_retry is not None:
+        _registered(reader, old, trial, retry)
+        retry = retry.model_copy(update={"registered_retry": None})
     return _retired(reader, old, trial, retry)
 
 
@@ -777,6 +800,70 @@ def _abandoned(
     return _decision(old, retry.citation_retry, row)
 
 
+def registered_inventory(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Decision:
+    """Check the stopped registration separately before pinning its approval."""
+    plan_history(reader, dispatch=True)
+    return _registered(reader, old, trial, retry)
+
+
+def _registered(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Decision:
+    if not retry.registered_retry or not retry.dispatch_retry:
+        raise PermissionError("Missing stopped registration.")
+    row = reader.execute(
+        text(
+            """
+            SELECT prior_record.*
+            FROM (SELECT CAST(:retry AS jsonb) pins, CAST(:owner AS uuid) who,
+                CAST(:trial AS uuid) trial,transaction_timestamp() opens) replacement
+            CROSS JOIN LATERAL (SELECT link156.consent,first156.ticket,
+                oldpage156.page->>'deployment' release,first156.binding,
+                link156.basis,link156.rights,link156.carry,link156.expires
+            """
+            + registered_history.CLOSED
+            + """
+              AND current_setting('transaction_read_only')='on'
+              AND current_setting('transaction_isolation')='repeatable read'
+              AND oldpage156.page#>>'{continuation,sealed,seal}'=:original
+              AND oldpage156.page#>>'{continuation,sealed,ticket}'=CAST(:task AS text)
+              AND EXISTS (SELECT FROM gmi.evaluation_drafts t
+                  WHERE t.ticket=:task AND t.predecessor=link156.predecessor
+                    AND t.third_op=link156.third_op)
+            ) prior_record
+            """
+        ),
+        dict(
+            retry=retry.model_dump_json(),
+            owner=old.owner,
+            trial=trial,
+            original=old.seal,
+            task=old.ticket,
+        ),
+    ).one_or_none()
+    if row is None:
+        raise PermissionError("No exact stopped registration.")
+    return _decision(old, retry.registered_retry, row)
+
+
+type _Comparison = tuple[
+    Decision, UUID, Decision, UUID, Decision, UUID, LookupRetry, frozenset[UUID]
+]
+
+
+@dataclass(frozen=True, repr=False)
+class ComparisonHistory:
+    """Committed metadata from a single Owner read. It grants no authority."""
+
+    original: tuple[Decision, UUID, UUID, frozenset[UUID]]
+    abandoned: Decision
+    retired: Retired
+    registered: Decision | None
+    rows: _Comparison
+
+
 def _comparison(
     reader: Connection,
     old: Decision,
@@ -787,10 +874,9 @@ def _comparison(
     *,
     abandoned: Decision | None = None,
     retired: Retired | None = None,
+    registered: Decision | None = None,
     current: Decision | None = None,
-) -> tuple[
-    Decision, UUID, Decision, UUID, Decision, UUID, LookupRetry, frozenset[UUID]
-]:
+) -> _Comparison:
     """Check SC152 on its own clock, then bind only the newly reviewed use."""
     observer = retry.observer
     if (
@@ -810,6 +896,7 @@ def _comparison(
         retry,
         abandoned=abandoned.ticket if abandoned else None,
         retired=retired.decision.ticket if retired else None,
+        **({"registered": registered.ticket} if registered else {}),
     )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
@@ -827,6 +914,7 @@ def _comparison(
             "comparison": None,
             "citation_retry": None,
             "dispatch_retry": None,
+            "registered_retry": None,
             "history": prefix.history,
             "observer": observer.model_copy(update={"citation": citation}),
         }
@@ -865,6 +953,20 @@ def _comparison(
         ):
             raise PermissionError("Different retired inventory or duplicate permit.")
         total = total.union(retired.permits)
+    if registered and (
+        not retired
+        or not abandoned
+        or registered.ticket
+        in (
+            old.ticket,
+            earlier.ticket,
+            closed.ticket,
+            paid.ticket,
+            abandoned.ticket,
+            retired.decision.ticket,
+        )
+    ):
+        raise PermissionError("Different stopped comparison registration.")
     use = citation.model_copy(update={"until": prefix.until})
     successor = observed.model_copy(
         update={
@@ -873,6 +975,7 @@ def _comparison(
             "comparison": prefix,
             "citation_retry": abandoned.seal if abandoned else None,
             "dispatch_retry": retired.decision.seal if retired else None,
+            "registered_retry": registered.seal if registered else None,
         }
     )
     verified = LookupRetry.model_validate_json(successor.model_dump_json())
@@ -889,9 +992,70 @@ def comparison_inventory(
     *,
     withdrawn: Registration | None = None,
     retired: Registration | None = None,
+    registered: Registration | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
-    """Count retained turns, including the four spent before a dispatch recovery."""
-    packets = (previous, interrupted, expired, paid)
+    """Count retained turns before linking. No current draft may exist."""
+    return _inventory(
+        reader,
+        (previous, interrupted, expired, paid),
+        prefix,
+        withdrawn,
+        retired,
+        registered,
+        None,
+    )
+
+
+def registered_comparison_inventory(
+    reader: Connection,
+    previous: Registration,
+    interrupted: Registration,
+    expired: Registration,
+    paid: Registration,
+    prefix: ComparisonPrefix,
+    *,
+    withdrawn: Registration,
+    retired: Registration,
+    registered: Registration | None = None,
+    current: Registration,
+    evidence: Evidence,
+    actor: Hash,
+) -> tuple[LookupRetry, frozenset[UUID]]:
+    """Reconstruct the historical view only for the exact committed successor."""
+    from tools.experiment_reference_operator import inspect_live_comparison
+
+    bound = current.comparison
+    if (
+        not bound
+        or not current.dispatch_retry
+        or current.trial != paid.trial
+        or current.order.owner != paid.order.owner
+        or bound.model_dump(exclude={"authority", "until"})
+        != prefix.model_dump(exclude={"authority", "until"})
+    ):
+        raise PermissionError("Different registered comparison.")
+    proof = inspect_live_comparison(reader, current, evidence, actor=actor)
+    return _inventory(
+        reader,
+        (previous, interrupted, expired, paid),
+        prefix,
+        withdrawn,
+        retired,
+        registered,
+        proof,
+    )
+
+
+def _inventory(
+    reader: Connection,
+    packets: tuple[Registration, Registration, Registration, Registration],
+    prefix: ComparisonPrefix,
+    withdrawn: Registration | None,
+    retired: Registration | None,
+    registered: Registration | None,
+    proof: ComparisonHistory | None,
+) -> tuple[LookupRetry, frozenset[UUID]]:
+    previous, interrupted, expired, paid = packets
     for packet in packets[1:]:
         packet.pack()
     link = paid.continuation
@@ -909,8 +1073,14 @@ def comparison_inventory(
         or len({i for p in packets for i in p.budget.samples}) != 8
     ):
         raise PermissionError("Wrong closed comparison study.")
-    old, permits = _sealed(reader, previous)
-    if retired is not None:
+    old, permits = _sealed(reader, previous, proof)
+    if proof and (
+        not withdrawn
+        or not retired
+        or (registered is None) != (proof.registered is None)
+    ):
+        raise PermissionError("Incomplete registered comparison chain.")
+    if not proof and retired is not None:
         plan_history(reader, dispatch=True)
     abandoned = None
     if withdrawn is not None:
@@ -927,10 +1097,13 @@ def comparison_inventory(
             != prefix.model_dump(exclude={"authority", "until"})
         ):
             raise PermissionError("Unrelated unsigned citation window.")
-        candidate = closed_link.lookup_retry.model_copy(
-            update={"citation_retry": withdrawn.seal}
-        )
-        abandoned = _abandoned(reader, old, paid.trial, candidate)
+        if proof:
+            abandoned = proof.abandoned
+        else:
+            candidate = closed_link.lookup_retry.model_copy(
+                update={"citation_retry": withdrawn.seal}
+            )
+            abandoned = _abandoned(reader, old, paid.trial, candidate)
         if abandoned.ticket != closed_link.ticket or abandoned.seal != withdrawn.seal:
             raise PermissionError("Different closed citation receipt.")
     spent = None
@@ -955,25 +1128,79 @@ def comparison_inventory(
         bound = citation.lookup_retry.model_copy(
             update={"dispatch_retry": retired.seal}
         )
-        spent = _retired(reader, old, paid.trial, bound)
+        spent = proof.retired if proof else _retired(reader, old, paid.trial, bound)
         if (
             spent.decision.ticket != citation.ticket
+            or spent.decision.seal != retired.seal
             or spent.decision.head != citation.sealed.binding(retired.seal)
             or spent.decision.release != retired.deployment
             or spent.decision.expires != retired.order.closes
             or spent.history != citation.lookup_retry.history
         ):
             raise PermissionError("Different retired citation receipt.")
-    saved, study, closed, earlier, gap, stopped, retry, total = _comparison(
-        reader,
-        old,
-        paid.trial,
-        permits,
-        link.lookup_retry,
-        prefix,
-        abandoned=abandoned,
-        retired=spent,
+    stopped_link = None
+    if registered is not None:
+        registered.pack()
+        prior_link = registered.continuation
+        if (
+            not retired
+            or not withdrawn
+            or not prior_link
+            or not prior_link.sealed
+            or not prior_link.lookup_retry
+            or prior_link.lookup_retry.registered_retry is not None
+            or registered.dispatch_retry != retired.seal
+            or prior_link.lookup_retry.citation_retry != withdrawn.seal
+            or registered.order.owner != old.owner
+            or registered.trial != paid.trial
+            or not registered.comparison
+            or registered.comparison.model_dump(exclude={"authority", "until"})
+            != prefix.model_dump(exclude={"authority", "until"})
+        ):
+            raise PermissionError("Unrelated stopped registration.")
+        stopped_link = (
+            proof.registered
+            if proof
+            else _registered(
+                reader,
+                old,
+                paid.trial,
+                prior_link.lookup_retry.model_copy(
+                    update={"registered_retry": registered.seal}
+                ),
+            )
+        )
+        if (
+            not stopped_link
+            or stopped_link.ticket != prior_link.ticket
+            or stopped_link.seal != registered.seal
+            or stopped_link.head != prior_link.sealed.binding(registered.seal)
+            or stopped_link.release != registered.deployment
+            or stopped_link.expires != registered.order.closes
+        ):
+            raise PermissionError("Different stopped registration receipt.")
+    rows = (
+        proof.rows
+        if proof
+        else _comparison(
+            reader,
+            old,
+            paid.trial,
+            permits,
+            link.lookup_retry,
+            prefix,
+            abandoned=abandoned,
+            retired=spent,
+            registered=stopped_link,
+        )
     )
+    saved, study, closed, earlier, gap, stopped, retry, total = rows
+    if registered and (
+        not registered.continuation
+        or not registered.continuation.lookup_retry
+        or registered.continuation.lookup_retry.history != retry.history
+    ):
+        raise PermissionError("Different stopped permit inventory.")
     if old.ticket != link.sealed.ticket or not retry.observer:
         raise PermissionError("Different original sealed decision.")
     for packet, decision, key, sample in (
@@ -1000,16 +1227,35 @@ def comparison_inventory(
             or sample != packet.targets[1].sample
         ):
             raise PermissionError("Different historical comparison decision.")
+    if proof:
+        # The caller rechecks the original inspection under its old interval.
+        # Keep every pin except the two explicitly scoped use fields.
+        item = retry.observer.citation
+        if not item or prefix.authority in (old.key, gap.key, closed.key, saved.key):
+            raise PermissionError("Different historical comparison authority.")
+        historical = retry.model_copy(
+            update={
+                "comparison": prefix,
+                "observer": retry.observer.model_copy(
+                    update={"citation": item.model_copy(update={"until": prefix.until})}
+                ),
+            }
+        )
+        retry = LookupRetry.model_validate_json(historical.model_dump_json())
+        if retry != historical:
+            raise PermissionError("Invalid comparison metadata.")
     return retry, total
 
 
 def verify(
     reader: Connection, link: Transfer, decision: Decision, trial: UUID, found: bool
-) -> None:
+) -> ComparisonHistory | None:
     """Compare the original approval and permit keys before and after the write."""
     if link.sealed_of is None or link.sealed_study is None:
         raise PermissionError("Missing sealed predecessor.")
-    old, study, _, permits = _previous(reader, link.sealed_of, decision.owner, trial)
+    proof = None
+    original = _previous(reader, link.sealed_of, decision.owner, trial)
+    old, study, _, permits = original
     if (
         old.key != link.scoped_approval
         or old.origin != decision.origin
@@ -1021,10 +1267,19 @@ def verify(
     retry = link.lookup_retry
     if retry is not None:
         if prefix := retry.comparison:
+            registered = None
             retired = None
             citation = retry
+            if retry.registered_retry is not None:
+                registered = _registered(reader, old, trial, retry)
+                if (
+                    registered.key != link.registered_approval
+                    or registered.ticket == decision.ticket
+                ):
+                    raise PermissionError("Changed stopped registration approval.")
+                citation = retry.model_copy(update={"registered_retry": None})
             if retry.dispatch_retry is not None:
-                retired = _retired(reader, old, trial, retry)
+                retired = _retired(reader, old, trial, citation)
                 if (
                     retired.decision.key != link.citation_approval
                     or retired.decision.ticket == decision.ticket
@@ -1032,7 +1287,7 @@ def verify(
                     raise PermissionError("Changed retired citation approval.")
                 # SC153 and SC154 saw only the first 24 permits. Reconstruct
                 # that snapshot and verify its digest before admitting all 28.
-                citation = retry.model_copy(
+                citation = citation.model_copy(
                     update={"history": retired.history, "dispatch_retry": None}
                 )
             abandoned = None
@@ -1043,19 +1298,23 @@ def verify(
                     or abandoned.ticket == decision.ticket
                 ):
                     raise PermissionError("Changed unsigned predecessor approval.")
-            paid, prior, closed, expired, earlier, stopped, observed, permits = (
-                _comparison(
-                    reader,
-                    old,
-                    trial,
-                    permits,
-                    retry,
-                    prefix,
-                    current=decision,
-                    abandoned=abandoned,
-                    retired=retired,
-                )
+            rows = _comparison(
+                reader,
+                old,
+                trial,
+                permits,
+                retry,
+                prefix,
+                current=decision,
+                abandoned=abandoned,
+                retired=retired,
+                registered=registered,
             )
+            paid, prior, closed, expired, earlier, stopped, observed, permits = rows
+            if found and retired and abandoned:
+                proof = ComparisonHistory(
+                    original, abandoned, retired, registered, rows
+                )
             if (
                 paid.key != link.observer_approval
                 or closed.key != link.lookup_approval
@@ -1116,3 +1375,4 @@ def verify(
     ).one_or_none()
     if (row is None) == found or (row is not None and row[0] is not True):
         raise PermissionError("Different or executable first sample.")
+    return proof

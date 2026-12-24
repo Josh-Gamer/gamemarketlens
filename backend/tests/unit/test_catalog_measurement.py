@@ -20,6 +20,9 @@ from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
+from game_market_intel.storage.postgresql import (
+    registered_recovery_catalog as registered,
+)
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import source_lease_catalog as lease
@@ -158,6 +161,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (citation, dispatch) not in LEGACY_PAIRS
     assert lab._expected(dispatch, installing=True) == citation.REVISION
     assert lab._expected(dispatch, installing=False) == dispatch.REVISION
+    assert (dispatch, registered) not in LEGACY_PAIRS
+    assert lab._expected(registered, installing=True) == dispatch.REVISION
+    assert lab._expected(registered, installing=False) == registered.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:

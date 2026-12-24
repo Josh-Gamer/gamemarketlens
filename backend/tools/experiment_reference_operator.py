@@ -154,18 +154,7 @@ def inspect_receipt(
     params = evidence.fields()
     decision = evidence.expected
     if link is not None and link.sealed_of is not None:
-        if link.sealed_study is None:
-            raise PermissionError("Missing destination study.")
-        committed = handoff.inspect(reader, link, decision, actor)
-        sealed.verify(reader, link, decision, evidence.trial, committed)
-        # Once committed, always recalculate against the actual closed ticket.
-        basis = (
-            reader.execute(text(BASIS_QUERY), params).scalar_one_or_none()
-            if committed
-            else _virtual_basis(reader, params, link.sealed_study, decision.head)
-        )
-        if basis != decision.basis:
-            raise PermissionError("Different sealed case basis.")
+        committed, _ = _inspect_sealed(reader, evidence, actor, params, live=False)
         return committed
     if reader.execute(text(BASIS_QUERY), params).scalar_one_or_none() != decision.basis:
         raise PermissionError("Different origin or destination.")
@@ -205,6 +194,60 @@ def inspect_receipt(
     ):
         raise PermissionError("Conflicting or unconfirmed reference.")
     return True
+
+
+def _inspect_sealed(
+    reader: Connection,
+    evidence: Evidence,
+    actor: Hash,
+    params: dict[str, object],
+    *,
+    live: bool,
+) -> tuple[bool, sealed.ComparisonHistory | None]:
+    link, decision = evidence.transfer, evidence.expected
+    if link is None or link.sealed_study is None:
+        raise PermissionError("Missing destination study.")
+    committed = handoff.inspect(reader, link, decision, actor)
+    if live and not committed:
+        raise PermissionError("No committed comparison transfer.")
+    proof = sealed.verify(reader, link, decision, evidence.trial, committed)
+    # Reconciliation can inspect a closed ticket. Continuing a comparison
+    # additionally requires the current study to remain open in this snapshot.
+    if committed:
+        query = BASIS_QUERY
+        if live:
+            query += """
+                AND n.withdrawn IS NULL AND r.stopped IS NULL
+                AND n.deadline=:expires AND r.deadline=n.deadline
+                AND r.opens<=clock_timestamp() AND clock_timestamp()<n.deadline
+            """
+            params = {**params, "expires": decision.expires}
+        basis = reader.execute(text(query), params).scalar_one_or_none()
+    else:
+        basis = _virtual_basis(reader, params, link.sealed_study, decision.head)
+    if basis != decision.basis:
+        raise PermissionError("Different sealed case basis.")
+    return committed, proof
+
+
+def inspect_live_comparison(
+    reader: Connection, packet: Registration, evidence: Evidence, *, actor: Hash
+) -> sealed.ComparisonHistory:
+    """Require an independent, committed decision and its exact current packet."""
+    if (
+        not isinstance(evidence, Evidence)
+        or not isinstance(evidence.transfer, handoff.Transfer)
+        or not isinstance(evidence.expected, Decision)
+        or not packet.dispatch_retry
+        or not isinstance(actor, str)
+        or not checksum(actor)
+    ):
+        raise PermissionError("Missing registered comparison authority.")
+    evidence.check(packet)
+    _, proof = _inspect_sealed(reader, evidence, actor, evidence.fields(), live=True)
+    if proof is None:
+        raise PermissionError("No registered comparison evidence.")
+    return proof
 
 
 def endorse(

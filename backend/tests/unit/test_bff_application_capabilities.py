@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 169
+    assert len(profiles) == 170
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -202,6 +202,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert dispatch in profiles and application_capabilities(
         dispatch
     ) == application_capabilities(citation)
+    registered = "gml-security-v156-registered-recovery"
+    assert registered in profiles and application_capabilities(
+        registered
+    ) == application_capabilities(dispatch)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -293,6 +297,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         comparison,
         citation,
         dispatch,
+        registered,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -983,7 +988,15 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, dispatch)
     assert not host._timing_supported(packet, citation)
     assert not host._timing_supported(packet, dispatch | citation)
+    registered = {host.REGISTERED_RECOVERY_PROFILE}
+    assert not host._timing_supported(packet, registered)
+    packet.registered_retry = "c" * 64
+    assert host._timing_supported(packet, registered)
+    assert not host._timing_supported(packet, dispatch)
+    assert not host._timing_supported(packet, registered | dispatch)
     packet.dispatch_retry = None
+    assert not host._timing_supported(packet, registered)
+    packet.registered_retry = None
     assert not host._timing_supported(packet, dispatch)
     assert host._timing_supported(packet, citation)
     for mismatched in (retry, lease, observer, comparison, comparison | citation):

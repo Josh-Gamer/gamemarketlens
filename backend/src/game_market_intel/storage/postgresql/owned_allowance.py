@@ -150,6 +150,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v153-comparison-resume",
         "gml-security-v154-citation-recovery",
         "gml-security-v155-dispatch-recovery",
+        "gml-security-v156-registered-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

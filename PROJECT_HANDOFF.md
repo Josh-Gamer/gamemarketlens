@@ -175,16 +175,18 @@ other study intake and publication closed. Decide defaults separately.
   signed once, read back and sealed with four simulated pages and both
   earlier settlements preserved. This does not identify the original
   production exception.
-- **SC155, pending acceptance.** Reconcile only the proven unsent
-  registration against the stopped predecessor. A single append-only
-  release requires independent approval, exact protected ledgers,
-  isolation tests, reviewed deployment and a separate readback. Any
-  conflict blocks release. A separate conditional window may continue
-  the second game at position three with no source calls. Verify rights,
-  original times, the two paid responses, both signed source groups and
-  the first game's seal. Keep failure evidence, earlier costs, deadlines
-  and the outstanding lookup. Notify the custodian before the one
-  remaining review. Both blind panels and the adoption decision are open.
+- **SC156, pending.** The [SC155 production record](docs/project/runtime-baseline.md#sc155-production-adoption)
+  closes the unsent registration and records the subsequent withdrawal.
+  Never replay either operation. Check the registered ticket and its
+  predecessors in both comparison reviews and the common draft. Exercise
+  the actual controller with competing and mismatched tickets. Before one
+  conditional continuation, verify isolation, both independent reviews,
+  CI, deployment, minimal migration, rights, custody and admission.
+  Inherit the first game's 23 positions, the second game's signed sources,
+  four review pages and two paid answers. Resume at position three without
+  collection. Transfer only the unused checks and notify the custodian
+  before review. Keep the unknown lookup, existing costs and limits.
+  Both blind panels and the adoption decision remain open.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the
@@ -211,7 +213,7 @@ other study intake and publication closed. Decide defaults separately.
 ### Goal 4 — two sequential stages in the seven-goal plan
 
 Keep new requirements tightly scoped during Goal 3. Prioritize clearing
-SC155 blockers and resuming Against the Storm. Preserve the first game's
+SC156 blockers and resuming Against the Storm. Preserve the first game's
 sealed results. Complete the live five-stage and six-stage comparison for
 both games with shared inputs, three languages and ≤3 references per game.
 Base the decision on independent blind reviews, any required arbitration
@@ -221,7 +223,7 @@ At Goal 3 final delivery, commit the completed handoff below and stop
 this conversation (§21.2 and §22). Only the owner can start Goal 4A
 explicitly in a new main conversation. Do not create that conversation,
 begin the refactor or remove data here. Defer major Goal 4B features
-until Goal 4A passes §4A.17, including item 20.
+until Goal 4A passes §4A.17, including items 20 and 21.
 
 **Goal 4A handoff for the next main conversation (pending Goal 3 delivery).**
 Complete this index with the measured outcomes and dated receipts at
@@ -390,6 +392,35 @@ suites. Reuse verified isolated database baselines. Measure current performance
 separately from historical compatibility. After the first refactor, repeat the
 independent architecture and product review, fix significant findings and
 retest before handing off to 4B.
+
+**Goal 4A, pending independent acceptance — 通用费用异常对账及恢复机制
+(§4A.17 item 21, with §§4A.6, 4A.8–9, 4A.15–16).** Cover ordinary
+products, controlled experiments, models, paid sources and every other
+reservation or settlement path. Build on the [existing recovery rules](docs/project/model-cost-recovery.md#implemented-repair).
+
+1. Keep independently checkable evidence for reservation, registration,
+   actual transmission, provider acceptance, result, settlement, release
+   and unknown outcomes. Preserve the first failure and the audit trail.
+2. Within authority, automatically reconcile the operation, owner and
+   balance. Release a registered hold only after independent proof of no
+   send, a fenced sender, no in-flight work and no contradictory evidence.
+   Read back independently and resume only if still eligible. Keep uncertain
+   holds, isolate affected work and continue reconciliation. A timeout,
+   disconnect, process exit or missing receipt cannot justify release or retry.
+3. Give account A a redacted management view of exceptions, holds, stages,
+   evidence, progress, recovery conditions and audit outcomes. Permit scoped
+   rechecks and recovery with role separation, revocation and independent
+   review. Forbid direct ledger editing.
+4. Use unique operation IDs, atomic postings, concurrency controls and
+   append-only audit. Verify exactly once dispatch, charge, release and
+   closure across network loss, restarts, Worker crashes, races, receipt
+   loss, unknown commits and window changes. Independently reconcile old
+   postings, actual charges and remaining holds.
+5. Handle covered exceptions without per-case code, migrations, deployment
+   or downtime. Automate the SC155 / 4934 regression with varied accounts,
+   tasks, amounts and failure points. Test isolation, recovery and balance
+   conservation. Block release and duplicate billing for sent, conflicting,
+   unproven or still executable requests. Never hardcode incident data.
 
 **Goal 4 prerequisite, pending — 全项目文档体系重构、历史文档清理及 AI 开发上下文优化.**
 In Goal 4A, redesign navigation around real user, developer, operator,

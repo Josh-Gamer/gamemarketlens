@@ -322,9 +322,12 @@ class LookupRetry(Frozen):
     comparison: ComparisonPrefix | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
-    # Separate seals for the unsigned citation and the later unconfirmed
-    # dispatch. Neither predecessor can acquire new permissions.
+    # Bind each closed attempt separately. Keep dispatch_retry as the
+    # original signed page source even after a later registration closes.
     dispatch_retry: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+    registered_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
     citation_retry: Hash | None = Field(
@@ -347,6 +350,8 @@ class LookupRetry(Frozen):
             keys = keys.union((self.citation_retry,))
         if self.dispatch_retry is not None:
             keys = keys.union((self.dispatch_retry,))
+        if self.registered_retry is not None:
+            keys = keys.union((self.registered_retry,))
         return keys.union(self.comparison.pins) if self.comparison else keys
 
     @model_validator(mode="after")
@@ -358,6 +363,8 @@ class LookupRetry(Frozen):
             != (21 if self.comparison else 7 if self.observer else 3)
             + int(self.citation_retry is not None)
             + int(self.dispatch_retry is not None)
+            + int(self.registered_retry is not None)
+            or (self.registered_retry is not None and self.dispatch_retry is None)
             or (self.dispatch_retry is not None and self.citation_retry is None)
             or "0" * 64 in self.pins
             or len(self.identities)
@@ -477,6 +484,13 @@ class Registration(Frozen):
     def dispatch_retry(self) -> Hash | None:
         link = self.continuation
         return link.lookup_retry.dispatch_retry if link and link.lookup_retry else None
+
+    @property
+    def registered_retry(self) -> Hash | None:
+        link = self.continuation
+        return (
+            link.lookup_retry.registered_retry if link and link.lookup_retry else None
+        )
 
     def effective_path(self, lane: int) -> Route:
         """Only new calls consume the successor's acquisition budget."""

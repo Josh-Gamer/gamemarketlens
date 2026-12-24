@@ -181,6 +181,7 @@ class RetainedReplay:
         if (
             link is None
             or packet.dispatch_retry is None
+            or packet.effective_path(2)
             or citation is None
             or lane.registration != packet
             or journal.ticket != ticket
@@ -234,6 +235,7 @@ class RetainedReplay:
             or doc.context
             != digest(
                 [
+                    # The pages belong to SC154, never the later unsigned attempt.
                     packet.dispatch_retry,
                     retained.plan.target.key,
                     doc.model_dump(mode="json", exclude={"context"}, warnings="error"),

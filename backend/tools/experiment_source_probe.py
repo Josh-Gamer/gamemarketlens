@@ -34,6 +34,7 @@ from game_market_intel.storage.postgresql import (
     dispatch_recovery_catalog,
     lookup_retry_catalog,
     observer_retry_catalog,
+    registered_recovery_catalog,
     sealed_pair_catalog,
     source_lease_catalog,
 )
@@ -54,6 +55,10 @@ from tools.experiment_source_timing import (
     lease_seconds,
 )
 
+_RETAINED_CATALOGS = (
+    dispatch_recovery_catalog.CONTRACT,
+    registered_recovery_catalog.CONTRACT,
+)
 _COMPARISON_CATALOGS = (
     comparison_resume_catalog.CONTRACT,
     citation_recovery_catalog.CONTRACT,
@@ -71,7 +76,7 @@ def fence_lease_seconds(
         lookup_retry_catalog.CONTRACT,
         source_lease_catalog.CONTRACT,
         observer_retry_catalog.CONTRACT,
-        dispatch_recovery_catalog.CONTRACT,
+        *_RETAINED_CATALOGS,
         *_COMPARISON_CATALOGS,
     ):
         raise PermissionError("Lease fence catalog not recognized.")
@@ -271,7 +276,11 @@ class SourceProbe:
         else:
             catalogs: tuple[str, ...]
             if retry.dispatch_retry is not None:
-                catalogs = (dispatch_recovery_catalog.CONTRACT,)
+                catalogs = (
+                    registered_recovery_catalog.CONTRACT
+                    if retry.registered_retry is not None
+                    else dispatch_recovery_catalog.CONTRACT,
+                )
                 if self.packet.effective_path(2):
                     raise PermissionError("Comparison cannot acquire new sources.")
             elif retry.citation_retry is not None:
@@ -330,7 +339,7 @@ class SourceProbe:
             raise PermissionError("Source observer strategy differs from phase.")
         if observer.lookup_lease is not self.lookup_lease:
             raise PermissionError("Source observer lookup_lease differs from catalog.")
-        dispatch = catalog == dispatch_recovery_catalog.CONTRACT
+        dispatch = catalog in _RETAINED_CATALOGS
         recovery = dispatch or catalog == citation_recovery_catalog.CONTRACT
         if (
             (observer.cold is not None) != recovery
@@ -579,10 +588,7 @@ class SourceProbe:
             query = (
                 _RECOVERABLE
                 if self.catalog
-                in (
-                    citation_recovery_catalog.CONTRACT,
-                    dispatch_recovery_catalog.CONTRACT,
-                )
+                in (citation_recovery_catalog.CONTRACT, *_RETAINED_CATALOGS)
                 else _CITED
             )
         args: dict[str, object] = dict(

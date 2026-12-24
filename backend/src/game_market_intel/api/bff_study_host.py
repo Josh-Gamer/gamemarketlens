@@ -103,11 +103,13 @@ OBSERVER_RETRY_PROFILE = "gml-security-v152-observer-retry"
 COMPARISON_RESUME_PROFILE = "gml-security-v153-comparison-resume"
 CITATION_RECOVERY_PROFILE = "gml-security-v154-citation-recovery"
 DISPATCH_RECOVERY_PROFILE = "gml-security-v155-dispatch-recovery"
+REGISTERED_RECOVERY_PROFILE = "gml-security-v156-registered-recovery"
 _OBSERVER_PROFILES = (
     {OBSERVER_RETRY_PROFILE},
     {COMPARISON_RESUME_PROFILE},
     {CITATION_RECOVERY_PROFILE},
     {DISPATCH_RECOVERY_PROFILE},
+    {REGISTERED_RECOVERY_PROFILE},
 )
 _LOOKUP_PROFILES = (
     {LOOKUP_RETRY_PROFILE},
@@ -612,7 +614,14 @@ class Host:
 def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     link = packet.continuation
     recovered = isinstance(packet.dispatch_retry, str)
-    if recovered != (DISPATCH_RECOVERY_PROFILE in profiles):
+    registered = isinstance(packet.registered_retry, str)
+    if registered != (REGISTERED_RECOVERY_PROFILE in profiles):
+        return False
+    if registered and not recovered:
+        return False
+    if recovered != (
+        DISPATCH_RECOVERY_PROFILE in profiles or REGISTERED_RECOVERY_PROFILE in profiles
+    ):
         return False
     if recovered and (
         link is None
@@ -630,7 +639,9 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
             return False
         if retry.comparison is not None:
             required = (
-                DISPATCH_RECOVERY_PROFILE
+                REGISTERED_RECOVERY_PROFILE
+                if registered
+                else DISPATCH_RECOVERY_PROFILE
                 if recovered
                 else CITATION_RECOVERY_PROFILE
                 if retry.citation_retry is not None

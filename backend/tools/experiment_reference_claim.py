@@ -256,7 +256,15 @@ class Claim:
                 retired, link.citation_approval
             ):
                 raise Unconfirmed("Missing retired citation receipt.")
-            return digest(["dispatch-retry-once-v1", thirteenth])
+            fourteenth = digest(["dispatch-retry-once-v1", thirteenth])
+            if link.lookup_retry.registered_retry is None:
+                return fourteenth
+            registered = self.journal / (fourteenth + ".attempt")
+            if not link.registered_approval or not _matches(
+                registered, link.registered_approval
+            ):
+                raise Unconfirmed("Missing registered predecessor receipt.")
+            return digest(["registered-retry-once-v1", fourteenth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
