@@ -461,10 +461,18 @@ def test_generators_from_two_linked_replies_to_both_arms(
         sources.order.lanes = (Mock(),)
         sources.order.lanes[0].retained.report.trace.key = trace_key
         bridge.source_trace.return_value.receipts = (Mock(),)
-        with pytest.raises(PermissionError, match="mixed inherited"):
+        # Check the physical ledger before selecting any inherited evidence.
+        with pytest.raises(PermissionError, match="no live source receipts"):
             read(issued)
+        sources.bind.assert_not_called()
         bridge.source_trace.return_value.receipts = ()
         bridge.source_trace.return_value.key = digest("empty live ledger")
+        retained_trace = sources.order.lanes[0].retained.report.trace
+        with (
+            patch.object(retained_trace, "key", digest("other history")),
+            pytest.raises(PermissionError, match="Different inherited source records"),
+        ):
+            read(issued)
     else:
         bridge.source_trace.return_value.key = trace_key
     assert read(issued) == store.tip
