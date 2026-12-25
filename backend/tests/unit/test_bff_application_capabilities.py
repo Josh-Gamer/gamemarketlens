@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 174
+    assert len(profiles) == 175
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -971,11 +971,12 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
 
 def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     from game_market_intel.api import bff_study_host as host
+    from game_market_intel.research_reports.quality_pair import experiment_frozen_prefix
     from game_market_intel.research_reports.quality_pair.experiment_admission import (
         SettledComparison,
     )
 
-    packet = Mock(dispatch_retry=None, third=None)
+    packet = Mock(dispatch_retry=None, third=None, frozen=None)
     link = Mock(acquisition_seconds=180, sealed=None, lookup_retry=None)
     packet.continuation = link
     current = {host.SCOPED_REVIEW_PROFILE}
@@ -1039,6 +1040,17 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, seal)
     packet.third = Mock(spec=SettledComparison)
     assert host._timing_supported(packet, third)
+    frozen = {host.FROZEN_SEGMENTS_PROFILE}
+    assert not host._timing_supported(packet, frozen)
+    packet.frozen = Mock(spec=experiment_frozen_prefix.FrozenTransfer)
+    assert host._timing_supported(packet, frozen)
+    for older in (registered, extension, dispatch, operator, seal, third):
+        assert not host._timing_supported(packet, older)
+        assert not host._timing_supported(packet, frozen | older)
+    packet.third = None
+    assert not host._timing_supported(packet, frozen)
+    packet.third = Mock(spec=SettledComparison)
+    packet.frozen = None
     for earlier in (registered, extension, dispatch, operator, seal):
         assert not host._timing_supported(packet, earlier)
         assert not host._timing_supported(packet, third | earlier)

@@ -2348,6 +2348,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "experiment_review_v1.txt": (
             "eefbf8424e7b4462e5e88a83d5d77d9c240d2314739cf4d45791d4242a23a706"
         ),
+        "experiment_segment_review_v1.txt": (
+            "33e77ed578ce9bfbfb8f50143bd620ff1f1b1dfd42efc265d09f2b8e65e6e1a5"
+        ),
         "fact_extractor_opencritic_v1.txt": (
             "d6933166d88ab78fc5c6613f925ab7d5a2fbdf0cbe7091f0b1c469d305c370d1"
         ),
