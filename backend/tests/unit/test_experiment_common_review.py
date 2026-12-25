@@ -109,7 +109,9 @@ def test_cited_and_structured_independent_decisions() -> None:
     advice = Mock(side_effect=AssertionError)
     receipt = run(proofs)
     assert receipt.assisted == 0 and receipt.personal > 0
-    assert receipt.personal == len(seen)
+    assert [q.progress for q in seen] == [
+        (i + 1, receipt.personal) for i in range(receipt.personal)
+    ]
     for block in ("not-cleared", "0" * 64):
         common.verify(
             data,
@@ -477,16 +479,172 @@ def test_controlled_tiers_across_adapters(monkeypatch: pytest.MonkeyPatch) -> No
     assert common._literal(proof, {"f": record}) is not None
 
 
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        "before",
+        "exact",
+        "late",
+        "shortened",
+        "revoked",
+        "during_cleanup",
+        "stale",
+        "expiry_in_check",
+        "stop",
+        "two_questions",
+    ],
+)
+def test_draft_uses_the_earliest_usable_deadline(
+    monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    from tools.experiment_custodian import DraftProgress
+    from tools.experiment_observation import Basis, ReviewWatch, Stopped
+
+    second = 10**9
+    base = 15_484_000_000_004
+    tick = base
+    revoked = False
+
+    def eligible() -> None:
+        if revoked:
+            raise PermissionError
+
+    def now() -> int:
+        return tick
+
+    watch = ReviewWatch.from_ns(
+        Basis(*(c * 64 for c in "12345")),
+        start_ns=base,
+        deadline_ns=base + 900 * second,
+        eligible=eligible,
+        clock_ns=now,
+    )
+    monkeypatch.setattr("tools.experiment_custodian.monotonic_ns", now)
+    step = DraftProgress(3, 5)
+    # Grant first, then monitor first. No duplicate deduction of the 90s hold.
+    assert step.available(base + 800 * second, watch) == 635 * second
+    assert step.available(base + 910 * second, watch) == 735 * second
+    if outcome not in ("stale", "two_questions"):
+        watch.shorten_ns(base + 169 * second)
+    tk = MagicMock()
+    window = tk.Tk.return_value
+    window.winfo_ismapped.return_value = False
+    window.winfo_screenheight.return_value = 900
+    window.winfo_screenwidth.return_value = 1400
+    tk.Canvas.return_value.yview.return_value = (0, 1)
+    monkeypatch.setitem(sys.modules, "tkinter", tk)
+    q = common.Question(
+        digest("draft"),
+        {
+            "unit_id": "one",
+            "draft": "Fact",
+            "classification": "observation",
+            "support": ["f"],
+        },
+        (),
+        ({"statement": "Evidence"},),
+        Mock(),
+        datetime.now(UTC) + timedelta(seconds=910),
+        None,
+        progress=(step.index, step.count),
+    )
+    grant = _authorized(q, Mock(return_value=digest("grant")))
+
+    def interact() -> None:
+        nonlocal tick, revoked
+        confirm = tk.ttk.Button.call_args.kwargs["command"]
+        message = tk.StringVar.return_value.set.call_args.args[0]
+        if outcome == "two_questions":
+            # The first ten seconds spent on one question count against the next.
+            if tick == base:
+                assert "第 3/5 项" in message and "12:15" in message
+                tick += 10 * second
+            else:
+                assert "第 4/5 项" in message and "12:05" in message
+            confirm()
+            return
+        assert "第 3/5 项" in message
+        if outcome == "stale":
+            assert "12:15" in message
+
+            # Expire exactly between the grant check and the final display check.
+            def lose() -> None:
+                nonlocal tick
+                tick += 15 * second
+
+            cast(Mock, q.check).side_effect = lose
+            confirm()
+            assert watch.restart_needed()
+            window.quit.assert_not_called()
+            return
+        assert "00:04" in message
+        if outcome == "stop":
+            window.protocol.call_args.args[1]()
+            window.quit.assert_called_once()
+            return
+        tick += 4 * second - 1
+        beat = window.after.call_args.args[1]
+        if outcome == "expiry_in_check":
+
+            def delay() -> None:
+                nonlocal tick
+                tick += 1
+
+            cast(Mock, q.check).side_effect = delay
+            beat()
+            window.quit.assert_called_once()
+            return
+        beat()
+        assert "不足 1 秒" in tk.StringVar.return_value.set.call_args.args[0]
+        if outcome == "shortened":
+            watch.shorten_ns(base + 168 * second)
+        if outcome == "revoked":
+            revoked = True
+            with pytest.raises(Stopped):
+                confirm()
+            window.report_callback_exception()
+            return
+        tick += {"exact": 1, "late": 2}.get(outcome, 0)
+        confirm()
+        if outcome == "during_cleanup":
+            tick += 1
+
+    window.mainloop.side_effect = interact
+    result = ask(q, str, scope=grant, watch=watch)
+    assert bool(result) == (outcome in ("before", "two_questions"))
+    window.destroy.assert_called_once_with()
+    if outcome == "two_questions":
+        other = replace(q, key=digest("other item"), progress=(4, 5))
+        assert screen_key(replace(other, progress=None)) == screen_key(other)
+        with pytest.raises(PermissionError):
+            ask(other, str, scope=grant, watch=watch)
+        own = _authorized(other, Mock(return_value=digest("second grant")))
+        assert ask(other, str, scope=own, watch=watch) is not None
+        assert window.destroy.call_count == 2
+
+
+def test_draft_progress_needs_a_valid_position_and_watch() -> None:
+    from tools.experiment_custodian import DraftProgress
+
+    for args in ((0, 5), (1, 0), (6, 5), (True, 1)):
+        with pytest.raises(ValueError):
+            DraftProgress(*args)
+    with pytest.raises(PermissionError, match="independent"):
+        ask(Mock(progress=(1, 5)), str)
+
+
 def test_expired_during_window_creation_never_shows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Even UI startup consumes the original grant."""
     tk = MagicMock()
     window = tk.Tk.return_value
     window.winfo_screenheight.return_value = 900
     window.winfo_screenwidth.return_value = 1400
     monkeypatch.setitem(sys.modules, "tkinter", tk)
     monkeypatch.setattr(
-        "tools.experiment_custodian.monotonic", Mock(side_effect=[1.0, 1.0, 50.0])
+        "tools.experiment_custodian.monotonic_ns",
+        Mock(side_effect=[10**9, 10**9, 50 * 10**9, 50 * 10**9]),
     )
     question = common.Question(
         digest("limited"),

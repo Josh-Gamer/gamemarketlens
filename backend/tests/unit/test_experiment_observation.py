@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from math import inf, nextafter
 from threading import Event
 from time import monotonic
 from unittest.mock import MagicMock, Mock
@@ -50,14 +51,108 @@ class Clock:
         )
 
 
+NS = 1_000_000_000
+
+
+def test_float_sum_across_power_of_two_cannot_extend_the_window() -> None:
+    clock = Clock()
+    start = clock.tick = 15484.000000004
+    end = start + 900
+    assert end - start > 900
+    watch = ReviewWatch(
+        BASE, start=start, deadline=end, clock=clock, eligible=clock.verify
+    )
+    assert watch.remaining_ns() == 810 * NS
+    with pytest.raises(ValueError):
+        ReviewWatch(
+            BASE,
+            start=start,
+            deadline=nextafter(end, inf),
+            clock=clock,
+            eligible=clock.verify,
+        )
+    clock.tick = start + 810
+    with pytest.raises(Stopped):
+        watch.remaining_ns()
+
+
+def test_negative_formal_tick_is_not_a_monotonic_origin() -> None:
+    with pytest.raises(ValueError):
+        ReviewWatch.from_ns(
+            BASE,
+            start_ns=-1,
+            deadline_ns=900 * NS - 1,
+            clock_ns=lambda: 0,
+            eligible=lambda: None,
+        )
+
+
+@pytest.mark.parametrize("start", [15_484_000_000_004, 2**55])
+def test_integer_review_boundaries_and_shortening(start: int) -> None:
+    tick = start
+
+    def watch(span: int) -> ReviewWatch:
+        return ReviewWatch.from_ns(
+            BASE,
+            start_ns=start,
+            deadline_ns=start + span,
+            clock_ns=lambda: tick,
+            eligible=lambda: None,
+        )
+
+    for invalid in (90 * NS, 900 * NS + 1):
+        with pytest.raises(ValueError):
+            watch(invalid)
+    assert watch(90 * NS + 1).remaining_ns() == 1
+    w = watch(900 * NS)
+    assert w.remaining_ns() == 810 * NS
+    w.shorten_ns(start + 100 * NS)
+    w.shorten_ns(start + 900 * NS)
+    w.shorten(start / NS + 900)
+    tick = start + 10 * NS - 1
+    assert w.remaining_ns() == 1
+    tick += 1
+    with pytest.raises(Stopped):
+        w.check()
+
+
+def test_masked_time_is_not_permission_or_a_new_clock() -> None:
+    clock = Clock()
+    w = clock.watch()
+    w.open(1, w.opening())
+    w.disconnect(1)
+    w.masked()
+    clock.tick = 2
+    w.shorten_ns(110 * NS)
+    assert w.remaining_ns() == 18 * NS
+    assert w.restart_needed()
+    with pytest.raises(Paused):
+        w.remaining_ns(require_active=True)
+    assert w.publish(connected(w, 2), BASE)
+    assert w.remaining_ns(require_active=True) == 18 * NS
+    clock.tick = 17
+    with pytest.raises(Paused):
+        w.remaining_ns(require_active=True)
+    assert w.remaining_ns() == 3 * NS
+    clock.revoked = True
+    with pytest.raises(Stopped):
+        w.remaining_ns()
+
+
+@pytest.mark.parametrize("use_ns", [False, True])
 @pytest.mark.parametrize(
     "fault",
     ["ok", "prime_cut", "changed", "wire", "formal_late", "revoked"],
 )
 def test_prime_has_two_timings_and_a_separate_current_read(
-    fault: str, monkeypatch: pytest.MonkeyPatch
+    fault: str, use_ns: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     clock = Clock()
+
+    def clock_ns() -> int:
+        return int(clock.tick * NS)
+
+    monkeypatch.setattr(experiment_monitor, "monotonic_ns", clock_ns)
     monkeypatch.setattr(experiment_monitor, "monotonic", clock)
     connection = MagicMock(closed=False, invalidated=False)
     wire = connection.connection.driver_connection
@@ -109,10 +204,25 @@ def test_prime_has_two_timings_and_a_separate_current_read(
     )
     if fault != "ok":
         with pytest.raises((Stopped, ConnectionResetError, PermissionError)):
-            reader.prime(clock.verify)
+            (reader.prime_ns if use_ns else reader.prime)(clock.verify)
         assert calls <= 3
         return
-    initial, start, read = reader.prime(clock.verify)
+    if use_ns:
+        initial, tick, read = reader.prime_ns(clock.verify)
+        assert tick == 16 * NS
+        w = ReviewWatch.from_ns(
+            BASE,
+            start_ns=tick,
+            deadline_ns=tick + 900 * NS,
+            clock_ns=clock_ns,
+            eligible=clock.verify,
+            startup=initial,
+        )
+        assert w.lifetime() == 21
+        assert w.remaining_ns(require_active=True) == (810 - 8) * NS
+        start = tick / NS
+    else:
+        initial, start, read = reader.prime(clock.verify)
     assert read.basis == BASE and start == 16 and clock.tick == 24
     assert initial.select(BASE, start, Intervals()) == 21
     assert calls == connection.rollback.call_count == 3
@@ -123,6 +233,137 @@ def test_prime_has_two_timings_and_a_separate_current_read(
 def connected(watch: ReviewWatch, reader: int) -> Probe:
     watch.open(reader, watch.opening())
     return watch.begin(reader)
+
+
+ORIGIN = 16_383_000_000_005
+
+
+class ReviewClock:
+    def __init__(self, start: int = ORIGIN):
+        self.tick = start
+        self.samples = 0
+
+    def read(self) -> int:
+        self.samples += 1
+        return self.tick
+
+    def watch(self, startup: Startup | None = None) -> ReviewWatch:
+        return ReviewWatch.from_ns(
+            BASE,
+            start_ns=self.tick,
+            deadline_ns=self.tick + 900 * NS,
+            clock_ns=self.read,
+            eligible=lambda: None,
+            startup=startup,
+        )
+
+
+def test_external_cutoff_and_review_budget_share_one_tick() -> None:
+    clock = ReviewClock()
+    w = clock.watch()
+    assert w.reserve_ns == 90 * NS
+    for offset in (-1, 0, 1, 810 * NS, 811 * NS):
+        before = clock.samples
+        until = clock.tick + w.reserve_ns + offset
+        remaining = w.remaining_ns(require_active=True, until_ns=until)
+        assert remaining == min(offset, 810 * NS)
+        assert clock.samples == before + 1
+    assert w.remaining_ns() == 810 * NS
+    with pytest.raises(Stopped):
+        w.remaining_ns(until_ns=True)
+
+
+@pytest.mark.parametrize("delta", [-1, 0, 1])
+@pytest.mark.parametrize("lifetime", [15, 30])
+def test_exact_expiry_at_binary_transition(delta: int, lifetime: int) -> None:
+    clock = ReviewClock()
+    startup = None
+    if lifetime == 30:
+        startup = Startup.from_ns(BASE, ORIGIN - 28 * NS, ORIGIN - 14 * NS, ORIGIN)
+    w = clock.watch(startup)
+    assert w.lifetime() == lifetime
+    pending = connected(w, 0)
+    clock.tick += lifetime * NS + delta
+    assert w.publish(pending, BASE) is (delta < 0)
+    if delta < 0:
+        w.check()
+        clock.tick += 1
+    with pytest.raises(Paused):
+        w.remaining_ns(require_active=True)
+    assert w.statistics().expired == 1
+
+
+@pytest.mark.parametrize("delta", [-1, 0, 1])
+def test_mask_acknowledgement_and_recovery_cutoffs(delta: int) -> None:
+    clock = ReviewClock()
+    w = clock.watch()
+    w.lost(w.opening())
+    clock.tick += NS // 2 + delta
+    if delta < 0:
+        w.supervise()
+    else:
+        with pytest.raises(Stopped):
+            w.supervise()
+
+    clock = ReviewClock()
+    w = clock.watch()
+    w.lost(w.opening())
+    clock.tick += NS // 2 - 2
+    w.supervise()
+    clock.tick += 2 + delta
+    if delta < 0:
+        w.masked()
+        assert w.restart_needed()
+    else:
+        with pytest.raises(Stopped):
+            w.masked()
+        with pytest.raises(Stopped):
+            w.opening()
+
+    clock = ReviewClock()
+    w = clock.watch()
+    clock.tick += 15 * NS
+    w.masked()
+    assert w.restart_needed()
+    clock.tick += 39 * NS
+    probe = connected(w, 1)
+    clock.tick += NS + delta
+    if delta < 0:
+        assert w.publish(probe, BASE)
+        w.check()
+    else:
+        with pytest.raises(Stopped):
+            w.publish(probe, BASE)
+
+
+@pytest.mark.parametrize("delta", [-1, 0, 1])
+def test_late_recovery_probe_and_startup_are_not_fresh(delta: int) -> None:
+    clock = ReviewClock()
+    w = clock.watch()
+    w.lost(w.opening())
+    w.masked()
+    pending = connected(w, 1)
+    clock.tick += 15 * NS + delta
+    assert w.publish(pending, BASE) is (delta < 0)
+    assert w.restart_needed() is (delta >= 0)
+    warm = Startup.from_ns(BASE, ORIGIN - NS, ORIGIN, clock.tick)
+    if delta < 0:
+        assert warm.select_ns(BASE, clock.tick, Intervals()) == 15
+    else:
+        with pytest.raises(Stopped):
+            warm.select_ns(BASE, clock.tick, Intervals())
+
+
+def test_out_of_order_probes_with_identical_float_seconds() -> None:
+    clock = ReviewClock(2**55)
+    w = clock.watch()
+    earlier = connected(w, 0)
+    clock.tick += 1
+    later = connected(w, 1)
+    assert earlier.started == later.started
+    assert w.publish(later, BASE)
+    assert not w.publish(earlier, BASE)
+    assert w.statistics().stale == 1
 
 
 @pytest.mark.parametrize("rtt", [0.05, 0.359, 0.54, 0.56, 0.962])

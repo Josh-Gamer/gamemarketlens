@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC159 production adoption
+
+**December 25, 2026, UTC.** [CI 1353](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51686385093)
+passed on `c1271f94333119c7aaa37a0625ec1be8e44ae6e1`. The service ran
+on SC158 before maintenance. After drain, independent suspension checks
+and zero peers, 5366 committed `r6or0189` to `r6sr0190` once. Postchecks
+and 5370 verified the catalog, grants, ten snapshots, archived drafts
+and balances. Queue control moved through 302 → 303 → 304. After the
+subsequent study closed, the same release returned to the original
+configuration. Three principals were checked, the study adapter closed,
+durable submission and Worker started, the previous instance exited,
+and the public readiness check returned 204. Reconciliation 5432 verified
+the standing renewal and prior use. No new standing round was activated.
+
 ### SC158 production adoption
 
 **December 24, 2026, UTC.** [CI 1352](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51665423714)

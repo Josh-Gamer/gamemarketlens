@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, datetime
-from time import monotonic
+from datetime import UTC, datetime, timedelta
+from time import monotonic_ns
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import (
@@ -214,6 +214,36 @@ def decide(q: Question, role: Relation, selected: tuple[int, ...]) -> Decision:
     return Decision(q.key, link, True, True)
 
 
+_SECOND = 1_000_000_000
+
+
+@dataclass(frozen=True, slots=True)
+class DraftProgress:
+    """One item in the shared, time-limited draft review."""
+
+    index: int
+    count: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.index) is not int
+            or type(self.count) is not int
+            or not 1 <= self.index <= self.count
+        ):
+            raise ValueError("Invalid draft progress.")
+
+    @staticmethod
+    def available(end: int, watch: ReviewWatch, *, active: bool = False) -> int:
+        # 95 s at final verification, 65 s for a new independent observation,
+        # 5 s for local handoff. The monitor already reserves at least 90 s.
+        extra = 65 + 5
+        closing = 95
+        # Compare both deadlines at the same clock sample, after authorization.
+        remaining = watch.remaining_ns(require_active=active, until_ns=end)
+        additional = max(0, closing * _SECOND - watch.reserve_ns)
+        return remaining - additional - extra * _SECOND
+
+
 def ask(
     q: Question,
     clear: Callable[[str], str | None],
@@ -225,11 +255,23 @@ def ask(
     """Run only in the dedicated custody process with a local revocation guard."""
     from tkinter import BooleanVar, Canvas, Event, Misc, StringVar, Tk, ttk
 
+    progress = DraftProgress(*q.progress) if q.progress is not None else None
+    if progress is not None and watch is None:
+        raise PermissionError("Draft progress needs independent observation.")
     if watch is not None:
         watch.wait_hidden()
     grant = _grant(q, scope)
     view = project(q, clear, scope=grant, audit=audit)
-    end = monotonic() + (q.until - datetime.now(UTC)).total_seconds()
+    start = monotonic_ns()
+    end = start + (q.until - datetime.now(UTC)) // timedelta(microseconds=1) * 1000
+
+    def left(*, active: bool = False) -> int:
+        if watch is None:
+            return end - monotonic_ns()
+        if progress is not None:
+            return progress.available(end, watch, active=active)
+        return min(watch.remaining_ns(require_active=active), end - monotonic_ns())
+
     window = Tk()
     window.withdraw()
     window.title("GameMarketLens · 共同草稿核对")
@@ -342,14 +384,13 @@ def ask(
         notice: Toplevel | None = None
         visible = False
 
-        def available() -> bool:
+        def available() -> int:
             nonlocal visible, notice
             try:
                 if watch is not None:
                     watch.check()
                 grant.check(q)
-                if watch is not None:
-                    watch.check()
+                remaining_ns = left(active=True)
             except Paused:
                 if watch is None:
                     raise
@@ -370,8 +411,11 @@ def ask(
                         padding=16,
                     ).pack()
                     ttk.Button(notice, text="停止，不提交", command=close).pack(pady=8)
-                return False
-            return True
+                return 0
+            if remaining_ns <= 0:
+                failed_callback()
+                return 0
+            return remaining_ns
 
         def accept() -> None:
             nonlocal result
@@ -379,18 +423,18 @@ def ask(
                 return
             selected = tuple(i for i, flag in enumerate(flags) if flag.get())
             if not (fixed or role.get()) or canvas.yview()[1] < 0.999:
-                message.set("请先核对至末尾并选定关系，无法确认请暂停。")
+                message.set("请先核对至末尾并选定关系，无法确认请停止，不提交。")
                 return
             try:
                 pending = decide(q, fixed or choices[role.get()], selected)
             except ValueError:
-                message.set("主张关系与所选前提不符，无法确认请暂停。")
+                message.set("主张关系与所选前提不符，无法确认请停止，不提交。")
                 return
-            if available() and monotonic() < end:
+            if available():
                 result = pending
                 close()
 
-        ttk.Button(actions, text="暂停，不提交", command=close).pack(side="left")
+        ttk.Button(actions, text="停止，不提交", command=close).pack(side="left")
         ttk.Button(actions, text="确认支持范围与直接前提", command=accept).pack(
             side="right"
         )
@@ -398,30 +442,48 @@ def ask(
         def heartbeat() -> None:
             nonlocal timer, visible, notice
             timer = None
-            ready = available()
-            seconds = end - monotonic()
-            if seconds <= 0:
-                failed_callback()
+            ns = available()
+            if failed:
                 return
-            remaining.set(f"仅本机核对 · 最多剩余 {int(seconds)} 秒 · Esc 暂停")
-            if ready and notice is not None:
+            if not ns:
+                # Keep the original cutoff running while the material is hidden.
+                ns = left()
+            elif notice is not None:
                 notice.destroy()
                 notice = None
                 message.set("权限已重新核实，请继续核对并再次确认。")
-                if available() and monotonic() < end:
+                ns = available()
+                if failed:
+                    return
+                if ns:
                     window.deiconify()
                     visible = True
-            timer = window.after(min(100, max(1, int(seconds * 1000))), heartbeat)
+                else:
+                    ns = left()
+            if ns <= 0:
+                failed_callback()
+                return
+            seconds = ns // _SECOND
+            prefix = "仅本机核对"
+            if progress is not None:
+                prefix = f"第 {progress.index}/{progress.count} 项 · 已预留签核时间"
+            clock = (
+                f"{seconds // 60:02d}:{seconds % 60:02d}" if seconds else "不足 1 秒"
+            )
+            remaining.set(f"{prefix} · 全部核对最多剩 {clock} · Esc 停止，不提交")
+            timer = window.after(min(100, max(1, ns // 1_000_000)), heartbeat)
 
         q.check()
-        if monotonic() >= end:
+        if left() <= 0:
             return None
         heartbeat()
-        if failed or monotonic() >= end:
+        if failed or left() <= 0:
             return None
-        if notice is None and available() and monotonic() < end:
+        if notice is None and available():
             window.deiconify()
             visible = True
+        if failed:
+            return None
         window.mainloop()
     finally:
         try:
@@ -429,7 +491,15 @@ def ask(
                 window.after_cancel(timer)
         finally:
             window.destroy()
-    if watch is not None and result is not None:
-        watch.wait_hidden()
-    grant.check(q)
-    return None if failed or monotonic() >= end else result
+    # A gap during teardown invalidates the pending confirmation. Waiting for
+    # recovery here could silently accept an answer from before the gap.
+    if failed or result is None:
+        return None
+    try:
+        grant.check(q)
+        return result if left(active=True) > 0 else None
+    except Paused:
+        if watch is None:
+            raise
+        watch.masked()
+        return None

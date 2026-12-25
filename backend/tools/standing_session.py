@@ -11,15 +11,15 @@ from __future__ import annotations
 import logging
 import sys
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from hashlib import sha256
 from hmac import compare_digest
 from threading import Event, Lock, Thread
 from typing import Never
 
-from game_market_intel.api.bff_standing_monitor import Monitor, Pending
-from game_market_intel.api.bff_standing_watch import Work
+from game_market_intel.api.bff_standing_monitor import Monitor, Outcome, Pending
+from game_market_intel.api.bff_standing_watch import Transaction, Watch, Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import Interval
 
@@ -111,6 +111,22 @@ class Intake:
     notify_profiles: bool = False
     notify_identity: bool = False
     notify_prepared: bool = False
+    bound: tuple[Plan, ClientReceiver] | None = None
+
+    def matches(self, plan: Plan) -> bool:
+        binding = self.monitor.watch.binding
+        if self.bound is None:
+            return binding.client_delivery is False
+        original, receiver = self.bound
+        return (
+            type(receiver) is ClientReceiver
+            and original is plan
+            and self.monitor is receiver.monitor
+            and self.notify_names is True
+            and self.notify_profiles is ("profile" in binding.window.uses)
+            and self.notify_identity is ("identity" in binding.window.uses)
+            and self.notify_prepared is ("image" in binding.window.uses)
+        )
 
     def notifier(self, intent: Intent) -> Callable[[EventTask, Pending], None] | None:
         from . import standing_queue
@@ -124,6 +140,95 @@ class Intake:
         if intent.lane == "prepared" and self.notify_prepared is True:
             return standing_queue.wake_prepared
         return None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ClientReceiver:
+    """Bind authenticated work to the independently reviewed readers.
+
+    Use this monitor for both Plan.active and intake(plan). Only mixed
+    schedules take a separate verifier for identity and prepared images.
+    The host still checks roles, authority and the immutable review.
+    """
+
+    watch: Watch
+    owner: Transaction
+    other: Callable[[Work], Outcome | None] | None = None
+    monitor: Monitor = field(init=False)
+
+    def __post_init__(self) -> None:
+        from .standing_tasks import receiving_monitor
+
+        try:
+            watch = self.watch
+            window = watch.binding.window
+            uses = set(window.uses)
+            if (
+                type(watch) is not Watch
+                or not callable(watch.current)
+                or not callable(watch.prior_audit)
+                or not callable(watch.reader)
+                or not callable(watch.writer)
+                or not callable(self.owner)
+                or self.owner in (watch.reader, watch.writer)
+                or watch.reader == watch.writer
+                or "name" not in uses
+                or bool(uses & {"identity", "image"}) != (self.other is not None)
+                or window.identities
+                or not watch.directory.is_dir()
+                or watch.directory.resolve(strict=True) != watch.directory
+            ):
+                raise Unobserved()
+            monitor = receiving_monitor(watch, self.owner, other=self.other)
+            object.__setattr__(self, "monitor", monitor)
+            return
+        except Exception:
+            pass
+        raise Unobserved()
+
+    def intake(self, plan: Plan) -> Intake:
+        from .standing_enrolment import _context
+
+        watch = self.watch
+        try:
+            target = plan.target
+            if (
+                type(plan) is not Plan
+                or not _pin(plan.permissions)
+                or not callable(plan.active)
+                or watch.directory == plan.directory.resolve(strict=True)
+            ):
+                raise Unobserved()
+            _context(watch.binding, target)
+            target.check(watch.now())
+            return self._intake(plan)
+        except Exception:
+            pass
+        raise Unobserved()
+
+    def _intake(self, plan: Plan) -> Intake:
+        watch = self.watch
+        target = plan.target
+
+        def wake(stop: Event) -> bool:
+            # No payload or API call. Only request another authenticated DB scan.
+            if stop.is_set():
+                return False
+            start = watch.now()
+            left = (target.until - start).total_seconds()
+            if start < target.start or left <= 0 or stop.wait(min(2.0, left)):
+                return False
+            return not stop.is_set() and start <= watch.now() < target.until
+
+        return Intake(
+            self.monitor,
+            wake,
+            notify_names=True,
+            notify_profiles="profile" in watch.binding.window.uses,
+            notify_identity="identity" in watch.binding.window.uses,
+            notify_prepared="image" in watch.binding.window.uses,
+            bound=(plan, self),
+        )
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -186,8 +291,10 @@ class Session:
 
     def _trusted(self, plan: Plan) -> bool:
         try:
+            intake = self._jobs.receive
             if (
                 plan is self._jobs.plan
+                and (not isinstance(intake, Intake) or intake.matches(plan))
                 and not self._stop.is_set()
                 and self._jobs.trusted(plan) is True
             ):
@@ -322,6 +429,11 @@ class Session:
                     event = s.receive(self._stop)
                 if event is None or not self.ready():
                     return
+                if isinstance(s.receive, Intake):
+                    if event.monitor is not s.receive.monitor:
+                        raise Unobserved()
+                elif event.monitor.watch.binding.client_delivery:
+                    raise Unobserved()
                 control = Controller(event.monitor, reader, s.authority)
                 work = event.work
                 if work is None:

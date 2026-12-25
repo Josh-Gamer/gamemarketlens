@@ -4,14 +4,23 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import datetime
-from time import monotonic
+from time import monotonic, monotonic_ns
 from typing import Any
 
 from psycopg.pq import TransactionStatus
 from sqlalchemy import Connection, text
 from sqlalchemy.sql.elements import TextClause
 
-from tools.experiment_observation import Basis, Intervals, Probe, Startup, Stopped
+from tools.experiment_observation import (
+    Basis,
+    Intervals,
+    Probe,
+    Startup,
+    Stopped,
+    _floor_ns,
+    _ns_sample,
+    _seconds_sample,
+)
 from tools.experiment_refresh import IdleRotation, Meter, Read, Reading
 
 # Tuple versions detect an intervening revoke/restore. No external identity,
@@ -111,23 +120,43 @@ class IndependentRead:
             raise Stopped("Wire not independently confirmed.")
 
     def prime(self, current: Callable[[], None]) -> tuple[Startup, float, Reading]:
+        startup, (start, _), reading = self._prime(
+            current, lambda: _seconds_sample(monotonic())
+        )
+        return startup, start, reading
+
+    def prime_ns(self, current: Callable[[], None]) -> tuple[Startup, int, Reading]:
+        """Pass this pre-read tick directly to ReviewWatch.from_ns."""
+        startup, (_, tick), reading = self._prime(
+            current, lambda: _ns_sample(monotonic_ns())
+        )
+        return startup, tick, reading
+
+    def _prime(
+        self, current: Callable[[], None], sample: Callable[[], tuple[float, int]]
+    ) -> tuple[Startup, tuple[float, int], Reading]:
         """Two metadata timings, then a distinct formal read on the same wire."""
         current()
-        first = monotonic()
+        first, first_ns = sample()
         a = self(Probe(0, first, 0, False), Meter(monotonic, first))
-        second = monotonic()
-        if second - first >= self._policy.freshness:
+        second, second_ns = sample()
+        if not 0 < second_ns - first_ns < _floor_ns(self._policy.freshness):
             raise Stopped("Startup observation expired.")
         b = self(Probe(0, second, 0, False), Meter(monotonic, second))
-        startup = Startup(a.basis, first, second, monotonic())
+        startup = Startup.from_ns(a.basis, first_ns, second_ns, sample()[1])
         current()
-        start = monotonic()
-        startup.select(b.basis, start, self._policy)
+        start, tick = sample()
+        startup.select_ns(b.basis, tick, self._policy)
         reading = self(Probe(0, start, 0, False), Meter(monotonic, start))
         current()
-        if reading != b or a != b or monotonic() - start >= self._policy.freshness:
+        elapsed = sample()[1] - tick
+        if (
+            reading != b
+            or a != b
+            or not 0 <= elapsed < _floor_ns(self._policy.freshness)
+        ):
             raise Stopped("Unconfirmed initial observation.")
-        return startup, start, reading
+        return startup, (start, tick), reading
 
     def rotating(self, current: Callable[[], None]) -> Read:
         """Refresh only. Check rights and idle wire before the final age fence.

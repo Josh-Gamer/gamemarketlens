@@ -196,6 +196,8 @@ class Question:
     until: datetime
     advice: Advice | None
     display: LocalScope | None = None
+    # Derived locally for the custodian. Never part of either arm's input.
+    progress: tuple[int, int] | None = None
 
 
 def _literal(unit: Row, records: Row) -> cg.Link | None:
@@ -277,9 +279,14 @@ def verify(
     methods = []
     advice: list[Hash] = []
     units = packet["units"]
+    direct_links = []
     for unit in units:
         check()
-        direct = _literal(unit, records)
+        direct_links.append(_literal(unit, records))
+    count = direct_links.count(None)
+    index = 0
+    for unit, direct in zip(units, direct_links, strict=True):
+        check()
         if direct is not None:
             links.append(direct)
             methods.append("literal")
@@ -345,8 +352,18 @@ def verify(
                     )
                 )
         check()
+        index += 1
         answer = custodian(
-            Question(key, unit, candidates, refs, check, authority.until, hint)
+            Question(
+                key,
+                unit,
+                candidates,
+                refs,
+                check,
+                authority.until,
+                hint,
+                progress=(index, count),
+            )
         )
         check()
         if (

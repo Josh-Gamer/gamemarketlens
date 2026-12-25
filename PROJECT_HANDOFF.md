@@ -35,10 +35,14 @@ Keep other study intake and publication closed. Decide defaults separately.
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   covers search and profile handoffs. [SC148 client receipts](docs/product/source-support.md#independent-client-receipts)
   are [installed and independently verified](docs/project/runtime-baseline.md#sc148-production-adoption).
-  The scheduler and separate receiving client passed isolated search
-  and profile checks. Verify the deployed browser and actual independent
-  observations under an active authorization before accepting either
-  entry as unattended.
+  Isolated checks covered search and profile reception. Use the same
+  [client monitor](backend/tools/standing_session.py) for the active
+  plan and the authenticated intake. Keep a separate result verifier
+  for identity and prepared images in mixed schedules. Test 5456 used
+  simulated transactions to check restart, mismatched bindings and
+  missing receipts. Verify the live roles, notification timing,
+  deployed browser and independent observations under current authority.
+  Earlier attended operations cannot qualify as unattended.
   Preserve [CI 1314](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50700869805)
   and its disabled-factory import failure. [CI 1315](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50705001416)
   passed for 896545dc. Startup was confirmed with study execution closed.
@@ -176,41 +180,39 @@ Keep other study intake and publication closed. Decide defaults separately.
   signed once, read back and sealed with four simulated pages and both
   earlier settlements preserved. This does not identify the original
   production exception.
-- **A2 after [SC158](docs/project/runtime-baseline.md#sc158-production-adoption).**
-  Keep the withdrawn windows closed, including [SC156](docs/project/runtime-baseline.md#sc156-production-adoption).
-  Never repeat the [SC155 reservation release](docs/project/runtime-baseline.md#sc155-production-adoption).
-  In 5009 the Operator connection failed after both checks. The driver
-  cause remains unknown. Isolated runs 5227 and 5232 verified replacement
-  connections for target, comparison and draft, including lost readback.
-  In production the SC158 comparison was signed on time and independently
-  read back. The seal failed with a refusal after the deadline. The first
-  server-side refusal condition is unknown. Preserve 5274–5276, both spent
-  checks, the first game's 23 sealed positions, the second game's signed
-  materials, four review pages, two settled answers, unresolved lookup
-  and original ledger.
-  SC159 is a candidate for one conditional continuation. Verify the
-  actual deployment, migration, rights, custody, accounting and admission.
-  Check signature and digest equivalence first. Only if insufficient,
-  use the one approved, time-limited memory check for the same materials.
-  Keep the original 180 seconds for source acquisition, the limited
-  memory check and the endorsement notification. Their clocks start
-  separately. Only the new retained comparison can seal within 240
-  seconds of its original check. Never restart this clock on approval
-  or renewal. Source leases default to 180 seconds. Before the comparison
-  proposal, measured intervals on the same ticket can raise a grant to
-  at most 240 seconds. No rotation while its readback is pending.
-  In isolated PostgreSQL, 5322 exercised the installed lease rules on
-  synthetic records with fixture admission. Grants included 180, 203.065
-  and 240 seconds. Notification and seal in one transaction were refused.
-  Runs 5317 and 5334 started with 139 and 199 seconds of lease remaining,
-  respectively. The latter included a 24-second handoff, one checkpoint
-  and independent readback with 47.293 seconds left on the simulated
-  lease. Neither run dispatched a model request. Verify production
-  independently. Require new-use approval
-  and independent seal readback before continuing Against the Storm at
-  position three without recollection or duplicate charges. Notify the
-  custodian before common draft review. Both blind panels and the
-  adoption decision remain open.
+- **A2 after [SC159](docs/project/runtime-baseline.md#sc159-production-adoption).**
+  Keep all withdrawn windows closed. Never repeat the [SC155 reservation
+  release](docs/project/runtime-baseline.md#sc155-production-adoption).
+  Preserve 5009 (Operator connection lost, driver cause unknown) and
+  [SC158](docs/project/runtime-baseline.md#sc158-production-adoption)
+  5274–5276 (comparison approved but seal refused, first condition unknown).
+  Isolated runs 5227 and 5232 covered connection replacement. Runs 5317,
+  5322 and 5334 tested lease and separate notification and seal transactions.
+  Source grants default to 180 seconds with at most 240 under measured
+  conditions. The retained comparison's 240-second sealing deadline is
+  independent of the 180-second acquisition, limited memory check and
+  notification clocks. Approval and renewal do not restart those clocks.
+  In production the authorized memory check was used. Readback 5385
+  confirmed one comparison seal despite the missing browser response.
+  Readback 5389 confirmed one paid third common answer. Preserve the
+  first game's 23 sealed positions, the second game's signed inputs,
+  four review pages, all three payments, prior lookup uncertainty and
+  original accounting. No new collection or repeat generation.
+  The custodian intake in 5420 was consumed. Monitoring stopped before
+  submission, consistent with the reserved closing interval. The exact
+  stopping tick was not recorded. No cancellation or verdict was inferred.
+  Withdrawal 5429 and separate readback 5430 confirmed no attestation,
+  active work, new unknowns or outstanding reservation. Position four
+  was never dispatched. Isolated 5426 tested countdown arithmetic,
+  simulated display callbacks and synthetic one-use guards. Offline
+  runs 5450 and 5451 covered integer clock boundaries and the shared
+  countdown. Reserve time for checks and submission before displaying
+  the time available to the custodian. Live integration remains open.
+  Any continuation needs fresh authority and independent verification
+  of each answer against its original ticket, timestamp and settlement.
+  Notify the custodian and independently verify the draft before
+  position four.
+  Both blind panels and the adoption decision remain open.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the
@@ -699,6 +701,51 @@ compare the injected fault with the reported stage, reason, transaction
 state and correlation across components. Test that redaction and diagnostic
 failures cannot alter the outcome, authorize replay or release funds.
 Require independent reconciliation of ambiguous effects.
+
+**Read-only migration preflight (§4A.9 with §4A.8, pending).** Replay
+5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed). Compare
+12 and 30 seconds for `idle_in_transaction_session_timeout` on the same
+remote read-only path under normal latency, high latency and short stalls.
+Measure transaction lifetime, lock duration and connection occupancy before
+choosing a limit for this path. Move file reads, computation and waits
+outside the transaction wherever snapshot consistency and access checks
+allow. Between successive statements measure client time from completion
+to the next call, driver and network round trips and database execution.
+Record only safe stages, timings, applicable limits and SQLSTATE. Exclude
+SQL, parameters and secrets. Keep unmeasured components unknown.
+
+After `25P03`, automatically reconnect and rerun the entire preflight on
+a fresh snapshot only while authority and time suffice and independent
+checks confirm a read-only operation with no writes or unresolved effects.
+Test expiry, revocation and ambiguous outcomes. Stop or reconcile first.
+Never combine snapshots or replay writes.
+
+**Connection loss and recovery (§4A.9, pending).** Exercise the 5385 case
+where the browser lacked confirmation and the server sealed exactly once.
+The original disconnect remains unexplained. Distinguish cancellation,
+navigation, timeout, waiting for headers, reading a body and validation.
+Retain minimal redacted events, phase timings, last success and first
+failure. Correlate browser, available Render edge events, application,
+Worker and database through non-secret identifiers such as
+`X-GML-Request-ID`. Distinguish server transmission, client receipt and
+business commit. Label causes confirmed, suspected or unknown. Require
+evidence for attribution to a VPN, proxy, platform or application.
+
+On reconnect automatically read back acceptance, progress, commit, seal
+and settlement by original task. Independently reconcile unknown effects
+before further action. Inject jitter, disconnects, proxy timeouts and lost
+receipts. Verify correct diagnosis, continuity of authorized cloud work,
+unique commit and no duplicate dispatch, signatures or charges.
+
+Share integer timing, lease management and task recovery across product
+and experiment flows while keeping each policy and independent check.
+Use one precision from clock sampling through deadline comparisons.
+Regress exact boundaries and one tick either side, including the 5392
+floating-point reproduction (original cause unproven). Bind completed
+results to their historical generation separately from the current holder.
+Test unique successor takeover after expiry, stale owners, skipped or
+concurrent generations, mismatched records, revocation and repeated reads.
+Preserve original deadlines, one-use rights and verified checkpoints.
 
 Automate the single authorized review start after both observers are ready.
 Use 3740 as the regression for missing the trigger deadline during manual

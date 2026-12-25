@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING
@@ -15,7 +16,7 @@ from uuid import uuid4
 
 import pytest
 
-from game_market_intel.api.bff_standing_audit import Lane
+from game_market_intel.api.bff_standing_audit import AuditReceipt, Lane
 from game_market_intel.api.bff_standing_monitor import Pending
 from game_market_intel.api.bff_standing_name import name_fence, owner_pin
 from game_market_intel.api.bff_standing_wait import channel
@@ -24,16 +25,18 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from tools.standing_checkpoint import save
 from tools.standing_control import Controller
 from tools.standing_inventory import Unobserved
-from tools.standing_queue import Idle, receive
-from tools.standing_session import EventTask, Intake, Session
+from tools.standing_queue import Idle, receive, wake_name, wake_profile
+from tools.standing_session import ClientReceiver, EventTask, Intake, Session
 
 if TYPE_CHECKING:
+    import test_standing_name_adapter as samples
     from test_standing_control import Rig
     from test_standing_intake import debit
     from test_standing_inventory import KEY
     from test_standing_session import scheduler
     from test_standing_tasks import fixture
 else:
+    from tests.unit import test_standing_name_adapter as samples
     from tests.unit.test_standing_control import Rig
     from tests.unit.test_standing_intake import debit
     from tests.unit.test_standing_inventory import KEY
@@ -403,21 +406,10 @@ def test_recovered_companion_offer_only_wakes_the_matching_listener(
     assert r.reads == 2 and not h.issued and not h.h.claims
 
 
-@pytest.mark.parametrize(
-    "fault", ["ok", "revoked", "mismatched_product", "unreceived", "exhausted"]
-)
-def test_restart_closes_first_against_product_then_finds_second(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
-) -> None:
-    from game_market_intel.api.bff_standing_audit import AuditReceipt
-    from game_market_intel.api.bff_standing_monitor import Outcome
-    from tools.standing_control import Verified
-
-    r = Rig(monkeypatch, tmp_path)
-    data, original, task = setup(r)
+def _closed_task(r: Rig, tmp_path: Path) -> tuple[Work, AuditReceipt]:
     h = r.shared.loop
     first = receive(r.open(), None)
-    assert isinstance(first, EventTask)
+    assert isinstance(first, EventTask) and first.intent == r.intent
     job = r.open().prepare(
         first.intent, lambda cut: replace(r.compose(cut), parent=r.intent.parent)
     )
@@ -426,7 +418,7 @@ def test_restart_closes_first_against_product_then_finds_second(
     (tmp_path / (job.key + ".offer")).write_bytes(
         job.proof(r.monitor.watch.binding).encode()
     )
-    row = debit(2, 1, True, "name").model_copy(
+    row = debit(2, 1, True, r.intent.lane).model_copy(
         update={
             "observation": job.observation,
             "expires": job.item.evidence.manifest.order.deadline,
@@ -435,7 +427,7 @@ def test_restart_closes_first_against_product_then_finds_second(
     h.view = h.view.model_copy(update={"history": (row,)})
     proof = pin("accepted")
     ack = AuditReceipt(
-        "name",
+        r.intent.lane,
         1,
         job.observation,
         job.trigger.command,
@@ -450,6 +442,23 @@ def test_restart_closes_first_against_product_then_finds_second(
         False,
         False,
     )
+    return job, ack
+
+
+@pytest.mark.parametrize(
+    "fault", ["ok", "revoked", "mismatched_product", "unreceived", "exhausted"]
+)
+def test_restart_closes_first_against_product_then_finds_second(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    from game_market_intel.api.bff_standing_monitor import Outcome
+    from tools.standing_control import Verified
+
+    r = Rig(monkeypatch, tmp_path)
+    data, original, task = setup(r)
+    h = r.shared.loop
+    job, ack = _closed_task(r, tmp_path)
+    proof = ack.proof
     if fault != "unreceived":
         data.update(
             observation=job.observation,
@@ -544,4 +553,203 @@ def test_restart_closes_first_against_product_then_finds_second(
         process.load(KEY)
         process.run()
         assert process.failed and trace == ["closed", "second", "second"]
-    assert not h.issued and r.reads == 4 and original.parent == first.intent.parent
+    assert not h.issued and r.reads == 4 and original.parent == r.intent.parent
+
+
+def _client(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> tuple[Rig, ClientReceiver, dict[str, object], MagicMock]:
+    monkeypatch.setattr(samples, "Harness", partial(samples.Harness, profile=True))
+    r = Rig(monkeypatch, tmp_path)
+    data, _, task = setup(r)
+    watch = r.monitor.watch
+    receiver = ClientReceiver(
+        replace(
+            watch,
+            binding=replace(watch.binding, client_delivery=True),
+            prior_audit=MagicMock(side_effect=AssertionError),
+            now=lambda: r.clock,
+        ),
+        MagicMock(),
+    )
+    r.monitor = receiver.monitor
+    return r, receiver, data, task
+
+
+def test_client_only_wakes_until_expiry_without_deployment_reads(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    r, receiver, _, task = _client(monkeypatch, tmp_path)
+    jobs = scheduler(r)
+    intake = receiver.intake(jobs.plan)
+    assert intake.monitor is receiver.monitor
+    assert intake.notifier(r.intent) is wake_name
+    assert intake.notifier(replace(r.intent, lane="profile")) is wake_profile
+    assert intake.notifier(replace(r.intent, lane="identity")) is None
+    assert intake.notifier(replace(r.intent, lane="prepared")) is None
+    stop = Event()
+    stop.set()
+    assert not intake.wake(stop)
+    task.return_value = None
+    sample = MagicMock(side_effect=AssertionError)
+    monkeypatch.setattr("tools.standing_render.Reader.sample", sample)
+    delays: list[float] = []
+
+    def wait(seconds: float) -> bool:
+        delays.append(seconds)
+        assert len(delays) <= 2
+        r.clock = r.target.until - timedelta(seconds=0.5 if len(delays) == 1 else 0)
+        return False
+
+    process = Session(replace(jobs, receive=intake), lambda: r.clock, lambda: True)
+    process.load(KEY)
+    monkeypatch.setattr(process._stop, "wait", wait)
+    process.run()
+    assert process.stopped and not process.failed
+    assert delays == [2.0, 0.5] and task.call_count == 2
+    sample.assert_not_called()
+    assert not r.shared.loop.issued
+    with pytest.raises(Unobserved):
+        receiver.intake(jobs.plan)
+
+
+def test_client_requires_bound_review_and_independent_reader(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    r, receiver, _, task = _client(monkeypatch, tmp_path)
+    watch = receiver.watch
+    jobs = scheduler(r)
+    with pytest.raises(Unobserved):
+        ClientReceiver(watch, watch.reader)
+    with pytest.raises(Unobserved):
+        ClientReceiver(replace(watch, prior_audit=None), receiver.owner)
+    with pytest.raises(Unobserved):
+        old = replace(watch.binding, client_delivery=False)
+        ClientReceiver(replace(watch, binding=old), receiver.owner)
+    with pytest.raises(Unobserved):
+        receiver.intake(replace(jobs.plan, target=replace(r.target, boot=pin("other"))))
+    intake = receiver.intake(jobs.plan)
+    other = replace(receiver.monitor, result=MagicMock())
+    for incorrect in (
+        replace(jobs, receive=intake, plan=replace(jobs.plan)),
+        replace(jobs, receive=replace(intake, monitor=other)),
+        replace(jobs, receive=replace(intake, bound=None)),
+        replace(jobs, receive=replace(intake, notify_profiles=False)),
+        replace(jobs, receive=replace(intake, notify_identity=True)),
+        replace(jobs, receive=Intake(receiver.monitor, intake.wake)),
+    ):
+        assert not Session(incorrect, lambda: r.clock, lambda: True).ready()
+    task.assert_not_called()
+    assert not r.reads and not r.shared.loop.issued
+
+    # A legacy callback cannot opt out of the authenticated task checkpoint.
+    event = EventTask(r.intent, receiver.monitor, None, None)
+    prepare = MagicMock(side_effect=AssertionError)
+    monkeypatch.setattr(Controller, "prepare", prepare)
+    process = Session(
+        replace(jobs, receive=lambda _: event), lambda: r.clock, lambda: True
+    )
+    process.load(KEY)
+    process.run()
+    assert process.failed
+    prepare.assert_not_called()
+    task.assert_not_called()
+    assert not r.reads and not r.shared.loop.issued
+
+
+@pytest.mark.parametrize("lane", ["identity", "prepared"])
+def test_mixed_client_keeps_separate_companion_verification(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lane: Lane
+) -> None:
+    r = Rig(monkeypatch, tmp_path)
+    _, _, writer = _pending_companion(r, lane)
+    watch = r.monitor.watch
+    watch = replace(
+        watch,
+        binding=replace(watch.binding, client_delivery=True),
+        prior_audit=MagicMock(side_effect=AssertionError),
+        now=lambda: r.clock,
+    )
+    owner = MagicMock()
+    with pytest.raises(Unobserved):
+        ClientReceiver(watch, owner)
+    other = MagicMock(side_effect=AssertionError)
+    receiver = ClientReceiver(watch, owner, other)
+    jobs = scheduler(r)
+    intake = receiver.intake(jobs.plan)
+    assert intake.notifier(r.intent) is not None
+    assert intake.notifier(replace(r.intent, lane="profile")) is None
+    process = Session(replace(jobs, receive=intake), lambda: r.clock, lambda: True)
+    assert process.ready()
+    assert receiver.monitor.result(r.shared.loop.work) is None
+    other.assert_not_called()
+    owner.assert_not_called()
+    writer.assert_not_called()
+
+
+@pytest.mark.parametrize("lane", ["name", "profile"])
+def test_client_restart_requires_receipt_then_rechecks_without_reissue(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lane: Lane
+) -> None:
+    r, receiver, data, task = _client(monkeypatch, tmp_path)
+    game = MagicMock(return_value=7)
+    if lane == "profile":
+        work = r.shared.loop.work
+        r.shared.loop.work = replace(
+            work,
+            trigger=replace(work.trigger, lane=lane),
+            item=work.item.model_copy(update={"lane": lane, "purpose": lane}),
+        )
+        r.intent = replace(r.intent, lane=lane)
+        data.update(lane=lane)
+        monkeypatch.setattr("tools.standing_tasks.audit_session", lambda _: True)
+        assert isinstance(receiver.owner, MagicMock)
+        owner = receiver.owner.return_value.__enter__.return_value
+        owner.execute.return_value.scalar_one = game
+    job, ack = _closed_task(r, tmp_path)
+    assert receiver.monitor.result(job) is None
+    game.assert_not_called()
+    data.update(
+        observation=job.observation,
+        receipt=ack.proof,
+        received=r.clock.isoformat(),
+    )
+    task.side_effect = lambda n: data if n == 1 else None
+    audit = MagicMock()
+    record = MagicMock()
+    monkeypatch.setattr("game_market_intel.api.bff_standing_monitor.audit", audit)
+    monkeypatch.setattr("tools.standing_session.Reader", lambda *args: r.open().reader)
+    jobs = scheduler(r)
+    jobs = replace(
+        jobs,
+        receive=receiver.intake(jobs.plan),
+        compose=MagicMock(side_effect=AssertionError),
+        record=record,
+    )
+    if lane == "profile":
+        game.return_value = None
+        process = Session(jobs, lambda: r.clock, lambda: True)
+        process.load(KEY)
+        monkeypatch.setattr(process._stop, "wait", lambda seconds: True)
+        process.run()
+        assert process.failed and r.reads == 2
+        game.assert_called_once()
+        audit.assert_not_called()
+        assert not (tmp_path / (job.key + ".settled")).exists()
+        game.return_value = 7
+    for received in (False, True, True):
+        audit.return_value = replace(
+            ack, client_receipt=pin("client") if received else None
+        )
+        process = Session(jobs, lambda: r.clock, lambda: True)
+        process.load(KEY)
+        monkeypatch.setattr(process._stop, "wait", lambda seconds: True)
+        process.run()
+        assert process.stopped and process.failed is not received
+        assert (tmp_path / (job.key + ".verified")).exists() is received
+        assert record.call_count == int(received)
+        assert r.reads == (4 if received else 2)
+    assert not r.shared.loop.issued and audit.call_count == 3
+    assert game.call_count == (4 if lane == "profile" else 0)
+    expected = 7 if lane == "profile" else None
+    assert all(call.args[1].game == expected for call in audit.call_args_list)
