@@ -51,6 +51,7 @@ class PaidComparison:
     store: Document
     # Available only through an authorized sealed SC155 material read.
     reviews: Document | None = None
+    third: Reply | None = None
 
     def replay(
         self, reg: Registration, data: Collection, *, synthetic: bool
@@ -90,6 +91,8 @@ def restore(
     reg: Registration,
     trace: Trace | None,
     rows: tuple[tuple[int, bytes], ...],
+    *,
+    third: tuple[int, bytes] | None = None,
 ) -> PaidComparison:
     pin = reg.comparison
     slots = (HISTORY, HISTORY + 1)
@@ -160,6 +163,33 @@ def restore(
         docs[1].data, Projected
     ):
         raise PermissionError("Wrong inherited projection type.")
+    saved = reg.third
+    draft = None
+    if (saved is None) != (third is None):
+        raise PermissionError("Different paid comparison scope.")
+    if saved is not None and third is not None:
+        slot, raw = third
+        if (
+            type(slot) is not int
+            or slot != 3
+            or type(raw) is not bytes
+            or not 0 < len(raw) <= 4194304
+            or sha256(raw).hexdigest() != saved.response
+        ):
+            raise PermissionError("Missing sealed comparison draft.")
+        draft = Reply.model_validate_json(raw)
+        if (
+            draft.model_dump_json().encode() != raw
+            or draft.remote.binding.operation_id != saved.operation
+            or draft.remote.response_id in {r.remote.response_id for r in replies}
+        ):
+            raise PermissionError("Different comparison draft.")
     return PaidComparison(
-        pin, trace, (replies[0], replies[1]), (answers[0], answers[1]), docs[0], docs[1]
+        pin,
+        trace,
+        (replies[0], replies[1]),
+        (answers[0], answers[1]),
+        docs[0],
+        docs[1],
+        third=draft,
     )

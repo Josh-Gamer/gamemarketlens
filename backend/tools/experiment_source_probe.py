@@ -18,6 +18,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     TRANSFER_ACQUISITION_SECONDS,
     Registration,
+    SettledComparison,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
@@ -41,6 +42,7 @@ from game_market_intel.storage.postgresql import (
     sealed_pair_catalog,
     source_lease_catalog,
     standing_extension_catalog,
+    third_recovery_catalog,
 )
 from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
 from tools.experiment_reference_operator import Evidence
@@ -81,6 +83,10 @@ def fence_lease_seconds(
     """Resolve every local fence from the verified catalog and task position."""
     if type(lane) is not int or lane != 2 or type(count) is not int:
         raise PermissionError("Lease fence requires a second-lane position.")
+    if catalog == third_recovery_catalog.CONTRACT:
+        if count != 3 or probe is not None:
+            raise PermissionError("Only a settled draft lease is available.")
+        return lease_seconds(draft=True, lookup_lease=False)
     if catalog not in (
         sealed_pair_catalog.CONTRACT,
         lookup_retry_catalog.CONTRACT,
@@ -297,6 +303,8 @@ class SourceProbe:
             check_pin(self.worker)
         link = self.packet.continuation
         retry = link.lookup_retry if link is not None else None
+        if isinstance(self.packet.third, SettledComparison):
+            raise PermissionError("Settled comparison has no source proposal.")
         if retry is None:
             if self.catalog is not None or self.lookup_lease is not False:
                 raise PermissionError("Source probe lease requires a lookup decision.")

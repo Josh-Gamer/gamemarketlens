@@ -310,8 +310,75 @@ class ComparisonPrefix(Frozen):
         return self
 
 
+class SettledComparison(Frozen):
+    """The third paid answer belongs to a different closed second-lane ticket."""
+
+    version: Literal["settled-comparison-v1"]
+    prior_seal: Hash
+    ticket: UUID
+    sample: UUID
+    operation: UUID
+    head: Hash
+    root: Hash
+    root_head: Hash
+    strategy_proof: Hash
+    scope: Hash
+    review: Hash
+    receipt: Hash
+    inventory: Hash
+    checked: datetime
+    approved: datetime
+    request: Hash
+    response: Hash
+    response_hash: Hash
+    completed: datetime
+    consumed: int = Field(strict=True, gt=0)
+    ledger: Hash
+    authority: Hash
+
+    @property
+    def identities(self) -> frozenset[UUID]:
+        return frozenset((self.ticket, self.sample, self.operation))
+
+    @property
+    def pins(self) -> frozenset[Hash]:
+        return frozenset(
+            (
+                self.prior_seal,
+                self.head,
+                self.root,
+                self.root_head,
+                self.strategy_proof,
+                self.scope,
+                self.review,
+                self.receipt,
+                self.inventory,
+                self.request,
+                self.response,
+                self.response_hash,
+                self.ledger,
+                self.authority,
+            )
+        )
+
+    @model_validator(mode="after")
+    def exact(self) -> Self:
+        for stamp in (self.checked, self.approved, self.completed):
+            require_utc(stamp)
+        if (
+            not self.checked <= self.approved < self.completed
+            or self.operation != uuid5(self.ticket, "control-v1/3")
+            or len(self.identities) != 3
+            or any(not key.int for key in self.identities)
+            or len(self.pins) != 14
+            or "0" * 64 in self.pins
+        ):
+            raise ValueError("Unbound third comparison answer.")
+        return self
+
+
 class LookupRetry(Frozen):
-    """Keep the original lookup occupied across separately approved transfers."""
+    """Retain the unresolved lookup and bind each independently closed ticket."""
 
     prior_seal: Hash
     ticket: UUID
@@ -342,13 +409,18 @@ class LookupRetry(Frozen):
     citation_retry: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    third: SettledComparison | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
 
     @property
     def identities(self) -> frozenset[UUID]:
         keys = frozenset((self.ticket, self.sample, self.permit))
         if self.observer:
             keys = keys.union((self.observer.ticket, self.observer.sample))
-        return keys.union(self.comparison.identities) if self.comparison else keys
+        if self.comparison:
+            keys = keys.union(self.comparison.identities)
+        return keys.union(self.third.identities) if self.third else keys
 
     @property
     def pins(self) -> frozenset[Hash]:
@@ -356,7 +428,9 @@ class LookupRetry(Frozen):
         if self.observer:
             keys = keys.union(self.observer.pins)
         keys = keys.union(pin for pin in self.attempts if pin is not None)
-        return keys.union(self.comparison.pins) if self.comparison else keys
+        if self.comparison:
+            keys = keys.union(self.comparison.pins)
+        return keys.union(self.third.pins) if self.third else keys
 
     @property
     def attempts(self) -> tuple[Hash | None, ...]:
@@ -372,14 +446,30 @@ class LookupRetry(Frozen):
     def exact(self) -> Self:
         count = sum(pin is not None for pin in self.attempts)
         expected = 21 if self.comparison else 7 if self.observer else 3
+        identities = 11 if self.comparison else 5 if self.observer else 3
+        if self.third:
+            earlier = self.model_copy(update={"third": None})
+            if (
+                not self.seal_retry
+                or not self.comparison
+                or not self.observer
+                or self.third.root != self.observer.proposal
+                or self.third.checked <= self.comparison.completed
+                or self.third.identities & earlier.identities
+                or (self.third.pins & earlier.pins)
+                - {self.third.root, self.third.scope}
+                or len(earlier.pins) != expected + count
+            ):
+                raise ValueError("Mismatched paid comparison predecessor.")
+            expected += len(self.third.pins - earlier.pins)
+            identities += 3
         if (
             (self.comparison and not (self.observer and self.observer.citation))
             or (count and not self.comparison)
             or None in self.attempts[:count]
             or len(self.pins) != expected + count
             or "0" * 64 in self.pins
-            or len(self.identities)
-            != (11 if self.comparison else 5 if self.observer else 3)
+            or len(self.identities) != identities
             or any(not key.int for key in self.identities)
         ):
             raise ValueError("Incomplete lookup risk decision.")
@@ -514,8 +604,28 @@ class Registration(Frozen):
         return link.lookup_retry.seal_retry if link and link.lookup_retry else None
 
     @property
+    def third(self) -> SettledComparison | None:
+        link = self.continuation
+        return link.lookup_retry.third if link and link.lookup_retry else None
+
+    @property
+    def second_prefix(self) -> tuple[UUID, ...]:
+        paid = self.comparison
+        if not paid:
+            return ()
+        return (
+            (*paid.operations, self.third.operation) if self.third else paid.operations
+        )
+
+    @property
+    def comparison_debit(self) -> int:
+        return (self.comparison.consumed if self.comparison else 0) + (
+            self.third.consumed if self.third else 0
+        )
+
+    @property
     def comparison_seal_seconds(self) -> int:
-        if self.seal_retry is not None:
+        if self.seal_retry:
             return RETAINED_SEAL_SECONDS
         return self.acquisition_seconds
 
@@ -657,7 +767,19 @@ class Registration(Frozen):
                         }
                     ):
                         raise ValueError("Wrong paid comparison interval or binding.")
-                    historical = seen | reserved
+                    if third := retry.third:
+                        if (
+                            not prior.draft
+                            or not prior.recovery
+                            or not paid
+                            or third.completed >= order.opens
+                            or third.consumed > self.budget.items[2]
+                            or third.consumed + paid.consumed > self.budget.phases[0]
+                            or third.response_hash
+                            in (prior.draft.response_hash, prior.recovery.response)
+                        ):
+                            raise ValueError("Invalid third settlement or term.")
+                    historical = reserved | seen
                     if retry.identities & historical or retry.pins & {
                         *pins,
                         self.scope,

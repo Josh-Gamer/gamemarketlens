@@ -155,6 +155,7 @@ class Comparisons[P: Plan | Deferred]:
     grants: tuple[Reference, ...]
     terms: tuple[StrategySourceGrant, ...]
     inherited: Trace | None = None
+    paid_history_expiry: datetime | None = None
 
     def require(
         self, worker: Worker, original: JointReportExport, runs: set[UUID]
@@ -198,7 +199,9 @@ class Comparisons[P: Plan | Deferred]:
             prior = route.allocation.lanes[1].retained
             if prior is not None:
                 prior.confirm(report, report.selected(route.inventory[1].plan, at))
-        return Inspection((*earlier, report), self.grants, self.terms, at)
+        return Inspection(
+            (*earlier, report), self.grants, self.terms, at, self.paid_history_expiry
+        )
 
 
 def proposal(state: Origin, result: Result) -> Proposal:

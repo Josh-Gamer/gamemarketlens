@@ -71,6 +71,7 @@ class Transfer:
     registered_approval: Hash | None = None
     operator_approval: Hash | None = None
     seal_approval: Hash | None = None
+    third_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         retry = self.lookup_retry
@@ -96,13 +97,14 @@ class Transfer:
                 self.observer_approval,
             }
             for seal, (approval, kind) in zip(
-                retry.attempts,
+                (*retry.attempts, retry.third),
                 (
                     (self.comparison_approval, "unsigned citation"),
                     (self.citation_approval, "retired citation"),
                     (self.registered_approval, "registered predecessor"),
                     (self.operator_approval, "operator predecessor"),
                     (self.seal_approval, "signed predecessor"),
+                    (self.third_approval, "paid third answer"),
                 ),
                 strict=True,
             ):
@@ -186,6 +188,8 @@ class Transfer:
             raise PermissionError("Unexpected operator predecessor decision.")
         if self.seal_approval is not None and (not retry or retry.seal_retry is None):
             raise PermissionError("Unexpected signed predecessor decision.")
+        if self.third_approval is not None and (not retry or retry.third is None):
+            raise PermissionError("Unexpected paid third answer decision.")
         if self.sealed_of is not None:
             _check_recovery(
                 self.sealed_of,
@@ -524,6 +528,7 @@ def history(
     registered_retry: bool = False,
     operator_retry: bool = False,
     seal_retry: bool = False,
+    third_retry: bool = False,
 ) -> Hash:
     """Reproduce the requested predecessor, its settlements and verified product."""
     if (
@@ -532,6 +537,8 @@ def history(
         or type(registered_retry) is not bool
         or type(operator_retry) is not bool
         or type(seal_retry) is not bool
+        or type(third_retry) is not bool
+        or (third_retry and not seal_retry)
         or (seal_retry and not operator_retry)
         or (operator_retry and not registered_retry)
         or (registered_retry and not dispatch_retry)
@@ -590,6 +597,7 @@ def history(
             registered_retry=registered_retry,
             operator_retry=operator_retry,
             seal_retry=seal_retry,
+            third_retry=third_retry,
         )
     source = audit_history(recheck=False) if settled else evaluation_transfer.HISTORY
     if recheck_of is not None:
@@ -743,6 +751,7 @@ def inspect(
             registered_retry=link.registered_approval is not None,
             operator_retry=link.operator_approval is not None,
             seal_retry=link.seal_approval is not None,
+            third_retry=link.third_approval is not None,
         )
         != link.history
     ):
@@ -783,7 +792,9 @@ def inspect(
                       AND coalesce((to_jsonb(d)->>'operator_retry')::boolean,false)
                        =CAST(:operator_retry AS boolean)
                       AND coalesce((to_jsonb(d)->>'seal_retry')::boolean,false)
-                       =CAST(:seal_retry AS boolean),
+                       =CAST(:seal_retry AS boolean)
+                   AND coalesce((to_jsonb(d)->>'third_retry')::boolean,false)
+                       =CAST(:third_retry AS boolean),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -821,7 +832,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'operator_retry')::boolean,false)
                        =CAST(:operator_retry AS boolean)
                    AND coalesce((to_jsonb(d)->>'seal_retry')::boolean,false)
-                       =CAST(:seal_retry AS boolean))
+                       =CAST(:seal_retry AS boolean)
+                   AND coalesce((to_jsonb(d)->>'third_retry')::boolean,false)
+                       =CAST(:third_retry AS boolean))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -844,6 +857,7 @@ def inspect(
             "registered_retry": link.registered_approval is not None,
             "operator_retry": link.operator_approval is not None,
             "seal_retry": link.seal_approval is not None,
+            "third_retry": link.third_approval is not None,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

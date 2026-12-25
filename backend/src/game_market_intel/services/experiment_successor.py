@@ -524,9 +524,35 @@ class Successor:
         after = b.snapshot()
         statement = independent(b, after)
         evidence = gate.auditor.read()
+        observed = gate._books(after, statement, evidence, b.clock())
+        expected = state.snapshot
+        if b.registration.third is not None and not j.checkpoints:
+            # Only the two reference marks may change on initial admission.
+            if (
+                current is not None
+                or resume is not None
+                or j.head != j.ticket.binding
+                or j.steps
+                or trace.receipts
+                or worker.lease.fence != 1
+                or len(observed.checkpoints) != 2
+                or observed.head
+                != j.ticket.comparison_head(b.registration, worker.agent)
+                or observed.head != worker.lease.head
+            ):
+                raise PermissionError("Unconfirmed comparison reference claim.")
+            j = replace(j, head=observed.head, checkpoints=observed.checkpoints)
+            part = replace(expected.slices[-1], head=j.head, entries=j.checkpoints)
+            expected = replace(expected, slices=(*expected.slices[:-1], part))
+        elif b.registration.third is not None and (
+            len(j.checkpoints) < 2
+            or worker.lease.fence < 2
+            or worker.agent == j.checkpoints[1].worker
+        ):
+            raise PermissionError("A separate review lease is required.")
         if (
-            after != state.snapshot
-            or gate._books(after, statement, evidence, b.clock()) != j
+            after != expected
+            or observed != j
             or b.source_trace(j.ticket, None) != trace
             or evidence.sources != self.review
         ):

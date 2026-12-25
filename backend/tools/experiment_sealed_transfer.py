@@ -18,6 +18,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     LookupRetry,
     ObserverRetry,
     Registration,
+    SettledComparison,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
@@ -28,6 +29,7 @@ from game_market_intel.storage.postgresql import (
     operator_history,
     registered_history,
     seal_history,
+    third_history,
 )
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
 from game_market_intel.storage.postgresql.observer_history import CLOSED
@@ -97,10 +99,13 @@ def history(
     registered_retry: bool = False,
     operator_retry: bool = False,
     seal_retry: bool = False,
+    third_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
     if (
-        type(seal_retry) is not bool
+        type(third_retry) is not bool
+        or (third_retry and not seal_retry)
+        or type(seal_retry) is not bool
         or (seal_retry and not operator_retry)
         or type(operator_retry) is not bool
         or type(registered_retry) is not bool
@@ -113,7 +118,9 @@ def history(
         raise PermissionError("Invalid sealed history mode.")
     if dispatch_retry:
         plan_history(reader, dispatch=True)
-        if seal_retry:
+        if third_retry:
+            query = third_history.HISTORY_QUERY
+        elif seal_retry:
             query = seal_history.HISTORY_QUERY
         elif operator_retry:
             query = operator_history.HISTORY_QUERY
@@ -831,14 +838,32 @@ def seal_inventory(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> Decision:
     """Identify SC158's signed but unsealed comparison without reading payloads."""
-    plan_history(reader, dispatch=True)
+    retry = _before_third(reader, old, trial, retry)
     return _registered(reader, old, trial, retry, sealing=True)
+
+
+def third_inventory(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> Decision:
+    """Check SC159 with the third settlement still on its original ticket."""
+    plan_history(reader, dispatch=True)
+    return _registered(reader, old, trial, retry, third=True)
+
+
+def _before_third(
+    reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
+) -> LookupRetry:
+    plan_history(reader, dispatch=True)
+    if retry.third is not None:
+        _registered(reader, old, trial, retry, third=True)
+        retry = retry.model_copy(update={"third": None})
+    return retry
 
 
 def _before_seal(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> LookupRetry:
-    plan_history(reader, dispatch=True)
+    retry = _before_third(reader, old, trial, retry)
     if retry.seal_retry is not None:
         _registered(reader, old, trial, retry, sealing=True)
         retry = retry.model_copy(update={"seal_retry": None})
@@ -863,17 +888,22 @@ def _registered(
     *,
     operator: bool = False,
     sealing: bool = False,
+    third: bool = False,
 ) -> Decision:
     if not retry.registered_retry or not retry.dispatch_retry:
         raise PermissionError("Missing stopped registration.")
     if (
-        (operator and sealing)
-        or sealing != (retry.seal_retry is not None)
-        or (operator or sealing) != (retry.operator_retry is not None)
+        sum((operator, sealing, third)) > 1
+        or third != (retry.third is not None)
+        or (third or sealing) != (retry.seal_retry is not None)
+        or (operator or sealing or third) != (retry.operator_retry is not None)
     ):
         raise PermissionError("Wrong operator predecessor mode.")
     # Each frozen SQL fragment sees only its own version of the retry pins.
-    if sealing:
+    seal: str | None
+    if third and retry.third:
+        suffix, closed, seal = "160", third_history.CLOSED, retry.third.prior_seal
+    elif sealing:
         suffix, closed, seal = "159", seal_history.CLOSED, retry.seal_retry
     elif operator:
         suffix, closed, seal = "158", operator_history.CLOSED, retry.operator_retry
@@ -934,6 +964,7 @@ class ComparisonHistory:
     rows: _Comparison
     operator: Decision | None = None
     sealing: Decision | None = None
+    third: Decision | None = None
 
 
 def _comparison(
@@ -949,6 +980,8 @@ def _comparison(
     registered: Decision | None = None,
     operator: Decision | None = None,
     sealing: Decision | None = None,
+    third: Decision | None = None,
+    reference: SettledComparison | None = None,
     current: Decision | None = None,
 ) -> _Comparison:
     """Check SC152 on its own clock, then bind only the newly reviewed use."""
@@ -973,6 +1006,7 @@ def _comparison(
         **({"registered": registered.ticket} if registered else {}),
         **({"operator": operator.ticket} if operator else {}),
         **({"sealing": sealing.ticket} if sealing else {}),
+        **({"third": third.ticket} if third else {}),
     )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
@@ -993,6 +1027,7 @@ def _comparison(
             "registered_retry": None,
             "operator_retry": None,
             "seal_retry": None,
+            "third": None,
             "history": prefix.history,
             "observer": observer.model_copy(update={"citation": citation}),
         }
@@ -1038,6 +1073,7 @@ def _comparison(
         (registered, retired, "comparison"),
         (operator, registered, "operator"),
         (sealing, operator, "signed"),
+        (third, sealing, "paid third"),
     ):
         if entry:
             if not previous_link or not abandoned or entry.ticket in seen:
@@ -1054,6 +1090,7 @@ def _comparison(
             "registered_retry": registered.seal if registered else None,
             "operator_retry": operator.seal if operator else None,
             "seal_retry": sealing.seal if sealing else None,
+            "third": (retry.third if current else reference) if third else None,
         }
     )
     verified = LookupRetry.model_validate_json(successor.model_dump_json())
@@ -1073,6 +1110,8 @@ def comparison_inventory(
     registered: Registration | None = None,
     operator: Registration | None = None,
     sealing: Registration | None = None,
+    settled: Registration | None = None,
+    third: SettledComparison | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     """Count retained turns before linking. No current draft may exist."""
     return _inventory(
@@ -1084,6 +1123,8 @@ def comparison_inventory(
         registered,
         operator,
         sealing,
+        settled,
+        third,
         None,
     )
 
@@ -1101,6 +1142,7 @@ def registered_comparison_inventory(
     registered: Registration | None = None,
     operator: Registration | None = None,
     sealing: Registration | None = None,
+    settled: Registration | None = None,
     current: Registration,
     evidence: Evidence,
     actor: Hash,
@@ -1128,6 +1170,8 @@ def registered_comparison_inventory(
         registered,
         operator,
         sealing,
+        settled,
+        current.third,
         proof,
     )
 
@@ -1141,6 +1185,8 @@ def _inventory(
     registered: Registration | None,
     operator: Registration | None,
     sealing: Registration | None,
+    settled: Registration | None,
+    third: SettledComparison | None,
     proof: ComparisonHistory | None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     previous, interrupted, expired, paid = packets
@@ -1168,6 +1214,7 @@ def _inventory(
         or (registered is None) != (proof.registered is None)
         or (operator is None) != (proof.operator is None)
         or (sealing is None) != (proof.sealing is None)
+        or (settled is None) != (proof.third is None)
     ):
         raise PermissionError("Incomplete registered comparison chain.")
     if not proof and retired is not None:
@@ -1283,6 +1330,47 @@ def _inventory(
         ):
             raise PermissionError("Different stopped registration receipt.")
         closed_links.append(stopped_link)
+    if (settled is None) != (third is None):
+        raise PermissionError("Missing paid comparison reference.")
+    third_decision = None
+    if settled and third:
+        settled.pack()
+        parent = settled.continuation
+        if (
+            not sealing
+            or not parent
+            or not parent.lookup_retry
+            or not parent.sealed
+            or parent.sealed.ticket != old.ticket
+            or parent.sealed.seal != old.seal
+            or settled.third is not None
+            or settled.seal_retry != sealing.seal
+            or settled.seal != third.prior_seal
+            or settled.targets[1].sample != third.sample
+            or settled.trial != paid.trial
+            or settled.order.owner != old.owner
+            or not settled.comparison
+            or settled.comparison.model_dump(exclude={"authority", "until"})
+            != prefix.model_dump(exclude={"authority", "until"})
+        ):
+            raise PermissionError("Unrelated paid comparison.")
+        third_decision = (
+            proof.third
+            if proof
+            else third_inventory(
+                reader, old, paid.trial,
+                parent.lookup_retry.model_copy(update={"third": third}),
+            )
+        )
+        if (
+            not third_decision
+            or third_decision.ticket != parent.ticket
+            or third_decision.seal != settled.seal
+            or third_decision.head != parent.sealed.binding(settled.seal)
+            or third_decision.release != settled.deployment
+            or third_decision.expires != settled.order.closes
+        ):
+            raise PermissionError("Different paid comparison receipt.")
     rows = (
         proof.rows
         if proof
@@ -1298,10 +1386,12 @@ def _inventory(
             registered=closed_links[0] if registered else None,
             operator=closed_links[1] if operator else None,
             sealing=closed_links[2] if sealing else None,
+            third=third_decision,
+            reference=third,
         )
     )
     saved, study, closed, earlier, gap, stopped, retry, total = rows
-    for entry in (registered, operator, sealing):
+    for entry in (registered, operator, sealing, settled):
         if entry and (
             not entry.continuation
             or not entry.continuation.lookup_retry
@@ -1378,7 +1468,13 @@ def verify(
             operator = None
             registered = None
             retired = None
+            third = None
             citation = retry
+            if retry.third is not None:
+                third = third_inventory(reader, old, trial, retry)
+                if third.key != link.third_approval or third.ticket == decision.ticket:
+                    raise PermissionError("Changed paid third answer approval.")
+                citation = citation.model_copy(update={"third": None})
             if retry.seal_retry is not None:
                 sealing = _registered(reader, old, trial, citation, sealing=True)
                 if (
@@ -1436,11 +1532,13 @@ def verify(
                 registered=registered,
                 operator=operator,
                 sealing=sealing,
+                third=third,
             )
             paid, prior, closed, expired, earlier, stopped, observed, permits = rows
             if found and retired and abandoned:
                 proof = ComparisonHistory(
-                    original, abandoned, retired, registered, rows, operator, sealing
+                    original, abandoned, retired, registered, rows,
+                    operator, sealing, third,
                 )
             if (
                 paid.key != link.observer_approval

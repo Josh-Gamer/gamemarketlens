@@ -75,6 +75,7 @@ class Inspection:
     grants: tuple[Reference, ...]
     terms: tuple[StrategySourceGrant, ...]
     at: datetime
+    paid_history_expiry: datetime | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -184,9 +185,12 @@ class Result:
                 report, plan, registration=registration, synthetic=synthetic
             )
             return
-        _retained(report, plan, registration, retained, custody.at)
+        _retained(report, plan, registration, retained, report.checked)
+        pin = registration.third
         if (
-            custody.proof != report.receipt
+            custody.at != (pin.checked if pin else report.checked)
+            or (pin is not None and pin.receipt != report.receipt)
+            or custody.proof != report.receipt
             or len(custody.reports) != 1
             or not isinstance(custody.reports[0], Collection)
         ):
@@ -500,12 +504,29 @@ def reconstruct(
     )
     if any(r.run == target.run for r in refs):
         raise PermissionError("Target reused as comparison.")
+    # Current screening and rights above are separate from the as-of instant
+    # encoded in the already purchased comparison request.
+    as_of = at
+    expiry = audit.paid_history_expiry
+    if ticket.lane == 2 and (pin := registration.third) is not None:
+        if (
+            retained is None
+            or pin.receipt != report.receipt
+            or not retained.sealed <= pin.checked <= pin.approved < pin.completed
+            or pin.completed >= registration.order.opens
+            or expiry is None
+            or not pin.completed < expiry <= history.use.expires_at
+        ):
+            raise PermissionError("Unbound paid comparison time or source.")
+        as_of = pin.checked
+    elif expiry is not None:
+        raise PermissionError("No historical request allowed.")
     bundle = comparison_bundle(
         original,
         selections(refs),
         history,
         audit.terms,
-        at=at,
+        at=as_of,
         deadline=plan.closes,
         cited=cited,
     )
@@ -513,11 +534,12 @@ def reconstruct(
         version="paired-strategy-v1",
         collection=target.key,
         proof=report.receipt,
-        at=at,
+        at=as_of,
         captured=bundle,
         grants=audit.terms,
         reports=refs,
         target_kind="fresh" if not cited else None,
+        paid_history_expiry=expiry,
     )
     return Result(audit.reports, custody)
 

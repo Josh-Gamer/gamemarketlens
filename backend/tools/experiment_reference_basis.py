@@ -288,8 +288,7 @@ class Opening:
         slot = len(link.execution_positions) + 1
         if pair is not None:
             # Quote the first unpaid position of the second sample only.
-            paid = packet.comparison
-            slot = len(paid.operations) + 1 if paid else 1
+            slot = len(packet.second_prefix) + 1
             if (
                 not isinstance(following, UUID)
                 or not following.int

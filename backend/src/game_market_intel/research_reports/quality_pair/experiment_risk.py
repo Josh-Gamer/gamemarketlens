@@ -75,8 +75,7 @@ def _admission(
     if link is None:
         raise ValueError("Missing continuation.")
     count = ticket.lane - 1 if ticket.lane else len(budget.samples)
-    paid = registration.comparison
-    first_new = (len(link.execution_positions) + 1, 3 if paid else 1)
+    first_new = (len(link.execution_positions) + 1, len(registration.second_prefix) + 1)
     expected = (
         (sample, slot)
         for i, sample in enumerate(budget.samples[:count])
@@ -84,8 +83,7 @@ def _admission(
     )
     spent = 0
     seen = set(link.execution_positions)
-    if paid:
-        seen.update(paid.operations)
+    seen.update(registration.second_prefix)
     if link.review:
         seen.add(link.review.failed)
     if link.recheck:
@@ -96,6 +94,7 @@ def _admission(
             or (row.study, row.owner, row.approval)
             != (budget.study, budget.owner, budget.approval)
             or row.operation in seen
+            or (registration.third and row.response == registration.third.response_hash)
             or (
                 link.recheck
                 and position == (budget.samples[0], 19)
@@ -139,8 +138,8 @@ def reconcile(
     schedule = ticket.schedule(order)[len(refs) :]
     link = registration.continuation if registration else None
     blocked = set(link.execution_positions if link else ())
-    if registration and (paid := registration.comparison):
-        blocked.update(paid.operations)
+    if registration:
+        blocked.update(registration.second_prefix)
     if link and link.review:
         blocked.add(link.review.failed)
     if link and link.recheck:

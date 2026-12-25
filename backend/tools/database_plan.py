@@ -129,6 +129,7 @@ class Scope:
             standing_catalog,
             standing_delivery_catalog,
             standing_extension_catalog,
+            third_recovery_catalog,
             transfer_catalog,
         )
 
@@ -268,6 +269,10 @@ class Scope:
                 operator_recovery_catalog.REVISION,
                 operator_recovery_catalog.CONTRACT,
             ): seal_recovery_catalog.REVISION,
+            (
+                seal_recovery_catalog.REVISION,
+                seal_recovery_catalog.CONTRACT,
+            ): third_recovery_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

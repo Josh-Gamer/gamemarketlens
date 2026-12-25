@@ -53,6 +53,7 @@ from game_market_intel.services.experiment_evidence import Review
 from game_market_intel.services.experiment_reference_inventory import Schedule
 from game_market_intel.services.experiment_witness import Receipt
 from tools.experiment_common_review import Authority, Verified, evidence_key_rows
+from tools.experiment_comparison_review import VerifiedComparison
 from tools.experiment_reference_operator import Evidence
 
 
@@ -130,6 +131,7 @@ class Placement:
         policy: ResearchCostPolicy,
         at: datetime,
         settled_draft: RetainedDraft | None = None,
+        settled_comparison: VerifiedComparison | None = None,
     ) -> Receipt:
         require_utc(at)
         self.authority.check(packet)
@@ -155,7 +157,10 @@ class Placement:
             or journal.position != 3
             or journal.references != references
             or len(journal.checkpoints) != 2
-            or (len(references) == 3) != (settled_draft is not None)
+            or (t.lane == 1 and len(references) == 3) != (settled_draft is not None)
+            or (t.lane == 2 and len(references) == 3)
+            != (settled_comparison is not None)
+            or journal.carried
             or any(step.state != "done" for step in journal.steps)
             or self.sources != sources
             or not self.links
@@ -168,11 +173,12 @@ class Placement:
             raise PermissionError("Not the reviewed shared draft.")
         root, strategy = journal.checkpoints
         sample = packet.targets[t.lane - 1]
+        inherited = len(references) == 3
         if (
             root.kind != "collection"
             or strategy.kind != "strategy"
             or journal.inventory_start(packet) > at
-            or settled_draft is None
+            or not inherited
             and journal.steps[-1].ledger.sample != sample.sample
             or settled_draft is not None
             and (
@@ -182,19 +188,16 @@ class Placement:
             )
         ):
             raise PermissionError("Unconfirmed third answer.")
-        # Reuse only the authorized in-memory pair or the actual matching
-        # ledger rows. Recompute the complete draft, not just the new pin.
+        # A second-lane reference has a different origin from the first
+        # lane's Destination. Its third reply may also predate this ticket.
         link = None
         if references and t.lane == 2:
-            # A paid comparison references two answers, not the first lane's
-            # Destination. after_root replays their requests and checks the
-            # response identities against the reviewed draft's lineage.
             prefix = packet.comparison
             if (
                 origin is not None
                 or prefix is None
                 or paid is None
-                or prefix.operations != references
+                or packet.second_prefix != references
                 or tuple(digest(answer.value) for answer in paid) != prefix.outputs
                 or not prefix.completed < t.opens <= at < prefix.until
             ):
@@ -209,8 +212,26 @@ class Placement:
             if origin is not None or paid is not None:
                 raise PermissionError("Unexpected historical pair.")
             pair = (_answer(journal.steps[0]), _answer(journal.steps[1]))
-        if settled_draft is None:
+        if not inherited:
             _answer(journal.steps[-1])
+        if settled_comparison is not None:
+            third = packet.third
+            if (
+                third is None
+                or settled_comparison.ticket != t
+                or settled_comparison.seal != packet.seal
+                or settled_comparison.head != journal.head
+                or settled_comparison.policy != policy
+                or settled_comparison.answers != pair
+                or not strategy.recorded <= settled_comparison.checked <= at
+                or comparison.at != third.checked
+                or comparison.proof != third.receipt
+                or sources != third.receipt
+                or strategy.evidence != third.strategy_proof
+                or third.completed >= t.opens
+            ):
+                raise PermissionError("Different inherited comparison controls.")
+        reply = settled_comparison.third if settled_comparison else None
         if (
             after_root(
                 packet,
@@ -222,6 +243,7 @@ class Placement:
                 synthetic=link is None and policy.synthetic,
                 destination=link,
                 settled_draft=settled_draft,
+                settled_comparison=reply,
             )
             != need
         ):
@@ -247,12 +269,15 @@ class Placement:
                 need, vote, expected=vote.key, at=at
             )
         else:
+            # The historical comparison clock is part of the paid request.
+            # Its new citation is admitted only at the current ticket's mark.
+            cited = strategy.recorded if settled_comparison else comparison.at
             if (
                 origin is not None
                 or subject.study != packet.order.rules.study
                 or subject.sample != sample.sample
                 or subject.owner != packet.order.owner
-                or not t.opens <= comparison.at <= at
+                or not t.opens <= cited <= at
                 or subject.generated > comparison.at
                 or (packet.citation is None and subject.generated < t.opens)
                 or (
@@ -262,7 +287,7 @@ class Placement:
                         or subject.generated != item.cutoff
                         or root.evidence != item.proof
                         or root.prior != t.binding
-                        or not item.checked < t.opens <= root.recorded <= comparison.at
+                        or not item.checked < t.opens <= root.recorded <= cited
                         or at >= item.until
                     )
                 )
@@ -278,6 +303,7 @@ class Placement:
                 at=at,
                 deadline=pin.expires,
                 linked=True,
+                inherited=inherited,
             )
         review = Review(
             version="paired-placement-review-v1",
@@ -318,7 +344,7 @@ class Placement:
                 expected=vote.key,
                 receipt=saved,
                 linked=True,
-                inherited=settled_draft is not None,
+                inherited=inherited,
             )
             != vote
         ):
@@ -353,14 +379,16 @@ class Endorsement:
         self.authority.fields()
         t, grant, item = self.ticket, self.authority.expected, self.receipt
         t.schedule(packet.order)
-        t.references(packet)
+        references = t.references(packet)
         require_utc(self.until)
         raw = item.model_dump_json().encode()
         pin = sha256(raw).hexdigest()
+        third = packet.third if t.lane == 2 else None
         if (
             not self.request.int
             or self.request
             in (grant.request, grant.ticket, grant.origin, t.ticket, *grant.operations)
+            or self.request in references
             or self.key != approved
             or t.lane not in (1, 2)
             or t.lane > len(packet.targets)
@@ -372,6 +400,22 @@ class Endorsement:
             or item.registration != packet.seal
             or item.schedule is None
             or item.schedule.decision != grant.key
+            or third is not None
+            and (
+                item.inherited_from is not None
+                or item.root != third.root
+                or item.schedule.sources != third.receipt
+                or item.review.upstream
+                != digest(
+                    [
+                        "cited-draft-v1",
+                        packet.seal,
+                        third.root,
+                        third.strategy_proof,
+                        item.review.head,
+                    ]
+                )
+            )
             or item.review.policy != inv.POLICY
             or item.review.batch != packet.scope
             or item.review.sample != packet.targets[t.lane - 1].key
@@ -410,7 +454,30 @@ def inspect(
     args = review.parameters(packet, approved)
     # Older catalogs do not contain the retained-draft relation.
     predicate = "e.kind='response' AND e.position=3"
-    if len(review.ticket.references(packet)) == 3:
+    if review.ticket.lane == 2 and packet.third is not None:
+        # The first lane owns the reference decision. Its inventory cannot
+        # endorse the second lane. Both fresh marks must precede any operation.
+        args.update(
+            first=review.authority.expected.ticket,
+            root=packet.third.root,
+            strategy=packet.third.strategy_proof,
+        )
+        predicate = """
+            t.lane=2 AND e.seq=2 AND e.kind='strategy' AND e.position=2
+            AND e.generation=1 AND e.evidence=:strategy
+            AND EXISTS (SELECT FROM gmi.evaluation_entries r
+                WHERE r.ticket=t.ticket AND r.seq=1 AND r.prior=t.binding
+                  AND r.kind='collection' AND r.position=0 AND r.evidence=:root
+                  AND r.head=e.prior AND r.worker=e.worker AND r.generation=1
+                  AND r.recorded BETWEEN t.opens AND e.recorded)
+            AND EXISTS (SELECT FROM gmi.evaluation_drafts d
+                JOIN gmi.evaluation_tickets f ON f.ticket=d.ticket
+                WHERE f.ticket=:first AND f.study=t.study AND f.lane=1
+                  AND d.third_retry)
+            AND NOT EXISTS (SELECT FROM gmi.evaluation_positions x
+                WHERE x.ticket=t.ticket)
+        """
+    elif len(review.ticket.references(packet)) == 3:
         predicate = """
             t.lane=1 AND e.seq=2 AND e.kind='strategy' AND e.position=2
             AND EXISTS (SELECT FROM gmi.evaluation_drafts d WHERE d.ticket=t.ticket)

@@ -167,6 +167,9 @@ class StrategyCustody(Frozen):
     def key(self) -> str:
         return digest(self.model_dump(mode="json"))
 
+    def request(self) -> core.Packet:
+        return strategy_request(self.captured, self.at)
+
     def validate_original(
         self,
         original: JointReportExport,
@@ -305,7 +308,7 @@ def shared(
         original, expected=expected_strategy, deadline=deadline, synthetic=synthetic
     )
     bundle, now = custody.captured, custody.at
-    strategy, raw = yield from submit(3, strategy_request(bundle, now))
+    strategy, raw = yield from submit(3, custody.request())
     common = (one, two, strategy)
     if len({a.response_id for a in common if a.response_id}) != 3 or not isinstance(
         raw, DraftSynthesis

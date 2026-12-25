@@ -420,7 +420,10 @@ class Bridge:
         # A claim is a standalone observation with a single attempt.
         with Timing(1).turn(), transaction("claim_turn"):
             agent = uuid4()
+            initial = ticket.lane == 2 and head == ticket.binding
             if resume is None:
+                if initial and self.registration.third is not None:
+                    head = ticket.comparison_head(self.registration, agent)
                 raw = self.apply("claim", ticket.ticket, ticket.binding, agent)
             else:
                 if ticket.lane != 2 or self.registration.comparison is None:

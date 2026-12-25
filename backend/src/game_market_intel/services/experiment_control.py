@@ -199,8 +199,8 @@ class View:
         elif (
             len(j.checkpoints) == 2
             and j.position == 3
-            and j.steps
-            and j.steps[-1].state == "done"
+            and (j.steps or len(j.references) == 3)
+            and all(step.state == "done" for step in j.steps)
         ):
             phase = "inventory"
         return cls._cursor(snap, key, phase, 2, j.ticket, j.head)
@@ -257,6 +257,7 @@ class _Continuation:
     ticket: UUID
     agent: UUID
     lease: Lease
+    references_only: bool = False
 
 
 @dataclass(repr=False)
@@ -511,7 +512,9 @@ class Control:
             held is not None
             and held.seal == seal
             and held.ticket == ticket.ticket
+            and not held.references_only
             and held.lease.head == journal.head
+            and lane.study.bridge.clock() < held.lease.until
         )
         return replace(view, cursor=cursor, review="waiting" if waiting else "prepare")
 
@@ -632,6 +635,20 @@ class Control:
                 if recover
                 else lane.claim(state, held, resources, client)
             )
+            if (
+                b.registration.third is not None
+                and not state.journal.checkpoints
+                and ticket.lane == 2
+            ):
+                # Source references alone never reserve the personal review.
+                run.check()
+                run.sources.admit(run.worker)
+                self._saved = _Continuation(
+                    seal, ticket.ticket, run.worker.agent, run.worker.lease, True
+                )
+                if accepted is not None:
+                    accepted()
+                return "wait"
             if view.phase == "inventory":
                 # No polling time or acquisition lease can stand in for the
                 # dedicated review lease. Recheck sign-off after rotation.

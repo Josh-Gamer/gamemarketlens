@@ -18,7 +18,7 @@ export interface Position {
   subjects?: number;
   planned?: string;
   review?: "prepare" | "waiting";
-  inherited?: 2;
+  inherited?: 2 | 3;
 }
 type Halt = "unknown" | "invalid" | "failed" | "admission" | "complete";
 type Receipt = { status: "recorded" | "wait" | "answered" | "pending" | "closed" | Halt };
@@ -49,11 +49,12 @@ function position(v: unknown): v is Position {
     ...(collection ? ["collection"] : []), ...(complete ? ["subjects"] : []),
     ...(planned ? ["planned"] : []), ...(review ? ["review"] : []),
     ...(inherited ? ["inherited"] : [])]) ||
-    (inherited && (!review || v.inherited !== 2 || v.lane !== 2)) ||
+    (inherited && (!review || (v.inherited !== 2 && v.inherited !== 3) || v.lane !== 2)) ||
     (collection && !collectionPhase(v.collection, v.lane, v.status)) ||
     (review && (v.status !== "inventory" ||
       !((v.lane === 1 && v.contacts === 0) ||
-        (v.lane === 2 && typeof v.contacts === "number" && v.contacts >= (inherited ? 1 : 3))) ||
+        (v.lane === 2 && typeof v.contacts === "number" &&
+          (v.inherited === 3 ? v.contacts === 0 : v.contacts >= (inherited ? 1 : 3)))) ||
       (v.review !== "prepare" && v.review !== "waiting"))) ||
     (planned && (v.status !== "enter" || (v.lane !== 1 && v.lane !== 2) ||
       !identifier(v.planned) || v.planned === v.ticket)) ||

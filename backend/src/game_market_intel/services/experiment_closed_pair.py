@@ -160,10 +160,19 @@ def _delivery(
         or (rubric.inherited is not None) != (offset == 3)
         or offset == 3
         and (
-            not new.continuation
-            or not new.continuation.draft
-            or not new.continuation.draft.binds(prior.strategy)
-            or digest(inputs.spec.upstream) != rubric.inherited
+            digest(inputs.spec.upstream) != rubric.inherited
+            or journal.ticket.lane == 1
+            and (
+                not new.continuation
+                or not new.continuation.draft
+                or not new.continuation.draft.binds(prior.strategy)
+            )
+            or journal.ticket.lane == 2
+            and (
+                new.third is None
+                or not new.third.checked <= ready
+                or marks[1].evidence != new.third.strategy_proof
+            )
         )
         or inputs.spec.upstream[offset:]
         != tuple(

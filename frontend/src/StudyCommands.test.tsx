@@ -703,10 +703,10 @@ it("blocks a stale first game receipt during the second independent review", asy
   expect(screen.queryByText(/Apply approved scoring list|Start independent check/)).toBeNull();
 });
 
-it.each([1, 2])("checks the third answer with two inherited positions and %i current contacts", async contacts => {
+it.each([[2, 1], [2, 2], [3, 0]])("checks %i inherited answers with %i current contacts", async (inherited, contacts) => {
   const draft = { ...ready, lane: 2, status: "inventory", contacts };
-  const { calls } = await setup({ ...draft, inherited: 2, review: "prepare" },
-    { status: "wait" }, { ...draft, inherited: 2, review: "waiting" }, { ...draft, cursor: "d".repeat(64) });
+  const { calls } = await setup({ ...draft, inherited, review: "prepare" },
+    { status: "wait" }, { ...draft, inherited, review: "waiting" }, { ...draft, cursor: "d".repeat(64) });
   await click("Check status");
   await click("Start independent check");
   await screen.findByText(/Awaiting independent sign-off/);
@@ -716,7 +716,8 @@ it.each([1, 2])("checks the third answer with two inherited positions and %i cur
 });
 
 it.each([{ lane: 2, contacts: 2 }, { lane: 3, contacts: 7 }, { lane: 2, contacts: 0, inherited: 2 },
-  { lane: 2, contacts: 2, inherited: 1 }, { lane: 1, contacts: 0, inherited: 2 }
+  { lane: 2, contacts: 2, inherited: 1 }, { lane: 1, contacts: 0, inherited: 2 },
+  { lane: 1, contacts: 0, inherited: 3 }, { lane: 2, contacts: 1, inherited: 3 }, { lane: 2, contacts: 0, inherited: 4 }
 ])("rejects an impossible draft %#", async value => {
   await setup({ ...ready, ...value, status: "inventory", review: "prepare" });
   await click("Check status");

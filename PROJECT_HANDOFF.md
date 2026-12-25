@@ -208,10 +208,24 @@ Keep other study intake and publication closed. Decide defaults separately.
   runs 5450 and 5451 covered integer clock boundaries and the shared
   countdown. Reserve time for checks and submission before displaying
   the time available to the custodian. Live integration remains open.
-  Any continuation needs fresh authority and independent verification
-  of each answer against its original ticket, timestamp and settlement.
-  Notify the custodian and independently verify the draft before
-  position four.
+  Decision 5466 authorizes one conditional SC160 association and one
+  replacement window for the second game and both blind panels. Preserve
+  the two original payments together and verify the third separately
+  against its own ticket, time, request, evidence and settlement. Recheck
+  rights and retention for the new use. The first game is inheritance
+  only. Keep the existing aggregate and per-step caps and the unresolved
+  lookup hold. Stop on new uncertainty. No additional collection.
+  Before activation require isolated rehearsal, independent reviews, CI,
+  deployment, migration and independent admission. Notify the custodian
+  separately before the single replacement draft review. Its 15 minutes
+  include memory access, judgment and submission. Require a new independent
+  endorsement and frozen common input before position four.
+  Isolated 5486 verified rollback and startup on both schemas, the
+  original settlement and 33 invalid bindings on synthetic rows,
+  generation handoff and the restricted reader. Typed query plans passed.
+  Untyped null parameters reproduced the 5485 planning error. Offline
+  5487 passed 768 targeted checks. These do not establish production
+  admission or a new review.
   Both blind panels and the adoption decision remain open.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's

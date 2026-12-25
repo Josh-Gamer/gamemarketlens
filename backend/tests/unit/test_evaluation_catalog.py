@@ -238,6 +238,19 @@ def test_seal_recovery_revision() -> None:
         revision.module.downgrade()
 
 
+def test_third_recovery_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6th0191")
+    assert revision is not None
+    latest = acceptance.third_recovery
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.seal_recovery.REVISION == "r6sr0190"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v160-third-recovery"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def test_operator_recovery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6or0189")
@@ -273,6 +286,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.registered_recovery, acceptance.standing_extension),
         (acceptance.standing_extension, acceptance.operator_recovery),
         (acceptance.operator_recovery, acceptance.seal_recovery),
+        (acceptance.seal_recovery, acceptance.third_recovery),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -300,8 +314,10 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_standing_extension(migration)
         elif after is acceptance.operator_recovery:
             acceptance.verify_operator_recovery(migration)
-        else:
+        elif after is acceptance.seal_recovery:
             acceptance.verify_seal_recovery(migration)
+        else:
+            acceptance.verify_third_recovery(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -529,6 +545,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.standing_extension,
         acceptance.operator_recovery,
         acceptance.seal_recovery,
+        acceptance.third_recovery,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

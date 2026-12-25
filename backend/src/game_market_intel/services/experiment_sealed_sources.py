@@ -237,6 +237,18 @@ def read(
         or until > min(prior.until, pin.expires, ticket.deadline, worker.lease.until)
     ):
         raise PermissionError("No current source authority.")
+    if ticket.lane == 2 and b.registration.third is not None:
+        # Generation one only binds the two citations. The dedicated review
+        # and all later reads require a different worker on a successor lease.
+        if (
+            strategy
+            or worker.lease.fence < 2
+            or len(journal.checkpoints) < 2
+            or journal.checkpoints[1].generation != 1
+            or journal.checkpoints[1].worker == worker.agent
+        ):
+            raise PermissionError("No dedicated comparison read lease.")
+        journal.draft_completion(b.registration)
     mark = journal.checkpoints[index]
     if mark.kind != ("strategy" if strategy else "collection"):
         raise PermissionError("Wrong source checkpoint.")
@@ -257,10 +269,21 @@ def read(
     check()
     if b.registration.comparison is not None and ticket.lane == 2 and not strategy:
         inherited = b.registration.dispatch_retry is not None
-        if comparison_trace is None or paid != [] or len(rows) != 7 + int(inherited):
+        settled = b.registration.third is not None
+        if (
+            comparison_trace is None
+            or paid != []
+            or len(rows) != 7 + int(inherited) + int(settled)
+            or (settled and not inherited)
+        ):
             raise PermissionError("Missing comparison inheritance or duplicate read.")
         result = unpack(worker, mark, trace, rows[:3])
-        prefix = restore(b.registration, comparison_trace, rows[3:7])
+        prefix = restore(
+            b.registration,
+            comparison_trace,
+            rows[3:7],
+            third=rows[8] if settled else None,
+        )
         if inherited:
             pages = _pages(b.registration, evidence, ticket, rows[7])
             check()

@@ -84,6 +84,9 @@ from game_market_intel.storage.postgresql import standing_delivery_catalog as de
 from game_market_intel.storage.postgresql import (
     standing_extension_catalog as extension,
 )
+from game_market_intel.storage.postgresql import (
+    third_recovery_catalog as third_recovery,
+)
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_hosting import (
@@ -799,6 +802,13 @@ SEAL_RECOVERY = Catalog(
     seal_recovery.COMPACT_SHA256,
     digest("signed comparison without checkpoint"),
 )
+THIRD_RECOVERY = Catalog(
+    third_recovery.REVISION,
+    third_recovery.CONTRACT,
+    third_recovery.FULL_SHA256,
+    third_recovery.COMPACT_SHA256,
+    digest("sealed comparison and settled third answer"),
+)
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
@@ -973,6 +983,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (OPERATOR_RECOVERY, replace(SEAL_RECOVERY, contract=EXTENSION.contract)),
             (OPERATOR_RECOVERY, replace(SEAL_RECOVERY, full=EXTENSION.full)),
             (OPERATOR_RECOVERY, replace(SEAL_RECOVERY, compact=EXTENSION.compact)),
+            (OPERATOR_RECOVERY, THIRD_RECOVERY),
+            (THIRD_RECOVERY, SEAL_RECOVERY),
+            (replace(SEAL_RECOVERY, contract=THIRD_RECOVERY.contract), THIRD_RECOVERY),
+            (replace(SEAL_RECOVERY, full=THIRD_RECOVERY.full), THIRD_RECOVERY),
+            (replace(SEAL_RECOVERY, compact=THIRD_RECOVERY.compact), THIRD_RECOVERY),
+            (SEAL_RECOVERY, replace(THIRD_RECOVERY, contract=SEAL_RECOVERY.contract)),
+            (SEAL_RECOVERY, replace(THIRD_RECOVERY, full=SEAL_RECOVERY.full)),
+            (SEAL_RECOVERY, replace(THIRD_RECOVERY, compact=SEAL_RECOVERY.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -1101,6 +1119,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (REGISTERED, EXTENSION),
         (EXTENSION, OPERATOR_RECOVERY),
         (OPERATOR_RECOVERY, SEAL_RECOVERY),
+        (SEAL_RECOVERY, THIRD_RECOVERY),
     ],
 )
 def test_exact_order_before_single_claim(

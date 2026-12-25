@@ -273,6 +273,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v157-standing-extension", ()),
     ("gml-security-v158-operator-recovery", ()),
     ("gml-security-v159-seal-recovery", ()),
+    ("gml-security-v160-third-recovery", ()),
 )
 
 

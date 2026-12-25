@@ -30,6 +30,9 @@ from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import source_lease_catalog as lease
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
 from game_market_intel.storage.postgresql import standing_extension_catalog as renewal
+from game_market_intel.storage.postgresql import (
+    third_recovery_catalog as third_recovery,
+)
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     CatalogLimits,
     catalog_fingerprint,
@@ -176,6 +179,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (handoff, closing) not in LEGACY_PAIRS
     assert lab._expected(closing, installing=True) == handoff.REVISION
     assert lab._expected(closing, installing=False) == closing.REVISION
+    assert (closing, third_recovery) not in LEGACY_PAIRS
+    assert lab._expected(third_recovery, installing=True) == closing.REVISION
+    assert lab._expected(third_recovery, installing=False) == third_recovery.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -203,6 +209,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         renewal,
         handoff,
         closing,
+        third_recovery,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -230,7 +237,13 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
     "name", ["FULL_SHA256", "COMPACT_SHA256", "FULL_BYTES", "COUNTS"]
 )
 @pytest.mark.parametrize(
-    "before,after", [(registered, renewal), (renewal, handoff), (handoff, closing)]
+    "before,after",
+    [
+        (registered, renewal),
+        (renewal, handoff),
+        (handoff, closing),
+        (closing, third_recovery),
+    ],
 )
 def test_rejects_a_mixed_catalog(
     name: str, before: ModuleType, after: ModuleType

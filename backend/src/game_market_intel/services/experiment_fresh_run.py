@@ -10,6 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from game_market_intel.research_reports.quality_pair import (
     experiment_inventory as inv,
 )
+from game_market_intel.research_reports.quality_pair.experiment_journal import Entry
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
@@ -272,7 +273,7 @@ class Run:
             )
         )
 
-    def _advance(self, lane: FreshLane, root: Witness) -> Status:
+    def _advance(self, lane: FreshLane, root: Witness | Entry) -> Status:
         s, w = self.sources, self.worker
         b = w.bridge
         j = s.journal
@@ -288,7 +289,7 @@ class Run:
             return lane.decide(
                 j,
                 b.policy,
-                root=root.proof,
+                root=root.evidence if isinstance(root, Entry) else root.proof,
                 result=strategy,
                 strategy=proof,
                 inventory=approved,
@@ -309,6 +310,7 @@ class Run:
                 at=at,
                 deadline=lane.registration.order.closes,
                 linked=True,
+                inherited=len(j.references) == 3,
             )
 
         return perform(
@@ -344,6 +346,10 @@ class Run:
             and len(j.checkpoints) == 1
             and j.position == 2
         )
+        if reg.third is not None and (
+            not reuse or len(j.checkpoints) < 2 or len(j.references) != 3
+        ):
+            raise PermissionError("Missing signed source references.")
         carry = pending and reuse
         comparison = pending and not carry
         if (
@@ -391,6 +397,8 @@ class Run:
             and len(j.steps) == 2
             and j.steps[-1].state == "done"
         ):
+            if isinstance(root, Entry):
+                raise PermissionError("Cannot recollect signed sources.")
             saved = None if carry else await run(witness)
             if collect_only and saved is not None:
                 raise PermissionError("Comparison was already proposed.")

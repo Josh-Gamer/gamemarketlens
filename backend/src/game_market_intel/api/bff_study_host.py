@@ -35,6 +35,7 @@ from game_market_intel.research_reports.controlled_research import (
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
+    SettledComparison,
 )
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_cited_sources import (
@@ -107,11 +108,13 @@ REGISTERED_RECOVERY_PROFILE = "gml-security-v156-registered-recovery"
 STANDING_EXTENSION_PROFILE = "gml-security-v157-standing-extension"
 OPERATOR_RECOVERY_PROFILE = "gml-security-v158-operator-recovery"
 SEAL_RECOVERY_PROFILE = "gml-security-v159-seal-recovery"
+THIRD_RECOVERY_PROFILE = "gml-security-v160-third-recovery"
 _REGISTERED_PROFILES = (
     {REGISTERED_RECOVERY_PROFILE},
     {STANDING_EXTENSION_PROFILE},
     {OPERATOR_RECOVERY_PROFILE},
     {SEAL_RECOVERY_PROFILE},
+    {THIRD_RECOVERY_PROFILE},
 )
 _OBSERVER_PROFILES = (
     {OBSERVER_RETRY_PROFILE},
@@ -604,10 +607,10 @@ class Host:
                 progress["planned"] = str(result.planned)
             if result.phase == "inventory" and result.review is not None:
                 progress["review"] = result.review
-                # _fresh_view verified the exact two paid references and the
-                # completed third response. Count only this window's contacts.
+                # _fresh_view verified the references against the registration.
+                # Contacts count only this window, excluding all inherited work.
                 if result.lane == 2 and study.bridge.registration.comparison:
-                    progress["inherited"] = 2
+                    progress["inherited"] = len(study.bridge.registration.second_prefix)
             if result.collection is not None:
                 progress["collection"] = result.collection
             if result.phase == "complete":
@@ -626,7 +629,12 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     registered = isinstance(packet.registered_retry, str)
     operator = isinstance(packet.operator_retry, str)
     seal = isinstance(packet.seal_retry, str)
-    if seal != (profiles == {SEAL_RECOVERY_PROFILE}):
+    third = isinstance(packet.third, SettledComparison)
+    if seal and packet.third is not None and not third:
+        return False
+    if third != (profiles == {THIRD_RECOVERY_PROFILE}):
+        return False
+    if seal != (profiles == {SEAL_RECOVERY_PROFILE} or third):
         return False
     if operator != (profiles == {OPERATOR_RECOVERY_PROFILE} or seal):
         return False

@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 173
+    assert len(profiles) == 174
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -218,6 +218,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert seal in profiles and application_capabilities(
         seal
     ) == application_capabilities(operator)
+    third = "gml-security-v160-third-recovery"
+    assert third in profiles and application_capabilities(
+        third
+    ) == application_capabilities(seal)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -313,6 +317,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         extension,
         operator,
         seal,
+        third,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -961,8 +966,11 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
 
 def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     from game_market_intel.api import bff_study_host as host
+    from game_market_intel.research_reports.quality_pair.experiment_admission import (
+        SettledComparison,
+    )
 
-    packet = Mock(dispatch_retry=None)
+    packet = Mock(dispatch_retry=None, third=None)
     link = Mock(acquisition_seconds=180, sealed=None, lookup_retry=None)
     packet.continuation = link
     current = {host.SCOPED_REVIEW_PROFILE}
@@ -1019,6 +1027,22 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, seal)
     packet.seal_retry = "e" * 64
     assert host._timing_supported(packet, seal)
+    third = {host.THIRD_RECOVERY_PROFILE}
+    assert not host._timing_supported(packet, third)
+    packet.third = "f" * 64
+    assert not host._timing_supported(packet, third)
+    assert not host._timing_supported(packet, seal)
+    packet.third = Mock(spec=SettledComparison)
+    assert host._timing_supported(packet, third)
+    for earlier in (registered, extension, dispatch, operator, seal):
+        assert not host._timing_supported(packet, earlier)
+        assert not host._timing_supported(packet, third | earlier)
+    for field in ("seal_retry", "operator_retry", "registered_retry", "dispatch_retry"):
+        original = getattr(packet, field)
+        setattr(packet, field, None)
+        assert not host._timing_supported(packet, third)
+        setattr(packet, field, original)
+    packet.third = None
     for previous in (registered, extension, dispatch, operator):
         assert not host._timing_supported(packet, previous)
         assert not host._timing_supported(packet, previous | seal)
@@ -1086,6 +1110,52 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, {host.KEY_ORDER_PROFILE})
     assert host._timing_supported(packet, current)
     assert not host._timing_supported(packet, {host.REVIEW_TRANSFER_PROFILE})
+
+
+@pytest.mark.parametrize(("inherited", "contacts"), [(2, 1), (3, 0)])
+def test_inventory_reports_paid_prefix_apart_from_this_window(
+    monkeypatch: pytest.MonkeyPatch, inherited: int, contacts: int
+) -> None:
+    from typing import Literal
+    from uuid import uuid4
+
+    from game_market_intel.api.bff_study_host import Continuation, Host
+    from game_market_intel.services.experiment_control import Command, Control, View
+    from game_market_intel.services.experiment_successor import Successor
+
+    reviews: tuple[Literal["prepare", "waiting"], ...] = ("prepare", "waiting")
+    seal, ticket = "a" * 64, uuid4()
+    study = Mock()
+    study.bridge.registration = Mock(
+        seal=seal,
+        dispatch_retry="b" * 64,
+        second_prefix=tuple(uuid4() for _ in range(inherited)),
+    )
+    lane = Mock(spec=Successor, study=study)
+    host = Host(
+        Mock(repair=None),
+        uuid4(),
+        Mock(),
+        Mock(),
+        Mock(),
+        Mock(),
+        Continuation(Mock(), Mock(return_value=lane)),
+    )
+    monkeypatch.setattr(Host, "bind", Mock(return_value=study))
+    command = Command(experiment="controlled-pair-v1", action="read", registration=seal)
+    owner, session = uuid4(), uuid4()
+    try:
+        for review in reviews:
+            view = View(
+                "inventory", 2, ticket, "c" * 64, "d" * 64, contacts, review=review
+            )
+            monkeypatch.setattr(Control, "follow", Mock(return_value=view))
+            progress = host.handle(command, owner, session, Mock(), lambda: False)
+            assert progress["inherited"] == inherited
+            assert progress["contacts"] == contacts
+            assert progress["review"] == review
+    finally:
+        host.close()
 
 
 @pytest.mark.parametrize(

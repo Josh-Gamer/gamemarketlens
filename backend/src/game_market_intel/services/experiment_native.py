@@ -26,6 +26,7 @@ from game_market_intel.research_reports.joint_contract import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair import core
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
@@ -33,6 +34,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_fresh import (
     Collection,
     StrategyCustody,
+)
+from game_market_intel.research_reports.quality_pair.experiment_input import (
+    strategy_request,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.strategy_inputs import (
@@ -501,6 +505,28 @@ class ComparisonCustody(StrategyCustody):
     target_kind: Literal["fresh"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+
+    # The old snapshot digest includes the historical grant end. Restrict
+    # it to byte reconstruction. All current checks use the renewed bundle.
+    paid_history_expiry: datetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    def request(self) -> core.Packet:
+        end = self.paid_history_expiry
+        if end is None:
+            return super().request()
+        require_utc(end)
+        (row,) = self.captured.histories
+        price = row.snapshot
+        if self.target_kind != "fresh" or not self.at < end <= price.use.expires_at:
+            raise ValueError("Invalid historical price authorization time.")
+        use = price.use.model_copy(update={"expires_at": end})
+        use.authorize(price.request, self.at)
+        original = price.model_copy(update={"use": use})
+        item = row.model_copy(update={"snapshot": original})
+        historical = self.captured.model_copy(update={"histories": (item,)})
+        return strategy_request(historical, self.at)
 
     def verify_acquisitions(
         self,

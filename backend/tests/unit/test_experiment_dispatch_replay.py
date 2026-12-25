@@ -51,6 +51,7 @@ def test_proposal_seal_and_restart_without_acquisition(
     reg.acquisition_seconds = 180
     reg.comparison_seal_seconds = 180
     reg.seal_retry = None
+    reg.third = None
     reg.targets = (Mock(), Mock(sample=uuid4()))
     earlier = Mock(seal=seal, targets=(Mock(), plan.target))
     prior = Mock(ticket=uuid4(), lane=2)

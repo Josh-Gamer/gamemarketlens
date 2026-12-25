@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
+from hashlib import sha256
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import Field
 
@@ -29,7 +30,7 @@ from .experiment_delivery import Matched, Rechecked, advance, inherited
 from .experiment_freeze import Custody, Freeze, Rules
 from .experiment_input import Prepared
 from .experiment_intake import Declaration
-from .experiment_journal import Entry, Journal, Ticket
+from .experiment_journal import Entry, Journal, Reply, Request, Ticket
 from .experiment_progress import Action, Checkpoint, control_answer, replay
 from .experiment_rounds import Case
 from .experiment_stream import Inputs
@@ -497,6 +498,45 @@ class RetainedDraft:
         return control_answer(prior.steps[0])
 
 
+def _settled_comparison(
+    reg: Registration,
+    journal: Journal,
+    strategy: fresh.StrategyCustody,
+    reply: Reply,
+    policy: ResearchCostPolicy,
+) -> Answer:
+    """Replay only the pinned request and billed reply on the original clock."""
+    pin = reg.third
+    if (
+        pin is None
+        or journal.ticket.lane != 2
+        or journal.ticket.ticket == pin.ticket
+        or pin.operation != uuid5(pin.ticket, "control-v1/3")
+        or not strategy.at == pin.checked <= journal.draft_completion(reg)
+        or strategy.proof != pin.receipt
+        or strategy.captured.collected_at != pin.checked
+        or sha256(reply.model_dump_json().encode()).hexdigest() != pin.response
+    ):
+        raise ValueError("Different settled comparison or original clock.")
+    packet = strategy.request()
+    wire = Request.research(packet, pin.operation, 3)
+    cost = wire.cost(policy, pin.operation, 3)
+    remote = reply.remote
+    if (
+        sha256(wire.model_dump_json().encode()).hexdigest() != pin.request
+        or remote.binding != wire.binding(pin.operation, 3)
+        or not remote.terminal
+        or remote.status != "completed"
+        or sha256(remote.response_id.encode("ascii")).hexdigest() != pin.response_hash
+        or reply.failure is not None
+        or reply.review_seal is not None
+        or reply.value is None
+        or cost.usage_cost(remote.binding.stage, reply.bill) != pin.consumed
+    ):
+        raise ValueError("Unconfirmed comparison response or charge.")
+    return Answer(packet.fingerprint, remote.response_id, reply.value)
+
+
 def after_root(
     registration: Registration,
     journal: Journal,
@@ -509,6 +549,7 @@ def after_root(
     destination: Destination | None = None,
     inventory: Hash | None = None,
     settled_draft: RetainedDraft | None = None,
+    settled_comparison: Reply | None = None,
     reviewed: Journal | None = None,
     recovered: bytes | None = None,
     rechecked: Rechecked | None = None,
@@ -524,9 +565,11 @@ def after_root(
     offset = len(journal.references)
     link = registration.continuation
     saved = link.draft if link and ticket.lane == 1 else None
+    third = registration.third if ticket.lane == 2 else None
     recovery = link.recovery if link and saved else None
     if (
         (saved is None) != (settled_draft is None)
+        or (third is None) != (settled_comparison is None)
         or journal.recovery_key != (recovery.key if recovery else None)
         or recovered is not None
         and not recovery
@@ -580,7 +623,13 @@ def after_root(
         deadline=order.closes,
         synthetic=synthetic,
     )
-    if saved is None:
+    if settled_comparison is not None:
+        answer = _settled_comparison(
+            registration, journal, strategy, settled_comparison, policy
+        )
+        prepared, upstream = fresh._resume(flow, 3, (answer,))
+        answers.append(answer)
+    elif saved is None:
         settled = replay(journal, sample, flow, policy, 3, 3, answers)
         if isinstance(settled, Action):
             return settled
@@ -604,7 +653,7 @@ def after_root(
         return Need("inventory", journal.head, prepared)
     rubric = Rubric.model_validate_json(marks[2].content)
     _check(marks[2], rubric.key)
-    if (rubric.inherited is not None) != (saved is not None):
+    if (rubric.inherited is not None) != (offset == 3):
         raise ValueError("Different historical inventory scope.")
     if rubric.prior.at < journal.inventory_start(registration):
         raise ValueError("Inventory predates strategic draft.")

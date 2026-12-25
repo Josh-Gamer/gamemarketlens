@@ -17,6 +17,9 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.joint_contract import JointScope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Entry as SourceMark,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -184,6 +187,10 @@ class FreshPlan(Frozen):
         default=None, exclude_if=lambda value: value is None, repr=False
     )
 
+    paid_history_expiry: datetime | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def proposal(self, lane: FreshLane, ticket: Ticket, at: datetime) -> Proposal:
         data = lane.data
         idx = len(lane.previous)
@@ -221,22 +228,50 @@ class FreshPlan(Frozen):
         )
 
     def comparisons(
-        self, lane: FreshLane, ticket: Ticket, root: Witness, at: datetime
+        self, lane: FreshLane, ticket: Ticket, root: Witness | SourceMark, at: datetime
     ) -> Comparisons[Plan]:
-        """Use the independent approval time and the sealed target's price edge."""
+        """Recheck current eligibility without changing the sealed price cutoff."""
         from .experiment_cited_sources import Comparisons
         from .experiment_linked_supervisor import Plan
 
         require_utc(at)
-        approved = root.approved
-        if (
-            approved is None
-            or not root.checked <= root.proposed <= approved <= at < ticket.deadline
-            or self.proposal(lane, ticket, root.checked).values() != root.values()
-            or root.prior != ticket.binding
-        ):
-            raise PermissionError("Unapproved or changed target selection.")
-        selected = self.screening.resolve(lane, approved)
+        third = lane.registration.third
+        expiry = self.paid_history_expiry
+        if expiry is not None:
+            require_utc(expiry)
+            if third is None or not third.completed < expiry <= self.history.expires_at:
+                raise PermissionError("Unbound paid snapshot clock.")
+        elif third is not None:
+            raise PermissionError("Missing paid snapshot clock.")
+        if isinstance(root, SourceMark):
+            root.check()
+            reviewed = root.recorded
+            if (
+                third is None
+                or root.ticket != ticket.ticket
+                or root.prior != ticket.binding
+                or (root.kind, root.position, root.seq) != ("collection", 0, 1)
+                or not ticket.opens <= reviewed <= at < ticket.deadline
+                or root.evidence != third.root
+                or root.content != third.root.encode("ascii")
+                or self.proposal(lane, ticket, reviewed).proof != third.root
+            ):
+                raise PermissionError("Unbound historical selection.")
+        else:
+            if (
+                third is not None
+                or root.approved is None
+                or not root.checked
+                <= root.proposed
+                <= root.approved
+                <= at
+                < ticket.deadline
+                or self.proposal(lane, ticket, root.checked).values() != root.values()
+                or root.prior != ticket.binding
+            ):
+                raise PermissionError("Unapproved or changed target selection.")
+            reviewed = root.approved
+        selected = self.screening.resolve(lane, reviewed)
         idx = len(lane.previous)
         inventory = lane.sources.live
         plan = inventory[idx].plan
@@ -282,4 +317,5 @@ class FreshPlan(Frozen):
             self.grants,
             self.terms,
             self.comparison_trace,
+            expiry,
         )

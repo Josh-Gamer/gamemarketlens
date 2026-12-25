@@ -32,6 +32,7 @@ from game_market_intel.research_reports.quality_pair.experiment_freeze import (
 from game_market_intel.research_reports.quality_pair.experiment_fresh import common_key
 from game_market_intel.research_reports.quality_pair.experiment_input import Prepared
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Entry,
     Journal,
     Kind,
     Ticket,
@@ -374,6 +375,8 @@ class Driver:
         ):
             raise PermissionError("Expected only a sealed synthetic collection.")
         lane, witness = run.sources.target(w)
+        if isinstance(witness, Entry):
+            raise PermissionError("A paid draft cannot seed synthetic replies.")
         flow = lane.data.root(
             expected=lane.data.key,
             deadline=self.case.packet.order.closes,
@@ -407,6 +410,8 @@ class Driver:
         ):
             raise PermissionError("Two recorded synthetic source phases required.")
         lane, root = s.target(w)
+        if isinstance(root, Entry):
+            raise PermissionError("A paid draft already has a third answer.")
         result = s.strategy(w, lane, root)
         saved = j.checkpoints[1]
         custody, source = result.strategy, result.report.trace

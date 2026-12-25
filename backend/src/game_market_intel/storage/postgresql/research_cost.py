@@ -197,6 +197,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v157-standing-extension",
             "gml-security-v158-operator-recovery",
             "gml-security-v159-seal-recovery",
+            "gml-security-v160-third-recovery",
         )
 
     def retain_root_input(

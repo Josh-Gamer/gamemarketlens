@@ -7,18 +7,23 @@ Only callers with separate in-memory custody may verify a full prefix.
 A check neither signs an old proposal nor resets a dispatch clock.
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.core import Answer
 from game_market_intel.research_reports.quality_pair.experiment_accounting import Record
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     ComparisonPrefix,
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Entry,
     Journal,
+    Reply,
     Ticket,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_layout import (
@@ -26,6 +31,9 @@ from game_market_intel.research_reports.quality_pair.experiment_native_layout im
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
+)
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    control_answer,
 )
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.services.experiment_comparison_prefix import PaidComparison
@@ -243,6 +251,142 @@ def verify_inspection(
         raise PermissionError("Different retained comparison inspection.")
 
 
+def third_authority(
+    *,
+    prior_seal: str,
+    head: str,
+    ledger: str,
+    opens: datetime,
+    until: datetime,
+    use: Use,
+) -> str:
+    """Bind the new use of position three to its own ledger, including postings."""
+    if type(use) is not Use:
+        raise PermissionError("Missing third answer permission.")
+    for value in (prior_seal, head, ledger, use.permission):
+        if type(value) is not str:
+            raise PermissionError("Invalid third answer commitment.")
+        check_pin(value)
+    for stamp in (opens, until, use.valid_from, use.right_end, use.retention_end):
+        require_utc(stamp)
+    if (
+        Use.model_validate(use.model_dump(warnings="error")) != use
+        or (use.kind, use.position, use.original) != ("settled", 3, ledger)
+        or use.withdrawn
+        or not use.valid_from <= opens < until <= min(use.right_end, use.retention_end)
+    ):
+        raise PermissionError("Third answer permission unavailable.")
+    return digest(
+        [
+            "comparison-third-use-v1",
+            prior_seal,
+            head,
+            ledger,
+            opens.isoformat(),
+            until.isoformat(),
+            use.model_dump(mode="json"),
+        ]
+    )
+
+
+@dataclass(frozen=True, repr=False)
+class VerifiedComparison:
+    """In-memory replay inputs only. No attestation or right to dispatch."""
+
+    seal: str
+    ticket: Ticket
+    head: str
+    checked: datetime
+    answers: tuple[Answer, Answer]
+    third: Reply
+    policy: ResearchCostPolicy
+
+
+@dataclass(frozen=True, repr=False)
+class ThirdInspection:
+    """The original stopped second ticket and a separate grant for this use."""
+
+    registration: Registration
+    ticket: Ticket
+    entries: tuple[Entry, ...]
+    record: Record
+    use: Use
+    policy: ResearchCostPolicy
+
+    def replay(self, packet: Registration) -> Reply:
+        saved, pair = packet.third, packet.comparison
+        original, t = self.registration, self.ticket
+        paid, citation = original.comparison, original.citation
+        if (
+            saved is None
+            or pair is None
+            or paid is None
+            or citation is None
+            or packet.citation is None
+            or original.third is not None
+            or original.seal != saved.prior_seal
+            or original.trial != packet.trial
+            or original.order.owner != packet.order.owner
+            or original.order.rules.study == packet.order.rules.study
+            or original.order.approval == packet.order.approval
+            or original.seal_retry != packet.seal_retry
+            or original.dispatch_retry != packet.dispatch_retry
+            or paid.model_dump(exclude={"authority", "until"})
+            != pair.model_dump(exclude={"authority", "until"})
+            or citation.model_dump(exclude={"check", "until"})
+            != packet.citation.model_dump(exclude={"check", "until"})
+            or t.lane != 2
+            or t.ticket != saved.ticket
+            or t.stopped is None
+            or not t.opens <= saved.checked < saved.completed < t.deadline
+            or not saved.completed <= t.stopped <= packet.order.opens
+            or self.record.sample != saved.sample
+            or self.record.operation != saved.operation
+            or self.record.response != saved.response_hash
+            or self.record.request != saved.request
+            or self.record.evidence != saved.response
+            or self.record.consumed != saved.consumed
+            or self.record.state != "answered"
+            or digest(self.record.model_dump(mode="json")) != saved.ledger
+            or third_authority(
+                prior_seal=saved.prior_seal,
+                head=saved.head,
+                ledger=saved.ledger,
+                opens=packet.order.opens,
+                until=packet.order.closes,
+                use=self.use,
+            )
+            != saved.authority
+        ):
+            raise PermissionError("Different third answer, rights or settlement.")
+        previous = Journal.read(
+            original.order,
+            t,
+            self.entries,
+            (self.record,),
+            expected=original.scope,
+            head=saved.head,
+            policy=self.policy,
+            registration=original,
+        )
+        root, strategy = previous.checkpoints
+        (step,) = previous.steps
+        if (
+            previous.references != pair.operations
+            or root.head != saved.root_head
+            or root.evidence != saved.root
+            or root.content != saved.root.encode("ascii")
+            or strategy.evidence != saved.strategy_proof
+            or strategy.content != saved.strategy_proof.encode("ascii")
+            or not root.recorded <= saved.checked <= saved.approved <= strategy.recorded
+            or previous.draft_completion(original) != saved.completed
+            or step.reply is None
+        ):
+            raise PermissionError("Unverified third answer chronology.")
+        control_answer(step)
+        return step.reply
+
+
 def verify_prefix(
     *,
     packet: Registration,
@@ -254,8 +398,9 @@ def verify_prefix(
     inspection: str,
     uses: tuple[Use, ...],
     records: tuple[Record, ...],
-) -> None:
-    """Check a freshly cited root, the original ledger and retained evidence."""
+    third: ThirdInspection | None = None,
+) -> VerifiedComparison | None:
+    """Check the cited root and each physical ledger on its own original ticket."""
     require_utc(checked)
     authority.check(packet)
     authority.fields()
@@ -271,7 +416,8 @@ def verify_prefix(
         or ticket != journal.ticket
         or not ticket.opens <= checked < min(ticket.deadline, pin.until)
         or journal.references != ticket.references(packet)
-        or journal.references != pin.operations
+        or journal.references != packet.second_prefix
+        or (third is not None) != (packet.third is not None)
         or journal.carried
         or (len(journal.checkpoints), journal.position) not in ((1, 2), (2, 3))
     ):
@@ -316,4 +462,40 @@ def verify_prefix(
             or document.prior != pin.head
             or sha256(document.pack()).hexdigest() != pin.checksums[i]
         ):
-            raise PermissionError("Changed original answer or comparison projection.")
+            raise PermissionError("Changed paid answer or comparison projection.")
+    saved = packet.third
+    if saved is None:
+        if prefix.third is not None:
+            raise PermissionError("Unexpected third response.")
+        return None
+    if (
+        type(third) is not ThirdInspection
+        or third.use.permission in {u.permission for u in uses}
+        or journal.steps
+        or journal.head != journal.checkpoints[1].head
+        or saved.response_hash in {r.response for r in records}
+        or saved.ticket == pin.ticket
+        or saved.checked <= pin.completed
+        or saved.completed >= ticket.opens
+    ):
+        raise PermissionError("Unconfirmed third response or duplicate control.")
+    strategy = journal.checkpoints[1]
+    strategy.check()
+    if (
+        strategy.ticket != ticket.ticket
+        or (strategy.kind, strategy.position, strategy.seq) != ("strategy", 2, 2)
+        or strategy.prior != root.head
+        or strategy.evidence != saved.strategy_proof
+        or strategy.content != saved.strategy_proof.encode("ascii")
+        or not root.recorded <= strategy.recorded <= checked
+        or root.generation != 1
+        or strategy.generation != root.generation
+        or strategy.worker != root.worker
+    ):
+        raise PermissionError("Different retained strategy checkpoint.")
+    reply = third.replay(packet)
+    if reply != prefix.third:
+        raise PermissionError("Different paid third response.")
+    return VerifiedComparison(
+        packet.seal, ticket, journal.head, checked, prefix.answers, reply, third.policy
+    )

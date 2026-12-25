@@ -119,8 +119,8 @@ class FreshLane:
         ticket.schedule(reg.order)
         if (
             ticket.lane != len(self.previous) + 1
-            or ticket.references(reg)
-            != (self.prefix.pin.operations if self.prefix else ())
+            or ticket.references(reg) != reg.second_prefix
+            or (reg.third is not None) != bool(self.prefix and self.prefix.third)
             or (self.prefix.pin if self.prefix else None) != reg.comparison
             or ticket.binding
             != bind(reg, self.previous, self.earlier, self.sources, ticket.opens)
@@ -225,7 +225,7 @@ class FreshLane:
             if (
                 answers
                 or journal.ticket.lane != 2
-                or journal.references != self.prefix.pin.operations
+                or journal.references != self.registration.second_prefix
                 or journal.ticket.references(self.registration) != journal.references
             ):
                 raise PermissionError("Wrong paid control prefix.")
@@ -287,11 +287,27 @@ class FreshLane:
 
         link = reg.continuation
         prior = journal.head if len(marks) == 1 else marks[1].prior
-        expected = result.attestation(reg.seal, ticket.ticket, prior, data, original)
+        pin = reg.third
+        if pin is not None:
+            if (
+                not result.reports
+                or len(marks) < 2
+                or marks[0].evidence != pin.root
+                or result.strategy.at != pin.checked
+                or result.report.checked != marks[1].recorded
+                or result.report.receipt != pin.receipt
+            ):
+                raise PermissionError("Changed third-answer strategy.")
+            expected = pin.strategy_proof
+        else:
+            expected = result.attestation(
+                reg.seal, ticket.ticket, prior, data, original
+            )
         finished = (
             self.prefix.pin.completed if self.prefix else journal.steps[1].completed
         )
         reports, custody = result.reports, result.strategy
+        checked = result.report.checked if pin is not None else custody.at
         if (
             link is None
             or expected != strategy
@@ -300,7 +316,7 @@ class FreshLane:
             or custody.target_kind != "fresh"
             or finished is None
             or custody.collection != data.key
-            or not ticket.opens <= custody.at < ticket.deadline
+            or not ticket.opens <= checked < ticket.deadline
             or result.report.inherited != (self.prefix.trace if self.prefix else None)
             or not _ordered(result.report.trace)
         ):
@@ -312,7 +328,7 @@ class FreshLane:
             lane=ticket.lane,
             approved=link.allocation,
             ledger=self.sources.ledger,
-            at=custody.at,
+            at=checked,
         )
         trace = result.report.evidence
         current = () if reg.citation is not None else self.trace.receipts
@@ -335,7 +351,7 @@ class FreshLane:
             or history[0].snapshot.retrieved_at > observed
             or history[0].snapshot.response_bytes != trace[n].received
             or history[0].snapshot.request.window_end != data.generated
-            or custody.at - started >= timedelta(seconds=reg.acquisition_seconds)
+            or checked - started >= timedelta(seconds=reg.acquisition_seconds)
         ):
             raise PermissionError("Changed root or history.")
         result.verify_acquisitions(
@@ -358,7 +374,7 @@ class FreshLane:
         if (
             saved.evidence != expected
             or saved.content != expected.encode("ascii")
-            or not custody.at <= saved.recorded < ticket.deadline
+            or not checked <= saved.recorded < ticket.deadline
             or saved.recorded - started
             >= timedelta(seconds=reg.comparison_seal_seconds)
         ):
@@ -380,4 +396,5 @@ class FreshLane:
             (answers[0], answers[1]),
             policy,
             synthetic=policy.synthetic,
+            settled_comparison=self.prefix.third if self.prefix else None,
         )

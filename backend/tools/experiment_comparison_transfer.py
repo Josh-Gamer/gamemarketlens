@@ -132,7 +132,8 @@ WHERE current_setting('transaction_read_only')='on'
         AND x.ticket IS DISTINCT FROM CAST(:retired AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:registered AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:operator_ticket AS uuid)
-        AND x.ticket IS DISTINCT FROM CAST(:seal_ticket AS uuid))
+        AND x.ticket IS DISTINCT FROM CAST(:seal_ticket AS uuid)
+        AND x.ticket IS DISTINCT FROM CAST(:third_ticket AS uuid))
 """
 
 
@@ -235,6 +236,7 @@ def read(
     registered: UUID | None = None,
     operator: UUID | None = None,
     sealing: UUID | None = None,
+    third: UUID | None = None,
 ) -> Row[Any]:
     """Use the caller's single independent transaction for every comparison."""
     if retired is not None and (
@@ -280,6 +282,18 @@ def read(
         or sealing in retry.identities
     ):
         raise PermissionError("Unverified signed predecessor.")
+    if current and (retry.third is None) != (third is None):
+        raise PermissionError("Missing or unexpected paid third predecessor.")
+    if third is not None and (
+        not isinstance(third, UUID)
+        or not third.int
+        or not sealing
+        or third in (old.ticket, abandoned, retired, registered, operator, sealing)
+        or (current and third == current.ticket)
+        or third in prefix.identities
+        or third in retry.identities
+    ):
+        raise PermissionError("Unverified paid third predecessor.")
     row = reader.execute(
         text(_READ + PAID_METADATA + _GUARDS),
         {
@@ -292,6 +306,7 @@ def read(
             "abandoned": abandoned,
             "retired": retired,
             "seal_ticket": sealing,
+            "third_ticket": third,
             "operator_ticket": operator,
             "registered": registered,
             "fresh": current.seal if current else None,

@@ -138,9 +138,8 @@ def _derive(
     caps = [draft.budget]
     # Each predecessor budget already excludes its own inherited charges.
     # Walk backwards, subtracting only physical settlements since that issue.
-    # The two paid controls belong to the other subject. Count them once
-    # against every earlier window, never against a reissued residual cap.
-    debit = draft.comparison.consumed if draft.comparison else 0
+    # Count the second subject's paid positions once against older caps.
+    debit = draft.comparison_debit
     if sealed:
         if not books or not recovered or not recheck or not row:
             raise ValueError("Incomplete first-lane settlement.")
@@ -312,7 +311,7 @@ def _review(
         history = (*history, *sealed.records)
     comparison = target.comparison
     width = len(prefix) + int(saved is not None) + len(carried)
-    offset = width + (len(comparison.operations) if comparison else 0)
+    offset = width + len(target.second_prefix)
     index = len(rows) + offset
     if (
         proof.key != reviewed
@@ -358,7 +357,7 @@ def _review(
         combined = first if subject == schedule[0][0] else whole
         for budget, start in ((combined, 0), (proof.budget, width)):
             if comparison and start == 0:
-                budget = budget.after_research(comparison.consumed)
+                budget = budget.after_research(target.comparison_debit)
             if comparison and subject == proof.budget.samples[1] and position == 3:
                 # Only the whole-study view still includes these two costs.
                 # Both views must enforce the original per-sample phase cap.
@@ -419,6 +418,17 @@ def _review(
         operations.update(comparison.operations)
         previous_requests.update(comparison.inputs)
         historical += comparison.consumed
+    if third := target.third:
+        if (
+            third.operation in operations
+            or third.response_hash in responses
+            or third.request in previous_requests
+        ):
+            raise ValueError("Reused comparison settlement.")
+        operations.add(third.operation)
+        previous_requests.add(third.request)
+        responses.add(third.response_hash)
+        historical += third.consumed
     latest = order.opens
     held = 0
     additional = 0

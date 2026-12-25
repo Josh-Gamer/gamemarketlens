@@ -8,7 +8,10 @@ from datetime import datetime, timedelta
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_fresh import Collection
-from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Entry,
+    Journal,
+)
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
     ROOT,
@@ -224,10 +227,15 @@ class Sources:
             w.trace(),
         )
 
-    def target(self, w: Worker) -> tuple[FreshLane, Witness]:
+    def target(self, w: Worker) -> tuple[FreshLane, Witness | Entry]:
         self.admit(w)
-        saved = self.approved(w, "collection")
         terms, j = self.plan.root, self.journal
+        saved: Witness | Entry
+        if w.bridge.registration.third is not None:
+            j.draft_completion(w.bridge.registration)
+            saved = j.checkpoints[0]
+        else:
+            saved = self.approved(w, "collection")
         if not j.checkpoints:
             if j.steps or j.head != w.ticket.binding:
                 raise PermissionError("Late target.")
@@ -254,9 +262,13 @@ class Sources:
                 original_trace=self.plan.original_trace,
                 comparison_trace=self.plan.comparison_trace,
             )
-        offer = self.plan.proposal(lane, w.ticket, saved.checked)
-        if offer.values() != saved.values() or self.approved(w, "collection") != saved:
-            raise PermissionError("Changed target proposal.")
+        if isinstance(saved, Witness):
+            offer = self.plan.proposal(lane, w.ticket, saved.checked)
+            if (
+                offer.values() != saved.values()
+                or self.approved(w, "collection") != saved
+            ):
+                raise PermissionError("Changed target proposal.")
         # Once the actual target is known, reject any invalid selection,
         # history window or scoped rights before even the first reservation.
         comparisons = self.plan.comparisons(lane, w.ticket, saved, w.bridge.clock())
@@ -274,7 +286,7 @@ class Sources:
         return lane, saved
 
     def materials(
-        self, w: Worker, lane: FreshLane, root: Witness
+        self, w: Worker, lane: FreshLane, root: Witness | Entry
     ) -> tuple[JointReportExport, Comparisons[Plan]]:
         self.check(w)
         j = self.journal
@@ -369,8 +381,27 @@ class Sources:
         self.check(w)
         return result
 
-    def strategy(self, w: Worker, lane: FreshLane, root: Witness) -> Result:
+    def strategy(self, w: Worker, lane: FreshLane, root: Witness | Entry) -> Result:
         j = self.journal
+        pin = w.bridge.registration.third
+        if pin is not None:
+            j.draft_completion(w.bridge.registration)
+            if root != j.checkpoints[0]:
+                raise PermissionError("Changed target reference.")
+            original, materials = self.materials(w, lane, root)
+            plan = materials.plan
+            result = self.replay_pages(
+                w, lane, original, materials, j.checkpoints[1].recorded
+            )
+            item = result.strategy.captured.histories[0].snapshot
+            if (
+                result.report.receipt != pin.receipt
+                or result.strategy.at != pin.checked
+                or item.request != plan.history
+                or item.use != plan.use
+            ):
+                raise PermissionError("Changed signed comparison.")
+            return result
         saved = self.approved(w, "strategy")
         original, materials = self.materials(w, lane, root)
         plan = materials.plan
@@ -437,6 +468,8 @@ class Sources:
         if head != j.head or len(j.checkpoints) != int(kind == "strategy"):
             raise PermissionError("Unexpected source phase.")
         reg = worker.bridge.registration
+        if reg.third is not None:
+            raise PermissionError("Settled sources cannot be proposed again.")
         if kind == "collection" and (item := reg.citation) is not None:
             self.admit(worker)
             review = self.approved(worker, kind)
@@ -489,6 +522,8 @@ class Sources:
                     worker.ticket, at, synthetic=worker.bridge.policy.synthetic
                 )
             else:
+                if isinstance(root, Entry):
+                    raise PermissionError("No new comparison endorsement.")
                 result = scoped.strategy(worker, lane, root)
                 step = lane.decide(
                     j,

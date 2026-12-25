@@ -75,9 +75,25 @@ class Ticket(Frozen):
             raise ValueError("Reused the failed review ticket.")
         if prior.recovery and self.ticket == prior.recovery.ticket:
             raise ValueError("Reused the closed review ticket.")
-        if self.lane == 2 and registration.comparison:
-            return registration.comparison.operations
+        if self.lane == 2:
+            return registration.second_prefix
         return prior.positions if self.lane == 1 else tuple()
+
+    def comparison_head(self, reg: Registration, agent: UUID) -> Hash:
+        """Predict the two immutable source references on the first claim."""
+        third, citation = reg.third, reg.citation
+        if (
+            self.lane != 2
+            or not agent.int
+            or third is None
+            or citation is None
+            or citation.proof != third.root
+            or len(self.references(reg)) != 3
+            or reg.effective_path(2)
+        ):
+            raise ValueError("No settled comparison authority.")
+        root = _checkpoint_head(self, agent, self.binding, third.root, root=True)
+        return _checkpoint_head(self, agent, root, third.strategy_proof, root=False)
 
     def execution_references(self, registration: Registration) -> tuple[UUID, ...]:
         """Never dispatch these operations, even before sealing the input."""
@@ -124,16 +140,19 @@ class Entry(Frozen):
     generation: int | None = Field(strict=True, ge=1)
     content: bytes = Field(strict=True, repr=False, min_length=1, max_length=16777216)
 
-    def check(self) -> None:
-        require_utc(self.recorded)
+    def computed_head(self) -> Hash:
         stamp = (
             f"paired-entry-v1/{self.ticket}/{self.seq}/{self.prior}/{self.kind}/"
             f"{self.position}/{self.evidence}/{self.checksum}/"
             f"{self.worker or '-'}/{self.generation or '-'}"
         )
+        return sha256(stamp.encode("ascii")).hexdigest()
+
+    def check(self) -> None:
+        require_utc(self.recorded)
         if (
             sha256(self.content).hexdigest() != self.checksum
-            or sha256(stamp.encode("ascii")).hexdigest() != self.head
+            or self.computed_head() != self.head
             or (
                 self.kind in ("response", "request", "skip")
                 and len(self.content) > 4194304
@@ -143,6 +162,26 @@ class Entry(Frozen):
             or (self.worker is not None and not self.worker.int)
         ):
             raise ValueError("Changed journal entry.")
+
+
+def _checkpoint_head(
+    ticket: Ticket, agent: UUID, prior: Hash, proof: Hash, *, root: bool
+) -> Hash:
+    content = proof.encode("ascii")
+    return Entry(
+        ticket=ticket.ticket,
+        seq=1 if root else 2,
+        kind="collection" if root else "strategy",
+        position=0 if root else 2,
+        prior=prior,
+        evidence=proof,
+        checksum=sha256(content).hexdigest(),
+        head=prior,
+        recorded=ticket.opens,
+        worker=agent,
+        generation=1,
+        content=content,
+    ).computed_head()
 
 
 def _stage(slot: int) -> str:
@@ -388,7 +427,17 @@ class Journal:
         ):
             raise ValueError("Missing settlement for the shared draft.")
         offset = len(self.references)
-        if offset == 3:
+        if ticket.lane == 2 and offset == 3:
+            third = reg.third
+            if (
+                third is None
+                or not third.completed < reg.order.opens <= ticket.opens
+                or self.checkpoints[0].evidence != third.root
+                or self.checkpoints[1].evidence != third.strategy_proof
+            ):
+                raise ValueError("Unbound comparison draft.")
+            return third.completed
+        if offset == 3 and ticket.lane == 1:
             link = reg.continuation
             if (
                 not link
@@ -466,7 +515,19 @@ class Journal:
         if refs and (entries or rows):
             # SC135 collection remains at zero even with a cited strategy prefix.
             checkpoints.append(cursor.take("collection", 0))
-            if len(refs) == 3 and (cursor.index < len(entries) or rows):
+            if ticket.lane == 2 and len(refs) == 3:
+                # Both references are written atomically on generation one.
+                mark = cursor.take("strategy", 2)
+                if (
+                    registration is None
+                    or registration.third is None
+                    or mark.worker is None
+                    or mark.head != ticket.comparison_head(registration, mark.worker)
+                ):
+                    raise ValueError("Different signed comparison references.")
+                checkpoints.append(mark)
+                responses.add(registration.third.response_hash)
+            elif len(refs) == 3 and (cursor.index < len(entries) or rows):
                 checkpoints.append(cursor.take("strategy", 2))
         if history is not None:
             # The reviewed prefix (through 11, 12 or 18) becomes effective only

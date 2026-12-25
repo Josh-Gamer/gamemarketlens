@@ -29,6 +29,7 @@ def case(monkeypatch: pytest.MonkeyPatch) -> Mock:
     reg = b.registration
     reg.dispatch_retry = "b" * 64
     reg.seal_retry = "c" * 64
+    reg.third = None
     reg.effective_path.return_value = ()
     reg.acquisition_seconds = 180
     reg.comparison_seal_seconds = 240

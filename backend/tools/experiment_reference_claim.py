@@ -278,7 +278,13 @@ class Claim:
             receipt = self.journal / (sixteenth + ".attempt")
             if not link.seal_approval or not _matches(receipt, link.seal_approval):
                 raise Unconfirmed("Missing signed predecessor receipt.")
-            return digest(["seal-retry-once-v1", sixteenth])
+            seventeenth = digest(["seal-retry-once-v1", sixteenth])
+            if link.lookup_retry.third is None:
+                return seventeenth
+            receipt = self.journal / (seventeenth + ".attempt")
+            if not link.third_approval or not _matches(receipt, link.third_approval):
+                raise Unconfirmed("Missing settled comparison predecessor receipt.")
+            return digest(["settled-comparison-once-v1", seventeenth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
