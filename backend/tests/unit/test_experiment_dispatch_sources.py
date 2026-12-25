@@ -86,6 +86,7 @@ def test_cite_four_closed_reviews_without_reissuing_a_permit() -> None:
     fresh.sources.order = original
     fresh.sources.live = (first, replace(second, plan=old))
     packet = fresh.registration
+    packet.third = None
     packet.citation.cutoff = cutoff
     screening = basis.resolve(fresh, initial.review.reviewed)
     app = screening.directory.entries[0].steam
@@ -221,6 +222,10 @@ def test_cite_four_closed_reviews_without_reissuing_a_permit() -> None:
     )
     result = Result((earlier, cited), Mock(reports=(item,), proof=trace.key, at=now))
     result.verify_acquisitions(current, packet, saved, synthetic=True)
+    packet.third = Mock(checked=now, receipt=digest("different receipt"))
+    with pytest.raises(PermissionError, match="Unbound sealed review projection"):
+        result.verify_acquisitions(current, packet, saved, synthetic=True)
+    packet.third = None
 
     retry.dispatch_retry = None
     with pytest.raises(PermissionError):

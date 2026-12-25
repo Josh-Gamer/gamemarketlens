@@ -28,7 +28,7 @@ def test_linear_graph_and_twelve_file_sha256_predecessors() -> None:
     revisions = tuple(script.walk_revisions())
     assert script.get_heads() == ["r6th0191"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 189
+    assert len(revisions) == 190
     for head, parent in (
         ("r6th0191", "r6sr0190"),
         ("r6sr0190", "r6or0189"),

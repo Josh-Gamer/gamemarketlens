@@ -270,7 +270,7 @@ def test_g16g_revision_is_immutable_below_the_g16i_linear_head() -> None:
         "r6bp0063",
         "r4me0045",
     }
-    assert len(revisions) == 189
+    assert len(revisions) == 190
 
     expected_hashes = {
         "g16b0001_create_gmi_schema.py": (

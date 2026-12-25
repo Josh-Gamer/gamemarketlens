@@ -788,6 +788,9 @@ def test_no_downgrade_from_seal_to_collection_or_from_collection_to_model(
 ) -> None:
     worker = Mock()
     worker.ticket.lane = 2
+    worker.bridge.registration = Mock(
+        dispatch_retry=None, comparison=Mock(), third=None
+    )
     sources = Mock()
     j = sources.journal
     j.ticket = worker.ticket
@@ -797,19 +800,27 @@ def test_no_downgrade_from_seal_to_collection_or_from_collection_to_model(
     monkeypatch.setattr(Run, "check", Mock())
     compare = AsyncMock(return_value="wait")
     monkeypatch.setattr(Run, "_compare", compare)
-    with pytest.raises(PermissionError):
+    worker.bridge.registration.third = Mock()
+    with pytest.raises(PermissionError, match="Missing signed source references"):
+        asyncio.run(run.step(collect_only=True))
+    worker.bridge.registration.third = None
+    with pytest.raises(PermissionError, match="Invalid comparison handoff"):
         asyncio.run(run.step())
     monkeypatch.setattr(Witness, "read", Mock(return_value=None))
-    with pytest.raises(PermissionError):
+    with pytest.raises(
+        PermissionError, match="Missing independent comparison approval"
+    ):
         asyncio.run(run.step(require_witness=True))
     assert asyncio.run(run.step(collect_only=True)) == "wait"
     compare.assert_awaited_once()
     monkeypatch.setattr(Witness, "read", Mock(return_value=Mock(approved=None)))
-    with pytest.raises(PermissionError):
+    with pytest.raises(
+        PermissionError, match="Missing independent comparison approval"
+    ):
         asyncio.run(run.step(require_witness=True))
-    with pytest.raises(PermissionError):
+    with pytest.raises(PermissionError, match="Comparison was already proposed"):
         asyncio.run(run.step(collect_only=True))
     j.checkpoints = (Mock(), Mock())
-    with pytest.raises(PermissionError):
+    with pytest.raises(PermissionError, match="Invalid comparison handoff"):
         asyncio.run(run.step(collect_only=True))
     compare.assert_awaited_once()

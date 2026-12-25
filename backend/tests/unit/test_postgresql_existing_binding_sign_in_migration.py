@@ -55,7 +55,7 @@ def test_revision_is_the_immutable_g16n_predecessor_of_the_linear_head() -> None
     }
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
     assert tuple(script.get_heads()) == ("r6th0191",)
-    assert len(list(script.walk_revisions())) == 189
+    assert len(list(script.walk_revisions())) == 190
     for name, expected in HISTORICAL_HASHES.items():
         assert hashlib.sha256((VERSIONS / name).read_bytes()).hexdigest() == expected
 
