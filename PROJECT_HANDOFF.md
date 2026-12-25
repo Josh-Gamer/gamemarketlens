@@ -224,9 +224,23 @@ Keep other study intake and publication closed. Decide defaults separately.
   original settlement and 33 invalid bindings on synthetic rows,
   generation handoff and the restricted reader. Typed query plans passed.
   Untyped null parameters reproduced the 5485 planning error. Offline
-  5487 passed 768 targeted checks. These do not establish production
-  admission or a new review.
-  Both blind panels and the adoption decision remain open.
+  5487 passed 768 targeted checks. See [SC160 production adoption](docs/project/runtime-baseline.md#sc160-production-adoption).
+  The replacement opened. The custodian read in 5539 was spent before
+  display. Independent readback 5540 showed no new endorsement, model
+  dispatch, outstanding charge or fee. Preserve the failed check and
+  spent marker. Changing only the two competitor identifiers failed
+  the isolated replay. The target report also depends on its original
+  run. Keep the current plan and its authorization separate from those
+  three historical identifiers.
+  Decision 5541 permits a bounded repair of this existing enrollment.
+  Before a one-use read, independently verify the original request hashes,
+  report and source identities, separate tickets, ledgers and costs from
+  permitted metadata. On mismatch stop before consuming the marker.
+  Still require complete validation of the authorized material after
+  reading. The unused inspection may be used once across both alternatives.
+  A replacement requires verified closure, an unused inspection and
+  separate admission under the restricted decision. No additional calls
+  or charges for recovery. Both blind panels and adoption remain open.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the

@@ -570,6 +570,7 @@ def after_root(
     if (
         (saved is None) != (settled_draft is None)
         or (third is None) != (settled_comparison is None)
+        or (data.paid_target_run is not None and third is None)
         or journal.recovery_key != (recovery.key if recovery else None)
         or recovered is not None
         and not recovery

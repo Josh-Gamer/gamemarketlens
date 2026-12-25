@@ -140,7 +140,10 @@ def _admit(current: Mock, initial: Journal, cited: Journal) -> None:
         handoff.step.assert_not_called()
 
 
-def test_settled_third_replays_to_inventory_then_only_control_four() -> None:
+@pytest.mark.parametrize("rebound", [False, True])
+def test_settled_third_replays_to_inventory_then_only_control_four(
+    rebound: bool,
+) -> None:
     ref = independent()
     data, strategy = records(ref)
     at = strategy.at
@@ -228,6 +231,38 @@ def test_settled_third_replays_to_inventory_then_only_control_four() -> None:
     assert pin.ticket != earlier
     opening = paid.draft_completion(reg) + timedelta(seconds=1)
     order = old.model_copy(update={"opens": opening})
+    if rebound:
+        # The two signed references are historical. The eventual inventory
+        # belongs to the new study, sample and current source allocation.
+        data = data.model_copy(
+            update={
+                "study": uuid4(),
+                "sample": uuid4(),
+                "run": uuid4(),
+                "paid_target_run": data.run,
+                "evidence": digest("new source grant"),
+            }
+        )
+        strategy = strategy.model_copy(update={"collection": data.key})
+        sample = sample.model_copy(update={"sample": data.sample})
+        order = order.model_copy(
+            update={
+                "rules": old.rules.model_copy(update={"study": data.study}),
+                "selections": (first, sample),
+            }
+        )
+        assert data.key != pin.scope and strategy.key != pin.review
+        assert data.report_run != data.run
+        with pytest.raises(ValueError, match="Incomplete"):
+            after_root(
+                reg,
+                previous.recover(),
+                data,
+                strategy,
+                (one, two),
+                prior.POLICY,
+                synthetic=False,
+            )
     current = Mock(
         order=order,
         continuation=link,
@@ -388,19 +423,28 @@ def test_rebuild_paid_comparison_under_new_history_authority() -> None:
     )
 
     current = old.model_copy(
-        update={"opens": expiry + tick, "closes": expiry + timedelta(minutes=5)}
+        update={
+            "opens": expiry + tick,
+            "closes": expiry + timedelta(minutes=5),
+            "run": uuid4(),
+        }
     )
     current.check(current.key)
-    assert current.key != old.key and current.run == data.run
+    assert current.key != old.key and current.run != data.run
     assert expiry < current.opens < current.closes < prices.use.expires_at
-    # Rehydrate the frozen target and both Steam rows. No new collector call.
-    target = fresh.Collection.model_validate_json(data.model_dump_json())
-    restored = fresh._resume(
-        target.root(expected=data.key, deadline=current.closes, synthetic=True),
-        1,
-        predecessors,
+    assert "paid_target_run" not in data.model_dump()
+    target = fresh.Collection.model_validate_json(data.model_dump_json()).model_copy(
+        update={
+            "run": current.run,
+            "paid_target_run": data.run,
+            "evidence": digest("rebound source observations"),
+        }
     )
-    assert restored == original
+    assert target.run == current.run and target.report_run == old.run
+    assert target.key != data.key
+    assert fresh.Collection.model_validate_json(target.model_dump_json()) == target
+
+    # No new collector call or supplier model request.
     store, reviews = ref.resolve(
         expected=ref.key, deadline=current.closes, synthetic=True
     )
@@ -433,7 +477,18 @@ def test_rebuild_paid_comparison_under_new_history_authority() -> None:
         *,
         run: UUID = ref.run,
         source: UUID = manifest,
+        historical: UUID | None = old.run,
     ) -> native.ComparisonCustody:
+        subject = target.model_copy(update={"paid_target_run": historical})
+        restored = fresh._resume(
+            subject.root(expected=subject.key, deadline=current.closes, synthetic=True),
+            1,
+            predecessors,
+        )
+        if historical == data.run:
+            assert restored == original
+        else:
+            assert restored.report.report_id != original.report.report_id
         use = saved.use.model_copy(update={"expires_at": until})
         history, (pair,) = inherited_comparison(
             reader, prefix, saved.request, use, (ref.descriptor.scope,)
@@ -464,7 +519,7 @@ def test_rebuild_paid_comparison_under_new_history_authority() -> None:
         )
         return native.ComparisonCustody(
             version="paired-strategy-v1",
-            collection=target.key,
+            collection=subject.key,
             proof=reading.receipt,
             at=checked,
             captured=view,
@@ -511,6 +566,8 @@ def test_rebuild_paid_comparison_under_new_history_authority() -> None:
     for mismatch in (
         renewed.model_copy(update={"paid_history_expiry": None}),
         renewed.model_copy(update={"paid_history_expiry": expiry + tick}),
+        rebuild(prices.use.expires_at, historical=None),
+        rebuild(prices.use.expires_at, historical=uuid4()),
         rebuild(prices.use.expires_at, run=uuid4()),
         rebuild(prices.use.expires_at, source=uuid4()),
     ):

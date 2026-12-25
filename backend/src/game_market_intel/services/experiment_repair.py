@@ -1,4 +1,4 @@
-"""Narrow execution-version association for two audited continuation points.
+"""Narrow execution-version association for audited continuation points.
 
 The existing manifest and database scope retain their issuing release. Only the
 protected operator supplies the separately pinned association. Its digest covers
@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import datetime
 from hashlib import sha256
 from typing import TYPE_CHECKING, Literal
-from uuid import uuid5
+from uuid import UUID, uuid5
 
 from pydantic import Field
 
@@ -171,7 +171,103 @@ class InventoryRepair(Frozen):
             raise PermissionError("Unrelated first operation.")
 
 
-type Association = Repair | InventoryRepair
+class ThirdRepair(Frozen):
+    """Recover only the paid comparison at an existing second-lane head."""
+
+    version: Literal["settled-third-repair-v1"]
+    schema_revision: Literal["r6th0191"]
+    issuer: str = Field(pattern="^[0-9a-f]{40}$")
+    execution: str = Field(pattern="^[0-9a-f]{40}$")
+    manifest: Hash
+    original_manifest: Hash
+    replaced_run: UUID
+    replaced_manifest: UUID
+    seal: Hash
+    identity: Hash
+    request: Hash
+    ticket: UUID
+    anchor: Hash
+    authorization: Hash
+    security: Hash
+    compatibility: Hash
+    readback: Hash
+    observed: datetime
+    until: datetime
+
+    @property
+    def key(self) -> Hash:
+        return sha256(self.model_dump_json().encode()).hexdigest()
+
+    def match(self, registration: Registration, release: str) -> str:
+        issuer = _issuer(self, registration, release)
+        link, third = registration.continuation, registration.third
+        if (
+            link is None
+            or link.sealed is None
+            or len(link.execution_positions) != 23
+            or link.lookup_retry is None
+            or third is None
+            or third.request != self.request
+            or len(registration.second_prefix) != 3
+            or registration.effective_path(2)
+            or not self.ticket.int
+            or self.ticket in (link.ticket, link.origin)
+            or self.ticket in link.lookup_retry.identities
+            or not self.replaced_run.int
+            or not self.replaced_manifest.int
+            or self.original_manifest == self.manifest
+            or "0" * 64 in (self.original_manifest, self.identity, self.anchor)
+        ):
+            raise PermissionError("Unrelated settled comparison repair.")
+        return issuer
+
+    def current(self, registration: Registration, release: str, now: datetime) -> str:
+        return _current(self, registration, release, now)
+
+    def verify(self, registration: Registration, snapshot: Snapshot) -> None:
+        """Snapshot.read has verified the sealed first lane and journal chain."""
+        self.match(registration, self.execution)
+        if len(snapshot.slices) < 2:
+            raise PermissionError("Missing second-lane references.")
+        second = snapshot.slices[1]
+        ticket = second.ticket
+        prefix = second.entries[:2]
+        if (
+            ticket.lane != 2
+            or ticket.ticket != self.ticket
+            or not ticket.opens <= self.observed < ticket.deadline
+            or (ticket.stopped is not None and ticket.stopped <= self.observed)
+            or len(prefix) != 2
+            or prefix[1].worker is None
+            or prefix[1].head != self.anchor
+            or ticket.comparison_head(registration, prefix[1].worker) != self.anchor
+            or prefix[1].recorded > self.observed
+        ):
+            raise PermissionError("Different paid comparison head.")
+        # Only a new independently verified inventory may precede position four.
+        suffix = second.entries[2:]
+        if suffix:
+            mark = suffix[0]
+            if (mark.kind, mark.position, mark.prior) != (
+                "inventory",
+                3,
+                self.anchor,
+            ) or mark.recorded <= self.observed:
+                raise PermissionError("Unrelated second-lane inventory.")
+        if second.records:
+            row = second.records[0]
+            if (
+                not suffix
+                or row.slot != 4
+                or row.operation != uuid5(self.ticket, "control-v1/4")
+                or row.sample != registration.targets[1].sample
+                or row.issued is None
+                or row.issued <= self.observed
+            ):
+                raise PermissionError("Unrelated second-lane request.")
+
+
+type Association = Repair | InventoryRepair | ThirdRepair
 
 
 def _issuer(patch: Association, registration: Registration, release: str) -> str:

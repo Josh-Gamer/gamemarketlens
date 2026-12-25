@@ -67,7 +67,11 @@ from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_gate import Gate
 from game_market_intel.services.experiment_reference_inventory import OperatorInventory
 from game_market_intel.services.experiment_reference_reader import MissingPrefix, Reader
-from game_market_intel.services.experiment_repair import Association, InventoryRepair
+from game_market_intel.services.experiment_repair import (
+    Association,
+    InventoryRepair,
+    ThirdRepair,
+)
 from game_market_intel.services.experiment_successor import Successor
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
@@ -480,6 +484,11 @@ class Host:
         if self.config.repair is not None and (
             command.action in {"stage", "register"}
             or (command.action == "enter" and command.lane == "1")
+            or (
+                isinstance(self.config.repair, ThirdRepair)
+                and command.action == "enter"
+                and command.lane != "0"
+            )
         ):
             raise PermissionError("Repair cannot issue an enrollment.")
         transfer = None
@@ -696,6 +705,8 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
 
 
 def _repair_profile(repair: Association) -> str:
+    if isinstance(repair, ThirdRepair):
+        return THIRD_RECOVERY_PROFILE
     return KEY_ORDER_PROFILE if isinstance(repair, InventoryRepair) else REVISIT_PROFILE
 
 
@@ -728,7 +739,9 @@ def configured_host(
             config.clearance, config.pin, config.release, trial, factory, clock
         )
     try:
-        manifest = Manifest.read(config.manifest, expected=config.manifest_pin)
+        manifest = Manifest.read(
+            config.manifest, expected=config.manifest_pin, repair=config.repair
+        )
         mandate = manifest.mandate
         issuer = config.repair.issuer if config.repair else config.release
         packet = Registration.restore(
@@ -747,6 +760,8 @@ def configured_host(
             ):
                 return None
             config.repair.current(packet, config.release, clock())
+            if isinstance(config.repair, ThirdRepair):
+                manifest.verify_third_repair(packet, config.repair)
         selected = continuation or manifest.enrollment
         if (
             trial != mandate.trial
@@ -812,12 +827,28 @@ def host_if_adopted(
         or not isinstance(continuation, Continuation)
     ):
         return None
-    if isinstance(continuation, Enrollment):
+    if isinstance(continuation, Enrollment) or isinstance(config.repair, ThirdRepair):
         try:
-            manifest = Manifest.read(config.manifest, expected=config.manifest_pin)
-        except ValueError:
-            return None
-        if manifest.enrollment != continuation or manifest.recovery is not None:
+            manifest = Manifest.read(
+                config.manifest, expected=config.manifest_pin, repair=config.repair
+            )
+            if manifest.recovery is not None:
+                return None
+            if isinstance(config.repair, ThirdRepair):
+                if (
+                    not isinstance(continuation, Continuation)
+                    or manifest.enrollment is None
+                    or manifest.enrollment != continuation.enrollment
+                    or manifest.cited is None
+                    or packet.trial != trial
+                ):
+                    return None
+                config.repair.current(packet, config.release, clock())
+                manifest.verify_third_repair(packet, config.repair)
+                continuation = _cited(manifest.enrollment, manifest.cited)
+            elif manifest.enrollment != continuation:
+                return None
+        except (ValueError, PermissionError):
             return None
     if continuation is not None:
         if (

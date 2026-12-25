@@ -274,7 +274,12 @@ def _target(
         or original.pricing.binding != request.binding
         or not any(s.prices == original.pricing for s in target.sources)
         or request.binding.steam_app_id != app
-        or original.report.report_id != "report-" + report_digest(str(target.run))[:12]
+        or (
+            target.paid_target_run is not None
+            and (w.ticket.lane != 2 or w.bridge.registration.third is None)
+        )
+        or original.report.report_id
+        != "report-" + report_digest(str(target.report_run))[:12]
         or tuple(f for row in rows for f in row.facts)
         != original.report.structured_facts
     ):

@@ -4,6 +4,16 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC160 production adoption
+
+**December 25, 2026, UTC.** [CI 1357](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51806165265)
+passed for `8fd9de2028b742ec02f385c0360d01709130bbed`. Migration 5526
+advanced `r6sr0190` to `r6th0191`. Independent readback 5527 confirmed
+the upgrade. Service and Worker resumed. Admission and registration
+were separate from the upgrade. The later controlled review stopped
+before endorsement. See the [current handoff](../../PROJECT_HANDOFF.md#current-work)
+for the scope and limitations of the pending repair.
+
 ### SC159 production adoption
 
 **December 25, 2026, UTC.** [CI 1353](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51686385093)

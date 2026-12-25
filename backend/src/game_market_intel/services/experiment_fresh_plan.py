@@ -190,6 +190,10 @@ class FreshPlan(Frozen):
     paid_history_expiry: datetime | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    # Only the historical report identity. Never a current plan or grant.
+    paid_target_run: UUID | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def proposal(self, lane: FreshLane, ticket: Ticket, at: datetime) -> Proposal:
         data = lane.data
@@ -198,6 +202,7 @@ class FreshPlan(Frozen):
             ticket.ticket != self.ticket
             or ticket.lane != idx + 1
             or self.sample != data.sample
+            or self.paid_target_run != data.paid_target_run
             or data.descriptor.scope.research_object != self.root.steam.research_object
             or len(self.scopes) != len(self.grants)
             or len(self.grants) != lane.sources.order.lanes[idx].references

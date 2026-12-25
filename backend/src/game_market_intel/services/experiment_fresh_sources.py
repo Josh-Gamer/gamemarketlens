@@ -132,6 +132,15 @@ class Sources:
         plan = self.plan
         current = s.live[t.lane - 1]
         target = current.plan
+        if plan.paid_target_run is not None and (
+            t.lane != 2
+            or reg.third is None
+            or reg.dispatch_retry is None
+            or plan.paid_history_expiry is None
+            or plan.paid_target_run.int == 0
+            or plan.paid_target_run in {ref.run for ref in plan.grants}
+        ):
+            raise PermissionError("Unbound paid target run.")
         plan.root.check(target)
         if (reg.citation is None) != (plan.original_trace is None):
             raise PermissionError("Missing or unexpected historical metadata.")
@@ -261,6 +270,7 @@ class Sources:
                 self.earlier,
                 original_trace=self.plan.original_trace,
                 comparison_trace=self.plan.comparison_trace,
+                paid_target_run=self.plan.paid_target_run,
             )
         if isinstance(saved, Witness):
             offer = self.plan.proposal(lane, w.ticket, saved.checked)

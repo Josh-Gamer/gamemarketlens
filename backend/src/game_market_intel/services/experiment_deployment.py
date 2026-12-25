@@ -44,7 +44,7 @@ from game_market_intel.services.experiment_native_strategy import Reference
 from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_reader import Archive
-from game_market_intel.services.experiment_repair import Association
+from game_market_intel.services.experiment_repair import Association, ThirdRepair
 from game_market_intel.services.experiment_sealed_restore import SealedUse
 from game_market_intel.services.experiment_sequence import Admission, State
 from game_market_intel.services.experiment_snapshot import Snapshot
@@ -240,8 +240,15 @@ class Manifest(Frozen):
         ):
             raise PermissionError("Unbound inherited price history rights.")
 
+    def verify_third_repair(self, packet: Registration, repair: ThirdRepair) -> None:
+        from .experiment_paid_identity import verify
+
+        verify(packet, self, repair)
+
     @classmethod
-    def read(cls, raw: bytes, *, expected: Hash) -> Self:
+    def read(
+        cls, raw: bytes, *, expected: Hash, repair: Association | None = None
+    ) -> Self:
         if (
             type(raw) is bytes
             and 0 < len(raw) <= 262144
@@ -249,7 +256,12 @@ class Manifest(Frozen):
         ):
             try:
                 result = cls.model_validate_json(raw)
-                if result.model_dump_json().encode() == raw:
+                later = result.cited.following if result.cited else None
+                bound = later is not None and later.paid_target_run is not None
+                if (
+                    bound == isinstance(repair, ThirdRepair)
+                    and result.model_dump_json().encode() == raw
+                ):
                     return result
             except ValueError:
                 pass
@@ -310,7 +322,7 @@ class Runtime:
         if repair is not None and (repair.key != digest or self.isolated):
             raise PermissionError("Missing independent production repair.")
         manifest = Manifest.read(
-            configuration, expected=repair.manifest if repair else digest
+            configuration, expected=repair.manifest if repair else digest, repair=repair
         )
         mandate = manifest.mandate
         issuer = repair.issuer if repair else caller.release
@@ -332,6 +344,8 @@ class Runtime:
             if manifest.cited is None or manifest.enrollment is None:
                 raise PermissionError("Missing cited deployment.")
             repair.current(packet, caller.release, self.clock())
+            if isinstance(repair, ThirdRepair):
+                manifest.verify_third_repair(packet, repair)
         # Derive the inner pin only from the independently authenticated
         # configuration. The registration cannot supply either expected digest.
         for target in packet.targets:

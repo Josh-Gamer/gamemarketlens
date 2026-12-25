@@ -8,6 +8,7 @@ and use the latest journal tip and worker fence for present-day authority.
 from __future__ import annotations
 
 from dataclasses import replace
+from uuid import UUID
 
 from game_market_intel.research_reports.joint_contract import JointScope
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -163,6 +164,7 @@ def fresh(
     *,
     original_trace: Trace | None = None,
     comparison_trace: Trace | None = None,
+    paid_target_run: UUID | None = None,
 ) -> FreshLane:
     """The price projection completes the fresh target and sets its cutoff."""
     w = reader.worker
@@ -209,6 +211,10 @@ def fresh(
     data = _assemble(
         reader, trace, steam, replace(pair, captured=price.captured), quote, grants
     )
+    if paid_target_run is not None:
+        if w.ticket.lane != 2 or not paid or paid[0].third is None or item is None:
+            raise PermissionError("No paid target to replay.")
+        data = data.model_copy(update={"paid_target_run": paid_target_run})
     inventory = list(reader.route.inventory)
     inventory[w.ticket.lane - 1] = replace(snap, generated=data.generated)
     review = SourceReview(

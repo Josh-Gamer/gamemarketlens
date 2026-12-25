@@ -67,6 +67,15 @@ class Collection(Frozen):
     eligible: tuple[JointFact, ...] = Field(repr=False)
     # Pin the independent collection receipts, including excluded streams.
     evidence: Hash
+    # Bind the separately verified origin only in a replay of a paid draft.
+    # The current collection, sample, plan and grant identities remain current.
+    paid_target_run: UUID | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def report_run(self) -> UUID:
+        return self.paid_target_run if self.paid_target_run is not None else self.run
 
     @property
     def key(self) -> str:
@@ -131,7 +140,7 @@ class Collection(Frozen):
                 self.descriptor,
                 collected,
                 self.outcomes,
-                run_id=self.run,
+                run_id=self.report_run,
                 generated_at=self.generated,
                 client=core.BoundReplies(
                     answers, [OUTPUT["extraction"], OUTPUT["synthesis"]]
