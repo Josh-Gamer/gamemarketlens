@@ -342,4 +342,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v158-operator-recovery",
         "gml-security-v159-seal-recovery",
         "gml-security-v160-third-recovery",
+        "gml-security-v161-frozen-segments",
     }

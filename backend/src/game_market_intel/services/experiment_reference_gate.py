@@ -560,6 +560,10 @@ class Gate:
                 and link.recheck is not None
                 and last.ticket.lane == 1
                 and proposal.slot == 19
+            ) or (
+                target.frozen is not None
+                and last.ticket.lane == 2
+                and proposal.slot == 8
             )
             if (
                 attempt is not None

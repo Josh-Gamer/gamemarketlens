@@ -200,10 +200,28 @@ class Schedule(Frozen):
         return actual
 
 
+def _check_transfer(
+    bridge: Bridge, journal: Journal, saved: Receipt, schedule: Schedule
+) -> None:
+    """Bind this ticket's renewed rights to the exact signed comparison."""
+    reg = bridge.registration
+    pin = reg.frozen if journal.ticket.lane == 2 else None
+    if pin is not None and (
+        saved.registration != reg.seal
+        or saved.ticket != journal.ticket.ticket
+        or saved.inherited_from != pin.signature
+        or saved.schedule != schedule
+        or schedule.collection != pin.collection
+        or schedule.strategy != pin.strategy
+    ):
+        raise PermissionError("Different original comparison signature or scope.")
+
+
 def verify_mark(
     bridge: Bridge, journal: Journal, saved: Receipt, schedule: Schedule
 ) -> None:
     """Match an authenticated receipt to the immutable open or closed journal."""
+    _check_transfer(bridge, journal, saved, schedule)
     reg = bridge.registration
     marks = journal.checkpoints
     entry = marks[2]
@@ -286,6 +304,7 @@ class OperatorInventory:
         ):
             raise PermissionError("Mismatched shared draft.")
         if len(marks) == 2:
+            _check_transfer(self.bridge, journal, saved, schedule)
             if journal.head != head or journal.position != 3:
                 raise PermissionError("Different common head.")
             if (

@@ -23,6 +23,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_fresh import Collection
+from game_market_intel.research_reports.quality_pair.experiment_frozen_match import (
+    original_inputs,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
@@ -38,6 +41,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 
@@ -111,6 +115,8 @@ class FreshLane:
     # The old mark covers their former grants, not the reissued purpose.
     rebound: Hash | None = None
     prefix: PaidComparison | None = None
+    # Only the handoff from the signed inventory to the projected inputs.
+    frozen_inputs: Inputs | None = None
 
     def root(self, ticket: Ticket, at: datetime, *, synthetic: bool) -> Checkpoint:
         """Verify the independently assembled target and exact ordered permits."""
@@ -271,6 +277,8 @@ class FreshLane:
             or self.root(ticket, marks[0].recorded, synthetic=policy.synthetic).proof
             != root
             or (len(marks) > 2) != (inventory is not None)
+            or (self.frozen_inputs is not None)
+            != (ticket.lane == 2 and reg.frozen is not None and len(marks) == 3)
             or (result is None) != (strategy is None)
         ):
             raise PermissionError("Unreviewed native target or inventory.")
@@ -379,22 +387,27 @@ class FreshLane:
             >= timedelta(seconds=reg.comparison_seal_seconds)
         ):
             raise PermissionError("Unconfirmed comparison.")
+        frozen = reg.frozen if ticket.lane == 2 else None
         if inventory is not None:
             scoring.verify_seal(
                 marks[2],
                 expected=inventory,
                 batch=reg.scope,
                 rights=reg.order.selections[ticket.lane - 1].evidence_rights,
-                collection=data.key,
-                strategy=custody.key,
+                collection=frozen.collection if frozen else data.key,
+                strategy=frozen.strategy if frozen else custody.key,
             )
+        controls = self.frozen_inputs
+        if frozen is not None and len(marks) >= 4:
+            controls = original_inputs(reg, journal)
         return after_root(
             reg,
             journal,
             data,
-            custody,
+            custody.frozen_input(frozen) if frozen else custody,
             (answers[0], answers[1]),
             policy,
             synthetic=policy.synthetic,
             settled_comparison=self.prefix.third if self.prefix else None,
+            frozen_inputs=controls,
         )

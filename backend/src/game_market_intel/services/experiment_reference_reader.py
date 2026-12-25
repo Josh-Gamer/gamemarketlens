@@ -192,10 +192,17 @@ def position(reg: Registration, lane: Slice) -> tuple[UUID, UUID, int]:
         return uuid5(ticket.ticket, f"control-v1/{slot}"), sample, slot
 
     marks = [e for e in lane.entries if e.kind == "inputs"]
-    if not marks and slot in (12, 13, 19) and ticket.lane == 1 and not lane.records:
+    if (
+        not marks
+        and not lane.records
+        and (
+            (ticket.lane == 1 and slot in (12, 13, 19))
+            or (ticket.lane == 2 and reg.frozen is not None and slot == 8)
+        )
+    ):
         return opening_operation(ticket.ticket, slot), sample, slot
     if not marks and slot == 8:
-        # The input seal itself has no dispatch position.
+        # Ordinary input sealing has no dispatch position.
         return UUID(int=0), sample, slot
     (entry,) = marks
     entry.check()

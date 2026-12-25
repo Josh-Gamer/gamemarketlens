@@ -360,6 +360,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v158-operator-recovery",
                 "gml-security-v159-seal-recovery",
                 "gml-security-v160-third-recovery",
+                "gml-security-v161-frozen-segments",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

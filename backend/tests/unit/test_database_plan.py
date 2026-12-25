@@ -33,6 +33,7 @@ from game_market_intel.storage.postgresql import draft_catalog as draft
 from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
+from game_market_intel.storage.postgresql import frozen_segments_catalog as segments
 from game_market_intel.storage.postgresql import (
     intake_catalog as intake,
 )
@@ -809,6 +810,13 @@ THIRD_RECOVERY = Catalog(
     third_recovery.COMPACT_SHA256,
     digest("sealed comparison and settled third answer"),
 )
+SEGMENTS = Catalog(
+    segments.REVISION,
+    segments.CONTRACT,
+    segments.FULL_SHA256,
+    segments.COMPACT_SHA256,
+    digest("sealed common input and frozen evidence segments"),
+)
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:
@@ -991,6 +999,14 @@ def test_client_delivery_requires_exact_catalog_pair(tmp_path: Path) -> None:
             (SEAL_RECOVERY, replace(THIRD_RECOVERY, contract=SEAL_RECOVERY.contract)),
             (SEAL_RECOVERY, replace(THIRD_RECOVERY, full=SEAL_RECOVERY.full)),
             (SEAL_RECOVERY, replace(THIRD_RECOVERY, compact=SEAL_RECOVERY.compact)),
+            (SEAL_RECOVERY, SEGMENTS),
+            (SEGMENTS, THIRD_RECOVERY),
+            (replace(THIRD_RECOVERY, contract=SEGMENTS.contract), SEGMENTS),
+            (replace(THIRD_RECOVERY, full=SEGMENTS.full), SEGMENTS),
+            (replace(THIRD_RECOVERY, compact=SEGMENTS.compact), SEGMENTS),
+            (THIRD_RECOVERY, replace(SEGMENTS, contract=THIRD_RECOVERY.contract)),
+            (THIRD_RECOVERY, replace(SEGMENTS, full=THIRD_RECOVERY.full)),
+            (THIRD_RECOVERY, replace(SEGMENTS, compact=THIRD_RECOVERY.compact)),
         )
     ):
         # Even matching lifecycle receipts cannot authorize a different pair.
@@ -1120,6 +1136,7 @@ def test_new_catalog_requires_separate_trusted_entry(tmp_path: Path) -> None:
         (EXTENSION, OPERATOR_RECOVERY),
         (OPERATOR_RECOVERY, SEAL_RECOVERY),
         (SEAL_RECOVERY, THIRD_RECOVERY),
+        (THIRD_RECOVERY, SEGMENTS),
     ],
 )
 def test_exact_order_before_single_claim(

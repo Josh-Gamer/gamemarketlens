@@ -388,7 +388,9 @@ class Successor:
                 or any(not item.confirmed for item in settled.receipts)
             ):
                 raise PermissionError("Incomplete second-lane evidence.")
-            case = restore_fresh(reg, audit, b.policy, at=b.clock())
+            case = restore_fresh(
+                reg, audit, b.policy, at=b.clock(), history=self.plan.history
+            )
             b.current()
             if len(snap.slices) == 2:
                 return Position(snap, prior, audit, settled, second=case)

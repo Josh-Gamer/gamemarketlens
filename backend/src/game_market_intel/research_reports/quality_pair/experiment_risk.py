@@ -75,7 +75,10 @@ def _admission(
     if link is None:
         raise ValueError("Missing continuation.")
     count = ticket.lane - 1 if ticket.lane else len(budget.samples)
-    first_new = (len(link.execution_positions) + 1, len(registration.second_prefix) + 1)
+    first_new = (
+        len(link.execution_positions) + 1,
+        len(registration.second_execution) + 1,
+    )
     expected = (
         (sample, slot)
         for i, sample in enumerate(budget.samples[:count])
@@ -83,7 +86,9 @@ def _admission(
     )
     spent = 0
     seen = set(link.execution_positions)
-    seen.update(registration.second_prefix)
+    seen.update(registration.second_execution)
+    if registration.frozen:
+        seen.add(registration.frozen.failed)
     if link.review:
         seen.add(link.review.failed)
     if link.recheck:
@@ -94,6 +99,13 @@ def _admission(
             or (row.study, row.owner, row.approval)
             != (budget.study, budget.owner, budget.approval)
             or row.operation in seen
+            or (
+                registration.frozen
+                and (
+                    row.response in registration.frozen.responses
+                    or (position == (budget.samples[1], 8) and row.state == "skipped")
+                )
+            )
             or (registration.third and row.response == registration.third.response_hash)
             or (
                 link.recheck
@@ -139,7 +151,9 @@ def reconcile(
     link = registration.continuation if registration else None
     blocked = set(link.execution_positions if link else ())
     if registration:
-        blocked.update(registration.second_prefix)
+        blocked.update(registration.second_execution)
+        if registration.frozen:
+            blocked.add(registration.frozen.failed)
     if link and link.review:
         blocked.add(link.review.failed)
     if link and link.recheck:
@@ -187,6 +201,16 @@ def reconcile(
             or row.owner != order.owner
             or row.approval != order.approval
             or row.operation in blocked
+            or (
+                registration
+                and registration.frozen
+                and (
+                    row.response in registration.frozen.responses
+                    or (
+                        schedule[i] == (budget.samples[1], 8) and row.state == "skipped"
+                    )
+                )
+            )
             or (
                 link
                 and link.recheck

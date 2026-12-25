@@ -34,6 +34,9 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import Ca
 from game_market_intel.research_reports.quality_pair.experiment_scoped_review import (
     NoReviewChange,
 )
+from game_market_intel.research_reports.quality_pair.experiment_segments import (
+    SEGMENT_REVIEW,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from .experiment_bridge import Worker
@@ -280,7 +283,12 @@ def perform(
         check()
         position = stop.slot.ordinal + 7
         if (
-            journal.review_protocol != SCOPED_REVIEW
+            journal.review_protocol
+            != (
+                SEGMENT_REVIEW
+                if ticket.lane == 2 and bridge.registration.frozen
+                else SCOPED_REVIEW
+            )
             or len(marks) != 4
             or journal.position + 1 != position
             or any(s.state != "done" for s in journal.steps)

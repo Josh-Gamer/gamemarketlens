@@ -14,6 +14,7 @@ from sqlalchemy import URL, Connection
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import comparison_resume_catalog as comparison
 from game_market_intel.storage.postgresql import dispatch_recovery_catalog as dispatch
+from game_market_intel.storage.postgresql import frozen_segments_catalog as segments
 from game_market_intel.storage.postgresql import inventory_transfer_catalog as prior
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
@@ -182,6 +183,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (closing, third_recovery) not in LEGACY_PAIRS
     assert lab._expected(third_recovery, installing=True) == closing.REVISION
     assert lab._expected(third_recovery, installing=False) == third_recovery.REVISION
+    assert (third_recovery, segments) not in LEGACY_PAIRS
+    assert lab._expected(segments, installing=True) == third_recovery.REVISION
+    assert lab._expected(segments, installing=False) == segments.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -210,6 +214,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         handoff,
         closing,
         third_recovery,
+        segments,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -243,6 +248,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (renewal, handoff),
         (handoff, closing),
         (closing, third_recovery),
+        (third_recovery, segments),
     ],
 )
 def test_rejects_a_mixed_catalog(

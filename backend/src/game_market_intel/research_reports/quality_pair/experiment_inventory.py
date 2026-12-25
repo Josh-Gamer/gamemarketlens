@@ -18,6 +18,7 @@ from .claim_graph import Fact, Frozen, Graph, Link
 from .experiment_admission import Destination
 from .experiment_freeze import Dimension, EvidenceUse, Unit
 from .experiment_fresh import BeforeArms, Collection, StrategyCustody, common_key
+from .experiment_frozen_prefix import FrozenTransfer
 from .experiment_input import Prepared
 from .experiment_journal import Entry, Ticket
 from .experiment_preparation import Need, Root, Rubric, Strategic
@@ -92,6 +93,10 @@ PRICE = (
 FEEDBACK = (
     "Explain supported player needs and limitations of "
     "the selected excerpts. Preserve disagreement without inferring prevalence."
+)
+TENSION = (
+    "Address the tension between the cited support and contrary "
+    "evidence. Retain uncertainty where it cannot be resolved."
 )
 POLICY = digest(["evidence-inventory-v1", QUESTIONS, FACT, PLAYER, PRICE, FEEDBACK])
 
@@ -193,8 +198,7 @@ def questions(
             seen.add(claim.equivalent)
             add(
                 "judgment",
-                "Address the tension between the cited support and contrary "
-                "evidence. Retain uncertainty where it cannot be resolved.",
+                TENSION,
                 claim.supports,
                 claim.contradicts,
             )
@@ -244,8 +248,18 @@ def _freeze(
     deadline: datetime,
     linked: bool = False,
     inherited: bool = False,
+    frozen: FrozenTransfer | None = None,
 ) -> Checkpoint:
     source = need.source
+    # Preserve original subject pins only for an inherited, independently
+    # approved comparison. The live strategy still belongs to this collection.
+    if frozen is not None and (
+        linked is not True
+        or inherited is not True
+        or frozen.withdrawn > at
+        or {collection.study, collection.sample} & frozen.identities
+    ):
+        raise ValueError("Invalid frozen comparison scope.")
     if (
         need.kind != "inventory"
         or not isinstance(source, Prepared)
@@ -253,9 +267,9 @@ def _freeze(
         or approval.head != need.head
         or approval.policy != POLICY
         or approval.batch != batch
-        or approval.collection != collection.key
-        or strategy.collection != approval.collection
-        or strategy.key != approval.strategy
+        or approval.collection != (frozen.collection if frozen else collection.key)
+        or approval.strategy != (frozen.strategy if frozen else strategy.key)
+        or strategy.collection != collection.key
         or strategy.at != source.now
         or strategy.captured != source.bundle
         or source.original.descriptor != collection.descriptor

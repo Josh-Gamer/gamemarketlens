@@ -24,6 +24,7 @@ from game_market_intel.research_reports.quality_pair.experiment_preparation impo
     reference_marks,
 )
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
+from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.research_reports.root_publication_sources import (
     PublicationSource,
 )
@@ -56,6 +57,7 @@ def _documents(
     target: Collection | None = None,
     comparison_trace: Trace | None = None,
     paid: list[PaidComparison] | None = None,
+    frozen_inputs: list[Inputs] | None = None,
 ) -> tuple[Document, ...]:
     w, route, mark = reader.worker, reader.route, reader.mark
     inventory = evidence.sources.live
@@ -111,6 +113,7 @@ def _documents(
         until=reader.until,
         comparison_trace=comparison_trace,
         paid=paid,
+        frozen_inputs=frozen_inputs,
     )
 
 
@@ -173,6 +176,9 @@ def fresh(
             raise PermissionError("Different fresh target.")
         grants.check(reader.route.inventory[w.ticket.lane - 1].plan)
     paid: list[PaidComparison] = []
+    controls: list[Inputs] | None = None
+    if w.bridge.registration.frozen is not None and len(journal.checkpoints) == 3:
+        controls = []
     store, reviews, price = _documents(
         reader,
         journal,
@@ -181,7 +187,10 @@ def fresh(
         scopes=(steam,),
         comparison_trace=comparison_trace,
         paid=paid,
+        frozen_inputs=controls,
     )
+    if controls is not None and len(controls) != 1:
+        raise PermissionError("Missing or duplicate control transfer.")
     pair = _material(reader, ROOT[0], steam, store, reviews)
     quote = price.data
     snap, app, _ = reader.route.subject(w, ROOT[0])
@@ -229,6 +238,7 @@ def fresh(
         trace,
         rebound=data.key if item is not None else None,
         prefix=paid[0] if paid else None,
+        frozen_inputs=controls[0] if controls else None,
     )
     root = lane.root(w.ticket, reader.mark.recorded, synthetic=reader.synthetic)
     if root.proof != reader.mark.evidence or root.head != reader.parent:

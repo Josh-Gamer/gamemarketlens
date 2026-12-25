@@ -14,6 +14,7 @@ from .experiment_admission import RecheckTransfer, ReviewTransfer
 from .experiment_candidate import Candidate, candidate
 from .experiment_field_review import KEY_ORDER, PROTOCOL
 from .experiment_freeze import Custody, Freeze
+from .experiment_frozen_prefix import FrozenTransfer
 from .experiment_journal import Entry, Journal, Request, Step, Ticket
 from .experiment_key_order import Recovery
 from .experiment_progress import Action, Checkpoint, Proposal, answered, compare
@@ -32,6 +33,7 @@ from .experiment_protocol import (
 from .experiment_replay import Result
 from .experiment_review_prefix import Extension, Pins, Prefix
 from .experiment_rounds import Case
+from .experiment_segments import SEGMENT_REVIEW
 from .experiment_stream import Inputs, Observation, Stream
 
 
@@ -371,10 +373,22 @@ def advance(
     policy: ResearchCostPolicy,
     *,
     prefix: Prefix | None = None,
+    frozen: FrozenTransfer | None = None,
 ) -> Case | Action | Checkpoint:
-    """Only a newly approved review can have a nonphysical prefix."""
+    """Require the approved control receipts before skipping any paid positions."""
     if (
         len(journal.checkpoints) not in (4, 5)
+        or bool(journal.frozen_controls) != (frozen is not None)
+        or (journal.review_protocol == SEGMENT_REVIEW) != (frozen is not None)
+        or frozen is not None
+        and (
+            journal.ticket.lane != 2
+            or len(journal.references) != 3
+            or prefix is not None
+            or journal.review_protocol != frozen.protocol
+            or journal.frozen_controls != frozen.operations
+            or matched.receipt.control_receipts != frozen.controls
+        )
         or bool(journal.carried) != (prefix is not None)
         or prefix
         and prefix.pins.controls != matched.receipt.control_receipts

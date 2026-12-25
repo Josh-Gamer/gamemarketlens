@@ -216,6 +216,9 @@ class CitedPlan(Frozen):
 
 class Manifest(Frozen):
     version: Literal["controlled-deployment-v1"]
+    frozen_identity: Hash | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     cited: CitedPlan | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
@@ -240,6 +243,17 @@ class Manifest(Frozen):
         ):
             raise PermissionError("Unbound inherited price history rights.")
 
+    def verify_frozen(self, packet: Registration) -> None:
+        """Bind the retained report and comparison IDs without a repair permit."""
+        from .experiment_paid_identity import identity
+
+        if (
+            (packet.frozen is None) != (self.frozen_identity is None)
+            or packet.frozen
+            and self.frozen_identity != identity(packet, self)
+        ):
+            raise PermissionError("Different frozen recovery identity.")
+
     def verify_third_repair(self, packet: Registration, repair: ThirdRepair) -> None:
         from .experiment_paid_identity import verify
 
@@ -259,7 +273,12 @@ class Manifest(Frozen):
                 later = result.cited.following if result.cited else None
                 bound = later is not None and later.paid_target_run is not None
                 if (
-                    bound == isinstance(repair, ThirdRepair)
+                    bound
+                    == (
+                        isinstance(repair, ThirdRepair)
+                        or result.frozen_identity is not None
+                    )
+                    and (result.frozen_identity is None or repair is None)
                     and result.model_dump_json().encode() == raw
                 ):
                     return result
@@ -340,6 +359,7 @@ class Runtime:
             deployment=issuer,
             scope=mandate.scope,
         )
+        manifest.verify_frozen(packet)
         if repair is not None:
             if manifest.cited is None or manifest.enrollment is None:
                 raise PermissionError("Missing cited deployment.")

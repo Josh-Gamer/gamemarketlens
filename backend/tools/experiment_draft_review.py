@@ -402,7 +402,8 @@ class Endorsement:
             or item.schedule.decision != grant.key
             or third is not None
             and (
-                item.inherited_from is not None
+                item.inherited_from
+                != (packet.frozen.signature if packet.frozen else None)
                 or item.root != third.root
                 or item.schedule.sources != third.receipt
                 or item.review.upstream
@@ -461,6 +462,7 @@ def inspect(
             first=review.authority.expected.ticket,
             root=packet.third.root,
             strategy=packet.third.strategy_proof,
+            frozen_retry=packet.frozen is not None,
         )
         predicate = """
             t.lane=2 AND e.seq=2 AND e.kind='strategy' AND e.position=2
@@ -473,7 +475,9 @@ def inspect(
             AND EXISTS (SELECT FROM gmi.evaluation_drafts d
                 JOIN gmi.evaluation_tickets f ON f.ticket=d.ticket
                 WHERE f.ticket=:first AND f.study=t.study AND f.lane=1
-                  AND d.third_retry)
+                  AND d.third_retry
+                  AND coalesce((to_jsonb(d)->>'frozen_retry')::boolean,false)
+                      =CAST(:frozen_retry AS boolean))
             AND NOT EXISTS (SELECT FROM gmi.evaluation_positions x
                 WHERE x.ticket=t.ticket)
         """

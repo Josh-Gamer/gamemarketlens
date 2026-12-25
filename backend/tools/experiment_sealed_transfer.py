@@ -6,6 +6,7 @@ Their results, proposals and signatures confer no current authority.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
@@ -13,12 +14,23 @@ from uuid import UUID
 from psycopg.pq import TransactionStatus
 from sqlalchemy import Connection, Row, text
 
+from game_market_intel.research_reports.controlled_research import (
+    calibrated_cost_policy,
+)
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_accounting import (
+    Record,
+)
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     ComparisonPrefix,
     LookupRetry,
     ObserverRetry,
     Registration,
+    SealedTransfer,
     SettledComparison,
+)
+from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix import (
+    FrozenTransfer,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_native_capacity import inventory
@@ -26,12 +38,14 @@ from game_market_intel.services.experiment_prefix_decision import Decision
 from game_market_intel.storage.postgresql import (
     citation_history,
     dispatch_history,
+    frozen_history,
     operator_history,
     registered_history,
     seal_history,
     third_history,
 )
 from game_market_intel.storage.postgresql.comparison_resume_upgrade import HISTORY_QUERY
+from game_market_intel.storage.postgresql.evaluation_statement import PROJECTION
 from game_market_intel.storage.postgresql.observer_history import CLOSED
 from tools import experiment_comparison_transfer as comparison
 from tools.database_plan import checksum
@@ -100,10 +114,13 @@ def history(
     operator_retry: bool = False,
     seal_retry: bool = False,
     third_retry: bool = False,
+    frozen_retry: bool = False,
 ) -> Hash:
     """Match the gateway's immutable fingerprint to the ordered local chain."""
     if (
-        type(third_retry) is not bool
+        type(frozen_retry) is not bool
+        or (frozen_retry and not third_retry)
+        or type(third_retry) is not bool
         or (third_retry and not seal_retry)
         or type(seal_retry) is not bool
         or (seal_retry and not operator_retry)
@@ -118,7 +135,9 @@ def history(
         raise PermissionError("Invalid sealed history mode.")
     if dispatch_retry:
         plan_history(reader, dispatch=True)
-        if third_retry:
+        if frozen_retry:
+            query = frozen_history.HISTORY_QUERY
+        elif third_retry:
             query = third_history.HISTORY_QUERY
         elif seal_retry:
             query = seal_history.HISTORY_QUERY
@@ -850,6 +869,130 @@ def third_inventory(
     return _registered(reader, old, trial, retry, third=True)
 
 
+def _frozen_ledger(
+    reader: Connection, owner: UUID, approval: Hash, frozen: FrozenTransfer
+) -> None:
+    """Include the paid rejection in the old book, never in the executable prefix."""
+    scope = {"owner": owner, "study": frozen.study, "approval": approval}
+    policy = calibrated_cost_policy()
+    operations = (*frozen.operations, frozen.failed)
+    try:
+        records = tuple(
+            Record.model_validate_json(json.dumps(item, allow_nan=False))
+            for item in reader.execute(text(PROJECTION), scope).scalars()
+        )
+        if (
+            tuple(r.slot for r in records) != (4, 5, 6, 7, 8)
+            or tuple(r.operation for r in records) != operations
+            or tuple(r.request for r in records) != frozen.requests
+            or tuple(r.response for r in records) != frozen.responses
+            or any(
+                r.owner != owner
+                or r.study != frozen.study
+                or r.approval != approval
+                or r.sample != frozen.sample
+                or r.state != ("invalid" if r.slot == 8 else "answered")
+                or r.reconcile(policy) != (0, frozen.amounts[i])
+                for i, r in enumerate(records)
+            )
+            or digest([frozen.seal, frozen.head, [r.binding() for r in records]])
+            != frozen.ledger
+        ):
+            raise PermissionError("Different frozen comparison ledger.")
+    except (TypeError, ValueError):
+        raise PermissionError("Invalid frozen comparison charges.") from None
+
+
+def frozen_inventory(
+    reader: Connection,
+    old: Decision,
+    trial: UUID,
+    retry: LookupRetry,
+    frozen: FrozenTransfer,
+    *,
+    current: Decision | None = None,
+) -> Decision:
+    """Bind the closed first-lane approval and separate second-lane settlements."""
+    if (
+        not retry.third
+        or not retry.comparison
+        or not isinstance(frozen, FrozenTransfer)
+        or FrozenTransfer.model_validate_json(frozen.model_dump_json()) != frozen
+        or frozen.completed <= retry.third.completed
+        or frozen.identities & retry.identities
+        or frozen.pins & retry.pins
+        or old.ticket in frozen.identities
+        or (current and current.ticket in frozen.identities)
+    ):
+        raise PermissionError("Missing or unrelated frozen predecessor.")
+    plan_history(reader, dispatch=True)
+    row = reader.execute(
+        text(
+            """
+            SELECT prior_record.*
+            FROM (SELECT CAST(:retry AS jsonb) pins, CAST(:frozen AS jsonb) item,
+                CAST(:owner AS uuid) who, CAST(:trial AS uuid) trial, nr.opens
+                FROM (
+                    SELECT transaction_timestamp() opens
+                    WHERE CAST(:destination AS uuid) IS NULL
+                    UNION ALL
+                    SELECT roster.opens FROM gmi.evaluation_plans n
+                    JOIN gmi.evaluation_packets nk ON nk.study=n.study
+                        AND encode(sha256(nk.packet),'hex')=n.seal
+                    JOIN gmi.evaluation_rosters roster ON roster.study=n.study
+                        AND roster.deadline=n.deadline
+                    WHERE n.owner_id=:owner AND n.trial_id=:trial AND n.seal=:fresh
+                        AND convert_from(nk.packet,'UTF8')::jsonb->'frozen'
+                            =CAST(:frozen AS jsonb)
+                        AND convert_from(nk.packet,'UTF8')::jsonb#>>
+                            '{continuation,ticket}'=CAST(:destination AS uuid)::text
+                ) nr) replacement
+            CROSS JOIN LATERAL (SELECT d.consent,first_lane.ticket,
+                archived.page->>'deployment' release,first_lane.binding,
+                d.basis,d.rights,d.carry,d.expires,r.approval,
+                archived.page#>>'{continuation,sealed}' sealed
+            """
+            + frozen_history.CLOSED
+            + """
+              AND current_setting('transaction_read_only')='on'
+              AND current_setting('transaction_isolation')='repeatable read'
+              AND current_setting('TimeZone') IN ('UTC','Etc/UTC')
+              AND archived.page#>>'{continuation,sealed,seal}'=:original
+              AND archived.page#>>'{continuation,sealed,ticket}'=CAST(:task AS text)
+              AND EXISTS (SELECT FROM gmi.evaluation_drafts t
+                  WHERE t.ticket=:task AND t.predecessor=d.predecessor
+                    AND t.third_op=d.third_op)
+            ) prior_record
+            """
+        ),
+        dict(
+            retry=retry.model_dump_json(),
+            frozen=frozen.model_dump_json(),
+            owner=old.owner,
+            trial=trial,
+            original=old.seal,
+            task=old.ticket,
+            fresh=current.seal if current else None,
+            destination=current.ticket if current else None,
+        ),
+    ).one_or_none()
+    if row is None:
+        raise PermissionError("No exact frozen comparison predecessor.")
+    decision = _decision(old, frozen.seal, row)
+    sealed = SealedTransfer.model_validate_json(row[9])
+    if (
+        sealed.ticket != old.ticket
+        or sealed.seal != old.seal
+        or decision.head != sealed.binding(frozen.seal)
+        or decision.ticket in frozen.identities | retry.identities
+        or decision.ticket == old.ticket
+        or (current and decision.ticket == current.ticket)
+    ):
+        raise PermissionError("Different frozen first-lane binding.")
+    _frozen_ledger(reader, old.owner, row[8], frozen)
+    return decision
+
+
 def _before_third(
     reader: Connection, old: Decision, trial: UUID, retry: LookupRetry
 ) -> LookupRetry:
@@ -965,6 +1108,7 @@ class ComparisonHistory:
     operator: Decision | None = None
     sealing: Decision | None = None
     third: Decision | None = None
+    frozen: Decision | None = None
 
 
 def _comparison(
@@ -981,6 +1125,7 @@ def _comparison(
     operator: Decision | None = None,
     sealing: Decision | None = None,
     third: Decision | None = None,
+    frozen: Decision | None = None,
     reference: SettledComparison | None = None,
     current: Decision | None = None,
 ) -> _Comparison:
@@ -1007,6 +1152,7 @@ def _comparison(
         **({"operator": operator.ticket} if operator else {}),
         **({"sealing": sealing.ticket} if sealing else {}),
         **({"third": third.ticket} if third else {}),
+        **({"frozen": frozen.ticket} if frozen else {}),
     )
     paid = _decision(old, prefix.prior_seal, row)
     study = row[8]
@@ -1074,6 +1220,7 @@ def _comparison(
         (operator, registered, "operator"),
         (sealing, operator, "signed"),
         (third, sealing, "paid third"),
+        (frozen, third, "frozen comparison"),
     ):
         if entry:
             if not previous_link or not abandoned or entry.ticket in seen:
@@ -1112,6 +1259,7 @@ def comparison_inventory(
     sealing: Registration | None = None,
     settled: Registration | None = None,
     third: SettledComparison | None = None,
+    frozen: FrozenTransfer | None = None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     """Count retained turns before linking. No current draft may exist."""
     return _inventory(
@@ -1125,6 +1273,7 @@ def comparison_inventory(
         sealing,
         settled,
         third,
+        frozen,
         None,
     )
 
@@ -1172,6 +1321,7 @@ def registered_comparison_inventory(
         sealing,
         settled,
         current.third,
+        current.frozen,
         proof,
     )
 
@@ -1187,6 +1337,7 @@ def _inventory(
     sealing: Registration | None,
     settled: Registration | None,
     third: SettledComparison | None,
+    frozen: FrozenTransfer | None,
     proof: ComparisonHistory | None,
 ) -> tuple[LookupRetry, frozenset[UUID]]:
     previous, interrupted, expired, paid = packets
@@ -1215,6 +1366,7 @@ def _inventory(
         or (operator is None) != (proof.operator is None)
         or (sealing is None) != (proof.sealing is None)
         or (settled is None) != (proof.third is None)
+        or (frozen is None) != (proof.frozen is None)
     ):
         raise PermissionError("Incomplete registered comparison chain.")
     if not proof and retired is not None:
@@ -1330,8 +1482,9 @@ def _inventory(
         ):
             raise PermissionError("Different stopped registration receipt.")
         closed_links.append(stopped_link)
-    if (settled is None) != (third is None):
+    if (settled is None) != (third is None) or (frozen and not third):
         raise PermissionError("Missing paid comparison reference.")
+    frozen_decision = None
     third_decision = None
     if settled and third:
         settled.pack()
@@ -1354,15 +1507,11 @@ def _inventory(
             != prefix.model_dump(exclude={"authority", "until"})
         ):
             raise PermissionError("Unrelated paid comparison.")
+        paid_retry = parent.lookup_retry.model_copy(update={"third": third})
         third_decision = (
             proof.third
             if proof
-            else third_inventory(
-                reader,
-                old,
-                paid.trial,
-                parent.lookup_retry.model_copy(update={"third": third}),
-            )
+            else third_inventory(reader, old, paid.trial, paid_retry)
         )
         if (
             not third_decision
@@ -1373,6 +1522,18 @@ def _inventory(
             or third_decision.expires != settled.order.closes
         ):
             raise PermissionError("Different paid comparison receipt.")
+        if frozen is not None:
+            frozen_decision = (
+                proof.frozen
+                if proof
+                else frozen_inventory(reader, old, paid.trial, paid_retry, frozen)
+            )
+            if (
+                not frozen_decision
+                or frozen_decision.seal != frozen.seal
+                or frozen_decision.ticket == third_decision.ticket
+            ):
+                raise PermissionError("Different frozen comparison receipt.")
     rows = (
         proof.rows
         if proof
@@ -1389,6 +1550,7 @@ def _inventory(
             operator=closed_links[1] if operator else None,
             sealing=closed_links[2] if sealing else None,
             third=third_decision,
+            frozen=frozen_decision,
             reference=third,
         )
     )
@@ -1464,6 +1626,11 @@ def verify(
     ):
         raise PermissionError("Different original decision.")
     retry = link.lookup_retry
+    if (link.frozen is None) != (link.frozen_approval is None) or (
+        link.frozen is not None
+        and (not retry or not retry.comparison or not retry.third)
+    ):
+        raise PermissionError("Incomplete frozen comparison approval.")
     if retry is not None:
         if prefix := retry.comparison:
             sealing = None
@@ -1471,11 +1638,22 @@ def verify(
             registered = None
             retired = None
             third = None
+            frozen = None
             citation = retry
             if retry.third is not None:
                 third = third_inventory(reader, old, trial, retry)
                 if third.key != link.third_approval or third.ticket == decision.ticket:
                     raise PermissionError("Changed paid third answer approval.")
+                if link.frozen is not None:
+                    frozen = frozen_inventory(
+                        reader, old, trial, retry, link.frozen, current=decision
+                    )
+                    if (
+                        frozen.key != link.frozen_approval
+                        or frozen.ticket in (third.ticket, decision.ticket)
+                        or link.frozen.study in (study, link.sealed_study)
+                    ):
+                        raise PermissionError("Changed frozen comparison approval.")
                 citation = citation.model_copy(update={"third": None})
             if retry.seal_retry is not None:
                 sealing = _registered(reader, old, trial, citation, sealing=True)
@@ -1535,6 +1713,7 @@ def verify(
                 operator=operator,
                 sealing=sealing,
                 third=third,
+                frozen=frozen,
             )
             paid, prior, closed, expired, earlier, stopped, observed, permits = rows
             if found and retired and abandoned:
@@ -1547,6 +1726,7 @@ def verify(
                     operator,
                     sealing,
                     third,
+                    frozen,
                 )
             if (
                 paid.key != link.observer_approval

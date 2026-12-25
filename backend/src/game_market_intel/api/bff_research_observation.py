@@ -170,6 +170,7 @@ class BffResearchObservation:
             "gml-security-v158-operator-recovery",
             "gml-security-v159-seal-recovery",
             "gml-security-v160-third-recovery",
+            "gml-security-v161-frozen-segments",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

@@ -286,6 +286,8 @@ def evaluate(
         and request == intent.draft.previous
         or intent.lookup_retry is not None
         and request in intent.lookup_retry.identities
+        or new.frozen is not None
+        and request in new.frozen.identities
         or len(
             {binding, basis, link.key, link.carry, new.seal, original.seal, "0" * 64}
         )

@@ -311,7 +311,7 @@ def _review(
         history = (*history, *sealed.records)
     comparison = target.comparison
     width = len(prefix) + int(saved is not None) + len(carried)
-    offset = width + len(target.second_prefix)
+    offset = width + len(target.second_execution)
     index = len(rows) + offset
     if (
         proof.key != reviewed
@@ -369,6 +369,12 @@ def _review(
                         )
                     }
                 )
+            if target.frozen and subject == proof.budget.samples[1]:
+                # Prior position eight failed. It has a real charge but no
+                # accepted answer and must never become a second logical slot.
+                limits = list(budget.phases)
+                limits[2] -= target.frozen.amounts[4]
+                budget = budget.model_copy(update={"phases": tuple(limits)})
             budget.check(
                 tuple(prior[start:]),
                 sample=subject,
@@ -429,6 +435,17 @@ def _review(
         previous_requests.add(third.request)
         responses.add(third.response_hash)
         historical += third.consumed
+    if frozen := target.frozen:
+        if (
+            operations.intersection(frozen.identities)
+            or responses.intersection(frozen.responses)
+            or previous_requests.intersection(frozen.requests)
+        ):
+            raise ValueError("Repeated frozen comparison operation or receipt.")
+        operations.update((*frozen.operations, frozen.failed))
+        responses.update(frozen.responses)
+        previous_requests.update(frozen.requests)
+        historical += sum(frozen.amounts)
     latest = order.opens
     held = 0
     additional = 0
@@ -439,6 +456,7 @@ def _review(
         row = checked_position(order, schedule[i], raw, key, latest)
         if (
             row.operation in operations
+            or (target.frozen and i == offset and row.state == "skipped")
             or (recheck and not sealed and i == width and row.state == "skipped")
             or row.request is not None
             and row.request in previous_requests

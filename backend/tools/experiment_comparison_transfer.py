@@ -102,6 +102,8 @@ JOIN LATERAL (
             =CAST(:destination AS uuid)::text
         AND convert_from(nk.packet,'UTF8')::jsonb#>'{continuation,lookup_retry}'
             =CAST(:retry AS jsonb)
+        AND (convert_from(nk.packet,'UTF8')::jsonb ? 'frozen')
+            =(CAST(:frozen_ticket AS uuid) IS NOT NULL)
 ) nr ON p.withdrawn<=nr.opens
 """
 _GUARDS = """
@@ -133,7 +135,8 @@ WHERE current_setting('transaction_read_only')='on'
         AND x.ticket IS DISTINCT FROM CAST(:registered AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:operator_ticket AS uuid)
         AND x.ticket IS DISTINCT FROM CAST(:seal_ticket AS uuid)
-        AND x.ticket IS DISTINCT FROM CAST(:third_ticket AS uuid))
+        AND x.ticket IS DISTINCT FROM CAST(:third_ticket AS uuid)
+        AND x.ticket IS DISTINCT FROM CAST(:frozen_ticket AS uuid))
 """
 
 
@@ -237,6 +240,7 @@ def read(
     operator: UUID | None = None,
     sealing: UUID | None = None,
     third: UUID | None = None,
+    frozen: UUID | None = None,
 ) -> Row[Any]:
     """Use the caller's single independent transaction for every comparison."""
     if retired is not None and (
@@ -294,6 +298,17 @@ def read(
         or third in retry.identities
     ):
         raise PermissionError("Unverified paid third predecessor.")
+    if frozen is not None and (
+        not isinstance(frozen, UUID)
+        or not frozen.int
+        or not third
+        or frozen in (old.ticket, abandoned, retired, registered)
+        or frozen in (operator, sealing, third)
+        or (current and frozen == current.ticket)
+        or frozen in prefix.identities
+        or frozen in retry.identities
+    ):
+        raise PermissionError("Unverified frozen predecessor.")
     row = reader.execute(
         text(_READ + PAID_METADATA + _GUARDS),
         {
@@ -307,6 +322,7 @@ def read(
             "retired": retired,
             "seal_ticket": sealing,
             "third_ticket": third,
+            "frozen_ticket": frozen,
             "operator_ticket": operator,
             "registered": registered,
             "fresh": current.seal if current else None,

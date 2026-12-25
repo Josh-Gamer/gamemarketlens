@@ -113,12 +113,14 @@ STANDING_EXTENSION_PROFILE = "gml-security-v157-standing-extension"
 OPERATOR_RECOVERY_PROFILE = "gml-security-v158-operator-recovery"
 SEAL_RECOVERY_PROFILE = "gml-security-v159-seal-recovery"
 THIRD_RECOVERY_PROFILE = "gml-security-v160-third-recovery"
+FROZEN_SEGMENTS_PROFILE = "gml-security-v161-frozen-segments"
 _REGISTERED_PROFILES = (
     {REGISTERED_RECOVERY_PROFILE},
     {STANDING_EXTENSION_PROFILE},
     {OPERATOR_RECOVERY_PROFILE},
     {SEAL_RECOVERY_PROFILE},
     {THIRD_RECOVERY_PROFILE},
+    {FROZEN_SEGMENTS_PROFILE},
 )
 _OBSERVER_PROFILES = (
     {OBSERVER_RETRY_PROFILE},
@@ -641,7 +643,10 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     third = isinstance(packet.third, SettledComparison)
     if seal and packet.third is not None and not third:
         return False
-    if third != (profiles == {THIRD_RECOVERY_PROFILE}):
+    frozen = packet.frozen is not None
+    if frozen != (profiles == {FROZEN_SEGMENTS_PROFILE}):
+        return False
+    if third != (profiles == {THIRD_RECOVERY_PROFILE} or frozen):
         return False
     if seal != (profiles == {SEAL_RECOVERY_PROFILE} or third):
         return False
@@ -762,6 +767,7 @@ def configured_host(
             config.repair.current(packet, config.release, clock())
             if isinstance(config.repair, ThirdRepair):
                 manifest.verify_third_repair(packet, config.repair)
+        manifest.verify_frozen(packet)
         selected = continuation or manifest.enrollment
         if (
             trial != mandate.trial
@@ -832,6 +838,7 @@ def host_if_adopted(
             manifest = Manifest.read(
                 config.manifest, expected=config.manifest_pin, repair=config.repair
             )
+            manifest.verify_frozen(packet)
             if manifest.recovery is not None:
                 return None
             if isinstance(config.repair, ThirdRepair):

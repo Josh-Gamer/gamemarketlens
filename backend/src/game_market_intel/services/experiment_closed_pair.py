@@ -6,6 +6,7 @@ It grants no right to read a slice, dispatch work, or claim a predecessor.
 """
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
@@ -15,6 +16,10 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_delivery import advance
+from game_market_intel.research_reports.quality_pair.experiment_frozen_match import (
+    match_frozen,
+    original_inputs,
+)
 from game_market_intel.research_reports.quality_pair.experiment_inventory import (
     verify_seal,
 )
@@ -33,7 +38,11 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import Ca
 from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.research_reports.strategy_contract import Hash, fingerprint
 
+from .experiment_native import retained_history
 from .experiment_sequence import Slice
+
+if TYPE_CHECKING:
+    from .experiment_fresh_plan import HistoryRights
 
 
 def restore(
@@ -110,6 +119,7 @@ def restore_fresh(
     policy: ResearchCostPolicy,
     *,
     at: datetime,
+    history: "HistoryRights | None" = None,
 ) -> Case:
     """Rebuild from a verified native inventory after closing the second lane."""
     require_utc(at)
@@ -125,6 +135,26 @@ def restore_fresh(
     ):
         raise ValueError("Missing closed fresh delivery.")
     rubric = Rubric.model_validate_json(journal.checkpoints[2].content)
+    if new.frozen is not None:
+        old = original_inputs(new, journal)
+        if (
+            history is None
+            or old.strategy is None
+            or len(old.strategy.bundle.histories) != 1
+            or new.frozen.history_expiry > history.expires_at
+        ):
+            raise PermissionError("Missing current price authority.")
+        price = old.strategy.bundle.histories[0].snapshot
+        deadline = new.order.closes
+        current = history.resolve(price.request, at, deadline)
+        # Check the new grant without replacing any bytes of the control.
+        retained_history(price, current, at, deadline, policy.synthetic)
+        matched = match_frozen(new, journal, rubric, old)
+        result = advance(journal, matched, policy, frozen=new.frozen)
+        if not isinstance(result, Case):
+            raise ValueError("Missing terminal comparison delivery.")
+        result.restore(at)
+        return result
     return _delivery(new, journal, rubric, policy, at)
 
 

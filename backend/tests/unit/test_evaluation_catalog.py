@@ -251,6 +251,19 @@ def test_third_recovery_revision() -> None:
         revision.module.downgrade()
 
 
+def test_frozen_segments_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6fs0192")
+    assert revision is not None
+    latest = acceptance.frozen_segments
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.third_recovery.REVISION == "r6th0191"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v161-frozen-segments"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def test_operator_recovery_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6or0189")
@@ -287,6 +300,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.standing_extension, acceptance.operator_recovery),
         (acceptance.operator_recovery, acceptance.seal_recovery),
         (acceptance.seal_recovery, acceptance.third_recovery),
+        (acceptance.third_recovery, acceptance.frozen_segments),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -316,8 +330,10 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_operator_recovery(migration)
         elif after is acceptance.seal_recovery:
             acceptance.verify_seal_recovery(migration)
-        else:
+        elif after is acceptance.third_recovery:
             acceptance.verify_third_recovery(migration)
+        else:
+            acceptance.verify_frozen_segments(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -546,6 +562,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.operator_recovery,
         acceptance.seal_recovery,
         acceptance.third_recovery,
+        acceptance.frozen_segments,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

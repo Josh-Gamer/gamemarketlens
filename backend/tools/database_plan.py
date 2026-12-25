@@ -105,6 +105,7 @@ class Scope:
             disposition_catalog,
             draft_catalog,
             evaluation_catalog,
+            frozen_segments_catalog,
             intake_catalog,
             inventory_transfer_catalog,
             key_order_catalog,
@@ -273,6 +274,10 @@ class Scope:
                 seal_recovery_catalog.REVISION,
                 seal_recovery_catalog.CONTRACT,
             ): third_recovery_catalog.REVISION,
+            (
+                third_recovery_catalog.REVISION,
+                third_recovery_catalog.CONTRACT,
+            ): frozen_segments_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property

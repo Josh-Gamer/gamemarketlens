@@ -182,6 +182,8 @@ def test_settled_third_replays_to_inventory_then_only_control_four(
         third=None,
         comparison=Mock(operations=refs),
         second_prefix=refs,
+        second_execution=refs,
+        frozen=None,
     )
     previous = prior.Storage(old, 2, digest("previous"), registration=reg)
     root, proof = digest("root"), digest("comparison")
@@ -269,6 +271,8 @@ def test_settled_third_replays_to_inventory_then_only_control_four(
         citation=Mock(proof=root),
         comparison=reg.comparison,
         second_prefix=(*refs, pin.operation),
+        second_execution=(*refs, pin.operation),
+        frozen=None,
         third=pin,
     )
     current.effective_path.return_value = ()

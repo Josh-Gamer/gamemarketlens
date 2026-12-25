@@ -300,10 +300,12 @@ class Run:
         ) -> Checkpoint:
             if strategy is None:
                 raise PermissionError("Missing signed comparison.")
+            frozen = lane.registration.frozen if w.ticket.lane == 2 else None
+            custody = strategy.strategy
             return inv._freeze(
                 need,
                 lane.data,
-                strategy.strategy,
+                custody.frozen_input(frozen) if frozen else custody,
                 vote,
                 expected=expected,
                 batch=lane.registration.scope,
@@ -311,6 +313,7 @@ class Run:
                 deadline=lane.registration.order.closes,
                 linked=True,
                 inherited=len(j.references) == 3,
+                frozen=frozen,
             )
 
         return perform(

@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 
 def opening_operation(ticket_id: UUID, slot: int = 12) -> UUID:
     """Cost check only. The executable address requires the new input seal."""
-    if type(slot) is not int or slot not in (12, 13, 19):
+    if type(slot) is not int or slot not in (8, 12, 13, 19):
         raise ValueError("Unexpected review opening position.")
     return uuid5(ticket_id, f"review-transfer-quote-v1/{slot}")
 

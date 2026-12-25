@@ -30,6 +30,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     SettledDraft,
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Commit
+from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix import (
+    FrozenTransfer,
+)
 from game_market_intel.research_reports.quality_pair.experiment_key_order import (
     Recovery,
 )
@@ -214,9 +217,12 @@ class Opening:
         recheck: RecheckTransfer | None = None,
         sealed: SealedTransfer | None = None,
         lookup_retry: LookupRetry | None = None,
+        frozen: FrozenTransfer | None = None,
     ) -> tuple[Registration, Citation]:
         """Derive the only permissible residual seal before enrolling a ticket."""
         packet.pack()
+        if packet.frozen is not None and packet.frozen != frozen:
+            raise PermissionError("Changed frozen comparison.")
         self._inventory(sealed, lookup_retry)
         prior = self.history.registration
         uses = self.citation.decisions
@@ -251,7 +257,11 @@ class Opening:
             until=uses.closes,
         )
         target = packet.model_copy(
-            update={"version": "paired-continuation-v1", "continuation": intent}
+            update={
+                "version": "paired-continuation-v1",
+                "continuation": intent,
+                "frozen": frozen,
+            }
         )
         carry = quote(self.event, self.history, target, batch=self.event.batch)
         if carry.operations != self.prefix.operations:
@@ -288,7 +298,7 @@ class Opening:
         slot = len(link.execution_positions) + 1
         if pair is not None:
             # Quote the first unpaid position of the second sample only.
-            slot = len(packet.second_prefix) + 1
+            slot = len(packet.second_execution) + 1
             if (
                 not isinstance(following, UUID)
                 or not following.int
@@ -314,7 +324,14 @@ class Opening:
                 or following in (link.recheck.ticket, link.recheck.failed)
                 or link.lookup_retry is not None
                 and {following, operation} & link.lookup_retry.identities
-                or operation != uuid5(following, f"control-v1/{slot}")
+                or packet.frozen is not None
+                and (
+                    slot != 8
+                    or {request, following, operation} & packet.frozen.identities
+                    or operation != opening_operation(following, slot)
+                )
+                or packet.frozen is None
+                and operation != uuid5(following, f"control-v1/{slot}")
             ):
                 raise PermissionError("Different second sample opening.")
         elif following is not None or (
@@ -364,4 +381,5 @@ class Opening:
             self.history.now,
             self.history.until,
             sealed_inventory=self._inventory(pair, link.lookup_retry),
+            frozen=packet.frozen,
         )

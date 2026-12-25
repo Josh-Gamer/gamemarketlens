@@ -222,6 +222,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert third in profiles and application_capabilities(
         third
     ) == application_capabilities(seal)
+    segments = "gml-security-v161-frozen-segments"
+    assert segments in profiles and application_capabilities(
+        segments
+    ) == application_capabilities(third)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -318,6 +322,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         operator,
         seal,
         third,
+        segments,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}

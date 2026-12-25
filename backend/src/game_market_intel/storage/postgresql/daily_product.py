@@ -462,6 +462,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v158-operator-recovery",
                     "gml-security-v159-seal-recovery",
                     "gml-security-v160-third-recovery",
+                    "gml-security-v161-frozen-segments",
                 }
             ):
                 raise PersistenceValidationError()
@@ -692,6 +693,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v158-operator-recovery",
             "gml-security-v159-seal-recovery",
             "gml-security-v160-third-recovery",
+            "gml-security-v161-frozen-segments",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -968,6 +970,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v158-operator-recovery",
                         "gml-security-v159-seal-recovery",
                         "gml-security-v160-third-recovery",
+                        "gml-security-v161-frozen-segments",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1338,6 +1341,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v158-operator-recovery",
                     "gml-security-v159-seal-recovery",
                     "gml-security-v160-third-recovery",
+                    "gml-security-v161-frozen-segments",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1579,6 +1583,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v158-operator-recovery",
             "gml-security-v159-seal-recovery",
             "gml-security-v160-third-recovery",
+            "gml-security-v161-frozen-segments",
         }:
             return None
         return self._product_change(

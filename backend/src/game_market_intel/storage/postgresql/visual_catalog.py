@@ -195,6 +195,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v158-operator-recovery'::text",
         "SELECT 'gml-security-v159-seal-recovery'::text",
         "SELECT 'gml-security-v160-third-recovery'::text",
+        "SELECT 'gml-security-v161-frozen-segments'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -307,6 +308,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v158-operator-recovery'::text",
                 "SELECT 'gml-security-v159-seal-recovery'::text",
                 "SELECT 'gml-security-v160-third-recovery'::text",
+                "SELECT 'gml-security-v161-frozen-segments'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

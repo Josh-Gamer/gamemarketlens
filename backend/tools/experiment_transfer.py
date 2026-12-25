@@ -13,6 +13,9 @@ from sqlalchemy import Connection, text
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     LookupRetry,
 )
+from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix import (
+    FrozenTransfer,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision
 from game_market_intel.storage.postgresql import (
@@ -72,9 +75,27 @@ class Transfer:
     operator_approval: Hash | None = None
     seal_approval: Hash | None = None
     third_approval: Hash | None = None
+    frozen: FrozenTransfer | None = None
+    frozen_approval: Hash | None = None
 
     def check(self, decision: Decision) -> None:
         retry = self.lookup_retry
+        frozen = self.frozen
+        if (self.frozen_approval is None) != (frozen is None) or (
+            frozen is not None
+            and (
+                not isinstance(retry, LookupRetry)
+                or retry.third is None
+                or not isinstance(frozen, FrozenTransfer)
+                or FrozenTransfer.model_validate_json(frozen.model_dump_json())
+                != frozen
+                or frozen.identities & retry.identities
+                or frozen.pins & retry.pins
+                or frozen.completed <= retry.third.completed
+                or frozen.withdrawn >= decision.expires
+            )
+        ):
+            raise PermissionError("Different frozen comparison predecessor.")
         if retry is not None:
             if not isinstance(retry, LookupRetry):
                 raise PermissionError("Different interrupted lookup approval.")
@@ -97,7 +118,7 @@ class Transfer:
                 self.observer_approval,
             }
             for seal, (approval, kind) in zip(
-                (*retry.attempts, retry.third),
+                (*retry.attempts, retry.third, frozen),
                 (
                     (self.comparison_approval, "unsigned citation"),
                     (self.citation_approval, "retired citation"),
@@ -105,6 +126,7 @@ class Transfer:
                     (self.operator_approval, "operator predecessor"),
                     (self.seal_approval, "signed predecessor"),
                     (self.third_approval, "paid third answer"),
+                    (self.frozen_approval, "frozen comparison"),
                 ),
                 strict=True,
             ):
@@ -144,7 +166,7 @@ class Transfer:
                 or not isinstance(self.sealed_approval, str)
                 or not checksum(self.sealed_approval)
                 or self.sealed_approval in reserved
-                or retry.identities
+                or (retry.identities | (frozen.identities if frozen else frozenset()))
                 & {
                     self.previous,
                     self.recheck_of,
@@ -529,10 +551,13 @@ def history(
     operator_retry: bool = False,
     seal_retry: bool = False,
     third_retry: bool = False,
+    frozen_retry: bool = False,
 ) -> Hash:
     """Reproduce the requested predecessor, its settlements and verified product."""
     if (
-        type(citation_retry) is not bool
+        type(frozen_retry) is not bool
+        or (frozen_retry and not third_retry)
+        or type(citation_retry) is not bool
         or type(dispatch_retry) is not bool
         or type(registered_retry) is not bool
         or type(operator_retry) is not bool
@@ -598,6 +623,7 @@ def history(
             operator_retry=operator_retry,
             seal_retry=seal_retry,
             third_retry=third_retry,
+            frozen_retry=frozen_retry,
         )
     source = audit_history(recheck=False) if settled else evaluation_transfer.HISTORY
     if recheck_of is not None:
@@ -752,6 +778,7 @@ def inspect(
             operator_retry=link.operator_approval is not None,
             seal_retry=link.seal_approval is not None,
             third_retry=link.third_approval is not None,
+            frozen_retry=link.frozen is not None,
         )
         != link.history
     ):
@@ -793,8 +820,10 @@ def inspect(
                        =CAST(:operator_retry AS boolean)
                       AND coalesce((to_jsonb(d)->>'seal_retry')::boolean,false)
                        =CAST(:seal_retry AS boolean)
-                   AND coalesce((to_jsonb(d)->>'third_retry')::boolean,false)
-                       =CAST(:third_retry AS boolean),
+                      AND coalesce((to_jsonb(d)->>'third_retry')::boolean,false)
+                       =CAST(:third_retry AS boolean)
+                      AND coalesce((to_jsonb(d)->>'frozen_retry')::boolean,false)
+                       =CAST(:frozen_retry AS boolean),
                       d.approved_tx IS DISTINCT FROM pg_current_xact_id_if_assigned()
                FROM """
             + ("gmi.evaluation_drafts" if link.settled else "gmi.evaluation_transfers")
@@ -834,7 +863,9 @@ def inspect(
                    AND coalesce((to_jsonb(d)->>'seal_retry')::boolean,false)
                        =CAST(:seal_retry AS boolean)
                    AND coalesce((to_jsonb(d)->>'third_retry')::boolean,false)
-                       =CAST(:third_retry AS boolean))
+                       =CAST(:third_retry AS boolean)
+                   AND coalesce((to_jsonb(d)->>'frozen_retry')::boolean,false)
+                       =CAST(:frozen_retry AS boolean))
                   OR d.consent=:consent OR d.basis=:basis OR d.rights=:rights
                   OR d.carry=:carry OR d.history=:history"""
         ),
@@ -858,6 +889,7 @@ def inspect(
             "operator_retry": link.operator_approval is not None,
             "seal_retry": link.seal_approval is not None,
             "third_retry": link.third_approval is not None,
+            "frozen_retry": link.frozen is not None,
             "history": link.history,
             "consent": decision.request,
             "basis": decision.basis,

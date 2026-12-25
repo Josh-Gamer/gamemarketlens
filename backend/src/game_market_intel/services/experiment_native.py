@@ -35,6 +35,9 @@ from game_market_intel.research_reports.quality_pair.experiment_fresh import (
     Collection,
     StrategyCustody,
 )
+from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix import (
+    FrozenTransfer,
+)
 from game_market_intel.research_reports.quality_pair.experiment_input import (
     strategy_request,
 )
@@ -512,10 +515,8 @@ class ComparisonCustody(StrategyCustody):
         default=None, exclude_if=lambda value: value is None
     )
 
-    def request(self) -> core.Packet:
-        end = self.paid_history_expiry
-        if end is None:
-            return super().request()
+    def _historical_bundle(self, end: datetime) -> CompetitionBundle:
+        """Reconstruct a pinned digest by changing only the historical use end."""
         require_utc(end)
         (row,) = self.captured.histories
         price = row.snapshot
@@ -525,8 +526,32 @@ class ComparisonCustody(StrategyCustody):
         use.authorize(price.request, self.at)
         original = price.model_copy(update={"use": use})
         item = row.model_copy(update={"snapshot": original})
-        historical = self.captured.model_copy(update={"histories": (item,)})
-        return strategy_request(historical, self.at)
+        return self.captured.model_copy(update={"histories": (item,)})
+
+    def request(self) -> core.Packet:
+        end = self.paid_history_expiry
+        if end is None:
+            return super().request()
+        return strategy_request(self._historical_bundle(end), self.at)
+
+    def frozen_input(self, pin: FrozenTransfer) -> StrategyCustody:
+        """Project the original control input only. Keep the live grant intact."""
+        if (
+            self.paid_history_expiry is None
+            or not self.at < self.paid_history_expiry <= pin.history_expiry
+            or not self.at < pin.completed < pin.history_expiry
+        ):
+            raise ValueError("Different historical comparison period.")
+        return _FrozenInput(
+            version=self.version,
+            collection=self.collection,
+            proof=self.proof,
+            at=self.at,
+            captured=self._historical_bundle(pin.history_expiry),
+            grants=self.grants,
+            live=self,
+            pin=pin,
+        )
 
     def verify_acquisitions(
         self,
@@ -639,6 +664,31 @@ class ComparisonCustody(StrategyCustody):
             cited=self.target_kind is None,
         ):
             raise ValueError("Unapproved or changed comparison source.")
+
+
+class _FrozenInput(StrategyCustody):
+    """Only the common evidence uses the historical comparison clock."""
+
+    live: ComparisonCustody = Field(repr=False)
+    pin: FrozenTransfer = Field(repr=False)
+
+    def request(self) -> core.Packet:
+        # The paid draft request has its own, earlier snapshot.
+        return self.live.request()
+
+    def validate_original(
+        self,
+        original: JointReportExport,
+        *,
+        expected: str,
+        deadline: datetime,
+        synthetic: bool = False,
+    ) -> None:
+        if self.key != expected or self != self.live.frozen_input(self.pin):
+            raise ValueError("Changed historical comparison view.")
+        self.live.validate_original(
+            original, expected=self.live.key, deadline=deadline, synthetic=synthetic
+        )
 
 
 class NativeCustody(StrategyCustody):

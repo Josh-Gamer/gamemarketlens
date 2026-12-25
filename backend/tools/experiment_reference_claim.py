@@ -23,6 +23,9 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
+from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix import (
+    FrozenTransfer,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_prefix_decision import Decision, confirm
 from tools import experiment_draft_review as drafts
@@ -45,12 +48,16 @@ class Observation:
     source_approval: Hash | None = None
     transfer: Transfer | None = None
     sealed_inventory: Hash | None = None
+    frozen: FrozenTransfer | None = None
 
     def check(self, evidence: Evidence, at: datetime) -> None:
         require_utc(self.observed)
         expected = evidence.transfer
-        if self.transfer != expected or self.sealed_inventory != (
-            expected.sealed_inventory if expected else None
+        if (
+            self.transfer != expected
+            or self.sealed_inventory
+            != (expected.sealed_inventory if expected else None)
+            or self.frozen != (expected.frozen if expected else None)
         ):
             raise PermissionError("Unreviewed transfer or predecessor.")
         if self.observed > at:
@@ -284,7 +291,13 @@ class Claim:
             receipt = self.journal / (seventeenth + ".attempt")
             if not link.third_approval or not _matches(receipt, link.third_approval):
                 raise Unconfirmed("Missing settled comparison predecessor receipt.")
-            return digest(["settled-comparison-once-v1", seventeenth])
+            eighteenth = digest(["settled-comparison-once-v1", seventeenth])
+            if link.frozen is None:
+                return eighteenth
+            receipt = self.journal / (eighteenth + ".attempt")
+            if not link.frozen_approval or not _matches(receipt, link.frozen_approval):
+                raise Unconfirmed("Missing frozen comparison predecessor receipt.")
+            return digest(["frozen-comparison-once-v1", eighteenth])
         return digest(["claim-original-v1", str(pin.owner), str(pin.origin)])
 
     async def settle(
@@ -335,6 +348,13 @@ class Claim:
                 raise PermissionError("No protected journal or operator authority.")
             key = evidence.approval
             if source is not None:
+                if (frozen := self.packet.frozen) is not None and (
+                    not isinstance(source, drafts.Endorsement)
+                    or source.ticket.lane != 2
+                    or source.request in frozen.identities
+                    or source.receipt.inherited_from != frozen.signature
+                ):
+                    raise PermissionError("Require the inherited comparison review.")
                 if source.authority != evidence:
                     raise PermissionError("Unrelated source inspection.")
                 key = source.key

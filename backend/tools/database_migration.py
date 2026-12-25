@@ -85,6 +85,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             continuation_catalog,
             dispatch_recovery_catalog,
             draft_catalog,
+            frozen_segments_catalog,
             intake_catalog,
             inventory_transfer_catalog,
             key_order_catalog,
@@ -348,6 +349,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 third_recovery_catalog.CONTRACT,
                 third_recovery_catalog.FULL_SHA256,
                 third_recovery_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
+            third_recovery_catalog.REVISION,
+            third_recovery_catalog.CONTRACT,
+            third_recovery_catalog.FULL_SHA256,
+            third_recovery_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                frozen_segments_catalog.REVISION,
+                frozen_segments_catalog.CONTRACT,
+                frozen_segments_catalog.FULL_SHA256,
+                frozen_segments_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,

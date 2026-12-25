@@ -23,6 +23,7 @@ from .claim_graph import Frozen
 from .experiment_batch import Order
 from .experiment_budget import Budget
 from .experiment_freeze import Commit
+from .experiment_frozen_prefix import FrozenTransfer
 from .experiment_key_order import Recovery
 from .experiment_native_steps import Route, alternatives, route
 from .experiment_target import Target
@@ -560,6 +561,9 @@ class Registration(Frozen):
     continuation: Continuation | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
+    frozen: FrozenTransfer | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     budget: Budget
     trial: UUID
     deployment: Commit
@@ -618,9 +622,17 @@ class Registration(Frozen):
         )
 
     @property
+    def second_execution(self) -> tuple[UUID, ...]:
+        """Credit controls only after the frozen checkpoint is verified."""
+        carried = self.frozen.operations if self.frozen else ()
+        return (*self.second_prefix, *carried)
+
+    @property
     def comparison_debit(self) -> int:
-        return (self.comparison.consumed if self.comparison else 0) + (
-            self.third.consumed if self.third else 0
+        return (
+            (self.comparison.consumed if self.comparison else 0)
+            + (self.third.consumed if self.third else 0)
+            + (sum(self.frozen.amounts) if self.frozen else 0)
         )
 
     @property
@@ -653,6 +665,8 @@ class Registration(Frozen):
         order = self.order.validate_caps()
         self.budget.bind(order, expected=self.budget.key)
         prior = self.continuation
+        if self.frozen and not (prior and prior.sealed and self.third):
+            raise ValueError("Missing predecessor to the frozen comparison.")
         if (prior is None) != (self.version == "paired-registration-v1"):
             raise ValueError("Wrong registration protocol.")
         if prior is not None:
@@ -780,6 +794,24 @@ class Registration(Frozen):
                         ):
                             raise ValueError("Invalid third settlement or term.")
                     historical = reserved | seen
+                    if frozen := self.frozen:
+                        if (
+                            not third
+                            or len(self.targets) != 2
+                            or frozen.identities & (retry.identities | historical)
+                            or frozen.pins & (retry.pins | pins)
+                            or not third.completed < frozen.completed
+                            or frozen.withdrawn > order.opens
+                            or any(
+                                paid_amount > limit
+                                for paid_amount, limit in zip(
+                                    frozen.amounts, self.budget.items[3:8], strict=True
+                                )
+                            )
+                            or sum(frozen.amounts[:4]) > self.budget.phases[1]
+                            or frozen.amounts[4] >= self.budget.phases[2]
+                        ):
+                            raise ValueError("Wrong frozen comparison or debit.")
                     if retry.identities & historical or retry.pins & {
                         *pins,
                         self.scope,

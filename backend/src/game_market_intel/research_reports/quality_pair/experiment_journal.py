@@ -69,6 +69,8 @@ class Ticket(Frozen):
             raise ValueError("Reused the sealed ticket.")
         if prior.lookup_retry and self.ticket in prior.lookup_retry.identities:
             raise ValueError("Reused an interrupted lookup identity.")
+        if registration.frozen and self.ticket in registration.frozen.identities:
+            raise ValueError("Reused the frozen comparison identity.")
         if prior.recheck and self.ticket == prior.recheck.ticket:
             raise ValueError("Reused the failed recheck ticket.")
         if prior.review and self.ticket == prior.review.ticket:
@@ -99,6 +101,8 @@ class Ticket(Frozen):
         """Never dispatch these operations, even before sealing the input."""
         refs = self.references(registration)
         link = registration.continuation
+        if self.lane == 2 and registration.frozen:
+            return registration.second_execution
         return link.execution_positions if self.lane == 1 and link else refs
 
     def schedule(self, order: Order) -> tuple[tuple[UUID, int], ...]:
@@ -405,11 +409,12 @@ class Journal:
     review_protocol: Hash | None = None
     recovery_key: Hash | None = None
     recheck_key: Hash | None = None
+    frozen_controls: tuple[UUID, ...] = ()
 
     @property
     def prefix(self) -> tuple[UUID, ...]:
         """Already executed positions after the independent input checkpoint."""
-        return (*self.references, *self.carried)
+        return (*self.references, *self.carried, *self.frozen_controls)
 
     @property
     def position(self) -> int:
@@ -490,6 +495,8 @@ class Journal:
         recheck = link.recheck if link else None
         reserved = ticket.execution_references(registration) if registration else ()
         carried: tuple[UUID, ...] = ()
+        controls: tuple[UUID, ...] = ()
+        frozen = registration.frozen if registration and ticket.lane == 2 else None
         if (
             order.key != expected
             or len(rows) + len(reserved) > n
@@ -512,6 +519,9 @@ class Journal:
         if recovered:
             ids.add(recovered.operation)
             responses.add(recovered.response)
+        if registration and registration.frozen:
+            ids.update(registration.frozen.identities)
+            responses.update(registration.frozen.responses)
         if refs and (entries or rows):
             # SC135 collection remains at zero even with a cited strategy prefix.
             checkpoints.append(cursor.take("collection", 0))
@@ -539,12 +549,20 @@ class Journal:
             if len(checkpoints) == 4:
                 carried = reserved[len(refs) :]
             ids.add(history.failed)
-        offset = len(refs) + len(carried)
+        if frozen:
+            if cursor.index < len(entries) or rows:
+                checkpoints.append(cursor.take("inventory", 3))
+            if cursor.index < len(entries) or rows:
+                checkpoints.append(cursor.take("inputs", 7))
+                controls = frozen.operations
+        offset = len(refs) + len(carried) + len(controls)
         for idx in range(offset, offset + len(rows) + 1):
             if steps and steps[-1].state != "done":
                 break
             physical = idx - offset
-            if idx in milestones:
+            if idx in milestones and not (
+                checkpoints and checkpoints[-1].position == idx
+            ):
                 if physical == len(rows) and cursor.index == len(entries):
                     break
                 checkpoints.append(cursor.take(milestones[idx], idx))
@@ -558,6 +576,7 @@ class Journal:
                 or row.study != order.rules.study
                 or not row.operation.int
                 or row.operation in ids
+                or (frozen and idx == 7 and row.state == "skipped")
                 or (row.response is not None and row.response in responses)
                 or (row.issued is not None and row.issued >= ticket.deadline)
             ):
@@ -584,7 +603,9 @@ class Journal:
             cursor.tip,
             refs,
             carried,
-            recheck.protocol
+            frozen.protocol
+            if frozen
+            else recheck.protocol
             if recheck
             else recovered.protocol
             if recovered
@@ -593,4 +614,5 @@ class Journal:
             else None,
             recovered.key if recovered and history else None,
             recheck.ledger if recheck and history else None,
+            controls,
         )

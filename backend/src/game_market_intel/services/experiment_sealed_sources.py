@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime
+from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from game_market_intel.daily_product_usage import require_utc
@@ -21,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_layout im
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
 )
+from game_market_intel.research_reports.quality_pair.experiment_stream import Inputs
 from game_market_intel.services.experiment_collection import Projected
 from game_market_intel.services.experiment_comparison_prefix import (
     PaidComparison,
@@ -201,6 +203,32 @@ def documents(
     return tuple(docs)
 
 
+def _controls(reg: Registration, row: tuple[int, bytes]) -> Inputs:
+    """Decode only the authorized prior input, never a candidate result."""
+    pin = reg.frozen
+    slot, raw = row
+    if (
+        pin is None
+        or type(slot) is not int
+        or slot != 7
+        or type(raw) is not bytes
+        or not 0 < len(raw) <= 4194304
+        or sha256(raw).hexdigest() != pin.checksum
+    ):
+        raise PermissionError("Missing frozen comparison material.")
+    try:
+        value = Inputs.model_validate_json(raw)
+        if (
+            value.spec.study != pin.study
+            or value.spec.sample != pin.sample
+            or value.model_dump_json().encode() != raw
+        ):
+            raise PermissionError("Different frozen comparison material.")
+    except ValueError:
+        raise PermissionError("Invalid frozen comparison material.") from None
+    return value
+
+
 def read(
     worker: Worker,
     journal: Journal,
@@ -210,6 +238,7 @@ def read(
     until: datetime,
     comparison_trace: Trace | None = None,
     paid: list[PaidComparison] | None = None,
+    frozen_inputs: list[Inputs] | None = None,
 ) -> tuple[Document, ...]:
     """One independent transaction for the groups in a completed phase."""
     require_utc(until)
@@ -249,6 +278,31 @@ def read(
         ):
             raise PermissionError("No dedicated comparison read lease.")
         journal.draft_completion(b.registration)
+    needs_controls = (
+        ticket.lane == 2
+        and b.registration.frozen is not None
+        and len(journal.checkpoints) == 3
+    )
+    if needs_controls != (frozen_inputs is not None):
+        raise PermissionError("Different frozen comparison read stage.")
+    if needs_controls:
+        inventory = journal.checkpoints[2]
+        inventory.check()
+        if (
+            strategy
+            or comparison_trace is None
+            or paid != []
+            or frozen_inputs != []
+            or journal.position != 3
+            or journal.steps
+            or inventory.kind != "inventory"
+            or inventory.position != 3
+            or inventory.ticket != ticket.ticket
+            or inventory.prior != journal.checkpoints[1].head
+            or inventory.head != journal.head
+            or not ticket.opens <= inventory.recorded <= b.clock() < until
+        ):
+            raise PermissionError("No current frozen comparison inventory.")
     mark = journal.checkpoints[index]
     if mark.kind != ("strategy" if strategy else "collection"):
         raise PermissionError("Wrong source checkpoint.")
@@ -273,8 +327,9 @@ def read(
         if (
             comparison_trace is None
             or paid != []
-            or len(rows) != 7 + int(inherited) + int(settled)
+            or len(rows) != 7 + int(inherited) + int(settled) + int(needs_controls)
             or (settled and not inherited)
+            or (needs_controls and not settled)
         ):
             raise PermissionError("Missing comparison inheritance or duplicate read.")
         result = unpack(worker, mark, trace, rows[:3])
@@ -288,10 +343,16 @@ def read(
             pages = _pages(b.registration, evidence, ticket, rows[7])
             check()
             prefix = replace(prefix, reviews=pages)
+        if frozen_inputs is not None:
+            controls = _controls(b.registration, rows[-1])
+            check()
+            frozen_inputs.append(controls)
+        else:
+            check()
         paid.append(prefix)
     else:
-        if comparison_trace is not None:
+        if comparison_trace is not None or frozen_inputs is not None:
             raise PermissionError("Unexpected comparison authority.")
         result = unpack(worker, mark, trace, rows)
-    check()
+        check()
     return result

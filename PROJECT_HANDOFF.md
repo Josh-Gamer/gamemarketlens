@@ -225,22 +225,38 @@ Keep other study intake and publication closed. Decide defaults separately.
   generation handoff and the restricted reader. Typed query plans passed.
   Untyped null parameters reproduced the 5485 planning error. Offline
   5487 passed 768 targeted checks. See [SC160 production adoption](docs/project/runtime-baseline.md#sc160-production-adoption).
-  The replacement opened. The custodian read in 5539 was spent before
-  display. Independent readback 5540 showed no new endorsement, model
-  dispatch, outstanding charge or fee. Preserve the failed check and
-  spent marker. Changing only the two competitor identifiers failed
-  the isolated replay. The target report also depends on its original
-  run. Keep the current plan and its authorization separate from those
-  three historical identifiers.
-  Decision 5541 permits a bounded repair of this existing enrollment.
-  Before a one-use read, independently verify the original request hashes,
-  report and source identities, separate tickets, ledgers and costs from
-  permitted metadata. On mismatch stop before consuming the marker.
-  Still require complete validation of the authorized material after
-  reading. The unused inspection may be used once across both alternatives.
-  A replacement requires verified closure, an unused inspection and
-  separate admission under the restricted decision. No additional calls
-  or charges for recovery. Both blind panels and adoption remain open.
+  The SC160 replacement opened and closed. Retain the spent intake
+  markers and failure records. The pre-read binding check covers both
+  competitor IDs and the historical target run, separately from current
+  authority. After the custodian review, the second game reached frozen
+  inputs and four paid control results at positions 4–7. The eighth call
+  completed and settled but failed citation validation. Restricted check
+  5649 identified three unlocatable excerpts in three of 28 judgments
+  with 42 references. The other 25 judgments cannot be independently
+  recovered from the retained hashes and counts. Keep the entire original
+  failure and cost. No further read of that answer.
+- **SC161 conditional continuation of the second game.** Decision 5652
+  permits one new window for the remaining comparison and both blind
+  panels, subject to isolation, dual review, CI, deployment, migration,
+  current rights and independent admission. Preserve the first game's
+  sealed result and positions 1–7 of the second game. No fresh collection
+  or human rereading. Only one replacement at position 8, up to 30 polls
+  and USD 0.236644 reserved within the original caps. Keep lookup 47
+  unresolved and charged against its allowance. Stop on another unknown
+  or a failed replacement. Bind each eligible review to ordered, role-bound
+  segments of the frozen evidence. The reviewer still decides support.
+  Apply the original full validation to the reconstructed result.
+  Isolated 5687 verified upgrade, rollback, application lifecycle and SQL
+  request checks. Synthetic 5699 verified receipt reconstruction and seven
+  refusals. Production read-only check 5702 consumed the single permission
+  in 5665. It reproduced the old approval, control digests, frozen input
+  and original proposal from the approved local memory scope. It checked
+  the size and reference inventory of the proposed revision. It did not
+  dispatch, reopen a ticket or renew a grant. Isolated run 5710 verified
+  rollback and both lifecycles, nine allowed and 65 denied request shapes,
+  and one matching history with 14 rejected variants across a synthetic
+  19-entry ledger. Run 5709 passed 390 targeted tests. Revalidate all deadlines,
+  purpose grants and balances before activation.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the
@@ -249,6 +265,19 @@ Keep other study intake and publication closed. Decide defaults separately.
   shared probe succeeded and the legacy claim hit the one-second limit.
   Preserve normal refresh and the existing timeouts. The first fault
   in run 4891 remains unknown.
+- **A2 autonomous execution (§6.1.11.6.1, pending Goal 3 acceptance).**
+  After durable acceptance, the Worker must advance authorized steps until
+  completion, a required human or independent sign-off, or a valid stop.
+  The browser can submit, query, cancel and support required human actions.
+  Progress cannot depend on an open page, polling, `advance` or client scripts.
+  In isolation, disconnect mid-step and send no further client requests.
+  Verify the Worker finishes that step and starts and finishes at least one
+  distinct subsequent step before reconnection. Independently check claims,
+  commits, settlements and checkpoints. Reconnect read-only by original task.
+  Test duplicate prevention, cancellation, revocation, expiry, required review
+  and independent reconciliation of unknown dispatches. Receipt 5640 shows
+  only the in-flight step continued. Keep production verification separate
+  within existing authority. This adds no prerequisite to the current resumption.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -748,22 +777,33 @@ checks confirm a read-only operation with no writes or unresolved effects.
 Test expiry, revocation and ambiguous outcomes. Stop or reconcile first.
 Never combine snapshots or replay writes.
 
-**Connection loss and recovery (§4A.9, pending).** Exercise the 5385 case
-where the browser lacked confirmation and the server sealed exactly once.
-The original disconnect remains unexplained. Distinguish cancellation,
-navigation, timeout, waiting for headers, reading a body and validation.
-Retain minimal redacted events, phase timings, last success and first
-failure. Correlate browser, available Render edge events, application,
-Worker and database through non-secret identifiers such as
-`X-GML-Request-ID`. Distinguish server transmission, client receipt and
-business commit. Label causes confirmed, suspected or unknown. Require
-evidence for attribution to a VPN, proxy, platform or application.
+**Connection loss and recovery (§4A.9, pending).** Apply the
+[durable cloud task rules](docs/contracts/contributing/engineering.md#durable-cloud-tasks)
+to ordinary reports, experiments, source collection, model reviews, sealing,
+images, exports and other long tasks. Trace durable acceptance, queueing,
+Worker leases, persistent progress, cancellation and idempotent recovery. Preserve each
+workflow's permissions, independent checks and fault isolation. On reconnect
+automatically read back the original task's acceptance, progress, commit,
+seal and settlement. Independently reconcile unknown effects before acting.
 
-On reconnect automatically read back acceptance, progress, commit, seal
-and settlement by original task. Independently reconcile unknown effects
-before further action. Inject jitter, disconnects, proxy timeouts and lost
-receipts. Verify correct diagnosis, continuity of authorized cloud work,
-unique commit and no duplicate dispatch, signatures or charges.
+1. Record minimal redacted browser events, elapsed times and deadlines.
+   Distinguish observed disconnects, cancellation, navigation, timeout and
+   failures waiting for headers, reading a body or validating a response.
+2. Link requests, tasks, steps and attempts across browser, Render edge,
+   application, Worker and database with safe IDs such as `X-GML-Request-ID`.
+3. Capture available edge evidence of who closed the connection, why and
+   after how long. Preserve the last success and first failure. Label causes
+   confirmed, suspected or unknown. Require evidence before attributing a
+   disconnect to a VPN, proxy, platform or application.
+4. Verify business commit, server transmission and actual browser receipt
+   separately. Missing evidence leaves the corresponding event unconfirmed.
+5. Inject jitter, disconnects, proxy timeouts and lost receipts at varied
+   durations including 50, 55, 60 and 90 seconds. Regress 4529 (interrupted
+   competitor collection), 5385 (one seal without browser confirmation, cause
+   unknown) and the [5640 case](#acceptance-by-workstream). Use redacted
+   statistics to check diagnosis and continuous progress across eligible
+   steps without client intervention. Verify unique commit and no duplicate
+   dispatch, signatures or charges. Separate simulated and production evidence.
 
 Share integer timing, lease management and task recovery across product
 and experiment flows while keeping each policy and independent check.

@@ -553,6 +553,7 @@ def after_root(
     reviewed: Journal | None = None,
     recovered: bytes | None = None,
     rechecked: Rechecked | None = None,
+    frozen_inputs: Inputs | None = None,
 ) -> Need | Action | Checkpoint | Case:
     """Replay the draft, control and candidate after source and rights verification.
 
@@ -566,10 +567,20 @@ def after_root(
     link = registration.continuation
     saved = link.draft if link and ticket.lane == 1 else None
     third = registration.third if ticket.lane == 2 else None
+    frozen = registration.frozen if ticket.lane == 2 else None
     recovery = link.recovery if link and saved else None
     if (
         (saved is None) != (settled_draft is None)
         or (third is None) != (settled_comparison is None)
+        or (frozen is None and (frozen_inputs is not None or journal.frozen_controls))
+        or frozen is not None
+        and (
+            third is None
+            or reviewed is not None
+            or rechecked is not None
+            or data.owner != order.owner
+            or data.study != order.rules.study
+        )
         or (data.paid_target_run is not None and third is None)
         or journal.recovery_key != (recovery.key if recovery else None)
         or recovered is not None
@@ -661,11 +672,28 @@ def after_root(
     rubric.check(
         prepared,
         batch=order.key,
-        collection=data.key,
-        strategy=strategy.key,
+        collection=frozen.collection if frozen else data.key,
+        strategy=frozen.strategy if frozen else strategy.key,
         at=marks[2].recorded,
         deadline=order.closes,
     )
+    if frozen is not None:
+        from .experiment_frozen_match import match_frozen
+
+        if (
+            frozen_inputs is None
+            or frozen_inputs.strategy is None
+            or fingerprint(frozen_inputs.strategy.draft)
+            != fingerprint(upstream[2].value)
+            or prepared.original.descriptor != data.descriptor
+        ):
+            raise ValueError("Missing or changed original comparison draft.")
+        matched = match_frozen(
+            registration, journal, rubric, frozen_inputs, prepared=prepared
+        )
+        if len(marks) == 3:
+            return matched.checkpoint(journal.head)
+        return advance(journal, matched, policy, frozen=frozen)
     transfer = link.review if link and saved else None
     if (transfer is None) != (reviewed is None) or (
         reviewed is not None

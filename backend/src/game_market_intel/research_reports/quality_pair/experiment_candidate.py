@@ -26,6 +26,7 @@ from .experiment_field_review import (
     bind_fields,
 )
 from .experiment_scoped_review import NoReviewChange, Recheck, recheck
+from .experiment_segments import REVIEWS, SEGMENT_REVIEW, SegmentPacket, bind_segments
 from .experiment_stream import Request, Stream
 
 PROMPT_SHA256 = "ab59b84a2b442fb0c8f322172aecf6dc67a49ac70b970a83639182ab743a320d"
@@ -155,10 +156,19 @@ class Candidate:
 
     @property
     def scope(self) -> Recheck | None:
-        return self.packet.scope if isinstance(self.packet, FieldPacket) else None
+        packet = self.packet
+        if isinstance(packet, SegmentPacket):
+            packet = packet.original
+        return packet.scope if isinstance(packet, FieldPacket) else None
 
     def decode(self, data: Row) -> str:
         req = self.request
+        if isinstance(self.packet, SegmentPacket):
+            scope = self.scope
+            if self.packet.selected != (scope.selected if scope else req) or (
+                scope and scope.original != req
+            ):
+                raise ReviewRejection("targets", "Changed review request.")
         used = self.packet.validate(data)
         if self.scope is not None:
             if not isinstance(used, Judgments):
@@ -193,6 +203,9 @@ class Candidate:
 
 
 def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
+    segmented = protocol == SEGMENT_REVIEW
+    if segmented:
+        protocol = SCOPED_REVIEW
     if protocol not in (None, PROTOCOL, KEY_ORDER, SCOPED_REVIEW):
         raise ValueError("Unknown candidate field contract.")
     req = stream.request()
@@ -275,4 +288,6 @@ def candidate(stream: Stream, *, protocol: str | None = None) -> Candidate:
     output = wire(prompt, encoded(payload), schema, req.slot.node.output_cap)
     if protocol is not None and purpose in ("final_review", "language_recheck"):
         output = bind_fields(selected, output, protocol=protocol, scope=scope)
+    if segmented and purpose in REVIEWS:
+        output = bind_segments(selected, output)
     return Candidate(req, output, editable)
