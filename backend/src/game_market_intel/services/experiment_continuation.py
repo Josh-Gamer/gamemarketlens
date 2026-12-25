@@ -256,8 +256,7 @@ def prepare(event: Incident, link: References, current: Current) -> Claim:
         or not target.order.opens <= link.opens <= view.now < link.closes
         or not link.closes <= current.deadline <= target.order.closes
         or (
-            sealed
-            and (current.slot != len(target.second_prefix) + 1 or suffix.records)
+            sealed and (current.slot != len(target.second_prefix) + 1 or suffix.records)
         )
         or (not sealed and current.slot < 3)
         or current.sample != first

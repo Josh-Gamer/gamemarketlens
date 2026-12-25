@@ -57,7 +57,8 @@ def claim(sql: str) -> str:
         """    IF saved_third IS NOT NULL THEN
         expiry:=least(expiry,stamp+interval '60 seconds');
     END IF;
-""" + anchor,
+"""
+        + anchor,
     )
     ret = "    RETURN jsonb_build_object('permit',token,"
     return replace_once(sql, ret, _BIND + ret)
@@ -91,7 +92,8 @@ def endorse(sql: str) -> str:
                         repeat('0',64),material.pin->>'scope',v#>>'{schedule,strategy}')
                     AND v#>>'{schedule,strategy}'<>repeat('0',64)
               ))
-            """ + anchor,
+            """
+        + anchor,
     )
 
 

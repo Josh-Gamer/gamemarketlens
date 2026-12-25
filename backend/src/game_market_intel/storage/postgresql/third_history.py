@@ -183,9 +183,7 @@ WHERE plan160.seal=replacement.pins#>>'{third,prior_seal}'
     sql = replace_once(
         sql, "replacement.pins ? 'operator_retry'", "replacement.pins ? 'seal_retry'"
     )
-    sql = replace_once(
-        sql, "replacement.pins-'seal_retry'", "replacement.pins-'third'"
-    )
+    sql = replace_once(sql, "replacement.pins-'seal_retry'", "replacement.pins-'third'")
     sql = replace_once(
         sql,
         "WHERE x.ticket IN (first160.ticket,second160.ticket)\n"

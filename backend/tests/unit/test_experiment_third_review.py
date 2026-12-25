@@ -38,6 +38,7 @@ def test_only_draft_can_use_settled_lease() -> None:
         with pytest.raises(PermissionError):
             fence_lease_seconds(probe=None, lane=2, count=count, catalog=CONTRACT)
 
+
 pair = prior.pair
 candidates = prior.candidates
 case = prior.case

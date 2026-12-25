@@ -1358,7 +1358,9 @@ def _inventory(
             proof.third
             if proof
             else third_inventory(
-                reader, old, paid.trial,
+                reader,
+                old,
+                paid.trial,
                 parent.lookup_retry.model_copy(update={"third": third}),
             )
         )
@@ -1537,8 +1539,14 @@ def verify(
             paid, prior, closed, expired, earlier, stopped, observed, permits = rows
             if found and retired and abandoned:
                 proof = ComparisonHistory(
-                    original, abandoned, retired, registered, rows,
-                    operator, sealing, third,
+                    original,
+                    abandoned,
+                    retired,
+                    registered,
+                    rows,
+                    operator,
+                    sealing,
+                    third,
                 )
             if (
                 paid.key != link.observer_approval
