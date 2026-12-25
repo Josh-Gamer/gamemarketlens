@@ -46,17 +46,33 @@ def _proof() -> BusinessSessionAuthorization:
     )
 
 
+def _dispatch_registration() -> Mock:
+    return Mock(
+        seal=_SEAL,
+        dispatch_retry=_RETRY,
+        registered_retry=None,
+        operator_retry=None,
+        seal_retry=None,
+        third=None,
+        frozen=None,
+    )
+
+
 def test_dispatch_recovery_requires_its_own_profile_and_no_collection(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     old = {adapter.CITATION_RECOVERY_PROFILE}
     current = {adapter.DISPATCH_RECOVERY_PROFILE}
-    packet = Mock(seal=_SEAL, dispatch_retry=_RETRY)
+    packet = _dispatch_registration()
     link = packet.continuation
     link.acquisition_seconds = 180
     assert adapter._timing_supported(packet, current)
     assert not adapter._timing_supported(packet, old)
     assert not adapter._timing_supported(packet, current | old)
+    with monkeypatch.context() as patch:
+        patch.setattr(packet, "frozen", object())
+        assert not adapter._timing_supported(packet, current)
+        assert not adapter._timing_supported(packet, {adapter.FROZEN_SEGMENTS_PROFILE})
     for field in ("observer", "comparison", "citation_retry"):
         with monkeypatch.context() as patch:
             patch.setattr(link.lookup_retry, field, None)
@@ -101,7 +117,7 @@ def test_advance_lost_connection_reconnects_by_original_cursor(
     lane = Mock(spec=Successor)
     lane.plan = Mock(ticket=ticket)
     study = lane.study = Mock()
-    study.bridge.registration = Mock(seal=_SEAL, dispatch_retry=_RETRY)
+    study.bridge.registration = _dispatch_registration()
     study.bridge.clock.side_effect = lambda: now
     state = lane.position.return_value
     state.vote = None
