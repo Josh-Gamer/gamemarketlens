@@ -90,6 +90,186 @@ def original() -> AssetBundle:
     )
 
 
+def test_preview_challenge_binds_only_the_first_private_release(
+    original: AssetBundle,
+) -> None:
+    from game_market_intel.api.bff_standing_delivery import preview_expected
+    from game_market_intel.research_reports.joint_contract import STREAMS
+    from game_market_intel.research_reports.joint_selection import (
+        SelectedNeutralResearchRequest,
+        selection_for_scope,
+    )
+
+    t = Snapshot(True).target
+    window = t.window.model_copy(
+        update={
+            "uses": ("name", "identity", "image"),
+            "starts": NOW - timedelta(minutes=2),
+            "ends": NOW + timedelta(hours=1),
+        }
+    )
+    base = scope(STREAMS)
+    rights = tuple(
+        u.model_copy(update={"retention_until": None}) for u in base.use_versions
+    )
+    saved = manifest(base.model_copy(update={"use_versions": rights}))
+    selection = selection_for_scope(saved.scope)
+    key = saved.scope.sha256
+    grant = prepared_grant(OWNER, 1950, key, saved.verified_at, saved.expires_at)
+    query = GameRead(
+        purpose="image",
+        trial=t.trial,
+        owner=OWNER,
+        parent=t.parent,
+        slot=0,
+        game=1950,
+        target=1950,
+        rights=admission_pin(grant),
+        until=NOW + timedelta(seconds=30),
+        visual_permit=saved.manifest_id,
+        visual_proof=key,
+        visual_channel="prepared",
+        images=1,
+        wide=True,
+    )
+    # Generated locally. Use the actual first and second encodings and mark
+    # only the negative control as a synthetic-mode Web response.
+    safe = safe_image(
+        visual(),
+        game_id=query.game,
+        kind="artwork",
+        asset_id=22,
+        image_id="prepared-art",
+        size="1080p",
+        fetched_at=NOW,
+        use_basis=grant.use_basis,
+    )
+    bundle = replace(original, images=(safe,))
+    candidate = _Candidate("artwork", 22, "prepared-art", 1600, 900)
+    preview = Preview.acquired(window.pin, query, candidate, bundle, grant)
+    view = WebPresentation(grant, bundle)
+    event = Event()
+    item = PreparedArtwork(
+        OWNER, saved, query.game, query.parent, grant.ends_at, view, event
+    )
+    image = view.select(query.game, key, NOW, OWNER)
+    assert image and image.data != safe.data
+    received = PreviewReadback.delivered(
+        item.claim, saved.manifest_id, key, query.game, image, preview.seal
+    )
+    result = PreviewReadback(preview, received)
+    build = partial(
+        preview_expected,
+        scope=window.permission,
+        ordinal=2,
+        parent=item.claim,
+        observation=t.observation,
+        projection=preview.projection,
+        selection=selection,
+        image=image,
+        result=result,
+        query=query,
+        item=item,
+        owner=OWNER,
+        trial=t.trial,
+        window=window,
+        now=NOW,
+    )
+    plan = build()
+    pin = digest(
+        [
+            "gml-client-challenge-v1",
+            window.permission,
+            2,
+            str(item.claim),
+            t.observation,
+            preview.projection,
+            preview.seal,
+            None,
+        ]
+    )
+    assert plan.challenge == "3" + pin[1:]
+    assert plan.original == preview.seal and plan.review is None
+    assert plan.receipt == digest(
+        [
+            "gml-client-preview-v1",
+            plan.challenge,
+            {
+                "igdb_id": 1950,
+                "selected_title": "Clockwork Orchard",
+                "research_object_revision": 1,
+            },
+            "artwork",
+            len(image.data),
+            sha256(image.data).hexdigest(),
+        ]
+    )
+    assert not event.is_set() and build() == plan
+    assert build(ordinal=3).receipt != plan.receipt
+    assert build(observation=digest("another")).receipt != plan.receipt
+    altered_bytes = bytearray(image.data)
+    altered_bytes[-3] ^= 1
+    for wrong in (
+        replace(image, synthetic=True),
+        replace(image, kind="cover"),
+        replace(image, data=safe.data),
+        replace(image, data=bytes(altered_bytes)),
+    ):
+        with pytest.raises(Unconfirmed):
+            build(image=wrong)
+    for altered in (
+        replace(preview, claim=uuid4()),
+        replace(preview, permit=uuid4()),
+        replace(preview, scope=digest("wrong")),
+        replace(preview, query=digest("other")),
+        replace(preview, wire_digest=digest("changed")),
+        replace(preview, safe_bytes=0),
+        replace(preview, published_bytes=True),
+        replace(preview, fetched=NOW + timedelta(seconds=1)),
+    ):
+        with pytest.raises(Unconfirmed):
+            build(result=replace(result, download=altered))
+    with pytest.raises(Unconfirmed):
+        build(result=replace(result, receipt=digest("other")))
+    with pytest.raises(Unconfirmed):
+        build(item=replace(item, published=None))
+    with pytest.raises(Unconfirmed):
+        build(item=replace(item, manifest=saved.model_copy(update={"revoked": True})))
+    with pytest.raises(Unconfirmed):
+        build(selection=selection.model_copy(update={"research_object_revision": 2}))
+    with pytest.raises(Unconfirmed):
+        build(
+            selection=SelectedNeutralResearchRequest(
+                canonical_source="Steam",
+                canonical_source_id="1950",
+                selected_title="Clockwork Orchard",
+                research_object_revision=1,
+            )
+        )
+    with pytest.raises(Unconfirmed):
+        build(projection=digest("another"))
+    with pytest.raises(Unconfirmed):
+        build(ordinal=window.turns + 1)
+    with pytest.raises(Unconfirmed):
+        build(scope=digest("another"))
+    with pytest.raises(Unconfirmed):
+        build(owner=uuid4())
+    with pytest.raises(Unconfirmed):
+        build(trial=uuid4())
+    with pytest.raises(Unconfirmed):
+        build(parent=uuid4())
+    with pytest.raises(Unconfirmed):
+        build(query=query.model_copy(update={"rights": digest("wrong")}))
+    with pytest.raises(Unconfirmed):
+        build(now=query.until)
+    with pytest.raises(Unconfirmed):
+        build(now=grant.ends_at)
+    event.set()
+    with pytest.raises(Unconfirmed):
+        build()
+    view.close()
+
+
 @pytest.mark.parametrize(
     "fault",
     [

@@ -871,9 +871,16 @@ under two challenges. It checked 126 mismatches and boundary cases.
 Concurrent confirmations made one simulated submission per challenge.
 A missing canonical binding blocks fresh preparation. An unconfirmed
 identity challenge blocks automatic artwork and report generation.
-SC167 does not issue these challenges. Live companion authorization,
-durable confirmation and independent restart readback remain open.
-Check browser delivery and fresh Web and PDF downloads separately.
+
+In isolated run 7002 the [preview](../../frontend/src/components/PreparedGameVisual.tsx)
+loaded a 1600 × 900 synthetic JPEG in a browser. Its single receipt matched
+the server's expectation for the 49,269 delivered bytes. The fixture used
+a simulated session and transport. Display expiry removes the image
+without rewriting a confirmed receipt. Unchallenged previews retain lazy
+loading and allow reuse of a ready cache entry.
+SC167 does not issue identity or preview challenges. Live companion
+authorization, durable confirmation and independent restart readback
+remain open. Check production Web and downloaded PDF images separately.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

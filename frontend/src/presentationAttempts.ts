@@ -1,6 +1,6 @@
 import type { AccountSession } from "./accountSession";
 
-type Outcome = "pending" | "failed" | "unavailable" | "ready";
+type Outcome = "pending" | "failed" | "unavailable" | "ready" | "confirmed";
 const attempts = new WeakMap<AccountSession, Map<string, Outcome>>();
 function state(account: AccountSession): Map<string, Outcome> {
   let value = attempts.get(account);

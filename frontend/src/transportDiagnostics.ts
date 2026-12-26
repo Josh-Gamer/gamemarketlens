@@ -18,7 +18,7 @@ export const TRANSPORT_MESSAGES: Readonly<Record<string, string>> = {
 export const UNCERTAIN_REPORT = "If you were generating or saving a report, check your report library before trying again.";
 
 export class TransportValidationError extends Error {
-  constructor(readonly check: "image_expiry" | "image_status" | "image_type" | "image_length" | "image_nosniff" | "image_kind" | "image_synthetic" | "image_signature" | "image_cache") {
+  constructor(readonly check: "image_expiry" | "image_status" | "image_type" | "image_length" | "image_nosniff" | "image_kind" | "image_synthetic" | "image_signature" | "image_cache" | "image_challenge") {
     super("Response validation failed.");
   }
 }

@@ -22,12 +22,16 @@ from .bff_profile_models import ProfileReview
 from .bff_standing_result import NameResult
 
 if TYPE_CHECKING:
+    from game_market_intel.publication.preparation_visual import PreparedArtwork
+    from game_market_intel.publication.web_images import WebImage
     from game_market_intel.research_reports.joint_contract import JointIdentityManifest
+    from game_market_intel.research_reports.joint_selection import JointSelection
     from game_market_intel.research_reports.trial_policy import TrialSelection
 
     from .bff_joint_identity import JointIdentityData
     from .bff_provider_query import GameRead
     from .bff_provider_window import Window
+    from .bff_standing_preview import PreviewReadback
     from .bff_standing_selection import Selection
 
 HEADER = "X-GML-Result-Challenge"
@@ -330,6 +334,168 @@ def identity_expected(
                 challenge,
                 original,
                 identity.model_dump(mode="json"),
+            ]
+        )
+        return Expected(challenge, receipt, seal, None)
+    except Exception:
+        raise Unconfirmed() from None
+
+
+def preview_expected(
+    scope: str,
+    ordinal: int,
+    parent: UUID,
+    observation: str,
+    projection: str,
+    *,
+    selection: JointSelection,
+    image: WebImage,
+    result: PreviewReadback,
+    query: GameRead,
+    item: PreparedArtwork,
+    owner: UUID,
+    trial: UUID,
+    window: Window,
+    now: datetime,
+) -> Expected:
+    """Bind the first prepared Web release, before publishing its cache entry.
+
+    This computes an expectation only. The caller owns the live session, draw,
+    one-use claim and order deadline. No image is acquired, released or stored.
+    """
+    from hashlib import sha256
+    from threading import Event
+
+    from game_market_intel.publication.assets import MAX_IMAGE_BYTES, SIZES
+    from game_market_intel.publication.preparation_visual import (
+        PreparedArtwork,
+        prepared_game_id,
+        prepared_grant,
+    )
+    from game_market_intel.publication.web_images import WebImage, WebPresentation
+    from game_market_intel.research_reports.joint_contract import (
+        STREAMS,
+        JointIdentityManifest,
+        utc,
+    )
+    from game_market_intel.research_reports.joint_selection import (
+        selection_matches_scope,
+    )
+    from game_market_intel.services.selected_igdb_research_report import (
+        SelectedIgdbResearchReportRequest,
+    )
+
+    from .bff_provider_query import GameRead
+    from .bff_provider_window import Window
+    from .bff_standing_audit import _pin
+    from .bff_standing_lanes import read_lane
+    from .bff_standing_name import name_fence
+    from .bff_standing_preview import Preview, PreviewReadback, _delivery, admission_pin
+
+    try:
+        if (
+            type(selection) is not SelectedIgdbResearchReportRequest
+            or type(item) is not PreparedArtwork
+            or type(item.manifest) is not JointIdentityManifest
+            or type(item.presentation) is not WebPresentation
+            or type(item.published) is not Event
+            or item.published.is_set()
+            or type(image) is not WebImage
+            or image.synthetic is not False
+            or type(image.data) is not bytes
+            or type(result) is not PreviewReadback
+            or type(result.download) is not Preview
+            or type(query) is not GameRead
+            or type(window) is not Window
+            or type(ordinal) is not int
+            or not 1 <= ordinal <= window.turns
+        ):
+            raise Unconfirmed()
+        manifest = item.manifest
+        for model in (selection, query, manifest, window):
+            packed = model.model_dump_json(warnings="error")
+            if type(model).model_validate_json(packed, strict=True) != model:
+                raise Unconfirmed()
+        name_fence(window)
+        manifest.require_current(now)
+        source = manifest.scope
+        (use,) = (u for u in source.use_versions if u.stream == "igdb")
+        game, key = query.game, source.sha256
+        grant = prepared_grant(
+            owner, game, key, manifest.verified_at, manifest.expires_at
+        )
+        preview = result.download
+        fetched = utc(preview.fetched)
+        if (
+            read_lane(query) != "prepared"
+            or window.permission != scope
+            or "image" not in window.uses
+            or not window.permits_target(query)
+            or not window.starts <= fetched <= now < window.ends
+            or query.trial != trial
+            or query.owner != owner
+            or item.owner != owner
+            or query.parent != parent
+            or item.claim != parent
+            or preview.claim != parent
+            or preview.permit != manifest.manifest_id
+            or query.visual_permit != preview.permit
+            or query.visual_proof != key
+            or preview.scope != key
+            or query.rights != admission_pin(grant)
+            or query.key != preview.query
+            or projection != preview.projection
+            or type(item.game) is not int
+            or type(preview.game) is not int
+            or item.game != game
+            or preview.game != game
+            or prepared_game_id(manifest) != game
+            or not selection_matches_scope(selection, source)
+            or source.requested_streams != STREAMS
+            or source.purchase_selection is not None
+            or not use.display
+            or use.retention_until is not None
+            or not now < query.until <= grant.ends_at
+            or item.ends_at != grant.ends_at
+            or not grant.permits(game, key, fetched, owner)
+            or not item.presentation.permits(game, key, now, owner)
+        ):
+            raise Unconfirmed()
+        sizes = (preview.received, preview.safe_bytes, preview.published_bytes)
+        pins = (
+            scope,
+            observation,
+            projection,
+            preview.wire_digest,
+            preview.safe_digest,
+            preview.published_digest,
+        )
+        if (
+            not all(type(n) is int and 0 < n <= MAX_IMAGE_BYTES for n in sizes)
+            or not all(_pin(p) for p in pins)
+            or image.kind not in SIZES
+            or image.kind != preview.kind
+            or len(image.data) != preview.published_bytes
+            or not image.data.startswith(b"\xff\xd8")
+            or not image.data.endswith(b"\xff\xd9")
+        ):
+            raise Unconfirmed()
+        size, checksum = len(image.data), sha256(image.data).hexdigest()
+        seal = preview.seal
+        if checksum != preview.published_digest or result.receipt != _delivery(
+            seal, parent, preview.permit, key, game, image.kind, size, checksum
+        ):
+            raise Unconfirmed()
+        pin = challenge_pin(scope, ordinal, parent, observation, projection, seal, None)
+        challenge = "3" + pin[1:]
+        receipt = digest(
+            [
+                "gml-client-preview-v1",
+                challenge,
+                selection.model_dump(mode="json"),
+                image.kind,
+                size,
+                checksum,
             ]
         )
         return Expected(challenge, receipt, seal, None)

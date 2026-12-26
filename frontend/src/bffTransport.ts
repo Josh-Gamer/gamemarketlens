@@ -517,7 +517,11 @@ export class BffTransport {
         if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9)
           throw new TransportValidationError("image_signature");
         if (!privateResponseCache(response.headers)) throw new TransportValidationError("image_cache");
-        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", ...lifetime }, warnings: [] };
+        const pin = response.headers.get("X-GML-Result-Challenge");
+        if (pin !== null && (operation !== "preparation_presentation" || synthetic !== "false" ||
+            !/^3[0-9a-f]{63}$/.test(pin))) throw new TransportValidationError("image_challenge");
+        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", ...lifetime }, warnings: [],
+          ...(pin !== null && { resultChallenge: pin }) };
       });
     } catch (error) {
       requireCurrent(permit, signal);

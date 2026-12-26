@@ -20,8 +20,27 @@ function validChallenge(value: string): boolean {
 type Delivery =
   | { lane: "name"; data: GameIdentityMatchResolveData; request: GameIdentityMatchResolveRequest }
   | { lane: "profile"; data: unknown; id: number; title: string }
-  | { lane: "identity"; data: JointIdentity; request: unknown };
+  | { lane: "identity"; data: JointIdentity; request: unknown }
+  | { lane: "preview"; data: JointIdentity; blob: Blob; kind: "artwork" | "cover" | "screenshot";
+      synthetic: boolean; expiresAt: string; expiresMonotonic: number };
 type Confirmation = { action: "confirm_delivery"; challenge: string };
+
+function currentDelivery(value: Delivery): boolean {
+  if (value.lane === "preview") {
+    return Number.isFinite(value.expiresMonotonic) && performance.now() < value.expiresMonotonic &&
+      currentPreview(value.data, value.expiresAt);
+  }
+  return value.lane !== "identity" || currentIdentity(value.data);
+}
+
+async function receiptFor(challenge: string, value: Delivery): Promise<string> {
+  switch (value.lane) {
+    case "identity": return identityReceipt(challenge, value.data, value.request);
+    case "preview": return previewReceipt(challenge, value);
+    case "name": return nameReceipt(challenge, value.data, value.request);
+    case "profile": return profileReceipt(challenge, value.data, value.id, value.title);
+  }
+}
 
 // Only the server can settle a lost response. Never retain the original query or result here.
 const attempted = new WeakMap<AccountSession, Set<string>>();
@@ -30,17 +49,14 @@ export async function confirmDelivery(
   account: AccountSession, permit: RequestPermit, signal: AbortSignal, challenge: string, delivery: Delivery
 ): Promise<boolean> {
   requireCurrent(permit, signal);
-  if (!validChallenge(challenge) || (challenge.startsWith("2") !== (delivery.lane === "identity"))) return false;
+  if (!validChallenge(challenge) || (challenge.startsWith("2") !== (delivery.lane === "identity")) ||
+      (challenge.startsWith("3") !== (delivery.lane === "preview"))) return false;
   try {
-    const receipt = delivery.lane === "identity"
-      ? await identityReceipt(challenge, delivery.data, delivery.request)
-      : delivery.lane === "name"
-        ? await nameReceipt(challenge, delivery.data, delivery.request)
-        : await profileReceipt(challenge, delivery.data, delivery.id, delivery.title);
+    const receipt = await receiptFor(challenge, delivery);
     // Hashing can overlap a foreground check. Keep the original permit and challenge.
     if (!permit.current()) await permit.confirmed?.(signal);
     requireCurrent(permit, signal);
-    if (!validChallenge(receipt) || (delivery.lane === "identity" && !currentIdentity(delivery.data))) return false;
+    if (!validChallenge(receipt) || !currentDelivery(delivery)) return false;
     let sent = attempted.get(account);
     if (!sent) {
       sent = new Set();
@@ -58,8 +74,7 @@ export async function confirmDelivery(
     requireCurrent(permit, signal);
     account.observeFailure(reply, permit);
     requireCurrent(permit, signal);
-    return reply.ok && reply.warnings.length === 0 &&
-      (delivery.lane !== "identity" || currentIdentity(delivery.data));
+    return reply.ok && reply.warnings.length === 0 && currentDelivery(delivery);
   } catch {
     // Keep the validated result, never replay the receipt or release it to another login.
     if (!signal.aborted && !permit.current() && permit.inFlight?.()) await permit.confirmed?.(signal);
@@ -146,6 +161,30 @@ export async function identityReceipt(challenge: string, data: unknown, input: u
         e.stream === "wikidata" && e.reason === "binding_unverified"))) reject();
   const request = { ...input, wikidata_qid: input.wikidata_qid ?? null };
   const body = canonical(["gml-client-identity-v1", challenge, request, data], "identity");
+  return sha256Hex(new TextEncoder().encode(body));
+}
+
+export function currentPreview(data: JointIdentity, expiresAt: string): boolean {
+  if (!isJointIdentity(data) || !("igdb_id" in data.selection) || data.private_access !== true ||
+      data.trial_ends_at !== null || Object.hasOwn(data, "purchase_selection") ||
+      !same(data.requested_streams, JOINT_STREAMS) || !data.bound_streams?.includes("igdb") ||
+      !currentIdentity(data)) return false;
+  // prepared_grant ends at the earlier deadline. WebPresentation emits whole UTC seconds.
+  const start = instant(data.verified_at), end = instant(data.expires_at), display = instant(expiresAt);
+  if (start === null || end === null || display === null) return false;
+  const limit = start + 900_000_000n;
+  return display === ((end < limit ? end : limit) / 1_000_000n) * 1_000_000n;
+}
+
+// The caller supplies the very Blob loaded by the prepared image element.
+async function previewReceipt(challenge: string, value: Extract<Delivery, { lane: "preview" }>): Promise<string> {
+  const { data, blob, kind } = value;
+  if (!currentDelivery(value) ||
+      value.synthetic !== false || !["artwork", "cover", "screenshot"].includes(kind) ||
+      blob.type !== "image/jpeg" || blob.size < 4 || blob.size > 3 * 1024 * 1024) reject();
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const pin = await sha256Hex(bytes);
+  const body = canonical(["gml-client-preview-v1", challenge, data.selection, kind, blob.size, pin], "identity");
   return sha256Hex(new TextEncoder().encode(body));
 }
 
