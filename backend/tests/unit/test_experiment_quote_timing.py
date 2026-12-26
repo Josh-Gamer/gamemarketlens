@@ -354,11 +354,46 @@ def test_operator_withdraws_after_commit(
     external.assert_not_called()
 
 
+@pytest.mark.parametrize("phase", ["turn", "group", "parent"])
+@pytest.mark.parametrize("delta", [-0.000001, 0.0, 0.000001])
+def test_quote_deadline_never_uses_display_milliseconds(
+    phase: str, delta: float
+) -> None:
+    now = 1020.4
+    timer = Timing(47, clock=lambda: now)
+    deadline = now + 10.5 + delta
+
+    def check() -> None:
+        timer.quote_budget(
+            required=10.5,
+            turn=deadline if phase == "turn" else now + 30,
+            group=deadline if phase == "group" else now + 30,
+            parent=deadline if phase == "parent" else now + 30,
+            lease=30,
+            ticket=30,
+            authority=30,
+        )
+
+    with timer.turn():
+        if delta > 0:
+            check()
+        else:
+            with pytest.raises(TimeoutError):
+                check()
+    assert timer.samples[0] == (
+        47,
+        "source_" + phase,
+        10499 if delta < 0 else 10500,
+        "ok" if delta > 0 else "timeout",
+    )
+
+
+# Crossing 1024 changes float spacing. Subtraction can err in either direction.
+@pytest.mark.parametrize("clock", [1000.0, 1000.1, 1000.4])
 @pytest.mark.parametrize("seconds", [37.5, 38.0])
 def test_tight_parent_records_shortfall_before_enqueue(
-    monkeypatch: pytest.MonkeyPatch, seconds: float
+    monkeypatch: pytest.MonkeyPatch, seconds: float, clock: float
 ) -> None:
-    clock = monotonic()
     gate = replace(_supply(monkeypatch), deadline=clock + seconds)
     gate.timing.clock = lambda: clock
     action = Mock(side_effect=AssertionError)

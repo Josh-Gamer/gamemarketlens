@@ -28,7 +28,12 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
 )
 from game_market_intel.services.durable_source_scheduler import DurableSourceScheduler
 from game_market_intel.services.experiment_bridge import Worker
-from game_market_intel.services.experiment_timing import Timing, margin, outcome
+from game_market_intel.services.experiment_timing import (
+    Timing,
+    margin,
+    outcome,
+    quote_remaining,
+)
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -340,11 +345,11 @@ class Supply:
                     link = packet.continuation
                     if link is None or link.lookup_retry is None:
                         raise PermissionError("Missing lookup authority.")
-                    remaining = work.deadline - timer.clock()
+                    required = work.service_seconds
+                    remaining = quote_remaining(work.deadline, timer.clock(), required)
                     ticket = (self.worker.ticket.deadline - now).total_seconds()
                     until = min(link.until, packet.order.closes)
                     authority = (until - now).total_seconds()
-                    required = work.service_seconds
                     if min(remaining, seconds, ticket, authority) <= required:
                         if remaining <= required:
                             margin("source_parent", remaining, insufficient=True)

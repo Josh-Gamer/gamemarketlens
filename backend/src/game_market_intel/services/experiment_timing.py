@@ -327,6 +327,19 @@ class _Turn(_Scope["Timing"]):
                     pass
 
 
+def quote_remaining(deadline: float, now: float, required: float) -> float:
+    """Treat an exact clock deadline as equality even if subtraction rounds up."""
+    if isfinite(deadline) and deadline == now + required:
+        return required
+    return deadline - now
+
+
+def _milliseconds(seconds: float) -> int:
+    # Restore nanosecond precision before truncating diagnostic milliseconds.
+    # Never use this projection to decide whether work fits.
+    return max(0, round(seconds * 1_000_000_000) // 1_000_000)
+
+
 @dataclass
 class Timing:
     slot: int
@@ -336,12 +349,7 @@ class Timing:
     model: ModelObserver | None = field(default=None, init=False, repr=False)
 
     def append(self, phase: Phase, start: float, outcome: Outcome) -> None:
-        # Recover the clock's nanosecond precision before truncating to
-        # whole milliseconds. Binary subtraction can fall just below a
-        # millisecond boundary. Deadlines use the original clock directly.
-        nanos = round((self.clock() - start) * 1_000_000_000)
-        elapsed = max(0, nanos // 1_000_000)
-        self.record(phase, elapsed, outcome)
+        self.record(phase, _milliseconds(self.clock() - start), outcome)
 
     def record(self, phase: Phase, ms: int, result: Outcome) -> None:
         sample: Sample = (self.slot, phase, ms, result)
@@ -390,9 +398,9 @@ class Timing:
         """Record the binding deadline and demand before permit and before send."""
         now = self.clock()
         budgets: tuple[tuple[Phase, float], ...] = (
-            ("source_group", group - now),
-            ("source_turn", turn - now),
-            ("source_parent", parent - now),
+            ("source_group", quote_remaining(group, now, required)),
+            ("source_turn", quote_remaining(turn, now, required)),
+            ("source_parent", quote_remaining(parent, now, required)),
             ("source_lease", lease),
             ("source_ticket", ticket),
             ("source_authority", authority),
@@ -455,7 +463,7 @@ def margin(phase: Phase, seconds: float, *, insufficient: bool = False) -> None:
     if active is not None:
         # A long lane or the UTC boundary must not suppress the turn in the
         # one-hour diagnostic envelope. This cap never affects a deadline.
-        value = min(3_600_000, max(0, int(seconds * 1000)))
+        value = min(3_600_000, _milliseconds(seconds))
         result: Outcome = "timeout" if insufficient else "ok"
         try:
             active.record(phase, value, result)
