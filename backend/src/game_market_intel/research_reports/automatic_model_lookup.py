@@ -43,6 +43,13 @@ def read_bounded_response(chunks: Iterable[bytes], deadline: float) -> object:
         content.extend(chunk)
     if time.monotonic() >= deadline:
         raise ResponseLookupInvalid()
+    return decode_response(content)
+
+
+def decode_response(content: bytearray) -> object:
+    """Decode a completed, size-checked body with the same strict JSON rules."""
+    if len(content) > RECOVERY_RESPONSE_BYTES:
+        raise ResponseLookupInvalid()
     return json.loads(
         content, object_pairs_hook=_unique_object, parse_constant=_no_nonfinite
     )

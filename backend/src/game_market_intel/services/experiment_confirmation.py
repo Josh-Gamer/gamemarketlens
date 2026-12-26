@@ -21,7 +21,8 @@ class Confirmations:
     bridge: Bridge
 
     def active(self, registration: Hash, ticket: Ticket) -> None:
-        self.bridge.current()
+        # apply("authorized") checks current authority before issuing its SQL.
+        # The preceding local validations grant no access on their own.
         ticket.schedule(self.bridge.registration.order)
         if (
             registration != self.bridge.approval.scope.seal

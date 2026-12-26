@@ -210,6 +210,10 @@ def _grade(item: Mark) -> tuple[str, int, bool, tuple[Error, ...]]:
     return item.unit, item.points, item.retained, tuple(sorted(item.errors))
 
 
+class UnresolvedGrade(ValueError):
+    """A valid third assessment could not settle a primary grade."""
+
+
 def _resolve(plan: Freeze, stage: Stage, a: Marks, b: Marks, third: Marks) -> Summary:
     # Delivery state comes from custody. It is never a majority decision.
     if a.outcome != b.outcome or third.outcome != a.outcome:
@@ -219,12 +223,12 @@ def _resolve(plan: Freeze, stage: Stage, a: Marks, b: Marks, third: Marks) -> Su
         x, y, z = map(_grade, (first, second, judge))
         if x == y:
             if x[-1] != z[-1]:
-                raise ValueError("Resolve the conflicting critical finding.")
+                raise UnresolvedGrade("Resolve the conflicting critical finding.")
             selected.append(first)
         elif z == x or z == y:
             selected.append(judge)
         else:
-            raise ValueError("No independent resolution of the disputed unit.")
+            raise UnresolvedGrade("No independent resolution of the disputed unit.")
     return Marks(outcome=a.outcome, items=tuple(selected)).scores(plan, stage)
 
 
@@ -240,6 +244,11 @@ class Pair:
     first: Audit
     second: Audit
     ruling: Ruling | None = None
+    # Original numerical grades survive an unresolved additional assessment.
+    review_pending: bool = False
+    # A third reviewer can be required by relationships alone. Preserve
+    # reverse preference without giving that reviewer a casting grade.
+    relationship_reverse: bool = False
 
     @property
     def roster(self) -> frozenset[tuple[str, str]]:
@@ -258,6 +267,15 @@ class Pair:
             or (self.first.ballot.preference == "tie")
             != (self.second.ballot.preference == "tie")
         )
+
+    def scores_if_resolved(self, plan: Freeze) -> tuple[Summary, Summary, bool] | None:
+        """Retain all votes when adjudication is inconclusive. Never impute a score."""
+        try:
+            return self.read(plan)
+        except UnresolvedGrade:
+            if not self.review_pending:
+                raise
+            return None
 
     def read(self, plan: Freeze) -> tuple[Summary, Summary, bool]:
         a = self.first.assignment.display
@@ -302,7 +320,7 @@ class Pair:
                 )
             )
             reverse = reverse or against
-        return left, right, reverse or other
+        return left, right, reverse or other or self.relationship_reverse
 
 
 class Checks(Frozen):
@@ -332,6 +350,7 @@ class Comparison:
         guard = self.checks
         if (
             not guard.all_clear
+            or any(pair.review_pending for pair in self.pairs)
             or any(pair.roster != self.pairs[0].roster for pair in self.pairs)
             or guard.freeze != self.plan.key
             or guard.expected_citations != guard.verified_citations

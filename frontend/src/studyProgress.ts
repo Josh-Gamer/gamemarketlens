@@ -9,6 +9,7 @@ import { collectionPhase, collectionTracker, followCollection, monitoring,
 type Phase = "enter" | "advance" | "inventory" | "release" | "blocked" | "complete";
 export interface Position {
   collection?: Collection;
+  panel?: "absent" | "accepted" | "inactive" | "reconcile";
   status: Phase;
   lane: number;
   ticket: string | null;
@@ -45,10 +46,14 @@ function position(v: unknown): v is Position {
   const review = typeof v === "object" && v !== null && "review" in v;
   const inherited = typeof v === "object" && v !== null && "inherited" in v;
   const collection = typeof v === "object" && v !== null && "collection" in v;
+  const panel = typeof v === "object" && v !== null && "panel" in v;
   if (!keys(v, ["status", "lane", "ticket", "cursor", "head", "contacts",
-    ...(collection ? ["collection"] : []), ...(complete ? ["subjects"] : []),
+    ...(panel ? ["panel"] : []), ...(collection ? ["collection"] : []), ...(complete ? ["subjects"] : []),
     ...(planned ? ["planned"] : []), ...(review ? ["review"] : []),
     ...(inherited ? ["inherited"] : [])]) ||
+    (panel && (v.lane !== 0 || (v.panel === "absent"
+      ? v.status !== "advance" || v.contacts !== 0
+      : v.status !== "blocked" || (v.panel !== "accepted" && v.panel !== "inactive" && v.panel !== "reconcile")))) ||
     (inherited && (!review || (v.inherited !== 2 && v.inherited !== 3) || v.lane !== 2)) ||
     (collection && !collectionPhase(v.collection, v.lane, v.status)) ||
     (review && (v.status !== "inventory" ||
@@ -56,7 +61,7 @@ function position(v: unknown): v is Position {
         (v.lane === 2 && typeof v.contacts === "number" &&
           (v.inherited === 3 ? v.contacts === 0 : v.contacts >= (inherited ? 1 : 3)))) ||
       (v.review !== "prepare" && v.review !== "waiting"))) ||
-    (planned && (v.status !== "enter" || (v.lane !== 1 && v.lane !== 2) ||
+    (planned && (v.status !== "enter" || (v.lane !== 0 && v.lane !== 1 && v.lane !== 2) ||
       !identifier(v.planned) || v.planned === v.ticket)) ||
     (complete && (typeof v.subjects !== "number" || !Number.isInteger(v.subjects) || v.subjects < 1 || v.subjects > 64)) ||
     typeof v.lane !== "number" || !Number.isInteger(v.lane) || v.lane < 0 || v.lane > 64 ||
@@ -118,8 +123,12 @@ async function recoveryRead<T>(
   }
 }
 
+function panelReadback(value: Position): boolean {
+  return value.status === "complete" || (value.status === "blocked" && !!value.panel);
+}
+
 // No registration, session identifier or task reference in browser storage.
-export async function locateCollection(account: AccountSession, signal: AbortSignal) {
+export async function locateStudy(account: AccountSession, signal: AbortSignal) {
   const found = (v: unknown): v is { found: false } | { found: true; registration: string } =>
     (keys(v, ["found"]) && v.found === false) ||
     (keys(v, ["found", "registration"]) && v.found === true && seal(v.registration));
@@ -130,7 +139,7 @@ export async function locateCollection(account: AccountSession, signal: AbortSig
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
   report: (value: Position) => void, stopping: () => boolean, show: (state: Checking) => void
-): Promise<"staged" | "stopped" | "released" | CheckResult> {
+): Promise<"staged" | "stopped" | "released" | "accepted" | "panelUnconfirmed" | CheckResult> {
   if (!seal(registration)) throw new Error("Invalid registration.");
   const permit = account.lease();
   let missing: Checking = "reconnecting";
@@ -153,7 +162,7 @@ export async function command(
     if (!response.ok) throw new StudyRefusal(response.failure);
     return response.data;
   }
-  async function collectionRequest<T>(fields: CollectionRequest, guard: Guard<T>) {
+  async function durableRequest<T>(fields: CollectionRequest, guard: Guard<T>) {
     // A soft foreground check may overlap a poll. Await only the same session.
     if (fields.action !== "advance" && !permit.current()) {
       await permit.confirmed?.(signal);
@@ -181,7 +190,7 @@ export async function command(
     return permit.current() && !after.busy && after.observation > before.observation;
   };
   const follow = (initial: Position, submit: boolean) =>
-    followCollection(initial, submit, key, tracker, collectionRequest, position, report, signal, stopping, checkSession);
+    followCollection(initial, submit, key, tracker, durableRequest, position, report, signal, stopping, checkSession);
   const observe = async () => {
     const value = await send({ action: "read" }, position);
     report(value);
@@ -201,7 +210,9 @@ export async function command(
       if (!next) return "checkStopped";
       current();
       // A located task was already accepted. Never present it as a new start.
-      if (instruction.restoring && (!next.collection || next.collection === "ready")) return "unconfirmed";
+      if (instruction.restoring && !panelReadback(next) && (!next.collection || next.collection === "ready")) {
+        return next.lane === 0 ? "panelUnconfirmed" : "unconfirmed";
+      }
       report(next);
       if (monitoring(next.collection)) return follow(next, false);
       return "observed";
@@ -219,6 +230,24 @@ export async function command(
     if (active.collection !== "ready" || stopping()) throw new Error("Collection cannot start.");
     return follow(active, true);
   }
+  if (active.panel === "absent") {
+    // R2 hands off once. No browser command drives the next ballot.
+    const { ticket, cursor } = active;
+    if (action !== "advance" || !identifier(ticket) || stopping()) throw new Error("Invalid panel start.");
+    const accepted = (v: unknown): v is { status: "accepted" } => keys(v, ["status", "ticket", "cursor"]) &&
+      v.status === "accepted" && v.ticket === ticket && v.cursor === cursor;
+    const reply = await durableRequest({ action, ticket, expected: cursor }, accepted);
+    if (reply) return "accepted";
+    // A missing response can race a commit. Look up the same ticket without resubmitting.
+    current();
+    show(missing);
+    const next = await recoveryRead(account, signal, registration, position, stopping, show);
+    if (!next) return "checkStopped";
+    current();
+    if (!panelReadback(next) || next.ticket !== ticket || next.contacts < active.contacts) return "panelUnconfirmed";
+    report(next);
+    return "observed";
+  }
   if (action === "release") {
     if (!identifier(active.ticket)) throw new Error("Missing release ticket.");
     const released = (v: unknown): v is { status: "released" } => keys(v, ["status"]) && v.status === "released";
@@ -235,7 +264,8 @@ export async function command(
     const next = await observe();
     // A committed first ticket waits for a separate, independently checked claim.
     const pending = active.planned && active.lane === 1 && next.status === "blocked" && next.contacts === 0;
-    if (next.ticket !== ticket || next.lane !== active.lane || (!pending && next.status !== "advance")) {
+    if (next.ticket !== ticket || next.lane !== active.lane || (!pending && next.status !== "advance") ||
+      (active.planned && active.lane === 0 && next.panel !== "absent")) {
       throw new Error("Ticket changed.");
     }
     return "observed";
@@ -279,6 +309,7 @@ export async function command(
     if (active.ticket !== next.ticket || active.lane !== next.lane || next.contacts < active.contacts) {
       throw new Error("Study binding changed.");
     }
+    if (next.panel) return "observed";
     active = next;
   }
   return "stopped";

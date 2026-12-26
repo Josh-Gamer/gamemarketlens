@@ -86,6 +86,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             dispatch_recovery_catalog,
             draft_catalog,
             frozen_segments_catalog,
+            independent_panel_catalog,
             intake_catalog,
             inventory_transfer_catalog,
             key_order_catalog,
@@ -363,6 +364,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 frozen_segments_catalog.COMPACT_SHA256,
             )
         if before.pins == (
+            frozen_segments_catalog.REVISION,
+            frozen_segments_catalog.CONTRACT,
+            frozen_segments_catalog.FULL_SHA256,
+            frozen_segments_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                independent_panel_catalog.REVISION,
+                independent_panel_catalog.CONTRACT,
+                independent_panel_catalog.FULL_SHA256,
+                independent_panel_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
             lookup_retry_catalog.REVISION,
             lookup_retry_catalog.CONTRACT,
             lookup_retry_catalog.FULL_SHA256,
@@ -626,6 +639,59 @@ class HostedUpgrade(Upgrade):
         )
 
 
+PANEL_SEAL = "gmi_panel_seal"
+PANEL_DECISION = "gmi_panel_decision"
+
+
+@dataclass(frozen=True)
+class PanelUpgrade(HostedUpgrade):
+    """One withdrawn predecessor, with no change to its financial exposure."""
+
+    predecessor_seal: str = field(repr=False)
+    isolation_decision: str = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            frozen_segments_catalog,
+            independent_panel_catalog,
+        )
+
+        super().validate(authority)
+        pins = (self.predecessor_seal, self.isolation_decision)
+        if (
+            type(self) is not PanelUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != frozen_segments_catalog.REVISION
+            or self.after.revision != independent_panel_catalog.REVISION
+            or not all(type(pin) is str and checksum(pin) for pin in pins)
+            or self.predecessor_seal == self.isolation_decision
+        ):
+            raise Denied
+
+    def bind_isolation(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        connection = config.attributes.get("connection")
+        if (
+            PANEL_SEAL in config.attributes
+            or PANEL_DECISION in config.attributes
+            or not isinstance(connection, Connection)
+            or connection.closed
+            or connection.invalidated
+            or not connection.in_transaction()
+        ):
+            raise Denied
+        authority.bind_panel(target, ticket, until)
+        config.attributes[PANEL_SEAL] = self.predecessor_seal
+        config.attributes[PANEL_DECISION] = self.isolation_decision
+
+
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
 
 
@@ -853,9 +919,14 @@ class Coordinator:
     ) -> None:
         plan.validate(authority)
         if authority.scope.controlled_upgrade:
+            from game_market_intel.storage.postgresql import independent_panel_catalog
+
             if (
                 scope_pin is None
-                or type(plan) not in (HostedUpgrade, DispatchUpgrade, StandingUpgrade)
+                or type(plan)
+                not in (HostedUpgrade, DispatchUpgrade, StandingUpgrade, PanelUpgrade)
+                or (type(plan) is PanelUpgrade)
+                != (plan.after.revision == independent_panel_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -997,6 +1068,7 @@ class Coordinator:
                 if step == "upgrade" and (
                     self._auth.dispatch_bound != (type(self._plan) is DispatchUpgrade)
                     or self._auth.renewal_bound != (type(self._plan) is StandingUpgrade)
+                    or self._auth.panel_bound != (type(self._plan) is PanelUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

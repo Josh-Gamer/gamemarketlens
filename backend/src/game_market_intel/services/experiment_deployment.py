@@ -27,6 +27,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+)
 from game_market_intel.research_reports.quality_pair.experiment_recovery import Recovery
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.research_reports.strategy_inputs import StrategySourceGrant
@@ -41,6 +44,7 @@ from game_market_intel.services.experiment_native_capacity import (
 )
 from game_market_intel.services.experiment_native_request import Route, Selection
 from game_market_intel.services.experiment_native_strategy import Reference
+from game_market_intel.services.experiment_panel_runtime import PanelGrant
 from game_market_intel.services.experiment_permissions import License, Terms
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_reader import Archive
@@ -216,6 +220,9 @@ class CitedPlan(Frozen):
 
 class Manifest(Frozen):
     version: Literal["controlled-deployment-v1"]
+    panel: PanelGrant | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
     frozen_identity: Hash | None = Field(
         default=None, exclude_if=lambda value: value is None, repr=False
     )
@@ -238,8 +245,11 @@ class Manifest(Frozen):
             following is None
             or len(roster.permissions) != 2
             or roster.permissions[1].history.model_text
-            or following.history.model_dump()
-            != roster.permissions[1].history.model_dump(exclude={"model_text"})
+            or (
+                self.panel is None
+                and following.history.model_dump()
+                != roster.permissions[1].history.model_dump(exclude={"model_text"})
+            )
         ):
             raise PermissionError("Unbound inherited price history rights.")
 
@@ -247,6 +257,23 @@ class Manifest(Frozen):
         """Bind the retained report and comparison IDs without a repair permit."""
         from .experiment_paid_identity import identity
 
+        if (packet.order.rules.review_protocol == PROTOCOL) != (self.panel is not None):
+            raise PermissionError("Mismatched panel enrollment.")
+        if self.panel is not None:
+            if (
+                self.cited is None
+                or self.cited.sealed_use is None
+                or self.cited.following is None
+                or self.enrollment is None
+                or self.recovery is not None
+                or self.frozen_identity is not None
+                or any(lane.remaining() for lane in self.enrollment.order.lanes)
+            ):
+                raise PermissionError("Incomplete panel custody.")
+            # SC161 routing and its sealed_use describe the old registration.
+            # Only the new panel grants and current enrollment authorize R2.
+            self.panel.queue(packet, self.mandate.deployment)
+            return
         if (
             (packet.frozen is None) != (self.frozen_identity is None)
             or packet.frozen
@@ -277,8 +304,13 @@ class Manifest(Frozen):
                     == (
                         isinstance(repair, ThirdRepair)
                         or result.frozen_identity is not None
+                        or result.panel is not None
                     )
                     and (result.frozen_identity is None or repair is None)
+                    and (
+                        result.panel is None
+                        or (repair is None and result.frozen_identity is None)
+                    )
                     and result.model_dump_json().encode() == raw
                 ):
                     return result
@@ -444,7 +476,7 @@ class Runtime:
         roster = Roster.bind(bridge, terms, manifest.licenses, synthetic=self.isolated)
         if packet.comparison is not None:
             manifest.check_comparison(roster)
-        return Study(bridge, roster, mandate, inner)
+        return Study(bridge, roster, mandate, inner, manifest.panel)
 
 
 @dataclass(frozen=True, repr=False)
@@ -453,6 +485,7 @@ class Study:
     roster: Roster
     mandate: Mandate
     inner: Hash
+    panel: PanelGrant | None = None
 
     def stage(self) -> None:
         self.mandate.stage(self.bridge, expected=self.inner)

@@ -15,7 +15,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
-from typing import Literal, Protocol, get_args
+from typing import Literal, Protocol, get_args, runtime_checkable
 from uuid import UUID, uuid4
 
 import httpx
@@ -58,6 +58,13 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services import experiment_observation
+from game_market_intel.services.experiment_panel_wire import (
+    BlindBudget,
+    BlindResponses,
+)
+from game_market_intel.services.experiment_panel_wire import (
+    reason as blind_reason,
+)
 from game_market_intel.services.experiment_timing import (
     Phase,
     StopCause,
@@ -144,6 +151,7 @@ class ContactWindow:
     lease: datetime
     deadline: datetime
     dispatched: datetime | None
+    blind: BlindBudget | None = None
 
     def require(self, now: datetime, reviewed_until: datetime) -> None:
         for stamp in (
@@ -165,6 +173,8 @@ class ContactWindow:
             "remaining_lease": self.lease,
             "remaining_lane": self.deadline,
         }
+        if self.blind is not None:
+            self.blind.allowance(now + slack, self.deadline)
         if self.dispatched is None:
             midnight = self.started.replace(hour=0, minute=0, second=0, microsecond=0)
             limits["remaining_day"] = midnight + timedelta(days=1)
@@ -218,6 +228,16 @@ class Port(Protocol):
     def complete(
         self, action: Action, identifier: UUID, bill: Row, document: bytes
     ) -> str: ...
+
+
+@runtime_checkable
+class _CommittedContact(Protocol):
+    def match(
+        self,
+        identifier: UUID,
+        result: experiment_observation.Observation,
+        final: str | None,
+    ) -> experiment_observation.Match: ...
 
 
 class Transport(Protocol):
@@ -275,7 +295,18 @@ def _reason(error: BaseException) -> str:
         ):
             return "unknown"
         error = source
+    if label := blind_reason(error):
+        return label
     if isinstance(error, APITimeoutError):
+        source = error.__cause__
+        if isinstance(source, httpx.ConnectTimeout):
+            return "connect_timeout"
+        if isinstance(source, httpx.ReadTimeout):
+            return "read_timeout"
+        if isinstance(source, httpx.WriteTimeout):
+            return "write_timeout"
+        if isinstance(source, httpx.PoolTimeout):
+            return "pool_timeout"
         return "timeout"
     if isinstance(error, (APIConnectionError, ConnectionError)):
         return "connection"
@@ -441,6 +472,7 @@ def run(
     panel: DispatchPanel | None,
     authorize: Callable[[], None],
     clock: Callable[[], datetime] = _now,
+    blind: BlindBudget | None = None,
 ) -> Outcome:
     """Execute one step. Never resume a wire call from an old dispatch marker.
 
@@ -462,12 +494,35 @@ def run(
                 authorize,
                 clock,
                 timing,
+                blind,
             )
     except BaseException as error:
         timing.stop(attempt, error)
         if not isinstance(error, Exception):
             raise
         return "unknown"
+
+
+def _guard(
+    clock: Callable[[], datetime],
+    checked: datetime,
+    observed: datetime,
+    bound: datetime,
+) -> Callable[[], None]:
+    """Recheck at actual HTTP handoff, never extend a lease over SDK setup."""
+
+    def check() -> None:
+        instant = clock()
+        require_utc(instant)
+        if (
+            not checked <= observed <= instant < bound
+            or instant.date() != checked.date()
+            or instant - checked > timedelta(seconds=5)
+        ):
+            stop_cause("deadline_margin")
+            raise PermissionError("Expired dispatch approval.")
+
+    return check
 
 
 def _once(
@@ -480,6 +535,7 @@ def _once(
     authorize: Callable[[], None],
     clock: Callable[[], datetime],
     timing: _ContactTiming | None = None,
+    blind: BlindBudget | None = None,
 ) -> Outcome:
     p = action.proposal
     if timing is None:
@@ -492,6 +548,9 @@ def _once(
         or req is None
         or (p.slot > 23) != (panel is not None)
         or (attempt and panel is not None)
+        or (blind is not None and panel is None)
+        or (isinstance(transport, BlindResponses) and blind is None)
+        or (blind is not None and isinstance(transport, Responses))
     ):
         raise ValueError("Not an eligible transport step.")
     with timing.step("model_auth"):
@@ -520,6 +579,8 @@ def _once(
         identifier = uuid4()
     with timing.step("model_issue_auth"):
         authorize()
+        if blind is not None:
+            blind.allowance(clock(), before.ticket.deadline)
     with timing.step("model_issue"):
         head = port.issue(action, attempt, identifier)
     with timing.step("model_issue_readback"):
@@ -547,6 +608,7 @@ def _once(
     with timing.step("model_fence_auth"):
         authorize()
     with timing.step("model_fence"):
+        observed = time.monotonic()
         now = clock()
         require_utc(now)
         if isinstance(confirmation, Reviewed):
@@ -578,7 +640,29 @@ def _once(
             raise ValueError("Expired or changed contact.")
     with timing.step("model_wire"):
         if confirmation.response_id is None:
-            raw = transport.create(p.operation, request.envelope, min(30.0, left))
+            seconds, room = (
+                blind.window(now, confirmation.deadline)
+                if blind is not None
+                else (min(30.0, left), left)
+            )
+            if isinstance(transport, BlindResponses):
+                if (
+                    blind is None
+                    or blind.send_until is None
+                    or not isinstance(confirmation, Reviewed)
+                ):
+                    raise PermissionError("Unfenced review.")
+                bound = min(
+                    blind.send_until,
+                    blind.until,
+                    confirmation.audit_until,
+                    confirmation.deadline,
+                )
+                transport.arm(
+                    _guard(clock, confirmation.checked, now, bound),
+                    until=observed + room,
+                )
+            raw = transport.create(p.operation, request.envelope, seconds)
         else:
             raw = transport.retrieve(
                 identifier, confirmation.response_id, min(RECOVERY_HTTP_SECONDS, left)
@@ -588,13 +672,34 @@ def _once(
             after, sending, raw, policy, panel=panel
         )
         del raw
-    with timing.step("model_seen"):
-        port.seen(sending, identifier, result.remote)
+    lost_ack = False
+    try:
+        with timing.step("model_seen"):
+            port.seen(sending, identifier, result.remote)
+    except (ConnectionError, TimeoutError, PersistenceUnavailableError) as error:
+        # Never repeat a write. A different transaction must attest to the
+        # exact terminal observation still in memory, including its fingerprint.
+        if (
+            panel is None
+            or result.state not in ("answered", "invalid")
+            or not isinstance(port, _CommittedContact)
+        ):
+            raise
+        timing.stop(attempt, error)
+        lost_ack = True
     if result.state == "unknown" or (attempt == 30 and result.state == "pending"):
         timing.stop(attempt, None, pending=result.state == "pending")
         return "unknown"
     with timing.step("model_seen_readback"):
-        confirmed = port.receipt(identifier, result, None)
+        confirmed: Journal | experiment_observation.Match
+        if lost_ack:
+            if not isinstance(port, _CommittedContact):
+                raise ValueError("Missing independent contact check.")
+            confirmed = port.match(identifier, result, None)
+            if not isinstance(confirmed, experiment_observation.Match):
+                raise ValueError("Missing independent contact proof.")
+        else:
+            confirmed = port.receipt(identifier, result, None)
         if isinstance(confirmed, experiment_observation.Match):
             confirmed.verify(result, None)
         elif (

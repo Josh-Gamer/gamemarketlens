@@ -20,6 +20,10 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Request,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+    LinkedResponse,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
     Checkpoint,
@@ -34,7 +38,10 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     require_dispatch,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
-from game_market_intel.services.experiment_review import _checked_call, protocol
+from game_market_intel.services.experiment_review import (
+    _checked_call,
+    matches_protocol,
+)
 
 
 @dataclass(frozen=True, repr=False)
@@ -67,7 +74,15 @@ def _finish(panel: DispatchPanel, result: Reviewed) -> bytes:
     ).encode()
 
 
-def _recover(journal: Journal) -> tuple[tuple[Receipt, ...], Hash]:
+def _recover(
+    journal: Journal, panel: DispatchPanel
+) -> tuple[tuple[Receipt, ...], Hash]:
+    linked = panel.batch.rules.review_protocol == PROTOCOL
+    if panel.key != journal.ticket.binding or not matches_protocol(
+        panel.batch.rules.review_protocol
+    ):
+        raise ValueError("Different review scope.")
+    schema = LinkedResponse if linked else Response
     votes = []
     nonce = token_hex(32)
     for step in journal.steps:
@@ -88,7 +103,7 @@ def _recover(journal: Journal) -> tuple[tuple[Receipt, ...], Hash]:
                 request=step.ledger.pin,
                 context=digest(["private-context-v1", reply.remote.response_id]),
                 accounting=step.ledger.binding(),
-                response=Response.model_validate_json(encoded(reply.value)),
+                response=schema.model_validate_json(encoded(reply.value)),
                 sealed=reply.review_seal,
             )
         )
@@ -108,7 +123,7 @@ def advance(
         or ticket.opens != panel.opened
         or ticket.deadline > batch.closes
         or pinned != panel.key
-        or batch.rules.review_protocol != protocol()
+        or not matches_protocol(batch.rules.review_protocol)
     ):
         raise ValueError("Unapproved review panel.")
     payload = _start(panel)
@@ -124,7 +139,7 @@ def advance(
         or marks[0].evidence != pinned
     ):
         raise ValueError("Different panel contents.")
-    history, nonce = _recover(journal)
+    history, nonce = _recover(journal, panel)
     final, verified = panel.inspect(
         history, expected=pinned, at=panel.opened, nonce=nonce
     )

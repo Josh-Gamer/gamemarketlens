@@ -1,0 +1,460 @@
+"""Server-only R2 enrollment and service-owned pickup of a durable panel.
+
+The manifest pins a single task. A notification is only a hint to check the
+database. No browser callback, request context or gate survives the handoff.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from contextlib import ExitStack
+from contextvars import Context
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from threading import Event, Lock
+from typing import TYPE_CHECKING, Literal
+from uuid import UUID, uuid4
+
+from pydantic import Field, field_serializer
+
+from game_market_intel.authentication.business_session import (
+    authorization_scope,
+    current_authorization,
+)
+from game_market_intel.authentication.password_revalidation_scope import (
+    execution_budget,
+    protected_session,
+)
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
+    markers,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_panel_projection import Lane
+from .experiment_timing import Sink, monitor
+
+if TYPE_CHECKING:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from sqlalchemy import Engine
+
+    from game_market_intel.research_reports.quality_pair.experiment_admission import (
+        Registration,
+    )
+    from game_market_intel.research_reports.quality_pair.experiment_journal import (
+        Journal,
+        Ticket,
+    )
+
+    from .experiment_bridge import Bridge, Lease, Worker
+    from .experiment_panel_queue import Pickup, Queue
+    from .experiment_panel_worker import Result
+    from .experiment_successor import Successor
+    from .experiment_supervisor import Client
+
+
+class PanelGrant(Frozen):
+    """Only accepted inside a separately pinned, canonical deployment manifest."""
+
+    version: Literal["independent-panel-v2"]
+    owner: UUID
+    study: UUID
+    trial: UUID
+    ticket: UUID
+    seal: Hash
+    release: str = Field(pattern="^[0-9a-f]{40}$")
+    protocol: Hash
+    approval: Hash
+    history: Hash
+    projection: Hash
+    ledger: Hash
+    deadline: datetime
+    lanes: tuple[Lane, Lane] = Field(repr=False)
+
+    @field_serializer("lanes", when_used="json")
+    def _canonical(self, lanes: tuple[Lane, Lane]) -> list[dict[str, object]]:
+        # Match evidence_key across processes with different hash seeds.
+        result = [lane.model_dump(mode="json") for lane in lanes]
+        for lane in result:
+            for item in lane["evidence"]:
+                for arm in ("control", "candidate"):
+                    item[arm].sort()
+        return result
+
+    def queue(self, packet: Registration, release: str) -> Queue:
+        from game_market_intel.storage.postgresql.evaluation_store import Scope
+
+        from .experiment_panel_queue import Queue
+
+        require_utc(self.deadline)
+        pins = {
+            self.seal,
+            self.protocol,
+            self.approval,
+            self.history,
+            self.projection,
+            self.ledger,
+        }
+        if (
+            len(pins) != 6
+            or "0" * 64 in pins
+            or self.protocol != PROTOCOL
+            or self.release != release
+            or release == "0" * 40
+            or packet.frozen is None
+            or self.ticket in packet.budget.samples
+            or self.ticket in {item.ticket for item in markers(packet)}
+        ):
+            raise PermissionError("Unbound independent panel.")
+        for lane, selected in zip(self.lanes, packet.order.selections, strict=True):
+            require_utc(lane.retain_until)
+            require_utc(lane.closed)
+            if (
+                lane.revoked
+                or lane.closed > packet.order.opens
+                or lane.retain_until <= packet.order.closes
+                or lane.authority != selected.evidence_rights
+            ):
+                raise PermissionError("Different R2 use or retention.")
+            for receipt in lane.evidence:
+                receipt.check(packet.order.closes)
+        queue = Queue(
+            Scope(self.owner, self.study, self.seal, self.release),
+            self.trial,
+            self.ticket,
+            self.history,
+            self.protocol,
+            self.approval,
+            self.deadline,
+        )
+        # Structural admission here. Wake and accept require the live clock.
+        queue._check(packet, release, packet.order.opens)
+        return queue
+
+
+type Binder = Callable[
+    [UUID, UUID, Callable[[], None], Callable[[], bool]], "Successor"
+]
+
+
+@dataclass(repr=False)
+class PanelRuntime:
+    grant: PanelGrant
+    packet: Registration
+    queue: Queue
+    clock: Callable[[], datetime]
+    _stop: Event = field(default_factory=Event, init=False)
+    _notice: Event = field(default_factory=Event, init=False)
+    _attention: Event = field(default_factory=Event, init=False)
+    _lock: Lock = field(default_factory=Lock, init=False)
+    _started: bool = field(default=False, init=False)
+    _held: tuple[Ticket, UUID, Lease] | None = field(default=None, init=False)
+
+    def activate(
+        self,
+        pool: ThreadPoolExecutor,
+        engine: Engine,
+        bind: Binder,
+        client: Client,
+        revalidate: Callable[[UUID], None] | None,
+        failure: Callable[[Exception], None],
+        timing: Sink,
+        checks: Callable[[str], ExitStack],
+    ) -> None:
+        def listen() -> None:
+            # One private listener per panel. Correlate its turns independently
+            # of the browser request, the task and the restored identity.
+            with checks("resume"), monitor(timing, request_id=str(uuid4())):
+                self._listen(engine, bind, client, revalidate, failure)
+
+        with self._lock:
+            if self._started or self._stop.is_set():
+                raise PermissionError("Repeated panel activation.")
+            pool.submit(Context().run, listen)
+            self._started = True
+
+    def close(self) -> None:
+        self._stop.set()
+        self._notice.set()
+
+    def admit(self, worker: Worker, journal: Journal) -> None:
+        """Recheck the only checkpoint. An uncertain commit only signals pickup."""
+        t = journal.ticket
+        if (
+            not self._started
+            or self._stop.is_set()
+            or t != worker.ticket
+            or t.ticket != self.grant.ticket
+            or journal.position
+            or journal.steps
+            or len(journal.checkpoints) != 1
+            or journal.checkpoints[0].kind != "panel"
+            or journal.checkpoints[0].evidence != t.binding
+            or journal.checkpoints[0].head != journal.head
+            or self.queue.status(worker.bridge, t.binding, journal.head) != "absent"
+        ):
+            raise PermissionError("Panel start requires independent reconciliation.")
+        try:
+            self.queue.accept(worker, journal.head)
+        finally:
+            # Keep only this lease. A resumed worker must bind a fresh bridge.
+            with self._lock:
+                self._held = (t, worker.agent, worker.lease)
+                self._notice.set()
+
+    def _listen(
+        self,
+        engine: Engine,
+        bind: Binder,
+        client: Client,
+        revalidate: Callable[[UUID], None] | None,
+        failure: Callable[[Exception], None],
+    ) -> None:
+        """Bound recovery of a durable start, never retry a model call."""
+        from sqlalchemy.exc import OperationalError
+
+        first: Pickup | None = None
+        backoff = iter((1.0, 3.0))
+        failures = 0
+
+        def pause() -> bool:
+            delay = next(backoff, None)
+            if delay is None:
+                self._attention.set()
+                failure(RuntimeError("Panel pickup requires reconciliation."))
+                return False
+            self._notice.wait(delay)
+            return True
+
+        while not self._stop.is_set():
+            self._notice.clear()
+            now = self.clock()
+            if now >= (self.grant.deadline if first is None else first.start.until):
+                return
+            if now < self.packet.order.opens:
+                self._notice.wait((self.packet.order.opens - now).total_seconds())
+                continue
+            try:
+                item = self.queue.wake(
+                    engine, self.packet, self.grant.release, self.clock
+                )
+            except Exception as error:
+                failure(error)
+                if first is not None:
+                    if isinstance(error, PermissionError):
+                        self._attention.set()
+                        return
+                    if not pause():
+                        return
+                else:
+                    failures += 1
+                    self._notice.wait(min(2 ** min(failures, 5), 30))
+                continue
+            if item is None:
+                if first is not None:
+                    self._attention.set()
+                    return
+                # Another replica may admit the job and disappear without
+                # sending this process any signal. Never hold a connection.
+                self._notice.wait(30.0)
+                continue
+            failures = 0
+            if first is not None and (
+                item.start != first.start
+                or item.start.proof.admission_deadline
+                != first.start.proof.admission_deadline
+                or item.binding != first.binding
+                or item.ticket_deadline != first.ticket_deadline
+            ):
+                self._attention.set()
+                failure(PermissionError("Different durable panel acceptance."))
+                return
+            with self._lock:
+                held = self._held if first is None else None
+                if held is not None and (
+                    held[0].binding != item.binding
+                    or held[2].until != item.occupied_until
+                    or self.clock() >= held[2].until
+                ):
+                    held = None
+                self._held = None
+            delay = min(item.occupied_until, item.start.until) - self.clock()
+            if held is None and delay.total_seconds() > 0:
+                self._notice.wait(delay.total_seconds())
+                continue
+            if self._stop.is_set():
+                return
+            reconnect = first is not None
+            first = first or item
+            try:
+                result = self._run(
+                    engine, item, bind, client, revalidate, held, reconnect=reconnect
+                )
+            except (ConnectionError, TimeoutError, OperationalError) as error:
+                failure(error)
+            except Exception as error:
+                self._attention.set()
+                failure(error)
+                return
+            else:
+                if result is not None and result.status == "complete":
+                    return
+                if result is None or result.status != "reconcile":
+                    self._attention.set()
+                    return
+                finding = result.finding
+                if finding is not None and (
+                    finding.closed
+                    or finding.stage not in ("reserved", "answered", "skipped")
+                ):
+                    self._attention.set()
+                    return
+            # Discard any local lease, then wait out the current database fence.
+            # A missing finding authorizes only a new, independent status read.
+            if not pause():
+                return
+
+    def _run(
+        self,
+        engine: Engine,
+        item: Pickup,
+        bind: Binder,
+        client: Client,
+        revalidate: Callable[[UUID], None] | None,
+        held: tuple[Ticket, UUID, Lease] | None,
+        *,
+        reconnect: bool = False,
+    ) -> Result | None:
+        from .experiment_bridge import Worker
+
+        start = item.start
+        proof = replace(start.proof, idle_deadline=start.until)
+
+        def authorize() -> None:
+            live = current_authorization()
+            if (
+                live is None
+                or live != proof
+                or live.admission_deadline != start.until
+                or start.release != self.grant.release
+            ):
+                raise PermissionError("Different panel session.")
+            start.require(self.clock())
+
+        with authorization_scope(proof):
+            authorize()
+            if item.verification_required:
+                if revalidate is None:
+                    raise PermissionError("Panel revalidation unavailable.")
+                with (
+                    execution_budget((start.until - self.clock()).total_seconds()),
+                    protected_session(
+                        proof.owner, proof.session, proof.credential_digest
+                    ),
+                ):
+                    revalidate(proof.owner)
+                if current_authorization() is not proof:
+                    raise PermissionError("Replaced panel proof.")
+                authorize()
+                self.queue.active(engine, self.packet, start.release, self.clock, item)
+            lane = bind(proof.owner, proof.session, authorize, self._stop.is_set)
+            authorize()
+            if lane.study.panel != self.grant or self._stop.is_set():
+                raise PermissionError("Different panel authority.")
+            if reconnect:
+                # Even a missing worker result might hide an issued contact.
+                # Only accepted, unoccupied work reaches Queue.run, which
+                # rechecks acceptance and independently replays the journal
+                # before a new claim. The database still fences concurrent pickup.
+                if held is not None or self.clock() < item.occupied_until:
+                    raise PermissionError("Occupied panel recovery.")
+                state = self.queue.status(
+                    lane.study.bridge, item.binding, start.checkpoint
+                )
+                authorize()
+                if state != "accepted" or self._stop.is_set():
+                    return None
+        # Recreate only the matching lease, never the request's authorization.
+        previous = Worker(lane.study.bridge, *held) if held is not None else None
+        return self.queue.run(
+            engine, lane, client, previous=previous, revalidate=revalidate
+        )
+
+    def progress(
+        self, bridge: Bridge, *, locate: bool = False
+    ) -> dict[str, object] | None:
+        """No study bodies, votes or browser-provided checkpoint identifiers."""
+        scope = self.queue.scope
+        if bridge.approval.scope != scope or bridge.registration != self.packet:
+            raise PermissionError("Foreign panel reader.")
+        bridge.current()
+        with bridge.factory(scope.owner) as tx:
+            rows = tx.evaluation.receipts(scope)
+        bridge.current()
+        lane = [(tag, i, meta) for tag, n, i, meta, _ in rows if n == 0]
+        if not lane:
+            if not locate and len(rows) == 1:
+                tag, n, index, info, checksum = rows[0]
+                if (
+                    (tag, n, index) != ("packet", -1, 0)
+                    or info.get("seal") != scope.seal
+                    or checksum != scope.seal
+                    or info.get("scope") != self.packet.scope
+                    or any(
+                        info.get(k) != 0 for k in ("tickets", "positions", "contacts")
+                    )
+                ):
+                    raise PermissionError("Unconfirmed panel registration.")
+                pointer, _ = markers(self.packet)
+                return dict(
+                    status="blocked",
+                    lane=1,
+                    ticket=str(pointer.ticket),
+                    head=pointer.binding,
+                    contacts=0,
+                    cursor=canonical_sha256(["panel-registration-v2", scope.seal]),
+                )
+            return None
+        (header,) = (meta for tag, i, meta in lane if tag == "ticket" and i == 0)
+        ticket = header["ticket"]
+        key = str(self.queue.ticket)
+        if not isinstance(ticket, dict) or ticket.get("ticket") != key:
+            raise PermissionError("Different panel ticket.")
+        first = [meta for tag, i, meta in lane if tag == "entry" and i == 1]
+        if not first:
+            return None
+        (entry,) = first
+        head, binding = entry["head"], ticket["binding"]
+        if (
+            entry["kind"] != "panel"
+            or entry["ticket"] != key
+            or entry["evidence"] != binding
+            or not isinstance(head, str)
+            or not isinstance(binding, str)
+        ):
+            raise PermissionError("Different panel checkpoint.")
+        status = self.queue.status(bridge, binding, head)
+        if status == "accepted" and self._attention.is_set():
+            # This listener stopped without confirming completion. Admission
+            # remains durable and can never invite another client submission.
+            status = "reconcile"
+        if locate:
+            return {"lane": 0} if status != "absent" else None
+        if status in ("absent", "sealed"):
+            # Require full verified reconstruction before a fresh action or completion.
+            return None
+        return dict(
+            status="blocked",
+            panel=status,
+            lane=0,
+            ticket=key,
+            head=head,
+            contacts=sum(tag == "contact" for tag, _, _ in lane),
+            cursor=canonical_sha256(["panel-read-v2", scope.seal, key, head, status]),
+        )

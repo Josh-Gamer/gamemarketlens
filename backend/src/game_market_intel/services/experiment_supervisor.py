@@ -35,6 +35,7 @@ from game_market_intel.services.experiment_acquisition import Acquisition, Custo
 from game_market_intel.services.experiment_bridge import Bridge, Worker
 from game_market_intel.services.experiment_comparison import Rights, compare
 from game_market_intel.services.experiment_panel import Reviewed
+from game_market_intel.services.experiment_panel_wire import BlindBudget, BlindResponses
 from game_market_intel.services.experiment_sequence import (
     Admission,
     Blocked,
@@ -126,6 +127,7 @@ def dispatch(
     isolated: bool,
     observed_until: datetime | None = None,
     dispatched: datetime | None = None,
+    blind: BlindBudget | None = None,
 ) -> transmission.Outcome:
     """Use the same transport and lease-fenced commands for every model step."""
     if observed_until is not None:
@@ -137,6 +139,7 @@ def dispatch(
             worker.lease.until,
             worker.ticket.deadline,
             dispatched,
+            blind,
         )
         window.require(worker.bridge.clock(), observed_until)
         worker = replace(worker, window=window)
@@ -149,8 +152,15 @@ def dispatch(
     else:
         check()
     with client() as transport:
-        if type(isolated) is not bool or isolated == isinstance(
-            transport, transmission.Responses
+        live = BlindResponses if blind is not None else transmission.Responses
+        if (
+            type(isolated) is not bool
+            or (blind is not None and (panel is None or index or not observed_until))
+            or (not isolated and not isinstance(transport, live))
+            or (
+                isolated
+                and isinstance(transport, (transmission.Responses, BlindResponses))
+            )
         ):
             raise ValueError("Wrong model transport.")
         return transmission.run(
@@ -162,6 +172,7 @@ def dispatch(
             panel=panel,
             authorize=check,
             clock=worker.bridge.clock,
+            blind=blind,
         )
 
 

@@ -30,6 +30,11 @@ from game_market_intel.research_reports.quality_pair.experiment_batch import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_blind import Response
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Freeze
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+    LinkedResponse,
+    validate,
+)
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     DispatchPanel,
     Receipt,
@@ -41,19 +46,35 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.paired_report_study import answer_text
 
 PROMPT_SHA256 = "eefbf8424e7b4462e5e88a83d5d77d9c240d2314739cf4d45791d4242a23a706"
+RELATIONS_SHA256 = "ca9712f10b294d5ab9297acbefd4c6083b9dec820c1dfe531c5861925c0b1e20"
 
 
-def _payload(body: str) -> Row:
+def _payload(body: str, *, linked: bool = False) -> Row:
     prompt = _prompt("experiment_review")
     if sha256(prompt.encode()).hexdigest() != PROMPT_SHA256:
         raise ValueError("Review instructions changed.")
-    value = wire(prompt, body, Response, _BLIND_OUTPUT).wire
+    if linked:
+        extra = _prompt("experiment_relations")
+        if sha256(extra.encode()).hexdigest() != RELATIONS_SHA256:
+            raise ValueError("Relationship instructions changed.")
+        prompt += "\n" + extra
+    schema = LinkedResponse if linked else Response
+    value = wire(prompt, body, schema, _BLIND_OUTPUT).wire
     return {**value, "background": False, "store": False}
 
 
-def protocol() -> Hash:
+def protocol(*, linked: bool = False) -> Hash:
     """Freeze schema, instructions, inference settings and price before execution."""
+    if linked:
+        return digest(
+            ["private-relations-v2", _payload("", linked=True), charges()[-1]]
+        )
     return digest(["private-review-v1", _payload(""), charges()[-1]])
+
+
+def matches_protocol(value: Hash) -> bool:
+    """Rebuild only the requested, pinned generation of the review envelope."""
+    return value == protocol(linked=value == PROTOCOL)
 
 
 @dataclass(frozen=True, repr=False)
@@ -88,12 +109,12 @@ class ReviewCall:
 
     def envelope(self) -> Row:
         packet = self.ask.packet
-        value = _payload(packet.body)
+        value = _payload(packet.body, linked=self.ask.linked)
         b = self.binding
         if (
             self.ask.key != self.expected
             or self.plan.key != packet.assignment.display.freeze
-            or self.plan.rules.review_protocol != protocol()
+            or self.plan.rules.review_protocol != protocol(linked=self.ask.linked)
             or b.stage != "synthesis"
             or b.request_sha256 != digest(value)
             or b.model != MODEL
@@ -130,7 +151,9 @@ class ReviewCall:
                 or raw.get("tool_choice") != "none"
             ):
                 raise ValueError("Review isolation unconfirmed.")
-            reply = Response.model_validate_json(encoded(answer_text(raw)))
+            schema = LinkedResponse if self.ask.linked else Response
+            reply = schema.model_validate_json(encoded(answer_text(raw)))
+            validate(self.ask.packet, reply, linked=self.ask.linked)
             self.ask.packet.seal(
                 self.plan,
                 reply,
@@ -221,7 +244,7 @@ def _checked_call(
         operation_id=operation,
         stage="synthesis",
         model=MODEL,
-        request_sha256=digest(_payload(ask.packet.body)),
+        request_sha256=digest(_payload(ask.packet.body, linked=ask.linked)),
     )
     call = ReviewCall(ask, plan, binding, cost, reserved, request)
     call.envelope()

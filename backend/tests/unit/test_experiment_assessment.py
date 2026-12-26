@@ -338,6 +338,20 @@ def test_judge_cannot_replace_agreed_units_or_hide_new_errors() -> None:
     )
     with pytest.raises(ValueError):
         adjudicate(issue).read(plan)
+    with pytest.raises(ValueError):
+        adjudicate(issue).scores_if_resolved(plan)
+    unresolved = replace(adjudicate(issue), review_pending=True)
+    assert unresolved.scores_if_resolved(plan) is None
+    assert unresolved.ruling
+    repeated = replace(unresolved.ruling, adjudicator=first)
+    with pytest.raises(ValueError, match="repeated"):
+        replace(unresolved, ruling=repeated).scores_if_resolved(plan)
+    missing = replace(unresolved, ruling=None)
+    with pytest.raises(ValueError, match="Missing"):
+        missing.scores_if_resolved(plan)
+    aligned = Pair(first, vote(plan, "en", "four"))
+    assert aligned.read(plan) == first.read(plan)
+    assert replace(aligned, relationship_reverse=True).read(plan)[2]
 
 
 def test_primary_reviewers_cannot_split_a_language() -> None:

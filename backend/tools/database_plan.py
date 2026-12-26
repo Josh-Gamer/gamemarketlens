@@ -106,6 +106,7 @@ class Scope:
             draft_catalog,
             evaluation_catalog,
             frozen_segments_catalog,
+            independent_panel_catalog,
             intake_catalog,
             inventory_transfer_catalog,
             key_order_catalog,
@@ -278,6 +279,10 @@ class Scope:
                 third_recovery_catalog.REVISION,
                 third_recovery_catalog.CONTRACT,
             ): frozen_segments_catalog.REVISION,
+            (
+                frozen_segments_catalog.REVISION,
+                frozen_segments_catalog.CONTRACT,
+            ): independent_panel_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -661,6 +666,17 @@ class Authority:
         if self.scope.successor != dispatch_recovery_catalog.REVISION:
             raise Denied
         self._bind_data(target, ticket, until, "closeout")
+
+    @property
+    def panel_bound(self) -> bool:
+        return self._upgrade_data == "panel"
+
+    def bind_panel(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import independent_panel_catalog
+
+        if self.scope.successor != independent_panel_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "panel")
 
     def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
         from game_market_intel.storage.postgresql import standing_extension_catalog

@@ -20,6 +20,7 @@ from .experiment_accounting import Amount, Balances, Record
 from .experiment_batch import Order, charges
 from .experiment_budget import Budget
 from .experiment_journal import Ticket
+from .experiment_panel_relations import PROTOCOL
 
 if TYPE_CHECKING:
     from .experiment_admission import Registration
@@ -74,6 +75,12 @@ def _admission(
     link = registration.continuation
     if link is None:
         raise ValueError("Missing continuation.")
+    if registration.order.rules.review_protocol == PROTOCOL:
+        # Two non-executable markers. Original charges and the unresolved
+        # contact stay in the separate signed historical reconciliation.
+        if ticket.lane or previous or len(budget.samples) != 2:
+            raise ValueError("No research allocation on R2.")
+        return budget.review
     count = ticket.lane - 1 if ticket.lane else len(budget.samples)
     first_new = (
         len(link.execution_positions) + 1,

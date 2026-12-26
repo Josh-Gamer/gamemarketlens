@@ -1,0 +1,31 @@
+For each side also return a link assessment for every rating in rubric order.
+An empty side has no link assessments. Copy the rubric id to code. Cite only
+paragraph ids on that same side. For en, zh_cn and zh_tw give the paragraphs
+expressing the corresponding finding in each language, in reading order.
+Use [] where no corresponding text exists. Do not invent a match.
+
+The rubric code binds its exact supporting and contrary sources in order.
+Do not recopy those lists. Assess the relationship of the requested language's
+text to those sources. Use complete only for a located claim that the cited
+sources support in full. Otherwise use partial, unsupported, absent (no
+matching text), or uncertain. For limits indicate kept, lost or uncertain.
+An absent claim requires uncertain limits and zero points. Unsupported
+claims cannot earn points. Partial support or a lost limit cannot earn two.
+Do not select unrelated paragraphs. Complete support requires a matching
+supporting citation in each selected target paragraph. If also stable,
+each selected paragraph in the other languages must meet that test too.
+For opposition use none exactly when the rubric has no contrary source.
+Otherwise decide whether the text addresses it and whether it materially
+changes the conclusion. Use addressed_minor, addressed_material, missed_minor,
+missed_material or uncertain. A material omission requires a critical finding
+of missed_counterevidence and zero points. Use that critical code only
+for missed_material. A minor omission cannot earn two points. Use uncertain
+if the claim itself is absent and there is contrary evidence.
+
+For alignment use stable for equivalent meaning across the three versions,
+shift for a material difference between located versions, gap for missing
+counterparts, or uncertain for unresolved meaning. Use gap when fewer than
+two versions can be located. Never infer agreement from shared source ids.
+Explain the decisive support, limitation, counterevidence and language
+differences concisely in the corresponding rating reason. Apply the original
+scoring rules without awarding additional credit for this assessment.

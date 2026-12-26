@@ -304,11 +304,15 @@ def test_panel_checks_its_own_lease_before_acceptance(
     gate = Mock(approval=_HEAD)
     gate.expected.seal = _SEAL
     gate.expected.key = _HEAD
+    proof = _proof()
+    bridge.registration.order.owner = proof.owner
     until = _NOW + timedelta(seconds=30)
-    gate.expected.expires = until
+    gate.expected.expires = proof.admission_deadline
     gate.auditor.read.return_value.current.prior = Mock(now=_NOW, until=until)
     journal = Mock(head=_HEAD)
-    journal.ticket = Mock(binding=_CURSOR, stopped=None, deadline=until)
+    journal.ticket = Mock(
+        binding=_CURSOR, stopped=None, deadline=proof.admission_deadline
+    )
     gate._books.return_value = journal
     vote = voting.Round(Mock(key=_CURSOR), journal, Mock(head=_HEAD, kind="prepare"))
     worker = Mock(lease=Mock(head=_HEAD if valid else "f" * 64, until=until))
@@ -320,10 +324,17 @@ def test_panel_checks_its_own_lease_before_acceptance(
     accept = Mock()
     worker.prepare.side_effect = lambda _: accept.assert_called_once()
     if valid:
-        assert vote.execute(bridge, gate, snapshot, None, Mock(), accepted=accept) == (
-            "recorded",
-            worker,
-        )
+        for current in (None, _proof(), replace(proof, deadline=until)):
+            with (
+                authorization_scope(current),
+                pytest.raises((SessionAuthorizationRequired, PermissionError)),
+            ):
+                vote.execute(bridge, gate, snapshot, None, Mock(), accepted=accept)
+            accept.assert_not_called()
+            worker.prepare.assert_not_called()
+        with authorization_scope(proof):
+            result = vote.execute(bridge, gate, snapshot, None, Mock(), accepted=accept)
+            assert result == ("recorded", worker)
         worker.prepare.assert_called_once()
     else:
         with pytest.raises(PermissionError):

@@ -97,6 +97,10 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         from game_market_intel.storage.postgresql import frozen_segments_catalog
 
         frozen_segments_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v162-independent-panel":
+        from game_market_intel.storage.postgresql import independent_panel_catalog
+
+        independent_panel_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

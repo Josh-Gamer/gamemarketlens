@@ -1,0 +1,262 @@
+"""Independently verify two withdrawn research lanes before blind work.
+
+An R2 enrollment contains no executable research tickets. Read only the
+restricted research view and the original liability, then compare a second
+transaction's digests. Never read the old ballot or its request here.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from hashlib import sha256
+from typing import TYPE_CHECKING
+
+from pydantic import Field
+
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_rounds import CitedPanel
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from . import experiment_panel_accounts
+from .experiment_bridge import Bridge
+from .experiment_cited_round import Round
+from .experiment_closed_pair import restore_fresh
+from .experiment_confirmation import Confirmations
+from .experiment_panel_projection import project_panel
+from .experiment_reference_gate import REFERENCE_TTL
+from .experiment_sealed_restore import restore
+from .experiment_snapshot import Frame, Snapshot
+from .experiment_statement import independent
+
+if TYPE_CHECKING:
+    from .experiment_panel_runtime import PanelGrant
+    from .experiment_successor import Position, Successor
+
+
+class _Binding(Frozen):
+    seal: Hash
+    binding: Hash
+    paid: int = Field(strict=True, ge=0)
+    signatures: tuple[Hash, Hash]
+    closed: tuple[datetime, datetime]
+    opened: datetime
+    withdrawn: datetime
+    heads: tuple[Hash, Hash]
+
+
+def _fingerprint(rows: tuple[Frame, ...], *, bodies: bool) -> Hash:
+    # Addresses repeat across studies. Preserve multiplicity and hash the
+    # complete tuple, including the immutable operation in each ledger row.
+    pins = []
+    for name, lane, index, fields, raw in rows:
+        if type(lane) is not int or type(index) is not int or type(fields) is not dict:
+            raise ValueError("Malformed panel address.")
+        code = None
+        if raw is not None:
+            if type(raw) is not bytes or (not bodies and len(raw) != 32):
+                raise ValueError("Malformed panel receipt.")
+            code = sha256(raw).hexdigest() if bodies else raw.hex()
+        pins.append(digest([name, lane, index, fields, code]))
+    if not pins:
+        raise ValueError("Empty panel receipt.")
+    return digest(sorted(pins))
+
+
+def _read(bridge: Bridge, grant: PanelGrant, *, bodies: bool) -> tuple[Frame, ...]:
+    bridge.current()
+    queue = grant.queue(bridge.registration, bridge.release())
+    queue._session(bridge)
+    with bridge.factory(grant.owner) as tx:
+        rows = tx.evaluation.panel_research(
+            queue.scope,
+            grant.ticket,
+            grant.history,
+            grant.projection,
+            grant.ledger,
+            bodies=bodies,
+        )
+    bridge.current()
+    return rows
+
+
+def verify_history(bridge: Bridge, grant: PanelGrant, fingerprint: Hash) -> None:
+    rows = _read(bridge, grant, bodies=False)
+    if _fingerprint(rows, bodies=False) != fingerprint:
+        raise PermissionError("Historical binding changed.")
+
+
+def _split(
+    rows: tuple[Frame, ...],
+) -> tuple[_Binding, tuple[Frame, ...], tuple[Frame, ...], tuple[Frame, ...]]:
+    binding = None
+    first: list[Frame] = []
+    second: list[Frame] = []
+    accounts: list[Frame] = []
+    for item in rows:
+        tag, n, i, info, content = item
+        if tag == "binding" and binding is None and (n, i, content) == (0, 0, None):
+            binding = _Binding.model_validate_json(json.dumps(info, allow_nan=False))
+        elif tag.startswith("first_"):
+            first.append((tag[6:], n, i, info, content))
+        elif tag.startswith("second_"):
+            second.append((tag[7:], n, i, info, content))
+        elif tag in ("research", "panel") and content is None:
+            accounts.append(item)
+        else:
+            raise ValueError("Foreign history row.")
+    if binding is None or not first or not second or len(accounts) != 50:
+        raise ValueError("Incomplete historical binding.")
+    return binding, tuple(first), tuple(second), tuple(accounts)
+
+
+def _original(rows: tuple[Frame, ...], stamp: _Binding) -> Registration:
+    (raw,) = (r[4] for r in rows if r[:3] == ("packet", -1, 0))
+    if raw is None or sha256(raw).hexdigest() != stamp.seal:
+        raise ValueError("Unbound prior packet.")
+    old = Registration.model_validate_json(raw)
+    if old.pack() != raw or old.frozen is None or old.continuation is None:
+        raise ValueError("Missing frozen trial.")
+    sealed = old.continuation.sealed
+    if sealed is None or sealed.receipt != stamp.signatures[0]:
+        raise ValueError("Different first-lane sign-off.")
+    return old
+
+
+def _previous(
+    lane: Successor,
+    old: Registration,
+    stamp: _Binding,
+    first: tuple[Frame, ...],
+    second: tuple[Frame, ...],
+) -> CitedPanel:
+    b = lane.study.bridge
+    pair = Snapshot.read(
+        old,
+        second,
+        b.policy,
+        seal=stamp.seal,
+        budget=old.budget.key,
+        day=old.budget.daily.receipt if old.budget.daily else None,
+    )
+    pointer, part = pair.slices
+    if (
+        lane.data.following != lane.plan
+        or lane.plan.ticket != part.ticket.ticket
+        or lane.plan.sample != old.targets[1].sample
+        or (pointer.head, part.head) != stamp.heads
+        or (pointer.ticket.stopped, part.ticket.stopped) != stamp.closed
+        or any(c.received is None for c in pair.events)
+    ):
+        raise ValueError("Unconfirmed research closure.")
+    journal = Journal.read(
+        old.order,
+        part.ticket,
+        part.entries,
+        part.records,
+        expected=old.scope,
+        head=part.head,
+        policy=b.policy,
+        registration=old,
+    )
+    cases = (
+        restore(lane.data, old, first, b.policy, stamp.opened),
+        restore_fresh(
+            old, journal, b.policy, at=stamp.opened, history=lane.plan.history
+        ),
+    )
+    panel = CitedPanel(
+        old.order, cases, b.approval.reviewers, stamp.opened, old, stamp.heads, False
+    )
+    if panel.key != stamp.binding:
+        raise ValueError("Different original panel.")
+    return panel
+
+
+def position(lane: Successor, grant: PanelGrant) -> Position:
+    """Replay R1 only as evidence. Only the separately bound R2 may execute."""
+    from .experiment_panel_gate import PanelGate
+    from .experiment_successor import Position, Prior
+
+    b = lane.study.bridge
+    reg = b.registration
+    observed = b.clock()
+    until = min(observed + REFERENCE_TTL, grant.deadline, reg.order.closes)
+    if (
+        lane.study.panel != grant
+        or lane.study.roster.synthetic
+        or lane.study.roster.registration != reg.seal
+        or b.reference_gate is not None
+        or b.panel_gate is not None
+        or b.custody is not None
+        or observed >= until
+    ):
+        raise PermissionError("Unapproved independent panel.")
+    lane.review.bind(reg)
+    source = lane.review.order.lanes[0].retained
+    if source is None:
+        raise PermissionError("Missing signed source trace.")
+    snap = b.snapshot()
+    independent(b, snap)
+    if len(snap.slices) not in (2, 3):
+        raise PermissionError("Missing panel pointers.")
+    rows = _read(b, grant, bodies=True)
+    pin = _fingerprint(rows, bodies=True)
+    stamp, first, second, accounts = _split(rows)
+    old = _original(second, stamp)
+    history, held = experiment_panel_accounts.read(
+        old, b.policy, stamp.binding, accounts, stamp.paid
+    )
+    if (
+        history.pin(held, reg.order, reg.budget, grant.ticket, grant.deadline)
+        != grant.history
+        or history.heads != stamp.heads
+        or history.withdrawn != stamp.withdrawn
+        or history.ticket.opens != stamp.opened
+        or tuple(item.closed for item in grant.lanes) != stamp.closed
+    ):
+        raise PermissionError("Unverified historical costs or timing.")
+    previous = _previous(lane, old, stamp, first, second)
+    verify_history(b, grant, pin)
+    ticket = snap.slices[2].ticket if len(snap.slices) == 3 else None
+    opened = ticket.opens if ticket else b.clock()
+    copied = project_panel(
+        previous,
+        reg,
+        grant.lanes,
+        expected=grant.projection,
+        heads=stamp.heads,
+        signatures=stamp.signatures,
+        withdrawn=history.withdrawn,
+        opened=opened,
+        at=b.clock(),
+        allocation=lane.review.order.key,
+    )
+    a, c = copied.cases
+    prior = Prior(snap.slices[0].head, source.report, grant.projection, a)
+    vote = None
+    gate = None
+    if ticket is not None:
+        if ticket.ticket != grant.ticket or ticket.deadline > grant.deadline:
+            raise PermissionError("Unbound panel ticket.")
+        until = min(until, ticket.deadline)
+        vote = Round.read(copied, snap, b)
+        if ticket.stopped is None:
+            Confirmations(b).active(reg.seal, ticket)
+            gate = PanelGate(grant, copied, history, held, snap, observed, until, pin)
+    b.current()
+    if not observed <= b.clock() < until:
+        raise PermissionError("Expired panel observation.")
+    return Position(
+        snap,
+        prior,
+        vote.journal if vote else None,
+        panel_gate=gate,
+        second=c,
+        vote=vote,
+    )

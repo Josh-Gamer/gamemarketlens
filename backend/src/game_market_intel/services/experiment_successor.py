@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, replace
 from datetime import datetime
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -52,6 +53,9 @@ from .experiment_supervisor import Client
 from .experiment_witness import Receipt
 from .joint_game_evidence import JointCollectorResources
 from .research_report_execution import InlineResearchReportExecutor
+
+if TYPE_CHECKING:
+    from .experiment_panel_gate import PanelGate
 
 
 @dataclass(frozen=True, repr=False)
@@ -327,6 +331,13 @@ class Position:
     gate: Gate | None = None
     second: Case | None = None
     vote: Round | None = None
+    panel_gate: PanelGate | None = None
+
+    @property
+    def voting_gate(self) -> Gate | PanelGate | None:
+        if self.panel_gate is not None and self.gate is not None:
+            raise PermissionError("Mixed panel authority.")
+        return self.panel_gate or self.gate
 
 
 @dataclass(frozen=True, repr=False)
@@ -340,6 +351,10 @@ class Successor:
         b = self.study.bridge
         b.current()
         reg = b.registration
+        if self.study.panel is not None:
+            from .experiment_panel_admission import position
+
+            return position(self, self.study.panel)
         if (
             b.policy.synthetic
             or self.study.roster.synthetic
@@ -420,7 +435,8 @@ class Successor:
     def enter(self, before: Position, permission: UUID) -> None:
         b, plan = self.study.bridge, self.plan
         if (
-            len(before.snapshot.slices) != 1
+            self.study.panel is not None
+            or len(before.snapshot.slices) != 1
             or not permission.int
             or permission == plan.ticket
             or before.journal is not None
@@ -460,6 +476,7 @@ class Successor:
         prior = {item.ticket.ticket for item in snap.slices}
         if (
             len(snap.slices) != 2
+            or (self.study.panel is not None and ticket != self.study.panel.ticket)
             or before.second is None
             or before.vote is not None
             or not ticket.int
@@ -511,6 +528,8 @@ class Successor:
         if (
             j is None
             or trace is None
+            or self.study.panel is not None
+            or state.panel_gate is not None
             or gate is None
             or not resumable(state.snapshot, j, trace)
             or resources.synthetic

@@ -22,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_segments import 
     SEGMENT_REVIEW,
 )
 from game_market_intel.services.experiment_carry import Suffix
+from game_market_intel.services.experiment_panel_projection import _same_history
 
 pair = paid.pair
 candidates = paid.candidates
@@ -62,6 +63,46 @@ def frozen(review: paid.Review) -> FrozenTransfer:
             withdrawn=old.order.opens - timedelta(minutes=1),
         )
     )
+
+
+def test_r2_keeps_each_historical_charge_and_failure(
+    review: paid.Review, frozen: FrozenTransfer
+) -> None:
+    source, _, _ = review
+    old = source.model_copy(update={"frozen": frozen})
+    prior = old.continuation
+    assert prior and prior.lookup_retry and prior.review and prior.recheck
+    retry = prior.lookup_retry
+    assert retry.observer and retry.observer.citation and retry.comparison
+    end = old.order.closes + timedelta(hours=2)
+    citation = retry.observer.citation.model_copy(update={"until": end})
+    observer = retry.observer.model_copy(update={"citation": citation})
+    prefix = retry.comparison.model_copy(update={"until": end})
+    updated = retry.model_copy(update={"observer": observer, "comparison": prefix})
+    link = prior.model_copy(
+        update={"ticket": uuid4(), "until": end, "lookup_retry": updated}
+    )
+    order = old.order.model_copy(update={"closes": end})
+    new = old.model_copy(update={"order": order, "continuation": link})
+    assert _same_history(old, new) and not _same_history(old, old)
+    for change in (
+        {"failed": uuid4()},
+        {"responses": frozen.responses[::-1]},
+        {"ledger": digest("other ledger")},
+        {"amounts": (15001, 14999, 15000, 15000, 15000)},
+    ):
+        changed = new.model_copy(update={"frozen": frozen.model_copy(update=change)})
+        assert changed.comparison_debit == old.comparison_debit
+        assert not _same_history(old, changed)
+    for transfer in (
+        {"review": prior.review.model_copy(update={"failed": uuid4()})},
+        {"recheck": prior.recheck.model_copy(update={"ledger": digest("other")})},
+        {"lookup_retry": retry},
+    ):
+        assert not _same_history(
+            old,
+            new.model_copy(update={"continuation": link.model_copy(update=transfer)}),
+        )
 
 
 def _inventory(reg: Registration) -> Storage:

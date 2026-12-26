@@ -22,6 +22,7 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import LAST
+from game_market_intel.services import experiment_timing
 from game_market_intel.services.experiment_timing import (
     SAMPLES_PER_RECEIPT,
     Outcome,
@@ -85,6 +86,10 @@ class BffResearchObservation:
         self._lock = Lock()
 
     def _emit(self, event: str, values: dict[str, Any]) -> None:
+        reference = request_reference()
+        if not reference and event in ("study_turn_ms", "study_failure"):
+            if worker_ref := experiment_timing.request_reference():
+                reference = {"request_id": worker_ref}
         with self._lock:
             self._sequence += 1
             self._sink(
@@ -95,7 +100,7 @@ class BffResearchObservation:
                         "sequence": self._sequence,
                         "utc": datetime.now(UTC).isoformat(),
                         "event": event,
-                        **request_reference(),
+                        **reference,
                         **values,
                     },
                     separators=(",", ":"),
@@ -171,6 +176,7 @@ class BffResearchObservation:
             "gml-security-v159-seal-recovery",
             "gml-security-v160-third-recovery",
             "gml-security-v161-frozen-segments",
+            "gml-security-v162-independent-panel",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

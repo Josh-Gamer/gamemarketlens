@@ -69,6 +69,58 @@ afterEach(() => { vi.useRealTimers(); });
 const resumable = { ...comparison, collection: "resumable" };
 const located = { found: true, registration };
 
+const startPanel = "Start background review";
+const panel = { ...ready, lane: 0, panel: "absent" };
+const panelReceipt = { status: "accepted", ticket, cursor: panel.cursor };
+const acceptedPanel = { ...panel, status: "blocked", panel: "accepted", cursor: "d".repeat(64) };
+const completePanel = { ...ready, lane: 0, status: "complete", subjects: 2, contacts: 36, cursor: "f".repeat(64) };
+
+it("hands off blind review once and leaves the browser idle until a read-only return", async () => {
+  const { calls, account, unmount } = await setup(panel, panelReceipt, located, acceptedPanel, completePanel);
+  await click("Check status");
+  const button = await screen.findByRole("button", { name: startPanel });
+  expect(button).toHaveAccessibleDescription(/page closed.*charges/);
+  expect(screen.queryByText("Run this window")).toBeNull();
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(180_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Blind review accepted.*close this page/);
+  expect(screen.queryByText(/Pause after|Start background|Open edition/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+  expect(calls[1]).toMatchObject({ ticket, expected: panel.cursor });
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(30_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Blind review accepted/);
+  expect(screen.queryByText(/Start background|Run this window|Open edition/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "locate", "read"]);
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Review recorded/);
+  expect(screen.getByText("Open edition")).toBeEnabled();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "locate", "read", "read"]);
+});
+
+it("reads the original ticket after a lost start reply and ignores the late acknowledgement", async () => {
+  let finish!: (value: unknown) => void;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const { calls } = await setup(panel, () => delayed, { ...acceptedPanel, panel: "reconcile" });
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(29_999);
+  expect(screen.getByRole("status")).toHaveTextContent(/Submitting the blind review request once/);
+  expect(screen.queryByText("Pause after this step")).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+  await advanceTime(1);
+  finish(panelReceipt);
+  await advanceTime(120_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Verify dispatch and charges independently/);
+  expect(screen.queryByText(/Blind review accepted|Start background|Run this window/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+});
+
 it("waits for the same session at mount and only discovers the task once", async () => {
   const { calls, account, unmount } = await setup(located, signedCollection);
   unmount();
@@ -188,6 +240,59 @@ it("does not restart a located collection when its first read unexpectedly repor
   expect(screen.queryByText(collect)).toBeNull();
 });
 
+it.each([
+  { next: acceptedPanel, text: /Blind review accepted/ },
+  { next: { ...acceptedPanel, panel: "inactive" }, text: /Blind review is inactive/ },
+  { next: { ...acceptedPanel, panel: "reconcile" }, text: /Blind review may still be running/ },
+  { next: panel, text: /Blind review status unconfirmed/ },
+  { next: { ...ready, lane: 0 }, text: /Blind review status unconfirmed/ },
+  { next: completePanel, text: /Review recorded/ }
+])("only reads a located panel after reopening %#", async ({ next, text }) => {
+  const { calls, account, unmount } = await setup(located, next);
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await screen.findByText(text);
+  expect(screen.queryByText(/Start background|Run this window|Submit plan|Register approved/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["locate", "read"]);
+});
+
+it.each([panel, { ...acceptedPanel, ticket: permission }, { ...ready, lane: 0, status: "blocked" },
+  { ...completePanel, ticket: permission }, comparison])("blocks an ambiguous blind review readback %#", async next => {
+  const { calls } = await setup(panel, lostReply, next);
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(/Blind review status unconfirmed/);
+  expect(screen.queryByText(/Start background|Run this window|Start comparison|Open edition/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+});
+
+it.each([recorded, { ...panelReceipt, cursor: initial.cursor }, { ...panelReceipt, ticket: permission },
+  { ...panelReceipt, details: "restricted" }])("rejects the wrong blind review receipt %#", async reply => {
+  const { calls } = await setup(panel, reply);
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(/failed validation/);
+  expect(screen.queryByText(/restricted|Blind review accepted|Start background|Run this window/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+});
+
+it.each([{ ...panel, panel: "accepted" }, { ...acceptedPanel, lane: 2 }, { ...acceptedPanel, panel: "absent" },
+  { ...acceptedPanel, panel: "other" }, { ...completePanel, panel: "accepted" }])(
+  "rejects a mismatched panel and phase %#", async next => {
+    const { calls } = await setup(next);
+    await click("Check status");
+    await screen.findByText(/failed validation/);
+    expect(screen.queryByText(/Start background|Run this window|Open edition/)).toBeNull();
+    expect(calls.map(c => c.action)).toEqual(["read"]);
+  });
+
+it("keeps a legacy manual panel separate from an explicit background start", async () => {
+  const { calls } = await setup({ ...ready, lane: 0 }, recorded, { ...panel, cursor: initial.cursor });
+  await start();
+  await screen.findByText(startPanel);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+});
+
 it("never sends an obsolete recovery instruction from an untyped caller", async () => {
   const { account, calls } = await setup();
   const stale = { action: "resume", ticket, expected: comparison.cursor } as unknown as Instruction;
@@ -204,6 +309,40 @@ it("restores the signed-in account's durable task without stored identifiers or 
   await screen.findByText(/Independent sign-off confirmed/);
   expect(calls.map(c => c.action)).toEqual(["locate", "read", "progress", "read"]);
   expect(screen.getByRole("textbox")).toHaveValue(registration);
+});
+
+it("finds the same panel without another start when the page closed before acknowledgement", async () => {
+  let finish!: (data: unknown) => void;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const { calls, unmount, account } = await setup(panel, () => delayed, located, acceptedPanel);
+  await click("Check status");
+  await click(startPanel);
+  await waitFor(() => expect(calls).toHaveLength(2));
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await screen.findByText(/Blind review accepted/);
+  await act(async () => { finish(panelReceipt); await delayed; });
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "locate", "read"]);
+  expect(screen.queryByText(/Start background|Run this window/)).toBeNull();
+});
+
+it("never carries blind review recovery across a different login", async () => {
+  const { calls, unmount, account, identity } = await setup(panel, lostReply, lostReply, { found: false });
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(0);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  identity.id = ticket;
+  await act(async () => { await account.check(); });
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  fireEvent(window, new Event("online"));
+  await advanceTime(8000);
+  expect(screen.getByRole("textbox")).toHaveValue("");
+  expect(screen.queryByText(/Blind review accepted|Start background|Run this window/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "locate"]);
 });
 
 it("keeps a late discovery from replacing a manual choice", async () => {
@@ -587,7 +726,35 @@ it.each([1, 2])("opens only the exact server-planned research ticket %i", async 
   expect(screen.queryByDisplayValue(permission)).toBeNull();
 });
 
+it.each([
+  { next: panel, valid: true },
+  { next: { ...panel, ticket: permission }, valid: false },
+  { next: { ...panel, contacts: 1 }, valid: false },
+  { next: { ...ready, lane: 0 }, valid: false }
+])("requires the planned blind review ticket and a separate verified start %#", async ({ next, valid }) => {
+  const before = { ...ready, lane: 0, status: "enter", ticket: "00000000-0000-0000-0000-000000000003",
+    cursor: initial.cursor, planned: ticket };
+  const { calls } = await setup(before, recorded, next, panelReceipt);
+  await click("Check status");
+  fireEvent.change(await screen.findByLabelText("Operator decision ID"), { target: { value: permission } });
+  await click("Open approved window");
+  await screen.findByText(valid ? startPanel : /Result unconfirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read", "enter", "read"]);
+  expect(calls[1]).toMatchObject({ ticket, permission, lane: "0", expected: before.cursor });
+  expect(screen.queryByText("Run this window")).toBeNull();
+  if (!valid) {
+    expect(screen.queryByText(startPanel)).toBeNull();
+    return;
+  }
+  await click(startPanel);
+  await screen.findByText(/Blind review accepted/);
+  expect(calls.map(c => c.action)).toEqual(["read", "enter", "read", "advance"]);
+  expect(calls[3]).toEqual({ action: "advance", experiment: "controlled-pair-v1",
+    registration, ticket, expected: panel.cursor });
+});
+
 it.each([{ ...initial, planned: "bad" }, { ...ready, planned: ticket },
+  { ...ready, status: "enter", lane: 0, planned: ticket },
   { ...ready, status: "enter", lane: 2, planned: ticket }])("rejects a misplaced planned ticket %#", async value => {
   const { calls } = await setup(value);
   await click("Check status");

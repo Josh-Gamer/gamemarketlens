@@ -3,7 +3,7 @@ import type { AccountSession } from "./accountSession";
 import { ControlledReader } from "./StudyReader";
 import { UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { RequestReference } from "./components/RequestReference";
-import { command, identifier, locateCollection, seal, StudyHalt, StudyRefusal, type Instruction, type Position } from "./studyProgress";
+import { command, identifier, locateStudy, seal, StudyHalt, StudyRefusal, type Instruction, type Position } from "./studyProgress";
 import type { Checking, CheckResult } from "./studyCollection";
 import styles from "./study-commands.module.css";
 
@@ -19,11 +19,17 @@ const collectionLabels = {
     approved: "Independent sign-off confirmed. Continue to seal the collection and run the next step.",
     serverUnconfirmed: "The service could not confirm the result. Checking the original task without resubmitting.",
     checkTimeout: "Progress check timed out. Checking the original task again.",
-    autoRecovery: "The service can resume accepted collections after verification. Checking progress never restarts collection.",
-    lookupFailed: "Automatic lookup failed. Collection was not resubmitted. Once connected, refresh this page to find the original task.",
+    autoRecovery: "The service can resume accepted tasks after verification. Checking status never restarts a task.",
+    lookupFailed: "Automatic lookup failed. The task was not resubmitted. Once connected, refresh this page to find the original task.",
     reconnecting: "Connection or reply lost. Checking the original request. It will not be resent.",
     stopChecking: "Stop checking progress", ending: "Stopping progress checks.",
-    checkStopped: "Progress checks stopped. This does not cancel collection. Check status to reconnect.",
+    checkStopped: "Progress checks stopped. This does not cancel collection or blind review. Check status to reconnect.",
+    absent: "Blind review has not started. Once accepted, it can continue with this page closed.",
+    startPanel: "Start background review", startingPanel: "Submitting the blind review request once.",
+    accepted: "Blind review accepted. You can close this page. Check status later for progress.",
+    inactive: "Blind review is inactive. Check authorization and the original record. Do not resubmit.",
+    reconcile: "Blind review may still be running. Verify dispatch and charges independently. Do not resubmit.",
+    panelUnconfirmed: "Blind review status unconfirmed. Check the original record independently. Do not resubmit.",
     checkExpired: "Progress checks timed out. Check status to confirm collection and sign-off. Do not resubmit.",
     unconfirmed: "Collection status unconfirmed. Verify the original request and usage independently. Do not resubmit."
   },
@@ -38,11 +44,17 @@ const collectionLabels = {
     approved: "已确认独立签核。继续执行将封存采集结果并进入下一步。",
     serverUnconfirmed: "服务未能确认执行结果，正在核对原任务，不会重复提交。",
     checkTimeout: "本次进度查询超时，正在重新核对原任务。",
-    autoRecovery: "已受理的采集任务通过复核后可由服务自动续跑。查询进度不会重启采集。",
-    lookupFailed: "自动查找失败，未重新提交采集。恢复连接后，请刷新本页找回原任务。",
+    autoRecovery: "已受理的任务通过复核后可由服务自动续跑。核对状态不会重启任务。",
+    lookupFailed: "自动查找失败，未重新提交任务。恢复连接后，请刷新本页找回原任务。",
     reconnecting: "连接中断或未收到回执，正在核对原请求，不会重复提交。",
     stopChecking: "停止查询进度", ending: "正在停止查询进度。",
-    checkStopped: "已停止查询进度，未取消采集。请核对状态以重新连接。",
+    checkStopped: "已停止查询进度，未取消采集或盲评。请核对状态以重新连接。",
+    absent: "盲评尚未启动。受理后即使关闭页面，后台也可继续执行。",
+    startPanel: "启动后台盲评", startingPanel: "正在提交盲评请求，仅提交一次。",
+    accepted: "盲评已受理。可以关闭页面，稍后核对状态查看进度。",
+    inactive: "盲评当前未运行。请核查授权及原记录，勿重复提交。",
+    reconcile: "盲评结果尚未确认，任务可能仍在运行。请独立核对派发和费用记录，勿重复提交。",
+    panelUnconfirmed: "盲评状态未确认。请独立核对原记录，勿重复提交。",
     checkExpired: "进度查询超时。请核对采集和签核状态，勿重复提交。",
     unconfirmed: "采集状态未确认。请独立核对原请求及用量，勿重复提交。"
   },
@@ -57,11 +69,17 @@ const collectionLabels = {
     approved: "已確認獨立簽核。繼續執行將封存擷取結果並進入下一步。",
     serverUnconfirmed: "服務未能確認執行結果，正在核對原任務，不會重複送出。",
     checkTimeout: "本次進度查詢逾時，正在重新核對原任務。",
-    autoRecovery: "已受理的擷取任務通過複核後可由服務自動繼續。查詢進度不會重新啟動擷取。",
-    lookupFailed: "自動查找失敗，未重新送出擷取。恢復連線後，請重新整理本頁找回原任務。",
+    autoRecovery: "已受理的任務通過複核後可由服務自動繼續。核對狀態不會重新啟動任務。",
+    lookupFailed: "自動查找失敗，未重新送出任務。恢復連線後，請重新整理本頁找回原任務。",
     reconnecting: "連線中斷或未收到回執，正在核對原請求，不會重複送出。",
     stopChecking: "停止查詢進度", ending: "正在停止查詢進度。",
-    checkStopped: "已停止查詢進度，未取消擷取。請核對狀態以重新連線。",
+    checkStopped: "已停止查詢進度，未取消擷取或盲評。請核對狀態以重新連線。",
+    absent: "盲評尚未啟動。受理後即使關閉頁面，仍可在背景繼續執行。",
+    startPanel: "啟動背景盲評", startingPanel: "正在送出盲評請求，僅送出一次。",
+    accepted: "盲評已受理。可以關閉頁面，稍後核對狀態查看進度。",
+    inactive: "盲評目前未執行。請核對授權及原記錄，請勿重複送出。",
+    reconcile: "盲評結果尚未確認，任務可能仍在執行。請獨立核對派發和費用記錄，請勿重複送出。",
+    panelUnconfirmed: "盲評狀態未確認。請獨立核對原記錄，請勿重複送出。",
     checkExpired: "進度查詢逾時。請核對擷取和簽核狀態，請勿重複送出。",
     unconfirmed: "擷取狀態未確認。請獨立核對原請求和用量，請勿重複送出。"
   }
@@ -143,11 +161,11 @@ export default function StudyCommands({ account, restore = false }: { account: A
   const [registration, setRegistration] = useState("");
   const [permission, setPermission] = useState("");
   const [position, setPosition] = useState<Position>();
-  const [status, setStatus] = useState<"start" | "staged" | "stopped" | CheckResult | "error" |
-    "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
+  const [status, setStatus] = useState<"start" | "staged" | "stopped" | CheckResult | "error" | "accepted" |
+    "panelUnconfirmed" | "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
   const [checking, setChecking] = useState<Checking>();
   const attempts = useRef(new Map<string, "released" | "unresolved">());
-  const [busy, setBusy] = useState<Instruction["action"]>();
+  const [busy, setBusy] = useState<Instruction["action"] | "startingPanel">();
   const [refusal, setRefusal] = useState<StudyRefusal["display"]>();
   const [pausing, setPausing] = useState(false);
   const request = useRef<AbortController | null>(null);
@@ -174,7 +192,7 @@ export default function StudyCommands({ account, restore = false }: { account: A
           account.snapshot().status !== "authenticated") return;
       started = true;
       try {
-        const found = await locateCollection(account, controller.signal);
+        const found = await locateStudy(account, controller.signal);
         if (found && !controller.signal.aborted && !request.current && !touched.current) {
           touched.current = true;
           setRegistration(found);
@@ -206,7 +224,7 @@ export default function StudyCommands({ account, restore = false }: { account: A
     setRefusal(undefined);
     setPausing(false);
     setPermission("");
-    setBusy(instruction.action);
+    setBusy(instruction.action === "advance" && instruction.position.panel === "absent" ? "startingPanel" : instruction.action);
     setPosition(undefined);
     message.current?.focus();
     try {
@@ -272,9 +290,11 @@ export default function StudyCommands({ account, restore = false }: { account: A
   const inventory = position?.review === "prepare" ? t.prepareState :
     position?.review === "waiting" ? t.waiting : t.inventoryState;
   const advance = position?.lane === 2 ? t.handoff : t.advanceState;
-  const summary = collection ? t[collection] : phase === "enter" ? t.enterState : phase === "inventory" ? inventory :
+  const summary = position?.panel ? t[position.panel] : collection ? t[collection] :
+    phase === "enter" ? t.enterState : phase === "inventory" ? inventory :
     phase === "advance" ? advance : phase ? t[phase] : "";
-  const active = checking ? pausing ? t.ending : t[checking] : pausing ? t.stopping : t.active;
+  const active = checking ? pausing ? t.ending : t[checking] :
+    busy === "startingPanel" ? t.startingPanel : pausing ? t.stopping : t.active;
   const note = busy ? active : status === "observed" ? summary :
     status === "stopped" && position?.lane === 2 && phase === "advance" ? t.stopped + " " + t.handoff : t[status];
   return <><section className={styles.study} aria-labelledby="controlled-title">
@@ -328,7 +348,7 @@ export default function StudyCommands({ account, restore = false }: { account: A
       <p id="study-cost">{t.hint}</p>
       <button type="button" aria-describedby="study-note study-cost"
         onClick={() => void run({ action: "advance", position })}>
-        {collection === "ready" ? t.collect : t.advance}
+        {position.panel === "absent" ? t.startPanel : collection === "ready" ? t.collect : t.advance}
       </button>
     </>}
     {(busy === "advance" || checking) && <button type="button" disabled={pausing} onClick={() => {

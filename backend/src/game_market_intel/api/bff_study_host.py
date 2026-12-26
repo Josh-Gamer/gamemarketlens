@@ -15,6 +15,7 @@ from openai import OpenAI
 from sqlalchemy import Engine
 
 from game_market_intel.api.bff_joint_config import JointKeySource
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.bff_study_collection import (
     AdvanceConnection,
     ComparisonNotReady,
@@ -36,6 +37,9 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
     SettledComparison,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
 )
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_cited_sources import (
@@ -62,6 +66,7 @@ from game_market_intel.services.experiment_linked_supervisor import (
 )
 from game_market_intel.services.experiment_linked_worker import Inventory
 from game_market_intel.services.experiment_native import REQUIRED as NATIVE
+from game_market_intel.services.experiment_panel_runtime import PanelRuntime
 from game_market_intel.services.experiment_permissions import REQUIRED
 from game_market_intel.services.experiment_prefix_decision import SourceReview
 from game_market_intel.services.experiment_reference_gate import Gate
@@ -73,6 +78,7 @@ from game_market_intel.services.experiment_repair import (
     ThirdRepair,
 )
 from game_market_intel.services.experiment_successor import Successor
+from game_market_intel.services.experiment_supervisor import Client
 from game_market_intel.services.experiment_transmission import Responses
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.services.research_report_execution import (
@@ -114,7 +120,9 @@ OPERATOR_RECOVERY_PROFILE = "gml-security-v158-operator-recovery"
 SEAL_RECOVERY_PROFILE = "gml-security-v159-seal-recovery"
 THIRD_RECOVERY_PROFILE = "gml-security-v160-third-recovery"
 FROZEN_SEGMENTS_PROFILE = "gml-security-v161-frozen-segments"
+PANEL_PROFILE = "gml-security-v162-independent-panel"
 _REGISTERED_PROFILES = (
+    {PANEL_PROFILE},
     {REGISTERED_RECOVERY_PROFILE},
     {STANDING_EXTENSION_PROFILE},
     {OPERATOR_RECOVERY_PROFILE},
@@ -225,6 +233,12 @@ def _cited(entry: Enrollment, data: CitedPlan) -> Continuation:
         b.current()
         packet = b.registration
         sources = entry.review(packet)
+        if study.panel is not None:
+            if data.following is None or any(
+                x.remaining() for x in sources.order.lanes
+            ):
+                raise PermissionError("Missing sealed panel custody.")
+            return Successor(study, data, data.following, sources)
         route = data.route(packet, sources)
         snapshot = b.snapshot()
         if not snapshot.slices:
@@ -295,6 +309,8 @@ class Host:
     resources: JointCollectorResources
     client: Callable[[], OpenAIClient]
     continuation: Continuation | Enrollment | None = None
+    review_client: Client | None = None
+    panel: PanelRuntime | None = None
     control: Control = field(init=False, default_factory=Control)
     _comparisons: ThreadPoolExecutor = field(
         init=False,
@@ -308,7 +324,22 @@ class Host:
     def activate(
         self, engine: Engine, revalidate: Callable[[UUID], None] | None = None
     ) -> None:
-        """Only the deployed interrupted-comparison recipe can resume work."""
+        """Only a committed pickup may outlive the authenticated request."""
+        if self.panel is not None:
+            if self.review_client is None:
+                raise PermissionError("No approved panel transport.")
+            observer = BffResearchObservation()
+            self.panel.activate(
+                self._comparisons,
+                engine,
+                self._panel_lane,
+                self.review_client,
+                revalidate,
+                observer.study_failure,
+                observer.study_timing,
+                _study_checks,
+            )
+            return
         if not isinstance(self.continuation, Continuation) or self.config.repair:
             return
         packet = Registration.model_validate_json(self.config.registration)
@@ -378,8 +409,27 @@ class Host:
             pickup_until=item.trigger_before,
         )
 
+    def _panel_lane(
+        self,
+        owner: UUID,
+        session: UUID,
+        authorize: Callable[[], None],
+        cancelled: Callable[[], bool],
+    ) -> Successor:
+        if self.panel is None or not isinstance(self.continuation, Continuation):
+            raise PermissionError("No separate panel consumer.")
+        study = self.bind(owner, session, authorize, cancelled)
+        if study.panel != self.panel.grant:
+            raise PermissionError("Changed panel authority.")
+        lane = self.continuation.channels(study)
+        if not isinstance(lane, Successor) or lane.study is not study:
+            raise PermissionError("Different panel session.")
+        return lane
+
     def close(self) -> None:
-        """Drain admitted collection before closing its session and database."""
+        """Drain admitted work before closing its session and database."""
+        if self.panel is not None:
+            self.panel.close()
         self._pickup.stop.set()
         self._comparisons.shutdown(wait=True)
 
@@ -450,6 +500,14 @@ class Host:
             return absent
         study = self.bind(owner, session, authorize, cancelled)
         packet = study.bridge.registration
+        if self.panel is not None:
+            progress = self.panel.progress(study.bridge, locate=True)
+            authorize()
+            if cancelled():
+                raise PermissionError("Disconnected panel lookup.")
+            if progress is None or progress.get("lane") != 0:
+                return absent
+            return {"found": True, "registration": packet.seal}
         if not comparison_queue(packet):
             return absent
         status = study.bridge.apply("comparison_progress", None, None)
@@ -493,9 +551,17 @@ class Host:
             )
         ):
             raise PermissionError("Repair cannot issue an enrollment.")
+        if self.panel is not None and (
+            command.registration != self.panel.grant.seal
+            or command.action not in ("stage", "register", "read", "enter", "advance")
+            or (command.action == "enter" and command.lane != "0")
+        ):
+            raise PermissionError("Wrong panel operation.")
         transfer = None
-        if command.action in ("advance", "resume") and isinstance(
-            self.continuation, Continuation
+        if (
+            self.panel is None
+            and command.action in ("advance", "resume")
+            and isinstance(self.continuation, Continuation)
         ):
             transfer = ComparisonRequest(
                 owner,
@@ -512,6 +578,13 @@ class Host:
             transfer.authorize if transfer else authorize,
             transfer.cancelled if transfer else cancelled,
         )
+        if self.panel is not None and command.action == "read":
+            pending = self.panel.progress(study.bridge)
+            if pending is not None:
+                authorize()
+                if cancelled():
+                    raise PermissionError("Disconnected panel query.")
+                return pending
         if command.action in ("progress", "resume"):
             if (
                 not isinstance(self.continuation, Continuation)
@@ -561,6 +634,8 @@ class Host:
                 ):
                     raise PermissionError("Wrong continuation command.")
                 bound = self.continuation.channels(study)
+                if self.panel is not None and not isinstance(bound, Successor):
+                    raise PermissionError("No paired panel.")
                 if bound is None:
                     result = self.control.enroll(study, command)
                 elif isinstance(bound, Successor):
@@ -574,6 +649,8 @@ class Host:
                         command,
                         self.resources,
                         self._open,
+                        review_client=self.review_client,
+                        panel=self.panel,
                         handoff=transfer.handoff
                         if transfer and not recovered
                         else None,
@@ -624,6 +701,8 @@ class Host:
                     progress["inherited"] = len(study.bridge.registration.second_prefix)
             if result.collection is not None:
                 progress["collection"] = result.collection
+            if result.panel is not None:
+                progress["panel"] = result.panel
             if result.phase == "complete":
                 progress["subjects"] = len(study.bridge.registration.targets)
             return progress
@@ -644,7 +723,10 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     if seal and packet.third is not None and not third:
         return False
     frozen = packet.frozen is not None
-    if frozen != (profiles == {FROZEN_SEGMENTS_PROFILE}):
+    linked = packet.order.rules.review_protocol == PROTOCOL
+    if linked != (profiles == {PANEL_PROFILE}):
+        return False
+    if frozen != (profiles in ({FROZEN_SEGMENTS_PROFILE}, {PANEL_PROFILE})):
         return False
     if third != (profiles == {THIRD_RECOVERY_PROFILE} or frozen):
         return False
@@ -725,6 +807,7 @@ def configured_host(
     keys: JointKeySource,
     client: Callable[[], OpenAIClient],
     continuation: Continuation | None,
+    review_client: Client | None = None,
 ) -> Host | Reconciliation | None:
     """Select the pinned source route before discovering any credentials."""
     if config.clearance is not None:
@@ -791,7 +874,8 @@ def configured_host(
                 or any(t.synthetic for t in data.terms)
             ):
                 return None
-            data.route(packet, sources)
+            if manifest.panel is None:
+                data.route(packet, sources)
             selected = _cited(manifest.enrollment, data)
     except (ValueError, PermissionError):
         return None
@@ -804,6 +888,7 @@ def configured_host(
         resources=study_resources(keys, selected),
         client=client,
         continuation=selected,
+        review_client=review_client,
     )
 
 
@@ -817,6 +902,7 @@ def host_if_adopted(
     resources: JointCollectorResources,
     client: Callable[[], OpenAIClient],
     continuation: Continuation | Enrollment | None = None,
+    review_client: Client | None = None,
 ) -> Host | None:
     if config is None:
         return None
@@ -833,6 +919,34 @@ def host_if_adopted(
         or not isinstance(continuation, Continuation)
     ):
         return None
+    runner = None
+    if profiles == {PANEL_PROFILE}:
+        if (
+            config.clearance is not None
+            or config.repair is not None
+            or review_client is None
+            or not isinstance(continuation, Continuation)
+            or packet.trial != trial
+        ):
+            return None
+        try:
+            approved = Manifest.read(config.manifest, expected=config.pin)
+            approved.verify_frozen(packet)
+            grant = approved.panel
+            if (
+                grant is None
+                or approved.cited is None
+                or approved.cited.following is None
+                or approved.enrollment is None
+                or approved.enrollment != continuation.enrollment
+            ):
+                return None
+            runner = PanelRuntime(
+                grant, packet, grant.queue(packet, config.release), clock
+            )
+            continuation = _cited(approved.enrollment, approved.cited)
+        except (ValueError, PermissionError):
+            return None
     if isinstance(continuation, Enrollment) or isinstance(config.repair, ThirdRepair):
         try:
             manifest = Manifest.read(
@@ -866,7 +980,17 @@ def host_if_adopted(
             or not _native(resources)
         ):
             return None
-        return Host(config, trial, factory, clock, resources, client, continuation)
+        return Host(
+            config,
+            trial,
+            factory,
+            clock,
+            resources,
+            client,
+            continuation,
+            review_client,
+            runner,
+        )
     if (
         profiles
         not in (

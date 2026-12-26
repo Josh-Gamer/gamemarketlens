@@ -7,7 +7,7 @@ import logging
 import os
 import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import AbstractContextManager, asynccontextmanager
 from contextvars import Context
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -1158,6 +1158,23 @@ class BffApplicationResources:
                     and self._factories.joint_transport is None
                 ):
                     from game_market_intel.api.bff_study_host import configured_host
+                    from game_market_intel.api.bff_study_panel import open_panel
+                    from game_market_intel.services.experiment_transmission import (
+                        Transport,
+                    )
+
+                    def review_client() -> AbstractContextManager[Transport]:
+                        if (
+                            self._controlled is None
+                            or self._controlled.config.mode != "joint_trial"
+                            or config.research.openai_api_key is None
+                        ):
+                            raise RuntimeError("No active review client.")
+                        observe = self._observation
+                        return open_panel(
+                            config.research.openai_api_key.get_secret_value(),
+                            observe.model_request if observe else None,
+                        )
 
                     controlled_study = configured_host(
                         config.study_deployment,
@@ -1167,6 +1184,7 @@ class BffApplicationResources:
                         clock=self._factories.utc_clock,
                         keys=config.joint_key_source,
                         client=strategy_client,
+                        review_client=review_client,
                         continuation=self._factories.study_continuation,
                     )
                     if controlled_study is not None:
@@ -1262,6 +1280,7 @@ class BffApplicationResources:
                 {"gml-security-v159-seal-recovery"},
                 {"gml-security-v160-third-recovery"},
                 {"gml-security-v161-frozen-segments"},
+                {"gml-security-v162-independent-panel"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

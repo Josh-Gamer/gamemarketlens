@@ -10,8 +10,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+    current_authorization,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
@@ -26,10 +30,14 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from .experiment_bridge import Bridge, Worker
 from .experiment_confirmation import Confirmations
 from .experiment_panel import Reviewed, advance
+from .experiment_panel_wire import BlindBudget
 from .experiment_reference_gate import Gate
 from .experiment_snapshot import Snapshot
 from .experiment_statement import independent
 from .experiment_supervisor import Client, Status, dispatch
+
+if TYPE_CHECKING:
+    from .experiment_panel_gate import PanelGate
 
 
 def roster(
@@ -114,57 +122,81 @@ class Round:
     def execute(
         self,
         base: Bridge,
-        gate: Gate,
+        gate: Gate | PanelGate,
         snap: Snapshot,
         held: Worker | None,
         client: Client,
         *,
         accepted: Callable[[], None] | None = None,
     ) -> tuple[Status, Worker]:
+        from .experiment_panel_gate import PanelGate
+
         step, j = self.step, self.journal
         head, t = j.head, j.ticket
         if (
             base.policy.synthetic
             or base.reference_gate is not None
+            or base.panel_gate is not None
             or base.permit is None
             or base.custody is not None
             or self.phase(snap) != "advance"
             or isinstance(step, Reviewed)
-            or gate.expected.seal != base.registration.seal
-            or gate.approval != gate.expected.key
+            or t.binding != self.panel.key
         ):
             raise PermissionError("No blind processing authority.")
-        b = replace(base, reference_gate=gate)
+        if isinstance(gate, PanelGate):
+            if gate.panel != self.panel or gate.snapshot != snap:
+                raise PermissionError("Different independent panel.")
+            expires = gate.grant.deadline
+            b = replace(base, panel_gate=gate)
+        else:
+            if (
+                gate.expected.seal != base.registration.seal
+                or gate.approval != gate.expected.key
+            ):
+                raise PermissionError("Different reference review.")
+            expires = gate.expected.expires
+            b = replace(base, reference_gate=gate)
         if held:
             if held.bridge is not base or held.ticket != t:
                 raise PermissionError("Unrelated review lease.")
             worker = replace(held, bridge=b).renew(head)
         else:
             worker = b.claim(t, head)
-        readback = b.snapshot()
-        statement = independent(b, readback)
-        evidence = gate.auditor.read()
-        if (
-            readback != snap
-            or gate._books(readback, statement, evidence, b.clock()) != j
-            or worker.lease.head != head
-            or t.binding != self.panel.key
-        ):
-            raise PermissionError("Changed panel or claim.")
-        limit = min(
-            t.deadline,
-            gate.expected.expires,
-            worker.lease.until,
-            evidence.current.prior.until,
-        )
+        if isinstance(gate, PanelGate):
+            observed, until = gate.review(b, step)
+        else:
+            readback = b.snapshot()
+            statement = independent(b, readback)
+            evidence = gate.auditor.read()
+            if (
+                readback != snap
+                or gate._books(readback, statement, evidence, b.clock()) != j
+            ):
+                raise PermissionError("Changed panel or claim.")
+            observed, until = evidence.current.prior.now, evidence.current.prior.until
+        if worker.lease.head != head:
+            raise PermissionError("Changed claim.")
+        limit = min(t.deadline, expires, worker.lease.until, until)
 
         def check() -> None:
             Confirmations(b).active(b.registration.seal, t)
             worker.args(head)
-            if not evidence.current.prior.now <= b.clock() < limit:
+            if not observed <= b.clock() < limit:
                 raise PermissionError("Review evidence expired.")
 
         check()
+        budget = None
+        if not isinstance(step, Checkpoint) and step.kind != "skip":
+            session = current_authorization()
+            if session is None or session.owner != b.registration.order.owner:
+                raise SessionAuthorizationRequired()
+            budget = BlindBudget(
+                b.clock(),
+                min(t.deadline, expires, session.admission_deadline),
+                send_until=limit,
+            )
+            budget.allowance(b.clock(), t.deadline)
         if accepted is not None:
             accepted()
         if isinstance(step, Checkpoint):
@@ -189,6 +221,7 @@ class Round:
             check=check,
             isolated=False,
             observed_until=limit,
+            blind=budget,
         )
         return result, worker
 

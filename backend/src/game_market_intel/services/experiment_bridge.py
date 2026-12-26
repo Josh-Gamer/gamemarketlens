@@ -41,6 +41,9 @@ from game_market_intel.research_reports.quality_pair.experiment_native_layout im
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+)
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     Root,
     Strategic,
@@ -71,6 +74,7 @@ from game_market_intel.storage.postgresql.evaluation_store import (
 if TYPE_CHECKING:
     from .experiment_fresh_sources import Sources
     from .experiment_origin import Custody
+    from .experiment_panel_gate import PanelGate
     from .experiment_reference_gate import Gate
     from .experiment_repair import Association
 
@@ -104,7 +108,7 @@ class Approval:
             or packet.order.owner != self.scope.owner
             or packet.order.rules.study != self.scope.study
             or packet.order.rules != self.rules
-            or self.rules.review_protocol != experiment_review.protocol()
+            or not experiment_review.matches_protocol(self.rules.review_protocol)
             or self.scope.release != release
             or packet.deployment != release
             or self.budget != packet.budget.key
@@ -162,6 +166,7 @@ class Bridge:
     reference_gate: Gate | None = None
     custody: Custody | None = None
     repair: Association | None = None
+    panel_gate: PanelGate | None = None
 
     def current(self) -> None:
         self.authorize()
@@ -190,6 +195,12 @@ class Bridge:
         ):
             raise PermissionError("Missing or misplaced contact timing.")
         cutoff = checkpoint_until
+        if self.panel_gate is not None and (
+            self.reference_gate is not None
+            or self.custody is not None
+            or self.registration.order.rules.review_protocol != PROTOCOL
+        ):
+            raise PermissionError("Mixed independent panel authority.")
         if cutoff is not None:
             require_utc(cutoff)
             if (
@@ -200,7 +211,11 @@ class Bridge:
                     and not (
                         args[6] in ("panel", "review")
                         and self.registration.continuation is not None
-                        and self.reference_gate is not None
+                        and (
+                            self.panel_gate is not None
+                            if self.registration.order.rules.review_protocol == PROTOCOL
+                            else self.reference_gate is not None
+                        )
                         and self.custody is None
                     )
                 )
@@ -291,12 +306,14 @@ class Bridge:
                 "contact",
                 "confirm",
             ):
-                if reviewed is None or self.reference_gate is None:
+                linked = self.registration.order.rules.review_protocol == PROTOCOL
+                gate = self.panel_gate if linked else self.reference_gate
+                if reviewed is None or gate is None:
                     raise PermissionError(
                         "A referenced model turn requires independent review."
                     )
                 with transaction("model_gate"):
-                    cutoff = self.reference_gate.check(self, method, reviewed, args)
+                    cutoff = gate.check(self, method, reviewed, args)
                     require_utc(cutoff)
         scope = self.approval.scope
         with transaction("model_unit"), self.factory(scope.owner) as tx:

@@ -65,198 +65,92 @@ Keep other study intake and publication closed. Decide defaults separately.
   completed once. Do not repeat. Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
   against its own parent and prior closure. Identity, new artwork, competition
   and joint acquisition still require separate proof.
-- **Isolation (§6.1.11).** Preserve limited ordinary reports. Require complete
-  [fixed inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
-  Steam-only excludes historical IGDB. A2 retains it. Seven metadata pins matched. Recollection changes paid inputs.
-  Both nominees passed the mechanics screen only (Goal-3-A2-screen-review-145d2ee0).
-  Keep the prior failures, exclude screening pages from model inputs and
-  verify the second target's store facts at collection. Source budgets,
-  permit reconciliation and [seven-reference checks](docs/project/evidence-grounded-strategic-research.md#pricing-an-interrupted-study-with-settled-research)
-  include isolated PostgreSQL proof for a paired claim and two synthetic
-  source lanes (restricted Goal-3-A2-routes-d702c60b).
-  Preserve the first SC136 stop and verified restoration. Pre-claim
-  reconstruction is spent. A2 opened once on SC137. The original two paid
-  operations were claimed and independently confirmed. Six calls completed
-  but review missed the deadline. The ticket was withdrawn and the adapter
-  closed. Preserve restricted Goal-3-A2-closure-b5bf663d.
-  The [SC139 replacement](docs/project/evidence-grounded-strategic-research.md#replacement-study-on-sc139)
-  used the only transfer. The first comparison source was accepted and
-  the third joint answer settled. Draft review missed the lease. The
-  replacement was withdrawn and service restored. Do not replay positions
-  1–3, renew the expired lease or reuse the closed approvals. The SC140
-  [continuation from position four](docs/project/evidence-grounded-strategic-research.md#continuing-a-settled-draft)
-  used its link and both reads, then withdrew without endorsement. Both
-  compatibility reads are spent. SC141 used the next link. Read 3590
-  exhausted its allowance when observation failed. Withdrawal 3592 closed
-  the window without endorsement. SC142 read 3678 recovered from a gap,
-  then stopped before submission on a distinct observer exception. Withdrawal
-  3680 closed the third link. [SC143](docs/project/evidence-grounded-strategic-research.md#interrupted-independent-observation)
-  recovered the first review. Preserve the signed inventory and three answers.
-  [Withdrawal and separate reconciliation](docs/project/evidence-grounded-strategic-research.md#reconciling-a-withdrawn-reservation)
-  follow a pre-dispatch stop. The repair was used. Keep the ticket closed.
-  The unsent hold was released once. The original accounts reconcile.
-  [SC144](docs/project/runtime-baseline.md#sc144-production-adoption)
-  ran through the first English final review. Keep withdrawal 3859,
-  the original invalid result and its settlement. Diagnostic access is spent.
-  [SC145](docs/project/runtime-baseline.md#sc145-production-adoption)
-  closed at 3946. Keep both failed position 12 reviews and their charges.
-  [SC146](docs/project/runtime-baseline.md#sc146-production-adoption)
-  linked the [recovered review](docs/project/evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
-  at position 12 once. Independent readback confirmed the link. Keep the
-  decision to return the draft for revision. The first sample resumed at
-  13. Its window closed when the paid [English recheck at 19](docs/project/evidence-grounded-strategic-research.md#english-recheck-and-scoped-review)
-  failed local validation. Preserve the failure and charge. Do not read
-  that answer again. [SC147](docs/project/runtime-baseline.md#sc147-production-adoption)
-  closed after the first delivery and an unsigned second collection.
-  Preserve all 23 first-lane positions, the signed inventory, original
-  charges and failures. The one replacement at 19 was used. Do not
-  regenerate it or endorse the expired second proposal. No second-lane
-  model call, custodian review or blind review occurred.
-  [SC149](docs/project/runtime-baseline.md#sc149-production-adoption) inherited
-  the [sealed first delivery](docs/project/evidence-grounded-strategic-research.md#resuming-with-one-sealed-delivery).
-  The second sample stopped at ITAD lookup. Five HTTP successes yielded
-  two unsigned projections. Neither is reusable. Keep the later unknown
-  lookup and its full allowance, the earlier eight calls and both closures.
-  No proposal, new model charge or manual review followed the lookup.
-  See restricted receipt Goal-3-A2-SC149-lookup-stop.
-- **A2 lookup recovery (§6.1.11.6.1).** Keep the original windows closed.
-  A matching current quote and history for the same title remain required.
-  The original conditional collection authority is spent. Preserve prior
-  usage and stop on any further unknown. Keep independent IGDB work separate.
-  SC150 isolates the ten-second lookup transport from authorization,
-  registration and readback within a 34-second price group and a 38-second
-  scheduler turn. Local checks still count toward the enclosing clocks.
-  Isolated tests cover slow checks, connect and response timeouts, HTTP
-  errors and insufficient time. With slow local checks and a 9.990-second
-  lookup, the simulated eight-call path reached readback at 44.347 seconds.
-  The earlier service 503 cannot establish a supplier response.
-  Isolated PostgreSQL rehearsal 4354 passed upgrade, rollback, the single
-  concurrent claim and independent readback with both prior gaps preserved.
-  [SC150 production adoption](docs/project/runtime-baseline.md#sc150-production-adoption)
-  preserved the closed studies and original ledger. SC151 limits new
-  180-second claims and renewals to the approved second sample's two
-  collection stages. Collection still expires 180 seconds after first
-  dispatch. Keep the earlier authorization and connection cutoffs.
-  [SC151](docs/project/runtime-baseline.md#sc151-production-adoption)
-  exposed a mismatch when the controller applied the earlier 120-second
-  ceiling to a valid 180-second lease. Eight requests returned but the
-  proposal expired unsigned. The window was withdrawn and independently
-  reconciled. Preserve all 22 historical attempts, including the separate
-  unresolved lookup. Do not reissue a spent ticket or endorse the old proposal.
-- **[SC152](docs/project/runtime-baseline.md#sc152-production-adoption) and SC153.**
-  The first game's 23 positions were inherited. The second game's three
-  retained source groups passed a new sign-off. Two common responses
-  settled once. The comparison returned two projections before the server
-  observed an HTTP disconnect at about 62 seconds. Its request-bound
-  authorization check then stopped collection. The independent observer
-  timed out later. The initial transport cause remains unknown. The window
-  was withdrawn and reconciled. Four review pages were never scheduled.
-- **[SC153](docs/project/runtime-baseline.md#sc153-production-adoption).**
-  Restricted inspection 4548 verified the two comparison projections and
-  both settled responses. The authenticated queue and lease checks survive
-  a client disconnect. Study-specific authority, accounting, independent
-  readiness for one same-version takeover and sign-off still apply.
-  Isolated checks covered client loss (4640), service replacement and
-  Worker exit (4622, 4635, 4650). With added delay the 60-second snapshot
-  left 34.281 seconds in 4635. The 90-second snapshot in 4650 preserved
-  the 35-second guard. Keep the earlier task, lease and evidence limits.
-  In production two readiness checks stopped before signalling. A later
-  attempt passed both reads, then stopped before the signing marker.
-  The first exception was not retained. The subsequent expiry does not
-  establish its cause. The window closed without new requests or charges.
-- **[SC154](docs/project/runtime-baseline.md#sc154-production-adoption).**
-  The first game remains sealed. The second game's signed target and
-  comparison and both earlier answers were verified. Four review pages
-  completed the comparison. Preserve all 28 prior source requests and
-  the unresolved lookup. The window was withdrawn before the third
-  request cleared its mandatory pre-send confirmation.
-  Isolated PostgreSQL evidence under §6.1.11.6.1 retains the failed
-  33 + 27 second case (4756, fixture assertion with 22.798 seconds left)
-  and the separate 22 + 21 second success (4774, 42.841 seconds left).
-  In 4788 the first 33 + 27 second check hit the unchanged 35-second
-  guard with 22.616 seconds left. Independent reconciliation found no
-  write or dispatch. After expiry, one same-window successor used the
-  same materials and a fresh lease. Replay was rejected. Both stages
-  signed once, read back and sealed with four simulated pages and both
-  earlier settlements preserved. This does not identify the original
-  production exception.
-- **A2 after [SC159](docs/project/runtime-baseline.md#sc159-production-adoption).**
-  Keep all withdrawn windows closed. Never repeat the [SC155 reservation
-  release](docs/project/runtime-baseline.md#sc155-production-adoption).
-  Preserve 5009 (Operator connection lost, driver cause unknown) and
-  [SC158](docs/project/runtime-baseline.md#sc158-production-adoption)
-  5274–5276 (comparison approved but seal refused, first condition unknown).
-  Isolated runs 5227 and 5232 covered connection replacement. Runs 5317,
-  5322 and 5334 tested lease and separate notification and seal transactions.
-  Source grants default to 180 seconds with at most 240 under measured
-  conditions. The retained comparison's 240-second sealing deadline is
-  independent of the 180-second acquisition, limited memory check and
-  notification clocks. Approval and renewal do not restart those clocks.
-  In production the authorized memory check was used. Readback 5385
-  confirmed one comparison seal despite the missing browser response.
-  Readback 5389 confirmed one paid third common answer. Preserve the
-  first game's 23 sealed positions, the second game's signed inputs,
-  four review pages, all three payments, prior lookup uncertainty and
-  original accounting. No new collection or repeat generation.
-  The custodian intake in 5420 was consumed. Monitoring stopped before
-  submission, consistent with the reserved closing interval. The exact
-  stopping tick was not recorded. No cancellation or verdict was inferred.
-  Withdrawal 5429 and separate readback 5430 confirmed no attestation,
-  active work, new unknowns or outstanding reservation. Position four
-  was never dispatched. Isolated 5426 tested countdown arithmetic,
-  simulated display callbacks and synthetic one-use guards. Offline
-  runs 5450 and 5451 covered integer clock boundaries and the shared
-  countdown. Reserve time for checks and submission before displaying
-  the time available to the custodian. Live integration remains open.
-  Decision 5466 authorizes one conditional SC160 association and one
-  replacement window for the second game and both blind panels. Preserve
-  the two original payments together and verify the third separately
-  against its own ticket, time, request, evidence and settlement. Recheck
-  rights and retention for the new use. The first game is inheritance
-  only. Keep the existing aggregate and per-step caps and the unresolved
-  lookup hold. Stop on new uncertainty. No additional collection.
-  Before activation require isolated rehearsal, independent reviews, CI,
-  deployment, migration and independent admission. Notify the custodian
-  separately before the single replacement draft review. Its 15 minutes
-  include memory access, judgment and submission. Require a new independent
-  endorsement and frozen common input before position four.
-  Isolated 5486 verified rollback and startup on both schemas, the
-  original settlement and 33 invalid bindings on synthetic rows,
-  generation handoff and the restricted reader. Typed query plans passed.
-  Untyped null parameters reproduced the 5485 planning error. Offline
-  5487 passed 768 targeted checks. See [SC160 production adoption](docs/project/runtime-baseline.md#sc160-production-adoption).
-  The SC160 replacement opened and closed. Retain the spent intake
-  markers and failure records. The pre-read binding check covers both
-  competitor IDs and the historical target run, separately from current
-  authority. After the custodian review, the second game reached frozen
-  inputs and four paid control results at positions 4–7. The eighth call
-  completed and settled but failed citation validation. Restricted check
-  5649 identified three unlocatable excerpts in three of 28 judgments
-  with 42 references. The other 25 judgments cannot be independently
-  recovered from the retained hashes and counts. Keep the entire original
-  failure and cost. No further read of that answer.
-- **SC161 conditional continuation of the second game.** Decision 5652
-  permits one new window for the remaining comparison and both blind
-  panels, subject to isolation, dual review, CI, deployment, migration,
-  current rights and independent admission. Preserve the first game's
-  sealed result and positions 1–7 of the second game. No fresh collection
-  or human rereading. Only one replacement at position 8, up to 30 polls
-  and USD 0.236644 reserved within the original caps. Keep lookup 47
-  unresolved and charged against its allowance. Stop on another unknown
-  or a failed replacement. Bind each eligible review to ordered, role-bound
-  segments of the frozen evidence. The reviewer still decides support.
-  Apply the original full validation to the reconstructed result.
-  Isolated 5687 verified upgrade, rollback, application lifecycle and SQL
-  request checks. Synthetic 5699 verified receipt reconstruction and seven
-  refusals. Production read-only check 5702 consumed the single permission
-  in 5665. It reproduced the old approval, control digests, frozen input
-  and original proposal from the approved local memory scope. It checked
-  the size and reference inventory of the proposed revision. It did not
-  dispatch, reopen a ticket or renew a grant. Isolated run 5710 verified
-  rollback and both lifecycles, nine allowed and 65 denied request shapes,
-  and one matching history with 14 rejected variants across a synthetic
-  19-entry ledger. Run 5709 passed 390 targeted tests. Revalidate all deadlines,
-  purpose grants and balances before activation.
+- **A2 research history (§6.1.11).** Ordinary reports can qualify with
+  limited evidence. Both experiment lanes required [complete frozen inputs](docs/project/evidence-grounded-strategic-research.md#source-capabilities-and-fixed-pairs).
+  Preserve the distinction between Steam-only and A2's seven historical
+  IGDB references. Screening pages are excluded. All earlier windows,
+  one-time reads and repairs in the [SC136–149 record](https://github.com/Josh-Gamer/gamemarketlens/blob/6374b05f5038dce93e6c7986966679255444bab6/PROJECT_HANDOFF.md#L68-L121)
+  are spent or closed. Their failures and accounting remain in force.
+  SC143 recovered the inventory. The unsent hold was released once.
+  Retain both charged position 12 failures, the [key-order recovery](docs/project/evidence-grounded-strategic-research.md#recovering-a-paid-review-with-reordered-keys)
+  and the failed [English recheck at 19](docs/project/evidence-grounded-strategic-research.md#english-recheck-and-scoped-review).
+  SC147 completed the first 23 positions after the one replacement.
+  SC149 inherited that [sealed delivery](docs/project/evidence-grounded-strategic-research.md#resuming-with-one-sealed-delivery)
+  and closed at the second game's unresolved lookup. Preserve the
+  restricted receipt Goal-3-A2-SC149-lookup-stop and both non-reusable projections.
+- **Second game (§6.1.11.6.1).** See [source and handoff evidence](https://github.com/Josh-Gamer/gamemarketlens/blob/6374b05f5038dce93e6c7986966679255444bab6/PROJECT_HANDOFF.md#L122-L237)
+  for isolated timings, failed attempts, readbacks and closures. Use the
+  [runtime record](docs/project/runtime-baseline.md#sc150-production-adoption)
+  for deployments. Keep all 28 requests, including lookup 47's full
+  unresolved allowance. No new sources or replay. A service 503 did
+  not establish an upstream response. SC151 exposed a valid 180-second
+  collection lease rejected under the controller's stale 120-second cap.
+  SC152 signed three retained source groups. The first two answers
+  settled before a disconnect stopped comparison work. SC153 checked
+  recovery in isolation. SC154 obtained the remaining four pages.
+  Retain 4756, 4774 and 4788 as separate guard and same-window recovery
+  tests. Never repeat the [SC155 release](docs/project/runtime-baseline.md#sc155-production-adoption).
+  Preserve 5009 and 5274–5276 with their original uncertainties.
+  [SC159](docs/project/runtime-baseline.md#sc159-production-adoption) used
+  the approved read. Receipt 5385 confirmed one comparison seal despite
+  a missing response. Receipt 5389 confirmed the third settlement under
+  a separate ticket. Review 5420 stopped before submission. Preserve
+  withdrawal 5429 and reconciliation 5430. Decision 5466 applied only
+  to the closed [SC160](docs/project/runtime-baseline.md#sc160-production-adoption)
+  attempt. Its spent markers, signed inventory, original target and
+  competitor identifiers, frozen inputs and control settlements stand.
+  Restricted check 5649 found three unlocatable excerpts among 42
+  references in 28 judgments. Counts and hashes cannot restore the other
+  25 judgments. That read is spent. Preserve the failed answer's cost.
+- **A2 after [SC161](docs/project/runtime-baseline.md#sc161-production-adoption).**
+  [Decision 5652, restricted read 5665 and isolated evidence](https://github.com/Josh-Gamer/gamemarketlens/blob/6374b05f5038dce93e6c7986966679255444bab6/PROJECT_HANDOFF.md#L238-L259)
+  are historical. Both one-time permissions are spent.
+  Readback 5702 matched the historical approval, controls and frozen input.
+  Keep role-bound segments in frozen order and require an independent
+  judgment of support followed by the full checks. The replacement at
+  position 8 succeeded. Retain the original citation failure, its charge
+  and lookup 47's separate unresolved occupancy. Neither game needs a
+  new collection, custodian review or research run.
+  On December 26 UTC, 5871 reconciled both sealed research lanes. Their
+  46 positions comprise 42 answers and four protocol skips. Preserve
+  original failures and costs separately. Publication, blind scoring,
+  arbitration, adoption and downloaded PDF acceptance remain open.
+- **First blind contact (§6.1.6 item 8).** Preserve 5876–5879 and 5881.
+  One local dispatch passed confirmation. The transport timed out at
+  30.066 seconds. The browser lost its receipt at 55.953 seconds.
+  Neither establishes the cause of the other. The service-health chart
+  showed a single 499 for that minute, without a per-request binding.
+  Support could not confirm processing or billing. No answer identifier,
+  settled vote or evidence of non-delivery. The withdrawn window stays
+  closed. Preserve the reservation and unknown until independently
+  reconciled. No resubmission, release, provider retrieval or unblinding.
+  Recheck only new evidence. Under §6.1.10(7), decision 5944 selects
+  option B in restricted decision 5943. Apply the [R2 limits](backend/src/game_market_intel/research_reports/quality_pair/experiment_panel_risk.py)
+  of USD 9.182736 for new reviews, USD 9.437812 including the original
+  hold once, and USD 14 overall. Permanently exclude the first contact and late
+  answers from scoring. Preserve both sealed research lanes. Require
+  two independent anonymous judgments for each applicable language,
+  sample and round, the original scoring rules and a separate evidence
+  alignment measure. A substantive disagreement on counterevidence or
+  cross-language meaning requires independent arbitration even if grades
+  agree. Preserve unresolved findings. Conditional decision 5974 allows
+  one narrow migration to separate the old task's activity from its
+  unchanged financial hold, then one paid R2-only window of at most three
+  hours after independent admission. Neither has run. Stop on any new
+  unknown. Keep sealed-only aggregation separate.
+- **Blind recovery under test.** Keep the 30-second control against a
+  120-second maximum from handoff through complete body receipt. Reserve
+  time for validation and settlement. Keep dispatch fences separate.
+  Isolated SDK run 5936 accepted a 119-second header wait and stopped
+  during a further 1.547 seconds of body delay. Keep 5886 as a regression.
+  Require an explicit durable start for background work. Recheck the
+  original queue session, earliest cutoff, deployment, owner, permissions,
+  revocation, lease, budget and blindness at each step. The scoped
+  recovery decision applies only to the authorized R2 window. It grants
+  no general session access or extension of old permissions.
+- **Historical isolation evidence.** SC161 run 5710 verified rollback,
+  lifecycle, nine allowed and 65 rejected request shapes, one matching
+  history and 14 mismatches. The earlier SC155 checks follow.
   Isolated run 4896 verified rollback, one release, denial of a second
   release and original charges. It stopped at the successor fixture's
   source budget. Keep this separate from production. Run 4900 used the
@@ -277,7 +171,8 @@ Keep other study intake and publication closed. Decide defaults separately.
   Test duplicate prevention, cancellation, revocation, expiry, required review
   and independent reconciliation of unknown dispatches. Receipt 5640 shows
   only the in-flight step continued. Keep production verification separate
-  within existing authority. This adds no prerequisite to the current resumption.
+  within existing authority. Verify autonomous execution and recovery
+  before the R2 admission under 5974.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -285,25 +180,51 @@ Keep other study intake and publication closed. Decide defaults separately.
   from [risk acceptance](docs/project/evidence-grounded-strategic-research.md#independent-risk-acceptance).
   Prior retry counts were superseded. No probing, substitution or replay.
 - **Evidence.** Preserve [corrections and historical limits](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L34-L50).
-  No prior GETs remain. No tuning or baseline rebuild. Protect the untouched second game.
+  “Untouched second game” described the historical replacement pair
+  at b3789cc4 before the current A2 results. No historical GETs remain.
+  Preserve the no-tuning rule and use the sealed SC161 results above.
   Verify each game's [frozen inputs](docs/project/evidence-grounded-strategic-research.md#fresh-controls-and-common-inputs),
   both deliveries and [blind votes](docs/project/evidence-grounded-strategic-research.md#independent-review-rounds) separately.
   Separate first delivery, gaps, repairs, faults, costs, checks, votes and arbitration.
   Verify Web, Evidence and downloaded PDF per language. Use [reviewed plans](docs/contracts/contributing/environment.md#local-windows-credentials).
   Keep restricted evidence outside Git. Verify [deployment](docs/project/evidence-grounded-strategic-research.md#binding-a-study-to-a-deployment) before execution.
 
+### Goal 3 acceptance index
+
+Read each row against [current evidence](#acceptance-by-workstream) and
+the [runtime record](docs/project/runtime-baseline.md). Historical receipts
+confer no permission. Partial evidence leaves a gate open. Mark a gate
+inapplicable only with the owner's explicit scope and rationale.
+
+| §21 | State and next evidence required |
+| --- | --- |
+| 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
+| 2 | Production research ran through SC161. Verify R2 safety and deployment separately. |
+| 3 | Partial. Verify dynamic admission on a new synthetic game without core edits, permission and source recovery, IGDB's six entrances, claim graphs, model dispatch and unattended multi-step recovery. Keep isolated evidence separate. |
+| 4 | 5871 sealed both studies. Obtain independently authorized R2 scores and necessary arbitration for both games and three languages. |
+| 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
+| 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
+| 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
+| 8 | Pending unseen-sample and expansion decisions under the [study contract](docs/project/evidence-grounded-strategic-research.md). |
+| 9 | Verify unattended ordinary reports, limited evidence and recovery at actual product entry points. |
+| 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
+| 11 | Owner adoption decision pending independent comparison. |
+| 12 | Await that decision before integrating the selected workflow. |
+| 13 | Verify each delivery's Git state, CI, deployment and applicable production results. SC161 cannot cover R2. |
+| 14 | Synchronize contracts, evidence and this index with the final build. |
+| 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
+| 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
+| 17 | Public disclosure review remains open. Check accessible history including deletions, Actions logs and artifacts, configuration, docs and samples against [custody](docs/project/custody.md). Record exclusions and test continuing safeguards. |
+
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan
 
-Keep new requirements tightly scoped during Goal 3. Prioritize the
-comparison sign-off needed to resume Against the Storm. Preserve the first
-game's sealed results. Complete the live five-stage and six-stage comparison for
-both games with shared inputs, three languages and ≤3 references per game.
-Base the decision on independent blind reviews, any required arbitration
-and the measured results. All existing Goal 3 acceptance criteria stand.
+Keep Goal 3 focused on R2, any required arbitration, the owner's adoption
+decision and remaining [acceptance gates](#goal-3-acceptance-index).
+Reuse both sealed games. Do not repeat collection, research or signing.
 
 At Goal 3 final delivery, commit the completed handoff below and stop
-this conversation (§21.2 and §22). Only the owner can start Goal 4A
+this conversation (§§21.2–21.3 and §22). Only the owner can start Goal 4A
 explicitly in a new main conversation. Do not create that conversation,
 begin the refactor or remove data here. Defer major Goal 4B features
 until Goal 4A passes §4A.17, including items 20 and 21.
@@ -331,7 +252,9 @@ safe receipt names. Never publish account details, source text or secrets.
 
 **Copy only into the owner's new main conversation after Goal 3 acceptance.**
 
-> 我明确启动 Goal 4A。请先读 AGENTS.md 和本交接，核实 Goal 3 最终验收、
+> 我明确启动 Goal 4A。请从仓库根目录读取 AGENTS.md 和 PROJECT_HANDOFF.md。
+> 以后者的 Goal 3 acceptance index、Goal 4A scope and acceptance 及其链接
+> 为交接入口，不依赖旧对话或临时附件。先核实 Goal 3 最终验收、
 > 工作树与主线提交、CI、实际部署、数据库、Worker、未结事项和最新授权。
 > 先测基线，按风险和影响推进下列 4A 专项，优先解决已证实的共因。
 > 以真实业务回归、前后对照和独立复审逐项验收 §4A.17。沿用各项数据、
@@ -339,19 +262,76 @@ safe receipt names. Never publish account details, source text or secrets.
 
 #### Goal 4A — Project-wide Engineering Excellence & Architecture Modernization
 
-全项目工程质量提升及架构现代化重构。The engineering lead owns proactive
-review beyond reported issues. The existing prerequisites below are the
-minimum scope. Trace real tasks through strategy, research methods, evidence
-independence, model and language quality, architecture, data, Workers,
-performance and capacity, recovery, sources, UX, security and privacy,
-cost, tests, CI, operations, documentation and AI context. Question test
-assumptions as well as accepted and dormant code. Baseline first. Exercise
-load growth, combined failures and a representative feature addition.
-Compare alternatives and trade-offs. Rank findings by evidence and impact,
-trace common causes across entry points and fix material, tractable issues
-in 4A. Verify changes against the baseline with regressions and independent
-review. Bound remaining work with evidence, reasons for deferral, unresolved
-hypotheses and closure criteria. A backlog alone cannot pass 4A.
+##### Goal 4A scope and acceptance
+
+全项目工程质量提升及架构现代化重构。Use the numbered requirements in this
+section as the repository handoff for §4A.17. All 21 remain pending.
+Begin with the verified baseline and real journeys. Rank common causes,
+design and test alternatives, migrate in reversible slices, then repeat
+the independent review on the delivered system. Keep separate evidence
+for design, implementation, deployment, enablement and observed behavior.
+
+| §4A.17 | Exit evidence |
+| --- | --- |
+| 1 | Current inventory and measured baseline. |
+| 2 | Proactive review across real workflows, including dormant components. |
+| 3 | Verified root-cause fixes for material defects. |
+| 4 | Target architecture delivered and code simplified. |
+| 5 | One-time report cleanup verified and obsolete formats retired. |
+| 6 | Database baseline, migration and rollback accepted. |
+| 7 | Shared timing, monitoring and recovery validated. |
+| 8 | Model output and research quality independently verified. |
+| 9 | Multiple sources, evidence quality and capacity tested. |
+| 10 | Both mandatory investigations concluded with applicable fixes. |
+| 11 | Site-wide interactions verified with real tasks. |
+| 12 | Documentation and AI context redesign accepted. |
+| 13 | Tests, CI and engineering efficiency improved and measured. |
+| 14 | Matched before/after comparisons and regression checks passed. |
+| 15 | Independent review, deployment and applicable production checks complete. |
+| 16 | No unresolved major safety, data, billing, research credibility or stability blocker. |
+| 17 | Deferrals justified with impact, risk, evidence, controls, owner and closure conditions. |
+| 18 | Eight engineering principles applied and AI comparison independently assessed. |
+| 19 | Capacity and long-run performance verified separately in each environment. |
+| 20 | Migration chain, shared rules, consistency checks, path regressions and maintenance costs independently verified. |
+| 21 | Independent fee reconciliation and safe recovery accepted. |
+
+The engineering lead must look beyond reported issues. Trace real tasks
+through strategy, evidence independence, models, languages, sources, UX,
+security, privacy, cost, delivery and operations. Challenge test assumptions,
+accepted and dormant components. Measure load growth, combined failures
+and a representative new feature. Rank findings by evidence and impact.
+When fixes repeatedly fail, state a falsifiable assumption they share.
+Test it with the smallest reproduction, counterexample, injected failure
+or alternative prototype before another patch. Challenge coupled timers,
+whole-window cancellation on observer exit, migrations for individual
+liabilities and browser-dependent scheduling. Use the cross-entry tests
+and measurements below to choose repair, redesign or removal.
+
+**Architecture and simplification (§4A.1).** Design from real needs,
+capabilities, incidents and operating limits before mapping the current
+system. Justify each major module, abstraction, protocol, workflow,
+setting, database object and dependency by its continuing value.
+Investment, deployment and test volume alone cannot justify retention.
+For heavily indebted subsystems compare incremental change, replacement
+and eliminating the need through simpler workflows. Use isolated prototypes,
+benchmarks, business regressions and fault injection to test tradeoffs.
+
+Redesign responsibilities, data, states, transactions, permissions and
+task lifecycles to prevent failures or automate safe recovery. Prefer
+deterministic checks over repeated patches, migrations and manual handoffs.
+Major rewrites and technology changes are allowed within the safeguards
+below. Specify migration, switch, rollback and retirement conditions.
+After verified cutover remove superseded paths, objects, dependencies,
+tests and adapters. Preserve safety, rights, privacy, data, financial
+controls, research independence and audit evidence throughout.
+
+After the first overhaul, independent architecture, engineering, product
+and maintenance reviewers must challenge the whole design again. Resolve
+and retest material issues, including regressions and complexity shifted
+elsewhere. Show why remaining complexity is needed. Judge readiness for
+4B by delivered capabilities, research quality, simplicity, recovery and
+measured maintenance costs against the baseline. Rewrite size and line
+counts alone cannot establish improvement.
 
 Two mandatory investigations come from static observations. Neither
 establishes a production incident.
@@ -359,14 +339,17 @@ establishes a production incident.
 - Compare the fixed five-group and six-stream descriptions in
   `render_joint_markdown` and `JointCoverage` with the supported catalog in
   `publication/evidence_copy.py`. Regress `frontend/src/test/bundle-edition-root.json`
-  (only IGDB obtained). Separate support, requests, acquisition, actual use
-  in claims and independent corroboration. Test single, partial, complete,
+  (only IGDB obtained). Separate catalog support, requests, acquisition,
+  valid evidence, use in conclusions and independent corroboration.
+  Test single, partial, complete,
   conflicting and syndicated evidence in all three languages on Web,
   exports and downloaded PDFs. Count shared origins once.
 - Trace `api/bff_product_status.py` → `services/owned_product_request.py` →
-  `storage/postgresql/daily_product.py`. Measure query counts, elapsed time
-  and account lock waits for 0, 1 and 20 failed jobs with and without
-  concurrent generation. Check the per-failure read even for translations
+  `services/owned_product_job.py` → `storage/postgresql/daily_product.py`.
+  Include similar lists, recovery and administration. Measure queries,
+  transactions, connections, latency and account lock waits for 0, 1 and
+  20 failed jobs with concurrent readers, generation and high latency
+  against a quiet control. Check the per-failure read even for translations
   and strategy jobs. Exclude reads that cannot inform `evidence_refusal`,
   then compare a minimal account-scoped batch projection with equivalent
   read consistency. Preserve session, ownership, revocation and fee checks.
@@ -379,21 +362,16 @@ and independent review. Prove equivalent unattended product behavior,
 source isolation and limited reports alongside complete common inputs,
 independent approval and blind review isolation for paired studies.
 
-**Goal 4 prerequisite, pending — Project-wide architecture and technical debt.**
-Review accepted and dormant modules and complete user journeys. Look for
-defects across product, experiment, source, model, Worker, database, access,
-billing, frontend, test, CI, deployment and recovery boundaries. Include
-third-party dependencies, dead code, redundant configuration and obsolete
-docs. Record impact, risk, priority, evidence or open hypotheses, remedy and
-acceptance for each finding. Redesign responsibilities and interfaces where
-appropriate. Check repeated conversions, access checks, duplicate tests,
-unnecessary model calls or manual recovery, and unrelated blocking.
+Check for duplicate conversions and access checks, unnecessary model
+calls, manual recovery and interfaces that block unrelated work.
 
 **Goal 4A completion criteria (§4A.17 item 20), pending independent acceptance.**
 
 - **Migration chain (§4A.8).** Compare incremental cleanup, consolidating
-  migrations and a fresh baseline with transfer of required data. Choose
-  by measured rebuild cost, complexity and risk. Before destructive work,
+  migrations and a single reproducible, versioned baseline with transfer
+  of required data. Retire obsolete compatibility paths after verifying
+  dependencies. Choose by measured rebuild cost, complexity and risk.
+  Before destructive work,
   map dependencies and rehearse clean setup and upgrade from the current
   production version in isolation. Verify the full application and Worker
   lifecycle, transaction rollback and independent readback of retained
@@ -412,13 +390,15 @@ unnecessary model calls or manual recovery, and unrelated blocking.
   before external calls, charges or use of a formal review opportunity.
 - **End-to-end regression tests (§§4A.15–16).** Turn confirmed failures
   into repeatable tests, including the SC151 case under §4A.9 below.
-  Show they catch the original defect. After migration, run complete
+  Consolidate duplicate setup and assertions. Pin fixtures and environments
+  so clean runs reproduce the same findings. After migration, run complete
   workflows through the candidate build's actual entry points. Verify
   success, correct rejection, automatic recovery and reuse of prior
   results. Reconcile execution and fees independently to rule out
   duplicate dispatch or charges.
   For shared defects (§4A.5 and §4A.17 item 20, points 2–4), trace the
-  common cause on the first fix and inventory every affected entry point.
+  common cause on the first fix. Inventory all entry points sharing the
+  pattern, rule or risk.
   Prefer one correction in the shared rule, component or execution path.
   Preserve independent verification and permission boundaries. Where
   implementations must differ, document why and apply the same behavioral
@@ -426,10 +406,8 @@ unnecessary model calls or manual recovery, and unrelated blocking.
   counterexamples through other paths, then show every affected path
   passing after repair. Run these checks in continuous regression or CI,
   with automated coverage for new modules, paths and architecture changes.
-  Search project-wide for the same cause, pattern, rule or risk. Submit
-  the affected-path inventory, evidence for the chosen fix, before/after
-  results and residual risks for independent review. Include applicable
-  static, contract and pre-deployment checks.
+  Include static, contract and pre-deployment checks. Submit the inventory,
+  correction evidence, comparisons and residual risks for independent review.
 
 **Six before-and-after measures (§4A.16 and §4A.17 item 20(5)), pending.**
 Record the baseline before refactoring. Repeat with equivalent workflows,
@@ -446,7 +424,7 @@ differences, causes and supporting evidence. Mark missing data unverified.
 4. Time full isolated acceptance end to end. Separate historical reconstruction
    from current-version verification and include failed attempts and reruns.
 5. Report the count and share of all acceptance failures caused by the test
-   harness, fixtures or environment configuration. List product defects,
+   harness, obsolete assertions, fixtures or environment. List product defects,
    external failures and unknown causes separately.
 6. After a fix, count recurrences of its root cause at other entry points
    and distinct entry points affected. State coverage and observation period.
@@ -468,13 +446,16 @@ costs, recovery, manual interventions, multilingual quality and usability
 under equivalent conditions. Require independent architecture, security
 and compatibility review, full regression, deployment and live acceptance.
 
-Test real user outcomes across modules. Check mock fidelity, obsolete fixtures
-and coupling to implementation names. Compare defect detection and feedback
-time across unit, contract, integration, end-to-end, performance and recovery
-suites. Reuse verified isolated database baselines. Measure current performance
-separately from historical compatibility. After the first refactor, repeat the
-independent architecture and product review, fix significant findings and
-retest before handing off to 4B.
+**Behavioral tests (§4A.15).** Check mock fidelity and obsolete fixtures.
+Review assertions tied to SQL text, statement order, counts and internal
+names, including `test_evaluation_panel_isolation.py`. Keep necessary
+migration and privilege checks. Exercise the fee cases in item 21 below
+through real database and application paths. Require equivalent rewrites
+to pass and injected business defects to fail. Compare defect detection
+and feedback time across unit, contract, integration, end-to-end,
+performance and recovery suites. Reuse verified isolated database
+baselines. Measure current performance separately from historical
+compatibility. Apply the final independent review in §4A.1.
 
 **Goal 4A, pending independent acceptance — 通用费用异常对账及恢复机制
 (§4A.17 item 21, with §§4A.6, 4A.8–9, 4A.15–16).** Cover ordinary
@@ -483,9 +464,13 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
 
 1. Keep independently checkable evidence for reservation, registration,
    actual transmission, provider acceptance, result, settlement, release
-   and unknown outcomes. Preserve the first failure and the audit trail.
+   and unknown outcomes. Separate execution eligibility from financial
+   holds, historical risk and audit status. Test that an independently
+   approved R2 task can proceed while the original sender stays fenced,
+   its entire unresolved hold counts once and other unknowns still block
+   affected work. A late result must never add a second charge or vote. Preserve the first failure and audit trail.
 2. Within authority, automatically reconcile the operation, owner and
-   balance. Release a registered hold only after independent proof of no
+   balance. Automatically release a registered hold only after independent proof of no
    send, a fenced sender, no in-flight work and no contradictory evidence.
    Read back independently and resume only if still eligible. Keep uncertain
    holds, isolate affected work and continue reconciliation. A timeout,
@@ -495,24 +480,29 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
    rechecks and recovery with role separation, revocation and independent
    review. Forbid direct ledger editing.
 4. Use unique operation IDs, atomic postings, concurrency controls and
-   append-only audit. Verify exactly once dispatch, charge, release and
-   closure across network loss, restarts, Worker crashes, races, receipt
-   loss, unknown commits and window changes. Independently reconcile old
-   postings, actual charges and remaining holds.
+   append-only audit. Each applicable dispatch, charge, release and closure
+   may occur at most once across network loss, restarts, Worker crashes,
+   races, lost receipts, unknown commits and window changes. Independently
+   verify final state, original postings, authorized corrections, actual
+   charges, remaining holds and audit evidence.
 5. Handle covered exceptions without per-case code, migrations, deployment
    or downtime. Automate the SC155 / 4934 regression with varied accounts,
    tasks, amounts and failure points. Test isolation, recovery and balance
    conservation. Block release and duplicate billing for sent, conflicting,
    unproven or still executable requests. Never hardcode incident data.
 
-**Goal 4 prerequisite, pending — 全项目文档体系重构、历史文档清理及 AI 开发上下文优化.**
-In Goal 4A, redesign navigation around real user, developer, operator,
-researcher and AI tasks. Compare
-effective open-source projects. Deliver concise trilingual READMEs, agent
+**Goal 4A §4A.14, pending — 全项目文档体系重构、历史文档清理及 AI 开发上下文优化.**
+Redesign navigation around real user, developer, operator, researcher
+and AI tasks. Compare effective open-source projects. Deliver concise
+trilingual READMEs, agent
 instructions, handoff and index with task-specific reading paths. Give each
 current fact and rule one owner. Separate proposals, expired authority and
-historical evidence. Check the adoption status of competitor B, obsolete
-development guidance and long delivery histories against code and runtime.
+historical evidence. Separate daily handoff from long-term planning and
+link by task. Check competitor B adoption, obsolete development guidance
+and delivery history against code and runtime. Retire stale priority
+instructions for SC141, SC143–144, SC146–147 and sealed research.
+Test whether a new contributor can identify live work, unresolved duties,
+current permissions and prohibited replays without prior conversations.
 
 Rewrite, merge, move or remove verified duplication and obsolete prose.
 Splitting, concatenating or archiving text alone does not simplify it.
@@ -528,8 +518,19 @@ and accuracy, duplicate or contradictory rules, setup effort, context
 volume, correct understanding of capabilities and permissions, upkeep and
 growth per task. Require substantive reduction. Test commands, anchors,
 links, consistency across languages, agreement with code, database and
-live behavior, and public disclosure boundaries. Add lightweight checks
-for drift, competing authorities and stale guidance.
+live behavior and public disclosure boundaries. In Goal 4A implement
+[graded review](docs/contracts/contributing/documentation-review.md#single-owner-maintenance)
+in lightweight local and CI checks across entry documents. Measure body and
+full lines, bytes, characters, context cost, additions, removals, density
+and net growth across batches. Flag duplicate rules, facts, instructions
+or criteria, competing owners, obsolete tasks and spent permissions.
+Locate uncertain matches for review. Check that goals, code, deployment,
+risks, permissions, recovery steps and evidence links support a fresh
+handoff. Test historical and synthetic boundary cases, sustained growth,
+omissions, exceptions and false positives without extra approvals, model
+calls or full CI runs. Measure the complete task reading path.
+Reject cosmetic compression, hidden appendices or moving text without
+reducing the reader's work.
 
 **Goal 4A engineering acceptance and AI context trial, pending.** Apply
 the [engineering principles](docs/contracts/contributing/engineering.md#proactive-engineering-responsibility)
@@ -542,12 +543,13 @@ adapter. Keep the evidence and required independent decisions.
 Choose one or two representative real development tasks. Before testing,
 fix scoring, stress cases and simplification criteria. For each task run
 each condition at least three times in fresh, isolated environments. A uses
-full instructions and Skills, B only necessary domain guidance and C only
-minimal root instructions. Vary only that context. Hold code, task, model,
+full instructions and Skills, B uses essential root and domain guidance and
+C uses only minimal root instructions. Vary only that context. Hold code, task, model,
 tools, permissions, budget and required protections constant. Check actual
 reads and context leakage. Anonymize diffs and build artifacts for
 independent blind review and run automated checks. Compare correctness,
-regressions, costs and maintenance benefit. Report inconclusive evidence.
+regressions, architecture, safety, time, context consumed, manual effort,
+repair cost and maintenance benefit. Report inconclusive evidence.
 Keep Goal 3 research experiments and independent blind review separate.
 
 **One-time historical report cleanup, pending Goal 4A.** Goal 3 §§18–19
@@ -586,8 +588,11 @@ Retain the isolated account-lock wait as a regression. The production
 **Goal 4 prerequisite, pending — Structured model output and independent
 validation.** Cover every model integration across ordinary products and
 experiments, including generation, automated revision, translation, final
-reviews and rechecks in all three languages, and blind scoring. Share a versioned structure definition between request construction
-and local parsing. Specify field names, counts, required keys, allowed values,
+reviews and rechecks in all three languages, and blind scoring. Unify
+request construction, parsing, independent validation and recovery where
+duties match. Keep use-specific authority and quality gates. Use one
+versioned structure definition for generation and parsing. Specify field
+names, counts, required keys, allowed values,
 ID relationships, meaningful order and extra-field policy wherever supported.
 After schema or adapter changes, test serialized requests and simulated replies
 through parsing and business validation before making any paid call. Allow
@@ -603,6 +608,12 @@ into cross-language and cross-entry tests for missing, extra, misnamed,
 duplicate, reordered and correct fields. Preserve product capabilities,
 permissions, independent roles and experiment criteria.
 
+Regress field-scoped revision, incremental review against exact frozen
+excerpts and the no-change outcome. Require the original independent
+decision even if no fields changed. Invalidate affected dependencies,
+retain approved unaffected work and recheck the merged result. Separate
+limited publication from restricted drafts when evidence is insufficient.
+
 Audit transport, parsing, storage, queues, grants and budgets for truncation and double counting.
 Preserve old grants and versions. Track usable calls, actual cost, latency,
 response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent
@@ -617,7 +628,7 @@ languages, disclose the gap and limit conclusions. Strict paired studies
 must reject the incomplete input. A valid empty array parses successfully.
 Assess whether the remaining evidence satisfies the specific task separately.
 
-| Future capacity, never a fill target | Current → Goal 4 |
+| Future capacity, never a fill target | Current → 4A test, 4B adoption review |
 | --- | --- |
 | Candidates / comparisons / subjects incl. target | 20/5/6 → 50/12/13 across selection, profiles, histories, plans, metering and delivery |
 | Games per response, configured separately | Joint 256 KiB, name search and language/play v2 512 KiB each → 1 MiB (1,048,576 bytes) each |
@@ -635,7 +646,9 @@ Preserve existing cost, concurrency, supplier rate, image file, Wikidata entity 
 **Resource capacity and performance (§4A.3 item 7, §§4A.16–17), pending.**
 Record each environment's limits, workload and measurement method. Compare
 like-for-like baselines before and after changes, fix demonstrated issues,
-repeat the tests and quantify remaining headroom and any scaling case.
+repeat the tests and quantify remaining headroom. Independently verify
+ongoing monitoring, leak detection and performance regressions. State
+bottlenecks, growth limits and conditions for optimization or scaling.
 Use approved telemetry and isolated loads. No production stress testing,
 capacity purchase or resource change is authorized by this plan.
 
@@ -643,8 +656,10 @@ capacity purchase or resource change is authorized by this plan.
   and restarts during research, three-language generation, PDF export and
   large reports and overlapping jobs. Measure queue delays and scaling behavior.
 - On Neon measure compute and memory pressure, connection use, lock waits
-  and query latency for complex queries, migrations and concurrent work.
-- On local PostgreSQL capture stage peaks, trends, limit hits, OOM and
+  and query latency for complex queries, migrations, concurrency, data
+  growth and autoscaling.
+- On local PostgreSQL capture CPU and memory peaks in large regressions,
+  trends, limit hits, OOM and
   OOM-kill events during historical reconstruction, current upgrades and
   full rehearsals. Correlate independent task and stage evidence. A local
   database peak cannot establish Render capacity.
@@ -666,16 +681,11 @@ source. Regress with slow local checks, late connections and responses,
 real error statuses and insufficient total time. Preserve independent
 sources, each path's limits and unknown outcomes.
 
-Unify time budgeting, fault classification, monitoring, automatic recovery,
-checkpoint handling and duplicate prevention across ordinary research and
-controlled experiments. Keep separate parameters, permissions, cost limits
-and independent checks for each workflow. Ordinary users must not need
-experiment observers or manual approvals to recover reports. Trace database
-connect and transaction limits, source collection, model generation, queue
-and Worker claims and renewals, independent approval and sealing, Web and
-PDF. Record each start event and deadline, compare time budgets across
-layers and measure how much connection setup, preparation, queueing and
-internal waits consume. Keep ordinary report timing separate.
+Use one time budget across database connections and transactions, sources,
+models, queue and Worker claims and renewals, independent approval, sealing,
+Web and PDF. Keep each workflow's parameters, rights and fees separate.
+Ordinary reports must recover without experiment observers or human approval.
+Use the durable task and recovery checks below for both paths.
 
 **Reduce sensitivity to network and timing variations across GML.** Run
 ordinary reports, controlled experiments and other critical paths before
@@ -689,8 +699,8 @@ Replay the 4842 preflight and the 180 isolated timing combinations in 4853.
 Keep necessary stops. Boundary tests cannot estimate production failure rates.
 
 Use the [SC151 A2 rules](#acceptance-by-workstream) as a regression.
-Only the second game's target and competitor collection stages allow
-180-second Worker claims and renewals. Reproduce the local verifier
+Under SC151, only the second game's target and competitor collection stages
+allowed 180-second Worker claims and renewals. Reproduce the local verifier
 rejecting a valid database lease under its stale 120-second cap. Verify
 the fix accepts that lease and rejects expired or misbound grants.
 Each stage's 180-second collection limit runs from its first dispatch,
@@ -780,17 +790,19 @@ Never combine snapshots or replay writes.
 **Connection loss and recovery (§4A.9, pending).** Apply the
 [durable cloud task rules](docs/contracts/contributing/engineering.md#durable-cloud-tasks)
 to ordinary reports, experiments, source collection, model reviews, sealing,
-images, exports and other long tasks. Trace durable acceptance, queueing,
-Worker leases, persistent progress, cancellation and idempotent recovery. Preserve each
-workflow's permissions, independent checks and fault isolation. On reconnect
+images, exports and other long tasks. Unify durable acceptance, scheduling,
+Worker leases, persisted checkpoints, bounded retries, cancellation and
+idempotent recovery. Preserve each workflow's permissions, independent
+checks and fault isolation. On reconnect
 automatically read back the original task's acceptance, progress, commit,
 seal and settlement. Independently reconcile unknown effects before acting.
 
 1. Record minimal redacted browser events, elapsed times and deadlines.
    Distinguish observed disconnects, cancellation, navigation, timeout and
    failures waiting for headers, reading a body or validating a response.
-2. Link requests, tasks, steps and attempts across browser, Render edge,
-   application, Worker and database with safe IDs such as `X-GML-Request-ID`.
+2. Link requests, tasks, lease generations, steps and attempts across browser,
+   Render edge, application, Worker, database and available provider records
+   with safe IDs such as `X-GML-Request-ID`. Account for clock skew.
 3. Capture available edge evidence of who closed the connection, why and
    after how long. Preserve the last success and first failure. Label causes
    confirmed, suspected or unknown. Require evidence before attributing a
@@ -801,13 +813,14 @@ seal and settlement. Independently reconcile unknown effects before acting.
    durations including 50, 55, 60 and 90 seconds. Regress 4529 (interrupted
    competitor collection), 5385 (one seal without browser confirmation, cause
    unknown) and the [5640 case](#acceptance-by-workstream). Use redacted
-   statistics to check diagnosis and continuous progress across eligible
-   steps without client intervention. Verify unique commit and no duplicate
+   statistics for failure phases and the rate of attributable causes.
+   Verify continuous progress across eligible
+   steps without client intervention. Restart the service and Worker with
+   all process memory lost. Verify recovery from the last independently
+   confirmed checkpoint, unique commit and no duplicate
    dispatch, signatures or charges. Separate simulated and production evidence.
 
-Share integer timing, lease management and task recovery across product
-and experiment flows while keeping each policy and independent check.
-Use one precision from clock sampling through deadline comparisons.
+Use one integer precision from clock sampling through deadline comparisons.
 Regress exact boundaries and one tick either side, including the 5392
 floating-point reproduction (original cause unproven). Bind completed
 results to their historical generation separately from the current holder.
@@ -914,7 +927,7 @@ Preserve failures and resolve pending outcomes independently.
 ## Open constraints and historical evidence
 
 Keep unresolved dates, platforms, missing originals and credential incidents. Expiry permits neither deletion nor extension.
-See the [exact preceding handoff](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md).
+See the [historical October 13 handoff](https://github.com/Josh-Gamer/gamemarketlens/blob/71820c2e7063d675266f4ac2cfee7da0694d5243/PROJECT_HANDOFF.md).
 G17AH owns all 34 rows and DA. G17AG amended-byte final regression remains
 **OMITTED BY USER — NOT PASSED**. Generic proof scheduled=0. No sixth proof.
 Public, joint, human, recovery and [Release gates](docs/project/responsibilities.md) remain open.

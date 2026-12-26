@@ -41,7 +41,7 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_target import Target
 from game_market_intel.services import experiment_native as native
-from game_market_intel.services import experiment_panel
+from game_market_intel.services import experiment_observation, experiment_panel
 from game_market_intel.services import experiment_transmission as transport
 from game_market_intel.services.experiment_cited_round import Round
 from game_market_intel.services.experiment_cited_round import roster as reopen
@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from test_experiment_capabilities import declare
     from test_experiment_comparison import prepared, upstream
     from test_experiment_native import ballot, complete, exercise
+    from test_experiment_panel_relations import linked_answer
     from test_experiment_progress import POLICY, Storage
     from test_native_collection import collect, scenario
 else:
@@ -64,11 +65,12 @@ else:
     from tests.unit.test_experiment_capabilities import declare
     from tests.unit.test_experiment_comparison import prepared, upstream
     from tests.unit.test_experiment_native import ballot, complete, exercise
+    from tests.unit.test_experiment_panel_relations import linked_answer
     from tests.unit.test_experiment_progress import POLICY, Storage
     from tests.unit.test_native_collection import collect, scenario
 
 
-def roster(mp: pytest.MonkeyPatch) -> CitedPanel:
+def roster(mp: pytest.MonkeyPatch, *, linked: bool = False) -> CitedPanel:
     # Real reducers, local synthetic providers only. Claim and closed-lane
     # authentication have separate tests. The two heads stand in for those reads.
     plan = scenario()
@@ -108,7 +110,9 @@ def roster(mp: pytest.MonkeyPatch) -> CitedPanel:
         grants=base_strategy.grants,
         reports=(ref,),
     )
-    rules = second.batch.rules.model_copy(update={"review_protocol": protocol()})
+    rules = second.batch.rules.model_copy(
+        update={"review_protocol": protocol(linked=linked)}
+    )
     targets = (
         Target(
             version="paired-target-v1",
@@ -226,10 +230,20 @@ def check_dispatch(store: Storage, action: Action, panel: CitedPanel) -> None:
         )
         if fault == "ordinary":
             return receipt
-        until = stamp + timedelta(seconds=1) if fault == "valid" else stamp
+        until = stamp if fault == "expired" else stamp + timedelta(seconds=1)
         return transport.Reviewed(**receipt.model_dump(), audit_until=until)
 
-    for fault in ("ordinary", "expired", "wrong_head", "valid"):
+    def match(
+        key: UUID, observation: experiment_observation.Observation, final: None
+    ) -> experiment_observation.Match:
+        assert key == port.seen.call_args.args[1] and final is None
+        proof = observation.proof()
+        if fault == "conflict":
+            proof["reply"] = digest("different fingerprint")
+        return experiment_observation.Match(observation.action.head, proof)
+
+    recover = ("lost_ack", "conflict", "not_committed")
+    for fault in ("ordinary", "expired", "wrong_head", "valid", *recover):
         port, wire = Mock(), Mock()
         port.read.side_effect = [before, after]
         port.issue.return_value = after.head
@@ -237,30 +251,41 @@ def check_dispatch(store: Storage, action: Action, panel: CitedPanel) -> None:
         chosen = (
             replace(panel, heads=panel.heads[::-1]) if fault == "wrong_head" else panel
         )
-        if fault == "valid":
+        if fault == "valid" or fault in recover:
             copy.rows = [held.model_copy(update={"response": row.response})]
             port.receipt.side_effect = [copy.recover(), store.recover()]
+            if fault in recover:
+                port.seen.side_effect = ConnectionError()
+                port.match = Mock(
+                    side_effect=ValueError() if fault == "not_committed" else match
+                )
+                port.receipt.side_effect = [store.recover()]
             port.complete.return_value = store.tip
             port.bridge.policy = POLICY
             port.bridge.clock.return_value = stamp
             wire.create.return_value = store.last_simulation
-            assert (
-                dispatch(
-                    port,
-                    lambda: nullcontext(wire),
-                    reserved,
-                    0,
-                    panel=chosen,
-                    check=lambda: None,
-                    isolated=True,
-                )
-                == "answered"
+            outcome = dispatch(
+                port,
+                lambda: nullcontext(wire),
+                reserved,
+                0,
+                panel=chosen,
+                check=lambda: None,
+                isolated=True,
             )
+            expected = "answered" if fault in ("valid", "lost_ack") else "unknown"
+            assert outcome == expected
             wire.create.assert_called_once()
             wire.retrieve.assert_not_called()
+            port.seen.assert_called_once()
+            assert port.match.call_count == int(fault in recover)
+            if fault in ("conflict", "not_committed"):
+                port.complete.assert_not_called()
+                port.receipt.assert_not_called()
+                continue
             port.complete.assert_called_once()
             assert port.complete.call_args.args[-1] == store.entries[-1].content
-            assert port.receipt.call_count == 2
+            assert port.receipt.call_count == (1 if fault == "lost_ack" else 2)
             continue
         with pytest.raises(
             (ValueError, PermissionError), match="Stale transport|independent dispatch"
@@ -334,6 +359,7 @@ def _admission(
     from game_market_intel.services import experiment_cited_round as voting
     from game_market_intel.services.experiment_bridge import Bridge
     from game_market_intel.services.experiment_control import Command, Control, View
+    from game_market_intel.services.experiment_panel_gate import PanelGate
     from game_market_intel.services.experiment_successor import (
         Position,
         Prior,
@@ -347,7 +373,10 @@ def _admission(
     approval.reviewers = ready.panel.reviewers
     b = Bridge(Mock(), reg, approval, POLICY, Mock(), Mock(), lambda: store.now, Mock())
     plan = Mock(ticket=snap.slices[1].ticket.ticket)
-    lane = Successor(Mock(bridge=b), Mock(), plan, Mock())
+    linked = reg.order.rules.review_protocol == protocol(linked=True)
+    runtime = Mock(packet=reg, grant=Mock(ticket=j.ticket.ticket)) if linked else None
+    grant = runtime.grant if runtime else None
+    lane = Successor(Mock(bridge=b, panel=grant), Mock(), plan, Mock())
     prior = Prior(
         snap.slices[0].head,
         Mock(receipt=digest("one")),
@@ -373,11 +402,25 @@ def _admission(
         permission=decision,
         ticket=j.ticket.ticket,
     )
-    gate = Mock()
-    after = Position(snap, prior, j, gate=gate, second=start.second, vote=ready)
+    gate = Mock(spec=PanelGate, panel=ready.panel, snapshot=snap) if linked else Mock()
+    after = Position(
+        snap,
+        prior,
+        j,
+        gate=None if linked else gate,
+        second=start.second,
+        vote=ready,
+        panel_gate=gate if linked else None,
+    )
     read = Mock(return_value=start)
     send = Mock(return_value=j.ticket.deadline)
     port = Control()
+
+    def follow(instruction: Command) -> object:
+        return port.follow(
+            lane, instruction, Mock(), client, review_client=client, panel=runtime
+        )
+
     with mp.context() as patch:
         patch.setattr(Bridge, "apply", send)
         patch.setattr(Bridge, "current", Mock())
@@ -389,14 +432,14 @@ def _admission(
             {"lane": "2"},
         ):
             with pytest.raises(PermissionError):
-                port.follow(lane, cmd.model_copy(update=update), Mock(), client)
+                follow(cmd.model_copy(update=update))
         send.assert_not_called()
         read.side_effect = [start, after]
-        assert port.follow(lane, cmd, Mock(), client) == "recorded"
+        assert follow(cmd) == "recorded"
         read.side_effect = None
         read.return_value = after
         with pytest.raises(PermissionError):
-            Control().follow(lane, cmd, Mock(), client)
+            follow(cmd)
         send.assert_called_once_with(
             "enter", j.ticket.ticket, ready.panel.key, decision, store.now
         )
@@ -405,11 +448,18 @@ def _admission(
         worker = Mock(ticket=j.ticket)
         worker.lease.head = j.head
         worker.lease.until = j.ticket.deadline
-        gate.expected.seal = reg.seal
-        gate.expected.expires = j.ticket.deadline
-        gate.approval = gate.expected.key
-        gate._books.return_value = j
-        evidence = gate.auditor.read.return_value.current.prior
+        evidence = Mock()
+        if linked:
+            gate.grant = Mock(deadline=j.ticket.deadline)
+            gate.review.side_effect = lambda *_: (evidence.now, evidence.until)
+            with pytest.raises(PermissionError, match="Foreign second lane"):
+                port.follow(lane, cmd, Mock(), client)
+        else:
+            gate.expected.seal = reg.seal
+            gate.expected.expires = j.ticket.deadline
+            gate.approval = gate.expected.key
+            gate._books.return_value = j
+            evidence = gate.auditor.read.return_value.current.prior
         evidence.now = store.now
         evidence.until = j.ticket.deadline
         patch.setattr(Bridge, "claim", Mock(return_value=worker))
@@ -424,39 +474,53 @@ def _admission(
             expected=resumed.cursor,
         )
         with pytest.raises(PermissionError, match="authority"):
-            port.follow(lane, command, Mock(), client)
+            follow(command)
         # Use a production-shaped policy only for the non-network lease checks.
         real = replace(b, policy=calibrated_cost_policy())
-        lane = replace(lane, study=Mock(bridge=real))
+        lane = replace(lane, study=Mock(bridge=real, panel=grant))
         send.reset_mock()
         send.return_value = False
         with pytest.raises(PermissionError, match="Inactive"):
-            port.follow(lane, command, Mock(), client)
+            follow(command)
         send.return_value = True
         evidence.until = store.now
         with pytest.raises(PermissionError, match="expired"):
-            port.follow(lane, command, Mock(), client)
+            follow(command)
         evidence.until = j.ticket.deadline
         worker.checkpoint.assert_not_called()
         assert isinstance(ready.step, Checkpoint)
         store.mark(ready.step)
         worker.checkpoint.return_value = store.tip
         active = replace(snap.slices[2], entries=tuple(store.entries), head=store.tip)
-        snapshots.side_effect = [snap, replace(snap, slices=(*snap.slices[:2], active))]
+        recorded = replace(snap, slices=(*snap.slices[:2], active))
+        snapshots.side_effect = [recorded] if linked else [snap, recorded]
         # Read back the real synthetic checkpoint using the fixture policy.
         validate = Round.read
         patch.setattr(
             Round, "read", Mock(side_effect=lambda p, s, _: validate(p, s, b))
         )
-        assert port.follow(lane, command, Mock(), client) == "recorded"
+        assert follow(command) == ("accepted" if linked else "recorded")
         worker.checkpoint.assert_called_once_with(ready.step, until=j.ticket.deadline)
         client.assert_not_called()
+        if runtime is not None:
+            runtime.admit.assert_called_once_with(worker, worker.read.return_value)
+            runtime.queue.status.return_value = "accepted"
+            vote, current = _round(ready.panel, store)
+            accepted = replace(after, snapshot=current, journal=vote.journal, vote=vote)
+            read.return_value = accepted
+            cursor = View.following(accepted, reg.seal)
+            with pytest.raises(PermissionError, match="Stale or unrelated"):
+                follow(command.model_copy(update={"expected": cursor.cursor}))
+            runtime.admit.assert_called_once()
+            worker.prepare.assert_not_called()
+            client.assert_not_called()
 
 
+@pytest.mark.parametrize("linked", [False, True])
 def test_mixed_review_requires_distinct_closed_targets(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, linked: bool
 ) -> None:
-    p = roster(monkeypatch)
+    p = roster(monkeypatch, linked=linked)
     key = p.key
     at = p.opened
     assert p.advance((), expected=key, at=at).next_vote
@@ -508,7 +572,12 @@ def test_mixed_review_requires_distinct_closed_targets(
         ).next_vote
         assert ask and ask.key == proposal.proof and ask.sample == proposal.sample
         plan = by_sample[ask.sample]
-        answer = ballot(ask.packet.body, pos == 2)
+        assert linked == ask.linked
+        answer = (
+            linked_answer(ask.packet.body, pos == 2)
+            if linked
+            else ballot(ask.packet.body, pos == 2)
+        )
         rid = f"resp_review_{pos}"
         context = digest(["private-context-v1", rid])
         seal = ask.packet.seal(
@@ -526,13 +595,31 @@ def test_mixed_review_requires_distinct_closed_targets(
                 expected=ask.key,
             ),
         )
-    finish = experiment_panel.advance(p, store.recover(), POLICY)
+    before, original = _round(p, store)
+    finish = before.step
     assert isinstance(finish, Checkpoint)
     store.mark(finish)
     final = experiment_panel.advance(p, store.recover(), POLICY)
     assert isinstance(final, experiment_panel.Reviewed)
     done, observed = _round(p, store)
     assert done.phase(observed) == "complete" and done.step == final
+    from game_market_intel.services.experiment_panel_worker import _sealed
+    from game_market_intel.services.experiment_successor import Position
+
+    # _round reconstructs synthetic research headers on every call.
+    observed = replace(observed, slices=(*original.slices[:2], observed.slices[-1]))
+    pending = Position(original, Mock(), journal=before.journal, vote=before)
+    terminal = Position(observed, Mock(), journal=done.journal, vote=done)
+    _sealed(pending, terminal)
+    for fault in (
+        replace(finish, proof=digest("other")),
+        replace(finish, payload=finish.payload + b" "),
+        replace(finish, head=digest("stale")),
+    ):
+        with pytest.raises(PermissionError):
+            _sealed(replace(pending, vote=replace(before, step=fault)), terminal)
+    with pytest.raises(PermissionError):
+        _sealed(pending, pending)
     assert final.history == history and len(history) == 25
     assert len(final.assessment.skipped) == 11
     assert [r.language for r in final.assessment.results] == [
@@ -541,3 +628,8 @@ def test_mixed_review_requires_distinct_closed_targets(
         "zh-TW",
     ] * 4
     assert store.spent == 25 * 15000
+    assert all((r.relations is not None) == linked for r in final.assessment.results)
+    if linked:
+        first = final.assessment.results[0]
+        assert first.relations and first.pair and first.pair.ruling is None
+        assert all(row.initial_agreement == 0 for row in first.relations)

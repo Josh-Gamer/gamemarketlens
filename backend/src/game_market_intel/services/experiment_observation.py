@@ -192,7 +192,7 @@ def inspect(
         return Observation(action, remote, "unknown")
     bill = {k: raw[k] for k in ("model", "service_tier", "usage")}
     if panel is not None:
-        history, nonce = _recover(journal)
+        history, nonce = _recover(journal, panel)
         call = prepare(
             panel,
             history,

@@ -35,6 +35,15 @@ from .experiment_admission import Registration
 from .experiment_batch import Batch, Order, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
+from .experiment_panel_relations import (
+    PROTOCOL,
+    Counts,
+    LinkedResponse,
+    conflict,
+    measure,
+    pending,
+    validate,
+)
 from .experiment_replay import FixedMaterial
 from .experiment_scoring import Assignment, Pair, Presentation, Ruling
 from .experiment_stream import Inputs
@@ -169,7 +178,7 @@ class Receipt(Frozen):
     request: Hash
     context: Hash
     accounting: Hash
-    response: Response
+    response: LinkedResponse | Response
     sealed: Hash
 
 
@@ -180,12 +189,14 @@ class Request:
     nonce: Hash
     packet: Packet
     previous: Hash
+    linked: bool = False
 
     @property
     def key(self) -> Hash:
-        return digest(
+        head = digest(
             [self.previous, str(self.sample), self.ordinal, self.nonce, self.packet.key]
         )
+        return digest([PROTOCOL, head]) if self.linked else head
 
     def record(
         self,
@@ -198,6 +209,7 @@ class Request:
     ) -> Receipt:
         if expected != self.key:
             raise ValueError("Different requested ballot.")
+        validate(self.packet, reply, linked=self.linked)
         vote = self.packet.seal(plan, reply, expected=self.packet.key, context=context)
         return Receipt(
             nonce=self.nonce,
@@ -217,6 +229,7 @@ class Result:
     # For round two the ordered scores are the original and the correction.
     # No language final means no paid review and no invented ballot.
     pair: Pair | None
+    relations: tuple[Counts, Counts] | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -331,9 +344,10 @@ class _Rounds[T: Batch | SteamReview | Order]:
                         continue
                     votes: list[Sealed] = []
                     for offset, who in enumerate(self.reviewers):
-                        if offset == 2 and not Pair(
-                            votes[0].audit, votes[1].audit
-                        ).needs_ruling(case.plan):
+                        if offset == 2 and not (
+                            Pair(votes[0].audit, votes[1].audit).needs_ruling(case.plan)
+                            or conflict(votes[0], votes[1])
+                        ):
                             skipped.append((sample, start + offset))
                             break
                         current = history[cursor] if cursor < len(history) else None
@@ -364,6 +378,7 @@ class _Rounds[T: Batch | SteamReview | Order]:
                                 "Foreign, repeated or out-of-order review."
                             )
                         seen.update((current.context, current.accounting))
+                        validate(ask.packet, current.response, linked=ask.linked)
                         vote = ask.packet.seal(
                             case.plan,
                             current.response,
@@ -384,11 +399,23 @@ class _Rounds[T: Batch | SteamReview | Order]:
                             digest(votes[2].response.reason),
                         )
                         if len(votes) == 3
+                        and Pair(first, second).needs_ruling(case.plan)
                         else None
                     )
-                    pair = Pair(first, second, ruling)
-                    pair.read(case.plan)
-                    results.append(Result(sample, lang, stage, pair))
+                    counts = measure(case.plan, votes)
+                    pair = Pair(
+                        first,
+                        second,
+                        ruling,
+                        pending(votes, counts),
+                        relationship_reverse=(
+                            len(votes) == 3
+                            and ruling is None
+                            and votes[2].audit.read(case.plan)[2]
+                        ),
+                    )
+                    pair.scores_if_resolved(case.plan)
+                    results.append(Result(sample, lang, stage, pair, counts))
         if cursor != len(history):
             raise ValueError("Unexpected extra review.")
         return Progress(None, tuple(results), tuple(skipped), root), tuple(verified)
@@ -544,4 +571,11 @@ def _request(
         texts.statuses,
         nonce,
     )
-    return Request(case.inputs.spec.sample, ordinal, nonce, packet, root)
+    return Request(
+        case.inputs.spec.sample,
+        ordinal,
+        nonce,
+        packet,
+        root,
+        case.plan.rules.review_protocol == PROTOCOL,
+    )

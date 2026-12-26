@@ -47,10 +47,16 @@ post-push correction rules, as explicitly approved on October13,2026:
 7. Use Git provenance for superseded committed prose instead of repeatedly
    copying large files into archives. Independently retained evidence, fixed
    proof inputs, custody and usable recovery manuals keep their own contracts.
-8. Review an entry for duplication or stale content above these maintenance
-   thresholds: README200 lines and docs index80; aim for roughly100–120 readable
-   lines in AGENTS core and handoff. Report necessary compatibility appendices
-   separately and inspect total characters and actual task reading scope too.
+8. Review README above 200 lines and the docs index above 80 for duplication
+   and stale content. Aim for 100–120 readable lines in the AGENTS core.
+   For PROJECT_HANDOFF.md, aim for 150–250 readable body lines. A shorter
+   complete handoff needs no padding. At 251–300, flag growth automatically
+   and inspect the change for repetition and stale guidance. At 301–400,
+   review why the handoff grew, what must stay and how to simplify it.
+   Above 400, prioritize consolidating duplication,
+   retiring obsolete instructions and correcting ownership, then review again.
+   Count necessary compatibility appendices separately and report full size.
+   Inspect character count and actual task reading scope, too.
    For a topic above 600 lines or 48 KiB, or one mixing current instructions with
    repeated delivery history, review the affected sections for separate roles
    and duplicate ownership before adding another long record. This does not

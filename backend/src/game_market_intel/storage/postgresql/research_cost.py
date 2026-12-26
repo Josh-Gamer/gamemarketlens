@@ -199,6 +199,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v159-seal-recovery",
             "gml-security-v160-third-recovery",
             "gml-security-v161-frozen-segments",
+            "gml-security-v162-independent-panel",
         )
 
     def retain_root_input(

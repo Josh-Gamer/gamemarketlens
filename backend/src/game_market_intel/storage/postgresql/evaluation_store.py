@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from game_market_intel.storage.postgresql import (
     comparison_delivery,
+    evaluation_panel_start,
     evaluation_sealed_sources,
 )
 from game_market_intel.storage.postgresql.evaluation_cited import TYPES
@@ -60,6 +61,8 @@ type Method = Literal[
     "comparison_accept",
     "comparison_progress",
     "comparison_resume",
+    "panel_accept",
+    "panel_status",
     "propose_sources",
     "source_read",
     "checkpoint",
@@ -90,12 +93,16 @@ _FIELDS = {
             *PROJECTIONS,
             *SOURCE_REVIEWS,
             *comparison_delivery.ROUTES,
+            *evaluation_panel_start.ROUTES,
         )
     },
     "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+_PANEL_RESEARCH = text(
+    _query("panel_research", (*_SCOPE, "uuid", "text", "text", "text", "boolean"))
+)
 _SEALED_FRAMES = text(
     _query("sealed_frames", (*_SCOPE, "uuid", "text", "text", "text", "boolean"))
 )
@@ -154,6 +161,25 @@ class EvaluationStore:
         return tuple(
             (tag, lane, idx, info, body)
             for tag, lane, idx, info, body in self._session.execute(_SNAPSHOT, params)
+        )
+
+    def panel_research(
+        self,
+        scope: Scope,
+        task: UUID,
+        history: str,
+        projection: str,
+        ledger: str,
+        *,
+        bodies: bool,
+    ) -> tuple[Frame, ...]:
+        keys = (*self._bind(scope), task, history, projection, ledger, bodies)
+        params = {f"a{i}": v for i, v in enumerate(keys)}
+        return tuple(
+            (tag, lane, idx, info, data)
+            for tag, lane, idx, info, data in self._session.execute(
+                _PANEL_RESEARCH, params
+            )
         )
 
     def sealed_frames(

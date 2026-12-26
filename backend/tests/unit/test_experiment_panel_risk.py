@@ -1,0 +1,493 @@
+"""Synthetic R2 accounting only. No votes, production receipts or transport."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4, uuid5
+
+import pytest
+import test_experiment_frozen_prefix as sc161
+from test_experiment_third_review import Review
+
+from game_market_intel.research_reports.controlled_research import (
+    calibrated_cost_policy,
+)
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_accounting import (
+    Balances,
+    Posting,
+    Record,
+)
+from game_market_intel.research_reports.quality_pair.experiment_admission import (
+    Registration,
+)
+from game_market_intel.research_reports.quality_pair.experiment_batch import Order
+from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
+from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix import (
+    FrozenTransfer,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    BLIND_LIMIT,
+    R2_LIMIT,
+    SUBMISSION_LIMIT,
+    TOTAL_LIMIT,
+    UNIT,
+    PanelExposure,
+    PanelHistory,
+    reconcile_panel,
+    verify_legacy,
+)
+from game_market_intel.research_reports.quality_pair.experiment_risk import Check
+from tools.verification.experiment_ledger_audit import fixture, invoice
+
+pair = sc161.pair
+candidates = sc161.candidates
+case = sc161.case
+probe = sc161.probe
+review = sc161.review
+frozen = sc161.frozen
+
+START = datetime(2026, 10, 1, tzinfo=UTC)
+OLD = fixture(START, START + timedelta(hours=9))
+PROTOCOL = digest("independently approved R2")
+NEW = OLD.model_copy(
+    update=dict(
+        approval=digest("new approval"),
+        opens=START + timedelta(days=1),
+        closes=START + timedelta(days=1, hours=9),
+        rules=OLD.rules.model_copy(
+            update=dict(study=uuid4(), review_protocol=PROTOCOL)
+        ),
+        selections=tuple(
+            s.model_copy(update=dict(sample=uuid4())) for s in OLD.selections
+        ),
+    )
+)
+PAID = 90_000_000
+
+
+def ticket(order: Order) -> Ticket:
+    return Ticket(
+        ticket=uuid4(),
+        binding=digest(order.key),
+        lane=0,
+        opens=order.opens,
+        deadline=order.opens + timedelta(hours=3),
+        stopped=None,
+    )
+
+
+PRIOR = ticket(OLD)
+CURRENT = ticket(NEW)
+
+
+def books(held: int, paid: int, *, active: int = 0) -> Balances:
+    # Isolating the R1 task retires its executor, never its financial hold.
+    balance = (held, paid, 0, active)
+    return balance, balance, (held, paid, 0)
+
+
+def row(order: Order, t: Ticket, i: int) -> Record:
+    sample, slot = t.schedule(order)[i - 1]
+    prefix = [order.key, i]
+    op = uuid5(t.ticket, f"blind-v1/{i}")
+    before = 0 if order == OLD else UNIT
+    paid = PAID + (i - 1) * 15000
+    reserve = Posting(
+        reason="reserve",
+        account_day=t.opens.date(),
+        held_change=UNIT,
+        spent_change=0,
+        prior=books(before, paid),
+        balances=books(before + UNIT, paid, active=1),
+    )
+    settle = Posting(
+        reason="settle",
+        account_day=t.opens.date(),
+        held_change=-UNIT,
+        spent_change=15000,
+        prior=reserve.balances,
+        balances=books(before, paid + 15000),
+    )
+    return invoice(order, 0, 1, t.opens, t.opens).model_copy(
+        update=dict(
+            operation=op,
+            sample=sample,
+            slot=slot,
+            pin=digest([prefix, "vote"]),
+            request=digest([prefix, "ask"]),
+            response=digest([prefix, "reply"]),
+            postings=(reserve, settle),
+        )
+    )
+
+
+def unknown(r: Record) -> Record:
+    return r.model_copy(
+        update=dict(
+            response=None,
+            evidence=None,
+            bill=None,
+            state=None,
+            consumed=None,
+            postings=r.postings[:1],
+        )
+    )
+
+
+def checks(t: Ticket, rows: tuple[Record, ...]) -> tuple[Check, ...]:
+    admit = Check(
+        ticket=t.ticket,
+        operation=None,
+        reason="admit",
+        checked=t.opens,
+        policy_id="synthetic",
+        ordinary=TOTAL_LIMIT,
+        day_receipt=None,
+        effective=TOTAL_LIMIT,
+        owner_limit=TOTAL_LIMIT,
+        site_limit=TOTAL_LIMIT,
+        exposure=R2_LIMIT,
+        balances=books(0 if t == PRIOR else UNIT, PAID),
+    )
+    return (
+        admit,
+        *(
+            admit.model_copy(
+                update=dict(
+                    reason=stage,
+                    operation=r.operation,
+                    exposure=UNIT,
+                    balances=r.postings[0].balances,
+                )
+            )
+            for r in rows
+            if r.postings
+            for stage in ("reserve", "dispatch", "confirm")
+        ),
+    )
+
+
+HOLD = unknown(row(OLD, PRIOR, 1))
+ADMIT, RESERVE, DISPATCH, CONFIRM = checks(PRIOR, (HOLD,))
+POSITIONS = tuple(uuid4() for _ in range(46))
+HISTORY = PanelHistory(
+    version="paired-panel-risk-r2",
+    order=OLD,
+    budget=Budget.quoted(OLD, daily=None),
+    ticket=PRIOR,
+    withdrawn=PRIOR.opens + timedelta(minutes=1),
+    checks=(ADMIT, RESERVE, DISPATCH, CONFIRM),
+    heads=(digest("sealed control"), digest("sealed comparison")),
+    positions=POSITIONS,
+    submissions=(*POSITIONS[:42], uuid4(), uuid4(), uuid4()),
+    research_paid=PAID,
+    exposure=PAID + UNIT,
+    unresolved=(HOLD.operation,),
+    new_evidence=False,
+)
+BUDGET = Budget.quoted(NEW, daily=None)
+PIN = HISTORY.pin(HOLD, NEW, BUDGET, CURRENT.ticket, NEW.closes)
+
+
+def audit(
+    *rows: Record,
+    history: PanelHistory = HISTORY,
+    old: Record = HOLD,
+    order: Order = NEW,
+    target: Ticket = CURRENT,
+    protocol: str = PROTOCOL,
+    binding: str = CURRENT.binding,
+    deadline: datetime = NEW.closes,
+    pinned: str | None = None,
+    gates: tuple[Check, ...] | None = None,
+) -> PanelExposure:
+    budget = Budget.quoted(order, daily=None)
+    return reconcile_panel(
+        history,
+        old,
+        order,
+        target,
+        rows,
+        expected=history.pin(old, order, budget, target.ticket, deadline)
+        if pinned is None
+        else pinned,
+        protocol=protocol,
+        binding=binding,
+        deadline=deadline,
+        budget=budget,
+        policy=calibrated_cost_policy(synthetic=True),
+        checks=checks(target, rows) if gates is None else gates,
+        custody=tuple(r.binding() for r in rows),
+    )
+
+
+def test_full_coverage_has_one_additional_liability_and_no_research_allowance() -> None:
+    assert (UNIT, R2_LIMIT, BLIND_LIMIT) == (255076000, 9182736000, 9437812000)
+    assert (TOTAL_LIMIT, SUBMISSION_LIMIT) == (14000000000, 82)
+    assert audit(pinned=PIN) == PanelExposure(UNIT, PAID, 0, 46, 36)
+    assert audit().ceiling == PAID + BLIND_LIMIT
+    rows = tuple(row(NEW, CURRENT, i) for i in range(1, 37))
+    assert audit(*rows, pinned=PIN) == PanelExposure(UNIT, PAID, 36 * 15000, 82, 0)
+    assert audit(*rows).ceiling == PAID + UNIT + 36 * 15000
+    for sample in BUDGET.samples:
+        for upper in (32, 41):
+            cell = [
+                r for r in rows if r.sample == sample and upper - 9 < r.slot <= upper
+            ]
+            assert len(cell) == 9
+    # Add the old liability only in its own sample and round.
+    first = BUDGET.samples[0]
+    game = [r for r in rows if r.sample == first]
+    assert UNIT * (1 + sum(r.slot <= 32 for r in game)) == 2550760000
+    assert UNIT * (1 + len(game)) == 4846444000
+    assert UNIT * (1 + sum(r.slot <= 32 for r in rows)) == 4846444000
+    with pytest.raises(ValueError):
+        audit(*rows, rows[0])
+    with pytest.raises(ValueError):
+        audit(*rows[:8], rows[9])
+
+
+def test_enrollment_precedes_opening_and_needs_the_independent_panel_key() -> None:
+    opened = NEW.opens + timedelta(minutes=15)
+    end = opened + timedelta(hours=3)
+    key = digest([NEW.key, HISTORY.heads, opened.isoformat()])
+    actual = CURRENT.model_copy(update=dict(opens=opened, binding=key, deadline=end))
+    assert audit(target=actual, pinned=PIN, binding=key) == audit(pinned=PIN)
+    with pytest.raises(ValueError):
+        audit(target=actual, pinned=PIN)
+    with pytest.raises(ValueError):
+        other = actual.model_copy(update=dict(ticket=uuid4()))
+        audit(target=other, binding=key, pinned=PIN)
+    with pytest.raises(ValueError):
+        audit(target=actual, binding=key, deadline=end, pinned=PIN)
+    tick = timedelta(microseconds=1)
+    with pytest.raises(ValueError):
+        audit(target=actual, binding=key, deadline=end - tick)
+    with pytest.raises(ValueError):
+        audit(
+            target=actual.model_copy(update=dict(deadline=end + tick)),
+            binding=key,
+            pinned=PIN,
+        )
+
+
+def test_skipped_arbitration_does_not_expand_other_allowances() -> None:
+    skip = invoice(NEW, 0, 3, CURRENT.opens, CURRENT.opens).model_copy(
+        update={"operation": uuid5(CURRENT.ticket, "blind-v1/3")}
+    )
+    result = audit(row(NEW, CURRENT, 1), row(NEW, CURRENT, 2), skip)
+    assert result == PanelExposure(UNIT, PAID, 30000, 48, 33)
+
+
+def test_late_evidence_new_unknown_or_missing_hold_stops_even_with_new_pin() -> None:
+    for changes in (
+        dict(new_evidence=True),
+        dict(unresolved=()),
+        dict(unresolved=(HOLD.operation, uuid4())),
+        dict(heads=(HISTORY.heads[0],) * 2),
+        dict(positions=POSITIONS[:45]),
+        dict(submissions=HISTORY.submissions + (uuid4(),)),
+        dict(submissions=POSITIONS[:43]),
+        dict(exposure=PAID),
+        dict(exposure=PAID + UNIT * 2),
+        dict(
+            research_paid=TOTAL_LIMIT - BLIND_LIMIT + 1,
+            exposure=TOTAL_LIMIT - R2_LIMIT + 1,
+        ),
+        dict(withdrawn=NEW.opens + timedelta(seconds=1)),
+        dict(checks=(*HISTORY.checks[:3], HISTORY.checks[2])),
+    ):
+        with pytest.raises(ValueError):
+            audit(history=HISTORY.model_copy(update=changes))
+    for mutation in (
+        dict(owner=uuid4()),
+        dict(sample=OLD.selections[1].sample),
+        dict(slot=25),
+        dict(operation=uuid4()),
+        dict(response=digest("late")),
+        dict(dispatched=None),
+        dict(postings=()),
+    ):
+        with pytest.raises(ValueError):
+            audit(old=HOLD.model_copy(update=mutation))
+    admission = checks(CURRENT, ())[0]
+    with pytest.raises(ValueError):
+        audit(gates=(admission.model_copy(update=dict(balances=books(0, PAID))),))
+    with pytest.raises(ValueError):
+        audit(
+            history=HISTORY.model_copy(update=dict(heads=HISTORY.heads[::-1])),
+            pinned=PIN,
+        )
+
+
+def test_no_old_request_protocol_or_new_unsettled_dispatch() -> None:
+    first, second = row(NEW, CURRENT, 1), row(NEW, CURRENT, 2)
+    with pytest.raises(ValueError):
+        audit(unknown(first))
+    settlement = first.postings[-1].model_copy(
+        update=dict(prior=books(UNIT, PAID, active=1), balances=books(0, PAID + 15000))
+    )
+    with pytest.raises(ValueError, match="after settlement"):
+        audit(first.model_copy(update=dict(postings=(first.postings[0], settlement))))
+    for changes in (
+        dict(operation=HOLD.operation),
+        dict(request=HOLD.request),
+        dict(pin=HOLD.pin),
+        dict(state="invalid"),
+        dict(consumed=1),
+    ):
+        with pytest.raises(ValueError):
+            audit(first.model_copy(update=changes))
+    with pytest.raises(ValueError):
+        audit(first, second.model_copy(update=dict(response=first.response)))
+    with pytest.raises(ValueError):
+        audit(protocol=digest("different authorization"))
+    previous = OLD.rules.review_protocol
+    changed = NEW.rules.model_copy(update=dict(review_protocol=previous))
+    with pytest.raises(ValueError):
+        audit(order=NEW.model_copy(update=dict(rules=changed)), protocol=previous)
+    with pytest.raises(ValueError):
+        audit(target=CURRENT.model_copy(update=dict(ticket=PRIOR.ticket)))
+    reversed_order = NEW.model_copy(update=dict(selections=NEW.selections[::-1]))
+    with pytest.raises(ValueError):
+        audit(order=reversed_order)
+
+
+type Legacy = tuple[Registration, PanelHistory, tuple[UUID, ...]]
+
+
+@pytest.fixture(scope="module")
+def legacy(review: Review, frozen: FrozenTransfer) -> Legacy:
+    reg = review[0].model_copy(update={"frozen": frozen})
+    link = reg.continuation
+    assert link and link.review and link.recheck
+    t = ticket(reg.order)
+    end = t.opens + timedelta(seconds=15)
+    pending = uuid5(t.ticket, "blind-v1/1")
+    day = reg.budget.daily
+    checks = tuple(
+        check.model_copy(
+            update=dict(
+                ticket=t.ticket,
+                operation=pending if check.operation else None,
+                checked=t.opens,
+                day_receipt=day.receipt if day else None,
+                effective=day.nano if day else check.ordinary,
+            )
+        )
+        for check in HISTORY.checks
+    )
+    # Sixteen final operations come from the second closed candidate journal.
+    positions = (
+        *link.execution_positions,
+        *reg.second_execution,
+        *(uuid4() for _ in range(16)),
+    )
+    paid = tuple(
+        op
+        for position, op in enumerate(positions, 1)
+        if position not in (9, 10, 17, 23 + 17)
+    )
+    failures = link.review.failed, link.recheck.failed, frozen.failed
+    h = HISTORY.model_copy(
+        update=dict(
+            order=reg.order,
+            budget=reg.budget,
+            ticket=t.model_copy(update={"stopped": end}),
+            withdrawn=end,
+            positions=positions,
+            submissions=(*paid, *failures),
+            checks=checks,
+            unresolved=(pending,),
+        )
+    )
+    return reg, h, paid
+
+
+def _verify(
+    legacy: Legacy,
+    *,
+    history: PanelHistory | None = None,
+    registration: Registration | None = None,
+) -> None:
+    reg, h, paid = legacy
+    verify_legacy(
+        registration or reg,
+        history or h,
+        paid=paid,
+        positions=h.positions,
+        panel=h.ticket.binding,
+        heads=h.heads,
+    )
+
+
+def test_sc161_requires_each_real_submission_and_only_one_hold(legacy: Legacy) -> None:
+    reg, h, paid = legacy
+    _verify(legacy)
+    assert len(paid) == 42 and len(h.submissions) == 45
+    assert len(h.submissions) + 1 + 36 == SUBMISSION_LIMIT
+    # Physical order need not match logical slot order.
+    _verify(legacy, history=h.model_copy(update={"submissions": h.submissions[::-1]}))
+    for i in (0, 41, 42, 43, 44):
+        for invalid in (uuid4(), paid[1], h.positions[8], h.unresolved[0]):
+            rows = (*h.submissions[:i], invalid, *h.submissions[i + 1 :])
+            with pytest.raises(ValueError):
+                _verify(legacy, history=h.model_copy(update={"submissions": rows}))
+    with pytest.raises(ValueError):
+        _verify(legacy, registration=reg.model_copy(update={"frozen": None}))
+
+
+def test_sealed_positions_cannot_be_replaced_by_skips(legacy: Legacy) -> None:
+    reg, h, paid = legacy
+    # Mutate both reads together. Counts alone still match.
+    for missing in (1, 12, 19, 23 + 3, 23 + 8, 23 + 9, 23 + 23):
+        substitute = h.positions[8 if missing <= 23 else 23 + 16]
+        invalid = (set(paid) - {h.positions[missing - 1]}) | {substitute}
+        changed = tuple(op for op in h.positions if op in invalid)
+        assert len(changed) == len(paid)
+        altered = h.model_copy(update={"submissions": (*changed, *h.submissions[42:])})
+        with pytest.raises(ValueError):
+            _verify((reg, altered, changed))
+    with pytest.raises(ValueError):
+        _verify((reg, h, paid[::-1]))
+
+
+def test_panel_and_operation_identities_cannot_cross(legacy: Legacy) -> None:
+    reg, h, paid = legacy
+    assert reg.frozen and reg.continuation
+    for invalid in (
+        h.order.rules.study,
+        reg.trial,
+        reg.continuation.ticket,
+        h.ticket.ticket,
+        reg.frozen.ticket,
+        reg.frozen.failed,
+        h.unresolved[0],
+    ):
+        changed = (*paid[:-1], invalid)
+        altered = h.model_copy(
+            update=dict(
+                positions=(*h.positions[:-1], invalid),
+                submissions=(*changed, *h.submissions[42:]),
+            )
+        )
+        with pytest.raises(ValueError):
+            _verify((reg, altered, changed))
+    for change in (
+        dict(heads=h.heads[::-1]),
+        dict(positions=h.positions[::-1]),
+        dict(positions=(*h.positions[:30], *h.positions[30:][::-1])),
+        dict(ticket=h.ticket.model_copy(update={"binding": digest("other")})),
+        dict(ticket=h.ticket.model_copy(update={"stopped": None})),
+        dict(new_evidence=True),
+        dict(exposure=h.research_paid),
+        dict(research_paid=0, exposure=UNIT),
+        dict(unresolved=()),
+        dict(order=NEW),
+        dict(budget=BUDGET),
+        dict(checks=(*h.checks[:3], h.checks[2])),
+    ):
+        with pytest.raises(ValueError):
+            _verify(legacy, history=h.model_copy(update=change))

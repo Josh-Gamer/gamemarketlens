@@ -94,6 +94,10 @@ type Phase = Literal[
     "model_confirm",
     "model_fence",
     "model_wire",
+    "model_wire_budget",
+    "model_write_headers",
+    "model_write_body",
+    "model_settle_margin",
     "model_result",
     "model_seen",
     "model_seen_readback",
@@ -122,6 +126,8 @@ _ACTIVE: ContextVar[Timing | None] = ContextVar("study_turn", default=None)
 _TRACE: dict[str, Phase] = {
     "connection.connect_tcp": "connect",
     "connection.start_tls": "tls",
+    "http11.send_request_headers": "model_write_headers",
+    "http11.send_request_body": "model_write_body",
     "http11.receive_response_headers": "headers",
     "http11.receive_response_body": "body",
     "http2.receive_response_headers": "headers",
@@ -169,7 +175,9 @@ class Wire:
     async def trace(self, name: str, info: object) -> None:
         prefix, _, event = name.rpartition(".")
         phase = _TRACE.get(prefix)
-        if phase is None:
+        if phase is None or (
+            phase.startswith("model_write_") and self.timer.model is None
+        ):
             return
         if event == "started":
             self.pending[phase] = self.timer.clock()
@@ -181,6 +189,12 @@ class Wire:
         for phase, start in self.pending.items():
             self.timer.append(phase, start, outcome(error) if error else "failed")
         self.pending.clear()
+
+
+def blind_trace() -> Wire | None:
+    """A request-scoped timer, independent of customer-visible transport status."""
+    timer = _ACTIVE.get()
+    return Wire(timer) if timer is not None and timer.model is not None else None
 
 
 def outcome(error: BaseException | None) -> Outcome:
@@ -218,7 +232,7 @@ class _Scope[T]:
 def monitor(
     sink: Sink, *, request_id: str | None = None
 ) -> AbstractContextManager[None]:
-    """Only the existing HTTP boundary supplies a non-secret request reference."""
+    """Accept a non-secret reference from HTTP or an independent worker turn."""
     reference = None
     if type(request_id) is str and len(request_id) == 36:
         try:

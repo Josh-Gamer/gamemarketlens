@@ -34,6 +34,7 @@ from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
 from game_market_intel.storage.postgresql import frozen_segments_catalog as segments
+from game_market_intel.storage.postgresql import independent_panel_catalog as panel
 from game_market_intel.storage.postgresql import (
     intake_catalog as intake,
 )
@@ -105,6 +106,7 @@ from tools.database_migration import (
     DispatchUpgrade,
     HostedUpgrade,
     Observation,
+    PanelUpgrade,
     Upgrade,
     adapter_pin,
 )
@@ -817,6 +819,90 @@ SEGMENTS = Catalog(
     segments.COMPACT_SHA256,
     digest("sealed common input and frozen evidence segments"),
 )
+PANEL = Catalog(
+    panel.REVISION,
+    panel.CONTRACT,
+    panel.FULL_SHA256,
+    panel.COMPACT_SHA256,
+    digest("two sealed lanes and a separate panel"),
+)
+
+
+def test_panel_upgrade_requires_independent_pins_and_active_writer(
+    tmp_path: Path,
+) -> None:
+    seal, decision = digest("prior seal"), digest("new isolation decision")
+
+    class Writer(Transition):
+        async def change(
+            self, action: str, ticket: UUID, previous: Observation, until: datetime
+        ) -> Verified | None:
+            cfg = Config()
+            conn = Mock(spec=Connection, closed=False, invalidated=False)
+            cfg.attributes["connection"] = conn
+            if action == "upgrade":
+                conn.in_transaction.return_value = False
+                with pytest.raises(Denied):
+                    plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+                conn.in_transaction.return_value = True
+                with pytest.raises(Denied):
+                    plan.bind_isolation(cfg, auth, TARGET, uuid4(), until)
+                for key in ("gmi_panel_seal", "gmi_panel_decision"):
+                    cfg.attributes[key] = decision
+                    with pytest.raises(Denied):
+                        plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+                    del cfg.attributes[key]
+                plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+                assert cfg.attributes.pop("gmi_panel_seal") == seal
+                assert cfg.attributes.pop("gmi_panel_decision") == decision
+                with pytest.raises(Denied):
+                    plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+            else:
+                with pytest.raises(Denied):
+                    plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+            return await super().change(action, ticket, previous, until)
+
+    writer = Writer()
+    base = hosted(SEGMENTS, PANEL, adapter_pin(writer))
+    plan = PanelUpgrade(
+        **vars(base), predecessor_seal=seal, isolation_decision=decision
+    )
+    for n, rejected in enumerate(
+        (
+            base,
+            replace(plan, predecessor_seal=decision),
+            replace(plan, isolation_decision="0" * 64),
+            replace(plan, after=replace(PANEL, full=SEGMENTS.full)),
+        )
+    ):
+        other = writer.bind(tmp_path / f"reject-{n}.jsonl", rejected)
+        with pytest.raises(Denied):
+            Coordinator(TARGET, other, rejected, writer, scope_pin=other.scope.key)
+    path = tmp_path / "isolation.jsonl"
+    auth = writer.bind(path, plan)
+    migration = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
+    asyncio.run(migration.run())
+    assert auth.panel_bound and auth.revoked
+    assert not auth.dispatch_bound and not auth.renewal_bound
+    assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
+    for pin in (seal, decision):
+        assert pin not in repr(plan) and pin not in path.read_text(encoding="utf-8")
+
+
+def test_missing_panel_isolation_never_resumes(tmp_path: Path) -> None:
+    writer = Transition()
+    base = hosted(SEGMENTS, PANEL, adapter_pin(writer))
+    plan = PanelUpgrade(
+        **vars(base),
+        predecessor_seal=digest("prior seal"),
+        isolation_decision=digest("approved decision"),
+    )
+    auth = writer.bind(tmp_path / "missing.jsonl", plan)
+    migration = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
+    with pytest.raises(Denied):
+        asyncio.run(migration.run())
+    assert migration.uncertain == "upgrade" and auth.revoked and not auth.panel_bound
+    assert writer.writes == ["pause", "suspend", "upgrade"]
 
 
 def test_migration_binds_an_approved_closeout_only_at_upgrade(tmp_path: Path) -> None:

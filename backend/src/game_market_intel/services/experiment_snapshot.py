@@ -28,6 +28,12 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
+    markers,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+)
 from game_market_intel.research_reports.quality_pair.experiment_risk import (
     Check,
     reconcile,
@@ -234,6 +240,13 @@ class Snapshot:
             or packet.tickets > n + 1
         ):
             raise ValueError("Study identity differs.")
+        linked = reg.order.rules.review_protocol == PROTOCOL
+        if linked and (
+            packet.tickets not in (2, 3)
+            or (not policy.synthetic and reg.frozen is None)
+        ):
+            raise ValueError("Incomplete R2 transfer.")
+        pointers = markers(reg) if linked else ()
         slices: list[Slice] = []
         history: list[Contact] = []
         ordinary: dict[UUID, int] = {}
@@ -279,6 +292,18 @@ class Snapshot:
 
             part = Slice(hdr.ticket, tuple(entries), records, hdr.head, checks)
             link = reg.continuation
+            if linked and lane:
+                if (
+                    hdr.ticket != pointers[lane - 1]
+                    or hdr.head != hdr.ticket.binding
+                    or entries
+                    or records
+                    or checks
+                    or events
+                ):
+                    raise ValueError("Changed or executable R2 pointer.")
+                slices.append(part)
+                continue
             if lane == 1 and link and link.sealed:
                 marker = part.ticket
                 marker.schedule(reg.order)

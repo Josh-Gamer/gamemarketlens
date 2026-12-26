@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC161 production adoption
+
+**December 25, 2026, UTC.** [CI 1361](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51847332496)
+passed on `6374b05f5038dce93e6c7986966679255444bab6`. Runs 1359 and 1360
+remain failed. Isolation 5743 verified lifecycle and rollback. Maintenance
+5747 drained the queue, verified suspension and zero peers, upgraded
+`r6th0191` to `r6fs0192` once and restored the service and durable Worker.
+Independent readback 5748 verified the catalog, protected records,
+existing charges and queue control through 306 → 307 → 308.
+On December 26 UTC the temporary study configuration was removed after
+withdrawal. The same release returned to ordinary operation with the
+study adapter closed. See [current work](../../PROJECT_HANDOFF.md#current-work)
+for the separate blind contact and its unresolved reservation.
+
 ### SC160 production adoption
 
 **December 25, 2026, UTC.** [CI 1357](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51806165265)

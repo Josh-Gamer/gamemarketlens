@@ -26,8 +26,14 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+)
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
-from game_market_intel.research_reports.quality_pair.experiment_progress import Action
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Checkpoint,
+)
 from game_market_intel.research_reports.quality_pair.experiment_sources import Trace
 from game_market_intel.research_reports.quality_pair.experiment_target import Lookup
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -37,6 +43,7 @@ from game_market_intel.services.experiment_deployment import Study
 from game_market_intel.services.experiment_fresh_run import Run
 from game_market_intel.services.experiment_linked_supervisor import FirstLane
 from game_market_intel.services.experiment_panel import Reviewed
+from game_market_intel.services.experiment_panel_runtime import PanelRuntime
 from game_market_intel.services.experiment_reference_gate import resumable
 from game_market_intel.services.experiment_seal_handoff import finish
 from game_market_intel.services.experiment_sequence import Admission, Blocked, State
@@ -109,6 +116,7 @@ class View:
     planned: UUID | None = None
     review: Literal["prepare", "waiting"] | None = None
     collection: str | None = None
+    panel: str | None = None
 
     @classmethod
     def current(cls, snapshot: Snapshot, state: State) -> Self:
@@ -188,7 +196,8 @@ class View:
         )
         if j is None:
             last = snap.slices[-1]
-            return cls._cursor(snap, key, "enter", 2, last.ticket, last.head)
+            lane = 0 if state.second is not None and len(snap.slices) == 2 else 2
+            return cls._cursor(snap, key, "enter", lane, last.ticket, last.head)
         phase: Phase = "advance"
         if state.vote is not None:
             return cls._cursor(snap, key, state.vote.phase(snap), 0, j.ticket, j.head)
@@ -525,6 +534,8 @@ class Control:
         resources: JointCollectorResources,
         client: Client,
         *,
+        review_client: Client | None = None,
+        panel: PanelRuntime | None = None,
         handoff: Callable[[Run, Hash, Callable[[Worker | None], None]], None]
         | None = None,
         pickup_until: datetime | None = None,
@@ -533,10 +544,21 @@ class Control:
         """Require a new cursor, permission and lease for each later lane."""
         b = lane.study.bridge
         seal = command.registration
+        linked = b.registration.order.rules.review_protocol == PROTOCOL
         if (
             Command.model_validate_json(command.model_dump_json(exclude_unset=True))
             != command
             or seal != b.registration.seal
+            or linked != (panel is not None)
+            or panel is not None
+            and (
+                lane.study.panel != panel.grant
+                or panel.packet != b.registration
+                or command.action not in ("read", "enter", "advance")
+                or command.action != "read"
+                and command.ticket != panel.grant.ticket
+                or review_client is None
+            )
             or command.action == "resume"
             and not comparison_queue(b.registration)
             or accepted is not None
@@ -576,9 +598,32 @@ class Control:
                     or (view.collection != "approved" and handoff is None)
                 ):
                     raise PermissionError("Comparison requires readback.")
+            if panel is not None:
+                if view.lane != 0:
+                    raise PermissionError("R2 cannot open a research lane.")
+                if state.vote is not None:
+                    if journal is None or journal.ticket.ticket != panel.grant.ticket:
+                        raise PermissionError("Unbound review ticket.")
+                    panel_state = (
+                        panel.queue.status(
+                            b, journal.ticket.binding, journal.checkpoints[0].head
+                        )
+                        if journal.checkpoints
+                        else "absent"
+                    )
+                    if panel_state == "absent" and view.phase == "advance":
+                        view = replace(view, panel=panel_state)
+                    elif panel_state == "sealed" and view.phase == "complete":
+                        pass
+                    elif panel_state in ("accepted", "inactive", "reconcile"):
+                        view = replace(view, phase="blocked", panel=panel_state)
+                    else:
+                        raise PermissionError("Different review state.")
             if command.action == "read":
                 if view.phase == "enter" and view.lane == 2:
                     return replace(view, planned=lane.plan.ticket)
+                if view.phase == "enter" and view.lane == 0 and panel is not None:
+                    return replace(view, planned=panel.grant.ticket)
                 return view
             view.require(command)
             if view.review == "waiting":
@@ -607,14 +652,34 @@ class Control:
             ):
                 held = Worker(b, ticket, before.agent, before.lease)
             if state.vote is not None:
-                if (
-                    state.gate is None
-                    or ticket.lane != 0
-                    or command.action != "advance"
-                ):
+                gate = state.voting_gate
+                if gate is None or ticket.lane != 0 or command.action != "advance":
                     raise PermissionError("No active review.")
+                if panel is not None:
+                    if view.panel != "absent" or review_client is None:
+                        raise PermissionError("Panel already taken.")
+                    # A lost HTTP reply can leave just the checkpoint. A new
+                    # explicit instruction may only admit that same empty head.
+                    if state.journal.checkpoints:
+                        worker = b.claim(ticket, state.journal.head)
+                    else:
+                        step = state.vote.step
+                        if not isinstance(step, Checkpoint) or step.kind != "panel":
+                            raise PermissionError("No initial panel checkpoint.")
+                        result, worker = state.vote.execute(
+                            b, gate, state.snapshot, None, review_client
+                        )
+                        if result != "recorded":
+                            raise PermissionError("Unconfirmed panel checkpoint.")
+                    panel.admit(worker, worker.read())
+                    return "accepted"
                 result, worker = state.vote.execute(
-                    b, state.gate, state.snapshot, held, client, accepted=accepted
+                    b,
+                    gate,
+                    state.snapshot,
+                    held,
+                    review_client if review_client is not None else client,
+                    accepted=accepted,
                 )
                 self._remember(result, worker, seal, ticket.ticket)
                 return result
