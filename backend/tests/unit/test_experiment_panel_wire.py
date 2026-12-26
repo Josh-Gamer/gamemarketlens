@@ -7,16 +7,20 @@ import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
 import httpx
 import pytest
-from openai import APITimeoutError
+from openai import APIConnectionError, APITimeoutError
+from openai._base_client import AsyncAPIClient
+from openai._models import FinalRequestOptions
+from openai.resources.responses import AsyncResponses
 
 from game_market_intel.api import bff_study_panel
-from game_market_intel.research_reports import automatic_model_lookup
+from game_market_intel.research_reports import automatic_model_lookup, blind_wire
 from game_market_intel.research_reports.automatic_model_recovery import (
     RECOVERY_RESPONSE_BYTES,
 )
@@ -30,6 +34,42 @@ from game_market_intel.services.experiment_transmission import (
 
 _NOW = datetime(2026, 1, 1, tzinfo=UTC)
 _WIRE = dict(input="synthetic", model="synthetic", background=False, store=False)
+
+
+def _local_responses(http: httpx.AsyncClient) -> Mock:
+    """Use the SDK's serializers with a synthetic client and in-memory HTTP."""
+    client = Mock(
+        base_url=httpx.URL("https://api.openai.com/v1/"),
+        max_retries=0,
+        timeout=http.timeout,
+        default_query={},
+        default_headers={"Content-Type": "application/json"},
+        _client=http,
+        _idempotency_header=None,
+    )
+    client._auth_headers.return_value = {}
+    client._auth_query.return_value = {}
+    client._prepare_url = partial(AsyncAPIClient._prepare_url, client)
+    client._build_headers = partial(AsyncAPIClient._build_headers, client)
+
+    async def issue(
+        _response: object, options: FinalRequestOptions, **_kwargs: object
+    ) -> Mock:
+        assert options.method == "post" and options.url == "/responses"
+        request = AsyncAPIClient._build_request(client, options)
+        assert request.headers["Content-Type"] == "application/json"
+        assert int(request.headers["Content-Length"]) == len(request.content)
+        try:
+            response = await http.send(request, stream=True)
+        except blind_wire.BlindWireError as error:
+            # As in the SDK, an HTTP request hook failure can be wrapped.
+            raise APIConnectionError(request=request) from error
+        return Mock(http_response=response, close=response.aclose)
+
+    client.request = AsyncMock(side_effect=issue)
+    client.post = partial(AsyncAPIClient.post, client)
+    client.responses = AsyncResponses(client)
+    return client
 
 
 @pytest.mark.parametrize("limit", [30, 120])

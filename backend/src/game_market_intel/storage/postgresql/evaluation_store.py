@@ -100,6 +100,9 @@ _FIELDS = {
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+_PANEL_PREVIEW = text(
+    _query("panel_preview", (*_SCOPE, "uuid", "text", "text", "text", "boolean"))
+)
 _PANEL_RESEARCH = text(
     _query("panel_research", (*_SCOPE, "uuid", "text", "text", "text", "boolean"))
 )
@@ -172,13 +175,14 @@ class EvaluationStore:
         ledger: str,
         *,
         bodies: bool,
+        preview: bool = False,
     ) -> tuple[Frame, ...]:
         keys = (*self._bind(scope), task, history, projection, ledger, bodies)
         params = {f"a{i}": v for i, v in enumerate(keys)}
         return tuple(
             (tag, lane, idx, info, data)
             for tag, lane, idx, info, data in self._session.execute(
-                _PANEL_RESEARCH, params
+                _PANEL_PREVIEW if preview else _PANEL_RESEARCH, params
             )
         )
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from typing import TYPE_CHECKING, Any
+from uuid import uuid4
 
 import pytest
 
@@ -12,15 +13,24 @@ from game_market_intel.api.bff_research_observation import BffResearchObservatio
 from game_market_intel.identity.igdb import IgdbProjectionError
 from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.identity.service import IdentityServiceError
+from game_market_intel.research_reports import blind_wire
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.quality_pair.experiment_release import (
     ScreenedIdentity,
 )
+from game_market_intel.services.experiment_panel_admission import PanelPreviewError
+from game_market_intel.services.experiment_timing import monitor
 
 if TYPE_CHECKING:
+    import test_experiment_panel_preview as preview
     from test_experiment_custody import ready
 else:
+    from tests.unit import test_experiment_panel_preview as preview
     from tests.unit.test_experiment_custody import ready
+
+
+check = preview.check
 
 
 def observe(error: Exception) -> dict[str, Any]:
@@ -144,4 +154,169 @@ def test_untrusted_errors_and_failed_sink() -> None:
     def unavailable(line: str) -> None:
         raise OSError(private)
 
-    BffResearchObservation(unavailable).study_failure(nested)
+    recorder = BffResearchObservation(unavailable)
+    recorder.study_failure(nested)
+    recorder.study_failure(PanelPreviewError("readback"))
+
+
+def test_panel_preview_reports_only_verified_counts() -> None:
+    lines: list[str] = []
+    reporter = BffResearchObservation(lines.append)
+    limit = blind_wire.POLICY.limit
+    reference = str(uuid4())
+    with monitor(reporter.study_timing, request_id=reference):
+        for largest in (1, limit):
+            reporter.panel_preview(33, largest, limit)
+    assert len(lines) == 2
+    for line, size in zip(lines, (1, limit), strict=True):
+        event = json.loads(line)
+        assert event.keys() == {
+            "receipt",
+            "boot",
+            "sequence",
+            "utc",
+            "event",
+            "request_id",
+            "candidates",
+            "largest",
+            "limit",
+        }
+        assert event["event"] == "study_panel_preview"
+        assert event["request_id"] == reference
+        assert (event["candidates"], event["largest"], event["limit"]) == (
+            33,
+            size,
+            limit,
+        )
+    invalid: tuple[tuple[Any, Any, Any], ...] = (
+        (32, 1, limit),
+        (34, 1, limit),
+        (33.0, 1, limit),
+        (33, True, limit),
+        (33, "synthetic", limit),
+        (33, 0, limit),
+        (33, limit + 1, limit),
+        (33, 1, float(limit)),
+        (33, 1, limit + 1),
+    )
+    for args in invalid:
+        with pytest.raises(ValueError, match="Invalid panel preview"):
+            reporter.panel_preview(*args)
+    assert len(lines) == 2
+
+
+@pytest.mark.parametrize(
+    "stage",
+    ["authority", "history", "projection", "candidates", "readback", "deadline"],
+)
+def test_panel_preview_phase_survives_wrapping(stage: str) -> None:
+    wrapped = RuntimeError("sentinel")
+    wrapped.__cause__ = PanelPreviewError(stage)
+    receipt = observe(wrapped)
+    assert receipt["phase"] == stage
+    assert receipt["reason"] == "unknown"
+    assert "request_bytes" not in receipt and "limit" not in receipt
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("schema", "structure"),
+        ("scope", "binding"),
+        ("cost", "cost_policy"),
+        ("type", "internal"),
+        ("lookup", "internal"),
+        ("expiry", "timeout"),
+    ],
+)
+def test_preview_refusals_preserve_phase_and_reason(
+    check: preview._Preview, fault: str, reason: str
+) -> None:
+    from game_market_intel.authentication.business_session import authorization_scope
+    from game_market_intel.services import experiment_panel_preflight as preflight
+    from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
+
+    def reject(*_: object) -> preflight.Measurement:
+        if fault == "expiry":
+            check.job.now += REFERENCE_TTL
+            return check.size
+        if fault == "schema":
+            preflight._schema({"$ref": "#/$defs/sentinel"})
+            pytest.fail("Unknown reference passed preflight.")
+        raise {
+            "scope": ValueError("sentinel"),
+            "cost": ResearchCostUnavailable("risk_budget"),
+            "type": TypeError("sentinel"),
+            "lookup": KeyError("sentinel"),
+        }[fault]
+
+    check.measure.side_effect = reject
+    with authorization_scope(check.job.proof), pytest.raises(PanelPreviewError) as err:
+        check.run()
+    check.observer.panel_preview.assert_not_called()
+    outer = RuntimeError("sentinel")
+    outer.__cause__ = err.value
+    for failure in (err.value, outer):
+        record = observe(failure)
+        assert record["phase"] == ("deadline" if fault == "expiry" else "candidates")
+        assert record["reason"] == reason
+        assert {"request_bytes", "limit"}.isdisjoint(record)
+        assert "risk_budget" not in json.dumps(record)
+
+
+@pytest.mark.parametrize(
+    "code", ["request_size", "sdk_body", "sdk_version", "sdk_shape"]
+)
+def test_wire_failure_in_preview_preserves_the_rejection(
+    code: blind_wire.WireCode,
+) -> None:
+    limit = blind_wire.POLICY.limit
+    size = {"request_size": limit + 1, "sdk_body": limit}.get(code)
+    wire = blind_wire.BlindWireError(code, size)
+    cost = ResearchCostUnavailable()
+    cost.__cause__ = wire
+    phase = PanelPreviewError("candidates")
+    phase.__cause__ = cost
+    outer = RuntimeError("sentinel")
+    outer.__cause__ = phase
+    for fault in (wire, cost, phase, outer):
+        record = observe(fault)
+        assert record["reason"] == code
+        assert record["limit"] == limit
+        assert record.get("request_bytes") == size
+        assert record.get("phase") == (
+            "candidates" if fault in (phase, outer) else None
+        )
+
+
+def test_panel_diagnostics_are_finite_and_never_follow_implicit_context() -> None:
+    class Label(str):
+        pass
+
+    wire = blind_wire.BlindWireError("sdk_body", 1)
+    invalid: Any = wire
+    invalid.limit = "synthetic"
+    for value in (True, 1.0, -1, 2**64, "sentinel"):
+        invalid.size = value
+        event = observe(wire)
+        assert event["reason"] == "sdk_body"
+        assert "request_bytes" not in event and "limit" not in event
+    phase: Any = PanelPreviewError("history")
+    phase.__cause__ = wire
+    for label in ("sentinel", Label("sdk_body"), ["synthetic"]):
+        invalid.code = label
+        phase.stage = Label("history")
+        event = observe(phase)
+        assert event["reason"] == "validation"
+        assert {"phase", "request_bytes", "limit"}.isdisjoint(event)
+    fault = PermissionError("sentinel")
+    fault.__context__ = PanelPreviewError("deadline")
+    assert observe(fault)["reason"] == "permission" and "phase" not in observe(fault)
+    fault.__cause__ = fault
+    assert "phase" not in observe(fault)
+    nested: Exception = blind_wire.BlindWireError("request_size", 524_289)
+    for _ in range(8):
+        wrapper = RuntimeError("sentinel")
+        wrapper.__cause__ = nested
+        nested = wrapper
+    assert observe(nested)["reason"] == "unknown"

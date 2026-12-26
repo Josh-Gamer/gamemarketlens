@@ -319,6 +319,22 @@ class ResearchCostPolicy(BaseModel):
             or type(request["input"]) is not str
         ):
             raise ResearchCostUnavailable()
+        # Preserve ordinary and historical accounting, including the
+        # canonical ASCII metadata digest above. Only the new ballot wire
+        # has a separately reviewed complete-body limit.
+        if blind:
+            from . import blind_wire
+
+            if blind_wire.citation_request(request):
+                if self.version != LUNA_INPUT_POLICY_VERSION:
+                    raise ResearchCostUnavailable()
+                try:
+                    body = blind_wire.request_body(request)
+                except blind_wire.BlindWireError as error:
+                    raise ResearchCostUnavailable() from error
+                if self.request_bytes != 262_144 and len(body) > self.request_bytes:
+                    raise ResearchCostUnavailable()
+                return
         try:
             size = len(
                 json.dumps(request, ensure_ascii=True, allow_nan=False).encode("utf-8")

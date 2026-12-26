@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import monotonic
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from alembic.config import Config
@@ -52,6 +52,9 @@ from tools.database_suspension import (
     SuspensionRecovery,
 )
 from tools.standing_extension import Extension
+
+if TYPE_CHECKING:
+    from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
 
 
 @dataclass(frozen=True)
@@ -102,6 +105,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             recheck_catalog,
             recheck_transfer_catalog,
             registered_recovery_catalog,
+            replacement_panel_catalog,
             resume_catalog,
             review_transfer_catalog,
             reviewed_catalog,
@@ -395,12 +399,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == combined:
             return after.pins == ordered
+        citation = (
+            citation_panel_catalog.REVISION,
+            citation_panel_catalog.CONTRACT,
+            citation_panel_catalog.FULL_SHA256,
+            citation_panel_catalog.COMPACT_SHA256,
+        )
         if before.pins == ordered:
+            return after.pins == citation
+        if before.pins == citation:
             return after.pins == (
-                citation_panel_catalog.REVISION,
-                citation_panel_catalog.CONTRACT,
-                citation_panel_catalog.FULL_SHA256,
-                citation_panel_catalog.COMPACT_SHA256,
+                replacement_panel_catalog.REVISION,
+                replacement_panel_catalog.CONTRACT,
+                replacement_panel_catalog.FULL_SHA256,
+                replacement_panel_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -613,6 +625,9 @@ class Upgrade:
     compatibility: str
     plan: str
 
+    def receipt(self) -> str:
+        return digest(asdict(self))
+
     def validate(self, authority: Authority) -> None:
         scope = authority.scope
         if (
@@ -624,7 +639,7 @@ class Upgrade:
             != (self.before.revision, self.before.contract)
             or self.before.revision == self.after.revision
             or self.before.contract == self.after.contract
-            or scope.safety_receipt != digest(asdict(self))
+            or scope.safety_receipt != self.receipt()
             or not all(
                 checksum(s)
                 for s in (
@@ -674,6 +689,9 @@ ORDERED_SEAL = "gmi_ordered_seal"
 ORDERED_DECISION = "gmi_ordered_decision"
 CITATION_SEAL = "gmi_citation_seal"
 CITATION_DECISION = "gmi_citation_decision"
+REPLACEMENT_SEAL = "gmi_replacement_seal"
+REPLACEMENT_DECISION = "gmi_replacement_decision"
+REPLACEMENT_PREVIEW = "gmi_replacement_preview"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -692,6 +710,9 @@ def _require_panel_writer(config: Config) -> None:
         ORDERED_DECISION,
         CITATION_SEAL,
         CITATION_DECISION,
+        REPLACEMENT_SEAL,
+        REPLACEMENT_DECISION,
+        REPLACEMENT_PREVIEW,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -853,6 +874,63 @@ class CitationUpgrade(HostedUpgrade):
         authority.bind_citation(target, ticket, until)
         config.attributes[CITATION_SEAL] = self.predecessor_seal
         config.attributes[CITATION_DECISION] = self.settlement_decision
+
+
+@dataclass(frozen=True)
+class ReplacementUpgrade(HostedUpgrade):
+    """Bind the withdrawn R5 panel, historical R4 decision and restricted preview."""
+
+    predecessor_seal: str = field(repr=False)
+    settlement_decision: str = field(repr=False)
+    preview: Preview = field(repr=False)
+
+    def receipt(self) -> str:
+        """Keep typed IDs and the exact UTC cutoff in the SC166 plan digest."""
+        record = asdict(self)
+        permit = record["preview"]
+        for key in ("owner", "study", "task"):
+            permit[key] = str(permit[key])
+        permit["cutoff"] = self.preview.cutoff.isoformat()
+        return digest(record)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            citation_panel_catalog,
+            replacement_panel_catalog,
+        )
+        from game_market_intel.storage.postgresql.replacement_panel_upgrade import (
+            Preview,
+        )
+
+        if (
+            type(self) is not ReplacementUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != citation_panel_catalog.REVISION
+            or self.after.revision != replacement_panel_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.settlement_decision)
+            or type(self.preview) is not Preview
+        ):
+            raise Denied
+        try:
+            self.preview.validate(self.predecessor_seal, self.settlement_decision)
+        except ValueError:
+            raise Denied from None
+        super().validate(authority)
+
+    def bind_replacement(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_replacement(target, ticket, until)
+        config.attributes[REPLACEMENT_SEAL] = self.predecessor_seal
+        config.attributes[REPLACEMENT_DECISION] = self.settlement_decision
+        config.attributes[REPLACEMENT_PREVIEW] = self.preview
 
 
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
@@ -1087,6 +1165,7 @@ class Coordinator:
                 combined_panel_catalog,
                 independent_panel_catalog,
                 ordered_panel_catalog,
+                replacement_panel_catalog,
             )
 
             accepted = (
@@ -1097,6 +1176,7 @@ class Coordinator:
                 CombinedUpgrade,
                 OrderedUpgrade,
                 CitationUpgrade,
+                ReplacementUpgrade,
             )
             if (
                 scope_pin is None
@@ -1109,6 +1189,8 @@ class Coordinator:
                 != (plan.after.revision == ordered_panel_catalog.REVISION)
                 or (type(plan) is CitationUpgrade)
                 != (plan.after.revision == citation_panel_catalog.REVISION)
+                or (type(plan) is ReplacementUpgrade)
+                != (plan.after.revision == replacement_panel_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1255,6 +1337,7 @@ class Coordinator:
                     or self._auth.combined_bound != (kind is CombinedUpgrade)
                     or self._auth.ordered_bound != (kind is OrderedUpgrade)
                     or self._auth.citation_bound != (kind is CitationUpgrade)
+                    or self._auth.replacement_bound != (kind is ReplacementUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

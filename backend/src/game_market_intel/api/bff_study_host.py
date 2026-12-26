@@ -9,6 +9,7 @@ from contextlib import ExitStack, contextmanager
 from contextvars import Context, ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import datetime
+from threading import Lock
 from uuid import UUID
 
 from openai import OpenAI
@@ -129,11 +130,13 @@ PANEL_PROFILE = "gml-security-v162-independent-panel"
 COMBINED_PROFILE = "gml-security-v163-combined-panel"
 ORDERED_PROFILE = "gml-security-v164-ordered-panel"
 CITATION_PROFILE = "gml-security-v165-citation-panel"
+REPLACEMENT_PROFILE = "gml-security-v166-replacement-panel"
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
     {COMBINED_PROFILE},
     {ORDERED_PROFILE},
     {CITATION_PROFILE},
+    {REPLACEMENT_PROFILE},
 )
 _REGISTERED_PROFILES = (
     *_PANEL_PROFILES,
@@ -334,12 +337,15 @@ class Host:
     )
 
     _pickup: Pickup = field(init=False, default_factory=Pickup)
+    _preview: Lock = field(default_factory=Lock, init=False)
 
     def activate(
         self, engine: Engine, revalidate: Callable[[UUID], None] | None = None
     ) -> None:
         """Only a committed pickup may outlive the authenticated request."""
         if self.panel is not None:
+            if self.panel.grant.preview is True:
+                return
             if self.review_client is None:
                 raise PermissionError("No approved panel transport.")
             observer = BffResearchObservation()
@@ -515,6 +521,8 @@ class Host:
         study = self.bind(owner, session, authorize, cancelled)
         packet = study.bridge.registration
         if self.panel is not None:
+            if self.panel.grant.preview is True:
+                return absent
             progress = self.panel.progress(study.bridge, locate=True)
             authorize()
             if cancelled():
@@ -571,6 +579,23 @@ class Host:
             or (command.action == "enter" and command.lane != "0")
         ):
             raise PermissionError("Wrong panel operation.")
+        if self.panel is not None and self.panel.grant.preview is True:
+            from game_market_intel.services.experiment_panel_admission import preview
+
+            if command.action != "read" or not self._preview.acquire(blocking=False):
+                raise PermissionError("Only an explicit sizing check is permitted.")
+            try:
+                preview_lane = self._panel_lane(owner, session, authorize, cancelled)
+                report = preview(preview_lane, self.panel.grant)
+                authorize()
+                if cancelled():
+                    raise PermissionError("Disconnected preflight.")
+                BffResearchObservation().panel_preview(
+                    report.candidates, report.largest, report.limit
+                )
+                return {"status": "previewed"}
+            finally:
+                self._preview.release()
         transfer = None
         if (
             self.panel is None
@@ -742,7 +767,9 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
         return False
     if (protocol == COMBINED) != (profiles == {COMBINED_PROFILE}):
         return False
-    if (protocol == CITATION) != (profiles == {CITATION_PROFILE}):
+    if (protocol == CITATION) != (
+        profiles in ({CITATION_PROFILE}, {REPLACEMENT_PROFILE})
+    ):
         return False
     if (protocol == ORDERED) != (profiles == {ORDERED_PROFILE}):
         return False
@@ -955,6 +982,9 @@ def host_if_adopted(
             grant = approved.panel
             if (
                 grant is None
+                or not grant.accepts_profile(
+                    replacement=profiles == {REPLACEMENT_PROFILE}
+                )
                 or approved.cited is None
                 or approved.cited.following is None
                 or approved.enrollment is None

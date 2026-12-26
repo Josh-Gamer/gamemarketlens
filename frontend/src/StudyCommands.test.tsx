@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
+import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { command, type Instruction } from "./studyProgress";
 import StudyCommands from "./StudyCommands";
 
@@ -74,6 +75,47 @@ const panel = { ...ready, lane: 0, panel: "absent" };
 const panelReceipt = { status: "accepted", ticket, cursor: panel.cursor };
 const acceptedPanel = { ...panel, status: "blocked", panel: "accepted", cursor: "d".repeat(64) };
 const completePanel = { ...ready, lane: 0, status: "complete", subjects: 2, contacts: 36, cursor: "f".repeat(64) };
+const previewed = { status: "previewed" };
+
+it.each([
+  { language: "en", read: "Check status", note: "Request checks passed. No review window opened or model request sent." },
+  { language: "zh-CN", read: "核对状态", note: "请求预检通过。未开启盲评时段，也未发送模型请求。" },
+  { language: "zh-TW", read: "核對狀態", note: "請求預檢通過。未開啟盲評時段，也未送出模型請求。" }
+] as const)("ends a manual preview without offering an action in $language", async ({ language, read, note }) => {
+  const { calls, account, unmount } = await setup(previewed);
+  unmount();
+  render(<InterfaceLanguageProvider initialLanguage={language}><StudyCommands account={account} /></InterfaceLanguageProvider>);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: registration } });
+  await click(read);
+  await screen.findByText(note);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(calls).toEqual([{ experiment: "controlled-pair-v1", registration, action: "read" }]);
+});
+
+it("rejects additional preview fields without exposing them", async () => {
+  const { calls } = await setup({ ...previewed, details: "restricted" });
+  await click("Check status");
+  await screen.findByText(/failed validation/);
+  expect(screen.queryByText(/restricted|Request checks passed|Register approved|Start background/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read"]);
+});
+
+it("rejects a preview during recovery of a durable task", async () => {
+  const { calls, account, unmount } = await setup(located, previewed);
+  unmount();
+  render(<StudyCommands account={account} restore />);
+  await screen.findByText(/failed validation/);
+  expect(screen.queryByText(/Request checks passed|Register approved|Start background/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["locate", "read"]);
+});
+
+it("rejects a preview as proof of a registered plan", async () => {
+  const { calls } = await setup(recorded, previewed);
+  await click("Register approved plan");
+  await screen.findByText(/failed validation/);
+  expect(screen.queryByText(/Request checks passed|Register approved|Start background/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["register", "read"]);
+});
 
 it("hands off blind review once and leaves the browser idle until a read-only return", async () => {
   const { calls, account, unmount } = await setup(panel, panelReceipt, located, acceptedPanel, completePanel);

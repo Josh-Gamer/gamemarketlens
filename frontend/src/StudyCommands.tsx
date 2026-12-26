@@ -97,6 +97,7 @@ const labels = {
     stop: "Pause after this step", stopping: "Finishing the current step", contacts: "Model contacts",
     active: "Checking this step", stopped: "Paused. Check status before continuing.",
     staged: "Plan submitted. Registration requires separate approval.",
+    previewed: "Request checks passed. No review window opened or model request sent.",
     error: "Result unconfirmed. Check the record independently before continuing.",
     unknown: "Result unconfirmed. Dispatch or outcome is uncertain. Check activity and charges before continuing. Do not resubmit.",
     failed: "Result unconfirmed. This step failed. Check activity and charges before continuing. Do not resubmit.",
@@ -119,6 +120,7 @@ const labels = {
     read: "核对状态", permission: "操作方批准编号", enter: "开启获准时段", inventory: "应用已批准的评分清单",
     advance: "执行当前时段", stop: "本步完成后暂停", stopping: "正在完成当前步骤", contacts: "模型请求及查询次数",
     active: "正在核对本步", stopped: "已暂停。请先核对状态再继续。", staged: "已提交计划。登记前须另行批准。",
+    previewed: "请求预检通过。未开启盲评时段，也未发送模型请求。",
     error: "结果未确认。请先独立核对记录，再决定下一步。",
     unknown: "请求是否发出或结果仍待确认。请先核对执行及费用记录，勿重复提交。",
     failed: "本步执行失败。请先核对执行及费用记录，勿重复提交。",
@@ -140,6 +142,7 @@ const labels = {
     read: "核對狀態", permission: "操作方核准編號", enter: "開啟獲准時段", inventory: "套用已核准的評分清單",
     advance: "執行目前時段", stop: "完成這一步後暫停", stopping: "正在完成目前步驟", contacts: "模型請求及查詢次數",
     active: "正在核對這一步", stopped: "已暫停。請先核對狀態再繼續。", staged: "已提交計畫。登記前須另行核准。",
+    previewed: "請求預檢通過。未開啟盲評時段，也未送出模型請求。",
     error: "結果尚未確認。請先獨立核對記錄，再決定下一步。",
     unknown: "請求是否已送出或結果仍待確認。請先核對執行及費用記錄，請勿重複提交。",
     failed: "這一步執行失敗。請先核對執行及費用記錄，請勿重複提交。",
@@ -161,7 +164,7 @@ export default function StudyCommands({ account, restore = false }: { account: A
   const [registration, setRegistration] = useState("");
   const [permission, setPermission] = useState("");
   const [position, setPosition] = useState<Position>();
-  const [status, setStatus] = useState<"start" | "staged" | "stopped" | CheckResult | "error" | "accepted" |
+  const [status, setStatus] = useState<"start" | "staged" | "previewed" | "stopped" | CheckResult | "error" | "accepted" |
     "panelUnconfirmed" | "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
   const [checking, setChecking] = useState<Checking>();
   const attempts = useRef(new Map<string, "released" | "unresolved">());
@@ -320,14 +323,16 @@ export default function StudyCommands({ account, restore = false }: { account: A
       {refusal?.notice && status === "unresolved" && <span>{t.unresolved}</span>}
       {position && phase !== "release" && <span>{progress} · {t.contacts} {position.contacts}</span>}
     </p>
-    <p>{t.autoRecovery}</p>
-    <div className={styles.commands}>
-      <button type="button" disabled={!valid || !!busy} onClick={() => void run({ action: "read" })}>{t.read}</button>
-      {!busy && status === "start" &&
-        <button type="button" disabled={!valid} onClick={() => void run({ action: "stage" })}>{t.stage}</button>}
-      {!busy && (status === "start" || status === "staged") &&
-        <button type="button" disabled={!valid} onClick={() => void run({ action: "register" })}>{t.register}</button>}
-    </div>
+    {status !== "previewed" && <>
+      <p>{t.autoRecovery}</p>
+      <div className={styles.commands}>
+        <button type="button" disabled={!valid || !!busy} onClick={() => void run({ action: "read" })}>{t.read}</button>
+        {!busy && status === "start" &&
+          <button type="button" disabled={!valid} onClick={() => void run({ action: "stage" })}>{t.stage}</button>}
+        {!busy && (status === "start" || status === "staged") &&
+          <button type="button" disabled={!valid} onClick={() => void run({ action: "register" })}>{t.register}</button>}
+      </div>
+    </>}
     {!busy && status === "observed" && position && phase === "release" &&
       <button type="button" aria-describedby="study-note"
         onClick={() => void run({ action: "release", position })}>{t.releaseButton}</button>}

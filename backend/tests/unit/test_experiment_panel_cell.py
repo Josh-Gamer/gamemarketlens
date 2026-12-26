@@ -33,10 +33,12 @@ from game_market_intel.services.experiment_snapshot import Frame
 from tools.verification import citation_panel_fixture as probe
 
 if TYPE_CHECKING:
+    from test_experiment_panel_bytes import _sdk_body
     from test_experiment_panel_citation import _answer
     from test_experiment_panel_relations import linked_answer
     from test_experiment_progress import POLICY, Storage
 else:
+    from tests.unit.test_experiment_panel_bytes import _sdk_body
     from tests.unit.test_experiment_panel_citation import _answer
     from tests.unit.test_experiment_panel_relations import linked_answer
     from tests.unit.test_experiment_progress import POLICY, Storage
@@ -114,6 +116,28 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> Non
     current = probe._projection(
         source, uuid4(), prior.batch.closes + timedelta(hours=1), CITATION
     ).build()
+    from game_market_intel.research_reports import blind_wire
+    from game_market_intel.services import experiment_panel_preflight as preflight
+    from game_market_intel.services import experiment_review
+
+    # The service must size both sides without inheriting any old ballot.
+    preview = probe._projection(
+        source, uuid4(), prior.batch.closes + timedelta(minutes=15), CITATION
+    ).build()
+    assert preview.inherited is None and preview.key != current.key
+    with patch.object(
+        preflight, "_blueprint", wraps=experiment_review._blueprint
+    ) as prepared:
+        report = preflight.measure(preview, uuid4(), POLICY)
+    sizes = []
+    for call in prepared.call_args_list:
+        envelope = experiment_review._blueprint(*call.args).envelope()
+        body = _sdk_body(envelope)
+        blind_wire.require_body(blind_wire.request_body(envelope), body)
+        sizes.append(len(body))
+    assert len(sizes) == 66 and report.candidates == 33
+    assert max(sizes) == report.largest <= report.limit == 524_288
+
     rows = probe.ordered_rows(prior, uuid4(), history="b" * 64)
     history, frames = _history(prior, rows)
     cell = verify_cell(prior, current, history, frames, POLICY)
@@ -143,16 +167,24 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> Non
     store.now = target.opened
     with pytest.raises(ValueError):
         panel.advance(current, store.recover(), POLICY)
-    from game_market_intel.services import experiment_review
-
-    with patch(
-        "game_market_intel.services.experiment_panel_preflight._checked_call",
-        wraps=experiment_review._checked_call,
+    with patch.object(
+        preflight, "_blueprint", wraps=experiment_review._blueprint
     ) as checked:
         start = panel.advance(target, store.recover(), POLICY)
+    assert [
+        len(
+            blind_wire.request_body(experiment_review._blueprint(*call.args).envelope())
+        )
+        for call in checked.call_args_list
+    ] == sizes
     assert [call.args[2] for call in checked.call_args_list] == [
-        uuid5(store.ticket.ticket, f"blind-v1/{pos}") for pos in range(4, 37)
+        uuid5(store.ticket.ticket, f"blind-v1/{pos}")
+        for pos in range(4, 37)
+        for _ in range(2)
     ]
+    assert [
+        call.args[1].packet.assignment.candidate for call in checked.call_args_list
+    ] == ["left", "right"] * 33
     assert all(
         call.args[1].review_protocol == CITATION for call in checked.call_args_list
     )

@@ -279,6 +279,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v163-combined-panel", ()),
     ("gml-security-v164-ordered-panel", ()),
     ("gml-security-v165-citation-panel", ()),
+    ("gml-security-v166-replacement-panel", ()),
 )
 
 

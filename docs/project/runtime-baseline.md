@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC165 production adoption
+
+**December 26, 2026, UTC.** [CI 1370](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51959124638)
+passed on `abe4a93833f017d33debcb2cd66533af9ccc64be`. Isolation 6536
+covered upgrade, rollback and service lifecycle. After drain, suspension
+and zero peers, maintenance 6605 upgraded `r6op0195` to `r6ct0196` once.
+Readback 6606 verified the catalog, controls 314 → 315 → 316, preserved
+history and balances, restored service and durable Worker. After
+[R5 withdrawal](../../PROJECT_HANDOFF.md#acceptance-by-workstream),
+6652–6653 confirmed no new work or charges, temporary settings removed,
+the study adapter closed, three principals checked and readiness restored.
+Do not repeat the migration or reuse that window.
+
 ### SC164 production adoption
 
 **December 26, 2026, UTC.** [CI 1369](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51943640710)

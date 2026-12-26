@@ -20,6 +20,7 @@ import httpx
 from openai import APIConnectionError, APITimeoutError, AsyncOpenAI
 
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.automatic_model_lookup import (
     decode_response,
 )
@@ -273,6 +274,9 @@ class BlindResponses:
         guard = self._guard
         if guard is None:
             raise PermissionError("Missing blind guard.")
+        expected = (
+            blind_wire.request_body(wire) if blind_wire.citation_request(wire) else None
+        )
         progress = _Progress()
         trace = blind_trace()
 
@@ -294,6 +298,8 @@ class BlindResponses:
         async def observe(request: httpx.Request) -> None:
             _remaining(end)
             guard()
+            if expected is not None:
+                blind_wire.require_body(expected, request.content)
             request.extensions["trace"] = record
 
         async def headers(response: httpx.Response) -> None:
@@ -363,7 +369,13 @@ class BlindResponses:
                 raise failure from None
             if isinstance(
                 error.__cause__,
-                (ResponseStatus, ResponseMalformed, PermissionError, WireDeadline),
+                (
+                    ResponseStatus,
+                    ResponseMalformed,
+                    PermissionError,
+                    WireDeadline,
+                    blind_wire.BlindWireError,
+                ),
             ):
                 failure = error.__cause__
                 raise failure from None

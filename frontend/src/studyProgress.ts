@@ -73,6 +73,10 @@ function position(v: unknown): v is Position {
   return seal(v.head) && identifier(v.ticket);
 }
 
+function manualRead(v: unknown): v is Position | { status: "previewed" } {
+  return (keys(v, ["status"]) && v.status === "previewed") || position(v);
+}
+
 const receipt = (v: unknown): v is Receipt => keys(v, ["status"]) && typeof v.status === "string" &&
   ["recorded", "wait", "answered", "pending", "closed", "unknown", "invalid", "failed", "admission", "complete"].includes(v.status);
 
@@ -139,7 +143,7 @@ export async function locateStudy(account: AccountSession, signal: AbortSignal) 
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
   report: (value: Position) => void, stopping: () => boolean, show: (state: Checking) => void
-): Promise<"staged" | "stopped" | "released" | "accepted" | "panelUnconfirmed" | CheckResult> {
+): Promise<"staged" | "previewed" | "stopped" | "released" | "accepted" | "panelUnconfirmed" | CheckResult> {
   if (!seal(registration)) throw new Error("Invalid registration.");
   const permit = account.lease();
   let missing: Checking = "reconnecting";
@@ -206,9 +210,10 @@ export async function command(
     if (instruction.action === "read") {
       const next = instruction.restoring
         ? await recoveryRead(account, signal, registration, position, stopping, show)
-        : await send({ action: "read" }, position);
+        : await send({ action: "read" }, manualRead);
       if (!next) return "checkStopped";
       current();
+      if (next.status === "previewed") return "previewed";
       // A located task was already accepted. Never present it as a new start.
       if (instruction.restoring && !panelReadback(next) && (!next.collection || next.collection === "ready")) {
         return next.lane === 0 ? "panelUnconfirmed" : "unconfirmed";

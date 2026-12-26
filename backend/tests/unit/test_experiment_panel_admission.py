@@ -59,7 +59,10 @@ def test_both_readings_cover_each_historical_address_once() -> None:
     reader = bridge.factory.return_value.__enter__.return_value.evaluation
     reader.panel_research.return_value = receipts
     verify_history(bridge, grant, pin)
-    assert reader.panel_research.call_args.kwargs == {"bodies": False}
+    assert reader.panel_research.call_args.kwargs == {"bodies": False, "preview": False}
+    grant.preview = True
+    verify_history(bridge, grant, pin)
+    assert reader.panel_research.call_args.kwargs == {"bodies": False, "preview": True}
     for foreign in (
         receipts[:-1],
         receipts + receipts[:1],

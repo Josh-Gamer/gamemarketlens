@@ -67,6 +67,9 @@ from game_market_intel.storage.postgresql import recheck_transfer_catalog as sco
 from game_market_intel.storage.postgresql import (
     registered_recovery_catalog as registered,
 )
+from game_market_intel.storage.postgresql import (
+    replacement_panel_catalog as replacement,
+)
 from game_market_intel.storage.postgresql import resume_catalog as resume
 from game_market_intel.storage.postgresql import (
     review_transfer_catalog as review_transfer,
@@ -93,6 +96,7 @@ from game_market_intel.storage.postgresql import (
     third_recovery_catalog as third_recovery,
 )
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
+from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_hosting import (
     Confirmation,
@@ -113,6 +117,7 @@ from tools.database_migration import (
     Observation,
     OrderedUpgrade,
     PanelUpgrade,
+    ReplacementUpgrade,
     Upgrade,
     adapter_pin,
 )
@@ -567,7 +572,7 @@ class Transition(Fixture):
             environment="neon-production",
             revision=plan.before.revision,
             contract=plan.before.contract,
-            safety_receipt=digest(asdict(plan)),
+            safety_receipt=plan.receipt(),
         )
         self.auth = Authority(selected, path)
         return self.auth
@@ -853,18 +858,55 @@ CITATIONS = Catalog(
     citations.COMPACT_SHA256,
     digest("closed R4 ledger and complete sealed language unit"),
 )
+REPLACEMENT = Catalog(
+    replacement.REVISION,
+    replacement.CONTRACT,
+    replacement.FULL_SHA256,
+    replacement.COMPACT_SHA256,
+    digest("withdrawn R5 without ballot work and verified R4 decision"),
+)
 
 _PANEL_TARGETS = {
     "SC162": (SEGMENTS, PANEL, "gmi_panel_seal", "gmi_panel_decision"),
     "SC163": (PANEL, COMBINED, "gmi_combined_seal", "gmi_combined_decision"),
     "SC164": (COMBINED, ORDERED, "gmi_ordered_seal", "gmi_ordered_decision"),
     "SC165": (ORDERED, CITATIONS, "gmi_citation_seal", "gmi_citation_decision"),
+    "SC166": (
+        CITATIONS,
+        REPLACEMENT,
+        "gmi_replacement_seal",
+        "gmi_replacement_decision",
+    ),
 }
+type _PanelPlan = (
+    PanelUpgrade
+    | CombinedUpgrade
+    | OrderedUpgrade
+    | CitationUpgrade
+    | ReplacementUpgrade
+)
 
 
 def _panel_plan(
     base: HostedUpgrade, revision: str, seal: str, decision: str
-) -> PanelUpgrade | CombinedUpgrade | OrderedUpgrade | CitationUpgrade:
+) -> _PanelPlan:
+    if revision == "SC166":
+        return ReplacementUpgrade(
+            **vars(base),
+            predecessor_seal=seal,
+            settlement_decision=decision,
+            preview=Preview(
+                uuid4(),
+                uuid4(),
+                digest("preview seal"),
+                digest("preview release")[:40],
+                uuid4(),
+                digest("history"),
+                digest("projection"),
+                digest("ledger"),
+                datetime.now(UTC) + timedelta(hours=1),
+            ),
+        )
     if revision == "SC165":
         return CitationUpgrade(
             **vars(base), predecessor_seal=seal, settlement_decision=decision
@@ -904,6 +946,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "SC163": auth.bind_combined,
                     "SC164": auth.bind_ordered,
                     "SC165": auth.bind_citation,
+                    "SC166": auth.bind_replacement,
                 }
                 for name, wrong in binders.items():
                     if name != revision:
@@ -925,9 +968,15 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                         with pytest.raises(Denied):
                             bind_review(cfg, auth, TARGET, ticket, until)
                         del cfg.attributes[key]
+                cfg.attributes["gmi_replacement_preview"] = None
+                with pytest.raises(Denied):
+                    bind_review(cfg, auth, TARGET, ticket, until)
+                del cfg.attributes["gmi_replacement_preview"]
                 bind_review(cfg, auth, TARGET, ticket, until)
                 assert cfg.attributes.pop(seal_key) == seal
                 assert cfg.attributes.pop(decision_key) == decision
+                if isinstance(plan, ReplacementUpgrade):
+                    assert cfg.attributes.pop("gmi_replacement_preview") is plan.preview
                 assert cfg.attributes == {"connection": conn}
             with pytest.raises(Denied):
                 bind_review(cfg, auth, TARGET, ticket, until)
@@ -936,7 +985,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     writer = Writer()
     base = hosted(before, after, adapter_pin(writer))
     plan = _panel_plan(base, revision, seal, decision)
-    if isinstance(plan, CitationUpgrade):
+    if isinstance(plan, ReplacementUpgrade):
+        bind_review = plan.bind_replacement
+    elif isinstance(plan, CitationUpgrade):
         bind_review = plan.bind_citation
     elif isinstance(plan, OrderedUpgrade):
         bind_review = plan.bind_ordered
@@ -971,14 +1022,39 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     path = tmp_path / "isolation.jsonl"
     auth = writer.bind(path, plan)
     assert auth.scope.successor == after.revision
-    with pytest.raises(Denied):
-        _panel_plan(base, revision, decision, seal).validate(auth)
+    if isinstance(plan, ReplacementUpgrade):
+        original = plan.preview
+        assert original.seal not in repr(plan) + repr(original)
+        for changed in (
+            replace(original, owner=uuid4()),
+            replace(original, task=uuid4()),
+            replace(original, study=uuid4()),
+            replace(original, release=digest("new release")[:40]),
+            replace(original, seal=digest("new seal")),
+            replace(original, history=digest("new history")),
+            replace(original, projection=digest("new projection")),
+            replace(original, ledger=digest("new ledger")),
+            replace(original, cutoff=original.cutoff + timedelta(microseconds=1)),
+        ):
+            modified = replace(plan, preview=changed)
+            assert modified.receipt() != plan.receipt()
+            with pytest.raises(Denied):
+                modified.validate(auth)
+        with pytest.raises(Denied):
+            replace(plan, predecessor_seal=decision, settlement_decision=seal).validate(
+                auth
+            )
+    else:
+        assert plan.receipt() == digest(asdict(plan))
+        with pytest.raises(Denied):
+            _panel_plan(base, revision, decision, seal).validate(auth)
     migration = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
     asyncio.run(migration.run())
     assert auth.panel_bound is (revision == "SC162")
     assert auth.combined_bound is (revision == "SC163")
     assert auth.ordered_bound is (revision == "SC164")
     assert auth.citation_bound is (revision == "SC165")
+    assert auth.replacement_bound is (revision == "SC166")
     assert auth.revoked
     assert not auth.dispatch_bound and not auth.renewal_bound
     assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
@@ -1000,7 +1076,7 @@ def test_missing_panel_isolation_never_resumes(tmp_path: Path, revision: str) ->
         asyncio.run(migration.run())
     assert migration.uncertain == "upgrade" and auth.revoked
     assert not auth.panel_bound and not auth.combined_bound and not auth.ordered_bound
-    assert not auth.citation_bound
+    assert not auth.citation_bound and not auth.replacement_bound
     assert writer.writes == ["pause", "suspend", "upgrade"]
 
 

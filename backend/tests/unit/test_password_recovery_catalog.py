@@ -44,6 +44,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "combined_panel",
         "ordered_panel",
         "citation_panel",
+        "replacement_panel",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -71,6 +72,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         reading_recovery_catalog,
         recheck_transfer_catalog,
         registered_recovery_catalog,
+        replacement_panel_catalog,
         review_transfer_catalog,
         reviewed_catalog,
         seal_recovery_catalog,
@@ -117,6 +119,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "combined_panel": combined_panel_catalog,
         "ordered_panel": ordered_panel_catalog,
         "citation_panel": citation_panel_catalog,
+        "replacement_panel": replacement_panel_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -128,16 +131,20 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
     connection.execute.assert_not_called()
 
 
-@pytest.mark.parametrize("profile", ["ordered_panel", "citation_panel"])
+@pytest.mark.parametrize(
+    "profile", ["ordered_panel", "citation_panel", "replacement_panel"]
+)
 def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         citation_panel_catalog,
         ordered_panel_catalog,
+        replacement_panel_catalog,
     )
 
     target = {
         "ordered_panel": ordered_panel_catalog,
         "citation_panel": citation_panel_catalog,
+        "replacement_panel": replacement_panel_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "snapshot") as snapshot:
@@ -163,6 +170,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "combined_panel",
         "ordered_panel",
         "citation_panel",
+        "replacement_panel",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -181,6 +189,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         operator_recovery_catalog,
         ordered_panel_catalog,
         registered_recovery_catalog,
+        replacement_panel_catalog,
         seal_recovery_catalog,
         security_contract,
         standing_extension_catalog,
@@ -202,6 +211,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "combined_panel": combined_panel_catalog,
         "ordered_panel": ordered_panel_catalog,
         "citation_panel": citation_panel_catalog,
+        "replacement_panel": replacement_panel_catalog,
     }
     selected = profiles[profile]
     other = (

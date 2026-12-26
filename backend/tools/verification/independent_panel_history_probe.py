@@ -30,6 +30,9 @@ from game_market_intel.storage.postgresql.independent_panel_upgrade import CONTR
 from game_market_intel.storage.postgresql.ordered_panel_upgrade import (
     CONTRACT as ORDERED_CONTRACT,
 )
+from game_market_intel.storage.postgresql.replacement_panel_upgrade import (
+    CONTRACT as REPLACEMENT_CONTRACT,
+)
 from tools.verification.frozen_history_probe import Rows, _books, _digest, _encode
 from tools.verification.independent_panel_probe import _SPENT, _local, _sample
 from tools.verification.offline_isolation import (
@@ -43,6 +46,7 @@ _VERSIONS = {
     COMBINED_CONTRACT: "SC163",
     ORDERED_CONTRACT: "SC164",
     CITATION_CONTRACT: "SC165",
+    REPLACEMENT_CONTRACT: "SC166",
 }
 
 

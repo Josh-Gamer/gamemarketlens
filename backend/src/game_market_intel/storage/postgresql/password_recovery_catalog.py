@@ -270,6 +270,10 @@ def password_catalog_snapshot(
         from game_market_intel.storage.postgresql import citation_panel_catalog
 
         return citation_panel_catalog.snapshot(connection)
+    if revision == "gml-security-v166-replacement-panel":
+        from game_market_intel.storage.postgresql import replacement_panel_catalog
+
+        return replacement_panel_catalog.snapshot(connection)
     if revision in {
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
@@ -674,6 +678,11 @@ def admit_password_catalog(
         from game_market_intel.storage.postgresql import citation_panel_catalog
 
         citation_panel_catalog.admit_catalog(connection)
+        return
+    if revision == "gml-security-v166-replacement-panel":
+        from game_market_intel.storage.postgresql import replacement_panel_catalog
+
+        replacement_panel_catalog.admit_catalog(connection)
         return
     if revision == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog

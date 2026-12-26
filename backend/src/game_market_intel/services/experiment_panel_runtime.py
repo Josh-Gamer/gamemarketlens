@@ -62,8 +62,17 @@ if TYPE_CHECKING:
     from .experiment_supervisor import Client
 
 
+class PreviewReceipt(Frozen):
+    """The controller attests the verified event inside the pinned manifest."""
+
+    preview_seal: Hash
+    event_digest: Hash
+    scope: Hash
+    binding: Hash
+
+
 class PanelGrant(Frozen):
-    """Only accepted inside a separately pinned, canonical deployment manifest."""
+    """Admission material inside a separately pinned deployment manifest."""
 
     version: Literal[
         "independent-panel-v2",
@@ -88,6 +97,61 @@ class PanelGrant(Frozen):
     predecessor: tuple[Lane, Lane] | None = Field(
         default=None, repr=False, exclude_if=lambda value: value is None
     )
+
+    preview: Literal[True] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    receipt: PreviewReceipt | None = Field(
+        default=None, repr=False, exclude_if=lambda value: value is None
+    )
+
+    def preview_scope(self) -> Hash:
+        """Compare the signed research, independent of fresh use identities."""
+        from game_market_intel.research_reports import blind_wire
+
+        return canonical_sha256(
+            [
+                "panel-preview-v1",
+                str(self.owner),
+                str(self.trial),
+                self.release,
+                self.approval,
+                self.protocol,
+                self.ledger,
+                self.model_dump(mode="json", include={"predecessor"}),
+                [
+                    [lane.head, lane.case, lane.signature, lane.closed.isoformat()]
+                    for lane in self.lanes
+                ],
+                blind_wire.SDK_VERSION,
+                blind_wire.POLICY.limit,
+            ]
+        )
+
+    def accepts_profile(self, *, replacement: bool) -> bool:
+        """Only the trusted controller issues a receipt, never the caller."""
+        record = self.receipt
+        if not replacement:
+            return record is None and self.preview is None
+        if self.protocol != CITATION:
+            return False
+        if self.preview is True:
+            return record is None
+        if record is None or record.scope != self.preview_scope():
+            return False
+        unique = {record.preview_seal, record.event_digest, self.seal, "0" * 64}
+        return len(unique) == 4 and record.binding == canonical_sha256(
+            [
+                "panel-replacement-v1",
+                record.scope,
+                record.preview_seal,
+                record.event_digest,
+                self.seal,
+                str(self.ticket),
+                self.history,
+                self.projection,
+            ]
+        )
 
     @field_serializer("lanes", "predecessor", when_used="json")
     def _canonical(
@@ -121,6 +185,7 @@ class PanelGrant(Frozen):
             len(pins) != 6
             or "0" * 64 in pins
             or self.protocol not in PANEL_PROTOCOLS
+            or (self.preview is not None and self.protocol != CITATION)
             or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
             or (self.version == "independent-panel-v4") != (self.protocol == ORDERED)
             or (self.version == "independent-panel-v5") != (self.protocol == CITATION)
@@ -213,6 +278,9 @@ class PanelRuntime:
         timing: Sink,
         checks: Callable[[str], ExitStack],
     ) -> None:
+        if self.grant.preview is not None:
+            raise PermissionError("No worker on a sizing-only deployment.")
+
         def listen() -> None:
             # One private listener per panel. Correlate its turns independently
             # of the browser request, the task and the restored identity.

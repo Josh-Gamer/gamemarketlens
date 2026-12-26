@@ -13,7 +13,9 @@ from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from pydantic import Field
+from sqlalchemy.exc import SQLAlchemyError
 
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
@@ -41,6 +43,11 @@ from .experiment_snapshot import Frame, Snapshot
 from .experiment_statement import independent
 
 if TYPE_CHECKING:
+    from game_market_intel.research_reports.quality_pair.experiment_accounting import (
+        Record,
+    )
+
+    from .experiment_panel_preflight import Measurement
     from .experiment_panel_runtime import PanelGrant
     from .experiment_successor import Position, Successor
 
@@ -124,6 +131,7 @@ def _read(bridge: Bridge, grant: PanelGrant, *, bodies: bool) -> tuple[Frame, ..
             grant.projection,
             grant.ledger,
             bodies=bodies,
+            preview=grant.preview is True,
         )
     bridge.current()
     return rows
@@ -222,11 +230,23 @@ def _previous(
     return panel
 
 
-def position(lane: Successor, grant: PanelGrant) -> Position:
-    """Replay R1 only as evidence. Only the separately bound R2 may execute."""
-    from .experiment_panel_gate import PanelGate
-    from .experiment_successor import Position, Prior
+class PanelPreviewError(ValueError):
+    """Expose only a bounded phase through the diagnostic allowlist."""
 
+    def __init__(self, stage: str) -> None:
+        super().__init__("Panel preflight stopped.")
+        self.stage = stage
+
+
+class PreviewDenied(PermissionError):
+    """Preserve the authorization refusal and identify its safe phase."""
+
+    def __init__(self, stage: str) -> None:
+        super().__init__("Restricted panel preflight denied.")
+        self.stage = stage
+
+
+def _authority(lane: Successor, grant: PanelGrant) -> tuple[datetime, datetime]:
     b = lane.study.bridge
     reg = b.registration
     observed = b.clock()
@@ -245,16 +265,15 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
     source = lane.review.order.lanes[0].retained
     if source is None:
         raise PermissionError("Missing signed source trace.")
-    snap = b.snapshot()
-    independent(b, snap)
-    if len(snap.slices) not in (2, 3):
-        raise PermissionError("Missing panel pointers.")
-    rows = _read(b, grant, bodies=True)
-    pin = _fingerprint(rows, bodies=True)
-    cells = tuple(r for r in rows if r[0].startswith("cell_"))
-    stamp, first, second, accounts = _split(
-        tuple(r for r in rows if not r[0].startswith("cell_"))
-    )
+    return observed, until
+
+
+def _history(
+    lane: Successor, grant: PanelGrant, rows: tuple[Frame, ...]
+) -> tuple[_Binding, PanelHistory, Record, CitedPanel]:
+    b = lane.study.bridge
+    reg = b.registration
+    stamp, first, second, accounts = _split(rows)
     old = _original(second, stamp)
     history, held = experiment_panel_accounts.read(
         old, b.policy, stamp.binding, accounts, stamp.paid
@@ -270,21 +289,98 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
     ):
         raise PermissionError("Unverified historical costs or timing.")
     previous = _previous(lane, old, stamp, first, second)
-    verify_history(b, grant, pin)
-    ticket = snap.slices[2].ticket if len(snap.slices) == 3 else None
-    opened = ticket.opens if ticket else b.clock()
-    copied = project_panel(
+    return stamp, history, held, previous
+
+
+def _project(
+    lane: Successor,
+    grant: PanelGrant,
+    previous: CitedPanel,
+    stamp: _Binding,
+    opened: datetime,
+) -> CitedPanel:
+    b = lane.study.bridge
+    reg = b.registration
+    return project_panel(
         previous,
         reg,
         grant.lanes,
         expected=grant.projection,
         heads=stamp.heads,
         signatures=stamp.signatures,
-        withdrawn=history.withdrawn,
+        withdrawn=stamp.withdrawn,
         opened=opened,
         at=b.clock(),
         allocation=lane.review.order.key,
     )
+
+
+def preview(lane: Successor, grant: PanelGrant) -> Measurement:
+    """Two authenticated transactions, no queue, old votes or executable study."""
+    from .experiment_panel_preflight import measure
+
+    stage = "authority"
+    try:
+        if grant.preview is not True:
+            raise PermissionError("Separate preflight grant required.")
+        observed, until = _authority(lane, grant)
+        b = lane.study.bridge
+        stage = "history"
+        rows = _read(b, grant, bodies=True)
+        pin = _fingerprint(rows, bodies=True)
+        # Unlike position(), fail closed on ANY cell frame in this projection.
+        stamp, history, _, previous = _history(lane, grant, rows)
+        if history.prior_ordered is None or grant.predecessor is None:
+            raise ValueError("Missing authorized English cell.")
+        stage = "projection"
+        copied = _project(lane, grant, previous, stamp, b.clock())
+        stage = "candidates"
+        report = measure(copied, grant.ticket, b.policy)
+        stage = "readback"
+        verify_history(b, grant, pin)
+        stage = "deadline"
+        b.current()
+        if not observed <= b.clock() < until:
+            raise TimeoutError("Expired preflight observation.")
+        return report
+    except PermissionError as exc:
+        raise PreviewDenied(stage) from exc
+    except ResearchCostUnavailable as exc:
+        # SessionAuthorizationRequired also derives from this class.
+        if type(exc) is not ResearchCostUnavailable:
+            raise
+        raise PanelPreviewError(stage) from exc
+    except (ValueError, TypeError, LookupError, TimeoutError, SQLAlchemyError) as exc:
+        raise PanelPreviewError(stage) from exc
+
+
+def position(lane: Successor, grant: PanelGrant) -> Position:
+    """Replay R1 only as evidence. Only the separately bound R2 may execute."""
+    from .experiment_panel_gate import PanelGate
+    from .experiment_successor import Position, Prior
+
+    if grant.preview is not None:
+        raise PermissionError("No execution from a preflight grant.")
+    b = lane.study.bridge
+    observed, until = _authority(lane, grant)
+    reg = b.registration
+    source = lane.review.order.lanes[0].retained
+    if source is None:
+        raise PermissionError("Missing signed source trace.")
+    snap = b.snapshot()
+    independent(b, snap)
+    if len(snap.slices) not in (2, 3):
+        raise PermissionError("Missing panel pointers.")
+    rows = _read(b, grant, bodies=True)
+    pin = _fingerprint(rows, bodies=True)
+    cells = tuple(r for r in rows if r[0].startswith("cell_"))
+    stamp, history, held, previous = _history(
+        lane, grant, tuple(r for r in rows if not r[0].startswith("cell_"))
+    )
+    verify_history(b, grant, pin)
+    ticket = snap.slices[2].ticket if len(snap.slices) == 3 else None
+    opened = ticket.opens if ticket else b.clock()
+    copied = _project(lane, grant, previous, stamp, opened)
     copied = inherit(previous, copied, grant, stamp, cells, b.policy)
     a, c = copied.cases
     prior = Prior(snap.slices[0].head, source.report, grant.projection, a)

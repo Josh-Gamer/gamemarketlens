@@ -122,6 +122,7 @@ class Scope:
             recheck_catalog,
             recheck_transfer_catalog,
             registered_recovery_catalog,
+            replacement_panel_catalog,
             resume_catalog,
             review_transfer_catalog,
             reviewed_catalog,
@@ -298,6 +299,10 @@ class Scope:
                 ordered_panel_catalog.REVISION,
                 ordered_panel_catalog.CONTRACT,
             ): citation_panel_catalog.REVISION,
+            (
+                citation_panel_catalog.REVISION,
+                citation_panel_catalog.CONTRACT,
+            ): replacement_panel_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -725,6 +730,17 @@ class Authority:
         if self.scope.successor != citation_panel_catalog.REVISION:
             raise Denied
         self._bind_data(target, ticket, until, "citation")
+
+    @property
+    def replacement_bound(self) -> bool:
+        return self._upgrade_data == "replacement"
+
+    def bind_replacement(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import replacement_panel_catalog
+
+        if self.scope.successor != replacement_panel_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "replacement")
 
     def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
         from game_market_intel.storage.postgresql import standing_extension_catalog

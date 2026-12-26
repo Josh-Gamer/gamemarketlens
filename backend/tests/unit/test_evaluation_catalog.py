@@ -1,8 +1,11 @@
 """Pin scoped revision boundaries and independent task-PG regressions."""
 
 import re
+from dataclasses import asdict, replace
+from datetime import UTC, datetime, timedelta
 from types import ModuleType
 from unittest.mock import MagicMock, Mock, call, patch
+from uuid import UUID, uuid4
 
 import pytest
 from alembic.script import ScriptDirectory
@@ -11,6 +14,7 @@ from sqlalchemy.engine import URL, Connection, Engine
 from game_market_intel.api.bff_study_host import LOOKUP_PROFILE, PROFILE
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
 from game_market_intel.storage.postgresql import intake_upgrade
+from game_market_intel.storage.postgresql import replacement_panel_upgrade as upgrade
 from game_market_intel.storage.postgresql.evaluation_upgrade import install
 from game_market_intel.storage.postgresql.lookup_upgrade import STUDY_GUARD
 from game_market_intel.storage.postgresql.lookup_upgrade import (
@@ -277,19 +281,66 @@ def test_citation_panel_revision() -> None:
         revision.module.downgrade()
 
 
-def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins() -> None:
+def test_replacement_panel_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
-    revision = scripts.get_revision("r6ct0196")
+    revision = scripts.get_revision("r6rp0197")
+    assert revision is not None
+    latest = acceptance.replacement_panel
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.citation_panel.REVISION == "r6ct0196"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v166-replacement-panel"
+    with pytest.raises(RuntimeError):
+        revision.module.downgrade()
+
+
+def _preview() -> upgrade.Preview:
+    return upgrade.Preview(
+        uuid4(),
+        uuid4(),
+        "c" * 64,
+        "d" * 40,
+        uuid4(),
+        "e" * 64,
+        "f" * 64,
+        "1" * 64,
+        datetime.now(UTC) + timedelta(hours=1),
+    )
+
+
+@pytest.mark.parametrize(
+    "target,prefix,earlier",
+    [
+        ("r6ct0196", "citation", ("panel", "combined", "ordered")),
+        ("r6rp0197", "replacement", ("panel", "combined", "ordered", "citation")),
+    ],
+)
+def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
+    target: str, prefix: str, earlier: tuple[str, ...]
+) -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision(target)
     assert revision is not None
     module = revision.module
-    attributes = {"gmi_citation_seal": "a" * 64, "gmi_citation_decision": "b" * 64}
+    pins: dict[str, object] = {"seal": "a" * 64, "decision": "b" * 64}
+    if prefix == "replacement":
+        pins["preview"] = _preview()
+    attributes = {f"gmi_{prefix}_{k}": v for k, v in pins.items()}
     with (
         patch.object(module, "op") as operations,
         patch.object(module, "install") as install_panel,
         patch.object(module, "verify_upgrade") as check,
     ):
         operations.get_context.return_value.config.attributes = attributes
-        for previous in ("panel", "combined", "ordered"):
+        if prefix == "replacement":
+            for key, value in attributes.copy().items():
+                del attributes[key]
+                partial = attributes.copy()
+                with pytest.raises(RuntimeError, match="Incomplete"):
+                    module.upgrade()
+                assert attributes == partial
+                attributes[key] = value
+        for previous in earlier:
             for field in ("seal", "decision"):
                 key = f"gmi_{previous}_{field}"
                 attributes[key] = "f" * 64
@@ -302,11 +353,117 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins() ->
         check.assert_not_called()
         module.upgrade()
         connection = operations.get_bind.return_value
-        install_panel.assert_called_once_with(
-            connection, seal="a" * 64, decision="b" * 64
-        )
+        install_panel.assert_called_once_with(connection, **pins)
         check.assert_called_once_with(connection)
         assert not attributes
+
+
+def test_replacement_preview_checks_bindings_and_time_before_sql() -> None:
+    c = Mock(spec=Connection)
+    permit = _preview()
+    seal, decision = "a" * 64, "b" * 64
+    for invalid in (
+        None,
+        replace(permit, owner=UUID(int=0)),
+        replace(permit, study=permit.owner),
+        replace(permit, task=permit.study),
+        replace(permit, release="a" * 64),
+        replace(permit, release="0" * 40),
+        replace(permit, ledger="0" * 64),
+        replace(permit, history=permit.ledger),
+        replace(permit, projection=permit.history),
+        replace(permit, seal=seal),
+        replace(permit, seal=decision),
+        replace(permit, cutoff=permit.cutoff.replace(tzinfo=None)),
+        replace(permit, cutoff=datetime.now(UTC) - timedelta(seconds=1)),
+        replace(permit, cutoff=datetime.now(UTC) + timedelta(hours=4)),
+    ):
+        with pytest.raises(ValueError):
+            upgrade.install(c, seal=seal, decision=decision, preview=invalid)
+    with pytest.raises(ValueError):
+        upgrade.install(c, preview=permit)
+    c.exec_driver_sql.assert_not_called()
+    c.execute.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "rowcount,admitted", [(1, True), (1, False), (1, None), (0, True), (2, True)]
+)
+def test_replacement_requires_one_verified_preview(
+    rowcount: int, admitted: bool | None
+) -> None:
+    c = Mock(spec=Connection)
+    permit = _preview()
+    seal, decision = "a" * 64, "b" * 64
+    c.execute.return_value.rowcount = rowcount
+    c.execute.return_value.scalar_one.return_value = admitted
+    with (
+        patch.object(acceptance.citation_panel, "admit_catalog"),
+        patch.object(upgrade, "_definitions", return_value=()),
+        patch.object(upgrade, "_closed") as closed,
+    ):
+        if rowcount == 1 and admitted is True:
+            upgrade.install(c, seal=seal, decision=decision, preview=permit)
+        else:
+            with pytest.raises(ValueError, match="preview"):
+                upgrade.install(c, seal=seal, decision=decision, preview=permit)
+    closed.assert_called_once_with(c, seal, decision)
+    pins = {**asdict(permit), "old_seal": seal, "decision": decision}
+    assert c.execute.call_count == (2 if rowcount == 1 else 1)
+    for query in c.execute.call_args_list:
+        assert query.args[1] == pins
+        assert permit.seal not in str(query.args[0])
+    c.commit.assert_not_called()
+
+
+def test_fresh_replacement_cannot_grant_preview_or_adopt_history() -> None:
+    c = Mock(spec=Connection)
+    with (
+        patch.object(acceptance.citation_panel, "admit_catalog"),
+        patch.object(upgrade, "_definitions", return_value=()),
+        patch.object(intake_upgrade, "require_idle"),
+    ):
+        history = c.exec_driver_sql.return_value.scalar_one
+        for unknown_or_present in (None, True):
+            history.return_value = unknown_or_present
+            with pytest.raises(ValueError, match="Existing panel"):
+                upgrade.install(c)
+        history.return_value = False
+        upgrade.install(c)
+    c.execute.assert_not_called()
+    c.commit.assert_not_called()
+
+
+def test_replacement_history_rejects_incomplete_or_uncertain_proof() -> None:
+    c = Mock(spec=Connection)
+    c.in_transaction.return_value = True
+    seal, decision = "a" * 64, "b" * 64
+    for invalid in ("", seal, "0" * 64, "x" * 64):
+        with pytest.raises(ValueError):
+            upgrade._closed(c, seal, invalid)
+    c.in_transaction.return_value = False
+    with pytest.raises(ValueError):
+        upgrade._closed(c, seal, decision)
+    c.exec_driver_sql.assert_not_called()
+    c.execute.assert_not_called()
+
+    c.in_transaction.return_value = True
+    answer = c.exec_driver_sql.return_value.one
+    clear = (False,) * 7
+    for row in (clear[:-1], (*clear, False)):
+        answer.return_value = row
+        with pytest.raises(ValueError):
+            upgrade._closed(c, seal, decision)
+    for i in range(len(clear)):
+        for risk in (True, None):
+            answer.return_value = (*clear[:i], risk, *clear[i + 1 :])
+            with pytest.raises(ValueError):
+                upgrade._closed(c, seal, decision)
+    answer.return_value = clear
+    upgrade._closed(c, seal, decision)
+    assert c.execute.call_args.args[1] == {"seal": seal, "decision": decision}
+    query = c.exec_driver_sql.call_args.args[0]
+    assert seal not in query and decision not in query
 
 
 def test_ordered_panel_revision() -> None:
@@ -389,6 +546,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.independent_panel, acceptance.combined_panel),
         (acceptance.combined_panel, acceptance.ordered_panel),
         (acceptance.ordered_panel, acceptance.citation_panel),
+        (acceptance.citation_panel, acceptance.replacement_panel),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -428,8 +586,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_combined_panel(migration)
         elif after is acceptance.ordered_panel:
             acceptance.verify_ordered_panel(migration)
-        else:
+        elif after is acceptance.citation_panel:
             acceptance.verify_citation_panel(migration)
+        else:
+            assert after is acceptance.replacement_panel
+            acceptance.verify_replacement_panel(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -663,6 +824,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.combined_panel,
         acceptance.ordered_panel,
         acceptance.citation_panel,
+        acceptance.replacement_panel,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

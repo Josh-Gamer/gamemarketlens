@@ -13,6 +13,7 @@ from uuid import uuid4
 import httpx
 
 from game_market_intel.api.request_diagnostics import request_reference
+from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.cost_policy import CostStage
 from game_market_intel.research_reports.edition_bundle import BUNDLE_DIAGNOSTIC_TYPES
 from game_market_intel.research_reports.joint_contract import (
@@ -76,6 +77,75 @@ def _stderr(line: str) -> None:
     print(line, file=sys.stderr, flush=True)
 
 
+def _preview_reason(stage: str, cause: BaseException | None) -> str | None:
+    """Classify only the explicit refusal at the validated preview boundary."""
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+    from game_market_intel.services.experiment_panel_preflight import PanelSchemaError
+
+    if isinstance(cause, TimeoutError):
+        return "timeout"
+    if isinstance(cause, (TypeError, LookupError)):
+        return "internal"
+    if type(cause) is ResearchCostUnavailable:
+        return "cost_policy"
+    if stage == "candidates" and type(cause) is PanelSchemaError:
+        return "structure"
+    if stage in {"candidates", "projection"} and type(cause) is ValueError:
+        return "binding"
+    return None
+
+
+def _panel_failure(error: BaseException) -> dict[str, object]:
+    """Only explicit causes can attribute a wire rejection to a preview."""
+    from game_market_intel.services.experiment_panel_admission import (
+        PanelPreviewError,
+        PreviewDenied,
+    )
+
+    fields: dict[str, object] = {}
+    fallback = None
+    current: BaseException | None = error
+    seen: set[int] = set()
+    for _ in range(8):
+        if current is None or id(current) in seen:
+            break
+        seen.add(id(current))
+        if (
+            type(current) in (PanelPreviewError, PreviewDenied)
+            and "phase" not in fields
+        ):
+            stage = getattr(current, "stage", None)
+            if type(stage) is str and stage in {
+                "authority",
+                "history",
+                "projection",
+                "candidates",
+                "readback",
+                "deadline",
+            }:
+                fields["phase"] = stage
+                if type(current) is PanelPreviewError:
+                    fallback = _preview_reason(stage, current.__cause__)
+                else:
+                    fallback = "permission"
+        if type(current) is blind_wire.BlindWireError and "reason" not in fields:
+            code = getattr(current, "code", None)
+            if type(code) is str and code in get_args(blind_wire.WireCode.__value__):
+                fields["reason"] = code
+                limit = getattr(current, "limit", None)
+                size = getattr(current, "size", None)
+                if type(limit) is int and limit == blind_wire.POLICY.limit:
+                    fields["limit"] = limit
+                # Allow measured overflows, but never serialize unbounded values.
+                if type(size) is int and 0 <= size <= 2**31 - 1:
+                    fields["request_bytes"] = size
+        current = current.__cause__
+    # A specific SDK refusal takes precedence over a wrapping cost refusal.
+    if fallback is not None:
+        fields.setdefault("reason", fallback)
+    return fields
+
+
 class BffResearchObservation:
     """Process-local evidence only; admission and durable limits live elsewhere."""
 
@@ -87,7 +157,11 @@ class BffResearchObservation:
 
     def _emit(self, event: str, values: dict[str, Any]) -> None:
         reference = request_reference()
-        if not reference and event in ("study_turn_ms", "study_failure"):
+        if not reference and event in (
+            "study_turn_ms",
+            "study_failure",
+            "study_panel_preview",
+        ):
             if worker_ref := experiment_timing.request_reference():
                 reference = {"request_id": worker_ref}
         with self._lock:
@@ -180,6 +254,7 @@ class BffResearchObservation:
             "gml-security-v163-combined-panel",
             "gml-security-v164-ordered-panel",
             "gml-security-v165-citation-panel",
+            "gml-security-v166-replacement-panel",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -252,6 +327,22 @@ class BffResearchObservation:
             raise ValueError("Invalid turn timing.")
         self._emit("study_turn_ms", {"samples": samples})
 
+    def panel_preview(self, candidates: int, largest: int, limit: int) -> None:
+        """Aggregate preflight only. This is no evidence of dispatch or voting."""
+        if (
+            type(candidates) is not int
+            or candidates != 33
+            or type(limit) is not int
+            or limit != blind_wire.POLICY.limit
+            or type(largest) is not int
+            or not 0 < largest <= limit
+        ):
+            raise ValueError("Invalid panel preview.")
+        self._emit(
+            "study_panel_preview",
+            {"candidates": candidates, "largest": largest, "limit": limit},
+        )
+
     def study_failure(self, error: Exception) -> None:
         """Never format an exception or include its inputs."""
         try:
@@ -311,6 +402,7 @@ class BffResearchObservation:
                     "database": database_failure_label(error),
                     "sqlstate": database_failure_state(error),
                     "locations": source_failure_trace(error),
+                    **_panel_failure(error),
                 },
             )
         except Exception:

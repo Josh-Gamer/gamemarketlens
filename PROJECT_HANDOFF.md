@@ -153,19 +153,27 @@ Keep other study intake and publication closed. Decide defaults separately.
     paragraph lacked a supporting reference for its criterion. The code
     does not identify its location. No recoverable fifth ballot, panel seal,
     score or aggregate. Protect the original seals and charges.
-  - **SC165 R5 B, conditional only.** Use restricted decision 6468,
-    single approval 6473 and arithmetic correction 6475. Retain the
-    complete first-round English cell under its original rules. Only
-    the service may verify its three seals and merge the result once.
-    Exclude the incomplete unit and all invalid, unknown or late results.
-    Preserve all prior liabilities. Verify both games, all languages,
-    rounds and arbitration, including omissions and scoring bias. Keep
-    structural equivalence distinct from observed reviewer behavior.
-    Complete isolation, independent reviews, CI, controlled deployment,
-    migration, rights, accounting and independent admission before one
-    three-hour panel. At most 22 reviews plus 11 rulings. Stop on any
-    new invalid, unknown, misbinding, revoked or insufficient authority,
-    time or funds. No research replay, fallback or premature aggregation.
+  - **[SC165](docs/project/runtime-baseline.md#sc165-production-adoption) R5 B closed.**
+    No admission to execution or new dispatch. Both diagnostic reads are spent.
+    Replay 6650 reproduced nine local size refusals among 33 candidates.
+    The maximum was 273,623 bytes versus 233,069 in compact UTF-8.
+    The first database transport failure (6637) remains unattributed.
+  - **SC166 replacement, conditional only.** Decision 6656 replaces the
+    withdrawn window once under 6468, 6473 and 6475. Keep the 46 research
+    positions and the first complete English cell. Verify its three seals
+    in service only, merge once and exclude all other old or late votes.
+    Preserve original charges, unresolved holds and refusal evidence.
+    Before any opening, independently verify the release, ledger, time,
+    permissions and restricted service sizing of all 33 possible requests
+    in both orientations. Enforce 512 KiB on the complete blind SDK body
+    through dispatch. Keep other limits. Isolated runs 6679, 6680 and 6685
+    covered receipt binding, both orders, mixed replay and the PostgreSQL
+    upgrade, service lifecycle and restricted gateway. A migration permit
+    alone cannot prove that production sizing succeeded.
+    Limit one three-hour window to 22 reviews and up to 11 rulings. Stop
+    and reconcile any new invalid, unknown, misbound or unauthorized work
+    or insufficient funds or time. Never collect or generate research
+    again. Assess omissions and bias separately from structural equivalence.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -222,9 +230,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both lanes sealed on SC161. SC162–164 verified. All four review windows closed. |
+| 2 | Partial. Both lanes sealed on SC161. SC162–165 verified. R1 through R5 closed. |
 | 3 | Partial. Synthetic game admission (6210) and panel checks below are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
-| 4 | Partial. Both studies sealed (5871). R4 closed. R5 B pending comparability, release and independent admission (6468, 6473, 6475). |
+| 4 | Partial. Both studies sealed (5871). See SC166 above for replacement scope, then verify aggregation and obtain the owner's adoption decision. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -492,7 +500,14 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
    holds, historical risk and audit status. Test that an independently
    approved R2 task can proceed while the original sender stays fenced,
    its entire unresolved hold counts once and other unknowns still block
-   affected work. A late result must never add a second charge or vote. Preserve the first failure and audit trail.
+   affected work. A late result must never add a second charge or vote.
+   Preserve the first failure and audit trail. Align preflight, application
+   and database calculations for logical positions, maximum new paid calls,
+   settled charges and unresolved exposure. In R5 B, three of 36 positions
+   inherit signed results. Allow for 22 new reviews and up to 11 rulings.
+   The 36-call check required USD 0.765228 extra available headroom without
+   posting a hold or charge. Test that inherited positions require no new
+   funds and that earlier liabilities remain fully covered once.
 2. Within authority, automatically reconcile the operation, owner and
    balance. Automatically release a registered hold only after independent proof of no
    send, a fenced sender, no in-flight work and no contradictory evidence.

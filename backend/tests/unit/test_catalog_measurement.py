@@ -29,6 +29,9 @@ from game_market_intel.storage.postgresql import recheck_transfer_catalog as sco
 from game_market_intel.storage.postgresql import (
     registered_recovery_catalog as registered,
 )
+from game_market_intel.storage.postgresql import (
+    replacement_panel_catalog as replacement,
+)
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
 from game_market_intel.storage.postgresql import seal_recovery_catalog as closing
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
@@ -202,16 +205,29 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (ordered, cited) not in LEGACY_PAIRS
     assert lab._expected(cited, installing=True) == ordered.REVISION
     assert lab._expected(cited, installing=False) == cited.REVISION
+    assert (cited, replacement) not in LEGACY_PAIRS
+    assert lab._expected(replacement, installing=True) == cited.REVISION
+    assert lab._expected(replacement, installing=False) == replacement.REVISION
 
 
 @pytest.mark.parametrize(
     "before,after,count",
-    [(combined, ordered, 654), (ordered, cited, 656)],
+    [(combined, ordered, 654), (ordered, cited, 656), (cited, replacement, 657)],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
     before: ModuleType, after: ModuleType, count: int
 ) -> None:
-    assert after.COUNTS == {**before.COUNTS, "functions": count}
+    expected = {**before.COUNTS, "functions": count}
+    if after is replacement:
+        # One preflight row type, its primary index and two role policies.
+        expected.update(
+            tables=expected["tables"] + 1,
+            columns=expected["columns"] + 13,
+            indexes=expected["indexes"] + 1,
+            policies=expected["policies"] + 2,
+            constraints=expected["constraints"] + 20,
+        )
+    assert after.COUNTS == expected
     assert after.FUNCTION_LIMIT == after.LIMITS.functions == count + 1
     c = MagicMock(spec=Connection)
     compact = dict(**ENVELOPE, catalog=dict(sha256="a" * 64, counts=after.COUNTS))
@@ -264,6 +280,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         combined,
         ordered,
         cited,
+        replacement,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -302,6 +319,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (panel, combined),
         (combined, ordered),
         (ordered, cited),
+        (cited, replacement),
     ],
 )
 def test_rejects_a_mixed_catalog(

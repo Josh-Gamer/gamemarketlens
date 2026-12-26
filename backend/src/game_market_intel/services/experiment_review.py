@@ -309,6 +309,19 @@ def _checked_call(
 ) -> ReviewCall:
     """Only use after the panel's independent request reconstruction."""
     require_dispatch(panel, synthetic=policy.synthetic)
+    call = _blueprint(panel, ask, operation, reserved, policy)
+    call.envelope()
+    return call
+
+
+def _blueprint(
+    panel: DispatchPanel,
+    ask: Request,
+    operation: UUID,
+    reserved: int,
+    policy: ResearchCostPolicy,
+) -> ReviewCall:
+    """Pure construction shared with read-only sizing, never a dispatch permit."""
     request = ask.key
     if not operation.int or type(reserved) is not int:
         raise ValueError("Invalid review operation.")
@@ -325,6 +338,4 @@ def _checked_call(
         model=MODEL,
         request_sha256=digest(_request_payload(ask)),
     )
-    call = ReviewCall(ask, plan, binding, cost, reserved, request)
-    call.envelope()
-    return call
+    return ReviewCall(ask, plan, binding, cost, reserved, request)
