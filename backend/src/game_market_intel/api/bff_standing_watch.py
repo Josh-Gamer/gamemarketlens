@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 from uuid import UUID
 
 from pydantic import Field, TypeAdapter
@@ -29,8 +29,12 @@ from game_market_intel.storage.postgresql.standing_history import (
 )
 
 from .bff_standing_audit import AuditReceipt, _pin
+from .bff_standing_lanes import LANES
 from .bff_standing_name import Observation
 from .bff_standing_observer import Installation, Trigger, offer
+
+if TYPE_CHECKING:
+    from .bff_standing_monitor import Checked
 
 type Transaction = Callable[[], AbstractContextManager[Connection]]
 _CONTEXT = TypeAdapter(tuple[Installation, Trigger])
@@ -86,6 +90,45 @@ class Progress:
     charged_bytes: int
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class PriorDelivery:
+    """Local result of verifying the stopped cycle under its own sealed policy."""
+
+    installation: Installation
+    work: Work
+    checked: Checked
+    settled: str
+    successor: Installation
+    opening: str
+
+    @property
+    def receipt(self) -> AuditReceipt:
+        return self.checked.receipt
+
+    def check(self, current: Installation, view: Interval, last: Entry) -> AuditReceipt:
+        old = self.installation
+        old.check()
+        if (
+            self.successor != current
+            or self.opening != view.commitment
+            or current.cycle != 3
+            or last.cycle != 2
+            or old.cycle != last.cycle
+            or last.lane not in ("identity", "prepared")
+            or LANES[last.lane] not in old.window.uses
+            or not old.client_delivery
+            or last.delivered is not True
+            or type(self.receipt) is not AuditReceipt
+            or self.checked.marker != self.work.proof(old)
+            or self.checked.seal != self.settled
+            or self.work.observation != last.observation
+            or old.requires_client(last.lane)
+            != (self.receipt.client_receipt is not None)
+        ):
+            raise Unsettled()
+        return self.receipt
+
+
 @dataclass(frozen=True, repr=False)
 class Watch:
     """Recheck on a trigger, a changed journal head or a worker restart.
@@ -101,7 +144,9 @@ class Watch:
     writer: Transaction
     current: Callable[[Trigger, Interval], bool]
     now: Callable[[], datetime]
-    prior_audit: Callable[[Installation, Interval], AuditReceipt] | None = None
+    prior_audit: (
+        Callable[[Installation, Interval], AuditReceipt | PriorDelivery] | None
+    ) = None
 
     def _check_prior_cycle(self, ordinal: int, view: Interval) -> AuditReceipt | None:
         """Check the last claimed draw before deployment reads and again at offer.
@@ -120,10 +165,18 @@ class Watch:
             return None
         if self.prior_audit is None or last.cycle >= b.cycle or not last.closed:
             raise Unsettled()
-        receipt = self.prior_audit(b, view)
+        result = self.prior_audit(b, view)
+        if type(result) is PriorDelivery:
+            receipt = result.check(b, view, last)
+        elif type(result) is AuditReceipt:
+            # A raw receipt cannot tell which companion policy the old scope used.
+            if last.cycle > 1 and last.lane in ("identity", "prepared"):
+                raise Unsettled()
+            receipt = result
+        else:
+            raise Unsettled()
         if (
-            type(receipt) is not AuditReceipt
-            or receipt.withdrawn is not False
+            receipt.withdrawn is not False
             or receipt.observation != last.observation
             or receipt.ordinal != last.ordinal
             or receipt.lane != last.lane
@@ -138,6 +191,7 @@ class Watch:
             or receipt.charged_bytes != last.bytes
             or not receipt.bound_result
             or last.cycle > 1
+            and last.lane in ("name", "profile")
             and b.requires_client(last.lane)
             and (last.delivered is not True or receipt.client_receipt is None)
             or receipt.calls < 4

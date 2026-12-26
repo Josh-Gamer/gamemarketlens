@@ -17,6 +17,7 @@ from game_market_intel.api.bff_lookup_host import reviewed_scope_pin
 from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor
 from game_market_intel.api.bff_standing_observer import Installation
+from game_market_intel.api.bff_standing_watch import PriorDelivery
 from game_market_intel.storage.postgresql.standing_history import Entry, Interval
 from tools import standing_checkpoint, standing_tasks
 from tools.database_diagnostics import Denied
@@ -124,9 +125,23 @@ class Prior:
             closing = journal.recorded(target, intent.lane, key, "after")
             if opening is None or closing is None:
                 raise Denied
+            # Reject an incomplete local chain before reopening the final product.
+            limit = len(rows) - 1
+            earlier: list[Verified] = []
+            while event.previous is not None:
+                path = watch.directory / (event.previous.work.key + ".verified")
+                saved = standing_checkpoint._read(path, 64)
+                if len(earlier) >= limit or saved != event.previous.seal.encode():
+                    raise Denied
+                earlier.append(event.previous)
+                event = standing_checkpoint.restore(event.previous.intent, monitor)
+            if len(earlier) != limit:
+                raise Denied
             progress = watch._status(work, offer, previous)
+            if progress.state != "verify":
+                raise Denied
             value = monitor.result(work)
-            if progress.state != "verify" or value is None:
+            if value is None:
                 raise Denied
             checked = monitor.inspect(work, progress, value)
             state = Verified(intent, work, checked, opening, closing)
@@ -139,16 +154,7 @@ class Prior:
                 or seal != state.seal.encode()
             ):
                 raise Denied
-            chain = [state]
-            while event.previous is not None:
-                path = watch.directory / (event.previous.work.key + ".verified")
-                saved = standing_checkpoint._read(path, 64)
-                if len(chain) >= len(rows) or saved != event.previous.seal.encode():
-                    raise Denied
-                chain.append(event.previous)
-                event = standing_checkpoint.restore(event.previous.intent, monitor)
-            if len(chain) == len(rows):
-                return cls(monitor, target, tuple(reversed(chain)))
+            return cls(monitor, target, (*reversed(earlier), state))
         except Exception:
             pass
         raise Denied
@@ -242,6 +248,49 @@ class Prior:
             cuts.append((row.lane, task.key(b), state.opening, state.closing))
             prior = state
         return tuple(cuts)
+
+    def delivery(
+        self, previous: Interval, binding: Installation, opening: Interval
+    ) -> PriorDelivery:
+        """Recheck the old product and its exact policy before the first offer.
+
+        The controller still checks Admission.activity and the review pin.
+        A fresh opening cannot change what the last delivery had to prove.
+        """
+        try:
+            binding.check()
+            old = self.monitor.watch.binding
+            if (
+                binding.cycle != 3
+                or not binding.client_delivery
+                or binding.intake is None
+                or binding.registration == old.registration
+                or binding.intake[0] == previous.approval
+                or binding.intake[1] != previous.supplement
+                or opening.cycle != binding.cycle
+                or (opening.approval, opening.supplement) != binding.intake
+                or opening.ends != binding.ends
+                or opening.deadline != binding.window.ends
+                or opening.stopped
+                or opening.withdrawn
+                or opening.history != previous.history
+                or not self.proofs(previous, binding)
+            ):
+                raise Denied
+            last = self.verified[-1]
+            result = PriorDelivery(
+                old,
+                last.work,
+                last.result,
+                last.result.seal,
+                binding,
+                opening.commitment,
+            )
+            result.check(binding, opening, previous.history[-1])
+            return result
+        except Exception:
+            pass
+        raise Denied
 
 
 @dataclass(frozen=True, repr=False)

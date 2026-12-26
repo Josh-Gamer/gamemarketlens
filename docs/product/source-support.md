@@ -728,8 +728,16 @@ The [SC148 migration](../../backend/alembic/versions/r6cd0179_client_delivery.py
 second step for authenticated standing name searches and exact profiles.
 Keep intake off until the release, controls and remaining allowance have
 been independently verified. Bind `client_delivery=True` to intake and
-use [receiving_monitor](../../backend/tools/standing_tasks.py). Mixed
-schedules also require a separate verifier for the other operations.
+use [receiving_monitor](../../backend/tools/standing_tasks.py). Older mixed
+schedules require a separate verifier for identity and preview results.
+
+If either result ends round two, use the stopped round's sealed delivery
+rules. The trusted controller must verify the admission pin and original
+chain with [Admission.activity](../../backend/tools/standing_enrolment.py)
+and supply `Prior.delivery` to the [watch](../../backend/src/game_market_intel/api/bff_standing_watch.py)
+for the first offer of round three. A bare receipt cannot establish which
+rules applied. Synthetic restart tests cover both receipt formats. Live
+handoff remains unverified.
 
 The [client](../../frontend/src/standingDelivery.ts) checks the received
 response under the current login. It commits ordered IGDB identifiers
