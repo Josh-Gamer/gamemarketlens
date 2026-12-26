@@ -218,13 +218,15 @@ def test_first_transition_and_the_same_sole_unconfirmed_issue(
     gate._command(after, "confirm", sending, confirmation)
     g._books(after, _statement(g, after), sending, POLICY, store.now)
     lane = after.slices[-1]
-    last = lane.checks[-1].model_copy(
-        update={"balances": risk.books(UNIT, risk.PAID, active=1)}
-    )
-    altered = replace(lane, checks=(*lane.checks[:-1], last))
-    insufficient = replace(after, slices=(*after.slices[:2], altered))
-    with pytest.raises(PermissionError, match="legacy"):
-        g._books(insufficient, _statement(g, after), sending, POLICY, store.now)
+    for balance in (
+        risk.books(UNIT, risk.PAID, active=1),
+        risk.books(2 * UNIT, risk.PAID - 1, active=1),
+    ):
+        last = lane.checks[-1].model_copy(update={"balances": balance})
+        altered = replace(lane, checks=(*lane.checks[:-1], last))
+        insufficient = replace(after, slices=(*after.slices[:2], altered))
+        with pytest.raises(PermissionError, match="legacy"):
+            g._books(insufficient, _statement(g, after), sending, POLICY, store.now)
     for invalid in (
         (*confirmation[:-1], uuid4()),
         (*confirmation[:2], uuid4(), *confirmation[3:]),

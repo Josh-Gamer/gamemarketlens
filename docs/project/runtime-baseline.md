@@ -16,6 +16,10 @@ as active work. Its financial reservation and audit trail remain intact.
 After the [R2 attempt](../../PROJECT_HANDOFF.md#current-work), the same
 release resumed ordinary operation with all three principals checked,
 the study adapter closed and the product queue running.
+[CI 1364](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51913887282)
+passed on `657dcb65611d72070664a2910dd6bdfcb244668f`. The diagnostic
+update went live on SC162 with the study adapter closed, three principals
+verified and the ordinary queue started.
 
 ### SC161 production adoption
 

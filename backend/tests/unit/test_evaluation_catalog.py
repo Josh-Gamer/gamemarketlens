@@ -264,6 +264,19 @@ def test_frozen_segments_revision() -> None:
         revision.module.downgrade()
 
 
+def test_combined_panel_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6cp0194")
+    assert revision is not None
+    latest = acceptance.combined_panel
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.independent_panel.REVISION == "r6ip0193"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v163-combined-panel"
+    with pytest.raises(RuntimeError, match="Keep"):
+        revision.module.downgrade()
+
+
 def test_independent_panel_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6ip0193")
@@ -315,6 +328,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.seal_recovery, acceptance.third_recovery),
         (acceptance.third_recovery, acceptance.frozen_segments),
         (acceptance.frozen_segments, acceptance.independent_panel),
+        (acceptance.independent_panel, acceptance.combined_panel),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -348,8 +362,10 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_third_recovery(migration)
         elif after is acceptance.frozen_segments:
             acceptance.verify_frozen_segments(migration)
-        else:
+        elif after is acceptance.independent_panel:
             acceptance.verify_independent_panel(migration)
+        else:
+            acceptance.verify_combined_panel(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -580,6 +596,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.third_recovery,
         acceptance.frozen_segments,
         acceptance.independent_panel,
+        acceptance.combined_panel,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

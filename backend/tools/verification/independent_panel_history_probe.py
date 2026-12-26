@@ -20,6 +20,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     evaluation_panel_read as reader,
 )
+from game_market_intel.storage.postgresql.combined_panel_upgrade import (
+    CONTRACT as COMBINED_CONTRACT,
+)
 from game_market_intel.storage.postgresql.independent_panel_upgrade import CONTRACT
 from tools.verification.frozen_history_probe import Rows, _books, _digest, _encode
 from tools.verification.independent_panel_probe import _SPENT, _local, _sample
@@ -240,7 +243,7 @@ def _history(job: UUID) -> Rows:
     return rows
 
 
-def _prepare(c: Connection, rows: Rows) -> None:
+def _prepare(c: Connection, rows: Rows, *, contract: str = CONTRACT) -> None:
     sql = c.exec_driver_sql
     sql("SET LOCAL search_path=pg_catalog; SET LOCAL timezone='UTC'")
     sql("SET LOCAL lock_timeout='3s'; SET LOCAL statement_timeout='10s'")
@@ -255,12 +258,13 @@ def _prepare(c: Connection, rows: Rows) -> None:
 
     actual = body(reader.READ)
     if (
-        CONTRACT not in body("security_contract_version()")
+        contract not in (CONTRACT, COMBINED_CONTRACT)
+        or contract not in body("security_contract_version()")
         or history.LEDGER not in body(history.HISTORY)
         or reader._AUTHORITY not in actual
         or reader._accounting() not in actual
     ):
-        raise ValueError("SC162 installed bodies differ.")
+        raise ValueError("Installed panel contract or SQL differs.")
     declarations = actual.split("\nDECLARE\n", 1)[1].split("\nBEGIN\n", 1)[0]
 
     # An uncommitted private schema, with no grants even to application roles.

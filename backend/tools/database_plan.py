@@ -98,6 +98,7 @@ class Scope:
             acquisition_catalog,
             citation_recovery_catalog,
             cited_catalog,
+            combined_panel_catalog,
             comparison_resume_catalog,
             continuation_catalog,
             coverage_editions_catalog,
@@ -283,6 +284,10 @@ class Scope:
                 frozen_segments_catalog.REVISION,
                 frozen_segments_catalog.CONTRACT,
             ): independent_panel_catalog.REVISION,
+            (
+                independent_panel_catalog.REVISION,
+                independent_panel_catalog.CONTRACT,
+            ): combined_panel_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -677,6 +682,17 @@ class Authority:
         if self.scope.successor != independent_panel_catalog.REVISION:
             raise Denied
         self._bind_data(target, ticket, until, "panel")
+
+    @property
+    def combined_bound(self) -> bool:
+        return self._upgrade_data == "combined"
+
+    def bind_combined(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import combined_panel_catalog
+
+        if self.scope.successor != combined_panel_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "combined")
 
     def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
         from game_market_intel.storage.postgresql import standing_extension_catalog

@@ -580,10 +580,10 @@ def test_mixed_review_requires_distinct_closed_targets(
     ready, observed = _round(p, store)
     assert ready.step == start and ready.phase(observed) == "advance"
     if combined:
-        # Start at an isolated checkpoint. The live gate must remain closed.
+        # The frozen wire is available. The live roster still rejects this fixture.
         from game_market_intel.services.experiment_review import matches_protocol
 
-        assert not matches_protocol(COMBINED)
+        assert matches_protocol(COMBINED)
         assert matches_protocol(COMBINED, synthetic=True)
         store.mark(start)
     else:

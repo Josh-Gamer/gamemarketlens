@@ -26,6 +26,7 @@ from .experiment_admission import Registration
 from .experiment_batch import Order, charges
 from .experiment_budget import Amount, Budget
 from .experiment_journal import Ticket
+from .experiment_panel_compact import COMBINED
 from .experiment_protocol import SLOTS
 from .experiment_risk import Check, reconcile
 
@@ -34,6 +35,40 @@ R2_LIMIT = 36 * UNIT
 BLIND_LIMIT = R2_LIMIT + UNIT
 TOTAL_LIMIT = 14_000_000_000
 SUBMISSION_LIMIT = 82
+PRIOR_FEE = 13_274_675
+COMBINED_LIMIT = BLIND_LIMIT + PRIOR_FEE
+COMBINED_CALLS = SUBMISSION_LIMIT + 1
+
+
+class ExcludedReview(Frozen):
+    """The sole settled invalid first position. No vote or model text."""
+
+    seal: Hash
+    study: UUID
+    ticket: UUID
+    operation: UUID
+    pin: Hash
+    request: Hash
+    response: Hash
+    decision: Hash
+    paid: Amount
+    closed: datetime
+
+    def check(self, floor: datetime, order: Order, reserved: set[UUID]) -> None:
+        require_utc(self.closed)
+        ids = {self.study, self.ticket, self.operation}
+        pins = {self.seal, self.pin, self.request, self.response, self.decision}
+        if (
+            len(ids) != 3
+            or not all(key.int for key in ids)
+            or ids & reserved
+            or len(pins) != 5
+            or "0" * 64 in pins
+            or self.operation != uuid5(self.ticket, "blind-v1/1")
+            or self.paid != PRIOR_FEE
+            or not floor <= self.closed <= order.opens
+        ):
+            raise ValueError("Invalid closed review or overlapping exposure.")
 
 
 class PanelHistory(Frozen):
@@ -52,6 +87,9 @@ class PanelHistory(Frozen):
     exposure: Amount
     unresolved: tuple[UUID, ...]
     new_evidence: bool
+    excluded: ExcludedReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def pin(
         self,
@@ -64,7 +102,24 @@ class PanelHistory(Frozen):
         """Bind enrollment before the actual opening time and panel key exist."""
         require_utc(deadline)
         if not ticket.int or not order.opens < deadline <= order.closes:
-            raise ValueError("Invalid R2 enrollment.")
+            raise ValueError("Invalid panel enrollment.")
+        if (order.rules.review_protocol == COMBINED) != (self.excluded is not None):
+            raise ValueError("Missing or unexpected earlier payment.")
+        if self.excluded is not None:
+            self.excluded.check(
+                self.withdrawn,
+                order,
+                {
+                    ticket,
+                    self.ticket.ticket,
+                    self.order.rules.study,
+                    order.rules.study,
+                    *self.positions,
+                    *self.submissions,
+                    *self.unresolved,
+                    *budget.samples,
+                },
+            )
         return digest(
             [
                 self.model_dump(mode="json"),
@@ -281,13 +336,10 @@ def reconcile_panel(
     checks: tuple[Check, ...],
     custody: tuple[Hash, ...],
 ) -> PanelExposure:
-    """Check only settled R2 prefixes, independently of skip and scoring review.
+    """Audit settlement independently of scoring. Skips never transfer capacity.
 
-    The independent reader must supply the registered deadline and reconstruct
-    binding from both actual cases, the roster and the measured opening time.
-    The canonical schedule fixes nine slots per sample per round. Including
-    the one legacy hold, only the first cell reaches ten, its row and column
-    nineteen, and the batch thirty-seven. Skips never transfer capacity.
+    The nine slots per sample per round remain fixed. Each prior attempt
+    occupies the first slot of the first cell only, including its cost.
     """
     policy.check_execution()
     ticket = Ticket.model_validate_json(ticket.model_dump_json())
@@ -296,8 +348,13 @@ def reconcile_panel(
     old = Record.model_validate_json(old.model_dump_json())
     _legacy(h, old, policy)
     previous = h.order
-    prior_calls = len(h.submissions) + 1
+    excluded = h.excluded
+    extra = excluded.paid if excluded else 0
+    prior_calls = len(h.submissions) + 1 + int(excluded is not None)
+    limit = COMBINED_CALLS if protocol == COMBINED else SUBMISSION_LIMIT
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
+    if excluded:
+        blocked.update((excluded.study, excluded.ticket, excluded.operation))
     if (
         h.pin(old, order, budget, ticket.ticket, deadline) != expected
         or ticket.binding != binding
@@ -318,8 +375,9 @@ def reconcile_panel(
         or budget.total < R2_LIMIT
         or budget.phases[5:] != (9 * UNIT, 9 * UNIT)
         or budget.items[23:] != (UNIT,) * 18
-        or h.exposure + R2_LIMIT > TOTAL_LIMIT
-        or prior_calls + 36 > SUBMISSION_LIMIT
+        or h.exposure + extra + R2_LIMIT > TOTAL_LIMIT
+        or UNIT + extra + R2_LIMIT > COMBINED_LIMIT
+        or prior_calls + 36 > limit
         or len(records) != len(custody)
     ):
         raise ValueError("Different panel, protocol or risk limits.")
@@ -333,15 +391,28 @@ def reconcile_panel(
         seal=budget.key,
         day_receipt=day,
     )
+    # Account and site are cumulative. A new UTC day has its own book.
+    floor = h.research_paid + extra
+    minimum: dict[UUID | None, int] = {None: floor}
+    for record in records:
+        minimum[record.operation] = floor
+        if record.state == "answered" and record.consumed is not None:
+            floor += record.consumed
     if any(
         balance[0] < UNIT * (1 if gate.reason == "admit" else 2)
+        or balance[1] < minimum[gate.operation]
         for gate in checks
         for balance in gate.balances[:2]
     ):
-        raise ValueError("Missing historical hold in current books.")
+        raise ValueError("Missing historical hold or spend in current books.")
 
     latest = ticket.opens
     seen = {old.pin, old.request}
+    if excluded:
+        earlier = {excluded.pin, excluded.request, excluded.response}
+        if seen & earlier:
+            raise ValueError("Repeated historical request.")
+        seen.update(earlier)
     paid: list[tuple[UUID, int, int]] = []
     for i, (raw, key) in enumerate(zip(records, custody, strict=True)):
         row = checked_position(order, schedule[i], raw, key, latest)
@@ -358,8 +429,16 @@ def reconcile_panel(
         seen.add(row.pin)
         if row.state == "skipped":
             continue
-        if any(balance[0] < UNIT for balance in row.postings[-1].balances[:2]):
-            raise ValueError("Historical hold missing after settlement.")
+        if any(
+            balance[0] < UNIT or balance[1] < minimum[row.operation] + delta
+            for posting in row.postings
+            for book, delta in (
+                (posting.prior, 0),
+                (posting.balances, posting.spent_change),
+            )
+            for balance in book[:2]
+        ):
+            raise ValueError("Historical hold or spend missing after settlement.")
         if row.request in seen or row.response in seen or row.request == row.response:
             raise ValueError("Repeated blind contact or result.")
         seen.update((row.request, row.response))
@@ -376,7 +455,7 @@ def reconcile_panel(
     return PanelExposure(
         UNIT,
         h.research_paid,
-        sum(cost for _, _, cost in paid),
+        extra + sum(cost for _, _, cost in paid),
         prior_calls + len(paid),
         len(schedule) - len(records),
     )

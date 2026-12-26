@@ -33,6 +33,7 @@ from game_market_intel.research_reports.quality_review_manifest import POSTREVIE
 from game_market_intel.services.experiment_panel_admission import _fingerprint, _split
 from game_market_intel.storage.postgresql.evaluation_panel_read import READ
 from game_market_intel.storage.postgresql.evaluation_store import Scope
+from game_market_intel.storage.postgresql.independent_panel_upgrade import CONTRACT
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -65,7 +66,9 @@ _HISTORY = _digest("role-history")
 _PROJECTION = _digest("role-projection")
 
 
-def _seed(c: Connection, rows: Rows, task: UUID, owner: UUID) -> tuple[Scope, UUID]:
+def _seed(
+    c: Connection, rows: Rows, task: UUID, owner: UUID, *, contract: str = CONTRACT
+) -> tuple[Scope, UUID]:
     sql = c.exec_driver_sql
     trial = sql(
         "SELECT trial_id FROM gmi.private_research_members "
@@ -214,7 +217,7 @@ def _seed(c: Connection, rows: Rows, task: UUID, owner: UUID) -> tuple[Scope, UU
             sha256=sha256(_POLICY).hexdigest(),
         )
     ]
-    _prepare(c, rows)
+    _prepare(c, rows, contract=contract)
     for name in _EXTRA:
         sql(
             f"CREATE TABLE panel_fixture.{name} AS SELECT * "
@@ -450,6 +453,25 @@ def _exercise(resources, task, proof, gateway, scope, ticket, pin):
 
 def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
     """After committed SC162. Reuse the first V3 fixture proof and mock gateway."""
+    return _run(
+        resources,
+        task,
+        proof,
+        gateway,
+        contract=CONTRACT,
+        install=_reader,
+        exercise=_exercise,
+    )
+
+
+def _reader(c, login, scope, ticket):
+    pin = _install(c, login)
+    _check_balance(c, scope.owner)
+    return scope, ticket, pin
+
+
+def _run(resources, task, proof, gateway, *, contract, install, exercise):
+    """Shared task and role checks, private schema lifecycle and cleanup."""
     if not __debug__ or not isinstance(task, UUID) or not task.int:
         raise PermissionError("Expected isolated task with assertions enabled.")
     suffix = namespace_suffix("gmi-r6-" + task.hex[:12], task)
@@ -503,18 +525,20 @@ def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
             if tuple(identity) != (db, root, root, True, 5432, 18, True):
                 raise PermissionError("Unexpected server, principal or schema.")
             stage = "seed"
-            scope, ticket = _seed(c, rows, task, proof.owner)
+            original, predecessor = _seed(c, rows, task, proof.owner, contract=contract)
             stage = "reader"
-            pin = _install(c, login)
-            _check_balance(c, proof.owner)
+            scope, ticket, pin = install(c, login, original, predecessor)
             oid = c.exec_driver_sql(
                 "SELECT 'panel_fixture'::regnamespace::oid"
             ).scalar_one()
         stage = "authenticated"
-        return _exercise(resources, task, proof, gateway, scope, ticket, pin)
+        return exercise(resources, task, proof, gateway, scope, ticket, pin)
     except DBAPIError as exc:
         state = getattr(exc.orig, "sqlstate", None)
-        raise RuntimeError(f"SC162 role probe {stage} SQL failure ({state}).") from None
+        version = "SC162" if contract == CONTRACT else "SC163"
+        raise RuntimeError(
+            f"{version} role probe {stage} SQL failure ({state})."
+        ) from None
     finally:
         # Commit an isolated scratch schema so separate backends can observe
         # the marker XID. Never remove a pre-existing or replacement namespace.

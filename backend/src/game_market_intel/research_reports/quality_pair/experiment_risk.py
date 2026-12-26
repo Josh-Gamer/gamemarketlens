@@ -20,7 +20,7 @@ from .experiment_accounting import Amount, Balances, Record
 from .experiment_batch import Order, charges
 from .experiment_budget import Budget
 from .experiment_journal import Ticket
-from .experiment_panel_relations import PROTOCOL
+from .experiment_panel_compact import PANEL_PROTOCOLS
 
 if TYPE_CHECKING:
     from .experiment_admission import Registration
@@ -75,7 +75,7 @@ def _admission(
     link = registration.continuation
     if link is None:
         raise ValueError("Missing continuation.")
-    if registration.order.rules.review_protocol == PROTOCOL:
+    if registration.order.rules.review_protocol in PANEL_PROTOCOLS:
         # Two non-executable markers. Original charges and the unresolved
         # contact stay in the separate signed historical reconciliation.
         if ticket.lane or previous or len(budget.samples) != 2:

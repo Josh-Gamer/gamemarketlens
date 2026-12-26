@@ -24,6 +24,12 @@ from game_market_intel.research_reports.quality_pair.experiment_freeze import (
     EvidenceUse,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    PROTOCOL,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Checkpoint,
 )
@@ -76,7 +82,9 @@ def _grant(job: _Panel) -> PanelGrant:
         )
 
     return PanelGrant(
-        version="independent-panel-v2",
+        version=(
+            "independent-panel-v3" if q.protocol == COMBINED else "independent-panel-v2"
+        ),
         owner=q.scope.owner,
         study=q.scope.study,
         trial=q.trial,
@@ -93,14 +101,9 @@ def _grant(job: _Panel) -> PanelGrant:
     )
 
 
-def test_canonical_grant_rejects_misbindings() -> None:
-    job = _Panel()
-    original = _grant(job)
-    wire = original.model_dump_json()
-    assert '"control":["display","export","retain","review"]' in wire
-    grant = PanelGrant.model_validate_json(wire)
-    assert grant == original
-    packet = Mock(
+def _registration(job: _Panel) -> Mock:
+    """Stand in for historical custody only. Use the actual order and queue pins."""
+    return Mock(
         seal=job.packet.seal,
         trial=job.packet.trial,
         deployment=job.release,
@@ -110,8 +113,28 @@ def test_canonical_grant_rejects_misbindings() -> None:
         second_execution=(),
         continuation=Mock(ticket=uuid4(), origin=uuid4(), execution_positions=()),
     )
+
+
+@pytest.mark.parametrize("combined", [False, True], ids=["R2", "R3"])
+def test_canonical_grant_rejects_misbindings(combined: bool) -> None:
+    job = _Panel(combined=combined)
+    original = _grant(job)
+    wire = original.model_dump_json()
+    assert '"control":["display","export","retain","review"]' in wire
+    grant = PanelGrant.model_validate_json(wire)
+    assert grant == original
+    assert grant.version == (
+        "independent-panel-v3" if combined else "independent-panel-v2"
+    )
+    assert grant.protocol == (COMBINED if combined else PROTOCOL)
+    packet = _registration(job)
     assert grant.queue(packet, job.release) == job.queue
+    other = PROTOCOL if combined else COMBINED
+    version = "independent-panel-v2" if combined else "independent-panel-v3"
     for patch in (
+        dict(version=version),
+        dict(protocol=other),
+        dict(version=version, protocol=other),
         dict(release="f" * 40),
         dict(protocol="0" * 64),
         dict(history=grant.projection),
@@ -127,9 +150,105 @@ def test_canonical_grant_rejects_misbindings() -> None:
             grant.model_copy(update=patch).queue(packet, job.release)
 
 
-def _host(job: _Panel, mp: pytest.MonkeyPatch) -> tuple[Host, PanelRuntime]:
+@pytest.mark.parametrize("combined", [False, True], ids=["R2", "R3"])
+@pytest.mark.parametrize("field", ["history_pin", "protocol_hash"])
+def test_other_accepted_panel_cannot_resume(combined: bool, field: str) -> None:
+    job = _Panel(combined=combined)
     grant = _grant(job)
-    panel = PanelRuntime(grant, job.packet, job.queue, job.clock)
+    queue = grant.queue(_registration(job), job.release)
+    job.value = "accepted"
+    job.row[field] = (
+        "9" * 64 if field == "history_pin" else PROTOCOL if combined else COMBINED
+    )
+    client = Mock()
+    with pytest.raises(PermissionError, match="Unverified panel session"):
+        queue.run(job.engine, job.lane(), client, previous=job.worker)
+    job.scalar.assert_called_once()
+    assert not job.sessions and current_authorization() is None
+    client.assert_not_called()
+
+
+@pytest.mark.parametrize("combined", [False, True], ids=["R2", "R3"])
+@pytest.mark.parametrize("drift", [False, True])
+def test_one_pickup_drives_two_ballots_without_a_browser(
+    monkeypatch: pytest.MonkeyPatch, combined: bool, drift: bool
+) -> None:
+    """Exercise real wake, resume and drive with synthetic SQL and ballot receipts."""
+    job = _Panel(combined=combined)
+    grant = _grant(job)
+    queue = grant.queue(_registration(job), job.release)
+    job.value = "accepted"
+    client = Mock()
+    writes: list[str] = []
+    prior = tuple(Mock(ticket=Mock(lane=i, stopped=NOW)) for i in (1, 2))
+    mark = Mock(kind="panel", head=HEAD, evidence=BOUND, recorded=NOW)
+    entries = [mark]
+    operations = (uuid4(), uuid4())
+    steps: list[Mock] = []
+
+    def advance(*args: object) -> tuple[str, Worker]:
+        held = args[3]
+        assert isinstance(held, Worker) and held.agent == job.worker.agent
+        assert current_authorization() == job.proof
+        sent = len(writes) % 2 == 1
+        if sent:
+            steps[-1] = Mock(state="done", ledger=steps[-1].ledger)
+        else:
+            ledger = Mock(operation=operations[len(steps)])
+            steps.append(Mock(state="reserved", ledger=ledger))
+        steps[-1].prepared.recorded = NOW
+        writes.append("answered" if sent else "recorded")
+        entries.append(Mock(head=str(len(writes)) * 64, prior=entries[-1].head))
+        if drift and len(writes) == 2:
+            job.row["history_pin"] = "9" * 64
+        return writes[-1], held
+
+    def read() -> Mock:
+        lane = Mock(
+            head=entries[-1].head,
+            ticket=job.worker.ticket,
+            entries=tuple(entries),
+            records=tuple(step.ledger for step in steps),
+        )
+        journal = Mock(
+            ticket=lane.ticket,
+            head=lane.head,
+            checkpoints=(mark,),
+            position=len(steps),
+            steps=tuple(steps),
+        )
+        vote = Mock(journal=journal, execute=advance)
+        vote.phase.return_value = "advance"
+        return Mock(
+            snapshot=Mock(slices=(*prior, lane), events=()),
+            journal=journal,
+            vote=vote,
+            voting_gate=None if len(writes) == 4 else Mock(),
+        )
+
+    # The independent financial reducer is covered by the service replay tests.
+    hold = job.packet.budget.items[23]
+    recorded = Finding("reserved", False, hold, None, "reservation")
+    answered = Finding("answered", False, 0, 15000, "none")
+    inspected = Mock(side_effect=[recorded, answered] * 2)
+    monkeypatch.setattr(experiment_panel_worker, "inspect", inspected)
+    monkeypatch.setattr(Successor, "position", Mock(side_effect=read))
+    outcome = queue.run(job.engine, job.lane(), client, previous=job.worker)
+    assert outcome == (Result("reconcile") if drift else Result("blocked", answered))
+    assert writes == ["recorded", "answered"] * (1 if drift else 2)
+    assert [c.args[2] for c in inspected.call_args_list] == [
+        op for op in operations[: len(steps)] for _ in range(2)
+    ]
+    assert len(job.sessions) == 1
+    assert "study_panel_status(" in str(job.sessions[0].execute.call_args.args[0])
+    assert current_authorization() is None
+    client.assert_not_called()
+
+
+def _host(job: _Panel, mp: pytest.MonkeyPatch) -> tuple[Host, PanelRuntime]:
+    grant = PanelGrant.model_validate_json(_grant(job).model_dump_json())
+    queue = grant.queue(_registration(job), job.release)
+    panel = PanelRuntime(grant, job.packet, queue, job.clock)
     old = job.lane()
 
     def bind(
@@ -332,11 +451,12 @@ def test_background_turn_has_its_own_receipts(
         assert job.row[key] not in emitted
 
 
+@pytest.mark.parametrize("combined", [False, True], ids=["R2", "R3"])
 @pytest.mark.parametrize("restart,lost", [(False, False), (False, True), (True, False)])
 def test_host_pickup_uses_only_durable_start(
-    monkeypatch: pytest.MonkeyPatch, restart: bool, lost: bool
+    monkeypatch: pytest.MonkeyPatch, restart: bool, lost: bool, combined: bool
 ) -> None:
-    job = _Panel()
+    job = _Panel(combined=combined)
     host, runtime = _host(job, monkeypatch)
     picked = Event()
     job.scalar.return_value = job.row if restart else None
@@ -464,11 +584,12 @@ def _elapsed(job: _Panel, runtime: PanelRuntime, mp: pytest.MonkeyPatch) -> list
     return delays
 
 
+@pytest.mark.parametrize("combined", [False, True], ids=["R2", "R3"])
 @pytest.mark.parametrize("fault", ["bind", "read", "settled"])
 def test_read_failure_rechecks_same_start_then_seals_without_another_vote(
-    monkeypatch: pytest.MonkeyPatch, fault: str
+    monkeypatch: pytest.MonkeyPatch, fault: str, combined: bool
 ) -> None:
-    job = _Panel()
+    job = _Panel(combined=combined)
     host, runtime = _host(job, monkeypatch)
     job.value = "accepted"
     runtime._held = job.worker.ticket, job.worker.agent, job.worker.lease

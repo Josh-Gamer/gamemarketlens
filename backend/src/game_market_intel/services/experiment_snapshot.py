@@ -28,11 +28,11 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    PANEL_PROTOCOLS,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
     markers,
-)
-from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
 )
 from game_market_intel.research_reports.quality_pair.experiment_risk import (
     Check,
@@ -240,7 +240,7 @@ class Snapshot:
             or packet.tickets > n + 1
         ):
             raise ValueError("Study identity differs.")
-        linked = reg.order.rules.review_protocol == PROTOCOL
+        linked = reg.order.rules.review_protocol in PANEL_PROTOCOLS
         if linked and (
             packet.tickets not in (2, 3)
             or (not policy.synthetic and reg.frozen is None)

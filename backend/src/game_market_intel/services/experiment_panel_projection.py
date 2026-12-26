@@ -22,11 +22,11 @@ from game_market_intel.research_reports.quality_pair.experiment_freeze import (
     EvidenceUse,
     evidence_key,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    PANEL_PROTOCOLS,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
     markers,
-)
-from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     Case,
@@ -207,7 +207,7 @@ def project_panel(
     lanes = first, second
     for stamp in (previous.opened, first.closed, second.closed, withdrawn, opened, at):
         require_utc(stamp)
-    linked = experiment_review.protocol(linked=True)
+    linked = target.rules.review_protocol
     original = experiment_review.protocol()
     pins = {
         *heads,
@@ -231,9 +231,9 @@ def project_panel(
         or target.owner != source.owner
         or target.approval in (source.approval, "0" * 64)
         or source.rules.review_protocol != original
-        or target.rules.review_protocol != linked
         or linked == original
-        or linked != PROTOCOL
+        or linked not in PANEL_PROTOCOLS
+        or not experiment_review.matches_protocol(linked)
         or target.rules
         != source.rules.model_copy(
             update={"study": target.rules.study, "review_protocol": linked}

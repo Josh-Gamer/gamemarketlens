@@ -257,6 +257,7 @@ def password_catalog_snapshot(
         "gml-security-v160-third-recovery",
         "gml-security-v161-frozen-segments",
         "gml-security-v162-independent-panel",
+        "gml-security-v163-combined-panel",
     }:
         from game_market_intel.storage.postgresql import report_stage_recovery_catalog
 
@@ -650,6 +651,11 @@ def admit_password_catalog(
         from game_market_intel.storage.postgresql import independent_panel_catalog
 
         independent_panel_catalog.admit_catalog(connection)
+        return
+    if revision == "gml-security-v163-combined-panel":
+        from game_market_intel.storage.postgresql import combined_panel_catalog
+
+        combined_panel_catalog.admit_catalog(connection)
         return
     if revision == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog

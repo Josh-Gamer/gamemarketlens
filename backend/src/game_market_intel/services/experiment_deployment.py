@@ -27,8 +27,8 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
-from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    PANEL_PROTOCOLS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_recovery import Recovery
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -257,7 +257,9 @@ class Manifest(Frozen):
         """Bind the retained report and comparison IDs without a repair permit."""
         from .experiment_paid_identity import identity
 
-        if (packet.order.rules.review_protocol == PROTOCOL) != (self.panel is not None):
+        if (packet.order.rules.review_protocol in PANEL_PROTOCOLS) != (
+            self.panel is not None
+        ):
             raise PermissionError("Mismatched panel enrollment.")
         if self.panel is not None:
             if (

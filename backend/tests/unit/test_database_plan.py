@@ -18,6 +18,7 @@ from sqlalchemy import Connection
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import cited_catalog as cited
+from game_market_intel.storage.postgresql import combined_panel_catalog as combined
 from game_market_intel.storage.postgresql import comparison_resume_catalog as comparison
 from game_market_intel.storage.postgresql import (
     continuation_catalog as continuation,
@@ -102,6 +103,7 @@ from tools.database_hosting import Transition as HostingAction
 from tools.database_lifecycle import CHECKS, Lifecycle, Startup
 from tools.database_migration import (
     Catalog,
+    CombinedUpgrade,
     Coordinator,
     DispatchUpgrade,
     HostedUpgrade,
@@ -826,12 +828,35 @@ PANEL = Catalog(
     panel.COMPACT_SHA256,
     digest("two sealed lanes and a separate panel"),
 )
+COMBINED = Catalog(
+    combined.REVISION,
+    combined.CONTRACT,
+    combined.FULL_SHA256,
+    combined.COMPACT_SHA256,
+    digest("original isolation with a settled second panel"),
+)
 
 
+def _panel_plan(
+    base: HostedUpgrade, r3: bool, seal: str, decision: str
+) -> PanelUpgrade | CombinedUpgrade:
+    if r3:
+        return CombinedUpgrade(
+            **vars(base), predecessor_seal=seal, settlement_decision=decision
+        )
+    return PanelUpgrade(
+        **vars(base), predecessor_seal=seal, isolation_decision=decision
+    )
+
+
+@pytest.mark.parametrize("r3", [False, True], ids=["SC162", "SC163"])
 def test_panel_upgrade_requires_independent_pins_and_active_writer(
-    tmp_path: Path,
+    tmp_path: Path, r3: bool
 ) -> None:
-    seal, decision = digest("prior seal"), digest("new isolation decision")
+    seal, decision = digest("prior seal"), digest("approved predecessor state")
+    keys = ("gmi_combined_seal", "gmi_combined_decision")
+    legacy = ("gmi_panel_seal", "gmi_panel_decision")
+    seal_key, decision_key = keys if r3 else legacy
 
     class Writer(Transition):
         async def change(
@@ -840,39 +865,51 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
             cfg = Config()
             conn = Mock(spec=Connection, closed=False, invalidated=False)
             cfg.attributes["connection"] = conn
+            conn.in_transaction.return_value = True
             if action == "upgrade":
+                wrong = auth.bind_panel if r3 else auth.bind_combined
+                with pytest.raises(Denied):
+                    wrong(TARGET, ticket, until)
                 conn.in_transaction.return_value = False
                 with pytest.raises(Denied):
-                    plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+                    bind_review(cfg, auth, TARGET, ticket, until)
                 conn.in_transaction.return_value = True
+                conn.invalidated = True
                 with pytest.raises(Denied):
-                    plan.bind_isolation(cfg, auth, TARGET, uuid4(), until)
-                for key in ("gmi_panel_seal", "gmi_panel_decision"):
+                    bind_review(cfg, auth, TARGET, ticket, until)
+                conn.invalidated = False
+                with pytest.raises(Denied):
+                    bind_review(cfg, auth, TARGET, uuid4(), until)
+                for key in (*keys, *legacy):
                     cfg.attributes[key] = decision
                     with pytest.raises(Denied):
-                        plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+                        bind_review(cfg, auth, TARGET, ticket, until)
                     del cfg.attributes[key]
-                plan.bind_isolation(cfg, auth, TARGET, ticket, until)
-                assert cfg.attributes.pop("gmi_panel_seal") == seal
-                assert cfg.attributes.pop("gmi_panel_decision") == decision
-                with pytest.raises(Denied):
-                    plan.bind_isolation(cfg, auth, TARGET, ticket, until)
-            else:
-                with pytest.raises(Denied):
-                    plan.bind_isolation(cfg, auth, TARGET, ticket, until)
+                bind_review(cfg, auth, TARGET, ticket, until)
+                assert cfg.attributes.pop(seal_key) == seal
+                assert cfg.attributes.pop(decision_key) == decision
+                assert cfg.attributes == {"connection": conn}
+            with pytest.raises(Denied):
+                bind_review(cfg, auth, TARGET, ticket, until)
             return await super().change(action, ticket, previous, until)
 
     writer = Writer()
-    base = hosted(SEGMENTS, PANEL, adapter_pin(writer))
-    plan = PanelUpgrade(
-        **vars(base), predecessor_seal=seal, isolation_decision=decision
+    before, after = (PANEL, COMBINED) if r3 else (SEGMENTS, PANEL)
+    base = hosted(before, after, adapter_pin(writer))
+    plan = _panel_plan(base, r3, seal, decision)
+    bind_review = (
+        plan.bind_combined if isinstance(plan, CombinedUpgrade) else plan.bind_isolation
     )
+    wrong_before = replace(before, compact=digest("wrong prior catalog"))
+    wrong_after = replace(after, full=digest("wrong candidate catalog"))
     for n, rejected in enumerate(
         (
             base,
-            replace(plan, predecessor_seal=decision),
-            replace(plan, isolation_decision="0" * 64),
-            replace(plan, after=replace(PANEL, full=SEGMENTS.full)),
+            _panel_plan(base, not r3, seal, decision),
+            _panel_plan(base, r3, seal, seal),
+            _panel_plan(base, r3, seal, "0" * 64),
+            _panel_plan(hosted(wrong_before, after, base.plan), r3, seal, decision),
+            _panel_plan(hosted(before, wrong_after, base.plan), r3, seal, decision),
         )
     ):
         other = writer.bind(tmp_path / f"reject-{n}.jsonl", rejected)
@@ -880,28 +917,31 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
             Coordinator(TARGET, other, rejected, writer, scope_pin=other.scope.key)
     path = tmp_path / "isolation.jsonl"
     auth = writer.bind(path, plan)
+    assert auth.scope.successor == after.revision
+    with pytest.raises(Denied):
+        _panel_plan(base, r3, decision, seal).validate(auth)
     migration = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
     asyncio.run(migration.run())
-    assert auth.panel_bound and auth.revoked
+    assert auth.combined_bound is r3 and auth.panel_bound is not r3
+    assert auth.revoked
     assert not auth.dispatch_bound and not auth.renewal_bound
     assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
     for pin in (seal, decision):
         assert pin not in repr(plan) and pin not in path.read_text(encoding="utf-8")
 
 
-def test_missing_panel_isolation_never_resumes(tmp_path: Path) -> None:
+@pytest.mark.parametrize("r3", [False, True], ids=["SC162", "SC163"])
+def test_missing_panel_isolation_never_resumes(tmp_path: Path, r3: bool) -> None:
     writer = Transition()
-    base = hosted(SEGMENTS, PANEL, adapter_pin(writer))
-    plan = PanelUpgrade(
-        **vars(base),
-        predecessor_seal=digest("prior seal"),
-        isolation_decision=digest("approved decision"),
-    )
+    before, after = (PANEL, COMBINED) if r3 else (SEGMENTS, PANEL)
+    base = hosted(before, after, adapter_pin(writer))
+    plan = _panel_plan(base, r3, digest("prior seal"), digest("approved decision"))
     auth = writer.bind(tmp_path / "missing.jsonl", plan)
     migration = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
     with pytest.raises(Denied):
         asyncio.run(migration.run())
-    assert migration.uncertain == "upgrade" and auth.revoked and not auth.panel_bound
+    assert migration.uncertain == "upgrade" and auth.revoked
+    assert not auth.panel_bound and not auth.combined_bound
     assert writer.writes == ["pause", "suspend", "upgrade"]
 
 

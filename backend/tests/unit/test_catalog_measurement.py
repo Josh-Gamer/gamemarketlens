@@ -12,6 +12,7 @@ import pytest
 from sqlalchemy import URL, Connection
 
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
+from game_market_intel.storage.postgresql import combined_panel_catalog as combined
 from game_market_intel.storage.postgresql import comparison_resume_catalog as comparison
 from game_market_intel.storage.postgresql import dispatch_recovery_catalog as dispatch
 from game_market_intel.storage.postgresql import frozen_segments_catalog as segments
@@ -190,6 +191,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (segments, panel) not in LEGACY_PAIRS
     assert lab._expected(panel, installing=True) == segments.REVISION
     assert lab._expected(panel, installing=False) == panel.REVISION
+    assert (panel, combined) not in LEGACY_PAIRS
+    assert lab._expected(combined, installing=True) == panel.REVISION
+    assert lab._expected(combined, installing=False) == combined.REVISION
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -220,6 +224,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         third_recovery,
         segments,
         panel,
+        combined,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -255,6 +260,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (closing, third_recovery),
         (third_recovery, segments),
         (segments, panel),
+        (panel, combined),
     ],
 )
 def test_rejects_a_mixed_catalog(

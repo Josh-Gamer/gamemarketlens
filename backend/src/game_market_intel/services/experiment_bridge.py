@@ -41,8 +41,8 @@ from game_market_intel.research_reports.quality_pair.experiment_native_layout im
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     HISTORY,
 )
-from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    PANEL_PROTOCOLS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_preparation import (
     Root,
@@ -198,7 +198,7 @@ class Bridge:
         if self.panel_gate is not None and (
             self.reference_gate is not None
             or self.custody is not None
-            or self.registration.order.rules.review_protocol != PROTOCOL
+            or self.registration.order.rules.review_protocol not in PANEL_PROTOCOLS
         ):
             raise PermissionError("Mixed independent panel authority.")
         if cutoff is not None:
@@ -213,7 +213,8 @@ class Bridge:
                         and self.registration.continuation is not None
                         and (
                             self.panel_gate is not None
-                            if self.registration.order.rules.review_protocol == PROTOCOL
+                            if self.registration.order.rules.review_protocol
+                            in PANEL_PROTOCOLS
                             else self.reference_gate is not None
                         )
                         and self.custody is None
@@ -306,7 +307,9 @@ class Bridge:
                 "contact",
                 "confirm",
             ):
-                linked = self.registration.order.rules.review_protocol == PROTOCOL
+                linked = (
+                    self.registration.order.rules.review_protocol in PANEL_PROTOCOLS
+                )
                 gate = self.panel_gate if linked else self.reference_gate
                 if reviewed is None or gate is None:
                     raise PermissionError(

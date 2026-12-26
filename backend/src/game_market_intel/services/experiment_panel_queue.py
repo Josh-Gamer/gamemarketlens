@@ -32,11 +32,14 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.quality_pair.experiment_admission import (
     Registration,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    PANEL_PROTOCOLS,
+)
 from game_market_intel.storage.postgresql.evaluation_store import Scope
 
 from .experiment_bridge import Bridge, Worker
 from .experiment_panel_worker import Result, Start, resume
-from .experiment_review import protocol as review_protocol
+from .experiment_review import matches_protocol
 from .experiment_successor import Successor
 from .experiment_supervisor import Client
 
@@ -92,7 +95,8 @@ class Queue:
             or len(set(keys)) != 4
             or not all(_pin(v) for v in (self.history, self.approval, self.scope.seal))
             or self.history == self.protocol
-            or self.protocol != review_protocol(linked=True)
+            or self.protocol not in PANEL_PROTOCOLS
+            or not matches_protocol(self.protocol)
             or self.protocol != order.rules.review_protocol
             or self.approval != order.approval
             or self.trial != packet.trial

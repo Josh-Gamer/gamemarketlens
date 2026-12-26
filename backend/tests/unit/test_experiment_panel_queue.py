@@ -1,4 +1,4 @@
-"""Synthetic R2 registration, session and transaction boundaries. No connections."""
+"""Synthetic R2/R3 registration, session and transaction boundaries. No connections."""
 
 from __future__ import annotations
 
@@ -27,6 +27,9 @@ from game_market_intel.research_reports.controlled_research import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Checkpoint,
 )
@@ -53,9 +56,9 @@ BOUND = "b" * 64
 
 
 class _Panel:
-    def __init__(self) -> None:
+    def __init__(self, *, combined: bool = False) -> None:
         original = registration(NOW)
-        linked = protocol(linked=True)
+        linked = COMBINED if combined else protocol(linked=True)
         rules = original.order.rules.model_copy(update={"review_protocol": linked})
         order = original.order.model_copy(update={"rules": rules})
         budget = Budget.quoted(order, daily=None)
@@ -167,9 +170,9 @@ class _Panel:
         return Successor(study, Mock(), Mock(), Mock())
 
 
-@pytest.fixture
-def job() -> _Panel:
-    return _Panel()
+@pytest.fixture(params=[False, True], ids=["R2", "R3"])
+def job(request: pytest.FixtureRequest) -> _Panel:
+    return _Panel(combined=request.param)
 
 
 def test_commit_loss_and_original_idle_fence(job: _Panel) -> None:

@@ -27,12 +27,19 @@ from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix im
     FrozenTransfer,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     BLIND_LIMIT,
+    COMBINED_CALLS,
+    COMBINED_LIMIT,
+    PRIOR_FEE,
     R2_LIMIT,
     SUBMISSION_LIMIT,
     TOTAL_LIMIT,
     UNIT,
+    ExcludedReview,
     PanelExposure,
     PanelHistory,
     reconcile_panel,
@@ -93,7 +100,8 @@ def row(order: Order, t: Ticket, i: int) -> Record:
     prefix = [order.key, i]
     op = uuid5(t.ticket, f"blind-v1/{i}")
     before = 0 if order == OLD else UNIT
-    paid = PAID + (i - 1) * 15000
+    excluded = PRIOR_FEE if order.rules.review_protocol == COMBINED else 0
+    paid = PAID + excluded + (i - 1) * 15000
     reserve = Posting(
         reason="reserve",
         account_day=t.opens.date(),
@@ -136,7 +144,9 @@ def unknown(r: Record) -> Record:
     )
 
 
-def checks(t: Ticket, rows: tuple[Record, ...]) -> tuple[Check, ...]:
+def checks(
+    t: Ticket, rows: tuple[Record, ...], earlier: int = PAID
+) -> tuple[Check, ...]:
     admit = Check(
         ticket=t.ticket,
         operation=None,
@@ -149,7 +159,7 @@ def checks(t: Ticket, rows: tuple[Record, ...]) -> tuple[Check, ...]:
         owner_limit=TOTAL_LIMIT,
         site_limit=TOTAL_LIMIT,
         exposure=R2_LIMIT,
-        balances=books(0 if t == PRIOR else UNIT, PAID),
+        balances=books(0 if t == PRIOR else UNIT, earlier),
     )
     return (
         admit,
@@ -218,7 +228,9 @@ def audit(
         deadline=deadline,
         budget=budget,
         policy=calibrated_cost_policy(synthetic=True),
-        checks=checks(target, rows) if gates is None else gates,
+        checks=checks(target, rows, PAID + (PRIOR_FEE if protocol == COMBINED else 0))
+        if gates is None
+        else gates,
         custody=tuple(r.binding() for r in rows),
     )
 
@@ -247,6 +259,81 @@ def test_full_coverage_has_one_additional_liability_and_no_research_allowance() 
         audit(*rows, rows[0])
     with pytest.raises(ValueError):
         audit(*rows[:8], rows[9])
+
+
+def test_combined_panel_counts_both_exclusions_and_preserves_all_36_slots() -> None:
+    order = NEW.model_copy(
+        update={"rules": NEW.rules.model_copy(update={"review_protocol": COMBINED})}
+    )
+    target = ticket(order)
+    old = row(NEW, CURRENT, 1)
+    assert old.request and old.response
+    failed = ExcludedReview(
+        study=uuid4(),
+        ticket=CURRENT.ticket,
+        seal=digest("earlier deployment"),
+        operation=old.operation,
+        request=old.request,
+        response=old.response,
+        pin=old.pin,
+        paid=PRIOR_FEE,
+        decision=digest("earlier closed statement"),
+        closed=order.opens - timedelta(seconds=1),
+    )
+    history = HISTORY.model_copy(update={"excluded": failed})
+
+    def run(
+        *rows: Record,
+        h: PanelHistory = history,
+        gates: tuple[Check, ...] | None = None,
+    ) -> PanelExposure:
+        return audit(
+            *rows,
+            order=order,
+            protocol=COMBINED,
+            history=h,
+            target=target,
+            gates=gates,
+            binding=target.binding,
+        )
+
+    assert run() == PanelExposure(UNIT, PAID, PRIOR_FEE, 47, 36)
+    assert run().ceiling == PAID + COMBINED_LIMIT
+    admit = checks(target, (), PAID + PRIOR_FEE)[0]
+    for i in (0, 1, 2):
+        balances = list(admit.balances)
+        balances[i] = books(UNIT, PAID)[i]
+        observations = (admit.model_copy(update=dict(balances=tuple(balances))),)
+        if i < 2:
+            with pytest.raises(ValueError, match="historical hold or spend"):
+                run(gates=observations)
+        else:
+            assert run(gates=observations) == run()
+    assert COMBINED_LIMIT == 9451086675 and COMBINED_CALLS == 83
+    assert 2 * UNIT + PRIOR_FEE == 523426675
+    assert 10 * UNIT + PRIOR_FEE == 2564034675
+    assert 19 * UNIT + PRIOR_FEE == 4859718675
+    rows = tuple(row(order, target, i) for i in range(1, 37))
+    charged = run(*rows)
+    assert charged == PanelExposure(UNIT, PAID, PRIOR_FEE + 36 * 15000, 83, 0)
+    with pytest.raises(ValueError):
+        run(h=HISTORY)
+    with pytest.raises(ValueError):
+        audit(history=history)
+    for change in (
+        {"paid": 0},
+        {"paid": PRIOR_FEE + 1},
+        {"ticket": uuid4()},
+        {"operation": uuid4()},
+        {"study": target.ticket},
+        {"closed": order.opens + timedelta(microseconds=1)},
+        {"pin": HOLD.pin},
+        {"request": rows[0].request},
+        {"response": rows[0].response},
+    ):
+        bad = failed.model_copy(update=change)
+        with pytest.raises(ValueError):
+            run(*rows[:1], h=history.model_copy(update={"excluded": bad}))
 
 
 def test_enrollment_precedes_opening_and_needs_the_independent_panel_key() -> None:

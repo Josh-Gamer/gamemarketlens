@@ -23,10 +23,10 @@ Keep other study intake and publication closed. Decide defaults separately.
   is [installed](docs/project/runtime-baseline.md#sc157-production-adoption).
   Check remaining rights and the previous settlement before activation.
   Unattended production acceptance remains open for all six entries.
-  In SC162 isolation 6151, name and profile reached a mock session
-  before SQL. Identity and images lacked receiver callbacks. The report
-  factory declined competitor and joint tasks. Verify each authorized
-  route through delivery before claiming acceptance.
+  Isolation 6151 found missing receiver paths. PG18 checks 6213, 6217 and
+  6219 verified authenticated name and profile receipts and restart with
+  synthetic sources (restricted record 6236). Verify actual delivery for
+  identity, images, competitor and joint tasks as well.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)
@@ -138,17 +138,19 @@ Keep other study intake and publication closed. Decide defaults separately.
     timing buffer identifies the failed rule. Checks 6133–6136 and
     6140 confirmed one settlement, withdrawal, no outstanding R2 jobs
     or new unknowns. See restricted closure 6141.
-  - **Next decision** (§6.1.10(7)). Read 6143 with review 6182. The
-    synthetic candidate changes how judges answer under the R2 criteria.
-    It requires express approval for another assessment of the same
-    material. Keep two independent anonymous judgments per game, language
-    and round, frozen grading, evidence alignment and independent
-    arbitration of substantive disagreements even at equal grades.
-    Preserve unresolved findings. Require fresh admission, a durable
-    start and checks of the original session, rights, build, lease,
-    revocation, cost and blindness at each step. Bound transport through
-    complete body receipt to 120 seconds. Reserve validation and
-    settlement time under the earliest deadline. No general session grant.
+  - **R3 conditional only** (§6.1.10(7), 6143, 6182, approval 6220).
+    This revises the instrument for the same purpose. Transfer only the
+    scoped service pickup and unused post-seal aggregate. Exclude both
+    prior attempts forever, including late returns. Preserve both costs.
+    After isolated tests, dual review, CI, deployment, restricted SC163
+    migration and independent admission, allow one three-hour panel.
+    Use two independent anonymous contexts per game, language and round,
+    frozen grading, evidence checks and separate arbitration even for
+    equal grades with substantive disagreement. Apply the linked limits.
+    Recheck session, rights, version, lease, funds and blindness each turn.
+    Budget 120 seconds through complete receipt plus time to validate and
+    settle. Stop and reconcile on invalidity, uncertainty, revocation,
+    mismatch or insufficient headroom. No general session grant.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -210,8 +212,8 @@ inapplicable only with the owner's explicit scope and rationale.
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
 | 2 | Both research lanes sealed on SC161. SC162 deployment and withdrawal verified. Check any replacement separately. |
-| 3 | Partial. Verify dynamic admission on a new synthetic game without core edits, permission and source recovery, IGDB's six entrances, claim graphs, model dispatch and unattended multi-step recovery. Keep isolated evidence separate. |
-| 4 | 5871 sealed both studies. R2 closed without eligible scores. Obtain independently authorized judgments and necessary arbitration for both games and three languages. |
+| 3 | Partial. Synthetic game admission (6210) and panel checks below are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
+| 4 | 5871 sealed both studies. No eligible votes yet. Follow the R3 conditions above. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -224,7 +226,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
-| 17 | Public disclosure review remains open. Check accessible history including deletions, Actions logs and artifacts, configuration, docs and samples against [custody](docs/project/custody.md). Record exclusions and test continuing safeguards. |
+| 17 | Public disclosure review open. Authorizations 6218/6220 are owner-confirmed for four competitor rows and one image only. Verify other [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Record exclusions and test safeguards. |
 
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan

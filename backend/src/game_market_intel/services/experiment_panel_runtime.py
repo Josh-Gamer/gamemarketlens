@@ -28,11 +28,12 @@ from game_market_intel.authentication.password_revalidation_scope import (
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+    PANEL_PROTOCOLS,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
     markers,
-)
-from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 
@@ -62,7 +63,7 @@ if TYPE_CHECKING:
 class PanelGrant(Frozen):
     """Only accepted inside a separately pinned, canonical deployment manifest."""
 
-    version: Literal["independent-panel-v2"]
+    version: Literal["independent-panel-v2", "independent-panel-v3"]
     owner: UUID
     study: UUID
     trial: UUID
@@ -104,7 +105,8 @@ class PanelGrant(Frozen):
         if (
             len(pins) != 6
             or "0" * 64 in pins
-            or self.protocol != PROTOCOL
+            or self.protocol not in PANEL_PROTOCOLS
+            or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
             or self.release != release
             or release == "0" * 40
             or packet.frozen is None

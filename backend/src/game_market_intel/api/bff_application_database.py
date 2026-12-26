@@ -419,6 +419,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v160-third-recovery",
                     "gml-security-v161-frozen-segments",
                     "gml-security-v162-independent-panel",
+                    "gml-security-v163-combined-panel",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

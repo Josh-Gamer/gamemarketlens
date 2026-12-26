@@ -518,12 +518,21 @@ type DispatchPanel = Panel | CitedPanel
 def require_dispatch(panel: DispatchPanel, *, synthetic: bool) -> None:
     if isinstance(panel, Panel):
         if panel.batch.rules.review_protocol == COMBINED:
-            raise ValueError("The combined ballot requires a cited test panel.")
+            raise ValueError("The combined ballot requires a cited panel.")
         return
     if (
         not isinstance(panel, CitedPanel)
         or panel.synthetic is not synthetic
-        or (panel.batch.rules.review_protocol == COMBINED and synthetic is not True)
+        or (
+            panel.batch.rules.review_protocol == COMBINED
+            and not synthetic
+            and (
+                panel.registration.frozen is None
+                or panel.registration.continuation is None
+                or panel.registration.order != panel.batch
+                or len(panel.cases) != 2
+            )
+        )
     ):
         raise ValueError("Wrong dispatch roster or execution environment.")
 

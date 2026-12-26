@@ -8,7 +8,7 @@ from uuid import UUID
 
 from .experiment_admission import Registration
 from .experiment_journal import Ticket
-from .experiment_panel_relations import PROTOCOL
+from .experiment_panel_compact import PANEL_PROTOCOLS
 
 
 def markers(registration: Registration) -> tuple[Ticket, Ticket]:
@@ -17,7 +17,7 @@ def markers(registration: Registration) -> tuple[Ticket, Ticket]:
     link, order = reg.continuation, reg.order
     if (
         link is None
-        or order.rules.review_protocol != PROTOCOL
+        or order.rules.review_protocol not in PANEL_PROTOCOLS
         or len(order.selections) != 2
         or not link.ticket.int
     ):
@@ -26,7 +26,9 @@ def markers(registration: Registration) -> tuple[Ticket, Ticket]:
     end = min(order.closes, order.opens + timedelta(seconds=order.rules.max_seconds))
 
     def pin(label: str) -> str:
-        return sha256(f"sealed-panel-r2:{seal}:{label}".encode("ascii")).hexdigest()
+        version = PANEL_PROTOCOLS.index(order.rules.review_protocol) + 2
+        domain = f"sealed-panel-r{version}:{seal}:{label}"
+        return sha256(domain.encode("ascii")).hexdigest()
 
     second = UUID(hex=pin("ticket")[:32])
     if not second.int or second in {

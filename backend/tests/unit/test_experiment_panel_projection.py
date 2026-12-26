@@ -14,6 +14,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
     markers,
 )
@@ -67,8 +70,8 @@ class Projection:
         )
 
 
-@pytest.fixture(scope="module")
-def sample() -> Projection:
+@pytest.fixture(scope="module", params=["R2", "R3"])
+def sample(request: pytest.FixtureRequest) -> Projection:
     with pytest.MonkeyPatch.context() as mp:
         previous = roster(mp)
     old = previous.registration
@@ -79,7 +82,11 @@ def sample() -> Projection:
     rules = old.order.rules.model_copy(
         update={
             "study": uuid4(),
-            "review_protocol": experiment_review.protocol(linked=True),
+            "review_protocol": (
+                COMBINED
+                if request.param == "R3"
+                else experiment_review.protocol(linked=True)
+            ),
         }
     )
     order = old.order.model_copy(
@@ -146,7 +153,7 @@ def sample() -> Projection:
     )
 
 
-def test_two_complete_replays_keep_originals_and_only_start_r2(
+def test_two_complete_replays_only_start_the_approved_panel(
     sample: Projection,
 ) -> None:
     previous = sample.previous
@@ -162,8 +169,10 @@ def test_two_complete_replays_keep_originals_and_only_start_r2(
         assert old.plan.inventory == copy.plan.inventory
         assert old.criteria == copy.criteria
         assert copy.custody.evidence == lane.evidence
-        assert copy.plan.rules.review_protocol == experiment_review.protocol(
-            linked=True
+        assert copy.plan.rules.review_protocol == new.batch.rules.review_protocol
+        assert copy.plan.rules.review_protocol in (
+            experiment_review.protocol(linked=True),
+            COMBINED,
         )
         before = old.restore(lane.closed)
         after = copy.restore(new.opened)

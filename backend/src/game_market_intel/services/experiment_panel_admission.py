@@ -20,6 +20,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    ExcludedReview,
+)
 from game_market_intel.research_reports.quality_pair.experiment_rounds import CitedPanel
 from game_market_intel.research_reports.strategy_contract import Hash
 
@@ -48,6 +51,7 @@ class _Binding(Frozen):
     opened: datetime
     withdrawn: datetime
     heads: tuple[Hash, Hash]
+    excluded: ExcludedReview | None = None
 
 
 def _fingerprint(rows: tuple[Frame, ...], *, bodies: bool) -> Hash:
@@ -212,6 +216,8 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
     history, held = experiment_panel_accounts.read(
         old, b.policy, stamp.binding, accounts, stamp.paid
     )
+    if stamp.excluded is not None:
+        history = history.model_copy(update={"excluded": stamp.excluded})
     if (
         history.pin(held, reg.order, reg.budget, grant.ticket, grant.deadline)
         != grant.history

@@ -95,9 +95,11 @@ def combined_template() -> Row:
 
 
 def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
-    """The combined candidate is restricted to isolated comparisons."""
+    """Verify the wire only. The signed roster and deployment gate execution."""
+    if type(synthetic) is not bool:
+        return False
     if value == COMBINED:
-        return synthetic is True and bool(combined_template())
+        return bool(combined_template())
     return value == protocol(linked=value == PROTOCOL)
 
 

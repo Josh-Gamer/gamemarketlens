@@ -157,6 +157,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v160-third-recovery",
         "gml-security-v161-frozen-segments",
         "gml-security-v162-independent-panel",
+        "gml-security-v163-combined-panel",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

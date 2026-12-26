@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 176
+    assert len(profiles) == 177
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -230,6 +230,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert panel in profiles and application_capabilities(
         panel
     ) == application_capabilities(segments)
+    combined = "gml-security-v163-combined-panel"
+    assert combined in profiles and application_capabilities(
+        combined
+    ) == application_capabilities(panel)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -328,6 +332,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         third,
         segments,
         panel,
+        combined,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -978,6 +983,7 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     from game_market_intel.api import bff_study_host as host
     from game_market_intel.research_reports.quality_pair import (
         experiment_frozen_prefix,
+        experiment_panel_compact,
         experiment_panel_relations,
     )
     from game_market_intel.research_reports.quality_pair.experiment_admission import (
@@ -1059,6 +1065,14 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, panel)
     assert not host._timing_supported(packet, frozen)
     assert not host._timing_supported(packet, frozen | panel)
+    combined = {host.COMBINED_PROFILE}
+    assert not host._timing_supported(packet, combined)
+    packet.order.rules.review_protocol = experiment_panel_compact.COMBINED
+    assert host._timing_supported(packet, combined)
+    assert not host._timing_supported(packet, panel)
+    assert not host._timing_supported(packet, combined | panel)
+    assert not host._timing_supported(packet, frozen)
+    packet.order.rules.review_protocol = experiment_panel_relations.PROTOCOL
     transfer = packet.frozen
     packet.frozen = None
     assert not host._timing_supported(packet, panel)

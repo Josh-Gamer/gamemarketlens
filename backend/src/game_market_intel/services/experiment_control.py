@@ -26,8 +26,8 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Ticket,
 )
-from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    PANEL_PROTOCOLS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_preparation import Need
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
@@ -544,7 +544,7 @@ class Control:
         """Require a new cursor, permission and lease for each later lane."""
         b = lane.study.bridge
         seal = command.registration
-        linked = b.registration.order.rules.review_protocol == PROTOCOL
+        linked = b.registration.order.rules.review_protocol in PANEL_PROTOCOLS
         if (
             Command.model_validate_json(command.model_dump_json(exclude_unset=True))
             != command

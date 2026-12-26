@@ -38,6 +38,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
     SettledComparison,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     PROTOCOL,
 )
@@ -121,8 +124,10 @@ SEAL_RECOVERY_PROFILE = "gml-security-v159-seal-recovery"
 THIRD_RECOVERY_PROFILE = "gml-security-v160-third-recovery"
 FROZEN_SEGMENTS_PROFILE = "gml-security-v161-frozen-segments"
 PANEL_PROFILE = "gml-security-v162-independent-panel"
+COMBINED_PROFILE = "gml-security-v163-combined-panel"
+_PANEL_PROFILES = ({PANEL_PROFILE}, {COMBINED_PROFILE})
 _REGISTERED_PROFILES = (
-    {PANEL_PROFILE},
+    *_PANEL_PROFILES,
     {REGISTERED_RECOVERY_PROFILE},
     {STANDING_EXTENSION_PROFILE},
     {OPERATOR_RECOVERY_PROFILE},
@@ -723,10 +728,12 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     if seal and packet.third is not None and not third:
         return False
     frozen = packet.frozen is not None
-    linked = packet.order.rules.review_protocol == PROTOCOL
-    if linked != (profiles == {PANEL_PROFILE}):
+    protocol = packet.order.rules.review_protocol
+    if (protocol == PROTOCOL) != (profiles == {PANEL_PROFILE}):
         return False
-    if frozen != (profiles in ({FROZEN_SEGMENTS_PROFILE}, {PANEL_PROFILE})):
+    if (protocol == COMBINED) != (profiles == {COMBINED_PROFILE}):
+        return False
+    if frozen != (profiles in ({FROZEN_SEGMENTS_PROFILE}, *_PANEL_PROFILES)):
         return False
     if third != (profiles == {THIRD_RECOVERY_PROFILE} or frozen):
         return False
@@ -920,7 +927,7 @@ def host_if_adopted(
     ):
         return None
     runner = None
-    if profiles == {PANEL_PROFILE}:
+    if profiles in _PANEL_PROFILES:
         if (
             config.clearance is not None
             or config.repair is not None

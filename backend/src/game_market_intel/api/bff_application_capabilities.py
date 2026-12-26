@@ -276,6 +276,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v160-third-recovery", ()),
     ("gml-security-v161-frozen-segments", ()),
     ("gml-security-v162-independent-panel", ()),
+    ("gml-security-v163-combined-panel", ()),
 )
 
 

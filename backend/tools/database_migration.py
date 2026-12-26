@@ -81,6 +81,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             acquisition_catalog,
             citation_recovery_catalog,
             cited_catalog,
+            combined_panel_catalog,
             comparison_resume_catalog,
             continuation_catalog,
             dispatch_recovery_catalog,
@@ -363,17 +364,25 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 frozen_segments_catalog.FULL_SHA256,
                 frozen_segments_catalog.COMPACT_SHA256,
             )
+        independent = (
+            independent_panel_catalog.REVISION,
+            independent_panel_catalog.CONTRACT,
+            independent_panel_catalog.FULL_SHA256,
+            independent_panel_catalog.COMPACT_SHA256,
+        )
         if before.pins == (
             frozen_segments_catalog.REVISION,
             frozen_segments_catalog.CONTRACT,
             frozen_segments_catalog.FULL_SHA256,
             frozen_segments_catalog.COMPACT_SHA256,
         ):
+            return after.pins == independent
+        if before.pins == independent:
             return after.pins == (
-                independent_panel_catalog.REVISION,
-                independent_panel_catalog.CONTRACT,
-                independent_panel_catalog.FULL_SHA256,
-                independent_panel_catalog.COMPACT_SHA256,
+                combined_panel_catalog.REVISION,
+                combined_panel_catalog.CONTRACT,
+                combined_panel_catalog.FULL_SHA256,
+                combined_panel_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -641,6 +650,26 @@ class HostedUpgrade(Upgrade):
 
 PANEL_SEAL = "gmi_panel_seal"
 PANEL_DECISION = "gmi_panel_decision"
+COMBINED_SEAL = "gmi_combined_seal"
+COMBINED_DECISION = "gmi_combined_decision"
+
+
+def _distinct_pins(seal: str, decision: str) -> bool:
+    pins = (seal, decision)
+    return all(type(pin) is str and checksum(pin) for pin in pins) and seal != decision
+
+
+def _require_panel_writer(config: Config) -> None:
+    connection = config.attributes.get("connection")
+    reserved = (PANEL_SEAL, PANEL_DECISION, COMBINED_SEAL, COMBINED_DECISION)
+    if (
+        any(key in config.attributes for key in reserved)
+        or not isinstance(connection, Connection)
+        or connection.closed
+        or connection.invalidated
+        or not connection.in_transaction()
+    ):
+        raise Denied
 
 
 @dataclass(frozen=True)
@@ -657,14 +686,12 @@ class PanelUpgrade(HostedUpgrade):
         )
 
         super().validate(authority)
-        pins = (self.predecessor_seal, self.isolation_decision)
         if (
             type(self) is not PanelUpgrade
             or not authority.scope.controlled_upgrade
             or self.before.revision != frozen_segments_catalog.REVISION
             or self.after.revision != independent_panel_catalog.REVISION
-            or not all(type(pin) is str and checksum(pin) for pin in pins)
-            or self.predecessor_seal == self.isolation_decision
+            or not _distinct_pins(self.predecessor_seal, self.isolation_decision)
         ):
             raise Denied
 
@@ -677,19 +704,48 @@ class PanelUpgrade(HostedUpgrade):
         until: datetime,
     ) -> None:
         self.validate(authority)
-        connection = config.attributes.get("connection")
-        if (
-            PANEL_SEAL in config.attributes
-            or PANEL_DECISION in config.attributes
-            or not isinstance(connection, Connection)
-            or connection.closed
-            or connection.invalidated
-            or not connection.in_transaction()
-        ):
-            raise Denied
+        _require_panel_writer(config)
         authority.bind_panel(target, ticket, until)
         config.attributes[PANEL_SEAL] = self.predecessor_seal
         config.attributes[PANEL_DECISION] = self.isolation_decision
+
+
+@dataclass(frozen=True)
+class CombinedUpgrade(HostedUpgrade):
+    """Bind the settled R2 predecessor without repeating the R1 isolation."""
+
+    predecessor_seal: str = field(repr=False)
+    settlement_decision: str = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            combined_panel_catalog,
+            independent_panel_catalog,
+        )
+
+        super().validate(authority)
+        if (
+            type(self) is not CombinedUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != independent_panel_catalog.REVISION
+            or self.after.revision != combined_panel_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.settlement_decision)
+        ):
+            raise Denied
+
+    def bind_combined(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_combined(target, ticket, until)
+        config.attributes[COMBINED_SEAL] = self.predecessor_seal
+        config.attributes[COMBINED_DECISION] = self.settlement_decision
 
 
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
@@ -919,14 +975,25 @@ class Coordinator:
     ) -> None:
         plan.validate(authority)
         if authority.scope.controlled_upgrade:
-            from game_market_intel.storage.postgresql import independent_panel_catalog
+            from game_market_intel.storage.postgresql import (
+                combined_panel_catalog,
+                independent_panel_catalog,
+            )
 
+            accepted = (
+                HostedUpgrade,
+                DispatchUpgrade,
+                StandingUpgrade,
+                PanelUpgrade,
+                CombinedUpgrade,
+            )
             if (
                 scope_pin is None
-                or type(plan)
-                not in (HostedUpgrade, DispatchUpgrade, StandingUpgrade, PanelUpgrade)
+                or type(plan) not in accepted
                 or (type(plan) is PanelUpgrade)
                 != (plan.after.revision == independent_panel_catalog.REVISION)
+                or (type(plan) is CombinedUpgrade)
+                != (plan.after.revision == combined_panel_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1065,10 +1132,12 @@ class Coordinator:
             with capture(self._stage):
                 async with asyncio.timeout((until - datetime.now(UTC)).total_seconds()):
                     proof = await self._adapter.change(step, ticket, row, until)
+                kind = type(self._plan)
                 if step == "upgrade" and (
-                    self._auth.dispatch_bound != (type(self._plan) is DispatchUpgrade)
-                    or self._auth.renewal_bound != (type(self._plan) is StandingUpgrade)
-                    or self._auth.panel_bound != (type(self._plan) is PanelUpgrade)
+                    self._auth.dispatch_bound != (kind is DispatchUpgrade)
+                    or self._auth.renewal_bound != (kind is StandingUpgrade)
+                    or self._auth.panel_bound != (kind is PanelUpgrade)
+                    or self._auth.combined_bound != (kind is CombinedUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

@@ -19,6 +19,7 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Request
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    COMBINED_CALLS,
     SUBMISSION_LIMIT,
     TOTAL_LIMIT,
     UNIT,
@@ -219,15 +220,21 @@ class PanelGate:
             checks=settled,
             custody=statement.receipts[:size],
         )
+        failed = self.history.excluded
+        limit = COMBINED_CALLS if failed else SUBMISSION_LIMIT
         if (
             exposure.ceiling > TOTAL_LIMIT
-            or exposure.submissions + exposure.remaining_positions > SUBMISSION_LIMIT
+            or exposure.submissions + exposure.remaining_positions > limit
         ):
             raise PermissionError("Insufficient full panel coverage.")
         if isinstance(step, Checkpoint):
             return
         p = step.proposal
         seen = {self.old.request, self.old.pin}
+        if failed:
+            if p.operation in (failed.operation, failed.ticket, failed.study):
+                raise PermissionError("Excluded panel operation.")
+            seen.update((failed.request, failed.pin, failed.response))
         for prior in closed:
             seen.update((prior.pin, prior.request, prior.response))
         if (
@@ -263,6 +270,7 @@ class PanelGate:
             or row.reconcile(policy) != (UNIT, 0)
             or any(
                 balance[0] < 2 * UNIT
+                or balance[1] < exposure.research_paid + exposure.review_paid
                 for c in lane.checks
                 if c.operation == row.operation
                 for balance in c.balances[:2]

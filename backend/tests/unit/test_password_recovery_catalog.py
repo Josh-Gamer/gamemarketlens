@@ -41,6 +41,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "third_recovery",
         "frozen_segments",
         "independent_panel",
+        "combined_panel",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -48,6 +49,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         acquisition_catalog,
         citation_recovery_catalog,
         cited_catalog,
+        combined_panel_catalog,
         comparison_resume_catalog,
         continuation_catalog,
         coverage_editions_catalog,
@@ -108,6 +110,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "third_recovery": third_recovery_catalog,
         "frozen_segments": frozen_segments_catalog,
         "independent_panel": independent_panel_catalog,
+        "combined_panel": combined_panel_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -132,6 +135,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "third_recovery",
         "frozen_segments",
         "independent_panel",
+        "combined_panel",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -139,6 +143,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         account_disablement,
         administration_operator_catalog,
         citation_recovery_catalog,
+        combined_panel_catalog,
         comparison_resume_catalog,
         controlled_policy_catalog,
         dispatch_recovery_catalog,
@@ -165,6 +170,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "third_recovery": third_recovery_catalog,
         "frozen_segments": frozen_segments_catalog,
         "independent_panel": independent_panel_catalog,
+        "combined_panel": combined_panel_catalog,
     }
     selected = profiles[profile]
     other = (
