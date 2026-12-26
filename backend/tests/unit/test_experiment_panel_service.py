@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import logging
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
@@ -16,6 +19,7 @@ from game_market_intel.authentication.business_session import (
 )
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
 from game_market_intel.research_reports.quality_pair.content import Row
+from game_market_intel.research_reports.quality_pair.editions import LOCALE
 from game_market_intel.research_reports.quality_pair.experiment_accounting import (
     Posting,
     Record,
@@ -23,6 +27,11 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_blind import Response
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+    CombinedResponse,
+    project,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     PROTOCOL,
     LinkedResponse,
@@ -39,9 +48,10 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import Ci
 from game_market_intel.services import experiment_transmission as transport
 from game_market_intel.services.experiment_cited_round import Round
 from game_market_intel.services.experiment_observation import Match, Observation
+from game_market_intel.services.experiment_panel import _recover
 from game_market_intel.services.experiment_panel_wire import BlindBudget
 from game_market_intel.services.experiment_panel_worker import Start, drive
-from game_market_intel.services.experiment_review import protocol
+from game_market_intel.services.experiment_review import prepare, protocol
 from game_market_intel.services.experiment_sequence import Slice
 from game_market_intel.services.experiment_snapshot import Contact, Snapshot
 from game_market_intel.services.experiment_successor import Position
@@ -62,14 +72,15 @@ else:
     from tests.unit.test_experiment_progress import POLICY, Storage
 
 
-@pytest.fixture(scope="module", params=[False, True], ids=["R1", "R2"])
+@pytest.fixture(scope="module", params=["R1", "R2", "R3"])
 def panel(request: pytest.FixtureRequest) -> CitedPanel:
-    linked = request.param
+    combined = request.param == "R3"
+    linked = request.param != "R1"
     with pytest.MonkeyPatch.context() as patch:
-        result = roster(patch, linked=linked)
+        result = roster(patch, linked=linked, combined=combined)
     frozen = result.batch.rules.review_protocol
-    assert frozen == protocol(linked=linked)
-    assert (frozen == PROTOCOL) is linked
+    assert frozen == (COMBINED if combined else protocol(linked=linked))
+    assert (frozen in (PROTOCOL, COMBINED)) is linked
     return result
 
 
@@ -80,7 +91,8 @@ class _Port(Storage):
         reg = panel.registration
         super().__init__(panel.batch, 0, panel.key, registration=reg)
         self.panel = panel
-        self.linked = panel.batch.rules.review_protocol == PROTOCOL
+        self.combined = panel.batch.rules.review_protocol == COMBINED
+        self.linked = self.combined or panel.batch.rules.review_protocol == PROTOCOL
         self.answers: dict[UUID, Row] = {}
         self.fault = fault
         self.ticket = self.ticket.model_copy(update={"opens": panel.opened})
@@ -253,20 +265,40 @@ class _Port(Storage):
         assert seconds == 120 and wire["store"] is wire["background"] is False
         schema = wire["text"]["format"]["schema"]
         fields = LinkedResponse.model_fields if self.linked else Response.model_fields
+        if self.combined:
+            fields = CombinedResponse.model_fields
         assert set(schema["required"]) == set(schema["properties"]) == set(fields)
         if self.fault == "timeout":
             self.now += timedelta(seconds=seconds)
             self.timeline.append("timeout")
             raise TimeoutError
         self.now += timedelta(seconds=31)
+        body = wire["input"]
+        packet = None
+        if self.combined:
+            votes, nonce = _recover(self.read(), self.panel)
+            ask = self.panel.advance(
+                votes, expected=self.panel.key, at=self.now, nonce=nonce
+            ).next_vote
+            assert ask and body == project(ask.packet.body)
+            packet = ask.packet
+            body = packet.body
         linked = self.linked != (self.fault == "other_protocol")
         answer = (
-            linked_answer(wire["input"], disagree=self.position == 2)
+            linked_answer(body, disagree=self.position == 2)
             if linked
-            else ballot(wire["input"], disagree=self.position == 2)
+            else ballot(body, disagree=self.position == 2)
         )
         self.answers[operation] = answer.model_dump(mode="json")
         text = answer.model_dump_json()
+        if packet and linked:
+            if TYPE_CHECKING:
+                from test_experiment_panel_compact import _short
+            else:
+                from tests.unit.test_experiment_panel_compact import _short
+
+            assert isinstance(answer, LinkedResponse)
+            text = json.dumps(_short(packet, answer), ensure_ascii=False)
         return {
             **fixture(1)[1].bill,
             "id": f"resp_synthetic_{self.position}",
@@ -390,6 +422,100 @@ class _Port(Storage):
         )
 
 
+def test_specific_rejections_preserve_billing(panel: CitedPanel) -> None:
+    if TYPE_CHECKING:
+        from test_experiment_panel_compact import _short
+        from test_experiment_review import _reply
+    else:
+        from tests.unit.test_experiment_panel_compact import _short
+        from tests.unit.test_experiment_review import _reply
+
+    ask = panel.advance((), expected=panel.key, at=panel.opened).next_vote
+    assert ask
+    call = prepare(
+        panel,
+        (),
+        pinned=panel.key,
+        at=panel.opened,
+        request=ask.key,
+        nonce=ask.nonce,
+        operation=uuid4(),
+        reserved=charges()[-1],
+        policy=POLICY,
+    )
+    raw = _reply(call)
+    content = raw["output"][0]["content"][0]
+    body = ask.packet.body
+    combined = ask.review_protocol == COMBINED
+    if ask.linked:
+        full = linked_answer(body)
+        good = _short(ask.packet, full) if combined else full.model_dump(mode="json")
+    else:
+        good = ballot(body, disagree=False).model_dump(mode="json")
+    content["text"] = json.dumps(good)
+    original = call.observe(raw)
+    assert original.state == "answered" and original.actual and original.bill
+
+    def reject(corrupt: Row, expected: str) -> None:
+        content["text"] = json.dumps(corrupt)
+        result = call.observe(raw)
+        assert result.failure and result.failure.model_dump() == {"code": expected}
+        assert result.state == "invalid" and result.response is None
+        assert result.actual == original.actual and result.bill == original.bill
+
+    reject({**good, "left": []}, "panel_binding" if ask.linked else "panel_seal")
+    if not ask.linked:
+        return
+    data = json.loads(call.envelope()["input"])
+    target = LOCALE[data["language"]]
+    links = "left" if combined else "left_links"
+    index = next(i for i, link in enumerate(good[links]) if link[target])
+    link = good[links][index]
+    stable = link["alignment"] == "stable"
+    faults: tuple[tuple[str, Row], ...] = (
+        ("location", {target: link[target] * 2}),
+        ("presence", {"support": "absent", "opposition": "missed_material"}),
+        ("opposition", {"opposition": "missed_material"}),
+        ("points", {"support": "unsupported"}),
+        ("alignment", {"alignment": "gap" if stable else "stable"}),
+    )
+    for reason, changes in faults:
+        bad = deepcopy(good)
+        bad[links][index].update(changes)
+        reject(bad, "panel_" + reason)
+    version = next(v for v in data["left"] if v["language"] == data["language"])
+    foreign = next(
+        p["id"]
+        for section in version["sections"]
+        for p in section["paragraphs"]
+        if set(data["rubric"][index]["supporting"]).isdisjoint(p["supporting"])
+    )
+    bad = deepcopy(good)
+    bad[links][index][target] = [foreign]
+    reject(bad, "panel_citation")
+
+
+def test_unavailable_diagnostics_keep_settlement(
+    panel: CitedPanel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    port = _Port(panel, "invalid")
+    broken = Mock(side_effect=RuntimeError)
+    monkeypatch.setattr(logging.getLogger(transport.__name__), "warning", broken)
+    result = drive(
+        port.start, POLICY, port.clock, port.current, port.frame, port.execute
+    )
+    assert result.status == "reconcile" and result.finding
+    assert result.finding.stage == "invalid" and port.spent == 15000
+    assert port.timeline.count("settle") == port.wire.create.call_count == 1
+    assert [c.args[0].split()[0] for c in broken.call_args_list] == [
+        "study_panel_rejected",
+        "study_model_stop",
+    ]
+    (step,) = port.read().steps
+    assert step.reply and step.reply.failure and step.reply.value is None
+    assert step.reply.failure.code == "panel_message"
+
+
 @pytest.mark.parametrize("reason", ["revoked", "expired"])
 def test_recovery_must_reauthorize_before_dispatch(
     panel: CitedPanel, reason: str
@@ -415,7 +541,9 @@ def test_recovery_must_reauthorize_before_dispatch(
 @pytest.mark.parametrize(
     "fault", ["normal", "lost_ack", "invalid", "timeout", "other_protocol"]
 )
-def test_no_client_after_acceptance(panel: CitedPanel, fault: str) -> None:
+def test_no_client_after_acceptance(
+    panel: CitedPanel, fault: str, caplog: pytest.LogCaptureFixture
+) -> None:
     port = _Port(panel, fault)
     with ThreadPoolExecutor(max_workers=1) as service:
         result = service.submit(
@@ -451,8 +579,34 @@ def test_no_client_after_acceptance(panel: CitedPanel, fault: str) -> None:
         assert result.status == "reconcile" and result.finding.stage == "invalid"
         assert failed.ledger.reconcile(POLICY) == (0, 15000) and port.spent == 15000
         assert failed.reply and failed.reply.failure and not failed.reply.review_seal
-        assert failed.reply.value is None
+        assert failed.reply.value is None and failed.reply.failure.code == (
+            "panel_message" if fault == "invalid" else "panel_schema"
+        )
+        rule = failed.reply.failure.code
+        assert [m for m in caplog.messages if m.startswith("study_panel_rejected")] == [
+            f"study_panel_rejected stage=model_result reason={rule} "
+            "settlement=not_attempted request_id=None"
+        ]
         assert port.timeline == (recovered if fault == "invalid" else normal)
+        # Pre-diagnostic and unclassified SC162 receipts keep their recorded bytes.
+        reply = failed.reply
+        for legacy in (None, {"code": "panel_unclassified"}):
+            data = reply.model_dump(mode="json", exclude={"failure"})
+            if legacy:
+                data["failure"] = legacy
+            packed = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+            old = type(reply).model_validate_json(packed)
+            assert old.model_dump_json() == packed
+            old.check(failed.ledger, reply.remote.binding)
+        with pytest.raises(ValueError, match="Unbound failure"):
+            reply.check(
+                failed.ledger.model_copy(update={"slot": 23}), reply.remote.binding
+            )
+        with pytest.raises(ValueError, match="Unbound failure"):
+            reply.check(
+                failed.ledger.model_copy(update={"state": "answered"}),
+                reply.remote.binding,
+            )
     else:
         one, two = steps
         assert result.status == "blocked" and result.finding.stage == "answered"

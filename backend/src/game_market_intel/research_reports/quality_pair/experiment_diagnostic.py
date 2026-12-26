@@ -7,8 +7,24 @@ from typing import Literal
 from .claim_graph import Frozen
 
 type ReviewRule = Literal["targets", "references", "fields", "citation", "content"]
+type PanelRule = Literal[
+    "panel_isolation",
+    "panel_message",
+    "panel_json",
+    "panel_schema",
+    "panel_binding",
+    "panel_location",
+    "panel_citation",
+    "panel_presence",
+    "panel_opposition",
+    "panel_points",
+    "panel_alignment",
+    "panel_seal",
+    "panel_exception",
+]
 type FailureCode = (
     ReviewRule
+    | PanelRule
     | Literal[
         "provider_terminal",
         "structured_message",
@@ -22,8 +38,16 @@ type FailureCode = (
 )
 
 
+class PanelRejection(ValueError):
+    """The first failed invariant, without ballot data or a reviewer identifier."""
+
+    def __init__(self, rule: PanelRule, message: str = "Blind check failed.") -> None:
+        self.rule = rule
+        super().__init__(message)
+
+
 class ReviewRejection(ValueError):
-    """A fixed rule from the reviewer. Only the rule enters the receipt."""
+    """The journal stores the rule alone."""
 
     def __init__(self, rule: ReviewRule, message: str = "Review rejected.") -> None:
         self.rule = rule
@@ -45,10 +69,18 @@ class Failure(Frozen):
     ) -> Literal["provider", "format", "content", "local_exception", "unknown"]:
         if self.code == "provider_terminal":
             return "provider"
-        if self.code in ("reader_exception", "parser_exception"):
+        if self.code in ("reader_exception", "parser_exception", "panel_exception"):
             return "local_exception"
         if self.code in ("unclassified", "panel_unclassified"):
             return "unknown"
-        if self.code in ("citation", "content"):
+        if self.code in (
+            "citation",
+            "content",
+            "panel_citation",
+            "panel_presence",
+            "panel_opposition",
+            "panel_points",
+            "panel_alignment",
+        ):
             return "content"
         return "format"

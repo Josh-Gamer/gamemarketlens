@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC162 production adoption
+
+**December 26, 2026, UTC.** [CI 1363](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51902492570)
+passed on `d0e8d9601db42c88a2892912a7f15e9edce8d8f9` after failed run
+1362. Isolated verification 6094 covered upgrade, rollback and startup.
+Maintenance 6102 upgraded `r6fs0192` to `r6ip0193` once. Independent
+readback 6103 verified the catalog, queue transitions 308 → 309 → 310
+and all three balances. The old unresolved contact no longer counts
+as active work. Its financial reservation and audit trail remain intact.
+After the [R2 attempt](../../PROJECT_HANDOFF.md#current-work), the same
+release resumed ordinary operation with all three principals checked,
+the study adapter closed and the product queue running.
+
 ### SC161 production adoption
 
 **December 25, 2026, UTC.** [CI 1361](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51847332496)

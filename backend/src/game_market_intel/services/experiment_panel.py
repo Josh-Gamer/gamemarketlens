@@ -20,6 +20,9 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Request,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     PROTOCOL,
     LinkedResponse,
@@ -32,6 +35,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     compare,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    CitedPanel,
     DispatchPanel,
     Progress,
     Receipt,
@@ -77,9 +81,10 @@ def _finish(panel: DispatchPanel, result: Reviewed) -> bytes:
 def _recover(
     journal: Journal, panel: DispatchPanel
 ) -> tuple[tuple[Receipt, ...], Hash]:
-    linked = panel.batch.rules.review_protocol == PROTOCOL
+    value = panel.batch.rules.review_protocol
+    linked = value in (PROTOCOL, COMBINED)
     if panel.key != journal.ticket.binding or not matches_protocol(
-        panel.batch.rules.review_protocol
+        value, synthetic=isinstance(panel, CitedPanel) and panel.synthetic
     ):
         raise ValueError("Different review scope.")
     schema = LinkedResponse if linked else Response
@@ -123,7 +128,7 @@ def advance(
         or ticket.opens != panel.opened
         or ticket.deadline > batch.closes
         or pinned != panel.key
-        or not matches_protocol(batch.rules.review_protocol)
+        or not matches_protocol(batch.rules.review_protocol, synthetic=policy.synthetic)
     ):
         raise ValueError("Unapproved review panel.")
     payload = _start(panel)

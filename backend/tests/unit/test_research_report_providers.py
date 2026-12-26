@@ -2345,6 +2345,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "experiment_candidate_v1.txt": (
             "ab59b84a2b442fb0c8f322172aecf6dc67a49ac70b970a83639182ab743a320d"
         ),
+        "experiment_combined_v1.txt": (
+            "6ec136c137e45a80c2ce2ef0f3a2fe606d6fe211a8bbb9dc49a36121fd8ff4dc"
+        ),
         "experiment_relations_v1.txt": (
             "ca9712f10b294d5ab9297acbefd4c6083b9dec820c1dfe531c5861925c0b1e20"
         ),

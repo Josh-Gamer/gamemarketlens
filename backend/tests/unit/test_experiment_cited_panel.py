@@ -6,7 +6,7 @@ import asyncio
 from contextlib import nullcontext
 from dataclasses import replace
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from unittest.mock import Mock
 from uuid import UUID, uuid4
 
@@ -31,6 +31,13 @@ from game_market_intel.research_reports.quality_pair.experiment_fresh import Col
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import (
     route,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+    project,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
+    LinkedResponse,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
     Checkpoint,
@@ -46,6 +53,7 @@ from game_market_intel.services import experiment_transmission as transport
 from game_market_intel.services.experiment_cited_round import Round
 from game_market_intel.services.experiment_cited_round import roster as reopen
 from game_market_intel.services.experiment_comparison import compare
+from game_market_intel.services.experiment_panel_wire import BlindResponses
 from game_market_intel.services.experiment_reference_reader import position
 from game_market_intel.services.experiment_review import protocol
 from game_market_intel.services.experiment_sequence import Slice
@@ -70,7 +78,9 @@ else:
     from tests.unit.test_native_collection import collect, scenario
 
 
-def roster(mp: pytest.MonkeyPatch, *, linked: bool = False) -> CitedPanel:
+def roster(
+    mp: pytest.MonkeyPatch, *, linked: bool = False, combined: bool = False
+) -> CitedPanel:
     # Real reducers, local synthetic providers only. Claim and closed-lane
     # authentication have separate tests. The two heads stand in for those reads.
     plan = scenario()
@@ -111,7 +121,7 @@ def roster(mp: pytest.MonkeyPatch, *, linked: bool = False) -> CitedPanel:
         reports=(ref,),
     )
     rules = second.batch.rules.model_copy(
-        update={"review_protocol": protocol(linked=linked)}
+        update={"review_protocol": COMBINED if combined else protocol(linked=linked)}
     )
     targets = (
         Target(
@@ -214,6 +224,26 @@ def check_dispatch(store: Storage, action: Action, panel: CitedPanel) -> None:
     after = copy.recover()
     stamp = held.dispatched
     assert stamp
+
+    if panel.batch.rules.review_protocol == COMBINED:
+        for adapter in (transport.Responses, BlindResponses):
+            sdk = Mock(spec=adapter)
+            stopped = Mock()
+            with pytest.raises(PermissionError, match="isolated transport"):
+                transport._once(
+                    stopped,
+                    sdk,
+                    reserved,
+                    0,
+                    POLICY,
+                    panel,
+                    lambda: None,
+                    lambda: stamp,
+                    blind=Mock() if adapter is BlindResponses else None,
+                )
+            stopped.read.assert_not_called()
+            stopped.issue.assert_not_called()
+            sdk.create.assert_not_called()
 
     def confirm(
         sending: Action, attempt: int, identifier: UUID
@@ -516,11 +546,13 @@ def _admission(
             client.assert_not_called()
 
 
-@pytest.mark.parametrize("linked", [False, True])
+@pytest.mark.parametrize("linked", [False, True, "combined"])
 def test_mixed_review_requires_distinct_closed_targets(
-    monkeypatch: pytest.MonkeyPatch, linked: bool
+    monkeypatch: pytest.MonkeyPatch, linked: bool | Literal["combined"]
 ) -> None:
-    p = roster(monkeypatch, linked=linked)
+    combined = linked == "combined"
+    linked = bool(linked)
+    p = roster(monkeypatch, linked=linked, combined=combined)
     key = p.key
     at = p.opened
     assert p.advance((), expected=key, at=at).next_vote
@@ -547,7 +579,15 @@ def test_mixed_review_requires_distinct_closed_targets(
     assert isinstance(start, Checkpoint)
     ready, observed = _round(p, store)
     assert ready.step == start and ready.phase(observed) == "advance"
-    _admission(monkeypatch, ready, observed, store)
+    if combined:
+        # Start at an isolated checkpoint. The live gate must remain closed.
+        from game_market_intel.services.experiment_review import matches_protocol
+
+        assert not matches_protocol(COMBINED)
+        assert matches_protocol(COMBINED, synthetic=True)
+        store.mark(start)
+    else:
+        _admission(monkeypatch, ready, observed, store)
     history: tuple[Receipt, ...] = ()
     by_sample = {case.inputs.spec.sample: case.plan for case in p.cases}
     for pos in range(1, 37):
@@ -583,7 +623,20 @@ def test_mixed_review_requires_distinct_closed_targets(
         seal = ask.packet.seal(
             plan, answer, expected=ask.packet.key, context=context
         ).key
-        store.record(action, rid, answer.model_dump(mode="json"), seal, p)
+        output = answer.model_dump(mode="json")
+        if combined:
+            if TYPE_CHECKING:
+                from test_experiment_panel_compact import _short
+            else:
+                from tests.unit.test_experiment_panel_compact import _short
+
+            assert isinstance(answer, LinkedResponse)
+            wire = proposal.request.envelope
+            assert wire["input"] == project(ask.packet.body)
+            assert wire["input"] != ask.packet.body
+            assert wire["text"]["format"]["name"] == "CombinedResponse"
+            output = _short(ask.packet, answer)
+        store.record(action, rid, output, seal, p)
         if pos == 1:
             check_dispatch(store, action, p)
         history += (

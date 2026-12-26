@@ -214,12 +214,10 @@ def inspect(
         if result.actual != actual or result.remote != remote:
             raise ValueError("Inconsistent reviewer bill.")
         if result.response is None:
-            # The blind adapter deliberately does not return individual issues.
-            panel_failure = Failure(
-                code="panel_unclassified"
-                if remote.status == "completed"
-                else "provider_terminal"
-            )
+            # Keep only the first whitelisted rule, never a ballot fragment.
+            if result.state != "invalid" or result.failure is None:
+                raise ValueError("Unclassified terminal review result.")
+            panel_failure = result.failure
             return Observation(
                 action,
                 remote,

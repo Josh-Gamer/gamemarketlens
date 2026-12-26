@@ -43,6 +43,9 @@ from game_market_intel.research_reports.cost_provider import (
 from game_market_intel.research_reports.model_execution import ModelExecutionObservation
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.content import Row
+from game_market_intel.research_reports.quality_pair.experiment_diagnostic import (
+    PanelRule,
+)
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     Request,
@@ -458,7 +461,28 @@ class _ContactTiming(Timing):
             return
 
 
+def _rejection(result: experiment_observation.Observation) -> None:
+    """A local validation event before persistence, never a settlement receipt."""
+    try:
+        reply = result.document
+        if result.state != "invalid" or not reply or not reply.failure:
+            return
+        rule = reply.failure.code
+        if type(rule) is str and (
+            rule in get_args(PanelRule.__value__) or rule == "provider_terminal"
+        ):
+            logging.getLogger(__name__).warning(
+                "study_panel_rejected stage=model_result reason=%s "
+                "settlement=not_attempted request_id=%s",
+                rule,
+                request_reference(),
+            )
+    except Exception:
+        return
+
+
 def _now() -> datetime:
+    """UTC clock for the transport fence."""
     return datetime.now(UTC)
 
 
@@ -558,6 +582,8 @@ def _once(
         policy.check_execution()
         if panel is not None:
             require_dispatch(panel, synthetic=policy.synthetic)
+            if policy.synthetic and isinstance(transport, (Responses, BlindResponses)):
+                raise PermissionError("Use an isolated transport for tests.")
     with timing.step("model_read"):
         before = port.read()
     with timing.step("model_prior_binding" if attempt else "model_reservation"):
@@ -672,6 +698,8 @@ def _once(
             after, sending, raw, policy, panel=panel
         )
         del raw
+        if panel is not None:
+            _rejection(result)
     lost_ack = False
     try:
         with timing.step("model_seen"):

@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
+from json import JSONDecodeError
 from typing import Literal
 from uuid import UUID
 
@@ -29,7 +30,18 @@ from game_market_intel.research_reports.quality_pair.experiment_batch import (
     charges,
 )
 from game_market_intel.research_reports.quality_pair.experiment_blind import Response
+from game_market_intel.research_reports.quality_pair.experiment_diagnostic import (
+    Failure,
+    PanelRejection,
+    PanelRule,
+)
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Freeze
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    COMBINED,
+    CombinedResponse,
+    expand,
+    project,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     PROTOCOL,
     LinkedResponse,
@@ -72,9 +84,27 @@ def protocol(*, linked: bool = False) -> Hash:
     return digest(["private-review-v1", _payload(""), charges()[-1]])
 
 
-def matches_protocol(value: Hash) -> bool:
-    """Rebuild only the requested, pinned generation of the review envelope."""
+def combined_template() -> Row:
+    """Bind the complete wire contract independently of the per-vote input."""
+    prompt = _prompt("experiment_combined")
+    value = wire(prompt, "", CombinedResponse, _BLIND_OUTPUT).wire
+    value.update(background=False, store=False)
+    if digest(["private-combined-v3", value, charges()[-1]]) != COMBINED:
+        raise ValueError("Changed combined ballot contract.")
+    return value
+
+
+def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
+    """The combined candidate is restricted to isolated comparisons."""
+    if value == COMBINED:
+        return synthetic is True and bool(combined_template())
     return value == protocol(linked=value == PROTOCOL)
+
+
+def _request_payload(ask: Request) -> Row:
+    if ask.review_protocol == COMBINED:
+        return {**combined_template(), "input": project(ask.packet.body)}
+    return _payload(ask.packet.body, linked=ask.linked)
 
 
 @dataclass(frozen=True, repr=False)
@@ -84,6 +114,7 @@ class ReviewResult:
     actual: int | None = None
     bill: str | None = None
     response: Response | None = None
+    failure: Failure | None = None
 
     @property
     def key(self) -> Hash:
@@ -109,12 +140,15 @@ class ReviewCall:
 
     def envelope(self) -> Row:
         packet = self.ask.packet
-        value = _payload(packet.body, linked=self.ask.linked)
+        value = _request_payload(self.ask)
         b = self.binding
         if (
             self.ask.key != self.expected
             or self.plan.key != packet.assignment.display.freeze
-            or self.plan.rules.review_protocol != protocol(linked=self.ask.linked)
+            or self.plan.rules.review_protocol != self.ask.review_protocol
+            or not matches_protocol(
+                self.ask.review_protocol, synthetic=self.cost.synthetic
+            )
             or b.stage != "synthesis"
             or b.request_sha256 != digest(value)
             or b.model != MODEL
@@ -141,6 +175,11 @@ class ReviewCall:
         if not obs.terminal or actual is None or actual > self.reserved:
             return ReviewResult(obs, "unknown")
         bill = encoded({k: raw[k] for k in ("model", "service_tier", "usage")})
+        if obs.status != "completed":
+            return ReviewResult(
+                obs, "invalid", actual, bill, failure=Failure(code="provider_terminal")
+            )
+        rule: PanelRule = "panel_isolation"
         try:
             if (
                 raw.get("store") is not False
@@ -151,25 +190,35 @@ class ReviewCall:
                 or raw.get("tool_choice") != "none"
             ):
                 raise ValueError("Review isolation unconfirmed.")
-            schema = LinkedResponse if self.ask.linked else Response
-            reply = schema.model_validate_json(encoded(answer_text(raw)))
+            rule = "panel_message"
+            answer = answer_text(raw)
+            rule = "panel_schema"
+            reply: Response
+            if self.ask.review_protocol == COMBINED:
+                reply = expand(self.ask.packet.body, answer)
+            else:
+                schema = LinkedResponse if self.ask.linked else Response
+                reply = schema.model_validate_json(encoded(answer))
+            rule = "panel_binding"
             validate(self.ask.packet, reply, linked=self.ask.linked)
+            rule = "panel_seal"
             self.ask.packet.seal(
                 self.plan,
                 reply,
                 expected=self.ask.packet.key,
                 context=self.context(obs),
             )
-        except (
-            ResponseLookupInvalid,
-            ValueError,
-            KeyError,
-            TypeError,
-            RecursionError,
-            OverflowError,
-        ):
-            return ReviewResult(obs, "invalid", actual, bill)
-        return ReviewResult(obs, "answered", actual, bill, reply)
+        except PanelRejection as exc:
+            rule = exc.rule
+        except (JSONDecodeError, ResponseLookupInvalid):
+            rule = "panel_json" if rule == "panel_message" else "panel_exception"
+        except ValueError:
+            pass
+        except (KeyError, TypeError, RecursionError, OverflowError):
+            rule = "panel_exception"
+        else:
+            return ReviewResult(obs, "answered", actual, bill, reply)
+        return ReviewResult(obs, "invalid", actual, bill, failure=Failure(code=rule))
 
     def context(self, obs: ModelExecutionObservation) -> Hash:
         # Do not include our own operation UUID. A repeated provider identifier
@@ -244,7 +293,7 @@ def _checked_call(
         operation_id=operation,
         stage="synthesis",
         model=MODEL,
-        request_sha256=digest(_payload(ask.packet.body, linked=ask.linked)),
+        request_sha256=digest(_request_payload(ask)),
     )
     call = ReviewCall(ask, plan, binding, cost, reserved, request)
     call.envelope()

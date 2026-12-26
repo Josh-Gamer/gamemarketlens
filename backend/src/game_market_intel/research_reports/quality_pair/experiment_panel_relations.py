@@ -15,6 +15,7 @@ from pydantic import Field
 from .claim_graph import Frozen
 from .editions import LOCALE
 from .experiment_blind import Packet, Rating, Response, Sealed
+from .experiment_diagnostic import PanelRejection
 from .experiment_freeze import Freeze
 from .experiment_scoring import Audit, Pair, _grade
 
@@ -70,26 +71,38 @@ class LinkedResponse(Response):
     right_links: tuple[Link, ...]
 
 
-def _consistent(
+def _check_decision(
     link: Link, rating: Rating, matches: bool, versions: int, opposed: bool
-) -> bool:
+) -> None:
     missing = link.support == "absent"
     material = link.opposition == "missed_material"
-    return (
-        link.code == rating.code
-        and missing == (not matches)
-        and (not missing or (rating.points == 0 and link.limits == "uncertain"))
-        and (not missing or not opposed or link.opposition == "uncertain")
-        and (link.opposition != "none") == opposed
-        and material == ("missed_counterevidence" in rating.errors)
-        and (link.support != "unsupported" or rating.points == 0)
-        and (link.support != "partial" or rating.points < 2)
-        and (link.limits != "lost" or rating.points < 2)
-        and (link.opposition != "missed_minor" or rating.points < 2)
-        and (versions == 3 or link.alignment != "stable")
-        and (versions < 3 or link.alignment != "gap")
-        and (versions >= 2 or link.alignment == "gap")
+    if missing == matches or (
+        missing and (rating.points != 0 or link.limits != "uncertain")
+    ):
+        raise PanelRejection("panel_presence")
+    if (
+        (missing and opposed and link.opposition != "uncertain")
+        or (link.opposition != "none") != opposed
+        or material != ("missed_counterevidence" in rating.errors)
+    ):
+        raise PanelRejection("panel_opposition")
+    reduced = (
+        link.support == "partial"
+        or link.limits == "lost"
+        or link.opposition == "missed_minor"
     )
+    if (
+        (rating.points != 0 and (link.support == "unsupported" or rating.errors))
+        or (rating.retained and rating.points == 0)
+        or (reduced and rating.points >= 2)
+    ):
+        raise PanelRejection("panel_points")
+    if (
+        (versions < 3 and link.alignment == "stable")
+        or (versions == 3 and link.alignment == "gap")
+        or (versions < 2 and link.alignment != "gap")
+    ):
+        raise PanelRejection("panel_alignment")
 
 
 def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
@@ -116,18 +129,24 @@ def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
         }
         if tuple(locations) != tuple(LOCALE):
             raise ValueError("Missing language context.")
+        if len(data["rubric"]) != len(ratings) or len(ratings) != len(links):
+            raise PanelRejection("panel_binding", "Different assessment length.")
         for unit, rating, link in zip(data["rubric"], ratings, links, strict=True):
             # The criterion code binds the entire ordered support and
             # counterevidence lists in the signed packet. Never ask a model
             # to recopy a deterministic list, or accept a replacement.
-            if link.code != unit["id"]:
-                raise ValueError("Changed criterion or evidence role.")
+            if link.code != unit["id"] or rating.code != unit["id"]:
+                raise PanelRejection(
+                    "panel_binding", "Changed criterion or evidence role."
+                )
             versions = 0
             for lang, field in LOCALE.items():
                 chosen: tuple[str, ...] = getattr(link, field)
                 found = [p for p in locations[lang] if p["id"] in chosen]
                 if tuple(p["id"] for p in found) != chosen:
-                    raise ValueError("Foreign, repeated or unordered location.")
+                    raise PanelRejection(
+                        "panel_location", "Foreign, repeated or unordered location."
+                    )
                 versions += bool(found)
                 if (
                     (lang == target or link.alignment == "stable")
@@ -137,15 +156,16 @@ def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
                         for p in found
                     )
                 ):
-                    raise ValueError("No supporting citation at selected location.")
-            if not _consistent(
+                    raise PanelRejection(
+                        "panel_citation", "No supporting citation at selected location."
+                    )
+            _check_decision(
                 link,
                 rating,
                 bool(getattr(link, LOCALE[target])),
                 versions,
                 bool(unit["contrary"]),
-            ):
-                raise ValueError("Inconsistent relationship judgment.")
+            )
 
 
 def _ordered(vote: Sealed) -> tuple[Side, Side]:

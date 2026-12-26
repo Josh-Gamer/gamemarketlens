@@ -184,6 +184,24 @@ def test_charge_even_when_invalid_hold_when_usage_is_not_proved() -> None:
             call.receipt(
                 damaged, settled_result=result.key, accounting=digest("charge")
             )
+    for text, rule in (
+        ("{", "panel_json"),
+        ('{"reason":"private synthetic wording"}', "panel_schema"),
+        ('{"reason":"A","reason":"B"}', "panel_json"),
+        ('{"left":[{"points":0,"points":2}]}', "panel_json"),
+        ('{"left":[{"points":NaN}]}', "panel_json"),
+        ('{"left":[{"points":Infinity}]}', "panel_json"),
+    ):
+        corrupt = _reply(call)
+        corrupt["output"][0]["content"][0]["text"] = text
+        rejected = call.observe(corrupt)
+        assert rejected.failure and rejected.failure.code == rule
+        assert rejected.failure.model_dump() == {"code": rule}
+        assert rejected.response is None and rejected.actual
+    isolated = call.observe({**raw, "store": True, "output": []})
+    assert isolated.failure and isolated.failure.code == "panel_isolation"
+    terminal = call.observe({**raw, "status": "incomplete", "store": True})
+    assert terminal.failure and terminal.failure.code == "provider_terminal"
     uncertain: tuple[Row, ...] = (
         {"usage": {}},
         {"status": "queued"},

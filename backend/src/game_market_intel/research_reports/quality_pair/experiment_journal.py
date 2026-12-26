@@ -273,7 +273,7 @@ class Reply(Frozen):
                 row.state != "invalid"
                 or self.value is not None
                 or (code == "provider_terminal") != (obs.status != "completed")
-                or (code == "panel_unclassified")
+                or code.startswith("panel_")
                 != (row.slot >= 24 and obs.status == "completed")
             ):
                 raise ValueError("Unbound failure receipt.")
