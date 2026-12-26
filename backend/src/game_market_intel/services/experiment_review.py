@@ -23,6 +23,7 @@ from game_market_intel.research_reports.model_execution import (
     bound_observation,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair import experiment_panel_ordered
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.core import MODEL, encoded, wire
 from game_market_intel.research_reports.quality_pair.experiment_batch import (
@@ -38,6 +39,7 @@ from game_market_intel.research_reports.quality_pair.experiment_diagnostic impor
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Freeze
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
     CombinedResponse,
     expand,
     project,
@@ -98,12 +100,16 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
     """Verify the wire only. The signed roster and deployment gate execution."""
     if type(synthetic) is not bool:
         return False
+    if value == ORDERED:
+        return bool(experiment_panel_ordered.template())
     if value == COMBINED:
         return bool(combined_template())
     return value == protocol(linked=value == PROTOCOL)
 
 
 def _request_payload(ask: Request) -> Row:
+    if ask.review_protocol == ORDERED:
+        return experiment_panel_ordered.payload(ask.packet.body)
     if ask.review_protocol == COMBINED:
         return {**combined_template(), "input": project(ask.packet.body)}
     return _payload(ask.packet.body, linked=ask.linked)
@@ -117,6 +123,7 @@ class ReviewResult:
     bill: str | None = None
     response: Response | None = None
     failure: Failure | None = None
+    seal_key: Hash | None = None
 
     @property
     def key(self) -> Hash:
@@ -196,7 +203,9 @@ class ReviewCall:
             answer = answer_text(raw)
             rule = "panel_schema"
             reply: Response
-            if self.ask.review_protocol == COMBINED:
+            if self.ask.review_protocol == ORDERED:
+                reply = experiment_panel_ordered.decode(self.ask.packet.body, answer)
+            elif self.ask.review_protocol == COMBINED:
                 reply = expand(self.ask.packet.body, answer)
             else:
                 schema = LinkedResponse if self.ask.linked else Response
@@ -204,22 +213,31 @@ class ReviewCall:
             rule = "panel_binding"
             validate(self.ask.packet, reply, linked=self.ask.linked)
             rule = "panel_seal"
-            self.ask.packet.seal(
+            seal_key = self.ask.packet.seal(
                 self.plan,
                 reply,
                 expected=self.ask.packet.key,
                 context=self.context(obs),
-            )
+            ).key
         except PanelRejection as exc:
             rule = exc.rule
         except (JSONDecodeError, ResponseLookupInvalid):
             rule = "panel_json" if rule == "panel_message" else "panel_exception"
         except ValueError:
             pass
-        except (KeyError, TypeError, RecursionError, OverflowError):
-            rule = "panel_exception"
+        except (LookupError, AttributeError, TypeError, OverflowError, RuntimeError):
+            if self.ask.review_protocol != ORDERED:
+                rule = "panel_exception"
+            elif rule == "panel_schema":
+                rule = "panel_decode_exception"
+            elif rule == "panel_binding":
+                rule = "panel_validate_exception"
+            elif rule == "panel_seal":
+                rule = "panel_seal_exception"
+            else:
+                rule = "panel_exception"
         else:
-            return ReviewResult(obs, "answered", actual, bill, reply)
+            return ReviewResult(obs, "answered", actual, bill, reply, seal_key=seal_key)
         return ReviewResult(obs, "invalid", actual, bill, failure=Failure(code=rule))
 
     def context(self, obs: ModelExecutionObservation) -> Hash:

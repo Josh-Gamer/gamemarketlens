@@ -145,8 +145,15 @@ Keep other study intake and publication closed. Decide defaults separately.
     confirmed withdrawal, no remaining R3 activity and an invalid
     `panel_location` result. No ballot was retained. The specific
     location error is unknown. No quality score can be inferred.
-    R4 (restricted proposal 6293) awaits the owner's decision under
-    §6.1.10(7). No new window, calls or limit changes are authorized.
+  - **R4 pending admission.** Decisions 6293 and 6335 authorize one
+    conditional replacement under §6.1.10(7). Use the same sealed inputs,
+    with ordered paragraph choices for each side and language. Validate
+    specific non-content rejection codes and obtain both independent reviews
+    before release. Isolated receipts 6351, 6354, 6359 and 6363 cover the
+    two-game replay, rejection diagnostics, migration and role probes. Verify CI, deployment, minimum
+    migration, rights and independent admission before opening. Only the
+    unused post-seal aggregate transfers. See the restricted decision for
+    limits, reconciliation and stop conditions.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -211,7 +218,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
 | 2 | Both research lanes sealed on SC161. SC162 and SC163 verified. All three review windows closed. |
 | 3 | Partial. Synthetic game admission (6210) and panel checks below are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
-| 4 | 5871 sealed both studies. No eligible votes. Resolve the replacement decision before admission. |
+| 4 | 5871 sealed both studies. No eligible votes. Verify R4 admission before blind scoring. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -229,8 +236,8 @@ inapplicable only with the owner's explicit scope and rationale.
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan
 
-Keep Goal 3 focused on the pending replacement decision, independent
-admission, required arbitration, the owner's adoption decision and the remaining
+Keep Goal 3 focused on independent admission, the R4 blind review,
+required arbitration, the owner's adoption decision and the remaining
 [acceptance gates](#goal-3-acceptance-index). Reuse both sealed games.
 Do not repeat collection, research, signing or any prior ballot.
 
@@ -831,10 +838,20 @@ seal and settlement. Independently reconcile unknown effects before acting.
    confirmed checkpoint, unique commit and no duplicate
    dispatch, signatures or charges. Separate simulated and production evidence.
 
-Use one integer precision from clock sampling through deadline comparisons.
-Regress exact boundaries and one tick either side, including the 5392
-floating-point reproduction (original cause unproven). Bind completed
-results to their historical generation separately from the current holder.
+Centralize deadlines, remaining time and unit conversions. Prefer integer
+nanoseconds or microseconds and document actual clock, database and API
+precision and rounding. Keep displayed milliseconds out of eligibility.
+Define equality for each operation. Quote dispatch rejects a remaining
+budget exactly equal to required time. Preserve all safety margins.
+Exercise real enqueue and dispatch paths with property and boundary tests
+at equality, one tick either side and floating-point error in both directions.
+Keep 5392 (reproduced rounding, original cause unknown) and the
+38-second CI 1366 case fixed in `83760667`. Flag new risky float comparisons and truncating
+conversions automatically. Inspect `experiment_supply._command` as a
+candidate, with no confirmed incident there.
+
+Bind completed results to their historical generation separately from
+the current holder.
 Test unique successor takeover after expiry, stale owners, skipped or
 concurrent generations, mismatched records, revocation and repeated reads.
 Preserve original deadlines, one-use rights and verified checkpoints.

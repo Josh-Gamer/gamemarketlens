@@ -42,6 +42,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "frozen_segments",
         "independent_panel",
         "combined_panel",
+        "ordered_panel",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -64,6 +65,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         market_version_catalog,
         observer_retry_catalog,
         operator_recovery_catalog,
+        ordered_panel_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
         registered_recovery_catalog,
@@ -111,6 +113,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "frozen_segments": frozen_segments_catalog,
         "independent_panel": independent_panel_catalog,
         "combined_panel": combined_panel_catalog,
+        "ordered_panel": ordered_panel_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -119,6 +122,19 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         exact.side_effect = ValueError("Changed catalog")
         with pytest.raises(ValueError, match="Changed catalog"):
             catalog.admit_password_catalog(connection, revision=target.CONTRACT)
+    connection.execute.assert_not_called()
+
+
+def test_ordered_password_snapshot_uses_the_expanded_inventory() -> None:
+    from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
+
+    connection = MagicMock()
+    with patch.object(ordered, "snapshot") as snapshot:
+        result = catalog.password_catalog_snapshot(
+            connection, revision=ordered.CONTRACT
+        )
+        snapshot.assert_called_once_with(connection)
+        assert result is snapshot.return_value
     connection.execute.assert_not_called()
 
 
@@ -136,6 +152,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "frozen_segments",
         "independent_panel",
         "combined_panel",
+        "ordered_panel",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -151,6 +168,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         independent_panel_catalog,
         model_capacity_catalog,
         operator_recovery_catalog,
+        ordered_panel_catalog,
         registered_recovery_catalog,
         seal_recovery_catalog,
         security_contract,
@@ -171,6 +189,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "frozen_segments": frozen_segments_catalog,
         "independent_panel": independent_panel_catalog,
         "combined_panel": combined_panel_catalog,
+        "ordered_panel": ordered_panel_catalog,
     }
     selected = profiles[profile]
     other = (

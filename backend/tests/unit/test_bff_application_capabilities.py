@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 177
+    assert len(profiles) == 178
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -234,6 +234,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert combined in profiles and application_capabilities(
         combined
     ) == application_capabilities(panel)
+    ordered = "gml-security-v164-ordered-panel"
+    assert ordered in profiles and application_capabilities(
+        ordered
+    ) == application_capabilities(combined)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -333,6 +337,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         segments,
         panel,
         combined,
+        ordered,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1066,11 +1071,20 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, frozen)
     assert not host._timing_supported(packet, frozen | panel)
     combined = {host.COMBINED_PROFILE}
+    ordered = {host.ORDERED_PROFILE}
     assert not host._timing_supported(packet, combined)
+    assert not host._timing_supported(packet, ordered)
     packet.order.rules.review_protocol = experiment_panel_compact.COMBINED
     assert host._timing_supported(packet, combined)
+    assert not host._timing_supported(packet, ordered)
     assert not host._timing_supported(packet, panel)
     assert not host._timing_supported(packet, combined | panel)
+    assert not host._timing_supported(packet, frozen)
+    packet.order.rules.review_protocol = experiment_panel_compact.ORDERED
+    assert host._timing_supported(packet, ordered)
+    assert not host._timing_supported(packet, ordered | combined)
+    assert not host._timing_supported(packet, combined)
+    assert not host._timing_supported(packet, panel)
     assert not host._timing_supported(packet, frozen)
     packet.order.rules.review_protocol = experiment_panel_relations.PROTOCOL
     transfer = packet.frozen

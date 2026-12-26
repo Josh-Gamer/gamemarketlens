@@ -22,7 +22,8 @@ from .experiment_diagnostic import PanelRejection
 from .experiment_panel_relations import PROTOCOL, Code, Link, LinkedResponse
 
 COMBINED = "a3a695860a948e94d11469d452364e531ef9e9afc266a4885d7a963d6069f904"
-PANEL_PROTOCOLS = (PROTOCOL, COMBINED)
+ORDERED = "1db62da6441875e99d7f677cd5c2840f647bd640fb96dbde76f00a45f7403242"
+PANEL_PROTOCOLS = (PROTOCOL, COMBINED, ORDERED)
 
 type Locator = Annotated[str, Field(pattern="^[LR][ECT][0-9a-f]{6}[1-9][0-9]*$")]
 _LANG = {"en": "E", "zh-CN": "C", "zh-TW": "T"}

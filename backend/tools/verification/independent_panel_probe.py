@@ -19,7 +19,11 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Entry,
     Kind,
 )
-from game_market_intel.research_reports.quality_pair.experiment_panel_risk import UNIT
+from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    ORDERED_LIMIT,
+    ORDERED_TOTAL,
+    UNIT,
+)
 from game_market_intel.storage.postgresql import (
     evaluation_panel_isolation,
     evaluation_panel_start,
@@ -34,7 +38,8 @@ from tools.verification.offline_isolation import (
 )
 from tools.verification.product_queue_linux_boundary import namespace_suffix
 
-_SPENT = 317_000_000
+# Exercise the exact R4 ceiling. Distribute the full amount over 45 settlements.
+_SPENT = ORDERED_TOTAL - ORDERED_LIMIT
 _PIN = _digest("synthetic-isolation")
 
 
@@ -215,10 +220,11 @@ evaluation_contacts.contact evaluation_entries.head
 
 
 def _local(sql: str) -> str:
-    # Keep the installed lock routine, the two transaction-local settings
-    # and original role checks. No write can address a predecessor relation.
+    # Keep only the installed lock routine and versioned proof settings.
+    # All table references must stay inside the disposable schema.
     return re.sub(
-        r"\bgmi\.(?!lock_daily_product_execution\(|panel_seal'|panel_decision')",
+        r"\bgmi\.(?!lock_daily_product_execution\("
+        r"|(?:panel|combined|ordered)_(?:seal|decision)')",
         "panel_fixture.",
         sql,
     )

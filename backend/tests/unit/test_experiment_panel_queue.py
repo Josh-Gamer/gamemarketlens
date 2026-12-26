@@ -1,4 +1,4 @@
-"""Synthetic R2/R3 registration, session and transaction boundaries. No connections."""
+"""Synthetic R2–R4 registration, session and transaction boundaries. No connections."""
 
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from game_market_intel.research_reports.quality_pair.experiment_budget import Bu
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
 )
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Checkpoint,
@@ -53,12 +54,12 @@ from tools.verification.experiment_admission_probe import registration
 NOW = datetime(2026, 12, 26, 2, tzinfo=UTC)
 HEAD = "f" * 64
 BOUND = "b" * 64
+PROTOCOLS = (protocol(linked=True), COMBINED, ORDERED)
 
 
 class _Panel:
-    def __init__(self, *, combined: bool = False) -> None:
+    def __init__(self, *, linked: str = PROTOCOLS[0]) -> None:
         original = registration(NOW)
-        linked = COMBINED if combined else protocol(linked=True)
         rules = original.order.rules.model_copy(update={"review_protocol": linked})
         order = original.order.model_copy(update={"rules": rules})
         budget = Budget.quoted(order, daily=None)
@@ -170,9 +171,9 @@ class _Panel:
         return Successor(study, Mock(), Mock(), Mock())
 
 
-@pytest.fixture(params=[False, True], ids=["R2", "R3"])
+@pytest.fixture(params=PROTOCOLS, ids=["R2", "R3", "R4"])
 def job(request: pytest.FixtureRequest) -> _Panel:
-    return _Panel(combined=request.param)
+    return _Panel(linked=request.param)
 
 
 def test_commit_loss_and_original_idle_fence(job: _Panel) -> None:
@@ -219,6 +220,7 @@ def test_no_implicit_start_or_retry(job: _Panel) -> None:
     with authorization_scope(job.proof):
         for bad in (
             replace(q, protocol=protocol()),
+            *(replace(q, protocol=p) for p in PROTOCOLS if p != q.protocol),
             replace(q, approval="a" * 64),
             replace(q, trial=uuid4()),
             replace(q, ticket=uuid4()),

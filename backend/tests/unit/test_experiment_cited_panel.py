@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import re
 from contextlib import nullcontext
 from dataclasses import replace
 from datetime import timedelta
@@ -33,6 +35,7 @@ from game_market_intel.research_reports.quality_pair.experiment_native_steps imp
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
     project,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
@@ -79,7 +82,11 @@ else:
 
 
 def roster(
-    mp: pytest.MonkeyPatch, *, linked: bool = False, combined: bool = False
+    mp: pytest.MonkeyPatch,
+    *,
+    linked: bool = False,
+    combined: bool = False,
+    ordered: bool = False,
 ) -> CitedPanel:
     # Real reducers, local synthetic providers only. Claim and closed-lane
     # authentication have separate tests. The two heads stand in for those reads.
@@ -120,9 +127,8 @@ def roster(
         grants=base_strategy.grants,
         reports=(ref,),
     )
-    rules = second.batch.rules.model_copy(
-        update={"review_protocol": COMBINED if combined else protocol(linked=linked)}
-    )
+    version = ORDERED if ordered else COMBINED if combined else protocol(linked=linked)
+    rules = second.batch.rules.model_copy(update={"review_protocol": version})
     targets = (
         Target(
             version="paired-target-v1",
@@ -225,7 +231,7 @@ def check_dispatch(store: Storage, action: Action, panel: CitedPanel) -> None:
     stamp = held.dispatched
     assert stamp
 
-    if panel.batch.rules.review_protocol == COMBINED:
+    if panel.batch.rules.review_protocol in (COMBINED, ORDERED):
         for adapter in (transport.Responses, BlindResponses):
             sdk = Mock(spec=adapter)
             stopped = Mock()
@@ -403,7 +409,11 @@ def _admission(
     approval.reviewers = ready.panel.reviewers
     b = Bridge(Mock(), reg, approval, POLICY, Mock(), Mock(), lambda: store.now, Mock())
     plan = Mock(ticket=snap.slices[1].ticket.ticket)
-    linked = reg.order.rules.review_protocol == protocol(linked=True)
+    linked = reg.order.rules.review_protocol in (
+        protocol(linked=True),
+        COMBINED,
+        ORDERED,
+    )
     runtime = Mock(packet=reg, grant=Mock(ticket=j.ticket.ticket)) if linked else None
     grant = runtime.grant if runtime else None
     lane = Successor(Mock(bridge=b, panel=grant), Mock(), plan, Mock())
@@ -546,13 +556,14 @@ def _admission(
             client.assert_not_called()
 
 
-@pytest.mark.parametrize("linked", [False, True, "combined"])
+@pytest.mark.parametrize("linked", [False, True, "combined", "ordered"])
 def test_mixed_review_requires_distinct_closed_targets(
-    monkeypatch: pytest.MonkeyPatch, linked: bool | Literal["combined"]
+    monkeypatch: pytest.MonkeyPatch, linked: bool | Literal["combined", "ordered"]
 ) -> None:
-    combined = linked == "combined"
+    ordered = linked == "ordered"
+    combined = ordered or linked == "combined"
     linked = bool(linked)
-    p = roster(monkeypatch, linked=linked, combined=combined)
+    p = roster(monkeypatch, linked=linked, combined=combined, ordered=ordered)
     key = p.key
     at = p.opened
     assert p.advance((), expected=key, at=at).next_vote
@@ -583,8 +594,8 @@ def test_mixed_review_requires_distinct_closed_targets(
         # The frozen wire is available. The live roster still rejects this fixture.
         from game_market_intel.services.experiment_review import matches_protocol
 
-        assert matches_protocol(COMBINED)
-        assert matches_protocol(COMBINED, synthetic=True)
+        assert matches_protocol(p.batch.rules.review_protocol)
+        assert matches_protocol(p.batch.rules.review_protocol, synthetic=True)
         store.mark(start)
     else:
         _admission(monkeypatch, ready, observed, store)
@@ -634,8 +645,50 @@ def test_mixed_review_requires_distinct_closed_targets(
             wire = proposal.request.envelope
             assert wire["input"] == project(ask.packet.body)
             assert wire["input"] != ask.packet.body
-            assert wire["text"]["format"]["name"] == "CombinedResponse"
+            assert wire["text"]["format"]["name"] == (
+                "OrderedResponse" if ordered else "CombinedResponse"
+            )
             output = _short(ask.packet, answer)
+            if ordered:
+                from game_market_intel.research_reports.quality_pair.editions import (
+                    LOCALE,
+                )
+
+                for side in ("left", "right"):
+                    schema = wire["text"]["format"]["schema"]
+                    fields = schema["$defs"][side + "Entry"]["properties"]
+                    spec = schema["properties"][side]
+                    assert spec["minItems"] == spec["maxItems"] == len(output[side])
+                    projected = json.loads(wire["input"])[side]
+                    for i, field in enumerate(LOCALE.values()):
+                        pattern = fields[field]["pattern"]
+                        assert re.fullmatch(pattern, "")
+                        if not projected:
+                            assert not re.fullmatch(pattern, "LEabcdef1;")
+                            continue
+                        keys = [
+                            p["id"] + ";"
+                            for section in projected[i]["sections"]
+                            for p in section["paragraphs"]
+                        ]
+                        assert re.fullmatch(pattern, "".join(keys))
+                        if keys:
+                            x = keys[0]
+                            for bad in (
+                                x + x,
+                                ("L" if x[0] == "R" else "R") + x[1:],
+                                x[0] + ("C" if x[1] == "E" else "E") + x[2:],
+                                x[:8] + "999999;",
+                                x[:-1],
+                            ):
+                                assert not re.fullmatch(pattern, bad)
+                        if len(keys) > 1:
+                            assert not re.fullmatch(pattern, keys[-1] + keys[0])
+                    for entry in output[side]:
+                        for field in LOCALE.values():
+                            codes = "".join(key + ";" for key in entry[field])
+                            assert re.fullmatch(fields[field]["pattern"], codes)
+                            entry[field] = codes
         store.record(action, rid, output, seal, p)
         if pos == 1:
             check_dispatch(store, action, p)

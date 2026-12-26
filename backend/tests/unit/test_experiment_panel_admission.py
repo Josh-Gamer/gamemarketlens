@@ -81,6 +81,39 @@ def test_both_readings_cover_each_historical_address_once() -> None:
         _fingerprint(rows, bodies=False)
 
 
+def test_both_exclusions_are_read_and_bound_separately() -> None:
+    from test_experiment_panel_risk import HISTORY, ordered_case
+
+    rows = _rows()
+    _, _, history = ordered_case()
+    first, second = history.exclusions
+    stamp, *_ = _split(rows)
+    assert "prior_combined" not in stamp.model_dump(mode="json")
+    binding = rows[0][3]
+    binding["excluded"] = first.model_dump(mode="json")
+    binding["prior_combined"] = second.model_dump(mode="json")
+    stamp, _, _, books = _split(rows)
+    grant = Mock()
+    assert stamp.attach(HISTORY, grant) == history
+    assert len(books) == 50
+    with pytest.raises(ValueError, match="already attached"):
+        stamp.attach(history, grant)
+    with pytest.raises(ValueError, match="Reused"):
+        stamp.attach(HISTORY, Mock(seal=second.seal))
+    with pytest.raises(ValueError, match="Reused"):
+        stamp.attach(HISTORY, Mock(trial=first.ticket))
+
+    original = _fingerprint(rows, bodies=True)
+    for key in ("excluded", "prior_combined"):
+        changed = dict(binding)
+        changed.pop(key)
+        missing: tuple[Frame, ...] = (("binding", 0, 0, changed, None), *rows[1:])
+        assert _fingerprint(missing, bodies=True) != original
+    binding["prior_combined"] = {"paid": second.paid}
+    with pytest.raises(ValueError):
+        _split(rows)
+
+
 sample = projections.sample
 
 

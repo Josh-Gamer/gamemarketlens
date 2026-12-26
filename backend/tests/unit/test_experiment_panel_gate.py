@@ -248,6 +248,79 @@ def test_first_transition_and_the_same_sole_unconfirmed_issue(
     _session(monkeypatch, g, reserved, issued, after, issue, confirmation)
 
 
+def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> None:
+    from game_market_intel.research_reports.quality_pair.experiment_journal import (
+        Request,
+    )
+    from game_market_intel.research_reports.quality_pair.experiment_progress import (
+        Proposal,
+    )
+    from game_market_intel.services.experiment_sequence import Slice
+
+    order, t, history = risk.ordered_case()
+    closed = history.ticket.model_copy(update={"stopped": history.withdrawn})
+    history = history.model_copy(update={"ticket": closed})
+    budget = Budget.quoted(order, daily=None)
+    reg = Mock(
+        order=order,
+        budget=budget,
+        seal=digest("new registration"),
+        continuation=None,
+        frozen=None,
+        second_execution=(),
+    )
+    token = history.pin(risk.HOLD, order, budget, t.ticket, t.deadline)
+    grant = Mock(
+        ticket=t.ticket,
+        deadline=t.deadline,
+        protocol=order.rules.review_protocol,
+        history=token,
+    )
+    pending = risk.unknown(risk.row(order, t, 1))
+    proposal = Proposal(
+        pending.operation,
+        pending.sample,
+        1,
+        pending.slot,
+        pending.pin,
+        Request(nonce=digest("current nonce"), envelope={}),
+    )
+    action = Action("reserved", digest("new head"), proposal)
+    pending = pending.model_copy(
+        update={"request": proposal.checksum, "dispatched": None}
+    )
+    fees = risk.PAID + sum(item.paid for item in history.exclusions)
+    checks = risk.checks(t, (pending,), fees)[:2]
+    lane = Slice(t, (), (pending,), action.head, checks)
+    snap = Snapshot((lane,), (), {pending.operation: TOTAL_LIMIT})
+    g = PanelGate(
+        grant,
+        Mock(registration=reg, key=t.binding),
+        history,
+        risk.HOLD,
+        snap,
+        t.opens,
+        t.opens + REFERENCE_TTL,
+        digest("reviewed ledger"),
+    )
+    statement = _statement(g, snap)
+    g._books(snap, statement, action, POLICY, t.opens)
+    for old in history.exclusions:
+        for foreign in (
+            replace(proposal, operation=old.operation),
+            replace(proposal, operation=old.ticket),
+            replace(proposal, proof=old.response),
+            replace(proposal, proof=old.request),
+        ):
+            bad = replace(action, proposal=foreign)
+            with pytest.raises(PermissionError, match="Excluded|Repeated"):
+                g._books(snap, statement, bad, POLICY, t.opens)
+        wrong = pending.model_copy(update={"request": old.request})
+        changed = replace(snap, slices=(replace(lane, records=(wrong,)),))
+        with pytest.raises(PermissionError, match="legacy"):
+            g._books(changed, _statement(g, changed), action, POLICY, t.opens)
+
+
 def _session(
     mp: pytest.MonkeyPatch,
     original: PanelGate,

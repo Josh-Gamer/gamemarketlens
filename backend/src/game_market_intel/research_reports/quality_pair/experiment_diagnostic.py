@@ -14,6 +14,7 @@ type PanelRule = Literal[
     "panel_schema",
     "panel_binding",
     "panel_location",  # Historical replies lack a more specific finding.
+    "panel_location_format",
     "panel_location_unknown",
     "panel_location_side",
     "panel_location_language",
@@ -25,6 +26,9 @@ type PanelRule = Literal[
     "panel_points",
     "panel_alignment",
     "panel_seal",
+    "panel_decode_exception",
+    "panel_validate_exception",
+    "panel_seal_exception",
     "panel_exception",
 ]
 type FailureCode = (
@@ -74,7 +78,14 @@ class Failure(Frozen):
     ) -> Literal["provider", "format", "content", "local_exception", "unknown"]:
         if self.code == "provider_terminal":
             return "provider"
-        if self.code in ("reader_exception", "parser_exception", "panel_exception"):
+        if self.code in (
+            "reader_exception",
+            "parser_exception",
+            "panel_exception",
+            "panel_decode_exception",
+            "panel_validate_exception",
+            "panel_seal_exception",
+        ):
             return "local_exception"
         if self.code in ("unclassified", "panel_unclassified"):
             return "unknown"

@@ -225,12 +225,8 @@ def inspect(
                 actual,
                 Reply(remote=remote, bill=bill, value=None, failure=panel_failure),
             )
-        seal = call.ask.packet.seal(
-            call.plan,
-            result.response,
-            expected=call.ask.packet.key,
-            context=call.context(remote),
-        )
+        if result.state != "answered" or result.seal_key is None:
+            raise ValueError("Missing verified ballot seal.")
         return Observation(
             action,
             remote,
@@ -240,7 +236,7 @@ def inspect(
                 remote=remote,
                 bill=bill,
                 value=result.response.model_dump(mode="json"),
-                review_seal=seal.key,
+                review_seal=result.seal_key,
             ),
         )
     value, failure = _validate(p, raw)

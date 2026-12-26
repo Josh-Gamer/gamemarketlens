@@ -19,11 +19,9 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Request
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
-    COMBINED_CALLS,
-    SUBMISSION_LIMIT,
-    TOTAL_LIMIT,
     UNIT,
     PanelHistory,
+    panel_limits,
     reconcile_panel,
 )
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
@@ -220,10 +218,9 @@ class PanelGate:
             checks=settled,
             custody=statement.receipts[:size],
         )
-        failed = self.history.excluded
-        limit = COMBINED_CALLS if failed else SUBMISSION_LIMIT
+        limit, _, total = panel_limits(self.grant.protocol)
         if (
-            exposure.ceiling > TOTAL_LIMIT
+            exposure.ceiling > total
             or exposure.submissions + exposure.remaining_positions > limit
         ):
             raise PermissionError("Insufficient full panel coverage.")
@@ -231,10 +228,10 @@ class PanelGate:
             return
         p = step.proposal
         seen = {self.old.request, self.old.pin}
-        if failed:
-            if p.operation in (failed.operation, failed.ticket, failed.study):
+        for failed in self.history.exclusions:
+            if p.operation in failed.identities:
                 raise PermissionError("Excluded panel operation.")
-            seen.update((failed.request, failed.pin, failed.response))
+            seen.update(failed.pins)
         for prior in closed:
             seen.update((prior.pin, prior.request, prior.response))
         if (
@@ -264,10 +261,17 @@ class PanelGate:
         if (
             ordinary != statement.ordinary
             or row.operation != p.operation
+            or row.pin != p.proof
+            or row.request != p.checksum
             or row.response is not None
             or row.issued is None
             or row.issued.date() != now.date()
             or row.reconcile(policy) != (UNIT, 0)
+            or any(
+                balance[0] < UNIT
+                or balance[1] < exposure.research_paid + exposure.review_paid
+                for balance in row.postings[0].prior[:2]
+            )
             or any(
                 balance[0] < 2 * UNIT
                 or balance[1] < exposure.research_paid + exposure.review_paid

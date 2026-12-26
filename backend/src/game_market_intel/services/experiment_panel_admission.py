@@ -22,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     ExcludedReview,
+    PanelHistory,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import CitedPanel
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -52,6 +53,32 @@ class _Binding(Frozen):
     withdrawn: datetime
     heads: tuple[Hash, Hash]
     excluded: ExcludedReview | None = None
+    prior_combined: ExcludedReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
+        """Keep the original books separate from the two later closure receipts."""
+        if history.exclusions:
+            raise ValueError("Earlier charges already attached.")
+        linked = history.model_copy(
+            update={"excluded": self.excluded, "prior_combined": self.prior_combined}
+        )
+        reserved = {
+            self.seal,
+            self.binding,
+            *self.signatures,
+            *self.heads,
+            grant.seal,
+            grant.approval,
+            grant.history,
+            grant.projection,
+            grant.ledger,
+        }
+        for failed in linked.exclusions:
+            if grant.trial in failed.identities or failed.pins & reserved:
+                raise ValueError("Reused historical panel evidence.")
+        return linked
 
 
 def _fingerprint(rows: tuple[Frame, ...], *, bodies: bool) -> Hash:
@@ -216,8 +243,7 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
     history, held = experiment_panel_accounts.read(
         old, b.policy, stamp.binding, accounts, stamp.paid
     )
-    if stamp.excluded is not None:
-        history = history.model_copy(update={"excluded": stamp.excluded})
+    history = stamp.attach(history, grant)
     if (
         history.pin(held, reg.order, reg.budget, grant.ticket, grant.deadline)
         != grant.history

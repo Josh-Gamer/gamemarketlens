@@ -30,6 +30,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
     PANEL_PROTOCOLS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
@@ -63,7 +64,9 @@ if TYPE_CHECKING:
 class PanelGrant(Frozen):
     """Only accepted inside a separately pinned, canonical deployment manifest."""
 
-    version: Literal["independent-panel-v2", "independent-panel-v3"]
+    version: Literal[
+        "independent-panel-v2", "independent-panel-v3", "independent-panel-v4"
+    ]
     owner: UUID
     study: UUID
     trial: UUID
@@ -107,6 +110,7 @@ class PanelGrant(Frozen):
             or "0" * 64 in pins
             or self.protocol not in PANEL_PROTOCOLS
             or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
+            or (self.version == "independent-panel-v4") != (self.protocol == ORDERED)
             or self.release != release
             or release == "0" * 40
             or packet.frozen is None

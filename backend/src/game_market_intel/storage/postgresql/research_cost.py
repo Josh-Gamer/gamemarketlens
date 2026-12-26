@@ -201,6 +201,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v161-frozen-segments",
             "gml-security-v162-independent-panel",
             "gml-security-v163-combined-panel",
+            "gml-security-v164-ordered-panel",
         )
 
     def retain_root_input(

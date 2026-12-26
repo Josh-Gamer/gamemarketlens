@@ -29,6 +29,7 @@ from game_market_intel.research_reports.quality_pair.experiment_blind import Res
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
     CombinedResponse,
     project,
 )
@@ -72,15 +73,28 @@ else:
     from tests.unit.test_experiment_progress import POLICY, Storage
 
 
-@pytest.fixture(scope="module", params=["R1", "R2", "R3"])
+def _wire_choice(data: Row, ordered: bool) -> Row:
+    if not ordered:
+        return data
+    converted = deepcopy(data)
+    for side in ("left", "right"):
+        for item in converted[side]:
+            for field in LOCALE.values():
+                item[field] = "".join(code + ";" for code in item[field])
+    return converted
+
+
+@pytest.fixture(scope="module", params=["R1", "R2", "R3", "R4"])
 def panel(request: pytest.FixtureRequest) -> CitedPanel:
     combined = request.param == "R3"
+    ordered = request.param == "R4"
     linked = request.param != "R1"
     with pytest.MonkeyPatch.context() as patch:
-        result = roster(patch, linked=linked, combined=combined)
+        result = roster(patch, linked=linked, combined=combined, ordered=ordered)
     frozen = result.batch.rules.review_protocol
-    assert frozen == (COMBINED if combined else protocol(linked=linked))
-    assert (frozen in (PROTOCOL, COMBINED)) is linked
+    expected = ORDERED if ordered else COMBINED if combined else protocol(linked=linked)
+    assert frozen == expected
+    assert (frozen in (PROTOCOL, COMBINED, ORDERED)) is linked
     return result
 
 
@@ -91,7 +105,8 @@ class _Port(Storage):
         reg = panel.registration
         super().__init__(panel.batch, 0, panel.key, registration=reg)
         self.panel = panel
-        self.combined = panel.batch.rules.review_protocol == COMBINED
+        self.ordered = panel.batch.rules.review_protocol == ORDERED
+        self.combined = self.ordered or panel.batch.rules.review_protocol == COMBINED
         self.linked = self.combined or panel.batch.rules.review_protocol == PROTOCOL
         self.answers: dict[UUID, Row] = {}
         self.fault = fault
@@ -298,7 +313,8 @@ class _Port(Storage):
                 from tests.unit.test_experiment_panel_compact import _short
 
             assert isinstance(answer, LinkedResponse)
-            text = json.dumps(_short(packet, answer), ensure_ascii=False)
+            choices = _wire_choice(_short(packet, answer), self.ordered)
+            text = json.dumps(choices, ensure_ascii=False)
         return {
             **fixture(1)[1].bill,
             "id": f"resp_synthetic_{self.position}",
@@ -446,18 +462,19 @@ def test_specific_rejections_preserve_billing(panel: CitedPanel) -> None:
     raw = _reply(call)
     content = raw["output"][0]["content"][0]
     body = ask.packet.body
-    combined = ask.review_protocol == COMBINED
+    ordered = ask.review_protocol == ORDERED
+    combined = ordered or ask.review_protocol == COMBINED
     if ask.linked:
         full = linked_answer(body)
         good = _short(ask.packet, full) if combined else full.model_dump(mode="json")
     else:
         good = ballot(body, disagree=False).model_dump(mode="json")
-    content["text"] = json.dumps(good)
+    content["text"] = json.dumps(_wire_choice(good, ordered))
     original = call.observe(raw)
     assert original.state == "answered" and original.actual and original.bill
 
     def reject(corrupt: Row, expected: str) -> None:
-        content["text"] = json.dumps(corrupt)
+        content["text"] = json.dumps(_wire_choice(corrupt, ordered))
         result = call.observe(raw)
         assert result.failure and result.failure.model_dump() == {"code": expected}
         assert result.state == "invalid" and result.response is None
@@ -517,10 +534,43 @@ def test_specific_rejections_preserve_billing(panel: CitedPanel) -> None:
     bad = deepcopy(good)
     bad[links][index][target] = [foreign]
     reject(bad, "panel_citation")
+    if ordered:
+        from game_market_intel.research_reports.quality_pair import (
+            experiment_panel_ordered,
+        )
+        from game_market_intel.services import experiment_review as service
+
+        for malformed in (here[0], here[0] + ";;", " ", None, [], [here[0]]):
+            broken = _wire_choice(good, True)
+            broken[links][index][target] = malformed
+            content["text"] = json.dumps(broken)
+            invalid = call.observe(raw)
+            assert invalid.failure and invalid.failure.model_dump() == {
+                "code": "panel_location_format"
+            }
+            assert invalid.actual == original.actual and invalid.bill == original.bill
+        for module, name, stage, error in (
+            (experiment_panel_ordered, "decode", "decode", IndexError),
+            (service, "validate", "validate", AttributeError),
+            (type(ask.packet), "seal", "seal", RuntimeError),
+        ):
+            with pytest.MonkeyPatch.context() as inject:
+                inject.setattr(module, name, Mock(side_effect=error("private")))
+                reject(good, f"panel_{stage}_exception")
+        from game_market_intel.research_reports.quality_pair.experiment_blind import (
+            Sealed,
+        )
+
+        def broken_key(_: Sealed) -> str:
+            raise AttributeError("private")
+
+        with pytest.MonkeyPatch.context() as inject:
+            inject.setattr(Sealed, "key", property(broken_key))
+            _lost_location_receipt(panel, key_fault=True)
     _lost_location_receipt(panel)
 
 
-def _lost_location_receipt(panel: CitedPanel) -> None:
+def _lost_location_receipt(panel: CitedPanel, *, key_fault: bool = False) -> None:
     """A fresh driver must recover the committed rejection without another call."""
     port = _Port(panel, "lost_ack")
 
@@ -530,12 +580,13 @@ def _lost_location_receipt(panel: CitedPanel) -> None:
         reply = json.loads(content["text"])
         field = LOCALE[json.loads(wire["input"])["language"]]
         links = reply["left" if port.combined else "left_links"]
-        selected = next(link[field] for link in links if link[field])
-        selected.append(selected[0])
+        first = next(link for link in links if link[field])
+        first[field] *= 2
         content["text"] = json.dumps(reply)
         return raw
 
-    port.wire.create.side_effect = corrupt
+    if not key_fault:
+        port.wire.create.side_effect = corrupt
     first = drive(
         port.start, POLICY, port.clock, port.current, port.frame, port.execute
     )
@@ -547,7 +598,8 @@ def _lost_location_receipt(panel: CitedPanel) -> None:
     assert resumed == first
     (step,) = port.read().steps
     assert step.reply and step.reply.failure and step.reply.value is None
-    assert step.reply.failure.model_dump() == {"code": "panel_location_repeat"}
+    rule = "panel_seal_exception" if key_fault else "panel_location_repeat"
+    assert step.reply.failure.model_dump() == {"code": rule}
     assert not step.reply.review_seal and step.ledger.reconcile(POLICY) == (0, 15000)
     assert port.timeline.count("settle") == port.wire.create.call_count == 1
     port.wire.retrieve.assert_not_called()

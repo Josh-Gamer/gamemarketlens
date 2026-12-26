@@ -21,10 +21,9 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Request,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
-    COMBINED,
+    PANEL_PROTOCOLS,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
-    PROTOCOL,
     LinkedResponse,
 )
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
@@ -82,7 +81,7 @@ def _recover(
     journal: Journal, panel: DispatchPanel
 ) -> tuple[tuple[Receipt, ...], Hash]:
     value = panel.batch.rules.review_protocol
-    linked = value in (PROTOCOL, COMBINED)
+    linked = value in PANEL_PROTOCOLS
     if panel.key != journal.ticket.binding or not matches_protocol(
         value, synthetic=isinstance(panel, CitedPanel) and panel.synthetic
     ):

@@ -24,6 +24,9 @@ from game_market_intel.storage.postgresql.combined_panel_upgrade import (
     CONTRACT as COMBINED_CONTRACT,
 )
 from game_market_intel.storage.postgresql.independent_panel_upgrade import CONTRACT
+from game_market_intel.storage.postgresql.ordered_panel_upgrade import (
+    CONTRACT as ORDERED_CONTRACT,
+)
 from tools.verification.frozen_history_probe import Rows, _books, _digest, _encode
 from tools.verification.independent_panel_probe import _SPENT, _local, _sample
 from tools.verification.offline_isolation import (
@@ -31,6 +34,12 @@ from tools.verification.offline_isolation import (
     installed_offline_cli_guards,
 )
 from tools.verification.product_queue_linux_boundary import namespace_suffix
+
+_VERSIONS = {
+    CONTRACT: "SC162",
+    COMBINED_CONTRACT: "SC163",
+    ORDERED_CONTRACT: "SC164",
+}
 
 
 def _history(job: UUID) -> Rows:
@@ -258,7 +267,7 @@ def _prepare(c: Connection, rows: Rows, *, contract: str = CONTRACT) -> None:
 
     actual = body(reader.READ)
     if (
-        contract not in (CONTRACT, COMBINED_CONTRACT)
+        contract not in _VERSIONS
         or contract not in body("security_contract_version()")
         or history.LEDGER not in body(history.HISTORY)
         or reader._AUTHORITY not in actual

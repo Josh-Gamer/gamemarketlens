@@ -105,6 +105,10 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         from game_market_intel.storage.postgresql import combined_panel_catalog
 
         combined_panel_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v164-ordered-panel":
+        from game_market_intel.storage.postgresql import ordered_panel_catalog
+
+        ordered_panel_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

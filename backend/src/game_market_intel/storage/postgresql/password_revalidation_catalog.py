@@ -363,6 +363,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v161-frozen-segments",
                 "gml-security-v162-independent-panel",
                 "gml-security-v163-combined-panel",
+                "gml-security-v164-ordered-panel",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

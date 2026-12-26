@@ -45,7 +45,11 @@ from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
 )
 from tools.verification.frozen_history_probe import Rows, _books, _digest, _encode
-from tools.verification.independent_panel_history_probe import _history, _prepare
+from tools.verification.independent_panel_history_probe import (
+    _VERSIONS,
+    _history,
+    _prepare,
+)
 from tools.verification.independent_panel_probe import _SPENT, _local
 from tools.verification.issuer_cutover_pg import readmit_gateway
 from tools.verification.offline_isolation import (
@@ -122,7 +126,10 @@ def _seed(
         )
     ]
 
-    opened = sql("SELECT clock_timestamp()").scalar_one() - timedelta(seconds=1)
+    # Two 500 ms closures, both in the past on one UTC day even at midnight.
+    opened = sql(
+        "SELECT date_trunc('minute',clock_timestamp()-interval '2 seconds')"
+    ).scalar_one()
     end = opened + timedelta(minutes=10)
     study, ticket = uid("r2"), uid("r2-ticket")
     approval, release, scope = _digest("approval-r2"), "a" * 40, _digest("scope-r2")
@@ -535,7 +542,7 @@ def _run(resources, task, proof, gateway, *, contract, install, exercise):
         return exercise(resources, task, proof, gateway, scope, ticket, pin)
     except DBAPIError as exc:
         state = getattr(exc.orig, "sqlstate", None)
-        version = "SC162" if contract == CONTRACT else "SC163"
+        version = _VERSIONS.get(contract, "unknown")
         raise RuntimeError(
             f"{version} role probe {stage} SQL failure ({state})."
         ) from None

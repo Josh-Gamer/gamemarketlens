@@ -21,11 +21,13 @@ from game_market_intel.authentication.research_session_policy import V3
 from game_market_intel.research_reports.quality_pair.experiment_journal import Entry
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     PROTOCOL,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    COMBINED_FEE,
     PRIOR_FEE,
     R2_LIMIT,
     UNIT,
@@ -52,7 +54,7 @@ def _insert(c: Connection, rows: Rows) -> None:
         )
 
 
-def _paid(c: Connection, old: Scope, ticket: UUID) -> None:
+def _paid(c: Connection, old: Scope, ticket: UUID, *, combined=False) -> None:
     sql = c.exec_driver_sql
     opened, end, sample = sql(
         "SELECT opens,deadline,samples[1] FROM panel_fixture.evaluation_rosters "
@@ -72,21 +74,34 @@ def _paid(c: Connection, old: Scope, ticket: UUID) -> None:
         )
         assert result.rowcount == 1
 
-    # Give R2 distinct proof pins so only R3 uses the role reader's fixture pins.
-    history = _digest("paid-history")
+    # Retire only this task's reader pins. Earlier closures are immutable.
+    name = "combined-paid" if combined else "paid"
+    protocol = COMBINED if combined else PROTOCOL
+    history = _digest(name + "-history")
     assert (
         sql(
             "UPDATE panel_fixture.evaluation_panel_r2 SET history_pin=%s,"
-            "projection_pin=%s WHERE singleton=1",
-            (history, _digest("paid-projection")),
+            "projection_pin=%s WHERE singleton=%s AND study=%s AND ticket=%s "
+            "AND protocol_hash=%s AND history_pin=%s AND projection_pin=%s",
+            (
+                history,
+                _digest(name + "-projection"),
+                2 if combined else 1,
+                old.study,
+                ticket,
+                protocol,
+                roles._HISTORY,
+                roles._PROJECTION,
+            ),
         ).rowcount
         == 1
     )
     op, worker = uuid5(ticket, "blind-v1/1"), uuid5(ticket, "worker")
     session = uuid5(ticket, "session")
     synthetic = sha256(b"synthetic panel queue").digest()
-    binding, pin = _digest("paid-binding"), _digest("paid-position")
-    request, invalid = b"synthetic request", b"synthetic invalid result"
+    binding, pin = _digest(name + "-binding"), _digest(name + "-position")
+    prefix = b"synthetic combined " if combined else b"synthetic "
+    request, invalid = prefix + b"request", prefix + b"invalid result"
     checksum, evidence = sha256(request).hexdigest(), sha256(invalid).hexdigest()
     rows: Rows = {}
 
@@ -137,7 +152,7 @@ def _paid(c: Connection, old: Scope, ticket: UUID) -> None:
         "panel_starts",
         ticket=ticket,
         binding=binding,
-        protocol_hash=PROTOCOL,
+        protocol_hash=protocol,
         history_pin=history,
         checkpoint=rows["evaluation_entries"][0]["head"],
         worker=worker,
@@ -193,30 +208,36 @@ def _paid(c: Connection, old: Scope, ticket: UUID) -> None:
         generation=1,
         head=rows["evaluation_entries"][2]["head"],
         status="completed",
-        fingerprint=_digest("synthetic-receipt"),
+        fingerprint=_digest(name + "-receipt"),
     )
+    paid = COMBINED_FEE if combined else PRIOR_FEE
+    prior_day_spent = PRIOR_FEE if combined else 0
     add(
         "results",
         operation=op,
         state="invalid",
         recorded=at(390),
-        consumed=PRIOR_FEE,
+        consumed=paid,
         evidence=evidence,
         bill={"synthetic": True},
     )
     # R1's hold belongs to an earlier UTC day and takes no active worker slot.
-    assert sql(
-        "SELECT day<%s FROM panel_fixture.daily_product_days", (day,)
-    ).scalar_one()
-    current = [UNIT, _SPENT, 0, 0]
-    active = [2 * UNIT, _SPENT, 0, 1]
-    final = [UNIT, _SPENT + PRIOR_FEE, 0, 0]
-    before = [current, current, [0, 0, 0]]
-    reserve = [active, active, [UNIT, 0, 0]]
-    after = [final, final, [0, PRIOR_FEE, 0]]
+    if not combined:
+        assert sql(
+            "SELECT day<%s FROM panel_fixture.daily_product_days", (day,)
+        ).scalar_one()
+    spent = _SPENT + prior_day_spent
+    current = [UNIT, spent, 0, 0]
+    active = [2 * UNIT, spent, 0, 1]
+    final = [UNIT, spent + paid, 0, 0]
+    before = [current, current, [0, prior_day_spent, 0]]
+    reserve = [active, active, [UNIT, prior_day_spent, 0]]
+    after = [final, final, [0, prior_day_spent + paid, 0]]
+    balance = "SELECT panel_fixture.evaluation_balances(%s,%s)"
+    assert sql(balance, (old.owner, day)).scalar_one() == before
     for reason, delta, fee, earlier, later in (
         ("reserve", UNIT, 0, before, reserve),
-        ("settle", -UNIT, PRIOR_FEE, reserve, after),
+        ("settle", -UNIT, paid, reserve, after),
     ):
         add(
             "postings",
@@ -239,45 +260,55 @@ def _paid(c: Connection, old: Scope, ticket: UUID) -> None:
             exposure=R2_LIMIT if reason == "admit" else UNIT,
             balances=before if reason == "admit" else reserve,
         )
-    rows["daily_product_days"] = [
-        dict(
-            owner_user_id=old.owner,
-            day=day,
-            usage=dict(held_units=0, spent_units=PRIOR_FEE, assessed_units=0),
+    if combined:
+        change = sql(
+            "UPDATE panel_fixture.daily_product_days SET usage="
+            "jsonb_set(usage,'{spent_units}',to_jsonb(%s::bigint)) "
+            "WHERE owner_user_id=%s AND day=%s",
+            (prior_day_spent + paid, old.owner, day),
         )
-    ]
+        assert change.rowcount == 1
+    else:
+        rows["daily_product_days"] = [
+            dict(
+                owner_user_id=old.owner,
+                day=day,
+                usage=dict(held_units=0, spent_units=paid, assessed_units=0),
+            )
+        ]
     _insert(c, rows)
     for table in ("research_cost_owners", "research_cost_control"):
         change = sql(
             f"UPDATE panel_fixture.{table} SET spent_units=spent_units+%s",
-            (PRIOR_FEE,),
+            (paid,),
         )
         assert change.rowcount == 1
-    assert (
-        sql(
-            "SELECT panel_fixture.evaluation_balances(%s,%s)", (old.owner, day)
-        ).scalar_one()
-        == after
-    )
+    assert sql(balance, (old.owner, day)).scalar_one() == after
 
 
-def _successor(c: Connection, old: Scope) -> tuple[Scope, UUID]:
+def _successor(c: Connection, old: Scope, *, ordered=False) -> tuple[Scope, UUID]:
     sql = c.exec_driver_sql
-    packet, trial, opened = sql(
-        "SELECT convert_from(k.packet,'UTF8')::jsonb,p.trial_id,clock_timestamp() "
+    packet, trial, withdrawn = sql(
+        "SELECT convert_from(k.packet,'UTF8')::jsonb,p.trial_id,p.withdrawn "
         "FROM panel_fixture.evaluation_plans p "
-        "JOIN panel_fixture.evaluation_packets k USING(study) WHERE p.study=%s",
-        (old.study,),
+        "JOIN panel_fixture.evaluation_packets k USING(study) "
+        "WHERE p.study=%s AND p.owner_id=%s AND p.seal=%s "
+        "AND p.withdrawn<clock_timestamp()",
+        (old.study, old.owner, old.seal),
     ).one()
-    study = uuid5(old.study, "combined")
-    ticket = uuid5(study, "r3-ticket")
+    opened = withdrawn + timedelta(milliseconds=100)
+    label = "r4" if ordered else "r3"
+    protocol = ORDERED if ordered else COMBINED
+    study = uuid5(old.study, "ordered" if ordered else "combined")
+    ticket = uuid5(study, label + "-ticket")
     first = uuid5(study, "first-marker")
-    release, purpose, approval = "b" * 40, _digest("r3-purpose"), _digest("r3-allow")
+    release = ("c" if ordered else "b") * 40
+    purpose, approval = _digest(label + "-purpose"), _digest(label + "-allow")
     end = opened + timedelta(minutes=10)
     packet.update(scope=purpose, deployment=release, continuation=dict(ticket=first))
     order = packet["order"]
     order.update(approval=approval, opens=opened, closes=end)
-    order["rules"].update(study=study, review_protocol=COMBINED)
+    order["rules"].update(study=study, review_protocol=protocol)
     samples = [uuid5(study, "one"), uuid5(study, "two")]
     for target, sample in zip(order["selections"], samples, strict=True):
         target["sample"] = sample
@@ -301,21 +332,21 @@ def _successor(c: Connection, old: Scope) -> tuple[Scope, UUID]:
         ],
     }
 
-    def pin(label: str) -> str:
-        return _digest(f"sealed-panel-r3:{seal}:{label}")
+    def pin(field: str) -> str:
+        return _digest(f"sealed-panel-{label}:{seal}:{field}")
 
     second = UUID(hex=pin("ticket")[:32])
     rows["evaluation_tickets"] = [
         dict(
             study=study,
             ticket=marker,
-            binding=pin(label),
+            binding=pin(field),
             opens=opened,
             deadline=end,
             stopped=opened,
             lane=n,
         )
-        for n, marker, label in ((1, first, "first"), (2, second, "second"))
+        for n, marker, field in ((1, first, "first"), (2, second, "second"))
     ]
     _insert(c, rows)
     sql(
@@ -324,25 +355,28 @@ def _successor(c: Connection, old: Scope) -> tuple[Scope, UUID]:
         "VALUES (%s,%s,%s,%s,pg_current_xact_id())",
         (study, first, second, opened),
     )
-    sql(
+    inserted = sql(
         """INSERT INTO panel_fixture.evaluation_panel_r2(
             singleton,study,owner_id,ticket,old_study,old_task,seal,release,approval,
             protocol_hash,history_pin,projection_pin,deadline,research_paid,ledger_pin)
-        SELECT 2,%s,owner_id,%s,old_study,old_task,%s,%s,%s,%s,%s,%s,%s,
+        SELECT singleton+1,%s,owner_id,%s,old_study,old_task,%s,%s,%s,%s,%s,%s,%s,
             research_paid,ledger_pin FROM panel_fixture.evaluation_panel_r2
-        WHERE singleton=1""",
+        WHERE study=%s AND singleton=%s""",
         (
             study,
             ticket,
             seal,
             release,
             approval,
-            COMBINED,
+            protocol,
             roles._HISTORY,
             roles._PROJECTION,
             end,
+            old.study,
+            2 if ordered else 1,
         ),
     )
+    assert inserted.rowcount == 1
     return Scope(old.owner, study, seal, release), ticket
 
 
@@ -355,21 +389,26 @@ def _install(c: Connection, login: str, old: Scope, ticket: UUID):
     # The SC162 fixture verifies the single unmodified research pin first.
     ledger = roles._install(c, login)
     roles._check_balance(c, old.owner)
+    _function(c, login, SIGNATURE, OBSERVED)
+    _paid(c, old, ticket)
+    scope, successor = _successor(c, old)
+    return scope, successor, ledger
+
+
+def _function(c: Connection, login: str, signature: str, observed: str) -> None:
+    sql = c.exec_driver_sql
     ddl, body, allowed, direct = sql(
         "SELECT pg_get_functiondef(oid),prosrc,"
         "has_function_privilege('gmi_auth_function_owner',oid,'EXECUTE'),"
         "has_function_privilege(%s,oid,'EXECUTE') FROM pg_proc "
         "WHERE oid=%s::regprocedure",
-        (login, "gmi." + SIGNATURE),
+        (login, "gmi." + signature),
     ).one()
-    assert OBSERVED in body and allowed and not direct
+    assert observed in body and allowed and not direct
     sql(_local(ddl), execution_options={"no_parameters": True})
-    fn = "panel_fixture." + SIGNATURE
+    fn = "panel_fixture." + signature
     sql(f"REVOKE ALL ON FUNCTION {fn} FROM PUBLIC")
     sql(f"GRANT EXECUTE ON FUNCTION {fn} TO gmi_auth_function_owner")
-    _paid(c, old, ticket)
-    scope, successor = _successor(c, old)
-    return scope, successor, ledger
 
 
 def _books(c: Connection) -> tuple[bytes, ...]:
@@ -410,7 +449,7 @@ def _facts(c: Connection, scope: Scope):
     )
 
 
-def _negative(c, scope, paid, held, extra):
+def _negative(c, scope, paid, held, extra, *, facts=_facts):
     # Individually rolled-back changes to an otherwise admitted history.
     cases = (
         (
@@ -442,10 +481,10 @@ def _negative(c, scope, paid, held, extra):
     for statement, key in cases:
         with c.begin_nested() as point:
             assert c.exec_driver_sql(statement, (key,)).rowcount == 1
-            assert _facts(c, scope) == (None, False, True)
+            assert facts(c, scope) == (None, False, True)
             point.rollback()
-    # A second unresolved operation outside either blind ticket. The 49
-    # physical research addresses and the two R3 markers are untouched.
+    # An additional unresolved hold outside the panel. The 49 physical
+    # research addresses and the current markers are untouched.
     with c.begin_nested() as point:
         sql = c.exec_driver_sql
         assert (
@@ -471,7 +510,7 @@ def _negative(c, scope, paid, held, extra):
             ).rowcount
             == 1
         )
-        assert _facts(c, scope) == (None, False, True)
+        assert facts(c, scope) == (None, False, True)
         point.rollback()
     return len(cases) + 1
 

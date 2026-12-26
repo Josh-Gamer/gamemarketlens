@@ -178,6 +178,7 @@ class BffResearchObservation:
             "gml-security-v161-frozen-segments",
             "gml-security-v162-independent-panel",
             "gml-security-v163-combined-panel",
+            "gml-security-v164-ordered-panel",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

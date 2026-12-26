@@ -16,6 +16,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_markers import (
     markers,
@@ -70,7 +71,14 @@ class Projection:
         )
 
 
-@pytest.fixture(scope="module", params=["R2", "R3"])
+DOMAINS = {
+    experiment_review.protocol(linked=True): "sealed-panel-r2",
+    COMBINED: "sealed-panel-r3",
+    ORDERED: "sealed-panel-r4",
+}
+
+
+@pytest.fixture(scope="module", params=tuple(DOMAINS), ids=["R2", "R3", "R4"])
 def sample(request: pytest.FixtureRequest) -> Projection:
     with pytest.MonkeyPatch.context() as mp:
         previous = roster(mp)
@@ -80,20 +88,13 @@ def sample(request: pytest.FixtureRequest) -> Projection:
     closes = opens + timedelta(seconds=old.order.rules.max_seconds)
     targets = tuple(t.model_copy(update={"sample": uuid4()}) for t in old.targets)
     rules = old.order.rules.model_copy(
-        update={
-            "study": uuid4(),
-            "review_protocol": (
-                COMBINED
-                if request.param == "R3"
-                else experiment_review.protocol(linked=True)
-            ),
-        }
+        update={"study": uuid4(), "review_protocol": request.param}
     )
     order = old.order.model_copy(
         update=dict(
             opens=opens,
             closes=closes,
-            approval=digest("R2 admission"),
+            approval=digest([request.param, "admission"]),
             rules=rules,
             selections=tuple(
                 p.model_copy(
@@ -170,10 +171,7 @@ def test_two_complete_replays_only_start_the_approved_panel(
         assert old.criteria == copy.criteria
         assert copy.custody.evidence == lane.evidence
         assert copy.plan.rules.review_protocol == new.batch.rules.review_protocol
-        assert copy.plan.rules.review_protocol in (
-            experiment_review.protocol(linked=True),
-            COMBINED,
-        )
+        assert copy.plan.rules.review_protocol in DOMAINS
         before = old.restore(lane.closed)
         after = copy.restore(new.opened)
         assert before.canonical == after.canonical
@@ -183,12 +181,14 @@ def test_two_complete_replays_only_start_the_approved_panel(
         assert before.result.delivery == after.result.delivery
     ask = new.advance((), expected=new.key, at=new.opened).next_vote
     assert ask is not None and ask.linked and ask.ordinal == 1
+    assert ask.review_protocol == sample.registration.order.rules.review_protocol
     assert ask.previous == new.key
     assert original == (previous.key, tuple(c.material for c in previous.cases))
     assert previous.batch.rules.review_protocol == experiment_review.protocol()
 
 
 def test_markers_precede_the_first_vote(sample: Projection) -> None:
+    from hashlib import sha256
     from unittest.mock import Mock
 
     from game_market_intel.services.experiment_cited_round import Round
@@ -205,6 +205,15 @@ def test_markers_precede_the_first_vote(sample: Projection) -> None:
     projected = sample.build()
     reg = projected.registration
     first, second = markers(reg)
+    domain = DOMAINS[reg.order.rules.review_protocol]
+
+    def marker(prefix: str, label: str) -> str:
+        return sha256(f"{prefix}:{reg.seal}:{label}".encode("ascii")).hexdigest()
+
+    assert first.binding == marker(domain, "first")
+    assert second.binding == marker(domain, "second")
+    assert second.ticket.hex == marker(domain, "ticket")[:32]
+    assert first.stopped == second.stopped == reg.order.opens
     port = _Port(projected, "normal")
     ticket = port.ticket
     bridge = Mock(registration=reg, policy=POLICY)
@@ -239,6 +248,10 @@ def test_markers_precede_the_first_vote(sample: Projection) -> None:
     assert projected.key == panel.key
     assert Round.read(panel, snap, bridge).phase(snap) == "advance"
     assert not snap.events
+    for other in DOMAINS.values():
+        if other != domain:
+            with pytest.raises(ValueError):
+                restore(packet, *tickets(binding=marker(other, "second")), check)
     for fault in (
         {"stopped": None},
         {"binding": sample.heads[1]},

@@ -29,11 +29,16 @@ from game_market_intel.research_reports.quality_pair.experiment_frozen_prefix im
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     COMBINED,
+    ORDERED,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     BLIND_LIMIT,
     COMBINED_CALLS,
+    COMBINED_FEE,
     COMBINED_LIMIT,
+    ORDERED_CALLS,
+    ORDERED_LIMIT,
+    ORDERED_TOTAL,
     PRIOR_FEE,
     R2_LIMIT,
     SUBMISSION_LIMIT,
@@ -95,13 +100,16 @@ def books(held: int, paid: int, *, active: int = 0) -> Balances:
     return balance, balance, (held, paid, 0)
 
 
+def prior_paid(protocol: str) -> int:
+    return {COMBINED: PRIOR_FEE, ORDERED: PRIOR_FEE + COMBINED_FEE}.get(protocol, 0)
+
+
 def row(order: Order, t: Ticket, i: int) -> Record:
     sample, slot = t.schedule(order)[i - 1]
     prefix = [order.key, i]
     op = uuid5(t.ticket, f"blind-v1/{i}")
     before = 0 if order == OLD else UNIT
-    excluded = PRIOR_FEE if order.rules.review_protocol == COMBINED else 0
-    paid = PAID + excluded + (i - 1) * 15000
+    paid = PAID + prior_paid(order.rules.review_protocol) + (i - 1) * 15000
     reserve = Posting(
         reason="reserve",
         account_day=t.opens.date(),
@@ -228,7 +236,7 @@ def audit(
         deadline=deadline,
         budget=budget,
         policy=calibrated_cost_policy(synthetic=True),
-        checks=checks(target, rows, PAID + (PRIOR_FEE if protocol == COMBINED else 0))
+        checks=checks(target, rows, PAID + prior_paid(protocol))
         if gates is None
         else gates,
         custody=tuple(r.binding() for r in rows),
@@ -334,6 +342,116 @@ def test_combined_panel_counts_both_exclusions_and_preserves_all_36_slots() -> N
         bad = failed.model_copy(update=change)
         with pytest.raises(ValueError):
             run(*rows[:1], h=history.model_copy(update={"excluded": bad}))
+
+
+def ordered_case() -> tuple[Order, Ticket, PanelHistory]:
+    def closed(label: str, amount: int, seconds: int) -> ExcludedReview:
+        key = uuid4()
+        return ExcludedReview(
+            study=uuid4(),
+            ticket=key,
+            operation=uuid5(key, "blind-v1/1"),
+            seal=digest([label, "registration"]),
+            pin=digest([label, "position"]),
+            request=digest([label, "request"]),
+            response=digest([label, "response"]),
+            decision=digest([label, "withdrawn"]),
+            paid=amount,
+            closed=NEW.opens - timedelta(seconds=seconds),
+        )
+
+    order = NEW.model_copy(
+        update={"rules": NEW.rules.model_copy(update={"review_protocol": ORDERED})}
+    )
+    history = HISTORY.model_copy(
+        update={
+            "excluded": closed("r2", 13_274_675, 2),
+            "prior_combined": closed("r3", 11_908_300, 1),
+        }
+    )
+    return order, ticket(order), history
+
+
+def test_ordered_history_counts_three_prior_contacts_once() -> None:
+    order, target, history = ordered_case()
+    older, latest = history.exclusions
+    assert "prior_combined" not in HISTORY.model_dump(mode="json")
+    prior = history.model_copy(update={"prior_combined": None})
+    assert "prior_combined" not in prior.model_dump(mode="json")
+
+    def run(
+        *rows: Record,
+        h: PanelHistory = history,
+        gates: tuple[Check, ...] | None = None,
+        pinned: str | None = None,
+    ) -> PanelExposure:
+        return audit(
+            *rows,
+            order=order,
+            protocol=ORDERED,
+            history=h,
+            target=target,
+            binding=target.binding,
+            gates=gates,
+            pinned=pinned,
+        )
+
+    fees = 25_182_975
+    assert (ORDERED_CALLS, ORDERED_LIMIT, ORDERED_TOTAL) == (
+        84,
+        9_462_994_975,
+        9_600_713_295,
+    )
+    assert (2 * UNIT + fees, 10 * UNIT + fees, 19 * UNIT + fees) == (
+        535_334_975,
+        2_575_942_975,
+        4_871_626_975,
+    )
+    assert run() == PanelExposure(UNIT, PAID, fees, 48, 36)
+    rows = tuple(row(order, target, i) for i in range(1, 37))
+    assert run(*rows) == PanelExposure(UNIT, PAID, fees + 36 * 15000, 84, 0)
+    for offset in (0, 1):
+        amount = ORDERED_TOTAL - ORDERED_LIMIT + offset
+        current = history.model_copy(
+            update={"research_paid": amount, "exposure": amount + UNIT}
+        )
+        gates = checks(target, (), amount + fees)
+        if offset:
+            with pytest.raises(ValueError, match="risk limits"):
+                run(h=current, gates=gates)
+        else:
+            assert run(h=current, gates=gates).ceiling == ORDERED_TOTAL
+    with pytest.raises(ValueError, match="historical hold or spend"):
+        run(gates=checks(target, (), PAID + PRIOR_FEE))
+    for missing in (prior, history.model_copy(update={"excluded": None})):
+        with pytest.raises(ValueError):
+            run(h=missing)
+    with pytest.raises(ValueError):
+        audit(history=history)
+    pinned = history.pin(
+        HOLD, order, Budget.quoted(order, daily=None), target.ticket, order.closes
+    )
+    changed = latest.model_copy(update={"decision": digest("changed")})
+    with pytest.raises(ValueError):
+        run(h=history.model_copy(update={"prior_combined": changed}), pinned=pinned)
+    for change in (
+        {"paid": COMBINED_FEE + 1},
+        {"closed": older.closed},
+        {"closed": history.withdrawn},
+        {"study": older.operation},
+        {"study": order.rules.study},
+        {"ticket": older.ticket, "operation": older.operation},
+        {"request": older.response},
+        {"response": older.request},
+        {"seal": older.seal},
+        {"decision": older.decision},
+        {"pin": HOLD.request},
+        {"response": rows[0].response},
+        {"request": rows[0].request},
+    ):
+        foreign = latest.model_copy(update=change)
+        with pytest.raises(ValueError):
+            run(rows[0], h=history.model_copy(update={"prior_combined": foreign}))
 
 
 def test_enrollment_precedes_opening_and_needs_the_independent_panel_key() -> None:

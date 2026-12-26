@@ -1282,6 +1282,7 @@ class BffApplicationResources:
                 {"gml-security-v161-frozen-segments"},
                 {"gml-security-v162-independent-panel"},
                 {"gml-security-v163-combined-panel"},
+                {"gml-security-v164-ordered-panel"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

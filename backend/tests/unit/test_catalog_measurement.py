@@ -22,6 +22,7 @@ from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import operator_recovery_catalog as handoff
+from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import (
@@ -194,6 +195,32 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (panel, combined) not in LEGACY_PAIRS
     assert lab._expected(combined, installing=True) == panel.REVISION
     assert lab._expected(combined, installing=False) == combined.REVISION
+    assert (combined, ordered) not in LEGACY_PAIRS
+    assert lab._expected(ordered, installing=True) == combined.REVISION
+    assert lab._expected(ordered, installing=False) == ordered.REVISION
+
+
+def test_ordered_measurement_uses_both_new_functions_and_a_strict_bound() -> None:
+    assert ordered.COUNTS["functions"] == 654
+    assert ordered.FUNCTION_LIMIT == ordered.LIMITS.functions == 655
+    c = MagicMock(spec=Connection)
+    compact = dict(**ENVELOPE, catalog=dict(sha256="a" * 64, counts=ordered.COUNTS))
+    observed = {"function_count": 654, "snapshot": compact}
+    c.execute.return_value.scalar_one.return_value = observed
+    assert ordered.snapshot(c, compact=True) == compact
+    assert str(c.execute.call_args.args[0]) == ordered.COMPACT_SQL
+    with pytest.raises(ValueError, match="oversized"):
+        combined.snapshot(c, compact=True)
+    observed["function_count"] = 655
+    with pytest.raises(ValueError, match="oversized"):
+        ordered.snapshot(c, compact=True)
+
+    row = _baseline(ordered)
+    with (
+        patch.object(ordered, "COUNTS", dict(ordered.COUNTS, functions=653)),
+        pytest.raises(ValueError, match="Versioned catalog pins differ"),
+    ):
+        row.verify(ordered)
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -225,6 +252,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         segments,
         panel,
         combined,
+        ordered,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -261,6 +289,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (third_recovery, segments),
         (segments, panel),
         (panel, combined),
+        (combined, ordered),
     ],
 )
 def test_rejects_a_mixed_catalog(

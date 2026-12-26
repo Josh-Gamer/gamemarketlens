@@ -26,7 +26,7 @@ from .experiment_admission import Registration
 from .experiment_batch import Order, charges
 from .experiment_budget import Amount, Budget
 from .experiment_journal import Ticket
-from .experiment_panel_compact import COMBINED
+from .experiment_panel_compact import COMBINED, ORDERED
 from .experiment_protocol import SLOTS
 from .experiment_risk import Check, reconcile
 
@@ -38,10 +38,23 @@ SUBMISSION_LIMIT = 82
 PRIOR_FEE = 13_274_675
 COMBINED_LIMIT = BLIND_LIMIT + PRIOR_FEE
 COMBINED_CALLS = SUBMISSION_LIMIT + 1
+COMBINED_FEE = 11_908_300
+ORDERED_LIMIT = COMBINED_LIMIT + COMBINED_FEE
+ORDERED_CALLS = COMBINED_CALLS + 1
+ORDERED_TOTAL = 9_600_713_295
+
+
+def panel_limits(protocol: Hash) -> tuple[int, int, int]:
+    """Physical submissions, cumulative blind exposure and full batch exposure."""
+    if protocol == ORDERED:
+        return ORDERED_CALLS, ORDERED_LIMIT, min(ORDERED_TOTAL, TOTAL_LIMIT)
+    if protocol == COMBINED:
+        return COMBINED_CALLS, COMBINED_LIMIT, TOTAL_LIMIT
+    return SUBMISSION_LIMIT, BLIND_LIMIT, TOTAL_LIMIT
 
 
 class ExcludedReview(Frozen):
-    """The sole settled invalid first position. No vote or model text."""
+    """One settled invalid first position. No vote or model text."""
 
     seal: Hash
     study: UUID
@@ -54,10 +67,24 @@ class ExcludedReview(Frozen):
     paid: Amount
     closed: datetime
 
-    def check(self, floor: datetime, order: Order, reserved: set[UUID]) -> None:
+    @property
+    def identities(self) -> set[UUID]:
+        return {self.study, self.ticket, self.operation}
+
+    @property
+    def pins(self) -> set[Hash]:
+        return {self.seal, self.pin, self.request, self.response, self.decision}
+
+    def check(
+        self,
+        floor: datetime,
+        order: Order,
+        reserved: set[UUID],
+        *,
+        fee: int = PRIOR_FEE,
+    ) -> None:
         require_utc(self.closed)
-        ids = {self.study, self.ticket, self.operation}
-        pins = {self.seal, self.pin, self.request, self.response, self.decision}
+        ids, pins = self.identities, self.pins
         if (
             len(ids) != 3
             or not all(key.int for key in ids)
@@ -65,7 +92,7 @@ class ExcludedReview(Frozen):
             or len(pins) != 5
             or "0" * 64 in pins
             or self.operation != uuid5(self.ticket, "blind-v1/1")
-            or self.paid != PRIOR_FEE
+            or self.paid != fee
             or not floor <= self.closed <= order.opens
         ):
             raise ValueError("Invalid closed review or overlapping exposure.")
@@ -90,6 +117,13 @@ class PanelHistory(Frozen):
     excluded: ExcludedReview | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    prior_combined: ExcludedReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def exclusions(self) -> tuple[ExcludedReview, ...]:
+        return tuple(e for e in (self.excluded, self.prior_combined) if e is not None)
 
     def pin(
         self,
@@ -103,23 +137,35 @@ class PanelHistory(Frozen):
         require_utc(deadline)
         if not ticket.int or not order.opens < deadline <= order.closes:
             raise ValueError("Invalid panel enrollment.")
-        if (order.rules.review_protocol == COMBINED) != (self.excluded is not None):
+        protocol = order.rules.review_protocol
+        if (protocol in (COMBINED, ORDERED)) != (self.excluded is not None) or (
+            (protocol == ORDERED) != (self.prior_combined is not None)
+        ):
             raise ValueError("Missing or unexpected earlier payment.")
-        if self.excluded is not None:
-            self.excluded.check(
-                self.withdrawn,
-                order,
-                {
-                    ticket,
-                    self.ticket.ticket,
-                    self.order.rules.study,
-                    order.rules.study,
-                    *self.positions,
-                    *self.submissions,
-                    *self.unresolved,
-                    *budget.samples,
-                },
-            )
+        reserved = {
+            ticket,
+            self.ticket.ticket,
+            self.order.rules.study,
+            order.rules.study,
+            order.owner,
+            old.operation,
+            *self.positions,
+            *self.submissions,
+            *self.unresolved,
+            *self.budget.samples,
+            *budget.samples,
+        }
+        seen = {old.pin, old.request, self.ticket.binding, *self.heads}
+        floor = self.withdrawn
+        for failed in self.exclusions:
+            combined = failed is self.prior_combined
+            fee = COMBINED_FEE if combined else PRIOR_FEE
+            failed.check(floor, order, reserved, fee=fee)
+            if (combined and failed.closed == floor) or seen.intersection(failed.pins):
+                raise ValueError("Repeated or unordered historical review.")
+            reserved.update(failed.identities)
+            seen.update(failed.pins)
+            floor = failed.closed
         return digest(
             [
                 self.model_dump(mode="json"),
@@ -348,13 +394,13 @@ def reconcile_panel(
     old = Record.model_validate_json(old.model_dump_json())
     _legacy(h, old, policy)
     previous = h.order
-    excluded = h.excluded
-    extra = excluded.paid if excluded else 0
-    prior_calls = len(h.submissions) + 1 + int(excluded is not None)
-    limit = COMBINED_CALLS if protocol == COMBINED else SUBMISSION_LIMIT
+    exclusions = h.exclusions
+    extra = sum(failed.paid for failed in exclusions)
+    prior_calls = len(h.submissions) + 1 + len(exclusions)
+    limit, blind, total = panel_limits(protocol)
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
-    if excluded:
-        blocked.update((excluded.study, excluded.ticket, excluded.operation))
+    for failed in exclusions:
+        blocked.update(failed.identities)
     if (
         h.pin(old, order, budget, ticket.ticket, deadline) != expected
         or ticket.binding != binding
@@ -375,8 +421,8 @@ def reconcile_panel(
         or budget.total < R2_LIMIT
         or budget.phases[5:] != (9 * UNIT, 9 * UNIT)
         or budget.items[23:] != (UNIT,) * 18
-        or h.exposure + extra + R2_LIMIT > TOTAL_LIMIT
-        or UNIT + extra + R2_LIMIT > COMBINED_LIMIT
+        or h.exposure + extra + R2_LIMIT > total
+        or UNIT + extra + R2_LIMIT > blind
         or prior_calls + 36 > limit
         or len(records) != len(custody)
     ):
@@ -408,11 +454,8 @@ def reconcile_panel(
 
     latest = ticket.opens
     seen = {old.pin, old.request}
-    if excluded:
-        earlier = {excluded.pin, excluded.request, excluded.response}
-        if seen & earlier:
-            raise ValueError("Repeated historical request.")
-        seen.update(earlier)
+    for failed in exclusions:
+        seen.update(failed.pins)
     paid: list[tuple[UUID, int, int]] = []
     for i, (raw, key) in enumerate(zip(records, custody, strict=True)):
         row = checked_position(order, schedule[i], raw, key, latest)

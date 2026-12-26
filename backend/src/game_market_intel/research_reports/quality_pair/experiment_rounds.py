@@ -35,9 +35,8 @@ from .experiment_admission import Registration
 from .experiment_batch import Batch, Order, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
-from .experiment_panel_compact import COMBINED
+from .experiment_panel_compact import COMBINED, ORDERED, PANEL_PROTOCOLS
 from .experiment_panel_relations import (
-    PROTOCOL,
     Counts,
     LinkedResponse,
     conflict,
@@ -194,7 +193,7 @@ class Request:
 
     @property
     def linked(self) -> bool:
-        return self.review_protocol in (PROTOCOL, COMBINED)
+        return self.review_protocol in PANEL_PROTOCOLS
 
     @property
     def key(self) -> Hash:
@@ -517,14 +516,14 @@ type DispatchPanel = Panel | CitedPanel
 
 def require_dispatch(panel: DispatchPanel, *, synthetic: bool) -> None:
     if isinstance(panel, Panel):
-        if panel.batch.rules.review_protocol == COMBINED:
+        if panel.batch.rules.review_protocol in (COMBINED, ORDERED):
             raise ValueError("The combined ballot requires a cited panel.")
         return
     if (
         not isinstance(panel, CitedPanel)
         or panel.synthetic is not synthetic
         or (
-            panel.batch.rules.review_protocol == COMBINED
+            panel.batch.rules.review_protocol in (COMBINED, ORDERED)
             and not synthetic
             and (
                 panel.registration.frozen is None
