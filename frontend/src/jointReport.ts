@@ -172,33 +172,31 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
     selectionSource(value.selection) !== "IGDB" || !editionProofValid(edition, selectionId(value.selection)) ||
     !object(candidate.binding) || candidate.binding.provider_id !== String(edition.steam_app_id) ||
     !same(candidate.binding.evidence_references, edition.evidence_references))) return false;
+  const source = selectionSource(value.selection);
+  const selectedStream = canonicalStream(source);
+  if (!selectedStream) return false;
   if (value.binding_exclusions !== undefined) {
-    const selectedStream = canonicalStream(selectionSource(value.selection));
     const requested = value.requested_streams;
-    const bound = value.bound_streams;
     if (!Array.isArray(value.binding_exclusions) || value.binding_exclusions.length > 5 ||
         !value.binding_exclusions.every(e => exact(e, ["stream", "reason"]) &&
           e.stream !== selectedStream && requested.includes(e.stream) &&
-          !(Array.isArray(bound) && bound.includes(e.stream)) &&
+          !(Array.isArray(boundStreams) && boundStreams.includes(e.stream)) &&
           BINDING_EXCLUSION_REASONS.some(reason => reason === e.reason)) ||
         !canonicalStreams(value.binding_exclusions.map(e => e.stream))) return false;
   }
   if (value.private_access !== undefined && typeof value.private_access !== "boolean") return false;
-  if (value.private_access === true && (value.trial_ends_at != null || !Array.isArray(value.bound_streams))) return false;
-  if (value.private_access !== true && value.trial_ends_at == null && value.fresh_source_requests !== 0) return false;
-  if (value.trial_ends_at !== undefined && value.trial_ends_at !== null &&
-      (!stamp(value.trial_ends_at) || value.trial_ends_at !== value.expires_at ||
-       !Array.isArray(value.bound_streams) || !canonicalStreams(value.bound_streams))) return false;
-  if (value.bound_streams !== undefined && value.bound_streams !== null &&
-      (!Array.isArray(value.bound_streams) || !canonicalStreams(value.bound_streams))) return false;
+  if (value.trial_ends_at != null && (value.private_access === true ||
+      !stamp(value.trial_ends_at) || value.trial_ends_at !== value.expires_at)) return false;
+  if (boundStreams != null && (!Array.isArray(boundStreams) || !canonicalStreams(boundStreams))) return false;
+  if (value.private_access === true || value.trial_ends_at != null) {
+    if (!Array.isArray(boundStreams) || !boundStreams.includes(selectedStream)) return false;
+  } else if (value.fresh_source_requests !== 0) return false;
+  if (source !== "IGDB" && (value.private_access !== true || !value.requested_streams.includes(selectedStream))) return false;
   if (candidate !== undefined && candidate !== null && (
     !exact(candidate, ["title", "binding", "source_url"]) ||
     !jointSteamBindingSchema(candidate.binding) || !object(candidate.binding) ||
     !steamTitleAliasesValid(candidate.binding) || candidate.title !== (object(edition) ? edition.title : candidate.binding.selected_title ?? value.selection.selected_title) ||
     !isPriceUrl(candidate.source_url))) return false;
-  if (selectionSource(value.selection) !== "IGDB" && (value.private_access !== true ||
-      !value.requested_streams.includes(canonicalStream(selectionSource(value.selection))) ||
-      !value.bound_streams?.includes(canonicalStream(selectionSource(value.selection))))) return false;
   const age = Date.parse(value.expires_at) - Date.parse(value.verified_at);
   return age > 0 && age <= 86400000;
 }

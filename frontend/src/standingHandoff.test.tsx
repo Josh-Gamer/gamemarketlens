@@ -11,7 +11,7 @@ import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import ProfileReview from "./ProfileReview";
 import { createReportWorkflow } from "./reportWorkflow";
-import { confirmDelivery, nameReceipt, profileReceipt } from "./standingDelivery";
+import { confirmDelivery, identityReceipt, nameReceipt, profileReceipt } from "./standingDelivery";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
 const challenge = "a".repeat(64);
@@ -61,6 +61,148 @@ async function setup(first: () => Response, confirm: (init: RequestInit) => Resp
   await account.check();
   return { account, calls, workflow: createReportWorkflow(account) };
 }
+
+const identityChallenge = "2" + "a".repeat(63);
+const selection = { igdb_id: 101, selected_title: "Synthetic Lantern", language: "en" } as const;
+function prepared() {
+  const now = Date.now();
+  return { operation: "joint_game_identity_manifest",
+    selection: { igdb_id: 101, selected_title: selection.selected_title, research_object_revision: 17 },
+    requested_streams: ["igdb", "wikidata", "steam_store", "steam_reviews", "opencritic", "itad"],
+    verified_at: new Date(now - 5000).toISOString(), expires_at: new Date(now + 60000).toISOString(),
+    private_access: true, trial_ends_at: null, bound_streams: ["igdb"], binding_exclusions: [],
+    steam_candidate: null, fresh_source_requests: 4, report_generated: false };
+}
+
+it("acknowledges the actual private identity once without forwarding its contents", async () => {
+  const data = prepared();
+  const response = { ...ack, challenge: identityChallenge };
+  const { calls, workflow } = await setup(() => json(data, identityChallenge), () => json(response));
+  const reply = await workflow.prepareTrial(selection);
+  expect(reply).toEqual({ data, warnings: [], errors: [] });
+  expect(calls.map(c => c.path)).toEqual([prepare, prepare]);
+  expect(JSON.parse(String(calls[0].init.body))).toEqual(selection);
+  expect(JSON.parse(String(calls[1].init.body))).toEqual({ ...response,
+    receipt: await identityReceipt(identityChallenge, data, selection) });
+});
+
+it("preserves the exact validated title on both sides of identity confirmation", async () => {
+  const data = prepared();
+  const selected_title = "\u2066Synthetic\u2069 灯";
+  const localized = { ...data, selection: { ...data.selection, selected_title } };
+  const bound = await identityReceipt(identityChallenge, localized, { ...selection, selected_title });
+  expect(bound).not.toBe(await identityReceipt(identityChallenge, data, selection));
+  await expect(identityReceipt(identityChallenge, localized, { ...selection, selected_title: "Synthetic 灯" }))
+    .rejects.toThrow("Unverified product receipt.");
+});
+
+it("commits multilingual Steam aliases verbatim without changing the profile text policy", async () => {
+  const data = prepared();
+  const withAlias = (alias: string) => ({
+    ...data, bound_streams: ["igdb", "steam_store", "steam_reviews"],
+    steam_candidate: {
+      title: selection.selected_title, source_url: "https://www.igdb.com/games/synthetic-lantern",
+      binding: {
+        stream: "steam_store", method: "official_cross_id", provider_id: "1001",
+        verified_title_aliases: [alias], evidence_references: ["igdb:101"], game_type: "base_game",
+        edition: "base_game", platform: "provider_native", region: "provider_native"
+      }
+    }
+  });
+  const digest = (alias: string) => identityReceipt(identityChallenge, withAlias(alias), selection);
+  const plain = await digest("Lantern 灯");
+  expect(await digest("\u2066Lantern\u2069 灯")).not.toBe(plain);
+  for (const invalid of ["Lantern\u0000", "Lantern\ud800", " ", "灯".repeat(241)]) {
+    await expect(digest(invalid)).rejects.toThrow("Unverified product receipt.");
+  }
+});
+
+it("never confirms an unrelated, incomplete, stale or unchallenged preparation", async () => {
+  const data = prepared();
+  for (const [value, pin] of [
+    [data, undefined], [data, "bad"], [data, challenge], [{ ...data, fresh_source_requests: 0 }, identityChallenge],
+    [{ ...data, bound_streams: [] }, identityChallenge], [{ ...data, requested_streams: ["igdb"] }, identityChallenge],
+    [{ ...data, private_access: false, trial_ends_at: data.expires_at }, identityChallenge],
+    [{ ...data, selection: { ...data.selection, igdb_id: 202 } }, identityChallenge],
+    [{ ...data, expires_at: new Date(Date.now() - 1000).toISOString() }, identityChallenge]
+  ] as const) {
+    const { workflow, calls } = await setup(() => json(value, pin));
+    const reply = await workflow.prepareTrial(selection);
+    expect(calls.map(c => c.path)).toEqual([prepare]);
+    if (!pin) expect(reply).toEqual({ data, warnings: [], errors: [] });
+    else expect(reply.errors.length + reply.warnings.length).toBeGreaterThan(0);
+  }
+});
+
+it("does not consume an identity challenge on the name lane", async () => {
+  const { calls, account, workflow } = await setup(() => json(prepared(), identityChallenge),
+    () => json({ ...ack, challenge: identityChallenge }));
+  expect(await confirmDelivery(account, account.lease(), new AbortController().signal, identityChallenge,
+    { lane: "name", data: trial().matches, request })).toBe(false);
+  expect(calls).toHaveLength(0);
+  expect((await workflow.prepareTrial(selection)).data).not.toBeNull();
+  expect(calls.map(c => c.path)).toEqual([prepare, prepare]);
+});
+
+it("requires a bound or explicitly excluded source and its actual Steam candidate", async () => {
+  const data = prepared();
+  await expect(identityReceipt(identityChallenge, data, { ...selection, wikidata_qid: "Q42" })).rejects.toThrow();
+  await expect(identityReceipt(identityChallenge, { ...data, bound_streams: ["igdb", "steam_store"] },
+    selection)).rejects.toThrow();
+  await expect(identityReceipt(identityChallenge, { ...data, binding_exclusions: [
+    { stream: "wikidata", reason: "binding_unverified" }
+  ] }, { ...selection, exclude_ambiguous_wikidata: true })).resolves.toMatch(/^[a-f0-9]{64}$/);
+});
+
+it("uses the original microseconds and checks expiry again after confirmation", async () => {
+  const data = prepared();
+  const clock = vi.spyOn(Date, "now");
+  try {
+    clock.mockReturnValue(Date.parse("2026-12-26T12:00:00Z"));
+    data.verified_at = "2026-12-26T12:00:00.000001Z";
+    data.expires_at = "2026-12-26T12:01:00.000000Z";
+    await expect(identityReceipt(identityChallenge, data, selection)).rejects.toThrow();
+    clock.mockReturnValue(Date.parse(data.expires_at) - 1);
+    const { workflow, calls } = await setup(() => json(data, identityChallenge), () => {
+      clock.mockReturnValue(Date.parse(data.expires_at));
+      return json({ ...ack, challenge: identityChallenge });
+    });
+    const reply = await workflow.prepareTrial(selection);
+    expect(reply.data).toBeNull();
+    expect(reply.errors[0].category).toBe("identity_delivery_unconfirmed");
+    expect(calls.map(c => c.path)).toEqual([prepare, prepare]);
+  } finally { clock.mockRestore(); }
+});
+
+it("holds the next step on confirmation loss without repeating the preparation or receipt", async () => {
+  const data = prepared();
+  const { calls, workflow } = await setup(() => json(data, identityChallenge), () => { throw Error("Disconnected"); });
+  const reply = await workflow.prepareTrial(selection);
+  expect(reply.data).toBeNull();
+  expect(reply.errors[0].message).toContain("Do not repeat");
+  expect(calls.map(c => c.path)).toEqual([prepare, prepare]);
+});
+
+it.each(["expire", "invalidate", "abort"])("stops before identity confirmation on %s during hashing", async fault => {
+  const data = prepared();
+  const { account, calls, workflow } = await setup(() => json(data, identityChallenge));
+  const controller = new AbortController();
+  const now = vi.spyOn(Date, "now");
+  try {
+    const digest = vi.fn(async () => {
+      if (fault === "expire") now.mockReturnValue(Date.parse(data.expires_at));
+      else if (fault === "invalidate") account.invalidate();
+      else controller.abort();
+      return new Uint8Array(32).fill(1).buffer;
+    });
+    vi.stubGlobal("crypto", { randomUUID: () => webcrypto.randomUUID(), subtle: { digest } });
+    const result = workflow.prepareTrial(selection, controller.signal);
+    if (fault === "expire") expect((await result).errors[0].message).toContain("Do not repeat");
+    else await expect(result).rejects.toMatchObject({ name: "AbortError" });
+    expect(digest).toHaveBeenCalledOnce();
+    expect(calls.map(c => c.path)).toEqual([prepare]);
+  } finally { now.mockRestore(); }
+});
 
 it("acknowledges validated private search once with only the challenge and locally computed digest", async () => {
   const data = trial();

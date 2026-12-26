@@ -77,6 +77,10 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
   if (reply.ok) return { data: reply.data,
     warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
   const code = reply.failure.code;
+  if (code === "identity_delivery_unconfirmed") return { data: null, warnings: [], errors: [{
+    category: code, field: null,
+    message: "Game details arrived, but the receipt is unconfirmed. Do not repeat the request. An administrator must verify delivery."
+  }] };
   const message = Object.hasOwn(RESEARCH_ERROR_MESSAGES, code)
     ? code === "source_age_gate_required"
       ? "Steam requires a browser step. Explicitly begin a new handoff in this application session."
@@ -254,7 +258,8 @@ export function createReportWorkflow(account: AccountSession | null) {
           { regeneration: regenerationKey(paid) }, productRequestId =>
           transport.request(operation, guard, permit, { ...options, productRequestId }), handledChoice)
         : transport.request(operation, guard, permit, options));
-      if (operation === "search" && result.ok && result.resultChallenge !== undefined && !permit.current())
+      if ((operation === "search" || operation === "prepareTrial") &&
+          result.ok && result.resultChallenge !== undefined && !permit.current())
         await permit.confirmed?.(controller.signal);
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
@@ -273,6 +278,19 @@ export function createReportWorkflow(account: AccountSession | null) {
         if (!confirmed) return { ok: true, data: search, warnings: [...result.warnings, {
           code: "Status", message: "Search results arrived, but receipt is unconfirmed. Do not repeat the search. An administrator must verify delivery."
         }] };
+      }
+      if (operation === "prepareTrial" && result.ok && result.resultChallenge !== undefined &&
+          object(body) && !Object.hasOwn(body, "action") && Object.hasOwn(body, "igdb_id")) {
+        const confirmed = isJointIdentity(result.data) && current() &&
+          await confirmDelivery(account, permit, controller.signal, result.resultChallenge,
+            { lane: "identity", data: result.data, request: body });
+        if (!permit.current()) await permit.confirmed?.(controller.signal);
+        requireCurrent(permit, controller.signal);
+        // Keep the selected search result, but do not start automatic artwork or
+        // offer generation until a challenged preparation is confirmed.
+        if (!confirmed || !current()) return { ok: false, failure: {
+          code: "identity_delivery_unconfirmed", status: null, outcomeUncertain: true
+        } };
       }
       if (!result.ok && result.failure.code === "report_capacity_full") {
         invalidateCapacity(); refreshCapacity(true);

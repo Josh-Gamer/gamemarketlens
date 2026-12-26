@@ -10,7 +10,8 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Literal
+from datetime import datetime
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 from game_market_intel.identity.platform_release import adjudicate
@@ -19,6 +20,15 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 
 from .bff_profile_models import ProfileReview
 from .bff_standing_result import NameResult
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.joint_contract import JointIdentityManifest
+    from game_market_intel.research_reports.trial_policy import TrialSelection
+
+    from .bff_joint_identity import JointIdentityData
+    from .bff_provider_query import GameRead
+    from .bff_provider_window import Window
+    from .bff_standing_selection import Selection
 
 HEADER = "X-GML-Result-Challenge"
 # Reached only for a separately approved standing intake with this catalog.
@@ -163,6 +173,168 @@ def challenge_pin(
 
 def profile_receipt(challenge: str, shown: ProfileReview) -> str:
     return digest(["gml-client-profile-v1", challenge, shown.model_dump(mode="json")])
+
+
+def identity_expected(
+    scope: str,
+    ordinal: int,
+    parent: UUID,
+    observation: str,
+    projection: str,
+    *,
+    request: TrialSelection,
+    identity: JointIdentityData,
+    result: Selection,
+    query: GameRead,
+    manifest: JointIdentityManifest,
+    owner: UUID,
+    trial: UUID,
+    window: Window,
+    now: datetime,
+) -> Expected:
+    """Build an expectation only. This neither confirms delivery nor grants a draw."""
+    from game_market_intel.research_reports.joint_contract import (
+        STREAMS,
+        JointIdentityManifest,
+        utc,
+    )
+    from game_market_intel.research_reports.joint_selection import (
+        selection_matches_scope,
+    )
+    from game_market_intel.research_reports.trial_policy import TrialSelection
+    from game_market_intel.storage.postgresql.research_trial import selection_manifest
+
+    from .bff_joint_identity import JointIdentityData, JointSteamCandidate
+    from .bff_provider_query import GameRead
+    from .bff_provider_window import Window
+    from .bff_standing_audit import _pin
+    from .bff_standing_lanes import read_lane
+    from .bff_standing_name import name_fence
+    from .bff_standing_preparation import STEPS
+    from .bff_standing_selection import Selection
+
+    try:
+        if (
+            type(request) is not TrialSelection
+            or type(identity) is not JointIdentityData
+            or type(result) is not Selection
+            or type(query) is not GameRead
+            or type(manifest) is not JointIdentityManifest
+            or type(request.exclude_ambiguous_wikidata) is not bool
+            or type(window) is not Window
+            or type(ordinal) is not int
+            or not 1 <= ordinal <= window.turns
+            or not all(_pin(v) for v in (scope, observation, projection))
+        ):
+            raise Unconfirmed()
+        # model_copy can bypass validation, including that of nested bindings.
+        for item in (request, identity, query, manifest, window):
+            packed = item.model_dump_json(warnings="error")
+            if type(item).model_validate_json(packed, strict=True) != item:
+                raise Unconfirmed()
+        name_fence(window)
+        manifest.require_current(now)
+        source = manifest.scope
+        game = source.research_object
+        bindings = {b.stream: b for b in source.bindings}
+        wiki = bindings.get("wikidata")
+        exclusions = {e.stream: e.reason for e in source.binding_exclusions}
+        (use,) = (u for u in source.use_versions if u.stream == "igdb")
+        # selected_query commits the original TrialSourceUse, before the
+        # retention deadline is attached to the manifest's SourceUseVersion.
+        original = request.model_dump(mode="json")
+        right = use.model_dump(mode="json", exclude={"retention_until"})
+        if (
+            read_lane(query) != "identity"
+            or window.permission != scope
+            or "identity" not in window.uses
+            or not window.permits_target(query)
+            or not window.starts <= result.verified <= now < window.ends
+            or query.owner != owner
+            or query.trial != trial
+            or not use.display
+            or use.retention_until is not None
+            or query.rights != digest(["selected-identity-v1", original, right])
+            or query.key != result.query
+            or query.parent != parent
+            or result.parent != parent
+            or manifest.manifest_id != selection_manifest(parent)
+            or result.projection != projection
+            or result.scope != source.sha256
+            or type(result.game) is not int
+            or result.game != query.game
+            or result.game != request.igdb_id
+            or type(result.revision) is not int
+            or result.revision != game.revision
+            or game.canonical_source != "IGDB"
+            or game.canonical_source_id != str(request.igdb_id)
+            or game.title != request.selected_title
+            or source.locale != request.language
+            or source.requested_streams != STREAMS
+            or source.purchase_selection is not None
+            or not selection_matches_scope(identity.selection, source)
+            or utc(result.verified) != manifest.verified_at
+            or utc(result.expires) != manifest.expires_at
+            or now >= query.until
+            or type(result.calls) is not int
+            or not 4 <= result.calls <= 4 + len(STEPS)
+            or result.calls != identity.fresh_source_requests
+        ):
+            raise Unconfirmed()
+        if request.exclude_ambiguous_wikidata:
+            if (
+                request.wikidata_qid is not None
+                or wiki is not None
+                or exclusions.get("wikidata") != "binding_unverified"
+            ):
+                raise Unconfirmed()
+        elif request.wikidata_qid is not None and (
+            (wiki is not None and wiki.provider_id != request.wikidata_qid)
+            or (wiki is None and "wikidata" not in exclusions)
+        ):
+            raise Unconfirmed()
+
+        steam = bindings.get("steam_store")
+        edition = source.steam_edition
+        candidate = None
+        if steam is not None:
+            candidate = JointSteamCandidate(
+                title=edition.title if edition else steam.selected_title or game.title,
+                binding=steam,
+                source_url=(
+                    f"https://store.steampowered.com/app/{steam.provider_id}/"
+                    if edition
+                    else str(game.canonical_url)
+                ),
+            )
+        if (
+            identity.private_access is not True
+            or identity.trial_ends_at is not None
+            or identity.verified_at != result.verified
+            or identity.expires_at != result.expires
+            or identity.requested_streams != source.requested_streams
+            or identity.bound_streams != tuple(bindings)
+            or identity.binding_exclusions != source.binding_exclusions
+            or identity.steam_candidate != candidate
+            or identity.steam_edition != edition
+            or identity.edition_base != source.edition_base
+            or identity.purchase_selection != source.purchase_selection
+        ):
+            raise Unconfirmed()
+        seal = result.seal
+        pin = challenge_pin(scope, ordinal, parent, observation, projection, seal, None)
+        challenge = "2" + pin[1:]
+        receipt = digest(
+            [
+                "gml-client-identity-v1",
+                challenge,
+                original,
+                identity.model_dump(mode="json"),
+            ]
+        )
+        return Expected(challenge, receipt, seal, None)
+    except Exception:
+        raise Unconfirmed() from None
 
 
 def expected(

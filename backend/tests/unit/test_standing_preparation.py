@@ -21,6 +21,7 @@ import pytest
 
 from game_market_intel.api import bff_standing_wait as waiting
 from game_market_intel.api.bff_identity_session import IdentityDiscoverySession
+from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_provider_query import GameRead, Selected
 from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_exchange import Job, Submitted
@@ -107,10 +108,127 @@ def _row(h: Lane) -> dict[str, object]:
     return row
 
 
+def _check_identity_receipt(
+    h: Lane, request: TrialSelection, identity: JointIdentityData
+) -> None:
+    from functools import partial
+
+    from game_market_intel.api.bff_standing_delivery import identity_expected
+    from game_market_intel.services.experiment_turn import Unconfirmed
+
+    query: GameRead = h.channel.read.call_args.args[0]
+    result: Selection = h.channel.selection_result.call_args.args[0]
+    manifest: JointIdentityManifest = h.admission.manifest.return_value
+    window = h.channel.window
+    scope, observation = window.permission, digest("observation")
+    build = partial(
+        identity_expected,
+        scope=scope,
+        ordinal=2,
+        parent=h.parent.operation,
+        observation=observation,
+        projection=result.projection,
+        request=request,
+        identity=identity,
+        result=result,
+        query=query,
+        manifest=manifest,
+        owner=h.owner,
+        trial=h.channel.controller.trial,
+        window=window,
+        now=h.at,
+    )
+    plan = build()
+    expected = digest(
+        [
+            "gml-client-challenge-v1",
+            scope,
+            2,
+            str(h.parent.operation),
+            observation,
+            result.projection,
+            result.seal,
+            None,
+        ]
+    )
+    assert plan.challenge == "2" + expected[1:]
+    assert plan.original == result.seal and plan.review is None
+    sent = request.model_dump(mode="json")
+    shown = identity.model_dump(mode="json")
+    assert sent["wikidata_qid"] == request.wikidata_qid
+    assert ("exclude_ambiguous_wikidata" in sent) == request.exclude_ambiguous_wikidata
+    assert shown["steam_candidate"] is None and shown["trial_ends_at"] is None
+    assert {"steam_edition", "edition_base", "purchase_selection"}.isdisjoint(shown)
+    wire = ["gml-client-identity-v1", plan.challenge, sent, shown]
+    assert plan.receipt == digest(wire)
+    assert build(ordinal=3).receipt != plan.receipt
+    with pytest.raises(Unconfirmed):
+        build(owner=uuid4())
+    with pytest.raises(Unconfirmed):
+        build(trial=uuid4())
+    with pytest.raises(Unconfirmed):
+        build(scope=digest("wrong scope"))
+    with pytest.raises(Unconfirmed):
+        build(ordinal=window.turns + 1)
+    for update in (
+        {"period_seconds": 601},
+        {"turns": 18},
+        {"ends": window.starts + timedelta(hours=3, microseconds=1)},
+    ):
+        over = window.model_copy(update=update)
+        with pytest.raises(Unconfirmed):
+            build(window=over, scope=over.permission)
+    with pytest.raises(Unconfirmed):
+        build(now=manifest.expires_at)
+    with pytest.raises(Unconfirmed):
+        build(now=query.until)
+    with pytest.raises(Unconfirmed):
+        build(manifest=manifest.model_copy(update={"revoked": True}))
+    with pytest.raises(Unconfirmed):
+        build(projection=digest("different"))
+    with pytest.raises(Unconfirmed):
+        build(request=request.model_copy(update={"wikidata_qid": "Q123"}))
+    other = "zh-TW" if request.language == "en" else "en"
+    with pytest.raises(Unconfirmed):
+        build(request=request.model_copy(update={"language": other}))
+    for wrong in (
+        replace(result, parent=uuid4()),
+        replace(result, game=7),
+        replace(result, query=digest("wrong")),
+        replace(result, scope=digest("other")),
+        replace(result, calls=5),
+        replace(result, revision=2),
+        replace(result, verified=h.at),
+        replace(result, expires=h.at),
+    ):
+        with pytest.raises(Unconfirmed):
+            build(result=wrong)
+    for wrong_identity in (
+        identity.model_copy(update={"bound_streams": ()}),
+        identity.model_copy(update={"requested_streams": ("steam_store",)}),
+        identity.model_copy(update={"private_access": False}),
+        identity.model_copy(update={"trial_ends_at": h.at}),
+        identity.model_copy(update={"fresh_source_requests": 3}),
+    ):
+        with pytest.raises(Unconfirmed):
+            build(identity=wrong_identity)
+    if identity.binding_exclusions:
+        with pytest.raises(Unconfirmed):
+            build(identity=identity.model_copy(update={"binding_exclusions": ()}))
+    for n in (3, 11):
+        with pytest.raises(Unconfirmed):
+            build(
+                identity=identity.model_copy(update={"fresh_source_requests": n}),
+                result=replace(result, calls=n),
+            )
+
+
 @pytest.mark.parametrize(
     "issue",
     [
         "ok",
+        "ambiguity",
+        "localized",
         "withdrawn",
         "wrong_manifest",
         "stale",
@@ -122,6 +240,11 @@ def _row(h: Lane) -> dict[str, object]:
 )
 def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
     h = _standing()
+    h.channel.window = h.channel.window.model_copy(
+        update={"starts": h.at - timedelta(minutes=4), "period_seconds": 600}
+    )
+    title = "燈塔 🎮" if issue == "localized" else "Clockwork Orchard"
+    h.row["name"] = title
     encoded = json.dumps([_row(h)]).encode()
     h.channel.selection_result = Mock()
     reply = IdentityHttpResponse(200, "application/json", str(len(encoded)), encoded)
@@ -183,8 +306,9 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
         ]
     selection = TrialSelection(
         igdb_id=1950,
-        selected_title="Clockwork Orchard",
-        language="en",
+        selected_title=title,
+        language="zh-TW" if issue == "localized" else "en",
+        exclude_ambiguous_wikidata=issue == "ambiguity",
         wikidata_qid="Q42" if issue in ("quota", "no-config", "no-right") else None,
     )
     if issue == "no-right":
@@ -199,6 +323,7 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
         )
         assert result.private_access and result.fresh_source_requests == 4
         assert result.bound_streams == ("igdb",)
+        _check_identity_receipt(h, selection, result)
         if issue == "quota":
             assert [(v.stream, v.reason) for v in result.binding_exclusions] == [
                 ("wikidata", "provider_quota")
@@ -214,7 +339,8 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
 
     assert h.login
     with authorization_scope(h.login):
-        if issue in ("ok", "quota", "no-config", "no-right"):
+        success = ("ok", "quota", "no-config", "no-right", "localized", "ambiguity")
+        if issue in success:
             asyncio.run(scenario())
             h.channel.selection_result.assert_called_once()
             received = h.channel.selection_result.call_args.args[0]

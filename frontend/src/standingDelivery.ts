@@ -1,10 +1,13 @@
 import type { AccountSession } from "./accountSession";
 import { requireCurrent, sha256Hex, type RequestPermit } from "./bffTransport";
-import { keys, researchEnvelopeGuard } from "./bffWire";
+import { instant, keys, researchEnvelopeGuard } from "./bffWire";
 import {
   isGameIdentityMatchResolveData, type GameIdentityMatchResolveData, type GameIdentityMatchResolveRequest
 } from "./gameIdentityMatches";
 import { isProfileEvidence } from "./profileEvidence";
+import { isJointIdentity, JOINT_STREAMS, type JointIdentity } from "./jointReport";
+import { object, same } from "./jointSchema";
+import { trialSelectionMatches, type TrialSelection } from "./trialResearch";
 
 function reject(): never {
   throw new Error("Unverified product receipt.");
@@ -16,7 +19,8 @@ function validChallenge(value: string): boolean {
 
 type Delivery =
   | { lane: "name"; data: GameIdentityMatchResolveData; request: GameIdentityMatchResolveRequest }
-  | { lane: "profile"; data: unknown; id: number; title: string };
+  | { lane: "profile"; data: unknown; id: number; title: string }
+  | { lane: "identity"; data: JointIdentity; request: unknown };
 type Confirmation = { action: "confirm_delivery"; challenge: string };
 
 // Only the server can settle a lost response. Never retain the original query or result here.
@@ -26,15 +30,17 @@ export async function confirmDelivery(
   account: AccountSession, permit: RequestPermit, signal: AbortSignal, challenge: string, delivery: Delivery
 ): Promise<boolean> {
   requireCurrent(permit, signal);
-  if (!validChallenge(challenge)) return false;
+  if (!validChallenge(challenge) || (challenge.startsWith("2") !== (delivery.lane === "identity"))) return false;
   try {
-    const receipt = delivery.lane === "name"
-      ? await nameReceipt(challenge, delivery.data, delivery.request)
-      : await profileReceipt(challenge, delivery.data, delivery.id, delivery.title);
+    const receipt = delivery.lane === "identity"
+      ? await identityReceipt(challenge, delivery.data, delivery.request)
+      : delivery.lane === "name"
+        ? await nameReceipt(challenge, delivery.data, delivery.request)
+        : await profileReceipt(challenge, delivery.data, delivery.id, delivery.title);
     // Hashing can overlap a foreground check. Keep the original permit and challenge.
     if (!permit.current()) await permit.confirmed?.(signal);
     requireCurrent(permit, signal);
-    if (!validChallenge(receipt)) return false;
+    if (!validChallenge(receipt) || (delivery.lane === "identity" && !currentIdentity(delivery.data))) return false;
     let sent = attempted.get(account);
     if (!sent) {
       sent = new Set();
@@ -52,7 +58,8 @@ export async function confirmDelivery(
     requireCurrent(permit, signal);
     account.observeFailure(reply, permit);
     requireCurrent(permit, signal);
-    return reply.ok && reply.warnings.length === 0;
+    return reply.ok && reply.warnings.length === 0 &&
+      (delivery.lane !== "identity" || currentIdentity(delivery.data));
   } catch {
     // Keep the validated result, never replay the receipt or release it to another login.
     if (!signal.aborted && !permit.current() && permit.inFlight?.()) await permit.confirmed?.(signal);
@@ -85,19 +92,61 @@ export async function nameReceipt(
   return sha256Hex(new TextEncoder().encode(JSON.stringify(["gml-client-name-v1", challenge, pairs])));
 }
 
-// The profile guard fixes the ASCII key set. Preserve array order and escape
-// each UTF-16 unit of non-ASCII text to match the server's ensure_ascii JSON.
-function canonical(value: unknown): string {
+// Both guards fix the ASCII keys. Escape each non-ASCII UTF-16 unit to match
+// ensure_ascii. Hash validated identity titles and aliases exactly as received.
+// The stricter display-text policy belongs to the profile projection alone.
+function canonical(value: unknown, lane: "identity" | "profile"): string {
   if (typeof value === "string") {
-    if (/[\u0000-\u001f\u0080-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(value)) reject();
+    if (/[\u0000-\u001f\ud800-\udfff]/u.test(value) ||
+        (lane === "profile" && /[\u0080-\u009f\u202a-\u202e\u2066-\u2069]/u.test(value))) reject();
     return JSON.stringify(value).replace(/[\u007f-\uffff]/g, unit =>
       "\\u" + unit.charCodeAt(0).toString(16).padStart(4, "0"));
   }
   if (value === null || typeof value === "boolean" || Number.isSafeInteger(value)) return JSON.stringify(value);
-  if (Array.isArray(value)) return "[" + Array.from(value, canonical).join(",") + "]";
+  if (Array.isArray(value)) return "[" + Array.from(value, item => canonical(item, lane)).join(",") + "]";
   if (typeof value !== "object") reject();
   const fields = value as Record<string, unknown>;
-  return "{" + Object.keys(fields).sort().map(key => JSON.stringify(key) + ":" + canonical(fields[key])).join(",") + "}";
+  return "{" + Object.keys(fields).sort().map(key =>
+    JSON.stringify(key) + ":" + canonical(fields[key], lane)).join(",") + "}";
+}
+
+type IdentityRequest = Extract<TrialSelection, { igdb_id: number }>;
+
+function identityRequest(input: unknown): input is IdentityRequest {
+  if (!object(input)) return false;
+  const allowed = ["igdb_id", "selected_title", "language"];
+  if (Object.hasOwn(input, "wikidata_qid")) allowed.push("wikidata_qid");
+  if (input.exclude_ambiguous_wikidata === true) allowed.push("exclude_ambiguous_wikidata");
+  return keys(input, allowed) && (input.language === "en" || input.language === "zh-CN" || input.language === "zh-TW") &&
+    (input.wikidata_qid == null || (input.exclude_ambiguous_wikidata !== true &&
+      typeof input.wikidata_qid === "string" && /^Q[1-9][0-9]*$/.test(input.wikidata_qid))) &&
+    typeof input.selected_title === "string" && Number.isSafeInteger(input.igdb_id);
+}
+
+function currentIdentity(data: JointIdentity) {
+  const start = instant(data.verified_at), end = instant(data.expires_at);
+  const now = BigInt(Date.now()) * 1000n;
+  return start !== null && end !== null && start <= now && now < end;
+}
+
+// Only a fresh private preparation can acknowledge this challenge. Keep every
+// wire field and the original timestamp strings, including microseconds.
+export async function identityReceipt(challenge: string, data: unknown, input: unknown): Promise<string> {
+  if (!validChallenge(challenge) || !challenge.startsWith("2") || !identityRequest(input) ||
+      !isJointIdentity(data) || !trialSelectionMatches(data.selection, input) ||
+      data.private_access !== true || data.trial_ends_at !== null || !currentIdentity(data) ||
+      !same(data.requested_streams, JOINT_STREAMS) || !data.bound_streams?.includes("igdb") ||
+      data.fresh_source_requests < 4 || data.fresh_source_requests > 10 ||
+      !Array.isArray(data.binding_exclusions) || data.steam_candidate === undefined ||
+      Object.hasOwn(data, "purchase_selection") ||
+      data.bound_streams.includes("steam_store") !== (data.steam_candidate !== null) ||
+      (input.wikidata_qid != null && !data.bound_streams.includes("wikidata") &&
+        !data.binding_exclusions.some(e => e.stream === "wikidata")) ||
+      (input.exclude_ambiguous_wikidata && !data.binding_exclusions.some(e =>
+        e.stream === "wikidata" && e.reason === "binding_unverified"))) reject();
+  const request = { ...input, wikidata_qid: input.wikidata_qid ?? null };
+  const body = canonical(["gml-client-identity-v1", challenge, request, data], "identity");
+  return sha256Hex(new TextEncoder().encode(body));
 }
 
 /** Commit the exact display projection, including its final release evidence. */
@@ -107,5 +156,5 @@ export async function profileReceipt(
   if (!validChallenge(challenge) || !Number.isSafeInteger(id) || id <= 0 || id > 2_147_483_647 ||
       typeof title !== "string" || !title.trim() || Array.from(title).length > 180 ||
       !isProfileEvidence(data, id, title) || !data.release_assessment) reject();
-  return sha256Hex(new TextEncoder().encode(canonical(["gml-client-profile-v1", challenge, data])));
+  return sha256Hex(new TextEncoder().encode(canonical(["gml-client-profile-v1", challenge, data], "profile")));
 }

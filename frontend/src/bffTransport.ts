@@ -444,7 +444,9 @@ export class BffTransport {
               return { ok: true, data: value.data, warnings: value.warnings, productState: { requestId, state } };
             }
             if ((operation === "search" && record(value.data) && value.data.operation === "trial_game_search") ||
-                (operation === "prepareTrial" && record(options.body) && options.body.action === "review_profile")) {
+                (operation === "prepareTrial" && record(options.body) && (options.body.action === "review_profile" ||
+                  (!Object.hasOwn(options.body, "action") && Object.hasOwn(options.body, "igdb_id") &&
+                    record(value.data) && value.data.operation === "joint_game_identity_manifest")))) {
               const pin = response.headers.get("X-GML-Result-Challenge");
               // A malformed challenge cannot silently select the legacy path.
               if (pin !== null) return { ok: true, data: value.data, warnings: value.warnings,

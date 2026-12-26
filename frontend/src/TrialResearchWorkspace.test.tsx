@@ -407,6 +407,29 @@ it("rejects preparation for a different game", async () => {
   await screen.findByText("Game preparation failed. No report was generated.");
   expect(screen.queryByRole("button", { name: "Generate report" })).not.toBeInTheDocument();
 });
+it.each([false, true])("rejects a matching game without its IGDB binding (private=%s)", async privateAccess => {
+  const bad = fixture(privateAccess).identity;
+  bad.bound_streams = privateAccess ? ["wikidata"] : [];
+  const requests = wire(Promise.resolve(json(bad)), privateAccess);
+  mount();
+  await select();
+  await screen.findByText("Game preparation failed. No report was generated.");
+  expect(screen.queryByText("Game identity verified")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Generate report" })).not.toBeInTheDocument();
+  expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
+});
+it("does not start artwork or enable generation after an unconfirmed identity challenge", async () => {
+  const response = json(fixture(true).identity);
+  response.headers.set("X-GML-Result-Challenge", "bad");
+  const requests = wire(Promise.resolve(response), true);
+  mount();
+  await select();
+  await screen.findByText(/Game details arrived, but the receipt is unconfirmed/);
+  expect(screen.queryByRole("button", { name: "Generate report" })).not.toBeInTheDocument();
+  expect(requests.filter(r => r.path.includes("/trial/")).map(r => r.path)).toEqual([
+    "/api/v1/game-identities/trial/prepare"
+  ]);
+});
 it("discards a late preparation after the search input changes", async () => {
   let complete!: (value: Response) => void;
   const pending = new Promise<Response>(resolve => { complete = resolve; });

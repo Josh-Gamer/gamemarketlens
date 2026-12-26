@@ -863,9 +863,17 @@ synthetic transport and separate challenges, test verifier 6298 computed
 digests from identity fields and JPEG bytes returned by the
 [TypeScript transport](../../frontend/src/bffTransport.ts). Altered bytes
 and swapped challenges failed comparison. A lost response yielded no
-receipt. Production still lacks the live companion permission check
-and independent result channel. Verify actual browser delivery
-and fresh Web and PDF downloads separately.
+receipt. SC167 checks 6933 covered intake and handoff.
+
+Test 6980 compared the [client calculation](../../frontend/src/standingDelivery.ts)
+with the service for seven synthetic identities in three languages, each
+under two challenges. It checked 126 mismatches and boundary cases.
+Concurrent confirmations made one simulated submission per challenge.
+A missing canonical binding blocks fresh preparation. An unconfirmed
+identity challenge blocks automatic artwork and report generation.
+SC167 does not issue these challenges. Live companion authorization,
+durable confirmation and independent restart readback remain open.
+Check browser delivery and fresh Web and PDF downloads separately.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

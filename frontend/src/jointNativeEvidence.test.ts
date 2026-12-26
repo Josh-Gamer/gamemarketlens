@@ -37,6 +37,22 @@ it.each([
   (mutate as (v: unknown) => void)(value);
   expect(isJointReport(value)).toBe(false);
 });
+it("requires the selected IGDB binding for private and timed identities even when only Wikidata is requested", () => {
+  const base = { operation: "joint_game_identity_manifest",
+    selection: { igdb_id: 101, selected_title: "Lantern", research_object_revision: 3 },
+    requested_streams: ["wikidata"], verified_at: "2026-10-01T00:00:00Z",
+    expires_at: "2026-10-01T01:00:00Z", fresh_source_requests: 0, report_generated: false };
+  expect(isJointIdentity(base)).toBe(true);
+  expect(isJointIdentity({ ...base, bound_streams: null })).toBe(true);
+  for (const scope of [{ private_access: true }, { trial_ends_at: base.expires_at }]) {
+    const identity = { ...base, ...scope, fresh_source_requests: 4 };
+    expect(isJointIdentity({ ...identity, bound_streams: ["igdb"] })).toBe(true);
+    expect(isJointIdentity(identity)).toBe(false);
+    for (const bound_streams of [null, [], ["wikidata"]]) {
+      expect(isJointIdentity({ ...identity, bound_streams })).toBe(false);
+    }
+  }
+});
 it("validates native preparation without coercing a QID to IGDB", () => {
   const selection = { canonical_source: "Wikidata" as const, canonical_source_id: "Q42",
     selected_title: "原神", research_object_revision: 3 };

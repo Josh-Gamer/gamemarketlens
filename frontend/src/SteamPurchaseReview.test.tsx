@@ -17,7 +17,7 @@ const binding = report.descriptor.scope.bindings.find(b => b.stream === "steam_s
 const identity: JointIdentity = {
   operation: "joint_game_identity_manifest",
   selection: { igdb_id: 123456, selected_title: "Clockwork Orchard", research_object_revision: 1 },
-  requested_streams: ["steam_store"], bound_streams: ["steam_store"], binding_exclusions: [], private_access: true,
+  requested_streams: ["steam_store"], bound_streams: ["igdb", "steam_store"], binding_exclusions: [], private_access: true,
   verified_at: "2030-10-02T06:00:00Z", expires_at: "2030-10-03T06:00:00Z",
   fresh_source_requests: 1, report_generated: false,
   steam_candidate: { title: "Clockwork Orchard", binding, source_url: "https://store.steampowered.com/app/123456/" }

@@ -19,7 +19,7 @@ const report = jointFixture(original), catalog = report.steam_purchase!.catalog;
 const identity: JointIdentity = {
   operation: "joint_game_identity_manifest",
   selection: { igdb_id: 1950, selected_title: "Clockwork Orchard", research_object_revision: 1 },
-  requested_streams: ["steam_store"], bound_streams: ["steam_store"], binding_exclusions: [],
+  requested_streams: ["steam_store"], bound_streams: ["igdb", "steam_store"], binding_exclusions: [],
   private_access: true, verified_at: "2030-10-02T06:00:00Z", expires_at: "2030-10-03T06:00:00Z",
   fresh_source_requests: 1, report_generated: false,
   steam_candidate: { title: "Clockwork Orchard",
@@ -65,6 +65,13 @@ it("sends inspection and confirmation through the protected bounded preparation 
     action: "review_purchase", stage: "confirm", selection: identity.selection, product, reviewed: choice
   });
   expect(localStorage.length).toBe(0); expect(sessionStorage.length).toBe(0);
+});
+
+it("rejects a Steam confirmation that drops the selected IGDB binding", async () => {
+  const { workflow } = await ready({ ...confirmed, bound_streams: ["steam_store"] });
+  const result = await workflow.confirmPurchase(identity, choice);
+  expect(result.data).toBeNull();
+  expect(result.errors).not.toHaveLength(0);
 });
 
 it("rejects a confirmation for a different game even when the server response is successful", async () => {

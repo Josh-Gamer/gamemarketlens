@@ -25,9 +25,10 @@ Keep other study intake and publication closed. Decide defaults separately.
   Unattended production acceptance remains open for all six entries.
   Isolation 6151 found missing receiver paths. PG18 checks 6213, 6217,
   6219 and 6770 covered authenticated search, profile, restart and a
-  ten-minute gap using synthetic sources (6236, 6790). SC167 tests 6933
-  check intake, handoff and independent client receipts offline. Verify live
-  receipts separately for identity, images, competitor and joint tasks.
+  ten-minute gap using synthetic sources (6236, 6790).
+  [Observer coverage](docs/product/source-support.md#independent-observer-coverage)
+  includes offline checks 6933 and 6980. Connect and verify independent
+  receipts for identity, images, competitor and joint tasks.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)
