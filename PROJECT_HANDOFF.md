@@ -168,8 +168,15 @@ Keep other study intake and publication closed. Decide defaults separately.
     Reconciliation 6737 confirmed withdrawal and no new unresolved
     work. Preserve the charges, prior holds and unused aggregate.
     Isolated 6736 and 6741 cover position and judgment conflicts.
-    Feasibility 6766 tests structural choices only. Verify omissions
-    and bias separately. Proposal 6738 needs a new decision.
+  - **SC167 R6 B candidate, no production activation.** Decision 6807
+    approves 6738 conditionally. Preserve the 46 sealed study positions.
+    Verify only the original three R4 English references for scoring.
+    Exclude all other prior or late ballots. Keep the R1 hold and prior
+    settlements. Require the service preview of all 33 possible new
+    requests before the one authorized window. Stop on new uncertainty.
+    Isolated 6841 covered synthetic inheritance and catalog lifecycle.
+    Synthetic 6848 tested 432 legal variations and 576 refusals. These
+    checks cannot establish the absence of model or language bias.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.

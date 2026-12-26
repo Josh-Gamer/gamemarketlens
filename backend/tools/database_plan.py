@@ -96,6 +96,7 @@ class Scope:
     def successor(self) -> str | None:
         from game_market_intel.storage.postgresql import (
             acquisition_catalog,
+            choice_panel_catalog,
             citation_panel_catalog,
             citation_recovery_catalog,
             cited_catalog,
@@ -303,6 +304,10 @@ class Scope:
                 citation_panel_catalog.REVISION,
                 citation_panel_catalog.CONTRACT,
             ): replacement_panel_catalog.REVISION,
+            (
+                replacement_panel_catalog.REVISION,
+                replacement_panel_catalog.CONTRACT,
+            ): choice_panel_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -741,6 +746,17 @@ class Authority:
         if self.scope.successor != replacement_panel_catalog.REVISION:
             raise Denied
         self._bind_data(target, ticket, until, "replacement")
+
+    @property
+    def choice_bound(self) -> bool:
+        return self._upgrade_data == "choice"
+
+    def bind_choice(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import choice_panel_catalog
+
+        if self.scope.successor != choice_panel_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "choice")
 
     def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
         from game_market_intel.storage.postgresql import standing_extension_catalog

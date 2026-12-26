@@ -11,6 +11,7 @@ from uuid import UUID
 import pytest
 from sqlalchemy import URL, Connection
 
+from game_market_intel.storage.postgresql import choice_panel_catalog as choice
 from game_market_intel.storage.postgresql import citation_panel_catalog as cited
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import combined_panel_catalog as combined
@@ -208,11 +209,19 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (cited, replacement) not in LEGACY_PAIRS
     assert lab._expected(replacement, installing=True) == cited.REVISION
     assert lab._expected(replacement, installing=False) == replacement.REVISION
+    assert (replacement, choice) not in LEGACY_PAIRS
+    assert lab._expected(choice, installing=True) == replacement.REVISION
+    assert lab._expected(choice, installing=False) == choice.REVISION
 
 
 @pytest.mark.parametrize(
     "before,after,count",
-    [(combined, ordered, 654), (ordered, cited, 656), (cited, replacement, 657)],
+    [
+        (combined, ordered, 654),
+        (ordered, cited, 656),
+        (cited, replacement, 657),
+        (replacement, choice, 659),
+    ],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
     before: ModuleType, after: ModuleType, count: int
@@ -281,6 +290,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         ordered,
         cited,
         replacement,
+        choice,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -320,6 +330,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (combined, ordered),
         (ordered, cited),
         (cited, replacement),
+        (replacement, choice),
     ],
 )
 def test_rejects_a_mixed_catalog(

@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from collections.abc import Callable
+from datetime import timedelta
 from hmac import compare_digest
 from typing import TYPE_CHECKING, Any
-from unittest.mock import Mock
-from uuid import UUID, uuid4
+from unittest.mock import Mock, patch
+from uuid import UUID, uuid4, uuid5
 
 import httpx
 import pytest
@@ -20,6 +22,9 @@ from game_market_intel.research_reports.controlled_research import (
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import (
+    experiment_panel_choice as r6,
+)
+from game_market_intel.research_reports.quality_pair import (
     experiment_panel_citation as r5,
 )
 from game_market_intel.research_reports.quality_pair import (
@@ -29,9 +34,15 @@ from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.core import encoded
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
 from game_market_intel.research_reports.quality_pair.experiment_batch import output_caps
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
+)
 from game_market_intel.research_reports.quality_pair.experiment_scoring import Stage
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.services import experiment_panel_preflight as preflight
+from game_market_intel.services import experiment_review
 from game_market_intel.services.experiment_panel_wire import BlindResponses
+from tools.verification import citation_panel_fixture as probe
 
 if TYPE_CHECKING:
     import test_experiment_panel_citation_equivalence as samples
@@ -136,9 +147,12 @@ def _scaled(payload: Row, size: int, *, legacy: int | None = None) -> Row:
 
 
 @pytest.mark.parametrize("size", (262_143, 262_144, 262_145, 524_287, 524_288, 524_289))
-def test_complete_utf8_size_boundaries(game: samples._Game, size: int) -> None:
+@pytest.mark.parametrize("payload", (r5.payload, r6.payload))
+def test_complete_utf8_size_boundaries(
+    game: samples._Game, size: int, payload: Callable[[str], Row]
+) -> None:
     packet = samples._packet(game, "zh-CN", "first_visible", 1, empty=False)
-    envelope = _scaled(r5.payload(packet.body), size)
+    envelope = _scaled(payload(packet.body), size)
     actual = _sdk_body(envelope)
     assert len(actual) == size
     assert "简体 繁體" in actual.decode("utf-8") and "🧪".encode() in actual
@@ -167,15 +181,17 @@ def test_complete_utf8_size_boundaries(game: samples._Game, size: int) -> None:
         ("extra_byte", "request_size"),
     ],
 )
+@pytest.mark.parametrize("payload", (r5.payload, r6.payload))
 def test_blind_post_checks_sdk_bytes_before_transport(
     game: samples._Game,
     monkeypatch: pytest.MonkeyPatch,
     fault: str,
     code: str | None,
+    payload: Callable[[str], Row],
 ) -> None:
     packet = samples._packet(game, "zh-TW", "raw", 2, empty=False)
     size = 262_145 if fault == "added_field" else 524_288
-    envelope = _scaled(r5.payload(packet.body), size)
+    envelope = _scaled(payload(packet.body), size)
     operation = UUID(envelope["metadata"]["gml_operation_id"])
     expected = blind_wire.request_body(envelope)
     _COST.check_blind_request(envelope)
@@ -224,6 +240,104 @@ def test_blind_post_checks_sdk_bytes_before_transport(
             sdk.request.assert_awaited_once()
         finally:
             runner.run(http.aclose())
+
+
+def test_choice_preflight_checks_every_new_request_in_both_orders() -> None:
+    source = probe._original(uuid4(), uuid4())
+    panel = probe._projection(
+        source, uuid4(), source.batch.closes + timedelta(hours=1), CHOICE
+    ).build()
+    assert panel.inherited is None
+    policy = calibrated_cost_policy(synthetic=True)
+    ticket = uuid4()
+    build = experiment_review._blueprint
+    with (
+        patch.object(preflight, "_blueprint", wraps=build) as run,
+        patch.object(preflight, "_schema", wraps=preflight._schema) as schemas,
+    ):
+        report = preflight.measure(panel, ticket, policy)
+    assert run.call_count == schemas.call_count == 66
+    assert all(entry.kwargs == {"choice": True} for entry in schemas.call_args_list)
+    observed: set[tuple[UUID, str]] = set()
+    sizes = []
+    for args in run.call_args_list:
+        call = build(*args.args)
+        observed.add((call.binding.operation_id, call.ask.packet.assignment.candidate))
+        envelope = call.envelope()
+        assert envelope["text"]["format"]["name"] == "ChoiceResponse"
+        body = _sdk_body(envelope)
+        _compare(envelope, body)
+        sizes.append(len(body))
+    assert observed == {
+        (uuid5(ticket, f"blind-v1/{pos}"), arm)
+        for pos in range(4, 37)
+        for arm in ("left", "right")
+    }
+    assert report.candidates == 33 and max(sizes) == report.largest <= 524_288
+
+
+def test_closed_choices_require_the_new_protocol(game: samples._Game) -> None:
+    packet = samples._packet(game, "zh-CN", "raw", 0, empty=True)
+    root = r6.payload(packet.body)["text"]["format"]["schema"]
+    preflight._schema(root, choice=True)
+    with pytest.raises(preflight.PanelSchemaError):
+        preflight._schema(root)
+    with pytest.raises(preflight.PanelSchemaError):
+        preflight._schema({**root, "anyOf": [root]}, choice=True)
+    definitions = root["$defs"]
+    variants = next(d["anyOf"] for d in definitions.values() if "anyOf" in d)
+    first, second = variants[:2]
+    for invalid in (
+        first,
+        {**second, "additionalProperties": True},
+        {**second, "required": []},
+        {**second, "required": second["required"][::-1]},
+        {"$ref": "#/$defs/M1"},
+    ):
+        variants[1] = invalid
+        with pytest.raises(preflight.PanelSchemaError):
+            preflight._schema(root, choice=True)
+    variants[1] = second
+    # A supported menu can be unreferenced when another language lacks
+    # matching paragraphs and no complete, stable branch can be formed.
+    definitions["extra"] = {"type": "string", "pattern": "^X$", "minLength": 1}
+    preflight._schema(root, choice=True)
+    definitions["extra"] = {"anyOf": variants}
+    with pytest.raises(preflight.PanelSchemaError):
+        preflight._schema(root, choice=True)
+
+
+def test_choice_reference_depth_and_capacity() -> None:
+    definitions: Row = {f"M{i}": {"$ref": f"#/$defs/M{i + 1}"} for i in range(1, 8)}
+    root: Row = {
+        "type": "object",
+        "properties": {"entry": {"$ref": "#/$defs/M1"}},
+        "required": ["entry"],
+        "additionalProperties": False,
+        "$defs": definitions,
+    }
+    # Root, eight references, then a leaf exactly at depth ten.
+    definitions["M8"] = {"type": "string"}
+    preflight._schema(root, choice=True)
+    for bad in (
+        {"$ref": "#/$defs/M1"},
+        {"$ref": "#/$defs/missing"},
+        {"$ref": "foreign"},
+        {"type": "string", "enum": [str(i) for i in range(1_001)]},
+        {"type": "string", "enum": ["x" * 120_000]},
+    ):
+        definitions["M8"] = bad
+        with pytest.raises(preflight.PanelSchemaError):
+            preflight._schema(root, choice=True)
+    definitions["M8"] = {"$ref": "#/$defs/M9"}
+    definitions["M9"] = {"type": "string"}
+    with pytest.raises(preflight.PanelSchemaError):
+        preflight._schema(root, choice=True)
+    root["properties"] = {f"f{i}": {"type": "string"} for i in range(5_001)}
+    root["required"] = list(root["properties"])
+    root["$defs"] = {}
+    with pytest.raises(preflight.PanelSchemaError):
+        preflight._schema(root, choice=True)
 
 
 def test_unchanged_other_limits(game: samples._Game) -> None:

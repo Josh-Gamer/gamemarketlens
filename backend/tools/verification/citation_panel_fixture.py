@@ -1,4 +1,4 @@
-"""Shared synthetic R4 five-call ledger for the R5 single-cell transfer.
+"""Synthetic R4 ledger and R5 transfer with one paid, rejected review.
 
 Exercise the actual request builder, answer verifier, seals and tariff. No
 PostgreSQL fixture startup, real provider or material recovery is needed.
@@ -7,6 +7,7 @@ PostgreSQL fixture startup, real provider or material recovery is needed.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
@@ -24,16 +25,19 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
 )
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     ORDERED,
     project,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    CITATION_FEE,
     COMBINED_FEE,
     ORDERED_FEES,
     PRIOR_FEE,
     R2_LIMIT,
     UNIT,
+    OrderedHistory,
 )
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
@@ -46,7 +50,9 @@ from game_market_intel.research_reports.quality_pair.experiment_risk import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import CitedPanel
 from game_market_intel.services import experiment_observation, experiment_panel
+from game_market_intel.services.experiment_panel_cell import verify_cell
 from game_market_intel.services.experiment_panel_projection import Lane
+from game_market_intel.services.experiment_snapshot import Frame
 from tools.verification.frozen_history_probe import Rows, _digest
 from tools.verification.independent_panel_probe import _SPENT
 from tools.verification.offline_isolation import (
@@ -82,11 +88,28 @@ def _unsupported(doc: Row, choices: Row) -> None:
     raise AssertionError("Synthetic R4 case lacks a contrary location.")
 
 
+def _contradict(choices: Row, schema: Row) -> None:
+    """One allowed R5 shape that fails presence. The live subcase is unknown."""
+    for side in ("left", "right"):
+        entry = schema["$defs"][side + "Entry"]
+        for item in choices[side]:
+            parts = item["relation"].split("/")
+            if parts[0].split(":")[1]:
+                parts[3] = "absent"
+                item["relation"] = "/".join(parts)
+                pattern = entry["properties"]["relation"]["pattern"]
+                assert re.fullmatch(pattern, item["relation"])
+                return
+    raise AssertionError("Missing synthetic target match.")
+
+
 def _raw(store: Storage, panel: CitedPanel, action: Action) -> Row:
     if TYPE_CHECKING:
+        from test_experiment_panel_citation import _answer
         from test_experiment_panel_compact import _short
         from test_experiment_panel_relations import linked_answer
     else:
+        from tests.unit.test_experiment_panel_citation import _answer
         from tests.unit.test_experiment_panel_compact import _short
         from tests.unit.test_experiment_panel_relations import linked_answer
 
@@ -104,16 +127,23 @@ def _raw(store: Storage, panel: CitedPanel, action: Action) -> Row:
     body = ask.packet.body
     wire = req.envelope
     assert wire["input"] == project(body)
-    assert wire["text"]["format"]["name"] == "OrderedResponse"
+    form = wire["text"]["format"]
     answer = linked_answer(body, disagree=pos == 2)
-    choices = _short(ask.packet, answer)
-    for side in ("left", "right"):
-        for item in choices[side]:
-            for field in LOCALE.values():
-                item[field] = "".join(key + ";" for key in item[field])
-    if pos == 5:
-        _unsupported(json.loads(wire["input"]), choices)
-    incoming, cached, written = _USAGE[pos - 1]
+    if panel.inherited:
+        assert pos == 4 and form["name"] == "CitationResponse"
+        choices = _answer(ask.packet, answer)
+        _contradict(choices, form["schema"])
+        incoming, cached, written = 90134, 0, 1
+    else:
+        assert form["name"] == "OrderedResponse"
+        choices = _short(ask.packet, answer)
+        for side in ("left", "right"):
+            for item in choices[side]:
+                for field in LOCALE.values():
+                    item[field] = "".join(key + ";" for key in item[field])
+        if pos == 5:
+            _unsupported(json.loads(wire["input"]), choices)
+        incoming, cached, written = _USAGE[pos - 1]
     return dict(
         id="resp_" + proposal.operation.hex,
         status="completed",
@@ -154,7 +184,34 @@ def ordered_rows(
     """Only a synthetic original roster, never a live reader or model client."""
     with installed_offline_cli_guards():
         attest_offline_cli_guards()
+        assert panel.batch.rules.review_protocol == ORDERED and panel.inherited is None
         return _rows(panel, ticket, history, day_spent, spent, held, day_held)
+
+
+def citation_rows(
+    original: CitedPanel,
+    study: UUID,
+    opened: datetime,
+    ticket: UUID,
+    history: str,
+    ordered: OrderedHistory,
+    frames: tuple[Frame, ...],
+) -> Rows:
+    """Check the actual R4 frames, then settle one new synthetic R5 contact."""
+    if TYPE_CHECKING:
+        from test_experiment_progress import POLICY
+    else:
+        from tests.unit.test_experiment_progress import POLICY
+
+    assert __debug__ and original.synthetic and POLICY.synthetic
+    with installed_offline_cli_guards():
+        attest_offline_cli_guards()
+        start = ordered.opened - timedelta(seconds=1)
+        prior = _projection(original, ordered.study, start, ORDERED).build()
+        active = _projection(original, study, opened, CITATION).build()
+        cell = verify_cell(prior, active, ordered, frames, POLICY)
+        paid = _SPENT + _PRIOR + sum(ORDERED_FEES)
+        return _rows(replace(active, inherited=cell), ticket, history, 0, paid, UNIT, 0)
 
 
 def _rows(
@@ -173,7 +230,9 @@ def _rows(
 
     assert __debug__ and panel.synthetic and POLICY.synthetic
     reg, order = panel.registration, panel.batch
-    assert order.rules.review_protocol == ORDERED and reg.order == order
+    cell = panel.inherited
+    assert order.rules.review_protocol == (CITATION if cell else ORDERED)
+    assert reg.order == order
     store = Storage(order, 0, panel.key, registration=reg)
     store.ticket = store.ticket.model_copy(
         update=dict(ticket=ticket, opens=panel.opened)
@@ -222,7 +281,35 @@ def _rows(
         )
 
     check("admit")
-    for pos, fee in enumerate(ORDERED_FEES, 1):
+    if cell:
+        for index, reference in enumerate(cell.references, 1):
+            step = experiment_panel.advance(panel, store.recover(), POLICY)
+            assert isinstance(step, Action) and step.kind == "skip"
+            ref = step.proposal
+            assert ref.position == index and ref.proof == reference
+            assert ref.request is None and ref.slot == 23 + index
+            store.record(step)
+            add(
+                "positions",
+                ticket=ticket,
+                operation=ref.operation,
+                position=index,
+                slot=ref.slot,
+                sample=ref.sample,
+                request=None,
+                pin=reference,
+            )
+            add(
+                "results",
+                operation=ref.operation,
+                recorded=store.now,
+                state="skipped",
+                consumed=0,
+                evidence=reference,
+                bill=None,
+            )
+    fees = (CITATION_FEE,) if cell else ORDERED_FEES
+    for pos, fee in enumerate(fees, 4 if cell else 1):
         action = experiment_panel.advance(panel, store.recover(), POLICY)
         assert isinstance(action, Action) and action.kind == "prepare"
         p = action.proposal
@@ -270,11 +357,12 @@ def _rows(
             journal, pending, _raw(store, panel, action), POLICY, panel=panel
         )
         assert observation.actual == fee and observation.document
-        if pos < 5:
+        if not cell and pos < 5:
             assert observation.state == "answered" and observation.document.review_seal
         else:
             assert observation.state == "invalid" and observation.document.failure
-            assert observation.document.failure.code == "panel_citation"
+            rule = "panel_presence" if cell else "panel_citation"
+            assert observation.document.failure.code == rule
         rid = observation.remote.response_id
         bound = row.model_copy(update=dict(response=_digest(rid)))
         store.rows[-1] = bound
@@ -342,9 +430,10 @@ def _rows(
     assert stopped.date() == day and stopped < store.ticket.deadline
     store.ticket = store.ticket.model_copy(update={"stopped": stopped})
     journal = store.recover()
-    assert journal.steps[-1].state == "failed" and len(store.entries) == 16
+    assert journal.steps[-1].state == "failed"
+    assert len(store.entries) == (7 if cell else 16)
     votes, _ = experiment_panel._recover(journal, panel)
-    assert len(votes) == 4
+    assert len(votes) == (0 if cell else 4)
     progress = panel.advance(votes[:3], expected=panel.key, at=panel.opened)
     assert len(progress.results) == 1 and progress.results[0].language == "en"
     assert progress.next_vote and progress.next_vote.ordinal == 4
@@ -370,7 +459,7 @@ def _rows(
         "panel_starts",
         ticket=ticket,
         binding=panel.key,
-        protocol_hash=ORDERED,
+        protocol_hash=order.rules.review_protocol,
         history_pin=history,
         checkpoint=store.entries[0].head,
         worker=store.agent,
@@ -426,7 +515,7 @@ def _projection(
 
     reg = original.registration
     old = reg.order
-    assert reg.continuation and protocol in (ORDERED, CITATION)
+    assert reg.continuation and protocol in (ORDERED, CITATION, CHOICE)
     end = opened + timedelta(seconds=old.rules.max_seconds)
 
     def pin(label: str) -> str:

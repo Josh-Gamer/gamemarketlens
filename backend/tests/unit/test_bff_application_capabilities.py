@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 180
+    assert len(profiles) == 181
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -246,6 +246,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert replacement in profiles and application_capabilities(
         replacement
     ) == application_capabilities(citation_panel)
+    choice = "gml-security-v167-choice-panel"
+    assert choice in profiles and application_capabilities(
+        choice
+    ) == application_capabilities(replacement)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -348,6 +352,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         ordered,
         citation_panel,
         replacement,
+        choice,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1107,6 +1112,14 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     packet.order.rules.review_protocol = experiment_panel_compact.CITATION
     assert host._timing_supported(packet, cited)
     assert host._timing_supported(packet, replacement)
+    choice = {host.CHOICE_PROFILE}
+    assert not host._timing_supported(packet, choice)
+    packet.order.rules.review_protocol = experiment_panel_compact.CHOICE
+    assert host._timing_supported(packet, choice)
+    for old in (replacement, cited, combined, ordered, panel, frozen):
+        assert not host._timing_supported(packet, old)
+        assert not host._timing_supported(packet, choice | old)
+    packet.order.rules.review_protocol = experiment_panel_compact.CITATION
     assert not host._timing_supported(packet, replacement | cited)
     assert not host._timing_supported(packet, cited | ordered)
     for prior in (frozen, panel, combined, ordered):

@@ -9,6 +9,10 @@ import pytest
 import test_experiment_panel_projection as projections
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
+    CITATION,
+)
 from game_market_intel.services.experiment_panel_admission import (
     _fingerprint,
     _original,
@@ -113,6 +117,41 @@ def test_both_exclusions_are_read_and_bound_separately() -> None:
         missing: tuple[Frame, ...] = (("binding", 0, 0, changed, None), *rows[1:])
         assert _fingerprint(missing, bodies=True) != original
     binding["prior_combined"] = {"paid": second.paid}
+    with pytest.raises(ValueError):
+        _split(rows)
+
+
+def test_choice_reads_the_r5_settlement_separately_from_the_r4_cell() -> None:
+    from test_experiment_panel_risk import HISTORY, choice_case
+
+    rows = _rows()
+    _, _, history = choice_case()
+    failed = history.prior_citation
+    assert failed and history.prior_ordered
+    binding = rows[0][3]
+    binding.update(
+        history.model_dump(
+            mode="json",
+            include={"excluded", "prior_combined", "prior_ordered", "prior_citation"},
+        )
+    )
+    stamp, _, _, books = _split(rows)
+    grant = Mock(protocol=CHOICE)
+    assert len(books) == 50 and stamp.attach(HISTORY, grant) == history
+    with pytest.raises(ValueError, match="R5 settlement"):
+        stamp.attach(HISTORY, Mock(protocol=CITATION))
+    with pytest.raises(ValueError, match="Reused"):
+        stamp.attach(HISTORY, Mock(protocol=CHOICE, trial=failed.ticket))
+    with pytest.raises(ValueError, match="Reused"):
+        stamp.attach(HISTORY, Mock(protocol=CHOICE, seal=failed.pin))
+    pin = _fingerprint(rows, bodies=True)
+    del binding["prior_citation"]
+    assert pin != _fingerprint(rows, bodies=True)
+    previous, *_ = _split(rows)
+    assert "prior_citation" not in previous.model_dump(mode="json")
+    with pytest.raises(ValueError, match="R5 settlement"):
+        previous.attach(HISTORY, grant)
+    binding["prior_citation"] = {"paid": failed.paid}
     with pytest.raises(ValueError):
         _split(rows)
 

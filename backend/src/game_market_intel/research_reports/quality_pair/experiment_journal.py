@@ -27,7 +27,7 @@ from .core import MODEL, Packet
 from .experiment_accounting import Record
 from .experiment_batch import Order, charges, output_caps
 from .experiment_diagnostic import Failure
-from .experiment_panel_compact import CITATION
+from .experiment_panel_compact import INHERITING
 
 if TYPE_CHECKING:
     from .experiment_admission import Registration
@@ -36,8 +36,8 @@ CITATION_INHERITED = 3
 
 
 def inherited_position(protocol: Hash | None, lane: int, position: int) -> bool:
-    """Only R5 panel positions 1..3 are references to the closed English cell."""
-    return protocol == CITATION and lane == 0 and 1 <= position <= CITATION_INHERITED
+    """Only admitted R5/R6 positions 1..3 refer to the closed English cell."""
+    return protocol in INHERITING and lane == 0 and 1 <= position <= CITATION_INHERITED
 
 
 type Kind = Literal[
@@ -617,8 +617,8 @@ class Journal:
             cursor.tip,
             refs,
             carried,
-            CITATION
-            if not ticket.lane and order.rules.review_protocol == CITATION
+            order.rules.review_protocol
+            if not ticket.lane and order.rules.review_protocol in INHERITING
             else frozen.protocol
             if frozen
             else recheck.protocol

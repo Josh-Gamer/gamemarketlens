@@ -28,6 +28,7 @@ from game_market_intel.research_reports.controlled_research import (
 from game_market_intel.research_reports.quality_pair.experiment_budget import Budget
 from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     COMBINED,
     ORDERED,
@@ -55,7 +56,7 @@ from tools.verification.experiment_admission_probe import registration
 NOW = datetime(2026, 12, 26, 2, tzinfo=UTC)
 HEAD = "f" * 64
 BOUND = "b" * 64
-PROTOCOLS = (protocol(linked=True), COMBINED, ORDERED, CITATION)
+PROTOCOLS = (protocol(linked=True), COMBINED, ORDERED, CITATION, CHOICE)
 
 
 class _Panel:
@@ -172,7 +173,7 @@ class _Panel:
         return Successor(study, Mock(), Mock(), Mock())
 
 
-@pytest.fixture(params=PROTOCOLS, ids=["R2", "R3", "R4", "R5"])
+@pytest.fixture(params=PROTOCOLS, ids=["R2", "R3", "R4", "R5", "R6"])
 def job(request: pytest.FixtureRequest) -> _Panel:
     return _Panel(linked=request.param)
 

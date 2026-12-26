@@ -35,7 +35,7 @@ from .experiment_admission import Registration
 from .experiment_batch import Batch, Order, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
-from .experiment_panel_compact import CITATION, COMBINED, ORDERED, PANEL_PROTOCOLS
+from .experiment_panel_compact import COMBINED, INHERITING, ORDERED, PANEL_PROTOCOLS
 from .experiment_panel_relations import (
     Counts,
     LinkedResponse,
@@ -257,7 +257,7 @@ class FirstCell:
         plan, pair = self.result.inherited_plan, self.result.pair
         if (
             key != self.binding
-            or case.plan.rules.review_protocol != CITATION
+            or case.plan.rules.review_protocol not in INHERITING
             or len(set(self.references)) != 3
             or len(self.identities) != 9
             or self.result.sample != case.inputs.spec.sample
@@ -575,16 +575,16 @@ type DispatchPanel = Panel | CitedPanel
 
 def require_dispatch(panel: DispatchPanel, *, synthetic: bool) -> None:
     if isinstance(panel, Panel):
-        if panel.batch.rules.review_protocol in (COMBINED, ORDERED, CITATION):
+        if panel.batch.rules.review_protocol in (COMBINED, ORDERED, *INHERITING):
             raise ValueError("The combined ballot requires a cited panel.")
         return
     if (
         not isinstance(panel, CitedPanel)
         or panel.synthetic is not synthetic
-        or (panel.batch.rules.review_protocol == CITATION)
+        or (panel.batch.rules.review_protocol in INHERITING)
         != (panel.inherited is not None)
         or (
-            panel.batch.rules.review_protocol in (COMBINED, ORDERED, CITATION)
+            panel.batch.rules.review_protocol in (COMBINED, ORDERED, *INHERITING)
             and not synthetic
             and (
                 panel.registration.frozen is None

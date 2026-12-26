@@ -1285,6 +1285,7 @@ class BffApplicationResources:
                 {"gml-security-v164-ordered-panel"},
                 {"gml-security-v165-citation-panel"},
                 {"gml-security-v166-replacement-panel"},
+                {"gml-security-v167-choice-panel"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

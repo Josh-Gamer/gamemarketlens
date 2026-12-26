@@ -20,11 +20,13 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.password_revalidation_scope import (
     checking_session,
 )
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_freeze import (
     EvidenceUse,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     COMBINED,
     ORDERED,
@@ -40,7 +42,11 @@ from game_market_intel.services.experiment_bridge import Bridge, Worker
 from game_market_intel.services.experiment_control import Command, Control, View
 from game_market_intel.services.experiment_panel_projection import Lane
 from game_market_intel.services.experiment_panel_recovery import Finding
-from game_market_intel.services.experiment_panel_runtime import PanelGrant, PanelRuntime
+from game_market_intel.services.experiment_panel_runtime import (
+    PanelGrant,
+    PanelRuntime,
+    PreviewReceipt,
+)
 from game_market_intel.services.experiment_panel_worker import Result
 from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.services.experiment_successor import Successor
@@ -64,6 +70,7 @@ VERSIONS = {
     COMBINED: "independent-panel-v3",
     ORDERED: "independent-panel-v4",
     CITATION: "independent-panel-v5",
+    CHOICE: "independent-panel-v6",
 }
 
 
@@ -102,9 +109,11 @@ def _grant(job: _Panel) -> PanelGrant:
             update={"authority": "a" * 64, "evidence": (receipt,)}
         )
 
-    return PanelGrant(
+    grant = PanelGrant(
         version=(
-            "independent-panel-v5"
+            "independent-panel-v6"
+            if q.protocol == CHOICE
+            else "independent-panel-v5"
             if q.protocol == CITATION
             else "independent-panel-v4"
             if q.protocol == ORDERED
@@ -125,8 +134,33 @@ def _grant(job: _Panel) -> PanelGrant:
         projection="e" * 64,
         deadline=q.deadline,
         lanes=(lane(0), lane(1)),
-        predecessor=(previous(0), previous(1)) if q.protocol == CITATION else None,
+        predecessor=(previous(0), previous(1))
+        if q.protocol in (CITATION, CHOICE)
+        else None,
     )
+    if q.protocol != CHOICE:
+        return grant
+    preview = digest("separate preview registration")
+    event = digest("synthetic independent receipt")
+    scope = grant.preview_scope()
+    receipt = PreviewReceipt(
+        preview_seal=preview,
+        event_digest=event,
+        scope=scope,
+        binding=digest(
+            [
+                "panel-replacement-v1",
+                scope,
+                preview,
+                event,
+                grant.seal,
+                str(grant.ticket),
+                grant.history,
+                grant.projection,
+            ]
+        ),
+    )
+    return grant.model_copy(update={"receipt": receipt})
 
 
 def _registration(job: _Panel) -> Mock:
@@ -141,6 +175,53 @@ def _registration(job: _Panel) -> Mock:
         second_execution=(),
         continuation=Mock(ticket=uuid4(), origin=uuid4(), execution_positions=()),
     )
+
+
+def test_choice_requires_its_own_preflight_before_activation() -> None:
+    job = _Panel(linked=CHOICE)
+    packet = _registration(job)
+    live = _grant(job)
+    receipt = live.receipt
+    assert receipt
+    prior = live.model_copy(
+        update=dict(
+            preview=True, receipt=None, seal=receipt.preview_seal, ticket=uuid4()
+        )
+    )
+    assert prior.preview_scope() == receipt.scope
+    preview_packet = _registration(job)
+    preview_packet.seal = prior.seal
+    queue = prior.queue(preview_packet, job.release)
+    service = PanelRuntime(prior, preview_packet, queue, job.clock)
+    pool = Mock()
+    with pytest.raises(PermissionError, match="sizing-only"):
+        service.activate(pool, Mock(), Mock(), Mock(), None, Mock(), Mock(), Mock())
+    pool.submit.assert_not_called()
+    for grant in (prior, live):
+        assert grant.accepts_profile(choice=True, replacement=False)
+        assert not grant.accepts_profile(choice=True, replacement=True)
+        assert not grant.accepts_profile(replacement=False)
+        assert not grant.accepts_profile(replacement=True)
+    retired = prior.model_copy(
+        update=dict(version="independent-panel-v5", protocol=CITATION)
+    )
+    assert retired.accepts_profile(replacement=True)
+    assert not retired.accepts_profile(choice=True, replacement=False)
+    assert retired.preview_scope() != receipt.scope
+    for change in (
+        dict(receipt=None),
+        dict(preview=True),
+        dict(predecessor=None),
+        dict(ledger=digest("another ledger")),
+        dict(history=digest("another study history")),
+        dict(ticket=uuid4()),
+        dict(receipt=receipt.model_copy(update=dict(scope=retired.preview_scope()))),
+        dict(receipt=receipt.model_copy(update=dict(event_digest=digest("other")))),
+    ):
+        altered = live.model_copy(update=change)
+        assert not altered.accepts_profile(choice=True, replacement=False)
+        with pytest.raises(PermissionError):
+            altered.queue(packet, job.release)
 
 
 def test_canonical_grant_rejects_misbindings(job: _Panel) -> None:

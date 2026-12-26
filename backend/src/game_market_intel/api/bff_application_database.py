@@ -423,6 +423,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v164-ordered-panel",
                     "gml-security-v165-citation-panel",
                     "gml-security-v166-replacement-panel",
+                    "gml-security-v167-choice-panel",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

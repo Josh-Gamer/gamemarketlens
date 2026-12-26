@@ -73,37 +73,58 @@ class LinkedResponse(Response):
 
 
 def _check_decision(
-    link: Link, rating: Rating, matches: bool, versions: int, opposed: bool
+    link: Link,
+    rating: Rating,
+    matches: bool,
+    versions: int,
+    opposed: bool,
+    *,
+    detailed: bool = False,
 ) -> None:
+    """First conflict in the original rule order. Older ballots keep coarse codes."""
+
+    def reject(group: PanelRule, rule: PanelRule) -> None:
+        raise PanelRejection(rule if detailed else group)
+
     missing = link.support == "absent"
     material = link.opposition == "missed_material"
-    if missing == matches or (
-        missing and (rating.points != 0 or link.limits != "uncertain")
-    ):
-        raise PanelRejection("panel_presence")
-    if (
-        (missing and opposed and link.opposition != "uncertain")
-        or (link.opposition != "none") != opposed
-        or material != ("missed_counterevidence" in rating.errors)
-    ):
-        raise PanelRejection("panel_opposition")
-    reduced = (
-        link.support == "partial"
-        or link.limits == "lost"
-        or link.opposition == "missed_minor"
-    )
-    if (
-        (rating.points != 0 and (link.support == "unsupported" or rating.errors))
-        or (rating.retained and rating.points == 0)
-        or (reduced and rating.points >= 2)
-    ):
-        raise PanelRejection("panel_points")
-    if (
-        (versions < 3 and link.alignment == "stable")
-        or (versions == 3 and link.alignment == "gap")
-        or (versions < 2 and link.alignment != "gap")
-    ):
-        raise PanelRejection("panel_alignment")
+    error = "missed_counterevidence" in rating.errors
+    if missing and matches:
+        reject("panel_presence", "panel_presence_selected_absent")
+    if not missing and not matches:
+        reject("panel_presence", "panel_presence_missing_present")
+    if missing and rating.points != 0:
+        reject("panel_presence", "panel_presence_absent_points")
+    if missing and link.limits != "uncertain":
+        reject("panel_presence", "panel_presence_absent_limits")
+    if missing and opposed and link.opposition != "uncertain":
+        reject("panel_opposition", "panel_opposition_absent_treatment")
+    if not opposed and link.opposition != "none":
+        reject("panel_opposition", "panel_opposition_unexpected")
+    if opposed and link.opposition == "none":
+        reject("panel_opposition", "panel_opposition_required")
+    if material and not error:
+        reject("panel_opposition", "panel_opposition_missing_error")
+    if error and not material:
+        reject("panel_opposition", "panel_opposition_extra_error")
+    if rating.points != 0 and link.support == "unsupported":
+        reject("panel_points", "panel_points_unsupported")
+    if rating.points != 0 and rating.errors:
+        reject("panel_points", "panel_points_critical_error")
+    if rating.retained and rating.points == 0:
+        reject("panel_points", "panel_points_retained_zero")
+    if rating.points >= 2 and link.support == "partial":
+        reject("panel_points", "panel_points_partial")
+    if rating.points >= 2 and link.limits == "lost":
+        reject("panel_points", "panel_points_lost_limits")
+    if rating.points >= 2 and link.opposition == "missed_minor":
+        reject("panel_points", "panel_points_missed_minor")
+    if versions < 3 and link.alignment == "stable":
+        reject("panel_alignment", "panel_alignment_stable_gap")
+    if versions == 3 and link.alignment == "gap":
+        reject("panel_alignment", "panel_alignment_false_gap")
+    if versions < 2 and link.alignment != "gap":
+        reject("panel_alignment", "panel_alignment_missing_gap")
 
 
 def _location_rule(
@@ -136,7 +157,9 @@ def _location_rule(
     return "panel_location"
 
 
-def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
+def validate(
+    packet: Packet, reply: Response, *, linked: bool, detailed: bool = False
+) -> None:
     """Check scope, evidence roles, target text and sibling locations before seal."""
     if not isinstance(reply, LinkedResponse):
         if linked:
@@ -185,6 +208,12 @@ def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
                         for p in found
                     )
                 ):
+                    if detailed:
+                        raise PanelRejection(
+                            "panel_citation_target"
+                            if lang == target
+                            else "panel_citation_sibling"
+                        )
                     raise PanelRejection(
                         "panel_citation", "No supporting citation at selected location."
                     )
@@ -194,6 +223,7 @@ def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
                 bool(getattr(link, LOCALE[target])),
                 versions,
                 bool(unit["contrary"]),
+                detailed=detailed,
             )
 
 

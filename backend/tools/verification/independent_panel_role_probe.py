@@ -335,7 +335,19 @@ def _redirect(conn, cursor, statement, parameters, context, executemany):
     return replace_once(statement, prefix, _local(prefix)), parameters
 
 
-def _read(c, proof, gateway, scope, ticket, pin, *, bodies=False, lock=False):
+def _read(
+    c,
+    proof,
+    gateway,
+    scope,
+    ticket,
+    pin,
+    *,
+    bodies=False,
+    lock=False,
+    history=_HISTORY,
+    projection=_PROJECTION,
+):
     factory = AuthenticatedPostgresqlSessionFactory(
         sessionmaker(bind=c, expire_on_commit=False)
     )
@@ -361,7 +373,7 @@ def _read(c, proof, gateway, scope, ticket, pin, *, bodies=False, lock=False):
         event.listen(c, "before_cursor_execute", _redirect, retval=True)
         try:
             result = tx.evaluation.panel_research(
-                scope, ticket, _HISTORY, _PROJECTION, pin, bodies=bodies
+                scope, ticket, history, projection, pin, bodies=bodies
             )
         finally:
             event.remove(c, "before_cursor_execute", _redirect)

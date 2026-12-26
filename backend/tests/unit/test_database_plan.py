@@ -16,6 +16,7 @@ from alembic.config import Config
 from sqlalchemy import Connection
 
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
+from game_market_intel.storage.postgresql import choice_panel_catalog as choice
 from game_market_intel.storage.postgresql import citation_panel_catalog as citations
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import cited_catalog as cited
@@ -109,6 +110,7 @@ from tools.database_hosting import Transition as HostingAction
 from tools.database_lifecycle import CHECKS, Lifecycle, Startup
 from tools.database_migration import (
     Catalog,
+    ChoiceUpgrade,
     CitationUpgrade,
     CombinedUpgrade,
     Coordinator,
@@ -865,6 +867,13 @@ REPLACEMENT = Catalog(
     replacement.COMPACT_SHA256,
     digest("withdrawn R5 without ballot work and verified R4 decision"),
 )
+CHOICE = Catalog(
+    choice.REVISION,
+    choice.CONTRACT,
+    choice.FULL_SHA256,
+    choice.COMPACT_SHA256,
+    digest("both withdrawn R5 panels and the one settled invalid operation"),
+)
 
 _PANEL_TARGETS = {
     "SC162": (SEGMENTS, PANEL, "gmi_panel_seal", "gmi_panel_decision"),
@@ -877,6 +886,7 @@ _PANEL_TARGETS = {
         "gmi_replacement_seal",
         "gmi_replacement_decision",
     ),
+    "SC167": (REPLACEMENT, CHOICE, "gmi_choice_seal", "gmi_choice_decision"),
 }
 type _PanelPlan = (
     PanelUpgrade
@@ -884,14 +894,16 @@ type _PanelPlan = (
     | OrderedUpgrade
     | CitationUpgrade
     | ReplacementUpgrade
+    | ChoiceUpgrade
 )
 
 
 def _panel_plan(
     base: HostedUpgrade, revision: str, seal: str, decision: str
 ) -> _PanelPlan:
-    if revision == "SC166":
-        return ReplacementUpgrade(
+    if revision in ("SC166", "SC167"):
+        kind = ChoiceUpgrade if revision == "SC167" else ReplacementUpgrade
+        return kind(
             **vars(base),
             predecessor_seal=seal,
             settlement_decision=decision,
@@ -947,6 +959,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "SC164": auth.bind_ordered,
                     "SC165": auth.bind_citation,
                     "SC166": auth.bind_replacement,
+                    "SC167": auth.bind_choice,
                 }
                 for name, wrong in binders.items():
                     if name != revision:
@@ -968,15 +981,18 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                         with pytest.raises(Denied):
                             bind_review(cfg, auth, TARGET, ticket, until)
                         del cfg.attributes[key]
-                cfg.attributes["gmi_replacement_preview"] = None
-                with pytest.raises(Denied):
-                    bind_review(cfg, auth, TARGET, ticket, until)
-                del cfg.attributes["gmi_replacement_preview"]
+                for key in ("gmi_replacement_preview", "gmi_choice_preview"):
+                    cfg.attributes[key] = None
+                    with pytest.raises(Denied):
+                        bind_review(cfg, auth, TARGET, ticket, until)
+                    del cfg.attributes[key]
                 bind_review(cfg, auth, TARGET, ticket, until)
                 assert cfg.attributes.pop(seal_key) == seal
                 assert cfg.attributes.pop(decision_key) == decision
                 if isinstance(plan, ReplacementUpgrade):
                     assert cfg.attributes.pop("gmi_replacement_preview") is plan.preview
+                if isinstance(plan, ChoiceUpgrade):
+                    assert cfg.attributes.pop("gmi_choice_preview") is plan.preview
                 assert cfg.attributes == {"connection": conn}
             with pytest.raises(Denied):
                 bind_review(cfg, auth, TARGET, ticket, until)
@@ -985,7 +1001,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     writer = Writer()
     base = hosted(before, after, adapter_pin(writer))
     plan = _panel_plan(base, revision, seal, decision)
-    if isinstance(plan, ReplacementUpgrade):
+    if isinstance(plan, ChoiceUpgrade):
+        bind_review = plan.bind_choice
+    elif isinstance(plan, ReplacementUpgrade):
         bind_review = plan.bind_replacement
     elif isinstance(plan, CitationUpgrade):
         bind_review = plan.bind_citation
@@ -1022,7 +1040,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     path = tmp_path / "isolation.jsonl"
     auth = writer.bind(path, plan)
     assert auth.scope.successor == after.revision
-    if isinstance(plan, ReplacementUpgrade):
+    if isinstance(plan, ReplacementUpgrade | ChoiceUpgrade):
         original = plan.preview
         assert original.seal not in repr(plan) + repr(original)
         for changed in (
@@ -1055,6 +1073,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     assert auth.ordered_bound is (revision == "SC164")
     assert auth.citation_bound is (revision == "SC165")
     assert auth.replacement_bound is (revision == "SC166")
+    assert auth.choice_bound is (revision == "SC167")
     assert auth.revoked
     assert not auth.dispatch_bound and not auth.renewal_bound
     assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
@@ -1077,6 +1096,7 @@ def test_missing_panel_isolation_never_resumes(tmp_path: Path, revision: str) ->
     assert migration.uncertain == "upgrade" and auth.revoked
     assert not auth.panel_bound and not auth.combined_bound and not auth.ordered_bound
     assert not auth.citation_bound and not auth.replacement_bound
+    assert not auth.choice_bound
     assert writer.writes == ["pause", "suspend", "upgrade"]
 
 

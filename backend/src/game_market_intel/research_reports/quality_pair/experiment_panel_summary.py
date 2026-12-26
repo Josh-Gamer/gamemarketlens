@@ -6,7 +6,7 @@ from collections import Counter
 from dataclasses import asdict
 
 from .editions import LOCALE
-from .experiment_panel_compact import CITATION
+from .experiment_panel_compact import INHERITING
 from .experiment_panel_relations import Counts
 from .experiment_rounds import CitedPanel, DispatchPanel, Progress, Result
 from .experiment_scoring import Marks, Summary, _grade
@@ -82,7 +82,7 @@ def _summary(result: Result) -> dict[str, object]:
 
 def closure_fields(panel: DispatchPanel, final: Progress) -> dict[str, object]:
     """Only the final checkpoint may carry the single verified R4 projection."""
-    if panel.batch.rules.review_protocol != CITATION:
+    if panel.batch.rules.review_protocol not in INHERITING:
         return {}
     if not isinstance(panel, CitedPanel) or panel.inherited is None:
         raise ValueError("Missing verified cell.")

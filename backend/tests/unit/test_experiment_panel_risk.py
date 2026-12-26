@@ -34,13 +34,18 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Ticket,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     COMBINED,
     ORDERED,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     BLIND_LIMIT,
+    CHOICE_CALLS,
+    CHOICE_LIMIT,
+    CHOICE_TOTAL,
     CITATION_CALLS,
+    CITATION_FEE,
     CITATION_LIMIT,
     CITATION_TOTAL,
     COMBINED_CALLS,
@@ -122,6 +127,8 @@ def books(held: int, paid: int, *, active: int = 0) -> Balances:
 
 
 def prior_paid(protocol: str) -> int:
+    if protocol == CHOICE:
+        return prior_paid(CITATION) + 12_513_425
     if protocol == CITATION:
         return PRIOR_FEE + COMBINED_FEE + sum(ORDERED_FEES)
     return {COMBINED: PRIOR_FEE, ORDERED: PRIOR_FEE + COMBINED_FEE}.get(protocol, 0)
@@ -133,7 +140,7 @@ def row(order: Order, t: Ticket, i: int) -> Record:
     op = uuid5(t.ticket, f"blind-v1/{i}")
     before = 0 if order == OLD else UNIT
     protocol = order.rules.review_protocol
-    previous = max(0, i - (4 if protocol == CITATION else 1))
+    previous = max(0, i - (4 if protocol in (CITATION, CHOICE) else 1))
     paid = PAID + prior_paid(protocol) + previous * 15000
     reserve = Posting(
         reason="reserve",
@@ -508,6 +515,32 @@ def citation_case() -> tuple[Order, Ticket, PanelHistory]:
     return order, ticket(order), history.model_copy(update=dict(prior_ordered=ordered))
 
 
+def choice_case() -> tuple[Order, Ticket, PanelHistory]:
+    previous, old, history = citation_case()
+    assert "prior_citation" not in history.model_dump(mode="json")
+    paid = ExcludedReview(
+        study=previous.rules.study,
+        ticket=old.ticket,
+        operation=uuid5(old.ticket, "blind-v1/4"),
+        seal=digest("r5 registration"),
+        pin=digest("r5 fourth"),
+        request=digest("r5 request"),
+        response=digest("r5 invalid"),
+        decision=digest("r5 withdrawal"),
+        paid=12_513_425,
+        closed=old.opens + timedelta(minutes=1),
+    )
+    rules = NEW.rules.model_copy(update=dict(study=uuid4(), review_protocol=CHOICE))
+    order = NEW.model_copy(
+        update=dict(
+            rules=rules,
+            approval=digest("r6 approval"),
+            opens=old.opens + timedelta(minutes=2),
+        )
+    )
+    return order, ticket(order), history.model_copy(update=dict(prior_citation=paid))
+
+
 def inherited_rows(
     order: Order, target: Ticket, ordered: OrderedHistory
 ) -> tuple[Record, ...]:
@@ -527,8 +560,13 @@ def inherited_rows(
     return tuple(result)
 
 
-def test_citation_first_cell_never_reserves_spends_or_expands_capacity() -> None:
-    order, target, history = citation_case()
+@pytest.mark.parametrize("protocol", (CITATION, CHOICE))
+def test_first_cell_never_reserves_spends_or_expands_capacity(protocol: str) -> None:
+    choice = protocol == CHOICE
+    order, target, history = choice_case() if choice else citation_case()
+    fees = 97_273_170 if choice else 84_759_745
+    prior = 54 if choice else 53
+    cap = CHOICE_TOTAL if choice else CITATION_TOTAL
     ordered = history.prior_ordered
     assert ordered and "prior_ordered" not in HISTORY.model_dump(mode="json")
     prefix = inherited_rows(order, target, ordered)
@@ -541,15 +579,15 @@ def test_citation_first_cell_never_reserves_spends_or_expands_capacity() -> None
         return audit(
             *rows,
             order=order,
-            protocol=CITATION,
+            protocol=protocol,
             history=h,
             target=target,
             binding=target.binding,
             gates=gates,
         )
 
-    initial = PanelExposure(UNIT, PAID, 84_759_745, 53, 33)
-    assert initial.ceiling == PAID + 8_757_343_745
+    initial = PanelExposure(UNIT, PAID, fees, prior, 33)
+    assert initial.ceiling == PAID + (8_769_857_170 if choice else 8_757_343_745)
     assert run() == initial
     for i in (1, 2, 3):
         assert run(*prefix[:i]) == initial
@@ -566,13 +604,13 @@ def test_citation_first_cell_never_reserves_spends_or_expands_capacity() -> None
                 run(*prefix[: i - 1], prefix[i - 1].model_copy(update=changes))
 
     rows = (*prefix, *(row(order, target, i) for i in range(4, 37)))
-    assert run(*rows) == PanelExposure(UNIT, PAID, 84_759_745 + 33 * 15000, 86, 0)
+    assert run(*rows) == PanelExposure(UNIT, PAID, fees + 33 * 15000, prior + 33, 0)
     with pytest.raises(ValueError):
         run(*rows, rows[-1])
     with pytest.raises(ValueError):
         run(*prefix, unknown(rows[3]))
     with pytest.raises(ValueError, match="historical hold or spend"):
-        run(gates=checks(target, (), PAID + 84_759_744))
+        run(gates=checks(target, (), PAID + fees - 1))
     for change in (
         dict(request=ordered.entries[3].request),
         dict(response=ordered.entries[4].response),
@@ -586,9 +624,11 @@ def test_citation_first_cell_never_reserves_spends_or_expands_capacity() -> None
         observed = history.model_copy(
             update=dict(research_paid=amount, exposure=amount + UNIT)
         )
-        gates = checks(target, (), amount + 84_759_745)
+        gates = checks(target, (), amount + fees)
         if amount == 137_718_320:
-            assert run(h=observed, gates=gates).ceiling == CITATION_TOTAL
+            if choice:
+                assert amount + fees + UNIT == 490_067_490
+            assert run(h=observed, gates=gates).ceiling == cap
         else:
             with pytest.raises(ValueError, match="risk limits"):
                 run(h=observed, gates=gates)
@@ -634,8 +674,69 @@ def test_inherited_accounting_and_journal_require_the_citation_panel() -> None:
         store.recover()
 
 
-def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve() -> None:
-    order, target, raw = citation_case()
+def test_choice_uses_exactly_one_invalid_r5_fourth_contact() -> None:
+    order, target, history = choice_case()
+    ordered, failed = history.prior_ordered, history.prior_citation
+    assert ordered and failed and failed.paid == CITATION_FEE
+    assert history.exclusions[-1] == failed
+    prefix = inherited_rows(order, target, ordered)
+
+    def run(
+        *rows: Record,
+        h: PanelHistory = history,
+        pinned: str | None = None,
+    ) -> PanelExposure:
+        return audit(
+            *rows,
+            order=order,
+            protocol=CHOICE,
+            history=h,
+            target=target,
+            binding=target.binding,
+            pinned=pinned,
+        )
+
+    fourth = row(order, target, 4)
+    for field in ("excluded", "prior_combined", "prior_ordered", "prior_citation"):
+        with pytest.raises(ValueError):
+            run(h=history.model_copy(update={field: None}))
+    pinned = history.pin(
+        HOLD, order, Budget.quoted(order, daily=None), target.ticket, order.closes
+    )
+    changed = failed.model_copy(update=dict(decision=digest("changed r5 receipt")))
+    with pytest.raises(ValueError, match="risk limits"):
+        run(h=history.model_copy(update=dict(prior_citation=changed)), pinned=pinned)
+    for change in (
+        dict(operation=uuid5(failed.ticket, "blind-v1/1")),
+        dict(study=ordered.study),
+        dict(study=order.rules.study),
+        dict(paid=failed.paid - 1),
+        dict(paid=failed.paid + 1),
+        dict(closed=ordered.closed),
+        dict(closed=order.opens + timedelta(microseconds=1)),
+        dict(response=ordered.entries[3].response),
+        dict(request=history.exclusions[0].request),
+        dict(pin=HOLD.request),
+    ):
+        wrong = failed.model_copy(update=change)
+        with pytest.raises(ValueError):
+            run(h=history.model_copy(update=dict(prior_citation=wrong)))
+    for change in (
+        dict(operation=failed.operation),
+        dict(request=failed.request),
+        dict(response=failed.response),
+        dict(pin=failed.pin),
+        dict(evidence=failed.decision),
+    ):
+        with pytest.raises(ValueError):
+            run(*prefix, fourth.model_copy(update=change))
+
+
+@pytest.mark.parametrize("protocol", (CITATION, CHOICE))
+def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
+    protocol: str,
+) -> None:
+    order, target, raw = choice_case() if protocol == CHOICE else citation_case()
     history = raw.model_copy(
         update=dict(ticket=raw.ticket.model_copy(update=dict(stopped=raw.withdrawn)))
     )
@@ -646,7 +747,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve() -> N
     grant = Mock(
         history=history.pin(HOLD, order, budget, target.ticket, target.deadline),
         ticket=target.ticket,
-        protocol=CITATION,
+        protocol=protocol,
         deadline=target.deadline,
     )
     reg = Mock(
@@ -660,7 +761,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve() -> N
     panel = Mock(registration=reg, key=target.binding)
 
     def verify(rows: tuple[Record, ...], action: Action) -> None:
-        gates = checks(target, rows, PAID + prior_paid(CITATION))
+        gates = checks(target, rows, PAID + prior_paid(protocol))
         ordinary = {}
         if action.kind == "reserved":
             gates = gates[:2]
@@ -697,13 +798,20 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve() -> N
     verify(prefix, step)
     hold = unknown(fourth).model_copy(update=dict(dispatched=None, request=p.checksum))
     verify((*prefix, hold), replace(step, kind="reserved"))
-    for proof in (prefix[2].pin, ordered.entries[3].pin, ordered.entries[4].request):
+    for proof in (
+        prefix[2].pin,
+        ordered.entries[3].pin,
+        ordered.entries[4].request,
+        *(pin for failed in history.exclusions for pin in failed.pins),
+    ):
         with pytest.raises(PermissionError, match="Repeated"):
             verify(prefix, replace(step, proposal=replace(p, proof=proof)))
 
 
-def test_citation_caps_preserve_the_physical_position_of_every_charge() -> None:
-    order, target, history = citation_case()
+@pytest.mark.parametrize("protocol", (CITATION, CHOICE))
+def test_mixed_caps_preserve_each_physical_charge_position(protocol: str) -> None:
+    choice = protocol == CHOICE
+    order, target, history = choice_case() if choice else citation_case()
     ordered = history.prior_ordered
     assert ordered
     assert ORDERED_FEES == (12613925, 11690180, 12623305, 11745430, 10903930)
@@ -712,12 +820,18 @@ def test_citation_caps_preserve_the_physical_position_of_every_charge() -> None:
         8_757_343_745,
         8_895_062_065,
     )
+    assert (CHOICE_CALLS, CHOICE_LIMIT, CHOICE_TOTAL) == (
+        87,
+        8_769_857_170,
+        8_907_575_490,
+    )
     schedule = target.schedule(order)
     earlier = (UNIT, PRIOR_FEE, COMBINED_FEE)
-    # Three older first attempts, five R4 charges, then 33 R5-only positions.
+    # R5's one settled invalid occupies position four in R6's historical book.
     costs = [
         *((1, cost) for cost in earlier),
         *((i, e.paid) for i, e in enumerate(ordered.entries, 1)),
+        *([(4, history.prior_citation.paid)] if history.prior_citation else []),
         *((i, UNIT) for i in range(4, 37)),
     ]
 
@@ -728,20 +842,24 @@ def test_citation_caps_preserve_the_physical_position_of_every_charge() -> None:
     first = {i for i, (s, _) in enumerate(schedule, 1) if s == schedule[0][0]}
     opening = {i for i, (_, slot) in enumerate(schedule, 1) if slot <= 32}
     all_slots = set(range(1, 37))
-    assert cap(all_slots) == (41, CITATION_LIMIT)
-    assert cap(first) == cap(opening) == (23, 4_165_975_745)
-    assert cap(first & opening) == (14, 1_870_291_745)
+    assert cap(all_slots) == ((42, CHOICE_LIMIT) if choice else (41, CITATION_LIMIT))
+    game = (24, 4_178_489_170) if choice else (23, 4_165_975_745)
+    assert cap(first) == cap(opening) == game
+    assert cap(first & opening) == (
+        (15, 1_882_805_170) if choice else (14, 1_870_291_745)
+    )
     assert cap(all_slots - first) == cap(all_slots - opening) == (18, 4_591_368_000)
     assert cap({1}) == (4, 292_872_900)
-    assert cap({4}) == (2, 266_821_430)
+    assert cap({4}) == ((3, 279_334_855) if choice else (2, 266_821_430))
     assert cap({5}) == (2, 265_979_930)
     assert cap({1, 2, 3}) == (6, 317_186_385)
-    # No headroom beyond the two original payments plus three unit caps.
-    assert cap({4, 5, 6}) == (5, 787_877_360)
+    assert cap({4, 5, 6}) == ((6, 800_390_785) if choice else (5, 787_877_360))
+    assert cap({7, 8, 9}) == (3, 765_228_000)
+    simplified = (15, 3_096_074_785) if choice else (14, 3_083_561_360)
     assert [
         cap({i for i, (_, s) in enumerate(schedule, 1) if (s - 24) % 9 // 3 == j})
         for j in range(3)
-    ] == [(15, 2_612_870_385), (14, 3_083_561_360), (12, 3_060_912_000)]
+    ] == [(15, 2_612_870_385), simplified, (12, 3_060_912_000)]
 
 
 def test_citation_requires_complete_distinct_ordered_accounts() -> None:

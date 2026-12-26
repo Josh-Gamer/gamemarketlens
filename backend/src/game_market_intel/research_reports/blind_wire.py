@@ -49,7 +49,10 @@ class BlindWireError(ValueError):
 def citation_request(request: dict[str, object]) -> bool:
     text = request.get("text")
     form = text.get("format") if isinstance(text, dict) else None
-    return isinstance(form, dict) and form.get("name") == "CitationResponse"
+    return isinstance(form, dict) and form.get("name") in (
+        "CitationResponse",
+        "ChoiceResponse",
+    )
 
 
 def _check_size(body: bytes) -> None:

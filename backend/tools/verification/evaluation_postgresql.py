@@ -11,6 +11,7 @@ from sqlalchemy.engine import Connection, Engine
 
 from alembic import command
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
+from game_market_intel.storage.postgresql import choice_panel_catalog as choice_panel
 from game_market_intel.storage.postgresql import (
     citation_panel_catalog as citation_panel,
 )
@@ -136,6 +137,7 @@ __all__ = [
     "ordered_panel",
     "citation_panel",
     "replacement_panel",
+    "choice_panel",
     "continuation",
     "disposition",
     "intake",
@@ -179,6 +181,7 @@ __all__ = [
     "verify_ordered_panel",
     "verify_citation_panel",
     "verify_replacement_panel",
+    "verify_choice_panel",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -368,6 +371,10 @@ def verify_replacement_panel(migration: Engine) -> None:
     _exercise(migration, citation_panel, replacement_panel)
 
 
+def verify_choice_panel(migration: Engine) -> None:
+    _exercise(migration, replacement_panel, choice_panel)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -451,6 +458,7 @@ def _exercise(
             (combined_panel, ordered_panel),
             (ordered_panel, citation_panel),
             (citation_panel, replacement_panel),
+            (replacement_panel, choice_panel),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

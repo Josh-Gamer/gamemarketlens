@@ -10,7 +10,8 @@ from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
-    CITATION,
+    CHOICE,
+    INHERITING,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     CitedPanel,
@@ -46,34 +47,117 @@ class PanelSchemaError(ValueError):
     """A rejected output contract, distinct from a changed request binding."""
 
 
-def _schema(root: Row) -> None:
-    """Bound the closed, nonrecursive citation schema independently of bytes."""
+def _choice_heads(branches: object) -> None:
+    """R6 emits inline, mutually exclusive objects in every choice list."""
+    if not isinstance(branches, list) or len(branches) < 2:
+        raise PanelSchemaError("Missing ballot choices.")
+    heads: set[str] = set()
+    shapes: set[frozenset[str]] = set()
+    for branch in branches:
+        if not isinstance(branch, dict) or branch.get("type") != "object":
+            raise PanelSchemaError("Expected a ballot choice object.")
+        props = branch.get("properties")
+        if not isinstance(props, dict) or not props:
+            raise PanelSchemaError("Empty ballot choice.")
+        head = next(iter(props))
+        shape = frozenset(props)
+        if head in heads or shape in shapes:
+            raise PanelSchemaError("Ambiguous ballot choices.")
+        heads.add(head)
+        shapes.add(shape)
+
+
+def _choice_leaf(node: Row) -> None:
+    if node.get("type") == "array":
+        bounds = (node.get("minItems"), node.get("maxItems"))
+        if any(type(n) is not int for n in bounds):
+            raise PanelSchemaError("Invalid empty-side bounds.")
+        if node != {
+            "type": "array",
+            "items": {"type": "string"},
+            "minItems": 0,
+            "maxItems": 0,
+        }:
+            raise PanelSchemaError("Only the unavailable side can be an array.")
+        return
+    lo, hi = node.get("minLength", 0), node.get("maxLength")
+    values = node.get("enum", [])
+    if (
+        node.get("type") != "string"
+        or node.keys() - {"type", "enum", "pattern", "minLength", "maxLength"}
+        or type(lo) is not int
+        or lo < 0
+        or ("maxLength" in node and (type(hi) is not int or hi < lo))
+        or not isinstance(node.get("pattern", ""), str)
+        or not isinstance(values, list)
+        or not all(isinstance(v, str) for v in values)
+        or ("enum" in node and (not values or len(values) != len(set(values))))
+    ):
+        raise PanelSchemaError("Changed ballot values.")
+
+
+def _schema(root: Row, *, choice: bool = False) -> None:
+    """Count every use of a reference, including every possible branch."""
+    if not isinstance(root, dict) or root.get("type") != "object":
+        raise PanelSchemaError("Expected a ballot object.")
     fields = enums = 0
     definitions = root.get("$defs", {})
+    if not isinstance(definitions, dict):
+        raise PanelSchemaError("Invalid ballot definitions.")
     names = sum(map(len, definitions))
+    referenced: set[str] = set()
 
     def inspect(node: Row, depth: int) -> None:
         nonlocal fields, enums, names
-        if depth > 10 or "anyOf" in node:
+        if depth > 10 or not isinstance(node, dict):
             raise PanelSchemaError("Changed ballot schema.")
+        if "anyOf" in node:
+            if not choice or depth == 1 or len(node) != 1:
+                raise PanelSchemaError("Unexpected ballot choices.")
+            _choice_heads(node["anyOf"])
+            for branch in node["anyOf"]:
+                inspect(branch, depth + 1)
+            return
         if "$ref" in node:
             ref = node["$ref"]
-            if not ref.startswith("#/$defs/") or ref[8:] not in definitions:
+            if (
+                not isinstance(ref, str)
+                or not ref.startswith("#/$defs/")
+                or ref[8:] not in definitions
+                or (choice and (len(node) != 1 or "/" in ref[8:] or "~" in ref[8:]))
+            ):
                 raise PanelSchemaError("Unknown ballot reference.")
+            referenced.add(ref[8:])
             inspect(definitions[ref[8:]], depth + 1)
             return
         if node.get("type") == "object":
-            props = node["properties"]
-            if node["additionalProperties"] is not False or set(
-                node["required"]
-            ) != set(props):
+            props = node.get("properties")
+            required = node.get("required")
+            if (
+                not isinstance(props, dict)
+                or not isinstance(required, list)
+                or node.get("additionalProperties") is not False
+                or not all(isinstance(k, str) for k in required)
+                or set(required) != set(props)
+            ):
                 raise PanelSchemaError("Unconstrained ballot object.")
+            if choice:
+                keys = {"type", "properties", "additionalProperties", "required"}
+                if depth == 1:
+                    keys.add("$defs")
+                if node.keys() != keys or required != list(props):
+                    raise PanelSchemaError("Changed ballot field order.")
             fields += len(props)
             names += sum(map(len, props))
+            if fields > 5_000:
+                raise PanelSchemaError("Ballot field limit.")
             for value in props.values():
                 inspect(value, depth + 1)
-        elif node.get("type") == "array":
-            inspect(node["items"], depth + 1)
+        else:
+            if choice:
+                _choice_leaf(node)
+            if node.get("type") == "array":
+                inspect(node["items"], depth + 1)
         values = node.get("enum", ())
         amount = sum(len(v) for v in values if isinstance(v, str))
         if len(values) > 250 and amount > 15_000:
@@ -82,12 +166,19 @@ def _schema(root: Row) -> None:
         names += amount + len(str(node.get("const", "")))
 
     inspect(root, 1)
-    if (
-        root.get("type") != "object"
-        or fields > 5_000
-        or names > 120_000
-        or enums > 1_000
-    ):
+    if choice:
+        # R6 issues menus in language order before deciding whether both
+        # siblings can participate in a stable, fully supported judgment.
+        for key in definitions.keys() - referenced:
+            menu = definitions[key]
+            if not isinstance(menu, dict) or menu.keys() != {
+                "type",
+                "minLength",
+                "pattern",
+            }:
+                raise PanelSchemaError("Unexpected unused ballot definition.")
+            _choice_leaf(menu)
+    if names > 120_000 or enums > 1_000:
         raise PanelSchemaError("Ballot schema capacity.")
 
 
@@ -106,7 +197,7 @@ def check_remaining(
 def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Measurement:
     """No dispatch, reservation or old ballot access, even before enrollment."""
     if (
-        panel.batch.rules.review_protocol != CITATION
+        panel.batch.rules.review_protocol not in INHERITING
         or panel.synthetic is not policy.synthetic
         or not ticket.int
         or len(panel.cases) != 2
@@ -139,7 +230,12 @@ def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Meas
                             panel, ask, op, charges()[22 + ordinal], policy
                         )
                         envelope = call.envelope()
-                        _schema(envelope["text"]["format"]["schema"])
+                        form = envelope["text"]["format"]
+                        choice = panel.batch.rules.review_protocol == CHOICE
+                        name = "ChoiceResponse" if choice else "CitationResponse"
+                        if form.get("name") != name or form.get("strict") is not True:
+                            raise PanelSchemaError("Wrong ballot format.")
+                        _schema(form["schema"], choice=choice)
                         size = len(blind_wire.request_body(envelope))
                         largest = max(largest, size)
                     if sides != {"left", "right"}:

@@ -40,6 +40,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     SettledComparison,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     COMBINED,
     ORDERED,
@@ -131,12 +132,14 @@ COMBINED_PROFILE = "gml-security-v163-combined-panel"
 ORDERED_PROFILE = "gml-security-v164-ordered-panel"
 CITATION_PROFILE = "gml-security-v165-citation-panel"
 REPLACEMENT_PROFILE = "gml-security-v166-replacement-panel"
+CHOICE_PROFILE = "gml-security-v167-choice-panel"
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
     {COMBINED_PROFILE},
     {ORDERED_PROFILE},
     {CITATION_PROFILE},
     {REPLACEMENT_PROFILE},
+    {CHOICE_PROFILE},
 )
 _REGISTERED_PROFILES = (
     *_PANEL_PROFILES,
@@ -767,6 +770,8 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
         return False
     if (protocol == COMBINED) != (profiles == {COMBINED_PROFILE}):
         return False
+    if (protocol == CHOICE) != (profiles == {CHOICE_PROFILE}):
+        return False
     if (protocol == CITATION) != (
         profiles in ({CITATION_PROFILE}, {REPLACEMENT_PROFILE})
     ):
@@ -983,7 +988,8 @@ def host_if_adopted(
             if (
                 grant is None
                 or not grant.accepts_profile(
-                    replacement=profiles == {REPLACEMENT_PROFILE}
+                    replacement=profiles == {REPLACEMENT_PROFILE},
+                    choice=profiles == {CHOICE_PROFILE},
                 )
                 or approved.cited is None
                 or approved.cited.following is None

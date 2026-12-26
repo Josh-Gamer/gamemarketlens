@@ -20,6 +20,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     evaluation_panel_read as reader,
 )
+from game_market_intel.storage.postgresql.choice_panel_upgrade import (
+    CONTRACT as CHOICE_CONTRACT,
+)
 from game_market_intel.storage.postgresql.citation_panel_upgrade import (
     CONTRACT as CITATION_CONTRACT,
 )
@@ -47,6 +50,7 @@ _VERSIONS = {
     ORDERED_CONTRACT: "SC164",
     CITATION_CONTRACT: "SC165",
     REPLACEMENT_CONTRACT: "SC166",
+    CHOICE_CONTRACT: "SC167",
 }
 
 

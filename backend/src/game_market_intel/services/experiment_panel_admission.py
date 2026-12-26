@@ -2,7 +2,7 @@
 
 An R2 enrollment contains no executable research tickets. Read only the
 restricted research and accounting views and compare a second transaction's
-digests. R5 also requires a complete, separately authorized R4 cell.
+digests. R5 and R6 require a complete, separately authorized R4 cell.
 """
 
 from __future__ import annotations
@@ -22,6 +22,9 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     Registration,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     ExcludedReview,
     OrderedHistory,
@@ -67,16 +70,22 @@ class _Binding(Frozen):
     )
 
     prior_ordered: OrderedHistory | None = None
+    prior_citation: ExcludedReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
         """Preserve all earlier liabilities independently of voting eligibility."""
         if history.exclusions or history.prior_ordered is not None:
             raise ValueError("Earlier charges already attached.")
+        if (grant.protocol == CHOICE) != (self.prior_citation is not None):
+            raise ValueError("Missing or unexpected R5 settlement.")
         linked = history.model_copy(
             update={
                 "excluded": self.excluded,
                 "prior_combined": self.prior_combined,
                 "prior_ordered": self.prior_ordered,
+                "prior_citation": self.prior_citation,
             }
         )
         reserved = {

@@ -201,6 +201,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v164-ordered-panel'::text",
         "SELECT 'gml-security-v165-citation-panel'::text",
         "SELECT 'gml-security-v166-replacement-panel'::text",
+        "SELECT 'gml-security-v167-choice-panel'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -319,6 +320,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v164-ordered-panel'::text",
                 "SELECT 'gml-security-v165-citation-panel'::text",
                 "SELECT 'gml-security-v166-replacement-panel'::text",
+                "SELECT 'gml-security-v167-choice-panel'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

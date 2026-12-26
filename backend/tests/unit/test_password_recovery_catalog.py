@@ -45,11 +45,13 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "ordered_panel",
         "citation_panel",
         "replacement_panel",
+        "choice_panel",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         acquisition_catalog,
+        choice_panel_catalog,
         citation_panel_catalog,
         citation_recovery_catalog,
         cited_catalog,
@@ -120,6 +122,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "ordered_panel": ordered_panel_catalog,
         "citation_panel": citation_panel_catalog,
         "replacement_panel": replacement_panel_catalog,
+        "choice_panel": choice_panel_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -132,10 +135,11 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
 
 
 @pytest.mark.parametrize(
-    "profile", ["ordered_panel", "citation_panel", "replacement_panel"]
+    "profile", ["ordered_panel", "citation_panel", "replacement_panel", "choice_panel"]
 )
 def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
+        choice_panel_catalog,
         citation_panel_catalog,
         ordered_panel_catalog,
         replacement_panel_catalog,
@@ -145,6 +149,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "ordered_panel": ordered_panel_catalog,
         "citation_panel": citation_panel_catalog,
         "replacement_panel": replacement_panel_catalog,
+        "choice_panel": choice_panel_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "snapshot") as snapshot:
@@ -171,12 +176,14 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "ordered_panel",
         "citation_panel",
         "replacement_panel",
+        "choice_panel",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         account_disablement,
         administration_operator_catalog,
+        choice_panel_catalog,
         citation_panel_catalog,
         citation_recovery_catalog,
         combined_panel_catalog,
@@ -212,6 +219,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "ordered_panel": ordered_panel_catalog,
         "citation_panel": citation_panel_catalog,
         "replacement_panel": replacement_panel_catalog,
+        "choice_panel": choice_panel_catalog,
     }
     selected = profiles[profile]
     other = (

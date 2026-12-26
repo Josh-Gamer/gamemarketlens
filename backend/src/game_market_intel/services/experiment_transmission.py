@@ -45,6 +45,7 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.experiment_diagnostic import (
     PanelRule,
+    public_rule,
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
@@ -396,7 +397,7 @@ class _ContactTiming(Timing):
     model: _Step = field(default_factory=_Step, init=False)
     last_tx_ack: Phase | None = None
     last_write_ack: Phase | None = None
-    emitted: bool = False
+    first_stop: Phase | None = None
 
     def _remember_commit(self) -> None:
         if self.model.commit == "ack":
@@ -423,9 +424,11 @@ class _ContactTiming(Timing):
         *,
         pending: bool = False,
     ) -> None:
-        if self.emitted:
+        previous = self.first_stop
+        if previous == self.current:
             return
-        self.emitted = True
+        if previous is None:
+            self.first_stop = self.current
         try:
             slot = self.slot if type(self.slot) is int and 1 <= self.slot <= 41 else 0
             step = self.model
@@ -433,6 +436,21 @@ class _ContactTiming(Timing):
                 step.finish(self.current, error)
             later = error is not None and step.first != id(error)
             self._remember_commit()
+            if previous is not None:
+                # A lost acknowledgement may have been reconciled before a
+                # second failure. Neither event supersedes the ballot finding.
+                logging.getLogger(__name__).warning(
+                    "study_model_followup first_stop=%s next_stop=%s stage=%s "
+                    "reason=%s commit=%s secondary=%s request_id=%s",
+                    previous,
+                    self.current,
+                    step.phase or self.current,
+                    step.reason,
+                    step.commit,
+                    _reason(error) if later and error is not None else "none",
+                    request_reference(),
+                )
+                return
             logging.getLogger(__name__).warning(
                 "study_model_stop slot=%d contact=%s last_ok=%s first_stop=%s "
                 "detail=%s reason=%s database=%s sqlstate=%s "
@@ -474,7 +492,7 @@ def _rejection(result: experiment_observation.Observation) -> None:
             logging.getLogger(__name__).warning(
                 "study_panel_rejected stage=model_result reason=%s "
                 "settlement=not_attempted request_id=%s",
-                rule,
+                public_rule(rule),
                 request_reference(),
             )
     except Exception:
@@ -506,7 +524,10 @@ def run(
     """
     timing = _ContactTiming(0)
     try:
-        timing.slot = action.proposal.slot
+        # One public timing bucket for all blind reviewers and rulings. The
+        # operation, journal and fee checks retain the actual private position.
+        slot = action.proposal.slot
+        timing.slot = 24 if 24 <= slot <= 41 else slot
         with timing.turn(), timing.measure("model_turn"):
             return _once(
                 port,

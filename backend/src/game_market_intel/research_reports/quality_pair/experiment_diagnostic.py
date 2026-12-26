@@ -24,6 +24,31 @@ type PanelRule = Literal[
     "panel_location_order",
     "panel_citation",
     "panel_presence",
+    "panel_presence_selected_absent",
+    "panel_presence_missing_present",
+    "panel_presence_absent_points",
+    "panel_presence_absent_limits",
+    "panel_opposition_absent_treatment",
+    "panel_opposition_unexpected",
+    "panel_opposition_required",
+    "panel_opposition_missing_error",
+    "panel_opposition_extra_error",
+    "panel_points_unsupported",
+    "panel_points_critical_error",
+    "panel_points_retained_zero",
+    "panel_points_partial",
+    "panel_points_lost_limits",
+    "panel_points_missed_minor",
+    "panel_alignment_stable_gap",
+    "panel_alignment_false_gap",
+    "panel_alignment_missing_gap",
+    "panel_citation_target",
+    "panel_citation_sibling",
+    "panel_mode",
+    "panel_assessment",
+    "panel_siblings",
+    "panel_errors",
+    "panel_criterion_order",
     "panel_opposition",
     "panel_points",
     "panel_alignment",
@@ -47,6 +72,28 @@ type FailureCode = (
         "unclassified",
     ]
 )
+
+
+def public_rule(code: str) -> str:
+    """The restricted journal alone may retain individual decision failures."""
+    for family in (
+        "panel_presence",
+        "panel_opposition",
+        "panel_points",
+        "panel_alignment",
+        "panel_citation",
+    ):
+        if code.startswith(family + "_"):
+            return family
+    if code in (
+        "panel_mode",
+        "panel_assessment",
+        "panel_siblings",
+        "panel_errors",
+        "panel_criterion_order",
+    ):
+        return "panel_schema"
+    return code
 
 
 class PanelRejection(ValueError):
@@ -91,7 +138,7 @@ class Failure(Frozen):
             return "local_exception"
         if self.code in ("unclassified", "panel_unclassified"):
             return "unknown"
-        if self.code in (
+        if public_rule(self.code) in (
             "citation",
             "content",
             "panel_citation",

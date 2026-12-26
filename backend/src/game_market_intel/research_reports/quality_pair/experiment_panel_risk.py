@@ -27,7 +27,7 @@ from .experiment_admission import Registration
 from .experiment_batch import Order, charges
 from .experiment_budget import Amount, Budget
 from .experiment_journal import CITATION_INHERITED, Ticket
-from .experiment_panel_compact import CITATION, COMBINED, ORDERED
+from .experiment_panel_compact import CHOICE, CITATION, COMBINED, ORDERED
 from .experiment_protocol import SLOTS
 from .experiment_risk import Check, reconcile
 
@@ -47,10 +47,17 @@ ORDERED_FEES = (12_613_925, 11_690_180, 12_623_305, 11_745_430, 10_903_930)
 CITATION_CALLS = 86
 CITATION_LIMIT = 8_757_343_745
 CITATION_TOTAL = 8_895_062_065
+CITATION_FEE = 12_513_425
+# R6 keeps the same three inherited slots and carries one paid R5 invalid.
+CHOICE_CALLS = CITATION_CALLS + 1
+CHOICE_LIMIT = CITATION_LIMIT + CITATION_FEE
+CHOICE_TOTAL = CITATION_TOTAL + CITATION_FEE
 
 
 def panel_limits(protocol: Hash) -> tuple[int, int, int]:
     """Physical submissions, cumulative blind exposure and full batch exposure."""
+    if protocol == CHOICE:
+        return CHOICE_CALLS, CHOICE_LIMIT, min(CHOICE_TOTAL, TOTAL_LIMIT)
     if protocol == CITATION:
         return CITATION_CALLS, CITATION_LIMIT, min(CITATION_TOTAL, TOTAL_LIMIT)
     if protocol == ORDERED:
@@ -61,7 +68,7 @@ def panel_limits(protocol: Hash) -> tuple[int, int, int]:
 
 
 class ExcludedReview(Frozen):
-    """One settled invalid first position. No vote or model text."""
+    """One settled invalid contact. No vote or model text."""
 
     seal: Hash
     study: UUID
@@ -89,6 +96,7 @@ class ExcludedReview(Frozen):
         reserved: set[UUID],
         *,
         fee: int = PRIOR_FEE,
+        position: Literal[1, 4] = 1,
     ) -> None:
         require_utc(self.closed)
         ids, pins = self.identities, self.pins
@@ -98,7 +106,7 @@ class ExcludedReview(Frozen):
             or ids & reserved
             or len(pins) != 5
             or "0" * 64 in pins
-            or self.operation != uuid5(self.ticket, "blind-v1/1")
+            or self.operation != uuid5(self.ticket, f"blind-v1/{position}")
             or self.paid != fee
             or not floor <= self.closed <= order.opens
         ):
@@ -208,10 +216,14 @@ class PanelHistory(Frozen):
     prior_ordered: OrderedHistory | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    prior_citation: ExcludedReview | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def exclusions(self) -> tuple[ExcludedReview, ...]:
-        return tuple(e for e in (self.excluded, self.prior_combined) if e is not None)
+        failed = (self.excluded, self.prior_combined, self.prior_citation)
+        return tuple(e for e in failed if e is not None)
 
     def pin(
         self,
@@ -226,10 +238,12 @@ class PanelHistory(Frozen):
         if not ticket.int or not order.opens < deadline <= order.closes:
             raise ValueError("Invalid panel enrollment.")
         protocol = order.rules.review_protocol
+        mixed = protocol in (CITATION, CHOICE)
         if (
-            (protocol in (COMBINED, ORDERED, CITATION)) != (self.excluded is not None)
-            or (protocol in (ORDERED, CITATION)) != (self.prior_combined is not None)
-            or (protocol == CITATION) != (self.prior_ordered is not None)
+            (mixed or protocol in (COMBINED, ORDERED)) != (self.excluded is not None)
+            or (mixed or protocol == ORDERED) != (self.prior_combined is not None)
+            or mixed != (self.prior_ordered is not None)
+            or (protocol == CHOICE) != (self.prior_citation is not None)
         ):
             raise ValueError("Missing or unexpected earlier payment.")
         reserved = {
@@ -247,17 +261,36 @@ class PanelHistory(Frozen):
         }
         seen = {old.pin, old.request, self.ticket.binding, *self.heads}
         floor = self.withdrawn
-        for failed in self.exclusions:
-            combined = failed is self.prior_combined
-            fee = COMBINED_FEE if combined else PRIOR_FEE
+        for failed, fee in (
+            (self.excluded, PRIOR_FEE),
+            (self.prior_combined, COMBINED_FEE),
+        ):
+            if failed is None:
+                continue
             failed.check(floor, order, reserved, fee=fee)
-            if (combined and failed.closed == floor) or seen.intersection(failed.pins):
+            repeated = failed is self.prior_combined and failed.closed == floor
+            if repeated or seen.intersection(failed.pins):
                 raise ValueError("Repeated or unordered historical review.")
             reserved.update(failed.identities)
             seen.update(failed.pins)
             floor = failed.closed
-        if self.prior_ordered is not None:
-            self.prior_ordered.check(floor, order, reserved, seen)
+        ordered, citation = self.prior_ordered, self.prior_citation
+        if ordered is not None:
+            ordered.check(floor, order, reserved, seen)
+            if citation is not None:
+                citation.check(
+                    ordered.closed,
+                    order,
+                    reserved | ordered.identities,
+                    fee=CITATION_FEE,
+                    position=4,
+                )
+                if (
+                    citation.closed == ordered.closed
+                    or seen.intersection(citation.pins)
+                    or ordered.pins & citation.pins
+                ):
+                    raise ValueError("Repeated or unordered citation review.")
         return digest(
             [
                 self.model_dump(mode="json"),
@@ -476,9 +509,9 @@ def reconcile_panel(
 ) -> PanelExposure:
     """Audit settlement independently of scoring. Skips never transfer capacity.
 
-    Each cell has two reviews and one possible arbitration. For R5 the
-    complete first cell stays on R4. All five R4 charges follow their
-    original slots, including both attempts in the incomplete second cell.
+    R5 and R6 inherit only the complete first R4 cell. Five R4 charges
+    follow their original slots. R6 also carries the invalid R5 contact at
+    the fourth logical position. It grants neither a vote nor a free slot.
     """
     policy.check_execution()
     ticket = Ticket.model_validate_json(ticket.model_dump_json())
@@ -508,6 +541,7 @@ def reconcile_panel(
                 and h.research_paid != CITATION_TOTAL - CITATION_LIMIT
             )
             or binding in ordered.pins
+            or (h.prior_citation is not None and binding in h.prior_citation.pins)
         ):
             raise ValueError("Different citation history or binding.")
     # Admission remains conservative for all 36 logical positions. Only
@@ -588,6 +622,7 @@ def reconcile_panel(
             or held
             or row.pin in seen
             or (ordered is not None and row.evidence in ordered.pins)
+            or (h.prior_citation is not None and row.evidence in h.prior_citation.pins)
         ):
             raise ValueError("Unsettled or repeated R2 position.")
         blocked.add(row.operation)

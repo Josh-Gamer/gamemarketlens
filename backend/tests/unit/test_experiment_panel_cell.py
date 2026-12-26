@@ -15,6 +15,7 @@ import pytest
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_journal import Reply
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     ORDERED,
 )
@@ -34,11 +35,13 @@ from tools.verification import citation_panel_fixture as probe
 
 if TYPE_CHECKING:
     from test_experiment_panel_bytes import _sdk_body
+    from test_experiment_panel_choice import from_citation
     from test_experiment_panel_citation import _answer
     from test_experiment_panel_relations import linked_answer
     from test_experiment_progress import POLICY, Storage
 else:
     from tests.unit.test_experiment_panel_bytes import _sdk_body
+    from tests.unit.test_experiment_panel_choice import from_citation
     from tests.unit.test_experiment_panel_citation import _answer
     from tests.unit.test_experiment_panel_relations import linked_answer
     from tests.unit.test_experiment_progress import POLICY, Storage
@@ -109,12 +112,15 @@ def _history(
     ), tuple(frames)
 
 
-def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> None:
+@pytest.mark.parametrize("protocol", (CITATION, CHOICE), ids=["R5", "R6"])
+def test_complete_cell_is_referenced_once_without_replaying_old_ballots(
+    protocol: str,
+) -> None:
     source = probe._original(uuid4(), uuid4())
     before = source.batch.closes + timedelta(hours=1)
     prior = probe._projection(source, uuid4(), before, ORDERED).build()
     current = probe._projection(
-        source, uuid4(), prior.batch.closes + timedelta(hours=1), CITATION
+        source, uuid4(), prior.batch.closes + timedelta(hours=1), protocol
     ).build()
     from game_market_intel.research_reports import blind_wire
     from game_market_intel.services import experiment_panel_preflight as preflight
@@ -122,7 +128,7 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> Non
 
     # The service must size both sides without inheriting any old ballot.
     preview = probe._projection(
-        source, uuid4(), prior.batch.closes + timedelta(minutes=15), CITATION
+        source, uuid4(), prior.batch.closes + timedelta(minutes=15), protocol
     ).build()
     assert preview.inherited is None and preview.key != current.key
     with patch.object(
@@ -186,7 +192,7 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> Non
         call.args[1].packet.assignment.candidate for call in checked.call_args_list
     ] == ["left", "right"] * 33
     assert all(
-        call.args[1].review_protocol == CITATION for call in checked.call_args_list
+        call.args[1].review_protocol == protocol for call in checked.call_args_list
     )
     assert isinstance(start, Checkpoint) and start.kind == "panel"
     assert "cell_summary" not in json.loads(start.payload)
@@ -209,7 +215,8 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> Non
             continue
         req = step.proposal.request
         assert req and req.nonce
-        assert req.envelope["text"]["format"]["name"] == "CitationResponse"
+        expected = "ChoiceResponse" if protocol == CHOICE else "CitationResponse"
+        assert req.envelope["text"]["format"]["name"] == expected
         votes, _ = panel._recover(journal, target)
         ask = target.advance(
             votes, expected=target.key, at=target.opened, nonce=req.nonce
@@ -222,6 +229,8 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots() -> Non
             )
         answer = linked_answer(ask.packet.body, disagree=pos == 5)
         copy = _answer(ask.packet, answer)
+        if protocol == CHOICE:
+            copy = from_citation(copy)
         rid = f"resp_synthetic_cell_{pos}"
         context = digest(["private-context-v1", rid])
         case = next(c for c in target.cases if c.inputs.spec.sample == ask.sample)

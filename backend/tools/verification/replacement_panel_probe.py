@@ -1,13 +1,15 @@
 """SC166 role probe on an isolated PG18 mirror after the real migration.
 
-The synthetic predecessor has a stopped ticket and one admission check.
-No ballot reached a Worker. Read the preview twice, then exercise the real
-link and authenticated research gate under a separate identity. This tests
-binding and accounting, not live authorization, voting or case semantics.
+The synthetic predecessor stopped before dispatch. Exercise the real link
+and authenticated research gate. Only closed_probe continues to an offline
+R5 settlement in the same isolated schema for the SC167 upgrade check.
 """
 
+import json
 from dataclasses import asdict, replace
 from datetime import timedelta
+from functools import partial
+from time import sleep
 from uuid import UUID, uuid5
 
 from sqlalchemy import event, text
@@ -25,11 +27,16 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_markers im
     markers,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    CITATION_FEE,
     ORDERED_FEES,
     R2_LIMIT,
     UNIT,
+    ExcludedReview,
 )
 from game_market_intel.services.experiment_panel_admission import _fingerprint, _split
+from game_market_intel.storage.postgresql import (
+    evaluation_panel_choice as choice,
+)
 from game_market_intel.storage.postgresql import (
     evaluation_panel_markers,
     evaluation_terms,
@@ -55,7 +62,7 @@ from game_market_intel.storage.postgresql.unit_of_work import (
 from tools.verification import citation_panel_probe as prior
 from tools.verification import combined_panel_probe as previous
 from tools.verification import independent_panel_role_probe as roles
-from tools.verification.citation_panel_fixture import _PRIOR, _projection
+from tools.verification.citation_panel_fixture import _PRIOR, _projection, citation_rows
 from tools.verification.frozen_history_probe import _digest
 from tools.verification.independent_panel_probe import _SPENT, _local
 
@@ -362,7 +369,91 @@ def _enroll(c, grant, original):
     return Scope(grant.owner, study, reg.seal, reg.deployment), task
 
 
-def _exercise(resources, task, proof, gateway, old, retired, details):
+def close_fifth(admin, active, ticket, original, fresh):
+    """Settle the R5 position in the isolated SC166 fixture, then read it back."""
+    assert __debug__ and original.synthetic and admin.url.host == "127.0.0.1"
+    research = tuple(r for r in fresh if not r[0].startswith("cell_"))
+    frames = tuple(r for r in fresh if r[0] in ("cell_request", "cell_response"))
+    stamp, _, _, _ = _split(research)
+    ordered = stamp.prior_ordered
+    assert ordered and stamp.prior_citation is None
+    with admin.connect() as c:
+        opened, history = c.exec_driver_sql(
+            "SELECT r.opens,g.history_pin FROM panel_fixture.evaluation_panel_r2 g "
+            "JOIN panel_fixture.evaluation_rosters r USING(study) "
+            "WHERE g.singleton=5 AND g.study=%s AND g.ticket=%s AND g.owner_id=%s "
+            "AND g.seal=%s AND g.release=%s AND r.stopped IS NULL",
+            (active.study, ticket, active.owner, active.seal, active.release),
+        ).one()
+    rows = citation_rows(
+        original, active.study, opened, ticket, history, ordered, frames
+    )
+    closed = rows["evaluation_decisions"][0]["decided"]
+    reserve, settle = rows["evaluation_postings"]
+    day = (active.owner, reserve["account_day"])
+    rows["daily_product_days"] = [
+        dict(
+            owner_user_id=active.owner,
+            day=day[1],
+            usage=dict(held_units=0, spent_units=CITATION_FEE, assessed_units=0),
+        )
+    ]
+    # The synthetic ticket starts one second after enrollment. Do not write a
+    # future closure even if both authenticated reads finish unusually quickly.
+    with admin.connect() as c:
+        now = c.exec_driver_sql("SELECT clock_timestamp()").scalar_one()
+    if now < closed:
+        assert closed - now < timedelta(seconds=2)
+        sleep((closed - now).total_seconds())
+    balance = "SELECT panel_fixture.evaluation_balances(%s,%s)"
+    with admin.begin() as c:
+        sql = c.exec_driver_sql
+        assert sql("SELECT clock_timestamp()>=%s", (closed,)).scalar_one()
+        before = sql(balance, day).scalar_one()
+        assert before == json.loads(json.dumps(reserve["prior"]))
+        previous._insert(c, rows)
+        for table, field in (("plans", "withdrawn"), ("rosters", "stopped")):
+            result = sql(
+                f"UPDATE panel_fixture.evaluation_{table} SET {field}=%s "
+                f"WHERE study=%s AND {field} IS NULL",
+                (closed, active.study),
+            )
+            assert result.rowcount == 1
+        for table in ("research_cost_owners", "research_cost_control"):
+            result = sql(
+                f"UPDATE panel_fixture.{table} SET spent_units=spent_units+%s",
+                (CITATION_FEE,),
+            )
+            assert result.rowcount == 1
+
+    with admin.begin() as c:
+        sql = c.exec_driver_sql
+        sql("SET TRANSACTION READ ONLY")
+        sql("SET LOCAL ROLE gmi_auth_function_owner")
+        sql("SET LOCAL timezone='UTC'; SET LOCAL datestyle='ISO, MDY'")
+        sql("SET LOCAL jit=off")
+        sql("SET LOCAL join_collapse_limit=4; SET LOCAL from_collapse_limit=4")
+        after = sql(balance, day).scalar_one()
+        assert after == json.loads(json.dumps(settle["balances"]))
+        account = [UNIT, _SPENT + _PRIOR + sum(ORDERED_FEES) + CITATION_FEE, 0, 0]
+        assert after == [account, account, [0, CITATION_FEE, 0]]
+        data = sql(
+            "SELECT (" + _local(choice.OBSERVED) + ") FROM "
+            "(SELECT owner_id AS who,old_study AS origin_study,old_task AS origin_task "
+            "FROM panel_fixture.evaluation_panel_r2 WHERE singleton=5) pins"
+        ).scalar_one()
+        excluded = ExcludedReview.model_validate_json(json.dumps(data))
+        assert excluded.study == active.study and excluded.seal == active.seal
+        assert excluded.ticket == ticket and excluded.closed == closed
+        assert excluded.operation == uuid5(ticket, "blind-v1/4")
+        assert excluded.paid == CITATION_FEE
+        query = text("SELECT " + _local(choice.CLOSED))
+        params = dict(seal=active.seal, decision=excluded.decision)
+        assert c.execute(query, params).scalar_one() is True
+    return ordered, excluded
+
+
+def _exercise(resources, task, proof, gateway, old, retired, details, *, follow=None):
     admin, runtime = resources[:2]
     ledger, original = details
     with admin.begin() as c:
@@ -469,6 +560,10 @@ def _exercise(resources, task, proof, gateway, old, retired, details):
         # Only the panel enrollment may have changed.
         assert before[:7] == after[:7] and before[8:] == after[8:]
         assert before[7] != after[7]
+    if follow is not None:
+        ordered, excluded = close_fifth(admin, active, ticket, original, fresh)
+        details = ledger, original, ordered, excluded
+        return follow(resources, task, proof, gateway, active, ticket, details)
     return {
         "authenticated_connections": 2,
         "closed_predecessor": 1,
@@ -484,8 +579,10 @@ def _exercise(resources, task, proof, gateway, old, retired, details):
     }
 
 
-def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
-    """Use the existing PG18 loopback, mock transport and task ownership checks."""
+def closed_probe(
+    resources, task: UUID, proof: BusinessSessionAuthorization, gateway, follow
+):
+    """Continue inside the guarded SC166 mirror before its automatic cleanup."""
     return roles._run(
         resources,
         task,
@@ -493,6 +590,11 @@ def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
         gateway,
         contract=CONTRACT,
         install=_install,
-        exercise=_exercise,
+        exercise=partial(_exercise, follow=follow),
         seed_opened=prior.SEED_OPENED,
     )
+
+
+def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
+    """Check the unstarted registration without settling any new review."""
+    return closed_probe(resources, task, proof, gateway, None)

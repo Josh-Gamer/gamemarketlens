@@ -20,7 +20,7 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Request,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
-    CITATION,
+    INHERITING,
     ORDERED,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
@@ -121,7 +121,7 @@ def verify_cell(
         or prior.registration.seal != history.seal
         or prior.batch.rules.study != history.study
         or prior.batch.rules.review_protocol != ORDERED
-        or current.batch.rules.review_protocol != CITATION
+        or current.batch.rules.review_protocol not in INHERITING
         or prior.reviewers != current.reviewers
         or prior.batch.owner != current.batch.owner
         or prior.opened != history.opened
@@ -182,7 +182,7 @@ def inherit(
     # research freeze. Current rights were checked separately in project_panel.
     history, receipts = stamp.prior_ordered, grant.predecessor
     if history is None:
-        if rows or receipts is not None or grant.protocol == CITATION:
+        if rows or receipts is not None or grant.protocol in INHERITING:
             raise ValueError("Unexpected cell permissions.")
         return current
     ((_, _, _, info, raw),) = (r for r in rows if r[:3] == ("cell_packet", 0, 0))

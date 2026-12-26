@@ -82,6 +82,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
     if environment == "neon-production":
         from game_market_intel.storage.postgresql import (
             acquisition_catalog,
+            choice_panel_catalog,
             citation_panel_catalog,
             citation_recovery_catalog,
             cited_catalog,
@@ -407,12 +408,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == ordered:
             return after.pins == citation
+        replacement = (
+            replacement_panel_catalog.REVISION,
+            replacement_panel_catalog.CONTRACT,
+            replacement_panel_catalog.FULL_SHA256,
+            replacement_panel_catalog.COMPACT_SHA256,
+        )
         if before.pins == citation:
+            return after.pins == replacement
+        if before.pins == replacement:
             return after.pins == (
-                replacement_panel_catalog.REVISION,
-                replacement_panel_catalog.CONTRACT,
-                replacement_panel_catalog.FULL_SHA256,
-                replacement_panel_catalog.COMPACT_SHA256,
+                choice_panel_catalog.REVISION,
+                choice_panel_catalog.CONTRACT,
+                choice_panel_catalog.FULL_SHA256,
+                choice_panel_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -692,6 +701,9 @@ CITATION_DECISION = "gmi_citation_decision"
 REPLACEMENT_SEAL = "gmi_replacement_seal"
 REPLACEMENT_DECISION = "gmi_replacement_decision"
 REPLACEMENT_PREVIEW = "gmi_replacement_preview"
+CHOICE_SEAL = "gmi_choice_seal"
+CHOICE_DECISION = "gmi_choice_decision"
+CHOICE_PREVIEW = "gmi_choice_preview"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -713,6 +725,9 @@ def _require_panel_writer(config: Config) -> None:
         REPLACEMENT_SEAL,
         REPLACEMENT_DECISION,
         REPLACEMENT_PREVIEW,
+        CHOICE_SEAL,
+        CHOICE_DECISION,
+        CHOICE_PREVIEW,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -931,6 +946,61 @@ class ReplacementUpgrade(HostedUpgrade):
         config.attributes[REPLACEMENT_SEAL] = self.predecessor_seal
         config.attributes[REPLACEMENT_DECISION] = self.settlement_decision
         config.attributes[REPLACEMENT_PREVIEW] = self.preview
+
+
+@dataclass(frozen=True)
+class ChoiceUpgrade(HostedUpgrade):
+    """Bind the withdrawn R5 successor and a separate, read-only R6 preview."""
+
+    predecessor_seal: str = field(repr=False)
+    settlement_decision: str = field(repr=False)
+    preview: Preview = field(repr=False)
+
+    def receipt(self) -> str:
+        """Bind the R6 projection and exact UTC cutoff to the SC167 plan."""
+        record = asdict(self)
+        permit = record["preview"]
+        for key in ("owner", "study", "task"):
+            permit[key] = str(permit[key])
+        permit["cutoff"] = self.preview.cutoff.isoformat()
+        return digest(record)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            choice_panel_catalog,
+            replacement_panel_catalog,
+        )
+        from game_market_intel.storage.postgresql.choice_panel_upgrade import Preview
+
+        if (
+            type(self) is not ChoiceUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != replacement_panel_catalog.REVISION
+            or self.after.revision != choice_panel_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.settlement_decision)
+            or type(self.preview) is not Preview
+        ):
+            raise Denied
+        try:
+            self.preview.validate(self.predecessor_seal, self.settlement_decision)
+        except ValueError:
+            raise Denied from None
+        super().validate(authority)
+
+    def bind_choice(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_choice(target, ticket, until)
+        config.attributes[CHOICE_SEAL] = self.predecessor_seal
+        config.attributes[CHOICE_DECISION] = self.settlement_decision
+        config.attributes[CHOICE_PREVIEW] = self.preview
 
 
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
@@ -1161,6 +1231,7 @@ class Coordinator:
         plan.validate(authority)
         if authority.scope.controlled_upgrade:
             from game_market_intel.storage.postgresql import (
+                choice_panel_catalog,
                 citation_panel_catalog,
                 combined_panel_catalog,
                 independent_panel_catalog,
@@ -1177,6 +1248,7 @@ class Coordinator:
                 OrderedUpgrade,
                 CitationUpgrade,
                 ReplacementUpgrade,
+                ChoiceUpgrade,
             )
             if (
                 scope_pin is None
@@ -1191,6 +1263,8 @@ class Coordinator:
                 != (plan.after.revision == citation_panel_catalog.REVISION)
                 or (type(plan) is ReplacementUpgrade)
                 != (plan.after.revision == replacement_panel_catalog.REVISION)
+                or (type(plan) is ChoiceUpgrade)
+                != (plan.after.revision == choice_panel_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1338,6 +1412,7 @@ class Coordinator:
                     or self._auth.ordered_bound != (kind is OrderedUpgrade)
                     or self._auth.citation_bound != (kind is CitationUpgrade)
                     or self._auth.replacement_bound != (kind is ReplacementUpgrade)
+                    or self._auth.choice_bound != (kind is ChoiceUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

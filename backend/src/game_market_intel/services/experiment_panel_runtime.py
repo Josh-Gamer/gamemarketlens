@@ -29,8 +29,10 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     COMBINED,
+    INHERITING,
     ORDERED,
     PANEL_PROTOCOLS,
 )
@@ -79,6 +81,7 @@ class PanelGrant(Frozen):
         "independent-panel-v3",
         "independent-panel-v4",
         "independent-panel-v5",
+        "independent-panel-v6",
     ]
     owner: UUID
     study: UUID
@@ -128,15 +131,21 @@ class PanelGrant(Frozen):
             ]
         )
 
-    def accepts_profile(self, *, replacement: bool) -> bool:
+    def accepts_profile(self, *, replacement: bool, choice: bool = False) -> bool:
         """Only the trusted controller issues a receipt, never the caller."""
         record = self.receipt
-        if not replacement:
-            return record is None and self.preview is None
-        if self.protocol != CITATION:
+        if choice != (self.protocol == CHOICE) or (choice and replacement):
             return False
-        if self.preview is True:
-            return record is None
+        if not (replacement or choice):
+            return record is None and self.preview is None
+        if replacement and self.protocol != CITATION:
+            return False
+        if choice and (
+            self.version != "independent-panel-v6" or self.predecessor is None
+        ):
+            return False
+        if self.preview is not None:
+            return self.preview is True and record is None
         if record is None or record.scope != self.preview_scope():
             return False
         unique = {record.preview_seal, record.event_digest, self.seal, "0" * 64}
@@ -185,11 +194,16 @@ class PanelGrant(Frozen):
             len(pins) != 6
             or "0" * 64 in pins
             or self.protocol not in PANEL_PROTOCOLS
-            or (self.preview is not None and self.protocol != CITATION)
+            or (self.preview is not None and self.protocol not in INHERITING)
             or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
             or (self.version == "independent-panel-v4") != (self.protocol == ORDERED)
             or (self.version == "independent-panel-v5") != (self.protocol == CITATION)
-            or (self.predecessor is not None) != (self.protocol == CITATION)
+            or (self.version == "independent-panel-v6") != (self.protocol == CHOICE)
+            or (self.predecessor is not None) != (self.protocol in INHERITING)
+            or (
+                self.protocol == CHOICE
+                and not self.accepts_profile(replacement=False, choice=True)
+            )
             or self.release != release
             or release == "0" * 40
             or packet.frozen is None

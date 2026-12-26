@@ -13,6 +13,8 @@ from json import JSONDecodeError
 from typing import Literal
 from uuid import UUID
 
+from pydantic import ValidationError
+
 from game_market_intel.research_reports.automatic_model_recovery import (
     ResponseLookupInvalid,
 )
@@ -24,6 +26,7 @@ from game_market_intel.research_reports.model_execution import (
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import (
+    experiment_panel_choice,
     experiment_panel_citation,
     experiment_panel_ordered,
 )
@@ -41,6 +44,7 @@ from game_market_intel.research_reports.quality_pair.experiment_diagnostic impor
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Freeze
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
     COMBINED,
     ORDERED,
@@ -104,6 +108,8 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
     """Verify the wire only. The signed roster and deployment gate execution."""
     if type(synthetic) is not bool:
         return False
+    if value == CHOICE:
+        return bool(experiment_panel_choice.template())
     if value == CITATION:
         return bool(experiment_panel_citation.template())
     if value == ORDERED:
@@ -114,6 +120,8 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
 
 
 def _request_payload(ask: Request) -> Row:
+    if ask.review_protocol == CHOICE:
+        return experiment_panel_choice.payload(ask.packet.body)
     if ask.review_protocol == CITATION:
         return experiment_panel_citation.payload(ask.packet.body)
     if ask.review_protocol == ORDERED:
@@ -211,7 +219,9 @@ class ReviewCall:
             answer = answer_text(raw)
             rule = "panel_schema"
             reply: Response
-            if self.ask.review_protocol == CITATION:
+            if self.ask.review_protocol == CHOICE:
+                reply = experiment_panel_choice.decode(self.ask.packet.body, answer)
+            elif self.ask.review_protocol == CITATION:
                 reply = experiment_panel_citation.decode(self.ask.packet.body, answer)
             elif self.ask.review_protocol == ORDERED:
                 reply = experiment_panel_ordered.decode(self.ask.packet.body, answer)
@@ -221,7 +231,10 @@ class ReviewCall:
                 schema = LinkedResponse if self.ask.linked else Response
                 reply = schema.model_validate_json(encoded(answer))
             rule = "panel_binding"
-            validate(self.ask.packet, reply, linked=self.ask.linked)
+            if self.ask.review_protocol == CHOICE:
+                validate(self.ask.packet, reply, linked=True, detailed=True)
+            else:
+                validate(self.ask.packet, reply, linked=self.ask.linked)
             rule = "panel_seal"
             seal_key = self.ask.packet.seal(
                 self.plan,
@@ -233,10 +246,23 @@ class ReviewCall:
             rule = exc.rule
         except (JSONDecodeError, ResponseLookupInvalid):
             rule = "panel_json" if rule == "panel_message" else "panel_exception"
-        except ValueError:
+        except ValidationError:
+            # A typed response model rejected the supplied structure.
             pass
-        except (LookupError, AttributeError, TypeError, OverflowError, RuntimeError):
-            if self.ask.review_protocol not in (ORDERED, CITATION):
+        except (
+            LookupError,
+            AttributeError,
+            TypeError,
+            OverflowError,
+            RuntimeError,
+            ValueError,
+        ) as failure:
+            if isinstance(failure, ValueError) and (
+                self.ask.review_protocol != CHOICE
+                or rule in ("panel_isolation", "panel_message")
+            ):
+                pass
+            elif self.ask.review_protocol not in (ORDERED, CITATION, CHOICE):
                 rule = "panel_exception"
             elif rule == "panel_schema":
                 rule = "panel_decode_exception"
