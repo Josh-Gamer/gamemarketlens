@@ -23,4 +23,17 @@ Normative contributor rules, relocated without removing conditions or exceptions
   JSON without application-layer encryption, automatic TTL, or a secure-erase
   guarantee.
 
+## Public Git text checks
+
+From `backend`, run `.\.venv\Scripts\python.exe -m tools.verification.publication_screen`
+on staged changes. Before pushing, repeat with `--range <base-sha> <head-sha>`
+using the verified full commit IDs. This also checks each intervening commit
+message and added text, including content deleted later in the same batch.
+Review any flagged category privately before publishing. Never print matches.
+
+Main push preflight repeats the range check **after publication**. It can flag
+specific credential, connection, authorization and operational ID formats.
+Review identity, binaries, private material, publication rights and historical
+exposure separately. A clean later push cannot resolve an earlier disclosure.
+
 <!-- End of retained source segment. -->

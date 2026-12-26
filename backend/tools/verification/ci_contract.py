@@ -51,6 +51,7 @@ EXTENSION_STEPS = (
 CI_CONTROL_PATHS = {
     "backend/tools/verification/ci_contract.py",
     "backend/tools/verification/ci_predecessor.py",
+    "backend/tools/verification/publication_screen.py",
     "backend/tools/verification/ci_pytest_partition.py",
     "backend/tools/verification/ci_pytest_profile.py",
     "backend/tests/unit/test_ci_pytest_partition.py",
@@ -289,6 +290,20 @@ def verify_pytest_groups(
         raise ValueError("Unexpected third group receipt.")
 
 
+def check_public_push(root: Path, before: str, head: str) -> None:
+    """Run once, including on docs pushes and after a failed predecessor."""
+    from tools.verification.publication_screen import require_clear, screen
+
+    if not isinstance(before, str) or not re.fullmatch(r"[0-9a-f]{40}", before):
+        raise ValueError("Invalid publication predecessor.")
+    try:
+        categories = screen(root, (before, head))
+    except (OSError, subprocess.SubprocessError):
+        raise ValueError("Cannot verify the public text range.") from None
+    require_clear(categories)
+    print("Public push text screened.")
+
+
 def main() -> None:
     """Run one of the isolated workflow checks."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -341,18 +356,26 @@ def main() -> None:
     event_name = os.environ["GITHUB_EVENT_NAME"]
     paths = None
     if event_name == "push":
-        if os.environ.get("CI_PREDECESSOR_VERIFIED") == "true":
+        verified = os.environ.get("CI_PREDECESSOR_VERIFIED") == "true"
+        preflight = os.environ["GITHUB_JOB"] == "preflight"
+        if verified or preflight:
             try:
                 event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
-                paths = changed_paths(root, event["before"], head)
-            except (
-                KeyError,
-                TypeError,
-                ValueError,
-                OSError,
-                subprocess.SubprocessError,
-            ):
+                before = event["before"]
+            except (KeyError, TypeError, ValueError, OSError):
+                if preflight:
+                    raise ValueError("Missing publication range.") from None
                 print("Push range unavailable. Running full regression.")
+            else:
+                if preflight:
+                    if event.get("after") != head or event.get("forced") is not False:
+                        raise ValueError("Unverified publication event.")
+                    check_public_push(root, before, head)
+                if verified:
+                    try:
+                        paths = changed_paths(root, before, head)
+                    except (TypeError, ValueError, OSError, subprocess.SubprocessError):
+                        print("Push range unavailable. Running full regression.")
     elif event_name != "workflow_dispatch":
         raise ValueError("Unsupported CI event.")
     base = classify(paths)

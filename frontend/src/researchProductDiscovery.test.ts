@@ -210,6 +210,43 @@ it("pauses hidden pages, serializes slow reads and cannot reschedule after dispo
   await vi.advanceTimersByTimeAsync(240_000); expect(read).toHaveBeenCalledTimes(1);
   expect(vi.getTimerCount()).toBe(0);
 });
+it.each(["completed", "partial"] as const)("finds a %s report after receipt loss and 60 automatic reads", async end => {
+  vi.useFakeTimers();
+  const lost = { ok: false as const, failure: { code: "network_unavailable", status: null, outcomeUncertain: true } };
+  const send = vi.fn(async (_id: string) => lost);
+  let visible = true, count = 0;
+  const read = vi.fn(async (id: string) => {
+    const revision = ++count + 1;
+    if (count === 61) return { ...lost, failure: { ...lost.failure, code: "response_timeout", outcomeUncertain: false } };
+    if (count === 62) await new Promise(resolve => setTimeout(resolve, 9_000));
+    return status({ ...syntheticJob(count >= 63 ? end : "processing"), revision,
+      request_id: id, status_url: "/api/v1/research-products/" + id });
+  });
+  const store = createProductRequests(read, () => true, () => true, sessionStorage);
+  await store.execute("report", send);
+  const id = store.snapshot()[0].requestId;
+  const stop = startProductPolling(store, () => visible, () => 0.5);
+  try {
+    await vi.advanceTimersByTimeAsync(60 * 15_000);
+    expect(store.snapshot()[0]).toMatchObject({ reads: 61, phase: "unavailable", failure: { code: "response_timeout" } });
+    visible = false;
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(read).toHaveBeenCalledTimes(61);
+    visible = true;
+    window.dispatchEvent(new Event("online"));
+    await vi.advanceTimersByTimeAsync(38_999);
+    expect(read).toHaveBeenCalledTimes(62);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(store.snapshot()[0]).toMatchObject({ phase: "finished", status: { state: end, request_id: id } });
+    expect(sessionStorage.getItem(PRODUCT_JOURNAL_KEY)).toBeNull();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(read).toHaveBeenCalledTimes(63);
+    expect(read.mock.calls.every(([key]) => key === id)).toBe(true);
+    expect(send).toHaveBeenCalledExactlyOnceWith(id);
+  } finally { stop(); }
+});
+
 it("spreads simultaneous client status reads within finite bounds", async () => {
   vi.useFakeTimers();
   const first = { snapshot: () => [], poll: vi.fn().mockResolvedValue(undefined) };

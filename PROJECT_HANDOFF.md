@@ -158,22 +158,20 @@ Keep other study intake and publication closed. Decide defaults separately.
     Replay 6650 reproduced nine local size refusals among 33 candidates.
     The maximum was 273,623 bytes versus 233,069 in compact UTF-8.
     The first database transport failure (6637) remains unattributed.
-  - **SC166 replacement, conditional only.** Decision 6656 replaces the
-    withdrawn window once under 6468, 6473 and 6475. Keep the 46 research
-    positions and the first complete English cell. Verify its three seals
-    in service only, merge once and exclude all other old or late votes.
-    Preserve original charges, unresolved holds and refusal evidence.
-    Before any opening, independently verify the release, ledger, time,
-    permissions and restricted service sizing of all 33 possible requests
-    in both orientations. Enforce 512 KiB on the complete blind SDK body
-    through dispatch. Keep other limits. Isolated runs 6679, 6680 and 6685
-    covered receipt binding, both orders, mixed replay and the PostgreSQL
-    upgrade, service lifecycle and restricted gateway. A migration permit
-    alone cannot prove that production sizing succeeded.
-    Limit one three-hour window to 22 reviews and up to 11 rulings. Stop
-    and reconcile any new invalid, unknown, misbound or unauthorized work
-    or insufficient funds or time. Never collect or generate research
-    again. Assess omissions and bias separately from structural equivalence.
+  - **[SC166](docs/project/runtime-baseline.md#sc166-production-adoption) R5 B replacement closed.**
+    Decisions 6468, 6473, 6475 and 6656 grant no further window.
+    Isolated checks 6679, 6680 and 6685 covered binding, SDK size,
+    orientation and mixed replay. Before opening, service preview 6718
+    passed all 33 candidates in both orders (largest 233,069 bytes,
+    512 KiB limit). The service verified the three inherited R4 English
+    references. After client closure the first new response completed
+    and settled once. Its first rejection, `panel_presence`, cannot
+    identify the specific conflict. No recoverable vote or final seal.
+    Reconciliation 6737 confirmed withdrawal and no new unresolved
+    work. Preserve the charges, prior holds and unused aggregate.
+    Isolated tests 6736 and 6741 cover position and judgment conflicts.
+    Review proposal 6738 against the latest explicit decisions before
+    any successor. Assess omissions and bias separately from rule fit.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -230,22 +228,22 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both lanes sealed on SC161. SC162–165 verified. R1 through R5 closed. |
-| 3 | Partial. Synthetic game admission (6210) and panel checks below are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
-| 4 | Partial. Both studies sealed (5871). See SC166 above for replacement scope, then verify aggregation and obtain the owner's adoption decision. |
+| 2 | Partial. Both lanes sealed on SC161. SC162–166 verified. R1 through R5 closed. |
+| 3 | Partial. Synthetic game admission (6210) and synthetic panel checks above are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
+| 4 | Partial. Both studies sealed (5871). No panel seal or aggregate. Resolve blind review and arbitration before adoption. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
 | 8 | Pending unseen-sample and expansion decisions under the [study contract](docs/project/evidence-grounded-strategic-research.md). |
-| 9 | Verify unattended ordinary reports, limited evidence and recovery at actual product entry points. |
+| 9 | Isolated polling 6744 covers receipt loss and 60+ reads. Verify unattended ordinary and limited reports and recovery at product entry points. |
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through SC164 (6439, 6465). Check each successor against its exact production revision. |
+| 13 | Verified through [SC166](docs/project/runtime-baseline.md#sc166-production-adoption). Check each successor against its exact production revision. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
-| 17 | Public disclosure review open. Authorizations 6218/6220 are owner-confirmed for four competitor rows and one image only. Verify other [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Record exclusions and test safeguards. |
+| 17 | Public disclosure review open. Authorizations 6218/6220 are owner-confirmed for four competitor rows and one image only. Verify other [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Track exclusions and [text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) (isolated 6760). |
 
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan

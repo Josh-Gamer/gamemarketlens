@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from copy import deepcopy
 from itertools import combinations
 from pathlib import Path
@@ -20,12 +21,14 @@ from tools.verification.ci_contract import (
     EXTENSION_STEPS,
     FRONTEND_STEPS,
     changed_paths,
+    check_public_push,
     check_steps,
     classify,
     job_scope,
     main,
     verify_jobs,
 )
+from tools.verification.publication_screen import findings, screen
 
 ROOT = Path(__file__).resolve().parents[3]
 REVIEWED_BACKEND_PATHS = (
@@ -683,9 +686,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         assert env[key] == {"key": key, "sync": False}
 
 
-def test_shared_rename_and_deletion_survive_later_document_commit(
-    tmp_path: Path,
-) -> None:
+def _fixture_git(tmp_path: Path) -> Callable[..., str]:
     def git(*args: str) -> str:
         return subprocess.check_output(
             [
@@ -704,6 +705,13 @@ def test_shared_rename_and_deletion_survive_later_document_commit(
             timeout=30,
         ).strip()
 
+    return git
+
+
+def test_shared_rename_and_deletion_survive_later_document_commit(
+    tmp_path: Path,
+) -> None:
+    git = _fixture_git(tmp_path)
     shared = "backend/src/game_market_intel/api/shared.py"
     removed = "frontend/src/shared contract.ts"
     reviewed = "backend/tools/verification/research_cost_luna.py"
@@ -746,25 +754,112 @@ def test_shared_rename_and_deletion_survive_later_document_commit(
     }
 
 
-def test_complete_push_detects_prior_commit_deletion_and_rename(tmp_path: Path) -> None:
-    def git(*args: str) -> str:
-        return subprocess.check_output(
-            [
-                "git",
-                "-c",
-                "user.name=CI Fixture",
-                "-c",
-                "user.email=ci@example.test",
-                "-c",
-                "commit.gpgsign=false",
-                *args,
-            ],
-            cwd=tmp_path,
-            text=True,
-            encoding="utf-8",
-            timeout=30,
-        ).strip()
+def test_screen_staged_and_intermediate_text_without_echo(tmp_path: Path) -> None:
+    git = _fixture_git(tmp_path)
+    git("init", "--quiet")
+    note = tmp_path / "README.md"
+    note.write_text("public\n", encoding="utf-8")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "base")
+    base = git("rev-parse", "HEAD")
+    marker = "resp_" + "a" * 50
+    note.write_text("public\n" + marker, encoding="utf-8")
+    git("add", ".")
+    note.write_text("public\n", encoding="utf-8")
+    assert screen(tmp_path) == {"model reference"}
+    git("commit", "--quiet", "-m", "temporary")
+    middle = git("rev-parse", "HEAD")
+    git("add", ".")
+    assert not screen(tmp_path)
+    git("commit", "--quiet", "-m", "removed")
+    end = git("rev-parse", "HEAD")
+    assert not changed_paths(tmp_path, base, end)
+    check_public_push(tmp_path, middle, end)
+    with pytest.raises(ValueError) as failure:
+        check_public_push(tmp_path, base, end)
+    assert str(failure.value) == "Review public text for model reference"
+    git("commit", "--quiet", "--allow-empty", "-m", marker)
+    assert screen(tmp_path, (end, git("rev-parse", "HEAD"))) == {"model reference"}
+    with pytest.raises(ValueError, match="Cannot verify"):
+        check_public_push(tmp_path, end, base)
 
+
+@pytest.mark.parametrize("verified", [True, False])
+def test_public_preflight_precedes_scope_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verified: bool
+) -> None:
+    git = _fixture_git(tmp_path)
+    git("init", "--quiet")
+    git("commit", "--quiet", "--allow-empty", "-m", "start")
+    base = git("rev-parse", "HEAD")
+    note = tmp_path / "README.md"
+    note.write_text("public", encoding="utf-8")
+    git("add", ".")
+    git("commit", "--quiet", "-m", "documentation")
+    head = git("rev-parse", "HEAD")
+    event, output = tmp_path / "event", tmp_path / "output"
+    root = tmp_path / "backend/tools/verification/ci_contract.py"
+    monkeypatch.setattr("tools.verification.ci_contract.__file__", str(root))
+    monkeypatch.setattr(sys, "argv", ["ci_contract", "scope"])
+    for key, value in {
+        "GITHUB_SHA": head,
+        "GITHUB_REF": "refs/heads/main",
+        "GITHUB_JOB": "preflight",
+        "GITHUB_EVENT_NAME": "push",
+        "GITHUB_EVENT_PATH": str(event),
+        "GITHUB_OUTPUT": str(output),
+        "GITHUB_RUN_ATTEMPT": "1",
+        "CI_PREDECESSOR_VERIFIED": str(verified).lower(),
+    }.items():
+        monkeypatch.setenv(key, value)
+    valid = {"before": base, "after": head, "forced": False}
+    for raw in (
+        None,
+        "{",
+        "{}",
+        json.dumps({**valid, "after": base}),
+        json.dumps({**valid, "before": head}),
+        json.dumps({**valid, "forced": True}),
+    ):
+        if raw is not None:
+            event.write_text(raw, encoding="utf-8")
+        with pytest.raises(ValueError, match="publication"):
+            main()
+        assert not output.exists()
+    event.write_text(json.dumps(valid), encoding="utf-8")
+    main()
+    expected = "docs" if verified else "business"
+    assert f"mode={expected}" in output.read_text().splitlines()
+    output.unlink()
+    git("commit", "--quiet", "--allow-empty", "-m", "req_" + "f" * 32)
+    updated = git("rev-parse", "HEAD")
+    monkeypatch.setenv("GITHUB_SHA", updated)
+    event.write_text(json.dumps({**valid, "after": updated}), encoding="utf-8")
+    with pytest.raises(ValueError, match="model reference"):
+        main()
+    assert not output.exists()
+
+
+def test_screen_reports_only_known_categories() -> None:
+    for kind, value in (
+        ("credential", b"sk-" + b"x" * 40),
+        ("private key", b"-----BEGIN " + b"PRIVATE KEY-----"),
+        ("connection", b"postgresql://demo:" + b"x" * 20 + b"@localhost/fixture"),
+        ("authorization", b"Bearer " + b"x" * 30),
+        ("model reference", b"req_" + b"a" * 32),
+        ("model reference", b"resp_" + b"a-_" * 17),
+        ("deployment reference", b"dep-" + b"a" * 10),
+        ("connection", b"postgresql://demo:" + b"x@localhost/fixture"),
+    ):
+        assert findings(b"+" + value) == {kind}
+        assert not findings(b"-" + value)
+    assert not findings(b"+task-" + b"long" * 15)
+    path = "backend/tools/verification/publication_screen.py"
+    assert classify([path]) == classify(None)
+
+
+def test_complete_push_detects_prior_commit_deletion_and_rename(tmp_path: Path) -> None:
+    git = _fixture_git(tmp_path)
     git("init", "--quiet")
     (tmp_path / "backend").mkdir()
     (tmp_path / "docs").mkdir()
