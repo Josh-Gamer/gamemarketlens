@@ -1,8 +1,8 @@
-"""Reconcile R2 against sealed research and the one withdrawn blind contact.
+"""Reconcile panel attempts against sealed research and prior blind contacts.
 
 The independent reader must check custody, withdrawals, physical submissions
 (including failures), other activity and new evidence before projecting history.
-The decision pin and approved R2 protocol come from separate custody. This
+The decision pin and approved panel protocol come from separate custody. This
 calculation cannot authorize a contact, resolve a hold or validate a vote.
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from hashlib import sha256
 from typing import Literal
 from uuid import UUID, uuid5
 
@@ -25,8 +26,8 @@ from .experiment_accounting import Record, checked_position
 from .experiment_admission import Registration
 from .experiment_batch import Order, charges
 from .experiment_budget import Amount, Budget
-from .experiment_journal import Ticket
-from .experiment_panel_compact import COMBINED, ORDERED
+from .experiment_journal import CITATION_INHERITED, Ticket
+from .experiment_panel_compact import CITATION, COMBINED, ORDERED
 from .experiment_protocol import SLOTS
 from .experiment_risk import Check, reconcile
 
@@ -42,10 +43,16 @@ COMBINED_FEE = 11_908_300
 ORDERED_LIMIT = COMBINED_LIMIT + COMBINED_FEE
 ORDERED_CALLS = COMBINED_CALLS + 1
 ORDERED_TOTAL = 9_600_713_295
+ORDERED_FEES = (12_613_925, 11_690_180, 12_623_305, 11_745_430, 10_903_930)
+CITATION_CALLS = 86
+CITATION_LIMIT = 8_757_343_745
+CITATION_TOTAL = 8_895_062_065
 
 
 def panel_limits(protocol: Hash) -> tuple[int, int, int]:
     """Physical submissions, cumulative blind exposure and full batch exposure."""
+    if protocol == CITATION:
+        return CITATION_CALLS, CITATION_LIMIT, min(CITATION_TOTAL, TOTAL_LIMIT)
     if protocol == ORDERED:
         return ORDERED_CALLS, ORDERED_LIMIT, min(ORDERED_TOTAL, TOTAL_LIMIT)
     if protocol == COMBINED:
@@ -98,6 +105,84 @@ class ExcludedReview(Frozen):
             raise ValueError("Invalid closed review or overlapping exposure.")
 
 
+class OrderedEntry(Frozen):
+    """One paid R4 attempt, identified without a ballot."""
+
+    operation: UUID
+    pin: Hash
+    request: Hash
+    response: Hash
+    paid: Amount
+    evidence: Hash
+    review_seal: Hash | None
+
+
+class OrderedHistory(Frozen):
+    """Keep all five payments and only the three eligible R4 seals.
+
+    The fourth entry is paid but outside the inherited cell. Its missing
+    seal here reflects the projection scope, not a failed historical vote.
+    """
+
+    seal: Hash
+    study: UUID
+    ticket: UUID
+    closed: datetime
+    decision: Hash
+    binding: Hash
+    opened: datetime
+    entries: tuple[OrderedEntry, ...] = Field(min_length=5, max_length=5)
+
+    @property
+    def identities(self) -> set[UUID]:
+        return {self.study, self.ticket, *(e.operation for e in self.entries)}
+
+    @property
+    def pins(self) -> set[Hash]:
+        result = {self.seal, self.decision, self.binding}
+        for entry in self.entries:
+            result.update((entry.pin, entry.request, entry.response, entry.evidence))
+            if entry.review_seal is not None:
+                result.add(entry.review_seal)
+        return result
+
+    def check(
+        self,
+        floor: datetime,
+        order: Order,
+        reserved: set[UUID],
+        seen: set[Hash | None],
+    ) -> None:
+        require_utc(self.opened)
+        require_utc(self.closed)
+        ids, pins = self.identities, self.pins
+        if (
+            not floor <= self.opened < self.closed <= order.opens
+            or len(ids) != 7
+            or not all(key.int for key in ids)
+            or ids & reserved
+            or len(pins) != 3 + 5 * 4 + CITATION_INHERITED
+            or "0" * 64 in pins
+            or seen.intersection(pins)
+            or tuple(e.paid for e in self.entries) != ORDERED_FEES
+            or any(
+                e.operation != uuid5(self.ticket, f"blind-v1/{i}")
+                or (e.review_seal is not None) != (i <= CITATION_INHERITED)
+                for i, e in enumerate(self.entries, 1)
+            )
+        ):
+            raise ValueError("Different ordered history, seals or expenses.")
+
+    def reference(self, binding: Hash, position: int) -> Hash:
+        if type(position) is not int or not 1 <= position <= CITATION_INHERITED:
+            raise ValueError("Only the complete historical cell can be referenced.")
+        seal = self.entries[position - 1].review_seal
+        if seal is None:
+            raise ValueError("An inherited position requires a historical seal.")
+        text = f"gml-cell-v5:{binding}:{self.decision}:{position}:{seal}"
+        return sha256(text.encode("ascii")).hexdigest()
+
+
 class PanelHistory(Frozen):
     """Observed metadata. Exposure already includes the unresolved hold once."""
 
@@ -120,6 +205,9 @@ class PanelHistory(Frozen):
     prior_combined: ExcludedReview | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    prior_ordered: OrderedHistory | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def exclusions(self) -> tuple[ExcludedReview, ...]:
@@ -138,8 +226,10 @@ class PanelHistory(Frozen):
         if not ticket.int or not order.opens < deadline <= order.closes:
             raise ValueError("Invalid panel enrollment.")
         protocol = order.rules.review_protocol
-        if (protocol in (COMBINED, ORDERED)) != (self.excluded is not None) or (
-            (protocol == ORDERED) != (self.prior_combined is not None)
+        if (
+            (protocol in (COMBINED, ORDERED, CITATION)) != (self.excluded is not None)
+            or (protocol in (ORDERED, CITATION)) != (self.prior_combined is not None)
+            or (protocol == CITATION) != (self.prior_ordered is not None)
         ):
             raise ValueError("Missing or unexpected earlier payment.")
         reserved = {
@@ -166,6 +256,8 @@ class PanelHistory(Frozen):
             reserved.update(failed.identities)
             seen.update(failed.pins)
             floor = failed.closed
+        if self.prior_ordered is not None:
+            self.prior_ordered.check(floor, order, reserved, seen)
         return digest(
             [
                 self.model_dump(mode="json"),
@@ -384,8 +476,9 @@ def reconcile_panel(
 ) -> PanelExposure:
     """Audit settlement independently of scoring. Skips never transfer capacity.
 
-    The nine slots per sample per round remain fixed. Each prior attempt
-    occupies the first slot of the first cell only, including its cost.
+    Each cell has two reviews and one possible arbitration. For R5 the
+    complete first cell stays on R4. All five R4 charges follow their
+    original slots, including both attempts in the incomplete second cell.
     """
     policy.check_execution()
     ticket = Ticket.model_validate_json(ticket.model_dump_json())
@@ -401,6 +494,25 @@ def reconcile_panel(
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
     for failed in exclusions:
         blocked.update(failed.identities)
+    ordered = h.prior_ordered
+    inherited = 0
+    if ordered is not None:
+        blocked.update(ordered.identities)
+        extra += sum(e.paid for e in ordered.entries)
+        prior_calls += len(ordered.entries)
+        inherited = CITATION_INHERITED
+        if (
+            len(h.submissions) != 45
+            or (
+                not policy.synthetic
+                and h.research_paid != CITATION_TOTAL - CITATION_LIMIT
+            )
+            or binding in ordered.pins
+        ):
+            raise ValueError("Different citation history or binding.")
+    # Admission remains conservative for all 36 logical positions. Only
+    # positions after the inherited cell can consume a new allowance.
+    physical = len(schedule) - inherited
     if (
         h.pin(old, order, budget, ticket.ticket, deadline) != expected
         or ticket.binding != binding
@@ -421,9 +533,10 @@ def reconcile_panel(
         or budget.total < R2_LIMIT
         or budget.phases[5:] != (9 * UNIT, 9 * UNIT)
         or budget.items[23:] != (UNIT,) * 18
-        or h.exposure + extra + R2_LIMIT > total
-        or UNIT + extra + R2_LIMIT > blind
-        or prior_calls + 36 > limit
+        or len(schedule) != 36
+        or h.exposure + extra + physical * UNIT > total
+        or UNIT + extra + physical * UNIT > blind
+        or prior_calls + physical > limit
         or len(records) != len(custody)
     ):
         raise ValueError("Different panel, protocol or risk limits.")
@@ -456,16 +569,25 @@ def reconcile_panel(
     seen = {old.pin, old.request}
     for failed in exclusions:
         seen.update(failed.pins)
+    if ordered is not None:
+        seen.update(ordered.pins)
     paid: list[tuple[UUID, int, int]] = []
     for i, (raw, key) in enumerate(zip(records, custody, strict=True)):
         row = checked_position(order, schedule[i], raw, key, latest)
-        held, spent = row.reconcile(policy)
+        if (
+            ordered is not None
+            and i < inherited
+            and (row.state != "skipped" or row.pin != ordered.reference(binding, i + 1))
+        ):
+            raise ValueError("Missing or changed inherited position.")
+        held, spent = row.reconcile(policy, inherited=i < inherited)
         if (
             row.operation in blocked
             or row.operation != uuid5(ticket.ticket, f"blind-v1/{i + 1}")
             or row.state not in ("answered", "skipped")
             or held
             or row.pin in seen
+            or (ordered is not None and row.evidence in ordered.pins)
         ):
             raise ValueError("Unsettled or repeated R2 position.")
         blocked.add(row.operation)
@@ -500,5 +622,5 @@ def reconcile_panel(
         h.research_paid,
         extra + sum(cost for _, _, cost in paid),
         prior_calls + len(paid),
-        len(schedule) - len(records),
+        len(schedule) - max(len(records), inherited),
     )

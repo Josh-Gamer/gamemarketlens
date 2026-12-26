@@ -1971,7 +1971,7 @@ totals were not independently recounted; approved ceilings are not consumption.
 No B generation or formal activation ran. The new report had no saved artwork;
 complete generation, language, image and PDF acceptance remain unpassed.
 
-OpenAI Logs response resp_0b9bf4d483da414d006ad1000109ac87d0a7c44ade75db0c05
+OpenAI Logs response restricted-id-04
 matches strategic operation705e3f72-aeea-4aec-9694-b34b5590f4ed. Exact in-memory
 schema replay rejects four of seven findings because the same evidence IDs occur
 in both supports and counterevidence. All language numeric anchors match.
@@ -2012,7 +2012,7 @@ Ordinary B's Hollow Knight request0cb71cf1-584e-43ee-a595-c1436115ffb1 closed
 at17:20:44Z with partial original report-d0ab0f514720, three settled calls/
 USD0.010554590, zero complete successes and zero held risk. Review/translation
 were not dispatched. OpenAI response
-resp_0eeac8ffb752a2fc006ad10b3000e487d0bfbd4d8b752e5ea9 matches strategic
+restricted-id-05 matches strategic
 operation4756f109-dfac-4d79-aa58-ecab4614e649. In-memory strict parsing rejects
 only findings[4].text: Chinese places the date range before a count while English
 places the count first. All six findings have disjoint citation roles. No raw
@@ -2055,7 +2055,7 @@ was not extended. The English report and inspected Evidence navigation are reuse
 B's Hollow Knight attemptcba9f59b-417e-4ae9-b9b3-20be6a2a3538 instead closed
 with partial original report-ef33f1b61a82, no verified report, three settled calls/
 USD0.010531775 and zero held risk; strategic review/language were not dispatched.
-The bound OpenAI response resp_0e6cc2d95110ed03006ad11a9ded7487d084a72c57785aaacb
+The bound OpenAI response restricted-id-06
 fails only findings[4].limitations: English uses July while both Chinese versions
 use the equivalent numbered calendar month. No raw output is persisted. Recovery
 readback at18:27:58Z confirms revision7/event14 disabled, original general
@@ -2460,7 +2460,7 @@ B used normal Celeste search, exact identity selection and one Simplified Chines
 Generate action. Product c441b488-665c-41c7-b3e4-ae8ed890c924 ended partial
 at16:20:18Z and retained report-81586021d430. The strategic synthesis reply
 was complete after57.417s, well inside the new deadline. The bound response
-resp_07c1a1e912d1ae19006ad24e891d8487d08af2d64b8a9d37d4 passed the SDK envelope
+restricted-id-07 passed the SDK envelope
 schema but failed Wording.numeric_anchors at findings[3].text: English placed
 22 observations before its ISO date window; both Chinese versions placed that
 same count after the same dates. This was a positional false rejection, not a

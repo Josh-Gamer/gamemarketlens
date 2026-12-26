@@ -7,7 +7,7 @@ operator enrollment, a live policy, a semantic replay or permission to vote.
 """
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from hashlib import sha256
 from uuid import UUID, uuid5
 
@@ -71,7 +71,13 @@ _PROJECTION = _digest("role-projection")
 
 
 def _seed(
-    c: Connection, rows: Rows, task: UUID, owner: UUID, *, contract: str = CONTRACT
+    c: Connection,
+    rows: Rows,
+    task: UUID,
+    owner: UUID,
+    *,
+    contract: str = CONTRACT,
+    opened: datetime | None = None,
 ) -> tuple[Scope, UUID]:
     sql = c.exec_driver_sql
     trial = sql(
@@ -127,9 +133,10 @@ def _seed(
     ]
 
     # Two 500 ms closures, both in the past on one UTC day even at midnight.
-    opened = sql(
-        "SELECT date_trunc('minute',clock_timestamp()-interval '2 seconds')"
-    ).scalar_one()
+    if opened is None:
+        opened = sql(
+            "SELECT date_trunc('minute',clock_timestamp()-interval '2 seconds')"
+        ).scalar_one()
     end = opened + timedelta(minutes=10)
     study, ticket = uid("r2"), uid("r2-ticket")
     approval, release, scope = _digest("approval-r2"), "a" * 40, _digest("scope-r2")
@@ -477,7 +484,9 @@ def _reader(c, login, scope, ticket):
     return scope, ticket, pin
 
 
-def _run(resources, task, proof, gateway, *, contract, install, exercise):
+def _run(
+    resources, task, proof, gateway, *, contract, install, exercise, seed_opened=None
+):
     """Shared task and role checks, private schema lifecycle and cleanup."""
     if not __debug__ or not isinstance(task, UUID) or not task.int:
         raise PermissionError("Expected isolated task with assertions enabled.")
@@ -532,7 +541,9 @@ def _run(resources, task, proof, gateway, *, contract, install, exercise):
             if tuple(identity) != (db, root, root, True, 5432, 18, True):
                 raise PermissionError("Unexpected server, principal or schema.")
             stage = "seed"
-            original, predecessor = _seed(c, rows, task, proof.owner, contract=contract)
+            original, predecessor = _seed(
+                c, rows, task, proof.owner, contract=contract, opened=seed_opened
+            )
             stage = "reader"
             scope, ticket, pin = install(c, login, original, predecessor)
             oid = c.exec_driver_sql(

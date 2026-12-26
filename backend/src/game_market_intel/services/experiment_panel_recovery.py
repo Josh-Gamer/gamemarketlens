@@ -23,6 +23,7 @@ from game_market_intel.research_reports.quality_pair.experiment_accounting impor
 from game_market_intel.research_reports.quality_pair.experiment_journal import (
     Journal,
     _Cursor,
+    inherited_position,
 )
 
 from .experiment_snapshot import Contact, Snapshot, _inspect
@@ -134,7 +135,12 @@ def inspect(
         row = step.ledger
         if step.request is not None:
             step.request.cost(policy, operation, row.slot)
-        held, spent = row.reconcile(policy)
+        held, spent = row.reconcile(
+            policy,
+            inherited=inherited_position(
+                journal.review_protocol, ticket.lane, step.prepared.position
+            ),
+        )
         event = events.get(operation)
         checks = snapshot.slices[-1].checks
         gates = tuple(c for c in checks if c.operation == operation)

@@ -151,8 +151,8 @@ observed provider outage, timeout, truncation or report-capacity failure.
 
 | Attempt | OpenAI response | Input / output / total tokens |
 | --- | --- | --- |
-| CN | resp_03d65b47d82c3093006ac290dcb02887d0ab24692db7d9f924 |2612 /2172 /4784 |
-| TW | resp_0f3f214a1b0f86b3006ac294f1a28887d081fbe833426d1c42 |2612 /2299 /4911 |
+| CN | restricted-id-10 |2612 /2172 /4784 |
+| TW | restricted-id-11 |2612 /2299 /4911 |
 
 CN request17a4eecf-bdaf-427b-82e5-557963cae055/cost8ffcd736-8700-4869-9445-95cb140f4c22
 and TW request2f6f28e1-6830-4b16-8546-898b402b871f/cost772d146c-2e4f-4902-ad14-238c2123ac48
@@ -257,9 +257,9 @@ GET readback returned HTTP200/completed/store=true for all three model stages:
 
 | Stage | Stored response | Actual input / output / total tokens |
 | --- | --- | --- |
-| Extraction | resp_0bc6b62f5c728087006ac273cf58ac87d091fc88302597e91f |9458 /904 /10362 |
-| Synthesis | resp_09fa918c563293a9006ac273d8181487d09c7051c62b35d4e2 |2692 /414 /3106 |
-| Initial CN translation | resp_0a9a65b6890ecd1e006ac273e2cc6487d0abd850756404a299 |2590 /3073 /5663 |
+| Extraction | restricted-id-12 |9458 /904 /10362 |
+| Synthesis | restricted-id-13 |2692 /414 /3106 |
+| Initial CN translation | restricted-id-14 |2590 /3073 /5663 |
 
 CN input/output22 unit IDs matched exactly. Provider inputs did not include the
 account email. Render diagnostics correlate separate cost/request IDs and
@@ -384,8 +384,8 @@ alone. This pre-authentication attempt is not counted as a model call.
 One subsequent explicit TW retranslation completed200 at17:13:54.541192Z:
 request92390c5c-bdb8-4138-9688-b4264beae110,
 cost/revision5cca0071-1b34-42bc-9f54-e1ca5093d3dc,
-response resp_0b2b209e0664a2d4006ac2893bce7087d0bdce56a44f29d730,
-provider request req_13c4bd78d07449a1847a0d3e1fe0232c.
+response restricted-id-15,
+provider request restricted-id-16.
 Its model interval was17:13:31.183136–17:13:52.535188Z. Independent provider
 GET returned200/completed/store=true, with2590input/3061output/5651total
 tokens and22 matching input/output IDs. The known simplified character is

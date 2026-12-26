@@ -26,6 +26,9 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_compact im
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     LinkedResponse,
 )
+from game_market_intel.research_reports.quality_pair.experiment_panel_summary import (
+    closure_fields,
+)
 from game_market_intel.research_reports.quality_pair.experiment_progress import (
     Action,
     Checkpoint,
@@ -53,6 +56,12 @@ class Reviewed:
     assessment: Progress
 
 
+def _references(panel: DispatchPanel) -> dict[str, tuple[Hash, Hash, Hash]]:
+    if isinstance(panel, CitedPanel) and panel.inherited is not None:
+        return {"inherited": panel.inherited.references}
+    return {}
+
+
 def _start(panel: DispatchPanel) -> bytes:
     return encoded(
         dict(
@@ -61,6 +70,7 @@ def _start(panel: DispatchPanel) -> bytes:
             reviewers=panel.reviewers,
             opened=panel.opened.isoformat(),
             cases=[x.key for x in panel.cases],
+            **_references(panel),
         )
     ).encode()
 
@@ -73,6 +83,8 @@ def _finish(panel: DispatchPanel, result: Reviewed) -> bytes:
             root=result.assessment.root,
             ballots=[vote.model_dump(mode="json") for vote in result.history],
             skipped=[[str(s), i] for s, i in result.assessment.skipped],
+            **_references(panel),
+            **closure_fields(panel, result.assessment),
         )
     ).encode()
 
@@ -135,6 +147,10 @@ def advance(
     if not marks:
         if ticket.stopped is not None:
             raise ValueError("Closed panel.")
+        if isinstance(panel, CitedPanel) and panel.inherited is not None:
+            from .experiment_panel_preflight import check_remaining
+
+            check_remaining(panel, ticket.ticket, policy)
         panel.advance((), expected=pinned, at=panel.opened)
         return Checkpoint("panel", journal.head, pinned, payload)
     if (
@@ -148,7 +164,9 @@ def advance(
         history, expected=pinned, at=panel.opened, nonce=nonce
     )
     cursor = 0
-    root = pinned
+    cell = panel.inherited if isinstance(panel, CitedPanel) else None
+    root = cell.root if cell else pinned
+    references = cell.references if cell else ()
     sequence = (
         (s.sample, ordinal)
         for start in (1, 10)
@@ -158,7 +176,9 @@ def advance(
     for pos, (sample, ordinal) in enumerate(sequence, 1):
         op = uuid5(ticket.ticket, f"blind-v1/{pos}")
         req: Request | None = None
-        if (sample, ordinal) in final.skipped:
+        if pos <= len(references):
+            proof = references[pos - 1]
+        elif (sample, ordinal) in final.skipped:
             proof = digest(["panel-no-call-v1", pinned, str(sample), ordinal, root])
         else:
             ask = verified[cursor] if cursor < len(verified) else final.next_vote
@@ -182,7 +202,8 @@ def advance(
             cursor += 1
     if cursor != len(history) or root != final.root:
         raise ValueError("Inconsistent blind results.")
-    if final.next_vote or len(history) + len(final.skipped) != len(journal.steps):
+    counted = len(history) + len(final.skipped) + len(references)
+    if final.next_vote or counted != len(journal.steps):
         raise ValueError("Incomplete review.")
     result = Reviewed(history, final)
     report = _finish(panel, result)

@@ -28,7 +28,7 @@ Report retention and the five saved root/child slots are independent controls.
 
 The separately authorized two-GET OpenAI read completed at 09:12:57 and 09:12:59Z
 on October6. Stored response
-`resp_04e1b12c698119c4006ac49bf504ec87d0a1f5b678fc425cd0` was completed:
+`restricted-id-09` was completed:
 3730 input, zero cache-read, 3727 cache-write, 3363 output, 7093 total and 751
 reasoning tokens. Its one input item contains 34 zh-CN translation units.
 Only minimal metadata and digests were retained; neither raw input nor output.

@@ -220,7 +220,7 @@ reservation is presented as the full USD2-budget expenditure.
 
 B diagnostic ac8fe4a2-a8df-449c-8d01-b01dab534627 maps to cost operation
 56f60bc7-60ba-485b-9e26-e64c7e6e3b62 and provider request
-req_5f9c63dcfe1c4330a18e49bbc951e78d. Extraction returned HTTP500 after5727ms
+restricted-id-02. Extraction returned HTTP500 after5727ms
 at05:26:06.412803Z, with no response ID and unverified execution evidence.
 The subsequent application503 took46132ms. OpenAI Responses UI search for that
 exact provider request returned zero results; this does not prove no execution

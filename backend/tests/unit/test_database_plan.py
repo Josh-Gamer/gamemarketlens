@@ -16,6 +16,7 @@ from alembic.config import Config
 from sqlalchemy import Connection
 
 from game_market_intel.storage.postgresql import acquisition_catalog as acquisition
+from game_market_intel.storage.postgresql import citation_panel_catalog as citations
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import cited_catalog as cited
 from game_market_intel.storage.postgresql import combined_panel_catalog as combined
@@ -104,6 +105,7 @@ from tools.database_hosting import Transition as HostingAction
 from tools.database_lifecycle import CHECKS, Lifecycle, Startup
 from tools.database_migration import (
     Catalog,
+    CitationUpgrade,
     CombinedUpgrade,
     Coordinator,
     DispatchUpgrade,
@@ -844,17 +846,29 @@ ORDERED = Catalog(
     ordered.COMPACT_SHA256,
     digest("original isolation and both settled predecessors"),
 )
+CITATIONS = Catalog(
+    citations.REVISION,
+    citations.CONTRACT,
+    citations.FULL_SHA256,
+    citations.COMPACT_SHA256,
+    digest("closed R4 ledger and complete sealed language unit"),
+)
 
 _PANEL_TARGETS = {
     "SC162": (SEGMENTS, PANEL, "gmi_panel_seal", "gmi_panel_decision"),
     "SC163": (PANEL, COMBINED, "gmi_combined_seal", "gmi_combined_decision"),
     "SC164": (COMBINED, ORDERED, "gmi_ordered_seal", "gmi_ordered_decision"),
+    "SC165": (ORDERED, CITATIONS, "gmi_citation_seal", "gmi_citation_decision"),
 }
 
 
 def _panel_plan(
     base: HostedUpgrade, revision: str, seal: str, decision: str
-) -> PanelUpgrade | CombinedUpgrade | OrderedUpgrade:
+) -> PanelUpgrade | CombinedUpgrade | OrderedUpgrade | CitationUpgrade:
+    if revision == "SC165":
+        return CitationUpgrade(
+            **vars(base), predecessor_seal=seal, settlement_decision=decision
+        )
     if revision == "SC164":
         return OrderedUpgrade(
             **vars(base), predecessor_seal=seal, settlement_decision=decision
@@ -889,6 +903,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "SC162": auth.bind_panel,
                     "SC163": auth.bind_combined,
                     "SC164": auth.bind_ordered,
+                    "SC165": auth.bind_citation,
                 }
                 for name, wrong in binders.items():
                     if name != revision:
@@ -921,7 +936,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     writer = Writer()
     base = hosted(before, after, adapter_pin(writer))
     plan = _panel_plan(base, revision, seal, decision)
-    if isinstance(plan, OrderedUpgrade):
+    if isinstance(plan, CitationUpgrade):
+        bind_review = plan.bind_citation
+    elif isinstance(plan, OrderedUpgrade):
         bind_review = plan.bind_ordered
     elif isinstance(plan, CombinedUpgrade):
         bind_review = plan.bind_combined
@@ -961,6 +978,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     assert auth.panel_bound is (revision == "SC162")
     assert auth.combined_bound is (revision == "SC163")
     assert auth.ordered_bound is (revision == "SC164")
+    assert auth.citation_bound is (revision == "SC165")
     assert auth.revoked
     assert not auth.dispatch_bound and not auth.renewal_bound
     assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
@@ -982,6 +1000,7 @@ def test_missing_panel_isolation_never_resumes(tmp_path: Path, revision: str) ->
         asyncio.run(migration.run())
     assert migration.uncertain == "upgrade" and auth.revoked
     assert not auth.panel_bound and not auth.combined_bound and not auth.ordered_bound
+    assert not auth.citation_bound
     assert writer.writes == ["pause", "suspend", "upgrade"]
 
 

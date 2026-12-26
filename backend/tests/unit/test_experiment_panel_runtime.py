@@ -25,6 +25,7 @@ from game_market_intel.research_reports.quality_pair.experiment_freeze import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CITATION,
     COMBINED,
     ORDERED,
 )
@@ -62,6 +63,7 @@ VERSIONS = {
     PROTOCOL: "independent-panel-v2",
     COMBINED: "independent-panel-v3",
     ORDERED: "independent-panel-v4",
+    CITATION: "independent-panel-v5",
 }
 
 
@@ -91,9 +93,20 @@ def _grant(job: _Panel) -> PanelGrant:
             ),
         )
 
+    def previous(index: int) -> Lane:
+        current = lane(index)
+        receipt = current.evidence[0].model_copy(
+            update={"license_sha256": str(index + 7) * 64}
+        )
+        return current.model_copy(
+            update={"authority": "a" * 64, "evidence": (receipt,)}
+        )
+
     return PanelGrant(
         version=(
-            "independent-panel-v4"
+            "independent-panel-v5"
+            if q.protocol == CITATION
+            else "independent-panel-v4"
             if q.protocol == ORDERED
             else "independent-panel-v3"
             if q.protocol == COMBINED
@@ -112,6 +125,7 @@ def _grant(job: _Panel) -> PanelGrant:
         projection="e" * 64,
         deadline=q.deadline,
         lanes=(lane(0), lane(1)),
+        predecessor=(previous(0), previous(1)) if q.protocol == CITATION else None,
     )
 
 
@@ -139,6 +153,24 @@ def test_canonical_grant_rejects_misbindings(job: _Panel) -> None:
     assert grant.version == VERSIONS[grant.protocol]
     packet = _registration(job)
     assert grant.queue(packet, job.release) == job.queue
+    if grant.predecessor:
+        first, second = grant.predecessor
+        withdrawn = first.evidence[0].model_copy(update={"revoked": True})
+        switched = first.evidence[0].model_copy(
+            update={"license_sha256": grant.lanes[1].evidence[0].license_sha256}
+        )
+        for wrong in (
+            None,
+            grant.lanes,
+            (first.model_copy(update={"evidence": (switched,)}), second),
+            (second, first),
+            (first.model_copy(update={"revoked": True}), second),
+            (first.model_copy(update={"evidence": (withdrawn,)}), second),
+        ):
+            with pytest.raises((ValueError, PermissionError)):
+                grant.model_copy(update={"predecessor": wrong}).queue(
+                    packet, job.release
+                )
     for other, version in VERSIONS.items():
         if other == grant.protocol:
             continue

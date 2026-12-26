@@ -264,6 +264,51 @@ def test_frozen_segments_revision() -> None:
         revision.module.downgrade()
 
 
+def test_citation_panel_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6ct0196")
+    assert revision is not None
+    latest = acceptance.citation_panel
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.ordered_panel.REVISION == "r6op0195"
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v165-citation-panel"
+    with pytest.raises(RuntimeError):
+        revision.module.downgrade()
+
+
+def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6ct0196")
+    assert revision is not None
+    module = revision.module
+    attributes = {"gmi_citation_seal": "a" * 64, "gmi_citation_decision": "b" * 64}
+    with (
+        patch.object(module, "op") as operations,
+        patch.object(module, "install") as install_panel,
+        patch.object(module, "verify_upgrade") as check,
+    ):
+        operations.get_context.return_value.config.attributes = attributes
+        for previous in ("panel", "combined", "ordered"):
+            for field in ("seal", "decision"):
+                key = f"gmi_{previous}_{field}"
+                attributes[key] = "f" * 64
+                before = attributes.copy()
+                with pytest.raises(RuntimeError, match="earlier panel"):
+                    module.upgrade()
+                assert attributes == before
+                del attributes[key]
+        install_panel.assert_not_called()
+        check.assert_not_called()
+        module.upgrade()
+        connection = operations.get_bind.return_value
+        install_panel.assert_called_once_with(
+            connection, seal="a" * 64, decision="b" * 64
+        )
+        check.assert_called_once_with(connection)
+        assert not attributes
+
+
 def test_ordered_panel_revision() -> None:
     scripts = ScriptDirectory.from_config(pg._alembic_config())
     revision = scripts.get_revision("r6op0195")
@@ -343,6 +388,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.frozen_segments, acceptance.independent_panel),
         (acceptance.independent_panel, acceptance.combined_panel),
         (acceptance.combined_panel, acceptance.ordered_panel),
+        (acceptance.ordered_panel, acceptance.citation_panel),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -380,8 +426,10 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_independent_panel(migration)
         elif after is acceptance.combined_panel:
             acceptance.verify_combined_panel(migration)
-        else:
+        elif after is acceptance.ordered_panel:
             acceptance.verify_ordered_panel(migration)
+        else:
+            acceptance.verify_citation_panel(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -614,6 +662,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.independent_panel,
         acceptance.combined_panel,
         acceptance.ordered_panel,
+        acceptance.citation_panel,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

@@ -31,7 +31,7 @@ reuses that delivered code and exact SDK2.54.0; no runtime, SQL, schema contract
 price, prompt, dependency or CI classifier was changed during this cutover.
 
 The existing **Game Market Intelligence Agent** OpenAI project
-`proj_2e5nUhHyPu7DRby0VkjaCV86` showed Global residency, Standard default tier,
+`restricted-id-01` showed Global residency, Standard default tier,
 200000 TPM / 500 RPM for the exact model and USD9.91 available credit. The author
 confirmed the existing task key's project ownership; requests specified that
 project. The one permitted exact-model metadata GET returned HTTP200,

@@ -35,7 +35,7 @@ from .experiment_admission import Registration
 from .experiment_batch import Batch, Order, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
-from .experiment_panel_compact import COMBINED, ORDERED, PANEL_PROTOCOLS
+from .experiment_panel_compact import CITATION, COMBINED, ORDERED, PANEL_PROTOCOLS
 from .experiment_panel_relations import (
     Counts,
     LinkedResponse,
@@ -234,6 +234,44 @@ class Result:
     # No language final means no paid review and no invented ballot.
     pair: Pair | None
     relations: tuple[Counts, Counts] | None = None
+    # An inherited score verifies against its original presentation and freeze.
+    inherited_plan: Freeze | None = None
+    # Initial agreement counts exclude uncertainty, even for identical decisions.
+    relationship_dispute: bool = False
+
+
+@dataclass(frozen=True, repr=False)
+class FirstCell:
+    """A whole verified prior unit. Never pass these receipts to a reviewer."""
+
+    binding: Hash
+    references: tuple[Hash, Hash, Hash]
+    result: Result
+    identities: frozenset[Hash]
+
+    @property
+    def root(self) -> Hash:
+        return digest(["sealed-cell-v5", self.binding, self.references])
+
+    def check(self, key: Hash, case: Case) -> None:
+        plan, pair = self.result.inherited_plan, self.result.pair
+        if (
+            key != self.binding
+            or case.plan.rules.review_protocol != CITATION
+            or len(set(self.references)) != 3
+            or len(self.identities) != 9
+            or self.result.sample != case.inputs.spec.sample
+            or self.result.language != "en"
+            or self.result.stage != "first_visible"
+            or plan is None
+            or plan.rules.review_protocol != ORDERED
+            or plan.inventory != case.plan.inventory
+            or plan.declaration.subject_sha256 != case.plan.declaration.subject_sha256
+            or self.result.relations is None
+            or pair is None
+        ):
+            raise ValueError("Unverified inherited English cell.")
+        pair.scores_if_resolved(plan)
 
 
 @dataclass(frozen=True, repr=False)
@@ -334,6 +372,11 @@ class _Rounds[T: Batch | SteamReview | Order]:
         results: list[Result] = []
         skipped: list[tuple[UUID, int]] = []
         seen: set[str] = set()
+        cell = self.inherited if isinstance(self, CitedPanel) else None
+        if cell is not None:
+            cell.check(expected, self.cases[0])
+            seen.update(cell.identities)
+            root = cell.root
         cursor = 0
         stages: tuple[Round, ...] = ("first_visible", "raw")
         for n, stage in enumerate(stages):
@@ -341,19 +384,25 @@ class _Rounds[T: Batch | SteamReview | Order]:
                 sample = case.inputs.spec.sample
                 for idx, lang in enumerate(LOCALE):
                     start = 1 + (n * len(LOCALE) + idx) * 3
+                    if cell is not None and case is self.cases[0] and start == 1:
+                        if lang != "en":
+                            raise ValueError("Changed inherited position.")
+                        results.append(cell.result)
+                        continue
                     texts = _texts(saved, stage, lang)
                     if texts is None:
                         skipped.extend((sample, start + i) for i in range(3))
                         results.append(Result(sample, lang, stage, None))
                         continue
                     votes: list[Sealed] = []
+                    disputed = False
                     for offset, who in enumerate(self.reviewers):
-                        if offset == 2 and not (
-                            Pair(votes[0].audit, votes[1].audit).needs_ruling(case.plan)
-                            or conflict(votes[0], votes[1])
-                        ):
-                            skipped.append((sample, start + offset))
-                            break
+                        if offset == 2:
+                            initial = Pair(votes[0].audit, votes[1].audit)
+                            disputed = conflict(votes[0], votes[1])
+                            if not initial.needs_ruling(case.plan) and not disputed:
+                                skipped.append((sample, start + offset))
+                                break
                         current = history[cursor] if cursor < len(history) else None
                         seed = (
                             current.nonce
@@ -419,7 +468,16 @@ class _Rounds[T: Batch | SteamReview | Order]:
                         ),
                     )
                     pair.scores_if_resolved(case.plan)
-                    results.append(Result(sample, lang, stage, pair, counts))
+                    results.append(
+                        Result(
+                            sample,
+                            lang,
+                            stage,
+                            pair,
+                            counts,
+                            relationship_dispute=disputed,
+                        )
+                    )
         if cursor != len(history):
             raise ValueError("Unexpected extra review.")
         return Progress(None, tuple(results), tuple(skipped), root), tuple(verified)
@@ -445,6 +503,7 @@ class CitedPanel(_Rounds[Order]):
     registration: Registration
     heads: tuple[Hash, ...]
     synthetic: bool
+    inherited: FirstCell | None = None
 
     @property
     def key(self) -> Hash:
@@ -516,14 +575,16 @@ type DispatchPanel = Panel | CitedPanel
 
 def require_dispatch(panel: DispatchPanel, *, synthetic: bool) -> None:
     if isinstance(panel, Panel):
-        if panel.batch.rules.review_protocol in (COMBINED, ORDERED):
+        if panel.batch.rules.review_protocol in (COMBINED, ORDERED, CITATION):
             raise ValueError("The combined ballot requires a cited panel.")
         return
     if (
         not isinstance(panel, CitedPanel)
         or panel.synthetic is not synthetic
+        or (panel.batch.rules.review_protocol == CITATION)
+        != (panel.inherited is not None)
         or (
-            panel.batch.rules.review_protocol in (COMBINED, ORDERED)
+            panel.batch.rules.review_protocol in (COMBINED, ORDERED, CITATION)
             and not synthetic
             and (
                 panel.registration.frozen is None

@@ -10,14 +10,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.quality_pair.experiment_accounting import (
     Record,
 )
-from game_market_intel.research_reports.quality_pair.experiment_journal import Request
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    CITATION_INHERITED,
+    Request,
+)
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     UNIT,
     PanelHistory,
@@ -232,6 +235,24 @@ class PanelGate:
             if p.operation in failed.identities:
                 raise PermissionError("Excluded panel operation.")
             seen.update(failed.pins)
+        ordered = self.history.prior_ordered
+        if ordered is not None:
+            schedule = t.schedule(reg.order)
+            if (
+                p.position != size + 1
+                or size >= len(schedule)
+                or (p.sample, p.slot) != schedule[size]
+                or p.operation != uuid5(t.ticket, f"blind-v1/{size + 1}")
+                or p.operation in ordered.identities
+            ):
+                raise PermissionError("Different citation review position.")
+            if size < CITATION_INHERITED and (
+                step.kind != "skip"
+                or p.request is not None
+                or p.proof != ordered.reference(t.binding, p.position)
+            ):
+                raise PermissionError("A retained vote can only be referenced.")
+            seen.update(ordered.pins)
         for prior in closed:
             seen.update((prior.pin, prior.request, prior.response))
         if (

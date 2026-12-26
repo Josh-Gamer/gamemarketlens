@@ -27,9 +27,18 @@ from .core import MODEL, Packet
 from .experiment_accounting import Record
 from .experiment_batch import Order, charges, output_caps
 from .experiment_diagnostic import Failure
+from .experiment_panel_compact import CITATION
 
 if TYPE_CHECKING:
     from .experiment_admission import Registration
+
+CITATION_INHERITED = 3
+
+
+def inherited_position(protocol: Hash | None, lane: int, position: int) -> bool:
+    """Only R5 panel positions 1..3 are references to the closed English cell."""
+    return protocol == CITATION and lane == 0 and 1 <= position <= CITATION_INHERITED
+
 
 type Kind = Literal[
     "collection",
@@ -584,7 +593,12 @@ class Journal:
             ids.add(row.operation)
             if row.response:
                 responses.add(row.response)
-            row.reconcile(policy)
+            row.reconcile(
+                policy,
+                inherited=inherited_position(
+                    order.rules.review_protocol, ticket.lane, idx + 1
+                ),
+            )
             step = cursor.consume(idx + 1, row)
             if step.request is not None:
                 step.request.cost(policy, row.operation, row.slot)
@@ -603,7 +617,9 @@ class Journal:
             cursor.tip,
             refs,
             carried,
-            frozen.protocol
+            CITATION
+            if not ticket.lane and order.rules.review_protocol == CITATION
+            else frozen.protocol
             if frozen
             else recheck.protocol
             if recheck

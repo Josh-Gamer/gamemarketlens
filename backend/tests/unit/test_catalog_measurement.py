@@ -11,6 +11,7 @@ from uuid import UUID
 import pytest
 from sqlalchemy import URL, Connection
 
+from game_market_intel.storage.postgresql import citation_panel_catalog as cited
 from game_market_intel.storage.postgresql import citation_recovery_catalog as citation
 from game_market_intel.storage.postgresql import combined_panel_catalog as combined
 from game_market_intel.storage.postgresql import comparison_resume_catalog as comparison
@@ -198,29 +199,38 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (combined, ordered) not in LEGACY_PAIRS
     assert lab._expected(ordered, installing=True) == combined.REVISION
     assert lab._expected(ordered, installing=False) == ordered.REVISION
+    assert (ordered, cited) not in LEGACY_PAIRS
+    assert lab._expected(cited, installing=True) == ordered.REVISION
+    assert lab._expected(cited, installing=False) == cited.REVISION
 
 
-def test_ordered_measurement_uses_both_new_functions_and_a_strict_bound() -> None:
-    assert ordered.COUNTS["functions"] == 654
-    assert ordered.FUNCTION_LIMIT == ordered.LIMITS.functions == 655
+@pytest.mark.parametrize(
+    "before,after,count",
+    [(combined, ordered, 654), (ordered, cited, 656)],
+)
+def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
+    before: ModuleType, after: ModuleType, count: int
+) -> None:
+    assert after.COUNTS == {**before.COUNTS, "functions": count}
+    assert after.FUNCTION_LIMIT == after.LIMITS.functions == count + 1
     c = MagicMock(spec=Connection)
-    compact = dict(**ENVELOPE, catalog=dict(sha256="a" * 64, counts=ordered.COUNTS))
-    observed = {"function_count": 654, "snapshot": compact}
+    compact = dict(**ENVELOPE, catalog=dict(sha256="a" * 64, counts=after.COUNTS))
+    observed = {"function_count": count, "snapshot": compact}
     c.execute.return_value.scalar_one.return_value = observed
-    assert ordered.snapshot(c, compact=True) == compact
-    assert str(c.execute.call_args.args[0]) == ordered.COMPACT_SQL
+    assert after.snapshot(c, compact=True) == compact
+    assert str(c.execute.call_args.args[0]) == after.COMPACT_SQL
     with pytest.raises(ValueError, match="oversized"):
-        combined.snapshot(c, compact=True)
-    observed["function_count"] = 655
+        before.snapshot(c, compact=True)
+    observed["function_count"] = count + 1
     with pytest.raises(ValueError, match="oversized"):
-        ordered.snapshot(c, compact=True)
+        after.snapshot(c, compact=True)
 
-    row = _baseline(ordered)
+    row = _baseline(after)
     with (
-        patch.object(ordered, "COUNTS", dict(ordered.COUNTS, functions=653)),
+        patch.object(after, "COUNTS", dict(after.COUNTS, functions=count - 1)),
         pytest.raises(ValueError, match="Versioned catalog pins differ"),
     ):
-        row.verify(ordered)
+        row.verify(after)
 
 
 def _baseline(module: ModuleType = catalog) -> lab.Measurement:
@@ -253,6 +263,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         panel,
         combined,
         ordered,
+        cited,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -290,6 +301,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (segments, panel),
         (panel, combined),
         (combined, ordered),
+        (ordered, cited),
     ],
 )
 def test_rejects_a_mixed_catalog(

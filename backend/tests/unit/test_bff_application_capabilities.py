@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 178
+    assert len(profiles) == 179
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -238,6 +238,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert ordered in profiles and application_capabilities(
         ordered
     ) == application_capabilities(combined)
+    citation_panel = "gml-security-v165-citation-panel"
+    assert citation_panel in profiles and application_capabilities(
+        citation_panel
+    ) == application_capabilities(ordered)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -338,6 +342,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         panel,
         combined,
         ordered,
+        citation_panel,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1072,11 +1077,14 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, frozen | panel)
     combined = {host.COMBINED_PROFILE}
     ordered = {host.ORDERED_PROFILE}
+    cited = {host.CITATION_PROFILE}
     assert not host._timing_supported(packet, combined)
     assert not host._timing_supported(packet, ordered)
+    assert not host._timing_supported(packet, cited)
     packet.order.rules.review_protocol = experiment_panel_compact.COMBINED
     assert host._timing_supported(packet, combined)
     assert not host._timing_supported(packet, ordered)
+    assert not host._timing_supported(packet, cited)
     assert not host._timing_supported(packet, panel)
     assert not host._timing_supported(packet, combined | panel)
     assert not host._timing_supported(packet, frozen)
@@ -1086,6 +1094,16 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, combined)
     assert not host._timing_supported(packet, panel)
     assert not host._timing_supported(packet, frozen)
+    assert not host._timing_supported(packet, cited)
+    packet.order.rules.review_protocol = experiment_panel_compact.CITATION
+    assert host._timing_supported(packet, cited)
+    assert not host._timing_supported(packet, cited | ordered)
+    for prior in (frozen, panel, combined, ordered):
+        assert not host._timing_supported(packet, prior)
+    transfer = packet.frozen
+    packet.frozen = None
+    assert not host._timing_supported(packet, cited)
+    packet.frozen = transfer
     packet.order.rules.review_protocol = experiment_panel_relations.PROTOCOL
     transfer = packet.frozen
     packet.frozen = None

@@ -23,7 +23,10 @@ from game_market_intel.research_reports.model_execution import (
     bound_observation,
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from game_market_intel.research_reports.quality_pair import experiment_panel_ordered
+from game_market_intel.research_reports.quality_pair import (
+    experiment_panel_citation,
+    experiment_panel_ordered,
+)
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.core import MODEL, encoded, wire
 from game_market_intel.research_reports.quality_pair.experiment_batch import (
@@ -38,6 +41,7 @@ from game_market_intel.research_reports.quality_pair.experiment_diagnostic impor
 )
 from game_market_intel.research_reports.quality_pair.experiment_freeze import Freeze
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CITATION,
     COMBINED,
     ORDERED,
     CombinedResponse,
@@ -100,6 +104,8 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
     """Verify the wire only. The signed roster and deployment gate execution."""
     if type(synthetic) is not bool:
         return False
+    if value == CITATION:
+        return bool(experiment_panel_citation.template())
     if value == ORDERED:
         return bool(experiment_panel_ordered.template())
     if value == COMBINED:
@@ -108,6 +114,8 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
 
 
 def _request_payload(ask: Request) -> Row:
+    if ask.review_protocol == CITATION:
+        return experiment_panel_citation.payload(ask.packet.body)
     if ask.review_protocol == ORDERED:
         return experiment_panel_ordered.payload(ask.packet.body)
     if ask.review_protocol == COMBINED:
@@ -203,7 +211,9 @@ class ReviewCall:
             answer = answer_text(raw)
             rule = "panel_schema"
             reply: Response
-            if self.ask.review_protocol == ORDERED:
+            if self.ask.review_protocol == CITATION:
+                reply = experiment_panel_citation.decode(self.ask.packet.body, answer)
+            elif self.ask.review_protocol == ORDERED:
                 reply = experiment_panel_ordered.decode(self.ask.packet.body, answer)
             elif self.ask.review_protocol == COMBINED:
                 reply = expand(self.ask.packet.body, answer)
@@ -226,7 +236,7 @@ class ReviewCall:
         except ValueError:
             pass
         except (LookupError, AttributeError, TypeError, OverflowError, RuntimeError):
-            if self.ask.review_protocol != ORDERED:
+            if self.ask.review_protocol not in (ORDERED, CITATION):
                 rule = "panel_exception"
             elif rule == "panel_schema":
                 rule = "panel_decode_exception"

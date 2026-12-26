@@ -30,7 +30,7 @@ account, configuration change, proxy edit, certificate install or plan upgrade.
 | C | 5c35be85-fe18-4075-81e9-23d97dc0fb44 |12:16:43.125544Z /59144ms |
 
 A's completed extraction response was
-resp_0b78d40b26dde679006ac63811b16487d0aca142bfe09f3ca0, four polls/9536ms.
+restricted-id-08, four polls/9536ms.
 Its finite failure was fact_selection/fact_selection_unknown. C's browser TLS
 failure occurred after51704 browser milliseconds; browser/server clocks are
 separate. B/C recorded no translation POST. A's later network observation was

@@ -161,6 +161,7 @@ PRODUCT_EXECUTION_CONTRACTS = frozenset(
         "gml-security-v162-independent-panel",
         "gml-security-v163-combined-panel",
         "gml-security-v164-ordered-panel",
+        "gml-security-v165-citation-panel",
     }
 )
 # Isolated PostgreSQL 18.6 capture; strict successor, never a runtime fallback.
@@ -340,6 +341,7 @@ def admit_product_execution_catalog(connection: Connection) -> str:
         "gml-security-v162-independent-panel",
         "gml-security-v163-combined-panel",
         "gml-security-v164-ordered-panel",
+        "gml-security-v165-citation-panel",
     }:
         from game_market_intel.storage.postgresql.controlled_policy_catalog import (
             admit_administration_version,

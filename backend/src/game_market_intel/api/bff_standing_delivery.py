@@ -40,6 +40,7 @@ CLIENT_PROFILES: tuple[str, ...] = (
     "gml-security-v162-independent-panel",
     "gml-security-v163-combined-panel",
     "gml-security-v164-ordered-panel",
+    "gml-security-v165-citation-panel",
 )
 
 

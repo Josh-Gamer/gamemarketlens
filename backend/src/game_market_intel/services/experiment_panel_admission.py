@@ -1,8 +1,8 @@
 """Independently verify two withdrawn research lanes before blind work.
 
 An R2 enrollment contains no executable research tickets. Read only the
-restricted research view and the original liability, then compare a second
-transaction's digests. Never read the old ballot or its request here.
+restricted research and accounting views and compare a second transaction's
+digests. R5 also requires a complete, separately authorized R4 cell.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
 from game_market_intel.research_reports.quality_pair.experiment_journal import Journal
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     ExcludedReview,
+    OrderedHistory,
     PanelHistory,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import CitedPanel
@@ -32,6 +33,7 @@ from .experiment_bridge import Bridge
 from .experiment_cited_round import Round
 from .experiment_closed_pair import restore_fresh
 from .experiment_confirmation import Confirmations
+from .experiment_panel_cell import inherit
 from .experiment_panel_projection import project_panel
 from .experiment_reference_gate import REFERENCE_TTL
 from .experiment_sealed_restore import restore
@@ -57,12 +59,18 @@ class _Binding(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_ordered: OrderedHistory | None = None
+
     def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
-        """Keep the original books separate from the two later closure receipts."""
-        if history.exclusions:
+        """Preserve all earlier liabilities independently of voting eligibility."""
+        if history.exclusions or history.prior_ordered is not None:
             raise ValueError("Earlier charges already attached.")
         linked = history.model_copy(
-            update={"excluded": self.excluded, "prior_combined": self.prior_combined}
+            update={
+                "excluded": self.excluded,
+                "prior_combined": self.prior_combined,
+                "prior_ordered": self.prior_ordered,
+            }
         )
         reserved = {
             self.seal,
@@ -78,6 +86,11 @@ class _Binding(Frozen):
         for failed in linked.exclusions:
             if grant.trial in failed.identities or failed.pins & reserved:
                 raise ValueError("Reused historical panel evidence.")
+        if self.prior_ordered is not None and (
+            grant.trial in self.prior_ordered.identities
+            or self.prior_ordered.pins & reserved
+        ):
+            raise ValueError("Conflicting ordered panel evidence.")
         return linked
 
 
@@ -238,7 +251,10 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
         raise PermissionError("Missing panel pointers.")
     rows = _read(b, grant, bodies=True)
     pin = _fingerprint(rows, bodies=True)
-    stamp, first, second, accounts = _split(rows)
+    cells = tuple(r for r in rows if r[0].startswith("cell_"))
+    stamp, first, second, accounts = _split(
+        tuple(r for r in rows if not r[0].startswith("cell_"))
+    )
     old = _original(second, stamp)
     history, held = experiment_panel_accounts.read(
         old, b.policy, stamp.binding, accounts, stamp.paid
@@ -269,6 +285,7 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
         at=b.clock(),
         allocation=lane.review.order.key,
     )
+    copied = inherit(previous, copied, grant, stamp, cells, b.policy)
     a, c = copied.cases
     prior = Prior(snap.slices[0].head, source.report, grant.projection, a)
     vote = None

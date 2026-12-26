@@ -29,6 +29,7 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CITATION,
     COMBINED,
     ORDERED,
     PANEL_PROTOCOLS,
@@ -65,7 +66,10 @@ class PanelGrant(Frozen):
     """Only accepted inside a separately pinned, canonical deployment manifest."""
 
     version: Literal[
-        "independent-panel-v2", "independent-panel-v3", "independent-panel-v4"
+        "independent-panel-v2",
+        "independent-panel-v3",
+        "independent-panel-v4",
+        "independent-panel-v5",
     ]
     owner: UUID
     study: UUID
@@ -81,8 +85,16 @@ class PanelGrant(Frozen):
     deadline: datetime
     lanes: tuple[Lane, Lane] = Field(repr=False)
 
-    @field_serializer("lanes", when_used="json")
-    def _canonical(self, lanes: tuple[Lane, Lane]) -> list[dict[str, object]]:
+    predecessor: tuple[Lane, Lane] | None = Field(
+        default=None, repr=False, exclude_if=lambda value: value is None
+    )
+
+    @field_serializer("lanes", "predecessor", when_used="json")
+    def _canonical(
+        self, lanes: tuple[Lane, Lane] | None
+    ) -> list[dict[str, object]] | None:
+        if lanes is None:
+            return None
         # Match evidence_key across processes with different hash seeds.
         result = [lane.model_dump(mode="json") for lane in lanes]
         for lane in result:
@@ -111,6 +123,8 @@ class PanelGrant(Frozen):
             or self.protocol not in PANEL_PROTOCOLS
             or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
             or (self.version == "independent-panel-v4") != (self.protocol == ORDERED)
+            or (self.version == "independent-panel-v5") != (self.protocol == CITATION)
+            or (self.predecessor is not None) != (self.protocol == CITATION)
             or self.release != release
             or release == "0" * 40
             or packet.frozen is None
@@ -130,6 +144,32 @@ class PanelGrant(Frozen):
                 raise PermissionError("Different R2 use or retention.")
             for receipt in lane.evidence:
                 receipt.check(packet.order.closes)
+        if self.predecessor is not None:
+            # Historical execution rights may have ended. Check their identity
+            # and revocation before any body read. The current grant covers reuse.
+            seen = {"0" * 64}
+            for old, new in zip(self.predecessor, self.lanes, strict=True):
+                require_utc(old.closed)
+                require_utc(old.retain_until)
+                if (
+                    old.revoked
+                    or old.retain_until <= old.closed
+                    or old.authority == new.authority
+                    or (old.case, old.signature, old.head, old.closed)
+                    != (new.case, new.signature, new.head, new.closed)
+                    or len(old.evidence) != len(new.evidence)
+                ):
+                    raise PermissionError("Different historical inventory.")
+                for prior, use in zip(old.evidence, new.evidence, strict=True):
+                    prior.check(old.closed)
+                    if (
+                        (prior.key, prior.record) != (use.key, use.record)
+                        or prior.license_sha256 == use.license_sha256
+                        or prior.license_sha256 in seen
+                        or use.license_sha256 in seen
+                    ):
+                        raise PermissionError("Changed source or reused receipt.")
+                    seen.update((prior.license_sha256, use.license_sha256))
         queue = Queue(
             Scope(self.owner, self.study, self.seal, self.release),
             self.trial,

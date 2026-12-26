@@ -23,7 +23,8 @@ from .experiment_panel_relations import PROTOCOL, Code, Link, LinkedResponse
 
 COMBINED = "a3a695860a948e94d11469d452364e531ef9e9afc266a4885d7a963d6069f904"
 ORDERED = "1db62da6441875e99d7f677cd5c2840f647bd640fb96dbde76f00a45f7403242"
-PANEL_PROTOCOLS = (PROTOCOL, COMBINED, ORDERED)
+CITATION = "a72701867aa4ff7416d289b5067bcc00295b38d6b2c3da0321f950233bcea061"
+PANEL_PROTOCOLS = (PROTOCOL, COMBINED, ORDERED, CITATION)
 
 type Locator = Annotated[str, Field(pattern="^[LR][ECT][0-9a-f]{6}[1-9][0-9]*$")]
 _LANG = {"en": "E", "zh-CN": "C", "zh-TW": "T"}

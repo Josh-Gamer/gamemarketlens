@@ -201,13 +201,13 @@ The retained missing response ID does not keep the old hold in the active budget
 
 | Extraction operation | Original hold | Existing evidence / current outcome |
 | --- | ---: | --- |
-| 56f60bc7-60ba-485b-9e26-e64c7e6e3b62 | USD0.265572 | October7 05:26:06UTC HTTP500; provider request req_5f9c63dcfe1c4330a18e49bbc951e78d; no response ID or verified usage. October22 22:22:34UTC audited risk closure released the hold; actual cost remains unknown. |
+| 56f60bc7-60ba-485b-9e26-e64c7e6e3b62 | USD0.265572 | October7 05:26:06UTC HTTP500; provider request restricted-id-02; no response ID or verified usage. October22 22:22:34UTC audited risk closure released the hold; actual cost remains unknown. |
 | 2e2a9e54-3b24-4117-b187-9bf5ffb95487 | USD0.265572 | October21 12:00:14UTC: the existing guarded saved-response check verified terminal usage, settled USD0.00170705 and released the entire hold. No new generation. |
 
 **Second hold settled.** Request812643f2-cffd-4f41-8103-d5a7b099ffa9
 used one saved-response GET after purpose-bound authentication at11:55:47UTC;
 its five-minute deadline remained12:00:47. The completed response
-resp_0fefa4190dc8e774006ac604c31fe887d0be9e1472c850920c matches the operation,
+restricted-id-03 matches the operation,
 model and request digest. Usage is8329 input (0 cache-read,8326 cache-write),
 1332 output including963 reasoning,9661 total. The frozen short-context formula
 is3×100 +8326×125 +1332×500 =1707050 usd_nano. Its immutable recovery receipt

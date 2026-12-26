@@ -145,15 +145,27 @@ Keep other study intake and publication closed. Decide defaults separately.
     confirmed withdrawal, no remaining R3 activity and an invalid
     `panel_location` result. No ballot was retained. The specific
     location error is unknown. No quality score can be inferred.
-  - **R4 pending admission.** Decisions 6293 and 6335 authorize one
-    conditional replacement under §6.1.10(7). Use the same sealed inputs,
-    with ordered paragraph choices for each side and language. Validate
-    specific non-content rejection codes and obtain both independent reviews
-    before release. Isolated receipts 6351, 6354, 6359 and 6363 cover the
-    two-game replay, rejection diagnostics, migration and role probes. Verify CI, deployment, minimum
-    migration, rights and independent admission before opening. Only the
-    unused post-seal aggregate transfers. See the restricted decision for
-    limits, reconciliation and stop conditions.
+  - **[SC164](docs/project/runtime-baseline.md#sc164-production-adoption) R4.**
+    Decisions 6293 and 6335 are spent. Keep isolated checks 6351, 6354,
+    6359, 6363, 6396 and 6421 separate from production. Checks 6460–6465
+    confirmed five settlements, withdrawal and no new unknowns. Four
+    individual results passed. The fifth failed `panel_citation`. A required
+    paragraph lacked a supporting reference for its criterion. The code
+    does not identify its location. No recoverable fifth ballot, panel seal,
+    score or aggregate. Protect the original seals and charges.
+  - **SC165 R5 B, conditional only.** Use restricted decision 6468,
+    single approval 6473 and arithmetic correction 6475. Retain the
+    complete first-round English cell under its original rules. Only
+    the service may verify its three seals and merge the result once.
+    Exclude the incomplete unit and all invalid, unknown or late results.
+    Preserve all prior liabilities. Verify both games, all languages,
+    rounds and arbitration, including omissions and scoring bias. Keep
+    structural equivalence distinct from observed reviewer behavior.
+    Complete isolation, independent reviews, CI, controlled deployment,
+    migration, rights, accounting and independent admission before one
+    three-hour panel. At most 22 reviews plus 11 rulings. Stop on any
+    new invalid, unknown, misbinding, revoked or insufficient authority,
+    time or funds. No research replay, fallback or premature aggregation.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -174,22 +186,16 @@ Keep other study intake and publication closed. Decide defaults separately.
   shared probe succeeded and the legacy claim hit the one-second limit.
   Preserve normal refresh and the existing timeouts. The first fault
   in run 4891 remains unknown.
-- **A2 autonomous execution (§6.1.11.6.1, pending Goal 3 acceptance).**
-  After durable acceptance, the Worker must advance authorized steps until
-  completion, a required human or independent sign-off, or a valid stop.
-  The browser can submit, query, cancel and support required human actions.
-  Progress cannot depend on an open page, polling, `advance` or client scripts.
-  In isolation, disconnect mid-step and send no further client requests.
-  Verify the Worker finishes that step and starts and finishes at least one
-  distinct subsequent step before reconnection. Independently check claims,
-  commits, settlements and checkpoints. Reconnect read-only by original task.
-  Test duplicate prevention, cancellation, revocation, expiry, required review
-  and independent reconciliation of unknown dispatches. Synthetic test
-  6176 verified two successive votes without client calls, one settlement
-  per answer, lost acknowledgements and a retained timeout reservation.
-  It simulated SQL and transport. Receipt 5640 showed only one in-flight
-  step continuing. R2 and R3 each stopped on the first invalid vote.
-  Production continuity across multiple steps remains unverified.
+- **A2 autonomous execution (§6.1.11.6.1, partial).** Check 5640 showed
+  one in-flight step continuing. R2 and R3 stopped on the first invalid
+  vote. Simulation 6176 covered two votes without client calls, one
+  settlement per answer, lost acknowledgements and a retained timeout
+  reservation. R4 checks 6451–6465 show one client acceptance followed
+  by five autonomous contacts. No further client advance was observed.
+  This does not prove a production disconnect or restart. Validate safe
+  continuation from durable checkpoints, read-only reconnection,
+  cancellation, expiry, revocation, required review and reconciliation
+  of unknown dispatches. Do not interrupt production for a test.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -216,9 +222,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Both research lanes sealed on SC161. SC162 and SC163 verified. All three review windows closed. |
+| 2 | Partial. Both lanes sealed on SC161. SC162–164 verified. All four review windows closed. |
 | 3 | Partial. Synthetic game admission (6210) and panel checks below are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
-| 4 | 5871 sealed both studies. No eligible votes. Verify R4 admission before blind scoring. |
+| 4 | Partial. Both studies sealed (5871). R4 closed. R5 B pending comparability, release and independent admission (6468, 6473, 6475). |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -227,7 +233,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verify the Git revision, CI, deployment and production evidence for each successor independently of SC163. |
+| 13 | Verified through SC164 (6439, 6465). Check each successor against its exact production revision. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -236,7 +242,7 @@ inapplicable only with the owner's explicit scope and rationale.
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan
 
-Keep Goal 3 focused on independent admission, the R4 blind review,
+Keep Goal 3 focused on independent admission, valid blind review,
 required arbitration, the owner's adoption decision and the remaining
 [acceptance gates](#goal-3-acceptance-index). Reuse both sealed games.
 Do not repeat collection, research, signing or any prior ballot.
@@ -609,14 +615,20 @@ experiments, including generation, automated revision, translation, final
 reviews and rechecks in all three languages, and blind scoring. Unify
 request construction, parsing, independent validation and recovery where
 duties match. Keep use-specific authority and quality gates. Use one
-versioned structure definition for generation and parsing. Specify field
-names, counts, required keys, allowed values,
+versioned structure definition for generation and parsing. Map each
+version to its owner, scope, adapters and independent rules. Automatically
+check these mappings. Specify field names, counts, required keys, allowed values,
 ID relationships, meaningful order and extra-field policy wherever supported.
 After schema or adapter changes, test serialized requests and simulated replies
 through parsing and business validation before making any paid call. Allow
 only deterministic, provably lossless normalization. Independently verify
 completeness, correspondence, evidence, meaning and quality against the frozen
-rules and input. Record provider completion separately from format differences,
+rules and input. Keep the verifier independent of the generator's decision
+logic. Test whether constraints omit relevant text or counterevidence,
+bias selection or shift scores across versions, languages or anonymous
+sides. Preserve legitimate choices and distinguish structural tests from
+behavioral evidence (§4A.10). Record provider completion separately from
+format differences,
 structural errors, quality failures, insufficient evidence and local faults
 without logging content. Prefer recovery of authorized, retained answers.
 Prove no repeat dispatch or charge. Independent checks add no model call by

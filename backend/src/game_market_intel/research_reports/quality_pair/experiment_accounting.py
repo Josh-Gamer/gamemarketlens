@@ -77,7 +77,14 @@ class Record(Frozen):
         """Also produced independently by the execution custody reader."""
         return digest(self.model_dump(mode="json", exclude={"postings"}))
 
-    def reconcile(self, policy: ResearchCostPolicy) -> tuple[int, int]:
+    def reconcile(
+        self, policy: ResearchCostPolicy, *, inherited: bool = False
+    ) -> tuple[int, int]:
+        """Only a separately verified R5 first cell can use inherited no-calls."""
+        if type(inherited) is not bool or (
+            inherited and (self.state != "skipped" or self.slot not in (24, 25, 26))
+        ):
+            raise ValueError("Invalid inherited review position.")
         for stamp in (self.issued, self.dispatched):
             if stamp is not None:
                 require_utc(stamp)
@@ -85,7 +92,8 @@ class Record(Frozen):
         if self.state == "skipped":
             if (
                 (
-                    self.slot not in (9, 10, 17, 18, 19, 20, 21, 22, 23, 26, 29, 32)
+                    not inherited
+                    and self.slot not in (9, 10, 17, 18, 19, 20, 21, 22, 23, 26, 29, 32)
                     and self.slot < 33
                 )
                 or self.consumed != 0

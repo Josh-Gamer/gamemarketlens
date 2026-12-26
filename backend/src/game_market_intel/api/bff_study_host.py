@@ -39,6 +39,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     SettledComparison,
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CITATION,
     COMBINED,
     ORDERED,
 )
@@ -127,7 +128,13 @@ FROZEN_SEGMENTS_PROFILE = "gml-security-v161-frozen-segments"
 PANEL_PROFILE = "gml-security-v162-independent-panel"
 COMBINED_PROFILE = "gml-security-v163-combined-panel"
 ORDERED_PROFILE = "gml-security-v164-ordered-panel"
-_PANEL_PROFILES = ({PANEL_PROFILE}, {COMBINED_PROFILE}, {ORDERED_PROFILE})
+CITATION_PROFILE = "gml-security-v165-citation-panel"
+_PANEL_PROFILES = (
+    {PANEL_PROFILE},
+    {COMBINED_PROFILE},
+    {ORDERED_PROFILE},
+    {CITATION_PROFILE},
+)
 _REGISTERED_PROFILES = (
     *_PANEL_PROFILES,
     {REGISTERED_RECOVERY_PROFILE},
@@ -734,6 +741,8 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
     if (protocol == PROTOCOL) != (profiles == {PANEL_PROFILE}):
         return False
     if (protocol == COMBINED) != (profiles == {COMBINED_PROFILE}):
+        return False
+    if (protocol == CITATION) != (profiles == {CITATION_PROFILE}):
         return False
     if (protocol == ORDERED) != (profiles == {ORDERED_PROFILE}):
         return False
