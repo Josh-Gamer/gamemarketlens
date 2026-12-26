@@ -31,6 +31,7 @@ from game_market_intel.storage.postgresql.configuration import parse_postgresql_
 from game_market_intel.storage.postgresql.disposition_catalog import (
     CONTRACT as DISPOSITION,
 )
+from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
 from game_market_intel.storage.postgresql.standing_catalog import CONTRACT
 
 if TYPE_CHECKING:
@@ -45,7 +46,12 @@ else:
 )
 @pytest.mark.parametrize(
     "contract,intake",
-    [(CONTRACT, False), (DISPOSITION, False), (ACQUISITION, True)],
+    [
+        (CONTRACT, False),
+        (DISPOSITION, False),
+        (ACQUISITION, True),
+        (INTAKE_PROFILES[-1], True),
+    ],
 )
 def test_boot_rejects_wrong_target_before_either_source(
     monkeypatch: pytest.MonkeyPatch,

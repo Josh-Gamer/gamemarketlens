@@ -25,7 +25,8 @@ Keep other study intake and publication closed. Decide defaults separately.
   Unattended production acceptance remains open for all six entries.
   Isolation 6151 found missing receiver paths. PG18 checks 6213, 6217,
   6219 and 6770 covered authenticated search, profile, restart and a
-  ten-minute gap using synthetic sources (6236, 6790). Verify live
+  ten-minute gap using synthetic sources (6236, 6790). SC167 tests 6933
+  check intake, handoff and independent client receipts offline. Verify live
   receipts separately for identity, images, competitor and joint tasks.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
@@ -168,15 +169,16 @@ Keep other study intake and publication closed. Decide defaults separately.
     Reconciliation 6737 confirmed withdrawal and no new unresolved
     work. Preserve the charges, prior holds and unused aggregate.
     Isolated 6736 and 6741 cover position and judgment conflicts.
-  - **SC167 R6 B candidate, no production activation.** Decision 6807
-    approves 6738 conditionally. Preserve the 46 sealed study positions.
-    Verify only the original three R4 English references for scoring.
-    Exclude all other prior or late ballots. Keep the R1 hold and prior
-    settlements. Require the service preview of all 33 possible new
-    requests before the one authorized window. Stop on new uncertainty.
-    Isolated 6841 covered synthetic inheritance and catalog lifecycle.
-    Synthetic 6848 tested 432 legal variations and 576 refusals. These
-    checks cannot establish the absence of model or language bias.
+  - **[SC167](docs/project/runtime-baseline.md#sc167-production-adoption) R6 B closed.**
+    Approval 6807 for plan 6738 is spent. One service preview covered
+    33 candidates (6916). The Worker verified three R4 English references.
+    The first new contact returned HTTP 500 at the response headers.
+    No ballot or settlement was recorded. Withdrawal 6922 and readback
+    6926–6927 confirmed no active task. Retain both R1 and R6 holds,
+    all payments, the 46 sealed positions and the unused aggregate.
+    Exclude all other prior and late ballots. No replay or release.
+    Isolated 6841 covered inheritance. Synthetic 6848 checked 432
+    legal variations and 576 refusals. No inference about model bias.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -233,7 +235,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both lanes sealed on SC161. SC162–166 verified. R1 through R5 closed. |
+| 2 | Partial. Both lanes sealed on SC161. SC162–167 verified. R1 through R6 closed. |
 | 3 | Partial. Synthetic game admission (6210) and synthetic panel checks above are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
 | 4 | Partial. Both studies sealed (5871). No panel seal or aggregate. Resolve blind review and arbitration before adoption. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
@@ -244,7 +246,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC166](docs/project/runtime-baseline.md#sc166-production-adoption). Check each successor against its exact production revision. |
+| 13 | Verified through [SC167](docs/project/runtime-baseline.md#sc167-production-adoption). Check each successor against its exact production revision. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |

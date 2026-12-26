@@ -4,6 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC167 production adoption
+
+**December 26, 2026, UTC.** [CI 1374](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51999051808)
+passed on `e08a1f407439fa6e02a3cfdcd175d2ac0e310a64`. Isolation 6871 covered
+the migration, rollback and lifecycle. After suspension and drain, 6897
+upgraded `r6rp0197` to `r6pc0198` once. Readback 6898 verified the
+catalog and retained history. The maintenance controls advanced from
+318 through 319 to 320. After [R6 withdrawal](../../PROJECT_HANDOFF.md#acceptance-by-workstream),
+6926–6927 confirmed closed study execution, the restored service and
+durable Worker, readiness and the two unresolved holds. Do not repeat
+the migration or reactivate an earlier task.
+
 ### SC166 production adoption
 
 **December 26, 2026, UTC.** [CI 1371](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51974515713)

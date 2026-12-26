@@ -21,25 +21,15 @@ from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
-from game_market_intel.storage.postgresql.operator_recovery_catalog import (
-    CONTRACT as OPERATOR_RECOVERY,
-)
-from game_market_intel.storage.postgresql.registered_recovery_catalog import (
-    CONTRACT,
-)
-from game_market_intel.storage.postgresql.seal_recovery_catalog import (
-    CONTRACT as SEAL_RECOVERY,
-)
-from game_market_intel.storage.postgresql.standing_extension_catalog import (
-    CONTRACT as EXTENDED,
-)
 
 if TYPE_CHECKING:
     from test_standing_bound import _discovery
+    from test_standing_delivery import DELIVERY_CATALOGS
     from test_standing_name_adapter import Harness
     from test_standing_products import _read
 else:
     from tests.unit.test_standing_bound import _discovery
+    from tests.unit.test_standing_delivery import DELIVERY_CATALOGS
     from tests.unit.test_standing_name_adapter import Harness
     from tests.unit.test_standing_products import _read
 
@@ -74,9 +64,7 @@ _RECEIPT_CASES = (
     [(lane, mode) for lane in ("identity", "prepared") for mode in _DRAW_CASES]
     + [("identity", mode) for mode in _RECEIPT_CASES],
 )
-@pytest.mark.parametrize(
-    "catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY, SEAL_RECOVERY]
-)
+@pytest.mark.parametrize("catalog", DELIVERY_CATALOGS)
 def test_task_handoff(
     monkeypatch: pytest.MonkeyPatch, lane: lanes.Lane, fault: str, catalog: str
 ) -> None:

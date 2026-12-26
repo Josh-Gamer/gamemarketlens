@@ -31,12 +31,16 @@ from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql import standing_delivery as sql
+from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
 from game_market_intel.storage.postgresql.operator_recovery_catalog import (
     CONTRACT as OPERATOR_RECOVERY,
 )
 from game_market_intel.storage.postgresql.registered_recovery_catalog import CONTRACT
 from game_market_intel.storage.postgresql.seal_recovery_catalog import (
     CONTRACT as SEAL_RECOVERY,
+)
+from game_market_intel.storage.postgresql.standing_delivery_upgrade import (
+    CONTRACT as FIRST_DELIVERY,
 )
 from game_market_intel.storage.postgresql.standing_extension_catalog import (
     CONTRACT as EXTENDED,
@@ -52,6 +56,20 @@ else:
     from tests.unit.test_standing_result import _response, _rows
 
 CHALLENGE = "a" * 64
+# Keep the historical controls and always exercise the latest intake contract.
+DELIVERY_CATALOGS = (
+    CONTRACT,
+    EXTENDED,
+    OPERATOR_RECOVERY,
+    SEAL_RECOVERY,
+    INTAKE_PROFILES[-1],
+)
+
+
+def test_delivery_support_tracks_intake_after_client_confirmation() -> None:
+    start = INTAKE_PROFILES.index(FIRST_DELIVERY)
+    assert delivery.CLIENT_PROFILES == INTAKE_PROFILES[start:]
+    assert set(DELIVERY_CATALOGS) <= set(delivery.CLIENT_PROFILES)
 
 
 def _profile(*, missing: bool = False) -> ProfileReview:
@@ -136,9 +154,7 @@ def test_only_an_independent_release_can_change_the_display() -> None:
 
 
 @pytest.mark.parametrize("failure", ["none", "commit", "unbound"])
-@pytest.mark.parametrize(
-    "catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY, SEAL_RECOVERY]
-)
+@pytest.mark.parametrize("catalog", DELIVERY_CATALOGS)
 def test_server_does_not_confirm_its_own_projection(
     monkeypatch: pytest.MonkeyPatch, failure: str, catalog: str
 ) -> None:
@@ -183,9 +199,7 @@ def test_server_does_not_confirm_its_own_projection(
     "mode",
     ["direct", "linked", "expired", "rotation", "slow", "operator", "lost", "login"],
 )
-@pytest.mark.parametrize(
-    "catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY, SEAL_RECOVERY]
-)
+@pytest.mark.parametrize("catalog", DELIVERY_CATALOGS)
 def test_only_used_release_is_checked_before_commit(
     monkeypatch: pytest.MonkeyPatch, mode: str, catalog: str
 ) -> None:
@@ -289,9 +303,7 @@ def test_restart_audit_needs_actual_client_record(profile: bool, change: str) ->
 
 
 @pytest.mark.parametrize("change", ["none", "version", "revoked"])
-@pytest.mark.parametrize(
-    "catalog", [CONTRACT, EXTENDED, OPERATOR_RECOVERY, SEAL_RECOVERY]
-)
+@pytest.mark.parametrize("catalog", DELIVERY_CATALOGS)
 def test_profile_rebuilt_from_projection_before_presenting(
     monkeypatch: pytest.MonkeyPatch, change: str, catalog: str
 ) -> None:
