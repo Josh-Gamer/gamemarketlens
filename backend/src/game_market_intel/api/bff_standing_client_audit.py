@@ -15,6 +15,7 @@ from .bff_standing_delivery import challenge_pin
 
 if TYPE_CHECKING:
     from .bff_standing_audit import AuditTarget
+    from .bff_standing_selection import Selection
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -26,7 +27,8 @@ class ClientResult:
 
 
 _RETURN = text("""
-    SELECT b.challenge,b.original,b.review,z.received
+    SELECT b.challenge,b.original,b.review,z.received,
+           b.recorded AS presented,z.recorded AS confirmed
     FROM gmi.provider_presentations b
     JOIN gmi.provider_confirmations z USING(challenge)
     JOIN gmi.provider_deliveries v USING(execution_permit,ordinal,observation,parent)
@@ -52,10 +54,15 @@ _RETURN = text("""
 
 
 def verify(
-    conn: Connection, target: AuditTarget, result: ClientResult, closed: datetime
+    conn: Connection,
+    target: AuditTarget,
+    result: ClientResult,
+    closed: datetime,
+    *,
+    selection: Selection | None = None,
 ) -> str:
     """Called inside the same Owner snapshot as application, draw and cost checks."""
-    if target.lane not in ("name", "profile"):
+    if (selection is not None) != target.selection or target.prepared:
         raise Unconfirmed()
     row = conn.execute(
         _RETURN,
@@ -71,20 +78,31 @@ def verify(
             closed=closed,
         ),
     ).one()
-    if (
-        (row.original is None) != (target.lane == "name")
-        or row.original is None
-        and row.review is not None
-        or challenge_pin(
-            target.window.permission,
-            target.ordinal,
-            target.parent,
-            target.observation,
-            result.projection,
-            row.original,
-            row.review,
-        )
-        != row.challenge
+    pin = challenge_pin(
+        target.window.permission,
+        target.ordinal,
+        target.parent,
+        target.observation,
+        result.projection,
+        row.original,
+        row.review,
+    )
+    if selection is not None:
+        if (
+            row.review is not None
+            or row.original != selection.seal
+            or not selection.verified
+            <= row.presented
+            <= result.received
+            <= row.confirmed
+            < selection.expires
+        ):
+            raise Unconfirmed()
+        pin = "2" + pin[1:]
+    elif (row.original is None) != (target.lane == "name") or (
+        row.original is None and row.review is not None
     ):
+        raise Unconfirmed()
+    if pin != row.challenge:
         raise Unconfirmed()
     return digest(["standing-client-receipt-v1", row.challenge, row.received])

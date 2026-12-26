@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID, uuid5
 
 from sqlalchemy import Connection, text
@@ -48,20 +48,18 @@ class Selection:
         )
 
 
+# Read commitments directly. The product manifest reader can renew a grant.
 _MANIFEST = text("""
-    SELECT EXISTS (
-        SELECT FROM gmi.joint_identity_manifests m
-        JOIN gmi.research_trial_manifests a USING(manifest_id)
-        WHERE a.trial_id=:trial AND a.revision=:revision
-          AND m.manifest_id=:manifest AND m.owner_user_id=:owner
-          AND m.scope_sha256=:scope AND NOT m.revoked
-          AND m.scope#>>'{research_object,canonical_source}'='IGDB'
-          AND m.scope#>>'{research_object,canonical_source_id}'=:game
-          AND m.scope#>>'{research_object,revision}'=CAST(:revision AS text)
-          AND m.verified_at=:verified AND m.expires_at=:expires
-          AND m.verified_at>=:closed AND m.verified_at<:until
-          AND m.verified_at<=statement_timestamp() AND m.expires_at>m.verified_at
-    )
+    SELECT a.revision,m.scope_sha256 AS scope,m.verified_at,m.expires_at
+    FROM gmi.joint_identity_manifests m
+    JOIN gmi.research_trial_manifests a USING(manifest_id)
+    WHERE a.trial_id=:trial AND m.manifest_id=:manifest AND m.owner_user_id=:owner
+      AND NOT m.revoked AND a.revision>0
+      AND m.scope#>>'{research_object,canonical_source}'='IGDB'
+      AND m.scope#>>'{research_object,canonical_source_id}'=:game
+      AND m.scope#>>'{research_object,revision}'=CAST(a.revision AS text)
+      AND m.verified_at>=:closed AND m.verified_at<:until
+      AND m.verified_at<=statement_timestamp() AND m.expires_at>m.verified_at
 """)
 
 # A scheduled source can close before dispatch. Reject an unfinished child
@@ -101,43 +99,41 @@ _AUX = text("""
 """)
 
 
-def verify_selection(
+def read_selection(
     c: Connection,
-    result: Selection,
     *,
     parent: UUID,
     trial: UUID,
     owner: UUID,
     game: int,
+    query: str,
+    projection: str,
     closed: datetime,
     until: datetime,
-) -> tuple[int, int, int]:
+) -> tuple[Selection, int, int]:
+    """Rebuild the commitment from the draw, manifest and actual permits.
+
+    Caller must compare the returned seal with the original before use.
+    A reissued manifest is not evidence of the prior delivery.
+    """
+    record = c.execute(
+        _MANIFEST,
+        dict(
+            trial=trial,
+            owner=owner,
+            manifest=selection_manifest(parent),
+            game=str(game),
+            closed=closed,
+            until=until,
+        ),
+    ).one()
+    verified = record.verified_at.astimezone(UTC)
+    expires = record.expires_at.astimezone(UTC)
     if (
-        result.parent != parent
-        or type(result.game) is not int
-        or result.game != game
-        or type(result.revision) is not int
-        or result.revision <= 0
-        or type(result.calls) is not int
-        or not 4 <= result.calls <= 4 + len(STEPS)
-        or not closed <= result.verified < until
-        or result.expires <= result.verified
-        or c.scalar(
-            _MANIFEST,
-            dict(
-                trial=trial,
-                owner=owner,
-                revision=result.revision,
-                scope=result.scope,
-                manifest=selection_manifest(parent),
-                game=str(game),
-                closed=closed,
-                verified=result.verified,
-                expires=result.expires,
-                until=until,
-            ),
-        )
-        is not True
+        type(record.revision) is not int
+        or record.revision <= 0
+        or not closed <= verified < until
+        or expires <= verified
     ):
         raise Unsettled()
     wiki = companion_id(parent, "wikidata")
@@ -152,7 +148,7 @@ def verify_selection(
             owner=owner,
             trial=trial,
             closed=closed,
-            verified=result.verified,
+            verified=verified,
         ),
     ).all()
     seen: set[str] = set()
@@ -189,6 +185,15 @@ def verify_selection(
         seen.add(call.request_key)
         reserved += call.maximum_bytes
         received += call.received_bytes
-    if len(seen) + 4 != result.calls:
-        raise Unsettled()
-    return len(seen), reserved, received
+    selection = Selection(
+        parent,
+        game,
+        query,
+        projection,
+        record.revision,
+        record.scope,
+        verified,
+        expires,
+        4 + len(seen),
+    )
+    return selection, reserved, received

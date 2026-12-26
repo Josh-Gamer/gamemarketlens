@@ -872,6 +872,13 @@ Concurrent confirmations made one simulated submission per challenge.
 A missing canonical binding blocks fresh preparation. An unconfirmed
 identity challenge blocks automatic artwork and report generation.
 
+The [identity audit](../../backend/src/game_market_intel/api/bff_standing_selection.py)
+reconstructs the original commitment from one read-only snapshot of the
+draw, manifest and actual permits. A later grant cannot replace the
+original. Test 7016 used simulated results for both original and returned
+receipts. Isolated PostgreSQL 18.7 run 7012 verified SC167 queries with
+missing records, including rejection of a missing manifest.
+
 In isolated run 7002 the [preview](../../frontend/src/components/PreparedGameVisual.tsx)
 loaded a 1600 × 900 synthetic JPEG in a browser. Its single receipt matched
 the server's expectation for the 49,269 delivered bytes. The fixture used

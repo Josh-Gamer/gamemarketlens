@@ -17,6 +17,8 @@ from game_market_intel.api.bff_standing_audit import (
     AuditUnconfirmed,
     audit,
 )
+from game_market_intel.api.bff_standing_client_audit import ClientResult
+from game_market_intel.api.bff_standing_delivery import challenge_pin
 from game_market_intel.api.bff_standing_preparation import STEPS, companion_id
 from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.identity.discovery_recovery import _CAPS
@@ -92,19 +94,33 @@ class SelectedRun:
                     at_us=1_700_000_000_000_001,
                 )
             )
-        self.manifest = True
+        self.manifest = SimpleNamespace(
+            revision=self.out.revision,
+            scope=self.out.scope,
+            verified_at=self.out.verified,
+            expires_at=self.out.expires,
+        )
 
-    def run(self) -> AuditReceipt:
+    def run(
+        self, client: ClientResult | None = None, ack: object = None
+    ) -> AuditReceipt:
         s = self.source
-        s.c.scalar.side_effect = [True, self.manifest]
+        s.c.scalar.side_effect = [True]
         draw, history, facts, calls, companions = (MagicMock() for _ in range(5))
         draw.one.return_value = s.draw
         history.all.return_value = s.history
         facts.all.return_value = s.facts
         calls.all.return_value = s.calls
         companions.all.return_value = self.extra
-        s.c.execute.side_effect = [draw, history, facts, calls, companions]
-        return audit(s.c, s.target, summary=s.summary, result=self.out)
+        manifest = MagicMock()
+        manifest.one.return_value = self.manifest
+        rows = [draw, history, facts, manifest, companions]
+        if client is not None:
+            saved = MagicMock()
+            saved.one.return_value = ack
+            rows.append(saved)
+        s.c.execute.side_effect = [*rows, calls]
+        return audit(s.c, s.target, summary=s.summary, result=client or self.out)
 
 
 @pytest.mark.parametrize("n", [0, 1, 3, 6])
@@ -122,11 +138,114 @@ def test_identity_exact_parent_receipt_and_distinct_metering(n: int) -> None:
     assert receipt.reserved == 541696 + sum(i.maximum_bytes for i in sample.extra)
     assert (receipt.charged_http, receipt.charged_bytes) == (10, 2900992)
     c = sample.source.c
-    auth = c.scalar.call_args.args[1]
+    auth = c.execute.call_args_list[3].args[1]
     assert auth["manifest"] == selection_manifest(sample.out.parent)
-    assert auth["revision"] == 17 and auth["owner"] == sample.source.target.owner
+    assert auth["owner"] == sample.source.target.owner
     assert sample.out.query not in repr(receipt)
     c.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("n", [0, 1, 3, 6])
+@pytest.mark.parametrize(
+    "fault",
+    [
+        None,
+        "missing",
+        "changed-seal",
+        "wrong-lane",
+        "swapped",
+        "wrong-review",
+        "early",
+        "expired",
+        "later-renewal",
+        "new-revision",
+        "other-scope",
+        "missing-permit",
+    ],
+)
+def test_rebuild_identity_from_commitments_and_client_return(
+    n: int, fault: str | None
+) -> None:
+    sample = SelectedRun()
+    sample.extra = sample.extra[:n]
+    original = replace(sample.out, calls=4 + n)
+    t = sample.source.target
+    received = original.verified + timedelta(seconds=1)
+    result = ClientResult(original.projection, received)
+    pin = challenge_pin(
+        t.window.permission,
+        t.ordinal,
+        t.parent,
+        t.observation,
+        original.projection,
+        original.seal,
+        None,
+    )
+    ack = SimpleNamespace(
+        received=digest("client answer"),
+        original=original.seal,
+        review=None,
+        challenge="2" + pin[1:],
+        presented=original.verified,
+        confirmed=received,
+    )
+    # The independent process only receives the draw receipt and its timestamp.
+    sample.out = replace(original, query=digest("unavailable"))
+    if fault is None:
+        receipt = sample.run(result, ack)
+        assert receipt.bound_result and receipt.selection == original.seal
+        assert receipt.client_receipt == digest(
+            ["standing-client-receipt-v1", ack.challenge, ack.received]
+        )
+        assert receipt.calls == n + 4 and receipt.received == 400 + 3 * n
+        sample.source.c.commit.assert_not_called()
+        return
+    if fault == "changed-seal":
+        ack.original = digest("another manifest")
+    elif fault == "wrong-lane":
+        ack.challenge = pin
+    elif fault == "swapped":
+        ack.challenge = "2" + digest("another task")[1:]
+    elif fault == "wrong-review":
+        ack.review = digest("review")
+    elif fault == "early":
+        ack.presented -= timedelta(microseconds=1)
+    elif fault == "expired":
+        ack.confirmed = original.expires
+    elif fault == "later-renewal":
+        sample.manifest.expires_at += timedelta(microseconds=1)
+    elif fault == "new-revision":
+        sample.manifest.revision += 1
+    elif fault == "other-scope":
+        sample.manifest.scope = digest("new scope")
+    elif fault == "missing-permit":
+        if n:
+            sample.extra.pop()
+        else:
+            sample.source.calls.pop()
+    with pytest.raises(AuditUnconfirmed) as failed:
+        sample.run(result, None if fault == "missing" else ack)
+    assert failed.value.__context__ is None
+    sample.source.c.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("field", ["game", "revision", "calls"])
+def test_identity_legacy_receipt_keeps_exact_integer_types(field: str) -> None:
+    class CoercedInt(int):
+        pass
+
+    sample = SelectedRun()
+    original = sample.out
+    if field == "game":
+        sample.out = replace(original, game=CoercedInt(original.game))
+    elif field == "revision":
+        sample.out = replace(original, revision=CoercedInt(original.revision))
+    else:
+        sample.out = replace(original, calls=CoercedInt(original.calls))
+    # JSON and ordinary Python equality cannot detect this substitution.
+    assert original == sample.out and original.seal == sample.out.seal
+    with pytest.raises(AuditUnconfirmed):
+        sample.run()
 
 
 @pytest.mark.parametrize(
@@ -158,7 +277,7 @@ def test_no_success_for_unverified_identity_or_related_permit(issue: str) -> Non
     s = sample.source
     row = sample.extra[0]
     if issue == "manifest":
-        sample.manifest = False
+        sample.manifest.revision = 0
     elif issue == "scope":
         sample.out = replace(sample.out, scope="0" * 64)
     elif issue == "proof":

@@ -36,7 +36,7 @@ from .bff_standing_lanes import LANES
 from .bff_standing_name import name_fence
 from .bff_standing_preview import Preview, PreviewReadback, verify_preview
 from .bff_standing_result import NameResult
-from .bff_standing_selection import Selection, verify_selection
+from .bff_standing_selection import Selection, read_selection
 
 # Full projections are process-local (isolated exercises). Never transmit
 # one to an operator or persist it as an independent audit input.
@@ -113,7 +113,7 @@ class AuditReceipt:
     @property
     def bound_result(self) -> bool:
         if self.client_receipt is not None and (
-            self.lane not in ("name", "profile")
+            self.lane not in ("name", "profile", "identity")
             or type(self.client_receipt) is not str
             or not _pin(self.client_receipt)
         ):
@@ -424,7 +424,7 @@ def _proof(
         )
         return p.projection, query.cap, query
     if t.selection:
-        _require(type(result) is Selection)
+        _require(type(result) in (Selection, client.ClientResult))
     elif type(result) not in (ProjectedIgdbGameProfile, client.ClientResult):
         raise AuditUnconfirmed()
     query = GameRead(
@@ -446,7 +446,12 @@ def _proof(
     )
     if type(result) is Selection:
         _require(
-            result.query == binding and _pin(result.projection) and _pin(result.scope)
+            type(result.game) is int
+            and type(result.revision) is int
+            and type(result.calls) is int
+            and result.query == binding
+            and _pin(result.projection)
+            and _pin(result.scope)
         )
         return result.projection, query.cap, None
     if type(result) is client.ClientResult:
@@ -574,12 +579,32 @@ def _read(
     wiki = _history(c, t, view)
     proof, cap, visual = _proof(t, result, child, row.binding, row.valid_until)
     closure = verify_closure(c, child, proof, row.claimed, row.expires)
-    confirmation = None
+    confirmation = preview = None
+    identity = None
+    if t.selection and t.game is not None:
+        _require(_pin(proof))
+        identity, size, used = read_selection(
+            c,
+            parent=t.parent,
+            trial=t.trial,
+            owner=t.owner,
+            game=t.game,
+            query=row.binding,
+            projection=proof,
+            closed=closure.closed,
+            until=row.expires,
+        )
+        _require(_pin(identity.scope))
+        if type(result) is Selection:
+            _require(identity == result and identity.seal == result.seal)
     if type(result) is client.ClientResult:
         _require(_pin(result.projection))
-        confirmation = client.verify(c, t, result, closure.closed)
+        confirmation = client.verify(c, t, result, closure.closed, selection=identity)
     calls, reserved, received = _calls(c, t, child, wiki, cap)
-    selection = preview = None
+    if identity is not None:
+        calls += identity.calls - 4
+        reserved += size
+        received += used
     if type(result) is PreviewReadback and visual is not None:
         verify_preview(
             c,
@@ -593,21 +618,6 @@ def _read(
         reserved += MAX_IMAGE_BYTES
         received += result.download.received
         preview = result.download.seal
-    if type(result) is Selection and t.game is not None:
-        n, size, used = verify_selection(
-            c,
-            result,
-            parent=t.parent,
-            trial=t.trial,
-            owner=t.owner,
-            game=t.game,
-            closed=closure.closed,
-            until=row.expires,
-        )
-        calls += n
-        reserved += size
-        received += used
-        selection = result.seal
     _require(calls <= row.http and reserved <= row.bytes_reserved)
     return AuditReceipt(
         t.lane,
@@ -624,7 +634,7 @@ def _read(
         closure.closed,
         row.stopped,
         row.withdrawn,
-        selection,
+        identity.seal if identity is not None else None,
         preview,
         confirmation,
     )
