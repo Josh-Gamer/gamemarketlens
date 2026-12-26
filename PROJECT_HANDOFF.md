@@ -23,10 +23,10 @@ Keep other study intake and publication closed. Decide defaults separately.
   is [installed](docs/project/runtime-baseline.md#sc157-production-adoption).
   Check remaining rights and the previous settlement before activation.
   Unattended production acceptance remains open for all six entries.
-  Isolation 6151 found missing receiver paths. PG18 checks 6213, 6217 and
-  6219 verified authenticated name and profile receipts and restart with
-  synthetic sources (restricted record 6236). Verify actual delivery for
-  identity, images, competitor and joint tasks as well.
+  Isolation 6151 found missing receiver paths. PG18 checks 6213, 6217,
+  6219 and 6770 covered authenticated search, profile, restart and a
+  ten-minute gap using synthetic sources (6236, 6790). Verify live
+  receipts separately for identity, images, competitor and joint tasks.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)
@@ -39,13 +39,11 @@ Keep other study intake and publication closed. Decide defaults separately.
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   covers search and profile handoffs. [SC148 client receipts](docs/product/source-support.md#independent-client-receipts)
   are [installed and independently verified](docs/project/runtime-baseline.md#sc148-production-adoption).
-  Isolated checks covered search and profile reception. Use the same
-  [client monitor](backend/tools/standing_session.py) for the active
-  plan and the authenticated intake. Keep a separate result verifier
-  for identity and prepared images in mixed schedules. Test 5456 used
-  simulated transactions to check restart, mismatched bindings and
-  missing receipts. Verify the live roles, notification timing,
-  deployed browser and independent observations under current authority.
+  Use one [client monitor](backend/tools/standing_session.py) for the
+  plan and intake. Isolated 5456 covered restart, mismatched bindings
+  and missing receipts. Checks 6783–6789 cover foreground login changes
+  with synthetic data. Verify deployed delivery, notification timing,
+  live roles and separate identity and image verifiers in mixed schedules.
   Earlier attended operations cannot qualify as unattended.
   Preserve [CI 1314](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50700869805)
   and its disabled-factory import failure. [CI 1315](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50705001416)
@@ -169,9 +167,9 @@ Keep other study intake and publication closed. Decide defaults separately.
     identify the specific conflict. No recoverable vote or final seal.
     Reconciliation 6737 confirmed withdrawal and no new unresolved
     work. Preserve the charges, prior holds and unused aggregate.
-    Isolated tests 6736 and 6741 cover position and judgment conflicts.
-    Review proposal 6738 against the latest explicit decisions before
-    any successor. Assess omissions and bias separately from rule fit.
+    Isolated 6736 and 6741 cover position and judgment conflicts.
+    Feasibility 6766 tests structural choices only. Verify omissions
+    and bias separately. Proposal 6738 needs a new decision.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.

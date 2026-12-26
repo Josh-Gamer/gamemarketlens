@@ -203,7 +203,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       </PrivateWorkspace>}
     {destination === "account" && ready && account && location.search === "?quality-study=exact-lookup" &&
       <LookupCommand key={epoch} account={account} />}
-    {destination === "account" && ready && account && location.search === "?quality-study=profile-review" &&
+    {destination === "account" && account && location.search === "?quality-study=profile-review" &&
       <ProfileReview key={epoch} account={account} />}
     {destination === "account" && ready && account && ["?quality-study=1", "?quality-study=paired", "?quality-study=followup"].includes(location.search) &&
       <QualityStudy key={epoch} account={account} paired={location.search === "?quality-study=paired"} followup={location.search === "?quality-study=followup"} />}

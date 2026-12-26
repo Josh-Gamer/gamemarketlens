@@ -1,6 +1,11 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { webcrypto } from "node:crypto";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import App from "./App";
+import { AccountSessionProvider } from "./AccountSessionBoundary";
+import { withDisabledAccountExtensions } from "./test/disabledAccountExtensions";
+import { withEmptyCapacity } from "./test/capacityFetchFixture";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
@@ -120,6 +125,120 @@ it("deduplicates concurrent confirmations even if the first response cannot be v
   expect(await Promise.all([confirm(), confirm()])).toEqual([false, false]);
   expect(calls.map(c => c.path)).toEqual([prepare]);
 });
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(yes => { resolve = yes; });
+  return { resolve, promise };
+}
+
+it.each(["same", "changed", "denied"] as const)(
+  "holds the product profile through a foreground check and releases only to the same login (%s)", async outcome => {
+    const business = deferred<Response>(), fresh = deferred<Response>(), confirmed = deferred<Response>();
+    const active = { authenticated: true, csrf_token: csrf, session: {
+      session_id: "00000000-0000-0000-0000-000000000002", created_at: "2026-09-11T00:00:00Z",
+      last_seen_at: "2026-09-11T01:00:00Z", idle_expires_at: "2026-09-11T02:00:00Z", absolute_expires_at: "2026-09-12T00:00:00Z"
+    } };
+    const posts: RequestInit[] = [];
+    let sessions = 0;
+    vi.stubGlobal("fetch", withDisabledAccountExtensions(withEmptyCapacity(async (path, init) => {
+      if (path === "/api/v1/session") return ++sessions === 1 ? json(active) : fresh.promise;
+      if (path !== prepare || init?.method !== "POST") throw Error("Unexpected path");
+      posts.push(init);
+      return posts.length === 1 ? business.promise : confirmed.promise;
+    })));
+    const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+    accounts.push(account);
+    render(<MemoryRouter initialEntries={["/account?quality-study=profile-review"]}>
+      <AccountSessionProvider account={account}><App /></AccountSessionProvider>
+    </MemoryRouter>);
+    const title = await screen.findByLabelText("Exact title");
+    const epoch = account.snapshot().epoch;
+    fireEvent.change(title, { target: { value: profile.title } });
+    fireEvent.change(screen.getByLabelText("IGDB game ID"), { target: { value: "101" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check game details" }));
+    expect(posts).toHaveLength(1);
+    const foreground = () => {
+      for (const state of ["hidden", "visible"] as const) {
+        vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+        document.dispatchEvent(new Event("visibilitychange"));
+      }
+    };
+    act(() => { foreground(); foreground(); });
+    expect(sessions).toBe(2);
+    expect(title).toBeInTheDocument();
+    expect(title).not.toBeVisible();
+    expect(title.closest("[inert]")).not.toBeNull();
+    expect(posts[0].signal?.aborted).toBe(false);
+    await act(async () => { business.resolve(json(profile, challenge)); });
+    expect(posts).toHaveLength(1);
+    expect(screen.queryByText("2021-01-01")).toBeNull();
+    await act(async () => {
+      fresh.resolve(outcome === "denied"
+        ? Response.json({ data: null, warnings: [], errors: [{ code: "forbidden" }] }, { status: 403 })
+        : json(outcome === "changed" ? { ...active, csrf_token: "c1.test." + "x".repeat(43) } : active));
+      await account.check();
+    });
+    if (outcome !== "same") {
+      expect(account.snapshot().epoch).not.toBe(epoch);
+      expect(title).not.toBeInTheDocument();
+      expect(posts).toHaveLength(1);
+      expect(screen.queryByText("2021-01-01")).toBeNull();
+      return;
+    }
+    expect(screen.getByLabelText("Exact title")).toBe(title);
+    await waitFor(() => expect(posts).toHaveLength(2));
+    expect(JSON.parse(String(posts[1].body))).toEqual({
+      ...ack, receipt: await profileReceipt(challenge, profile, profile.igdb_id, profile.title)
+    });
+    await act(async () => { confirmed.resolve(json(ack)); });
+    expect(await screen.findByText("2021-01-01")).toBeVisible();
+    expect(screen.getByText("Profile received.")).toBeVisible();
+    expect(posts).toHaveLength(2);
+  }
+);
+
+it.each(["success", "digest failure", "lost confirmation"] as const)(
+  "preserves validated search results across a foreground check during receipt processing (%s)", async outcome => {
+    const { account, calls, workflow } = await setup(() => json(trial(), challenge), () => {
+      if (outcome === "lost confirmation") {
+        void account.check();
+        throw Error("Lost receipt");
+      }
+      return json(ack);
+    });
+    const fresh = deferred<void>(), held = deferred<void>();
+    const lease = account.lease.bind(account);
+    vi.spyOn(account, "lease").mockImplementation(() => {
+      const permit = lease();
+      return { ...permit, confirmed: (signal) => { held.resolve(); return permit.confirmed!(signal); } };
+    });
+    const fetcher = globalThis.fetch;
+    vi.stubGlobal("fetch", async (path: RequestInfo | URL, init?: RequestInit) => {
+      if (path === "/api/v1/session") await fresh.promise;
+      return fetcher(path, init);
+    });
+    vi.stubGlobal("crypto", {
+      randomUUID: () => webcrypto.randomUUID(),
+      subtle: { digest: async (algorithm: string, input: ArrayBuffer) => {
+        if (outcome !== "lost confirmation") void account.check();
+        if (outcome === "digest failure") throw Error("Digest unavailable");
+        return webcrypto.subtle.digest(algorithm, input);
+      } }
+    });
+    const result = workflow.resolveGameIdentityMatches(request);
+    const settled = result.then(reply => ({ reply }), () => ({ reply: null }));
+    expect(await Promise.race([held.promise.then(() => "held"), settled])).toBe("held");
+    const sent = [search, prepare];
+    expect(calls.map(c => c.path)).toEqual(outcome === "lost confirmation" ? sent : [search]);
+    fresh.resolve();
+    const { reply } = await settled;
+    expect(reply?.data).toEqual(trial());
+    if (outcome === "success") expect(reply?.warnings).toHaveLength(0);
+    else expect(reply?.warnings[0].message).toContain("Do not repeat");
+    expect(calls.map(c => c.path)).toEqual(outcome === "digest failure" ? [search] : sent);
+  }
+);
 
 it.each(["abort", "invalidate"])("stops before the confirmation write on %s during hashing", async fault => {
   const { account, calls, workflow } = await setup(() => json(trial(), challenge));

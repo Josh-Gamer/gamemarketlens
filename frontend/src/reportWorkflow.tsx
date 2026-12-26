@@ -254,6 +254,8 @@ export function createReportWorkflow(account: AccountSession | null) {
           { regeneration: regenerationKey(paid) }, productRequestId =>
           transport.request(operation, guard, permit, { ...options, productRequestId }), handledChoice)
         : transport.request(operation, guard, permit, options));
+      if (operation === "search" && result.ok && result.resultChallenge !== undefined && !permit.current())
+        await permit.confirmed?.(controller.signal);
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
       requireCurrent(permit, controller.signal);
@@ -265,6 +267,7 @@ export function createReportWorkflow(account: AccountSession | null) {
           search.canonical_sources?.includes("IGDB") &&
           await confirmDelivery(account, permit, controller.signal, result.resultChallenge,
             { lane: "name", data: search.matches, request: input });
+        if (!permit.current()) await permit.confirmed?.(controller.signal);
         requireCurrent(permit, controller.signal);
         // Preserve the validated search, including independent source results.
         if (!confirmed) return { ok: true, data: search, warnings: [...result.warnings, {

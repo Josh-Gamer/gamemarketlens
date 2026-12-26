@@ -31,6 +31,8 @@ export async function confirmDelivery(
     const receipt = delivery.lane === "name"
       ? await nameReceipt(challenge, delivery.data, delivery.request)
       : await profileReceipt(challenge, delivery.data, delivery.id, delivery.title);
+    // Hashing can overlap a foreground check. Keep the original permit and challenge.
+    if (!permit.current()) await permit.confirmed?.(signal);
     requireCurrent(permit, signal);
     if (!validChallenge(receipt)) return false;
     let sent = attempted.get(account);
@@ -46,12 +48,14 @@ export async function confirmDelivery(
     const reply = await account.transport.request("prepareTrial", guard, permit, {
       signal, body: { action: "confirm_delivery", challenge, receipt }
     });
+    if (reply.ok && !permit.current()) await permit.confirmed?.(signal);
     requireCurrent(permit, signal);
     account.observeFailure(reply, permit);
     requireCurrent(permit, signal);
     return reply.ok && reply.warnings.length === 0;
   } catch {
-    // An abort or changed session must still discard this private response.
+    // Keep the validated result, never replay the receipt or release it to another login.
+    if (!signal.aborted && !permit.current() && permit.inFlight?.()) await permit.confirmed?.(signal);
     requireCurrent(permit, signal);
     return false;
   }

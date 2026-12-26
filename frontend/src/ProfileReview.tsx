@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
 import { researchEnvelopeGuard } from "./bffWire";
+import { requireCurrent } from "./bffTransport";
 import { confirmDelivery } from "./standingDelivery";
 import { isProfileEvidence, plain, type ProfileEvidence as Evidence } from "./profileEvidence";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { ReleaseEvidence } from "./ReleaseEvidence";
+import { PrivateSessionGate } from "./PrivateSessionGate";
 
 import styles from "./study-commands.module.css";
 
@@ -54,13 +56,17 @@ function evidence(id: number, title: string) {
 const sent = new WeakMap<AccountSession, { epoch: number; ids: Set<number> }>();
 
 export default function ProfileReview({ account }: { account: AccountSession }) {
-  const { status, epoch } = useSyncExternalStore(account.subscribe, account.snapshot);
+  const { session, epoch } = useSyncExternalStore(account.subscribe, account.snapshot);
+  const language = useWebsiteLanguage();
   const [scope, setScope] = useState({ account, epoch, key: 0 });
   if (account !== scope.account || epoch !== scope.epoch) {
     setScope({ account, epoch, key: scope.key + 1 });
     return null;
   }
-  return status === "authenticated" ? <ReviewForm key={scope.key} account={account} epoch={epoch} /> : null;
+  // A foreground check hides this operation without cancelling its single receipt.
+  return session ? <PrivateSessionGate key={scope.key} account={account} label={copy[language].heading}>
+    <ReviewForm account={account} epoch={epoch} />
+  </PrivateSessionGate> : null;
 }
 
 function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number }) {
@@ -79,7 +85,8 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
     return prior?.epoch === epoch && prior.ids.has(id);
   };
   async function check() {
-    if (!valid || used() || pending.current || account.snapshot().epoch !== epoch) return;
+    const active = account.snapshot();
+    if (!valid || used() || pending.current || active.epoch !== epoch || active.status !== "authenticated") return;
     const controller = new AbortController();
     pending.current = controller;
     setPhase("busy");
@@ -93,11 +100,15 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
         body: { action: "review_profile", igdb_id: id, selected_title: target.name },
         signal: controller.signal
       });
-      if (!reply.ok || reply.warnings.length || !reply.data || !permit.current()) throw Error();
+      if (!reply.ok || reply.warnings.length || !reply.data) throw Error();
+      if (!permit.current()) await permit.confirmed?.(controller.signal);
+      requireCurrent(permit, controller.signal);
       const confirmed = reply.resultChallenge === undefined ||
         await confirmDelivery(account, permit, controller.signal, reply.resultChallenge,
           { lane: "profile", data: reply.data, id, title: target.name });
-      if (!controller.signal.aborted && pending.current === controller && permit.current()) {
+      if (!permit.current()) await permit.confirmed?.(controller.signal);
+      requireCurrent(permit, controller.signal);
+      if (pending.current === controller) {
         setResult(reply.data);
         setPhase(confirmed ? "ok" : "stop");
       }
@@ -131,6 +142,8 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
         : result.truncated && <p>{t.limit}</p>}
       <p>{t.note}</p>
       <button type="button" disabled={phase !== "ok"} onClick={() => {
+        const active = account.snapshot();
+        if (active.epoch !== epoch || active.status !== "authenticated") return;
         pending.current = null;
         setTarget({ name: "", id: "" });
         setResult(undefined);
