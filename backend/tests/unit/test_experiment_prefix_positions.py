@@ -626,6 +626,7 @@ def test_reference_audit_runs_through_commit(
     link.factory = Mock(return_value=nullcontext(tx))
     gate = Mock(spec=Gate)
     link.reference_gate = gate
+    link.panel_gate = Bridge.panel_gate
     clock = current.prior.now
     limit = clock + timedelta(seconds=2)
     gate.check.return_value = limit

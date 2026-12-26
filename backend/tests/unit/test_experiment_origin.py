@@ -429,6 +429,11 @@ def test_lease_rechecked_immediately_before_opening_paid_bytes(
     bridge.reference_gate = gate
     bridge.clock = Mock(return_value=now)
     if withdrawn:
+        from functools import partial
+
+        # Exercise the real authority check inside the authorized read.
+        bridge.panel_gate = Bridge.panel_gate
+        bridge.apply.side_effect = partial(Bridge.apply, bridge)
         bridge.current.side_effect = [None, PermissionError("withdrawn")]
     original = Storage(target.order, 1, decision.head, registration=target).ticket
     ticket = original.model_copy(

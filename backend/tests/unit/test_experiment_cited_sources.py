@@ -123,7 +123,7 @@ def test_bound_channels_and_recovery(monkeypatch: pytest.MonkeyPatch) -> None:
             wrong.route(reg, reader.sources)
     entry = Enrollment.freeze(reg, reader.sources)
     connect = _cited(entry, data)
-    study = Mock(spec=Study, bridge=b)
+    study = Mock(spec=Study, bridge=b, panel=Study.panel)
     bound = connect.channels(study)
     again = connect.channels(study)
     assert isinstance(bound, Channels) and isinstance(again, Channels)
@@ -265,7 +265,7 @@ def test_claimed_quote_only(monkeypatch: pytest.MonkeyPatch) -> None:
         with pytest.raises(PermissionError):
             restored.model_copy(update=updates).route(reg, reader.sources)
     entry = Enrollment.freeze(reg, reader.sources)
-    study = Mock(spec=Study, bridge=b)
+    study = Mock(spec=Study, bridge=b, panel=Study.panel)
     task = b.snapshot().slices[0].ticket
     now = b.clock()
     head = "2" * 64

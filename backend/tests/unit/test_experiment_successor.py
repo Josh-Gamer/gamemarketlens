@@ -38,7 +38,7 @@ def test_new_permission_recovery_and_withdrawal(
     )
     reg = b.registration
     seal = reg.seal
-    study = Mock(bridge=b, roster=Mock(synthetic=False, registration=seal))
+    study = Mock(bridge=b, roster=Mock(synthetic=False, registration=seal), panel=None)
     lane = follow.Successor(study, Mock(following=s.plan), s.plan, s.evidence.sources)
     pin = "c" * 64
     observed = s.evidence.observed

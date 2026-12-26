@@ -37,8 +37,9 @@ else:
 
 def invoke(action: str, step: Callable[[], None]) -> None:
     host = Mock(spec=Host)
-    # Mock(spec=Host) fabricates a channel even when the ordinary host has none.
+    # Use real defaults so Mock cannot invent a continuation or blind panel.
     host.continuation = Host.continuation
+    host.panel = Host.panel
     host.config = Mock(repair=None)
     host.control = Mock()
     host.resources = Mock()
