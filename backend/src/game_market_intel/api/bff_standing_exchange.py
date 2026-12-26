@@ -47,11 +47,47 @@ _PRESENT = text(
     "SELECT gmi.provider_present_task(:owner,:trial,:build,:scope,:decision,"
     ":parent,:intent,:observation,:receipt,:original,:review,:challenge,:expected)"
 )
+_PRESENT_COMPANION = text(
+    "SELECT gmi.provider_present_companion(:owner,:trial,:build,:scope,:decision,"
+    ":parent,:intent,:observation,:receipt,:original,:review,:challenge,:expected,"
+    ":manifest,:manifest_digest,:fetched,:kind,:received,:wire,:safe_bytes,:safe,"
+    ":published_bytes,:published,:product)"
+)
 _FINISH = text(
     "SELECT gmi.provider_receive_task(:owner,:trial,:build,:scope,:decision,"
     ":parent,:intent,:observation,:receipt)"
 )
 type Delivery = NameResult | ProjectedIgdbGameProfile | Selection | PreviewReadback
+
+
+def _binding(
+    display: delivery.IdentityDisplay | delivery.PreviewDisplay,
+    result: Delivery,
+) -> dict[str, object]:
+    """Retain only the original verification inputs from this product receipt."""
+    if type(display) is delivery.IdentityDisplay and type(result) is Selection:
+        manifest = display.manifest
+        image = None
+        receipt = None
+    elif type(display) is delivery.PreviewDisplay and type(result) is PreviewReadback:
+        manifest = display.item.manifest
+        image = result.download
+        receipt = result.receipt
+    else:
+        raise Unconfirmed()
+    return dict(
+        manifest=manifest.manifest_id,
+        manifest_digest=manifest.scope.sha256,
+        fetched=image.fetched if image else None,
+        kind=image.kind if image else None,
+        received=image.received if image else None,
+        wire=image.wire_digest if image else None,
+        safe_bytes=image.safe_bytes if image else None,
+        safe=image.safe_digest if image else None,
+        published_bytes=image.published_bytes if image else None,
+        published=image.published_digest if image else None,
+        product=receipt,
+    )
 
 
 @dataclass(frozen=True, repr=False)
@@ -139,10 +175,7 @@ class Job:
             proof = current_authorization()
             if proof is None:
                 raise Unconfirmed()
-            if self.source.controller.contract in delivery.CLIENT_PROFILES and lane in (
-                "name",
-                "profile",
-            ):
+            if delivery.requires_client(self.source.controller.contract, lane):
                 delivery.recipient()
             with Session(self.source.controller.engine) as db, db.begin():
                 bind_transaction_authorization(db, proof.owner)
@@ -213,12 +246,60 @@ class Submitted:
                     return image.projection
         raise Unconfirmed()
 
+    def _companion_plan(
+        self,
+        observation: str,
+        receipt: str,
+        result: Delivery,
+        display: delivery.IdentityDisplay | delivery.PreviewDisplay,
+    ) -> delivery.Expected:
+        query = self.job.request
+        source = self.job.source
+        if not isinstance(query, GameRead) or not source.companion_intake:
+            raise Unconfirmed()
+        key = (
+            source.window.permission,
+            self.ordinal,
+            query.parent,
+            observation,
+            receipt,
+        )
+        if type(display) is delivery.IdentityDisplay and type(result) is Selection:
+            return delivery.identity_expected(
+                *key,
+                request=display.request,
+                identity=display.identity,
+                result=result,
+                query=query,
+                manifest=display.manifest,
+                owner=query.owner,
+                trial=source.controller.trial,
+                window=source.window,
+                now=names._now(),
+            )
+        if type(display) is delivery.PreviewDisplay and type(result) is PreviewReadback:
+            return delivery.preview_expected(
+                *key,
+                selection=display.selection,
+                image=display.image,
+                result=result,
+                query=query,
+                item=display.item,
+                owner=query.owner,
+                trial=source.controller.trial,
+                window=source.window,
+                now=names._now(),
+            )
+        raise Unconfirmed()
+
     def receive(
         self,
         observation: str,
         result: Delivery,
         *,
-        display: delivery.Display | None = None,
+        display: (
+            delivery.Display | delivery.IdentityDisplay | delivery.PreviewDisplay | None
+        ) = None,
         authorized: Callable[[], bool] | None = None,
     ) -> None:
         """Only the receiving product calls this after successful processing."""
@@ -243,10 +324,17 @@ class Submitted:
             statement = _FINISH
             params = dict(args, observation=observation, receipt=receipt)
             reply = None
-            if (
-                self.job.source.controller.contract in delivery.CLIENT_PROFILES
-                and lane in ("name", "profile")
-            ):
+            contract = self.job.source.controller.contract
+            if isinstance(display, delivery.IdentityDisplay | delivery.PreviewDisplay):
+                if (
+                    lane not in ("identity", "prepared")
+                    or not delivery.requires_client(contract, lane)
+                    or authorized is None
+                ):
+                    raise Unconfirmed()
+                reply = delivery.recipient()
+                plan = self._companion_plan(observation, receipt, result, display)
+            elif delivery.requires_client(contract, lane):
                 reply = delivery.recipient()
                 parent = args["parent"]
                 if not isinstance(parent, UUID):
@@ -280,7 +368,14 @@ class Submitted:
                     lane,
                     value,
                 )
-                statement = _PRESENT
+            if reply is not None:
+                if isinstance(
+                    display, delivery.IdentityDisplay | delivery.PreviewDisplay
+                ):
+                    statement = _PRESENT_COMPANION
+                    params.update(_binding(display, result))
+                else:
+                    statement = _PRESENT
                 params.update(
                     original=plan.original,
                     review=plan.review,
@@ -312,6 +407,17 @@ class Submitted:
                 elif not current():
                     raise Unconfirmed()
             if reply is not None:
+                if lane in ("identity", "prepared"):
+                    # The handoff checks the original lease and task locally.
+                    # Do not invoke source.active or open a DB on the event loop.
+                    def timely() -> bool:
+                        return (
+                            authorized is not None
+                            and authorized() is True
+                            and names._now() < min(self.job.deadline, until)
+                        )
+
+                    reply.timely = timely
                 reply.bind(plan.challenge, current)
             return
         except Exception:

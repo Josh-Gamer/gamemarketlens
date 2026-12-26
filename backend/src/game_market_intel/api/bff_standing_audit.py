@@ -42,6 +42,7 @@ from .bff_standing_selection import Selection, read_selection
 # one to an operator or persist it as an independent audit input.
 type Result = (
     NameResult
+    | client.ClientPreview
     | client.ClientResult
     | tuple[IdentityCandidate, ...]
     | ProjectedIgdbGameProfile
@@ -113,7 +114,7 @@ class AuditReceipt:
     @property
     def bound_result(self) -> bool:
         if self.client_receipt is not None and (
-            self.lane not in ("name", "profile", "identity")
+            self.lane not in AUDITED
             or type(self.client_receipt) is not str
             or not _pin(self.client_receipt)
         ):
@@ -577,6 +578,10 @@ def _read(
         and row.bytes_reserved == view.history[-1].bytes
     )
     wiki = _history(c, t, view)
+    pair = result if type(result) is client.ClientPreview else None
+    if pair is not None:
+        _require(t.prepared and type(pair.client) is client.ClientResult)
+        result = pair.product
     proof, cap, visual = _proof(t, result, child, row.binding, row.valid_until)
     closure = verify_closure(c, child, proof, row.claimed, row.expires)
     confirmation = preview = None
@@ -618,6 +623,10 @@ def _read(
         reserved += MAX_IMAGE_BYTES
         received += result.download.received
         preview = result.download.seal
+        if pair is not None:
+            confirmation = client.verify(
+                c, t, pair.client, closure.closed, preview=result.download
+            )
     _require(calls <= row.http and reserved <= row.bytes_reserved)
     return AuditReceipt(
         t.lane,

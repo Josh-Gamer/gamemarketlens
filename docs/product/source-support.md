@@ -885,9 +885,16 @@ the server's expectation for the 49,269 delivered bytes. The fixture used
 a simulated session and transport. Display expiry removes the image
 without rewriting a confirmed receipt. Unchallenged previews retain lazy
 loading and allow reuse of a ready cache entry.
-SC167 does not issue identity or preview challenges. Live companion
-authorization, durable confirmation and independent restart readback
-remain open. Check production Web and downloaded PDF images separately.
+In isolated PostgreSQL 18.7 run 7074 the proposed
+[confirmation functions](../../backend/src/game_market_intel/storage/postgresql/standing_companion_delivery.py)
+bound identity and preview receipts to closed synthetic records. Two fresh
+read-only connections per path verified the saved results. Changed bindings
+and revocation prevented confirmation. Rollback succeeded with no receipts
+and refused to discard evidence.
+
+Production SC167 does not issue these challenges. Live authorization,
+end-to-end delivery and service restart checks remain open. Verify Web and
+downloaded PDF images separately.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

@@ -33,6 +33,9 @@ from .bff_standing_preview import Preview, PreviewReadback, admission_pin
 from .bff_trial_identity import IGDB_SOURCE_SECONDS
 
 if TYPE_CHECKING:
+    from game_market_intel.research_reports.joint_contract import JointIdentityManifest
+    from game_market_intel.research_reports.joint_selection import JointSelection
+
     from .bff_standing_wait import Handoff
 
 
@@ -207,6 +210,9 @@ class ArtworkReceipt:
     """One HTTP operation, including the login recheck after preparation."""
 
     exchange_remaining: Callable[[], float]
+    selection: JointSelection
+    manifest: JointIdentityManifest
+    synthetic: bool
     handoff: Handoff | None = field(default=None, init=False)
     download: Preview | None = field(default=None, init=False)
     lease: CompanionLease | None = field(default=None, init=False)
@@ -238,7 +244,35 @@ class ArtworkReceipt:
             or left() <= IGDB_SOURCE_SECONDS
         ):
             raise AssetUnavailable()
+        from .bff_standing_delivery import requires_client
+
         query = reader._query(grant, auth, 1, prefer_cover=False, wide=True)
+        if requires_client(reader.discovery.controller.contract, "prepared"):
+            from game_market_intel.research_reports.joint_contract import STREAMS
+            from game_market_intel.research_reports.joint_selection import (
+                selection_matches_scope,
+            )
+            from game_market_intel.services.selected_igdb_research_report import (
+                SelectedIgdbResearchReportRequest,
+            )
+
+            # No wake, claim or external request for an ineligible preview.
+            scope = self.manifest.scope
+            uses = [u for u in scope.use_versions if u.stream == "igdb"]
+            if (
+                self.synthetic is not False
+                or type(self.selection) is not SelectedIgdbResearchReportRequest
+                or self.selection.igdb_id != query.game
+                or self.manifest.manifest_id != query.visual_permit
+                or scope.sha256 != query.visual_proof
+                or not selection_matches_scope(self.selection, scope)
+                or scope.requested_streams != STREAMS
+                or scope.purchase_selection is not None
+                or len(uses) != 1
+                or not uses[0].display
+                or uses[0].retention_until is not None
+            ):
+                raise AssetUnavailable()
         self.handoff = stage_companion(
             reader.discovery, query, auth.session, left, lambda: left() > 0
         )
@@ -297,7 +331,17 @@ class ArtworkReceipt:
         # A saved digest alone cannot satisfy the independent receipt check.
         if note.task._digest(result) != preview.projection or not authorized():
             raise AssetUnavailable()
+        from .bff_standing_delivery import PreviewDisplay, requires_client
+
         save(result)
+        if requires_client(job.source.controller.contract, "prepared"):
+            if self.manifest != item.manifest:
+                raise AssetUnavailable()
+            note.deliver(
+                result, authorized, PreviewDisplay(self.selection, item, image)
+            )
+            # Await the separate browser confirmation before allowing cache hits.
+            return
         note.deliver(result, authorized)
         if not authorized():
             raise AssetUnavailable()

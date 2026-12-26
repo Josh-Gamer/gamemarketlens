@@ -27,26 +27,24 @@ Keep other study intake and publication closed. Decide defaults separately.
   6219 and 6770 covered authenticated search, profile, restart and a
   ten-minute gap using synthetic sources (6236, 6790).
   [Observer coverage](docs/product/source-support.md#independent-observer-coverage)
-  includes offline checks 6933 and 6980. Connect and verify independent
-  receipts for identity, images, competitor and joint tasks.
+  includes inactive identity and preview confirmations. Connect live
+  authorization and verify mixed schedules before enabling them.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)
   shipped in 40c0460d. Retain failed CI 1251/1252 and manual deployment
   after CI 1253. See restricted receipt Goal-3-windows-release-40c0460d.
-  The [independent observer](docs/product/source-support.md#independent-standing-observer)
-  has isolated checks for ordered search and profile tasks, identity
-  accounting, a prepared preview and restart. The report adapters share
-  [task and receipt checks](docs/product/source-support.md#report-turns).
+  See the [independent observer](docs/product/source-support.md#independent-standing-observer)
+  and [report adapters](docs/product/source-support.md#report-turns) for
+  receipt checks and restart boundaries.
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   covers search and profile handoffs. [SC148 client receipts](docs/product/source-support.md#independent-client-receipts)
   are [installed and independently verified](docs/project/runtime-baseline.md#sc148-production-adoption).
   Use one [client monitor](backend/tools/standing_session.py) for the
   plan and intake. Isolated 5456 covered restart, mismatched bindings
   and missing receipts. Checks 6783–6789 cover foreground login changes
-  with synthetic data. Verify deployed delivery, notification timing,
-  live roles and separate identity and image verifiers in mixed schedules.
-  Earlier attended operations cannot qualify as unattended.
+  with synthetic data. Verify live roles, delivery and notification timing.
+  Attended operations cannot qualify as unattended.
   Preserve [CI 1314](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50700869805)
   and its disabled-factory import failure. [CI 1315](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/50705001416)
   passed for 896545dc. Startup was confirmed with study execution closed.
@@ -57,8 +55,6 @@ Keep other study intake and publication closed. Decide defaults separately.
   Do not repeat the upgrade or reset the separate recovery allowance.
   Use the [local observer credential](docs/contracts/contributing/environment.md#local-windows-credentials)
   only under a separately verified active plan. Preserve the shared GET journal.
-  Verify unattended product acceptance separately for each entry.
-  Keep the ledger and closed studies unchanged until independently admitted.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.

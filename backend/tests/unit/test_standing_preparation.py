@@ -360,6 +360,7 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
     "fault",
     (
         "ok",
+        "client",
         "no-check",
         "no-receiver",
         "intake-mismatch",
@@ -379,6 +380,8 @@ def test_prepared_manifest_must_be_the_one_just_written(issue: str) -> None:
 def test_selection_intake(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     h = _standing(intake=True)
     route = h.channel
+    if fault == "client":
+        route.window = route.window.model_copy(update={"period_seconds": 600})
     main = get_ident()
     events: list[str] = []
     raw = "synthetic selection witness"
@@ -485,7 +488,27 @@ def test_selection_intake(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
             raise TimeoutError()
 
     monkeypatch.setattr(waiting, "await_offer", offer)
-    monkeypatch.setattr(Submitted, "receive", receive)
+    if fault == "client":
+        from unittest.mock import MagicMock
+
+        from game_market_intel.api import bff_standing_delivery as delivery
+        from game_market_intel.api import bff_standing_exchange as exchange
+
+        route.controller.contract = delivery.CLIENT_PROFILES[-1]
+        monkeypatch.setattr(
+            delivery, "COMPANION_PROFILES", (route.controller.contract,)
+        )
+        db = MagicMock()
+        session = MagicMock()
+        session.return_value.__enter__.return_value = db
+        monkeypatch.setattr(exchange, "Session", session)
+        monkeypatch.setattr(exchange, "bind_transaction_authorization", Mock())
+        monkeypatch.setattr(
+            Job, "_bindings", lambda job: ("identity", {"parent": h.parent.operation})
+        )
+        db.scalar.return_value = original.ends_at
+    else:
+        monkeypatch.setattr(Submitted, "receive", receive)
     route.selection_result = (
         None if fault == "no-receiver" else Mock(side_effect=capture)
     )
@@ -505,7 +528,18 @@ def test_selection_intake(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
         assert result.fresh_source_requests == 4
 
     with authorization_scope(login):
-        if fault == "ok":
+        if fault == "client":
+            with delivery.receiving() as reply:
+                asyncio.run(scenario())
+                assert reply.challenge is not None and reply.challenge.startswith("2")
+                db.scalar.assert_called_once()
+                stmt, values = db.scalar.call_args.args
+                assert stmt is exchange._PRESENT_COMPANION
+                assert values["fetched"] is None and values["product"] is None
+                assert values["challenge"] == reply.challenge
+                candidate = route.selection_result.call_args.args[0]
+                assert values["original"] == candidate.seal
+        elif fault == "ok":
             asyncio.run(scenario())
         else:
             with pytest.raises((JointStop, IdentityServiceError)):
@@ -516,7 +550,7 @@ def test_selection_intake(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
         assert events == ["offer", "read"]
     elif fault in ("withdrawn", "other-manifest"):
         assert events == ["offer", "read", "persist"]
-    elif fault == "capture-failed":
+    elif fault in ("capture-failed", "client"):
         assert events == ["offer", "read", "persist", "selection"]
     elif fault in ("ok", "lost-ack"):
         assert events == ["offer", "read", "persist", "selection", "receipt"]

@@ -322,7 +322,7 @@ async def _submission_operation(
     if isinstance(context, Response):
         return context
     bind_session(context)
-    if operation == "search" or type(request) is ProfileRequest:
+    if operation == "search" or type(request) in (ProfileRequest, TrialSelection):
         from . import bff_standing_delivery as delivery
 
         with delivery.receiving() as reply:
@@ -331,9 +331,10 @@ async def _submission_operation(
             )
             if reply.challenge is not None and response.status_code == 200:
                 try:
-                    response.headers[delivery.HEADER] = await common.await_worker(
-                        reply.header
-                    )
+                    challenge = await common.await_worker(reply.header)
+                    if not reply.in_time():
+                        return safe_research_error(503, "source_unavailable")
+                    response.headers[delivery.HEADER] = challenge
                 except Exception:
                     return safe_research_error(503, "source_unavailable")
             return response

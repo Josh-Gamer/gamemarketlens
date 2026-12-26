@@ -340,6 +340,144 @@ def test_companion_waits_for_the_committed_product_after_restart(
 
 
 @pytest.mark.parametrize("lane", ["identity", "prepared"])
+def test_reviewed_companion_client_waits_for_both_receipts(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lane: Lane
+) -> None:
+    from pydantic import TypeAdapter
+
+    from game_market_intel.api.bff_standing_client_audit import (
+        ClientPreview,
+        ClientResult,
+    )
+    from game_market_intel.api.bff_standing_monitor import Outcome
+    from game_market_intel.api.bff_standing_observer import Installation
+    from game_market_intel.api.bff_standing_preview import Preview, PreviewReadback
+    from game_market_intel.storage.postgresql.standing_history import Unsettled
+    from tools.standing_tasks import receiving_monitor
+
+    r = Rig(monkeypatch, tmp_path)
+    data, work, writer = _pending_companion(r, lane)
+    old = replace(r.monitor.watch.binding, client_delivery=True)
+    binding = replace(old, companion_delivery=True)
+    watch = replace(
+        r.monitor.watch,
+        binding=binding,
+        prior_audit=MagicMock(side_effect=AssertionError),
+    )
+    assert not old.requires_client(lane) and binding.requires_client(lane)
+    assert old.needs_product_reader and not binding.needs_product_reader
+    assert b"companion_delivery" not in TypeAdapter(Installation).dump_json(old)
+    assert work.proof(binding) != work.proof(old)
+    with pytest.raises(Unsettled):
+        replace(binding, client_delivery=False).check()
+    owner, reader = MagicMock(), MagicMock(side_effect=AssertionError)
+    with pytest.raises(Unobserved):
+        ClientReceiver(watch, owner, reader)
+    with pytest.raises(Unsettled):
+        receiving_monitor(watch, owner, other=reader)
+    monitor = ClientReceiver(watch, owner).monitor
+    assert monitor.result(work) is None
+    owner.assert_not_called()
+    receipt = pin("original projection")
+    data.update(
+        observation=work.observation, receipt=receipt, received=r.clock.isoformat()
+    )
+    parent = r.intent.parent
+    client = ClientResult(receipt, r.clock)
+    conn = owner.return_value.__enter__.return_value
+    conn.invalidated = False
+    conn.dialect.name = "postgresql"
+    conn.scalar.return_value = False
+    with pytest.raises(Unsettled):
+        monitor.result(work)
+    conn.execute.assert_not_called()
+    conn.scalar.return_value = True
+    recover = MagicMock(side_effect=AssertionError)
+    monkeypatch.setattr(
+        "game_market_intel.api.bff_standing_preview.read_product_preview", recover
+    )
+    if lane == "identity":
+        conn.execute.return_value.scalar_one.return_value = 1950
+        assert monitor.result(work) == Outcome(parent, 1950, client)
+        args = conn.execute.call_args.args[1]
+        assert args["lane"] == args["purpose"] == "identity"
+        assert args["owner"] == binding.owner and args["receipt"] == receipt
+        for bad in (None, True, 0, 2**31):
+            conn.execute.return_value.scalar_one.return_value = bad
+            with pytest.raises(Unsettled):
+                monitor.result(work)
+        recover.assert_not_called()
+    else:
+        image = Preview(
+            parent,
+            uuid4(),
+            1950,
+            pin("scope"),
+            pin("query"),
+            receipt,
+            r.clock,
+            4,
+            pin("wire"),
+            3,
+            pin("safe"),
+            2,
+            pin("encoded"),
+            "cover",
+        )
+        product = PreviewReadback(image, pin("original delivery"))
+        restored = ClientReceiver(watch, owner).monitor
+        row = conn.execute.return_value.one
+        row.side_effect = ValueError("no matching draw")
+        with pytest.raises(Unsettled):
+            restored.result(work)
+        recover.assert_not_called()
+        row.side_effect = None
+        row.return_value = MagicMock(
+            game=image.game,
+            visual_permit=image.permit,
+            visual_proof=image.scope,
+            binding=image.query,
+        )
+        recover.side_effect = None
+        recover.return_value = product
+        assert restored.result(work) == Outcome(
+            parent, image.game, ClientPreview(client, product)
+        )
+        args = conn.execute.call_args.args[1]
+        assert args["lane"] == "prepared" and args["purpose"] == "image"
+        assert args["owner"] == binding.owner and args["trial"] == binding.trial
+        assert args["origin"] == binding.origin and args["app"] == binding.application
+        assert args["build"] == binding.build and args["login"] == data["login"]
+        assert args["observation"] == work.observation and args["parent"] == parent
+        recover.assert_called_once_with(
+            conn,
+            scope=binding.window.permission,
+            ordinal=work.item.ordinal,
+            parent=parent,
+            projection=receipt,
+            received=r.clock,
+        )
+        for invalid in (
+            replace(image, claim=uuid4()),
+            replace(image, permit=uuid4()),
+            replace(image, game=7),
+            replace(image, scope=binding.window.permission),
+            replace(image, query=pin("other query")),
+            replace(image, projection=pin("other projection")),
+        ):
+            recover.return_value = replace(product, download=invalid)
+            with pytest.raises(Unsettled):
+                restored.result(work)
+        recover.side_effect = Unsettled()
+        with pytest.raises(Unsettled):
+            restored.result(work)
+    reader.assert_not_called()
+    conn.commit.assert_not_called()
+    writer.assert_not_called()
+    assert not list(tmp_path.glob("*.settled"))
+
+
+@pytest.mark.parametrize("lane", ["identity", "prepared"])
 @pytest.mark.parametrize("mode", ["enabled", "disabled", "withdrawn"])
 def test_recovered_companion_offer_only_wakes_the_matching_listener(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, lane: Lane, mode: str

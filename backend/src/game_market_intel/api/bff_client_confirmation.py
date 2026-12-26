@@ -52,6 +52,8 @@ def confirm(
     auth = current_authorization()
     if (
         host.contract not in delivery.CLIENT_PROFILES
+        or value.challenge.startswith(("2", "3"))
+        and host.contract not in delivery.COMPANION_PROFILES
         or auth is None
         or auth.owner != owner
         or source.reserved is not None
@@ -109,4 +111,16 @@ def confirm(
         )
         if type(accepted) is not datetime or check(accepted) != review:
             raise JointStop("identity_admission")
+    if value.challenge.startswith(("2", "3")):
+        # Both companion replies can outlive admission during commit.
+        check(accepted)
+        if value.challenge.startswith("3") and runtime.artwork is not None:
+            # A lost cache never undoes a durable receipt or triggers acquisition.
+            runtime.artwork.confirm_cached(
+                owner,
+                value.challenge,
+                current=lambda: check(accepted) is None,
+                expires=min(accepted, window.ends, auth.admission_deadline),
+            )
+            check(accepted)
     return DeliveryConfirmed(action="confirm_delivery", challenge=value.challenge)

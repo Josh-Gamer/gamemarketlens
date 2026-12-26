@@ -874,7 +874,7 @@ class BffTrialResearch:
                 ),
             )
             if preparation is not None:
-                await preparation.complete(identity.fresh_source_requests, manifest)
+                await preparation.complete(selected, identity, manifest)
             return identity  # Product result only.
         except Exception as error:
             if self.observation is not None:

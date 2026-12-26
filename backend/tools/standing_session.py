@@ -147,7 +147,7 @@ class ClientReceiver:
     """Bind authenticated work to the independently reviewed readers.
 
     Use this monitor for both Plan.active and intake(plan). Only mixed
-    schedules take a separate verifier for identity and prepared images.
+    schedules needing original product evidence take a separate verifier.
     The host still checks roles, authority and the immutable review.
     """
 
@@ -173,7 +173,7 @@ class ClientReceiver:
                 or self.owner in (watch.reader, watch.writer)
                 or watch.reader == watch.writer
                 or "name" not in uses
-                or bool(uses & {"identity", "image"}) != (self.other is not None)
+                or watch.binding.needs_product_reader != (self.other is not None)
                 or window.identities
                 or not watch.directory.is_dir()
                 or watch.directory.resolve(strict=True) != watch.directory

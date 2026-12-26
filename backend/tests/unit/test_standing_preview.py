@@ -292,6 +292,17 @@ def test_preview_challenge_binds_only_the_first_private_release(
         "wrong-grant",
         "too-large",
         "bool-bytes",
+        "client",
+        "client-wrong-prefix",
+        "client-wrong-seal",
+        "client-early",
+        "client-late-presentation",
+        "client-early-confirmation",
+        "client-review",
+        "client-projection",
+        "client-missing",
+        "client-only",
+        "client-product-changed",
         "no-cleanup",
     ],
 )
@@ -404,6 +415,74 @@ def test_preview_receipt_checks_the_actual_delivery(
         claim.one.side_effect = ValueError("not returned")
     s.c.execute.side_effect = [draw, history, facts, calls, claim]
     outcome = PreviewReadback(p, receipt)
+    if fault.startswith("client"):
+        from game_market_intel.api.bff_standing_client_audit import (
+            ClientPreview,
+            ClientResult,
+        )
+        from game_market_intel.api.bff_standing_delivery import challenge_pin
+
+        seen_at = p.fetched + timedelta(seconds=1)
+        challenge = challenge_pin(
+            t.window.permission,
+            t.ordinal,
+            t.parent,
+            t.observation,
+            p.projection,
+            p.seal,
+            None,
+        )
+        ack = SimpleNamespace(
+            challenge="3" + challenge[1:],
+            original=p.seal,
+            presented=p.fetched,
+            confirmed=seen_at,
+            received=digest("browser"),
+            review=None,
+        )
+        client = ClientResult(p.projection, seen_at)
+        returned = MagicMock()
+        returned.one.return_value = ack
+        if fault == "client-wrong-prefix":
+            ack.challenge = "2" + challenge[1:]
+        elif fault == "client-wrong-seal":
+            ack.original = p.safe_digest
+        elif fault == "client-early":
+            ack.presented -= timedelta(microseconds=1)
+        elif fault == "client-late-presentation":
+            ack.presented = seen_at + timedelta(microseconds=1)
+        elif fault == "client-early-confirmation":
+            ack.confirmed = seen_at - timedelta(microseconds=1)
+        elif fault == "client-review":
+            ack.review = digest("other review")
+        elif fault == "client-projection":
+            client = replace(client, projection=p.published_digest)
+        elif fault == "client-missing":
+            returned.one.side_effect = ValueError("missing")
+        elif fault == "client-product-changed":
+            outcome = replace(outcome, receipt=ack.received)
+        s.c.execute.side_effect = [draw, history, facts, calls, claim, returned]
+        pair = ClientPreview(client, outcome)
+        if fault != "client":
+            with pytest.raises(AuditUnconfirmed):
+                audit(
+                    s.c,
+                    t,
+                    summary=s.summary,
+                    result=client if fault == "client-only" else pair,
+                )
+            return
+        matched = audit(s.c, t, summary=s.summary, result=pair)
+        assert matched.client_receipt == digest(
+            ["standing-client-receipt-v1", ack.challenge, ack.received]
+        )
+        assert matched.bound_result and matched.preview == p.seal
+        assert not replace(matched, preview=None).bound_result
+        s.c.commit.assert_not_called()
+        s.c.execute.side_effect = [draw, history, facts, calls, claim]
+        product = audit(s.c, t, summary=s.summary, result=outcome)
+        assert replace(matched, client_receipt=None) == product
+        return
     if fault != "ok":
         with pytest.raises(AuditUnconfirmed):
             audit(s.c, t, summary=s.summary, result=outcome)
@@ -417,10 +496,141 @@ def test_preview_receipt_checks_the_actual_delivery(
     assert not replace(record, calls=4).bound_result
 
 
+def test_owner_reads_the_product_receipt_without_recreating_missing_evidence() -> None:
+    from game_market_intel.api.bff_standing_delivery import challenge_pin
+    from game_market_intel.api.bff_standing_preview import read_product_preview
+    from game_market_intel.storage.postgresql.standing_history import Unsettled
+
+    snapshot = Snapshot(True)
+    c, t = snapshot.c, snapshot.target
+    window = t.window.model_copy(update={"uses": ("name", "identity", "image")})
+    permission = window.permission
+    image = WebImage(b"synthetic publication", "artwork", True)
+    p = Preview(
+        claim=t.parent,
+        permit=uuid4(),
+        game=405,
+        scope=digest("manifest"),
+        query=digest("binding"),
+        projection=digest("projection"),
+        fetched=window.starts + timedelta(seconds=18),
+        received=1024,
+        wire_digest=digest("wire"),
+        safe_bytes=800,
+        safe_digest=digest("safe"),
+        published_bytes=len(image.data),
+        published_digest=sha256(image.data).hexdigest(),
+        kind=image.kind,
+    )
+    receipt = PreviewReadback.delivered(
+        p.claim, p.permit, p.scope, p.game, image, p.seal
+    )
+    pin = challenge_pin(
+        permission, t.ordinal, p.claim, t.observation, p.projection, p.seal, None
+    )
+    tick = timedelta(microseconds=1)
+    received = p.fetched + tick
+    row = SimpleNamespace(
+        parent=p.claim,
+        game=p.game,
+        binding=p.query,
+        observation=t.observation,
+        projection=p.projection,
+        original=p.seal,
+        challenge="3" + pin[1:],
+        presented=p.fetched,
+        delivered=received,
+        confirmed=received,
+        manifest_id=p.permit,
+        scope_sha256=p.scope,
+        fetched=p.fetched,
+        kind=p.kind,
+        received=p.received,
+        wire_digest=p.wire_digest,
+        safe_bytes=p.safe_bytes,
+        safe_digest=p.safe_digest,
+        published_bytes=p.published_bytes,
+        published_digest=p.published_digest,
+        product_receipt=receipt,
+    )
+    result = c.execute.return_value
+    result.one.return_value = row
+
+    def read(ordinal: int = t.ordinal) -> PreviewReadback:
+        return read_product_preview(
+            c,
+            scope=permission,
+            ordinal=ordinal,
+            parent=p.claim,
+            projection=p.projection,
+            received=received,
+        )
+
+    c.scalar.return_value = False
+    with pytest.raises(Unsettled):
+        read()
+    c.scalar.return_value = True
+    with pytest.raises(Unsettled):
+        read(True)
+    c.execute.assert_not_called()
+    assert read() == PreviewReadback(p, receipt)
+    result.one.assert_called_once()
+    assert c.execute.call_args.args[1] == dict(
+        scope=permission,
+        ordinal=t.ordinal,
+        parent=p.claim,
+        projection=p.projection,
+        received=received,
+    )
+
+    class OtherCount(int):
+        pass
+
+    for field, invalid in (
+        ("parent", uuid4()),
+        ("manifest_id", uuid4()),
+        ("scope_sha256", digest("other")),
+        ("binding", digest("different")),
+        ("projection", p.query),
+        ("observation", p.scope),
+        ("challenge", "2" + pin[1:]),
+        ("original", p.projection),
+        ("game", True),
+        ("fetched", p.fetched.replace(tzinfo=None)),
+        ("presented", p.fetched - tick),
+        ("presented", received + tick),
+        ("delivered", received - tick),
+        ("confirmed", received - tick),
+        ("kind", "cover"),
+        ("received", OtherCount(p.received)),
+        ("safe_bytes", 0),
+        ("published_bytes", 3145729),
+        ("wire_digest", "0" * 64),
+        ("safe_digest", p.wire_digest),
+        ("published_digest", p.safe_digest),
+        ("product_receipt", None),
+        ("product_receipt", p.seal),
+    ):
+        result.one.return_value = SimpleNamespace(**(vars(row) | {field: invalid}))
+        with pytest.raises(Unsettled):
+            read()
+    result.one.side_effect = ValueError("synthetic missing or ambiguous row")
+    with pytest.raises(Unsettled) as failure:
+        read()
+    assert not failure.value.args and failure.value.__context__ is None
+    c.commit.assert_not_called()
+
+
 @pytest.mark.parametrize(
     "fault",
     [
         "ok",
+        "challenge",
+        "unsupported",
+        "synthetic",
+        "limited",
+        "late-header",
+        "lease-cutoff",
         "no-fence",
         "no-receiver",
         "late-wake",
@@ -451,6 +661,23 @@ def test_prepared_intake_acknowledges_only_the_released_image(
     short = fault in {"order-clock", "order-utc"}
     claims, scenario = Claims(), VisualScenario(game_id=1950)
     selected = manifest(scope())
+    blocked = {"unsupported", "synthetic", "limited"}
+    late = fault in {"late-header", "lease-cutoff"}
+    challenged = fault == "challenge" or late or fault in blocked
+    if challenged:
+        from game_market_intel.api import bff_standing_delivery as client
+        from game_market_intel.api import bff_standing_exchange as exchange
+        from game_market_intel.research_reports.joint_contract import STREAMS
+        from game_market_intel.research_reports.joint_selection import (
+            selection_for_scope,
+        )
+
+        base = scope(STREAMS)
+        rights = tuple(
+            u if fault == "limited" else u.model_copy(update={"retention_until": None})
+            for u in base.use_versions
+        )
+        selected = manifest(base.model_copy(update={"use_versions": rights}))
     context = SafeAuthenticatedSessionContext(
         OWNER,
         "user",
@@ -596,20 +823,102 @@ def test_prepared_intake_acknowledges_only_the_released_image(
     source.preview_delivery = None if fault == "no-receiver" else save
     monkeypatch.setattr(waiting, "await_offer", offer)
     monkeypatch.setattr(service, "release", actual)
-    monkeypatch.setattr(Submitted, "receive", receive)
+    choice = MagicMock()
+    if challenged:
+        service._synthetic = fault == "synthetic"  # Local fixture bytes only.
+        source.window = Snapshot(True).target.window.model_copy(
+            update={
+                "uses": ("name", "identity", "image"),
+                "starts": NOW - timedelta(minutes=2),
+                "ends": NOW + timedelta(hours=1),
+            }
+        )
+        source.controller.contract = client.CLIENT_PROFILES[-1]
+        monkeypatch.setattr(client, "COMPANION_PROFILES", (source.controller.contract,))
+        db = MagicMock()
+        session = MagicMock()
+        session.return_value.__enter__.return_value = db
+        monkeypatch.setattr(exchange, "Session", session)
+        monkeypatch.setattr(exchange, "bind_transaction_authorization", MagicMock())
+        monkeypatch.setattr(
+            Job, "_bindings", lambda job: ("prepared", {"parent": job.request.parent})
+        )
+        db.scalar.return_value = NOW + timedelta(seconds=50)
+        if late:
+            header = client.Reply.header
+
+            def delayed(reply: client.Reply) -> str:
+                value = header(reply)
+                if fault == "lease-cutoff":
+                    cutoff[0] = 55.0
+                else:
+                    now[0] = db.scalar.return_value
+                return value
+
+            monkeypatch.setattr(client.Reply, "header", delayed)
+    else:
+        monkeypatch.setattr(Submitted, "receive", receive)
 
     def request() -> Response:
         return asyncio.run(
             presentation_api._operation(
                 runtime,
                 MagicMock(),
-                MagicMock(),
+                (
+                    selection_for_scope(selected.scope)
+                    if challenged and fault != "unsupported"
+                    else choice
+                ),
                 Event(),
                 presentation_api._IMAGE_EXCHANGE_SECONDS,
             )
         )
 
     try:
+        if fault in blocked:
+            with pytest.raises(AssetUnavailable):
+                request()
+            assert not events and not claims.rows and not scenario.calls
+            return
+        if late:
+            response = request()
+            assert response.status_code == 404 and client.HEADER not in response.headers
+            assert request().status_code == 404
+            assert scenario.calls == ["cdn"] and len(claims.rows) == 1
+            db.scalar.assert_called_once()
+            return
+        if fault == "challenge":
+            response = request()
+            assert response.status_code == 200
+            challenge = response.headers[client.HEADER]
+            assert challenge.startswith("3")
+            db.scalar.assert_called_once()
+            stmt, values = db.scalar.call_args.args
+            assert stmt is exchange._PRESENT_COMPANION
+            assert values["challenge"] == challenge
+            assert values["original"] == saved[0].download.seal
+            assert (
+                digest(
+                    [
+                        "gml-client-preview-v1",
+                        challenge,
+                        selection_for_scope(selected.scope).model_dump(mode="json"),
+                        response.headers["X-GML-Image-Kind"],
+                        len(response.body),
+                        sha256(response.body).hexdigest(),
+                    ]
+                )
+                == values["expected"]
+            )
+            assert request().status_code == 404
+            assert service.confirm_cached(
+                OWNER, challenge, current=lambda: True, expires=db.scalar.return_value
+            )
+            cached = request()
+            assert cached.body == response.body and client.HEADER not in cached.headers
+            assert scenario.calls == ["cdn"] and len(claims.rows) == 1
+            db.scalar.assert_called_once()
+            return
         if fault == "late-wake":
             with pytest.raises(Unconfirmed):
                 request()

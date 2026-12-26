@@ -21,6 +21,7 @@ from game_market_intel.identity.game_match_models import GameIdentityMatchResolv
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 
+from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
 from .bff_provider_query import GameRead
 from .bff_search_admission import Key
@@ -95,6 +96,7 @@ class Handoff:
         self,
         result: Selection | PreviewReadback,
         authorized: Callable[[], bool],
+        display: delivery.IdentityDisplay | delivery.PreviewDisplay | None = None,
     ) -> None:
         lease = self._lease
         job = self.task.job
@@ -107,7 +109,14 @@ class Handoff:
         key = job.request
         if not isinstance(key, GameRead):
             raise Unconfirmed()
-        self.task.receive(self.observation, result, authorized=current)
+        if delivery.requires_client(job.source.controller.contract, read_lane(key)):
+            if display is None:
+                raise Unconfirmed()
+            self.task.receive(
+                self.observation, result, display=display, authorized=current
+            )
+        else:
+            self.task.receive(self.observation, result, authorized=current)
         # A committed receipt survives a later revocation. Withhold the result
         # and reconcile the existing task without submitting a second time.
         if not lease.current(job.source, key) or not current():

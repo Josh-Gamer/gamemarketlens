@@ -31,6 +31,9 @@ from .bff_http_common import await_worker
 from .bff_standing_lanes import CompanionLease, read_lane
 
 if TYPE_CHECKING:
+    from game_market_intel.research_reports.trial_policy import TrialSelection
+
+    from .bff_joint_identity import JointIdentityData
     from .bff_provider_query import GameRead, Selected
     from .bff_provider_window import Discovery
     from .bff_standing_wait import Handoff
@@ -213,9 +216,16 @@ class Preparation:
             self.stop()
         return query.parent
 
-    async def complete(self, requests: int, manifest: JointIdentityManifest) -> None:
+    async def complete(
+        self,
+        request: TrialSelection,
+        identity: JointIdentityData,
+        manifest: JointIdentityManifest,
+    ) -> None:
+        from .bff_standing_delivery import IdentityDisplay
         from .bff_standing_selection import Selection
 
+        requests = identity.fresh_source_requests
         parent = self.reconciled(requests)
         if (
             self._binding is None
@@ -265,7 +275,9 @@ class Preparation:
             ):
                 self.stop()
             receive(result)
-            note.deliver(result, authorized)
+            note.deliver(
+                result, authorized, IdentityDisplay(request, identity, manifest)
+            )
 
         try:
             await await_worker(commit)

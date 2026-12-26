@@ -59,12 +59,38 @@ CLIENT_PROFILES: tuple[str, ...] = (
     "gml-security-v167-choice-panel",
 )
 
+# A deployment must explicitly adopt the matching PostgreSQL functions.
+# No SC148–167 catalog accepts companion browser acknowledgements.
+COMPANION_PROFILES: tuple[str, ...] = ()
+
+
+def requires_client(contract: str, lane: str) -> bool:
+    if lane in ("identity", "prepared"):
+        if contract not in COMPANION_PROFILES:
+            return False
+        if contract not in CLIENT_PROFILES:
+            raise Unconfirmed()
+        return True
+    return lane in ("name", "profile") and contract in CLIENT_PROFILES
+
 
 @dataclass(slots=True, repr=False)
 class Reply:
     challenge: str | None = None
 
     current: Callable[[], bool] | None = None
+    timely: Callable[[], bool] | None = None
+
+    def in_time(self) -> bool:
+        """Local check only, after returning from the final worker admission."""
+        return bool(
+            self.challenge is not None
+            and (
+                not self.challenge.startswith(("2", "3"))
+                or self.timely is not None
+                and self.timely() is True
+            )
+        )
 
     def bind(self, challenge: str, current: Callable[[], bool]) -> None:
         if self.challenge is not None or current() is not True:
@@ -147,6 +173,20 @@ class Expected:
     receipt: str
     original: str | None
     review: str | None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class IdentityDisplay:
+    request: TrialSelection
+    identity: JointIdentityData
+    manifest: JointIdentityManifest
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PreviewDisplay:
+    selection: JointSelection
+    item: PreparedArtwork
+    image: WebImage
 
 
 def challenge_pin(

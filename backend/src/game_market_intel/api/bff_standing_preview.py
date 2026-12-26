@@ -195,6 +195,164 @@ _CLAIM = text("""
 """)
 
 
+# Return only the product's persisted commitments. The Operator supplies the
+# delivery key, never the download sizes, digests or receiving product proof.
+_PRODUCT = text("""
+    SELECT d.parent,d.game,d.binding,b.observation,b.receipt AS projection,
+           b.original,b.challenge,b.recorded AS presented,v.recorded AS delivered,
+           z.recorded AS confirmed,k.manifest_id,k.scope_sha256,k.fetched,k.kind,
+           k.received,k.wire_digest,k.safe_bytes,k.safe_digest,k.published_bytes,
+           k.published_digest,k.product_receipt
+    FROM gmi.provider_companion_receipts k
+    JOIN gmi.provider_presentations b USING(challenge)
+    JOIN gmi.provider_confirmations z USING(challenge)
+    JOIN gmi.provider_deliveries v USING(execution_permit,ordinal,observation,parent)
+    JOIN gmi.provider_draws d USING(execution_permit,ordinal,observation,parent)
+    JOIN gmi.provider_tasks t USING(execution_permit,ordinal,parent)
+    JOIN gmi.provider_observations o USING(execution_permit,ordinal,observation)
+    JOIN gmi.provider_scopes s USING(execution_permit)
+    JOIN gmi.provider_intervals i USING(execution_permit)
+    JOIN gmi.provider_turn_facts a ON a.request=d.request AND a.stage='observed'
+    JOIN gmi.provider_turn_facts f ON f.request=d.request AND f.stage='closed'
+    JOIN gmi.joint_identity_manifests m ON m.manifest_id=k.manifest_id
+    WHERE b.execution_permit=:scope AND b.ordinal=:ordinal AND b.parent=:parent
+      AND m.owner_user_id=s.owner_id AND m.scope_sha256=k.scope_sha256 AND NOT m.revoked
+      AND m.verified_at<=k.fetched AND z.recorded<m.expires_at
+      AND z.recorded<m.verified_at+interval '15 minutes'
+      AND b.receipt=:projection AND v.receipt=b.receipt AND v.recorded=:received
+      AND a.proof=b.receipt AND b.review IS NULL AND b.original IS NOT NULL
+      AND b.expected=z.received AND b.expected<>b.receipt
+      AND t.lane='prepared' AND o.lane=t.lane AND d.visual_channel=t.lane
+      AND t.intent=o.intent AND d.rights=t.intent AND t.session_pin=d.session_pin
+      AND o.purpose='image' AND d.purpose=o.purpose AND o.recovery IS NULL
+      AND d.slot=0 AND d.game=d.target AND d.visual_permit=k.manifest_id
+      AND d.visual_proof=k.scope_sha256 AND k.inserted_xid=b.inserted_xid
+      AND b.inserted_xid<>d.inserted_xid AND b.inserted_xid<>z.inserted_xid
+      AND z.inserted_xid=v.inserted_xid
+      AND b.inserted_xid IS DISTINCT FROM pg_current_xact_id_if_assigned()
+      AND z.inserted_xid IS DISTINCT FROM pg_current_xact_id_if_assigned()
+      AND t.submitted<=o.approved AND o.approved<=o.recorded AND o.recorded<=d.claimed
+      AND d.claimed<=a.recorded AND a.recorded<=f.recorded AND f.recorded<=k.fetched
+      AND k.fetched<=b.recorded AND b.recorded<=v.recorded AND v.recorded<=z.recorded
+      AND z.recorded<least(t.deadline,o.expires,d.valid_until,i.ends,s.deadline)
+      AND z.recorded<=statement_timestamp()
+      AND NOT row_security_active('gmi.provider_companion_receipts')
+      AND NOT EXISTS(SELECT FROM gmi.provider_tasks newer
+                     WHERE newer.supersedes=t.parent)
+""")
+
+
+def read_product_preview(
+    c: Connection,
+    *,
+    scope: str,
+    ordinal: int,
+    parent: UUID,
+    projection: str,
+    received: datetime,
+) -> PreviewReadback:
+    """Recover a confirmed receipt in the caller's read-only Owner snapshot.
+
+    The caller still audits the draw, claim, source charges and browser return.
+    No missing product evidence can be supplied by that return.
+    """
+    from .bff_standing_audit import _pin, audit_session
+    from .bff_standing_delivery import challenge_pin
+
+    try:
+        require_utc(received)
+        if (
+            type(ordinal) is not int
+            or not 1 <= ordinal <= 17
+            or type(parent) is not UUID
+            or not parent.int
+            or not all(type(p) is str and _pin(p) for p in (scope, projection))
+            or not audit_session(c)
+        ):
+            raise Unsettled()
+        row = c.execute(
+            _PRODUCT,
+            dict(
+                scope=scope,
+                ordinal=ordinal,
+                parent=parent,
+                projection=projection,
+                received=received,
+            ),
+        ).one()
+        for at in (row.fetched, row.presented, row.delivered, row.confirmed):
+            require_utc(at)
+        pins = (
+            row.observation,
+            row.challenge,
+            row.original,
+            row.scope_sha256,
+            row.binding,
+            row.projection,
+            row.wire_digest,
+            row.safe_digest,
+            row.published_digest,
+            row.product_receipt,
+        )
+        sizes = (row.received, row.safe_bytes, row.published_bytes)
+        if (
+            type(row.parent) is not UUID
+            or row.parent != parent
+            or type(row.manifest_id) is not UUID
+            or not row.manifest_id.int
+            or row.manifest_id == parent
+            or type(row.game) is not int
+            or not 0 < row.game <= 2_147_483_647
+            or type(row.kind) is not str
+            or row.kind not in ("artwork", "screenshot", "cover")
+            or not all(type(p) is str and _pin(p) for p in pins)
+            or not all(type(n) is int and 0 < n <= MAX_IMAGE_BYTES for n in sizes)
+            or row.projection != projection
+            or row.delivered != received
+            or not row.fetched <= row.presented <= received <= row.confirmed
+        ):
+            raise Unsettled()
+        preview = Preview(
+            row.parent,
+            row.manifest_id,
+            row.game,
+            row.scope_sha256,
+            row.binding,
+            row.projection,
+            row.fetched,
+            row.received,
+            row.wire_digest,
+            row.safe_bytes,
+            row.safe_digest,
+            row.published_bytes,
+            row.published_digest,
+            row.kind,
+        )
+        pin = challenge_pin(
+            scope, ordinal, parent, row.observation, projection, row.original, None
+        )
+        if (
+            row.challenge != "3" + pin[1:]
+            or preview.seal != row.original
+            or row.product_receipt
+            != _delivery(
+                row.original,
+                parent,
+                preview.permit,
+                preview.scope,
+                preview.game,
+                preview.kind,
+                preview.published_bytes,
+                preview.published_digest,
+            )
+        ):
+            raise Unsettled()
+        return PreviewReadback(preview, row.product_receipt)
+    except Exception:
+        pass
+    raise Unsettled()
+
+
 def verify_preview(
     c: Connection,
     readback: PreviewReadback,

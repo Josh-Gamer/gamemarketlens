@@ -14,6 +14,7 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
+from game_market_intel.api import bff_standing_delivery as delivery
 from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
 from game_market_intel.api.bff_provider_visual import ArtworkReceipt
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
@@ -59,13 +60,15 @@ async def _operation(
         or trial.configuration.version != "private-research-v2"
     ):
         return safe_research_error(404, "source_unavailable")
-    with runtime.admission.admit("control"):
+    with runtime.admission.admit("control"), delivery.receiving() as reply:
         manifest = await common.await_worker(
             partial(trial.admission.manifest_selection, context.user_id, selected)
         )
         manifest.require_current(trial.clock())
         artwork = trial.artwork
-        receipt = ArtworkReceipt(lambda: deadline - monotonic())
+        receipt = ArtworkReceipt(
+            lambda: deadline - monotonic(), selected, manifest, artwork.synthetic
+        )
         item = await common.await_worker(
             partial(
                 artwork.prepare,
@@ -102,6 +105,17 @@ async def _operation(
             await common.await_worker(
                 partial(receipt.deliver, item, image, artwork.clock)
             )
+            if reply.challenge is not None:
+                challenge = await common.await_worker(reply.header)
+                if (
+                    cancelled.is_set()
+                    or not artwork.await_confirmation(item, challenge)
+                    or not reply.in_time()
+                ):
+                    return safe_research_error(404, "source_unavailable")
+                response.headers[delivery.HEADER] = challenge
+            elif item.published is None or not item.published.is_set():
+                return safe_research_error(404, "source_unavailable")
         # The return to the event loop can outlive the original request or
         # presentation, including on a later read of a published cache entry.
         if (

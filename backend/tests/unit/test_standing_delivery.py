@@ -260,6 +260,60 @@ def test_only_used_release_is_checked_before_commit(
             assert db.begin.return_value.__exit__.call_args.args[0] is JointStop
 
 
+@pytest.mark.parametrize("prefix", ["2", "3"])
+@pytest.mark.parametrize("mode", ["old", "valid", "missing", "lost", "stopped"])
+def test_companion_confirmation_does_not_publish_before_commit(
+    monkeypatch: pytest.MonkeyPatch, prefix: str, mode: str
+) -> None:
+    s, job, db = fixture(monkeypatch)
+    s.host.contract = delivery.CLIENT_PROFILES[-1]
+    session = MagicMock()
+    session.return_value.__enter__.return_value = db
+    monkeypatch.setattr(client, "Session", session)
+    monkeypatch.setattr(client, "bind_transaction_authorization", MagicMock())
+    if mode != "old":
+        monkeypatch.setattr(delivery, "COMPANION_PROFILES", (s.host.contract,))
+    runtime = MagicMock()
+    runtime.reviewed_search = None
+    runtime.serial_search = replace(s.service, intake=True)
+    runtime.configuration.trial_id = s.host.trial
+    auth = s.db.proof
+    challenge = prefix + "c" * 63
+    value = ConfirmDelivery(
+        action="confirm_delivery", challenge=challenge, receipt="d" * 64
+    )
+    publish = runtime.artwork.confirm_cached
+    publish.return_value = mode != "missing"
+    db.scalar.side_effect = (job.deadline,)
+
+    def exit_transaction(*args: object) -> bool:
+        publish.assert_not_called()
+        if mode == "lost":
+            raise TimeoutError()
+        if mode == "stopped":
+            s.db.now = job.deadline
+        return False
+
+    db.begin.return_value.__exit__.side_effect = exit_transaction
+    with authorization_scope(auth):
+        if mode in {"old", "lost", "stopped"}:
+            with pytest.raises(TimeoutError if mode == "lost" else JointStop):
+                client.confirm(runtime, auth.owner, value)
+        else:
+            result = client.confirm(runtime, auth.owner, value)
+            assert result.challenge == challenge
+    if mode in {"valid", "missing"} and prefix == "3":
+        publish.assert_called_once()
+        assert publish.call_args.args == (auth.owner, challenge)
+        assert publish.call_args.kwargs["expires"] == min(
+            job.deadline, s.service.controller.window.ends, auth.admission_deadline
+        )
+    else:
+        publish.assert_not_called()
+    assert db.scalar.call_count == int(mode != "old")
+    runtime.saved_release.current.assert_not_called()
+
+
 @pytest.mark.parametrize("profile", [True, False])
 @pytest.mark.parametrize("change", ["none", "projection", "challenge", "original"])
 def test_restart_audit_needs_actual_client_record(profile: bool, change: str) -> None:
@@ -359,6 +413,61 @@ def test_profile_rebuilt_from_projection_before_presenting(
         else:
             with pytest.raises(Unconfirmed):
                 reply.header()
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_identity_return_rechecks_time_after_worker(
+    monkeypatch: pytest.MonkeyPatch, late: bool
+) -> None:
+    import asyncio
+
+    from starlette.responses import Response
+
+    from game_market_intel.api import bff_direct_research_http as http
+    from game_market_intel.research_reports.trial_policy import TrialSelection
+
+    runtime = MagicMock()
+    runtime.history.products = None
+    monkeypatch.setattr(http, "_authorization", MagicMock())
+    monkeypatch.setattr(http, "bind_session", MagicMock())
+    current = True
+    challenge = "2" + "a" * 63
+
+    async def operation(*args: object) -> Response:
+        reply = delivery.recipient()
+        reply.timely = lambda: current
+        reply.bind(challenge, lambda: True)
+        return Response(b"synthetic")
+
+    original = delivery.Reply.header
+
+    def finish_worker(reply: delivery.Reply) -> str:
+        nonlocal current
+        value = original(reply)
+        current = not late
+        return value
+
+    monkeypatch.setattr(http, "_authorized_operation", operation)
+    monkeypatch.setattr(delivery.Reply, "header", finish_worker)
+    response = asyncio.run(
+        http._submission_operation(
+            runtime,
+            MagicMock(),
+            "prepare_trial",
+            TrialSelection(
+                igdb_id=1950, selected_title="Clockwork Orchard", language="en"
+            ),
+            control=True,
+        )
+    )
+    if late:
+        assert response.status_code == 503
+        assert delivery.HEADER not in response.headers
+        assert b"synthetic" not in bytes(response.body)
+    else:
+        assert response.status_code == 200
+        assert response.headers[delivery.HEADER] == challenge
+        assert response.body == b"synthetic"
 
 
 @pytest.mark.parametrize("deny", ["none", "before", "after", "capacity"])

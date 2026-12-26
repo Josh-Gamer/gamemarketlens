@@ -16,7 +16,7 @@ from pydantic import Field, StrictInt, model_validator
 from sqlalchemy import Connection, text
 
 from game_market_intel.api.bff_standing_audit import Lane, audit_session
-from game_market_intel.api.bff_standing_client_audit import ClientResult
+from game_market_intel.api.bff_standing_client_audit import ClientPreview, ClientResult
 from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor, Outcome
 from game_market_intel.api.bff_standing_observer import Installation
@@ -70,16 +70,29 @@ class Task(Frozen):
         return self
 
 
-_GAME = text("""
-    SELECT d.game FROM gmi.provider_draws d
+_BOUND_DRAW = """
+    FROM gmi.provider_draws d
     JOIN gmi.provider_observations o USING(execution_permit,ordinal,observation)
     JOIN gmi.provider_deliveries v USING(execution_permit,ordinal,observation,parent)
     JOIN gmi.provider_scopes s USING(execution_permit)
     WHERE d.parent=:parent AND d.execution_permit=:scope AND d.ordinal=:ordinal
-      AND d.observation=:observation AND v.receipt=:receipt AND o.lane='profile'
+      AND d.observation=:observation AND v.receipt=:receipt AND o.lane=:lane
+      AND d.purpose=o.purpose AND o.purpose=:purpose AND o.intent=:intent
       AND s.owner_id=:owner AND s.deployment=:build AND d.rights=:intent
       AND d.game=d.target AND d.slot=0
-""")
+"""
+_GAME = text("SELECT d.game" + _BOUND_DRAW)
+_PREPARED = text(
+    "SELECT d.game,d.visual_permit,d.visual_proof,d.binding"
+    + _BOUND_DRAW
+    + """
+      AND d.visual_channel='prepared' AND d.session_pin=:login
+      AND s.application=:app AND s.origin=:origin AND v.recorded=:received
+      AND EXISTS (SELECT FROM gmi.research_trial_discovery_runs child
+                  WHERE child.operation_id=d.request AND child.owner_user_id=:owner
+                    AND child.trial_id=:trial AND child.closed AND NOT child.failed)
+"""
+)
 
 
 def receiving_monitor(
@@ -94,8 +107,10 @@ def receiving_monitor(
     if (
         not b.client_delivery
         or b.intake is None
-        or set(b.window.uses) - {"name", "profile"}
+        or b.needs_product_reader
         and not callable(other)
+        or b.companion_delivery
+        and other is not None
     ):
         raise Unsettled()
 
@@ -134,6 +149,7 @@ def receiving_monitor(
             or proof != task.receipt
         ):
             raise Unsettled()
+        # Only legacy companion tasks use this receiver.
         return outcome
 
     return Monitor(watch, owner, result)
@@ -162,9 +178,9 @@ def _received(watch: Watch, work: Work) -> Task | None:
 def client_outcome(watch: Watch, owner: Transaction, work: Work) -> Outcome | None:
     """Monitor callback for login receipts, also usable after a lost HTTP reply.
 
-    Operator checks only this submission. Owner obtains a public game number
-    where applicable. audit() reconciles the client proof in the same snapshot
-    as the draw, closure and charge checks.
+    Operator checks the submission. Owner restores the game and, for new
+    prepared tasks, the product receipt. audit() independently checks both
+    commitments with the draw, closure and charges in its own snapshot.
     """
     b = watch.binding
     if (
@@ -179,27 +195,70 @@ def client_outcome(watch: Watch, owner: Transaction, work: Work) -> Outcome | No
         return None
     if task.receipt is None or task.received is None:
         raise Unsettled()
-    game = None
-    if task.lane == "profile":
-        with owner() as conn:
-            if not audit_session(conn):
-                raise Unsettled()
-            game = conn.execute(
-                _GAME,
-                dict(
-                    parent=task.parent,
+    client = ClientResult(task.receipt, task.received)
+    if task.lane == "name":
+        return Outcome(task.parent, None, client)
+    params = dict(
+        parent=task.parent,
+        scope=task.scope,
+        ordinal=task.ordinal,
+        observation=task.observation,
+        receipt=task.receipt,
+        lane=task.lane,
+        purpose=LANES[task.lane],
+        owner=b.owner,
+        build=b.build,
+        intent=task.intent,
+    )
+    with owner() as conn:
+        if not audit_session(conn):
+            raise Unsettled()
+        if task.lane == "prepared":
+            from game_market_intel.api.bff_standing_preview import read_product_preview
+
+            # Check the reviewed audience before reading the product commitment.
+            # The execution permit and the manifest scope are distinct.
+            try:
+                draw = conn.execute(
+                    _PREPARED,
+                    dict(
+                        params,
+                        login=task.login,
+                        app=b.application,
+                        origin=b.origin,
+                        trial=b.trial,
+                        received=task.received,
+                    ),
+                ).one()
+                product = read_product_preview(
+                    conn,
                     scope=task.scope,
                     ordinal=task.ordinal,
-                    observation=task.observation,
-                    receipt=task.receipt,
-                    owner=b.owner,
-                    build=b.build,
-                    intent=task.intent,
-                ),
-            ).scalar_one()
-        if type(game) is not int or not 0 < game <= 2_147_483_647:
+                    parent=task.parent,
+                    projection=task.receipt,
+                    received=task.received,
+                )
+                image = product.download
+                if (
+                    type(product) is PreviewReadback
+                    and type(draw.game) is int
+                    and 0 < draw.game <= 2_147_483_647
+                    and image.game == draw.game
+                    and image.claim == task.parent
+                    and image.permit == draw.visual_permit
+                    and image.scope == draw.visual_proof
+                    and image.query == draw.binding
+                    and image.projection == client.projection
+                ):
+                    pair = ClientPreview(client, product)
+                    return Outcome(task.parent, draw.game, pair)
+            except Exception:
+                pass
             raise Unsettled()
-    return Outcome(task.parent, game, ClientResult(task.receipt, task.received))
+        game = conn.execute(_GAME, params).scalar_one()
+    if type(game) is not int or not 0 < game <= 2_147_483_647:
+        raise Unsettled()
+    return Outcome(task.parent, game, client)
 
 
 def read(c: Connection, b: Installation, ordinal: int) -> Task | None:

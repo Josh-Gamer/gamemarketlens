@@ -15,15 +15,24 @@ from .bff_standing_delivery import challenge_pin
 
 if TYPE_CHECKING:
     from .bff_standing_audit import AuditTarget
+    from .bff_standing_preview import Preview, PreviewReadback
     from .bff_standing_selection import Selection
 
 
 @dataclass(frozen=True, slots=True, repr=False)
 class ClientResult:
-    """Only the original Operator readback. It cannot attest to itself."""
+    """Committed Operator readback. It cannot attest to itself."""
 
     projection: str
     received: datetime
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ClientPreview:
+    """The browser return and the product's original download are both required."""
+
+    client: ClientResult
+    product: PreviewReadback
 
 
 _RETURN = text("""
@@ -51,6 +60,16 @@ _RETURN = text("""
       AND NOT EXISTS(SELECT FROM gmi.provider_tasks newer
                      WHERE newer.supersedes=t.parent)
 """)
+# Keep the installed name/profile query independent of the candidate table.
+_COMPANION = text(
+    _RETURN.text
+    + """
+      AND EXISTS(SELECT FROM gmi.provider_companion_receipts k
+        WHERE k.challenge=b.challenge AND k.inserted_xid=b.inserted_xid
+          AND k.manifest_id=:manifest AND k.scope_sha256=:digest
+          AND NOT row_security_active('gmi.provider_companion_receipts'))
+"""
+)
 
 
 def verify(
@@ -60,13 +79,29 @@ def verify(
     closed: datetime,
     *,
     selection: Selection | None = None,
+    preview: Preview | None = None,
 ) -> str:
-    """Called inside the same Owner snapshot as application, draw and cost checks."""
-    if (selection is not None) != target.selection or target.prepared:
+    """Reconcile after validating the product in the same Owner snapshot."""
+    if (
+        (selection is not None) != target.selection
+        or (preview is not None) != target.prepared
+        or selection is not None
+        and preview is not None
+    ):
         raise Unconfirmed()
+    extra: dict[str, object] = {}
+    if selection is not None:
+        from game_market_intel.storage.postgresql.research_trial import (
+            selection_manifest,
+        )
+
+        extra.update(manifest=selection_manifest(target.parent), digest=selection.scope)
+    elif preview is not None:
+        extra.update(manifest=preview.permit, digest=preview.scope)
     row = conn.execute(
-        _RETURN,
+        _COMPANION if extra else _RETURN,
         dict(
+            **extra,
             scope=target.window.permission,
             ordinal=target.ordinal,
             parent=target.parent,
@@ -99,6 +134,15 @@ def verify(
         ):
             raise Unconfirmed()
         pin = "2" + pin[1:]
+    elif preview is not None:
+        if (
+            row.review is not None
+            or row.original != preview.seal
+            or result.projection != preview.projection
+            or not preview.fetched <= row.presented <= result.received <= row.confirmed
+        ):
+            raise Unconfirmed()
+        pin = "3" + pin[1:]
     elif (row.original is None) != (target.lane == "name") or (
         row.original is None and row.review is not None
     ):

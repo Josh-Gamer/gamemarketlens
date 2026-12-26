@@ -74,8 +74,26 @@ class Installation:
     # Part of the restart marker. Historical grants must retain their old bytes.
     client_delivery: Annotated[bool, Field(exclude_if=lambda v: v is False)] = False
 
+    # Only reviewed companion-capable plans can require the new challenges.
+    companion_delivery: Annotated[bool, Field(exclude_if=lambda v: v is False)] = False
+
     def requires_client(self, lane: str) -> bool:
-        return self.client_delivery and lane in ("name", "profile")
+        return self.client_delivery and (
+            lane in ("name", "profile")
+            or self.companion_delivery
+            and lane in ("identity", "prepared")
+        )
+
+    @property
+    def needs_product_reader(self) -> bool:
+        # Reviewed companion plans restore both the manifest and the original
+        # download commitments from Owner records. Legacy plans need a reader.
+        uses = set(self.window.uses) - {"name", "profile"}
+        if self.requires_client("identity"):
+            uses.discard("identity")
+        if self.requires_client("prepared"):
+            uses.discard("image")
+        return bool(uses)
 
     def read(self, c: Connection) -> Interval:
         current = read_interval(
@@ -111,6 +129,11 @@ class Installation:
             or type(self.cycle) is not int
             or not 1 <= self.cycle <= 3
             or type(self.client_delivery) is not bool
+            or type(self.companion_delivery) is not bool
+            or self.companion_delivery
+            and not (
+                self.client_delivery and {"identity", "image"}.intersection(w.uses)
+            )
             or self.client_delivery
             and self.intake is None
             or self.intake is not None
