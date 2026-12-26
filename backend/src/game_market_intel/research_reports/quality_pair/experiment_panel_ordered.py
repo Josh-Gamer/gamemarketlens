@@ -14,7 +14,13 @@ from .core import wire
 from .editions import LOCALE
 from .experiment_batch import charges, output_caps
 from .experiment_diagnostic import PanelRejection
-from .experiment_panel_compact import ORDERED, CombinedResponse, expand, project
+from .experiment_panel_compact import (
+    ORDERED,
+    Assessment,
+    CombinedResponse,
+    expand,
+    project,
+)
 from .experiment_panel_relations import LinkedResponse
 
 
@@ -94,6 +100,8 @@ def _ids(raw: object) -> list[str]:
 
 def decode(body: str, answer: Row) -> LinkedResponse:
     """Invert delimiters only. expand and validate still check every original id."""
+    if not CombinedResponse.model_fields.keys() <= answer.keys():
+        raise PanelRejection("panel_missing_field")
     result = answer.copy()
     for side in ("left", "right"):
         items = answer.get(side)
@@ -101,8 +109,10 @@ def decode(body: str, answer: Row) -> LinkedResponse:
             raise PanelRejection("panel_schema")
         entries = []
         for item in items:
-            if not isinstance(item, dict) or not item.keys() >= set(LOCALE.values()):
+            if not isinstance(item, dict):
                 raise PanelRejection("panel_schema")
+            if not Assessment.model_fields.keys() <= item.keys():
+                raise PanelRejection("panel_missing_field")
             entry = item.copy()
             for field in LOCALE.values():
                 entry[field] = _ids(item.get(field))

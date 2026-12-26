@@ -98,6 +98,8 @@ def expand(body: str, answer: Row) -> LinkedResponse:
     result = reply.model_dump(mode="json")
     for side in ("left", "right"):
         entries = result[side]
+        if entries and not data[side]:
+            raise PanelRejection("panel_empty_side")
         expected = [u["id"] for u in data["rubric"]] if data[side] else []
         if [item["code"] for item in entries] != expected:
             raise PanelRejection("panel_binding")

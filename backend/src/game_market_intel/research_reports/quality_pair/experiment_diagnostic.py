@@ -12,6 +12,8 @@ type PanelRule = Literal[
     "panel_message",
     "panel_json",
     "panel_schema",
+    "panel_missing_field",
+    "panel_empty_side",
     "panel_binding",
     "panel_location",  # Historical replies lack a more specific finding.
     "panel_location_format",

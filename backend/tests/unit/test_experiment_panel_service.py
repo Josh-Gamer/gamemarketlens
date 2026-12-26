@@ -6,6 +6,7 @@ import json
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING
@@ -540,6 +541,33 @@ def test_specific_rejections_preserve_billing(panel: CitedPanel) -> None:
         )
         from game_market_intel.services import experiment_review as service
 
+        for side in ("left", "right"):
+            absent = json.loads(body)
+            absent[side] = []
+            packet = replace(ask.packet, body=json.dumps(absent))
+            probe = service._checked_call(
+                panel, replace(ask, packet=packet), uuid4(), charges()[-1], POLICY
+            )
+            schema = probe.envelope()["text"]["format"]["schema"]
+            assert schema["properties"][side]["maxItems"] == 0
+            raw_probe = _reply(probe)
+            raw_probe["output"][0]["content"][0]["text"] = json.dumps(
+                _wire_choice(good, True)
+            )
+            invalid = probe.observe(raw_probe)
+            assert invalid.failure and invalid.failure.code == "panel_empty_side"
+            assert invalid.state == "invalid" and invalid.response is None
+            assert invalid.actual == original.actual and invalid.bill == original.bill
+            empty = _wire_choice({**good, side: []}, True)
+            decoded = experiment_panel_ordered.decode(packet.body, empty)
+            assert not getattr(decoded, side)
+        for field in ("packet", target, "reason"):
+            missing = _wire_choice(good, True)
+            del (missing if field == "packet" else missing[links][index])[field]
+            content["text"] = json.dumps(missing)
+            invalid = call.observe(raw)
+            assert invalid.failure and invalid.failure.code == "panel_missing_field"
+            assert invalid.actual == original.actual and invalid.bill == original.bill
         for malformed in (here[0], here[0] + ";;", " ", None, [], [here[0]]):
             broken = _wire_choice(good, True)
             broken[links][index][target] = malformed
@@ -689,8 +717,9 @@ def test_no_client_after_acceptance(
         assert result.status == "reconcile" and result.finding.stage == "invalid"
         assert failed.ledger.reconcile(POLICY) == (0, 15000) and port.spent == 15000
         assert failed.reply and failed.reply.failure and not failed.reply.review_seal
+        shape = "panel_missing_field" if port.ordered else "panel_schema"
         assert failed.reply.value is None and failed.reply.failure.code == (
-            "panel_message" if fault == "invalid" else "panel_schema"
+            "panel_message" if fault == "invalid" else shape
         )
         rule = failed.reply.failure.code
         assert [m for m in caplog.messages if m.startswith("study_panel_rejected")] == [

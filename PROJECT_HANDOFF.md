@@ -847,8 +847,12 @@ Exercise real enqueue and dispatch paths with property and boundary tests
 at equality, one tick either side and floating-point error in both directions.
 Keep 5392 (reproduced rounding, original cause unknown) and the
 38-second CI 1366 case fixed in `83760667`. Flag new risky float comparisons and truncating
-conversions automatically. Inspect `experiment_supply._command` as a
-candidate, with no confirmed incident there.
+conversions automatically. Trace `Supply._command` in `experiment_supply`,
+`source_queue`, `official_web_wait_store`, `official_web_wait_worker`,
+`closed_web_fee_store` and similar conversions through scheduling, enqueue,
+dispatch and database checks. Distinguish deliberately conservative rounding
+and display-only values from errors affecting eligibility. No production
+incident is confirmed at these five sites.
 
 Bind completed results to their historical generation separately from
 the current holder.
