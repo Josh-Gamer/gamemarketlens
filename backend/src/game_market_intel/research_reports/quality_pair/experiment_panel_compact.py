@@ -108,7 +108,7 @@ def expand(body: str, answer: Row) -> LinkedResponse:
                 try:
                     item[field] = [reverse[k] for k in item[field]]
                 except KeyError:
-                    raise PanelRejection("panel_location") from None
+                    raise PanelRejection("panel_location_unknown") from None
             ratings.append({k: item[k] for k in Rating.model_fields})
             links.append({k: item[k] for k in Link.model_fields})
         result[side] = ratings

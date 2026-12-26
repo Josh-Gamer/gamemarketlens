@@ -472,8 +472,32 @@ def test_specific_rejections_preserve_billing(panel: CitedPanel) -> None:
     index = next(i for i, link in enumerate(good[links]) if link[target])
     link = good[links][index]
     stable = link["alignment"] == "stable"
+
+    def labels(side: str, same_language: bool) -> list[str]:
+        return [
+            p["id"]
+            for version in data[side]
+            if (version["language"] == data["language"]) == same_language
+            for section in version["sections"]
+            for p in section["paragraphs"]
+        ]
+
+    here = labels("left", True)
+    other = labels("right", True)
+    assert len(here) > 1 and other
+    unknown = here[0][:8] + "999999" if combined else "0" * 20
     faults: tuple[tuple[str, Row], ...] = (
-        ("location", {target: link[target] * 2}),
+        ("location_repeat", {target: link[target] * 2}),
+        ("location_unknown", {target: [unknown]}),
+        ("location_side", {target: [other[0]]}),
+        ("location_language", {target: [labels("left", False)[0]]}),
+        ("location_order", {target: [here[-1], here[0]]}),
+        ("location_repeat", {target: [here[0], here[0], other[0]]}),
+        # Compact labels must expand before order and membership checks.
+        (
+            "location_unknown" if combined else "location_repeat",
+            {target: [here[0], here[0], unknown]},
+        ),
         ("presence", {"support": "absent", "opposition": "missed_material"}),
         ("opposition", {"opposition": "missed_material"}),
         ("points", {"support": "unsupported"}),
@@ -493,6 +517,40 @@ def test_specific_rejections_preserve_billing(panel: CitedPanel) -> None:
     bad = deepcopy(good)
     bad[links][index][target] = [foreign]
     reject(bad, "panel_citation")
+    _lost_location_receipt(panel)
+
+
+def _lost_location_receipt(panel: CitedPanel) -> None:
+    """A fresh driver must recover the committed rejection without another call."""
+    port = _Port(panel, "lost_ack")
+
+    def corrupt(operation: UUID, wire: Row, seconds: float) -> Row:
+        raw = port.answer(operation, wire, seconds)
+        content = raw["output"][0]["content"][0]
+        reply = json.loads(content["text"])
+        field = LOCALE[json.loads(wire["input"])["language"]]
+        links = reply["left" if port.combined else "left_links"]
+        selected = next(link[field] for link in links if link[field])
+        selected.append(selected[0])
+        content["text"] = json.dumps(reply)
+        return raw
+
+    port.wire.create.side_effect = corrupt
+    first = drive(
+        port.start, POLICY, port.clock, port.current, port.frame, port.execute
+    )
+    assert first.status == "reconcile" and first.finding
+    assert first.finding.stage == "invalid"
+    resumed = drive(
+        port.start, POLICY, port.clock, port.current, port.frame, port.execute
+    )
+    assert resumed == first
+    (step,) = port.read().steps
+    assert step.reply and step.reply.failure and step.reply.value is None
+    assert step.reply.failure.model_dump() == {"code": "panel_location_repeat"}
+    assert not step.reply.review_seal and step.ledger.reconcile(POLICY) == (0, 15000)
+    assert port.timeline.count("settle") == port.wire.create.call_count == 1
+    port.wire.retrieve.assert_not_called()
 
 
 def test_unavailable_diagnostics_keep_settlement(
@@ -588,9 +646,13 @@ def test_no_client_after_acceptance(
             "settlement=not_attempted request_id=None"
         ]
         assert port.timeline == (recovered if fault == "invalid" else normal)
-        # Pre-diagnostic and unclassified SC162 receipts keep their recorded bytes.
+        # Historical receipts keep their original bytes and diagnosis.
         reply = failed.reply
-        for legacy in (None, {"code": "panel_unclassified"}):
+        for legacy in (
+            None,
+            {"code": "panel_unclassified"},
+            {"code": "panel_location"},
+        ):
             data = reply.model_dump(mode="json", exclude={"failure"})
             if legacy:
                 data["failure"] = legacy

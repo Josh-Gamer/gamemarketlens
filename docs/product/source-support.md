@@ -857,11 +857,15 @@ committed task receipt and a separate matching product result. A candidate
 digest saved before that commit cannot close the task. Keep the original
 deadline and ledger across restart.
 
-Offline tests use synthetic authority and transport. They cover lost
-acknowledgements, withdrawal and late claims. The preparation response
-checks the encoded image. Browser delivery and fresh Web and PDF downloads
-require separate verification. Production startup still lacks the live
-companion permission check and the independent result channel.
+Offline handoff 6295 exercised 32 SC163 identity and preview cases,
+including lost acknowledgements, withdrawal and late claims. With
+synthetic transport and separate challenges, test verifier 6298 computed
+digests from identity fields and JPEG bytes returned by the
+[TypeScript transport](../../frontend/src/bffTransport.ts). Altered bytes
+and swapped challenges failed comparison. A lost response yielded no
+receipt. Production still lacks the live companion permission check
+and independent result channel. Verify actual browser delivery
+and fresh Web and PDF downloads separately.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

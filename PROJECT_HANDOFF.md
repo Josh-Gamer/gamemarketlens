@@ -119,9 +119,9 @@ Keep other study intake and publication closed. Decide defaults separately.
   46 positions comprise 42 answers and four protocol skips. Preserve
   original failures and costs separately. Publication, blind scoring,
   arbitration, adoption and downloaded PDF acceptance remain open.
-- **Blind review (§6.1.6 item 8).** Keep both attempts closed. Exclude
-  both requests and any late votes permanently. No replay, release,
-  provider retrieval, aggregation or unblinding.
+- **Blind review (§6.1.6 item 8).** R1–R3 are closed. Permanently exclude
+  all three attempts and any late votes. Preserve the ledger. No replay,
+  release, provider retrieval, aggregation or unblinding.
   - **R1** (5876–5879, 5881, 5913). Preserve the unknown and reservation.
     Confirmation preceded the 30.066-second model timeout. The browser
     lost its receipt at 55.953 seconds. Neither proves causation. The
@@ -138,26 +138,24 @@ Keep other study intake and publication closed. Decide defaults separately.
     timing buffer identifies the failed rule. Checks 6133–6136 and
     6140 confirmed one settlement, withdrawal, no outstanding R2 jobs
     or new unknowns. See restricted closure 6141.
-  - **R3 conditional only** (§6.1.10(7), 6143, 6182, approval 6220).
-    This revises the instrument for the same purpose. Transfer only the
-    scoped service pickup and unused post-seal aggregate. Exclude both
-    prior attempts forever, including late returns. Preserve both costs.
-    After isolated tests, dual review, CI, deployment, restricted SC163
-    migration and independent admission, allow one three-hour panel.
-    Use two independent anonymous contexts per game, language and round,
-    frozen grading, evidence checks and separate arbitration even for
-    equal grades with substantive disagreement. Apply the linked limits.
-    Recheck session, rights, version, lease, funds and blindness each turn.
-    Budget 120 seconds through complete receipt plus time to validate and
-    settle. Stop and reconcile on invalidity, uncertainty, revocation,
-    mismatch or insufficient headroom. No general session grant.
+  - **[SC163](docs/project/runtime-baseline.md#sc163-production-adoption) R3.**
+    Decisions 6143, 6182 and 6220 applied to one window, now spent.
+    The Worker accepted the panel. The first response completed in
+    88.440 seconds of transport and settled once. Checks 6284–6289
+    confirmed withdrawal, no remaining R3 activity and an invalid
+    `panel_location` result. No ballot was retained. The specific
+    location error is unknown. No quality score can be inferred.
+    R4 (restricted proposal 6293) awaits the owner's decision under
+    §6.1.10(7). No new window, calls or limit changes are authorized.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
     Loopback run 6132 matched 12 aggregate rows across 25 answers and
     11 skips. Candidate replay 6159 covered 36 synthetic positions.
-    See the [service tests](backend/tests/unit/test_experiment_panel_service.py)
-    for the separate two-vote recovery check.
+    [Service tests](backend/tests/unit/test_experiment_panel_service.py)
+    cover two-vote recovery and post-settlement receipt loss. Before
+    rollback, verify readers support every recorded failure code.
+    Never rewrite historical receipts to fit an older reader.
 - **Historical isolation evidence.** SC161 run 5710 verified rollback,
   lifecycle, nine allowed and 65 rejected request shapes, one matching
   history and 14 mismatches. The earlier SC155 checks follow.
@@ -183,8 +181,8 @@ Keep other study intake and publication closed. Decide defaults separately.
   6176 verified two successive votes without client calls, one settlement
   per answer, lost acknowledgements and a retained timeout reservation.
   It simulated SQL and transport. Receipt 5640 showed only one in-flight
-  step continuing. R2 stopped on its first invalid vote. Production
-  continuity across multiple steps remains unverified.
+  step continuing. R2 and R3 each stopped on the first invalid vote.
+  Production continuity across multiple steps remains unverified.
 - **PAIR-02 (§6.1.5–10).** Keep [five windows](https://github.com/Josh-Gamer/gamemarketlens/blob/c93245d486d89832503df1a8e592048e750f6181/PROJECT_HANDOFF.md#L30-L44) closed.
   Keep the [incident sequence and original counts](https://github.com/Josh-Gamer/gamemarketlens/blob/b3789cc4aee9a885f6ae0331d725f9fc67e73187/PROJECT_HANDOFF.md#L25-L33),
   lineage, egress gaps, [release receipts](docs/project/evidence-grounded-strategic-research.md#independent-release-eligibility), two answers and three ledgers.
@@ -211,9 +209,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Both research lanes sealed on SC161. SC162 deployment and withdrawal verified. Check any replacement separately. |
+| 2 | Both research lanes sealed on SC161. SC162 and SC163 verified. All three review windows closed. |
 | 3 | Partial. Synthetic game admission (6210) and panel checks below are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
-| 4 | 5871 sealed both studies. No eligible votes yet. Follow the R3 conditions above. |
+| 4 | 5871 sealed both studies. No eligible votes. Resolve the replacement decision before admission. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -222,7 +220,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verify the Git revision, CI, deployment and production evidence for each successor independently of SC162. |
+| 13 | Verify the Git revision, CI, deployment and production evidence for each successor independently of SC163. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -231,10 +229,10 @@ inapplicable only with the owner's explicit scope and rationale.
 <a id="goal-4--strategic-research-product-completion"></a>
 ### Goal 4 — two sequential stages in the seven-goal plan
 
-Keep Goal 3 focused on a separately approved replacement panel, required
-arbitration, the owner's adoption decision and the remaining
+Keep Goal 3 focused on the pending replacement decision, independent
+admission, required arbitration, the owner's adoption decision and the remaining
 [acceptance gates](#goal-3-acceptance-index). Reuse both sealed games.
-Do not repeat collection, research, signing or either prior ballot.
+Do not repeat collection, research, signing or any prior ballot.
 
 At Goal 3 final delivery, commit the completed handoff below and stop
 this conversation (§§21.2–21.3 and §22). Only the owner can start Goal 4A

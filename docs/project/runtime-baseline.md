@@ -4,6 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC163 production adoption
+
+**December 26, 2026, UTC.** [CI 1365](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51922819742)
+passed on `843cf43ae0aa2dee4e56fe5b71aed310adf5be33`. Isolated run
+6249 verified lifecycle and rollback. After drain and suspension, 6261
+confirmed zero peers and upgraded `r6ip0193` to `r6cp0194` once.
+The controller lost confirmation of service recovery. Independent
+observations verified that the same release was live. The cause of
+the lost confirmation remains unknown. Recovery 6264 restored the
+queue and cost settings. Independent checks verified the catalog,
+protected history, balances and queue revisions 310 → 311 → 312.
+Check 6270 resolved a line-ending mismatch in 6265 against the same
+hash-verified evidence. After [R3 closed](../../PROJECT_HANDOFF.md#current-work),
+the same release returned to its ordinary configuration. All three
+principals and Worker startup were verified, the study adapter was
+closed and readiness returned 204.
+
 ### SC162 production adoption
 
 **December 26, 2026, UTC.** [CI 1363](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/51902492570)

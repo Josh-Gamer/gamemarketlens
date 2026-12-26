@@ -13,7 +13,12 @@ type PanelRule = Literal[
     "panel_json",
     "panel_schema",
     "panel_binding",
-    "panel_location",
+    "panel_location",  # Historical replies lack a more specific finding.
+    "panel_location_unknown",
+    "panel_location_side",
+    "panel_location_language",
+    "panel_location_repeat",
+    "panel_location_order",
     "panel_citation",
     "panel_presence",
     "panel_opposition",

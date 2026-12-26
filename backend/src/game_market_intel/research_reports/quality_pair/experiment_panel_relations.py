@@ -13,9 +13,10 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from .claim_graph import Frozen
+from .content import Row
 from .editions import LOCALE
 from .experiment_blind import Packet, Rating, Response, Sealed
-from .experiment_diagnostic import PanelRejection
+from .experiment_diagnostic import PanelRejection, PanelRule
 from .experiment_freeze import Freeze
 from .experiment_scoring import Audit, Pair, _grade
 
@@ -105,6 +106,36 @@ def _check_decision(
         raise PanelRejection("panel_alignment")
 
 
+def _location_rule(
+    data: Row, side: str, language: str, chosen: tuple[str, ...]
+) -> PanelRule:
+    """Classify an already rejected selection against this packet only."""
+    positions = {
+        p["id"]: (arm, version["language"], section_index, index)
+        for arm in ("left", "right")
+        for version in data[arm]
+        for section_index, section in enumerate(version["sections"])
+        for index, p in enumerate(section["paragraphs"])
+    }
+    previous = (-1, -1)
+    seen: set[str] = set()
+    for code in chosen:
+        if code not in positions:
+            return "panel_location_unknown"
+        arm, locale, section_index, index = positions[code]
+        if arm != side:
+            return "panel_location_side"
+        if locale != language:
+            return "panel_location_language"
+        if code in seen:
+            return "panel_location_repeat"
+        if (section_index, index) < previous:
+            return "panel_location_order"
+        previous = (section_index, index)
+        seen.add(code)
+    return "panel_location"
+
+
 def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
     """Check scope, evidence roles, target text and sibling locations before seal."""
     if not isinstance(reply, LinkedResponse):
@@ -144,9 +175,7 @@ def validate(packet: Packet, reply: Response, *, linked: bool) -> None:
                 chosen: tuple[str, ...] = getattr(link, field)
                 found = [p for p in locations[lang] if p["id"] in chosen]
                 if tuple(p["id"] for p in found) != chosen:
-                    raise PanelRejection(
-                        "panel_location", "Foreign, repeated or unordered location."
-                    )
+                    raise PanelRejection(_location_rule(data, side, lang, chosen))
                 versions += bool(found)
                 if (
                     (lang == target or link.alignment == "stable")
