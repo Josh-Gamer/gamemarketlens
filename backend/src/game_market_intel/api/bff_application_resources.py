@@ -202,6 +202,14 @@ if TYPE_CHECKING:
 _LOG = logging.getLogger(__name__)
 
 
+def _resource_error(message: str, *values: str) -> None:
+    try:
+        _LOG.error(message, *values)
+    except Exception:
+        # A faulty log handler must not replace a failure or interrupt disposal.
+        pass
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -243,7 +251,7 @@ def _create_model_client(
         try:
             http.close()
         except BaseException:
-            _LOG.error("BFF model transport cleanup failed.")
+            _resource_error("BFF model transport cleanup failed.")
         raise
 
 
@@ -355,7 +363,7 @@ class _OwnedClosers:
                 await await_owned(callback, check_cancelled=False)
             except BaseException:
                 failed = True
-                _LOG.error("BFF application resource cleanup failed.")
+                _resource_error("BFF application resource cleanup failed.")
         if failed:
             raise RuntimeError("BFF application resource cleanup failed.")
 
@@ -1472,7 +1480,7 @@ class BffApplicationResources:
             yield runtime
         except BaseException:
             failed = True
-            _LOG.error("BFF application failure during %s.", stage)
+            _resource_error("BFF application failure during %s.", stage)
             raise
         finally:
             self._history = None
@@ -1771,7 +1779,7 @@ class BffApplicationResources:
             yield direct
         except BaseException:
             failed = True
-            _LOG.error("BFF application research resource failure.")
+            _resource_error("BFF application research resource failure.")
             raise
         finally:
             self._direct = None

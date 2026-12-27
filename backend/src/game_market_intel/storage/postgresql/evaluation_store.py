@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -105,6 +106,26 @@ _FIELDS = {
 }
 _SQL = {name: text(_query(name, args)) for name, args in _FIELDS.items()}
 _SNAPSHOT = text(_query("snapshot", _SCOPE))
+_PANEL_PHASE = text(
+    _query(
+        "panel_phase",
+        (
+            *_SCOPE,
+            "uuid",
+            "text",
+            "text",
+            "timestamptz",
+            "uuid",
+            "text",
+            "timestamptz",
+            "text",
+            "text",
+            "text",
+            "text",
+            "jsonb",
+        ),
+    )
+)
 _PANEL_PREVIEW = text(
     _query("panel_preview", (*_SCOPE, "uuid", "text", "text", "text", "boolean"))
 )
@@ -268,6 +289,47 @@ class EvaluationStore:
         return self._session.execute(
             _REFERENCE, {f"a{i}": v for i, v in enumerate(args)}
         ).scalar_one()
+
+    def panel_registered(
+        self,
+        scope: Scope,
+        *,
+        trial: UUID,
+        order: str,
+        approval: str,
+        deadline: datetime,
+        ticket: UUID,
+        history: str,
+        opens: datetime,
+        preview: str,
+        projection: str,
+        ledger: str,
+        protocol: str,
+        budget: str,
+    ) -> bool:
+        keys = (
+            *self._bind(scope),
+            trial,
+            order,
+            approval,
+            deadline,
+            ticket,
+            history,
+            opens,
+            preview,
+            projection,
+            ledger,
+            protocol,
+            budget,
+        )
+        value = self._session.execute(
+            _PANEL_PHASE, {f"a{i}": v for i, v in enumerate(keys)}
+        ).scalar_one()
+        if value == "denied":
+            raise PermissionError("Inactive panel enrollment.")
+        if type(value) is not str or value not in ("registered", "unregistered"):
+            raise ValueError("Unconfirmed panel enrollment.")
+        return value == "registered"
 
     def receipts(self, scope: Scope) -> tuple[ReceiptFrame, ...]:
         args = self._bind(scope)

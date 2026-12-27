@@ -17,6 +17,7 @@ from game_market_intel.storage.postgresql import (
     evaluation_panel_gates,
     evaluation_panel_inline,
     evaluation_panel_intent,
+    evaluation_panel_phase,
     intake_upgrade,
     panel_recovery_catalog,
 )
@@ -165,6 +166,7 @@ def install(
                 changes.read(),
                 permit.gateway(),
                 changes.startup(),
+                evaluation_panel_phase.DEFINITION,
                 "SET LOCAL ROLE gmi_schema_owner",
                 "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner",
             )

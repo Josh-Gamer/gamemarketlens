@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
+import asyncio
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import (
+    AbstractAsyncContextManager,
+    AsyncExitStack,
+    asynccontextmanager,
+    contextmanager,
+)
 from dataclasses import replace
 
 from fastapi import FastAPI, Request
@@ -53,6 +59,76 @@ type BffContinuationResourceFactory = Callable[
 type BffProductWorkerFactory = Callable[
     [BffDirectResearchRuntime], AbstractAsyncContextManager[BffProductJobWorker]
 ]
+
+
+class _ReportLifetime:
+    """One lifespan. Only finite labels reach the server's failure traceback."""
+
+    def __init__(self) -> None:
+        self.fault = RuntimeError("BFF report resource lifecycle failed.")
+        self.first: BaseException | None = None
+        self.interrupted: BaseException | None = None
+
+    def record(self, stage: str, error: BaseException) -> None:
+        order = "secondary" if self.first is not None else "primary"
+        if self.first is None:
+            self.first = error
+        if not issubclass(type(error), Exception) and self.interrupted is None:
+            # A task cancellation can carry an arbitrary caller-supplied message.
+            self.interrupted = (
+                asyncio.CancelledError()
+                if issubclass(type(error), asyncio.CancelledError)
+                else error
+            )
+        reason = "unknown"
+        for kind, label in (
+            (asyncio.CancelledError, "cancelled"),
+            (AssertionError, "assertion"),
+            (TimeoutError, "timeout"),
+            (PermissionError, "permission"),
+            (ValueError, "validation"),
+            (RuntimeError, "runtime"),
+        ):
+            if issubclass(type(error), kind):
+                reason = label
+                break
+        self.fault.add_note(f"{order} stage={stage} reason={reason}")
+
+    @contextmanager
+    def release(self, stage: str) -> Iterator[None]:
+        try:
+            yield
+        except BaseException as error:
+            self.record(stage, error)
+
+    @asynccontextmanager
+    async def child[T](
+        self, manager: AbstractAsyncContextManager[T], stage: str
+    ) -> AsyncIterator[T]:
+        # The stack is closed with aclose(). Capture each exit separately so
+        # a later factory failure cannot replace an earlier one.
+        entered = False
+        try:
+            async with manager as value:
+                entered = True
+                yield value
+        except BaseException as error:
+            if not entered:
+                raise
+            self.record(stage, error)
+
+    def finish(self) -> None:
+        if self.first is None:
+            return
+        self.first = None
+        if self.interrupted is not None:
+            try:
+                for note in self.fault.__notes__:
+                    BaseException.add_note(self.interrupted, note)
+            except Exception:
+                pass
+            raise self.interrupted from None
+        raise self.fault from None
 
 
 def create_report_bff_app(
@@ -136,6 +212,8 @@ def create_report_bff_app(
         if selected.mode == "disabled":
             yield
             return
+        lifetime = _ReportLifetime()
+        stage = "startup"
         try:
             selected.require_enabled()
             assert resources is not None
@@ -143,7 +221,10 @@ def create_report_bff_app(
                 raise ValueError("Missing BFF report resource factory.")
             async with runtime_factory() as runtime:
                 if type(runtime) is not BffReportHistoryRuntime:
-                    raise RuntimeError("BFF report runtime is unavailable.")
+                    invalid = RuntimeError("BFF report runtime is unavailable.")
+                    lifetime.record(stage, invalid)
+                    stage = "cleanup.history_factory"
+                    raise invalid
                 research_resources = AsyncExitStack()
                 try:
                     runtime.require_available()
@@ -163,7 +244,9 @@ def create_report_bff_app(
                         if not callable(research_runtime_factory):
                             raise ValueError("Missing BFF research resource factory.")
                         direct = await research_resources.enter_async_context(
-                            research_runtime_factory(runtime)
+                            lifetime.child(
+                                research_runtime_factory(runtime), "cleanup.research"
+                            )
                         )
                         if (
                             type(direct) is not BffDirectResearchRuntime
@@ -178,7 +261,10 @@ def create_report_bff_app(
                                     "Missing continuation resource factory."
                                 )
                             continuation = await research_resources.enter_async_context(
-                                continuation_runtime_factory(direct)
+                                lifetime.child(
+                                    continuation_runtime_factory(direct),
+                                    "cleanup.continuation_factory",
+                                )
                             )
                             if (
                                 type(continuation) is not BffReportContinuationRuntime
@@ -191,50 +277,55 @@ def create_report_bff_app(
                             continuation_runtime = continuation
                         if product_worker_factory is not None:
                             worker = await research_resources.enter_async_context(
-                                product_worker_factory(direct)
+                                lifetime.child(
+                                    product_worker_factory(direct),
+                                    "cleanup.worker_factory",
+                                )
                             )
                             if type(worker) is not BffProductJobWorker:
                                 raise RuntimeError("Product worker is unavailable.")
                             product_worker = worker
                     resources.runtime = runtime
+                    stage = "running"
                     yield
+                except BaseException as error:
+                    lifetime.record(stage, error)
+                    raise
                 finally:
                     # Refuse new HTTP borrows immediately, before waiting on SQL.
                     resources.runtime = None
-                    try:
-                        try:
-                            if product_worker is not None:
-                                await await_owned(
-                                    product_worker.quiesce, check_cancelled=False
-                                )
-                        finally:
-                            await resources.quiesce()
-                    finally:
-                        try:
-                            try:
-                                try:
-                                    if product_worker is not None:
-                                        await await_owned(
-                                            product_worker.aclose,
-                                            check_cancelled=False,
-                                        )
-                                finally:
-                                    if continuation_runtime is not None:
-                                        await await_owned(
-                                            continuation_runtime.aclose,
-                                            check_cancelled=False,
-                                        )
-                            finally:
-                                product_worker = None
-                                continuation_runtime = None
-                                direct_runtime = None
-                                await await_owned(
-                                    research_resources.aclose, check_cancelled=False
-                                )
-                        finally:
-                            await await_owned(runtime.aclose, check_cancelled=False)
-        except Exception:
-            raise RuntimeError("BFF report resource lifecycle failed.") from None
+                    stage = "cleanup.history_factory"
+                    if product_worker is not None:
+                        with lifetime.release("shutdown.worker"):
+                            await await_owned(
+                                product_worker.quiesce, check_cancelled=False
+                            )
+                    with lifetime.release("shutdown.http"):
+                        await resources.quiesce()
+                    if product_worker is not None:
+                        with lifetime.release("cleanup.worker"):
+                            await await_owned(
+                                product_worker.aclose, check_cancelled=False
+                            )
+                    if continuation_runtime is not None:
+                        with lifetime.release("cleanup.continuation"):
+                            await await_owned(
+                                continuation_runtime.aclose, check_cancelled=False
+                            )
+                    product_worker = None
+                    continuation_runtime = None
+                    direct_runtime = None
+                    with lifetime.release("cleanup.research_stack"):
+                        await await_owned(
+                            research_resources.aclose, check_cancelled=False
+                        )
+                    with lifetime.release("cleanup.history"):
+                        await await_owned(runtime.aclose, check_cancelled=False)
+        except BaseException as error:
+            # An unchanged exception from the history factory is not a new fault.
+            if error is not lifetime.first:
+                lifetime.record(stage, error)
+        lifetime.finish()
 
     app = FastAPI(
         lifespan=lifespan,

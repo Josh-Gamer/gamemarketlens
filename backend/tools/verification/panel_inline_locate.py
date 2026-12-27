@@ -10,6 +10,7 @@ import json
 import re
 from contextlib import contextmanager
 from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import uuid4
 
 from sqlalchemy import event
@@ -17,6 +18,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import sessionmaker
 from starlette.requests import Request
 
+from game_market_intel.api import bff_quality_study
 from game_market_intel.api.bff_quality_study import quality_study_request
 from game_market_intel.api.bff_study_host import Continuation, Host
 from game_market_intel.authentication.business_session import (
@@ -35,7 +37,11 @@ from game_market_intel.research_reports.controlled_research import (
 )
 from game_market_intel.services.experiment_bridge import Approval, Bridge
 from game_market_intel.services.experiment_panel_runtime import PanelRuntime
-from game_market_intel.storage.postgresql import evaluation_gateway, evaluation_snapshot
+from game_market_intel.storage.postgresql import (
+    evaluation_gateway,
+    evaluation_panel_phase,
+    evaluation_snapshot,
+)
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
 )
@@ -49,7 +55,17 @@ from tools.verification.offline_isolation import attest_offline_cli_guards
 from tools.verification.panel_recovery_probe import _clock
 from tools.verification.panel_recovery_service import _forbid
 
-_TABLES = ("mandates", "plans", "rosters", "packets", "tickets")
+_TABLES = (
+    "mandates",
+    "plans",
+    "rosters",
+    "packets",
+    "tickets",
+    "decisions",
+    "panel_r2",
+    "source_windows",
+    "panel_marker_receipts",
+)
 _LOCATE = b'{"experiment":"controlled-pair-v1","action":"locate"}'
 
 
@@ -66,10 +82,53 @@ def _install(admin, login):
                 f"GRANT SELECT ON panel_fixture.locate_{name} "
                 "TO gmi_auth_function_owner"
             )
-        for signature in (evaluation_snapshot.READ, evaluation_gateway.READ):
-            ddl, owner = mirror._definition(sql, signature)
-            assert owner in ("gmi_schema_owner", "gmi_auth_function_owner")
-            definition = turn._mirror(ddl)
+        sql(
+            "CREATE TABLE panel_fixture.locate_queue AS TABLE "
+            "panel_fixture.model_queue WITH NO DATA"
+        )
+        sql("GRANT SELECT ON panel_fixture.locate_queue TO gmi_auth_function_owner")
+        # Only the prospective enrollment changes. The preceding closed study
+        # and the released preview are real committed rows of the same fixture.
+        for name in ("plans", "panel_r2"):
+            assert (
+                sql(
+                    f"INSERT INTO panel_fixture.locate_{name} SELECT p.* "
+                    f"FROM panel_fixture.evaluation_{name} p "
+                    "JOIN panel_fixture.evaluation_panel_r2 b USING (study) "
+                    "WHERE b.singleton=8"
+                ).rowcount
+                == 1
+            )
+        routine = "panel_fixture." + evaluation_panel_phase.READ
+        assert (
+            sql(
+                "SELECT has_function_privilege(%s,%s,'EXECUTE') AND NOT "
+                "has_table_privilege(%s,'panel_fixture.locate_mandates','SELECT')",
+                (login, routine, login),
+            ).scalar_one()
+            is True
+        )
+        for signature in (
+            evaluation_panel_phase.READ,
+            evaluation_snapshot.READ,
+            evaluation_gateway.READ,
+        ):
+            if signature == evaluation_panel_phase.READ:
+                # The historical gmi schema predates this gateway. Inspect
+                # the actual SC170 function just installed in the mirror.
+                ddl, owner = sql(
+                    "SELECT pg_get_functiondef(oid),pg_get_userbyid(proowner) "
+                    "FROM pg_proc WHERE oid=%s::regprocedure",
+                    (routine,),
+                ).one()
+                assert owner == "gmi_auth_function_owner"
+                definition = ddl.replace(
+                    "panel_fixture.model_queue ", "panel_fixture.locate_queue "
+                )
+            else:
+                ddl, owner = mirror._definition(sql, signature)
+                assert owner in ("gmi_schema_owner", "gmi_auth_function_owner")
+                definition = turn._mirror(ddl)
             for name in _TABLES:
                 definition = definition.replace(
                     "panel_fixture.evaluation_" + name, "panel_fixture.locate_" + name
@@ -80,10 +139,21 @@ def _install(admin, login):
             sql(f"REVOKE ALL ON FUNCTION {function} FROM PUBLIC")
             role = (
                 login
-                if signature == evaluation_gateway.READ
+                if signature in (evaluation_gateway.READ, evaluation_panel_phase.READ)
                 else "gmi_auth_function_owner"
             )
-            sql(f"GRANT EXECUTE ON FUNCTION {function} TO {role}")
+            if signature != evaluation_panel_phase.READ:
+                sql(f"GRANT EXECUTE ON FUNCTION {function} TO {role}")
+            else:
+                assert (
+                    sql(
+                        "SELECT has_function_privilege(%s,%s,'EXECUTE') AND NOT "
+                        "EXISTS (SELECT FROM pg_proc p,aclexplode(p.proacl) a "
+                        "WHERE p.oid=%s::regprocedure AND a.grantee=%s::regrole)",
+                        (login, routine, routine, login),
+                    ).scalar_one()
+                    is True
+                )
 
 
 def _stage(admin, study, name):
@@ -91,12 +161,140 @@ def _stage(admin, study, name):
     with admin.begin() as c:
         sql = c.exec_driver_sql
         if name in _TABLES:
-            amount = sql(
-                f"INSERT INTO panel_fixture.locate_{name} "
-                f"SELECT * FROM panel_fixture.evaluation_{name} WHERE study=%s",
-                (study,),
-            ).rowcount
-            assert amount == (3 if name == "tickets" else 1)
+            if name == "plans":
+                assert (
+                    sql(
+                        "INSERT INTO panel_fixture.locate_decisions SELECT * "
+                        "FROM panel_fixture.evaluation_decisions "
+                        "WHERE study=%s AND lane=-1",
+                        (study,),
+                    ).rowcount
+                    == 1
+                )
+            if name == "panel_r2":
+                for table in ("source_windows", "tickets"):
+                    assert (
+                        sql(
+                            f"INSERT INTO panel_fixture.locate_{table} SELECT * "
+                            f"FROM panel_fixture.evaluation_{table} WHERE study=%s"
+                            + (" AND lane<>0" if table == "tickets" else ""),
+                            (study,),
+                        ).rowcount
+                        == 2
+                    )
+            if name == "tickets":
+                assert (
+                    sql(
+                        "INSERT INTO panel_fixture.locate_decisions SELECT * "
+                        "FROM panel_fixture.evaluation_decisions "
+                        "WHERE study=%s AND lane=0",
+                        (study,),
+                    ).rowcount
+                    == 1
+                )
+                assert (
+                    sql(
+                        "INSERT INTO panel_fixture.locate_queue SELECT * "
+                        "FROM panel_fixture.model_queue q WHERE EXISTS "
+                        "(SELECT FROM panel_fixture.evaluation_tickets t "
+                        "WHERE t.study=%s AND t.ticket=q.operation_id AND t.lane=0)",
+                        (study,),
+                    ).rowcount
+                    == 1
+                )
+            assert (
+                sql(
+                    f"INSERT INTO panel_fixture.locate_{name} "
+                    f"SELECT * FROM panel_fixture.evaluation_{name} WHERE study=%s"
+                    + (" AND lane=0" if name == "tickets" else ""),
+                    (study,),
+                ).rowcount
+                == 1
+            )
+        elif name in ("wrong_link", "restore_link"):
+            delta = 1 if name == "wrong_link" else -1
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_panel_r2 "
+                    "SET research_paid=research_paid+%s WHERE study=%s",
+                    (delta, study),
+                ).rowcount
+                == 1
+            )
+        elif name == "swap_samples":
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_rosters "
+                    "SET samples=ARRAY[samples[2],samples[1]] WHERE study=%s "
+                    "AND cardinality(samples)=2 AND samples[1]<>samples[2]",
+                    (study,),
+                ).rowcount
+                == 1
+            )
+        elif name in ("bad_budget", "fix_budget"):
+            value = (
+                "jsonb_set(m.budget,'{total}',to_jsonb(0))"
+                if name == "bad_budget"
+                else "m.budget"
+            )
+            assert (
+                sql(
+                    f"UPDATE panel_fixture.locate_mandates k SET budget={value} "
+                    "FROM panel_fixture.evaluation_mandates m "
+                    "WHERE k.study=m.study AND m.study=%s",
+                    (study,),
+                ).rowcount
+                == 1
+            )
+        elif name == "wrong_owner":
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_mandates "
+                    "SET owner_id=%s WHERE study=%s",
+                    (uuid4(), study),
+                ).rowcount
+                == 1
+            )
+        elif name == "corrupt":
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_packets "
+                    "SET packet=convert_to('{}','UTF8') "
+                    "WHERE study=%s",
+                    (study,),
+                ).rowcount
+                == 1
+            )
+        elif name == "fix_packet":
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_packets k SET packet=r.packet "
+                    "FROM panel_fixture.evaluation_packets r "
+                    "WHERE k.study=r.study AND r.study=%s",
+                    (study,),
+                ).rowcount
+                == 1
+            )
+        elif name == "fix_seal":
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_plans k SET seal=r.seal "
+                    "FROM panel_fixture.evaluation_plans r "
+                    "WHERE k.study=r.study AND r.study=%s",
+                    (study,),
+                ).rowcount
+                == 1
+            )
+        elif name == "fix_owner":
+            assert (
+                sql(
+                    "UPDATE panel_fixture.locate_mandates k SET owner_id=r.owner_id "
+                    "FROM panel_fixture.evaluation_mandates r "
+                    "WHERE k.study=r.study AND r.study=%s",
+                    (study,),
+                ).rowcount
+                == 1
+            )
         elif name == "wrong_seal":
             assert (
                 sql(
@@ -170,13 +368,14 @@ def _stage(admin, study, name):
 
 
 def _redirect(conn, cursor, statement, params, context, many):
-    assert not many and "FROM gmi.study_snapshot(" in statement
-    return statement.replace(
-        "FROM gmi.study_snapshot(", "FROM panel_fixture.study_snapshot("
-    ), params
+    assert not many and any(
+        "FROM gmi." + name + "(" in statement
+        for name in ("study_panel_phase", "study_snapshot")
+    )
+    return statement.replace("FROM gmi.study_", "FROM panel_fixture.study_"), params
 
 
-def _request(engine, gateway, proof, queue, panel, cmd, *, revoked):
+def _request(engine, gateway, proof, queue, panel, cmd, pins, *, revoked):
     packet, scope = panel.registration, queue.scope
     approval = Approval(
         scope,
@@ -188,7 +387,13 @@ def _request(engine, gateway, proof, queue, panel, cmd, *, revoked):
         panel.reviewers,
     )
     grant = SimpleNamespace(
-        allocated=True, inline=True, preview=None, version="independent-panel-v6c"
+        allocated=True,
+        inline=True,
+        preview=None,
+        version="independent-panel-v6c",
+        receipt=SimpleNamespace(preview_seal=pins[0]),
+        projection=pins[1],
+        ledger=pins[2],
     )
     metadata = SessionMutationRequestMetadata(
         "POST",
@@ -200,8 +405,14 @@ def _request(engine, gateway, proof, queue, panel, cmd, *, revoked):
         "synthetic",
         uuid4(),
     )
+    queries = []
     errors = []
     calls = []
+
+    def capture(conn, cursor, statement, params, context, many):
+        kind = "snapshot" if "FROM gmi.study_snapshot(" in statement else "phase"
+        queries.append(kind)
+        return _redirect(conn, cursor, statement, params, context, many)
 
     @contextmanager
     def factory(owner):
@@ -213,14 +424,14 @@ def _request(engine, gateway, proof, queue, panel, cmd, *, revoked):
             with PostgresqlAuthenticatedPersistenceUnitOfWork(
                 sessions, owner_user_id=owner, revalidate=gateway.ensure
             ) as tx:
-                event.listen(c, "before_cursor_execute", _redirect, retval=True)
+                event.listen(c, "before_cursor_execute", capture, retval=True)
                 try:
                     yield tx
                 except DBAPIError as exc:
                     errors.append(getattr(exc.orig, "sqlstate", None))
                     raise
                 finally:
-                    event.remove(c, "before_cursor_execute", _redirect)
+                    event.remove(c, "before_cursor_execute", capture)
 
     class Guard:
         def authorize(self, supplied, *, business_activity):
@@ -331,7 +542,13 @@ def _request(engine, gateway, proof, queue, panel, cmd, *, revoked):
             assert data == {"found": True, "registration": packet.seal, "panel": True}
         else:
             assert data == {"found": False}
-    return response.status_code, None if data is None else data["found"], errors, calls
+    return (
+        response.status_code,
+        (None if data is None else data["found"]),
+        errors,
+        calls,
+        queries,
+    )
 
 
 def exercise(
@@ -359,16 +576,42 @@ def exercise(
     assert engine.url.host == reader.url.host == admin.url.host == "127.0.0.1"
     _install(admin, engine.url.username)
     study = queue.scope.study
+    with admin.connect() as c:
+        pins = c.exec_driver_sql(
+            "SELECT a.seal,b.projection_pin,b.ledger_pin "
+            "FROM panel_fixture.evaluation_panel_preview a "
+            "JOIN panel_fixture.evaluation_panel_r2 b USING (owner_id) "
+            "WHERE a.singleton=5 AND b.singleton=9 AND b.study=%s",
+            (study,),
+        ).one()
     metrics = {}
 
     def check(label, status, found, sqlstate=None, route=None):
-        actual, seen, codes, calls = _request(
-            engine, gateway, proof, queue, panel, cmd, revoked=label == "revoked"
-        )
+        summary = []
+        failures = []
+
+        def capture(event, fields):
+            if event == "study_request":
+                summary.append((fields["first_stop"], fields["first_reason"]))
+            if event == "study_failure":
+                failures.append(fields.get("sqlstate"))
+
+        with patch.object(bff_quality_study._OBSERVATION, "_emit", capture):
+            actual, seen, codes, calls, queries = _request(
+                engine,
+                gateway,
+                proof,
+                queue,
+                panel,
+                cmd,
+                pins,
+                revoked=label == "revoked",
+            )
         print(
             "synthetic-locate",
             label,
             actual,
+            tuple(queries),
             seen,
             codes[0]
             if len(codes) == 1 and codes[0] in ("P0001", "P0002", "P0003", "57014")
@@ -379,23 +622,61 @@ def exercise(
         )
         assert actual == status and seen is found
         assert codes == ([sqlstate] if sqlstate else [])
-        assert calls == ([route] if route else [])
+        if status == 200:
+            assert summary == [(None, None)] and not failures
+        else:
+            phase = "authorization" if label == "revoked" else "query"
+            reason = "permission" if status == 403 else "validation"
+            if sqlstate == "P0002":
+                reason = "required_record_unavailable"
+            assert summary == [(phase, reason)] and failures == [sqlstate]
+            metrics["diagnosed_" + label] = 1
+        if label in {"registered", "corrupt", "linked", "entered", "accepted"}:
+            assert queries == ["phase", "snapshot"]
+        elif label == "revoked":
+            assert not queries
+        else:
+            assert queries == ["phase"]
+        assert calls == ([] if route is None else [route])
         metrics["locate_" + label] = actual
 
     with admin.connect() as c:
         before = books._books(c)
+    check("unstaged", 200, False)
     _stage(admin, study, "mandates")
-    check("no_plan", 503, None, "P0002")
+    check("no_plan", 200, False)
+    _stage(admin, study, "wrong_owner")
+    check("wrong_owner", 403, None)
+    _stage(admin, study, "fix_owner")
     _stage(admin, study, "plans")
-    check("unregistered", 503, None, "P0002")
+    check("unregistered", 200, False)
+    _stage(admin, study, "bad_budget")
+    check("bad_budget", 403, None)
+    _stage(admin, study, "fix_budget")
+    _stage(admin, study, "wrong_seal")
+    check("wrong_prebinding", 403, None)
+    _stage(admin, study, "fix_seal")
     _stage(admin, study, "rosters")
-    check("missing_packet", 503, None, "P0002")
+    check("missing_packet", 503, None)
     _stage(admin, study, "packets")
     check("registered", 200, False)
+    _stage(admin, study, "swap_samples")
+    check("swapped", 403, None)
+    _stage(admin, study, "swap_samples")
+    _stage(admin, study, "corrupt")
+    check("corrupt", 503, None, "P0002")
+    _stage(admin, study, "fix_packet")
     for fault in ("wrong_seal", "withdrawn", "expired"):
         _stage(admin, study, fault)
-        check(fault, 503, None, "P0002")
+        check(fault, 403, None)
         _stage(admin, study, "restore")
+    _stage(admin, study, "panel_r2")
+    check("missing_marker", 503, None)
+    _stage(admin, study, "panel_marker_receipts")
+    _stage(admin, study, "wrong_link")
+    check("wrong_link", 403, None)
+    _stage(admin, study, "restore_link")
+    check("linked", 200, False)
     _stage(admin, study, "tickets")
     check("revoked", 403, None)
     check("entered", 200, False, route="panel_pending")

@@ -347,11 +347,27 @@ async def report_client(
     memory: ReportMemory, provider: ProtocolTransport
 ) -> AsyncIterator[httpx.AsyncClient]:
     app = memory.app_for(provider)
-    async with app.router.lifespan_context(app):
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app), base_url=ORIGIN, follow_redirects=False
-        ) as client:
-            yield client
+    # The test body belongs to pytest. Do not send it through ASGI sanitization.
+    failure: BaseException | None = None
+    try:
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app),
+                base_url=ORIGIN,
+                follow_redirects=False,
+            ) as client,
+        ):
+            try:
+                yield client
+            except BaseException as error:
+                failure = error
+    except (Exception, asyncio.CancelledError):
+        if failure is None:
+            raise
+        BaseException.add_note(failure, "Report test cleanup also failed.")
+    if failure is not None:
+        raise failure
 
 
 async def signed_in(

@@ -20,19 +20,19 @@ REVISION = "r6pi0201"
 
 # r6pi0201 / gml-security-v170-panel-inline
 FULL_SHA256, COMPACT_SHA256, FULL_BYTES, COUNTS = (
-    "75d6303f108ecd74b5e081bb35cb203102c5554b1058c5e34aa81c6e2807e0d5",
-    "155e0e04813ec2af0cb2421feb34c355a61335b91555cec0366ac5903d87a67d",
-    6_376_233,
+    "710f0806bc2e686b9a485ffc745ab748608789d8d04e47c9886dbd2457ad0d57",
+    "de45d1e89bbb7a0571901d11731845bd55f14c9e2f7b1b5be9030de7ed83af2b",
+    6_385_021,
     {
         "tables": 221,
         "columns": 1999,
         "indexes": 517,
         "policies": 390,
-        "functions": 666,
+        "functions": 667,
         "constraints": 3868,
     },
 )
-LIMITS = prior.LIMITS._replace(functions=prior.FUNCTION_LIMIT + 2)
+LIMITS = prior.LIMITS._replace(functions=prior.FUNCTION_LIMIT + 3)
 FUNCTION_LIMIT = LIMITS.functions
 RELATION_LIMIT = prior.RELATION_LIMIT
 TRIGGER_LIMIT = prior.TRIGGER_LIMIT

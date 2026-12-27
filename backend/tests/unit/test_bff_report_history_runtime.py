@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import traceback
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
@@ -13,6 +14,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 from game_market_intel.api.bff_auth_app import create_authentication_bff_app
+from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
+from game_market_intel.api.bff_http_resources import BffHttpResources
 from game_market_intel.api.bff_report_app import create_report_bff_app
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_session_app import create_session_bff_app
@@ -43,6 +46,132 @@ else:
         signed_in,
     )
     from tests.integration.test_bff_report_history_api import key as key
+
+
+_CLOSURE_CANARY = "synthetic-private-close"
+
+
+@pytest.mark.parametrize("close_error", [None, RuntimeError, asyncio.CancelledError])
+def test_report_client_preserves_the_test_body(
+    key: rsa.RSAPrivateKey,
+    monkeypatch: pytest.MonkeyPatch,
+    close_error: type[BaseException] | None,
+) -> None:
+    close = BffReportHistoryRuntime.aclose
+
+    async def cleanup(runtime: BffReportHistoryRuntime) -> None:
+        await close(runtime)
+        if close_error is not None:
+            raise close_error(_CLOSURE_CANARY)
+
+    monkeypatch.setattr(BffReportHistoryRuntime, "aclose", cleanup)
+
+    async def run() -> None:
+        memory = ReportMemory()
+        provider = ProtocolTransport(key, memory)
+        original = AssertionError("synthetic caller assertion")
+        with pytest.raises(AssertionError) as caught:
+            async with report_client(memory, provider):
+                raise original
+        assert caught.value is original
+        assert caught.traceback[-1].name == "run"
+        rendered = "".join(traceback.format_exception(caught.value))
+        annotated = "Report test cleanup also failed." in rendered
+        assert annotated is (close_error is not None)
+        assert _CLOSURE_CANARY not in rendered
+        assert provider.close_count == 1
+        assert memory.lifecycle[-1] == "engines.close"
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    ("fault", "expected"),
+    [
+        ("startup", "startup reason=permission"),
+        ("running", "running reason=assertion"),
+        ("shutdown", "shutdown.http reason=timeout"),
+        ("cleanup", "cleanup.history reason=validation"),
+        ("cancelled", "running reason=cancelled"),
+    ],
+)
+@pytest.mark.parametrize("secondary", [False, True])
+def test_report_lifespan_preserves_first_failure(
+    key: rsa.RSAPrivateKey,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    fault: str,
+    expected: str,
+    secondary: bool,
+) -> None:
+    closed: list[str] = []
+    drain = BffHttpResources.quiesce
+    close = BffReportHistoryRuntime.aclose
+
+    async def quiesce(resources: BffHttpResources[BffReportHistoryRuntime]) -> None:
+        await drain(resources)
+        closed.append("drain")
+        if fault == "shutdown":
+            raise TimeoutError(_CLOSURE_CANARY)
+
+    async def cleanup(runtime: BffReportHistoryRuntime) -> None:
+        await close(runtime)
+        closed.append("history")
+        if fault == "cleanup" or secondary:
+            raise ValueError(_CLOSURE_CANARY)
+
+    monkeypatch.setattr(BffHttpResources, "quiesce", quiesce)
+    monkeypatch.setattr(BffReportHistoryRuntime, "aclose", cleanup)
+
+    async def run() -> None:
+        memory = ReportMemory()
+        provider = ProtocolTransport(key, memory)
+
+        @asynccontextmanager
+        async def history() -> AsyncIterator[BffReportHistoryRuntime]:
+            try:
+                yield await memory.build(provider)
+            finally:
+                closed.append("factory")
+                if secondary:
+                    raise RuntimeError(_CLOSURE_CANARY)
+
+        @asynccontextmanager
+        async def broken(
+            runtime: BffReportHistoryRuntime,
+        ) -> AsyncIterator[BffDirectResearchRuntime]:
+            raise PermissionError(_CLOSURE_CANARY)
+            yield  # pragma: no cover
+
+        app = create_report_bff_app(
+            config(),
+            runtime_factory=history,
+            research_runtime_factory=broken if fault == "startup" else None,
+        )
+        kind = asyncio.CancelledError if fault == "cancelled" else RuntimeError
+        entered = False
+        with pytest.raises(kind) as caught:
+            async with app.router.lifespan_context(app):
+                entered = True
+                if fault == "running":
+                    raise AssertionError(_CLOSURE_CANARY)
+                if fault == "cancelled":
+                    raise asyncio.CancelledError(_CLOSURE_CANARY)
+        assert entered is (fault != "startup")
+        notes = ["primary stage=" + expected]
+        if secondary:
+            if fault != "cleanup":
+                notes.append("secondary stage=cleanup.history reason=validation")
+            notes.append("secondary stage=cleanup.history_factory reason=runtime")
+        assert caught.value.__notes__ == notes
+        assert closed == ["drain", "history", "factory"]
+        assert provider.close_count == 1
+        if fault != "cancelled":
+            assert str(caught.value) == "BFF report resource lifecycle failed."
+        assert _CLOSURE_CANARY not in "".join(traceback.format_exception(caught.value))
+        assert _CLOSURE_CANARY not in caplog.text
+
+    asyncio.run(run())
 
 
 def test_disabled_factory_is_never_evaluated_and_surfaces_are_separate() -> None:

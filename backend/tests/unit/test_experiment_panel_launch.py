@@ -9,7 +9,7 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 from game_market_intel.api.bff_research_observation import (
     BffResearchObservation,
@@ -624,6 +624,147 @@ def test_only_observation_expiry_is_recoverable() -> None:
         with pytest.raises(PermissionError) as denied:
             require_observation(NOW, at, end, deadline)
         assert type(denied.value) is PermissionError
+
+
+def _driver(state: str | None, *, disconnected: bool = False) -> OperationalError:
+    return OperationalError(
+        None, None, Mock(sqlstate=state), connection_invalidated=disconnected
+    )
+
+
+@pytest.mark.parametrize("stage", ["wake", "intent", "review"])
+@pytest.mark.parametrize("state", ["55P03", "08006", None])
+def test_startup_recovers_only_through_fresh_reads_before_claim(
+    monkeypatch: pytest.MonkeyPatch, stage: str, state: str | None
+) -> None:
+    run = _Launch(monkeypatch)
+    job, runtime = run.job, run.runtime
+    assert run.submit() == "recovering"
+    waits = _elapsed(job, runtime, monkeypatch)
+    error = _driver(state, disconnected=state is None)
+    rows: list[object] = [None, run.row]
+    if stage == "wake":
+        rows.insert(0, error)
+    elif stage == "intent":
+        rows = [None, error, *rows]
+    else:
+        run.gate.review.side_effect = [error, None]
+        rows = [None, run.row, *rows]
+    delay = 2 if stage == "wake" else 1
+    until = job.worker.lease.until + timedelta(seconds=delay)
+    rows.append({**job.row, "occupied_until": until.isoformat()})
+    job.scalar.side_effect = rows
+    work = Mock(return_value=Result("complete"))
+    monkeypatch.setattr(runtime, "_run", work)
+    failed = Mock()
+    runtime._listen(job.engine, run.bind, Mock(), None, failed)
+    failed.assert_called_once_with(error)
+    assert waits == [delay] and job.scalar.call_count == len(rows)
+    assert run.gate.review.call_count == (2 if stage == "review" else 1)
+    assert run.claims == [0] and run.accepted and not runtime._attention.is_set()
+    for method in ("panel_launch", "checkpoint", "panel_accept"):
+        assert run.methods.count(method) == 1
+    work.assert_called_once()
+    assert current_authorization() is None
+
+
+@pytest.mark.parametrize("stage", ["wake", "intent", "review"])
+@pytest.mark.parametrize(
+    "fault", ["lock", "binding", "revoked", "unknown", "cancel", "denied"]
+)
+def test_startup_stops_before_claim_on_refusal_or_exhaustion(
+    monkeypatch: pytest.MonkeyPatch, stage: str, fault: str
+) -> None:
+    run = _Launch(monkeypatch)
+    job, runtime = run.job, run.runtime
+    assert run.submit() == "recovering"
+    waits = _elapsed(job, runtime, monkeypatch)
+    rows: list[object]
+    error: Exception = {
+        "lock": _driver("55P03"),
+        "binding": ValueError(),
+        "revoked": PermissionError(),
+        "unknown": _driver(None),
+        "cancel": _driver("57014"),
+        "denied": _driver("42501", disconnected=True),
+    }[fault]
+    if stage == "review":
+        run.gate.review.side_effect = error
+        rows = [None, run.row]
+    else:
+        problem: object = error
+        source = job.row if stage == "wake" else run.row
+        if fault == "binding":
+            problem = {**source, "ticket": str(uuid4())}
+        if fault == "revoked":
+            problem = {**source, "auth": "revoked"}
+        rows = [problem] if stage == "wake" else [None, problem]
+    attempts = 3 if fault == "lock" else 1
+    # Failed launch recovery may only reconcile a committed acceptance.
+    reads = rows * attempts + ([] if stage == "wake" else [None])
+    job.scalar.side_effect = reads
+    work, failed = Mock(), Mock()
+    monkeypatch.setattr(runtime, "_run", work)
+    runtime._listen(job.engine, run.bind, Mock(), None, failed)
+    assert job.scalar.call_count == len(reads) and failed.call_count == attempts
+    expected = [2, 4] if stage == "wake" else [1, 3]
+    assert waits == (expected if attempts == 3 else [])
+    assert runtime._attention.is_set() and not run.claims and not run.accepted
+    assert run.methods.count("panel_launch") == 1
+    assert set(run.methods) <= {"panel_launch", "panel_pending", "authorized"}
+    work.assert_not_called()
+
+
+def test_startup_alternating_read_failures_share_one_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = _Launch(monkeypatch)
+    job, runtime = run.job, run.runtime
+    waits = _elapsed(job, runtime, monkeypatch)
+    job.scalar.side_effect = [ConnectionError(), None, _driver("55P03"), TimeoutError()]
+    failed = Mock()
+    runtime._listen(job.engine, run.bind, Mock(), None, failed)
+    assert waits == [2, 3] and failed.call_count == 3
+    assert runtime._attention.is_set() and not run.methods
+    run.bind.assert_not_called()
+
+
+def test_initial_read_backoff_must_fit_before_the_existing_deadline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run = _Launch(monkeypatch)
+    job, runtime = run.job, run.runtime
+    job.now = runtime.grant.deadline - timedelta(seconds=2)
+    waits = _elapsed(job, runtime, monkeypatch)
+    job.scalar.side_effect = _driver("55P03")
+    runtime._listen(job.engine, run.bind, Mock(), None, Mock())
+    assert runtime._attention.is_set() and not waits
+    assert job.scalar.call_count == 1 and not run.methods
+
+
+@pytest.mark.parametrize("change", ["gone", "binding", "session", "idle"])
+def test_waiting_for_a_lease_cannot_forget_a_confirmed_start(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    run = _Launch(monkeypatch)
+    job, runtime = run.job, run.runtime
+    waits = _elapsed(job, runtime, monkeypatch)
+    changed = {
+        "gone": None,
+        "binding": {**job.row, "binding": "1" * 64},
+        "session": {**job.row, "session_id": str(uuid4())},
+        "idle": {
+            **job.row,
+            "session_idle_deadline": (NOW + timedelta(minutes=16)).isoformat(),
+        },
+    }[change]
+    job.scalar.side_effect = [job.row, changed]
+    work = Mock()
+    monkeypatch.setattr(runtime, "_run", work)
+    runtime._listen(job.engine, run.bind, Mock(), None, Mock())
+    assert waits == [60] and job.scalar.call_count == 2
+    assert runtime._attention.is_set() and not run.methods
+    work.assert_not_called()
 
 
 def test_empty_startup_resets_only_the_transient_idle_budget(

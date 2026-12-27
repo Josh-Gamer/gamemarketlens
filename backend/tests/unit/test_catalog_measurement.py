@@ -235,7 +235,7 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
         (replacement, choice, 659),
         (choice, execution, 660),
         (execution, recovery, 664),
-        (recovery, inline, 666),
+        (recovery, inline, 667),
     ],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(

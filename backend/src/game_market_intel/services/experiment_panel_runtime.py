@@ -417,15 +417,42 @@ class PanelRuntime:
         failure: Callable[[Exception], None],
     ) -> None:
         """Bound recovery of a durable start, never retry a model call."""
-        from sqlalchemy.exc import OperationalError
+        from sqlalchemy.exc import DBAPIError, OperationalError
+        from sqlalchemy.exc import TimeoutError as PoolTimeout
 
         from .experiment_bridge import LeaseElapsed, ReviewElapsed
 
         first: Pickup | None = None
         backoff = iter((1.0, 3.0))
-        launch_backoff = iter((1.0, 3.0))
         launch_stopped = False
         failures = 0
+
+        def retry_start(error: Exception, *, wake: bool) -> bool:
+            # Share one budget across both polls and launch recovery. Only
+            # re-enter via a fresh durable read, never replay a command here.
+            nonlocal failures
+            delays = (2.0, 4.0) if wake else (1.0, 3.0)
+            if launch_stopped or failures >= len(delays):
+                return False
+            if isinstance(error, DBAPIError):
+                try:
+                    state = getattr(error.orig, "sqlstate", None)
+                except Exception:
+                    return False
+                if state is None:
+                    if error.connection_invalidated is not True:
+                        return False
+                elif type(state) is not str or state not in ("55P03", "08003", "08006"):
+                    return False
+            elif not isinstance(error, (ConnectionError, TimeoutError, PoolTimeout)):
+                if wake or not isinstance(error, (LeaseElapsed, ReviewElapsed)):
+                    return False
+            delay = delays[failures]
+            if delay >= (self.grant.deadline - self.clock()).total_seconds():
+                return False
+            failures += 1
+            self._notice.wait(delay)
+            return True
 
         def pause() -> bool:
             delay = next(backoff, None)
@@ -456,9 +483,9 @@ class PanelRuntime:
                         return
                     if not pause():
                         return
-                else:
-                    failures += 1
-                    self._notice.wait(min(2 ** min(failures, 5), 30))
+                elif not retry_start(error, wake=True):
+                    self._attention.set()
+                    return
                 continue
             if item is None:
                 if first is not None or launch_stopped:
@@ -470,35 +497,18 @@ class PanelRuntime:
                     try:
                         if pickup(self, engine, bind, revalidate):
                             continue
-                        # Both reads succeeded with no active work. Early transient
-                        # failures cannot consume the next startup's retry budget.
-                        launch_backoff = iter((1.0, 3.0))
-                        failures = 0
-                    except (
-                        ConnectionError,
-                        TimeoutError,
-                        OperationalError,
-                        LeaseElapsed,
-                        ReviewElapsed,
-                    ) as error:
+                    except Exception as error:
                         failure(error)
-                        delay_s = next(launch_backoff, None)
-                        if delay_s is not None:
-                            self._notice.wait(delay_s)
-                        else:
+                        # Even a failed launch may have committed. Keep the final
+                        # independent acceptance read, never repeat a refusal.
+                        if not retry_start(error, wake=False):
                             launch_stopped = True
                         continue
-                    except Exception as error:
-                        # The start might already have committed. Only reconcile
-                        # durable acceptance, never repeat a rejected instruction.
-                        failure(error)
-                        launch_stopped = True
-                        continue
-                # Another replica may admit the job and disappear without
-                # sending this process any signal. Never hold a connection.
+                # Only a successful idle poll of every applicable queue resets
+                # startup retries. No work visible does not establish its absence.
+                failures = 0
                 self._notice.wait(30.0)
                 continue
-            failures = 0
             if first is not None and (
                 item.start != first.start
                 or item.start.proof.admission_deadline
@@ -520,6 +530,8 @@ class PanelRuntime:
                 self._held = None
             delay = min(item.occupied_until, item.start.until) - self.clock()
             if held is None and delay.total_seconds() > 0:
+                # Pin acceptance before waiting out another worker's lease.
+                first = first or item
                 self._notice.wait(delay.total_seconds())
                 continue
             if self._stop.is_set():
@@ -660,13 +672,42 @@ class PanelRuntime:
             if bridge.approval.scope != scope or bridge.registration != self.packet:
                 raise PermissionError("Foreign panel reader.")
         trace.limit(self.queue.deadline)
+        checking = locate and self.durable_launch and self.grant.inline
         with trace.step("authorization"):
             bridge.current()
+            if checking:
+                self.queue._session(bridge)
         with trace.step("transaction"), bridge.factory(scope.owner) as tx:
             with trace.step("query"):
-                rows = tx.evaluation.receipts(scope)
+                registered = True
+                if checking:
+                    receipt = self.grant.receipt
+                    if receipt is None or self.grant.preview is not None:
+                        raise PermissionError("Inactive panel reader.")
+                    registered = tx.evaluation.panel_registered(
+                        scope,
+                        trial=self.queue.trial,
+                        order=self.packet.scope,
+                        approval=self.queue.approval,
+                        deadline=self.queue.deadline,
+                        ticket=self.queue.ticket,
+                        history=self.queue.history,
+                        opens=self.packet.order.opens,
+                        preview=receipt.preview_seal,
+                        projection=self.grant.projection,
+                        ledger=self.grant.ledger,
+                        protocol=self.queue.protocol,
+                        budget=self.packet.budget.model_dump_json(),
+                    )
+                rows = tx.evaluation.receipts(scope) if registered else ()
         with trace.step("authorization"):
             bridge.current()
+            if checking:
+                self.queue._session(bridge)
+        if not registered:
+            return None
+        if checking and not rows:
+            raise ValueError("Missing registered panel receipt.")
         with trace.step("parse"):
             return self._progress(bridge, rows, locate)
 

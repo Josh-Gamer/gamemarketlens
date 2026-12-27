@@ -28,6 +28,7 @@ from game_market_intel.storage.postgresql import (
     evaluation_inline_isolation,
     evaluation_inline_shape,
     evaluation_panel_gates,
+    evaluation_panel_phase,
     intake_upgrade,
     panel_inline_upgrade,
 )
@@ -187,9 +188,14 @@ def _gateways(c, login):
     sql("GRANT CREATE ON SCHEMA panel_fixture TO gmi_auth_function_owner")
     sql("SET LOCAL ROLE gmi_auth_function_owner")
     sql(mirror._mirror(changes.startup()), execution_options=_RAW)
+    sql(mirror._mirror(evaluation_panel_phase.DEFINITION), execution_options=_RAW)
     sql("RESET ROLE")
     sql("REVOKE CREATE ON SCHEMA panel_fixture FROM gmi_auth_function_owner")
-    for signature in (intent.WAKE, *(r.signature for r in intent.ROUTES)):
+    for signature in (
+        intent.WAKE,
+        evaluation_panel_phase.READ,
+        *(r.signature for r in intent.ROUTES),
+    ):
         acl = sql(
             "SELECT has_function_privilege(%s,oid,'EXECUTE'),"
             "has_function_privilege('gmi_operator_runtime',oid,'EXECUTE'),"

@@ -375,6 +375,43 @@ def test_complete_lifespan_releases_all_clients_before_engines(
     assert CANARY not in caplog.text
 
 
+def test_report_factory_cleanup_preserves_the_running_failure(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    probe = ResourceProbe(monkeypatch, fail_close=True)
+    app = create_protected_app(synthetic_configuration(), factories=probe.factories())
+
+    async def run() -> None:
+        with pytest.raises(RuntimeError, match="resource lifecycle failed") as caught:
+            async with app.router.lifespan_context(app):
+                raise PermissionError(CANARY)
+        assert caught.value.__notes__[0] == "primary stage=running reason=permission"
+        assert "secondary stage=cleanup.research reason=runtime" in (
+            caught.value.__notes__
+        )
+        assert CANARY not in "".join(traceback.format_exception(caught.value))
+
+    asyncio.run(run())
+    assert probe.events[-3:] == ["close:db2", "close:db1", "close:db0"]
+    assert CANARY not in caplog.text
+
+
+def test_report_logging_failure_does_not_abort_cleanup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    probe = ResourceProbe(monkeypatch, fail="admit1", fail_close=True)
+    app = create_protected_app(synthetic_configuration(), factories=probe.factories())
+    sink = Mock(side_effect=TimeoutError(CANARY))
+    monkeypatch.setattr(resources_module._LOG, "error", sink)
+    with pytest.raises(RuntimeError, match="resource lifecycle failed") as caught:
+        with TestClient(app):
+            raise AssertionError("Startup should fail.")
+    assert caught.value.__notes__[0] == "primary stage=startup reason=runtime"
+    assert probe.events[-2:] == ["close:db1", "close:db0"]
+    assert sink.call_count >= 3
+    assert CANARY not in "".join(traceback.format_exception(caught.value))
+
+
 def test_two_apps_own_distinct_services(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
