@@ -176,7 +176,9 @@ def test_comparison_expires_during_authentication(finished: int) -> None:
 
 
 def _legacy_grant(protocol: str, **fields: object) -> Mock:
-    grant = Mock(protocol=protocol, allocated=False, inline=False, blocks=False)
+    grant = Mock(
+        protocol=protocol, allocated=False, inline=False, blocks=False, renewed=False
+    )
     grant.configure_mock(**fields)
     return grant
 
@@ -284,23 +286,14 @@ def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
     original = old.model_dump_json()
     assert "prior_choice" not in old.model_dump(mode="json")
     old_pin = _fingerprint(rows, bodies=True)
-    legacy = Mock(
-        protocol=CHOICE,
-        version="independent-panel-v6",
-        execution=None,
-        allocated=False,
-        inline=False,
-        blocks=False,
-    )
+    legacy = _legacy_grant(CHOICE, version="independent-panel-v6", execution=None)
     assert old.attach(HISTORY, legacy) == history.model_copy(
         update={"prior_choice": None}
     )
-    grant = Mock(
-        protocol=CHOICE,
+    grant = _legacy_grant(
+        CHOICE,
         version="independent-panel-v6b",
         allocated=True,
-        inline=False,
-        blocks=False,
         execution=digest("independent replacement draw"),
         owner=order.owner,
         study=order.rules.study,
@@ -382,6 +375,57 @@ def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
 
 
 sample = projections.sample
+
+
+def test_only_renewed_admission_requires_the_sc171_contact() -> None:
+    from uuid import uuid4
+
+    from test_experiment_panel_risk import HISTORY, renewed_case
+
+    from game_market_intel.services.experiment_panel_runtime import PanelGrant
+
+    order, target, history = renewed_case()
+    assert history.prior_blocks is not None
+    rows = _rows()
+    rows[0][3].update(
+        history.model_dump(
+            mode="json",
+            include={
+                "excluded",
+                "prior_combined",
+                "prior_ordered",
+                "prior_citation",
+                "prior_choice",
+                "prior_launch",
+                "prior_inline",
+                "prior_blocks",
+            },
+        )
+    )
+    stamp, *_ = _split(rows)
+    prior = stamp.model_copy(update={"prior_blocks": None})
+    # Isolate the binding check with the actual version-derived properties.
+    renewed = PanelGrant.model_construct(
+        version="independent-panel-v6e",
+        protocol=CHOICE,
+        execution=digest("renewed draw"),
+        trial=uuid4(),
+        ticket=target.ticket,
+        study=order.rules.study,
+        owner=order.owner,
+        seal=digest("renewed seal"),
+        approval=order.approval,
+        history=digest("renewed history"),
+        projection=digest("renewed projection"),
+        ledger=digest("renewed ledger"),
+    )
+    blocks = renewed.model_copy(update={"version": "independent-panel-v6d"})
+    assert stamp.attach(HISTORY, renewed).contacts == history.contacts
+    assert prior.attach(HISTORY, blocks).prior_blocks is None
+    with pytest.raises(ValueError, match="unresolved R6"):
+        prior.attach(HISTORY, renewed)
+    with pytest.raises(ValueError, match="unresolved R6"):
+        stamp.attach(HISTORY, blocks)
 
 
 def test_old_packet_is_an_independent_anchor_for_the_first_signature(
