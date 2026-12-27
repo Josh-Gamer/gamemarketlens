@@ -455,8 +455,15 @@ differences, causes and supporting evidence. Mark missing data unverified.
 2. For each representative rule change, count distinct definitions, settings
    or implementations that require manual synchronization. Keep independent
    verification intact.
-3. Add a game under the same study protocol. Record whether core code must
-   change and how many core files are affected, separate from sample settings.
+3. Extend the [frozen protocol test](docs/project/evidence-grounded-strategic-research.md#changing-samples-under-a-frozen-protocol)
+   to new games and batches. With schema, rights rules and charge semantics
+   fixed, change only declarations and obtain independent authorization.
+   Target zero core files changed, case-specific logic, SQL or migrations.
+   Count each separately. Exercise registration, both arms, blind review,
+   arbitration, recovery, late and unknown outcomes, independent accounting
+   and closure with synthetic inputs at real entry points in isolation.
+   Verify prior balances, duplicate prevention and unauthorized access denial.
+   Review changes to structure, rights, security or charging separately.
 4. Time full isolated acceptance end to end. Separate historical reconstruction
    from current-version verification and include failed attempts and reruns.
 5. Report the count and share of all acceptance failures caused by the test
@@ -641,8 +648,26 @@ recovery with independent readback and no repeated dispatch or charge.
 Retain the isolated account-lock wait as a regression. The production
 503 lacked a driver code and its precise cause remains unconfirmed.
 
-**Goal 4 prerequisite, pending — Structured model output and independent
-validation.** Cover every model integration across ordinary products and
+**Structured model output and independent validation (§4A.10, pending).**
+Use a versioned Claim–Evidence Graph as the research model (§4A.17 items
+8–9). Track material facts, claims, supporting and contrary evidence, scope,
+assumptions, confidence, limits, conclusions, recommendations and dependencies.
+Build a permitted candidate inventory independently of generated claims.
+Record which evidence was used, excluded with reasons or left unresolved.
+Inject and detect omissions before graph construction, including missing
+counterevidence.
+Change or withdraw evidence and verify that dependent conclusions are
+invalidated or minimally repaired, unaffected work survives and all three
+languages agree on Web, Evidence and downloaded PDFs.
+
+Keep six stages a bounded candidate. Use Python Workers and PostgreSQL for
+durable execution with versioned declarative protocols and explicit state
+transitions. Require measured benefits for alternatives such as LangGraph.
+Compare independently measured research quality with real decision value
+in the [strategy pilot](#strategy-pilot-and-acceptance). Keep adoption
+subject to the owner's decision.
+
+Cover every model integration across ordinary products and
 experiments, including generation, automated revision, translation, final
 reviews and rechecks in all three languages, and blind scoring. Unify
 request construction, parsing, independent validation and recovery where
@@ -997,10 +1022,17 @@ tags and recommendation rankings.
 #### Strategy pilot and acceptance
 
 Reconcile C/D gaps with the adopted A–E definitions and deployed behavior.
-Before E, freeze questions, samples, sources, market, platform, currency,
-dates, versions, model, budget, quality measures and decision criteria.
-Assess first delivery and repairs separately. Compare decision value, cost,
-duration and reliability. State limits and justify adoption or rejection.
+Before E, identify the decision maker and real market choice. Freeze the
+baseline, options including deferral, assumptions and disconfirming tests,
+criteria, samples, sources, market, platform, currency, dates, versions,
+model, budget and quality measures. Have the decision maker compare the
+basis, completeness and feasibility of actions before and after research.
+Check whether evidence, counterevidence and uncertainty inform tradeoffs,
+priorities, validation metrics and conditions to change or stop. Keeping a
+decision, deferring it or finding insufficient evidence can be valid.
+Assess research quality separately from decision value and first delivery
+separately from repairs. Compare cost, duration and reliability. State
+limits and justify adoption or rejection.
 For adopted paths, verify the full ordinary journey with eligible accounts,
 including permissions, pricing, multilingual evidence and charts, library,
 Web, images, downloaded PDF, exports, recovery and fee reconciliation.

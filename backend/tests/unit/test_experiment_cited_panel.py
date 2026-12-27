@@ -416,7 +416,8 @@ def _admission(
     )
     grant = (
         Mock(
-            spec_set=["ticket", "execution"],
+            spec_set=["ticket", "execution", "inline"],
+            inline=ready.panel.inline,
             ticket=j.ticket.ticket,
             execution=ready.panel.execution,
         )

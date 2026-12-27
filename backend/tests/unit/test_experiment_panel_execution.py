@@ -22,8 +22,10 @@ from game_market_intel.services.experiment_successor import Successor
 from tools.verification import citation_panel_fixture as probe
 
 
+@pytest.mark.parametrize("inline", [False, True])
 def test_open_and_recover_same_independent_execution(
     monkeypatch: pytest.MonkeyPatch,
+    inline: bool,
 ) -> None:
     """Use real panel construction, journal verification and entry readback."""
     from test_experiment_panel_cell import _history
@@ -43,6 +45,7 @@ def test_open_and_recover_same_independent_execution(
     bridge.approval.reviewers = original.reviewers
     bridge.clock.return_value = plan.opened
     grant = Mock(
+        inline=inline,
         execution=digest("distinct preregistration"),
         projection=plan.pin,
         lanes=plan.lanes,
@@ -78,7 +81,7 @@ def test_open_and_recover_same_independent_execution(
         ),
     )
     before = lane.position()
-    expected = replace(plan.build(), execution=grant.execution)
+    expected = replace(plan.build(), execution=grant.execution, inline=inline)
     permission = uuid4()
 
     def enter(
@@ -107,6 +110,10 @@ def test_open_and_recover_same_independent_execution(
     lane.open_panel(before, permission, grant.ticket)
     after = lane.position()
     assert after.vote is not None and after.vote.panel.key == expected.key
+    grant.inline = not inline
+    with pytest.raises((ValueError, PermissionError)):
+        lane.position()
+    grant.inline = inline
     grant.execution = digest("replacement after admission")
     with pytest.raises((ValueError, PermissionError)):
         lane.position()

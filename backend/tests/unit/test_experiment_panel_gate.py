@@ -65,6 +65,8 @@ def _gate(current: Round, snap: Snapshot) -> PanelGate:
         )
     )
     grant = Mock(
+        allocated=False,
+        inline=False,
         execution=panel.execution,
         history=history.pin(
             held, order, panel.registration.budget, t.ticket, t.deadline
@@ -272,6 +274,8 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     )
     token = history.pin(risk.HOLD, order, budget, t.ticket, t.deadline)
     grant = Mock(
+        allocated=False,
+        inline=False,
         ticket=t.ticket,
         deadline=t.deadline,
         protocol=order.rules.review_protocol,
@@ -296,7 +300,7 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     snap = Snapshot((lane,), (), {pending.operation: TOTAL_LIMIT})
     g = PanelGate(
         grant,
-        Mock(registration=reg, key=t.binding),
+        Mock(registration=reg, key=t.binding, inline=False),
         history,
         risk.HOLD,
         snap,
@@ -306,6 +310,11 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     )
     statement = _statement(g, snap)
     g._books(snap, statement, action, POLICY, t.opens)
+    for flag in ("allocated", "inline"):
+        setattr(grant, flag, True)
+        with pytest.raises(PermissionError):
+            g._books(snap, statement, action, POLICY, t.opens)
+        setattr(grant, flag, False)
     for old in history.exclusions:
         for foreign in (
             replace(proposal, operation=old.operation),
@@ -337,6 +346,7 @@ def _session(
         synthetic=False,
         registration=original.panel.registration,
         reviewers=original.panel.reviewers,
+        inline=original.panel.inline,
         execution=original.panel.execution,
         key=original.panel.key,
     )
@@ -368,6 +378,11 @@ def _session(
         g.review(b, action)
     history.assert_not_called()
     panel.execution = original.panel.execution
+    panel.inline = not original.panel.inline
+    with pytest.raises(PermissionError):
+        g.review(b, action)
+    history.assert_not_called()
+    panel.inline = original.panel.inline
     assert g.review(b, action) == (g.observed_at, g.until)
     assert g.check(b, "contact", action, issue) == g.until
     queue.status.return_value = "reconcile"

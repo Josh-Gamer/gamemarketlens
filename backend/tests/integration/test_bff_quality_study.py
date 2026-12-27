@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
@@ -444,7 +445,11 @@ def test_restricted_study_requires_session_csrf_and_specific_host(
 
             records: list[str] = []
             with patch.object(bff_quality_study._OBSERVATION, "_sink", records.append):
-                for error, code in ((PermissionError, 403), (TimeoutError, 503)):
+                for error, code, reason in (
+                    (PermissionError, 403, "permission"),
+                    (TimeoutError, 503, "timeout"),
+                ):
+                    records.clear()
                     controlled.handle.side_effect = error("sensitive-sentinel")
                     response = await client.post(endpoint, json=body, headers=headers)
                     assert response.status_code == code
@@ -453,11 +458,20 @@ def test_restricted_study_requires_session_csrf_and_specific_host(
                     if code == 403:
                         assert "x-gml-error-class" not in response.headers
                     secure(response)
+                    assert all("sensitive-sentinel" not in row for row in records)
+                    failure, timeline = map(json.loads, records)
+                    request_id = response.headers["X-GML-Request-ID"]
+                    assert failure["request_id"] == timeline["request_id"] == request_id
+                    assert failure["event"] == "study_failure"
+                    assert failure["reason"] == timeline["first_reason"] == reason
+                    assert timeline["event"] == "study_request"
+                    assert timeline["action"] == "read"
+                    assert timeline["first_stop"] == "operation"
+                    assert timeline["response_status"] == code
+                    assert timeline["response_reason"] == (
+                        "http_error" if code == 403 else "outcome_unknown"
+                    )
             assert response.headers["x-gml-error-class"] == "outcome_unknown"
-            assert len(records) == 2
-            assert '"reason":"permission"' in records[0]
-            assert '"reason":"timeout"' in records[1]
-            assert all("sensitive-sentinel" not in record for record in records)
             controlled.handle.side_effect = EnrollmentMismatch("sensitive-sentinel")
             link = "11111111-1111-4111-8111-111111111111"
             refused = await client.post(
