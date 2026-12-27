@@ -131,6 +131,10 @@ def admit_administration_version(connection: Connection) -> str:
         from game_market_intel.storage.postgresql import panel_execution_catalog
 
         panel_execution_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v169-panel-recovery":
+        from game_market_intel.storage.postgresql import panel_recovery_catalog
+
+        panel_recovery_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

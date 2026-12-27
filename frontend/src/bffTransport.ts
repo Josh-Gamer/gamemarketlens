@@ -119,6 +119,8 @@ const specs = {
   reports: ["GET", "/api/v1/reports", CONTROL, 0, false],
   reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
   qualityStudy: ["POST", "/api/v1/quality-study", SMALL, 1024, false],
+  panelStart: ["POST", "/api/v1/quality-study", SMALL, 1024, false],
+  panelRead: ["POST", "/api/v1/quality-study", SMALL, 1024, false],
   pairedStudy: ["POST", "/api/v1/quality-study", REPORT, 1024, false],
   exactLookup: ["POST", "/api/v1/quality-study/exact-lookup", SMALL, 65_536, false],
   valleyQuoteStudy: ["POST", "/api/v1/quality-study/valley-quotes", CONTROL, 32_768, false],
@@ -281,6 +283,7 @@ async function exchange<T>(
     if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > responseLimit)) {
       throw new Error("Response exceeds its byte budget.");
     }
+    if (!response.body && operation === "panelStart") throw new TransportValidationError("panel_missing_body");
     if (!response.body) throw new Error("Response body is unavailable.");
     reader = response.body.getReader();
     const buffer = new Uint8Array(responseLimit);
@@ -297,6 +300,7 @@ async function exchange<T>(
       buffer.set(part.value, count);
       count += part.value.byteLength;
     }
+    if (!count && operation === "panelStart") throw new TransportValidationError("panel_missing_body");
     if (count === 0) throw new Error("Empty response.");
     trace.phase = "validating_response";
     const result = await Promise.race([Promise.resolve(consume(response, buffer.subarray(0, count))), boundary]);
@@ -304,6 +308,11 @@ async function exchange<T>(
     trace.phase = "session_recheck";
     if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
+    // An overdue panel receipt can beat its timer when a suspended tab resumes.
+    if ((operation === "panelStart" || operation === "panelRead") && performance.now() - trace.started >= deadlineMs) {
+      trace.timedOut = true;
+      throw new Error("Late panel receipt.");
+    }
     // A validated idempotent replay is a product outcome, not a transport failure.
     if (!result.ok && !result.failure.product) {
       return { ...result, failure: { ...result.failure, diagnostic: accessRecord ?? trace.record("server_response") } };
@@ -323,9 +332,15 @@ async function exchange<T>(
   }
 }
 
+// Client receipt waits only. No change to authorization, leases or model deadlines.
+export const PANEL_READ_MS = 120_000;
+export type PanelStartMs = 30_000 | 120_000 | 180_000;
+
 /** Fixed G18A-E HTTP surface; it never probes or falls back to anonymous routes. */
 export class BffTransport {
-  constructor(readonly profile: Extract<ApplicationProfile, { kind: "protected" }>) {
+  constructor(readonly profile: Extract<ApplicationProfile, { kind: "protected" }>,
+    private readonly panelStartMs: PanelStartMs = 120_000) {
+    if (![30_000, 120_000, 180_000].includes(panelStartMs)) throw new Error("Invalid panel wait.");
     const origin = new URL(profile.origin);
     if (profile.kind !== "protected" || origin.origin !== profile.origin ||
         origin.protocol !== "https:") throw new Error("Invalid protected origin.");
@@ -338,9 +353,23 @@ export class BffTransport {
 
   async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
     options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection;
-      productRequestId?: string } = {}): Promise<BffReply<T>> {
+      productRequestId?: string; panelReadUntil?: number } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     this.#verifyOrigin();
+    if (operation === "panelRead" || operation === "panelStart") {
+      const fields = ["experiment", "registration", "action"];
+      const start = operation === "panelStart";
+      const body = options.body;
+      const digest = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+      if (!keys(body, start ? [...fields, "ticket", "expected"] : fields) ||
+          body.experiment !== "controlled-pair-v1" || body.action !== (start ? "advance" : "read") ||
+          !digest(body.registration) || (start && (!uuid(body.ticket) || !digest(body.expected)))) {
+        throw new Error("Invalid panel operation.");
+      }
+    }
+    if (options.panelReadUntil !== undefined && (operation !== "panelRead" || !Number.isFinite(options.panelReadUntil))) {
+      throw new Error("Invalid panel read deadline.");
+    }
     const [method, , maxResponse, maxRequest, preSession] = specs[operation];
     const path = operationPath(operation, options.id, options.selection);
     const mutation = method !== "GET";
@@ -383,7 +412,14 @@ export class BffTransport {
         controlled = scope;
       }
       const pairedReading = controlled || (reading && "ordinal" in reading);
-      const deadline = productId !== undefined ? 1_830_000 : pairedReading ? 180_000 :
+      // Recovery reads share one budget across transport attempts and backoff.
+      const panelWait = options.panelReadUntil === undefined ? PANEL_READ_MS :
+        Math.min(PANEL_READ_MS, options.panelReadUntil - performance.now());
+      if (panelWait <= 0) return { ok: false, failure: {
+        code: "response_timeout", status: null, outcomeUncertain: false
+      } };
+      const deadline = operation === "panelStart" ? this.panelStartMs : operation === "panelRead" ? panelWait :
+        productId !== undefined ? 1_830_000 : pairedReading ? 180_000 :
         operation === "search" || operation === "exactLookup" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
@@ -391,7 +427,11 @@ export class BffTransport {
       return await exchange(operation, path, init, permit, maxResponse, deadline, (response, bytes): BffReply<T> => {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");
-          const value = decodeProjection(bytes);
+          let value: unknown;
+          try { value = decodeProjection(bytes); } catch (error) {
+            if (operation === "panelStart" && error instanceof SyntaxError) throw new TransportValidationError("panel_decode");
+            throw error;
+          }
           if (operation === "studyReading" && response.status === 200) {
             if (!privateResponseCache(response.headers) || !keys(value, ["data", "errors", "warnings", "expires_at"]) ||
                 !utc(value.expires_at)) throw new Error("Invalid private reading response.");

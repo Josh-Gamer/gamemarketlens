@@ -219,9 +219,13 @@ def _seed(c, proof, scope, store, token):
     )
 
 
-def _command(engine, proof, gateway, scope, method, *args):
+def _command(engine, proof, gateway, scope, method, *args, routes=_ROUTES):
     def redirect(conn, cursor, statement, params, context, many):
-        assert not many and method in _ROUTES
+        assert method in routes and not many
+        if method in ("claim", "panel_launch_claim") and statement.startswith(
+            "SELECT pg_catalog.set_config('join_collapse_limit','4',true),"
+        ):
+            return statement, params
         assert statement.startswith(f"SELECT * FROM gmi.study_{method}(")
         return _local(statement), params
 
@@ -253,7 +257,7 @@ def _balances(raw):
     return tuple(a), tuple(b), tuple(d)
 
 
-def _read(admin, ticket, proposal, unknown, *, paid=None):
+def _read(admin, ticket, proposal, unknown, *, paid=None, slot=7):
     """Another login checks the two protected liabilities and the current books."""
     with admin.begin() as c:
         sql = c.exec_driver_sql
@@ -274,9 +278,15 @@ def _read(admin, ticket, proposal, unknown, *, paid=None):
             "JOIN panel_fixture.evaluation_holds h ON h.operation=v.operation "
             "JOIN panel_fixture.evaluation_postings p ON p.operation=v.operation "
             "LEFT JOIN panel_fixture.evaluation_results r ON r.operation=v.operation "
-            "WHERE g.singleton=7 AND g.ticket=%s AND v.operation=%s "
-            "AND v.position=4 AND v.request=%s AND p.reason='reserve'",
-            (ticket, proposal.operation, proposal.checksum),
+            "WHERE g.singleton=%s AND g.ticket=%s AND v.operation=%s "
+            "AND v.position=%s AND v.request=%s AND p.reason='reserve'",
+            (
+                slot,
+                ticket,
+                proposal.operation,
+                proposal.position if slot == 8 else 4,
+                proposal.checksum,
+            ),
         ).one()
         assert row.both and row.old == row.first
         assert row.second["decision"] == unknown.decision

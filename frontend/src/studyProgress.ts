@@ -1,5 +1,5 @@
 import type { AccountSession } from "./accountSession";
-import type { BffFailure } from "./bffTransport";
+import { PANEL_READ_MS, type BffFailure } from "./bffTransport";
 import { refusalNotice } from "./requestRefusal";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import { envelopeGuard, HISTORY_ERRORS, keys, uuid, type Guard } from "./bffWire";
@@ -9,7 +9,7 @@ import { collectionPhase, collectionTracker, followCollection, monitoring,
 type Phase = "enter" | "advance" | "inventory" | "release" | "blocked" | "complete";
 export interface Position {
   collection?: Collection;
-  panel?: "absent" | "accepted" | "inactive" | "reconcile";
+  panel?: "absent" | "recovering" | "accepted" | "inactive" | "reconcile";
   status: Phase;
   lane: number;
   ticket: string | null;
@@ -53,7 +53,9 @@ function position(v: unknown): v is Position {
     ...(inherited ? ["inherited"] : [])]) ||
     (panel && (v.lane !== 0 || (v.panel === "absent"
       ? v.status !== "advance" || v.contacts !== 0
-      : v.status !== "blocked" || (v.panel !== "accepted" && v.panel !== "inactive" && v.panel !== "reconcile")))) ||
+      : v.status !== "blocked" || (v.panel === "recovering"
+        ? v.contacts !== 0
+        : v.panel !== "accepted" && v.panel !== "inactive" && v.panel !== "reconcile")))) ||
     (inherited && (!review || (v.inherited !== 2 && v.inherited !== 3) || v.lane !== 2)) ||
     (collection && !collectionPhase(v.collection, v.lane, v.status)) ||
     (review && (v.status !== "inventory" ||
@@ -96,24 +98,32 @@ export class StudyRefusal extends Error {
 // Keep a single session permit and a finite retry budget, even across online events.
 async function recoveryRead<T>(
   account: AccountSession, signal: AbortSignal, registration: string | null, guard: Guard<T>,
-  stopping: () => boolean, show?: (state: Checking) => void
+  stopping: () => boolean, show?: (state: Checking) => void, panel = false
 ): Promise<T | undefined> {
   const permit = account.lease();
+  const panelReadUntil = panel ? performance.now() + PANEL_READ_MS : undefined;
   const experiment = "controlled-pair-v1";
   const body = registration === null ? { experiment, action: "locate" } : { experiment, action: "read", registration };
   for (const delay of [1000, 2000, 4000, 0]) {
     if (!permit.current()) await permit.confirmed?.(signal);
     if (signal.aborted || !permit.current() || stopping()) return;
-    const response = await account.transport.request("qualityStudy", envelopeGuard(guard, HISTORY_ERRORS),
-      permit, { body, signal });
+    const response = await account.transport.request(panel ? "panelRead" : "qualityStudy",
+      envelopeGuard(guard, HISTORY_ERRORS), permit, { body, signal, panelReadUntil });
     if (signal.aborted || !permit.current() || stopping()) return;
     if (response.ok) return response.data;
     const { code, status } = response.failure;
     const transient = status === null && (code === "network_unavailable" || code === "response_timeout");
-    if (!delay || !transient) throw new StudyRefusal(response.failure, transient);
+    if (!delay || !transient || (panelReadUntil !== undefined &&
+        (code === "response_timeout" || performance.now() + delay >= panelReadUntil))) {
+      throw new StudyRefusal(response.failure, transient);
+    }
     show?.(code === "response_timeout" ? "checkTimeout" : "reconnecting");
+    // An offline browser can exhaust short backoffs before the network returns.
+    // Wait for the online signal within this read budget and keep the attempt cap.
+    const wait = panelReadUntil !== undefined && !navigator.onLine
+      ? Math.min(30_000, panelReadUntil - performance.now()) : delay;
     await new Promise<void>(resolve => {
-      const timer = setTimeout(finish, delay);
+      const timer = setTimeout(finish, wait);
       function finish() {
         clearTimeout(timer);
         signal.removeEventListener("abort", finish);
@@ -127,23 +137,50 @@ async function recoveryRead<T>(
   }
 }
 
+// Keep an attempted registration read-only through route changes, even if
+// its first read races a commit. The durable record remains authoritative.
+type PanelRecord = { ticket: string | null; contacts: number };
+const bySession = new WeakMap<AccountSession, Map<string, PanelRecord>>();
+export const panelReadOnly = (account: AccountSession, registration: string) =>
+  bySession.get(account)?.has(registration) === true;
+
+function panelRecords(account: AccountSession) {
+  let records = bySession.get(account);
+  if (!records) {
+    records = new Map();
+    bySession.set(account, records);
+    account.cleanupOnInvalidation(() => bySession.delete(account));
+  }
+  return records;
+}
+
 function panelReadback(value: Position): boolean {
   return value.status === "complete" || (value.status === "blocked" && !!value.panel);
 }
 
 // No registration, session identifier or task reference in browser storage.
 export async function locateStudy(account: AccountSession, signal: AbortSignal) {
-  const found = (v: unknown): v is { found: false } | { found: true; registration: string } =>
+  type Located = { found: false } | { found: true; registration: string; panel?: true };
+  const found = (v: unknown): v is Located =>
     (keys(v, ["found"]) && v.found === false) ||
-    (keys(v, ["found", "registration"]) && v.found === true && seal(v.registration));
+    ((keys(v, ["found", "registration"]) || (keys(v, ["found", "registration", "panel"]) && v.panel === true)) &&
+      v.found === true && seal(v.registration));
+  const records = panelRecords(account);
   const response = await recoveryRead(account, signal, null, found, () => false);
-  if (response?.found) return response.registration;
+  if (response?.found) {
+    if (response.panel && !records.has(response.registration)) {
+      records.set(response.registration, { ticket: null, contacts: 0 });
+    }
+    return response.registration;
+  }
 }
+
+export type StudyCheck = Checking | "panelTimeout" | "panelRefused";
 
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
-  report: (value: Position) => void, stopping: () => boolean, show: (state: Checking) => void
-): Promise<"staged" | "previewed" | "stopped" | "released" | "accepted" | "panelUnconfirmed" | CheckResult> {
+  report: (value: Position) => void, stopping: () => boolean, show: (state: StudyCheck) => void
+): Promise<"staged" | "previewed" | "stopped" | "released" | "accepted" | "recovering" | "panelUnconfirmed" | CheckResult> {
   if (!seal(registration)) throw new Error("Invalid registration.");
   const permit = account.lease();
   let missing: Checking = "reconnecting";
@@ -200,7 +237,28 @@ export async function command(
     report(value);
     return value;
   };
+  const panels = panelRecords(account);
+  const readPanel = async (refusal?: BffFailure) => {
+    const next = await recoveryRead(account, signal, registration, position, stopping, show, true);
+    if (!next) return "checkStopped" as const;
+    current();
+    const previous = panels.get(registration);
+    if (!previous || (previous.ticket !== null && next.ticket !== previous.ticket) ||
+        next.contacts < previous.contacts) return "panelUnconfirmed" as const;
+    if (!panelReadback(next)) {
+      // A missing record alone cannot prove that a write was rejected.
+      if (refusal && next.panel === "absent") throw new StudyRefusal(refusal);
+      return "panelUnconfirmed" as const;
+    }
+    panels.set(registration, { ticket: next.ticket, contacts: next.contacts });
+    report(next);
+    return "observed" as const;
+  };
   const action = instruction.action;
+  if (panels.has(registration)) {
+    if (action !== "read") throw new Error("Only check the original panel.");
+    return readPanel();
+  }
   const pending = tracker.pending.get(key);
   if (pending) {
     if (action !== "read") throw new Error("Check the previous collection.");
@@ -213,8 +271,12 @@ export async function command(
         : await send({ action: "read" }, manualRead);
       if (!next) return "checkStopped";
       current();
+      if (panels.has(registration)) return "panelUnconfirmed";
       if (next.status === "previewed") return "previewed";
-      // A located task was already accepted. Never present it as a new start.
+      if (next.panel && (instruction.restoring || panelReadback(next))) {
+        panels.set(registration, { ticket: next.ticket, contacts: next.contacts });
+      }
+      // A located task may already be registered. Never present it as a new start.
       if (instruction.restoring && !panelReadback(next) && (!next.collection || next.collection === "ready")) {
         return next.lane === 0 ? "panelUnconfirmed" : "unconfirmed";
       }
@@ -236,22 +298,28 @@ export async function command(
     return follow(active, true);
   }
   if (active.panel === "absent") {
-    // R2 hands off once. No browser command drives the next ballot.
+    // Record the attempt before yielding. Only a Worker can resume an intent.
     const { ticket, cursor } = active;
     if (action !== "advance" || !identifier(ticket) || stopping()) throw new Error("Invalid panel start.");
-    const accepted = (v: unknown): v is { status: "accepted" } => keys(v, ["status", "ticket", "cursor"]) &&
-      v.status === "accepted" && v.ticket === ticket && v.cursor === cursor;
-    const reply = await durableRequest({ action, ticket, expected: cursor }, accepted);
-    if (reply) return "accepted";
-    // A missing response can race a commit. Look up the same ticket without resubmitting.
+    const receipt = (v: unknown): v is { status: "recovering" | "accepted" } =>
+      keys(v, ["status", "ticket", "cursor"]) && (v.status === "recovering" || v.status === "accepted") &&
+      v.ticket === ticket && v.cursor === cursor;
     current();
-    show(missing);
-    const next = await recoveryRead(account, signal, registration, position, stopping, show);
-    if (!next) return "checkStopped";
+    panels.set(registration, { ticket, contacts: active.contacts });
+    const body = { experiment: "controlled-pair-v1", registration, action, ticket, expected: cursor };
+    const reply = await account.transport.request("panelStart", envelopeGuard(receipt, HISTORY_ERRORS),
+      permit, { body, signal });
     current();
-    if (!panelReadback(next) || next.ticket !== ticket || next.contacts < active.contacts) return "panelUnconfirmed";
-    report(next);
-    return "observed";
+    if (reply.ok) return reply.data.status;
+    const { status, code, diagnostic } = reply.failure;
+    // Even a 403 can follow a commit. The read requires its own permission.
+    if (status === 403) show("panelRefused");
+    else if (code === "response_timeout") show("panelTimeout");
+    else if (code === "network_unavailable") show("reconnecting");
+    else if (diagnostic?.errorClass === "outcome_unknown" || (status ?? diagnostic?.httpStatus ?? 0) >= 500 ||
+        diagnostic?.check === "panel_missing_body" || diagnostic?.check === "panel_decode") show("serverUnconfirmed");
+    else throw new StudyRefusal(reply.failure);
+    return readPanel(status === 403 ? reply.failure : undefined);
   }
   if (action === "release") {
     if (!identifier(active.ticket)) throw new Error("Missing release ticket.");

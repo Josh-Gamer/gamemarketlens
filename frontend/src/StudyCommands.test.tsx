@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
-import { BffTransport } from "./bffTransport";
+import { BffTransport, type PanelStartMs } from "./bffTransport";
 import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { command, type Instruction } from "./studyProgress";
 import StudyCommands from "./StudyCommands";
@@ -17,7 +17,8 @@ const recorded = { status: "recorded" };
 const accounts: AccountSession[] = [];
 afterEach(() => act(() => accounts.splice(0).forEach(account => account.dispose())));
 
-async function setup(...steps: unknown[]) {
+const setup = (...steps: unknown[]) => setupWithWait(undefined, ...steps);
+async function setupWithWait(waitMs: PanelStartMs | undefined, ...steps: unknown[]) {
   const calls: Record<string, string>[] = [];
   const identity = { id: permission };
   const checks: number[] = [];
@@ -43,7 +44,7 @@ async function setup(...steps: unknown[]) {
     const value = typeof next === "function" ? await next(calls, new Headers(init.headers).get("X-GML-Request-ID")) : next;
     return value instanceof Response ? value : json(value);
   });
-  const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }));
+  const account = new AccountSession(new BffTransport({ kind: "protected", origin: location.origin }, waitMs));
   accounts.push(account);
   await account.check();
   const { unmount } = render(<StudyCommands account={account} />);
@@ -146,7 +147,7 @@ it("hands off blind review once and leaves the browser idle until a read-only re
 it("reads the original ticket after a lost start reply and ignores the late acknowledgement", async () => {
   let finish!: (value: unknown) => void;
   const delayed = new Promise(resolve => { finish = resolve; });
-  const { calls } = await setup(panel, () => delayed, { ...acceptedPanel, panel: "reconcile" });
+  const { calls } = await setupWithWait(30_000, panel, () => delayed, { ...acceptedPanel, panel: "reconcile" });
   await click("Check status");
   const button = await screen.findByText(startPanel);
   vi.useFakeTimers();
@@ -318,7 +319,201 @@ it.each([recorded, { ...panelReceipt, cursor: initial.cursor }, { ...panelReceip
   expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
 });
 
-it.each([{ ...panel, panel: "accepted" }, { ...acceptedPanel, lane: 2 }, { ...acceptedPanel, panel: "absent" },
+const pendingPanel = { ...acceptedPanel, panel: "recovering" };
+const intent = { ...panelReceipt, status: "recovering" };
+const after = (ms: number, value: unknown) => () => new Promise(resolve => setTimeout(resolve, ms, value));
+
+it.each(([30_000, 120_000, 180_000] as const).flatMap(limit =>
+  [30_023, 60_000, 119_999, 120_000, 120_001, 150_000, 180_000].map(delay => ({ limit, delay }))
+))("waits $limit ms for a $delay ms panel start with one advance", async ({ limit, delay }) => {
+  const { calls } = await setupWithWait(limit, panel, after(delay, intent), acceptedPanel);
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await advanceTime(Math.min(limit, delay) - 1);
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(screen.getByRole("status")).toHaveTextContent(/Submitting the blind review request once/);
+  await advanceTime(Math.abs(limit - delay) + 1);
+  const timedOut = delay >= limit;
+  expect(calls.map(c => c.action)).toEqual(timedOut ? ["read", "advance", "read"] : ["read", "advance"]);
+  expect(screen.getByRole("status")).toHaveTextContent(timedOut ? /Blind review accepted/ : /Start request recorded/);
+  expect(screen.queryByText(startPanel)).toBeNull();
+  expect(log).toHaveBeenCalledTimes(timedOut ? 1 : 0);
+  if (timedOut) {
+    expect(JSON.parse(log.mock.calls[0][1])).toMatchObject({
+      phase: "waiting_headers", deadlineMs: limit, elapsedMs: limit, operation: "panelStart", reason: "timeout"
+    });
+  }
+});
+
+it("bounds a delayed response body with the original start deadline, then checks status separately", async () => {
+  const stream = new ReadableStream<Uint8Array>();
+  const headers = { "Content-Type": "application/json" };
+  const { calls } = await setup(panel, after(100_000, new Response(stream, { headers })), after(51_000, pendingPanel));
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(119_999);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+  await advanceTime(1);
+  expect(screen.getByRole("status")).toHaveTextContent(/Timed out waiting for a start receipt/);
+  expect(JSON.parse(log.mock.calls[0][1])).toMatchObject({
+    phase: "reading_body", deadlineMs: 120_000, elapsedMs: 120_000, operation: "panelStart", reason: "timeout"
+  });
+  await advanceTime(51_000);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(screen.getByRole("status")).toHaveTextContent(/Start request recorded.*Do not resubmit/);
+  expect(screen.queryByText(startPanel)).toBeNull();
+});
+
+it("uses a single read budget across panel reconnection and backoff", async () => {
+  const { calls, account, unmount } = await setup({ ...located, panel: true },
+    async () => { await after(40_000, null)(); return lostReply(); }, after(80_000, acceptedPanel));
+  unmount();
+  const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  vi.useFakeTimers();
+  render(<StudyCommands account={account} restore />);
+  await advanceTime(119_999);
+  expect(screen.getByRole("status")).toHaveTextContent(/Connection or reply lost/);
+  await advanceTime(1);
+  expect(screen.getByRole("status")).toHaveTextContent(/not resubmitted/);
+  expect(JSON.parse(log.mock.calls[1][1])).toMatchObject({
+    deadlineMs: 79_000, elapsedMs: 79_000, operation: "panelRead", reason: "timeout"
+  });
+  fireEvent(window, new Event("online"));
+  await advanceTime(240_000);
+  expect(calls.map(c => c.action)).toEqual(["locate", "read", "read"]);
+  expect(screen.queryByText(/Blind review accepted|Start background/)).toBeNull();
+});
+
+it.each([
+  [200, "", "panel_missing_body"], [204, null, "panel_missing_body"], [200, '{"data":', "panel_decode"],
+  [502, "<html>upstream error</html>", null], [504, "gateway", null]
+] as const)("finds the original panel after an unreadable %i response %#", async (status, body, check) => {
+  const headers = { "Content-Type": status >= 500 ? "text/html" : "application/json" };
+  const { calls } = await setup(panel, new Response(body, { status, headers }), acceptedPanel);
+  const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(/Blind review accepted/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(screen.queryByText(startPanel)).toBeNull();
+  expect(JSON.parse(log.mock.calls[0][1])).toMatchObject({ operation: "panelStart", httpStatus: status, check });
+});
+
+const panelDenied = (_: unknown, id: string) => new Response(
+  JSON.stringify({ data: null, errors: [{ code: "forbidden" }], warnings: [] }),
+  { status: 403, headers: { "Content-Type": "application/json", "X-GML-Request-ID": id, "X-GML-Error-Class": "authorization_denied" } });
+
+it.each([
+  { next: panel, text: /requires current approval/ },
+  { next: acceptedPanel, text: /Blind review accepted/ },
+  { next: pendingPanel, text: /Start request recorded/ },
+  { next: panelDenied, text: /requires current approval/ },
+  { next: { ...acceptedPanel, ticket: permission }, text: /Blind review status unconfirmed/ }
+])("reconciles an HTTP 403 start under current authority with a single read %#", async ({ next, text }) => {
+  const { calls } = await setup(panel, panelDenied, next, panel);
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(text);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(calls[2]).toEqual(calls[0]);
+  expect(screen.queryByText(startPanel)).toBeNull();
+  await click("Check status");
+  await screen.findByText(/Blind review status unconfirmed/);
+  expect(screen.queryByText(startPanel)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "read"]);
+});
+
+it.each(["start", "read"])("invalidates the session at 401 headers during panel %s and stops", async phase => {
+  const unauthorized = new Response("{}", { status: 401, headers: { "Content-Type": "application/json" } });
+  const { calls, account } = await setup(panel, ...(phase === "start" ? [unauthorized] : [lostReply, unauthorized]));
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  const epoch = account.snapshot().epoch;
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(150_000);
+  expect(account.snapshot()).toMatchObject({ status: "anonymous", epoch: epoch + 1 });
+  expect(calls.map(c => c.action)).toEqual(phase === "start" ? ["read", "advance"] : ["read", "advance", "read"]);
+  expect(screen.queryByText(/Start background|Blind review accepted/)).toBeNull();
+});
+
+it("waits for fresh session verification before checking an unclassified 403", async () => {
+  const denied = new Response("{}", { status: 403, headers: { "Content-Type": "application/json" } });
+  const { calls, account, checks } = await setup(panel, denied, acceptedPanel);
+  const epoch = account.snapshot().epoch;
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(/Blind review accepted/);
+  expect(account.snapshot()).toMatchObject({ status: "authenticated", epoch });
+  expect(checks).toEqual([0, 2]);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(screen.queryByText(startPanel)).toBeNull();
+});
+
+it("does not check a refused start after the original login is replaced", async () => {
+  const { calls, account, identity } = await setup(panel, () => {
+    identity.id = ticket;
+    return new Response("{}", { status: 403, headers: { "Content-Type": "application/json" } });
+  });
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  vi.useFakeTimers();
+  const epoch = account.snapshot().epoch;
+  fireEvent.click(button);
+  await advanceTime(150_000);
+  expect(account.snapshot().epoch).not.toBe(epoch);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance"]);
+  expect(screen.queryByText(/Start background|Blind review accepted/)).toBeNull();
+});
+
+it("keeps a newly recorded panel read-only after late or conflicting readbacks", async () => {
+  const { calls, account } = await setup(panel, intent, pendingPanel, acceptedPanel, { ...acceptedPanel, ticket: permission });
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(/Start request recorded/);
+  await expect(command(account, registration, { action: "advance", position: panel } as Instruction,
+    new AbortController().signal, vi.fn(), () => false, vi.fn())).rejects.toThrow("Only check the original panel.");
+  await click("Check status");
+  await screen.findByText(/Start request recorded/);
+  await click("Check status");
+  await screen.findByText(/Blind review accepted/);
+  await click("Check status");
+  await screen.findByText(/Blind review status unconfirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "read", "read"]);
+  expect(screen.queryByText(startPanel)).toBeNull();
+});
+
+it.each([
+  { language: "en", state: /Start request recorded.*Do not resubmit/ },
+  { language: "zh-CN", state: /已登记盲评启动请求.*勿重复提交/ },
+  { language: "zh-TW", state: /已登記盲評啟動請求.*勿重複送出/ }
+] as const)("restores a pending start read-only in $language", async ({ language, state }) => {
+  const { calls, account, unmount } = await setup({ ...located, panel: true }, pendingPanel);
+  unmount();
+  render(<InterfaceLanguageProvider initialLanguage={language}><StudyCommands account={account} restore /></InterfaceLanguageProvider>);
+  await screen.findByText(state);
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  expect(calls.map(c => c.action)).toEqual(["locate", "read"]);
+});
+
+it.each([{ ...located, panel: false }, { ...located, panel: true, extra: 1 }, { found: false, panel: true }])(
+  "rejects a malformed panel discovery %#", async next => {
+    const { calls, account, unmount } = await setup(next);
+    unmount();
+    render(<StudyCommands account={account} restore />);
+    await screen.findByText(/failed validation/);
+    expect(calls.map(c => c.action)).toEqual(["locate"]);
+  });
+
+it.each([{ ...pendingPanel, contacts: 1 }, { ...pendingPanel, status: "advance" },
+  { ...panel, panel: "accepted" }, { ...acceptedPanel, lane: 2 }, { ...acceptedPanel, panel: "absent" },
   { ...acceptedPanel, panel: "other" }, { ...completePanel, panel: "accepted" }])(
   "rejects a mismatched panel and phase %#", async next => {
     const { calls } = await setup(next);
@@ -328,8 +523,64 @@ it.each([{ ...panel, panel: "accepted" }, { ...acceptedPanel, lane: 2 }, { ...ac
     expect(calls.map(c => c.action)).toEqual(["read"]);
   });
 
+it("lets the user stop a slow status read without discarding the original blind review", async () => {
+  const { calls } = await setup(panel, panelDenied, after(20_433, pendingPanel), panel, acceptedPanel);
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(1500);
+  expect(screen.getByRole("status")).toHaveTextContent(/Start returned HTTP 403/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  fireEvent.click(screen.getByText("Stop checking progress"));
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(screen.getByRole("status")).toHaveTextContent(/Progress checks stopped.*does not cancel/);
+  const input = screen.getByRole("textbox");
+  fireEvent.change(input, { target: { value: "" } });
+  fireEvent.change(input, { target: { value: registration } });
+  expect(screen.getAllByRole("button")).toHaveLength(1);
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Blind review status unconfirmed/);
+  fireEvent.click(screen.getByText("Check status"));
+  await advanceTime(21_000);
+  expect(screen.getByRole("status")).toHaveTextContent(/Blind review accepted/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "read", "read"]);
+});
+
+it("recovers the original panel on reconnect after the usual backoffs without a second write", async () => {
+  const { calls } = await setup(panel, lostReply, lostReply, acceptedPanel);
+  await click("Check status");
+  const button = await screen.findByText(startPanel);
+  const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+  vi.useFakeTimers();
+  fireEvent.click(button);
+  await advanceTime(23_000);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  online.mockReturnValue(true);
+  fireEvent(window, new Event("online"));
+  fireEvent(window, new Event("online"));
+  await advanceTime(0);
+  expect(screen.getByRole("status")).toHaveTextContent(/Blind review accepted/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read", "read"]);
+});
+
+it("keeps the receipt byte cap and prevents replay after a malformed receipt", async () => {
+  const oversize = new Response(" ".repeat(16_385), { headers: { "Content-Type": "application/json" } });
+  const { calls } = await setup(panel, oversize, panel);
+  await click("Check status");
+  await click(startPanel);
+  await screen.findByText(/failed validation/);
+  expect(screen.getByRole("status")).toHaveTextContent(/Do not resubmit/);
+  await click("Check status");
+  await screen.findByText(/Blind review status unconfirmed/);
+  expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);
+  expect(screen.queryByText(startPanel)).toBeNull();
+});
+
 it("keeps a legacy manual panel separate from an explicit background start", async () => {
-  const { calls } = await setup({ ...ready, lane: 0 }, recorded, { ...panel, cursor: initial.cursor });
+  const { calls } = await setup({ ...ready, lane: 0 }, recorded,
+    { ...panel, cursor: initial.cursor });
   await start();
   await screen.findByText(startPanel);
   expect(calls.map(c => c.action)).toEqual(["read", "advance", "read"]);

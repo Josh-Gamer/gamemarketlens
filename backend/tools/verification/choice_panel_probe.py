@@ -181,7 +181,10 @@ def _permit(c, old, grant, excluded):
     return Preview(*old_row)
 
 
-def _enroll(c, original, grant, old, *, execution=False):
+def _enroll(c, original, grant, old, *, execution=False, recovery=False):
+    assert not recovery or execution
+    slot = 8 if recovery else 7 if execution else 6
+    prefix = "recovery" if recovery else "r6b" if execution else "r6"
     sql = c.exec_driver_sql
     study = uuid5(grant.study, "enrolled")
     task = uuid5(study, "choice-ticket")
@@ -237,7 +240,7 @@ def _enroll(c, original, grant, old, *, execution=False):
         seal=reg.seal,
         release=reg.deployment,
         approval=order.approval,
-        history=_digest("r6b-history" if execution else "r6-history"),
+        history=_digest(f"{prefix}-history"),
         projection=plan.pin,
         deadline=order.closes,
         ledger=grant.ledger,
@@ -247,11 +250,10 @@ def _enroll(c, original, grant, old, *, execution=False):
         "owner_id,:study,:task,old_study,old_task,:seal,:release,:approval,"
         ":history,:projection,:deadline,:ledger,research_paid) "
         "FROM panel_fixture.evaluation_panel_r2 "
-        f"WHERE singleton={6 if execution else 5}"
+        f"WHERE singleton={slot - 1}"
     )
     count = (
-        "SELECT count(*) FROM panel_fixture.evaluation_panel_r2 "
-        f"WHERE singleton={7 if execution else 6}"
+        f"SELECT count(*) FROM panel_fixture.evaluation_panel_r2 WHERE singleton={slot}"
     )
     sql("SET LOCAL ROLE gmi_auth_function_owner")
     for blocked in (*old, grant) if execution else (old, grant):

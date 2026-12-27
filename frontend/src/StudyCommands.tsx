@@ -3,8 +3,9 @@ import type { AccountSession } from "./accountSession";
 import { ControlledReader } from "./StudyReader";
 import { UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { RequestReference } from "./components/RequestReference";
-import { command, identifier, locateStudy, seal, StudyHalt, StudyRefusal, type Instruction, type Position } from "./studyProgress";
-import type { Checking, CheckResult } from "./studyCollection";
+import { command, identifier, locateStudy, panelReadOnly, seal, StudyHalt, StudyRefusal, type Instruction,
+  type Position, type StudyCheck } from "./studyProgress";
+import type { CheckResult } from "./studyCollection";
 import styles from "./study-commands.module.css";
 
 const collectionLabels = {
@@ -24,7 +25,10 @@ const collectionLabels = {
     reconnecting: "Connection or reply lost. Checking the original request. It will not be resent.",
     stopChecking: "Stop checking progress", ending: "Stopping progress checks.",
     checkStopped: "Progress checks stopped. This does not cancel collection or blind review. Check status to reconnect.",
-    absent: "Blind review has not started. Once accepted, it can continue with this page closed.",
+    absent: "No blind review acceptance recorded yet. Once accepted, it can continue with this page closed.",
+    recovering: "Start request recorded. The service is checking whether it can accept the review. Check status later. Do not resubmit.",
+    panelTimeout: "Timed out waiting for a start receipt. Checking the original task without resubmitting.",
+    panelRefused: "Start returned HTTP 403. Checking the original task without resubmitting.",
     startPanel: "Start background review", startingPanel: "Submitting the blind review request once.",
     accepted: "Blind review accepted. You can close this page. Check status later for progress.",
     inactive: "Blind review is inactive. Check authorization and the original record. Do not resubmit.",
@@ -49,7 +53,10 @@ const collectionLabels = {
     reconnecting: "连接中断或未收到回执，正在核对原请求，不会重复提交。",
     stopChecking: "停止查询进度", ending: "正在停止查询进度。",
     checkStopped: "已停止查询进度，未取消采集或盲评。请核对状态以重新连接。",
-    absent: "盲评尚未启动。受理后即使关闭页面，后台也可继续执行。",
+    absent: "尚未查到盲评受理记录。受理后即使关闭页面，后台也可继续执行。",
+    recovering: "已登记盲评启动请求，后台正在核实受理条件。请稍后核对状态，勿重复提交。",
+    panelTimeout: "等待盲评启动回执超时，正在核对原任务，不会重复提交。",
+    panelRefused: "启动请求收到 HTTP 403，正在核对原任务，不会重复提交。",
     startPanel: "启动后台盲评", startingPanel: "正在提交盲评请求，仅提交一次。",
     accepted: "盲评已受理。可以关闭页面，稍后核对状态查看进度。",
     inactive: "盲评当前未运行。请核查授权及原记录，勿重复提交。",
@@ -74,7 +81,10 @@ const collectionLabels = {
     reconnecting: "連線中斷或未收到回執，正在核對原請求，不會重複送出。",
     stopChecking: "停止查詢進度", ending: "正在停止查詢進度。",
     checkStopped: "已停止查詢進度，未取消擷取或盲評。請核對狀態以重新連線。",
-    absent: "盲評尚未啟動。受理後即使關閉頁面，仍可在背景繼續執行。",
+    absent: "尚未查到盲評受理記錄。受理後即使關閉頁面，仍可在背景繼續執行。",
+    recovering: "已登記盲評啟動請求，服務正在核實受理條件。請稍後核對狀態，勿重複送出。",
+    panelTimeout: "等待盲評啟動回執逾時，正在核對原任務，不會重複送出。",
+    panelRefused: "啟動請求收到 HTTP 403，正在核對原任務，不會重複送出。",
     startPanel: "啟動背景盲評", startingPanel: "正在送出盲評請求，僅送出一次。",
     accepted: "盲評已受理。可以關閉頁面，稍後核對狀態查看進度。",
     inactive: "盲評目前未執行。請核對授權及原記錄，請勿重複送出。",
@@ -165,8 +175,8 @@ export default function StudyCommands({ account, restore = false }: { account: A
   const [permission, setPermission] = useState("");
   const [position, setPosition] = useState<Position>();
   const [status, setStatus] = useState<"start" | "staged" | "previewed" | "stopped" | CheckResult | "error" | "accepted" |
-    "panelUnconfirmed" | "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
-  const [checking, setChecking] = useState<Checking>();
+    "recovering" | "panelUnconfirmed" | "failed" | "invalidResult" | "released" | "unresolved" | "boundary">("start");
+  const [checking, setChecking] = useState<StudyCheck>();
   const attempts = useRef(new Map<string, "released" | "unresolved">());
   const [busy, setBusy] = useState<Instruction["action"] | "startingPanel">();
   const [refusal, setRefusal] = useState<StudyRefusal["display"]>();
@@ -276,7 +286,8 @@ export default function StudyCommands({ account, restore = false }: { account: A
           const code = error.reason;
           setStatus(code === "invalid" ? "invalidResult" :
             code === "admission" || code === "complete" ? "boundary" : code);
-        } else setStatus(instruction.action === "release" ? "unresolved" : "error");
+        } else if (panelReadOnly(account, registration)) setStatus("panelUnconfirmed");
+        else setStatus(instruction.action === "release" ? "unresolved" : "error");
       }
     } finally {
       if (!controller.signal.aborted) {
@@ -308,11 +319,12 @@ export default function StudyCommands({ account, restore = false }: { account: A
         onChange={event => {
           touched.current = true;
           discovery.current?.abort();
-          setRegistration(event.target.value.trim());
+          const next = event.target.value.trim();
+          setRegistration(next);
           setPosition(undefined);
           setPermission("");
           setRefusal(undefined);
-          setStatus("start");
+          setStatus(panelReadOnly(account, next) ? "panelUnconfirmed" : "start");
         }} />
     </label>
     <p id="study-note" ref={message} tabIndex={-1} role="status">
@@ -320,7 +332,7 @@ export default function StudyCommands({ account, restore = false }: { account: A
         refusal?.notice ? <UiText text={refusal.notice} /> : note}
       {refusal?.detail && <span><UiText text={refusal.detail} /></span>}
       <RequestReference id={refusal?.requestId} />
-      {refusal?.notice && status === "unresolved" && <span>{t.unresolved}</span>}
+      {refusal?.notice && (status === "unresolved" || status === "panelUnconfirmed") && <span>{t[status]}</span>}
       {position && phase !== "release" && <span>{progress} · {t.contacts} {position.contacts}</span>}
     </p>
     {status !== "previewed" && <>
@@ -358,8 +370,15 @@ export default function StudyCommands({ account, restore = false }: { account: A
     </>}
     {(busy === "advance" || checking) && <button type="button" disabled={pausing} onClick={() => {
       stop.current = true;
-      setPausing(true);
       message.current?.focus();
+      // Only the read after a failed start or a later status check is stoppable.
+      if (checking && (busy === "startingPanel" || busy === "read") && panelReadOnly(account, registration)) {
+        request.current?.abort();
+        request.current = null;
+        setChecking(undefined);
+        setBusy(undefined);
+        setStatus("checkStopped");
+      } else setPausing(true);
     }}>{checking ? t.stopChecking : t.stop}</button>}
   </section>
     {!busy && status === "observed" && position?.status === "complete" && !!position.subjects &&

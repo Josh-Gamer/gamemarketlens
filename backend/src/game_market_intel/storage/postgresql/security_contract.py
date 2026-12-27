@@ -192,6 +192,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v166-replacement-panel",
         "gml-security-v167-choice-panel",
         "gml-security-v168-panel-execution",
+        "gml-security-v169-panel-recovery",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

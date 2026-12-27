@@ -49,6 +49,18 @@ if TYPE_CHECKING:
     from .experiment_panel_runtime import PanelGrant
 
 
+def require_observation(
+    since: datetime, at: datetime, until: datetime, hard_stop: datetime
+) -> None:
+    """Only an elapsed observation inside continuing authority is replaceable."""
+    from .experiment_bridge import ReviewElapsed
+
+    if at < since or at >= hard_stop:
+        raise PermissionError("Panel authority outside observation.")
+    if at >= until:
+        raise ReviewElapsed("Stale R2 observation.")
+
+
 def _command(
     snapshot: Snapshot, phase: Phase, action: Action, args: tuple[object, ...]
 ) -> None:
@@ -346,13 +358,14 @@ class PanelGate:
         ):
             raise PermissionError("Missing independent R2 authority.")
         t = self.snapshot.slices[-1].ticket
-        end = min(self.until, self.grant.deadline, t.deadline)
-        if not t.opens <= self.observed_at <= bridge.clock() < end:
-            raise PermissionError("Stale R2 observation.")
+        hard_stop = min(self.grant.deadline, t.deadline)
+        if self.observed_at < t.opens:
+            raise PermissionError("Observation before ticket.")
+        require_observation(self.observed_at, bridge.clock(), self.until, hard_stop)
         bridge.current()
         queue = self.grant.queue(bridge.registration, bridge.release())
         auth = queue._session(bridge)
-        end = min(end, auth.admission_deadline)
+        hard_stop = min(hard_stop, auth.admission_deadline)
         verify_history(bridge, self.grant, self.fingerprint)
 
         # independent() rereads and hashes every journal body without
@@ -397,9 +410,10 @@ class PanelGate:
             raise PermissionError("No model operation at a checkpoint.")
         self._books(snap, statement, step, bridge.policy, now)
         bridge.current()
-        if queue._session(bridge) != auth or not now <= bridge.clock() < end:
-            raise PermissionError("Changed or expired R2 authority.")
-        return end
+        if queue._session(bridge) != auth:
+            raise PermissionError("Changed R2 authority.")
+        require_observation(now, bridge.clock(), self.until, hard_stop)
+        return min(self.until, hard_stop)
 
     def review(
         self, bridge: Bridge, proposal: Action | Checkpoint

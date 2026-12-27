@@ -307,6 +307,7 @@ class PanelRuntime:
     packet: Registration
     queue: Queue
     clock: Callable[[], datetime]
+    durable_launch: bool = field(default=False, kw_only=True)
     _stop: Event = field(default_factory=Event, init=False)
     _notice: Event = field(default_factory=Event, init=False)
     _attention: Event = field(default_factory=Event, init=False)
@@ -337,19 +338,32 @@ class PanelRuntime:
         with self._lock:
             if self._started or self._stop.is_set():
                 raise PermissionError("Repeated panel activation.")
-            pool.submit(Context().run, listen)
+            # A restarted process can find a pending instruction immediately,
+            # even before submit() returns to this thread.
             self._started = True
+            try:
+                pool.submit(Context().run, listen)
+            except Exception:
+                self._started = False
+                raise
 
     def close(self) -> None:
         self._stop.set()
         self._notice.set()
 
-    def admit(self, worker: Worker, journal: Journal) -> None:
+    def admit(
+        self,
+        worker: Worker,
+        journal: Journal,
+        *,
+        checked_until: datetime | None = None,
+    ) -> None:
         """Recheck the only checkpoint. An uncertain commit only signals pickup."""
         t = journal.ticket
         if (
             not self._started
             or self._stop.is_set()
+            or self.durable_launch != (checked_until is not None)
             or t != worker.ticket
             or t.ticket != self.grant.ticket
             or journal.position
@@ -362,7 +376,7 @@ class PanelRuntime:
         ):
             raise PermissionError("Panel start requires independent reconciliation.")
         try:
-            self.queue.accept(worker, journal.head)
+            self.queue.accept(worker, journal.head, checked_until=checked_until)
         finally:
             # Keep only this lease. A resumed worker must bind a fresh bridge.
             with self._lock:
@@ -380,8 +394,12 @@ class PanelRuntime:
         """Bound recovery of a durable start, never retry a model call."""
         from sqlalchemy.exc import OperationalError
 
+        from .experiment_bridge import LeaseElapsed, ReviewElapsed
+
         first: Pickup | None = None
         backoff = iter((1.0, 3.0))
+        launch_backoff = iter((1.0, 3.0))
+        launch_stopped = False
         failures = 0
 
         def pause() -> bool:
@@ -418,9 +436,39 @@ class PanelRuntime:
                     self._notice.wait(min(2 ** min(failures, 5), 30))
                 continue
             if item is None:
-                if first is not None:
+                if first is not None or launch_stopped:
                     self._attention.set()
                     return
+                if self.durable_launch:
+                    from .experiment_panel_launch import pickup
+
+                    try:
+                        if pickup(self, engine, bind, revalidate):
+                            continue
+                        # Both reads succeeded with no active work. Early transient
+                        # failures cannot consume the next startup's retry budget.
+                        launch_backoff = iter((1.0, 3.0))
+                        failures = 0
+                    except (
+                        ConnectionError,
+                        TimeoutError,
+                        OperationalError,
+                        LeaseElapsed,
+                        ReviewElapsed,
+                    ) as error:
+                        failure(error)
+                        delay_s = next(launch_backoff, None)
+                        if delay_s is not None:
+                            self._notice.wait(delay_s)
+                        else:
+                            launch_stopped = True
+                        continue
+                    except Exception as error:
+                        # The start might already have committed. Only reconcile
+                        # durable acceptance, never repeat a rejected instruction.
+                        failure(error)
+                        launch_stopped = True
+                        continue
                 # Another replica may admit the job and disappear without
                 # sending this process any signal. Never hold a connection.
                 self._notice.wait(30.0)
@@ -547,6 +595,25 @@ class PanelRuntime:
             engine, lane, client, previous=previous, revalidate=revalidate
         )
 
+    def pending(self, bridge: Bridge, binding: str) -> str:
+        """An instruction can exist even if the checkpoint has not committed."""
+        if not self.durable_launch:
+            raise PermissionError("No startup reader.")
+        q = self.queue
+        q._session(bridge)
+        value = bridge.apply("panel_pending", q.ticket, binding, q.history, q.deadline)
+        if type(value) is not str or value not in (
+            "absent",
+            "inactive",
+            "recovering",
+            "reconcile",
+            "accepted",
+        ):
+            raise PermissionError("Unconfirmed startup.")
+        # The checkpoint or acceptance raced our earlier receipt read. A
+        # subsequent read must independently verify the accepted checkpoint.
+        return "recovering" if value == "accepted" else value
+
     def progress(
         self, bridge: Bridge, *, locate: bool = False
     ) -> dict[str, object] | None:
@@ -588,20 +655,29 @@ class PanelRuntime:
         if not isinstance(ticket, dict) or ticket.get("ticket") != key:
             raise PermissionError("Different panel ticket.")
         first = [meta for tag, i, meta in lane if tag == "entry" and i == 1]
-        if not first:
+        binding = ticket["binding"]
+        if not isinstance(binding, str):
+            raise PermissionError("Unbound panel ticket.")
+        status: str
+        if first:
+            (entry,) = first
+            head = entry["head"]
+            if (
+                entry["kind"] != "panel"
+                or entry["ticket"] != key
+                or entry["evidence"] != binding
+                or not isinstance(head, str)
+            ):
+                raise PermissionError("Different panel checkpoint.")
+            status = self.queue.status(bridge, binding, head)
+        elif self.durable_launch:
+            head = binding
+            status = "absent"
+        else:
             return None
-        (entry,) = first
-        head, binding = entry["head"], ticket["binding"]
-        if (
-            entry["kind"] != "panel"
-            or entry["ticket"] != key
-            or entry["evidence"] != binding
-            or not isinstance(head, str)
-            or not isinstance(binding, str)
-        ):
-            raise PermissionError("Different panel checkpoint.")
-        status = self.queue.status(bridge, binding, head)
-        if status == "accepted" and self._attention.is_set():
+        if self.durable_launch and status == "absent":
+            status = self.pending(bridge, binding)
+        if status in ("accepted", "recovering") and self._attention.is_set():
             # This listener stopped without confirming completion. Admission
             # remains durable and can never invite another client submission.
             status = "reconcile"

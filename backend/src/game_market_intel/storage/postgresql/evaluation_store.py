@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from game_market_intel.storage.postgresql import (
     comparison_delivery,
+    evaluation_panel_intent,
     evaluation_panel_start,
     evaluation_sealed_sources,
 )
@@ -62,6 +63,9 @@ type Method = Literal[
     "comparison_progress",
     "comparison_resume",
     "panel_accept",
+    "panel_launch",
+    "panel_pending",
+    "panel_launch_claim",
     "panel_status",
     "propose_sources",
     "source_read",
@@ -94,6 +98,7 @@ _FIELDS = {
             *SOURCE_REVIEWS,
             *comparison_delivery.ROUTES,
             *evaluation_panel_start.ROUTES,
+            *evaluation_panel_intent.ROUTES,
         )
     },
     "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),
@@ -277,7 +282,7 @@ class EvaluationStore:
         args = (*self._bind(scope), *values)
         if method not in _FIELDS or len(args) != len(_FIELDS[method]):
             raise ValueError("No matching worker operation.")
-        if method in ("claim", "comparison_resume"):
+        if method in ("claim", "comparison_resume", "panel_launch_claim"):
             # This transaction has one claim and no other operation. Bound
             # planning of the nested predecessor checks on a cold connection.
             # Leave the statement, lock, lease and dispatch limits unchanged.

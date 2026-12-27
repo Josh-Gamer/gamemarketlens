@@ -146,6 +146,10 @@ def _panel_failure(error: BaseException) -> dict[str, object]:
     return fields
 
 
+class PanelReplyLost(ConnectionError):
+    """ASGI reported a disconnect after the launch instruction was committed."""
+
+
 class BffResearchObservation:
     """Process-local evidence only; admission and durable limits live elsewhere."""
 
@@ -257,6 +261,7 @@ class BffResearchObservation:
             "gml-security-v166-replacement-panel",
             "gml-security-v167-choice-panel",
             "gml-security-v168-panel-execution",
+            "gml-security-v169-panel-recovery",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -352,6 +357,10 @@ class BffResearchObservation:
             from game_market_intel.identity.models import IdentityErrorCategory
             from game_market_intel.identity.service import IdentityServiceError
             from game_market_intel.research_reports.joint_contract import JointStop
+            from game_market_intel.services.experiment_bridge import (
+                LeaseElapsed,
+                ReviewElapsed,
+            )
             from game_market_intel.sources.igdb_game_profile import (
                 IgdbGameProfileErrorCategory,
                 IgdbGameProfileSourceError,
@@ -390,8 +399,14 @@ class BffResearchObservation:
             elif isinstance(error, JointStop):
                 if type(error.reason) is str and error.reason in get_args(StopReason):
                     reason = error.reason
+            elif isinstance(error, ReviewElapsed):
+                reason = "review_expired"
+            elif isinstance(error, LeaseElapsed):
+                reason = "lease_expired"
             elif isinstance(error, PermissionError):
                 reason = "permission"
+            elif isinstance(error, PanelReplyLost):
+                reason = "launch_disconnected"
             elif isinstance(error, TimeoutError):
                 reason = "timeout"
             elif isinstance(error, ValueError):

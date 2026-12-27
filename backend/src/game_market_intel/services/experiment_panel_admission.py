@@ -389,7 +389,7 @@ def preview(lane: Successor, grant: PanelGrant) -> Measurement:
 
 def position(lane: Successor, grant: PanelGrant) -> Position:
     """Replay R1 only as evidence. Only the separately bound R2 may execute."""
-    from .experiment_panel_gate import PanelGate
+    from .experiment_panel_gate import PanelGate, require_observation
     from .experiment_successor import Position, Prior
 
     if grant.preview is not None:
@@ -428,8 +428,10 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
             Confirmations(b).active(reg.seal, ticket)
             gate = PanelGate(grant, copied, history, held, snap, observed, until, pin)
     b.current()
-    if not observed <= b.clock() < until:
-        raise PermissionError("Expired panel observation.")
+    hard_stop = min(grant.deadline, reg.order.closes)
+    if ticket is not None:
+        hard_stop = min(hard_stop, ticket.deadline)
+    require_observation(observed, b.clock(), until, hard_stop)
     return Position(
         snap,
         prior,

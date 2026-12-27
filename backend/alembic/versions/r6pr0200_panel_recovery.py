@@ -1,0 +1,60 @@
+"""SC169. Recover an explicitly requested panel after one empty closure."""
+
+from collections.abc import Sequence
+
+from alembic import op
+from game_market_intel.storage.postgresql.panel_recovery_catalog import (
+    verify_upgrade,
+)
+from game_market_intel.storage.postgresql.panel_recovery_upgrade import install
+
+revision: str = "r6pr0200"
+down_revision: str | Sequence[str] | None = "r6pe0199"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
+
+
+def upgrade() -> None:
+    connection = op.get_bind()
+    attributes = op.get_context().config.attributes
+    prior = (
+        "gmi_panel_seal",
+        "gmi_panel_decision",
+        "gmi_combined_seal",
+        "gmi_combined_decision",
+        "gmi_ordered_seal",
+        "gmi_ordered_decision",
+        "gmi_citation_seal",
+        "gmi_citation_decision",
+        "gmi_replacement_seal",
+        "gmi_replacement_decision",
+        "gmi_replacement_preview",
+        "gmi_choice_seal",
+        "gmi_choice_decision",
+        "gmi_choice_preview",
+        "gmi_execution_seal",
+        "gmi_execution_decision",
+        "gmi_execution_preview",
+    )
+    if any(key in attributes for key in prior):
+        raise RuntimeError("Unexpected earlier panel authority.")
+    keys = (
+        "gmi_panel_recovery_seal",
+        "gmi_panel_recovery_decision",
+        "gmi_panel_recovery_preview",
+    )
+    if any(key in attributes for key in keys) and any(
+        attributes.get(key) is None for key in keys
+    ):
+        raise RuntimeError("Incomplete recovery authority.")
+    install(
+        connection,
+        seal=attributes.pop("gmi_panel_recovery_seal", None),
+        decision=attributes.pop("gmi_panel_recovery_decision", None),
+        preview=attributes.pop("gmi_panel_recovery_preview", None),
+    )
+    verify_upgrade(connection)
+
+
+def downgrade() -> None:
+    raise RuntimeError("Preserve the panel executions, reservations and audit.")

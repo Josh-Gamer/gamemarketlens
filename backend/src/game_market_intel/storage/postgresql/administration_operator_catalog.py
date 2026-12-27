@@ -206,6 +206,7 @@ def admit_operator_administration_catalog(
     replacement_panel: bool = False,
     choice_panel: bool = False,
     panel_execution: bool = False,
+    panel_recovery: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -352,6 +353,7 @@ def admit_operator_administration_catalog(
                 replacement_panel,
                 choice_panel,
                 panel_execution,
+                panel_recovery,
             )
         )
         > 1
@@ -427,6 +429,11 @@ def admit_operator_administration_catalog(
 
         catalog = panel_execution_catalog
         expected = panel_execution_catalog.FULL_SHA256
+    elif panel_recovery:
+        from game_market_intel.storage.postgresql import panel_recovery_catalog
+
+        catalog = panel_recovery_catalog
+        expected = panel_recovery_catalog.FULL_SHA256
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

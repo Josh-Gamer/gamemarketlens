@@ -181,18 +181,59 @@ class View:
             binding = canonical_sha256(["retained-review-v1", binding, inventory])
         return cls._cursor(snapshot, binding, phase, ticket.lane, ticket, journal.head)
 
-    @classmethod
-    def following(cls, state: Position, seal: Hash) -> Self:
-        snap, j, trace = state.snapshot, state.journal, state.trace
-        key = canonical_sha256(
+    @staticmethod
+    def _following_key(
+        seal: Hash, head: Hash, receipt: Hash, decision: Hash, trace: Trace | None
+    ) -> Hash:
+        return canonical_sha256(
             [
                 "successor-cursor-v1",
                 seal,
-                state.prior.head,
-                state.prior.report.receipt,
-                state.prior.decision,
+                head,
+                receipt,
+                decision,
                 trace.key if trace else None,
             ]
+        )
+
+    @classmethod
+    def initial_panel(cls, lane: Successor, snap: Snapshot) -> Self:
+        """Reconstruct the original explicit instruction, even after the mark."""
+        study = lane.study
+        grant = study.panel
+        retained = lane.review.order.lanes[0].retained
+        if grant is None or retained is None or len(snap.slices) != 3 or snap.events:
+            raise PermissionError("Missing initial panel.")
+        part = snap.slices[-1]
+        t = part.ticket
+        if (
+            t.ticket != grant.ticket
+            or t.lane
+            or t.stopped is not None
+            or t.deadline > grant.deadline
+            or part.records
+            or len(part.entries) > 1
+            or any(e.kind != "panel" or e.evidence != t.binding for e in part.entries)
+        ):
+            raise PermissionError("Not an empty panel.")
+        key = cls._following_key(
+            grant.seal,
+            snap.slices[0].head,
+            retained.report.receipt,
+            grant.projection,
+            None,
+        )
+        return cls._cursor(snap, key, "advance", 0, t, t.binding)
+
+    @classmethod
+    def following(cls, state: Position, seal: Hash) -> Self:
+        snap, j, trace = state.snapshot, state.journal, state.trace
+        key = cls._following_key(
+            seal,
+            state.prior.head,
+            state.prior.report.receipt,
+            state.prior.decision,
+            trace,
         )
         if j is None:
             last = snap.slices[-1]
@@ -536,11 +577,12 @@ class Control:
         *,
         review_client: Client | None = None,
         panel: PanelRuntime | None = None,
+        launch_until: datetime | None = None,
         handoff: Callable[[Run, Hash, Callable[[Worker | None], None]], None]
         | None = None,
         pickup_until: datetime | None = None,
         accepted: Callable[[], None] | None = None,
-    ) -> View | Status | Literal["accepted"]:
+    ) -> View | Status | Literal["accepted", "recovering"]:
         """Require a new cursor, permission and lease for each later lane."""
         b = lane.study.bridge
         seal = command.registration
@@ -582,6 +624,15 @@ class Control:
         try:
             if pickup_until is not None and b.clock() >= pickup_until:
                 raise PermissionError("Comparison pickup expired.")
+            if (
+                panel is not None
+                and panel.durable_launch is True
+                and command.action == "advance"
+            ):
+                from .experiment_panel_launch import submit
+
+                submit(panel, lane, command, launch_until)
+                return "recovering"
             state = lane.position()
             view = self._fresh_view(lane, state, seal)
             journal = state.journal
@@ -604,18 +655,26 @@ class Control:
                 if state.vote is not None:
                     if journal is None or journal.ticket.ticket != panel.grant.ticket:
                         raise PermissionError("Unbound review ticket.")
-                    panel_state = (
+                    panel_state: str = (
                         panel.queue.status(
                             b, journal.ticket.binding, journal.checkpoints[0].head
                         )
                         if journal.checkpoints
                         else "absent"
                     )
+                    if panel.durable_launch is True and panel_state == "absent":
+                        # A concurrent listener can move beyond the earlier read.
+                        panel_state = panel.pending(b, journal.ticket.binding)
                     if panel_state == "absent" and view.phase == "advance":
                         view = replace(view, panel=panel_state)
                     elif panel_state == "sealed" and view.phase == "complete":
                         pass
-                    elif panel_state in ("accepted", "inactive", "reconcile"):
+                    elif panel_state in (
+                        "accepted",
+                        "inactive",
+                        "reconcile",
+                        "recovering",
+                    ):
                         view = replace(view, phase="blocked", panel=panel_state)
                     else:
                         raise PermissionError("Different review state.")

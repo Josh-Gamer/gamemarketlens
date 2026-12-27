@@ -55,6 +55,21 @@ class Pickup:
     verification_required: bool
 
 
+@dataclass(frozen=True, repr=False)
+class Intent:
+    """Only the startup worker may consume this. It cannot authorize a ballot."""
+
+    proof: BusinessSessionAuthorization
+    cursor: str
+    recorded: datetime
+    until: datetime
+    binding: str
+    ticket_deadline: datetime
+    occupied_until: datetime
+    verification_required: bool
+    generation: int
+
+
 def _pin(value: str) -> bool:
     return (
         type(value) is str
@@ -126,11 +141,24 @@ class Queue:
             raise PermissionError("Inactive panel session.")
         return proof
 
-    def accept(self, worker: Worker, checkpoint: str) -> None:
+    def accept(
+        self,
+        worker: Worker,
+        checkpoint: str,
+        *,
+        checked_until: datetime | None = None,
+    ) -> None:
         """One fenced start. Reconcile a lost commit via status, never resend."""
         bridge, ticket = worker.bridge, worker.ticket
         proof = self._session(bridge)
         ticket.schedule(bridge.registration.order)
+        at = bridge.clock()
+        if checked_until is not None:
+            checked_until = min(
+                checked_until, proof.admission_deadline, worker.lease.until
+            )
+            if at >= checked_until:
+                raise TimeoutError("Launch check elapsed before acceptance.")
         if (
             worker.window is not None
             or ticket.ticket != self.ticket
@@ -142,7 +170,7 @@ class Queue:
             or not worker.agent.int
             or not worker.lease.permit.int
             or worker.lease.head not in (ticket.binding, checkpoint)
-            or not ticket.opens <= bridge.clock() < worker.lease.until
+            or not ticket.opens <= at < worker.lease.until
             or worker.lease.until > ticket.deadline
             or ticket.deadline > self.deadline
         ):
@@ -153,6 +181,7 @@ class Queue:
             proof.admission_deadline,
             self.history,
             self.deadline,
+            acceptance_until=checked_until,
         )
         if accepted is not True:
             raise PermissionError("Panel acceptance unconfirmed.")
@@ -174,6 +203,65 @@ class Queue:
             raise PermissionError("Unconfirmed panel status.")
         return cast(Status, value)
 
+    def _read(self, engine: Engine, *, launch: bool) -> object:
+        scope = self.scope
+        query = (
+            "SELECT gmi.study_panel_launch_wake(:o,:s,:p,:r)"
+            if launch
+            else "SELECT gmi.study_panel_wake(:o,:s,:p,:r)"
+        )
+        with engine.begin() as conn:
+            conn.exec_driver_sql("SET LOCAL statement_timeout='5s'")
+            conn.exec_driver_sql("SET LOCAL lock_timeout='1s'")
+            row: object = conn.execute(
+                text(query),
+                dict(o=scope.owner, s=scope.study, p=scope.seal, r=scope.release),
+            ).scalar_one()
+        return row
+
+    def intent(
+        self,
+        engine: Engine,
+        packet: Registration,
+        release: str,
+        clock: Callable[[], datetime],
+    ) -> Intent | None:
+        """Retrieve one explicit, still unaccepted instruction, never a start."""
+        self._check(packet, release, clock())
+        row = self._read(engine, launch=True)
+        if row is None:
+            return None
+        try:
+            if type(row) is not dict or "generation" not in row:
+                raise ValueError
+            fields = row.copy()
+            generation = fields.pop("generation")
+            if type(generation) is not int or generation not in (0, 1):
+                raise ValueError
+            data, proof, ticket, occupied = self._projection(fields, "cursor")
+            recorded = _stamp(data["accepted"])
+            until = _stamp(data["until"])
+            if (
+                not packet.order.opens <= recorded <= clock() < until
+                or until > packet.order.closes
+                or not recorded <= occupied <= ticket
+                or (generation == 0) != (occupied == recorded)
+            ):
+                raise ValueError
+            return Intent(
+                proof,
+                data["cursor"],
+                recorded,
+                until,
+                data["binding"],
+                ticket,
+                occupied,
+                data["auth"] == "verification_required",
+                generation,
+            )
+        except (ValueError, TypeError, SessionAuthorizationRequired):
+            raise PermissionError("Unverified panel instruction.") from None
+
     def wake(
         self,
         engine: Engine,
@@ -183,14 +271,7 @@ class Queue:
     ) -> Pickup | None:
         """Read on a separate connection. No receipt survives a failed commit."""
         self._check(packet, release, clock())
-        scope = self.scope
-        with engine.begin() as conn:
-            conn.exec_driver_sql("SET LOCAL statement_timeout='5s'")
-            conn.exec_driver_sql("SET LOCAL lock_timeout='1s'")
-            row = conn.execute(
-                text("SELECT gmi.study_panel_wake(:o,:s,:p,:r)"),
-                dict(o=scope.owner, s=scope.study, p=scope.seal, r=release),
-            ).scalar_one()
+        row = self._read(engine, launch=False)
         if row is None:
             return None
         try:
@@ -207,7 +288,9 @@ class Queue:
             raise PermissionError("Unverified panel session.") from None
         return item
 
-    def _decode(self, row: object) -> Pickup:
+    def _projection(
+        self, row: object, key: Literal["checkpoint", "cursor"]
+    ) -> tuple[dict[str, str], BusinessSessionAuthorization, datetime, datetime]:
         pins = {
             "owner": str(self.scope.owner),
             "study": str(self.scope.study),
@@ -220,7 +303,7 @@ class Queue:
         }
         fields = {
             "binding",
-            "checkpoint",
+            key,
             "accepted",
             "until",
             "session_id",
@@ -240,8 +323,8 @@ class Queue:
             or any(row[k] != v for k, v in pins.items())
             or row["auth"] not in ("authorized", "verification_required")
             or not _pin(row["binding"])
-            or not _pin(row["checkpoint"])
-            or row["checkpoint"] == row["binding"]
+            or not _pin(row[key])
+            or row[key] == row["binding"]
             or not _pin(row["credential_digest"])
         ):
             raise ValueError
@@ -256,29 +339,34 @@ class Queue:
             row["session_policy"],
             _stamp(row["session_idle_deadline"]),
         )
-        start = Start(
-            proof,
-            self.scope.release,
-            self.scope.seal,
-            self.ticket,
-            row["checkpoint"],
-            _stamp(row["accepted"]),
-            _stamp(row["until"]),
-        )
         occupied = _stamp(row["occupied_until"])
         ticket = _stamp(row["ticket_deadline"])
         if (
             _stamp(row["registered_deadline"]) != self.deadline
             or not occupied <= ticket <= self.deadline
-            or start.until != min(self.deadline, ticket, proof.admission_deadline)
+            or _stamp(row["until"])
+            != min(self.deadline, ticket, proof.admission_deadline)
         ):
             raise ValueError
+        return row, proof, ticket, occupied
+
+    def _decode(self, row: object) -> Pickup:
+        data, proof, ticket, occupied = self._projection(row, "checkpoint")
+        start = Start(
+            proof,
+            self.scope.release,
+            self.scope.seal,
+            self.ticket,
+            data["checkpoint"],
+            _stamp(data["accepted"]),
+            _stamp(data["until"]),
+        )
         return Pickup(
             start,
-            row["binding"],
+            data["binding"],
             ticket,
             occupied,
-            row["auth"] == "verification_required",
+            data["auth"] == "verification_required",
         )
 
     def run(

@@ -53,7 +53,9 @@ def _permit(c, login, unknown, grant):
     return old
 
 
-def follow(resources, task, proof, gateway, sixth, retired_ticket, details):
+def follow(
+    resources, task, proof, gateway, sixth, retired_ticket, details, *, run=None
+):
     """Only as the continuation of panel_execution_probe's guarded fixture."""
     attest_offline_cli_guards()
     admin, runtime = resources[:2]
@@ -134,7 +136,7 @@ def follow(resources, task, proof, gateway, sixth, retired_ticket, details):
         assert before[7] != after[7]
     from tools.verification import panel_execution_turn
 
-    turn = panel_execution_turn.probe(
+    turn = (run or panel_execution_turn.probe)(
         resources,
         proof,
         gateway,

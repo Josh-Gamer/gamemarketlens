@@ -133,6 +133,14 @@ class Approval:
         )
 
 
+class LeaseElapsed(ValueError):
+    """Only the local worker lease elapsed. No evidence of dispatch."""
+
+
+class ReviewElapsed(PermissionError):
+    """A review time check failed, distinct from withdrawal or denial."""
+
+
 class Lease(Frozen):
     permit: UUID = Field(repr=False)
     fence: int = Field(ge=1, strict=True)
@@ -188,6 +196,7 @@ class Bridge:
         origin: Worker | None = None,
         fresh: Sources | None = None,
         checkpoint_until: datetime | None = None,
+        acceptance_until: datetime | None = None,
         contact: experiment_transmission.ContactWindow | None = None,
     ) -> object:
         if (contact is not None) != (
@@ -222,6 +231,21 @@ class Bridge:
                 )
             ):
                 raise PermissionError("Wrong checkpoint deadline.")
+        if method == "panel_launch_claim" and acceptance_until is None:
+            raise PermissionError("Missing claim deadline.")
+        if acceptance_until is not None:
+            require_utc(acceptance_until)
+            if (
+                (method, len(args))
+                not in (("panel_launch_claim", 7), ("panel_accept", 9))
+                or cutoff is not None
+                or self.panel_gate is None
+                or acceptance_until > self.panel_gate.until
+            ):
+                raise PermissionError("Wrong acceptance deadline.")
+            # This bounds the write, including the pre-commit check. It is
+            # separate from the queue authorization carried by panel_accept.
+            cutoff = acceptance_until
         if method == "stage" or (method == "register" and self.repair is not None):
             raise ValueError("Independent deployment mandate required.")
         if (
@@ -326,8 +350,12 @@ class Bridge:
                         contact.require(self.clock(), cutoff)
                     elif cutoff is not None and self.clock() >= cutoff:
                         stop_cause("review_expired")
-                        raise PermissionError("Review expired before write.")
-                claiming = method in ("claim", "comparison_resume")
+                        raise ReviewElapsed("Review expired before write.")
+                claiming = method in (
+                    "claim",
+                    "comparison_resume",
+                    "panel_launch_claim",
+                )
                 with transaction("claim_sql" if claiming else "model_sql"):
                     result = tx.evaluation.apply(scope, method, args)
                 with transaction("precommit"):
@@ -335,7 +363,7 @@ class Bridge:
                         contact.require(self.clock(), cutoff)
                     elif cutoff is not None and self.clock() >= cutoff:
                         stop_cause("review_expired")
-                        raise PermissionError("Review expired during write.")
+                        raise ReviewElapsed("Review expired during write.")
                 with transaction("claim_commit" if claiming else "model_commit"):
                     tx.commit()
             else:
@@ -349,7 +377,7 @@ class Bridge:
                 self.current()
                 if self.clock() >= cutoff:
                     stop_cause("review_expired")
-                    raise PermissionError(
+                    raise ReviewElapsed(
                         "Reconcile committed operation. Review expired."
                     )
             if method == "confirm":
@@ -511,9 +539,11 @@ class Bridge:
             lease.head != head
             or not lease.permit.int
             or ticket.stopped is not None
-            or not self.clock() < lease.until <= ticket.deadline
+            or lease.until > ticket.deadline
         ):
             raise ValueError("Lease mismatch.")
+        if self.clock() >= lease.until:
+            raise LeaseElapsed("Expired lease.")
         return Worker(self, ticket, agent, lease)
 
 
@@ -532,7 +562,7 @@ class Worker:
     def args(self, head: Hash) -> tuple[object, ...]:
         if self.bridge.clock() >= self.lease.until:
             stop_cause("lease_expired")
-            raise ValueError("Expired lease.")
+            raise LeaseElapsed("Expired lease.")
         return (*self.target, self.agent, self.lease.fence, self.lease.permit, head)
 
     def renew(self, head: Hash) -> Worker:

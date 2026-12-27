@@ -102,6 +102,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             operator_recovery_catalog,
             ordered_panel_catalog,
             panel_execution_catalog,
+            panel_recovery_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -425,12 +426,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == replacement:
             return after.pins == choice
+        execution = (
+            panel_execution_catalog.REVISION,
+            panel_execution_catalog.CONTRACT,
+            panel_execution_catalog.FULL_SHA256,
+            panel_execution_catalog.COMPACT_SHA256,
+        )
         if before.pins == choice:
+            return after.pins == execution
+        if before.pins == execution:
             return after.pins == (
-                panel_execution_catalog.REVISION,
-                panel_execution_catalog.CONTRACT,
-                panel_execution_catalog.FULL_SHA256,
-                panel_execution_catalog.COMPACT_SHA256,
+                panel_recovery_catalog.REVISION,
+                panel_recovery_catalog.CONTRACT,
+                panel_recovery_catalog.FULL_SHA256,
+                panel_recovery_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -716,6 +725,9 @@ CHOICE_PREVIEW = "gmi_choice_preview"
 EXECUTION_SEAL = "gmi_execution_seal"
 EXECUTION_DECISION = "gmi_execution_decision"
 EXECUTION_PREVIEW = "gmi_execution_preview"
+PANEL_RECOVERY_SEAL = "gmi_panel_recovery_seal"
+PANEL_RECOVERY_DECISION = "gmi_panel_recovery_decision"
+PANEL_RECOVERY_PREVIEW = "gmi_panel_recovery_preview"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -743,6 +755,9 @@ def _require_panel_writer(config: Config) -> None:
         EXECUTION_SEAL,
         EXECUTION_DECISION,
         EXECUTION_PREVIEW,
+        PANEL_RECOVERY_SEAL,
+        PANEL_RECOVERY_DECISION,
+        PANEL_RECOVERY_PREVIEW,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -907,7 +922,7 @@ class CitationUpgrade(HostedUpgrade):
 
 
 def _preview_receipt(
-    plan: ReplacementUpgrade | ChoiceUpgrade | ExecutionUpgrade,
+    plan: ReplacementUpgrade | ChoiceUpgrade | ExecutionUpgrade | PanelRecoveryUpgrade,
 ) -> str:
     """Bind the exact preview identifiers, projection and UTC cutoff to this plan."""
     record = asdict(plan)
@@ -1069,6 +1084,57 @@ class ExecutionUpgrade(HostedUpgrade):
         config.attributes[EXECUTION_SEAL] = self.predecessor_seal
         config.attributes[EXECUTION_DECISION] = self.isolation_decision
         config.attributes[EXECUTION_PREVIEW] = self.preview
+
+
+@dataclass(frozen=True)
+class PanelRecoveryUpgrade(HostedUpgrade):
+    """Bind only the unstarted and withdrawn execution to a new preview."""
+
+    predecessor_seal: str = field(repr=False)
+    closure_decision: str = field(repr=False)
+    preview: Preview = field(repr=False)
+
+    def receipt(self) -> str:
+        return _preview_receipt(self)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            panel_execution_catalog,
+            panel_recovery_catalog,
+        )
+        from game_market_intel.storage.postgresql.panel_recovery_upgrade import (
+            Preview,
+        )
+
+        if (
+            type(self) is not PanelRecoveryUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != panel_execution_catalog.REVISION
+            or self.after.revision != panel_recovery_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.closure_decision)
+            or type(self.preview) is not Preview
+        ):
+            raise Denied
+        try:
+            self.preview.validate(self.predecessor_seal, self.closure_decision)
+        except ValueError:
+            raise Denied from None
+        super().validate(authority)
+
+    def bind_panel_recovery(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_panel_recovery(target, ticket, until)
+        config.attributes[PANEL_RECOVERY_SEAL] = self.predecessor_seal
+        config.attributes[PANEL_RECOVERY_DECISION] = self.closure_decision
+        config.attributes[PANEL_RECOVERY_PREVIEW] = self.preview
 
 
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
@@ -1305,6 +1371,7 @@ class Coordinator:
                 independent_panel_catalog,
                 ordered_panel_catalog,
                 panel_execution_catalog,
+                panel_recovery_catalog,
                 replacement_panel_catalog,
             )
 
@@ -1319,6 +1386,7 @@ class Coordinator:
                 ReplacementUpgrade,
                 ChoiceUpgrade,
                 ExecutionUpgrade,
+                PanelRecoveryUpgrade,
             )
             if (
                 scope_pin is None
@@ -1337,6 +1405,8 @@ class Coordinator:
                 != (plan.after.revision == choice_panel_catalog.REVISION)
                 or (type(plan) is ExecutionUpgrade)
                 != (plan.after.revision == panel_execution_catalog.REVISION)
+                or (type(plan) is PanelRecoveryUpgrade)
+                != (plan.after.revision == panel_recovery_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1486,6 +1556,7 @@ class Coordinator:
                     or self._auth.replacement_bound != (kind is ReplacementUpgrade)
                     or self._auth.choice_bound != (kind is ChoiceUpgrade)
                     or self._auth.execution_bound != (kind is ExecutionUpgrade)
+                    or self._auth.panel_recovery_bound != (kind is PanelRecoveryUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

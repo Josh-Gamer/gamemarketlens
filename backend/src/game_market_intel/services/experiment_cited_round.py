@@ -233,7 +233,7 @@ class Round:
 
     def confirm(
         self, bridge: Bridge, snap: Snapshot, head: Hash, terminal: bool
-    ) -> None:
+    ) -> Journal:
         after = bridge.snapshot()
         independent(bridge, after)
         if (
@@ -249,3 +249,4 @@ class Round:
         verified = Round.read(self.panel, after, bridge)
         if (verified.phase(after) == "complete") != terminal:
             raise PermissionError("Unconfirmed review status.")
+        return verified.journal

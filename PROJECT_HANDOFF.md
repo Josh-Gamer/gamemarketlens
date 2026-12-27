@@ -176,14 +176,21 @@ Keep other study intake and publication closed. Decide defaults separately.
     Exclude all other prior and late ballots. No replay or release.
     Isolated 6841 covered inheritance. Synthetic 6848 checked 432
     legal variations and 576 refusals. No inference about model bias.
-  - **SC168 independent execution, conditional.** Verify restricted
-    decision 7153, clarification 7168 and approval 7179 against current
-    receipts before acting. Keep the R6 method. Only the complete R4
-    English unit carries forward. Register the other 11 units independently.
-    Check both holds across UTC days and keep their funds separate from
-    active job counts. Require independent reviews, migration acceptance,
-    transport diagnostics and both orders of all 33 service previews.
-    No score or adoption follows from isolated checks.
+  - **[SC168](docs/project/runtime-baseline.md#sc168-production-adoption) closed.**
+    Approval 7179 was spent. Preview 7302 covered 33 candidates.
+    A single launch claimed a lease, lost the browser receipt at 30 seconds
+    and returned 403. The initiating failure remains uncertain. Withdrawal
+    and readback 7314–7316 found no checkpoint, acceptance, dispatch or
+    new fee. Never reuse the old registration, lease or window.
+  - **SC169 pending.** Verify restricted transfer 7318 against 7153 and
+    7168. Retain the R6 method, the one inherited unit and both holds.
+    Register the remaining 11 units independently. In isolation, 7345
+    recovered with and without a checkpoint. In 7359 one instruction
+    survived a 30-second disconnect and a lost claim reply. Two simulated
+    votes settled without further client requests. Before the single
+    replacement window, verify restart recovery, release, both reviews,
+    authority, books and both orders of all 33 candidates. Stop and
+    reconcile any new ambiguity.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -240,7 +247,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both lanes sealed on SC161. SC162–167 verified. R1 through R6 closed. |
+| 2 | Partial. Both lanes sealed on SC161. SC162–168 verified. R1 through R6 closed. |
 | 3 | Partial. Synthetic game admission (6210) and synthetic panel checks above are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
 | 4 | Partial. Both studies sealed (5871). No panel seal or aggregate. Resolve blind review and arbitration before adoption. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
@@ -251,7 +258,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC167](docs/project/runtime-baseline.md#sc167-production-adoption). Check each successor against its exact production revision. |
+| 13 | Verified through [SC168](docs/project/runtime-baseline.md#sc168-production-adoption). Check each release. §15.3 CI comparison pending. Compare 2/4/6/8 pytest groups on one commit with exact result coverage, free runners and unchanged release gates. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -497,7 +504,12 @@ to pass and injected business defects to fail. Compare defect detection
 and feedback time across unit, contract, integration, end-to-end,
 performance and recovery suites. Reuse verified isolated database
 baselines. Measure current performance separately from historical
-compatibility. Apply the final independent review in §4A.1.
+compatibility. For CI phase two, start with §15.3 timings, grouping
+decision and unresolved costs from [item 13](#goal-3-acceptance-index).
+Reduce redundant setup, slow fixtures and cache misses. Track run time,
+effective coverage and detection of seeded defects against that baseline.
+Preserve real timing checks, independent review and deployment gates.
+Apply the final independent review in §4A.1.
 
 **Goal 4A, pending independent acceptance — 通用费用异常对账及恢复机制
 (§4A.17 item 21, with §§4A.6, 4A.8–9, 4A.15–16).** Cover ordinary

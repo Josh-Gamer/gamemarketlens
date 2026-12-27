@@ -16,7 +16,10 @@ from openai import OpenAI
 from sqlalchemy import Engine
 
 from game_market_intel.api.bff_joint_config import JointKeySource
-from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_research_observation import (
+    BffResearchObservation,
+    PanelReplyLost,
+)
 from game_market_intel.api.bff_study_collection import (
     AdvanceConnection,
     ComparisonNotReady,
@@ -134,6 +137,8 @@ CITATION_PROFILE = "gml-security-v165-citation-panel"
 REPLACEMENT_PROFILE = "gml-security-v166-replacement-panel"
 CHOICE_PROFILE = "gml-security-v167-choice-panel"
 EXECUTION_PROFILE = "gml-security-v168-panel-execution"
+RECOVERY_PROFILE = "gml-security-v169-panel-recovery"
+_EXECUTION_PROFILES = ({EXECUTION_PROFILE}, {RECOVERY_PROFILE})
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
     {COMBINED_PROFILE},
@@ -141,7 +146,7 @@ _PANEL_PROFILES = (
     {CITATION_PROFILE},
     {REPLACEMENT_PROFILE},
     {CHOICE_PROFILE},
-    {EXECUTION_PROFILE},
+    *_EXECUTION_PROFILES,
 )
 _REGISTERED_PROFILES = (
     *_PANEL_PROFILES,
@@ -534,6 +539,8 @@ class Host:
                 raise PermissionError("Disconnected panel lookup.")
             if progress is None or progress.get("lane") != 0:
                 return absent
+            if self.panel.durable_launch:
+                return {"found": True, "registration": packet.seal, "panel": True}
             return {"found": True, "registration": packet.seal}
         if not comparison_queue(packet):
             return absent
@@ -601,6 +608,23 @@ class Host:
                 return {"status": "previewed"}
             finally:
                 self._preview.release()
+        launch_until = None
+        if (
+            self.panel is not None
+            and self.panel.durable_launch
+            and command.action == "advance"
+        ):
+            from game_market_intel.authentication.business_session import (
+                current_authorization,
+            )
+
+            original = current_authorization()
+            if original is None or (original.owner, original.session) != (
+                owner,
+                session,
+            ):
+                raise PermissionError("No launch session.")
+            launch_until = original.admission_deadline
         transfer = None
         if (
             self.panel is None
@@ -695,6 +719,7 @@ class Host:
                         self._open,
                         review_client=self.review_client,
                         panel=self.panel,
+                        launch_until=launch_until,
                         handoff=transfer.handoff
                         if transfer and not recovered
                         else None,
@@ -721,6 +746,14 @@ class Host:
         else:
             authorize()
             if cancelled():
+                # AdvanceConnection only returns true on an observed HTTP drop.
+                if (
+                    result == "recovering"
+                    and self.panel is not None
+                    and self.panel.durable_launch
+                    and isinstance(cancelled, AdvanceConnection)
+                ):
+                    raise PanelReplyLost("Launch response unavailable.")
                 raise PermissionError("Request disconnected.")
             if isinstance(cancelled, AdvanceConnection) and cancelled.disconnected():
                 # Never release private output or report this as a denied step.
@@ -750,7 +783,7 @@ class Host:
             if result.phase == "complete":
                 progress["subjects"] = len(study.bridge.registration.targets)
             return progress
-        if result == "accepted":
+        if result in ("accepted", "recovering"):
             return dict(
                 status=result, ticket=str(command.ticket), cursor=command.expected
             )
@@ -772,7 +805,7 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
         return False
     if (protocol == COMBINED) != (profiles == {COMBINED_PROFILE}):
         return False
-    if (protocol == CHOICE) != (profiles in ({CHOICE_PROFILE}, {EXECUTION_PROFILE})):
+    if (protocol == CHOICE) != (profiles in ({CHOICE_PROFILE}, *_EXECUTION_PROFILES)):
         return False
     if (protocol == CITATION) != (
         profiles in ({CITATION_PROFILE}, {REPLACEMENT_PROFILE})
@@ -992,7 +1025,7 @@ def host_if_adopted(
                 or not grant.accepts_profile(
                     replacement=profiles == {REPLACEMENT_PROFILE},
                     choice=profiles == {CHOICE_PROFILE},
-                    execution=profiles == {EXECUTION_PROFILE},
+                    execution=profiles in _EXECUTION_PROFILES,
                 )
                 or approved.cited is None
                 or approved.cited.following is None
@@ -1000,12 +1033,16 @@ def host_if_adopted(
                 or approved.enrollment != continuation.enrollment
             ):
                 return None
-            if profiles == {EXECUTION_PROFILE}:
+            if profiles in _EXECUTION_PROFILES:
                 from .bff_study_panel import check_panel_transport
 
                 check_panel_transport()
             runner = PanelRuntime(
-                grant, packet, grant.queue(packet, config.release), clock
+                grant,
+                packet,
+                grant.queue(packet, config.release),
+                clock,
+                durable_launch=profiles == {RECOVERY_PROFILE},
             )
             continuation = _cited(approved.enrollment, approved.cited)
         except (ValueError, PermissionError):

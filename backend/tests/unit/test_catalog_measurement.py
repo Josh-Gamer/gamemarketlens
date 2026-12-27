@@ -26,6 +26,7 @@ from game_market_intel.storage.postgresql import observer_retry_catalog as obser
 from game_market_intel.storage.postgresql import operator_recovery_catalog as handoff
 from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
 from game_market_intel.storage.postgresql import panel_execution_catalog as execution
+from game_market_intel.storage.postgresql import panel_recovery_catalog as recovery
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import (
@@ -216,6 +217,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (choice, execution) not in LEGACY_PAIRS
     assert lab._expected(execution, installing=True) == choice.REVISION
     assert lab._expected(execution, installing=False) == execution.REVISION
+    assert (execution, recovery) not in LEGACY_PAIRS
+    assert lab._expected(recovery, installing=True) == execution.REVISION
+    assert lab._expected(recovery, installing=False) == recovery.REVISION
 
 
 @pytest.mark.parametrize(
@@ -226,6 +230,7 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
         (cited, replacement, 657),
         (replacement, choice, 659),
         (choice, execution, 660),
+        (execution, recovery, 664),
     ],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
@@ -239,6 +244,14 @@ def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
             columns=expected["columns"] + 13,
             indexes=expected["indexes"] + 1,
             policies=expected["policies"] + 2,
+            constraints=expected["constraints"] + 20,
+        )
+    elif after is recovery:
+        expected.update(
+            tables=expected["tables"] + 1,
+            columns=expected["columns"] + 9,
+            indexes=expected["indexes"] + 2,
+            policies=expected["policies"] + 1,
             constraints=expected["constraints"] + 20,
         )
     assert after.COUNTS == expected
@@ -297,6 +310,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         replacement,
         choice,
         execution,
+        recovery,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -338,6 +352,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (cited, replacement),
         (replacement, choice),
         (choice, execution),
+        (execution, recovery),
     ],
 )
 def test_rejects_a_mixed_catalog(

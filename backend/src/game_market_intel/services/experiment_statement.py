@@ -15,9 +15,14 @@ from game_market_intel.services.experiment_snapshot import Snapshot
 from game_market_intel.storage.postgresql.evaluation_store import Frame, ReceiptFrame
 
 
+class PanelMarkAppeared(ValueError):
+    """Reject a stale snapshot even when the first panel entry appears valid."""
+
+
 def confirm(
     bridge: Bridge, prior: Snapshot, rows: tuple[ReceiptFrame, ...]
 ) -> Statement:
+    # This statement never authorizes a transition on a different journal.
     auth = bridge.approval
     reg = bridge.registration
     bodies = {(-1, "packet", 0): reg.pack()}
@@ -31,9 +36,21 @@ def confirm(
     frames: list[Frame] = []
     for tag, lane, index, metadata, proof in rows:
         body = bodies.pop((lane, tag, index), None)
-        if (body is None and proof is not None) or (
-            body is not None and sha256(body).hexdigest() != proof
-        ):
+        if body is None and proof is not None and (lane, tag, index) == (0, "entry", 1):
+            last = prior.slices[-1] if prior.slices else None
+            if (
+                last is not None
+                and last.ticket.lane == 0
+                and not (last.entries or last.records)
+                and metadata.get("ticket") == str(last.ticket.ticket)
+                and metadata.get("kind") == "panel"
+                and metadata.get("evidence") == last.ticket.binding
+                and metadata.get("checksum") == proof
+            ):
+                raise PanelMarkAppeared("Panel checkpoint changed between reads.")
+        if body is None and proof is not None:
+            raise ValueError("Unexpected receipt or custody material.")
+        if body is not None and sha256(body).hexdigest() != proof:
             raise ValueError("Changed receipt or custody material.")
         frames.append((tag, lane, index, metadata, body))
     if bodies:
