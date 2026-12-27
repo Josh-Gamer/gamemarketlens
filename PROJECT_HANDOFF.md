@@ -121,10 +121,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   arbitration, adoption and downloaded PDF acceptance remain open.
 - **Blind review (§6.1.6 item 8).** Preserve [R1–R4 decisions, evidence and costs](https://github.com/Josh-Gamer/gamemarketlens/blob/3d56a629400638bcdc9f33c67ad39af53e45f690/PROJECT_HANDOFF.md#L118-L151).
   These permissions are spent. Exclude R1–R3 and all late votes permanently.
-  No replay, release, provider retrieval, aggregation or unblinding.
-  - **R1.** Keep the unresolved reservation. Neither the model timeout nor
-    loss of the browser receipt establishes delivery or cost. The 499 lacks
-    request attribution. Reconcile only on new evidence.
+  No replay, provider retrieval or early unblinding.
+  - **R1.** The timeout, missing browser receipt and unattributed 499 do
+    not establish delivery or cost. Reconcile late evidence by original
+    operation. See the joint internal disposition below.
   - **R2 and R3.** Each first result settled once and failed locally
     (`panel_unclassified` and `panel_location` respectively). The precise
     failures remain unknown. Neither produced a score.
@@ -167,25 +167,34 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     votes. Preregister 11 independent units (7168). Before isolating only
     SC170 from active counts once, verify old workers lost authority,
     rule out pending work and late commits, and reconcile three ledgers
-    independently. Release no funds.
-    Earlier isolated checks 7648, 7650, 7658 and 7660 cover distinct cases.
-    PostgreSQL replay 7734 verified 11 independent transactions, recovered
-    a preclaim lock wait and settled two simulated reviews. In 7755 the
-    synthetic requests had fewer nested JSON choices but more and deeper
-    regex choices. This does not establish supplier compatibility. Recheck
-    the final build, including the local controller. Reject incomplete
-    measurements. Require safety, compatibility and comparability reviews,
-    CI, deployment, migration and independent production checks. Before
-    opening, the restricted service must compare all 33 candidates in both
-    orders against equivalent SC170 requests in memory. Verify reduced
-    complexity, bindings, SDK request
-    bytes, token ceilings and worst-case costs without dispatch. Recheck rights,
+    independently. Keep all four reservations throughout SC171.
+    Isolation 7648–7660, 7734, 7755, 7757 and 7765 covered the format,
+    PostgreSQL checks, interrupted claims, simulated settlement and lifecycle.
+    Fewer nested JSON choices came with more and deeper regex choices.
+    Supplier compatibility remains unproven.
+    Production 7788 stopped during connection setup. Cause unknown.
+    Check 7795 confirmed no upgrade SQL. Checks 7798 and 7801 verified
+    restoration on SC170. Decision 7800 permits one bound successor and
+    transfer of the unused preview. Preserve the spent claim. Verify the
+    final controller, isolation, safety, compatibility, comparability, CI,
+    deployment, migration and independent readback. Before opening, compare
+    all 33 candidates both ways against SC170 in restricted service memory.
+    Require complete evidence of improved structure, bindings, SDK bytes,
+    token limits and worst-case costs without dispatch. Recheck rights,
     time, balances and the unused grant. Only after all gates pass, open
     one window automatically for up to three hours, covering 22 reviews
     and up to 11 necessary arbitrations.
     On any §17.1(6) stop, block dispatch, close any open window and reconcile
     independently. The unused one-time summary requires full panel sealing
     and separate verification.
+  - **Joint internal disposition (pending).** Decisions 7783, 7790,
+    7792 and 7793 authorize one later maintenance for the four holds.
+    Wait for safe SC171 closure and every check relying on those holds.
+    Reconcile each original operation across all three ledgers and both
+    accounting days. Stop on new evidence or mismatch. Require atomic
+    release, separate audit entries and independent readback. Keep external
+    risk and all limits unchanged. Never decrement activity twice.
+    See [fee reconciliation](#fee-reconciliation) for the regression.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -537,8 +546,9 @@ effective coverage and detection of seeded defects against that baseline.
 Preserve real timing checks, independent review and deployment gates.
 Apply the final independent review in §4A.1.
 
-**Goal 4A, pending independent acceptance — 通用费用异常对账及恢复机制
-(§4A.17 item 21, with §§4A.6, 4A.8–9, 4A.15–16).** Cover ordinary
+<a id="fee-reconciliation"></a>
+**通用费用异常对账及恢复机制 (Goal 4A §4A.17 item 21, pending acceptance,
+with §§4A.6, 4A.8–9, 4A.15–16).** Cover ordinary
 products, controlled experiments, models, paid sources and every other
 reservation or settlement path. Build on the [existing recovery rules](docs/project/model-cost-recovery.md#implemented-repair).
 
@@ -565,8 +575,14 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
 3. Give account A a redacted management view of exceptions, holds, stages,
    evidence, progress, recovery conditions and audit outcomes. Permit scoped
    rechecks and recovery with role separation, revocation and independent
-   review. Forbid direct ledger editing.
-4. Use unique operation IDs, atomic postings, concurrency controls and
+   review. Forbid direct ledger editing. Reproduce the SC171 discrepancy
+   where shared balances included experimental holds missing from the
+   detailed inventory. Mix ordinary and experimental entries across pages.
+   Check totals before and after separately authorized dispositions, reject
+   real discrepancies and preserve blind review. Prove that unresolved
+   exposure limits admission and displayed buying power exactly once even
+   after an internal hold is released. Check late charges and reversals.
+4. Use unique operation IDs, atomic postings and concurrency controls with
    append-only audit. Each applicable dispatch, charge, release and closure
    may occur at most once across network loss, restarts, Worker crashes,
    races, lost receipts, unknown commits and window changes. Independently

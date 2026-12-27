@@ -15,6 +15,7 @@ from typing import Any
 from uuid import UUID
 
 from tools.database_diagnostics import Denied
+from tools.database_panel_return import PanelReturn
 from tools.database_plan import Scope, checksum, digest
 from tools.database_prewrite import Miss
 from tools.database_reconciliation import Reconciliation, _read
@@ -444,5 +445,9 @@ class ConnectRecovery:
 
 
 RecoveryEvidence = (
-    Reconciliation | SuspensionRecovery | ReleaseRecovery | ConnectRecovery
+    Reconciliation
+    | SuspensionRecovery
+    | ReleaseRecovery
+    | ConnectRecovery
+    | PanelReturn
 )
