@@ -48,9 +48,9 @@ def confirm(
                 and metadata.get("checksum") == proof
             ):
                 raise PanelMarkAppeared("Panel checkpoint changed between reads.")
-        if body is None and proof is not None:
-            raise ValueError("Unexpected receipt or custody material.")
-        if body is not None and sha256(body).hexdigest() != proof:
+        if (body is None and proof is not None) or (
+            body is not None and sha256(body).hexdigest() != proof
+        ):
             raise ValueError("Changed receipt or custody material.")
         frames.append((tag, lane, index, metadata, body))
     if bodies:
