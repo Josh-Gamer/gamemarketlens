@@ -209,8 +209,10 @@ def assess(
     c: Connection, owner: UUID, decision: str, rows: tuple[Original, ...]
 ) -> None:
     """Called only on a separate controlled maintenance ticket, never at startup."""
-    from .panel_renewal_catalog import admit_catalog
-    from .panel_renewal_upgrade import require_closed
+    from game_market_intel.storage.postgresql.panel_renewal_catalog import admit_catalog
+    from game_market_intel.storage.postgresql.panel_renewal_upgrade import (
+        require_closed,
+    )
 
     payload = _approved(owner, decision, rows)
     if not c.in_transaction():

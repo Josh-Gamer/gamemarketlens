@@ -68,6 +68,7 @@ def _gate(current: Round, snap: Snapshot) -> PanelGate:
         allocated=False,
         inline=False,
         blocks=False,
+        renewed=False,
         execution=panel.execution,
         history=history.pin(
             held, order, panel.registration.budget, t.ticket, t.deadline
@@ -278,6 +279,7 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
         allocated=False,
         inline=False,
         blocks=False,
+        renewed=False,
         ticket=t.ticket,
         deadline=t.deadline,
         protocol=order.rules.review_protocol,
@@ -312,7 +314,7 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     )
     statement = _statement(g, snap)
     g._books(snap, statement, action, POLICY, t.opens)
-    for flag in ("allocated", "inline", "blocks"):
+    for flag in ("allocated", "inline", "blocks", "renewed"):
         setattr(grant, flag, True)
         with pytest.raises(PermissionError):
             g._books(snap, statement, action, POLICY, t.opens)
