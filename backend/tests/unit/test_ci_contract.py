@@ -398,7 +398,7 @@ def test_complete_success_docs_exception_and_cancelled_job() -> None:
     assert "bundle" in check_steps(results(), "success")
     assert check_steps(results(["docs/status.md"]), "success") == ["checkout", "scope"]
     backend = check_steps(results(["backend/src/changed.py"]), "success")
-    assert "backend_tests" in backend and "extension_tests" not in backend
+    assert set(BACKEND_STEPS).issubset(backend) and "extension_tests" not in backend
     for status in ("failure", "cancelled", "skipped", ""):
         with pytest.raises(ValueError):
             check_steps(results(), status)
@@ -515,8 +515,80 @@ def test_same_run_retry_requires_both_domains_and_one_exact_scope() -> None:
             )
 
 
+@pytest.mark.parametrize(
+    ("event", "mode", "matrix"),
+    [
+        ("push", "business", "[0, 1, 1]"),
+        ("push", "business", "[0]"),
+        ("push", "business", "[1, 0]"),
+        ("push", "business", "[false, true]"),
+        ("push", "business", None),
+        ("workflow_dispatch", "business", "[0, 1]"),
+        ("push", "docs", "[0]"),
+        ("push", "docs", "[]"),
+    ],
+)
+def test_final_checks_preflight_matrix_before_merged_receipts(
+    event: str, mode: str, matrix: str | None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sha = "a" * 40
+    scope = "docs:none:false" if mode == "docs" else "business:all:true"
+    good = {"result": "success", "outputs": {"proof": f"{sha}:{scope}"}}
+    schedule = {"head": sha, "verified": "true", "mode": mode}
+    if matrix is not None:
+        schedule["groups"] = matrix
+    needs = {
+        "preflight": {"result": "success", "outputs": schedule},
+        "backend": good,
+        "frontend": good,
+        "backend_peer": {"result": "skipped"},
+    }
+    monkeypatch.setattr(sys, "argv", ["ci_contract", "verify-jobs"])
+    monkeypatch.setenv("GITHUB_SHA", sha)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", event)
+    monkeypatch.delenv("CI_PYTEST_PARTITION", raising=False)
+    monkeypatch.delenv("CI_PYTEST_INDEX", raising=False)
+    monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
+    if mode == "docs" and matrix == "[]":
+        main()
+    else:
+        with pytest.raises(ValueError, match="pytest matrix"):
+            main()
+
+
+def test_each_pytest_group_requires_all_prior_steps(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = (
+        "checkout",
+        "python",
+        "node",
+        "backend_install",
+        "versions",
+        "backend_tests",
+    )
+    steps = {n: {"outcome": "success", "conclusion": "success"} for n in names}
+    monkeypatch.setattr(sys, "argv", ["ci_contract", "pytest-gate"])
+    monkeypatch.setenv("CI_JOB_STATUS", "success")
+    monkeypatch.setenv("CI_STEPS_JSON", json.dumps(steps))
+    main()
+    for name in names:
+        for field, value in (("outcome", "failure"), ("conclusion", "skipped")):
+            broken = deepcopy(steps)
+            broken[name][field] = value
+            monkeypatch.setenv("CI_STEPS_JSON", json.dumps(broken))
+            with pytest.raises(ValueError, match=name):
+                main()
+        missing = steps.copy()
+        del missing[name]
+        with pytest.raises(ValueError, match=name):
+            check_steps(missing, "success", "pytest")
+    with pytest.raises(ValueError):
+        check_steps(steps, "cancelled", "pytest")
+
+
 def test_workflow_and_render_have_one_matching_gate_contract() -> None:
-    # A separate final check is still the deployment contract.
+    # The final check is still the deployment contract.
     assert DOCUMENT_PATHS == (
         "AGENTS.md",
         "PROJECT_HANDOFF.md",
@@ -537,7 +609,6 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         "ruff_format",
         "ruff_check",
         "mypy",
-        "backend_tests",
         "offline_cli",
     )
     assert FRONTEND_STEPS == (
@@ -556,20 +627,38 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     render = json.loads((ROOT / "render.yaml").read_text(encoding="utf-8"))
     assert set(workflow["on"]) == {"push", "workflow_dispatch"}
     assert workflow["on"]["push"] == {"branches": ["main"]}
-    trigger = workflow["on"]["workflow_dispatch"]["inputs"]["pytest_partition"]
-    assert trigger["type"] == "string" and trigger["default"] == ""
+    inputs = workflow["on"]["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {"pytest_partition", "pytest_index"}
+    for trigger in inputs.values():
+        assert trigger["type"] == "string" and trigger["default"] == ""
+    assert workflow["concurrency"] == {
+        "group": (
+            "${{ github.event_name == 'workflow_dispatch' && 'gmi-ci-manual' "
+            "|| 'gmi-ci' }}-${{ github.ref }}"
+        ),
+        "cancel-in-progress": False,
+    }
     assert workflow["permissions"] == {"contents": "read"}
     jobs = workflow["jobs"]
     assert set(jobs) == {"preflight", "backend", "backend_peer", "frontend", "verify"}
+    assert all(job["runs-on"] == "ubuntu-24.04" for job in jobs.values())
     guard = jobs["preflight"]
+    assert guard["if"] == (
+        "${{ github.event_name == 'push' || "
+        "(github.repository == 'Josh-Gamer/gamemarketlens' && "
+        "toJSON(github.event.repository.private) == 'false') }}"
+    )
     assert guard["permissions"] == {"contents": "read", "actions": "read"}
     assert guard["steps"][1]["env"] == {"GMI_CI_ACTIONS_TOKEN": "${{ github.token }}"}
     assert guard["steps"][1]["run"].endswith("ci_predecessor")
     assert guard["steps"][0]["with"]["fetch-depth"] == 0
     assert guard["steps"][-1]["run"].endswith("ci_contract scope")
     assert guard["outputs"]["mode"] == "${{ steps.scope.outputs.mode }}"
+    assert guard["outputs"]["groups"] == "${{ steps.scope.outputs.groups }}"
     assert guard["steps"][-1]["env"] == {
-        "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}"
+        "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}",
+        "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
+        "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}",
     }
     assert all(
         "permissions" not in job for name, job in jobs.items() if name != "preflight"
@@ -577,10 +666,15 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     final = jobs["verify"]
     assert final["name"] == "Required offline checks"
     assert final["needs"] == ["preflight", "backend", "backend_peer", "frontend"]
-    assert final["if"] == "${{ always() }}"
+    assert final["if"] == (
+        "${{ always() && (github.event_name == 'push' || "
+        "(github.repository == 'Josh-Gamer/gamemarketlens' && "
+        "toJSON(github.event.repository.private) == 'false')) }}"
+    )
     assert final["steps"][-1]["run"].endswith("ci_contract verify-jobs")
     assert final["steps"][-1]["env"] == {
         "CI_NEEDS_JSON": "${{ toJSON(needs) }}",
+        "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
         "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}",
     }
     for domain, owned in (
@@ -628,15 +722,15 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
                     step["uses"],
                 )
     backend = {s["id"]: s for s in jobs["backend"]["steps"]}
-    assert (
-        "ci_pytest_profile --durations=25 --basetemp" in backend["backend_tests"]["run"]
-    )
+    assert "backend_tests" not in backend
     peer = jobs["backend_peer"]
-    assert peer["if"] == (
-        "${{ (github.event_name == 'push' && "
-        "needs.preflight.outputs.mode == 'business') || "
-        "(github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '') }}"
+    assert peer["if"] == "${{ needs.preflight.outputs.mode == 'business' }}"
+    assert peer["needs"] == "preflight" and peer["runs-on"] == "ubuntu-24.04"
+    assert peer["timeout-minutes"] == (
+        "${{ github.event_name == 'workflow_dispatch' && "
+        "inputs.pytest_partition == '' && 75 || 45 }}"
     )
+    assert peer["steps"][0]["with"] == {"fetch-depth": 1, "persist-credentials": False}
     assert [s["id"] for s in peer["steps"]] == [
         "checkout",
         "python",
@@ -644,32 +738,41 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         "backend_install",
         "versions",
         "backend_tests",
+        "gate",
     ]
-    for step in peer["steps"]:
-        if step["id"] != "checkout":
+    gate = peer["steps"][-1]
+    assert gate["if"] == "${{ always() }}"
+    assert gate["run"].endswith("ci_contract pytest-gate")
+    assert gate["env"] == {
+        "CI_STEPS_JSON": "${{ toJSON(steps) }}",
+        "CI_JOB_STATUS": "${{ job.status }}",
+    }
+    for step in peer["steps"][:-1]:
+        assert "if" not in step
+        if step["id"] not in {"checkout", "backend_tests"}:
             serial = backend[step["id"]]
             assert step.get("run") == serial.get("run")
             assert step.get("uses") == serial.get("uses")
             assert step.get("with") == serial.get("with")
-    assert peer["steps"][-1]["env"] == {
-        **backend["backend_tests"]["env"],
+    command = peer["steps"][-2]
+    assert command["run"].startswith('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n')
+    assert "ci_pytest_profile --durations=25 --basetemp" in command["run"]
+    assert command["env"] == {
+        "GMI_CI_SUITE_SHA": "${{ github.sha }}",
+        "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
+        "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
         "GMI_CI_GROUP": "${{ matrix.group }}",
     }
-    assert backend["backend_tests"]["env"]["GMI_CI_GROUP"] == "0"
-    assert peer["strategy"]["fail-fast"] is False
-    assert "'[1,2]' || '[1]'" in peer["strategy"]["matrix"]["group"]
-    assert backend["backend_tests"]["env"]["GMI_CI_CURRENT"] == (
-        "${{ github.event_name == 'push' }}"
-    )
-    assert (
-        jobs["backend"]["outputs"]["inventory"]
-        == "${{ steps.backend_tests.outputs.inventory }}"
-    )
-    assert peer["outputs"] == {
-        "inventory1": "${{ steps.backend_tests.outputs.inventory1 }}",
-        "coverage1": "${{ steps.backend_tests.outputs.coverage1 }}",
-        "coverage2": "${{ steps.backend_tests.outputs.coverage2 }}",
+    assert peer["strategy"] == {
+        "fail-fast": False,
+        "matrix": {"group": "${{ fromJSON(needs.preflight.outputs.groups) }}"},
     }
+    assert peer["outputs"] == {
+        f"receipt{i}": "${{ steps.backend_tests.outputs.receipt" + str(i) + " }}"
+        for i in range(8)
+    }
+    for control in ("ci_pytest_plan.py", "ci_pytest_timings.json"):
+        assert classify(["backend/tools/verification/" + control]) == classify(None)
     frontend = {s["id"]: s for s in jobs["frontend"]["steps"]}
     assert "steps.web_python.outputs.python-path" in frontend["bundle"]["run"]
     assert "load_protected_bundle" in frontend["bundle"]["run"]

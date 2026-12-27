@@ -19,6 +19,7 @@ from game_market_intel.storage.postgresql import (
     intake_upgrade,
 )
 from game_market_intel.storage.postgresql import panel_execution_upgrade as execution
+from game_market_intel.storage.postgresql import panel_inline_upgrade as inline
 from game_market_intel.storage.postgresql import panel_recovery_upgrade as recovery
 from game_market_intel.storage.postgresql import (
     replacement_panel_upgrade as replacement,
@@ -347,6 +348,21 @@ def test_panel_recovery_revision() -> None:
         revision.module.downgrade()
 
 
+def test_panel_inline_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6pi0201")
+    assert revision is not None
+    latest = acceptance.panel_inline
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.panel_recovery.REVISION == "r6pr0200"
+    assert revision.module.install is inline.install
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v170-panel-inline"
+    assert inline.Preview is recovery.Preview
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def _preview() -> replacement.Preview:
     return replacement.Preview(
         uuid4(),
@@ -389,6 +405,20 @@ def _preview() -> replacement.Preview:
                 "execution",
             ),
         ),
+        (
+            "r6pi0201",
+            "panel_inline",
+            (
+                "panel",
+                "combined",
+                "ordered",
+                "citation",
+                "replacement",
+                "choice",
+                "execution",
+                "panel_recovery",
+            ),
+        ),
     ],
 )
 def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
@@ -399,7 +429,13 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
     assert revision is not None
     module = revision.module
     pins: dict[str, object] = {"seal": "a" * 64, "decision": "b" * 64}
-    with_preview = prefix in ("replacement", "choice", "execution", "panel_recovery")
+    with_preview = prefix in (
+        "replacement",
+        "choice",
+        "execution",
+        "panel_recovery",
+        "panel_inline",
+    )
     if with_preview:
         pins["preview"] = _preview()
     attributes = {f"gmi_{prefix}_{k}": v for k, v in pins.items()}
@@ -419,7 +455,7 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
                 attributes[key] = value
         for previous in earlier:
             fields = ["seal", "decision"]
-            if previous in ("replacement", "choice"):
+            if previous in ("replacement", "choice", "execution", "panel_recovery"):
                 fields.append("preview")
             for field in fields:
                 key = f"gmi_{previous}_{field}"
@@ -674,6 +710,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.replacement_panel, acceptance.choice_panel),
         (acceptance.choice_panel, acceptance.panel_execution),
         (acceptance.panel_execution, acceptance.panel_recovery),
+        (acceptance.panel_recovery, acceptance.panel_inline),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -721,9 +758,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_choice_panel(migration)
         elif after is acceptance.panel_execution:
             acceptance.verify_panel_execution(migration)
-        else:
-            assert after is acceptance.panel_recovery
+        elif after is acceptance.panel_recovery:
             acceptance.verify_panel_recovery(migration)
+        else:
+            assert after is acceptance.panel_inline
+            acceptance.verify_panel_inline(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -961,6 +1000,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.choice_panel,
         acceptance.panel_execution,
         acceptance.panel_recovery,
+        acceptance.panel_inline,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

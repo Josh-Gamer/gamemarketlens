@@ -4,8 +4,12 @@ from __future__ import annotations
 
 from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError, TimeoutError
 
+_CANCELLATIONS = {
+    "canceling statement due to statement timeout": "statement_timeout",
+    "canceling statement due to user request": "query_cancelled_by_request",
+}
 _STATES = {
-    "57014": "statement_timeout",
+    "57014": "query_cancelled",
     "55P03": "lock_unavailable",
     "40P01": "deadlock",
     "40001": "serialization_failure",
@@ -43,6 +47,16 @@ def _driver_failure(error: BaseException) -> DBAPIError | TimeoutError | None:
     return None
 
 
+def connection_invalidated(error: BaseException) -> bool | None:
+    """Only a driver flag. False cannot establish connection health."""
+    current = _driver_failure(error)
+    if isinstance(current, DBAPIError):
+        flag = current.connection_invalidated
+        if type(flag) is bool:
+            return flag
+    return None
+
+
 def database_failure_state(error: BaseException) -> str | None:
     """A fixed codebook only. Unrecognized driver values are never logged."""
     current = _driver_failure(error)
@@ -70,11 +84,16 @@ def database_failure_label(error: BaseException) -> str | None:
         if isinstance(current, InterfaceError):
             return "driver_interface"
         return "database_unclassified"
-    if state in {"P0001", "P0002"}:
-        diagnostic = getattr(current.orig, "diag", None)
-        message = getattr(diagnostic, "message_primary", None)
-        if type(message) is str and message in _CONTRACTS:
-            return _CONTRACTS[message]
+    if state in {"57014", "P0001", "P0002"}:
+        # 57014 alone proves cancellation, not its cause or who requested it.
+        reasons = _CANCELLATIONS if state == "57014" else _CONTRACTS
+        try:
+            diagnostic = getattr(current.orig, "diag", None)
+            message = getattr(diagnostic, "message_primary", None)
+        except Exception:
+            return _STATES[state]
+        if type(message) is str and message in reasons:
+            return reasons[message]
     return _STATES.get(
         state,
         "connection_failure" if state.startswith("08") else "database_unclassified",

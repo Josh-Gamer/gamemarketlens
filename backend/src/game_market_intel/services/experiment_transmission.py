@@ -375,9 +375,6 @@ class _Step:
             self.reason = self.cause
         self.sqlstate = database_failure_state(error)
         self.database = database_failure_label(error)
-        if self.sqlstate == "57014":
-            # The code also covers explicit cancellation, not only timeouts.
-            self.database = "query_cancelled"
 
     def category(self) -> str:
         return "unknown" if self.reason in ("failed", "validation") else self.reason

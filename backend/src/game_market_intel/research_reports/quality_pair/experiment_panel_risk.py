@@ -57,10 +57,20 @@ CHOICE_TOTAL = CITATION_TOTAL + CITATION_FEE
 REPLACEMENT_CALLS = CHOICE_CALLS + 1
 REPLACEMENT_LIMIT = CHOICE_LIMIT + UNIT
 REPLACEMENT_TOTAL = CHOICE_TOTAL + UNIT
+# SC170 carries SC169's unconfirmed fourth position on a third separate book entry.
+INLINE_CALLS = REPLACEMENT_CALLS + 1
+INLINE_LIMIT = REPLACEMENT_LIMIT + UNIT
+INLINE_TOTAL = REPLACEMENT_TOTAL + UNIT
 
 
-def panel_limits(protocol: Hash, *, replacement: bool = False) -> tuple[int, int, int]:
+def panel_limits(
+    protocol: Hash, *, replacement: bool = False, inline: bool = False
+) -> tuple[int, int, int]:
     """Physical submissions, cumulative blind exposure and full batch exposure."""
+    if inline:
+        if protocol != CHOICE or not replacement:
+            raise ValueError("Incomplete execution history.")
+        return INLINE_CALLS, INLINE_LIMIT, min(INLINE_TOTAL, TOTAL_LIMIT)
     if replacement:
         if protocol != CHOICE:
             raise ValueError("No replacement grant for this review method.")
@@ -277,26 +287,37 @@ class PanelHistory(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_launch: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def contacts(self) -> tuple[UnresolvedChoice, ...]:
+        if self.prior_launch is not None and self.prior_choice is None:
+            raise ValueError("Missing earlier unresolved R6 contact.")
+        return tuple(c for c in (self.prior_choice, self.prior_launch) if c is not None)
+
     @property
     def legacy_held(self) -> int:
-        return UNIT + (self.prior_choice.held if self.prior_choice else 0)
+        return UNIT + sum(contact.held for contact in self.contacts)
 
     def covered(
         self, balances: Balances, day: date, spent: int, *, reserved: bool
     ) -> bool:
         """Keep historical holds and a current reservation disjoint in each book."""
         current = UNIT if reserved else 0
-        if self.prior_choice is None:
+        if not self.contacts:
             # Historical grants checked cumulative floors, not joint isolation.
             return all(
                 balance[0] >= UNIT + current and balance[1] >= spent
                 for balance in balances[:2]
             )
-        # Both old confirmations are bound to their own UTC reservation days.
+        # Each old confirmation is bound to its original UTC reservation day.
         # Only a new reservation can occupy an executor under joint isolation.
         daily = UNIT if self.checks[-1].checked.date() == day else 0
-        if self.prior_choice.checked.date() == day:
-            daily += self.prior_choice.held
+        for contact in self.contacts:
+            if contact.checked.date() == day:
+                daily += contact.held
         return balances[2][0] == daily + current and all(
             balance[0] == self.legacy_held + current
             and balance[1] >= spent
@@ -375,15 +396,17 @@ class PanelHistory(Frozen):
                     or ordered.pins & citation.pins
                 ):
                     raise ValueError("Repeated or unordered citation review.")
-        if self.prior_choice is not None:
+        if self.contacts:
             if ordered is None or citation is None:
                 raise ValueError("Incomplete R6 history.")
-            self.prior_choice.check(
-                citation.closed,
-                order,
-                reserved | ordered.identities | citation.identities,
-                seen | ordered.pins | citation.pins | {order.approval, protocol},
-            )
+            floor = citation.closed
+            reserved.update(ordered.identities | citation.identities)
+            seen.update(ordered.pins | citation.pins | {order.approval, protocol})
+            for contact in self.contacts:
+                contact.check(floor, order, reserved, seen)
+                reserved.update(contact.identities)
+                seen.update(contact.pins)
+                floor = contact.closed
         return digest(
             [
                 self.model_dump(mode="json"),
@@ -616,10 +639,11 @@ def reconcile_panel(
     exclusions = h.exclusions
     extra = sum(failed.paid for failed in exclusions)
     prior_calls = len(h.submissions) + 1 + len(exclusions)
-    choice = h.prior_choice
-    limit, blind, total = panel_limits(protocol, replacement=choice is not None)
+    limit, blind, total = panel_limits(
+        protocol, replacement=bool(h.contacts), inline=h.prior_launch is not None
+    )
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
-    if choice is not None:
+    for choice in h.contacts:
         if binding in choice.pins:
             raise ValueError("Reused R6 panel binding.")
         blocked.update(choice.identities)
@@ -703,7 +727,7 @@ def reconcile_panel(
 
     latest = ticket.opens
     seen = {old.pin, old.request}
-    if choice is not None:
+    for choice in h.contacts:
         seen.update(choice.pins)
     for failed in exclusions:
         seen.update(failed.pins)
@@ -727,7 +751,7 @@ def reconcile_panel(
             or row.pin in seen
             or (ordered is not None and row.evidence in ordered.pins)
             or (h.prior_citation is not None and row.evidence in h.prior_citation.pins)
-            or (choice is not None and row.evidence in choice.pins)
+            or any(row.evidence in contact.pins for contact in h.contacts)
         ):
             raise ValueError("Unsettled or repeated blind position.")
         blocked.add(row.operation)

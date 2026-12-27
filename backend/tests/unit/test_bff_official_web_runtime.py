@@ -351,4 +351,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v167-choice-panel",
         "gml-security-v168-panel-execution",
         "gml-security-v169-panel-recovery",
+        "gml-security-v170-panel-inline",
     }

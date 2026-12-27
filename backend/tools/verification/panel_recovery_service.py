@@ -186,6 +186,8 @@ def exercise(
         projection=panel.key,
         deadline=queue.deadline,
         version="independent-panel-v6b",
+        allocated=True,
+        inline=False,
         preview=None,
         release=scope.release,
     )

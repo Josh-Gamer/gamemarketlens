@@ -105,15 +105,15 @@ def test_both_exclusions_are_read_and_bound_separately() -> None:
     binding["excluded"] = first.model_dump(mode="json")
     binding["prior_combined"] = second.model_dump(mode="json")
     stamp, _, _, books = _split(rows)
-    grant = Mock()
+    grant = Mock(allocated=False, inline=False)
     assert stamp.attach(HISTORY, grant) == history
     assert len(books) == 50
     with pytest.raises(ValueError, match="already attached"):
         stamp.attach(history, grant)
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(HISTORY, Mock(seal=second.seal))
+        stamp.attach(HISTORY, Mock(allocated=False, inline=False, seal=second.seal))
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(HISTORY, Mock(trial=first.ticket))
+        stamp.attach(HISTORY, Mock(allocated=False, inline=False, trial=first.ticket))
 
     original = _fingerprint(rows, bodies=True)
     for key in ("excluded", "prior_combined"):
@@ -141,14 +141,20 @@ def test_choice_reads_the_r5_settlement_separately_from_the_r4_cell() -> None:
         )
     )
     stamp, _, _, books = _split(rows)
-    grant = Mock(protocol=CHOICE)
+    grant = Mock(protocol=CHOICE, allocated=False, inline=False)
     assert len(books) == 50 and stamp.attach(HISTORY, grant) == history
     with pytest.raises(ValueError, match="R5 settlement"):
         stamp.attach(HISTORY, Mock(protocol=CITATION))
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(HISTORY, Mock(protocol=CHOICE, trial=failed.ticket))
+        stamp.attach(
+            HISTORY,
+            Mock(allocated=False, inline=False, protocol=CHOICE, trial=failed.ticket),
+        )
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(HISTORY, Mock(protocol=CHOICE, seal=failed.pin))
+        stamp.attach(
+            HISTORY,
+            Mock(allocated=False, inline=False, protocol=CHOICE, seal=failed.pin),
+        )
     pin = _fingerprint(rows, bodies=True)
     del binding["prior_citation"]
     assert pin != _fingerprint(rows, bodies=True)
@@ -196,13 +202,21 @@ def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
     original = old.model_dump_json()
     assert "prior_choice" not in old.model_dump(mode="json")
     old_pin = _fingerprint(rows, bodies=True)
-    legacy = Mock(protocol=CHOICE, version="independent-panel-v6", execution=None)
+    legacy = Mock(
+        protocol=CHOICE,
+        version="independent-panel-v6",
+        execution=None,
+        allocated=False,
+        inline=False,
+    )
     assert old.attach(HISTORY, legacy) == history.model_copy(
         update={"prior_choice": None}
     )
     grant = Mock(
         protocol=CHOICE,
         version="independent-panel-v6b",
+        allocated=True,
+        inline=False,
         execution=digest("independent replacement draw"),
         owner=order.owner,
         study=order.rules.study,

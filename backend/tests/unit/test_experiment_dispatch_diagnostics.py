@@ -6,6 +6,7 @@ import asyncio
 import json
 from dataclasses import replace
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 from uuid import UUID
@@ -148,6 +149,37 @@ def test_registered_is_not_sent(
         assert book.steps[0].state == "unknown"
         assert api.invoke(api.action) == "unknown"
         assert api.read() == book and len(api.issued) == 1 and not api.calls
+
+
+@pytest.mark.parametrize(
+    ("primary", "label"),
+    [
+        ("canceling statement due to statement timeout", "statement_timeout"),
+        ("canceling statement due to user request", "query_cancelled_by_request"),
+        (_PRIVATE, "query_cancelled"),
+    ],
+)
+def test_confirm_cancellation_preserves_evidence_and_blocks_replay(
+    primary: str,
+    label: str,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.setattr(_Driver, "sqlstate", "57014")
+    diagnostic = SimpleNamespace(message_primary=primary)
+    monkeypatch.setattr(_Driver, "diag", diagnostic, raising=False)
+    api = _Port("database")
+    assert api.invoke(api.action) == "unknown"
+    (message,) = caplog.messages
+    assert "first_stop=model_confirm detail=model_sql" in message
+    assert f"database={label} sqlstate=57014" in message
+    assert primary not in message and _PRIVATE not in message
+    book = api.read()
+    assert book.steps[0].state == "unknown" and len(book.steps[0].ledger.postings) == 1
+    api.fault = ""
+    assert api.invoke(api.action) == "unknown"
+    assert api.read() == book and len(api.issued) == 1
+    assert not api.confirmed and not api.calls
 
 
 @pytest.mark.parametrize(

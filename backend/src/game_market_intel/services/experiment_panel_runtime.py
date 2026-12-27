@@ -12,7 +12,7 @@ from contextvars import Context
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from threading import Event, Lock
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import Field, field_serializer
@@ -41,6 +41,7 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_markers im
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 
+from . import experiment_request_trace as trace
 from .experiment_panel_projection import Lane
 from .experiment_timing import Sink, monitor
 
@@ -56,6 +57,7 @@ if TYPE_CHECKING:
         Journal,
         Ticket,
     )
+    from game_market_intel.storage.postgresql.evaluation_store import ReceiptFrame
 
     from .experiment_bridge import Bridge, Lease, Worker
     from .experiment_panel_queue import Pickup, Queue
@@ -83,6 +85,7 @@ class PanelGrant(Frozen):
         "independent-panel-v5",
         "independent-panel-v6",
         "independent-panel-v6b",
+        "independent-panel-v6c",
     ]
     owner: UUID
     study: UUID
@@ -114,6 +117,14 @@ class PanelGrant(Frozen):
     receipt: PreviewReceipt | None = Field(
         default=None, repr=False, exclude_if=lambda value: value is None
     )
+
+    @property
+    def inline(self) -> bool:
+        return self.version == "independent-panel-v6c"
+
+    @property
+    def allocated(self) -> bool:
+        return self.version == "independent-panel-v6b" or self.inline
 
     def preview_scope(self) -> Hash:
         """Compare the signed research, independent of fresh use identities."""
@@ -148,7 +159,7 @@ class PanelGrant(Frozen):
         if (
             sum((replacement, choice, execution)) > 1
             or (execution or choice) != (self.protocol == CHOICE)
-            or execution != (self.version == "independent-panel-v6b")
+            or execution != self.allocated
             or execution != (self.execution is not None)
             or (execution and self.predecessor is None)
             or self.execution
@@ -225,9 +236,9 @@ class PanelGrant(Frozen):
             or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
             or (self.version == "independent-panel-v4") != (self.protocol == ORDERED)
             or (self.version == "independent-panel-v5") != (self.protocol == CITATION)
-            or (self.version in ("independent-panel-v6", "independent-panel-v6b"))
+            or (self.version == "independent-panel-v6" or self.allocated)
             != (self.protocol == CHOICE)
-            or (self.version == "independent-panel-v6b") != (self.execution is not None)
+            or self.allocated != (self.execution is not None)
             or (self.predecessor is not None) != (self.protocol in INHERITING)
             or (
                 self.protocol == CHOICE
@@ -301,6 +312,14 @@ type Binder = Callable[
 ]
 
 
+class WorkerObserver(Protocol):
+    def __call__[T](self, execute: Callable[[], T], /) -> T: ...
+
+
+def _direct[T](execute: Callable[[], T]) -> T:
+    return execute()
+
+
 @dataclass(repr=False)
 class PanelRuntime:
     grant: PanelGrant
@@ -313,6 +332,9 @@ class PanelRuntime:
     _attention: Event = field(default_factory=Event, init=False)
     _lock: Lock = field(default_factory=Lock, init=False)
     _started: bool = field(default=False, init=False)
+    _observe: WorkerObserver = field(
+        default_factory=lambda: _direct, init=False, compare=False
+    )
     _held: tuple[Ticket, UUID, Lease] | None = field(default=None, init=False)
 
     def activate(
@@ -325,6 +347,8 @@ class PanelRuntime:
         failure: Callable[[Exception], None],
         timing: Sink,
         checks: Callable[[str], ExitStack],
+        *,
+        observe: WorkerObserver = _direct,
     ) -> None:
         if self.grant.preview is not None:
             raise PermissionError("No worker on a sizing-only deployment.")
@@ -340,6 +364,7 @@ class PanelRuntime:
                 raise PermissionError("Repeated panel activation.")
             # A restarted process can find a pending instruction immediately,
             # even before submit() returns to this thread.
+            self._observe = observe
             self._started = True
             try:
                 pool.submit(Context().run, listen)
@@ -502,8 +527,16 @@ class PanelRuntime:
             reconnect = first is not None
             first = first or item
             try:
-                result = self._run(
-                    engine, item, bind, client, revalidate, held, reconnect=reconnect
+                result = self._observe(
+                    lambda: self._run(
+                        engine,
+                        item,
+                        bind,
+                        client,
+                        revalidate,
+                        held,
+                        reconnect=reconnect,
+                    )
                 )
             except (ConnectionError, TimeoutError, OperationalError) as error:
                 failure(error)
@@ -543,6 +576,7 @@ class PanelRuntime:
         from .experiment_bridge import Worker
 
         start = item.start
+        trace.limit(start.until)
         proof = replace(start.proof, idle_deadline=start.until)
 
         def authorize() -> None:
@@ -601,7 +635,10 @@ class PanelRuntime:
             raise PermissionError("No startup reader.")
         q = self.queue
         q._session(bridge)
-        value = bridge.apply("panel_pending", q.ticket, binding, q.history, q.deadline)
+        with trace.step("query"):
+            value = bridge.apply(
+                "panel_pending", q.ticket, binding, q.history, q.deadline
+            )
         if type(value) is not str or value not in (
             "absent",
             "inactive",
@@ -618,13 +655,25 @@ class PanelRuntime:
         self, bridge: Bridge, *, locate: bool = False
     ) -> dict[str, object] | None:
         """No study bodies, votes or browser-provided checkpoint identifiers."""
+        with trace.step("binding"):
+            scope = self.queue.scope
+            if bridge.approval.scope != scope or bridge.registration != self.packet:
+                raise PermissionError("Foreign panel reader.")
+        trace.limit(self.queue.deadline)
+        with trace.step("authorization"):
+            bridge.current()
+        with trace.step("transaction"), bridge.factory(scope.owner) as tx:
+            with trace.step("query"):
+                rows = tx.evaluation.receipts(scope)
+        with trace.step("authorization"):
+            bridge.current()
+        with trace.step("parse"):
+            return self._progress(bridge, rows, locate)
+
+    def _progress(
+        self, bridge: Bridge, rows: tuple[ReceiptFrame, ...], locate: bool
+    ) -> dict[str, object] | None:
         scope = self.queue.scope
-        if bridge.approval.scope != scope or bridge.registration != self.packet:
-            raise PermissionError("Foreign panel reader.")
-        bridge.current()
-        with bridge.factory(scope.owner) as tx:
-            rows = tx.evaluation.receipts(scope)
-        bridge.current()
         lane = [(tag, i, meta) for tag, n, i, meta, _ in rows if n == 0]
         if not lane:
             if not locate and len(rows) == 1:
@@ -653,7 +702,8 @@ class PanelRuntime:
         ticket = header["ticket"]
         key = str(self.queue.ticket)
         if not isinstance(ticket, dict) or ticket.get("ticket") != key:
-            raise PermissionError("Different panel ticket.")
+            with trace.step("binding"):
+                raise PermissionError("Different panel ticket.")
         first = [meta for tag, i, meta in lane if tag == "entry" and i == 1]
         binding = ticket["binding"]
         if not isinstance(binding, str):
@@ -668,7 +718,8 @@ class PanelRuntime:
                 or entry["evidence"] != binding
                 or not isinstance(head, str)
             ):
-                raise PermissionError("Different panel checkpoint.")
+                with trace.step("binding"):
+                    raise PermissionError("Different panel checkpoint.")
             status = self.queue.status(bridge, binding, head)
         elif self.durable_launch:
             head = binding

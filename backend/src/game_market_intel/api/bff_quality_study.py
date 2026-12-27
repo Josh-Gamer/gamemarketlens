@@ -11,7 +11,11 @@ from starlette.responses import JSONResponse, Response
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
-from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_research_observation import (
+    BffResearchObservation,
+    ReplyInterrupted,
+    StudyReplyLost,
+)
 from game_market_intel.api.bff_strategy import (
     ReportAuthorizationResponse,
     authorize_strategy,
@@ -39,6 +43,7 @@ from game_market_intel.research_reports.quality_pair import (
     valley_passage_repair,
 )
 from game_market_intel.research_reports.quality_review_manifest import OWNER_SHA256
+from game_market_intel.services import experiment_request_trace as trace
 from game_market_intel.services.experiment_control import Command as ControlledCommand
 from game_market_intel.services.experiment_deployment import EnrollmentMismatch
 from game_market_intel.services.experiment_publication import (
@@ -318,35 +323,45 @@ async def quality_study_request(
                 and command.action in {"progress", "read"}
             )
             if isinstance(command, ControlledCommand) and command.action == "resume":
+                trace.fail("binding")
                 return safe_report_error(403, "forbidden")
-            context = authorize_strategy(
-                runtime, metadata, execute=True, activity=not automatic
-            )
-            if isinstance(context, Response):
-                return context
+            with trace.step("identity"):
+                context = authorize_strategy(
+                    runtime, metadata, execute=True, activity=not automatic
+                )
+                if isinstance(context, Response):
+                    trace.fail("identity")
+                    return context
+            if isinstance(
+                command, (ControlledCommand, StudySelection, LocateComparison)
+            ):
+                trace.limit(context.idle_expires_at, context.absolute_expires_at)
             strategy = runtime.strategy
             if strategy is None:
+                trace.fail("binding")
                 return safe_report_error(403, "forbidden")
 
             def authorize() -> None:
-                fresh = authorize_strategy(
-                    runtime, metadata, execute=True, activity=False
-                )
-                if isinstance(fresh, Response):
-                    raise ReportAuthorizationResponse(fresh)
-                if (
-                    fresh.user_id != context.user_id
-                    or fresh.session_id != context.session_id
-                    or fresh.credential_digest != context.credential_digest
-                    or fresh.policy_version != context.policy_version
-                ):
-                    raise SessionAuthorizationRequired()
+                with trace.step("authorization"):
+                    fresh = authorize_strategy(
+                        runtime, metadata, execute=True, activity=False
+                    )
+                    if isinstance(fresh, Response):
+                        raise ReportAuthorizationResponse(fresh)
+                    if (
+                        fresh.user_id != context.user_id
+                        or fresh.session_id != context.session_id
+                        or fresh.credential_digest != context.credential_digest
+                        or fresh.policy_version != context.policy_version
+                    ):
+                        raise SessionAuthorizationRequired()
 
             if isinstance(
                 command, (ControlledCommand, StudySelection, LocateComparison)
             ):
                 host = strategy.controlled_study
                 if host is None:
+                    trace.fail("binding")
                     return safe_report_error(403, "forbidden")
                 try:
                     if isinstance(command, StudySelection):
@@ -379,6 +394,7 @@ async def quality_study_request(
 
                         if isinstance(command, LocateComparison):
                             if not isinstance(host, Host):
+                                trace.fail("binding")
                                 return safe_report_error(403, "forbidden")
                             located = host.locate(
                                 context.user_id,
@@ -386,6 +402,8 @@ async def quality_study_request(
                                 authorize,
                                 cancelled.is_set,
                             )
+                            if type(located) is dict:
+                                trace.located(located.get("found"))
                             return JSONResponse(
                                 {"data": located, "errors": [], "warnings": []},
                                 headers=dict(common.SECURITY_HEADERS),
@@ -402,8 +420,10 @@ async def quality_study_request(
                 except (SessionAuthorizationRequired, ReportAuthorizationResponse):
                     raise
                 except Exception as error:
-                    if isinstance(command, ControlledCommand):
-                        _OBSERVATION.study_failure(error)
+                    if isinstance(error, (ReplyInterrupted, StudyReplyLost)):
+                        trace.fail("reply", error)
+                    else:
+                        trace.fail("operation", error)
                     if isinstance(error, EnrollmentMismatch):
                         return refusal(
                             safe_report_error(403, "forbidden"), "enrollment_mismatch"
@@ -684,9 +704,15 @@ async def quality_study_request(
                 headers=dict(common.SECURITY_HEADERS),
             )
         except Exception as error:
+            trace.fail("operation", error)
             return strategy_failure(error)
 
-    if isinstance(command, (ControlledCommand, StudySelection, LocateComparison)) or (
+    if isinstance(command, (ControlledCommand, StudySelection, LocateComparison)):
+        action = "selection" if isinstance(command, StudySelection) else command.action
+        return await common.await_connected_worker(
+            request, cancelled, lambda: _OBSERVATION.study_request(action, execute)
+        )
+    if (
         isinstance(command, ReadingCommand)
         and delivery_id is None
         and not (command.ordinal is not None and command.view == "pdf")

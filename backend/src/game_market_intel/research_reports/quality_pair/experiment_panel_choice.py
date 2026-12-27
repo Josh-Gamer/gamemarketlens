@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from itertools import product
-from typing import get_args
+from typing import Any, get_args
 
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 
@@ -258,10 +259,76 @@ def _schema(doc: Row) -> Row:
     return {**root, "$defs": definitions}
 
 
-def payload(body: str) -> Row:
+def _inline(schema: Row) -> Row:
+    """Lower the R6 wire depth without changing a single ordered choice."""
+    definitions: Row = schema["$defs"]
+
+    def name(node: Row) -> str:
+        ref = node["$ref"]
+        if (
+            len(node) != 1
+            or not isinstance(ref, str)
+            or not ref.startswith("#/$defs/")
+            or ref[8:] not in definitions
+        ):
+            raise ValueError("Invalid ballot reference.")
+        return ref[8:]
+
+    root = {k: v for k, v in schema.items() if k != "$defs"}
+    properties = root["properties"] = dict(root["properties"])
+    for arm in ("left", "right"):
+        side = properties[arm]
+        if "properties" not in side:
+            continue
+        items = dict(side["properties"])
+        for code, item in items.items():
+            if "$ref" in item:
+                choice = definitions[name(item)]
+                if choice.keys() != {"anyOf"}:
+                    raise ValueError("Missing ballot alternatives.")
+                items[code] = choice
+        properties[arm] = {**side, "properties": items}
+
+    # Count direct uses in the reachable graph. A shared definition's own
+    # references occur once in the wire, even if many fields point to it.
+    uses: Counter[str] = Counter()
+
+    def count(node: object) -> None:
+        if isinstance(node, dict):
+            if "$ref" in node:
+                key = name(node)
+                uses[key] += 1
+                if uses[key] == 1:
+                    count(definitions[key])
+            else:
+                for child in node.values():
+                    count(child)
+        elif isinstance(node, list):
+            for child in node:
+                count(child)
+
+    def emit(node: Any) -> Any:
+        if isinstance(node, dict):
+            if "$ref" in node:
+                key = name(node)
+                return emit(definitions[key]) if uses[key] == 1 else node
+            return {k: emit(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [emit(v) for v in node]
+        return node
+
+    count(root)
+    kept = {k: emit(v) for k, v in definitions.items() if uses[k] > 1}
+    return {**emit(root), "$defs": kept}
+
+
+def payload(body: str, *, inline: bool = False) -> Row:
+    if type(inline) is not bool:
+        raise ValueError("Invalid ballot representation.")
     base = template()
     base["input"] = project(body)
-    base["text"]["format"]["schema"] = _schema(json.loads(base["input"]))
+    schema = _schema(json.loads(base["input"]))
+    base["text"]["format"]["schema"] = _inline(schema) if inline else schema
     return base
 
 

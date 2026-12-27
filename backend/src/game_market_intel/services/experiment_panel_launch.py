@@ -30,6 +30,7 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Checkpoint,
 )
 
+from . import experiment_request_trace as trace
 from .experiment_confirmation import Confirmations
 from .experiment_control import View
 from .experiment_panel_admission import _authority, verify_history
@@ -52,7 +53,7 @@ def _active(runtime: PanelRuntime) -> None:
         or not runtime._started
         or runtime._stop.is_set()
         or runtime._attention.is_set()
-        or grant.version != "independent-panel-v6b"
+        or not grant.allocated
         or grant.preview is not None
         or grant.ticket != runtime.queue.ticket
         or grant.seal != runtime.packet.seal
@@ -86,7 +87,7 @@ def submit(
                 raise PermissionError("Panel already started.")
             # SQL rechecks the ticket, empty head and absence of new charges
             # in the locked write. Independent replay precedes claim.
-        with transaction("launch_intent"):
+        with trace.step("commit"), transaction("launch_intent"):
             _active(runtime)
             # The web authorization guard rebinds a fresh immutable proof
             # on each check. Preserve all identity pins and the earlier limit.
@@ -96,6 +97,7 @@ def submit(
             idle = min(proof.admission_deadline, latest.admission_deadline)
             if launch_until is not None:
                 idle = min(idle, launch_until)
+            trace.limit(idle, q.deadline)
             if b.clock() >= idle:
                 raise PermissionError("Expired instruction.")
             try:
@@ -153,7 +155,7 @@ def pickup(
         runtime._notice.wait(delay.total_seconds())
     else:
         try:
-            recover(runtime, engine, item, bind, revalidate)
+            runtime._observe(lambda: recover(runtime, engine, item, bind, revalidate))
         except (_ClaimConflict, PanelMarkAppeared):
             with transaction("launch_wake"):
                 fresh = runtime.queue.intent(
@@ -182,6 +184,7 @@ def recover(
         )
     ):
         raise PermissionError("Dedicated launch worker required.")
+    trace.limit(item.until)
     proof = replace(item.proof, idle_deadline=item.until)
 
     def authorize() -> None:
@@ -278,7 +281,7 @@ def _accept(
         else:
             raise PermissionError("No initial panel checkpoint.")
 
-    with transaction("launch_claim"):
+    with trace.step("claim"), transaction("launch_claim"):
         limit = min(item.until, gate.until, t.deadline)
         if b.clock() < gate.observed_at:
             raise PermissionError("Future launch observation.")
@@ -309,7 +312,7 @@ def _accept(
         if b.clock() >= limit:
             raise TimeoutError("Launch claim expired.")
     if isinstance(step, Checkpoint):
-        with transaction("launch_checkpoint"):
+        with trace.step("checkpoint"), transaction("launch_checkpoint"):
             changed = worker.checkpoint(step, until=limit)
         with transaction("launch_readback"):
             confirmed = vote.confirm(b, snap, changed, False)
@@ -318,7 +321,7 @@ def _accept(
             confirmed = worker.read()
             if confirmed != j:
                 raise PermissionError("Changed checkpoint.")
-    with transaction("launch_accept"):
+    with trace.step("acceptance"), transaction("launch_accept"):
         if b.clock() >= limit:
             raise TimeoutError("Launch evidence expired.")
         runtime.admit(worker, confirmed, checked_until=limit)

@@ -199,10 +199,10 @@ class PanelGate:
         pending = isinstance(step, Action) and step.kind in ("reserved", "unknown")
         closed = rows[:-1] if pending else rows
         size = len(closed)
-        choice = self.history.prior_choice
-        replacement = self.grant.version == "independent-panel-v6b"
         if (
-            replacement != (choice is not None)
+            self.grant.allocated != (self.history.prior_choice is not None)
+            or self.grant.inline != (self.history.prior_launch is not None)
+            or self.grant.inline != self.panel.inline
             or self.history.ticket.stopped != self.history.withdrawn
             or len(self.history.submissions) != 45
             or (pending and not rows)
@@ -236,7 +236,11 @@ class PanelGate:
             checks=settled,
             custody=statement.receipts[:size],
         )
-        limit, _, total = panel_limits(self.grant.protocol, replacement=replacement)
+        limit, _, total = panel_limits(
+            self.grant.protocol,
+            replacement=self.grant.allocated,
+            inline=self.grant.inline,
+        )
         if (
             exposure.ceiling > total
             or exposure.submissions + exposure.remaining_positions > limit
@@ -246,7 +250,7 @@ class PanelGate:
             return
         p = step.proposal
         seen = {self.old.request, self.old.pin}
-        if choice is not None:
+        for choice in self.history.contacts:
             if p.operation in choice.identities:
                 raise PermissionError("Excluded R6 operation.")
             seen.update(choice.pins)
@@ -353,6 +357,7 @@ class PanelGate:
             or self.panel.registration != bridge.registration
             or self.panel.reviewers != bridge.approval.reviewers
             or self.panel.execution != self.grant.execution
+            or self.panel.inline != self.grant.inline
             or self.panel.synthetic
             or self.until > self.observed_at + REFERENCE_TTL
         ):

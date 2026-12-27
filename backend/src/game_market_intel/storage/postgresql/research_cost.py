@@ -207,6 +207,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v167-choice-panel",
             "gml-security-v168-panel-execution",
             "gml-security-v169-panel-recovery",
+            "gml-security-v170-panel-inline",
         )
 
     def retain_root_input(

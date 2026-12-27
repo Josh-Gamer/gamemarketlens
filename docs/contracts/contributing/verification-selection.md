@@ -120,23 +120,23 @@ Compared with two groups, three saved 2:08 elapsed and used 7:18 more runner
 time. Its last backend job took 10:17 and frontend took 8:58. Each configuration
 has one hosted sample. Two groups give the lower measured runner use.
 
-Regular business pushes run backend pytest in two groups. Each collects all
-current test IDs and executes its share once. The CI968 timing layout assigns
-modules while the module list matches. Added or renamed modules trigger a
-deterministic rebalance by current case count. Both runners must agree on the
-current SHA, complete collection, collection skips and both group manifests.
-The final gate checks actual executions against that inventory. Documentation
-pushes with a verified green predecessor skip the peer. Manual dispatch with
-an empty partition runs a fresh serial reference.
+Business pushes default to two backend pytest groups. Static checks run
+independently. Each group collects the complete suite and runs its assigned
+IDs once. Keep a deterministic fallback for new modules. The final gate
+checks the commit, collection, skips, assignment and actual results across
+all groups. Missing, repeated or mismatched work fails the comparison.
+Preserve the required checks, CLI, frontend, extension and build coverage.
 
-For a controlled comparison, the serial reference emits two- and
-three-group plans balanced by whole-module time and bound to its commit. Enter
-the selected plan in `pytest_partition` on that same main SHA. Each group
-collects the full suite and checks its assigned node IDs, actual phase outcomes
-and collection skips. The final gate requires distinct execution receipts.
-Lint, both type checks, CLI, frontend and extension run once. Measure trigger
-to green in the GitHub summary and sum runner time from Usage. A changed commit
-requires a fresh serial reference for this comparison.
+For §15.3, dispatch on one unchanged main SHA with both inputs empty to
+measure the serial reference. Pair each measured 2-, 4-, 6- or 8-group
+`pytest_partition` with its `pytest_index` from that same successful
+reference. Use free standard runners. Include only successful first
+attempts in timing comparisons. A rerun may satisfy the original gate.
+Compare the verified trial receipts,
+queue and total elapsed time, slowest group, spread, total runner time
+and stability. Keep the two-group fallback. A changed SHA invalidates
+the reference. Never use a trial to bypass a failed gate or trigger an
+additional production deployment.
 
 The November 21 slow-test review retained real 10-second admission expiry and
 21-second search waiting. A separate unit test advances its own event loop

@@ -150,7 +150,7 @@ def row(
     previous = max(0, i - (4 if protocol in (CITATION, CHOICE) else 1))
     paid = research + prior_paid(protocol) + previous * 15000
     # The replacement fixture has R1 yesterday and R6 earlier today.
-    past = UNIT if before == 2 * UNIT else 0
+    past = UNIT if before >= 2 * UNIT else 0
     reserve = Posting(
         reason="reserve",
         account_day=t.opens.date(),
@@ -209,7 +209,7 @@ def checks(
         site_limit=TOTAL_LIMIT,
         exposure=R2_LIMIT,
         balances=books(
-            0 if t == PRIOR else held, earlier, past=UNIT if held == 2 * UNIT else 0
+            0 if t == PRIOR else held, earlier, past=UNIT if held >= 2 * UNIT else 0
         ),
     )
     return (
@@ -579,6 +579,32 @@ def replacement_case() -> tuple[Order, Ticket, PanelHistory]:
     return order, ticket(order), history.model_copy(update=dict(prior_choice=pending))
 
 
+def inline_case() -> tuple[Order, Ticket, PanelHistory]:
+    previous, old, history = replacement_case()
+    assert "prior_launch" not in history.model_dump(mode="json")
+    pending = UnresolvedChoice(
+        study=previous.rules.study,
+        ticket=old.ticket,
+        operation=uuid5(old.ticket, "blind-v1/4"),
+        seal=digest("launch registration"),
+        pin=digest("launch fourth"),
+        request=digest("launch request"),
+        decision=digest("launch withdrawal"),
+        binding=old.binding,
+        held=UNIT,
+        checked=old.opens + timedelta(seconds=20),
+        closed=old.opens + timedelta(minutes=1),
+    )
+    order = previous.model_copy(
+        update=dict(
+            rules=previous.rules.model_copy(update=dict(study=uuid4())),
+            approval=digest("independent inline draw"),
+            opens=old.opens + timedelta(minutes=2),
+        )
+    )
+    return order, ticket(order), history.model_copy(update=dict(prior_launch=pending))
+
+
 def inherited_rows(
     order: Order, target: Ticket, ordered: OrderedHistory
 ) -> tuple[Record, ...]:
@@ -791,6 +817,8 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
     version = "independent-panel-v6" if protocol == CHOICE else "independent-panel-v5"
     grant = Mock(
         version="independent-panel-v6b" if replacement else version,
+        allocated=replacement,
+        inline=False,
         history=history.pin(HOLD, order, budget, target.ticket, target.deadline),
         ticket=target.ticket,
         protocol=protocol,
@@ -804,7 +832,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         frozen=None,
         second_execution=(),
     )
-    panel = Mock(registration=reg, key=target.binding)
+    panel = Mock(registration=reg, key=target.binding, inline=False)
 
     def verify(rows: tuple[Record, ...], action: Action) -> None:
         gates = checks(target, rows, PAID + prior_paid(protocol), held=held)
@@ -867,18 +895,27 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
             verify(prefix, replace(step, proposal=replace(p, proof=proof)))
 
     grant.version = version if replacement else "independent-panel-v6b"
+    grant.allocated = not replacement
     with pytest.raises(PermissionError, match="historical liability"):
         verify(prefix, step)
 
 
 @pytest.mark.parametrize(
-    ("protocol", "replacement"), ((CITATION, False), (CHOICE, False), (CHOICE, True))
+    ("protocol", "replacement", "inline"),
+    (
+        (CITATION, False, False),
+        (CHOICE, False, False),
+        (CHOICE, True, False),
+        (CHOICE, True, True),
+    ),
 )
 def test_mixed_caps_preserve_each_physical_charge_position(
-    protocol: str, replacement: bool
+    protocol: str, replacement: bool, inline: bool
 ) -> None:
     choice = protocol == CHOICE
-    if replacement:
+    if inline:
+        order, target, history = inline_case()
+    elif replacement:
         order, target, history = replacement_case()
     else:
         order, target, history = choice_case() if choice else citation_case()
@@ -902,7 +939,7 @@ def test_mixed_caps_preserve_each_physical_charge_position(
         *((1, cost) for cost in earlier),
         *((i, e.paid) for i, e in enumerate(ordered.entries, 1)),
         *([(4, history.prior_citation.paid)] if history.prior_citation else []),
-        *([(4, history.prior_choice.held)] if history.prior_choice else []),
+        *((4, contact.held) for contact in history.contacts),
         *((i, UNIT) for i in range(4, 37)),
     ]
 
@@ -913,7 +950,14 @@ def test_mixed_caps_preserve_each_physical_charge_position(
     first = {i for i, (s, _) in enumerate(schedule, 1) if s == schedule[0][0]}
     opening = {i for i, (_, slot) in enumerate(schedule, 1) if slot <= 32}
     all_slots = set(range(1, 37))
-    if replacement:
+    if inline:
+        assert cap(all_slots) == (44, 9_280_009_170)
+        assert cap(first) == cap(opening) == (26, 4_688_641_170)
+        assert cap(first & opening) == (17, 2_392_957_170)
+        assert cap({4}) == (5, 789_486_855)
+        assert cap({4, 5, 6}) == (8, 1_310_542_785)
+        simplified = (17, 3_606_226_785)
+    elif replacement:
         assert cap(all_slots) == (43, REPLACEMENT_LIMIT)
         assert cap(first) == cap(opening) == (25, 4_433_565_170)
         assert cap(first & opening) == (16, 2_137_881_170)
@@ -940,6 +984,57 @@ def test_mixed_caps_preserve_each_physical_charge_position(
         cap({i for i, (_, s) in enumerate(schedule, 1) if (s - 24) % 9 // 3 == j})
         for j in range(3)
     ] == [(15, 2_612_870_385), simplified, (12, 3_060_912_000)]
+
+
+def test_inline_three_holds_no_duplicate_consumption() -> None:
+    order, target, raw = inline_case()
+    research = 137_718_320
+    h = raw.model_copy(update=dict(research_paid=research, exposure=research + UNIT))
+    assert h.prior_ordered and h.prior_launch and h.prior_choice
+    prefix = inherited_rows(order, target, h.prior_ordered)
+    paid = tuple(
+        row(order, target, i, held=3 * UNIT, research=research) for i in range(4, 37)
+    )
+
+    def run(
+        history: PanelHistory, rows: tuple[Record, ...], held: int = 3 * UNIT
+    ) -> PanelExposure:
+        return audit(
+            *rows,
+            order=order,
+            target=target,
+            binding=target.binding,
+            history=history,
+            protocol=CHOICE,
+            gates=checks(target, rows, 234_991_490, held=held),
+        )
+
+    assert panel_limits(CHOICE, replacement=True, inline=True) == (
+        89,
+        9_280_009_170,
+        9_417_727_490,
+    )
+    base = PanelExposure(765_228_000, research, 97_273_170, 56, 33)
+    assert run(h, ()) == run(h, prefix) == base
+    assert base.ceiling == 9_417_727_490
+    assert run(h, prefix + paid) == PanelExposure(
+        3 * UNIT, research, base.review_paid + 33 * 15000, 89, 0
+    )
+    with pytest.raises(ValueError):
+        panel_limits(CHOICE, inline=True)
+    for held in (2 * UNIT, 4 * UNIT):
+        with pytest.raises(ValueError):
+            run(h, prefix, held)
+    with pytest.raises(ValueError):
+        run(h, prefix + (unknown(paid[0]),))
+    with pytest.raises(ValueError):
+        run(h.model_copy(update=dict(prior_choice=None)), prefix)
+    for field in ("binding", "operation", "pin", "request", "decision", "study"):
+        conflict = h.prior_launch.model_copy(
+            update={field: getattr(h.prior_choice, field)}
+        )
+        with pytest.raises(ValueError):
+            run(h.model_copy(update=dict(prior_launch=conflict)), prefix)
 
 
 def test_replacement_preserves_two_unknowns_through_all_33_new_positions() -> None:

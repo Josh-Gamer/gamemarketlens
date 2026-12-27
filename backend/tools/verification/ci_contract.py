@@ -10,6 +10,12 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from tools.verification.ci_pytest_plan import (
+    check_serial_index,
+    indices,
+    verify_pytest_groups,
+)
+
 DOCUMENT_PATHS = (
     "AGENTS.md",
     "PROJECT_HANDOFF.md",
@@ -25,7 +31,6 @@ BACKEND_STEPS = (
     "ruff_format",
     "ruff_check",
     "mypy",
-    "backend_tests",
     "offline_cli",
 )
 FRONTEND_STEPS = (
@@ -53,6 +58,8 @@ CI_CONTROL_PATHS = {
     "backend/tools/verification/ci_predecessor.py",
     "backend/tools/verification/publication_screen.py",
     "backend/tools/verification/ci_pytest_partition.py",
+    "backend/tools/verification/ci_pytest_plan.py",
+    "backend/tools/verification/ci_pytest_timings.json",
     "backend/tools/verification/ci_pytest_profile.py",
     "backend/tests/unit/test_ci_pytest_partition.py",
     "backend/tests/unit/test_ci_predecessor.py",
@@ -126,12 +133,34 @@ def changed_paths(root: Path, before: str, head: str) -> list[str]:
     ]
 
 
+PYTEST_STEPS = (
+    "checkout",
+    "python",
+    "node",
+    "backend_install",
+    "versions",
+    "backend_tests",
+)
+
+
+def _require_step(steps: Mapping[str, object], name: str, expected: str) -> None:
+    result = steps.get(name)
+    if not isinstance(result, dict) or any(
+        result.get(field) != expected for field in ("outcome", "conclusion")
+    ):
+        raise ValueError(f"Unexpected or missing result for {name}.")
+
+
 def check_steps(
     steps: Mapping[str, object], job_status: str, domain: str = "all"
 ) -> list[str]:
     """Reject failure, cancellation, neutral, skipped or missing required work."""
     if job_status != "success":
         raise ValueError("The job was not successful before the final gate.")
+    if domain == "pytest":
+        for name in PYTEST_STEPS:
+            _require_step(steps, name, "success")
+        return list(PYTEST_STEPS)
     scope = steps.get("scope")
     if not isinstance(scope, dict):
         raise ValueError("Missing scope result.")
@@ -175,12 +204,7 @@ def check_steps(
     required = [name for name in required if name in owned]
     excluded = [name for name in excluded if name in owned]
     for name in (*required, *excluded):
-        result = steps.get(name)
-        expected = "success" if name in required else "skipped"
-        if not isinstance(result, dict) or any(
-            result.get(field) != expected for field in ("outcome", "conclusion")
-        ):
-            raise ValueError(f"Unexpected or missing result for {name}.")
+        _require_step(steps, name, "success" if name in required else "skipped")
     return required
 
 
@@ -225,69 +249,15 @@ def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
         raise ValueError("An unverified predecessor requires full regression.")
 
 
-def verify_pytest_groups(
-    jobs: Mapping[str, object], sha: str, plan: str, *, current: bool = False
-) -> None:
-    peer = jobs.get("backend_peer")
-    if not isinstance(peer, dict):
-        raise ValueError("Missing parallel job status.")
-    if current:
-        backend = jobs.get("backend")
-        if plan or not isinstance(backend, dict):
-            raise ValueError("Unexpected current partition inputs.")
-        main_outputs, peer_outputs = backend.get("outputs"), peer.get("outputs")
-        if not isinstance(main_outputs, dict) or not isinstance(peer_outputs, dict):
-            raise ValueError("Both current inventories are required.")
-        plan = main_outputs.get("inventory", "")
-        if (
-            not plan
-            or not isinstance(plan, str)
-            or plan != peer_outputs.get("inventory1")
-        ):
-            raise ValueError("The groups collected different current inventories.")
-    if not plan:
-        if peer.get("result") != "skipped":
-            raise ValueError("Unexpected parallel trial on the normal workflow.")
-        return
-    if len(plan) > 4096:
-        raise ValueError("Oversized parallel trial plan.")
-    reference = json.loads(plan)
-    if not isinstance(reference, dict) or reference.get("sha") != sha:
-        raise ValueError("Invalid serial reference for this commit.")
-    groups = reference.get("groups")
-    if (
-        not isinstance(groups, list)
-        or len(groups) not in (2, 3)
-        or reference.get("parts", 2) != len(groups)
-        or not all(isinstance(item, str) for item in groups)
-        or len(set(groups)) != len(groups)
-    ):
-        raise ValueError("Distinct serial group manifests are required.")
-    if current:
-        suite = reference.get("suite", "")
-        skipped = reference.get("collection_skips", "")
-        if (
-            len(groups) != 2
-            or not re.fullmatch(r"[1-9][0-9]*:[0-9a-f]{64}", suite)
-            or not re.fullmatch(r"[0-9]+:[0-9a-f]{64}", skipped)
-            or sum(int(item.split(":")[0]) for item in groups)
-            != int(suite.split(":")[0])
-        ):
-            raise ValueError("Two groups must cover the complete current collection.")
-    for index, expected in enumerate(groups):
-        job = jobs.get("backend") if index == 0 else peer
-        if not isinstance(job, dict) or job.get("result") != "success":
-            raise ValueError("All groups must complete the parallel trial.")
-        outputs = job.get("outputs")
-        name = f"coverage{index}" if index else "coverage"
-        if (
-            not re.fullmatch(r"[1-9][0-9]*:[0-9a-f]{64}", expected)
-            or not isinstance(outputs, dict)
-            or outputs.get(name) != expected
-        ):
-            raise ValueError("Missing or mismatched executed-test manifest.")
-    if len(groups) == 2 and peer["outputs"].get("coverage2"):
-        raise ValueError("Unexpected third group receipt.")
+def pytest_schedule(sha: str, event: str, mode: str) -> str:
+    """Only the checked plan can determine the matrix dimensions."""
+    text = os.environ.get("CI_PYTEST_PARTITION", "")
+    check_serial_index(sha, text, os.environ.get("CI_PYTEST_INDEX", ""))
+    if mode == "docs":
+        if text or event != "push":
+            raise ValueError("Unexpected documentation trial.")
+        return "[]"
+    return json.dumps(indices(sha, text, current=event == "push"))
 
 
 def check_public_push(root: Path, before: str, head: str) -> None:
@@ -307,18 +277,29 @@ def check_public_push(root: Path, before: str, head: str) -> None:
 def main() -> None:
     """Run one of the isolated workflow checks."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("scope", "gate", "verify-jobs"))
+    parser.add_argument(
+        "command", choices=("scope", "gate", "pytest-gate", "verify-jobs")
+    )
     command = parser.parse_args().command
+    if command == "pytest-gate":
+        steps = json.loads(os.environ["CI_STEPS_JSON"])
+        check_steps(steps, os.environ["CI_JOB_STATUS"], "pytest")
+        return
     if command == "verify-jobs":
         needs = json.loads(os.environ["CI_NEEDS_JSON"])
         sha = os.environ["GITHUB_SHA"]
         verify_jobs(needs, sha)
-        current = (
-            os.environ["GITHUB_EVENT_NAME"] == "push"
-            and needs["preflight"]["outputs"]["mode"] == "business"
-        )
+        event = os.environ["GITHUB_EVENT_NAME"]
+        schedule = needs["preflight"]["outputs"]
+        mode = schedule["mode"]
+        if schedule.get("groups") != pytest_schedule(sha, event, mode):
+            raise ValueError("Unexpected pytest matrix for this event and scope.")
         verify_pytest_groups(
-            needs, sha, os.environ.get("CI_PYTEST_PARTITION", ""), current=current
+            needs,
+            sha,
+            os.environ.get("CI_PYTEST_PARTITION", ""),
+            current=event == "push" and mode == "business",
+            docs=mode == "docs",
         )
         print("Backend and frontend verified the same event and scope.")
         return
@@ -383,6 +364,8 @@ def main() -> None:
         base, os.environ["GITHUB_JOB"], int(os.environ["GITHUB_RUN_ATTEMPT"])
     )
     scope.update(base_frontend=base["frontend"], base_extension=base["extension"])
+    if os.environ["GITHUB_JOB"] == "preflight":
+        scope["groups"] = pytest_schedule(head, event_name, scope["mode"])
     with Path(os.environ["GITHUB_OUTPUT"]).open(
         "a", encoding="utf-8", newline="\n"
     ) as stream:

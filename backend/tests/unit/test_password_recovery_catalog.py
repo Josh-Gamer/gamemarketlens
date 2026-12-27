@@ -47,6 +47,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "replacement_panel",
         "choice_panel",
         "panel_execution",
+        "panel_inline",
         "panel_recovery",
     ],
 )
@@ -74,6 +75,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         operator_recovery_catalog,
         ordered_panel_catalog,
         panel_execution_catalog,
+        panel_inline_catalog,
         panel_recovery_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
@@ -128,6 +130,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "replacement_panel": replacement_panel_catalog,
         "choice_panel": choice_panel_catalog,
         "panel_execution": panel_execution_catalog,
+        "panel_inline": panel_inline_catalog,
         "panel_recovery": panel_recovery_catalog,
     }[profile]
     connection = MagicMock()
@@ -148,6 +151,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "replacement_panel",
         "choice_panel",
         "panel_execution",
+        "panel_inline",
         "panel_recovery",
     ],
 )
@@ -157,6 +161,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         citation_panel_catalog,
         ordered_panel_catalog,
         panel_execution_catalog,
+        panel_inline_catalog,
         panel_recovery_catalog,
         replacement_panel_catalog,
     )
@@ -167,6 +172,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "replacement_panel": replacement_panel_catalog,
         "choice_panel": choice_panel_catalog,
         "panel_execution": panel_execution_catalog,
+        "panel_inline": panel_inline_catalog,
         "panel_recovery": panel_recovery_catalog,
     }[profile]
     connection = MagicMock()
@@ -196,6 +202,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "replacement_panel",
         "choice_panel",
         "panel_execution",
+        "panel_inline",
         "panel_recovery",
     ],
 )
@@ -216,6 +223,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         operator_recovery_catalog,
         ordered_panel_catalog,
         panel_execution_catalog,
+        panel_inline_catalog,
         panel_recovery_catalog,
         registered_recovery_catalog,
         replacement_panel_catalog,
@@ -243,6 +251,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "replacement_panel": replacement_panel_catalog,
         "choice_panel": choice_panel_catalog,
         "panel_execution": panel_execution_catalog,
+        "panel_inline": panel_inline_catalog,
         "panel_recovery": panel_recovery_catalog,
     }
     selected = profiles[profile]

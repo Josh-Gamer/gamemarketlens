@@ -8,9 +8,12 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 ### Acceptance by workstream
 
-Keep the [adopted runtime](docs/project/runtime-baseline.md#code-deployment-and-observation-are-separate).
-Require explicit authority and independent admission for any A2 continuation.
+**Goal 3 remains open.** The [latest A2 window](docs/project/runtime-baseline.md#sc169-production-adoption)
+is closed. Reuse sealed research without new collection, generation or
+signing. Any replacement needs explicit authority and independent admission.
 Keep other study intake and publication closed. Decide defaults separately.
+See the [acceptance index](#goal-3-acceptance-index) for remaining work.
+
 - **IGDB (§6.1.12).** [SC143](docs/project/runtime-baseline.md#sc143-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
@@ -115,82 +118,52 @@ Keep other study intake and publication closed. Decide defaults separately.
   46 positions comprise 42 answers and four protocol skips. Preserve
   original failures and costs separately. Publication, blind scoring,
   arbitration, adoption and downloaded PDF acceptance remain open.
-- **Blind review (§6.1.6 item 8).** R1–R3 are closed. Permanently exclude
-  all three attempts and any late votes. Preserve the ledger. No replay,
-  release, provider retrieval, aggregation or unblinding.
-  - **R1** (5876–5879, 5881, 5913). Preserve the unknown and reservation.
-    Confirmation preceded the 30.066-second model timeout. The browser
-    lost its receipt at 55.953 seconds. Neither proves causation. The
-    one 499 in that minute lacks request attribution. No answer ID or
-    proof of non-delivery. Support could not confirm execution or fees.
-    Reconcile only on new evidence.
-  - **[SC162](docs/project/runtime-baseline.md#sc162-production-adoption) R2.**
-    Option B (5943–5944), [limits](backend/src/game_market_intel/research_reports/quality_pair/experiment_panel_risk.py)
-    and migration, window and pickup authority (5974) are spent.
-    Checks 6121–6125 confirmed sealed references, approval and durable
-    start. The client then only queried status. One response completed
-    within 120 seconds (transport 102.891 seconds). The first local
-    rejection was `panel_unclassified`. Neither that code nor a full
-    timing buffer identifies the failed rule. Checks 6133–6136 and
-    6140 confirmed one settlement, withdrawal, no outstanding R2 jobs
-    or new unknowns. See restricted closure 6141.
-  - **[SC163](docs/project/runtime-baseline.md#sc163-production-adoption) R3.**
-    Decisions 6143, 6182 and 6220 applied to one window, now spent.
-    The Worker accepted the panel. The first response completed in
-    88.440 seconds of transport and settled once. Checks 6284–6289
-    confirmed withdrawal, no remaining R3 activity and an invalid
-    `panel_location` result. No ballot was retained. The specific
-    location error is unknown. No quality score can be inferred.
-  - **[SC164](docs/project/runtime-baseline.md#sc164-production-adoption) R4.**
-    Decisions 6293 and 6335 are spent. Keep isolated checks 6351, 6354,
-    6359, 6363, 6396 and 6421 separate from production. Checks 6460–6465
-    confirmed five settlements, withdrawal and no new unknowns. Four
-    individual results passed. The fifth failed `panel_citation`. A required
-    paragraph lacked a supporting reference for its criterion. The code
-    does not identify its location. No recoverable fifth ballot, panel seal,
-    score or aggregate. Protect the original seals and charges.
-  - **[SC165](docs/project/runtime-baseline.md#sc165-production-adoption) R5 B closed.**
-    No admission to execution or new dispatch. Both diagnostic reads are spent.
-    Replay 6650 reproduced nine local size refusals among 33 candidates.
-    The maximum was 273,623 bytes versus 233,069 in compact UTF-8.
-    The first database transport failure (6637) remains unattributed.
-  - **[SC166](docs/project/runtime-baseline.md#sc166-production-adoption) R5 B replacement closed.**
-    Decisions 6468, 6473, 6475 and 6656 grant no further window.
-    Isolated checks 6679, 6680 and 6685 covered binding, SDK size,
-    orientation and mixed replay. Before opening, service preview 6718
-    passed all 33 candidates in both orders (largest 233,069 bytes,
-    512 KiB limit). The service verified the three inherited R4 English
-    references. After client closure the first new response completed
-    and settled once. Its first rejection, `panel_presence`, cannot
-    identify the specific conflict. No recoverable vote or final seal.
-    Reconciliation 6737 confirmed withdrawal and no new unresolved
-    work. Preserve the charges, prior holds and unused aggregate.
-    Isolated 6736 and 6741 cover position and judgment conflicts.
-  - **[SC167](docs/project/runtime-baseline.md#sc167-production-adoption) R6 B closed.**
-    Approval 6807 for plan 6738 is spent. One service preview covered
-    33 candidates (6916). The Worker verified three R4 English references.
-    The first new contact returned HTTP 500 at the response headers.
-    No ballot or settlement was recorded. Withdrawal 6922 and readback
-    6926–6927 confirmed no active task. Retain both R1 and R6 holds,
-    all payments, the 46 sealed positions and the unused aggregate.
-    Exclude all other prior and late ballots. No replay or release.
-    Isolated 6841 covered inheritance. Synthetic 6848 checked 432
-    legal variations and 576 refusals. No inference about model bias.
-  - **[SC168](docs/project/runtime-baseline.md#sc168-production-adoption) closed.**
-    Approval 7179 was spent. Preview 7302 covered 33 candidates.
-    A single launch claimed a lease, lost the browser receipt at 30 seconds
-    and returned 403. The initiating failure remains uncertain. Withdrawal
-    and readback 7314–7316 found no checkpoint, acceptance, dispatch or
-    new fee. Never reuse the old registration, lease or window.
-  - **SC169 pending.** Verify restricted transfer 7318 against 7153 and
-    7168. Retain the R6 method, the one inherited unit and both holds.
-    Register the remaining 11 units independently. In isolation, 7345
-    recovered with and without a checkpoint. In 7359 one instruction
-    survived a 30-second disconnect and a lost claim reply. Two simulated
-    votes settled without further client requests. Before the single
-    replacement window, verify restart recovery, release, both reviews,
-    authority, books and both orders of all 33 candidates. Stop and
-    reconcile any new ambiguity.
+- **Blind review (§6.1.6 item 8).** Preserve [R1–R4 decisions, evidence and costs](https://github.com/Josh-Gamer/gamemarketlens/blob/3d56a629400638bcdc9f33c67ad39af53e45f690/PROJECT_HANDOFF.md#L118-L151).
+  These permissions are spent. Exclude R1–R3 and all late votes permanently.
+  No replay, release, provider retrieval, aggregation or unblinding.
+  - **R1.** Keep the unresolved reservation. Neither the model timeout nor
+    loss of the browser receipt establishes delivery or cost. The 499 lacks
+    request attribution. Reconcile only on new evidence.
+  - **R2 and R3.** Each first result settled once and failed locally
+    (`panel_unclassified` and `panel_location` respectively). The precise
+    failures remain unknown. Neither produced a score.
+  - **R4.** Five settlements, four accepted results and one `panel_citation`
+    rejection (6460–6465). One required paragraph lacked support for its
+    criterion. Its location is unknown. Preserve original seals and charges.
+    Only the complete three-vote English unit qualified for inheritance.
+  - **[R5 B through SC168](https://github.com/Josh-Gamer/gamemarketlens/blob/3d56a629400638bcdc9f33c67ad39af53e45f690/PROJECT_HANDOFF.md#L152-L184).**
+    Windows closed and diagnostic reads spent. SC165 never dispatched.
+    Keep the unknown database fault (6637) separate from the nine size
+    refusals (6650). SC166 settled one new result. Its `panel_presence`
+    rejection left no recoverable vote or specific conflict (6737).
+    On SC167, R6 B received HTTP 500 at headers. No ballot or settlement
+    was recorded. Preserve the unresolved hold (6926–6927). Synthetic
+    replay cannot establish model bias. SC168 lost the launch receipt
+    after 30 seconds and returned 403. Cause unknown. No checkpoint,
+    acceptance, dispatch or new fee (7314–7316). Never reuse a registration,
+    lease or window.
+  - **[SC169](docs/project/runtime-baseline.md#sc169-production-adoption) closed.**
+    One-time approval 7318 is spent. The R6 B method and independence
+    rules (7153, 7168) remained in force. The service checked 33 candidates
+    in both orders (7419). An automatic lookup returned 503 before 7425.
+    Its cause is unknown. The single launch returned HTTP 200 in 1.88
+    seconds (7430–7433). After the control page closed, the Worker claimed
+    and accepted the task and verified the three inherited R4 English votes.
+    The only new request received HTTP 500 at headers. Cause, execution
+    and charge remain unknown. No link to the 503 has been established.
+    Keep all three blind-review holds and the original ledger. No replay
+    or aggregation from this window.
+    Isolated run 7345 recovered with and without a checkpoint. In 7359,
+    two simulated votes settled without further client requests despite
+    a 30-second disconnect and a lost claim reply.
+  - **SC170 approved, pending independent admission.** Decision 7441
+    (recorded once in 7452) preserves R6 B and changes schema references
+    only. Verify ordered expansion, both orders of 33 real candidates in
+    the restricted service, the sealed English unit and 11 fresh independent
+    allocations. Isolate only the latest closed execution from active counts.
+    Preserve all three financial holds and exclude late votes. One conditional
+    three-hour window covers 22 reviews and up to 11 arbitrations. Stop
+    on any new anomaly and reconcile independently. No further data capture.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -247,9 +220,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both lanes sealed on SC161. SC162–168 verified. R1 through R6 closed. |
-| 3 | Partial. Synthetic game admission (6210) and synthetic panel checks above are isolated. Verify source recovery, six IGDB entrances, claim graphs, dispatch and unattended recovery at production entries. |
-| 4 | Partial. Both studies sealed (5871). No panel seal or aggregate. Resolve blind review and arbitration before adoption. |
+| 2 | Partial. Both research lanes sealed on SC161 (5871). All later review windows through SC169 are closed. |
+| 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from the Worker’s production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. Item 3(7) remains open for lookup, cancellation, reconstruction timing and Worker diagnostics below. |
+| 4 | Open. No panel seal or aggregate. See SC170 above. Complete independent blind review and necessary arbitration before adoption. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -258,27 +231,37 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC168](docs/project/runtime-baseline.md#sc168-production-adoption). Check each release. §15.3 CI comparison pending. Compare 2/4/6/8 pytest groups on one commit with exact result coverage, free runners and unchanged release gates. |
+| 13 | Verified through [SC169](docs/project/runtime-baseline.md#sc169-production-adoption). Recheck each release. §15.3 CI comparison remains open. Compare 2/4/6/8 pytest groups on one commit with exact result coverage, free runners and unchanged release gates. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
 | 17 | Public disclosure review open. Authorizations 6218/6220 are owner-confirmed for four competitor rows and one image only. Verify other [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Track exclusions and [text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) (isolated 6760). |
 
+For item 3(7), isolated checks 7472 and 7508 reproduced P0002 before
+registration and with incomplete, withdrawn or mismatched records.
+Accepted-task lookup succeeded in 7508. Prove authorized absence before
+returning `found=false`. The causes of 7425 and 7373 remain unknown.
+The driver confirmed a statement timeout in 7483 and a lock timeout in
+7493. All 24 protected history reads in the SC169 and SC170 isolation
+comparison (7508) matched at five and ten seconds. Keep the five-second
+statement and one-second lock limits. Measure reconstruction, commit
+and independent readback separately. Preview checks (7473, 7491) and
+Worker pickup (7501) use substitute ledgers. Verify balances independently.
+
+At Goal 3 final delivery, commit the [Goal 4A handoff](#goal-4a-handoff)
+and stop (§§21.2–21.3 and §22). Only the owner may start Goal 4A in a new
+main conversation. Do not start it, refactor the project or clean up data here.
+
 <a id="goal-4--strategic-research-product-completion"></a>
-### Goal 4 — two sequential stages in the seven-goal plan
 
-Keep Goal 3 focused on independent admission, valid blind review,
-required arbitration, the owner's adoption decision and the remaining
-[acceptance gates](#goal-3-acceptance-index). Reuse both sealed games.
-Do not repeat collection, research, signing or any prior ballot.
+## Goal 4 — two sequential stages in the seven-goal plan
 
-At Goal 3 final delivery, commit the completed handoff below and stop
-this conversation (§§21.2–21.3 and §22). Only the owner can start Goal 4A
-explicitly in a new main conversation. Do not create that conversation,
-begin the refactor or remove data here. Defer major Goal 4B features
-until Goal 4A passes §4A.17, including items 20 and 21.
+Complete [4A](#goal-4a-scope-and-acceptance) before major 4B feature work.
 
-**Goal 4A handoff for the next main conversation (pending Goal 3 delivery).**
+### Goal 4A handoff
+
+Pending Goal 3 delivery. For the owner's new conversation, use the
+[acceptance index](#goal-3-acceptance-index) and the evidence below.
 Complete this index with the measured outcomes and dated receipts at
 handoff. Label isolated checks, production observations and unverified
 claims separately. Keep private evidence in custody and cite it only by
@@ -309,9 +292,9 @@ safe receipt names. Never publish account details, source text or secrets.
 > 以真实业务回归、前后对照和独立复审逐项验收 §4A.17。沿用各项数据、
 > 费用和操作限制，清理前单独核实范围与保留责任。4A 通过前暂缓 4B 大规模功能建设。
 
-#### Goal 4A — Project-wide Engineering Excellence & Architecture Modernization
+### Goal 4A — Project-wide Engineering Excellence & Architecture Modernization
 
-##### Goal 4A scope and acceptance
+#### Goal 4A scope and acceptance
 
 全项目工程质量提升及架构现代化重构。Use the numbered requirements in this
 section as the repository handoff for §4A.17. All 21 remain pending.
@@ -439,8 +422,12 @@ calls, manual recovery and interfaces that block unrelated work.
   before external calls, charges or use of a formal review opportunity.
 - **End-to-end regression tests (§§4A.15–16).** Turn confirmed failures
   into repeatable tests, including the SC151 case under §4A.9 below.
-  Consolidate duplicate setup and assertions. Pin fixtures and environments
-  so clean runs reproduce the same findings. After migration, run complete
+  Share setup and use production builders for synthetic fixtures.
+  Derive each case from explicit inputs. Check outcomes, rights and balances
+  against independent expectations.
+  Before costly rehearsals, check version, identity, ticket, fee and time
+  bindings without synchronizing independent clocks. Include savepoint
+  visibility and empty or single-choice schemas. After migration, run complete
   workflows through the candidate build's actual entry points. Verify
   success, correct rejection, automatic recovery and reuse of prior
   results. Reconcile execution and fees independently to rule out
@@ -496,6 +483,10 @@ under equivalent conditions. Require independent architecture, security
 and compatibility review, full regression, deployment and live acceptance.
 
 **Behavioral tests (§4A.15).** Check mock fidelity and obsolete fixtures.
+For each injected failure, pass the control, verify the intended change
+reached its rule, check the first cause and side effects, then restore
+and pass again. Preserve failures for measures 5 and 6 above.
+Carry confirmed cases into the continuous regression checks in item 20.
 Review assertions tied to SQL text, statement order, counts and internal
 names, including `test_evaluation_panel_isolation.py`. Keep necessary
 migration and privilege checks. Exercise the fee cases in item 21 below
@@ -965,16 +956,15 @@ blocked states as waits, encourage resubmission or change execution rights.
 - Remove 浏览报告库（不加载缩略图） from Research only when users can still
   enter the library without requesting thumbnails from the very first load.
 
-#### Goal 4B — Strategic Research Product Completion
+### Goal 4B — Strategic Research Product Completion
 
-战略研究产品能力建设。Defer major new features until Goal 4A passes the
-acceptance criteria in §4A.17. Then, within applicable authority,
-complete remaining C/D capabilities, pilot E strategy research and integrate
-the research product. Use the search baseline, capacity and UX checks from
-4A. Implement the search improvements first, then reuse them in competitor
-research. Keep the separate usage, release and acceptance requirements.
+战略研究产品能力建设。After all 21 [4A exit criteria](#goal-4a-scope-and-acceptance)
+pass, complete remaining C/D capabilities, pilot E strategy research and
+integrate the research product within applicable authority. Apply 4A's search,
+capacity and UX baselines. Improve search first and reuse it for competitors.
+Keep separate usage, release and acceptance requirements.
 
-##### Game search quality
+#### Game search quality
 
 Keep Stardew Valley as a [fixed regression](docs/product/source-support.md#ordinary-name-search-and-identity-ambiguity)
 for base versus edition, source order, ambiguous links and independent preparation.
@@ -992,7 +982,7 @@ edition checks with deduplication for competitors. Keep permissions, uses and ac
    zero wrong auto-bindings or base/DLC merges, 100% independent recall under one-source failure.
    Record strata, denominators, ambiguities and negatives. Separate isolation from production.
 
-##### Competitor research
+#### Competitor research
 
 With permission, reconcile identity, edition and platform
 across sources. Deduplicate and document conflicts, exclusions and uncertainty.
@@ -1004,7 +994,7 @@ Test competing explanations across markets, platforms and editions. Explain
 audience overlap, substitution and counterexamples separately from genre,
 tags and recommendation rankings.
 
-##### Strategy pilot and acceptance
+#### Strategy pilot and acceptance
 
 Reconcile C/D gaps with the adopted A–E definitions and deployed behavior.
 Before E, freeze questions, samples, sources, market, platform, currency,

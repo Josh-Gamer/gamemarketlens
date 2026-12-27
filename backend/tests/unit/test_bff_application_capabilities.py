@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 183
+    assert len(profiles) == 184
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -258,6 +258,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert panel_recovery in profiles and application_capabilities(
         panel_recovery
     ) == application_capabilities(execution)
+    panel_inline = "gml-security-v170-panel-inline"
+    assert panel_inline in profiles and application_capabilities(
+        panel_inline
+    ) == application_capabilities(panel_recovery)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -363,6 +367,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         choice,
         execution,
         panel_recovery,
+        panel_inline,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1126,12 +1131,16 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     execution = {host.EXECUTION_PROFILE}
     recovery = {host.RECOVERY_PROFILE}
     assert not host._timing_supported(packet, recovery)
+    inline = {host.INLINE_PROFILE}
+    assert not host._timing_supported(packet, inline)
     assert not host._timing_supported(packet, choice)
     assert not host._timing_supported(packet, execution)
     packet.order.rules.review_protocol = experiment_panel_compact.CHOICE
     assert host._timing_supported(packet, choice)
     assert host._timing_supported(packet, execution)
     assert host._timing_supported(packet, recovery)
+    assert host._timing_supported(packet, inline)
+    assert not host._timing_supported(packet, inline | recovery)
     assert not host._timing_supported(packet, execution | recovery)
     assert not host._timing_supported(packet, choice | recovery)
     assert not host._timing_supported(packet, choice | execution)

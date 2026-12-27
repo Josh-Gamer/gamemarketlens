@@ -36,6 +36,7 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import Ci
 from game_market_intel.research_reports.strategy_contract import Hash
 
 from . import experiment_panel_accounts
+from . import experiment_request_trace as trace
 from .experiment_bridge import Bridge
 from .experiment_cited_round import Round
 from .experiment_closed_pair import restore_fresh
@@ -80,18 +81,19 @@ class _Binding(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_launch: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
         """Preserve all earlier liabilities independently of voting eligibility."""
-        if (
-            history.exclusions
-            or history.prior_ordered is not None
-            or history.prior_choice is not None
-        ):
+        if history.exclusions or history.prior_ordered is not None or history.contacts:
             raise ValueError("Earlier charges already attached.")
         if (grant.protocol == CHOICE) != (self.prior_citation is not None):
             raise ValueError("Missing or unexpected R5 settlement.")
-        choice = self.prior_choice
-        if (grant.version == "independent-panel-v6b") != (choice is not None):
+        if grant.allocated != (self.prior_choice is not None) or grant.inline != (
+            self.prior_launch is not None
+        ):
             raise ValueError("Missing or unexpected unresolved R6 execution.")
         linked = history.model_copy(
             update={
@@ -99,7 +101,8 @@ class _Binding(Frozen):
                 "prior_combined": self.prior_combined,
                 "prior_ordered": self.prior_ordered,
                 "prior_citation": self.prior_citation,
-                "prior_choice": choice,
+                "prior_choice": self.prior_choice,
+                "prior_launch": self.prior_launch,
             }
         )
         reserved = {
@@ -113,13 +116,17 @@ class _Binding(Frozen):
             grant.projection,
             grant.ledger,
         }
-        if choice is not None and (
-            grant.protocol != CHOICE
-            or grant.execution is None
-            or choice.identities & {grant.trial, grant.study, grant.owner, grant.ticket}
-            or choice.pins & (reserved | {grant.execution})
-        ):
-            raise ValueError("Conflicting historical execution.")
+        identities = {grant.trial, grant.study, grant.owner, grant.ticket}
+        for choice in linked.contacts:
+            if (
+                grant.protocol != CHOICE
+                or grant.execution is None
+                or choice.identities & identities
+                or choice.pins & (reserved | {grant.execution})
+            ):
+                raise ValueError("Conflicting historical execution.")
+            identities.update(choice.identities)
+            reserved.update(choice.pins)
         for failed in linked.exclusions:
             if grant.trial in failed.identities or failed.pins & reserved:
                 raise ValueError("Reused historical panel evidence.")
@@ -153,7 +160,12 @@ def _read(bridge: Bridge, grant: PanelGrant, *, bodies: bool) -> tuple[Frame, ..
     bridge.current()
     queue = grant.queue(bridge.registration, bridge.release())
     queue._session(bridge)
-    with bridge.factory(grant.owner) as tx:
+    stage: trace.Stage = "history_read" if bodies else "readback"
+    with (
+        trace.step("transaction"),
+        bridge.factory(grant.owner) as tx,
+        trace.step(stage),
+    ):
         rows = tx.evaluation.panel_research(
             queue.scope,
             grant.ticket,
@@ -305,9 +317,10 @@ def _history(
     reg = b.registration
     stamp, first, second, accounts = _split(rows)
     old = _original(second, stamp)
-    history, held = experiment_panel_accounts.read(
-        old, b.policy, stamp.binding, accounts, stamp.paid
-    )
+    with trace.step("books"):
+        history, held = experiment_panel_accounts.read(
+            old, b.policy, stamp.binding, accounts, stamp.paid
+        )
     history = stamp.attach(history, grant)
     if (
         history.pin(held, reg.order, reg.budget, grant.ticket, grant.deadline)
@@ -318,7 +331,8 @@ def _history(
         or tuple(item.closed for item in grant.lanes) != stamp.closed
     ):
         raise PermissionError("Unverified historical costs or timing.")
-    previous = _previous(lane, old, stamp, first, second)
+    with trace.step("reconstruction"):
+        previous = _previous(lane, old, stamp, first, second)
     return stamp, history, held, previous
 
 
@@ -345,7 +359,7 @@ def _project(
     )
     if grant.execution is None:
         return panel
-    return replace(panel, execution=grant.execution)
+    return replace(panel, execution=grant.execution, inline=grant.inline)
 
 
 def preview(lane: Successor, grant: PanelGrant) -> Measurement:
@@ -357,6 +371,7 @@ def preview(lane: Successor, grant: PanelGrant) -> Measurement:
         if grant.preview is not True:
             raise PermissionError("Separate preflight grant required.")
         observed, until = _authority(lane, grant)
+        trace.limit(until)
         b = lane.study.bridge
         stage = "history"
         rows = _read(b, grant, bodies=True)
@@ -366,9 +381,11 @@ def preview(lane: Successor, grant: PanelGrant) -> Measurement:
         if history.prior_ordered is None or grant.predecessor is None:
             raise ValueError("Missing authorized English cell.")
         stage = "projection"
-        copied = _project(lane, grant, previous, stamp, b.clock())
+        with trace.step("projection"):
+            copied = _project(lane, grant, previous, stamp, b.clock())
         stage = "candidates"
-        report = measure(copied, grant.ticket, b.policy)
+        with trace.step("candidates"):
+            report = measure(copied, grant.ticket, b.policy)
         stage = "readback"
         verify_history(b, grant, pin)
         stage = "deadline"
@@ -397,6 +414,9 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
     b = lane.study.bridge
     observed, until = _authority(lane, grant)
     reg = b.registration
+    # A worker may rebuild several independent snapshots. Only these two
+    # bounds apply throughout the operation. The read fence remains local.
+    trace.limit(grant.deadline, reg.order.closes)
     source = lane.review.order.lanes[0].retained
     if source is None:
         raise PermissionError("Missing signed source trace.")
@@ -413,8 +433,10 @@ def position(lane: Successor, grant: PanelGrant) -> Position:
     verify_history(b, grant, pin)
     ticket = snap.slices[2].ticket if len(snap.slices) == 3 else None
     opened = ticket.opens if ticket else b.clock()
-    copied = _project(lane, grant, previous, stamp, opened)
-    copied = inherit(previous, copied, grant, stamp, cells, b.policy)
+    with trace.step("projection"):
+        copied = _project(lane, grant, previous, stamp, opened)
+    with trace.step("inheritance"):
+        copied = inherit(previous, copied, grant, stamp, cells, b.policy)
     a, c = copied.cases
     prior = Prior(snap.slices[0].head, source.report, grant.projection, a)
     vote = None

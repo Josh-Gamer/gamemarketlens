@@ -29,7 +29,7 @@ class SyntheticDatabaseError(Exception):
 @pytest.mark.parametrize(
     ("state", "expected"),
     [
-        ("57014", "statement_timeout"),
+        ("57014", "query_cancelled"),
         ("55P03", "lock_unavailable"),
         ("40P01", "deadlock"),
         ("40001", "serialization_failure"),
@@ -60,6 +60,50 @@ def test_sqlstate_is_classified_without_sql_or_private_message(
     parsed = json.loads(record)
     assert parsed["database"] == expected
     assert parsed["sqlstate"] == (None if state == "PRIVATE_STATE" else state)
+
+
+@pytest.mark.parametrize(
+    ("state", "primary", "expected"),
+    [
+        ("57014", "canceling statement due to statement timeout", "statement_timeout"),
+        (
+            "57014",
+            "canceling statement due to user request",
+            "query_cancelled_by_request",
+        ),
+        (
+            "57014",
+            "canceling statement due to statement timeout PRIVATE",
+            "query_cancelled",
+        ),
+        ("57014", "canceling statement due to user request PRIVATE", "query_cancelled"),
+        ("57014", "Trial discovery proof unavailable.", "query_cancelled"),
+        ("57014", None, "query_cancelled"),
+        ("57014", ["PRIVATE"], "query_cancelled"),
+        ("55P03", "canceling statement due to statement timeout", "lock_unavailable"),
+        ("P0001", "canceling statement due to user request", "contract_rejected"),
+    ],
+)
+def test_cancellation_requires_matching_state_and_exact_driver_primary(
+    state: str, primary: object, expected: str
+) -> None:
+    original = SyntheticDatabaseError(state, "PRIVATE")
+    original.diag.message_primary = primary
+    wrapper = RuntimeError("canceling statement due to statement timeout")
+    wrapper.__cause__ = DBAPIError("PRIVATE", None, original)
+    assert database_failure_label(wrapper) == expected
+
+
+def test_unreadable_primary_preserves_cancellation_without_guessing() -> None:
+    class Broken(Exception):
+        sqlstate = "57014"
+
+        @property
+        def diag(self) -> object:
+            raise RuntimeError("PRIVATE")
+
+    original = Broken("canceling statement due to user request")
+    assert database_failure_label(DBAPIError(None, None, original)) == "query_cancelled"
 
 
 def test_only_exact_fixed_server_contract_messages_are_named() -> None:

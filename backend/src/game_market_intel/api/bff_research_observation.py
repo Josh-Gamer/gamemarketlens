@@ -11,8 +11,9 @@ from typing import Any, get_args
 from uuid import uuid4
 
 import httpx
+from starlette.responses import Response
 
-from game_market_intel.api.request_diagnostics import request_reference
+from game_market_intel.api.request_diagnostics import _REFUSALS, request_reference
 from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.cost_policy import CostStage
 from game_market_intel.research_reports.edition_bundle import BUNDLE_DIAGNOSTIC_TYPES
@@ -23,7 +24,7 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import LAST
-from game_market_intel.services import experiment_timing
+from game_market_intel.services import experiment_request_trace, experiment_timing
 from game_market_intel.services.experiment_timing import (
     SAMPLES_PER_RECEIPT,
     Outcome,
@@ -31,6 +32,7 @@ from game_market_intel.services.experiment_timing import (
     Sample,
 )
 from game_market_intel.sources.database_failure_diagnostics import (
+    connection_invalidated,
     database_failure_label,
     database_failure_state,
 )
@@ -101,6 +103,10 @@ def _panel_failure(error: BaseException) -> dict[str, object]:
         PanelPreviewError,
         PreviewDenied,
     )
+    from game_market_intel.services.experiment_panel_preflight import (
+        PanelSchemaError,
+        PanelSchemaRule,
+    )
 
     fields: dict[str, object] = {}
     fallback = None
@@ -128,6 +134,20 @@ def _panel_failure(error: BaseException) -> dict[str, object]:
                     fallback = _preview_reason(stage, current.__cause__)
                 else:
                     fallback = "permission"
+        # Revalidation before the checkpoint can fail directly. The preview
+        # also wraps this error explicitly. Never follow implicit context or
+        # attach schema detail to a permission, history or other phase denial.
+        if (
+            type(current) is PanelSchemaError
+            and "reason" not in fields
+            and fields.get("phase") in (None, "candidates")
+            and fallback != "permission"
+        ):
+            fields["reason"] = "structure"
+            rule = getattr(current, "code", None)
+            if type(rule) is str and rule in get_args(PanelSchemaRule.__value__):
+                fields["schema_rule"] = rule
+            break
         if type(current) is blind_wire.BlindWireError and "reason" not in fields:
             code = getattr(current, "code", None)
             if type(code) is str and code in get_args(blind_wire.WireCode.__value__):
@@ -146,7 +166,15 @@ def _panel_failure(error: BaseException) -> dict[str, object]:
     return fields
 
 
-class PanelReplyLost(ConnectionError):
+class ReplyInterrupted(PermissionError):
+    """The existing connection guard refused to release the response."""
+
+
+class StudyReplyLost(ConnectionError):
+    """The response was withheld after a disconnect. No inference of commit."""
+
+
+class PanelReplyLost(StudyReplyLost):
     """ASGI reported a disconnect after the launch instruction was committed."""
 
 
@@ -164,6 +192,7 @@ class BffResearchObservation:
         if not reference and event in (
             "study_turn_ms",
             "study_failure",
+            "study_request",
             "study_panel_preview",
         ):
             if worker_ref := experiment_timing.request_reference():
@@ -262,6 +291,7 @@ class BffResearchObservation:
             "gml-security-v167-choice-panel",
             "gml-security-v168-panel-execution",
             "gml-security-v169-panel-recovery",
+            "gml-security-v170-panel-inline",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -350,9 +380,91 @@ class BffResearchObservation:
             {"candidates": candidates, "largest": largest, "limit": limit},
         )
 
+    def study_request(self, action: str, execute: Callable[[], Response]) -> Response:
+        return self._study(action, execute)
+
+    def study_worker[T](self, execute: Callable[[], T]) -> T:
+        """Invoke inside the independent worker monitor, outside its transactions."""
+
+        def run() -> T:
+            with experiment_request_trace.step("worker"):
+                return execute()
+
+        return self._study("worker", run)
+
+    def _study[T](self, action: str, execute: Callable[[], T]) -> T:
+        # Freeze finite fields at the fault. Never emit under a SQL lock.
+        first: dict[str, object] | None = None
+        status: int | None = None
+        response_reason: str | None = None
+
+        def capture(error: Exception) -> None:
+            nonlocal first
+            first = self._study_fields(error)
+
+        def run() -> T:
+            nonlocal status, response_reason
+            result = execute()
+            try:
+                if action != "worker" and isinstance(result, Response):
+                    code = result.status_code
+                    if type(code) is int and 100 <= code <= 599:
+                        status = code
+                        if code >= 400:
+                            experiment_request_trace.fail("operation")
+                            response_reason = "http_error"
+                            label = result.headers.get("X-GML-Error-Class")
+                            for expected, category, _ in _REFUSALS.values():
+                                if expected == code and label == category:
+                                    response_reason = category
+                                    break
+            except Exception:
+                pass
+            return result
+
+        def publish(record: dict[str, object]) -> None:
+            stopped = record["first_stop"]
+            reason: object = None
+            if stopped is not None:
+                reason = {
+                    "identity": "identity_response",
+                    "binding": "binding_refused",
+                }.get(str(stopped), "unknown")
+            if first is not None:
+                reason = first.get("database") or first.get("reason", "unknown")
+                try:
+                    self._emit("study_failure", first)
+                except Exception:
+                    pass
+            # A local status is independent of the first failure and client receipt.
+            self._emit(
+                "study_request",
+                {
+                    **record,
+                    "first_reason": reason,
+                    "response_status": status,
+                    "response_reason": response_reason,
+                },
+            )
+
+        return experiment_request_trace.observe(action, run, capture, publish)
+
     def study_failure(self, error: Exception) -> None:
+        try:
+            if not experiment_request_trace.capture(error):
+                self._emit("study_failure", self._study_fields(error))
+        except Exception:
+            return
+
+    @staticmethod
+    def _study_fields(error: Exception) -> dict[str, object]:
         """Never format an exception or include its inputs."""
         try:
+            from game_market_intel.api.bff_strategy import ReportAuthorizationResponse
+            from game_market_intel.api.bff_study_collection import ComparisonNotReady
+            from game_market_intel.authentication.business_session import (
+                SessionAuthorizationRequired,
+            )
             from game_market_intel.identity.igdb import IgdbProjectionError
             from game_market_intel.identity.models import IdentityErrorCategory
             from game_market_intel.identity.service import IdentityServiceError
@@ -360,6 +472,9 @@ class BffResearchObservation:
             from game_market_intel.services.experiment_bridge import (
                 LeaseElapsed,
                 ReviewElapsed,
+            )
+            from game_market_intel.services.experiment_deployment import (
+                EnrollmentMismatch,
             )
             from game_market_intel.sources.igdb_game_profile import (
                 IgdbGameProfileErrorCategory,
@@ -403,28 +518,41 @@ class BffResearchObservation:
                 reason = "review_expired"
             elif isinstance(error, LeaseElapsed):
                 reason = "lease_expired"
+            elif isinstance(error, ReplyInterrupted):
+                reason = "reply_interrupted"
+            elif isinstance(error, ReportAuthorizationResponse):
+                reason = "authorization_response"
+            elif isinstance(error, SessionAuthorizationRequired):
+                reason = "session_required"
+            elif isinstance(error, EnrollmentMismatch):
+                reason = "binding_mismatch"
+            elif isinstance(error, ComparisonNotReady):
+                reason = "comparison_not_ready"
             elif isinstance(error, PermissionError):
                 reason = "permission"
             elif isinstance(error, PanelReplyLost):
                 reason = "launch_disconnected"
+            elif isinstance(error, StudyReplyLost):
+                reason = "response_disconnected"
             elif isinstance(error, TimeoutError):
                 reason = "timeout"
             elif isinstance(error, ValueError):
                 reason = "validation"
-            self._emit(
-                "study_failure",
-                {
-                    "reason": reason,
-                    "projection": projection,
-                    "database": database_failure_label(error),
-                    "sqlstate": database_failure_state(error),
-                    "locations": source_failure_trace(error),
-                    **_panel_failure(error),
-                },
-            )
+            fields: dict[str, object] = {"reason": reason, "projection": projection}
+            for name, read in (
+                ("database", database_failure_label),
+                ("sqlstate", database_failure_state),
+                ("connection_invalidated", connection_invalidated),
+                ("locations", source_failure_trace),
+            ):
+                try:
+                    fields[name] = read(error)
+                except Exception:
+                    fields[name] = None
+            fields.update(_panel_failure(error))
+            return fields
         except Exception:
-            # A failed observation must not replace the original HTTP refusal.
-            return
+            return {"reason": "unknown"}
 
     def trial_preparation_stop(
         self, phase: str, reason: StopReason, *, check: str | None = None

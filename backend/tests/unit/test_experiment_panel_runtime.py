@@ -652,7 +652,10 @@ def test_background_turn_has_its_own_receipts(
         "study_failure",
         "study_turn_ms",
         "study_turn_ms",
+        "study_request",
     ]
+    assert rows[3]["action"] == "worker"
+    assert rows[3]["phase_calls"]["worker"] == 1
     assert rows[0]["reason"] == "timeout"
     assert rows[1]["samples"] == [
         [24, "model_sql", ms, "ok"] for ms in range(SAMPLES_PER_RECEIPT)

@@ -4,6 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC169 production adoption
+
+All required checks in CI 1384 passed on `3d56a629400638bcdc9f33c67ad39af53e45f690`.
+In isolation, 7401 disconnected the client just after commit and before
+the first claim. The Worker executed and settled two simulated reviews
+without further client requests. Production checks 7413–7415 verified
+the upgrade from `r6pe0199` to `r6pr0200`, independent readback and
+service recovery. After [panel withdrawal](../../PROJECT_HANDOFF.md#acceptance-by-workstream),
+7435–7438 confirmed ordinary service restored on the same revision,
+no active study tasks and all three unresolved blind-review reservations
+intact. Simulated settlements provide no evidence of production charges.
+
 ### SC168 production adoption
 
 **December 27, 2026, UTC.** [CI 1381](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52047616305)

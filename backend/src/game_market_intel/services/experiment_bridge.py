@@ -59,6 +59,7 @@ from game_market_intel.research_reports.quality_pair.experiment_sources import (
     Trace,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services import experiment_request_trace as trace
 from game_market_intel.services import experiment_review, experiment_transmission
 from game_market_intel.services.experiment_observation import Match, Observation
 from game_market_intel.services.experiment_sequence import Admission, State, Statement
@@ -177,16 +178,17 @@ class Bridge:
     panel_gate: PanelGate | None = None
 
     def current(self) -> None:
-        self.authorize()
-        if self.permit is not None:
-            self.permit()
-        now, release = self.clock(), self.release()
-        if self.repair is not None:
-            if self.permit is None:
-                raise PermissionError("Inactive repair.")
-            release = self.repair.current(self.registration, release, now)
-        self.approval.check(self.registration, now, release)
-        self.policy.check_execution()
+        with trace.step("authorization"):
+            self.authorize()
+            if self.permit is not None:
+                self.permit()
+            now, release = self.clock(), self.release()
+            if self.repair is not None:
+                if self.permit is None:
+                    raise PermissionError("Inactive repair.")
+                release = self.repair.current(self.registration, release, now)
+            self.approval.check(self.registration, now, release)
+            self.policy.check_execution()
 
     def apply(
         self,
@@ -343,7 +345,11 @@ class Bridge:
                     cutoff = gate.check(self, method, reviewed, args)
                     require_utc(cutoff)
         scope = self.approval.scope
-        with transaction("model_unit"), self.factory(scope.owner) as tx:
+        with (
+            transaction("model_unit"),
+            trace.step("transaction"),
+            self.factory(scope.owner) as tx,
+        ):
             if method not in ("supply", "source_result"):
                 with transaction("before_sql"):
                     if contact is not None and cutoff is not None:
@@ -356,7 +362,10 @@ class Bridge:
                     "comparison_resume",
                     "panel_launch_claim",
                 )
-                with transaction("claim_sql" if claiming else "model_sql"):
+                with (
+                    transaction("claim_sql" if claiming else "model_sql"),
+                    trace.step("query"),
+                ):
                     result = tx.evaluation.apply(scope, method, args)
                 with transaction("precommit"):
                     if contact is not None and cutoff is not None:
@@ -364,13 +373,22 @@ class Bridge:
                     elif cutoff is not None and self.clock() >= cutoff:
                         stop_cause("review_expired")
                         raise ReviewElapsed("Review expired during write.")
-                with transaction("claim_commit" if claiming else "model_commit"):
+                with (
+                    transaction("claim_commit" if claiming else "model_commit"),
+                    trace.step("commit"),
+                ):
                     tx.commit()
             else:
                 permit = method == "supply"
-                with transaction("permit_sql" if permit else "result_sql"):
+                with (
+                    transaction("permit_sql" if permit else "result_sql"),
+                    trace.step("query"),
+                ):
                     result = tx.evaluation.apply(scope, method, args)
-                with transaction("permit_commit" if permit else "result_commit"):
+                with (
+                    transaction("permit_commit" if permit else "result_commit"),
+                    trace.step("commit"),
+                ):
                     tx.commit()
         if cutoff is not None:
             with transaction("model_commit_check"):
@@ -398,8 +416,9 @@ class Bridge:
         auth = self.approval
 
         def frames() -> tuple[Frame, ...]:
-            with self.factory(auth.scope.owner) as tx:
-                return tx.evaluation.frames(auth.scope)
+            with trace.step("transaction"), self.factory(auth.scope.owner) as tx:
+                with trace.step("query"):
+                    return tx.evaluation.frames(auth.scope)
 
         if self.observation_seconds:
             data = observe(
@@ -410,7 +429,8 @@ class Bridge:
             )
         else:
             data = frames()
-        return self.decode_snapshot(data)
+        with trace.step("parse"):
+            return self.decode_snapshot(data)
 
     def decode_snapshot(self, data: tuple[Frame, ...]) -> Snapshot:
         auth = self.approval

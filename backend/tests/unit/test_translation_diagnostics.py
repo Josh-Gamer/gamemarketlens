@@ -203,7 +203,13 @@ def test_unknown_exception_cycle_and_unknown_progress_remain_bounded() -> None:
     ("state", "message", "expected"),
     [
         ("55P03", PRIVATE, "lock_unavailable"),
-        ("57014", PRIVATE, "statement_timeout"),
+        ("57014", PRIVATE, "query_cancelled"),
+        ("57014", "canceling statement due to statement timeout", "statement_timeout"),
+        (
+            "57014",
+            "canceling statement due to user request",
+            "query_cancelled_by_request",
+        ),
         (
             "P0002",
             "Password safety verification unavailable.",

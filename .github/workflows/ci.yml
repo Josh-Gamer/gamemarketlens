@@ -13,6 +13,12 @@
           "required": false,
           "type": "string",
           "default": ""
+        },
+        "pytest_index": {
+          "description": "Serial comparison index from the same successful reference (required with a plan)",
+          "required": false,
+          "type": "string",
+          "default": ""
         }
       }
     }
@@ -21,7 +27,7 @@
     "contents": "read"
   },
   "concurrency": {
-    "group": "gmi-ci-${{ github.ref }}",
+    "group": "${{ github.event_name == 'workflow_dispatch' && 'gmi-ci-manual' || 'gmi-ci' }}-${{ github.ref }}",
     "cancel-in-progress": false
   },
   "defaults": {
@@ -38,6 +44,7 @@
   "jobs": {
     "preflight": {
       "name": "Verify predecessor CI",
+      "if": "${{ github.event_name == 'push' || (github.repository == 'Josh-Gamer/gamemarketlens' && toJSON(github.event.repository.private) == 'false') }}",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 3,
       "permissions": {
@@ -47,7 +54,8 @@
       "outputs": {
         "head": "${{ github.sha }}",
         "verified": "${{ steps.history.outputs.verified }}",
-        "mode": "${{ steps.scope.outputs.mode }}"
+        "mode": "${{ steps.scope.outputs.mode }}",
+        "groups": "${{ steps.scope.outputs.groups }}"
       },
       "steps": [
         {
@@ -68,11 +76,13 @@
           }
         },
         {
-          "name": "Classify the push before scheduling the second group",
+          "name": "Classify the push and validate the pytest matrix",
           "id": "scope",
           "run": "/usr/bin/python3 -m tools.verification.ci_contract scope",
           "env": {
-            "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}"
+            "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}",
+            "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
+            "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}"
           }
         }
       ]
@@ -86,13 +96,11 @@
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
       "outputs": {
-        "coverage": "${{ steps.backend_tests.outputs.coverage }}",
-        "inventory": "${{ steps.backend_tests.outputs.inventory }}",
         "proof": "${{ steps.gate.outputs.proof }}"
       },
       "steps": [
         {
-          "name": "Checkout exact event commit",
+          "name": "Checkout exact event commit for backend checks",
           "id": "checkout",
           "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
           "with": {
@@ -161,19 +169,6 @@
           "run": "\"${{ steps.python.outputs.python-path }}\" -m mypy src tests --platform linux --cache-dir \"$RUNNER_TEMP/gmi-mypy-linux-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"\n\"${{ steps.python.outputs.python-path }}\" -m mypy src tests --platform win32 --cache-dir \"$RUNNER_TEMP/gmi-mypy-win32-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
         },
         {
-          "name": "Full offline backend pytest",
-          "id": "backend_tests",
-          "if": "${{ steps.scope.outputs.mode == 'business' }}",
-          "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
-          "env": {
-            "GMI_CI_SUITE_SHA": "${{ github.sha }}",
-            "GMI_CI_GROUP": "0",
-            "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
-            "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}"
-          }
-        },
-        {
           "name": "Canonical formal-report offline CLI",
           "id": "offline_cli",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
@@ -195,21 +190,26 @@
       ]
     },
     "backend_peer": {
-      "name": "Backend pytest group ${{ matrix.group == 2 && '3' || '2' }}",
+      "name": "Backend pytest group ${{ fromJSON('[1,2,3,4,5,6,7,8]')[matrix.group] }}",
       "needs": "preflight",
-      "if": "${{ (github.event_name == 'push' && needs.preflight.outputs.mode == 'business') || (github.event_name == 'workflow_dispatch' && inputs.pytest_partition != '') }}",
+      "if": "${{ needs.preflight.outputs.mode == 'business' }}",
       "strategy": {
         "fail-fast": false,
         "matrix": {
-          "group": "${{ fromJSON(fromJSON(inputs.pytest_partition || '{}').parts == 3 && '[1,2]' || '[1]') }}"
+          "group": "${{ fromJSON(needs.preflight.outputs.groups) }}"
         }
       },
       "runs-on": "ubuntu-24.04",
-      "timeout-minutes": 45,
+      "timeout-minutes": "${{ github.event_name == 'workflow_dispatch' && inputs.pytest_partition == '' && 75 || 45 }}",
       "outputs": {
-        "coverage1": "${{ steps.backend_tests.outputs.coverage1 }}",
-        "inventory1": "${{ steps.backend_tests.outputs.inventory1 }}",
-        "coverage2": "${{ steps.backend_tests.outputs.coverage2 }}"
+        "receipt0": "${{ steps.backend_tests.outputs.receipt0 }}",
+        "receipt1": "${{ steps.backend_tests.outputs.receipt1 }}",
+        "receipt2": "${{ steps.backend_tests.outputs.receipt2 }}",
+        "receipt3": "${{ steps.backend_tests.outputs.receipt3 }}",
+        "receipt4": "${{ steps.backend_tests.outputs.receipt4 }}",
+        "receipt5": "${{ steps.backend_tests.outputs.receipt5 }}",
+        "receipt6": "${{ steps.backend_tests.outputs.receipt6 }}",
+        "receipt7": "${{ steps.backend_tests.outputs.receipt7 }}"
       },
       "steps": [
         {
@@ -255,12 +255,22 @@
           "name": "Full offline backend pytest",
           "id": "backend_tests",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+          "run": "test \"$(git rev-parse HEAD)\" = \"$GITHUB_SHA\"\n\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
           "env": {
             "GMI_CI_SUITE_SHA": "${{ github.sha }}",
             "GMI_CI_GROUP": "${{ matrix.group }}",
             "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
             "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}"
+          }
+        },
+        {
+          "name": "Verify every required pytest group step",
+          "id": "gate",
+          "if": "${{ always() }}",
+          "run": "/usr/bin/python3 -m tools.verification.ci_contract pytest-gate",
+          "env": {
+            "CI_STEPS_JSON": "${{ toJSON(steps) }}",
+            "CI_JOB_STATUS": "${{ job.status }}"
           }
         }
       ]
@@ -410,7 +420,7 @@
         "backend_peer",
         "frontend"
       ],
-      "if": "${{ always() }}",
+      "if": "${{ always() && (github.event_name == 'push' || (github.repository == 'Josh-Gamer/gamemarketlens' && toJSON(github.event.repository.private) == 'false')) }}",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 5,
       "steps": [
@@ -429,6 +439,7 @@
           "run": "/usr/bin/python3 -m tools.verification.ci_contract verify-jobs",
           "env": {
             "CI_NEEDS_JSON": "${{ toJSON(needs) }}",
+            "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
             "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}"
           }
         }

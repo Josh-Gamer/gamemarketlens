@@ -19,6 +19,8 @@ from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_research_observation import (
     BffResearchObservation,
     PanelReplyLost,
+    ReplyInterrupted,
+    StudyReplyLost,
 )
 from game_market_intel.api.bff_study_collection import (
     AdvanceConnection,
@@ -51,6 +53,7 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_compact im
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     PROTOCOL,
 )
+from game_market_intel.services import experiment_request_trace as trace
 from game_market_intel.services.experiment_bridge import Factory
 from game_market_intel.services.experiment_cited_sources import (
     CitedSources,
@@ -138,7 +141,9 @@ REPLACEMENT_PROFILE = "gml-security-v166-replacement-panel"
 CHOICE_PROFILE = "gml-security-v167-choice-panel"
 EXECUTION_PROFILE = "gml-security-v168-panel-execution"
 RECOVERY_PROFILE = "gml-security-v169-panel-recovery"
-_EXECUTION_PROFILES = ({EXECUTION_PROFILE}, {RECOVERY_PROFILE})
+INLINE_PROFILE = "gml-security-v170-panel-inline"
+_DURABLE_PROFILES = ({RECOVERY_PROFILE}, {INLINE_PROFILE})
+_EXECUTION_PROFILES = ({EXECUTION_PROFILE}, *_DURABLE_PROFILES)
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
     {COMBINED_PROFILE},
@@ -368,6 +373,7 @@ class Host:
                 observer.study_failure,
                 observer.study_timing,
                 _study_checks,
+                observe=observer.study_worker,
             )
             return
         if not isinstance(self.continuation, Continuation) or self.config.repair:
@@ -528,15 +534,16 @@ class Host:
         absent: dict[str, object] = {"found": False}
         if not isinstance(self.continuation, Continuation):
             return absent
-        study = self.bind(owner, session, authorize, cancelled)
-        packet = study.bridge.registration
+        with trace.step("binding"):
+            study = self.bind(owner, session, authorize, cancelled)
+            packet = study.bridge.registration
         if self.panel is not None:
             if self.panel.grant.preview is True:
                 return absent
             progress = self.panel.progress(study.bridge, locate=True)
-            authorize()
+            trace.final_authorization(authorize)
             if cancelled():
-                raise PermissionError("Disconnected panel lookup.")
+                raise ReplyInterrupted("Disconnected panel lookup.")
             if progress is None or progress.get("lane") != 0:
                 return absent
             if self.panel.durable_launch:
@@ -544,10 +551,11 @@ class Host:
             return {"found": True, "registration": packet.seal}
         if not comparison_queue(packet):
             return absent
-        status = study.bridge.apply("comparison_progress", None, None)
-        authorize()
+        with trace.step("query"):
+            status = study.bridge.apply("comparison_progress", None, None)
+        trace.final_authorization(authorize)
         if cancelled():
-            raise PermissionError("Disconnected comparison lookup.")
+            raise ReplyInterrupted("Disconnected comparison lookup.")
         if status in ("absent", "sealed"):
             return absent
         if type(status) is not str or status not in {
@@ -590,7 +598,8 @@ class Host:
             or command.action not in ("stage", "register", "read", "enter", "advance")
             or (command.action == "enter" and command.lane != "0")
         ):
-            raise PermissionError("Wrong panel operation.")
+            with trace.step("binding"):
+                raise PermissionError("Wrong panel operation.")
         if self.panel is not None and self.panel.grant.preview is True:
             from game_market_intel.services.experiment_panel_admission import preview
 
@@ -599,9 +608,9 @@ class Host:
             try:
                 preview_lane = self._panel_lane(owner, session, authorize, cancelled)
                 report = preview(preview_lane, self.panel.grant)
-                authorize()
+                trace.final_authorization(authorize)
                 if cancelled():
-                    raise PermissionError("Disconnected preflight.")
+                    raise ReplyInterrupted("Disconnected preflight.")
                 BffResearchObservation().panel_preview(
                     report.candidates, report.largest, report.limit
                 )
@@ -640,18 +649,19 @@ class Host:
                 (authorize, cancelled),
                 self._schedule_pickup if command.action == "advance" else None,
             )
-        study = self.bind(
-            owner,
-            session,
-            transfer.authorize if transfer else authorize,
-            transfer.cancelled if transfer else cancelled,
-        )
+        with trace.step("binding"):
+            study = self.bind(
+                owner,
+                session,
+                transfer.authorize if transfer else authorize,
+                transfer.cancelled if transfer else cancelled,
+            )
         if self.panel is not None and command.action == "read":
             pending = self.panel.progress(study.bridge)
             if pending is not None:
-                authorize()
+                trace.final_authorization(authorize)
                 if cancelled():
-                    raise PermissionError("Disconnected panel query.")
+                    raise ReplyInterrupted("Disconnected panel query.")
                 return pending
         if command.action in ("progress", "resume"):
             if (
@@ -662,9 +672,9 @@ class Host:
             ):
                 raise PermissionError("Wrong comparison task.")
             status = self.control.progress(study, command.ticket, command.expected)
-            authorize()
+            trace.final_authorization(authorize)
             if cancelled():
-                raise PermissionError("Request disconnected.")
+                raise ReplyInterrupted("Request disconnected.")
             if command.action == "progress":
                 return dict(
                     status=status, ticket=str(command.ticket), cursor=command.expected
@@ -742,9 +752,9 @@ class Host:
         if command.action == "resume" and result == "accepted" and transfer:
             # The database fenced the claim before the pickup deadline.
             # Its worker now runs under the original queue authorization.
-            transfer.authorize()
+            trace.final_authorization(transfer.authorize)
         else:
-            authorize()
+            trace.final_authorization(authorize)
             if cancelled():
                 # AdvanceConnection only returns true on an observed HTTP drop.
                 if (
@@ -754,11 +764,11 @@ class Host:
                     and isinstance(cancelled, AdvanceConnection)
                 ):
                     raise PanelReplyLost("Launch response unavailable.")
-                raise PermissionError("Request disconnected.")
+                raise ReplyInterrupted("Request disconnected.")
             if isinstance(cancelled, AdvanceConnection) and cancelled.disconnected():
                 # Never release private output or report this as a denied step.
                 # The next client must read the journal, not replay the command.
-                raise ConnectionError("Study response unavailable.")
+                raise StudyReplyLost("Study response unavailable.")
         if isinstance(result, View):
             progress: dict[str, object] = dict(
                 status=result.phase,
@@ -1022,6 +1032,7 @@ def host_if_adopted(
             grant = approved.panel
             if (
                 grant is None
+                or grant.inline != (profiles == {INLINE_PROFILE})
                 or not grant.accepts_profile(
                     replacement=profiles == {REPLACEMENT_PROFILE},
                     choice=profiles == {CHOICE_PROFILE},
@@ -1042,7 +1053,7 @@ def host_if_adopted(
                 packet,
                 grant.queue(packet, config.release),
                 clock,
-                durable_launch=profiles == {RECOVERY_PROFILE},
+                durable_launch=profiles in _DURABLE_PROFILES,
             )
             continuation = _cited(approved.enrollment, approved.cited)
         except (ValueError, PermissionError):

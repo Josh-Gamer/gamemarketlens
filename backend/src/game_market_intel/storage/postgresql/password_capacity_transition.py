@@ -196,6 +196,7 @@ def expand_password_revalidation(
         "gml-security-v167-choice-panel",
         "gml-security-v168-panel-execution",
         "gml-security-v169-panel-recovery",
+        "gml-security-v170-panel-inline",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

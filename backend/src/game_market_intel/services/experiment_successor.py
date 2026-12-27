@@ -495,6 +495,7 @@ class Successor:
             (before.prior.case, before.second),
             opened,
             execution=grant.execution if grant is not None else None,
+            inline=grant.inline if grant is not None else False,
         )
         end = b.apply("enter", ticket, panel.key, permission, opened)
         if not isinstance(end, datetime):

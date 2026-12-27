@@ -58,6 +58,7 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_relations 
     validate,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    CitedPanel,
     DispatchPanel,
     Receipt,
     Request,
@@ -121,7 +122,7 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
 
 def _request_payload(ask: Request) -> Row:
     if ask.review_protocol == CHOICE:
-        return experiment_panel_choice.payload(ask.packet.body)
+        return experiment_panel_choice.payload(ask.packet.body, inline=ask.inline)
     if ask.review_protocol == CITATION:
         return experiment_panel_citation.payload(ask.packet.body)
     if ask.review_protocol == ORDERED:
@@ -349,6 +350,8 @@ def _blueprint(
 ) -> ReviewCall:
     """Pure construction shared with read-only sizing, never a dispatch permit."""
     request = ask.key
+    if ask.inline is not (isinstance(panel, CitedPanel) and panel.inline):
+        raise ValueError("Different ballot representation.")
     if not operation.int or type(reserved) is not int:
         raise ValueError("Invalid review operation.")
     plan = next(
