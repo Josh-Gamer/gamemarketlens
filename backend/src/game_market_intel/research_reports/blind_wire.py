@@ -37,7 +37,9 @@ POLICY = BlindWirePolicy()
 
 
 class BlindWireError(ValueError):
-    """No body, identities, model output or exception text in diagnostics."""
+    """Safe refusal metadata only. No material or identities."""
+
+    comparison_side: Literal["baseline", "candidate"] | None = None
 
     def __init__(self, code: WireCode, size: int | None = None) -> None:
         super().__init__(code)

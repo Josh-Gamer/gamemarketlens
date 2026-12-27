@@ -67,12 +67,16 @@ from tools.verification.frozen_history_probe import _digest
 from tools.verification.independent_panel_probe import _SPENT, _local
 
 
-def _before(c, login, old, ticket):
+def _before(c, login, old, ticket, *, epoch=None):
     """Build the retired SC165 case without relying on any SC166 object."""
-    fourth, _, ledger, original = prior._closed(c, login, old, ticket)
+    fourth, _, ledger, original = prior._closed(c, login, old, ticket, epoch=epoch)
     previous._function(c, login, prior.SIGNATURE, prior.OBSERVED)
     sql = c.exec_driver_sql
-    start = sql("SELECT clock_timestamp()-interval '2 seconds'").scalar_one()
+    start = (
+        sql("SELECT clock_timestamp()-interval '2 seconds'").scalar_one()
+        if epoch is None
+        else epoch + timedelta(hours=9)
+    )
     plan = _projection(original, uuid5(fourth.study, "citation"), start, CITATION)
     scope, task = prior._register(c, fourth, plan, _digest("retired-history"), r5=True)
     end = plan.registration.order.closes
@@ -162,8 +166,8 @@ GRANT SELECT ON panel_fixture.private_research_members,panel_fixture.research_tr
 """
 
 
-def _install(c, login, old, ticket):
-    scope, retired, ledger, original = _before(c, login, old, ticket)
+def _install(c, login, old, ticket, *, epoch=None):
+    scope, retired, ledger, original = _before(c, login, old, ticket, epoch=epoch)
     sql = c.exec_driver_sql
     sql(_TERMS)
     sql(
@@ -269,13 +273,14 @@ def _reject(read, reason="No preview authority"):
         raise AssertionError("Unprivileged preview succeeded.")
 
 
-def _balances(c):
+def _balances(c, *, same_day=False):
     held = c.exec_driver_sql(
         "SELECT panel_fixture.evaluation_balances(owner_id,account_day) "
         "FROM panel_fixture.evaluation_panel_isolations"
     ).scalar_one()
     account = [UNIT, _SPENT + _PRIOR + sum(ORDERED_FEES), 0, 0]
-    assert held == [account, account, [UNIT, _SPENT, 0]]
+    daily = account[:3] if same_day else [UNIT, _SPENT, 0]
+    assert held == [account, account, daily]
     for name in ("leases", "panel_starts", "entries", "positions"):
         assert not c.exec_driver_sql(
             f"SELECT EXISTS (SELECT FROM panel_fixture.evaluation_{name} e "
@@ -285,11 +290,11 @@ def _balances(c):
     return previous._books(c)
 
 
-def _enroll(c, grant, original):
+def _enroll(c, grant, original, *, archived=None):
     """Seed a separate registration. Only the installed link may create row 5."""
     sql = c.exec_driver_sql
     study = uuid5(grant.study, "execution")
-    start = sql("SELECT clock_timestamp()").scalar_one()
+    start = archived or sql("SELECT clock_timestamp()").scalar_one()
     plan = _projection(original, study, start, CITATION)
     reg = plan.registration
     order = reg.order
@@ -377,6 +382,11 @@ def close_fifth(admin, active, ticket, original, fresh):
     stamp, _, _, _ = _split(research)
     ordered = stamp.prior_ordered
     assert ordered and stamp.prior_citation is None
+    return _settle(admin, active, ticket, original, ordered, frames, same_day=False)
+
+
+def _settle(admin, active, ticket, original, ordered, frames, *, same_day):
+    assert __debug__ and original.synthetic and admin.url.host == "127.0.0.1"
     with admin.connect() as c:
         opened, history = c.exec_driver_sql(
             "SELECT r.opens,g.history_pin FROM panel_fixture.evaluation_panel_r2 g "
@@ -386,18 +396,26 @@ def close_fifth(admin, active, ticket, original, fresh):
             (active.study, ticket, active.owner, active.seal, active.release),
         ).one()
     rows = citation_rows(
-        original, active.study, opened, ticket, history, ordered, frames
+        original,
+        active.study,
+        opened,
+        ticket,
+        history,
+        ordered,
+        frames,
+        same_day=same_day,
     )
     closed = rows["evaluation_decisions"][0]["decided"]
     reserve, settle = rows["evaluation_postings"]
     day = (active.owner, reserve["account_day"])
-    rows["daily_product_days"] = [
-        dict(
-            owner_user_id=active.owner,
-            day=day[1],
-            usage=dict(held_units=0, spent_units=CITATION_FEE, assessed_units=0),
-        )
-    ]
+    if not same_day:
+        rows["daily_product_days"] = [
+            dict(
+                owner_user_id=active.owner,
+                day=day[1],
+                usage=dict(held_units=0, spent_units=CITATION_FEE, assessed_units=0),
+            )
+        ]
     # The synthetic ticket starts one second after enrollment. Do not write a
     # future closure even if both authenticated reads finish unusually quickly.
     with admin.connect() as c:
@@ -412,6 +430,14 @@ def close_fifth(admin, active, ticket, original, fresh):
         before = sql(balance, day).scalar_one()
         assert before == json.loads(json.dumps(reserve["prior"]))
         previous._insert(c, rows)
+        if same_day:
+            updated = sql(
+                "UPDATE panel_fixture.daily_product_days SET usage=jsonb_set("
+                "usage,'{spent_units}',to_jsonb((usage->>'spent_units')::bigint+%s)) "
+                "WHERE owner_user_id=%s AND day=%s",
+                (CITATION_FEE, *day),
+            )
+            assert updated.rowcount == 1
         for table, field in (("plans", "withdrawn"), ("rosters", "stopped")):
             result = sql(
                 f"UPDATE panel_fixture.evaluation_{table} SET {field}=%s "
@@ -436,7 +462,8 @@ def close_fifth(admin, active, ticket, original, fresh):
         after = sql(balance, day).scalar_one()
         assert after == json.loads(json.dumps(settle["balances"]))
         account = [UNIT, _SPENT + _PRIOR + sum(ORDERED_FEES) + CITATION_FEE, 0, 0]
-        assert after == [account, account, [0, CITATION_FEE, 0]]
+        daily = account[:3] if same_day else [0, CITATION_FEE, 0]
+        assert after == [account, account, daily]
         data = sql(
             "SELECT (" + _local(choice.OBSERVED) + ") FROM "
             "(SELECT owner_id AS who,old_study AS origin_study,old_task AS origin_task "

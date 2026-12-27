@@ -196,6 +196,8 @@ def citation_rows(
     history: str,
     ordered: OrderedHistory,
     frames: tuple[Frame, ...],
+    *,
+    same_day: bool = False,
 ) -> Rows:
     """Check the actual R4 frames, then settle one new synthetic R5 contact."""
     if TYPE_CHECKING:
@@ -211,7 +213,15 @@ def citation_rows(
         active = _projection(original, study, opened, CITATION).build()
         cell = verify_cell(prior, active, ordered, frames, POLICY)
         paid = _SPENT + _PRIOR + sum(ORDERED_FEES)
-        return _rows(replace(active, inherited=cell), ticket, history, 0, paid, UNIT, 0)
+        return _rows(
+            replace(active, inherited=cell),
+            ticket,
+            history,
+            paid if same_day else 0,
+            paid,
+            UNIT,
+            UNIT if same_day else 0,
+        )
 
 
 def _rows(

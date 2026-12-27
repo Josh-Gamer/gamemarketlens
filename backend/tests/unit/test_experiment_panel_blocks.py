@@ -416,6 +416,144 @@ def test_support_and_opposition_omissions_survive(game: samples._Game) -> None:
     assert denied.value.rule == "panel_criterion_order"
 
 
+def _capacity_schema(kind: str) -> Row:
+    def obj(props: Row) -> Row:
+        return {
+            "type": "object",
+            "properties": props,
+            "required": list(props),
+            "additionalProperties": False,
+        }
+
+    def fields(count: int) -> Row:
+        return obj({str(i): {"type": "string"} for i in range(count)})
+
+    if kind == "inline":
+        # Only the root and its inline object consume this 5,001-field budget.
+        return {**obj({"private-sentinel": fields(5000)}), "$defs": {}}
+    if kind == "reused":
+        # Stored root 2, definition 2,500. Only expansion reaches 5,002.
+        refs = {key: {"$ref": "#/$defs/V1"} for key in ("private-sentinel", "b")}
+        return {**obj(refs), "$defs": {"V1": fields(2500)}}
+    assert kind == "enums"
+    enums = {
+        k: {"type": "string", "enum": [str(i) for i in range(n)]}
+        for k, n in (("V1", 500), ("V2", 501))
+    }
+    return {
+        **obj({k: {"$ref": f"#/$defs/{k}"} for k in enums}),
+        "$defs": enums,
+    }
+
+
+def _capacity_record(error: Exception, expected: Row) -> None:
+    from game_market_intel.api.bff_research_observation import (
+        BffResearchObservation,
+        _panel_failure,
+    )
+    from game_market_intel.services.experiment_panel_admission import PanelPreviewError
+
+    assert _panel_failure(error) == expected
+    records: list[str] = []
+    try:
+        raise PanelPreviewError("candidates") from error
+    except PanelPreviewError as exc:
+        BffResearchObservation(records.append).study_failure(exc)
+    (line,) = records
+    assert "private-sentinel" not in line
+    assert {"phase": "candidates", **expected}.items() <= json.loads(line).items()
+
+
+@pytest.mark.parametrize("game", [28], indirect=True)
+def test_block_capacity_first_refusal(
+    game: samples._Game, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import Mock
+
+    import httpx
+
+    from game_market_intel.services import experiment_panel_preflight as preflight
+    from game_market_intel.services.experiment_panel_comparison import Comparison
+
+    send = Mock(side_effect=AssertionError("Unexpected dispatch"))
+    monkeypatch.setattr(httpx.Client, "send", send)
+    monkeypatch.setattr(httpx.AsyncClient, "send", send)
+    body = samples._packet(game, "zh-CN", "raw", 1, empty=False).body
+    baseline = r6.payload(body, inline=True)
+    candidate = wire._bind(blocks.payload(body))
+
+    def check(value: Row, pair: Comparison) -> None:
+        preflight._contract(
+            body, value, choice=True, inline=False, blocks=True, comparison=pair
+        )
+
+    valid = Comparison()
+    check(candidate, valid)
+    assert len(valid.candidates) == 1
+    for before, after in (
+        ("reused", ""),
+        ("inline", ""),
+        ("", "enums"),
+        ("", "reused"),
+        ("reused", "enums"),
+    ):
+        original, current = deepcopy(baseline), deepcopy(candidate)
+        if before:
+            original["text"]["format"]["schema"] = _capacity_schema(before)
+        if after:
+            current["text"]["format"]["schema"] = _capacity_schema(after)
+        blocked = Comparison()
+        with monkeypatch.context() as patch:
+            patch.setattr(r6, "payload", Mock(return_value=original))
+            with pytest.raises(preflight.PanelSchemaError) as refusal:
+                check(current, blocked)
+        kind = before or after
+        _capacity_record(
+            refusal.value,
+            {
+                "reason": "structure",
+                "comparison_side": "baseline" if before else "candidate",
+                "other_side": "unchecked" if before else "passed",
+                "schema_rule": "schema_enum_capacity"
+                if kind == "enums"
+                else "schema_field_limit",
+                "capacity_basis": "internal_expanded"
+                if kind == "reused"
+                else "published_capacity",
+            },
+        )
+        assert not blocked.candidates and not blocked.sizes
+
+    # The two byte checks have the opposite order. Inject only after the
+    # structural checks, leaving the SDK's serializer and size policy intact.
+    doc = json.loads(candidate["input"])
+    large = "private-sentinel" + "x" * blind_wire.POLICY.limit
+    for large_prior, large_revised in ((True, False), (False, True), (True, True)):
+        original, current = dict(baseline), dict(candidate)
+        if large_prior:
+            original["input"] = large
+        if large_revised:
+            current["input"] = large
+        blocked = Comparison()
+        with pytest.raises(blind_wire.BlindWireError) as denied:
+            blocked.record(original, current, doc, valid.prior[0], valid.revised[0])
+        size = denied.value.size
+        assert size is not None and size > blind_wire.POLICY.limit
+        _capacity_record(
+            denied.value,
+            {
+                "reason": "request_size",
+                "comparison_side": "candidate" if large_revised else "baseline",
+                "other_side": "unchecked" if large_revised else "passed",
+                "capacity_basis": "internal_wire",
+                "limit": blind_wire.POLICY.limit,
+                "request_bytes": size,
+            },
+        )
+        assert not blocked.candidates and not blocked.sizes
+    send.assert_not_called()
+
+
 @pytest.mark.parametrize("game", [31], indirect=True)
 def test_no_size_fallback_or_evidence_truncation(game: samples._Game) -> None:
     packet = samples._packet(game, "zh-CN", "raw", 1, empty=False)

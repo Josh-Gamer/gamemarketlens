@@ -57,6 +57,9 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_risk impor
     ORDERED_TOTAL,
     PRIOR_FEE,
     R2_LIMIT,
+    RENEWED_CALLS,
+    RENEWED_LIMIT,
+    RENEWED_TOTAL,
     REPLACEMENT_CALLS,
     REPLACEMENT_LIMIT,
     REPLACEMENT_TOTAL,
@@ -605,6 +608,236 @@ def inline_case() -> tuple[Order, Ticket, PanelHistory]:
     return order, ticket(order), history.model_copy(update=dict(prior_launch=pending))
 
 
+def renewed_case() -> tuple[Order, Ticket, PanelHistory]:
+    order, old, h = inline_case()
+    for version in ("inline", "blocks"):
+        key = f"prior_{version}"
+        prior = h.model_dump(mode="json")
+        assert key not in prior
+        contact = UnresolvedChoice(
+            study=order.rules.study,
+            ticket=old.ticket,
+            operation=uuid5(old.ticket, "blind-v1/4"),
+            seal=digest([version, "registration"]),
+            pin=digest([version, "fourth"]),
+            request=digest([version, "request"]),
+            decision=digest([version, "withdrawal"]),
+            binding=old.binding,
+            held=UNIT,
+            checked=old.opens + timedelta(seconds=20),
+            closed=old.opens + timedelta(minutes=1),
+        )
+        h = h.model_copy(update={key: contact})
+        assert h.model_dump(mode="json", exclude={key}) == prior
+        order = order.model_copy(
+            update=dict(
+                rules=order.rules.model_copy(update=dict(study=uuid4())),
+                approval=digest([version, "successor"]),
+                opens=old.opens + timedelta(minutes=2),
+            )
+        )
+        old = ticket(order)
+    exposure = dict(research_paid=137_718_320, exposure=137_718_320 + UNIT)
+    return order, old, h.model_copy(update=exposure)
+
+
+def test_renewed_overlapping_caps_include_all_five_unknowns_once() -> None:
+    order, target, h = renewed_case()
+    assert h.prior_ordered and h.prior_citation
+    assert len({HOLD.operation, *(c.operation for c in h.contacts)}) == 5
+    assert RENEWED_CALLS == 91 and TOTAL_LIMIT == 14_000_000_000
+    assert (RENEWED_LIMIT, RENEWED_TOTAL) == (9_790_161_170, 9_927_879_490)
+    assert panel_limits(CHOICE, replacement=True, blocks=True, renewed=True) == (
+        RENEWED_CALLS,
+        RENEWED_LIMIT,
+        RENEWED_TOTAL,
+    )
+    for method, replace_old, inline, blocks in (
+        (CITATION, True, False, True),
+        (CHOICE, False, False, True),
+        (CHOICE, True, True, True),
+        (CHOICE, True, False, False),
+    ):
+        with pytest.raises(ValueError):
+            panel_limits(
+                method,
+                replacement=replace_old,
+                inline=inline,
+                blocks=blocks,
+                renewed=True,
+            )
+
+    prior = [
+        (1, UNIT),
+        *((1, charge.paid) for charge in h.exclusions[:2]),
+        *((i, e.paid) for i, e in enumerate(h.prior_ordered.entries, 1)),
+        (4, h.prior_citation.paid),
+        *((4, contact.held) for contact in h.contacts),
+    ]
+    schedule = target.schedule(order)
+    all_slots = set(range(1, len(schedule) + 1))
+    future = all_slots - {1, 2, 3}
+    positions = prior + [(i, UNIT) for i in future]
+
+    def cap(slots: set[int]) -> tuple[int, int]:
+        costs = [amount for i, amount in positions if i in slots]
+        return len(costs), sum(costs)
+
+    assert (len(prior), sum(v for _, v in prior)) == (13, 1_372_653_170)
+    assert len(h.submissions) + len(prior) == 58
+    assert h.research_paid + sum(v for _, v in prior) == 1_510_371_490
+    assert len(future) == 33 and len(future) * UNIT == 8_417_508_000
+    arbitration = {i for i in future if i % 3 == 0}
+    assert len(arbitration) == 11 and len(arbitration) * UNIT == 2_805_836_000
+    assert len(future - arbitration) * UNIT == 5_611_672_000
+    first = {i for i, (s, _) in enumerate(schedule, 1) if s == schedule[0][0]}
+    opening = {i for i, (_, slot) in enumerate(schedule, 1) if slot <= 32}
+    assert cap(all_slots) == (46, 9_790_161_170)
+    assert cap(first) == cap(opening) == (28, 5_198_793_170)
+    assert cap(all_slots - first) == cap(all_slots - opening) == (18, 4_591_368_000)
+    assert cap(first & opening) == (19, 2_903_109_170)
+    assert cap({1, 2, 3}) == (6, 317_186_385)
+    assert cap({4, 5, 6}) == (10, 1_820_694_785)
+    assert cap({7, 8, 9}) == (3, 765_228_000)
+    assert cap({1}) == (4, 292_872_900)
+    assert cap({4}) == (7, 1_299_638_855)
+    assert cap({5}) == (2, 265_979_930)
+    assert [
+        cap({i for i, (_, s) in enumerate(schedule, 1) if (s - 24) % 9 // 3 == j})
+        for j in range(3)
+    ] == [(15, 2_612_870_385), (19, 4_116_378_785), (12, 3_060_912_000)]
+
+
+@pytest.mark.parametrize("reserved", [False, True])
+def test_renewed_assessments_cover_each_original_day(reserved: bool) -> None:
+    order, _, h = renewed_case()
+    assert h.prior_choice and h.prior_citation
+    today = order.opens.date()
+    yesterday = h.checks[-1].checked.date()
+    # Project two contacts immediately before midnight and three after.
+    citation = h.prior_citation.model_copy(
+        update=dict(closed=NEW.opens - timedelta(milliseconds=200))
+    )
+    earlier = h.prior_choice.model_copy(
+        update=dict(
+            checked=NEW.opens - timedelta(milliseconds=100),
+            closed=NEW.opens - timedelta(milliseconds=50),
+        )
+    )
+    h = h.model_copy(update=dict(prior_choice=earlier, prior_citation=citation))
+    h.pin(HOLD, order, Budget.quoted(order, daily=None), uuid4(), NEW.closes)
+    paid = 234_991_490
+    active = int(reserved)
+    held = active * UNIT
+    book = (held, paid, 5 * UNIT, active)
+    tomorrow = today + timedelta(days=1)
+    for day, due in ((yesterday, 2 * UNIT), (today, 3 * UNIT), (tomorrow, 0)):
+        daily = (held, 0, due)
+        assert h.covered((book, book, daily), day, paid, reserved=reserved)
+        extra = (held, paid, 5 * UNIT + 1, active)
+        assert h.covered((book, extra, daily), day, paid, reserved=reserved)
+        for bad in (
+            (held, paid, 5 * UNIT - 1, active),
+            (held + UNIT, paid, 5 * UNIT, active),
+            (held, paid - 1, 5 * UNIT, active),
+            (held, paid, 5 * UNIT, active + 1),
+        ):
+            assert not h.covered((bad, book, daily), day, paid, reserved=reserved)
+            assert not h.covered((book, bad, daily), day, paid, reserved=reserved)
+        assert not h.covered(
+            (book, book, (held + 1, 0, due)), day, paid, reserved=reserved
+        )
+        if due:
+            assert not h.covered(
+                (book, book, (held, 0, due - 1)), day, paid, reserved=reserved
+            )
+
+
+def test_renewed_fifth_operation_and_settlement() -> None:
+    order, target, h = renewed_case()
+    fifth = h.prior_blocks
+    assert fifth and h.prior_ordered and h.prior_inline
+    prefix = inherited_rows(order, target, h.prior_ordered)
+    paid = 234_991_490
+    budget = Budget.quoted(order, daily=None)
+    pin = h.pin(HOLD, order, budget, target.ticket, NEW.closes)
+
+    def transferred(before: Balances) -> Balances:
+        # This fixture has one R1 hold yesterday and four later contacts today.
+        account, site, day = before
+        assert account == site and account[2] == day[2] == 0
+        book = (account[0], account[1], 5 * UNIT, account[3])
+        return book, book, (day[0], day[1], 4 * UNIT)
+
+    def settled(i: int) -> Record:
+        raw = row(order, target, i, held=0, research=h.research_paid)
+        postings = tuple(
+            p.model_copy(
+                update=dict(
+                    prior=transferred(p.prior), balances=transferred(p.balances)
+                )
+            )
+            for p in raw.postings
+        )
+        return raw.model_copy(update=dict(postings=postings))
+
+    def run(
+        rows: tuple[Record, ...],
+        history: PanelHistory = h,
+        *,
+        retained: bool = False,
+    ) -> PanelExposure:
+        admit, *rest = checks(target, rows, paid, held=5 * UNIT if retained else 0)
+        if not retained:
+            admit = admit.model_copy(update=dict(balances=transferred(admit.balances)))
+        return audit(
+            *rows,
+            history=history,
+            order=order,
+            target=target,
+            protocol=CHOICE,
+            binding=target.binding,
+            gates=(admit, *rest),
+            pinned=pin,
+        )
+
+    base = PanelExposure(1_275_380_000, 137_718_320, 97_273_170, 58, 33)
+    assert run(()) == run(prefix) == base and base.ceiling == 9_927_879_490
+    new = tuple(settled(i) for i in range(4, 37))
+    assert run(prefix + new) == PanelExposure(
+        5 * UNIT, h.research_paid, base.review_paid + 33 * 15_000, 91, 0
+    )
+    with pytest.raises(ValueError):
+        run(prefix, retained=True)
+    for field in ("prior_inline", "prior_blocks"):
+        with pytest.raises(ValueError):
+            run(prefix, h.model_copy(update={field: None}))
+    for change in (
+        dict(held=UNIT - 1),
+        dict(checked=h.prior_inline.closed),
+        dict(closed=order.opens + timedelta(microseconds=1)),
+        dict(operation=h.prior_inline.operation),
+        dict(pin=h.prior_inline.pin),
+        dict(request=h.prior_inline.request),
+    ):
+        invalid = fifth.model_copy(update=change)
+        with pytest.raises(ValueError):
+            h.model_copy(update=dict(prior_blocks=invalid)).pin(
+                HOLD, order, budget, target.ticket, NEW.closes
+            )
+    for field in ("seal", "request", "pin", "binding", "decision"):
+        changed = fifth.model_copy(update={field: digest(["foreign", field])})
+        with pytest.raises(ValueError):
+            run(prefix, h.model_copy(update=dict(prior_blocks=changed)))
+    for bad_row in (
+        unknown(new[0]),
+        new[0].model_copy(update=dict(operation=fifth.operation)),
+        new[0].model_copy(update=dict(request=fifth.request)),
+    ):
+        with pytest.raises(ValueError):
+            run((*prefix, bad_row))
+
+
 def inherited_rows(
     order: Order, target: Ticket, ordered: OrderedHistory
 ) -> tuple[Record, ...]:
@@ -820,6 +1053,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         allocated=replacement,
         inline=False,
         blocks=False,
+        renewed=False,
         history=history.pin(HOLD, order, budget, target.ticket, target.deadline),
         ticket=target.ticket,
         protocol=protocol,
@@ -899,6 +1133,10 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
     with pytest.raises(PermissionError, match="historical liability"):
         verify(prefix, step)
     panel.blocks = False
+    grant.renewed = True
+    with pytest.raises(PermissionError, match="historical liability"):
+        verify(prefix, step)
+    grant.renewed = False
     grant.version = version if replacement else "independent-panel-v6b"
     grant.allocated = not replacement
     with pytest.raises(PermissionError, match="historical liability"):

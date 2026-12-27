@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from tools.verification.ci_pytest_plan import (
-    check_serial_index,
+    check_reference_index,
     indices,
     verify_pytest_groups,
 )
@@ -28,6 +28,7 @@ BACKEND_STEPS = (
     "node",
     "backend_install",
     "versions",
+    "independent_collection",
     "ruff_format",
     "ruff_check",
     "mypy",
@@ -59,6 +60,7 @@ CI_CONTROL_PATHS = {
     "backend/tools/verification/publication_screen.py",
     "backend/tools/verification/ci_pytest_partition.py",
     "backend/tools/verification/ci_pytest_plan.py",
+    "backend/tools/verification/ci_pytest_cases.py",
     "backend/tools/verification/ci_pytest_timings.json",
     "backend/tools/verification/ci_pytest_profile.py",
     "backend/tests/unit/test_ci_pytest_partition.py",
@@ -249,24 +251,35 @@ def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
         raise ValueError("An unverified predecessor requires full regression.")
 
 
+def _current(event: str) -> bool:
+    return event == "push" or (
+        event == "workflow_dispatch"
+        and os.environ.get("CI_PYTEST_EXPECTED_GROUPS") == "2"
+        and not os.environ.get("CI_PYTEST_PARTITION")
+        and not os.environ.get("CI_PYTEST_INDEX")
+    )
+
+
 def pytest_schedule(sha: str, event: str, mode: str) -> str:
-    """Check dispatch intent, the serial plan and the matrix before and after pytest."""
+    """Bind independent intent to the actual matrix before and after pytest."""
     text = os.environ.get("CI_PYTEST_PARTITION", "")
     expected = os.environ.get("CI_PYTEST_EXPECTED_GROUPS", "")
-    parts = check_serial_index(sha, text, os.environ.get("CI_PYTEST_INDEX", ""))
-    if event == "push" and expected:
+    parts = check_reference_index(sha, text, os.environ.get("CI_PYTEST_INDEX", ""))
+    if event == "push" and (expected or text):
         raise ValueError("Unexpected manual pytest target on push.")
     if mode == "docs":
         if text or event != "push":
             raise ValueError("Unexpected documentation trial.")
         return "[]"
-    matrix = json.dumps(indices(sha, text, current=event == "push"))
+    current = _current(event)
+    matrix = indices(sha, text, current=current)
     if event == "workflow_dispatch":
-        if expected != (str(parts) if text else "serial"):
-            raise ValueError("Expected pytest groups do not match the serial plan.")
-        if matrix != json.dumps(list(range(parts))):
-            raise ValueError("Unexpected pytest matrix for the serial plan.")
-    return matrix
+        count = 2 if current else parts
+        if expected != ("serial" if count == 1 else str(count)):
+            raise ValueError("Expected pytest groups do not match the plan.")
+        if matrix != list(range(count)):
+            raise ValueError("Unexpected pytest matrix for the plan.")
+    return json.dumps(matrix)
 
 
 def check_public_push(root: Path, before: str, head: str) -> None:
@@ -307,8 +320,10 @@ def main() -> None:
             needs,
             sha,
             os.environ.get("CI_PYTEST_PARTITION", ""),
-            current=event == "push" and mode == "business",
+            current=_current(event) and mode == "business",
             docs=mode == "docs",
+            collection=needs["backend"]["outputs"].get("collection", ""),
+            scope=needs["backend"]["outputs"]["proof"][len(sha) + 1 :],
         )
         print("Backend and frontend verified the same event and scope.")
         return

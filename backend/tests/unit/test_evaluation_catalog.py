@@ -22,6 +22,7 @@ from game_market_intel.storage.postgresql import panel_blocks_upgrade as blocks
 from game_market_intel.storage.postgresql import panel_execution_upgrade as execution
 from game_market_intel.storage.postgresql import panel_inline_upgrade as inline
 from game_market_intel.storage.postgresql import panel_recovery_upgrade as recovery
+from game_market_intel.storage.postgresql import panel_renewal_upgrade as renewal
 from game_market_intel.storage.postgresql import (
     replacement_panel_upgrade as replacement,
 )
@@ -379,6 +380,33 @@ def test_panel_blocks_revision() -> None:
         revision.module.downgrade()
 
 
+def test_panel_renewal_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6pn0203")
+    assert revision is not None
+    latest = acceptance.panel_renewal
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.panel_blocks.REVISION == "r6pb0202"
+    assert revision.module.install is renewal.install
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v172-panel-renewal"
+    assert issubclass(renewal.Preview, blocks.Preview)
+    # Supply the old object through Alembic's untyped handoff.
+    with patch.object(revision.module, "op") as operations:
+        connection = operations.get_bind.return_value
+        operations.get_context.return_value.config.attributes = {
+            "gmi_panel_renewal_seal": "a" * 64,
+            "gmi_panel_renewal_decision": "b" * 64,
+            "gmi_panel_renewal_preview": _preview(),
+        }
+        with pytest.raises(ValueError):
+            revision.module.upgrade()
+        connection.exec_driver_sql.assert_not_called()
+        connection.execute.assert_not_called()
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def _preview() -> replacement.Preview:
     return replacement.Preview(
         uuid4(),
@@ -391,6 +419,31 @@ def _preview() -> replacement.Preview:
         "1" * 64,
         datetime.now(UTC) + timedelta(hours=1),
     )
+
+
+def _renewal_preview() -> renewal.Preview:
+    return renewal.Preview(**asdict(_preview()), fingerprint="2" * 64, reader="3" * 64)
+
+
+def test_renewal_custody_pins_before_sql() -> None:
+    connection = Mock(spec=Connection)
+    seal, decision = "a" * 64, "b" * 64
+    permit = _renewal_preview()
+    permit.validate(seal, decision)
+    for invalid in (
+        replace(permit, fingerprint="0" * 64),
+        replace(permit, reader="x" * 64),
+        replace(permit, fingerprint=permit.reader),
+        replace(permit, reader=permit.ledger),
+        replace(permit, fingerprint=seal),
+        replace(permit, reader=decision),
+        replace(permit, projection=permit.history),
+        replace(permit, cutoff=datetime.now(UTC) - timedelta(seconds=1)),
+    ):
+        with pytest.raises(ValueError):
+            renewal.install(connection, seal=seal, decision=decision, preview=invalid)
+    connection.exec_driver_sql.assert_not_called()
+    connection.execute.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -450,6 +503,22 @@ def _preview() -> replacement.Preview:
                 "panel_inline",
             ),
         ),
+        (
+            "r6pn0203",
+            "panel_renewal",
+            (
+                "panel",
+                "combined",
+                "ordered",
+                "citation",
+                "replacement",
+                "choice",
+                "execution",
+                "panel_recovery",
+                "panel_inline",
+                "panel_blocks",
+            ),
+        ),
     ],
 )
 def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
@@ -467,9 +536,12 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
         "panel_recovery",
         "panel_inline",
         "panel_blocks",
+        "panel_renewal",
     )
     if with_preview:
-        pins["preview"] = _preview()
+        pins["preview"] = (
+            _renewal_preview() if prefix == "panel_renewal" else _preview()
+        )
     attributes = {f"gmi_{prefix}_{k}": v for k, v in pins.items()}
     with (
         patch.object(module, "op") as operations,
@@ -493,6 +565,7 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
                 "execution",
                 "panel_recovery",
                 "panel_inline",
+                "panel_blocks",
             ):
                 fields.append("preview")
             for field in fields:
@@ -750,6 +823,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.panel_execution, acceptance.panel_recovery),
         (acceptance.panel_recovery, acceptance.panel_inline),
         (acceptance.panel_inline, acceptance.panel_blocks),
+        (acceptance.panel_blocks, acceptance.panel_renewal),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -801,9 +875,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_panel_recovery(migration)
         elif after is acceptance.panel_inline:
             acceptance.verify_panel_inline(migration)
-        else:
-            assert after is acceptance.panel_blocks
+        elif after is acceptance.panel_blocks:
             acceptance.verify_panel_blocks(migration)
+        else:
+            assert after is acceptance.panel_renewal
+            acceptance.verify_panel_renewal(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1043,6 +1119,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.panel_recovery,
         acceptance.panel_inline,
         acceptance.panel_blocks,
+        acceptance.panel_renewal,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

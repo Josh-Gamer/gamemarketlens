@@ -204,6 +204,7 @@ class PanelGate:
             or (self.grant.inline or self.grant.blocks)
             != (self.history.prior_launch is not None)
             or self.grant.blocks != (self.history.prior_inline is not None)
+            or self.grant.renewed != (self.history.prior_blocks is not None)
             or self.grant.blocks != self.panel.blocks
             or self.grant.inline != self.panel.inline
             or self.history.ticket.stopped != self.history.withdrawn
@@ -244,6 +245,7 @@ class PanelGate:
             replacement=self.grant.allocated,
             inline=self.grant.inline,
             blocks=self.grant.blocks,
+            renewed=self.grant.renewed,
         )
         if (
             exposure.ceiling > total

@@ -9,14 +9,15 @@ description = "A traceable, evidence-backed game market intelligence MVP"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
-    "SQLAlchemy>=2.0.52,<2.1",
+    "SQLAlchemy==2.0.59",
     "alembic>=1.19.1,<1.20",
     "cryptography>=50.0.1,<51",
-    "fastapi>=0.115,<1",
-    "httpx>=0.28,<1",
+    "fastapi==0.168.5",
+    "starlette==1.11.2",
+    "httpx==0.29.0",
     "idna>=3.19,<3.20",
     "openai==2.54.0",
-    "psycopg[binary]>=3.3.4,<3.4",
+    "psycopg[binary]==3.3.11",
     "PyJWT>=2.13.0,<3",
     # Match the SC20/SC21 native acceptance baseline; upgrades need validation.
     "pydantic==2.13.5",

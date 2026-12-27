@@ -89,6 +89,9 @@ class _Binding(Frozen):
     prior_inline: UnresolvedChoice | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    prior_blocks: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
         """Preserve all earlier liabilities independently of voting eligibility."""
@@ -100,6 +103,7 @@ class _Binding(Frozen):
             grant.allocated != (self.prior_choice is not None)
             or (grant.inline or grant.blocks) != (self.prior_launch is not None)
             or grant.blocks != (self.prior_inline is not None)
+            or grant.renewed != (self.prior_blocks is not None)
         ):
             raise ValueError("Missing or unexpected unresolved R6 execution.")
         linked = history.model_copy(
@@ -111,6 +115,7 @@ class _Binding(Frozen):
                 "prior_choice": self.prior_choice,
                 "prior_launch": self.prior_launch,
                 "prior_inline": self.prior_inline,
+                "prior_blocks": self.prior_blocks,
             }
         )
         reserved = {
@@ -421,7 +426,7 @@ def preview(
     from game_market_intel.authentication.business_session import current_authorization
 
     from .experiment_panel_comparison import Comparison
-    from .experiment_panel_preflight import measure
+    from .experiment_panel_preflight import PanelSchemaError, measure
 
     stage = "authority"
     try:
@@ -457,8 +462,19 @@ def preview(
             comparison = Comparison() if grant.blocks else None
             if comparison is not None:
                 report = measure(copied, grant.ticket, b.policy, comparison=comparison)
+                if grant.renewed:
+                    summary = report.summary
+                    if (
+                        summary is None
+                        or summary.pairs != 66
+                        or summary.measured_pairs != summary.pairs
+                        or not summary.valid_counts()
+                    ):
+                        raise PanelSchemaError("schema_metrics_unavailable")
                 with trace.step("comparison_encode"):
-                    witness = comparison.binding(grant.projection)
+                    witness = comparison.binding(
+                        grant.projection, renewed=grant.renewed
+                    )
             else:
                 report = measure(copied, grant.ticket, b.policy)
                 witness = None

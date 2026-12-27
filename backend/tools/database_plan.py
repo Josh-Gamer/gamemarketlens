@@ -10,6 +10,8 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -122,6 +124,7 @@ class Scope:
             panel_execution_catalog,
             panel_inline_catalog,
             panel_recovery_catalog,
+            panel_renewal_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -328,6 +331,10 @@ class Scope:
                 panel_inline_catalog.REVISION,
                 panel_inline_catalog.CONTRACT,
             ): panel_blocks_catalog.REVISION,
+            (
+                panel_blocks_catalog.REVISION,
+                panel_blocks_catalog.CONTRACT,
+            ): panel_renewal_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -412,6 +419,8 @@ class Authority:
         self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
         self._upgrade_data: str | None = None
+        self._assessment_ticket: UUID | None = None
+        self._assessment_applied = False
         self._renewal_read: tuple[UUID, str, str, str] | None = None
         self._progress: list[str] = []
         self._failed = False
@@ -510,7 +519,23 @@ class Authority:
         self._reconciliation = reconciliation
         self._registered = True
 
+    @property
+    def upgrade_roles(self) -> dict[str, Role]:
+        """SC172 alone requires a second writer and an independent Owner read."""
+        if self.scope.controlled_upgrade:
+            from game_market_intel.storage.postgresql import panel_renewal_catalog
+
+            if self.scope.successor == panel_renewal_catalog.REVISION:
+                roles = {}
+                for step, role in UPGRADE_ROLES.items():
+                    roles[step] = role
+                    if step == "conservation":
+                        roles.update(assess=Role.MIGRATION, assessed=Role.OWNER)
+                return roles
+        return UPGRADE_ROLES.copy()
+
     def _controlled_step(self, action: str) -> None:
+        """Check the action against this contract's ordered ticket sequence."""
         if not self._registered:
             raise Denied
         if action in _SUPPORT_READS:
@@ -522,7 +547,7 @@ class Authority:
             if not self.events or self.events[-1].outcome is not Outcome.UNKNOWN:
                 raise Denied
             return
-        ordered = tuple(step for step in UPGRADE_ROLES if step != "reconcile")
+        ordered = tuple(step for step in self.upgrade_roles if step != "reconcile")
         position = len(self._progress)
         if (
             self._failed
@@ -637,7 +662,7 @@ class Authority:
             or purpose in PAIRED
             and (action != PAIRED[purpose] or role is not Role.OWNER)
             or purpose is Purpose.MIGRATE
-            and UPGRADE_ROLES.get(action) is not role
+            and self.upgrade_roles.get(action) is not role
             and not (
                 (self.scope.environment == "isolated" or self.scope.controlled_upgrade)
                 and _SUPPORT_READS.get(action) is role
@@ -651,6 +676,7 @@ class Authority:
                     "quiescent",
                     "postcheck",
                     "conservation",
+                    "assessed",
                     "readiness",
                     "switches",
                     "final",
@@ -827,6 +853,38 @@ class Authority:
             raise Denied
         self._bind_data(target, ticket, until, "panel_blocks")
 
+    @property
+    def panel_renewal_bound(self) -> bool:
+        return self._upgrade_data == "panel_renewal"
+
+    def bind_panel_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import panel_renewal_catalog
+
+        if self.scope.successor != panel_renewal_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "panel_renewal")
+
+    @contextmanager
+    def _assessment(
+        self, target: Target, ticket: UUID, until: datetime
+    ) -> Iterator[None]:
+        """Consume before entering SQL. A failure never reopens this ticket."""
+        if (
+            not self.panel_renewal_bound
+            or self._assessment_ticket is not None
+            or self.in_flight(target, Role.MIGRATION, until) != (ticket, "assess")
+        ):
+            raise Denied
+        self._assessment_ticket = ticket
+        yield
+        if self.in_flight(target, Role.MIGRATION, until) != (ticket, "assess"):
+            raise Denied
+        self._assessment_applied = True
+
+    def assessment_applied(self, ticket: UUID) -> bool:
+        """The handler returned. Commit acknowledgement and readback are separate."""
+        return self._assessment_applied and self._assessment_ticket == ticket
+
     def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
         from game_market_intel.storage.postgresql import standing_extension_catalog
 
@@ -892,6 +950,9 @@ class Authority:
         if ticket not in self._open or not isinstance(outcome, Outcome):
             raise Denied
         role, action, _ = self._open[ticket]
+        if action == "assess" and outcome is Outcome.ACK:
+            if not self.assessment_applied(ticket):
+                raise Denied
         if inventory is not None:
             if action != PAIRED.get(self.scope.purpose) or role is not Role.OWNER:
                 raise Denied
@@ -912,7 +973,8 @@ class Authority:
         if self.scope.controlled_upgrade:
             expected = (
                 Outcome.ACK
-                if action in {"pause", "suspend", "upgrade", "resume", "restore"}
+                if action
+                in {"pause", "suspend", "upgrade", "assess", "resume", "restore"}
                 else Outcome.OK
             )
             if outcome is not expected or action == "reconcile":

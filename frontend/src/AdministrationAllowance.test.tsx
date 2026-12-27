@@ -156,6 +156,39 @@ it("refuses a changed or foreign preview and does not enable confirmation", asyn
   expect(screen.queryByRole("button", { name: "Confirm daily allowance adjustment" })).not.toBeInTheDocument();
   expect(fetcher.mock.calls.some(([path]) => path.endsWith("/change"))).toBe(false);
 });
+
+it.each([
+  { label: "legacy", balance: {}, below: "0.288075999", exact: "0.288076", units: 288_076_000 },
+  { label: "explicit zero", balance: { assessed_units: 0 }, below: "0.288075999", exact: "0.288076", units: 288_076_000 },
+  { label: "mixed", balance: { assessed_units: 8_000_000 }, below: "0.296075999", exact: "0.296076", units: 296_076_000 },
+  { label: "held risk moved to assessment", balance: { held_units: 32_000_000, assessed_units: 255_076_000 },
+    below: "0.288075999", exact: "0.288076", units: 288_076_000 }
+])("checks the fee floor before preview for $label usage", async ({ balance, below, exact, units }) => {
+  const usage = { ...adminAllowance.usage, ...balance };
+  const { fetcher } = await setup({ override: (path, init) => {
+    if (path.endsWith("/allowance/read")) return adminJson({ ...adminAllowance, usage });
+    if (path.endsWith("/allowance/preview")) {
+      const reply = adminAllowanceReceipt(JSON.parse(init.body as string));
+      return adminJson({ ...reply, committed: { ...reply.committed, risk_units: units },
+        remaining: { ...reply.remaining, risk_units: 0 } });
+    }
+  } });
+  const risk = screen.getByLabelText("Fee risk limit (USD)");
+  const button = screen.getByRole("button", { name: "Preview adjustment" });
+  fireEvent.change(risk, { target: { value: below } });
+  fireEvent.click(button);
+  expect(fetcher.mock.calls.some(([path]) => path.endsWith("/preview"))).toBe(false);
+  expect(screen.getByRole("alert")).toBeInTheDocument();
+
+  fireEvent.change(risk, { target: { value: exact } });
+  fireEvent.click(button);
+  expect(await screen.findByRole("button", { name: "Confirm daily allowance adjustment" })).toBeEnabled();
+  const previews = fetcher.mock.calls.filter(([path]) => path.endsWith("/preview"));
+  expect(previews).toHaveLength(1);
+  expect(JSON.parse(previews[0][1].body as string).change).toMatchObject({ expected_usage: usage, values: { risk_units: units } });
+  expect(fetcher.mock.calls.some(([path]) => path.endsWith("/change"))).toBe(false);
+});
+
 it("refuses values below reservations and a proposal that crossed UTC midnight", async () => {
   const { fetcher } = await setup();
   fireEvent.change(screen.getByLabelText("Complete reports"), { target: { value: "1" } });

@@ -4,6 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC171 production adoption
+
+**December 27, 2026, UTC.** [CI 1393](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52144191443)
+passed on `5f660651395ec5c971611dafaaa24832542b5481`. Attempts 7788
+and 7851 stopped before upgrade SQL on different connections. Neither
+cause was determined. Independent checks 7795, 7798, 7801, 7853, 7857
+and 7859 confirmed the prior catalog and restoration through queue 330.
+After three-role checks 7940–7942 and the unused preview transfer 7943,
+the sole successor under 7860 upgraded `r6pi0201` to `r6pb0202` at
+18:14:16 UTC. Checks 7945–7947 verified the catalog, controls
+330 → 331 → 332, protected history, service and Worker. Only SC170 was
+newly isolated from active counts. No reservation was released.
+After [panel withdrawal](../../PROJECT_HANDOFF.md#acceptance-by-workstream),
+7972–7974 confirmed closure, removal of temporary configuration,
+same-build recovery with the adapter closed and readiness HTTP 204 at
+18:56:27 UTC. Do not repeat this migration.
+
 ### SC170 production adoption
 
 **December 27, 2026, UTC.** CI 1387 passed on `a8521c385a011139ee997790481b28e1c021f449`.

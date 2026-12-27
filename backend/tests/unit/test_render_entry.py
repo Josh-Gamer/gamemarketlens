@@ -311,6 +311,85 @@ def test_start_options_and_safe_failure(monkeypatch: pytest.MonkeyPatch) -> None
     runner.assert_not_called()
 
 
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "",
+        "missing_pin",
+        "range",
+        "duplicate",
+        "missing_distribution",
+        "driver",
+        "psycopg-binary",
+        "psycopg",
+        "fastapi",
+        "starlette",
+        "openai",
+        "httpx",
+        "sqlalchemy",
+    ],
+)
+def test_hosted_dependency_gate(
+    fault: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import tomllib
+
+    from psycopg import pq
+
+    from game_market_intel import runtime_dependencies as stack
+    from tools.verification.ci_pytest_partition import environment
+
+    root = Path(__file__).resolve().parents[3]
+    with (root / "backend/pyproject.toml").open("rb") as source:
+        requirements: list[str] = tomllib.load(source)["project"]["dependencies"]
+    lock = root / ".github/ci-pytest-constraints.txt"
+    rows = lock.read_text(encoding="utf-8").splitlines()
+    installed = {
+        name.lower(): pin
+        for name, _, pin in (line.partition("==") for line in rows)
+        if pin
+    }
+    if fault == "missing_pin":
+        requirements = [x for x in requirements if not x.startswith("openai==")]
+    elif fault == "range":
+        requirements = [x.replace("fastapi==", "fastapi>=") for x in requirements]
+    elif fault == "duplicate":
+        requirements.append("httpx==1.2.3")
+    elif fault == "missing_distribution":
+        installed.pop("starlette")
+    elif fault in installed:
+        installed[fault] = CANARY
+
+    declarations = Mock(return_value=requirements)
+    monkeypatch.setattr(stack, "requires", declarations)
+    monkeypatch.setattr(stack, "version", installed.__getitem__)
+    monkeypatch.setattr(pq, "__impl__", "python" if fault == "driver" else "binary")
+    start = Mock()
+    monkeypatch.setattr(render_entry, "main", start)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("ImageOS", "test")
+    monkeypatch.setenv("ImageVersion", "test")
+    environment.cache_clear()
+    try:
+        if fault:
+            with pytest.raises(SystemExit) as stopped:
+                render_entry._start_verified()
+            assert stopped.value.code == 2
+            start.assert_not_called()
+            with pytest.raises(ValueError) as blocked:
+                environment()
+            assert CANARY not in str(blocked.value)
+        else:
+            render_entry._start_verified()
+            start.assert_called_once_with()
+            assert len(environment()) == 64
+        declarations.assert_called_with("game-market-intelligence-agent")
+        output = capsys.readouterr()
+        assert CANARY not in output.out + output.err
+    finally:
+        environment.cache_clear()
+
+
 def test_blueprint_is_one_paid_service_preserving_runtime_environment() -> None:
     # JSON is a YAML subset: inspect the actual Blueprint without new dependencies.
     root = Path(__file__).resolve().parents[3]

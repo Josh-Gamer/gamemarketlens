@@ -56,6 +56,7 @@ INTAKE_PROFILES = (
     "gml-security-v169-panel-recovery",
     "gml-security-v170-panel-inline",
     "gml-security-v171-panel-blocks",
+    "gml-security-v172-panel-renewal",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

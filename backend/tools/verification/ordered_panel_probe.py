@@ -36,10 +36,10 @@ def _books(c: Connection) -> tuple[bytes, ...]:
     return previous._books(c)
 
 
-def _before(c: Connection, login: str, old: Scope, ticket: UUID):
+def _before(c: Connection, login: str, old: Scope, ticket: UUID, *, same_day=False):
     """Closed SC163 preimage. No dependency on an installed SC164 function."""
-    scope, third, ledger = previous._install(c, login, old, ticket)
-    previous._paid(c, scope, third, combined=True)
+    scope, third, ledger = previous._install(c, login, old, ticket, same_day=same_day)
+    previous._paid(c, scope, third, combined=True, same_day=same_day)
     rows = c.exec_driver_sql(
         """SELECT g.ticket,g.ledger_pin,r.stopped,r.opens,h.account_day,x.consumed
         FROM panel_fixture.evaluation_panel_r2 g

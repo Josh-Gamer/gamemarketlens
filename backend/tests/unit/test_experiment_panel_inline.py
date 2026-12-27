@@ -163,6 +163,13 @@ def test_dense_and_sparse_menus_in_both_orders(
 
 
 _PRIVATE = "private-synthetic-canary"
+# Missing comparison metrics are checked across the SC172 batch in
+# test_experiment_panel_preview, not within a single response schema.
+_PACKET_RULES = tuple(
+    rule
+    for rule in get_args(preflight.PanelSchemaRule.__value__)
+    if rule != "schema_metrics_unavailable"
+)
 
 
 def _fault(envelope: Row, rule: str) -> None:
@@ -241,10 +248,10 @@ def _fault(envelope: Row, rule: str) -> None:
         case "schema_format":
             form["strict"] = False
         case _:
-            pytest.fail("Missing fault injection.")
+            raise AssertionError("Missing fault injection.")
 
 
-@pytest.mark.parametrize("rule", get_args(preflight.PanelSchemaRule.__value__))
+@pytest.mark.parametrize("rule", _PACKET_RULES)
 def test_explicit_rules_and_safe_first_failure(game: samples._Game, rule: str) -> None:
     body = samples._packet(game, "en", "raw", 2, empty=False).body
     envelope = wire._bind(r6.payload(body, inline=True))

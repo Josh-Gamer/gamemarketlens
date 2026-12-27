@@ -307,5 +307,17 @@ def main() -> None:
     )
 
 
-if __name__ == "__main__":
+def _start_verified() -> None:
+    from game_market_intel.runtime_dependencies import attest
+
+    try:
+        pins = attest()
+    except ValueError:
+        print("Render dependency check failed.", file=sys.stderr)
+        raise SystemExit(2) from None
+    print("GMI verified runtime", pins, flush=True)
     main()
+
+
+if __name__ == "__main__":
+    _start_verified()

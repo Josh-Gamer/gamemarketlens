@@ -140,8 +140,9 @@ def _register(c, origin, projection, history, *, r5):
     return Scope(origin.owner, study, reg.seal, reg.deployment), task
 
 
-def _closed(c, login, old, ticket):
-    third, _, ledger = ordered._before(c, login, old, ticket)
+def _closed(c, login, old, ticket, *, epoch=None):
+    shared = epoch is not None
+    third, _, ledger = ordered._before(c, login, old, ticket, same_day=shared)
     previous._function(c, login, ordered.SIGNATURE, ordered.OBSERVED)
     sql = c.exec_driver_sql
     trial = sql(
@@ -149,11 +150,22 @@ def _closed(c, login, old, ticket):
         (old.study,),
     ).scalar_one()
     original = _original(old.owner, trial)
-    start = original.batch.closes + timedelta(hours=1)
+    start = (
+        epoch + timedelta(hours=8)
+        if shared
+        else original.batch.closes + timedelta(hours=1)
+    )
     projection = _projection(original, uuid5(third.study, "ordered"), start, ORDERED)
     history = _digest("r4-closed")
     scope, task = _register(c, third, projection, history, r5=False)
-    rows = ordered_rows(projection.build(), task, history=history)
+    daily = _SPENT + _PRIOR if shared else _PRIOR
+    rows = ordered_rows(
+        projection.build(),
+        task,
+        history=history,
+        day_spent=daily,
+        day_held=UNIT if shared else 0,
+    )
     closed = rows["evaluation_decisions"][0]["decided"]
     assert sql("SELECT %s<clock_timestamp()", (closed,)).scalar_one()
     assert sql(
@@ -183,7 +195,7 @@ def _closed(c, login, old, ticket):
         "UPDATE panel_fixture.daily_product_days SET usage="
         "jsonb_set(usage,'{spent_units}',to_jsonb(%s::bigint)) "
         "WHERE owner_user_id=%s AND day=%s",
-        (_PRIOR + total, *day),
+        (daily + total, *day),
     )
     assert change.rowcount == 1
     assert sql(balance, day).scalar_one() == json.loads(json.dumps(after["balances"]))

@@ -6,9 +6,12 @@ import json
 import os
 import sys
 from collections import defaultdict
+from heapq import heappush, heappushpop
 from operator import itemgetter
 from time import perf_counter
 from typing import TYPE_CHECKING
+
+from tools.verification.ci_pytest_cases import fingerprint
 
 if TYPE_CHECKING:
     import pytest
@@ -20,6 +23,7 @@ class SuiteTiming:
         self.session_started: float | None = None
         self.collection_finished: float | None = None
         self.modules: defaultdict[str, float] = defaultdict(float)
+        self.slowest: list[tuple[float, str, str]] = []
         self.phases: defaultdict[str, float] = defaultdict(float)
 
     def pytest_sessionstart(self) -> None:
@@ -32,6 +36,11 @@ class SuiteTiming:
         module = report.nodeid.partition("::")[0]
         self.modules[module] += report.duration
         self.phases[report.when] += report.duration
+        entry = (report.duration, report.when, report.nodeid)
+        if len(self.slowest) < 25:
+            heappush(self.slowest, entry)
+        else:
+            heappushpop(self.slowest, entry)
 
     def summary(self) -> dict[str, object]:
         ranked = sorted(self.modules.items(), key=itemgetter(1), reverse=True)
@@ -44,8 +53,13 @@ class SuiteTiming:
             "test_phases_s": {
                 key: round(value, 3) for key, value in self.phases.items()
             },
+            "slowest_phases_s": [
+                [fingerprint(node), phase, round(duration, 3)]
+                for duration, phase, node in sorted(self.slowest, reverse=True)
+            ],
             "slowest_modules_s": [
-                [module, round(seconds, 3)] for module, seconds in ranked[:20]
+                [fingerprint(module), round(seconds, 3)]
+                for module, seconds in ranked[:20]
             ],
         }
 

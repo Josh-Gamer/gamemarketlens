@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from game_market_intel.storage.postgresql import (
     comparison_delivery,
     evaluation_panel_intent,
+    evaluation_panel_relay,
     evaluation_panel_start,
     evaluation_sealed_sources,
 )
@@ -66,6 +67,7 @@ type Method = Literal[
     "panel_accept",
     "panel_launch",
     "panel_pending",
+    "panel_failure",
     "panel_launch_claim",
     "panel_status",
     "propose_sources",
@@ -100,6 +102,7 @@ _FIELDS = {
             *comparison_delivery.ROUTES,
             *evaluation_panel_start.ROUTES,
             *evaluation_panel_intent.ROUTES,
+            evaluation_panel_relay.ROUTE,
         )
     },
     "stage": (*_SCOPE, "uuid", "text", "text", "text", "bytea"),

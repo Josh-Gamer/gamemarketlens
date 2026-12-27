@@ -10,6 +10,7 @@ import re
 import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
+from contextlib import redirect_stdout
 from dataclasses import dataclass
 from functools import cache
 from importlib.metadata import distributions
@@ -18,8 +19,18 @@ from statistics import median
 
 import pytest
 
+from tools.verification.ci_pytest_cases import (
+    assign,
+    balanced_bits,
+    case_record,
+    coverage,
+    fingerprint,
+    require_transport,
+    results,
+    validate_outcomes,
+)
 from tools.verification.ci_pytest_plan import (
-    MAX_PLAN_BYTES,
+    PUSH_GROUPS,
     TRIAL_GROUPS,
     indices,
     read_plan,
@@ -31,6 +42,12 @@ from tools.verification.ci_pytest_plan import (
 def environment() -> str:
     packages = sorted((d.name, d.version) for d in distributions())
     image = [os.environ.get(name) for name in ("ImageOS", "ImageVersion")]
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        from game_market_intel.runtime_dependencies import attest
+
+        if not all(image):
+            raise ValueError("Missing hosted image identity.")
+        print("GMI verified runtime", attest(), flush=True)
     record = json.dumps([sys.platform, sys.version, image, packages])
     return hashlib.sha256(record.encode()).hexdigest()
 
@@ -84,21 +101,6 @@ def outcome_manifest(nodes: Iterable[str], outcomes: Mapping[str, list[str]]) ->
     ).pack()
 
 
-def balanced_bits(
-    names: Sequence[str], weights: Mapping[str, float], parts: int
-) -> int:
-    totals = [0.0] * parts
-    counts = [0] * parts
-    bits = 0
-    ranked = sorted(enumerate(names), key=lambda pair: (-weights[pair[1]], pair[1]))
-    for index, module in ranked:
-        group = min(range(parts), key=lambda i: (totals[i], counts[i], i))
-        totals[group] += weights[module]
-        counts[group] += 1
-        bits |= group << (index * (parts - 1).bit_length())
-    return bits
-
-
 def module_weights(
     modules: Mapping[str, list[str]], history: Mapping[str, tuple[int, int]]
 ) -> dict[str, float]:
@@ -107,10 +109,11 @@ def module_weights(
     fallback = median(rates.values()) if rates else 1.0
     weights = {}
     for name, nodes in modules.items():
-        if name in history and len(nodes) == history[name][0]:
-            weights[name] = float(history[name][1])
+        key = name if name in history else fingerprint(name)
+        if key in history and len(nodes) == history[key][0]:
+            weights[name] = float(history[key][1])
         else:
-            weights[name] = rates.get(name, fallback) * len(nodes)
+            weights[name] = rates.get(key, fallback) * len(nodes)
     return weights
 
 
@@ -128,7 +131,7 @@ def timing_rows(
 
 
 def current_bits(modules: Mapping[str, list[str]], parts: int) -> int:
-    # Adopt only reviewed timing rows from an accepted serial CI, never its tests.
+    # Only reviewed timing weights carry across commits.
     path = Path(__file__).with_name("ci_pytest_timings.json")
     history: dict[str, tuple[int, int]] = {}
     if not path.exists() and parts == 2:
@@ -182,7 +185,13 @@ def _serial_facts(
         "collection_skips": skips,
         "outcomes": outcome_manifest(nodes, outcomes),
         "timings": reference_id(
-            {"sha": sha, "milliseconds": timing_rows(inventory(nodes), durations)}
+            {
+                "sha": sha,
+                "milliseconds": {
+                    fingerprint(k): v
+                    for k, v in timing_rows(inventory(nodes), durations).items()
+                },
+            }
         ),
     }
 
@@ -225,26 +234,12 @@ def measured_plan(
     return text
 
 
-def validate_outcomes(nodes: list[str], outcomes: Mapping[str, list[str]]) -> None:
-    if set(outcomes) != set(nodes):
-        raise ValueError("Missing or unexpected pytest reports.")
-    for reports in outcomes.values():
-        phases = [report.partition(":")[0] for report in reports]
-        skipped = reports and reports[0].startswith("setup:skipped:")
-        expected = ["setup", "teardown"] if skipped else ["setup", "call", "teardown"]
-        if phases != expected or not all(
-            re.fullmatch(r"(setup|call|teardown):(passed|skipped):(True|False)", r)
-            for r in reports
-        ):
-            raise ValueError("Incomplete, duplicated or failed pytest phases.")
-
-
 class Coverage:
     def __init__(
         self, sha: str, plan: str, group: int, *, current: bool = False
     ) -> None:
         if current and plan:
-            raise ValueError("Current and serial-reference partitions are exclusive.")
+            raise ValueError("Current and comparison partitions are exclusive.")
         self.current = current
         self.layout: dict[str, object] = {}
         self.sha = sha
@@ -259,6 +254,9 @@ class Coverage:
         self.collection_skips: list[str] = []
         self.selected: list[str] = []
         self.started: list[str] = []
+        self.ordinal: dict[str, int] = {}
+        self.module_numbers: dict[str, int] = {}
+        self.bits = 0
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(
@@ -267,6 +265,9 @@ class Coverage:
         nodes = [item.nodeid for item in items]
         whole = Manifest.measure(nodes).pack()
         modules = inventory(nodes)
+        self.module_numbers = {name: i for i, name in enumerate(modules)}
+        ordered = [n for group in modules.values() for n in sorted(group)]
+        self.ordinal = {node: i for i, node in enumerate(ordered)}
         if self.parts == 1:
             groups = [nodes]
         else:
@@ -275,6 +276,7 @@ class Coverage:
                 if self.current
                 else int(str(self.plan["bits"]), 16)
             )
+            self.bits = bits
             groups = [
                 group_nodes(modules, bits, i, self.parts) for i in range(self.parts)
             ]
@@ -287,10 +289,15 @@ class Coverage:
             "parts": self.parts,
             "suite": whole,
             "modules": Manifest.measure(modules).pack(),
-            "groups": [Manifest.measure(part).pack() for part in groups],
+            "groups": [
+                coverage([self.ordinal[node] for node in part])
+                if "basis" in self.plan
+                else Manifest.measure(part).pack()
+                for part in groups
+            ],
         }
         if self.plan and any(self.plan[k] != v for k, v in self.layout.items()):
-            raise ValueError("Environment or partition differs from the serial run.")
+            raise ValueError("Environment or allocation differs from the reference.")
         self.selected = groups[self.group]
         if self.parts == 1:
             return
@@ -315,20 +322,45 @@ class Coverage:
         if executed != Manifest.measure(self.selected).pack():
             raise ValueError("Executed tests differ from the selected manifest.")
         validate_outcomes(self.started, self.outcomes)
-        actual = outcome_manifest(self.started, self.outcomes)
+        records = {self.ordinal[n]: self.outcomes[n] for n in self.started}
+        if "basis" in self.plan:
+            executed = coverage(list(records))
+        actual = (
+            results(records)
+            if self.current or "basis" in self.plan
+            else outcome_manifest(self.started, self.outcomes)
+        )
         skipped = Manifest.measure(self.collection_skips).pack()
         self.layout["collection_skips"] = skipped
         if self.plan:
             outcomes = self.plan["outcomes"]
             if not isinstance(outcomes, list) or outcomes[self.group] != actual:
-                raise ValueError("Per-test outcomes differ from the serial run.")
+                raise ValueError("Per-test outcomes differ from the reference.")
             if skipped != self.plan["collection_skips"]:
-                raise ValueError("Skipped collectors differ from the serial run.")
-        elif not self.current:
-            self._serial_reference(durations)
+                raise ValueError("Skipped collectors differ from the reference.")
+        rows = timing_rows(inventory(self.started), durations)
+        cases = case_record(records, [ms for _, ms in rows.values()], self.bits)
+        run = os.environ.get("GITHUB_RUN_ID", "local")
+        if not self.plan:
+            ordered = [
+                (f"{self.module_numbers[name]:08d}-{fingerprint(name)}", row)
+                for name, row in rows.items()
+            ]
+            for offset in range(0, len(rows), 20):
+                chunk = {
+                    "sha": self.sha,
+                    "run": run,
+                    "milliseconds": dict(ordered[offset : offset + 20]),
+                }
+                label = "parallel timing rows" if self.current else "timing rows"
+                print(f"GMI {label} " + json.dumps(chunk))
+        mode = "current" if self.current else "trial" if self.plan else "serial"
         receipt = json.dumps(
             {
-                "mode": "push" if self.current else "trial" if self.plan else "serial",
+                "run": run,
+                "cases": cases,
+                "skipped_collectors": sorted(map(fingerprint, self.collection_skips)),
+                "mode": mode,
                 "group": self.group,
                 "plan": self.plan_id,
                 "inventory": self.layout,
@@ -337,43 +369,80 @@ class Coverage:
             },
             separators=(",", ":"),
         )
-        if len(receipt.encode()) > MAX_PLAN_BYTES:
-            raise ValueError("Oversized pytest receipt.")
+        require_transport(receipt)
         print("GMI pytest receipt " + receipt)
         if output := os.environ.get("GITHUB_OUTPUT"):
             with Path(output).open("a", encoding="utf-8", newline="\n") as stream:
                 stream.write(f"receipt{self.group}={receipt}\n")
 
-    def _serial_reference(self, durations: Mapping[str, float]) -> None:
-        facts = _serial_facts(
-            self.sha,
-            self.started,
-            durations,
-            self.outcomes,
-            Manifest.measure(self.collection_skips).pack(),
+
+class CompleteCollection:
+    """Record every collected ID without the scheduling plugin or its filters."""
+
+    def __init__(self) -> None:
+        self.items: list[str] = []
+        self.skips: list[str] = []
+        self.failed: list[str] = []
+        self.retained: list[str] = []
+
+    def pytest_itemcollected(self, item: pytest.Item) -> None:
+        self.items.append(item.nodeid)
+
+    def pytest_collectreport(self, report: pytest.CollectReport) -> None:
+        if report.skipped:
+            self.skips.append(report.nodeid)
+        if report.failed:
+            self.failed.append(fingerprint(report.nodeid))
+
+    def pytest_collection_finish(self, session: pytest.Session) -> None:
+        self.retained = [item.nodeid for item in session.items]
+
+    def record(self, sha: str, run: str) -> dict[str, object]:
+        if not self.items or sorted(self.items) != sorted(self.retained):
+            raise ValueError("Independent collection lost tests.")
+        modules = inventory(self.items)
+        rows = list(modules.values())
+        sizes = [len(nodes) for nodes in rows]
+        bits = current_bits(modules, PUSH_GROUPS)
+        # Build node manifests from the unfiltered inventory without relying
+        # on group_nodes() or on the execution jobs agreeing with one another.
+        default_groups = [
+            Manifest.measure(node for module in slot for node in rows[module]).pack()
+            for slot in assign(sizes, bits, PUSH_GROUPS)
+        ]
+        return {
+            "run": run,
+            "sha": sha,
+            "suite": Manifest.measure(self.items).pack(),
+            "modules": Manifest.measure(modules).pack(),
+            "collection_skips": Manifest.measure(self.skips).pack(),
+            "skipped_collectors": sorted(map(fingerprint, self.skips)),
+            "environment": environment(),
+            "sizes": sizes,
+            "timing_order": fingerprint([fingerprint(name) for name in modules]),
+            "default_bits": format(bits, "x"),
+            "default_groups": default_groups,
+        }
+
+
+if __name__ == "__main__":
+    collector = CompleteCollection()
+    environment()
+    base = Path(os.environ["RUNNER_TEMP"]) / "gmi-independent-collection"
+    # Even quiet --collect-only can print raw IDs. This independent job
+    # publishes only inventory proof and a failure category with opaque tags.
+    with open(os.devnull, "w", encoding="utf-8") as sink, redirect_stdout(sink):
+        status = pytest.main(
+            ["--collect-only", "-qq", "--basetemp", str(base)], plugins=[collector]
         )
-        reference = reference_id(facts)
-        plans: dict[str, str] = {}
-        for parts in TRIAL_GROUPS:
-            if len(durations) >= parts:
-                plan = measured_plan(
-                    self.sha,
-                    self.started,
-                    durations,
-                    self.outcomes,
-                    self.collection_skips,
-                    parts,
-                    reference=reference,
-                )
-                plans[str(parts)] = hashlib.sha256(plan.encode()).hexdigest()
-                print(f"GMI measured {parts}-group partition " + plan)
-        index = {"facts": facts, "plans": plans}
-        print("GMI serial comparison index " + json.dumps(index, sort_keys=True))
-        # Keep timings outside Actions outputs. Publish only module-level metadata.
-        rows = list(timing_rows(inventory(self.started), durations).items())
-        for offset in range(0, len(rows), 20):
-            record = {
-                "reference": reference,
-                "milliseconds": dict(rows[offset : offset + 20]),
-            }
-            print("GMI timing rows " + json.dumps(record, separators=(",", ":")))
+    if status != pytest.ExitCode.OK:
+        print("GMI collection failed", int(status), collector.failed[:10])
+        raise SystemExit(status)
+    row = collector.record(os.environ["GITHUB_SHA"], os.environ["GITHUB_RUN_ID"])
+    payload = json.dumps(row, separators=(",", ":"))
+    require_transport(payload)
+    print("GMI independent collection " + payload)
+    with Path(os.environ["GITHUB_OUTPUT"]).open(
+        "a", encoding="utf-8", newline="\n"
+    ) as stream:
+        stream.write(f"collection={payload}\n")

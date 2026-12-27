@@ -6,7 +6,7 @@ import asyncio
 import hashlib
 import json
 from dataclasses import asdict, replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock
 from uuid import UUID, uuid4
@@ -36,6 +36,9 @@ from game_market_intel.storage.postgresql import draft_catalog as draft
 from game_market_intel.storage.postgresql import (
     evaluation_catalog as controlled,
 )
+from game_market_intel.storage.postgresql import (
+    evaluation_panel_assessment,
+)
 from game_market_intel.storage.postgresql import frozen_segments_catalog as segments
 from game_market_intel.storage.postgresql import independent_panel_catalog as panel
 from game_market_intel.storage.postgresql import (
@@ -58,6 +61,7 @@ from game_market_intel.storage.postgresql import panel_blocks_catalog as blocks
 from game_market_intel.storage.postgresql import panel_execution_catalog as execution
 from game_market_intel.storage.postgresql import panel_inline_catalog as inline
 from game_market_intel.storage.postgresql import panel_recovery_catalog as recovery
+from game_market_intel.storage.postgresql import panel_renewal_catalog as renewed
 from game_market_intel.storage.postgresql import (
     product_observation_catalog as product,
 )
@@ -101,6 +105,9 @@ from game_market_intel.storage.postgresql import (
     third_recovery_catalog as third_recovery,
 )
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
+from game_market_intel.storage.postgresql.panel_renewal_upgrade import (
+    Preview as RenewalPreview,
+)
 from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
 from tools.database_diagnostics import Denied, Outcome, Role
 from tools.database_hosting import (
@@ -126,6 +133,7 @@ from tools.database_migration import (
     PanelBlocksUpgrade,
     PanelInlineUpgrade,
     PanelRecoveryUpgrade,
+    PanelRenewalUpgrade,
     PanelUpgrade,
     ReplacementUpgrade,
     Upgrade,
@@ -914,6 +922,14 @@ PANEL_BLOCKS = Catalog(
     digest("closed inline run with independent retained exposure"),
 )
 
+PANEL_RENEWAL = Catalog(
+    renewed.REVISION,
+    renewed.CONTRACT,
+    renewed.FULL_SHA256,
+    renewed.COMPACT_SHA256,
+    digest("closed blocks run and restricted renewal"),
+)
+
 _PANEL_TARGETS = {
     "SC162": (SEGMENTS, PANEL, "gmi_panel_seal", "gmi_panel_decision"),
     "SC163": (PANEL, COMBINED, "gmi_combined_seal", "gmi_combined_decision"),
@@ -945,6 +961,12 @@ _PANEL_TARGETS = {
         "gmi_panel_blocks_seal",
         "gmi_panel_blocks_decision",
     ),
+    "SC172": (
+        PANEL_BLOCKS,
+        PANEL_RENEWAL,
+        "gmi_panel_renewal_seal",
+        "gmi_panel_renewal_decision",
+    ),
 }
 type _PanelPlan = (
     PanelUpgrade
@@ -957,13 +979,14 @@ type _PanelPlan = (
     | PanelRecoveryUpgrade
     | PanelInlineUpgrade
     | PanelBlocksUpgrade
+    | PanelRenewalUpgrade
 )
 
 
 def _panel_plan(
     base: HostedUpgrade, revision: str, seal: str, decision: str
 ) -> _PanelPlan:
-    if revision in ("SC166", "SC167", "SC168", "SC169", "SC170", "SC171"):
+    if revision in ("SC166", "SC167", "SC168", "SC169", "SC170", "SC171", "SC172"):
         preview = Preview(
             uuid4(),
             uuid4(),
@@ -975,6 +998,29 @@ def _panel_plan(
             digest("ledger"),
             datetime.now(UTC) + timedelta(hours=1),
         )
+        if revision == "SC172":
+            originals = tuple(
+                evaluation_panel_assessment.Original(
+                    uuid4(),
+                    date(2025, 1, 1 if n < 2 else 2),
+                    uuid4(),
+                    digest(["seal", n]) if n < 4 else seal,
+                    digest(["isolation", n]) if n < 4 else decision,
+                )
+                for n in range(5)
+            )
+            return PanelRenewalUpgrade(
+                **vars(base),
+                predecessor_seal=seal,
+                closure_decision=decision,
+                assessment_decision=digest("independent assessment"),
+                originals=originals,
+                preview=RenewalPreview(
+                    **asdict(preview),
+                    fingerprint=digest("public key"),
+                    reader=digest("single retrieval"),
+                ),
+            )
         if revision == "SC171":
             return PanelBlocksUpgrade(
                 **vars(base),
@@ -1028,9 +1074,38 @@ def _panel_plan(
     )
 
 
+def test_renewal_requires_distinct_custody_digests(tmp_path: Path) -> None:
+    writer = Transition()
+    base = hosted(PANEL_BLOCKS, PANEL_RENEWAL, adapter_pin(writer))
+    seal, decision = digest("closed blocks seal"), digest("approved closure")
+    plan = _panel_plan(base, "SC172", seal, decision)
+    assert isinstance(plan, PanelRenewalUpgrade)
+    proof = plan.preview
+    proof.validate(seal, decision)
+    for index, invalid in enumerate(
+        (
+            replace(proof, fingerprint="0" * 64),
+            replace(proof, reader="0" * 64),
+            replace(proof, fingerprint="F" * 64),
+            replace(proof, reader=proof.reader[:-1]),
+            replace(proof, fingerprint=proof.reader),
+            replace(proof, reader=proof.history),
+            replace(proof, reader=seal),
+            replace(proof, fingerprint=decision),
+        )
+    ):
+        with pytest.raises(ValueError):
+            invalid.validate(seal, decision)
+        changed = replace(plan, preview=invalid)
+        auth = writer.bind(tmp_path / f"invalid-{index}.jsonl", changed)
+        with pytest.raises(Denied):
+            changed.validate(auth)
+        assert not auth.panel_renewal_bound and not writer.writes
+
+
 @pytest.mark.parametrize("revision", tuple(_PANEL_TARGETS))
 def test_panel_upgrade_requires_independent_pins_and_active_writer(
-    tmp_path: Path, revision: str
+    tmp_path: Path, revision: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seal, decision = digest("prior seal"), digest("approved predecessor state")
     before, after, seal_key, decision_key = _PANEL_TARGETS[revision]
@@ -1043,7 +1118,33 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
             conn = Mock(spec=Connection, closed=False, invalidated=False)
             cfg.attributes["connection"] = conn
             conn.in_transaction.return_value = True
+            conn.in_nested_transaction.return_value = False
+            if action == "assess":
+                assert isinstance(plan, PanelRenewalUpgrade)
+                assert auth.in_flight(TARGET, Role.MIGRATION, until) == (ticket, action)
+                assert previous.audit == self.row.audit and not previous.online
+                with pytest.raises(Denied):
+                    plan.assess(conn, auth, TARGET, uuid4(), until)
+                with pytest.raises(Denied):
+                    plan.assess(
+                        conn, auth, TARGET, ticket, until - timedelta(seconds=1)
+                    )
+                assert not auth.assessment_applied(ticket)
+                plan.assess(conn, auth, TARGET, ticket, until)
+                assert auth.assessment_applied(ticket)
+                with pytest.raises(Denied):
+                    plan.assess(conn, auth, TARGET, ticket, until)
+                assessed.assert_called_once_with(
+                    conn, plan.preview.owner, plan.assessment_decision, plan.originals
+                )
+                conn.commit.assert_not_called()
+                self.row = replace(self.row, audit=digest("assessed"))
+                self.writes.append(action)
+                return None
             if action == "upgrade":
+                if isinstance(plan, PanelRenewalUpgrade):
+                    with pytest.raises(Denied):
+                        plan.assess(conn, auth, TARGET, ticket, until)
                 binders = {
                     "SC162": auth.bind_panel,
                     "SC163": auth.bind_combined,
@@ -1055,6 +1156,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "SC169": auth.bind_panel_recovery,
                     "SC170": auth.bind_panel_inline,
                     "SC171": auth.bind_panel_blocks,
+                    "SC172": auth.bind_panel_renewal,
                 }
                 for name, wrong in binders.items():
                     if name != revision:
@@ -1083,6 +1185,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "gmi_panel_recovery_preview",
                     "gmi_panel_inline_preview",
                     "gmi_panel_blocks_preview",
+                    "gmi_panel_renewal_preview",
                 ):
                     cfg.attributes[key] = None
                     with pytest.raises(Denied):
@@ -1106,6 +1209,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                 if isinstance(plan, PanelBlocksUpgrade):
                     preview = cfg.attributes.pop("gmi_panel_blocks_preview")
                     assert preview is plan.preview
+                if isinstance(plan, PanelRenewalUpgrade):
+                    preview = cfg.attributes.pop("gmi_panel_renewal_preview")
+                    assert preview is plan.preview
                 assert cfg.attributes == {"connection": conn}
             with pytest.raises(Denied):
                 bind_review(cfg, auth, TARGET, ticket, until)
@@ -1114,7 +1220,12 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     writer = Writer()
     base = hosted(before, after, adapter_pin(writer))
     plan = _panel_plan(base, revision, seal, decision)
-    if isinstance(plan, PanelBlocksUpgrade):
+    assessed = Mock()
+    monkeypatch.setattr(evaluation_panel_assessment, "assess", assessed)
+    if isinstance(plan, PanelRenewalUpgrade):
+        bind_review = plan.bind_panel_renewal
+        assert plan.reserve == BUDGET.reserve + 200
+    elif isinstance(plan, PanelBlocksUpgrade):
         bind_review = plan.bind_panel_blocks
     elif isinstance(plan, PanelInlineUpgrade):
         bind_review = plan.bind_panel_inline
@@ -1161,6 +1272,18 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     path = tmp_path / "isolation.jsonl"
     auth = writer.bind(path, plan)
     assert auth.scope.successor == after.revision
+    if isinstance(plan, PanelRenewalUpgrade):
+        proof = plan.preview
+        for new_proof in (
+            replace(proof, fingerprint=digest("different key")),
+            replace(proof, reader=digest("different reader")),
+            replace(proof, fingerprint=proof.reader, reader=proof.fingerprint),
+        ):
+            new_proof.validate(seal, decision)
+            revised = replace(plan, preview=new_proof)
+            assert revised.receipt() != plan.receipt()
+            with pytest.raises(Denied):
+                revised.validate(auth)
     if isinstance(
         plan,
         ReplacementUpgrade
@@ -1168,7 +1291,8 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
         | ExecutionUpgrade
         | PanelRecoveryUpgrade
         | PanelInlineUpgrade
-        | PanelBlocksUpgrade,
+        | PanelBlocksUpgrade
+        | PanelRenewalUpgrade,
     ):
         original = plan.preview
         assert original.seal not in repr(plan) + repr(original)
@@ -1183,13 +1307,23 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
             replace(original, ledger=digest("new ledger")),
             replace(original, cutoff=original.cutoff + timedelta(microseconds=1)),
         ):
-            modified = replace(plan, preview=changed)
+            modified: _PanelPlan
+            if isinstance(plan, PanelRenewalUpgrade):
+                assert isinstance(changed, RenewalPreview)
+                modified = replace(plan, preview=changed)
+            else:
+                modified = replace(plan, preview=changed)
+            assert type(modified) is type(plan)
             assert modified.receipt() != plan.receipt()
             with pytest.raises(Denied):
                 modified.validate(auth)
         with pytest.raises(Denied):
             if isinstance(
-                plan, PanelRecoveryUpgrade | PanelInlineUpgrade | PanelBlocksUpgrade
+                plan,
+                PanelRecoveryUpgrade
+                | PanelInlineUpgrade
+                | PanelBlocksUpgrade
+                | PanelRenewalUpgrade,
             ):
                 replace(
                     plan, predecessor_seal=decision, closure_decision=seal
@@ -1218,11 +1352,187 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     assert auth.panel_recovery_bound is (revision == "SC169")
     assert auth.panel_inline_bound is (revision == "SC170")
     assert auth.panel_blocks_bound is (revision == "SC171")
+    assert auth.panel_renewal_bound is (revision == "SC172")
+    if isinstance(plan, PanelRenewalUpgrade):
+        visible = repr(plan) + repr(plan.preview) + path.read_text(encoding="utf-8")
+        assert plan.preview.fingerprint not in visible
+        assert plan.preview.reader not in visible
     assert auth.revoked
     assert not auth.dispatch_bound and not auth.renewal_bound
-    assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
+    steps = list(UPGRADE_ROLES)[:-1]
+    writes = ["pause", "suspend", "upgrade", "resume", "restore"]
+    if isinstance(plan, PanelRenewalUpgrade):
+        assert plan.assessment_decision not in visible
+        for item in plan.originals:
+            assert item.operation.hex not in visible
+            assert item.seal not in visible
+        steps[steps.index("resume") : steps.index("resume")] = ["assess", "assessed"]
+        writes.insert(3, "assess")
+        seen = [e for e in auth.events if e.action in ("assess", "assessed")]
+        assert [(e.action, e.role, e.outcome) for e in seen] == [
+            ("assess", Role.MIGRATION, None),
+            ("assess", Role.MIGRATION, Outcome.ACK),
+            ("assessed", Role.OWNER, None),
+            ("assessed", Role.OWNER, Outcome.OK),
+        ]
+        assert seen[0].ticket != seen[2].ticket
+    else:
+        assessed.assert_not_called()
+    assert writer.writes == writes
+    assert [
+        e.action for e in auth.events if e.outcome is None and e.action != "audit_read"
+    ] == steps
     for pin in (seal, decision):
         assert pin not in repr(plan) and pin not in path.read_text(encoding="utf-8")
+
+
+def test_assessment_binds_ordered_originals_and_own_decision(tmp_path: Path) -> None:
+    writer = Transition()
+    plan = _panel_plan(
+        hosted(PANEL_BLOCKS, PANEL_RENEWAL, adapter_pin(writer)),
+        "SC172",
+        digest("blocks seal"),
+        digest("closure"),
+    )
+    assert isinstance(plan, PanelRenewalUpgrade)
+    auth = writer.bind(tmp_path / "originals.jsonl", plan)
+    plan.validate(auth)
+    first, second, *rest = plan.originals
+    for row in (
+        replace(first, operation=uuid4()),
+        replace(first, contact=uuid4()),
+        replace(first, day=rest[0].day),
+        replace(first, seal=digest("another seal")),
+        replace(first, isolation=digest("another isolation")),
+    ):
+        changed = replace(plan, originals=(row, second, *rest))
+        assert changed.receipt() != plan.receipt()
+        with pytest.raises(Denied):
+            changed.validate(auth)
+    swapped = replace(plan, originals=(second, first, *rest))
+    assert swapped.receipt() != plan.receipt()
+    with pytest.raises(Denied):
+        swapped.validate(auth)
+    for i, invalid in enumerate(
+        (
+            replace(plan, assessment_decision=""),
+            replace(plan, assessment_decision=plan.closure_decision),
+            replace(plan, assessment_decision=first.isolation),
+            replace(plan, assessment_decision=plan.preview.fingerprint),
+            replace(plan, originals=(first, first, *rest)),
+            replace(plan, originals=(first, rest[0], second, *rest[1:])),
+            replace(plan, originals=(first, second, *reversed(rest))),
+            replace(plan, originals=plan.originals[:-1]),
+            replace(plan, preview=replace(plan.preview, owner=first.operation)),
+        )
+    ):
+        bound = writer.bind(tmp_path / f"invalid-{i}.jsonl", invalid)
+        with pytest.raises(Denied):
+            invalid.validate(bound)
+        assert not bound.events and not writer.writes
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "budget",
+        "conservation",
+        "no_handoff",
+        "nested",
+        "sql",
+        "ack",
+        "stale_audit",
+        "changed_fees",
+        "reused_connection",
+    ],
+)
+def test_assessment_failure_blocks_resume_and_replay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    applied = Mock(side_effect=ValueError if fault == "sql" else None)
+    monkeypatch.setattr(evaluation_panel_assessment, "assess", applied)
+
+    class Writer(Transition):
+        replay_blocked = False
+
+        async def change(
+            self, action: str, ticket: UUID, previous: Observation, until: datetime
+        ) -> Verified | None:
+            c = Mock(spec=Connection, closed=False, invalidated=False)
+            c.in_transaction.return_value = True
+            c.in_nested_transaction.return_value = fault == "nested"
+            if action == "upgrade":
+                cfg = Config()
+                cfg.attributes["connection"] = c
+                plan.bind_panel_renewal(cfg, auth, TARGET, ticket, until)
+            if action != "assess":
+                return await super().change(action, ticket, previous, until)
+            self.writes.append(action)
+            if fault == "no_handoff":
+                return None
+            try:
+                plan.assess(c, auth, TARGET, ticket, until)
+            except ValueError:
+                with pytest.raises(Denied):
+                    plan.assess(c, auth, TARGET, ticket, until)
+                self.replay_blocked = True
+                raise
+            if fault != "stale_audit":
+                self.row = replace(self.row, audit=digest("assessment audit"))
+            if fault == "ack":
+                raise ConnectionResetError
+            return None
+
+        async def observe(self, role: Role, until: datetime) -> Observation:
+            _, step = self.auth.in_flight(TARGET, role, until)
+            last = self.row.connection
+            row = await super().observe(role, until)
+            if fault == "conservation" and step == fault:
+                return replace(row, protected=digest("premature change"))
+            if step == "assessed":
+                if fault == "changed_fees":
+                    return replace(row, fees=digest("different fees"))
+                if fault == "reused_connection":
+                    return replace(row, connection=last)
+            return row
+
+    writer = Writer()
+    renewal = _panel_plan(
+        hosted(PANEL_BLOCKS, PANEL_RENEWAL, adapter_pin(writer)),
+        "SC172",
+        digest("blocks seal"),
+        digest("closure"),
+    )
+    assert isinstance(renewal, PanelRenewalUpgrade)
+    plan = renewal
+    auth = writer.bind(tmp_path / "proof.jsonl", plan)
+    if fault == "budget":
+        # Enough for the legacy coordinator, insufficient for the new tickets.
+        ends = datetime.now(UTC) + timedelta(seconds=plan.reserve - 1)
+        auth = writer.auth = Authority(
+            replace(auth.scope, valid_until=ends), tmp_path / "short.jsonl"
+        )
+    coordinator = Coordinator(TARGET, auth, plan, writer, scope_pin=auth.scope.key)
+    with pytest.raises(Denied):
+        asyncio.run(coordinator.run())
+    assert auth.revoked
+    actions = [e.action for e in auth.events if e.outcome is None]
+    assert "resume" not in actions and "restore" not in actions
+    if fault == "budget":
+        assert not writer.writes and not list(tmp_path.glob("*.upgrade"))
+        applied.assert_not_called()
+    elif fault == "conservation":
+        assert actions[-1] == fault and "assess" not in actions
+        applied.assert_not_called()
+    else:
+        assert writer.writes == ["pause", "suspend", "upgrade", "assess"]
+        assert applied.call_count == int(fault not in ("no_handoff", "nested"))
+        if fault in ("no_handoff", "nested", "sql", "ack"):
+            assert coordinator.uncertain == "assess"
+            assert actions[-2:] == ["assess", "reconcile"]
+            assert writer.replay_blocked is (fault == "sql")
+        else:
+            assert coordinator.uncertain is None and actions[-1] == "assessed"
 
 
 @pytest.mark.parametrize("revision", tuple(_PANEL_TARGETS))

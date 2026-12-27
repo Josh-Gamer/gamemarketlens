@@ -143,7 +143,13 @@ EXECUTION_PROFILE = "gml-security-v168-panel-execution"
 RECOVERY_PROFILE = "gml-security-v169-panel-recovery"
 INLINE_PROFILE = "gml-security-v170-panel-inline"
 BLOCKS_PROFILE = "gml-security-v171-panel-blocks"
-_DURABLE_PROFILES = ({RECOVERY_PROFILE}, {INLINE_PROFILE}, {BLOCKS_PROFILE})
+RENEWED_PROFILE = "gml-security-v172-panel-renewal"
+_DURABLE_PROFILES = (
+    {RECOVERY_PROFILE},
+    {INLINE_PROFILE},
+    {BLOCKS_PROFILE},
+    {RENEWED_PROFILE},
+)
 _EXECUTION_PROFILES = ({EXECUTION_PROFILE}, *_DURABLE_PROFILES)
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
@@ -1050,7 +1056,8 @@ def host_if_adopted(
             if (
                 grant is None
                 or grant.inline != (profiles == {INLINE_PROFILE})
-                or grant.blocks != (profiles == {BLOCKS_PROFILE})
+                or grant.blocks != (profiles in ({BLOCKS_PROFILE}, {RENEWED_PROFILE}))
+                or grant.renewed != (profiles == {RENEWED_PROFILE})
                 or not grant.accepts_profile(
                     replacement=profiles == {REPLACEMENT_PROFILE},
                     choice=profiles == {CHOICE_PROFILE},

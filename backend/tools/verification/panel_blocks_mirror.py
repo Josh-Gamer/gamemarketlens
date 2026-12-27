@@ -266,7 +266,7 @@ def _upgrade(admin, login, seal, decision, operation, grant):
     return old
 
 
-def _enroll(c, original, grant, old):
+def _enroll(c, original, grant, old, *, renewed=False):
     # Seed only the synthetic registration and sealed marker fixture. The
     # link itself is the restricted database call, followed by real control.
     sql = c.exec_driver_sql
@@ -323,7 +323,8 @@ def _enroll(c, original, grant, old):
         seal=reg.seal,
         release=reg.deployment,
         approval=order.approval,
-        history=_digest("blocks-history"),
+        history=_digest("renewal-history" if renewed else "blocks-history"),
+        previous=10 if renewed else 9,
         projection=plan.pin,
         deadline=order.closes,
         ledger=grant.ledger,
@@ -332,14 +333,20 @@ def _enroll(c, original, grant, old):
         "SELECT panel_fixture.evaluation_panel_link("
         "owner_id,:study,:task,old_study,old_task,:seal,:release,:approval,"
         ":history,:projection,:deadline,:ledger,research_paid) "
-        "FROM panel_fixture.evaluation_panel_r2 WHERE singleton=9"
+        "FROM panel_fixture.evaluation_panel_r2 WHERE singleton=:previous"
     )
-    count = "SELECT count(*) FROM panel_fixture.evaluation_panel_r2 WHERE singleton=10"
+
+    def count():
+        return sql(
+            "SELECT count(*) FROM panel_fixture.evaluation_panel_r2 WHERE singleton=%s",
+            (params["previous"] + 1,),
+        ).scalar_one()
+
     sql("SET LOCAL ROLE gmi_auth_function_owner")
     for blocked in (*old, grant):
         for key in ("study", "task", "seal", "history", "projection"):
             c.execute(link, params | {key: getattr(blocked, key)}).one()
-            assert sql(count).scalar_one() == 0
+            assert count() == 0
     c.execute(link, params).one()
     try:
         with c.begin_nested():
@@ -349,7 +356,7 @@ def _enroll(c, original, grant, old):
             raise
     else:
         raise AssertionError("Duplicate registration.")
-    assert sql(count).scalar_one() == 1
+    assert count() == 1
     sql("RESET ROLE")
     sql(
         "INSERT INTO panel_fixture.evaluation_panel_marker_receipts "
@@ -385,33 +392,54 @@ def _control(operator, scope, ticket, packet):
     return permission
 
 
-def _preview_check(admin, read, grant, original, now, policy, digest):
+def _preview_check(
+    admin,
+    read,
+    grant,
+    original,
+    now,
+    policy,
+    digest,
+    *,
+    renewed=False,
+    admission_deadline=None,
+):
     """Same restricted role and projection as the final readback, no execution."""
+    until = min(grant.cutoff, now + timedelta(seconds=90))
+    if renewed:
+        assert admission_deadline is not None
+        until = min(until, admission_deadline)
+        assert datetime.now(UTC) < until
     with admin.connect() as c:
         before = books._books(c)
     projected = _projection(original, grant.study, now, CHOICE).build()
-    sample = replace(projected, execution=_digest("blocks-preview"), blocks=True)
+    draw = "renewal-preview" if renewed else "blocks-preview"
+    sample = replace(projected, execution=_digest(draw), blocks=True)
     comparison = Comparison()
     started = monotonic()
     report = measure(sample, grant.task, policy, comparison=comparison)
     measured = monotonic()
-    witness = comparison.binding(grant.projection)
+    witness = comparison.binding(grant.projection, renewed=renewed)
     prepared = monotonic()
     assert report.summary and report.summary.pairs == 66
+    if renewed:
+        assert report.summary.measured_pairs == 66 and report.summary.valid_counts()
     verify = partial(
         attest,
         witness,
         clock=lambda: datetime.now(UTC),
-        until=min(grant.cutoff, now + timedelta(seconds=90)),
+        until=until,
     )
     verify(lambda projection: read(grant, projection=projection))
     history = read(grant)
     completed = monotonic()
     assert _fingerprint(history, bodies=False) == digest
+    if renewed:
+        assert datetime.now(UTC) < until
     with admin.connect() as c:
         assert books._books(c) == before
     print(
-        "synthetic-blocks",
+        "synthetic-renewal" if renewed else "synthetic-blocks",
         "preview_verified",
         sum(len(unit.projection().encode()) for unit in witness),
         report.summary.pairs,

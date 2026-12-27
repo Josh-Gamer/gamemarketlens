@@ -6,9 +6,14 @@ The database chooses each operation. No provider I/O runs inside these functions
 
 from game_market_intel.storage.postgresql.administration_risk_inventory import (
     INVENTORY,
+    INVENTORY_172,
     REVIEW_INVENTORY,
+    REVIEW_INVENTORY_172,
 )
-from game_market_intel.storage.postgresql.private_research_upgrade import replace_once
+from game_market_intel.storage.postgresql.private_research_upgrade import (
+    replace_once,
+    successor,
+)
 
 # Fixed SQL with schema-qualified names.
 # ruff: noqa: E501
@@ -180,4 +185,21 @@ BEGIN
 END $review$;
 """.replace("__REVIEW_INVENTORY__", REVIEW_INVENTORY).replace(
     "__INVENTORY__", INVENTORY
+)  # Frozen predecessor.
+
+
+# All three reads see the same classes of liability. The existing web-only
+# posting branch cannot act on an experiment, regardless of its review status.
+APPLY_172 = successor(
+    APPLY,
+    (
+        (REVIEW_INVENTORY, REVIEW_INVENTORY_172),
+        (f"before_page FROM ({INVENTORY})", f"before_page FROM ({INVENTORY_172})"),
+        (f"after_page FROM ({INVENTORY})", f"after_page FROM ({INVENTORY_172})"),
+        (
+            "'remaining',after_page->'count'",
+            """'evaluation_assessed',after_page->'evaluation_assessed',
+        'remaining',after_page->'count'""",
+        ),
+    ),
 )

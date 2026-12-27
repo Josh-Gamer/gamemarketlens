@@ -1298,6 +1298,7 @@ class BffApplicationResources:
                 {"gml-security-v169-panel-recovery"},
                 {"gml-security-v170-panel-inline"},
                 {"gml-security-v171-panel-blocks"},
+                {"gml-security-v172-panel-renewal"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

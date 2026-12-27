@@ -97,7 +97,11 @@ export function AdministrationRiskReview({ account, denied, refreshInventory }: 
         ["Last verification", <Time value={saved.observed_at} />],
         ["Items checked", saved.reviewed], ["Reservations released", saved.posted],
         ["Amount released by this verification", <Money value={saved.released} />],
-        ["Remaining reservations", saved.remaining], ["Still held", <Money value={saved.held} />],
+        [saved.evaluation_assessed === undefined ? "Remaining reservations" : "Risk items", saved.remaining],
+        ["Still held", <Money value={saved.held} />],
+        ...(saved.evaluation_assessed === undefined ? [] : [
+          ["Assessed experiment risk", <Money value={saved.evaluation_assessed} />] as const,
+        ]),
         ["Available shared risk", <Money value={saved.available} />],
         ...(saved.exceptions ? [["Items requiring financial review", saved.exceptions] as const] : []),
       ]} />

@@ -17,6 +17,7 @@ from game_market_intel.authentication.business_session import authorization_scop
 from game_market_intel.research_reports.blind_wire import POLICY, BlindWireError
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
     CITATION,
 )
 from game_market_intel.services import experiment_panel_admission as admission
@@ -82,9 +83,18 @@ def test_replacement_needs_separate_success_attestation() -> None:
 class _Preview:
     """An authenticated, non-executable service."""
 
-    def __init__(self, mp: pytest.MonkeyPatch) -> None:
-        self.job = job = _Panel(linked=CITATION)
-        self.grant = grant = _grant(job).model_copy(update={"preview": True})
+    def __init__(self, mp: pytest.MonkeyPatch, *, renewed: bool = False) -> None:
+        self.job = job = _Panel(linked=CHOICE if renewed else CITATION)
+        if renewed:
+            if TYPE_CHECKING:
+                from test_experiment_panel_renewal import _public, _versions
+            else:
+                from tests.unit.test_experiment_panel_renewal import _public, _versions
+
+            _, base = _versions(job, _public())
+        else:
+            base = _grant(job)
+        self.grant = grant = base.model_copy(update={"preview": True, "receipt": None})
         packet = _registration(job)
         packet.scope = job.packet.scope
         self.factory = MagicMock()
@@ -143,8 +153,10 @@ class _Preview:
 
 
 @pytest.fixture
-def check(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Preview]:
-    case = _Preview(monkeypatch)
+def check(
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> Iterator[_Preview]:
+    case = _Preview(monkeypatch, renewed=getattr(request, "param", False))
     try:
         yield case
     finally:
@@ -152,6 +164,84 @@ def check(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Preview]:
     case.client.assert_not_called()
     case.tx.commit.assert_not_called()
     assert not case.panel._started
+
+
+@pytest.mark.parametrize("check", [True], indirect=True, ids=["renewed"])
+@pytest.mark.parametrize("outcome", ["absent", "partial", "counts", "denied", "ok"])
+def test_preview_metrics_refusal(
+    check: _Preview, monkeypatch: pytest.MonkeyPatch, outcome: str
+) -> None:
+    import json
+
+    from game_market_intel.api.bff_research_observation import (
+        BffResearchObservation,
+        _panel_failure,
+    )
+    from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+        UNIT,
+    )
+    from game_market_intel.services import experiment_panel_comparison as comparison
+
+    spec = comparison._stored({"$defs": {}})
+    assert spec is not None
+    data = comparison.Comparison(
+        sizes=[(100, 95)] * 66,
+        limits=[(922000, 32768, 95232, UNIT)] * 66,
+        prior=[comparison.Shape(4, 2, 2, 100)] * 66,
+        revised=[comparison.Shape(3, 1, 1, 90)] * 66,
+        baseline_specs=[spec] * 66,
+        candidate_specs=[spec] * 66,
+    )
+    if outcome == "partial":
+        data.candidate_specs[-1] = None
+    summary = data.summary()
+    assert summary.valid_counts()
+    if outcome == "counts":
+        summary = replace(summary, old_measured=65)
+        assert not summary.valid_counts()
+    check.measure.return_value = replace(
+        check.size, summary=None if outcome == "absent" else summary
+    )
+    # Keep the candidate stage and the session real. Stub the subsequent
+    # database attestation so it can also deny a fully measured comparison.
+    binding, readback = Mock(), Mock()
+    monkeypatch.setattr(comparison.Comparison, "binding", binding)
+    monkeypatch.setattr(admission, "verify_history", readback)
+    if outcome == "denied":
+        binding.side_effect = PermissionError("private-sentinel")
+    with authorization_scope(check.job.proof):
+        if outcome == "ok":
+            assert check.run() == {"status": "previewed"}
+            binding.assert_called_once()
+            readback.assert_called_once()
+            check.observer.panel_preview.assert_called_once()
+            return
+        if outcome == "denied":
+            with pytest.raises(admission.PreviewDenied) as denied:
+                check.run()
+            binding.assert_called_once()
+            error: Exception = denied.value
+            expected = {"phase": "candidates", "reason": "permission"}
+        else:
+            with pytest.raises(admission.PanelPreviewError) as failed:
+                check.run()
+            binding.assert_not_called()
+            error = failed.value
+            expected = {
+                "phase": "candidates",
+                "reason": "structure",
+                "schema_rule": "schema_metrics_unavailable",
+            }
+    assert _panel_failure(error) == expected
+    records: list[str] = []
+    BffResearchObservation(records.append).study_failure(error)
+    (line,) = records
+    assert "private-sentinel" not in line
+    assert expected.items() <= json.loads(line).items()
+    check.measure.assert_called_once()
+    readback.assert_not_called()
+    check.observer.panel_preview.assert_not_called()
+    assert not check.host._preview.locked()
 
 
 def test_no_pickup_discovery_or_execution(check: _Preview) -> None:

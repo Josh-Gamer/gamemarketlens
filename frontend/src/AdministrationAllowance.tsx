@@ -9,8 +9,8 @@ import { AdministrationFacts as Facts, AdministrationTime as Time } from "./Admi
 import { AllowanceNumbers } from "./AllowanceNumbers";
 import {
   allowanceEnvelope, allowanceReason, allowanceReasonLabels, allowanceReceiptEnvelope, allowanceSubmission,
-  allowanceUsd, parseAllowanceUsd, type AllowancePreview, type AllowanceReason, type AllowanceState,
-  type AllowanceSubmission
+  allowanceUsd, committedAllowanceRisk, parseAllowanceUsd, type AllowancePreview, type AllowanceReason,
+  type AllowanceState, type AllowanceSubmission
 } from "./administrationAllowanceWire";
 import Button from "./components/ui/button";
 import { UiText } from "./i18n/InterfaceLanguage";
@@ -82,7 +82,7 @@ function AllowanceEditor({ account, denied, state, fresh, refresh, onSelectionLo
     if (successful_reports === null || paid_attempts === null || risk_units === null ||
         successful_reports < usage.successful_reports + usage.reserved_reports ||
         paid_attempts < usage.paid_attempts + usage.reserved_attempts ||
-        BigInt(risk_units) < BigInt(usage.spent_units) + BigInt(usage.held_units)) {
+        BigInt(risk_units) < committedAllowanceRisk(usage)) {
       setMessage("Enter valid totals that cover existing usage and reservations."); return;
     }
     if (successful_reports === state.current.successful_reports && paid_attempts === state.current.paid_attempts &&

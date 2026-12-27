@@ -40,4 +40,46 @@ it("refuses repeated cursor rows and invalid provider, stage and reason combinat
     expect(read({ ...page, items: [{ ...item, ...invalid }] })).toBe(false);
   }
   expect(read({ ...page, has_more: true })).toBe(false);
+  expect(read({ ...page, items: [{ ...item, reason: "evaluation_held" }] })).toBe(false);
+});
+
+const experimentDay = "2026-11-02T00:00:00Z";
+const experiment = {
+  ...item, provider: "openai", kind: "evaluation", stage: "reservation", reason: "evaluation_held",
+  operation_id: "ea170000-0000-0000-0000-000000000001", observed_from: experimentDay,
+  date_basis: "account_day", ended: null, units: 255_076_000,
+};
+
+it("counts a transferred experiment risk once alongside an ordinary reservation", () => {
+  const held = page.held + experiment.units;
+  const common = { ...page, count: 2, oldest_observed: experimentDay, available: page.cap - held };
+  const before = { ...common, held, item_total: held, evaluation_assessed: 0, items: [experiment, item] };
+  const assessed = { ...experiment, reason: "evaluation_assessed" };
+  const after = { ...common, evaluation_assessed: experiment.units, items: [assessed, item] };
+  expect(read(before)).toBe(true);
+  expect(read(after)).toBe(true);
+  expect(read({ ...after, available: page.available })).toBe(false);
+  expect(read({ ...after, held, item_total: held, available: common.available - experiment.units })).toBe(false);
+  expect(read({ ...after, evaluation_assessed: 0 })).toBe(false);
+  expect(read({ ...after, evaluation_assessed: null })).toBe(false);
+  expect(read({ ...after, items: [experiment, assessed] })).toBe(false);
+  expect(read({ ...after, items: [assessed, { ...item, reason: "evaluation_held" }] })).toBe(false);
+  for (const invalid of [{ ended: false }, { reason: "dispatch_evidence_needed" }, { observed_from: when },
+    { attempt_id: item.operation_id }, { case_id: item.operation_id }, { review_at: when },
+    { operation_id: item.operation_id }, { stage: "review" }, { ticket: "synthetic" }]) {
+    expect(read({ ...before, items: [{ ...experiment, ...invalid }, item] })).toBe(false);
+  }
+});
+
+it("keeps global totals stable across a cursor page of read-only experiment items", () => {
+  const rows = Array.from({ length: 20 }, (_, i) => ({
+    ...experiment, units: 3, operation_id: experiment.operation_id.slice(0, -2) + String(i).padStart(2, "0"),
+  }));
+  const held = page.held + 60;
+  const first = { ...page, count: 21, has_more: true, oldest_observed: experimentDay,
+    held, item_total: held, available: page.cap - held, evaluation_assessed: 0, items: rows };
+  expect(read(first)).toBe(true);
+  const next = riskInventoryEnvelope(rows[19]);
+  expect(next(wrap({ ...first, items: [item], has_more: false }))).toBe(true);
+  expect(next(wrap({ ...first, items: [rows[19]], has_more: false }))).toBe(false);
 });

@@ -58,9 +58,9 @@ _VERSIONS = {
 }
 
 
-def _history(job: UUID) -> Rows:
-    rows, _ = _sample(job)
-    epoch = datetime(2026, 1, 1, tzinfo=UTC)
+def _history(job: UUID, *, epoch: datetime | None = None) -> Rows:
+    epoch = epoch or datetime(2026, 1, 1, tzinfo=UTC)
+    rows, _ = _sample(job, epoch=epoch)
     owner, trial = uuid5(job, "owner"), uuid5(job, "trial")
     items = charges()
     paid = spent = 0

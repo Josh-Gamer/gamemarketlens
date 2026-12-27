@@ -64,7 +64,7 @@ from tools.verification.offline_isolation import (
 )
 
 
-def _journal(panel, ticket, history, balances, policy, store):
+def _journal(panel, ticket, history, balances, policy, store, *, same_day=False):
     """Three non-billable references then one checked, unresolved reservation."""
     assert policy.synthetic and panel.synthetic and panel.inherited
     reg = panel.registration
@@ -134,7 +134,8 @@ def _journal(panel, ticket, history, balances, policy, store):
     session = uuid5(ticket, "session")
     credential = sha256(ticket.bytes + b"synthetic-queue").digest()
     a, b, d = balances
-    assert a == b and a[0] == UNIT and a[3] == d[0] == 0
+    assert a == b and a[0] == UNIT and a[3] == 0
+    assert d[0] == (UNIT if same_day else 0)
     account = (2 * UNIT, a[1], a[2], 1)
     reserve = Posting(
         reason="reserve",
@@ -142,7 +143,7 @@ def _journal(panel, ticket, history, balances, policy, store):
         held_change=UNIT,
         spent_change=0,
         prior=tuple(tuple(v) for v in balances),
-        balances=(account, account, (UNIT, d[1], d[2])),
+        balances=(account, account, (d[0] + UNIT, d[1], d[2])),
     )
     record = Record(
         study=study,
@@ -280,7 +281,9 @@ def _journal(panel, ticket, history, balances, policy, store):
     return rows, unknown, end
 
 
-def _close(admin, scope, ticket, history, original, ordered, frames, plan):
+def _close(
+    admin, scope, ticket, history, original, ordered, frames, plan, *, same_day=False
+):
     if TYPE_CHECKING:
         from test_experiment_progress import POLICY, Storage
     else:
@@ -299,7 +302,9 @@ def _close(admin, scope, ticket, history, original, ordered, frames, plan):
         cell = verify_cell(old, active, ordered, frames, POLICY)
         panel = replace(active, inherited=cell)
         store = Storage(panel.batch, 0, panel.key, registration=panel.registration)
-        rows, unknown, end = _journal(panel, ticket, history, before, POLICY, store)
+        rows, unknown, end = _journal(
+            panel, ticket, history, before, POLICY, store, same_day=same_day
+        )
     assert unknown.seal == scope.seal and unknown.study == scope.study
     # Wait outside all transactions. No fixture clock or expiry substitution.
     with admin.connect() as c:
@@ -329,9 +334,10 @@ def _close(admin, scope, ticket, history, original, ordered, frames, plan):
             "UPDATE panel_fixture.daily_product_days SET usage="
             "jsonb_set(usage,'{held_units}',to_jsonb(%s::bigint)) "
             "WHERE owner_user_id=%s AND day=%s",
-            (UNIT, *day),
+            (before[2][0] + UNIT, *day),
         )
         if changed.rowcount == 0:
+            assert not same_day
             # The synthetic R5 and R6 may straddle a UTC day boundary.
             earlier._insert(
                 c,
@@ -505,7 +511,7 @@ def _exercise_closure(c, unknown):
     return after
 
 
-def _upgrade(admin, unknown):
+def _upgrade(admin, unknown, *, same_day=False):
     with admin.begin() as c:
         _prepare(c)
         event.listen(c, "before_cursor_execute", _redirect, retval=True)
@@ -540,7 +546,8 @@ def _upgrade(admin, unknown):
         assert second[-2:] == (False, False)
         for row in readback:
             a, b, d = row[6]
-            assert a == b and a[0] == 2 * UNIT and a[3] == 0 and d[0] == UNIT
+            assert a == b and a[0] == 2 * UNIT and a[3] == 0
+            assert d[0] == (2 * UNIT if same_day else UNIT)
             before, after = row[7:9]
             assert after == [before[0][:3] + [0], before[1][:3] + [0], before[2]]
         assert second[6] == second[8]
@@ -586,9 +593,28 @@ def _exercise(resources, task, proof, gateway, fifth, old_ticket, details, *, fo
         assert _fingerprint(check, bodies=False) == _fingerprint(rows, bodies=True)
     frames = tuple(r for r in rows if r[0] in ("cell_request", "cell_response"))
     unknown = _close(admin, sixth, ticket, history, original, ordered, frames, plan)
+    return _resume(
+        resources, task, proof, gateway, sixth, ticket, details, unknown, follow
+    )
+
+
+def _resume(
+    resources,
+    task,
+    proof,
+    gateway,
+    sixth,
+    ticket,
+    details,
+    unknown,
+    follow,
+    *,
+    same_day=False,
+):
+    ledger, original, ordered, excluded = details
     assert unknown.request != excluded.request
     assert unknown.operation != excluded.operation
-    now = _upgrade(admin, unknown)
+    now = _upgrade(resources[0], unknown, same_day=same_day)
     preview = _grant(task, sixth.owner, ledger, now, "sc168-preview", "f" * 40)
     preview.validate(sixth.seal, unknown.decision)
     metrics = {

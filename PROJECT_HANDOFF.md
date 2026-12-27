@@ -8,10 +8,10 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 ### Acceptance by workstream
 
-**Goal 3 remains open.** The [SC170 window](docs/project/runtime-baseline.md#sc170-production-adoption)
-is closed. SC171 has conditional approval. Production admission is pending
-and no SC171 window has opened. Preserve both sealed research lanes
-without new collection, generation or signing.
+**Goal 3 remains open.** [SC171](docs/project/runtime-baseline.md#sc171-production-adoption)
+was withdrawn after a provider failure. SC172 has conditional approval
+only. Preserve both sealed research lanes without collecting, generating
+or signing them again. Never restart an earlier window.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
@@ -153,52 +153,44 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     checked both orders of 33 candidates (7611). After the page closed, the
     Worker accepted the task and verified the inherited unit (7626–7628).
     The only new request received HTTP 500 at headers (7629). No answer
-    or settlement was recorded. The three HTTP 500s have no proven common
-    cause. Supplier execution and charges remain unknown. Keep all four
-    reservations (R1, R6, SC169, SC170), ledgers and reconciliation records
-    (7630–7633). Never replay old requests or admit late votes.
-  - **SC171 (§17.1).** Decision 7651, approved once in 7654, covers the
-    limited format change, minimal migration, restricted permission transfer
-    and one conditional execution with the specified same-purpose risk.
-    Keep R6 B (7153) and target-language IDs. Use eight-position blocks
-    for the other languages. Verify lossless decoding and test omissions
-    in review and arbitration. Structural checks cannot rule out scoring
-    bias. Reverify the R4 unit and count it once. Exclude all other old
-    votes. Preregister 11 independent units (7168). Before isolating only
-    SC170 from active counts once, verify old workers lost authority,
-    rule out pending work and late commits, and reconcile three ledgers
-    independently. Keep all four reservations throughout SC171.
-    Isolation 7648–7660, 7734, 7755, 7757 and 7765 covered the format,
-    PostgreSQL checks, interrupted claims, simulated settlement and lifecycle.
-    Fewer nested JSON choices came with more and deeper regex choices.
-    Supplier compatibility remains unproven.
-    Attempts 7788 and 7851 stopped during different database connections.
-    Neither reached upgrade SQL (7795, 7853). The cause of each remains
-    unknown. Checks 7798/7801 and 7857/7859 confirmed SC170 restoration,
-    most recently on 44f8efca (CI 1392), queue 330, active count one.
-    Decision 7800 is spent. Preserve both claims. Decision 7860 permits
-    one further bound plan and short maintenance. Verify the unused 7849
-    preview before retiring it and transferring it once. No automatic retry.
-    Verify connection evidence, first-write margins, the final controller,
-    isolation, safety, compatibility, comparability, CI, three roles,
-    deployment, migration and independent readback. Before opening, compare
-    all 33 candidates both ways against SC170 in restricted service memory.
-    Require complete evidence of improved structure, bindings, SDK bytes,
-    token limits and worst-case costs without dispatch. Recheck rights,
-    time, balances and the unused grant. Only after all gates pass, open
-    one window automatically for up to three hours, covering 22 reviews
-    and up to 11 necessary arbitrations.
-    On any §17.1(6) stop, block dispatch, close any open window and reconcile
-    independently. The unused one-time summary requires full panel sealing
-    and separate verification.
-  - **Joint internal disposition (pending).** Decisions 7783, 7790,
-    7792 and 7793 authorize one later maintenance for the four holds.
-    Wait for safe SC171 closure and every check relying on those holds.
-    Reconcile each original operation across all three ledgers and both
-    accounting days. Stop on new evidence or mismatch. Require atomic
-    release, separate audit entries and independent readback. Keep external
-    risk and all limits unchanged. Never decrement activity twice.
-    See [fee reconciliation](#fee-reconciliation) for the regression.
+    or settlement was recorded. Retain the closure and reconciliation
+    evidence (7630–7633).
+  - **SC171 withdrawn (§17.1).** Decisions 7651 and 7654 are spent.
+    Preserve the two interrupted plans, 7800 and the used successor 7860.
+    Isolation 7648–7660, 7734, 7755, 7757 and 7765 covers simulated
+    settlement, format and recovery. Production preview 7953 measured
+    both orders of 33 candidates. No complete request grew. Regex bytes,
+    branches, depth and path bounds increased in all pairs. The two peaks
+    do not establish a paired maximum increase. Never repeat this preview.
+    Local issuance 7954 failed before writing. Preserve 7955–7960 and
+    rerun the isolated issuance regression through separate readbacks of
+    both files and duplicate refusal. Only 7961 issued a real window.
+    Start, durable acceptance, checkpoint and three inherited positions
+    were verified in 7968–7970. The only new initial review returned
+    HTTP 500 at headers after 4.412 s (7971). No answer or settlement was
+    recorded. Four HTTP 500s have no established common cause.
+  - **SC172 pending.** Decisions 7978–7980 permit a single independent
+    execution using the unchanged SC171 method. Follow 7979 for every
+    overlapping limit, including same-purpose cost. Verify the inherited
+    R4 English unit once. Exclude all other old or late votes. Preregister
+    11 independent units (7168). Require the restricted failure channel,
+    diagnostic and isolation tests, independent safety, compatibility and
+    comparability reviews, CI, deployment, migration, rights, financial
+    reconciliation, time checks and a fresh authorized bidirectional
+    preview before one automatic window of at most three hours.
+    Stop on any §17.1(6) condition, withdraw and reconcile. Never use
+    a paid probe. Preserve unresolved causes even after a later success.
+    If SC172 fails without a known cause, suspend further paid attempts.
+    Use the offline comparison in §4A.10 (7976–7977) before any new decision.
+    The unused summary requires all votes sealed and separate acceptance.
+  - **Internal disposition approved, not executed.** Decisions 7783,
+    7790, 7792 and 7793 apply to R1, R6, SC169 and SC170. Decisions
+    7978–7980 add SC171. Keep all five external outcomes unknown and
+    fully constrained. Verify no pending work and isolate only the last
+    active count once. Reconcile the original operations, three ledgers
+    and two accounting days. Stop on conflicts or new evidence. Require
+    atomic transfer, five audit records, unchanged capacity and independent
+    readback. See [fee reconciliation](#fee-reconciliation).
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -255,9 +247,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC170 are closed. |
+| 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC171 are closed. |
 | 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. SC171 admission, independent blind review, necessary arbitration, panel sealing and aggregation remain pending. |
+| 4 | Open. After 7974, complete SC172 admission, independent review, necessary arbitration, sealing and aggregation under 7979–7980. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -266,7 +258,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC170](docs/project/runtime-baseline.md#sc170-production-adoption). Recheck each release. §15.3 remains open. CI 1388 passed serially. Both groups of 1389 refused comparison at collection (FastAPI changed from 0.168.5 to 0.169.0). All four inputs in 1389 matched the two-group plan. No eight-group run was confirmed. Pin the same dependencies for manual trials. Keep two pytest groups pending the 2/4/6/8 comparison on one commit with exact coverage, free runners and unchanged release gates. |
+| 13 | Verified through [SC171](docs/project/runtime-baseline.md#sc171-production-adoption). §15.3 open. CI 1388 passed serially. Both groups in 1389 refused comparison at collection. Its four inputs specified two groups. Manual 1391 and push 1392–1393 differed on FastAPI (0.168.5 versus 0.169.0). Use 1391 only for load estimates. Measure 2/4/6/8 groups on one commit and verified dependencies against the [CI contract](docs/contracts/contributing/verification-selection.md). |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -543,11 +535,25 @@ Detect acceptance, misclassification, unsafe retries and double settlement.
 Compare defect detection and feedback time across unit, contract, integration, end-to-end,
 performance and recovery suites. Reuse verified isolated database
 baselines. Measure current performance separately from historical
-compatibility. For CI phase two, start with §15.3 timings, grouping
-decision and unresolved costs from [item 13](#goal-3-acceptance-index).
-Reduce redundant setup, slow fixtures and cache misses. Track run time,
-effective coverage and detection of seeded defects against that baseline.
-Preserve real timing checks, independent review and deployment gates.
+compatibility.
+
+Use the [authoritative package manifests and lockfiles](docs/contracts/contributing/environment.md#automatic-codex-environment-dependency-ownership).
+Review dependency changes, regenerate constraints and test upgrades and
+rollback. Bind cached environments and build images to the resolved
+manifest digest, runtime and platform. Invalidate and rebuild stale copies.
+Verify installed versions against the applicable manifest locally, in
+isolation, on CI pushes and manual runs, and in deployed Web and Worker
+processes. Inject version drift and mismatched images to verify that
+automated checks block reuse.
+
+For CI phase two, start with §15.3 timings, grouping decision and
+unresolved costs from [item 13](#goal-3-acceptance-index).
+Track slow modules across groups. Separate runner variance, order, cache
+and resource contention from uneven assignments. Use repeated samples,
+per-case results and queue and runner times. Retain the two-group fallback.
+Reduce redundant setup, slow fixtures and cache misses. Track effective
+coverage and detection of seeded defects against the baseline. Preserve
+real timing checks, independent review and deployment gates.
 Apply the final independent review in §4A.1.
 
 <a id="fee-reconciliation"></a>
@@ -734,14 +740,23 @@ completeness, correspondence, evidence, meaning and quality against the frozen
 rules and input. Keep the verifier independent of the generator's decision
 logic. Test whether constraints omit relevant text or counterevidence,
 bias selection or shift scores across versions, languages or anonymous
-sides. Preserve legitimate choices and distinguish structural tests from
-behavioral evidence. Compare representative and extreme inputs under fault
-injection. Measure request size, structural complexity, tokens, time, cost,
-first-pass validity, error detection, research quality, recovery and upkeep.
-Apply §§4A.15–17. Independently review each affected entry and automate
-checks for complexity, rule agreement and quality. Include R4 citation and R5
-absence conflicts and the three HTTP 500 cases above, whose causes remain
-unconfirmed. Record provider completion separately from format differences,
+sides. For blind review compare a fixed schema retaining score keys and
+stable evidence IDs with the active method. Change one factor at a time,
+holding input, prompt, SDK, model settings, order, scores and arbitration
+rules fixed. Report coupled changes separately. Replay the 144 synthetic
+omissions (7976) with legitimate controls. Check for lost support, limits or
+counterevidence even when scores, disputes and arbitration stay unchanged.
+Distinguish structural tests from observed behavior. Compare representative
+and extreme inputs under fault injection. Separate provider limits,
+incomplete example checks and local
+resource guards. Reassess fixed caps with expanded bytes, memory, time
+and compatibility. Pair SDK bytes, branches, regex bytes, depth and path
+bounds on identical inputs and orders. Record maximum increases and ratios,
+zero baselines and missing data. Compare tokens, latency, cost, first-pass
+validity, error detection, research quality, recovery and upkeep.
+Apply §§4A.15–17. Independently review each entry and automate regressions
+for R4 citation, R5 absence, the four HTTP 500 cases and missed counterevidence.
+Record provider completion separately from format differences,
 structural errors, quality failures, insufficient evidence and local faults
 without logging content. Prefer recovery of authorized, retained answers.
 Prove no repeat dispatch or charge. Independent checks add no model call by
@@ -848,7 +863,11 @@ count, inheritance depth across batches for one account, progress within
 one task and statistics freshness independently. Extend 7587 and 7601
 with repeated cold and warm samples under normal and peak concurrency.
 Compare plans, repeat scans, computation, effective timeouts and tail
-latency. In 7851 four Owner reads recorded 486 cursor calls over 165.959 s
+latency. For catalog verification, time inventory, normalization and hashing
+separately. Correlate waits, CPU throttling, memory, temporary files and I/O
+without adding nested intervals. Preserve the SC133 statement timeout in
+8001 as a regression case. The later pass leaves its cause unresolved.
+In 7851 four Owner reads recorded 486 cursor calls over 165.959 s
 of read time. These observations do not apportion the delay. For each path
 separate local work, network round trips and SQL. Compare calls, time and
 slack before the earliest cutoff. Remove redundancy within each check while
@@ -920,9 +939,13 @@ permissions or duplicate prevention. Specify when to retry, stop,
 reconcile independently or keep an outcome unknown. Follow
 nested exception chains for safe driver types, SQLSTATE and system error
 codes when available. Preserve unknowns when codes or other evidence are
-missing. Never log raw errors, parameters or secrets. Measure DNS resolution,
-TCP connection, TLS negotiation, authentication and pool waits separately.
-Distinguish timeouts, disconnects and internal failures. Validate redacted
+missing. Never log raw errors, parameters or secrets. Separate DNS, TCP,
+TLS, authentication and pool waits on the same connection. Mark combined
+intervals explicitly. Compare cache, resolver retries, scheduling and
+changes to candidate sets versus order without recording addresses.
+Retain 7788, 7851 and 7945 as observations, with no attribution from
+timing alone. Distinguish timeouts, disconnects and internal failures.
+Validate redacted
 failure counts, latency analysis and admin diagnostics with fault injection.
 Extend blind review tracing (§6.1.6 item 8(11)) to model and data suppliers.
 Distinguish a service process from each observer instance. Link durable

@@ -42,6 +42,9 @@ class RiskReviewReceipt(RiskReviewPage):
     exceptions: Annotated[int, Field(ge=0)]
     released: Annotated[int, Field(ge=0)]
     held: Amount
+    evaluation_assessed: Amount | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     available: Amount
     cap: Amount
     remaining: Annotated[int, Field(ge=0)]
@@ -50,13 +53,18 @@ class RiskReviewReceipt(RiskReviewPage):
     def reconciled(self) -> Self:
         require_utc(self.started_at)
         require_utc(self.observed_at)
+        protected = self.evaluation_assessed or 0
         if (
             self.observed_at < self.started_at
             or self.reviewed > self.page * 20
             or self.posted + self.exceptions > self.reviewed
             or self.posted > self.page
             or (self.posted == 0) != (self.released == 0)
-            or self.available != max(0, self.cap - self.held)
+            or (
+                "evaluation_assessed" in self.model_fields_set
+                and self.evaluation_assessed is None
+            )
+            or self.available != max(0, self.cap - self.held - protected)
             or (self.state == "continue" and self.reviewed == 0)
         ):
             raise ValueError("Reservation review accounting differs.")

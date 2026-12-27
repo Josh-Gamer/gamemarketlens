@@ -373,6 +373,159 @@ def test_comparison_statistics_coverage() -> None:
         assert none["old_patterns"] == 0 and none["old_measured"] == 65
         assert none["new_regex_depth"] is None and none["old_regex_depth"] == 0
         assert none["measured_pairs"] == none["new_measured"] == 0
+        assert none["pattern_bytes_max_growth"] is None
+        assert none["pattern_bytes_max_ratio_milli"] is None
+        assert none["pattern_bytes_zero_base"] == none["pattern_bytes_from_zero"] == 0
+
+    assert full["comparison"]["pattern_bytes_max_growth"] == 3
+    assert full["comparison"]["pattern_bytes_max_ratio_milli"] is None
+    assert full["comparison"]["pattern_bytes_zero_base"] == 66
+    assert full["comparison"]["pattern_bytes_from_zero"] == 66
+    assert full["comparison"]["regex_bits_max_growth"] == 0
+    assert full["comparison"]["regex_bits_max_ratio_milli"] is None
+    assert full["comparison"]["regex_bits_from_zero"] == 0
+    assert missing["comparison"]["pattern_bytes_zero_base"] == 65
+    assert missing["comparison"]["pattern_bytes_from_zero"] == 65
+
+
+def test_comparison_growth_uses_paired_orientations_before_aggregation() -> None:
+    from game_market_intel.api.bff_research_observation import BffResearchObservation
+    from game_market_intel.services import experiment_panel_comparison as comparison
+
+    def measured(n: int) -> comparison._Stored:
+        return replace(
+            comparison._count({"$defs": {}}),
+            pattern_bytes=n * 3,
+            regex_branches=n * 2,
+            regex_depth=n,
+            regex_bits=n * 4,
+        )
+
+    pairs = [(9, 1), (3, 7), (0, 6), (0, 0)] + [(1, 1)] * 62
+    data = Comparison(
+        sizes=[(1000, 500), (300, 700), (800, 1250)] + [(100, 95)] * 63,
+        limits=[(922000, 32768, 95232, UNIT)] * 66,
+        prior=[comparison.Shape(4, 2, 2, 100)] * 66,
+        revised=[comparison.Shape(3, 1, 1, 90)] * 66,
+        baseline_specs=[measured(a) for a, _ in pairs],
+        candidate_specs=[measured(b) for _, b in pairs],
+    )
+    events: list[str] = []
+    observer = BffResearchObservation(events.append)
+    observer.comparison_adapter(
+        catalog="gml-security-v172-panel-renewal", configured=True
+    )
+    assert json.loads(events.pop())["adapter"] == "configured"
+    with pytest.raises(ValueError):
+        observer.comparison_adapter(
+            catalog="gml-security-v172-unknown", configured=True
+        )
+    summary = data.summary()
+    observer.panel_preview(33, 1250, blind_wire.POLICY.limit, summary)
+    record = json.loads(events.pop())["comparison"]
+    assert record["larger"] == 2 and record["max_growth"] == 450
+    assert record["body_max_ratio_milli"] == 2334
+    for metric, scale in (
+        ("pattern_bytes", 3),
+        ("regex_branches", 2),
+        ("regex_depth", 1),
+        ("regex_bits", 4),
+    ):
+        assert record["old_" + metric] == 9 * scale
+        assert record["new_" + metric] == 7 * scale
+        assert record[metric + "_grew"] == 2
+        assert record[metric + "_max_growth"] == 6 * scale
+        assert record[metric + "_max_ratio_milli"] == 2334
+        assert record[metric + "_zero_base"] == 2
+        assert record[metric + "_from_zero"] == 1
+
+    for invalid in (
+        replace(summary, body_max_ratio_milli=1000),
+        replace(summary, pattern_bytes_max_ratio_milli=None),
+        replace(summary, regex_depth_max_growth=None),
+        replace(summary, regex_depth_max_growth=8),
+        replace(summary, regex_branches_zero_base=0),
+        replace(summary, regex_bits_from_zero=3),
+        replace(summary, regex_bits_zero_base=66),
+    ):
+        with pytest.raises(ValueError):
+            observer.panel_preview(33, 1250, blind_wire.POLICY.limit, invalid)
+    assert not events
+    # Never join the remaining observations across an unavailable orientation.
+    data.baseline_specs[1] = data.candidate_specs[2] = None
+    partial = data.summary()
+    assert partial.measured_pairs == 64 and partial.valid_counts()
+    assert partial.regex_bits_max_ratio_milli == 1000
+    assert partial.regex_bits_zero_base == 1 and partial.regex_bits_max_growth == 0
+    data.candidate_specs = [measured(0)] * 66
+    reduced = data.summary()
+    assert reduced.valid_counts() and reduced.regex_bits_max_ratio_milli == 0
+    data.candidate_specs.pop()
+    with pytest.raises(ValueError):
+        data.summary()
+
+
+def test_paired_shape_readback_includes_shrinkage_and_zero_depth() -> None:
+    from game_market_intel.api.bff_research_observation import BffResearchObservation
+    from game_market_intel.services.experiment_panel_comparison import Shape
+
+    # Absolute maxima and the largest paired ratios occur on different requests.
+    before = [(8, 900), (3, 300), (0, 700)] + [(0, 20)] * 63
+    after = [(0, 90), (1, 250), (1, 510)] + [(0, 15)] * 63
+    data = Comparison(
+        sizes=[(1200, 900), (1000, 200)] + [(20, 16)] * 64,
+        limits=[(922000, 32768, 95232, UNIT)] * 66,
+        prior=[Shape(4, 2, *item) for item in before],
+        revised=[Shape(3, 1, *item) for item in after],
+        baseline_specs=[None] * 66,
+        candidate_specs=[None] * 66,
+    )
+    events: list[str] = []
+    observer = BffResearchObservation(events.append)
+    summary = data.summary()
+    observer.panel_preview(33, 900, blind_wire.POLICY.limit, summary)
+    event = json.loads(events.pop())
+    assert event["comparison_reason"] == "schema_metrics_unavailable"
+    row = event["comparison"]
+    assert row["measured_pairs"] == 0 and row["pairs"] == 66
+    assert row["max_growth"] == row["larger"] == 0
+    assert row["body_max_reduction"] == row["body_max_ratio_milli"] == 800
+    assert row["min_reduction"] == 5 and row["expanded_max_reduction"] == 810
+    assert row["expanded_max_ratio_milli"] == 834
+    assert row["expanded_grew"] == row["expanded_max_growth"] == 0
+    assert row["expanded_zero_base"] == row["expanded_from_zero"] == 0
+    assert row["nesting_max_reduction"] == 8 and row["nesting_max_ratio_milli"] == 334
+    assert row["nesting_zero_base"] == 64 and row["nesting_from_zero"] == 1
+    assert row["nesting_grew"] == row["nesting_max_growth"] == 1
+    for invalid in (
+        replace(summary, body_max_reduction=0),
+        replace(summary, body_max_reduction=1200),
+        replace(summary, expanded_max_reduction=3),
+        replace(summary, expanded_max_growth=1, expanded_grew=1),
+        replace(summary, expanded_max_ratio_milli=1001),
+        replace(summary, expanded_zero_base=1),
+        replace(summary, nesting_max_reduction=6),
+        replace(summary, nesting_max_ratio_milli=None),
+        replace(summary, nesting_max_growth=-1),
+        replace(summary, nesting_grew=True),
+        replace(summary, nesting_from_zero=2),
+    ):
+        with pytest.raises(ValueError):
+            observer.panel_preview(33, 900, blind_wire.POLICY.limit, invalid)
+    assert not events
+
+    data.prior = [replace(shape, nesting=0) for shape in data.prior]
+    observer.panel_preview(33, 900, blind_wire.POLICY.limit, data.summary())
+    row = json.loads(events.pop())["comparison"]
+    assert row["nesting_max_ratio_milli"] is None and row["nesting_zero_base"] == 66
+    assert row["nesting_max_reduction"] == 0 and row["nesting_from_zero"] == 2
+    data.revised[-1] = replace(data.revised[-1], expanded=21)
+    conflict = data.summary()
+    assert conflict.expanded_grew == conflict.expanded_max_growth == 1
+    assert conflict.min_reduction == -1 and not conflict.valid_counts()
+    with pytest.raises(ValueError):
+        observer.panel_preview(33, 900, blind_wire.POLICY.limit, conflict)
+    assert not events
 
 
 def test_four_distinct_holds_and_frozen_two_day_attribution() -> None:

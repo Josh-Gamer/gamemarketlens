@@ -120,25 +120,67 @@ Compared with two groups, three saved 2:08 elapsed and used 7:18 more runner
 time. Its last backend job took 10:17 and frontend took 8:58. Each configuration
 has one hosted sample. Two groups give the lower measured runner use.
 
-Business pushes default to two backend pytest groups. Static checks run
-independently. Each group collects the complete suite and runs its assigned
-IDs once. Keep a deterministic fallback for new modules. The final gate
-checks the commit, collection, skips, assignment and actual results across
-all groups. Missing, repeated or mismatched work fails the comparison.
-Preserve the required checks, CLI, frontend, extension and build coverage.
+**Comparing pytest schedules (§15.3)**
 
-For §15.3, keep one main SHA and the same manual dependency constraints.
-Set `pytest_expected_groups` to `serial` and leave the other two fields
-empty for the reference run. For each trial choose 2, 4, 6 or 8 explicitly
-and pair the matching `pytest_partition` with its `pytest_index` from
-that successful reference. Check the intended count against the plan,
-matrix and job receipts. Use free standard runners. Count only successful first
-attempts in timing comparisons. A rerun may satisfy the original gate.
-Compare the verified trial receipts,
-queue and total elapsed time, slowest group, spread, total runner time
-and stability. Keep the two-group fallback. A changed SHA invalidates
-the reference. Never use a trial to bypass a failed gate or trigger an
-additional production deployment.
+Keep two groups as the default and fallback while measuring 2, 4, 6 and 8.
+Use the same main SHA, full test scope, standard free Linux runners and
+[dependency constraints](../../../.github/ci-pytest-constraints.txt) on push
+and manual runs. Check the installed environment fingerprint, runner image,
+commit and event. Keep the required offline checks, CLI, frontend, extension,
+build and deployment rules. Do not trigger extra production deployments.
+
+1. Reuse a successful two-group run with complete evidence. If missing,
+   dispatch `pytest_expected_groups=2` with both other fields empty. A
+   narrower push can establish backend correctness. For full-workflow timing
+   in that case, also measure the two-group plan on the matching full scope.
+   Investigate order or isolation anomalies with focused checks first.
+   Only when necessary, use `serial` with both fields empty for a full
+   serial reference, then validate all four group counts against it.
+2. The static job independently collects the full suite without partitioning.
+   Each group verifies collection, selected IDs, actual starts, all phases
+   and skips. The [final check](../../../backend/tools/verification/ci_pytest_cases.py)
+   reconstructs outcomes by position in the same sorted collection. Ordinary
+   three-phase passes use a compact default. All deviations are explicit and
+   the full execution and result digests must match. Missing, duplicate,
+   unexpected, failed or mismatched evidence blocks acceptance.
+3. From the successful final check copy the `GMI paired comparison index`
+   to `pytest_index` and an exact `GMI measured N-group partition` value to
+   `pytest_partition`. Set the expected count separately. Check the scheduled
+   matrix and all receipts. The serial fallback emits its own index and
+   plans at the same final check. Verify each original successful first
+   attempt in Actions on main for this repository and workflow. Digests
+   alone establish consistency. Confirm the origin separately.
+   The [placement weights](../../../backend/tools/verification/ci_pytest_timings.json)
+   come from [CI1391](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52131427116).
+   Check all 1,298 module rows against the original timing digest before
+   replacing paths with opaque labels. Use the historical measurements only
+   for placement, scaling changed modules by case count and using the median
+   rate per case for new modules.
+4. Feed the [offline summary](../../../backend/tools/verification/ci_pytest_plan.py)
+   UTF-8 JSON on standard input. Supply `sha`, the index as `baseline`
+   (or `serial` for the fallback), verified trial rows as `trials`,
+   all baseline timing rows as `timings` and normalized Actions `runs`
+   keyed by run ID. Each run needs `repository` (Josh-Gamer/gamemarketlens),
+   `workflow` (.github/workflows/ci.yml), `pytest.collection` from
+   `GMI independent collection` and `pytest.receipts` from `GMI pytest receipt`
+   sorted by group. Replay all runs against the original inventory and
+   rebuild each plan from the audited baseline weights and outcomes.
+   Compare `module_phases` by group. It sums the measured reference times
+   of modules in the new group and reports their observed phase times and
+   drift. These exclude startup and collection. A timing change alone cannot
+   identify its cause. Keep only sanitized evidence. Avoid large command-line
+   payloads.
+
+Count successful first attempts for timing. A rerun can satisfy the original
+gate. Report trigger-to-green, first-start-to-green, measured queue time
+separately from readiness delays, installation, collection, execution and
+aggregation, slowest group, spread relative to slowest, summed job time
+and reported Runner usage. State sample size, failure and rerun rates and
+uncertainty. Target median ≤12 minutes, P90 ≤15 minutes and spread ≤15%.
+A single trial cannot establish stability. Check the adopted layout on
+an actual push before claiming improvement. Preserve full regression on
+ambiguous predecessor history. Record additional work when multiple
+runs on one SHA trigger that fallback.
 
 The November 21 slow-test review retained real 10-second admission expiry and
 21-second search waiting. A separate unit test advances its own event loop

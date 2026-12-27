@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { AdministrationProvider, useAdministrationEntry } from "./AdministrationContext";
+import { AdministrationRiskInventory } from "./AdministrationRiskInventory";
 import { AdministrationRiskReview } from "./AdministrationRiskReview";
 import type { RiskReviewReceipt } from "./administrationRiskReviewWire";
 import { BffTransport } from "./bffTransport";
@@ -23,13 +24,15 @@ function receipt(page: Page, state: RiskReviewReceipt["state"]): RiskReviewRecei
     posted: 0, released: 0, exceptions: 0, held: 80, remaining: 1, cap: 4000, available: 3920 };
 }
 
-function Surface({ account, refresh }: { account: AccountSession; refresh: () => void }) {
+function Surface({ account, refresh, inventory }: { account: AccountSession; refresh: () => void; inventory: boolean }) {
   const entry = useAdministrationEntry();
-  return entry?.entry.status === "ready"
-    ? <AdministrationRiskReview account={account} denied={entry.deny} refreshInventory={refresh} /> : null;
+  if (entry?.entry.status !== "ready") return null;
+  return inventory ? <AdministrationRiskInventory account={account} denied={entry.deny} />
+    : <AdministrationRiskReview account={account} denied={entry.deny} refreshInventory={refresh} />;
 }
 
 async function open(options: {
+  inventory?: unknown;
   write: (page: Page) => Response | Promise<Response>;
   read?: (request: { request_id?: string }) => RiskReviewReceipt | null;
   language?: InterfaceLanguage;
@@ -47,6 +50,7 @@ async function open(options: {
       sensitive_expires_at: options.fresh === false ? null : "2026-10-11T01:04:00Z"
     });
     if (path.endsWith("/summary")) return adminJson({ observed_at: ADMIN_NOW, has_unread: false });
+    if (path.endsWith("/risk-inventory") && options.inventory) return adminJson(options.inventory);
     if (path.endsWith("/risk-review-status")) return adminJson({ receipt: read(JSON.parse(init.body as string)) });
     if (path.endsWith("/risk-review")) return write(JSON.parse(init.body as string));
     throw new Error("Unexpected request");
@@ -55,13 +59,44 @@ async function open(options: {
   sessions.push(account);
   await account.check();
   render(<InterfaceLanguageProvider initialLanguage={options.language ?? "en"}>
-    <AdministrationProvider account={account}><Surface account={account} refresh={refresh} /></AdministrationProvider>
+    <AdministrationProvider account={account}>
+      <Surface account={account} refresh={refresh} inventory={!!options.inventory} />
+    </AdministrationProvider>
   </InterfaceLanguageProvider>);
   return { read, write, refresh };
 }
 
 const verify = "Verify and release eligible reservations";
 const done = "Reservation verification finished.";
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("shows read-only experiment risk and original day in %s", async language => {
+  const copy = (message: string) => translateUi(message, language);
+  const cursor = "ea170000-0000-0000-0000-000000000030";
+  const units = 255_076_000;
+  const day = "2026-10-10T00:00:00Z";
+  const balance = { cap: 1_000_000_000, held: 0, evaluation_assessed: units, available: 744_924_000 };
+  const { write } = await open({
+    language,
+    inventory: {
+      ...balance, observed_at: ADMIN_NOW, oldest_observed: day, count: 1, balanced: true, item_total: 0,
+      undated: 0, proxy_dates: 0, has_more: false,
+      items: [{ kind: "evaluation", operation_id: cursor, owner_user_id: ADMIN_OPERATION,
+        provider: "openai", stage: "reservation", units, date_basis: "account_day", observed_from: day,
+        reason: "evaluation_assessed", case_id: null, attempt_id: null, ended: null, review_at: null }],
+    },
+    read: () => ({ ...receipt({ request_id: ADMIN_OPERATION, page: 1 }, "complete"), ...balance }),
+    write: () => { throw new Error("Unexpected change"); },
+  });
+  await screen.findByText(copy(done));
+  await screen.findByText(copy("Original accounting day (UTC)"));
+  expect(screen.getByText("2026-10-10")).toBeVisible();
+  expect(screen.getAllByText(copy("Assessed experiment risk"))).toHaveLength(2);
+  expect(screen.getAllByText("USD 0.744924")).toHaveLength(2);
+  expect(document.body.textContent).not.toContain(cursor);
+  expect(screen.queryByText(copy("Operation reference"))).toBeNull();
+  expect(write).not.toHaveBeenCalled();
+});
+
 async function enabledButton(name: string) {
   const button = await screen.findByRole("button", { name });
   await waitFor(() => expect(button).toBeEnabled());

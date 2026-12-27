@@ -39,7 +39,6 @@ from tools.database_panel_quiescence import PanelQuiescenceReturn
 from tools.database_panel_return import PanelReturn
 from tools.database_plan import (
     RENEWAL_CHECKS,
-    UPGRADE_ROLES,
     Authority,
     Purpose,
     checksum,
@@ -56,6 +55,12 @@ from tools.database_suspension import (
 from tools.standing_extension import Extension
 
 if TYPE_CHECKING:
+    from game_market_intel.storage.postgresql.evaluation_panel_assessment import (
+        Original,
+    )
+    from game_market_intel.storage.postgresql.panel_renewal_upgrade import (
+        Preview as RenewalPreview,
+    )
     from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
 
 
@@ -107,6 +112,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             panel_execution_catalog,
             panel_inline_catalog,
             panel_recovery_catalog,
+            panel_renewal_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -454,12 +460,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == recovery:
             return after.pins == inline
+        blocks = (
+            panel_blocks_catalog.REVISION,
+            panel_blocks_catalog.CONTRACT,
+            panel_blocks_catalog.FULL_SHA256,
+            panel_blocks_catalog.COMPACT_SHA256,
+        )
         if before.pins == inline:
+            return after.pins == blocks
+        if before.pins == blocks:
             return after.pins == (
-                panel_blocks_catalog.REVISION,
-                panel_blocks_catalog.CONTRACT,
-                panel_blocks_catalog.FULL_SHA256,
-                panel_blocks_catalog.COMPACT_SHA256,
+                panel_renewal_catalog.REVISION,
+                panel_renewal_catalog.CONTRACT,
+                panel_renewal_catalog.FULL_SHA256,
+                panel_renewal_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -754,6 +768,9 @@ PANEL_INLINE_PREVIEW = "gmi_panel_inline_preview"
 PANEL_BLOCKS_SEAL = "gmi_panel_blocks_seal"
 PANEL_BLOCKS_DECISION = "gmi_panel_blocks_decision"
 PANEL_BLOCKS_PREVIEW = "gmi_panel_blocks_preview"
+PANEL_RENEWAL_SEAL = "gmi_panel_renewal_seal"
+PANEL_RENEWAL_DECISION = "gmi_panel_renewal_decision"
+PANEL_RENEWAL_PREVIEW = "gmi_panel_renewal_preview"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -790,6 +807,9 @@ def _require_panel_writer(config: Config) -> None:
         PANEL_BLOCKS_SEAL,
         PANEL_BLOCKS_DECISION,
         PANEL_BLOCKS_PREVIEW,
+        PANEL_RENEWAL_SEAL,
+        PANEL_RENEWAL_DECISION,
+        PANEL_RENEWAL_PREVIEW,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -959,7 +979,8 @@ def _preview_receipt(
     | ExecutionUpgrade
     | PanelRecoveryUpgrade
     | PanelInlineUpgrade
-    | PanelBlocksUpgrade,
+    | PanelBlocksUpgrade
+    | PanelRenewalUpgrade,
 ) -> str:
     """Bind the exact preview identifiers, projection and UTC cutoff to this plan."""
     record = asdict(plan)
@@ -967,6 +988,11 @@ def _preview_receipt(
     for key in ("owner", "study", "task"):
         permit[key] = str(permit[key])
     permit["cutoff"] = plan.preview.cutoff.isoformat()
+    if isinstance(plan, PanelRenewalUpgrade):
+        record["originals"] = [
+            (r.operation.hex, r.day.isoformat(), r.contact.hex, r.seal, r.isolation)
+            for r in plan.originals
+        ]
     return digest(record)
 
 
@@ -1276,6 +1302,125 @@ class PanelBlocksUpgrade(HostedUpgrade):
         config.attributes[PANEL_BLOCKS_PREVIEW] = self.preview
 
 
+@dataclass(frozen=True)
+class PanelRenewalUpgrade(HostedUpgrade):
+    """Close SC171 first. Bind a separate assessment after Owner conservation."""
+
+    predecessor_seal: str = field(repr=False)
+    closure_decision: str = field(repr=False)
+    preview: RenewalPreview = field(repr=False)
+    assessment_decision: str = field(repr=False)
+    originals: tuple[Original, ...] = field(repr=False)
+
+    @property
+    def reserve(self) -> int:
+        """Include both 100-second tickets within the original authority."""
+        return self.hosting.reserve + 200
+
+    def receipt(self) -> str:
+        return _preview_receipt(self)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            evaluation_panel_assessment,
+            panel_blocks_catalog,
+            panel_renewal_catalog,
+        )
+        from game_market_intel.storage.postgresql.panel_renewal_upgrade import Preview
+
+        if (
+            type(self) is not PanelRenewalUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != panel_blocks_catalog.REVISION
+            or self.after.revision != panel_renewal_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.closure_decision)
+            or not _distinct_pins(self.assessment_decision, self.closure_decision)
+            or type(self.preview) is not Preview
+        ):
+            raise Denied
+        permit = self.preview
+        try:
+            permit.validate(self.predecessor_seal, self.closure_decision)
+            evaluation_panel_assessment._approved(
+                permit.owner, self.assessment_decision, self.originals
+            )
+        except (TypeError, ValueError):
+            raise Denied from None
+        last = self.originals[-1]
+        if (
+            last.seal != self.predecessor_seal
+            or last.isolation != self.closure_decision
+            or self.assessment_decision
+            in (
+                permit.seal,
+                permit.history,
+                permit.projection,
+                permit.ledger,
+                permit.reader,
+                permit.fingerprint,
+            )
+            or any(
+                {r.operation, r.contact} & {permit.study, permit.task}
+                for r in self.originals
+            )
+        ):
+            raise Denied
+        super().validate(authority)
+
+    def bind_panel_renewal(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_panel_renewal(target, ticket, until)
+        config.attributes[PANEL_RENEWAL_SEAL] = self.predecessor_seal
+        config.attributes[PANEL_RENEWAL_DECISION] = self.closure_decision
+        config.attributes[PANEL_RENEWAL_PREVIEW] = self.preview
+
+    def assess(
+        self,
+        c: Connection,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        """Consume the post-conservation ticket in the adapter's own transaction."""
+        from game_market_intel.storage.postgresql import evaluation_panel_assessment
+
+        self.validate(authority)
+        if (
+            not isinstance(c, Connection)
+            or c.closed
+            or c.invalidated
+            or not c.in_transaction()
+            or c.in_nested_transaction()
+            or min(until, self.preview.cutoff) - datetime.now(UTC)
+            <= timedelta(seconds=70)
+        ):
+            raise Denied
+        transaction = c.get_transaction()
+        if transaction is None:
+            raise Denied
+        with authority._assessment(target, ticket, until):
+            evaluation_panel_assessment.assess(
+                c, self.preview.owner, self.assessment_decision, self.originals
+            )
+            if (
+                c.get_transaction() is not transaction
+                or c.closed
+                or c.invalidated
+                or c.in_nested_transaction()
+                or datetime.now(UTC) >= self.preview.cutoff
+            ):
+                raise Denied
+
+
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
 
 
@@ -1513,6 +1658,7 @@ class Coordinator:
                 panel_execution_catalog,
                 panel_inline_catalog,
                 panel_recovery_catalog,
+                panel_renewal_catalog,
                 replacement_panel_catalog,
             )
 
@@ -1530,6 +1676,7 @@ class Coordinator:
                 PanelRecoveryUpgrade,
                 PanelInlineUpgrade,
                 PanelBlocksUpgrade,
+                PanelRenewalUpgrade,
             )
             if (
                 scope_pin is None
@@ -1554,6 +1701,8 @@ class Coordinator:
                 != (plan.after.revision == panel_inline_catalog.REVISION)
                 or (type(plan) is PanelBlocksUpgrade)
                 != (plan.after.revision == panel_blocks_catalog.REVISION)
+                or (type(plan) is PanelRenewalUpgrade)
+                != (plan.after.revision == panel_renewal_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1608,7 +1757,7 @@ class Coordinator:
     def _issue(self, step: str, seconds: int) -> tuple[UUID, datetime]:
         end = datetime.now(UTC) + timedelta(seconds=seconds)
         ticket = self._auth.issue(
-            self._target, UPGRADE_ROLES[step], Purpose.MIGRATE, end, step
+            self._target, self._auth.upgrade_roles[step], Purpose.MIGRATE, end, step
         )
         return ticket, end
 
@@ -1626,7 +1775,7 @@ class Coordinator:
 
     async def _read(self, step: str) -> Observation:
         ticket, until = self._issue(step, 100)
-        role = UPGRADE_ROLES[step]
+        role = self._auth.upgrade_roles[step]
         try:
             with capture(self._stage):
                 async with asyncio.timeout_at(
@@ -1712,6 +1861,13 @@ class Coordinator:
                     or self._auth.panel_recovery_bound != (kind is PanelRecoveryUpgrade)
                     or self._auth.panel_inline_bound != (kind is PanelInlineUpgrade)
                     or self._auth.panel_blocks_bound != (kind is PanelBlocksUpgrade)
+                    or self._auth.panel_renewal_bound != (kind is PanelRenewalUpgrade)
+                ):
+                    raise Denied
+                if step == "assess" and (
+                    kind is not PanelRenewalUpgrade
+                    or not self._auth.assessment_applied(ticket)
+                    or proof is not None
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):
@@ -1808,7 +1964,14 @@ class Coordinator:
             if isinstance(self._plan, HostedUpgrade)
             else 1460
         )
-        if (self._auth.scope.valid_until - datetime.now(UTC)).total_seconds() < reserve:
+        if isinstance(self._plan, PanelRenewalUpgrade):
+            if self._auth.scope.valid_until - datetime.now(UTC) < timedelta(
+                seconds=self._plan.reserve
+            ):
+                raise Denied
+        elif (
+            self._auth.scope.valid_until - datetime.now(UTC)
+        ).total_seconds() < reserve:
             raise Denied
         self._auth.claim_upgrade(self._target, new.revision)
         await self._change("pause", controls)
@@ -1822,6 +1985,12 @@ class Coordinator:
         verified = await self._require("conservation", initial, new, paused, False)
         if check.audit != quiet.audit or verified.audit != quiet.audit:
             raise Denied
+        if type(self._plan) is PanelRenewalUpgrade:
+            await self._change("assess", verified)
+            assessed = await self._require("assessed", initial, new, paused, False)
+            if assessed.audit == verified.audit:
+                raise Denied
+            verified = assessed
         await self._change("resume", verified)
         ready = await self._require("readiness", initial, new, paused, True)
         if ready.audit != verified.audit:

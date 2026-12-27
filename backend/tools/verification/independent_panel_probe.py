@@ -43,12 +43,14 @@ _SPENT = ORDERED_TOTAL - ORDERED_LIMIT
 _PIN = _digest("synthetic-isolation")
 
 
-def _sample(job: UUID) -> tuple[Rows, str]:
+def _sample(job: UUID, *, epoch: datetime | None = None) -> tuple[Rows, str]:
+    origin = epoch or datetime(2026, 1, 1, tzinfo=UTC)
+
     def uid(label: str) -> UUID:
         return uuid5(job, label)
 
     def at(seconds: int) -> datetime:
-        return datetime(2026, 1, 1, tzinfo=UTC) + timedelta(seconds=seconds)
+        return origin + timedelta(seconds=seconds)
 
     balances = _books(UNIT, _SPENT)
     owner, trial, study = uid("owner"), uid("trial"), uid("study")

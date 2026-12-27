@@ -54,7 +54,9 @@ def _insert(c: Connection, rows: Rows) -> None:
         )
 
 
-def _paid(c: Connection, old: Scope, ticket: UUID, *, combined=False) -> None:
+def _paid(
+    c: Connection, old: Scope, ticket: UUID, *, combined=False, same_day=False
+) -> None:
     sql = c.exec_driver_sql
     opened, end, sample = sql(
         "SELECT opens,deadline,samples[1] FROM panel_fixture.evaluation_rosters "
@@ -221,18 +223,20 @@ def _paid(c: Connection, old: Scope, ticket: UUID, *, combined=False) -> None:
         evidence=evidence,
         bill={"synthetic": True},
     )
-    # R1's hold belongs to an earlier UTC day and takes no active worker slot.
+    # R1 never occupies a worker. Its original UTC book may be shared.
     if not combined:
-        assert sql(
-            "SELECT day<%s FROM panel_fixture.daily_product_days", (day,)
-        ).scalar_one()
+        origin = sql("SELECT day FROM panel_fixture.daily_product_days").scalar_one()
+        assert (origin == day) if same_day else (origin < day)
     spent = _SPENT + prior_day_spent
+    daily = UNIT if same_day else 0
+    if same_day:
+        prior_day_spent = spent
     current = [UNIT, spent, 0, 0]
     active = [2 * UNIT, spent, 0, 1]
     final = [UNIT, spent + paid, 0, 0]
-    before = [current, current, [0, prior_day_spent, 0]]
-    reserve = [active, active, [UNIT, prior_day_spent, 0]]
-    after = [final, final, [0, prior_day_spent + paid, 0]]
+    before = [current, current, [daily, prior_day_spent, 0]]
+    reserve = [active, active, [daily + UNIT, prior_day_spent, 0]]
+    after = [final, final, [daily, prior_day_spent + paid, 0]]
     balance = "SELECT panel_fixture.evaluation_balances(%s,%s)"
     assert sql(balance, (old.owner, day)).scalar_one() == before
     for reason, delta, fee, earlier, later in (
@@ -260,7 +264,7 @@ def _paid(c: Connection, old: Scope, ticket: UUID, *, combined=False) -> None:
             exposure=R2_LIMIT if reason == "admit" else UNIT,
             balances=before if reason == "admit" else reserve,
         )
-    if combined:
+    if combined or same_day:
         change = sql(
             "UPDATE panel_fixture.daily_product_days SET usage="
             "jsonb_set(usage,'{spent_units}',to_jsonb(%s::bigint)) "
@@ -380,7 +384,7 @@ def _successor(c: Connection, old: Scope, *, ordered=False) -> tuple[Scope, UUID
     return Scope(old.owner, study, seal, release), ticket
 
 
-def _install(c: Connection, login: str, old: Scope, ticket: UUID):
+def _install(c: Connection, login: str, old: Scope, ticket: UUID, *, same_day=False):
     sql = c.exec_driver_sql
     sql(
         "CREATE TABLE panel_fixture.evaluation_panel_starts AS "
@@ -390,7 +394,7 @@ def _install(c: Connection, login: str, old: Scope, ticket: UUID):
     ledger = roles._install(c, login)
     roles._check_balance(c, old.owner)
     _function(c, login, SIGNATURE, OBSERVED)
-    _paid(c, old, ticket)
+    _paid(c, old, ticket, same_day=same_day)
     scope, successor = _successor(c, old)
     return scope, successor, ledger
 

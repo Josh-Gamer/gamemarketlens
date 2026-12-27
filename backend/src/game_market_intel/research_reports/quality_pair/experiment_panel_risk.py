@@ -67,6 +67,11 @@ BLOCKS_CALLS = INLINE_CALLS + 1
 BLOCKS_LIMIT = INLINE_LIMIT + UNIT
 BLOCKS_TOTAL = INLINE_TOTAL + UNIT
 
+# SC172 keeps SC171's review method and accounts for its unresolved contact.
+RENEWED_CALLS = BLOCKS_CALLS + 1
+RENEWED_LIMIT = BLOCKS_LIMIT + UNIT
+RENEWED_TOTAL = BLOCKS_TOTAL + UNIT
+
 
 def panel_limits(
     protocol: Hash,
@@ -74,11 +79,14 @@ def panel_limits(
     replacement: bool = False,
     inline: bool = False,
     blocks: bool = False,
+    renewed: bool = False,
 ) -> tuple[int, int, int]:
     """Physical submissions, cumulative blind exposure and full batch exposure."""
-    if blocks:
-        if protocol != CHOICE or not replacement or inline:
+    if blocks or renewed:
+        if protocol != CHOICE or not replacement or inline or not blocks:
             raise ValueError("Incomplete block execution history.")
+        if renewed:
+            return RENEWED_CALLS, RENEWED_LIMIT, min(RENEWED_TOTAL, TOTAL_LIMIT)
         return BLOCKS_CALLS, BLOCKS_LIMIT, min(BLOCKS_TOTAL, TOTAL_LIMIT)
     if inline:
         if protocol != CHOICE or not replacement:
@@ -308,9 +316,18 @@ class PanelHistory(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_blocks: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @property
     def contacts(self) -> tuple[UnresolvedChoice, ...]:
-        sequence = (self.prior_choice, self.prior_launch, self.prior_inline)
+        sequence = (
+            self.prior_choice,
+            self.prior_launch,
+            self.prior_inline,
+            self.prior_blocks,
+        )
         present = tuple(c for c in sequence if c is not None)
         if sequence[: len(present)] != present:
             raise ValueError("Missing earlier unresolved R6 contact.")
@@ -337,6 +354,21 @@ class PanelHistory(Frozen):
         for contact in self.contacts:
             if contact.checked.date() == day:
                 daily += contact.held
+        if self.prior_blocks is not None:
+            # The independent transfer receipt binds each of the five original
+            # assessments. Other assessments may coexist on the same books.
+            exposure = self.legacy_held
+            return (
+                balances[2][0] == current
+                and balances[2][2] >= daily
+                and all(
+                    balance[0] == current
+                    and balance[1] >= spent
+                    and balance[2] >= exposure
+                    and balance[3] == int(reserved)
+                    for balance in balances[:2]
+                )
+            )
         return balances[2][0] == daily + current and all(
             balance[0] == self.legacy_held + current
             and balance[1] >= spent
@@ -663,6 +695,7 @@ def reconcile_panel(
         replacement=bool(h.contacts),
         inline=h.prior_launch is not None and h.prior_inline is None,
         blocks=h.prior_inline is not None,
+        renewed=h.prior_blocks is not None,
     )
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
     for choice in h.contacts:

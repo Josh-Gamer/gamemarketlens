@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+import tomllib
 from collections.abc import Callable
 from copy import deepcopy
 from itertools import combinations
@@ -589,6 +590,26 @@ def test_each_pytest_group_requires_all_prior_steps(
         check_steps(steps, "cancelled", "pytest")
 
 
+def test_backend_runtime_pins_match_ci_constraints() -> None:
+    with (ROOT / "backend/pyproject.toml").open("rb") as source:
+        runtime = tomllib.load(source)["project"]["dependencies"]
+    lock = ROOT / ".github/ci-pytest-constraints.txt"
+    constraints = lock.read_text(encoding="utf-8").splitlines()
+
+    def pin(entries: list[str], name: str) -> str:
+        prefix = name + "=="
+        (version,) = [
+            item.removeprefix(prefix) for item in entries if item.startswith(prefix)
+        ]
+        assert re.fullmatch(r"\d+(?:\.\d+)+", version)
+        return version
+
+    for name in ("fastapi", "starlette", "httpx", "SQLAlchemy", "openai"):
+        assert pin(runtime, name) == pin(constraints, name)
+    driver = pin(runtime, "psycopg[binary]")
+    assert driver == pin(constraints, "psycopg") == pin(constraints, "psycopg-binary")
+
+
 def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     # The final check is still the deployment contract.
     assert DOCUMENT_PATHS == (
@@ -608,6 +629,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         "node",
         "backend_install",
         "versions",
+        "independent_collection",
         "ruff_format",
         "ruff_check",
         "mypy",
@@ -634,7 +656,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     target = inputs["pytest_expected_groups"]
     assert target["type"] == "choice" and target["required"] is True
     assert target["options"] == ["serial", "2", "3", "4", "6", "8"]
-    assert target["default"] == "serial"
+    assert target["default"] == "2"
     for key in ("pytest_partition", "pytest_index"):
         assert inputs[key]["type"] == "string" and inputs[key]["default"] == ""
     assert workflow["concurrency"] == {
@@ -731,12 +753,17 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
                 )
     backend = {s["id"]: s for s in jobs["backend"]["steps"]}
     assert "backend_tests" not in backend
+    assert "ci_pytest_partition" in backend["independent_collection"]["run"]
+    assert jobs["backend"]["outputs"]["collection"] == (
+        "${{ steps.independent_collection.outputs.collection }}"
+    )
+    # The matrix job must install with exactly the same command as collection.
     peer = jobs["backend_peer"]
     assert peer["if"] == "${{ needs.preflight.outputs.mode == 'business' }}"
     assert peer["needs"] == "preflight" and peer["runs-on"] == "ubuntu-24.04"
     assert peer["timeout-minutes"] == (
         "${{ github.event_name == 'workflow_dispatch' && "
-        "inputs.pytest_partition == '' && 75 || 45 }}"
+        "inputs.pytest_expected_groups == 'serial' && 75 || 45 }}"
     )
     assert peer["steps"][0]["with"] == {"fetch-depth": 1, "persist-credentials": False}
     assert [s["id"] for s in peer["steps"]] == [
@@ -764,10 +791,14 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
             assert step.get("with") == serial.get("with")
     command = peer["steps"][-2]
     assert command["run"].startswith('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"\n')
-    assert "ci_pytest_profile --durations=25 --basetemp" in command["run"]
+    assert "ci_pytest_profile --basetemp" in command["run"]
+    assert "--durations" not in command["run"]
     assert command["env"] == {
         "GMI_CI_SUITE_SHA": "${{ github.sha }}",
-        "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
+        "GMI_CI_CURRENT": (
+            "${{ github.event_name == 'push' || (inputs.pytest_expected_groups == "
+            "'2' && inputs.pytest_partition == '' && inputs.pytest_index == '') }}"
+        ),
         "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}",
         "GMI_CI_GROUP": "${{ matrix.group }}",
     }
@@ -779,12 +810,24 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
         f"receipt{i}": "${{ steps.backend_tests.outputs.receipt" + str(i) + " }}"
         for i in range(8)
     }
-    for control in ("ci_pytest_plan.py", "ci_pytest_timings.json"):
+    for control in (
+        "ci_pytest_plan.py",
+        "ci_pytest_timings.json",
+        "ci_pytest_cases.py",
+    ):
         assert classify(["backend/tools/verification/" + control]) == classify(None)
     frontend = {s["id"]: s for s in jobs["frontend"]["steps"]}
+    lock = "--constraint ../.github/ci-pytest-constraints.txt"
+    peer_install = next(s for s in peer["steps"] if s["id"] == "backend_install")
+    for setup in (backend["backend_install"], peer_install, frontend["bundle_install"]):
+        assert setup["working-directory"] == "backend"
+        install = setup["run"]
+        assert f"-m pip install {lock} -e " in install.splitlines()[0]
+        assert "GITHUB_EVENT_NAME" not in install and "github.event_name" not in install
     assert "steps.web_python.outputs.python-path" in frontend["bundle"]["run"]
     assert "load_protected_bundle" in frontend["bundle"]["run"]
     service = render["services"][0]
+    assert service["buildCommand"].startswith("python -m pip install ./backend && ")
     assert len(render["services"]) == 1
     assert service["autoDeployTrigger"] in {"off", "checksPass"}
     assert service["buildFilter"] == {"ignoredPaths": list(DOCUMENT_PATHS)}

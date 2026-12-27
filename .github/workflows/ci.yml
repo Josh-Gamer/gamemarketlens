@@ -9,20 +9,20 @@
     "workflow_dispatch": {
       "inputs": {
         "pytest_expected_groups": {
-          "description": "Expected pytest groups (serial requires both other fields empty)",
+          "description": "Two groups with empty fields for a baseline, or match a verified plan",
           "required": true,
           "type": "choice",
-          "default": "serial",
+          "default": "2",
           "options": ["serial", "2", "3", "4", "6", "8"]
         },
         "pytest_partition": {
-          "description": "Optional same-commit plan from a completed serial pytest run",
+          "description": "Optional same-commit plan from the successful two-group or serial baseline",
           "required": false,
           "type": "string",
           "default": ""
         },
         "pytest_index": {
-          "description": "Serial comparison index from the same successful reference (required with a plan)",
+          "description": "Index from the same successful baseline (required with a plan)",
           "required": false,
           "type": "string",
           "default": ""
@@ -104,7 +104,8 @@
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 45,
       "outputs": {
-        "proof": "${{ steps.gate.outputs.proof }}"
+        "proof": "${{ steps.gate.outputs.proof }}",
+        "collection": "${{ steps.independent_collection.outputs.collection }}"
       },
       "steps": [
         {
@@ -146,14 +147,20 @@
           "id": "backend_install",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
-          "run": "constraints=()\nif [[ \"$GITHUB_EVENT_NAME\" == workflow_dispatch ]]; then\n  constraints=(--constraint ../.github/ci-pytest-constraints.txt)\nfi\n\"${{ steps.python.outputs.python-path }}\" -m pip install \"${constraints[@]}\" -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m pip install --constraint ../.github/ci-pytest-constraints.txt -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
         },
         {
           "name": "Record runner and dependency versions",
           "id": "versions",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
-          "run": "cat /etc/os-release\nprintf \"Runner image: %s %s\\n\" \"$ImageOS\" \"$ImageVersion\"\n\"${{ steps.python.outputs.python-path }}\" --version\n\"${{ steps.python.outputs.python-path }}\" -m pip list --format=json\ncommand -v node\nnode --version\nnpm --version"
+          "run": "cat /etc/os-release\nprintf \"Runner image: %s %s\\n\" \"$ImageOS\" \"$ImageVersion\"\n\"${{ steps.python.outputs.python-path }}\" --version\n\"${{ steps.python.outputs.python-path }}\" -m pip list --format=freeze\nnode --version\nnpm --version"
+        },
+        {
+          "name": "Collect complete backend inventory without partitioning",
+          "id": "independent_collection",
+          "if": "${{ steps.scope.outputs.mode == 'business' }}",
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_partition"
         },
         {
           "name": "Ruff format",
@@ -208,7 +215,7 @@
         }
       },
       "runs-on": "ubuntu-24.04",
-      "timeout-minutes": "${{ github.event_name == 'workflow_dispatch' && inputs.pytest_partition == '' && 75 || 45 }}",
+      "timeout-minutes": "${{ github.event_name == 'workflow_dispatch' && inputs.pytest_expected_groups == 'serial' && 75 || 45 }}",
       "outputs": {
         "receipt0": "${{ steps.backend_tests.outputs.receipt0 }}",
         "receipt1": "${{ steps.backend_tests.outputs.receipt1 }}",
@@ -251,23 +258,23 @@
           "name": "Install backend and existing dev dependencies",
           "id": "backend_install",
           "working-directory": "backend",
-          "run": "constraints=()\nif [[ \"$GITHUB_EVENT_NAME\" == workflow_dispatch ]]; then\n  constraints=(--constraint ../.github/ci-pytest-constraints.txt)\nfi\n\"${{ steps.python.outputs.python-path }}\" -m pip install \"${constraints[@]}\" -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
+          "run": "\"${{ steps.python.outputs.python-path }}\" -m pip install --constraint ../.github/ci-pytest-constraints.txt -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
         },
         {
           "name": "Record runner and dependency versions",
           "id": "versions",
           "working-directory": "backend",
-          "run": "cat /etc/os-release\nprintf \"Runner image: %s %s\\n\" \"$ImageOS\" \"$ImageVersion\"\n\"${{ steps.python.outputs.python-path }}\" --version\n\"${{ steps.python.outputs.python-path }}\" -m pip list --format=json\ncommand -v node\nnode --version\nnpm --version"
+          "run": "cat /etc/os-release\nprintf \"Runner image: %s %s\\n\" \"$ImageOS\" \"$ImageVersion\"\n\"${{ steps.python.outputs.python-path }}\" --version\n\"${{ steps.python.outputs.python-path }}\" -m pip list --format=freeze\nnode --version\nnpm --version"
         },
         {
           "name": "Full offline backend pytest",
           "id": "backend_tests",
           "working-directory": "backend",
-          "run": "test \"$(git rev-parse HEAD)\" = \"$GITHUB_SHA\"\n\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --durations=25 --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+          "run": "test \"$(git rev-parse HEAD)\" = \"$GITHUB_SHA\"\n\"${{ steps.python.outputs.python-path }}\" -m tools.verification.ci_pytest_profile --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
           "env": {
             "GMI_CI_SUITE_SHA": "${{ github.sha }}",
             "GMI_CI_GROUP": "${{ matrix.group }}",
-            "GMI_CI_CURRENT": "${{ github.event_name == 'push' }}",
+            "GMI_CI_CURRENT": "${{ github.event_name == 'push' || (inputs.pytest_expected_groups == '2' && inputs.pytest_partition == '' && inputs.pytest_index == '') }}",
             "GMI_CI_PARTITION": "${{ inputs.pytest_partition }}"
           }
         },
@@ -324,7 +331,7 @@
           "id": "bundle_install",
           "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "backend",
-          "run": "\"${{ steps.web_python.outputs.python-path }}\" -m pip install -e .\n\"${{ steps.web_python.outputs.python-path }}\" -m pip check"
+          "run": "\"${{ steps.web_python.outputs.python-path }}\" -m pip install --constraint ../.github/ci-pytest-constraints.txt -e .\n\"${{ steps.web_python.outputs.python-path }}\" -m pip check"
         },
         {
           "name": "Set up Node 24.21.0 LTS for frontend and extension",

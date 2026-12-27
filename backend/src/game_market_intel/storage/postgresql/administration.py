@@ -684,7 +684,11 @@ class PostgresqlAdministration:
                 ]
                 if (
                     page.count != len(page.items)
-                    or page.item_total != sum(item.units for item in page.items)
+                    or page.item_total != page.page_held
+                    or (
+                        page.balanced
+                        and (page.evaluation_assessed or 0) != page.page_assessed
+                    )
                     or page.undated != len(page.items) - len(observed)
                     or page.proxy_dates
                     != sum(item.date_basis == "product_binding" for item in page.items)

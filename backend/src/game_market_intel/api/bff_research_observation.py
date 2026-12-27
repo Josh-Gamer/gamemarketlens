@@ -166,11 +166,29 @@ def _panel_failure(error: BaseException) -> dict[str, object]:
             rule = getattr(current, "code", None)
             if type(rule) is str and rule in get_args(PanelSchemaRule.__value__):
                 fields["schema_rule"] = rule
+            side = getattr(current, "comparison_side", None)
+            if type(side) is str and side in ("baseline", "candidate"):
+                fields["comparison_side"] = side
+                fields["other_side"] = "unchecked" if side == "baseline" else "passed"
+                basis = getattr(current, "capacity_basis", None)
+                if type(basis) is str and basis in (
+                    "published_capacity",
+                    "internal_expanded",
+                ):
+                    fields["capacity_basis"] = basis
             break
         if type(current) is blind_wire.BlindWireError and "reason" not in fields:
             code = getattr(current, "code", None)
             if type(code) is str and code in get_args(blind_wire.WireCode.__value__):
                 fields["reason"] = code
+                side = getattr(current, "comparison_side", None)
+                if type(side) is str and side in ("baseline", "candidate"):
+                    fields["comparison_side"] = side
+                    fields["other_side"] = (
+                        "unchecked" if side == "candidate" else "passed"
+                    )
+                    if code == "request_size":
+                        fields["capacity_basis"] = "internal_wire"
                 limit = getattr(current, "limit", None)
                 size = getattr(current, "size", None)
                 if type(limit) is int and limit == blind_wire.POLICY.limit:
@@ -314,6 +332,7 @@ class BffResearchObservation:
             "gml-security-v169-panel-recovery",
             "gml-security-v170-panel-inline",
             "gml-security-v171-panel-blocks",
+            "gml-security-v172-panel-renewal",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -413,7 +432,7 @@ class BffResearchObservation:
                 type(summary) is not Summary
                 or not all(
                     (type(n) is int and 0 <= n < 2**31)
-                    or (n is None and key in Summary.optional_metrics())
+                    or (n is None and key in Summary.nullable_metrics())
                     for key, n in asdict(summary).items()
                 )
                 or summary.pairs != 66

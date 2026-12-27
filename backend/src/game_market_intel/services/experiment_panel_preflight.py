@@ -85,12 +85,16 @@ type PanelSchemaRule = Literal[
     "schema_instructions",
     "schema_request",
     "schema_binding",
+    "schema_metrics_unavailable",
     "schema_format",
 ]
 
 
 class PanelSchemaError(ValueError):
     """A fixed rejection code only. Never interpolate the offending input."""
+
+    comparison_side: Literal["baseline", "candidate"] | None = None
+    capacity_basis: Literal["internal_expanded", "published_capacity"] | None = None
 
     def __init__(self, code: PanelSchemaRule) -> None:
         super().__init__("Ballot schema rejected.")
@@ -303,15 +307,89 @@ def _verify_inline(body: str, envelope: Row) -> None:
         raise PanelSchemaError("schema_request")
 
 
+def _published_limit(schema: Row) -> PanelSchemaRule | None:
+    """Check the stored schema. Each definition has its own property allowance.
+
+    Only direct children consume a section's allowance. Aggregate enum and
+    text limits span sections. Never expand a reference in this count.
+    """
+    definitions = schema.get("$defs", {})
+    letters = sum(map(len, definitions))
+    # A malformed diagnostic input must not cause unbounded traversal.
+    remaining = 524_288
+    values = 0
+    sections = (schema, *definitions.values())
+    for section in sections:
+        pending = [section]
+        properties = 0
+        while pending:
+            remaining -= 1
+            if remaining < 0:
+                raise PanelSchemaError("schema_node")
+            node = pending.pop()
+            if "$ref" in node:
+                continue
+            props = node.get("properties", {})
+            properties += len(props)
+            if properties > 5_000:
+                return "schema_field_limit"
+            choices = node.get("enum", ())
+            size = sum(len(s) for s in choices if isinstance(s, str))
+            if len(choices) > 250 and size > 15_000:
+                return "schema_enum_limit"
+            values += len(choices)
+            letters += sum(map(len, props)) + size + len(str(node.get("const", "")))
+            pending.extend(props.values())
+            pending.extend(node.get("anyOf", ()))
+            if "items" in node:
+                pending.append(node["items"])
+    if letters > 120_000:
+        return "schema_name_capacity"
+    if values > 1_000:
+        return "schema_enum_capacity"
+    return None
+
+
+def _block_schema(
+    schema: Row, side: Literal["baseline", "candidate"]
+) -> tuple[int, int, int]:
+    try:
+        shape = _schema(schema, choice=True, inline=True)
+    except PanelSchemaError as exc:
+        exc.comparison_side = side
+        if exc.code in {
+            "schema_field_limit",
+            "schema_enum_limit",
+            "schema_name_capacity",
+            "schema_enum_capacity",
+        }:
+            try:
+                published = _published_limit(schema)
+                if published == exc.code:
+                    exc.capacity_basis = "published_capacity"
+                elif published is None:
+                    exc.capacity_basis = "internal_expanded"
+            except Exception:
+                pass  # Preserve the first refusal even if attribution failed.
+        raise
+    limit = _published_limit(schema)
+    if limit is not None:
+        error = PanelSchemaError(limit)
+        error.comparison_side = side
+        error.capacity_basis = "published_capacity"
+        raise error
+    return shape
+
+
 def _verify_blocks(
     body: str, envelope: Row, comparison: Comparison | None = None
 ) -> None:
-    """Check both orderings against R6 and the separately pinned format."""
+    """Require the baseline and candidate independently, then check the pair."""
     original = experiment_panel_choice.payload(body, inline=True)
     before = original["text"]["format"]["schema"]
     after = envelope["text"]["format"]["schema"]
-    old = _schema(before, choice=True, inline=True)
-    new = _schema(after, choice=True, inline=True)
+    old = _block_schema(before, "baseline")
+    new = _block_schema(after, "candidate")
     if original["input"] != envelope.get("input"):
         raise PanelSchemaError("schema_inputs")
     expected = experiment_panel_blocks.template()

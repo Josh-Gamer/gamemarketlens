@@ -36,8 +36,11 @@ from game_market_intel.research_reports.cost_provider import (
 )
 from game_market_intel.research_reports.quality_pair.content import Row
 
+from . import experiment_panel_error
+from .experiment_panel_audit import FailureAudit, SealedId
 from .experiment_timing import blind_trace, margin, request_reference, wire_phase
 
+# Keep the original end-to-end deadline when reading an error.
 BLIND_HTTP_SECONDS = 120.0
 _SETUP_SECONDS = 30.0
 _MIN_SETTLE_SECONDS = 7.0
@@ -100,6 +103,7 @@ class _Progress:
     client_tag: str = "-"
     provider_tag: str = "-"
     provider_id_state: str = "no_headers"
+    error_labels: tuple[str, str, str] = ("off", "-", "-")
     last_ok: str = "model_fence"
     first_stage: str | None = None
     first_reason: str | None = None
@@ -142,7 +146,7 @@ class _Progress:
         except Exception:
             pass
 
-    def response(self, headers: httpx.Headers) -> None:
+    def response(self, headers: httpx.Headers) -> str | None:
         # Read the two allowlisted fields independently, before status handling.
         self.processing_state = "unavailable"
         try:
@@ -172,8 +176,10 @@ class _Progress:
                     "provider", self.operation_tag + "/" + values[0]
                 )
                 self.provider_id_state = "valid"
+                return values[0]
         except Exception:
             pass
+        return None
 
     def event(self, name: str, info: object) -> None:
         prefix, _, event = name.rpartition(".")
@@ -227,7 +233,8 @@ class _Progress:
                 "task_tag=%s operation_tag=%s contact_tag=%s attempt_tag=%s "
                 "client_tag=%s provider_id_state=%s provider_tag=%s "
                 "panel_stage=%s request_bytes=%s processing_state=%s processing_ms=%s "
-                "last_ok=%s first_stage=%s first_reason=%s cleanup=%s phases_ms=%s"
+                "error_state=%s error_type=%s error_code=%s last_ok=%s "
+                "first_stage=%s first_reason=%s cleanup=%s phases_ms=%s"
             )
             fields = (
                 request_reference(),
@@ -249,9 +256,10 @@ class _Progress:
                 self.request_bytes if self.request_bytes is not None else "-",
                 self.processing_state,
                 self.processing_ms if self.processing_ms is not None else "-",
+                *self.error_labels,
                 self.last_ok,
                 self.first_stage or (self.stage if error else "-"),
-                first or (outcome if error else "-"),
+                first if first else (outcome if error else "-"),
                 self.cleanup,
                 durations or "-",
             )
@@ -395,8 +403,15 @@ def _decode(content: bytearray) -> object:
     return value
 
 
+def _audit_unavailable() -> None:
+    try:
+        logging.getLogger(__name__).warning("study_failure_reference_unavailable")
+    except Exception:
+        pass
+
+
 class BlindResponses:
-    """A fresh, single-use transport owned by the synchronous panel Worker."""
+    """A one-shot transport owned by the synchronous panel Worker."""
 
     def __init__(
         self,
@@ -419,6 +434,13 @@ class BlindResponses:
         self.api = client.responses.with_streaming_response
         self.used = False
         self._guard: Callable[[], None] | None = None
+        self._audit: FailureAudit | None = None
+        self._sealed: SealedId | None = None
+
+    def audit_failures(self, channel: FailureAudit) -> None:
+        if self._guard is not None or self.used or self._audit is not None:
+            raise PermissionError("Cannot replace an audit channel.")
+        self._audit = channel
 
     def arm(
         self,
@@ -458,9 +480,24 @@ class BlindResponses:
         end = min(self._until, start + seconds)
         if self._until - start < MODEL_DISPATCH_MINIMUM_SECONDS:
             raise PermissionError("Insufficient time after dispatch preparation.")
-        return self.runner.run(
-            self._post(operation, wire, start, end), context=copy_context()
-        )
+        audit = self._audit
+        if audit is not None:
+            if self._contact is None or self._slot is None:
+                raise PermissionError("Missing audit scope.")
+            audit.check(self._task, operation, self._slot)
+        try:
+            return self.runner.run(
+                self._post(operation, wire, start, end), context=copy_context()
+            )
+        finally:
+            sealed, self._sealed = self._sealed, None
+            if audit is not None and sealed is not None:
+                try:
+                    if audit.current():
+                        audit.write(sealed)
+                except Exception:
+                    # A lost diagnostic never changes the original wire result.
+                    _audit_unavailable()
 
     async def _post(
         self, operation: UUID, wire: Row, start: float, end: float
@@ -511,14 +548,46 @@ class BlindResponses:
 
         async def headers(response: httpx.Response) -> None:
             nonlocal first_header
-            progress.response(response.headers)
+            try:
+                reference = progress.response(response.headers)
+            except Exception:
+                reference = None
+                progress.provider_id_state = "unavailable"
             progress.status = response.status_code
             progress.stage = "headers"
             try:
                 _remaining(end)
                 # The SDK otherwise eagerly reads arbitrary error bodies.
                 if not response.is_success:
-                    raise ResponseStatus()
+                    rejected = ResponseStatus()
+                    first_header = rejected
+                    if self._audit is not None and response.is_error:
+                        if progress.first_stage is None:
+                            progress.first_stage = "headers"
+                            progress.first_reason = "provider_status"
+                        if reference is not None and self._contact is not None:
+                            try:
+                                self._sealed = self._audit.seal(
+                                    operation,
+                                    self._contact,
+                                    progress.attempt_tag,
+                                    reference,
+                                )
+                            except Exception:
+                                _audit_unavailable()
+                        reference = None
+                        progress.error_labels = ("unavailable",) * 3
+                        try:
+                            if self._audit.current():
+                                labels = await experiment_panel_error.classify_error(
+                                    response, end, self._audit.current
+                                )
+                                safe = experiment_panel_error.sanitize_labels(labels)
+                                if self._audit.current() and time.monotonic() < end:
+                                    progress.error_labels = safe
+                        except Exception:
+                            pass
+                    raise rejected
                 if response.headers.get("content-encoding", "identity") != "identity":
                     raise ResponseEncoding()
             except Exception as error:

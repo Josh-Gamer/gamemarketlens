@@ -89,6 +89,48 @@ class Summary:
     output_ceiling: int
     context_headroom: int
     reservation_nano: int
+    body_max_ratio_milli: int
+    pattern_bytes_max_growth: int | None
+    pattern_bytes_max_ratio_milli: int | None
+    pattern_bytes_zero_base: int
+    pattern_bytes_from_zero: int
+    regex_branches_max_growth: int | None
+    regex_branches_max_ratio_milli: int | None
+    regex_branches_zero_base: int
+    regex_branches_from_zero: int
+    regex_depth_max_growth: int | None
+    regex_depth_max_ratio_milli: int | None
+    regex_depth_zero_base: int
+    regex_depth_from_zero: int
+    regex_bits_max_growth: int | None
+    regex_bits_max_ratio_milli: int | None
+    regex_bits_zero_base: int
+    regex_bits_from_zero: int
+    body_max_reduction: int
+    expanded_max_reduction: int
+    expanded_grew: int
+    expanded_max_growth: int
+    expanded_max_ratio_milli: int
+    expanded_zero_base: int
+    expanded_from_zero: int
+    nesting_max_reduction: int
+    nesting_grew: int
+    nesting_max_growth: int
+    nesting_max_ratio_milli: int | None
+    nesting_zero_base: int
+    nesting_from_zero: int
+
+    @staticmethod
+    def nullable_metrics() -> tuple[str, ...]:
+        return (
+            *Summary.optional_metrics(),
+            "nesting_max_ratio_milli",
+            *(
+                f"{metric}_{name}"
+                for metric in _PAIRED
+                for name in ("max_growth", "max_ratio_milli")
+            ),
+        )
 
     @staticmethod
     def optional_metrics() -> tuple[str, ...]:
@@ -134,7 +176,79 @@ class Summary:
                 (getattr(self, name) is None) == (counts[name.partition("_")[0]] == 0)
                 for name in self.optional_metrics()
             )
+            and self.body_max_ratio_milli > 0
+            and (self.body_max_ratio_milli > 1000) == (self.larger > 0)
+            and (self.max_growth > 0) == (self.larger > 0)
+            and 0 <= self.body_max_reduction < self.old_max
+            and (self.larger < self.pairs or not self.body_max_reduction)
+            and (self.body_max_ratio_milli >= 1000 or self.body_max_reduction > 0)
+            and 0 < self.min_reduction <= self.old_bytes - self.new_bytes
+            and self.expanded_max_reduction < self.old_bytes
+            and not self.expanded_zero_base
+            and 0 < self.expanded_max_ratio_milli <= 1000
+            and self._valid_shape("expanded", self.old_bytes, self.new_bytes)
+            and self._valid_shape("nesting", self.old_depth, self.new_depth)
+            and all(
+                self._valid_growth(metric, self.measured_pairs) for metric in _PAIRED
+            )
         )
+
+    def _valid_shape(self, metric: str, old: int, new: int) -> bool:
+        # Shape is required for every orientation, even without regex statistics.
+        reduction = getattr(self, metric + "_max_reduction")
+        growth = getattr(self, metric + "_max_growth")
+        ratio = getattr(self, metric + "_max_ratio_milli")
+        zero = getattr(self, metric + "_zero_base")
+        return (
+            self._valid_growth(metric, self.pairs)
+            and (zero == self.pairs) == (old == 0)
+            and max(0, old - new) <= reduction <= old
+            and max(0, new - old) <= growth <= new
+            and (not reduction or getattr(self, metric + "_grew") < self.pairs)
+            and (ratio is None or ratio >= 1000 or reduction > 0)
+        )
+
+    def _valid_growth(self, metric: str, measured: int) -> bool:
+        zero = getattr(self, metric + "_zero_base")
+        emerged = getattr(self, metric + "_from_zero")
+        grew = getattr(self, metric + "_grew")
+        growth = getattr(self, metric + "_max_growth")
+        ratio = getattr(self, metric + "_max_ratio_milli")
+        return (
+            0 <= emerged <= zero <= measured
+            and 0 <= grew - emerged <= measured - zero
+            and (growth is None) == (measured == 0)
+            and (ratio is None) == (measured == zero)
+            and (ratio is None or (ratio > 1000) == (grew > emerged))
+            and (growth is None or (growth > 0) == (grew > 0))
+            and (
+                metric not in _PAIRED
+                or (
+                    (growth is None or growth <= getattr(self, "new_" + metric))
+                    and (zero == measured or getattr(self, "old_" + metric) > 0)
+                )
+            )
+        )
+
+
+_PAIRED = ("pattern_bytes", "regex_branches", "regex_depth", "regex_bits")
+
+
+def _ratio_milli(old: int, new: int) -> int:
+    """Round the pair's ratio up to one thousandth, without floats."""
+    return (new * 1000 + old - 1) // old
+
+
+def _growth(
+    pairs: list[tuple[int, int]],
+) -> tuple[int | None, int | None, int, int]:
+    # Compare bit lengths directly. Their ratio is not a ratio of path counts.
+    return (
+        max((max(0, b - a) for a, b in pairs), default=None),
+        max((_ratio_milli(a, b) for a, b in pairs if a), default=None),
+        sum(a == 0 for a, _ in pairs),
+        sum(a == 0 and b > 0 for a, b in pairs),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -410,8 +524,17 @@ class Comparison:
             **original,
             "metadata": {**metadata, "gml_request_sha256": digest(original)},
         }
-        size = len(blind_wire.request_body(envelope))
-        self.sizes.append((len(blind_wire.request_body(baseline)), size))
+        try:
+            size = len(blind_wire.request_body(envelope))
+        except blind_wire.BlindWireError as exc:
+            exc.comparison_side = "candidate"
+            raise
+        try:
+            prior_size = len(blind_wire.request_body(baseline))
+        except blind_wire.BlindWireError as exc:
+            exc.comparison_side = "baseline"
+            raise
+        self.sizes.append((prior_size, size))
         self.prior.append(old)
         self.revised.append(new)
         self.baseline_specs.append(_stored(original["text"]["format"]["schema"]))
@@ -426,7 +549,7 @@ class Comparison:
             dict(doc=_minimal(doc), input_bytes=n, wire=json.loads(shell), size=size)
         )
 
-    def binding(self, pin: str) -> tuple[Unit, ...]:
+    def binding(self, pin: str, *, renewed: bool = False) -> tuple[Unit, ...]:
         """One ordered pair per operation. Bind each complete unit separately."""
         if len(self.candidates) != 66 or len(pin) != 64:
             raise ValueError("Incomplete comparison.")
@@ -446,7 +569,9 @@ class Comparison:
                 hashes.add(metadata["gml_request_sha256"])
             document = json.dumps(
                 dict(
-                    version="independent-panel-v6d",
+                    version="independent-panel-v6e"
+                    if renewed
+                    else "independent-panel-v6d",
                     format=FORMAT_PIN,
                     sdk=blind_wire.SDK_VERSION,
                     limit=blind_wire.POLICY.limit,
@@ -465,16 +590,32 @@ class Comparison:
     def summary(self) -> Summary:
         if (
             len(self.sizes) != 66
+            or len(self.prior) != 66
+            or len(self.revised) != 66
+            or len(self.baseline_specs) != 66
+            or len(self.candidate_specs) != 66
+            or any(a <= 0 or b <= 0 for a, b in self.sizes)
             or len(self.limits) != 66
             or len(set(self.limits)) != 1
         ):
             raise ValueError("Incomplete orientation check.")
+        shapes = list(zip(self.prior, self.revised, strict=True))
+        expanded = [(a.expanded, b.expanded) for a, b in shapes]
+        nesting = [(a.nesting, b.nesting) for a, b in shapes]
+        if any(a <= 0 or b <= 0 for a, b in expanded) or any(
+            a < 0 or b < 0 for a, b in nesting
+        ):
+            raise ValueError("Invalid comparison shape.")
         delta = [b - a for a, b in self.sizes]
+        expanded_growth, expanded_ratio, zeros, appeared = _growth(expanded)
+        nesting_growth, nesting_ratio, empty, emerged = _growth(nesting)
+        if expanded_growth is None or expanded_ratio is None or nesting_growth is None:
+            raise ValueError("Incomplete shape comparison.")
         prior = [s for s in self.baseline_specs if s is not None]
         revised = [s for s in self.candidate_specs if s is not None]
         measured = [
             (old, new)
-            for old, new in zip(self.baseline_specs, self.candidate_specs)
+            for old, new in zip(self.baseline_specs, self.candidate_specs, strict=True)
             if old is not None and new is not None
         ]
         return Summary(
@@ -530,4 +671,22 @@ class Comparison:
             sum(b.regex_bits > a.regex_bits for a, b in measured),
             len(self.limits),
             *self.limits[0],
+            max(_ratio_milli(a, b) for a, b in self.sizes),
+            *_growth([(a.pattern_bytes, b.pattern_bytes) for a, b in measured]),
+            *_growth([(a.regex_branches, b.regex_branches) for a, b in measured]),
+            *_growth([(a.regex_depth, b.regex_depth) for a, b in measured]),
+            *_growth([(a.regex_bits, b.regex_bits) for a, b in measured]),
+            body_max_reduction=max(0, -min(delta)),
+            expanded_max_reduction=max(0, max(a - b for a, b in expanded)),
+            expanded_grew=sum(a < b for a, b in expanded),
+            expanded_max_growth=expanded_growth,
+            expanded_max_ratio_milli=expanded_ratio,
+            expanded_zero_base=zeros,
+            expanded_from_zero=appeared,
+            nesting_max_reduction=max(0, max(a - b for a, b in nesting)),
+            nesting_grew=sum(a < b for a, b in nesting),
+            nesting_max_growth=nesting_growth,
+            nesting_max_ratio_milli=nesting_ratio,
+            nesting_zero_base=empty,
+            nesting_from_zero=emerged,
         )

@@ -1,4 +1,4 @@
-# Manual Linux CI comparisons only. Python 3.13.11, CI 1388, serial job 161125076093.
+# Linux push and dispatch. Python 3.13.11, CI 1388, serial job 161125076093.
 # Refresh all non-project versions together and remeasure on one unchanged commit.
 alembic==1.19.2
 annotated-doc==0.0.7

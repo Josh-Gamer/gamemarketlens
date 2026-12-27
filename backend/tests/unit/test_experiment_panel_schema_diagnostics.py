@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 from uuid import UUID, uuid4, uuid5
 
@@ -35,12 +35,12 @@ from tools.verification import citation_panel_fixture as probe
 
 if TYPE_CHECKING:
     import test_experiment_panel_preview as preview
-    from test_experiment_panel_inline import _PRIVATE, _fault
+    from test_experiment_panel_inline import _PACKET_RULES, _PRIVATE, _fault
     from test_experiment_panel_queue import _Panel
     from test_experiment_panel_runtime import _grant
 else:
     from tests.unit import test_experiment_panel_preview as preview
-    from tests.unit.test_experiment_panel_inline import _PRIVATE, _fault
+    from tests.unit.test_experiment_panel_inline import _PACKET_RULES, _PRIVATE, _fault
     from tests.unit.test_experiment_panel_queue import _Panel
     from tests.unit.test_experiment_panel_runtime import _grant
 
@@ -86,7 +86,7 @@ def _break_packet(envelope: Row, fault: str) -> None:
 
 @pytest.mark.parametrize(
     ("fault", "stop"),
-    [(rule, 1) for rule in get_args(preflight.PanelSchemaRule.__value__)]
+    [(rule, 1) for rule in _PACKET_RULES]
     + [
         ("many", 1),
         ("sink", 1),

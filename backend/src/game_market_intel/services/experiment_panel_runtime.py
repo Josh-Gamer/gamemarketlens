@@ -87,6 +87,7 @@ class PanelGrant(Frozen):
         "independent-panel-v6b",
         "independent-panel-v6c",
         "independent-panel-v6d",
+        "independent-panel-v6e",
     ]
     owner: UUID
     study: UUID
@@ -118,14 +119,21 @@ class PanelGrant(Frozen):
     receipt: PreviewReceipt | None = Field(
         default=None, repr=False, exclude_if=lambda value: value is None
     )
+    audit_public: str | None = Field(
+        default=None, repr=False, exclude_if=lambda value: value is None
+    )
 
     @property
     def inline(self) -> bool:
         return self.version == "independent-panel-v6c"
 
     @property
+    def renewed(self) -> bool:
+        return self.version == "independent-panel-v6e"
+
+    @property
     def blocks(self) -> bool:
-        return self.version == "independent-panel-v6d"
+        return self.renewed or self.version == "independent-panel-v6d"
 
     @property
     def allocated(self) -> bool:
@@ -139,7 +147,16 @@ class PanelGrant(Frozen):
             [
                 "panel-preview-v1"
                 if self.execution is None
-                else ["panel-execution-v1", self.version, self.execution],
+                else (
+                    [
+                        "panel-execution-v2",
+                        self.version,
+                        self.execution,
+                        self.audit_public,
+                    ]
+                    if self.renewed
+                    else ["panel-execution-v1", self.version, self.execution]
+                ),
                 str(self.owner),
                 str(self.trial),
                 self.release,
@@ -163,6 +180,7 @@ class PanelGrant(Frozen):
         record = self.receipt
         if (
             sum((replacement, choice, execution)) > 1
+            or self.renewed != (self.audit_public is not None)
             or (execution or choice) != (self.protocol == CHOICE)
             or execution != self.allocated
             or execution != (self.execution is not None)
@@ -225,6 +243,10 @@ class PanelGrant(Frozen):
         from .experiment_panel_queue import Queue
 
         require_utc(self.deadline)
+        if self.audit_public is not None:
+            from .experiment_panel_audit import public_key
+
+            public_key(self.audit_public)
         pins = {
             self.seal,
             self.protocol,
@@ -642,8 +664,18 @@ class PanelRuntime:
                     return None
         # Recreate only the matching lease, never the request's authorization.
         previous = Worker(lane.study.bridge, *held) if held is not None else None
+        if self.grant.renewed:
+            from .experiment_panel_channel import audited_client
+
+            client = audited_client(
+                client, lane.study.bridge, self.grant, item, stopped=self._stop.is_set
+            )
         return self.queue.run(
-            engine, lane, client, previous=previous, revalidate=revalidate
+            engine,
+            lane,
+            client,
+            previous=previous,
+            revalidate=revalidate,
         )
 
     def pending(self, bridge: Bridge, binding: str) -> str:

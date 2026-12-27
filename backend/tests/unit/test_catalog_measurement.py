@@ -29,6 +29,7 @@ from game_market_intel.storage.postgresql import panel_blocks_catalog as blocks
 from game_market_intel.storage.postgresql import panel_execution_catalog as execution
 from game_market_intel.storage.postgresql import panel_inline_catalog as inline
 from game_market_intel.storage.postgresql import panel_recovery_catalog as recovery
+from game_market_intel.storage.postgresql import panel_renewal_catalog as renewed
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import (
@@ -228,6 +229,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (inline, blocks) not in LEGACY_PAIRS
     assert lab._expected(blocks, installing=True) == inline.REVISION
     assert lab._expected(blocks, installing=False) == blocks.REVISION
+    assert (blocks, renewed) not in LEGACY_PAIRS
+    assert lab._expected(renewed, installing=True) == blocks.REVISION
+    assert lab._expected(renewed, installing=False) == renewed.REVISION
 
 
 @pytest.mark.parametrize(
@@ -241,6 +245,7 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
         (execution, recovery, 664),
         (recovery, inline, 667),
         (inline, blocks, 670),
+        (blocks, renewed, 673),
     ],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
@@ -263,6 +268,15 @@ def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
             indexes=expected["indexes"] + 2,
             policies=expected["policies"] + 1,
             constraints=expected["constraints"] + 20,
+        )
+    elif after is renewed:
+        # The assessment journal and single-use relay are separate from holds.
+        expected.update(
+            tables=expected["tables"] + 2,
+            columns=expected["columns"] + 20,
+            indexes=expected["indexes"] + 6,
+            policies=expected["policies"] + 3,
+            constraints=expected["constraints"] + 36,
         )
     assert after.COUNTS == expected
     assert after.FUNCTION_LIMIT == after.LIMITS.functions == count + 1

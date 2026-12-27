@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 185
+    assert len(profiles) == 186
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -266,6 +266,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert panel_blocks in profiles and application_capabilities(
         panel_blocks
     ) == application_capabilities(panel_inline)
+    panel_renewal = "gml-security-v172-panel-renewal"
+    assert panel_renewal in profiles and application_capabilities(
+        panel_renewal
+    ) == application_capabilities(panel_blocks)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -373,6 +377,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         panel_recovery,
         panel_inline,
         panel_blocks,
+        panel_renewal,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1140,6 +1145,8 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, inline)
     blocks = {host.BLOCKS_PROFILE}
     assert not host._timing_supported(packet, blocks)
+    renewed = {host.RENEWED_PROFILE}
+    assert not host._timing_supported(packet, renewed)
     assert not host._timing_supported(packet, choice)
     assert not host._timing_supported(packet, execution)
     packet.order.rules.review_protocol = experiment_panel_compact.CHOICE
@@ -1148,6 +1155,9 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, recovery)
     assert host._timing_supported(packet, inline)
     assert host._timing_supported(packet, blocks)
+    assert host._timing_supported(packet, renewed)
+    for previous in (blocks, inline, recovery, execution, choice):
+        assert not host._timing_supported(packet, renewed | previous)
     assert not host._timing_supported(packet, blocks | inline)
     assert not host._timing_supported(packet, blocks | recovery)
     assert not host._timing_supported(packet, inline | recovery)
@@ -1271,6 +1281,7 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     [
         ("independent-panel-v6c", "gml-security-v170-panel-inline"),
         ("independent-panel-v6d", "gml-security-v171-panel-blocks"),
+        ("independent-panel-v6e", "gml-security-v172-panel-renewal"),
     ],
 )
 def test_host_binds_the_exact_durable_panel_execution(
@@ -1317,7 +1328,12 @@ def test_host_binds_the_exact_durable_panel_execution(
     monkeypatch.setattr(PanelGrant, "accepts_profile", Mock(return_value=True))
     monkeypatch.setattr(PanelGrant, "queue", queue)
     monkeypatch.setattr(bff_study_panel, "check_panel_transport", transport)
-    for profile in (host.RECOVERY_PROFILE, host.INLINE_PROFILE, host.BLOCKS_PROFILE):
+    for profile in (
+        host.RECOVERY_PROFILE,
+        host.INLINE_PROFILE,
+        host.BLOCKS_PROFILE,
+        host.RENEWED_PROFILE,
+    ):
         created = host.host_if_adopted(
             config,
             profiles={profile},

@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock
@@ -10,7 +13,14 @@ from unittest.mock import Mock
 import pytest
 
 from tools.verification.ci_contract import pytest_schedule
+from tools.verification.ci_pytest_cases import (
+    MAX_QUOTED_BYTES,
+    MAX_RECEIPT_BYTES,
+    fingerprint,
+    require_transport,
+)
 from tools.verification.ci_pytest_partition import (
+    CompleteCollection,
     Coverage,
     Manifest,
     group_nodes,
@@ -26,6 +36,7 @@ from tools.verification.ci_pytest_plan import (
     comparison_summary,
     read_plan,
     reference_id,
+    timing_snapshot,
     verify_comparison,
     verify_pytest_groups,
 )
@@ -91,7 +102,7 @@ def test_executed_node_and_outcome_manifest(
             cover.pytest_runtest_logstart(item.nodeid)
             cover.outcomes[item.nodeid] = OUTCOMES[item.nodeid].copy()
         if fault == "none":
-            cover.finish({})
+            cover.finish(dict.fromkeys(inventory(cover.started), 0.1))
             continue
         if fault == "omitted":
             cover.started.pop()
@@ -140,7 +151,7 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
             observer.pytest_runtest_logstart(node)
             observer.outcomes[node] = OUTCOMES.get(node, OUTCOMES["a.py::x"]).copy()
         observer.collection_skips = ["platform.py"]
-        observer.finish({})
+        observer.finish(dict.fromkeys(inventory(observer.started), 0.1))
         key, text = output.read_text(encoding="utf-8").strip().split("=", 1)
         assert key == f"receipt{group}"
         return text
@@ -148,9 +159,12 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
     for group in range(PUSH_GROUPS):
         outputs[f"receipt{group}"] = run_group(group, nodes, tmp_path / str(group))
     assert sorted(selected) == sorted(nodes)
-    verify_pytest_groups(jobs, SHA, "", current=True)
+    with pytest.raises(ValueError, match="independent collection"):
+        verify_pytest_groups(jobs, SHA, "", current=True)
+    full = _inventory(nodes, ["platform.py"])
+    verify_pytest_groups(jobs, SHA, "", current=True, collection=full)
     with pytest.raises(ValueError):
-        verify_pytest_groups(jobs, "b" * 40, "", current=True)
+        verify_pytest_groups(jobs, "b" * 40, "", current=True, collection=full)
     # CI 1383: group 1 ran exactly its assigned tests but saw a different
     # parameter ID in group 0. Counts and skipped collectors still matched.
     changed = [n + "[other]" if n == selected[0] else n for n in nodes]
@@ -167,7 +181,7 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
     for value in ("", outputs["receipt0"], json.dumps(stale), drift):
         outputs["receipt1"] = value
         with pytest.raises(ValueError):
-            verify_pytest_groups(jobs, SHA, "", current=True)
+            verify_pytest_groups(jobs, SHA, "", current=True, collection=full)
     with pytest.raises(ValueError):
         Coverage(SHA, plan(), 0, current=True)
 
@@ -177,6 +191,19 @@ def _trial_inputs() -> tuple[list[str], dict[str, float], dict[str, list[str]]]:
     timing = {name: float(i + 1) for i, name in enumerate(inventory(nodes))}
     outcomes = {node: OUTCOMES.get(node, OUTCOMES["a.py::x"]) for node in nodes}
     return nodes, timing, outcomes
+
+
+def _inventory(nodes: list[str], skips: list[str]) -> str:
+    complete = CompleteCollection()
+    complete.items = list(reversed(nodes))
+    complete.retained = nodes.copy()
+    complete.skips = skips
+    return json.dumps(complete.record(SHA, os.environ.get("GITHUB_RUN_ID", "local")))
+
+
+def _independent(run: str) -> str:
+    assert run == os.environ["GITHUB_RUN_ID"]
+    return _inventory(_trial_inputs()[0], ["skip.py"])
 
 
 def _execute_groups(
@@ -202,7 +229,7 @@ def _execute_groups(
             run.pytest_runtest_logstart(item.nodeid)
             run.outcomes[item.nodeid] = outcomes[item.nodeid].copy()
             executed.append(item.nodeid)
-        run.finish({})
+        run.finish(dict.fromkeys(inventory(run.started), 0.1))
         key, value = output.read_text(encoding="utf-8").strip().split("=", 1)
         assert key == f"receipt{index}" and len(value.encode()) <= MAX_PLAN_BYTES
         outputs[key] = value
@@ -223,16 +250,17 @@ def test_final_requires_exact_serial_outcomes_for_every_group(
     outputs = _execute_groups(parts, text, tmp_path, monkeypatch)
     peer: dict[str, Any] = {"result": "success", "outputs": outputs}
     jobs = {"backend_peer": peer}
-    verify_pytest_groups(jobs, SHA, text)
+    full = _independent("101")
+    verify_pytest_groups(jobs, SHA, text, collection=full)
     for status in ("failure", "cancelled", "skipped", None):
         peer["result"] = status
         with pytest.raises(ValueError):
-            verify_pytest_groups(jobs, SHA, text)
+            verify_pytest_groups(jobs, SHA, text, collection=full)
     peer["result"] = "success"
     last = f"receipt{parts - 1}"
     original = outputs.pop(last)
     with pytest.raises(ValueError):
-        verify_pytest_groups(jobs, SHA, text)
+        verify_pytest_groups(jobs, SHA, text, collection=full)
     receipt = json.loads(original)
     bad = Manifest.measure(["wrong"]).pack()
     for update in (
@@ -245,16 +273,16 @@ def test_final_requires_exact_serial_outcomes_for_every_group(
     ):
         outputs[last] = json.dumps({**receipt, **update})
         with pytest.raises(ValueError):
-            verify_pytest_groups(jobs, SHA, text)
+            verify_pytest_groups(jobs, SHA, text, collection=full)
     for invalid in ("", outputs["receipt0"]):
         outputs[last] = invalid
         with pytest.raises(ValueError):
-            verify_pytest_groups(jobs, SHA, text)
+            verify_pytest_groups(jobs, SHA, text, collection=full)
     outputs[last] = original
     # An extra receipt cannot stand in for a complete matrix.
     outputs[f"receipt{parts}"] = original
     with pytest.raises(ValueError):
-        verify_pytest_groups(jobs, SHA, text)
+        verify_pytest_groups(jobs, SHA, text, collection=full)
 
 
 def test_serial_and_documentation_are_distinct(
@@ -288,7 +316,7 @@ def test_serial_and_documentation_are_distinct(
     run.finish(timing)
     key, value = output.read_text(encoding="utf-8").strip().split("=", 1)
     jobs = {"backend_peer": {"result": "success", "outputs": {key: value}}}
-    verify_pytest_groups(jobs, SHA, "")
+    verify_pytest_groups(jobs, SHA, "", collection=_inventory(nodes, []))
     with pytest.raises(ValueError):
         verify_pytest_groups(jobs, SHA, "", docs=True)
     lines = capsys.readouterr().out.splitlines()
@@ -330,6 +358,8 @@ def _actions_run(run: str, parts: int) -> dict[str, Any]:
         "attempt": "1",
         "conclusion": "success",
         "branch": "main",
+        "repository": "Josh-Gamer/gamemarketlens",
+        "workflow": ".github/workflows/ci.yml",
         "event": "workflow_dispatch",
         "runner": "ubuntu-24.04",
         "created_s": 100,
@@ -352,6 +382,14 @@ def _serial_log(
         serial.outcomes[node] = outcomes[node].copy()
     serial.finish(timing)
     lines = capsys.readouterr().out.splitlines()
+    prefix = "GMI pytest receipt "
+    (receipt,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
+    peer = {"result": "success", "outputs": {"receipt0": receipt}}
+    independent = _independent("100")
+    lines.append("GMI independent collection " + independent)
+    verify_pytest_groups({"backend_peer": peer}, SHA, "", collection=independent)
+    lines.extend(capsys.readouterr().out.splitlines())
+    monkeypatch.setenv("GITHUB_RUN_ID", "101")
     prefix = "GMI serial comparison index "
     (index,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
     monkeypatch.setenv("CI_PYTEST_INDEX", index)
@@ -373,10 +411,17 @@ def test_requested_groups_bind_plan_matrix_and_final_receipts(
         "mode": "business",
         "groups": "[0, 1]",
     }
-    good = {"result": "success", "outputs": {"proof": f"{SHA}:business:all:true"}}
+    proof = {"proof": f"{SHA}:business:all:true"}
+    good = {"result": "success", "outputs": proof}
     needs = {
         "preflight": {"result": "success", "outputs": schedule},
-        "backend": good,
+        "backend": {
+            "result": "success",
+            "outputs": {
+                **proof,
+                "collection": _independent("101"),
+            },
+        },
         "frontend": good,
         "backend_peer": {"result": "success", "outputs": outputs},
     }
@@ -385,6 +430,12 @@ def test_requested_groups_bind_plan_matrix_and_final_receipts(
     monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
     monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
     ci_contract.main()
+    with monkeypatch.context() as patch:
+        patch.setenv("GITHUB_RUN_ID", "100")
+        with pytest.raises(ValueError, match="reference index"):
+            pytest_schedule(SHA, "workflow_dispatch", "business")
+        with pytest.raises(ValueError, match="reference index"):
+            ci_contract.main()
     for wrong in ("8", "serial", "", "02"):
         monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", wrong)
         with pytest.raises(ValueError, match="Expected pytest groups"):
@@ -407,6 +458,30 @@ def test_requested_groups_bind_plan_matrix_and_final_receipts(
         ci_contract.main()
 
 
+def _reject_invalid_index(monkeypatch: pytest.MonkeyPatch, text: str) -> None:
+    """Change one reference fact with all manual input digests consistent."""
+    original_index = os.environ["CI_PYTEST_INDEX"]
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", "8")
+    monkeypatch.setenv("CI_PYTEST_PARTITION", text)
+    assert json.loads(pytest_schedule(SHA, "workflow_dispatch", "business")) == list(
+        range(8)
+    )
+    for key, value, reason in (
+        ("modules", Manifest.measure(inventory(NODES)).pack(), "reference index"),
+        ("scope", "business:none:true", "reference scope"),
+    ):
+        index = json.loads(original_index)
+        index["facts"][key] = value
+        candidate = {**json.loads(text), "reference": reference_id(index["facts"])}
+        raw = json.dumps(candidate, separators=(",", ":"))
+        index["plans"]["8"] = hashlib.sha256(raw.encode()).hexdigest()
+        with monkeypatch.context() as patch:
+            patch.setenv("CI_PYTEST_INDEX", json.dumps(index))
+            patch.setenv("CI_PYTEST_PARTITION", raw)
+            with pytest.raises(ValueError, match=reason):
+                pytest_schedule(SHA, "workflow_dispatch", "business")
+
+
 def test_schedule_requires_exact_plan_from_separate_serial_record(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -414,14 +489,93 @@ def test_schedule_requires_exact_plan_from_separate_serial_record(
     prefix = "GMI measured 8-group partition "
     (text,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
     changed = {**json.loads(text), "reference": "f" * 64}
+    _reject_invalid_index(monkeypatch, text)
     for wrong in ("", text + " ", json.dumps(changed)):
         monkeypatch.setenv("CI_PYTEST_PARTITION", wrong)
-        with pytest.raises(ValueError, match="serial index"):
+        with pytest.raises(ValueError, match="reference index"):
             pytest_schedule(SHA, "workflow_dispatch", "business")
     monkeypatch.setenv("CI_PYTEST_PARTITION", text)
     monkeypatch.delenv("CI_PYTEST_INDEX")
-    with pytest.raises(ValueError, match="serial index"):
+    with pytest.raises(ValueError, match="reference index"):
         pytest_schedule(SHA, "workflow_dispatch", "business")
+
+
+def _reject_rebound_evidence(data: dict[str, Any], trial_run: str) -> None:
+    """Even internally consistent trial logs cannot redefine the baseline."""
+    from tools.verification.ci_pytest_cases import PASS, assign, positions, results
+
+    reference = data["baseline"] if "baseline" in data else data["serial"]
+    base = reference["facts"]["run"]
+    for key in (base, trial_run):
+        damaged = deepcopy(data)
+        del damaged["runs"][key]["pytest"]
+        with pytest.raises(ValueError, match="hosted pytest evidence"):
+            comparison_summary(damaged)
+        damaged = deepcopy(data)
+        damaged["runs"][key]["pytest"]["receipts"].pop()
+        with pytest.raises(ValueError, match="archived"):
+            comparison_summary(damaged)
+
+    def rebound(field: str, changed: object) -> None:
+        damaged = deepcopy(data)
+        log = damaged["runs"][trial_run]["pytest"]
+        binding = next(t for t in damaged["trials"] if t["run"] == trial_run)
+        log["collection"][field] = changed
+        for receipt in log["receipts"]:
+            if field in receipt["inventory"]:
+                receipt["inventory"][field] = changed
+        binding["collection"] = fingerprint(log["collection"])
+        binding["receipts"] = fingerprint(log["receipts"])
+        with pytest.raises(ValueError, match="independent baseline"):
+            comparison_summary(damaged)
+
+    for field, value in (
+        ("environment", "f" * 64),
+        ("suite", Manifest.measure(NODES).pack()),
+        ("collection_skips", Manifest.measure(["different"]).pack()),
+        ("modules", Manifest.measure(inventory(NODES)).pack()),
+        ("timing_order", "d" * 64),
+        ("default_bits", "0"),
+        ("default_groups", []),
+    ):
+        rebound(field, value)
+
+    damaged = deepcopy(data)
+    log = damaged["runs"][trial_run]["pytest"]
+    binding = next(t for t in damaged["trials"] if t["run"] == trial_run)
+    peer = next(r for r in log["receipts"] if r["cases"]["exceptions"])
+    cases = peer["cases"]
+    sizes = log["collection"]["sizes"]
+    groups = assign(sizes, int(cases["assigned"], 16), binding["parts"])
+    spans = positions(sizes)
+    indices = [i for m in groups[peer["group"]] for i in spans[m]]
+    (skipped,) = cases["exceptions"]
+    other = next(i for i in indices if str(i) != skipped)
+    cases["exceptions"][str(other)] = cases["exceptions"].pop(skipped)
+    reports = {i: cases["exceptions"].get(str(i), PASS) for i in indices}
+    cases["results"] = peer["outcome"] = results(reports)
+    binding["receipts"] = fingerprint(log["receipts"])
+    with pytest.raises(ValueError, match="selection or results"):
+        comparison_summary(damaged)
+
+    for field, value in (("mode", "serial"), ("plan", "a" * 64), ("assigned", "0")):
+        damaged = deepcopy(data)
+        log = damaged["runs"][trial_run]["pytest"]
+        binding = next(t for t in damaged["trials"] if t["run"] == trial_run)
+        first = log["receipts"][0]
+        row = first["cases"] if field == "assigned" else first
+        assert row[field] != value
+        row[field] = value
+        binding["receipts"] = fingerprint(log["receipts"])
+        with pytest.raises(ValueError, match="selection or results|case evidence"):
+            comparison_summary(damaged)
+
+    damaged = deepcopy(data)
+    altered = damaged["baseline"] if "baseline" in damaged else damaged["serial"]
+    binding = next(t for t in damaged["trials"] if t["run"] == trial_run)
+    altered["plans"][str(binding["parts"])] = binding["plan"] = "a" * 64
+    with pytest.raises(ValueError, match="baseline timings"):
+        comparison_summary(damaged)
 
 
 def test_comparison_requires_one_serial_run_for_all_schedules(
@@ -437,6 +591,12 @@ def test_comparison_requires_one_serial_run_for_all_schedules(
         return value
 
     index = record("GMI serial comparison index ")
+    archive = {
+        "100": {
+            "collection": json.loads(record("GMI independent collection ")),
+            "receipts": [json.loads(record("GMI pytest receipt "))],
+        }
+    }
     assert COMPARISON_GROUPS == (2, 4, 6, 8)
     trials: list[str] = []
     for parts in COMPARISON_GROUPS:
@@ -444,13 +604,20 @@ def test_comparison_requires_one_serial_run_for_all_schedules(
         monkeypatch.setenv("GITHUB_RUN_ID", str(100 + parts))
         outputs = _execute_groups(parts, text, tmp_path, monkeypatch)
         jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
-        verify_pytest_groups(jobs, SHA, text)
+        independent = _independent(str(100 + parts))
+        archive[str(100 + parts)] = {
+            "collection": json.loads(independent),
+            "receipts": [json.loads(v) for v in outputs.values()],
+        }
+        verify_pytest_groups(jobs, SHA, text, collection=independent)
         prefix = "GMI verified pytest trial "
         printed = capsys.readouterr().out.splitlines()
         (trial,) = [s.removeprefix(prefix) for s in printed if s.startswith(prefix)]
         trials.append(trial)
     expected = verify_comparison(SHA, index, trials[::-1])
     runs = {key: _actions_run(key, parts) for key, (_, parts) in expected.items()}
+    for key, entry in archive.items():
+        runs[key]["pytest"] = entry
     chunk = json.loads(record("GMI timing rows "))
     data: dict[str, Any] = {
         "sha": SHA,
@@ -460,9 +627,13 @@ def test_comparison_requires_one_serial_run_for_all_schedules(
         "runs": runs,
     }
     report = comparison_summary(data)
+    _reject_rebound_evidence(data, "102")
     metrics = report["metrics"]
     assert isinstance(metrics, dict)
     eight = metrics["8"]
+    assert len(eight["module_phases"]) == 8
+    assert sum(g["observed_ms"] for g in eight["module_phases"]) == 1100
+    assert sum(g["reassigned_baseline_ms"] for g in eight["module_phases"]) == 66000
     assert eight["trigger_to_green_s"] == 20
     assert eight["first_start_to_green_s"] == 19
     assert eight["job_total_s"] == 90
@@ -482,6 +653,8 @@ def test_comparison_requires_one_serial_run_for_all_schedules(
         {"sha": "b" * 40},
         {"conclusion": "failure"},
         {"runner": "other"},
+        {"repository": "different/project"},
+        {"workflow": ".github/workflows/other.yml"},
         {"jobs": {}},
         {"created_s": 105},
     )
@@ -636,3 +809,376 @@ def test_equal_skip_count_at_different_nodes_fails(
     )
     with pytest.raises(ValueError, match="Per-test"):
         run.finish({})
+
+
+def _parallel_log(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> tuple[dict[str, str], str, list[str]]:
+    nodes, timings, reports = _trial_inputs()
+    monkeypatch.setenv("GITHUB_RUN_ID", "200")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", "2")
+    monkeypatch.setenv("CI_PYTEST_PARTITION", "")
+    monkeypatch.setenv("CI_PYTEST_INDEX", "")
+    assert pytest_schedule(SHA, "workflow_dispatch", "business") == "[0, 1]"
+    outputs: dict[str, str] = {}
+    for index in range(2):
+        output = tmp_path / f"reference-{index}"
+        monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+        run = Coverage(SHA, "", index, current=True)
+        run.pytest_collection_modifyitems(Mock(), [Mock(nodeid=n) for n in nodes])
+        run.collection_skips.append("skip.py")
+        for node in run.selected:
+            run.pytest_runtest_logstart(node)
+            run.outcomes[node] = reports[node].copy()
+        run.finish({key: timings[key] for key in inventory(run.started)})
+        name, payload = output.read_text(encoding="utf-8").strip().split("=", 1)
+        outputs[name] = payload
+    jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
+    independent = _independent("200")
+    verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
+    return outputs, independent, capsys.readouterr().out.splitlines()
+
+
+def test_push_baseline_binds_all_comparisons_without_a_serial_run(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    outputs, independent, lines = _parallel_log(monkeypatch, capsys, tmp_path)
+
+    def records(prefix: str) -> list[str]:
+        return [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
+
+    assert all("d.py::skip" not in line and "extra0.py" not in line for line in lines)
+    (index,) = records("GMI paired comparison index ")
+    monkeypatch.setenv("CI_PYTEST_INDEX", index)
+    archive = {
+        "200": {
+            "collection": json.loads(independent),
+            "receipts": [json.loads(v) for v in outputs.values()],
+        }
+    }
+    trials = []
+    for parts in (4, 6, 8):
+        (plan,) = records(f"GMI measured {parts}-group partition ")
+        run = str(200 + parts)
+        monkeypatch.setenv("GITHUB_RUN_ID", run)
+        actual = _execute_groups(parts, plan, tmp_path, monkeypatch)
+        jobs = {"backend_peer": {"result": "success", "outputs": actual}}
+        with pytest.raises(ValueError):
+            verify_pytest_groups(jobs, SHA, plan, collection=independent)
+        verified = _independent(run)
+        verify_pytest_groups(jobs, SHA, plan, collection=verified)
+        archive[run] = {
+            "collection": json.loads(verified),
+            "receipts": [json.loads(v) for v in actual.values()],
+        }
+        lines.extend(capsys.readouterr().out.splitlines())
+        trials.append(records("GMI verified pytest trial ")[-1])
+    expected = verify_comparison(SHA, index, trials)
+    assert expected["200"] == ("1", 2)
+    runs = {k: _actions_run(k, p) for k, (_, p) in expected.items()}
+    runs["200"]["event"] = "push"
+    for key, record in archive.items():
+        runs[key]["pytest"] = record
+    data = {
+        "sha": SHA,
+        "baseline": json.loads(index),
+        "trials": [json.loads(x) for x in trials],
+        "timings": [json.loads(x) for x in records("GMI parallel timing rows ")],
+        "runs": runs,
+    }
+    result = comparison_summary(data)
+    _reject_rebound_evidence(data, "204")
+    metrics = result["metrics"]
+    assert isinstance(metrics, dict)
+    base = metrics["2"]["module_phases"]
+    assert all(g["median_ratio"] == 1 and g["slower"] == 0 for g in base)
+    assert sum(g["observed_ms"] for g in base) == 66000
+    for parts in (4, 6, 8):
+        groups = metrics[str(parts)]["module_phases"]
+        assert len(groups) == parts
+        assert sum(g["reassigned_baseline_ms"] for g in groups) == 66000
+        assert sum(g["observed_ms"] for g in groups) == 1100
+        assert sum(g["modules"] for g in groups) == 11
+        assert all(g["faster"] == g["modules"] for g in groups)
+        assert all(g["largest_increase_ms"] == 0 for g in groups)
+        assert max(g["largest_decrease_ms"] for g in groups) == 10900
+        assert ".py" not in json.dumps(groups)
+    assert sorted(str(key) for key in expected) == ["200", "204", "206", "208"]
+    snapshot = result["snapshot"]
+    assert isinstance(snapshot, dict)
+    nodes, timing, _ = _trial_inputs()
+    expected_rows = {
+        fingerprint(module): [len(rows), int(timing[module] * 1000)]
+        for module, rows in inventory(nodes).items()
+    }
+    expected_snapshot: dict[str, object] = {"sha": SHA, "milliseconds": expected_rows}
+    assert snapshot == {
+        **expected_snapshot,
+        "timings": reference_id(expected_snapshot),
+    }
+    for field in ("scope", "outcomes", "collection", "receipts"):
+        wrong = json.loads(trials[-1])
+        wrong[field] = "invalid"
+        with pytest.raises(ValueError):
+            verify_comparison(SHA, index, [*trials[:-1], json.dumps(wrong)])
+    with pytest.raises(ValueError):
+        comparison_summary({**data, "trials": []})
+    with pytest.raises(ValueError):
+        comparison_summary({**data, "timings": []})
+    for key in runs:
+        current = runs[key].pop("pytest")
+        with pytest.raises(ValueError, match="hosted pytest evidence"):
+            comparison_summary(data)
+        runs[key]["pytest"] = archive["204" if key != "204" else "206"]
+        with pytest.raises(ValueError, match="archived"):
+            comparison_summary(data)
+        runs[key]["pytest"] = current
+    (eight,) = records("GMI measured 8-group partition ")
+    _reject_invalid_index(monkeypatch, eight)
+    # A valid two-group plan sent with an eight-group intent must still fail.
+    (wrong,) = records("GMI measured 2-group partition ")
+    monkeypatch.setenv("CI_PYTEST_PARTITION", wrong)
+    with pytest.raises(ValueError, match="Expected pytest groups"):
+        pytest_schedule(SHA, "workflow_dispatch", "business")
+    assert len(outputs) == 2
+
+
+def test_matching_current_receipts_cannot_redefine_both_groups(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    outputs, independent, _ = _parallel_log(monkeypatch, capsys, tmp_path)
+    full = json.loads(independent)
+    modules = inventory(_trial_inputs()[0])
+    bits = int(full["default_bits"], 16)
+    left, right = (group_nodes(modules, bits, i) for i in (0, 1))
+    expected = [Manifest.measure(group).pack() for group in (left, right)]
+    assert full["default_groups"] == expected
+    # Keep both group sizes and the union of actual IDs. Both peers report
+    # the same swapped layout, while the ordinal reports remain untouched.
+    left[0], right[0] = right[0], left[0]
+    changed = [Manifest.measure(group).pack() for group in (left, right)]
+    altered: dict[str, str] = {}
+    for index, group in enumerate(changed):
+        key = f"receipt{index}"
+        receipt = json.loads(outputs[key])
+        assert receipt["inventory"]["groups"] == expected
+        assert group != receipt["coverage"] == expected[index]
+        receipt["inventory"]["groups"] = changed
+        receipt["coverage"] = group
+        altered[key] = json.dumps(receipt)
+    jobs = {"backend_peer": {"result": "success", "outputs": altered}}
+    with pytest.raises(ValueError, match="Current groups differ"):
+        verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
+
+
+def test_independent_collection_and_actual_reports_reject_silent_drift(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    outputs, independent, _ = _parallel_log(monkeypatch, capsys, tmp_path)
+    complete = CompleteCollection()
+    complete.items = NODES.copy()
+    complete.retained = NODES[:-1]
+    with pytest.raises(ValueError, match="lost tests"):
+        complete.record(SHA, "200")
+    edits: tuple[dict[str, object], ...] = (
+        {"suite": Manifest.measure(NODES).pack()},
+        {"run": "201"},
+        {"collection_skips": Manifest.measure(["other"]).pack()},
+        {"skipped_collectors": ["0" * 64]},
+        {"environment": "f" * 64},
+        {"sizes": []},
+        {"default_bits": "0"},
+        {"default_groups": []},
+    )
+    for patch in edits:
+        wrong = json.dumps({**json.loads(independent), **patch})
+        jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
+        with pytest.raises(ValueError):
+            verify_pytest_groups(jobs, SHA, "", current=True, collection=wrong)
+    (key,) = [k for k, v in outputs.items() if json.loads(v)["cases"]["exceptions"]]
+    receipt = json.loads(outputs[key])
+    damages: tuple[dict[str, object], ...] = (
+        {"assigned": "0"},
+        {"started": Manifest.measure([]).pack()},
+        {"exceptions": {}},
+        {"exceptions": {"-1": ["setup:skipped:False", "teardown:passed:False"]}},
+        {"ms": [False]},
+        {"results": Manifest.measure([]).pack()},
+    )
+    for damage in damages:
+        corrupt = {**receipt, "cases": {**receipt["cases"], **damage}}
+        changed = {**outputs, key: json.dumps(corrupt)}
+        jobs = {"backend_peer": {"result": "success", "outputs": changed}}
+        with pytest.raises(ValueError):
+            verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
+
+
+def test_historical_timings_remain_weights_only() -> None:
+    rows = {"a.py": [2, 100]}
+    snapshot = {"sha": SHA, "milliseconds": rows}
+    facts = {
+        "sha": SHA,
+        "timings": reference_id(snapshot),
+        "suite": Manifest.measure(NODES[:2]).pack(),
+    }
+    old = json.dumps({"facts": facts, "plans": {}})
+    chunk = {"reference": reference_id(facts), "milliseconds": rows}
+    prepared = {"sha": SHA, "milliseconds": {fingerprint("a.py"): [2, 100]}}
+    weights = timing_snapshot(old, [json.dumps(chunk)])
+    assert weights == {**prepared, "timings": reference_id(prepared)}
+    assert "a.py" not in json.dumps(weights)
+    with pytest.raises(ValueError):
+        verify_comparison(SHA, old, [])
+    with pytest.raises(ValueError):
+        timing_snapshot(old, [json.dumps({**chunk, "milliseconds": {}})])
+
+
+def test_historical_placement_and_measured_trials_share_balancing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    from tools.verification import ci_pytest_partition as partition
+
+    # Give the old weights the same values as our live synthetic measurement.
+    # Only the actual paired run may supply the new comparison index.
+    nodes, durations, _ = _trial_inputs()
+    modules = inventory(nodes)
+    rows = {
+        fingerprint(name): [len(items), int(durations[name] * 1000)]
+        for name, items in modules.items()
+    }
+    old = "b" * 40
+    facts = {
+        "sha": old,
+        "timings": reference_id({"sha": old, "milliseconds": rows}),
+        "suite": Manifest.measure(nodes).pack(),
+    }
+    index = json.dumps({"facts": facts, "plans": {}})
+    chunk = json.dumps({"reference": reference_id(facts), "milliseconds": rows})
+    snapshot = timing_snapshot(index, [chunk])
+    monkeypatch.setattr(partition, "__file__", str(tmp_path / "partition.py"))
+    target = tmp_path / "ci_pytest_timings.json"
+    target.write_text(json.dumps(snapshot), encoding="utf-8")
+    _, independent, lines = _parallel_log(monkeypatch, capsys, tmp_path)
+    actual = json.loads(independent)
+    assert actual["sha"] == SHA != snapshot["sha"]
+    for parts in COMPARISON_GROUPS:
+        prefix = f"GMI measured {parts}-group partition "
+        (text,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
+        measured = read_plan(text, SHA)
+        assert measured["basis"] == "paired"
+        assert measured["bits"] == format(partition.current_bits(modules, parts), "x")
+        if parts == 2:
+            assert measured["bits"] == actual["default_bits"]
+
+
+def test_module_drift_compares_each_slot_in_the_new_layout() -> None:
+    from tools.verification.ci_pytest_plan import _module_drift
+
+    # The two groups have equal total elapsed time. Per-module drift survives.
+    a, b = _module_drift([[1, 3], [0, 2]], [8, 4, 2, 6], [8, 8, 2, 2])
+    assert a["observed_ms"] == b["observed_ms"] == 10
+    assert a["reassigned_baseline_ms"] == b["reassigned_baseline_ms"] == 10
+    assert a["faster"] == a["slower"] == 1
+    assert a["largest_increase_ms"] == a["largest_decrease_ms"] == 4
+    assert b["faster"] == b["slower"] == 0
+
+
+def test_large_suite_rejoins_by_position_with_bounded_transport() -> None:
+    from tools.verification.ci_pytest_cases import (
+        PASS,
+        assign,
+        audit,
+        balanced_bits,
+        case_record,
+        coverage,
+        positions,
+        results,
+    )
+
+    # Static synthetic dimensions. Never create, run or publish 28,500 tests.
+    names = [f"synthetic/{i:04d}.py" for i in range(1500)]
+    sizes = [19] * len(names)
+    inventory_row = {
+        "sha": SHA,
+        "suite": f"{sum(sizes)}:" + "0" * 64,
+        "environment": "1" * 64,
+        "modules": Manifest.measure(names).pack(),
+        "collection_skips": Manifest.measure([]).pack(),
+    }
+    complete = {
+        **inventory_row,
+        "run": "7",
+        "sizes": sizes,
+        "skipped_collectors": [],
+        "timing_order": fingerprint([fingerprint(name) for name in names]),
+    }
+    weights = {name: float(1 + (i % 20)) for i, name in enumerate(names)}
+    default_bits = balanced_bits(names, weights, PUSH_GROUPS)
+    complete["default_bits"] = format(default_bits, "x")
+    complete["default_groups"] = [
+        Manifest.measure(
+            f"{names[m]}::{i}" for m in slot for i in range(sizes[m])
+        ).pack()
+        for slot in assign(sizes, default_bits, PUSH_GROUPS)
+    ]
+    require_transport(json.dumps(complete, separators=(",", ":")))
+    spans = positions(sizes)
+    target = dict.fromkeys(range(sum(sizes)), PASS)
+    for i in (1, 111, 369, 5800, 19999, 28499):
+        target[i] = ["setup:skipped:False", "teardown:passed:False"]
+    for parts in COMPARISON_GROUPS:
+        bits = balanced_bits(names, weights, parts)
+        slots = assign(sizes, bits, parts)
+        groups = [[i for m in slot for i in spans[m]] for slot in slots]
+        covered = [coverage(group) for group in groups]
+        declared = [results({i: target[i] for i in group}) for group in groups]
+        plan = {
+            **inventory_row,
+            "basis": "paired",
+            "reference": "2" * 64,
+            "parts": parts,
+            "bits": format(bits, "x"),
+            "groups": covered,
+            "outcomes": declared,
+        }
+        text = json.dumps(plan, separators=(",", ":"))
+        assert read_plan(text, SHA) == plan
+        assert len(text.encode()) <= MAX_PLAN_BYTES
+        receipts: list[dict[str, Any]] = []
+        for j, group in enumerate(groups):
+            actual = {i: target[i] for i in group}
+            row = {
+                "run": "7",
+                "group": j,
+                "inventory": {**inventory_row, "parts": parts, "groups": covered},
+                "mode": "trial",
+                "plan": "3" * 64,
+                "coverage": covered[j],
+                "outcome": declared[j],
+                "skipped_collectors": [],
+                "cases": case_record(actual, [1234] * len(slots[j]), bits),
+            }
+            require_transport(json.dumps(row, separators=(",", ":")))
+            receipts.append(row)
+        merged, elapsed = audit(complete, receipts, "7", bits)
+        assert merged == target and elapsed == [1234] * len(sizes)
+    require_transport("x" * MAX_RECEIPT_BYTES)
+    with pytest.raises(ValueError, match="Oversized"):
+        require_transport("x" * (MAX_RECEIPT_BYTES + 1))
+    with pytest.raises(ValueError, match="Oversized"):
+        require_transport('"' * (MAX_QUOTED_BYTES // 2))
+
+
+def test_timing_labels_do_not_print_node_ids_or_raw_modules() -> None:
+    from tools.verification.ci_pytest_profile import SuiteTiming
+
+    timer = SuiteTiming()
+    node = "secret-module.py::test_path[private-value]"
+    timer.pytest_runtest_logreport(Mock(nodeid=node, when="call", duration=1.2))
+    serialized = json.dumps(timer.summary())
+    assert fingerprint(node) in serialized
+    assert fingerprint("secret-module.py") in serialized
+    assert "secret-module" not in serialized and "private-value" not in serialized

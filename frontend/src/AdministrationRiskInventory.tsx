@@ -19,11 +19,14 @@ export function AdministrationRiskInventory({ account, denied }: { account: Acco
     {entry?.status === "ready" && entry.access.capabilities.includes("manual_recovery") &&
       <AdministrationRiskReview account={account} denied={denied} refreshInventory={refresh} />}
     <AdministrationReadPanel key={revision} account={account} denied={denied} operation="administrationRiskInventory"
-    guard={guard} body={{ after }} heading="h2" title="Outstanding reservations">
+    guard={guard} body={{ after }} heading="h2" title="Reservations and assessed risks">
     {page => <>
       <Facts rows={[
         ["Shared risk limit", <Money value={page.cap} />], ["Held fees", <Money value={page.held} />],
-        ["Available shared risk", <Money value={page.available} />], ["Outstanding items", page.count],
+        ...(page.evaluation_assessed === undefined ? [] : [
+          ["Assessed experiment risk", <Money value={page.evaluation_assessed} />] as const,
+        ]),
+        ["Available shared risk", <Money value={page.available} />], ["Risk items", page.count],
         ...(page.count ? [["Earliest recorded date", <Time value={page.oldest_observed} />] as const] : []),
       ]} />
       {!page.balanced && <p role="alert"><UiText text="The item totals and the ledger disagree. Financial review is required before releasing funds." /></p>}
@@ -32,13 +35,16 @@ export function AdministrationRiskInventory({ account, denied }: { account: Acco
       <ul className={styles.list}>{page.items.map(row => <li key={[row.kind, row.operation_id, row.stage].join("/")}>
         <strong>{row.provider === "tavily" ? "Tavily" : "OpenAI"} · <Money value={row.units} /></strong>
         <p><UiText text={riskReasons[row.reason]} /></p>
-        <details><summary><UiText text="Reservation details" /></summary>
+        {row.kind === "evaluation" ? <Facts rows={[
+          ["Account reference", <code>{row.owner_user_id}</code>],
+          ["Original accounting day (UTC)", row.observed_from?.slice(0, 10)],
+        ]} /> : <details><summary><UiText text="Reservation details" /></summary>
           <Facts rows={[
             ["Operation reference", <code>{row.operation_id}</code>], ["Stage", <UiText text={stageLabels[row.stage]} />],
             ["Account reference", <code>{row.owner_user_id}</code>], ["Recorded date", <Time value={row.observed_from} />],
             ...(row.review_at ? [["Next review", <Time value={row.review_at} />] as const] : []),
           ]} />
-        </details>
+        </details>}
       </li>)}</ul>
       {after && <Button type="button" onClick={() => setAfter(null)}><UiText text="First page" /></Button>}
       {page.has_more && <Button type="button" onClick={() => {

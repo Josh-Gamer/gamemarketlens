@@ -181,14 +181,15 @@ def _permit(c, old, grant, excluded):
     return Preview(*old_row)
 
 
-def _enroll(c, original, grant, old, *, execution=False, recovery=False):
+def _enroll(c, original, grant, old, *, execution=False, recovery=False, archived=None):
+    assert archived is None or (original.synthetic and not execution)
     assert not recovery or execution
     slot = 8 if recovery else 7 if execution else 6
     prefix = "recovery" if recovery else "r6b" if execution else "r6"
     sql = c.exec_driver_sql
     study = uuid5(grant.study, "enrolled")
     task = uuid5(study, "choice-ticket")
-    opened = sql("SELECT clock_timestamp()").scalar_one()
+    opened = archived or sql("SELECT clock_timestamp()").scalar_one()
     plan = _projection(original, study, opened, CHOICE)
     reg = plan.registration.model_copy(update={"deployment": grant.release})
     plan = replace(plan, registration=reg)
@@ -332,7 +333,7 @@ def _inherit(rows, original, plan, ticket, ordered, excluded, *, execution=None)
         return new
 
 
-def _books(c, excluded):
+def _books(c, excluded, *, same_day=False):
     sql = c.exec_driver_sql
     held = sql(
         "SELECT panel_fixture.evaluation_balances(owner_id,%s) "
@@ -341,7 +342,8 @@ def _books(c, excluded):
     ).scalar_one()
     charges = _PRIOR + sum(ORDERED_FEES) + CITATION_FEE
     account = [UNIT, _SPENT + charges, 0, 0]
-    assert held == [account, account, [0, CITATION_FEE, 0]]
+    daily = account[:3] if same_day else [0, CITATION_FEE, 0]
+    assert held == [account, account, daily]
     assert CHOICE_CALLS == 45 + 1 + 2 + len(ORDERED_FEES) + 1 + 33
     assert CHOICE_LIMIT == UNIT + charges + 33 * UNIT
     assert CHOICE_TOTAL == CHOICE_LIMIT + _SPENT
@@ -447,7 +449,14 @@ def _exercise(resources, task, proof, gateway, fifth, retired_ticket, details):
     }
 
 
-def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
+def probe(
+    resources,
+    task: UUID,
+    proof: BusinessSessionAuthorization,
+    gateway,
+    *,
+    static_history=None,
+):
     """Give the synthetic source a cross-window term before it is captured."""
     from unittest.mock import patch
 
@@ -481,4 +490,6 @@ def probe(resources, task: UUID, proof: BusinessSessionAuthorization, gateway):
         patch.object(Comparisons, "history", initial_use),
         patch.object(native, "project_history", initial_reference),
     ):
+        if static_history is not None:
+            return static_history(resources, task, proof, gateway)
         return retired.closed_probe(resources, task, proof, gateway, _exercise)

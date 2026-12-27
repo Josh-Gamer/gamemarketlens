@@ -497,7 +497,16 @@ def _reader(c, login, scope, ticket):
 
 
 def _run(
-    resources, task, proof, gateway, *, contract, install, exercise, seed_opened=None
+    resources,
+    task,
+    proof,
+    gateway,
+    *,
+    contract,
+    install,
+    exercise,
+    seed_opened=None,
+    epoch=None,
 ):
     """Shared task and role checks, private schema lifecycle and cleanup."""
     if not __debug__ or not isinstance(task, UUID) or not task.int:
@@ -530,7 +539,7 @@ def _run(
         raise PermissionError("Expected original synthetic authorization.")
     with installed_offline_cli_guards():
         attest_offline_cli_guards()
-        rows = _history(task)
+        rows = _history(task, epoch=epoch)
     stage = "checker"
     oid = None
     try:
