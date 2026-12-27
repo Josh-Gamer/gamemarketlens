@@ -65,6 +65,7 @@ def _gate(current: Round, snap: Snapshot) -> PanelGate:
         )
     )
     grant = Mock(
+        execution=panel.execution,
         history=history.pin(
             held, order, panel.registration.budget, t.ticket, t.deadline
         ),
@@ -336,6 +337,7 @@ def _session(
         synthetic=False,
         registration=original.panel.registration,
         reviewers=original.panel.reviewers,
+        execution=original.panel.execution,
         key=original.panel.key,
     )
     g = replace(original, panel=panel)
@@ -361,6 +363,11 @@ def _session(
     reducer = Mock(return_value=reserved)
     mp.setattr(Round, "read", reducer)
 
+    panel.execution = digest("foreign execution")
+    with pytest.raises(PermissionError, match="independent"):
+        g.review(b, action)
+    history.assert_not_called()
+    panel.execution = original.panel.execution
     assert g.review(b, action) == (g.observed_at, g.until)
     assert g.check(b, "contact", action, issue) == g.until
     queue.status.return_value = "reconcile"

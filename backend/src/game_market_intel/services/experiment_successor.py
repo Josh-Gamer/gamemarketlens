@@ -488,7 +488,14 @@ class Successor:
             raise PermissionError("No separate review admission.")
         b.current()
         opened = b.clock()
-        panel = roster(b, snap, (before.prior.case, before.second), opened)
+        grant = self.study.panel
+        panel = roster(
+            b,
+            snap,
+            (before.prior.case, before.second),
+            opened,
+            execution=grant.execution if grant is not None else None,
+        )
         end = b.apply("enter", ticket, panel.key, permission, opened)
         if not isinstance(end, datetime):
             raise PermissionError("Missing review deadline.")

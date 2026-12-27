@@ -176,6 +176,14 @@ Keep other study intake and publication closed. Decide defaults separately.
     Exclude all other prior and late ballots. No replay or release.
     Isolated 6841 covered inheritance. Synthetic 6848 checked 432
     legal variations and 576 refusals. No inference about model bias.
+  - **SC168 independent execution, conditional.** Verify restricted
+    decision 7153, clarification 7168 and approval 7179 against current
+    receipts before acting. Keep the R6 method. Only the complete R4
+    English unit carries forward. Register the other 11 units independently.
+    Check both holds across UTC days and keep their funds separate from
+    active job counts. Require independent reviews, migration acceptance,
+    transport diagnostics and both orders of all 33 service previews.
+    No score or adoption follows from isolated checks.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -808,7 +816,14 @@ missing. Never log raw errors, parameters or secrets. Measure DNS resolution,
 TCP connection, TLS negotiation, authentication and pool waits separately.
 Distinguish timeouts, disconnects and internal failures. Validate redacted
 failure counts, latency analysis and admin diagnostics with fault injection.
-Carry one non-secret correlation reference through each affected workflow.
+Extend verified blind review tracing (§6.1.6 item 8(11)) across model and
+data suppliers. Share task, operation and HTTP attempt tracking. Verify
+available client and server IDs at headers, including failures. Distinguish
+unsupported IDs or lookups, omitted or malformed IDs, no headers and
+recording failures. Log only redacted references. Match independently
+within audit rights and retention limits. Check every entry automatically
+for duplicate IDs, lost replies and cross-task isolation across process
+exit, service restart and recovery.
 Preserve the last successful stage, first fault, timing and commit evidence
 even if cancellation or cleanup fails later. Automate regressions that
 compare the injected fault with the reported stage, reason, transaction

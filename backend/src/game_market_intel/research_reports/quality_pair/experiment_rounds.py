@@ -35,7 +35,13 @@ from .experiment_admission import Registration
 from .experiment_batch import Batch, Order, Pending, Selection, _Envelope
 from .experiment_blind import Outcome, Packet, Response, Sealed, _Draft, _mask
 from .experiment_freeze import Custody, Freeze, Triple
-from .experiment_panel_compact import COMBINED, INHERITING, ORDERED, PANEL_PROTOCOLS
+from .experiment_panel_compact import (
+    CHOICE,
+    COMBINED,
+    INHERITING,
+    ORDERED,
+    PANEL_PROTOCOLS,
+)
 from .experiment_panel_relations import (
     Counts,
     LinkedResponse,
@@ -313,6 +319,9 @@ class _Rounds[T: Batch | SteamReview | Order]:
             ]
         )
 
+    def roster(self, stage: Round, sample: UUID, lang: ReportLanguage) -> Triple:
+        return self.reviewers
+
     def _check(self, expected: Hash, at: datetime) -> tuple[FixedMaterial, ...]:
         require_utc(self.opened)
         require_utc(at)
@@ -396,7 +405,8 @@ class _Rounds[T: Batch | SteamReview | Order]:
                         continue
                     votes: list[Sealed] = []
                     disputed = False
-                    for offset, who in enumerate(self.reviewers):
+                    roster = self.roster(stage, sample, lang)
+                    for offset, who in enumerate(roster):
                         if offset == 2:
                             initial = Pair(votes[0].audit, votes[1].audit)
                             disputed = conflict(votes[0], votes[1])
@@ -504,10 +514,53 @@ class CitedPanel(_Rounds[Order]):
     heads: tuple[Hash, ...]
     synthetic: bool
     inherited: FirstCell | None = None
+    execution: Hash | None = None
+
+    def roster(self, stage: Round, sample: UUID, lang: ReportLanguage) -> Triple:
+        """Historical slots authenticate the sources, not the new reviewers."""
+        if self.execution is None:
+            return self.reviewers
+        samples = tuple(s.sample for s in self.batch.selections)
+        if (
+            sample not in samples
+            or stage not in ("first_visible", "raw")
+            or lang not in LOCALE
+        ):
+            raise ValueError("Unregistered review unit.")
+        unit = stage, samples.index(sample), lang
+        if unit == ("first_visible", 0, "en"):
+            return self.reviewers
+
+        def instance(role: Hash) -> Hash:
+            return digest(["panel-instance-v1", self.execution, unit, role])
+
+        first, second, ruling = self.reviewers
+        return instance(first), instance(second), instance(ruling)
+
+    def allocation(self) -> Hash:
+        """Commit both rounds before any vote, including conditional rulings."""
+        stages: tuple[Round, ...] = ("first_visible", "raw")
+        if (
+            self.execution is None
+            or self.execution in {*self.reviewers, "0" * 64}
+            or self.batch.rules.review_protocol != CHOICE
+            or len(self.batch.selections) != 2
+        ):
+            raise ValueError("Invalid panel execution.")
+        units = [
+            (stage, str(s.sample), lang, self.roster(stage, s.sample, lang))
+            for stage in stages
+            for s in self.batch.selections
+            for lang in LOCALE
+        ]
+        distinct = {member for *_, roster in units for member in roster}
+        if len(units) != 12 or len(distinct) != 36 or self.execution in distinct:
+            raise ValueError("Reused reviewer instance.")
+        return digest(["panel-allocation-v1", units])
 
     @property
     def key(self) -> Hash:
-        return digest(
+        original = digest(
             [
                 "cited-panel-v1",
                 self.registration.seal,
@@ -516,6 +569,9 @@ class CitedPanel(_Rounds[Order]):
                 super().key,
             ]
         )
+        if self.execution is None:
+            return original
+        return digest(["panel-execution-v1", original, self.allocation()])
 
     def _check(self, expected: Hash, at: datetime) -> tuple[FixedMaterial, ...]:
         reg = self.registration

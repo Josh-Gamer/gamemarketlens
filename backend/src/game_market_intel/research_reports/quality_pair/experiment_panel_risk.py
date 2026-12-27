@@ -9,7 +9,7 @@ calculation cannot authorize a contact, resolve a hold or validate a vote.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from hashlib import sha256
 from typing import Literal
 from uuid import UUID, uuid5
@@ -22,7 +22,7 @@ from ..cost_policy import ResearchCostPolicy
 from ..model_recovery import canonical_sha256 as digest
 from ..strategy_contract import Hash
 from .claim_graph import Frozen
-from .experiment_accounting import Record, checked_position
+from .experiment_accounting import Balances, Record, checked_position
 from .experiment_admission import Registration
 from .experiment_batch import Order, charges
 from .experiment_budget import Amount, Budget
@@ -52,10 +52,19 @@ CITATION_FEE = 12_513_425
 CHOICE_CALLS = CITATION_CALLS + 1
 CHOICE_LIMIT = CITATION_LIMIT + CITATION_FEE
 CHOICE_TOTAL = CITATION_TOTAL + CITATION_FEE
+# The replacement changes the execution grant, never the R6 review method.
+# Carry the unresolved R6 contact at its full reservation in addition to R1.
+REPLACEMENT_CALLS = CHOICE_CALLS + 1
+REPLACEMENT_LIMIT = CHOICE_LIMIT + UNIT
+REPLACEMENT_TOTAL = CHOICE_TOTAL + UNIT
 
 
-def panel_limits(protocol: Hash) -> tuple[int, int, int]:
+def panel_limits(protocol: Hash, *, replacement: bool = False) -> tuple[int, int, int]:
     """Physical submissions, cumulative blind exposure and full batch exposure."""
+    if replacement:
+        if protocol != CHOICE:
+            raise ValueError("No replacement grant for this review method.")
+        return REPLACEMENT_CALLS, REPLACEMENT_LIMIT, min(REPLACEMENT_TOTAL, TOTAL_LIMIT)
     if protocol == CHOICE:
         return CHOICE_CALLS, CHOICE_LIMIT, min(CHOICE_TOTAL, TOTAL_LIMIT)
     if protocol == CITATION:
@@ -191,8 +200,53 @@ class OrderedHistory(Frozen):
         return sha256(text.encode("ascii")).hexdigest()
 
 
+class UnresolvedChoice(Frozen):
+    """Closed R6 execution, still held. Never a settlement or a ballot."""
+
+    seal: Hash
+    study: UUID
+    ticket: UUID
+    operation: UUID
+    pin: Hash
+    request: Hash
+    decision: Hash
+    binding: Hash
+    held: Amount
+    checked: datetime
+    closed: datetime
+
+    @property
+    def identities(self) -> set[UUID]:
+        skipped = (uuid5(self.ticket, f"blind-v1/{i}") for i in (1, 2, 3))
+        return {self.study, self.ticket, self.operation, *skipped}
+
+    @property
+    def pins(self) -> set[Hash]:
+        return {self.seal, self.pin, self.request, self.decision, self.binding}
+
+    def check(
+        self, floor: datetime, order: Order, reserved: set[UUID], seen: set[Hash | None]
+    ) -> None:
+        require_utc(self.checked)
+        require_utc(self.closed)
+        ids, pins = self.identities, self.pins
+        if (
+            order.rules.review_protocol != CHOICE
+            or self.operation != uuid5(self.ticket, "blind-v1/4")
+            or self.held != UNIT
+            or not floor < self.checked <= self.closed <= order.opens
+            or len(ids) != 6
+            or not all(key.int for key in ids)
+            or ids & reserved
+            or len(pins) != 5
+            or "0" * 64 in pins
+            or seen.intersection(pins)
+        ):
+            raise ValueError("Different R6 contact, closure or reservation.")
+
+
 class PanelHistory(Frozen):
-    """Observed metadata. Exposure already includes the unresolved hold once."""
+    """The original exposure and unresolved list cover R1 only."""
 
     version: Literal["paired-panel-risk-r2"]
     order: Order
@@ -219,6 +273,36 @@ class PanelHistory(Frozen):
     prior_citation: ExcludedReview | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    prior_choice: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @property
+    def legacy_held(self) -> int:
+        return UNIT + (self.prior_choice.held if self.prior_choice else 0)
+
+    def covered(
+        self, balances: Balances, day: date, spent: int, *, reserved: bool
+    ) -> bool:
+        """Keep historical holds and a current reservation disjoint in each book."""
+        current = UNIT if reserved else 0
+        if self.prior_choice is None:
+            # Historical grants checked cumulative floors, not joint isolation.
+            return all(
+                balance[0] >= UNIT + current and balance[1] >= spent
+                for balance in balances[:2]
+            )
+        # Both old confirmations are bound to their own UTC reservation days.
+        # Only a new reservation can occupy an executor under joint isolation.
+        daily = UNIT if self.checks[-1].checked.date() == day else 0
+        if self.prior_choice.checked.date() == day:
+            daily += self.prior_choice.held
+        return balances[2][0] == daily + current and all(
+            balance[0] == self.legacy_held + current
+            and balance[1] >= spent
+            and balance[3] == int(reserved)
+            for balance in balances[:2]
+        )
 
     @property
     def exclusions(self) -> tuple[ExcludedReview, ...]:
@@ -291,6 +375,15 @@ class PanelHistory(Frozen):
                     or ordered.pins & citation.pins
                 ):
                     raise ValueError("Repeated or unordered citation review.")
+        if self.prior_choice is not None:
+            if ordered is None or citation is None:
+                raise ValueError("Incomplete R6 history.")
+            self.prior_choice.check(
+                citation.closed,
+                order,
+                reserved | ordered.identities | citation.identities,
+                seen | ordered.pins | citation.pins | {order.approval, protocol},
+            )
         return digest(
             [
                 self.model_dump(mode="json"),
@@ -523,8 +616,14 @@ def reconcile_panel(
     exclusions = h.exclusions
     extra = sum(failed.paid for failed in exclusions)
     prior_calls = len(h.submissions) + 1 + len(exclusions)
-    limit, blind, total = panel_limits(protocol)
+    choice = h.prior_choice
+    limit, blind, total = panel_limits(protocol, replacement=choice is not None)
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
+    if choice is not None:
+        if binding in choice.pins:
+            raise ValueError("Reused R6 panel binding.")
+        blocked.update(choice.identities)
+        prior_calls += 1
     for failed in exclusions:
         blocked.update(failed.identities)
     ordered = h.prior_ordered
@@ -568,8 +667,8 @@ def reconcile_panel(
         or budget.phases[5:] != (9 * UNIT, 9 * UNIT)
         or budget.items[23:] != (UNIT,) * 18
         or len(schedule) != 36
-        or h.exposure + extra + physical * UNIT > total
-        or UNIT + extra + physical * UNIT > blind
+        or h.research_paid + h.legacy_held + extra + physical * UNIT > total
+        or h.legacy_held + extra + physical * UNIT > blind
         or prior_calls + physical > limit
         or len(records) != len(custody)
     ):
@@ -592,15 +691,20 @@ def reconcile_panel(
         if record.state == "answered" and record.consumed is not None:
             floor += record.consumed
     if any(
-        balance[0] < UNIT * (1 if gate.reason == "admit" else 2)
-        or balance[1] < minimum[gate.operation]
+        not h.covered(
+            gate.balances,
+            gate.checked.date(),
+            minimum[gate.operation],
+            reserved=gate.reason != "admit",
+        )
         for gate in checks
-        for balance in gate.balances[:2]
     ):
         raise ValueError("Missing historical hold or spend in current books.")
 
     latest = ticket.opens
     seen = {old.pin, old.request}
+    if choice is not None:
+        seen.update(choice.pins)
     for failed in exclusions:
         seen.update(failed.pins)
     if ordered is not None:
@@ -623,20 +727,27 @@ def reconcile_panel(
             or row.pin in seen
             or (ordered is not None and row.evidence in ordered.pins)
             or (h.prior_citation is not None and row.evidence in h.prior_citation.pins)
+            or (choice is not None and row.evidence in choice.pins)
         ):
-            raise ValueError("Unsettled or repeated R2 position.")
+            raise ValueError("Unsettled or repeated blind position.")
         blocked.add(row.operation)
         seen.add(row.pin)
         if row.state == "skipped":
             continue
         if any(
-            balance[0] < UNIT or balance[1] < minimum[row.operation] + delta
-            for posting in row.postings
-            for book, delta in (
-                (posting.prior, 0),
-                (posting.balances, posting.spent_change),
+            not h.covered(
+                posting.prior,
+                posting.account_day,
+                minimum[row.operation],
+                reserved=posting.reason == "settle",
             )
-            for balance in book[:2]
+            or not h.covered(
+                posting.balances,
+                posting.account_day,
+                minimum[row.operation] + posting.spent_change,
+                reserved=posting.reason == "reserve",
+            )
+            for posting in row.postings
         ):
             raise ValueError("Historical hold or spend missing after settlement.")
         if row.request in seen or row.response in seen or row.request == row.response:
@@ -653,7 +764,7 @@ def reconcile_panel(
         latest = row.dispatched or latest
         paid.append((row.sample, row.slot, spent))
     return PanelExposure(
-        UNIT,
+        h.legacy_held,
         h.research_paid,
         extra + sum(cost for _, _, cost in paid),
         prior_calls + len(paid),

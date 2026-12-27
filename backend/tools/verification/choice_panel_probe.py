@@ -88,21 +88,28 @@ def _install(c, login):
     installed = sql(
         "SELECT pg_get_functiondef(%s::regprocedure)", ("gmi." + gates.PRIOR,)
     ).scalar_one()
-    proof, sep, _ = choice.references().partition(
+    _apply(c, login, installed, choice, preview)
+
+
+def _apply(c, login, installed, change, permit):
+    """Use the same login and privilege assertions for each successor."""
+    sql = c.exec_driver_sql
+    options = {"no_parameters": True}
+    proof, sep, _ = change.references().partition(
         "CREATE OR REPLACE FUNCTION gmi.study_panel_markers("
     )
     assert sep and "study_panel_markers(" not in proof
     for source in (
-        choice.STORAGE,
-        preview.STORAGE,
-        choice.DEFINITION,
-        choice.link(),
+        change.STORAGE,
+        permit.STORAGE,
+        change.DEFINITION,
+        change.link(),
         proof,
-        choice.custody(),
-        choice.prior(installed),
+        change.custody(),
+        change.prior(installed),
     ):
         sql(_local(source), execution_options=options)
-    for signature, source in ((READ, choice.read()), (preview.READ, preview.gateway())):
+    for signature, source in ((READ, change.read()), (permit.READ, permit.gateway())):
         # CREATE OR REPLACE preserves the existing reader's owner and
         # grants. Keep the two real login checks outside the scratch schema.
         ddl, sep, _ = source.partition(f"REVOKE ALL ON FUNCTION gmi.{signature}")
@@ -114,11 +121,11 @@ def _install(c, login):
         sql(ddl, execution_options=options)
     for signature in (
         READ,
-        preview.READ,
+        permit.READ,
         gates.PRIOR,
         pointers._LINK,
         pointers._INTERNAL,
-        choice.SIGNATURE,
+        change.SIGNATURE,
     ):
         permissions = sql(
             "SELECT has_function_privilege(%s,oid,'EXECUTE'),"
@@ -127,7 +134,7 @@ def _install(c, login):
             "FROM pg_proc WHERE oid=%s::regprocedure",
             (login, "panel_fixture." + signature),
         ).one()
-        assert tuple(permissions) == (signature in (READ, preview.READ), False, True)
+        assert tuple(permissions) == (signature in (READ, permit.READ), False, True)
 
 
 def _permit(c, old, grant, excluded):
@@ -174,7 +181,7 @@ def _permit(c, old, grant, excluded):
     return Preview(*old_row)
 
 
-def _enroll(c, original, grant, old):
+def _enroll(c, original, grant, old, *, execution=False):
     sql = c.exec_driver_sql
     study = uuid5(grant.study, "enrolled")
     task = uuid5(study, "choice-ticket")
@@ -230,7 +237,7 @@ def _enroll(c, original, grant, old):
         seal=reg.seal,
         release=reg.deployment,
         approval=order.approval,
-        history=_digest("r6-history"),
+        history=_digest("r6b-history" if execution else "r6-history"),
         projection=plan.pin,
         deadline=order.closes,
         ledger=grant.ledger,
@@ -239,11 +246,15 @@ def _enroll(c, original, grant, old):
         "SELECT panel_fixture.evaluation_panel_link("
         "owner_id,:study,:task,old_study,old_task,:seal,:release,:approval,"
         ":history,:projection,:deadline,:ledger,research_paid) "
-        "FROM panel_fixture.evaluation_panel_r2 WHERE singleton=5"
+        "FROM panel_fixture.evaluation_panel_r2 "
+        f"WHERE singleton={6 if execution else 5}"
     )
-    count = "SELECT count(*) FROM panel_fixture.evaluation_panel_r2 WHERE singleton=6"
+    count = (
+        "SELECT count(*) FROM panel_fixture.evaluation_panel_r2 "
+        f"WHERE singleton={7 if execution else 6}"
+    )
     sql("SET LOCAL ROLE gmi_auth_function_owner")
-    for blocked in (old, grant):
+    for blocked in (*old, grant) if execution else (old, grant):
         for key in ("study", "task", "seal", "history", "projection"):
             c.execute(link, params | {key: getattr(blocked, key)}).one()
             assert sql(count).scalar_one() == 0
@@ -269,7 +280,7 @@ def _enroll(c, original, grant, old):
     return scope, task, params["history"], plan
 
 
-def _inherit(rows, original, plan, ticket, ordered, excluded):
+def _inherit(rows, original, plan, ticket, ordered, excluded, *, execution=None):
     """Rebuild all three R4 envelopes, then advance only to the unsent fourth."""
     if TYPE_CHECKING:
         from test_experiment_progress import POLICY, Storage
@@ -282,7 +293,7 @@ def _inherit(rows, original, plan, ticket, ordered, excluded):
         attest_offline_cli_guards()
         opened = ordered.opened - timedelta(seconds=1)
         earlier = _projection(original, ordered.study, opened, ORDERED).build()
-        active = plan.build()
+        active = replace(plan.build(), execution=execution)
         excluded.check(
             ordered.closed,
             active.batch,
@@ -316,6 +327,7 @@ def _inherit(rows, original, plan, ticket, ordered, excluded):
         assert new.position == 4 and new.slot == 27 and new.request is not None
         assert new.operation == uuid5(ticket, "blind-v1/4") != excluded.operation
         assert new.checksum and new.checksum != excluded.request
+        return new
 
 
 def _books(c, excluded):

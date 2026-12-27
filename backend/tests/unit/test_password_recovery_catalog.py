@@ -46,6 +46,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "citation_panel",
         "replacement_panel",
         "choice_panel",
+        "panel_execution",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -71,6 +72,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         observer_retry_catalog,
         operator_recovery_catalog,
         ordered_panel_catalog,
+        panel_execution_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
         registered_recovery_catalog,
@@ -123,6 +125,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "citation_panel": citation_panel_catalog,
         "replacement_panel": replacement_panel_catalog,
         "choice_panel": choice_panel_catalog,
+        "panel_execution": panel_execution_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -135,13 +138,21 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
 
 
 @pytest.mark.parametrize(
-    "profile", ["ordered_panel", "citation_panel", "replacement_panel", "choice_panel"]
+    "profile",
+    [
+        "ordered_panel",
+        "citation_panel",
+        "replacement_panel",
+        "choice_panel",
+        "panel_execution",
+    ],
 )
 def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
     from game_market_intel.storage.postgresql import (
         choice_panel_catalog,
         citation_panel_catalog,
         ordered_panel_catalog,
+        panel_execution_catalog,
         replacement_panel_catalog,
     )
 
@@ -150,6 +161,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "citation_panel": citation_panel_catalog,
         "replacement_panel": replacement_panel_catalog,
         "choice_panel": choice_panel_catalog,
+        "panel_execution": panel_execution_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "snapshot") as snapshot:
@@ -177,6 +189,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "citation_panel",
         "replacement_panel",
         "choice_panel",
+        "panel_execution",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -195,6 +208,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         model_capacity_catalog,
         operator_recovery_catalog,
         ordered_panel_catalog,
+        panel_execution_catalog,
         registered_recovery_catalog,
         replacement_panel_catalog,
         seal_recovery_catalog,
@@ -220,6 +234,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "citation_panel": citation_panel_catalog,
         "replacement_panel": replacement_panel_catalog,
         "choice_panel": choice_panel_catalog,
+        "panel_execution": panel_execution_catalog,
     }
     selected = profiles[profile]
     other = (

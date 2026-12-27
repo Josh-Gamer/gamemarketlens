@@ -349,4 +349,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v165-citation-panel",
         "gml-security-v166-replacement-panel",
         "gml-security-v167-choice-panel",
+        "gml-security-v168-panel-execution",
     }

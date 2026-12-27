@@ -41,7 +41,12 @@ if TYPE_CHECKING:
 
 
 def roster(
-    bridge: Bridge, snap: Snapshot, cases: tuple[Case, Case], opened: datetime
+    bridge: Bridge,
+    snap: Snapshot,
+    cases: tuple[Case, Case],
+    opened: datetime,
+    *,
+    execution: Hash | None = None,
 ) -> CitedPanel:
     reg = bridge.registration
     if len(snap.slices) not in (2, 3):
@@ -67,6 +72,7 @@ def roster(
         reg,
         (one.head, two.head),
         bridge.policy.synthetic,
+        execution=execution,
     )
     panel.advance((), expected=panel.key, at=opened)
     return panel

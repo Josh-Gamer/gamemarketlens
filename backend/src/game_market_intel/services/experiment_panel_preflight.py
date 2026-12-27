@@ -212,7 +212,8 @@ def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Meas
             for index, language in enumerate(LOCALE):
                 texts = _texts(saved, stage, language)
                 start = 1 + (n * len(LOCALE) + index) * 3
-                for offset, reviewer in enumerate(panel.reviewers):
+                roster = panel.roster(stage, case.inputs.spec.sample, language)
+                for offset, reviewer in enumerate(roster):
                     pos += 1
                     if pos <= 3:
                         continue

@@ -367,6 +367,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v165-citation-panel",
                 "gml-security-v166-replacement-panel",
                 "gml-security-v167-choice-panel",
+                "gml-security-v168-panel-execution",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

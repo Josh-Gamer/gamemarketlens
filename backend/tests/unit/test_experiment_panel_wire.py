@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -150,9 +151,12 @@ def test_separate_content_failures(raw: bytes, reason: str) -> None:
         ("status", "provider_status"),
         ("stale", "permission"),
         ("stale_after_connect", "permission"),
+        ("stale_after_tls", "permission"),
         ("connect", "connect_timeout"),
         ("body", "response_interrupted"),
         ("bad", "response_parse"),
+        ("bad_close", "response_parse"),
+        ("bad_close_timeout", "response_parse"),
         ("slow_close", "ok"),
         ("failed_close", "ok"),
         ("size_close", "response_size"),
@@ -161,9 +165,12 @@ def test_separate_content_failures(raw: bytes, reason: str) -> None:
     ],
 )
 def test_blind_transport_one_post_no_poll(
-    monkeypatch: pytest.MonkeyPatch, fault: str, expected: str
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    fault: str,
+    expected: str,
 ) -> None:
-    operation = uuid4()
+    operation, task, contact = uuid4(), uuid4(), uuid4()
     instant = _NOW + timedelta(seconds=6 if fault == "stale" else 1)
     attempts: list[str] = []
     writes: list[str] = []
@@ -180,14 +187,16 @@ def test_blind_transport_one_post_no_poll(
                 raise httpx.ReadTimeout(private)
             if fault == "body":
                 raise httpx.ReadError(private)
-            yield b"}" if fault != "bad" else b"{"
+            yield b"{" if fault.startswith("bad") else b"}"
             if fault == "late_eof":
                 await asyncio.sleep(2)
 
         async def aclose(self) -> None:
             if fault in ("slow_close", "timeout_close"):
                 await asyncio.sleep(2)
-            if fault in ("failed_close", "size_close"):
+            if fault == "bad_close_timeout":
+                raise httpx.ReadTimeout(private)
+            if fault in ("failed_close", "size_close", "bad_close"):
                 raise httpx.ReadError(private)
 
     async def respond(request: httpx.Request) -> httpx.Response:
@@ -206,11 +215,16 @@ def test_blind_transport_one_post_no_poll(
         if fault == "connect":
             raise httpx.ConnectTimeout(private)
         await emit("connection.connect_tcp.complete", {})
-        if fault == "stale_after_connect":
+        protocol = "http11"
+        if fault == "stale_after_tls":
+            protocol = "http2"
+            await emit("connection.start_tls.started", {})
+            await emit("connection.start_tls.complete", {})
+        if fault in ("stale_after_connect", "stale_after_tls"):
             instant += timedelta(seconds=5)
-        await emit("http11.send_request_headers.started", {})
+        await emit(f"{protocol}.send_request_headers.started", {})
         writes.append(request.method)
-        await emit("http11.send_request_headers.complete", {})
+        await emit(f"{protocol}.send_request_headers.complete", {})
         await emit("http11.receive_response_headers.started", {})
         if fault == "header_wait":
             await asyncio.sleep(2)
@@ -268,6 +282,8 @@ def test_blind_transport_one_post_no_poll(
         wire.arm(
             _guard(lambda: instant, _NOW, _NOW, _NOW + timedelta(seconds=60)),
             until=time.monotonic() + room - 4,
+            task=task,
+            contact=contact,
         )
         fast = fault in ("header_wait", "slow_close", "late_eof", "timeout_close")
         with timer.turn():
@@ -281,25 +297,80 @@ def test_blind_transport_one_post_no_poll(
                 wire.create(operation, _WIRE, 120)
             with pytest.raises(PermissionError):
                 wire.retrieve(uuid4(), private, 5)
-    assert private not in repr(timer.samples)
-    if fault == "stale":
-        assert not attempts
-        return
-    assert attempts == ["POST"]
-    assert writes == ([] if fault in ("connect", "stale_after_connect") else ["POST"])
+    receipt = capsys.readouterr().err
+    assert receipt.count("study_blind_wire ") == 1
+    assert private not in receipt and private not in repr(timer.samples)
+    fields = dict(pair.split("=", 1) for pair in receipt.split()[1:])
+    for kind, key in (("task", task), ("operation", operation), ("contact", contact)):
+        assert str(key) not in receipt
+        assert fields[f"{kind}_tag"] == panel._tag(kind, key)
+    if fault == "normal":
+        assert fields["outcome"] == "read" and fields["provider_id_state"] == "missing"
+    if fault.startswith("bad"):
+        assert fields["stage"] == fields["first_stage"] == "parse"
+        assert fields["first_reason"] == fields["outcome"] == "response_parse"
+    if fault in ("slow_close", "failed_close"):
+        assert fields["outcome"] == "read"
+        assert fields["first_stage"] == fields["first_reason"] == "-"
+    if fault in ("slow_close", "bad_close_timeout"):
+        assert fields["cleanup"] == "close_timeout"
+    if fault in ("bad_close", "failed_close"):
+        assert fields["cleanup"] == "close_error"
     phases = [phase for _, phase, _, _ in timer.samples]
+    if fault.startswith("stale"):
+        assert not writes and "model_write_headers" not in phases
+        assert "model_write_headers=" not in fields["phases_ms"]
+        assert fields["stage"] == fields["first_stage"] == "send_fence"
+        assert fields["first_reason"] == fields["outcome"] == "permission"
+        assert fields["provider_id_state"] == "no_headers"
+        if fault == "stale":
+            assert not attempts and fields["last_ok"] == "model_fence"
+            assert fields["attempt_tag"] == fields["client_tag"] == "-"
+            return
+        assert fields["last_ok"] == ("tls" if fault == "stale_after_tls" else "connect")
+        assert fields["attempt_tag"] != "-" and fields["client_tag"] != "-"
+    assert attempts == ["POST"]
     assert "connect" in phases
-    if fault not in ("connect", "stale_after_connect"):
-        assert "headers" in phases
+    if fault == "connect" or fault.startswith("stale"):
+        assert not writes and "headers" not in phases
+    else:
+        assert writes == ["POST"] and "headers" in phases
     if fault == "body":
         assert "body" in phases
 
 
 def test_wire_diagnostic_failure_is_not_a_business_decision(
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setattr(Wire, "finish", Mock(side_effect=RuntimeError()))
-    test_blind_transport_one_post_no_poll(monkeypatch, "normal", "ok")
+    test_blind_transport_one_post_no_poll(monkeypatch, capsys, "normal", "ok")
+
+
+@pytest.mark.parametrize(
+    ("name", "level"),
+    [
+        ("httpx", logging.INFO),
+        ("openai", logging.DEBUG),
+        ("openai._base_client", logging.DEBUG),
+        ("openai._response", logging.DEBUG),
+        ("httpcore.connection", logging.DEBUG),
+        ("httpcore.http11", logging.DEBUG),
+        ("httpcore.http2", logging.DEBUG),
+    ],
+)
+def test_sensitive_sdk_logging_denied_before_client(
+    name: str,
+    level: int,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    client = Mock(side_effect=AssertionError)
+    monkeypatch.setattr(bff_study_panel, "AsyncOpenAI", client)
+    with caplog.at_level(level, logger=name), pytest.raises(PermissionError):
+        with bff_study_panel.open_panel("synthetic", None):
+            pytest.fail("Unexpected admission")
+    client.assert_not_called()
 
 
 def test_dispatch_lease_and_day_do_not_renew_in_sdk() -> None:

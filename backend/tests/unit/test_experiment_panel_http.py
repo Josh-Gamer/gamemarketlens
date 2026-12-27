@@ -1,0 +1,315 @@
+"""Synthetic ballots via the pinned SDK request loop and an in-memory transport."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import re
+import time
+from collections import Counter
+from collections.abc import AsyncIterator
+from functools import partial
+from typing import TYPE_CHECKING
+from unittest.mock import Mock, patch
+from uuid import UUID, uuid4
+
+import httpx
+import openai
+import pytest
+from openai._base_client import AsyncAPIClient
+
+from game_market_intel.research_reports import blind_wire
+from game_market_intel.research_reports.quality_pair import experiment_panel_choice
+from game_market_intel.research_reports.quality_pair.content import Row
+from game_market_intel.services import experiment_panel_wire as panel
+
+if TYPE_CHECKING:
+    import test_experiment_panel_citation_equivalence as samples
+    from test_experiment_panel_bytes import _bind
+    from test_experiment_panel_wire import _local_responses
+else:
+    from tests.unit import test_experiment_panel_citation_equivalence as samples
+    from tests.unit.test_experiment_panel_bytes import _bind
+    from tests.unit.test_experiment_panel_wire import _local_responses
+
+game = samples.game
+_ID = "req_private_synthetic_only"
+
+
+@pytest.fixture(scope="module", params=[0, 2], ids=["initial", "arbiter"])
+def envelope(game: samples._Game, request: pytest.FixtureRequest) -> Row:
+    packet = samples._packet(game, "zh-CN", "first_visible", request.param, empty=False)
+    return _bind(experiment_panel_choice.payload(packet.body))
+
+
+def _sdk(http: httpx.AsyncClient) -> Mock:
+    """Exercise real exception wrapping without creating a provider client."""
+    assert openai.__version__ == "2.54.0"
+    sdk = _local_responses(http)
+    for method in (
+        "request",
+        "_send_request",
+        "_prepare_options",
+        "_prepare_request",
+        "_build_request",
+        "_maybe_override_cast_to",
+        "_idempotency_key",
+        "_should_stream_response_body",
+        "_process_response",
+    ):
+        setattr(sdk, method, partial(getattr(AsyncAPIClient, method), sdk))
+    sdk._platform = "synthetic"
+    sdk.custom_auth = None
+    return sdk
+
+
+def _exchange(
+    caplog: pytest.LogCaptureFixture,
+    envelope: Row,
+    task: UUID,
+    *,
+    status: int = 500,
+    identifiers: tuple[str, ...] = (_ID,),
+    fault: str = "",
+) -> dict[str, str]:
+    operation = UUID(envelope["metadata"]["gml_operation_id"])
+    expected = blind_wire.request_body(envelope)
+    contact = uuid4()
+    events: Counter[str] = Counter()
+
+    class Stream(httpx.AsyncByteStream):
+        async def __aiter__(self) -> AsyncIterator[bytes]:
+            events["read"] += 1
+            if fault.startswith("body_deadline"):
+                await asyncio.sleep(2)
+                events["late"] += 1
+            if fault == "body_disconnect":
+                raise httpx.ReadError("private interrupted body")
+            if fault == "body_timeout":
+                raise httpx.ReadTimeout("private body timeout")
+            yield b"{}" if status == 200 else b"private error payload"
+
+        async def aclose(self) -> None:
+            events["closed"] += 1
+            if fault in ("close_error", "body_deadline_error"):
+                raise httpx.ReadError("private cleanup failure")
+            if fault == "body_deadline_timeout":
+                raise httpx.ReadTimeout("private cleanup timeout")
+            if fault == "close_timeout":
+                await asyncio.sleep(2)
+                events["late"] += 1
+
+    async def respond(request: httpx.Request) -> httpx.Response:
+        events["sent"] += 1
+        assert request.method == "POST" and request.url.path == "/v1/responses"
+        assert request.content == expected
+        assert request.headers["X-Client-Request-Id"] == f"gml-study-{operation}"
+        trace = request.extensions["trace"]
+        await trace("http11.send_request_headers.started", {})
+        await trace("http11.send_request_headers.complete", {})
+        if fault == "write_error":
+            await trace("http11.send_request_body.started", {})
+            await trace(
+                "http11.send_request_body.failed",
+                {"exception": httpx.WriteError("private")},
+            )
+        await trace("http11.receive_response_headers.started", {})
+        if fault == "headers_disconnect":
+            raise httpx.RemoteProtocolError("private connection lost")
+        if fault == "headers_timeout":
+            raise httpx.ReadTimeout("private headers timeout")
+        await trace("http11.receive_response_headers.complete", {})
+        headers = [("x-request-id", value) for value in identifiers]
+        return httpx.Response(status, headers=headers, stream=Stream())
+
+    logger = logging.getLogger(panel.__name__)
+    handle = logger.handle
+
+    def report(record: logging.LogRecord) -> None:
+        handle(record)
+        if fault == "logging":
+            events["sink_error"] += 1
+            raise RuntimeError("private diagnostic failure")
+
+    http = httpx.AsyncClient(transport=httpx.MockTransport(respond), trust_env=False)
+    caplog.clear()
+    with (
+        asyncio.Runner() as runner,
+        caplog.at_level(logging.INFO),
+        patch.object(logger, "handle", report),
+    ):
+        try:
+            wire = panel.BlindResponses(_sdk(http), http, runner)
+            guard = Mock()
+            wire.arm(guard, until=time.monotonic() + 150, task=task, contact=contact)
+            outcome: str | None
+            if status != 200:
+                limit = 0.5 if fault == "close_timeout" else 120
+                with pytest.raises(panel.ResponseStatus):
+                    wire.create(operation, envelope, limit)
+                outcome = "provider_status"
+            elif fault.startswith(("headers_", "body_")):
+                with pytest.raises(
+                    (openai.APIConnectionError, TimeoutError, ConnectionError)
+                ) as raised:
+                    limit = 0.5 if fault.startswith("body_deadline") else 120
+                    wire.create(operation, envelope, limit)
+                outcome = panel.reason(raised.value)
+            else:
+                assert wire.create(operation, envelope, 120) == {}
+                outcome = "read"
+            with pytest.raises(PermissionError):
+                wire.create(operation, envelope, 120)
+            with pytest.raises(PermissionError):
+                wire.retrieve(operation, "private", 1)
+        finally:
+            runner.run(http.aclose())
+
+    before_headers = fault.startswith("headers_")
+    assert events["sent"] == 1 and guard.call_count == 2
+    assert events["closed"] == int(not before_headers) and not events["late"]
+    assert events["read"] == int(not before_headers and status == 200)
+    assert events["sink_error"] == int(fault == "logging")
+    private = (
+        str(task),
+        str(contact),
+        contact.hex,
+        str(operation),
+        task.hex,
+        operation.hex,
+        "private",
+        *identifiers,
+        "gml-study-",
+        envelope["metadata"]["gml_request_sha256"],
+        "Fixture ",
+        "ChoiceResponse",
+    )
+    assert all(token not in caplog.text for token in private)
+    (entry,) = (m for m in caplog.messages if m.startswith("study_blind_wire "))
+    fields = dict(pair.split("=", 1) for pair in entry.split()[1:])
+    assert fields["outcome"] == outcome
+    if not before_headers:
+        assert fields["http"] == str(status)
+    if status != 200:
+        assert fields["stage"] == "headers" and fields["decoded_bytes"] == "0"
+    assert fields["contact_tag"] == panel._tag("contact", contact)
+    assert fields["task_tag"] == panel._tag("task", task)
+    assert fields["operation_tag"] == panel._tag("operation", operation)
+    assert fields["client_tag"] == panel._tag("client", f"gml-study-{operation}")
+    assert re.fullmatch("[0-9a-f]{32}", fields["attempt_tag"])
+    assert "model_write_headers=" in fields["phases_ms"]
+    assert "headers=" in fields["phases_ms"]
+    if before_headers or fault == "write_error":
+        assert fields["last_ok"] == "model_write_headers"
+    else:
+        assert fields["last_ok"] == "headers"
+    if fault == "write_error":
+        assert fields["first_stage"] == "model_write_body"
+        assert fields["first_reason"] == "write_error"
+    elif outcome != "read":
+        assert fields["first_reason"] == outcome
+        assert fields["first_stage"] == fields["stage"]
+    else:
+        assert fields["first_reason"] == fields["first_stage"] == "-"
+    if fields["provider_id_state"] == "valid":
+        assert fields["provider_tag"] == panel._tag(
+            "provider", fields["operation_tag"] + "/" + identifiers[0]
+        )
+    else:
+        assert fields["provider_tag"] == "-"
+    return fields
+
+
+@pytest.mark.parametrize("status", [200, 400, 429, 500, 502, 503])
+def test_sdk_response(
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int
+) -> None:
+    event = _exchange(caplog, envelope, uuid4(), status=status)
+    assert event["provider_id_state"] == "valid"
+
+
+@pytest.mark.parametrize(
+    ("identifiers", "state"),
+    [
+        ((), "missing"),
+        ((_ID,), "valid"),
+        ((_ID, _ID), "invalid"),
+        (("private??",), "invalid"),
+        (("req_" + "x" * 161,), "invalid"),
+    ],
+)
+def test_header_evidence(
+    caplog: pytest.LogCaptureFixture,
+    envelope: Row,
+    identifiers: tuple[str, ...],
+    state: str,
+) -> None:
+    event = _exchange(caplog, envelope, uuid4(), identifiers=identifiers)
+    assert event["provider_id_state"] == state
+
+
+@pytest.mark.parametrize(
+    ("fault", "outcome"),
+    [
+        ("headers_disconnect", "connection"),
+        ("headers_timeout", "headers_timeout"),
+        ("body_disconnect", "response_interrupted"),
+        ("body_timeout", "body_timeout"),
+        ("body_deadline_error", "request_timeout"),
+        ("body_deadline_timeout", "request_timeout"),
+    ],
+)
+def test_interrupted_response(
+    caplog: pytest.LogCaptureFixture, envelope: Row, fault: str, outcome: str
+) -> None:
+    event = _exchange(caplog, envelope, uuid4(), status=200, fault=fault)
+    assert event["outcome"] == outcome
+    state = "no_headers" if fault.startswith("headers_") else "valid"
+    assert event["provider_id_state"] == state
+
+
+@pytest.mark.parametrize(
+    "fault", ["close_error", "close_timeout", "logging", "write_error"]
+)
+def test_first_error_survives_cleanup(
+    caplog: pytest.LogCaptureFixture, envelope: Row, fault: str
+) -> None:
+    event = _exchange(caplog, envelope, uuid4(), fault=fault)
+    assert event["provider_id_state"] == "valid"
+
+
+def test_attempt_is_distinct_from_logical_binding(
+    caplog: pytest.LogCaptureFixture, envelope: Row
+) -> None:
+    task = uuid4()
+    first = _exchange(caplog, envelope, task)
+    second = _exchange(caplog, envelope, task, status=200, fault="logging")
+    for key in ("task_tag", "operation_tag", "client_tag", "provider_tag"):
+        assert first[key] == second[key]
+    assert first["contact_tag"] != second["contact_tag"]
+    assert first["attempt_tag"] != second["attempt_tag"]
+    other = {**envelope, "metadata": dict(envelope["metadata"])}
+    other["metadata"]["gml_operation_id"] = str(uuid4())
+    third = _exchange(caplog, other, task)
+    assert first["task_tag"] == third["task_tag"]
+    for key in ("operation_tag", "client_tag", "provider_tag"):
+        assert first[key] != third[key]
+    fourth = _exchange(caplog, envelope, task, identifiers=("req_other",))
+    assert first["provider_tag"] != fourth["provider_tag"]
+    assert first["task_tag"] != _exchange(caplog, other, uuid4())["task_tag"]
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_diagnostic_header_failure_is_inert(
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int
+) -> None:
+    tag = panel._tag
+
+    def failing(kind: str, value: str | UUID | None) -> str:
+        if kind == "provider":
+            raise ValueError("private observation failed")
+        return tag(kind, value)
+
+    with patch.object(panel, "_tag", side_effect=failing):
+        event = _exchange(caplog, envelope, uuid4(), status=status)
+    assert event["provider_id_state"] == "unavailable"

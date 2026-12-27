@@ -140,6 +140,10 @@ def _grant(job: _Panel) -> PanelGrant:
     )
     if q.protocol != CHOICE:
         return grant
+    return _with_receipt(grant)
+
+
+def _with_receipt(grant: PanelGrant) -> PanelGrant:
     preview = digest("separate preview registration")
     event = digest("synthetic independent receipt")
     scope = grant.preview_scope()
@@ -222,6 +226,100 @@ def test_choice_requires_its_own_preflight_before_activation() -> None:
         assert not altered.accepts_profile(choice=True, replacement=False)
         with pytest.raises(PermissionError):
             altered.queue(packet, job.release)
+
+
+def test_replacement_binds_preflight_and_receipt_to_the_execution_draw() -> None:
+    job = _Panel(linked=CHOICE)
+    packet = _registration(job)
+    old = _grant(job)
+    wire = old.model_dump_json()
+    assert '"execution"' not in wire and old.receipt
+    assert old.accepts_profile(replacement=False, choice=True)
+    assert not old.accepts_profile(replacement=False, execution=True)
+
+    # Keep the research and method constant to isolate the draw's effect.
+    draw = digest("synthetic replacement draw")
+    raw = old.model_copy(
+        update=dict(version="independent-panel-v6b", execution=draw, receipt=None)
+    )
+    live = PanelGrant.model_validate_json(_with_receipt(raw).model_dump_json())
+    receipt = live.receipt
+    assert receipt and receipt.scope == live.preview_scope() != old.preview_scope()
+    assert live.protocol == old.protocol == CHOICE
+    assert live.execution == draw and draw not in repr(live)
+    assert live.queue(packet, job.release) == job.queue
+    prior = raw.model_copy(
+        update=dict(preview=True, seal=receipt.preview_seal, ticket=uuid4())
+    )
+    assert prior.preview_scope() == receipt.scope
+    preview_packet = _registration(job)
+    preview_packet.seal = prior.seal
+    queue = prior.queue(preview_packet, job.release)
+    service = PanelRuntime(prior, preview_packet, queue, job.clock)
+    pool = Mock()
+    with pytest.raises(PermissionError, match="sizing-only"):
+        service.activate(pool, Mock(), Mock(), Mock(), None, Mock(), Mock(), Mock())
+    pool.submit.assert_not_called()
+
+    for grant in (prior, live):
+        assert grant.accepts_profile(replacement=False, execution=True)
+        assert not grant.accepts_profile(replacement=False, choice=True)
+        assert not grant.accepts_profile(replacement=False)
+        assert not grant.accepts_profile(replacement=True)
+        assert not grant.accepts_profile(replacement=True, execution=True)
+        assert not grant.accepts_profile(replacement=False, choice=True, execution=True)
+    other = raw.model_copy(update=dict(execution=digest("different draw")))
+    assert other.preview_scope() != receipt.scope
+    for change in (
+        dict(receipt=None),
+        dict(receipt=old.receipt),
+        dict(receipt=_with_receipt(other).receipt),
+        dict(receipt=receipt.model_copy(update=dict(binding=old.receipt.binding))),
+        dict(execution=None),
+        dict(execution=other.execution),
+        dict(version=old.version),
+        dict(protocol=CITATION),
+        dict(predecessor=None),
+        dict(history=digest("foreign history")),
+        dict(ticket=uuid4()),
+    ):
+        altered = live.model_copy(update=change)
+        assert not altered.accepts_profile(replacement=False, execution=True)
+        with pytest.raises(PermissionError):
+            altered.queue(packet, job.release)
+    impostor = old.model_copy(update=dict(receipt=receipt))
+    assert not impostor.accepts_profile(replacement=False, choice=True)
+    with pytest.raises(PermissionError):
+        impostor.queue(packet, job.release)
+    assert old.model_dump_json() == wire and old.queue(packet, job.release) == job.queue
+
+
+def test_replacement_rejects_reused_draw_even_with_recomputed_receipt() -> None:
+    job = _Panel(linked=CHOICE)
+    packet = _registration(job)
+    old = _grant(job)
+    for pin in (
+        "0" * 64,
+        old.seal,
+        old.protocol,
+        old.approval,
+        old.history,
+        old.projection,
+        old.ledger,
+    ):
+        preview = old.model_copy(
+            update=dict(
+                version="independent-panel-v6b",
+                execution=pin,
+                preview=True,
+                receipt=None,
+            )
+        )
+        live = _with_receipt(preview.model_copy(update=dict(preview=None)))
+        for grant in (preview, live):
+            assert not grant.accepts_profile(replacement=False, execution=True)
+            with pytest.raises(PermissionError):
+                grant.queue(packet, job.release)
 
 
 def test_canonical_grant_rejects_misbindings(job: _Panel) -> None:

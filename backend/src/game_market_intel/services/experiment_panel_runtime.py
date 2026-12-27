@@ -82,6 +82,7 @@ class PanelGrant(Frozen):
         "independent-panel-v4",
         "independent-panel-v5",
         "independent-panel-v6",
+        "independent-panel-v6b",
     ]
     owner: UUID
     study: UUID
@@ -96,6 +97,12 @@ class PanelGrant(Frozen):
     ledger: Hash
     deadline: datetime
     lanes: tuple[Lane, Lane] = Field(repr=False)
+
+    # A fresh, private draw committed once in the pre-window manifest.
+    # Never included in requests, diagnostics or the public projection.
+    execution: Hash | None = Field(
+        default=None, repr=False, exclude_if=lambda value: value is None
+    )
 
     predecessor: tuple[Lane, Lane] | None = Field(
         default=None, repr=False, exclude_if=lambda value: value is None
@@ -114,7 +121,9 @@ class PanelGrant(Frozen):
 
         return canonical_sha256(
             [
-                "panel-preview-v1",
+                "panel-preview-v1"
+                if self.execution is None
+                else ["panel-execution-v1", self.version, self.execution],
                 str(self.owner),
                 str(self.trial),
                 self.release,
@@ -131,12 +140,30 @@ class PanelGrant(Frozen):
             ]
         )
 
-    def accepts_profile(self, *, replacement: bool, choice: bool = False) -> bool:
+    def accepts_profile(
+        self, *, replacement: bool, choice: bool = False, execution: bool = False
+    ) -> bool:
         """Only the trusted controller issues a receipt, never the caller."""
         record = self.receipt
-        if choice != (self.protocol == CHOICE) or (choice and replacement):
+        if (
+            sum((replacement, choice, execution)) > 1
+            or (execution or choice) != (self.protocol == CHOICE)
+            or execution != (self.version == "independent-panel-v6b")
+            or execution != (self.execution is not None)
+            or (execution and self.predecessor is None)
+            or self.execution
+            in {
+                self.seal,
+                self.protocol,
+                self.approval,
+                self.history,
+                self.projection,
+                self.ledger,
+                "0" * 64,
+            }
+        ):
             return False
-        if not (replacement or choice):
+        if not (replacement or choice or execution):
             return record is None and self.preview is None
         if replacement and self.protocol != CITATION:
             return False
@@ -198,11 +225,17 @@ class PanelGrant(Frozen):
             or (self.version == "independent-panel-v3") != (self.protocol == COMBINED)
             or (self.version == "independent-panel-v4") != (self.protocol == ORDERED)
             or (self.version == "independent-panel-v5") != (self.protocol == CITATION)
-            or (self.version == "independent-panel-v6") != (self.protocol == CHOICE)
+            or (self.version in ("independent-panel-v6", "independent-panel-v6b"))
+            != (self.protocol == CHOICE)
+            or (self.version == "independent-panel-v6b") != (self.execution is not None)
             or (self.predecessor is not None) != (self.protocol in INHERITING)
             or (
                 self.protocol == CHOICE
-                and not self.accepts_profile(replacement=False, choice=True)
+                and not self.accepts_profile(
+                    replacement=False,
+                    choice=self.execution is None,
+                    execution=self.execution is not None,
+                )
             )
             or self.release != release
             or release == "0" * 40

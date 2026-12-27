@@ -33,6 +33,9 @@ from game_market_intel.storage.postgresql.independent_panel_upgrade import CONTR
 from game_market_intel.storage.postgresql.ordered_panel_upgrade import (
     CONTRACT as ORDERED_CONTRACT,
 )
+from game_market_intel.storage.postgresql.panel_execution_upgrade import (
+    CONTRACT as EXECUTION_CONTRACT,
+)
 from game_market_intel.storage.postgresql.replacement_panel_upgrade import (
     CONTRACT as REPLACEMENT_CONTRACT,
 )
@@ -51,6 +54,7 @@ _VERSIONS = {
     CITATION_CONTRACT: "SC165",
     REPLACEMENT_CONTRACT: "SC166",
     CHOICE_CONTRACT: "SC167",
+    EXECUTION_CONTRACT: "SC168",
 }
 
 

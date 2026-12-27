@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections.abc import AsyncIterable, Callable
 from contextvars import copy_context
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from hashlib import sha256
 from math import isfinite
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 from openai import APIConnectionError, APITimeoutError, AsyncOpenAI
@@ -33,7 +35,7 @@ from game_market_intel.research_reports.cost_provider import (
 )
 from game_market_intel.research_reports.quality_pair.content import Row
 
-from .experiment_timing import blind_trace, margin, request_reference
+from .experiment_timing import blind_trace, margin, request_reference, wire_phase
 
 BLIND_HTTP_SECONDS = 120.0
 _SETUP_SECONDS = 30.0
@@ -76,25 +78,125 @@ class ResponseStructure(ResponseMalformed):
     """Valid JSON without the required response object."""
 
 
+def _tag(kind: str, value: str | UUID | None) -> str:
+    """One-way lookup from independently authorized audit data, never authority."""
+    if value is None:
+        return "-"
+    return sha256(f"panel-http-v1/{kind}/{value}".encode("ascii")).hexdigest()[:32]
+
+
 @dataclass
 class _Progress:
+    task_tag: str = "-"
+    operation_tag: str = "-"
+    contact_tag: str = "-"
+    attempt_tag: str = "-"
+    client_tag: str = "-"
+    provider_tag: str = "-"
+    provider_id_state: str = "no_headers"
+    last_ok: str = "model_fence"
+    first_stage: str | None = None
+    first_reason: str | None = None
+    pending: dict[str, int] = field(default_factory=dict)
+    elapsed: dict[str, int] = field(default_factory=dict)
     size: int = 0
     stage: str = "setup"
     status: int | None = None
     received: float | None = None
+    cleanup: str = "-"
 
-    def report(self, start: float, end: float, error: BaseException | None) -> None:
+    def bind(self, task: UUID | None, contact: UUID | None, operation: UUID) -> None:
+        # A local refusal still belongs to the task, even without an HTTP attempt.
+        try:
+            self.task_tag = _tag("task", task)
+            self.contact_tag = _tag("contact", contact)
+            self.operation_tag = _tag("operation", operation)
+        except Exception:
+            pass
+
+    def attempt(self, operation: UUID, request: httpx.Request) -> None:
+        try:
+            self.attempt_tag = _tag("attempt", uuid4())
+            sent = request.headers.get_list("x-client-request-id")
+            if sent == [f"gml-study-{operation}"]:
+                self.client_tag = _tag("client", sent[0])
+        except Exception:
+            pass
+
+    def response(self, headers: httpx.Headers) -> None:
+        # Process this one header even on 4xx/5xx. Do not retain its value or
+        # allow a duplicate, joined or malformed value to identify a request.
+        self.provider_id_state = "unavailable"
+        try:
+            values = headers.get_list("x-request-id")
+            if not values:
+                self.provider_id_state = "missing"
+            elif len(values) != 1 or not re.fullmatch(
+                r"req_[A-Za-z0-9_-]{1,160}", values[0]
+            ):
+                self.provider_id_state = "invalid"
+            else:
+                self.provider_tag = _tag(
+                    "provider", self.operation_tag + "/" + values[0]
+                )
+                self.provider_id_state = "valid"
+        except Exception:
+            pass
+
+    def event(self, name: str, info: object) -> None:
+        prefix, _, event = name.rpartition(".")
+        phase = wire_phase(prefix)
+        if phase is None:
+            return
+        if event == "started":
+            self.stage = phase
+            self.pending[phase] = time.monotonic_ns()
+        elif event in ("complete", "failed") and phase in self.pending:
+            self.elapsed[phase] = time.monotonic_ns() - self.pending.pop(phase)
+            if event == "complete" and self.first_stage is None:
+                self.last_ok = phase
+            if event == "failed" and self.first_stage is None:
+                # HTTP/1.1 can continue reading a reply after a write error.
+                # Keep that earlier observation separate from the final outcome.
+                self.first_stage = phase
+                error = info.get("exception") if type(info) is dict else None
+                self.first_reason = {
+                    "WriteError": "write_error",
+                    "WriteTimeout": "write_timeout",
+                    "ReadError": "read_error",
+                    "ReadTimeout": "read_timeout",
+                    "RemoteProtocolError": "protocol_error",
+                    "ConnectError": "connect_error",
+                    "ConnectTimeout": "connect_timeout",
+                }.get(type(error).__name__)
+
+    def report(
+        self,
+        start: float,
+        end: float,
+        error: BaseException | None,
+        receipt: Callable[[str], None] | None = None,
+    ) -> None:
         try:
             now = self.received if self.received is not None else time.monotonic()
-            logger = logging.getLogger(__name__)
-            emit = (
-                logger.warning
-                if error or self.stage.startswith("close_")
-                else logger.info
-            )
-            emit(
+            phases = self.elapsed.copy()
+            for phase, since in self.pending.items():
+                phases[phase] = time.monotonic_ns() - since
+            durations = ",".join(f"{p}={n // 1_000_000}" for p, n in phases.items())
+            outcome = (reason(error) or "unknown") if error else "read"
+            first = self.first_reason
+            if first is None and self.first_stage is not None:
+                first = (
+                    outcome if error and self.first_stage == self.stage else "unknown"
+                )
+            template = (
                 "study_blind_wire request_id=%s stage=%s elapsed_ms=%d limit_ms=%d "
-                "remaining_ms=%d decoded_bytes=%d http=%s outcome=%s",
+                "remaining_ms=%d decoded_bytes=%d http=%s outcome=%s "
+                "task_tag=%s operation_tag=%s contact_tag=%s attempt_tag=%s "
+                "client_tag=%s provider_id_state=%s provider_tag=%s "
+                "last_ok=%s first_stage=%s first_reason=%s cleanup=%s phases_ms=%s"
+            )
+            fields = (
                 request_reference(),
                 self.stage,
                 int((now - start) * 1000),
@@ -102,8 +204,26 @@ class _Progress:
                 max(0, int((end - now) * 1000)),
                 self.size,
                 self.status,
-                (reason(error) or "unknown") if error else "read",
+                outcome,
+                self.task_tag,
+                self.operation_tag,
+                self.contact_tag,
+                self.attempt_tag,
+                self.client_tag,
+                self.provider_id_state,
+                self.provider_tag,
+                self.last_ok,
+                self.first_stage or (self.stage if error else "-"),
+                first or (outcome if error else "-"),
+                self.cleanup,
+                durations or "-",
             )
+            if receipt is not None:
+                receipt(template % fields)
+            elif error or self.cleanup != "-":
+                logging.getLogger(__name__).warning(template, *fields)
+            else:
+                logging.getLogger(__name__).info(template, *fields)
         except Exception:
             pass
 
@@ -222,7 +342,12 @@ class BlindResponses:
     """A fresh, single-use transport owned by the synchronous panel Worker."""
 
     def __init__(
-        self, client: AsyncOpenAI, http: httpx.AsyncClient, runner: asyncio.Runner
+        self,
+        client: AsyncOpenAI,
+        http: httpx.AsyncClient,
+        runner: asyncio.Runner,
+        *,
+        receipt: Callable[[str], None] | None = None,
     ) -> None:
         if (
             str(client.base_url) != "https://api.openai.com/v1/"
@@ -233,16 +358,26 @@ class BlindResponses:
             raise PermissionError("Invalid blind transport.")
         self.http = http
         self.runner = runner
+        self._receipt = receipt
         self.api = client.responses.with_streaming_response
         self.used = False
         self._guard: Callable[[], None] | None = None
 
-    def arm(self, guard: Callable[[], None], *, until: float) -> None:
+    def arm(
+        self,
+        guard: Callable[[], None],
+        *,
+        until: float,
+        task: UUID | None = None,
+        contact: UUID | None = None,
+    ) -> None:
         if self._guard is not None or self.used:
             raise PermissionError("Repeated blind guard.")
         if not isfinite(until):
             raise PermissionError("Invalid absolute network cutoff.")
         self._guard = guard
+        self._task = task
+        self._contact = contact
         self._until = until
 
     def retrieve(self, identifier: UUID, response: str, seconds: float) -> object:
@@ -278,39 +413,60 @@ class BlindResponses:
             blind_wire.request_body(wire) if blind_wire.citation_request(wire) else None
         )
         progress = _Progress()
+        progress.bind(self._task, self._contact, operation)
         trace = blind_trace()
+
+        def send_fence() -> None:
+            # The trace fires before the write. Do not record a write on refusal.
+            progress.stage = "send_fence"
+            _remaining(end)
+            guard()
+            progress.stage = "setup"
 
         async def record(name: str, info: object) -> None:
             if name in (
                 "http11.send_request_headers.started",
                 "http2.send_request_headers.started",
             ):
-                _remaining(end)
-                guard()
+                send_fence()
+            try:
+                progress.event(name, info)
+            except Exception:
+                pass
             if trace is not None:
                 try:
                     await trace.trace(name, None)
-                    if trace.pending:
-                        progress.stage = next(reversed(trace.pending))
                 except Exception:
                     pass
 
         async def observe(request: httpx.Request) -> None:
-            _remaining(end)
-            guard()
+            send_fence()
             if expected is not None:
                 blind_wire.require_body(expected, request.content)
             request.extensions["trace"] = record
+            progress.attempt(operation, request)
+
+        # HTTPX closes a rejected response before it propagates a hook error.
+        # Closing can itself fail or exceed the original absolute deadline.
+        first_header: Exception | None = None
 
         async def headers(response: httpx.Response) -> None:
+            nonlocal first_header
+            progress.response(response.headers)
             progress.status = response.status_code
             progress.stage = "headers"
-            _remaining(end)
-            # The SDK otherwise eagerly reads arbitrary error bodies.
-            if not response.is_success:
-                raise ResponseStatus()
-            if response.headers.get("content-encoding", "identity") != "identity":
-                raise ResponseEncoding()
+            try:
+                _remaining(end)
+                # The SDK otherwise eagerly reads arbitrary error bodies.
+                if not response.is_success:
+                    raise ResponseStatus()
+                if response.headers.get("content-encoding", "identity") != "identity":
+                    raise ResponseEncoding()
+            except Exception as error:
+                first_header = error
+                raise
+            if progress.first_stage is None:
+                progress.last_ok = "headers"
             progress.stage = "body"
 
         self.http.event_hooks["request"].insert(0, observe)
@@ -327,39 +483,50 @@ class BlindResponses:
                     timeout = httpx.Timeout(
                         remaining, connect=short, pool=short, write=short
                     )
-                    async with self.api.create(
-                        **wire,
-                        timeout=timeout,
-                        extra_headers={
-                            "X-Client-Request-Id": f"gml-study-{operation}",
-                            "Accept-Encoding": "identity",
-                        },
-                    ) as response:
-                        _remaining(end)
-                        # Identity encoding only. HTTPX's convenience iterator waits
-                        # for aclose before exposing EOF. Read the transport stream
-                        # directly so clean EOF and teardown are distinct events.
-                        stream = response.http_response.stream
-                        if not isinstance(stream, httpx.AsyncByteStream):
-                            raise ResponseStructure()
-                        try:
-                            content = await _read(stream, end, progress)
-                        except Exception as error:
-                            first_read = error
-                            raise
-                        progress.stage = "closing"
+                    cancelled: asyncio.CancelledError | None = None
+                    try:
+                        async with self.api.create(
+                            **wire,
+                            timeout=timeout,
+                            extra_headers={
+                                "X-Client-Request-Id": f"gml-study-{operation}",
+                                "Accept-Encoding": "identity",
+                            },
+                        ) as response:
+                            try:
+                                _remaining(end)
+                                # Read through EOF before the SDK closes the stream.
+                                stream = response.http_response.stream
+                                if not isinstance(stream, httpx.AsyncByteStream):
+                                    raise ResponseStructure()
+                                content = await _read(stream, end, progress)
+                            except asyncio.CancelledError as abort:
+                                cancelled = abort
+                                raise
+                            except Exception as error:
+                                first_read = error
+                                raise
+                            progress.stage = "closing"
+                    except Exception:
+                        # Let the timeout context distinguish its own cancellation
+                        # from an external one even when __aexit__ also fails.
+                        if cancelled is not None:
+                            raise cancelled from None
+                        raise
             except Exception as cleanup:
+                if first_header is not None and first_header is not cleanup:
+                    raise first_header from None
                 if first_read is not None and first_read is not cleanup:
                     raise first_read from None
                 if content is None:
                     raise
-                progress.stage = (
+                # EOF was already confirmed. Keep cleanup separate from decoding.
+                progress.cleanup = (
                     "close_timeout"
-                    if isinstance(cleanup, TimeoutError)
+                    if isinstance(cleanup, (TimeoutError, httpx.TimeoutException))
                     else "close_error"
                 )
-            else:
-                progress.stage = "parse"
+            progress.stage = "parse"
             return _decode(content)
         except APIConnectionError as error:
             if isinstance(error, APITimeoutError) and isinstance(
@@ -385,7 +552,7 @@ class BlindResponses:
             failure = BodyTimeout()
             raise failure from None
         except (httpx.RemoteProtocolError, httpx.ReadError) as error:
-            if progress.stage != "body":
+            if first_read is None:
                 failure = error
                 raise
             failure = InterruptedBody()
@@ -405,4 +572,4 @@ class BlindResponses:
                     trace.finish(TimeoutError() if timed else failure)
             except Exception:
                 pass
-            progress.report(start, end, failure)
+            progress.report(start, end, failure, self._receipt)

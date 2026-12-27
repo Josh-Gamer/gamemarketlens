@@ -130,9 +130,16 @@ _TRACE: dict[str, Phase] = {
     "http11.send_request_body": "model_write_body",
     "http11.receive_response_headers": "headers",
     "http11.receive_response_body": "body",
+    "http2.send_request_headers": "model_write_headers",
+    "http2.send_request_body": "model_write_body",
     "http2.receive_response_headers": "headers",
     "http2.receive_response_body": "body",
 }
+
+
+def wire_phase(prefix: str) -> Phase | None:
+    """Allow only the fixed HTTP transport stages, never event payloads."""
+    return _TRACE.get(prefix)
 
 
 @dataclass(frozen=True)
@@ -174,7 +181,7 @@ class Wire:
 
     async def trace(self, name: str, info: object) -> None:
         prefix, _, event = name.rpartition(".")
-        phase = _TRACE.get(prefix)
+        phase = wire_phase(prefix)
         if phase is None or (
             phase.startswith("model_write_") and self.timer.model is None
         ):

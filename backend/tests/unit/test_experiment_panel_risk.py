@@ -57,6 +57,9 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_risk impor
     ORDERED_TOTAL,
     PRIOR_FEE,
     R2_LIMIT,
+    REPLACEMENT_CALLS,
+    REPLACEMENT_LIMIT,
+    REPLACEMENT_TOTAL,
     SUBMISSION_LIMIT,
     TOTAL_LIMIT,
     UNIT,
@@ -65,6 +68,8 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_risk impor
     OrderedHistory,
     PanelExposure,
     PanelHistory,
+    UnresolvedChoice,
+    panel_limits,
     reconcile_panel,
     verify_legacy,
 )
@@ -120,10 +125,10 @@ PRIOR = ticket(OLD)
 CURRENT = ticket(NEW)
 
 
-def books(held: int, paid: int, *, active: int = 0) -> Balances:
-    # Isolating the R1 task retires its executor, never its financial hold.
+def books(held: int, paid: int, *, active: int = 0, past: int = 0) -> Balances:
+    # Isolating an old task retires its executor, never its financial hold.
     balance = (held, paid, 0, active)
-    return balance, balance, (held, paid, 0)
+    return balance, balance, (held - past, paid, 0)
 
 
 def prior_paid(protocol: str) -> int:
@@ -134,21 +139,25 @@ def prior_paid(protocol: str) -> int:
     return {COMBINED: PRIOR_FEE, ORDERED: PRIOR_FEE + COMBINED_FEE}.get(protocol, 0)
 
 
-def row(order: Order, t: Ticket, i: int) -> Record:
+def row(
+    order: Order, t: Ticket, i: int, *, held: int = UNIT, research: int = PAID
+) -> Record:
     sample, slot = t.schedule(order)[i - 1]
     prefix = [order.key, i]
     op = uuid5(t.ticket, f"blind-v1/{i}")
-    before = 0 if order == OLD else UNIT
+    before = 0 if order == OLD else held
     protocol = order.rules.review_protocol
     previous = max(0, i - (4 if protocol in (CITATION, CHOICE) else 1))
-    paid = PAID + prior_paid(protocol) + previous * 15000
+    paid = research + prior_paid(protocol) + previous * 15000
+    # The replacement fixture has R1 yesterday and R6 earlier today.
+    past = UNIT if before == 2 * UNIT else 0
     reserve = Posting(
         reason="reserve",
         account_day=t.opens.date(),
         held_change=UNIT,
         spent_change=0,
-        prior=books(before, paid),
-        balances=books(before + UNIT, paid, active=1),
+        prior=books(before, paid, past=past),
+        balances=books(before + UNIT, paid, active=1, past=past),
     )
     settle = Posting(
         reason="settle",
@@ -156,7 +165,7 @@ def row(order: Order, t: Ticket, i: int) -> Record:
         held_change=-UNIT,
         spent_change=15000,
         prior=reserve.balances,
-        balances=books(before, paid + 15000),
+        balances=books(before, paid + 15000, past=past),
     )
     return invoice(order, 0, 1, t.opens, t.opens).model_copy(
         update=dict(
@@ -185,7 +194,7 @@ def unknown(r: Record) -> Record:
 
 
 def checks(
-    t: Ticket, rows: tuple[Record, ...], earlier: int = PAID
+    t: Ticket, rows: tuple[Record, ...], earlier: int = PAID, *, held: int = UNIT
 ) -> tuple[Check, ...]:
     admit = Check(
         ticket=t.ticket,
@@ -199,7 +208,9 @@ def checks(
         owner_limit=TOTAL_LIMIT,
         site_limit=TOTAL_LIMIT,
         exposure=R2_LIMIT,
-        balances=books(0 if t == PRIOR else UNIT, earlier),
+        balances=books(
+            0 if t == PRIOR else held, earlier, past=UNIT if held == 2 * UNIT else 0
+        ),
     )
     return (
         admit,
@@ -541,6 +552,33 @@ def choice_case() -> tuple[Order, Ticket, PanelHistory]:
     return order, ticket(order), history.model_copy(update=dict(prior_citation=paid))
 
 
+def replacement_case() -> tuple[Order, Ticket, PanelHistory]:
+    previous, old, history = choice_case()
+    assert "prior_choice" not in history.model_dump(mode="json")
+    pending = UnresolvedChoice(
+        study=previous.rules.study,
+        ticket=old.ticket,
+        operation=uuid5(old.ticket, "blind-v1/4"),
+        seal=digest("r6 registration"),
+        pin=digest("r6 fourth"),
+        request=digest("r6 request"),
+        decision=digest("r6 withdrawal"),
+        binding=old.binding,
+        held=UNIT,
+        checked=old.opens + timedelta(seconds=20),
+        closed=old.opens + timedelta(minutes=1),
+    )
+    order = previous.model_copy(
+        update=dict(
+            rules=previous.rules.model_copy(update=dict(study=uuid4())),
+            approval=digest("independent replacement"),
+            opens=old.opens + timedelta(minutes=2),
+        )
+    )
+    assert order.rules.review_protocol == previous.rules.review_protocol == CHOICE
+    return order, ticket(order), history.model_copy(update=dict(prior_choice=pending))
+
+
 def inherited_rows(
     order: Order, target: Ticket, ordered: OrderedHistory
 ) -> tuple[Record, ...]:
@@ -732,11 +770,17 @@ def test_choice_uses_exactly_one_invalid_r5_fourth_contact() -> None:
             run(*prefix, fourth.model_copy(update=change))
 
 
-@pytest.mark.parametrize("protocol", (CITATION, CHOICE))
+@pytest.mark.parametrize(
+    ("protocol", "replacement"), ((CITATION, False), (CHOICE, False), (CHOICE, True))
+)
 def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
-    protocol: str,
+    protocol: str, replacement: bool
 ) -> None:
-    order, target, raw = choice_case() if protocol == CHOICE else citation_case()
+    if replacement:
+        order, target, raw = replacement_case()
+    else:
+        order, target, raw = choice_case() if protocol == CHOICE else citation_case()
+    held = 2 * UNIT if replacement else UNIT
     history = raw.model_copy(
         update=dict(ticket=raw.ticket.model_copy(update=dict(stopped=raw.withdrawn)))
     )
@@ -744,7 +788,9 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
     assert ordered
     prefix = inherited_rows(order, target, ordered)
     budget = Budget.quoted(order, daily=None)
+    version = "independent-panel-v6" if protocol == CHOICE else "independent-panel-v5"
     grant = Mock(
+        version="independent-panel-v6b" if replacement else version,
         history=history.pin(HOLD, order, budget, target.ticket, target.deadline),
         ticket=target.ticket,
         protocol=protocol,
@@ -761,7 +807,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
     panel = Mock(registration=reg, key=target.binding)
 
     def verify(rows: tuple[Record, ...], action: Action) -> None:
-        gates = checks(target, rows, PAID + prior_paid(protocol))
+        gates = checks(target, rows, PAID + prior_paid(protocol), held=held)
         ordinary = {}
         if action.kind == "reserved":
             gates = gates[:2]
@@ -792,12 +838,25 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         with pytest.raises(PermissionError):
             verify(prefix[:i], replace(step, kind="prepare"))
 
-    fourth = row(order, target, 4)
+    fourth = row(order, target, 4, held=held)
     p = Proposal(fourth.operation, fourth.sample, 4, fourth.slot, fourth.pin, ask)
     step = Action("prepare", digest("ready"), p)
     verify(prefix, step)
     hold = unknown(fourth).model_copy(update=dict(dispatched=None, request=p.checksum))
     verify((*prefix, hold), replace(step, kind="reserved"))
+    if history.prior_choice:
+        assert fourth.slot == 27
+        missing = row(order, target, 4).postings[:1]
+        changed = hold.model_copy(update=dict(postings=missing))
+        with pytest.raises(PermissionError, match="legacy reserve"):
+            verify((*prefix, changed), replace(step, kind="reserved"))
+        prior = history.prior_choice
+        for old in (prior.operation, uuid5(prior.ticket, "blind-v1/2")):
+            with pytest.raises(PermissionError, match="Excluded R6 operation"):
+                verify(prefix, replace(step, proposal=replace(p, operation=old)))
+        for pin in prior.pins:
+            with pytest.raises(PermissionError, match="Repeated"):
+                verify(prefix, replace(step, proposal=replace(p, proof=pin)))
     for proof in (
         prefix[2].pin,
         ordered.entries[3].pin,
@@ -807,11 +866,22 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         with pytest.raises(PermissionError, match="Repeated"):
             verify(prefix, replace(step, proposal=replace(p, proof=proof)))
 
+    grant.version = version if replacement else "independent-panel-v6b"
+    with pytest.raises(PermissionError, match="historical liability"):
+        verify(prefix, step)
 
-@pytest.mark.parametrize("protocol", (CITATION, CHOICE))
-def test_mixed_caps_preserve_each_physical_charge_position(protocol: str) -> None:
+
+@pytest.mark.parametrize(
+    ("protocol", "replacement"), ((CITATION, False), (CHOICE, False), (CHOICE, True))
+)
+def test_mixed_caps_preserve_each_physical_charge_position(
+    protocol: str, replacement: bool
+) -> None:
     choice = protocol == CHOICE
-    order, target, history = choice_case() if choice else citation_case()
+    if replacement:
+        order, target, history = replacement_case()
+    else:
+        order, target, history = choice_case() if choice else citation_case()
     ordered = history.prior_ordered
     assert ordered
     assert ORDERED_FEES == (12613925, 11690180, 12623305, 11745430, 10903930)
@@ -832,6 +902,7 @@ def test_mixed_caps_preserve_each_physical_charge_position(protocol: str) -> Non
         *((1, cost) for cost in earlier),
         *((i, e.paid) for i, e in enumerate(ordered.entries, 1)),
         *([(4, history.prior_citation.paid)] if history.prior_citation else []),
+        *([(4, history.prior_choice.held)] if history.prior_choice else []),
         *((i, UNIT) for i in range(4, 37)),
     ]
 
@@ -842,24 +913,145 @@ def test_mixed_caps_preserve_each_physical_charge_position(protocol: str) -> Non
     first = {i for i, (s, _) in enumerate(schedule, 1) if s == schedule[0][0]}
     opening = {i for i, (_, slot) in enumerate(schedule, 1) if slot <= 32}
     all_slots = set(range(1, 37))
-    assert cap(all_slots) == ((42, CHOICE_LIMIT) if choice else (41, CITATION_LIMIT))
-    game = (24, 4_178_489_170) if choice else (23, 4_165_975_745)
-    assert cap(first) == cap(opening) == game
-    assert cap(first & opening) == (
-        (15, 1_882_805_170) if choice else (14, 1_870_291_745)
-    )
+    if replacement:
+        assert cap(all_slots) == (43, REPLACEMENT_LIMIT)
+        assert cap(first) == cap(opening) == (25, 4_433_565_170)
+        assert cap(first & opening) == (16, 2_137_881_170)
+        assert cap({4}) == (4, 534_410_855)
+        assert cap({4, 5, 6}) == (7, 1_055_466_785)
+        simplified = (16, 3_351_150_785)
+    else:
+        earlier_cap = (42, CHOICE_LIMIT) if choice else (41, CITATION_LIMIT)
+        assert cap(all_slots) == earlier_cap
+        game = (24, 4_178_489_170) if choice else (23, 4_165_975_745)
+        assert cap(first) == cap(opening) == game
+        assert cap(first & opening) == (
+            (15, 1_882_805_170) if choice else (14, 1_870_291_745)
+        )
+        assert cap({4}) == ((3, 279_334_855) if choice else (2, 266_821_430))
+        assert cap({4, 5, 6}) == ((6, 800_390_785) if choice else (5, 787_877_360))
+        simplified = (15, 3_096_074_785) if choice else (14, 3_083_561_360)
     assert cap(all_slots - first) == cap(all_slots - opening) == (18, 4_591_368_000)
     assert cap({1}) == (4, 292_872_900)
-    assert cap({4}) == ((3, 279_334_855) if choice else (2, 266_821_430))
     assert cap({5}) == (2, 265_979_930)
     assert cap({1, 2, 3}) == (6, 317_186_385)
-    assert cap({4, 5, 6}) == ((6, 800_390_785) if choice else (5, 787_877_360))
     assert cap({7, 8, 9}) == (3, 765_228_000)
-    simplified = (15, 3_096_074_785) if choice else (14, 3_083_561_360)
     assert [
         cap({i for i, (_, s) in enumerate(schedule, 1) if (s - 24) % 9 // 3 == j})
         for j in range(3)
     ] == [(15, 2_612_870_385), simplified, (12, 3_060_912_000)]
+
+
+def test_replacement_preserves_two_unknowns_through_all_33_new_positions() -> None:
+    order, target, raw = replacement_case()
+    settled, research = 234_991_490, 137_718_320
+    history = raw.model_copy(
+        update=dict(research_paid=research, exposure=research + UNIT)
+    )
+    assert history.prior_ordered and history.prior_choice
+    prefix = inherited_rows(order, target, history.prior_ordered)
+    paid = (
+        row(order, target, i, held=2 * UNIT, research=research) for i in range(4, 37)
+    )
+    rows = (*prefix, *paid)
+
+    def run(
+        *items: Record,
+        gates: tuple[Check, ...] | None = None,
+    ) -> PanelExposure:
+        return audit(
+            *items,
+            order=order,
+            target=target,
+            binding=target.binding,
+            history=history,
+            protocol=CHOICE,
+            gates=checks(target, items, settled, held=2 * UNIT)
+            if gates is None
+            else gates,
+        )
+
+    assert panel_limits(CHOICE) == (CHOICE_CALLS, CHOICE_LIMIT, CHOICE_TOTAL)
+    with pytest.raises(ValueError):
+        panel_limits(CITATION, replacement=True)
+    assert (
+        panel_limits(CHOICE, replacement=True)
+        == (
+            REPLACEMENT_CALLS,
+            REPLACEMENT_LIMIT,
+            REPLACEMENT_TOTAL,
+        )
+        == (88, 9_024_933_170, 9_162_651_490)
+    )
+    base = PanelExposure(510_152_000, research, 97_273_170, 55, 33)
+    assert run() == run(*prefix) == base
+    assert base.ceiling == REPLACEMENT_TOTAL < TOTAL_LIMIT
+    assert base.research_paid + base.review_paid == settled
+    assert base.remaining_positions * UNIT == 8_417_508_000
+    assert len([r for r in rows[3:] if (r.slot - 24) % 3 == 2]) == 11
+    assert run(*rows) == PanelExposure(
+        2 * UNIT, research, base.review_paid + 33 * 15000, 88, 0
+    )
+    with pytest.raises(ValueError):
+        run(*rows, rows[3])
+    with pytest.raises(ValueError):
+        run(*prefix, unknown(rows[3]))
+    # Preserve both historical holds even after a new payment settles.
+    reserve, settlement = rows[3].postings
+    short = settlement.model_copy(
+        update=dict(
+            prior=books(2 * UNIT, settled, active=1),
+            balances=books(UNIT, settled + 15000),
+        )
+    )
+    with pytest.raises(ValueError, match="after settlement"):
+        run(*prefix, rows[3].model_copy(update=dict(postings=(reserve, short))))
+
+    (admit,) = checks(target, (), settled, held=2 * UNIT)
+    for index in range(3):
+        balances = list(admit.balances)
+        # The R1 reservation belongs to the previous UTC day. R6 is same-day.
+        minimum = UNIT if index == 2 else 2 * UNIT
+        balances[index] = books(minimum - 1, settled)[index]
+        with pytest.raises(ValueError, match="historical hold or spend"):
+            run(gates=(admit.model_copy(update=dict(balances=tuple(balances))),))
+        balances[index] = books(minimum, settled)[index]
+        exact = admit.model_copy(update=dict(balances=tuple(balances)))
+        assert run(gates=(exact,)) == base
+    with pytest.raises(ValueError, match="Uncovered exposure"):
+        # Logical admission still requires all 36 slots, not only 33.
+        low = dict(site_limit=settled + 2 * UNIT + R2_LIMIT - 1)
+        run(gates=(admit.model_copy(update=low),))
+
+
+@pytest.mark.parametrize("reserved", [False, True])
+def test_joint_books_bind_each_utc_day_and_only_one_executor(reserved: bool) -> None:
+    order, _, h = replacement_case()
+    assert h.prior_choice
+    today = order.opens.date()
+    tomorrow = today + timedelta(days=1)
+    yesterday = h.checks[-1].checked.date()
+    assert yesterday < today == h.prior_choice.checked.date()
+    active = int(reserved)
+    held = (2 + active) * UNIT
+    spent = 234_991_490
+    # Daily attribution is independent of the execution slot and aggregate limits.
+    for day, past in ((yesterday, UNIT), (today, UNIT), (tomorrow, 2 * UNIT)):
+        matched = books(held, spent, active=active, past=past)
+        assert h.covered(matched, day, spent, reserved=reserved)
+        for wrong in (
+            books(held + UNIT, spent, active=active, past=past + UNIT),
+            books(held, spent, active=active, past=past - 1),
+            books(held, spent, active=active + 1, past=past),
+            books(held, spent - 1, active=active, past=past),
+        ):
+            assert not h.covered(wrong, day, spent, reserved=reserved)
+
+    same = h.prior_choice.model_copy(update=dict(checked=h.checks[-1].checked))
+    both = h.model_copy(update=dict(prior_choice=same))
+    together = books(held, spent, active=active)
+    assert both.covered(together, yesterday, spent, reserved=reserved)
+    assert not both.covered(together, today, spent, reserved=reserved)
 
 
 def test_citation_requires_complete_distinct_ordered_accounts() -> None:
@@ -916,6 +1108,71 @@ def test_citation_requires_complete_distinct_ordered_accounts() -> None:
         pin(history.model_copy(update=dict(prior_ordered=bad)))
     different = ordered.model_copy(update=dict(decision=digest("other decision")))
     assert pin(history.model_copy(update=dict(prior_ordered=different))) != pin(history)
+
+
+def test_replacement_refuses_wrong_history_and_replayed_fourth_contact() -> None:
+    order, target, history = replacement_case()
+    pending, failed = history.prior_choice, history.prior_citation
+    assert pending and failed and history.prior_ordered
+    budget = Budget.quoted(order, daily=None)
+
+    def pin(h: PanelHistory) -> str:
+        return h.pin(HOLD, order, budget, target.ticket, order.closes)
+
+    expected = pin(history)
+    assert pin(history.model_copy(update=dict(prior_choice=None))) != expected
+    with pytest.raises(ValueError):
+        pin(history.model_copy(update=dict(prior_citation=None)))
+    for changes in (
+        dict(study=target.ticket),
+        dict(study=HOLD.operation),
+        dict(study=history.positions[7]),
+        dict(study=failed.ticket),
+        dict(study=history.prior_ordered.entries[1].operation),
+        dict(operation=uuid5(pending.ticket, "blind-v1/1")),
+        dict(operation=uuid5(target.ticket, "blind-v1/4")),
+        dict(pin=failed.response),
+        dict(request=HOLD.request),
+        dict(binding=pending.request),
+        dict(held=UNIT - 1),
+        dict(held=UNIT + 1),
+        dict(checked=failed.closed),
+        dict(checked=pending.closed + timedelta(microseconds=1)),
+        dict(closed=order.opens + timedelta(microseconds=1)),
+    ):
+        changed = pending.model_copy(update=changes)
+        with pytest.raises(ValueError):
+            pin(history.model_copy(update=dict(prior_choice=changed)))
+    prefix = inherited_rows(order, target, history.prior_ordered)
+    fourth = row(order, target, 4, held=2 * UNIT)
+
+    def run(item: Record, h: PanelHistory = history) -> PanelExposure:
+        return audit(
+            *prefix,
+            item,
+            order=order,
+            target=target,
+            binding=target.binding,
+            history=h,
+            protocol=CHOICE,
+            pinned=expected,
+            gates=checks(target, (item,), PAID + 97_273_170, held=2 * UNIT),
+        )
+
+    assert run(fourth).submissions == 56
+    for field in ("seal", "binding", "request", "pin", "decision"):
+        changed = pending.model_copy(update={field: digest(["wrong", field])})
+        with pytest.raises(ValueError, match="risk limits"):
+            run(fourth, history.model_copy(update=dict(prior_choice=changed)))
+    for changes in (
+        dict(operation=pending.operation),
+        dict(pin=pending.pin),
+        dict(evidence=pending.decision),
+        dict(request=pending.request),
+        dict(response=pending.request),
+    ):
+        with pytest.raises(ValueError):
+            run(fourth.model_copy(update=changes))
 
 
 def test_enrollment_precedes_opening_and_needs_the_independent_panel_key() -> None:

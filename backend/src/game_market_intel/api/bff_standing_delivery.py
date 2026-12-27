@@ -57,6 +57,7 @@ CLIENT_PROFILES: tuple[str, ...] = (
     "gml-security-v165-citation-panel",
     "gml-security-v166-replacement-panel",
     "gml-security-v167-choice-panel",
+    "gml-security-v168-panel-execution",
 )
 
 # A deployment must explicitly adopt the matching PostgreSQL functions.

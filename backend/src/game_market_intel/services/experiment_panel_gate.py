@@ -1,7 +1,7 @@
-"""Verify one live R2 transition against two authenticated read paths.
+"""Verify one live blind transition against two authenticated read paths.
 
-The pre-admission books already include the isolated R1 hold. Only the
-new reservation can be unfinished, and its local issue is never a retry.
+The pre-admission books include the R1 hold and, for the replacement,
+the R6 hold as well. Neither may fund a new reservation or be retried.
 The database still fences every command by task, session, lease and head.
 """
 
@@ -187,8 +187,11 @@ class PanelGate:
         pending = isinstance(step, Action) and step.kind in ("reserved", "unknown")
         closed = rows[:-1] if pending else rows
         size = len(closed)
+        choice = self.history.prior_choice
+        replacement = self.grant.version == "independent-panel-v6b"
         if (
-            self.history.ticket.stopped != self.history.withdrawn
+            replacement != (choice is not None)
+            or self.history.ticket.stopped != self.history.withdrawn
             or len(self.history.submissions) != 45
             or (pending and not rows)
             or t.ticket != self.grant.ticket
@@ -221,7 +224,7 @@ class PanelGate:
             checks=settled,
             custody=statement.receipts[:size],
         )
-        limit, _, total = panel_limits(self.grant.protocol)
+        limit, _, total = panel_limits(self.grant.protocol, replacement=replacement)
         if (
             exposure.ceiling > total
             or exposure.submissions + exposure.remaining_positions > limit
@@ -231,6 +234,10 @@ class PanelGate:
             return
         p = step.proposal
         seen = {self.old.request, self.old.pin}
+        if choice is not None:
+            if p.operation in choice.identities:
+                raise PermissionError("Excluded R6 operation.")
+            seen.update(choice.pins)
         for failed in self.history.exclusions:
             if p.operation in failed.identities:
                 raise PermissionError("Excluded panel operation.")
@@ -279,6 +286,7 @@ class PanelGate:
             registration=reg,
         )
         row = rows[-1]
+        spent = exposure.research_paid + exposure.review_paid
         if (
             ordinary != statement.ordinary
             or row.operation != p.operation
@@ -288,17 +296,15 @@ class PanelGate:
             or row.issued is None
             or row.issued.date() != now.date()
             or row.reconcile(policy) != (UNIT, 0)
-            or any(
-                balance[0] < UNIT
-                or balance[1] < exposure.research_paid + exposure.review_paid
-                for balance in row.postings[0].prior[:2]
+            or not self.history.covered(
+                row.postings[0].prior, row.issued.date(), spent, reserved=False
             )
             or any(
-                balance[0] < 2 * UNIT
-                or balance[1] < exposure.research_paid + exposure.review_paid
+                not self.history.covered(
+                    c.balances, c.checked.date(), spent, reserved=True
+                )
                 for c in lane.checks
                 if c.operation == row.operation
-                for balance in c.balances[:2]
             )
         ):
             raise PermissionError("Unresolved R2 hold or missing legacy reserve.")
@@ -334,6 +340,7 @@ class PanelGate:
             or len(self.snapshot.slices) != 3
             or self.panel.registration != bridge.registration
             or self.panel.reviewers != bridge.approval.reviewers
+            or self.panel.execution != self.grant.execution
             or self.panel.synthetic
             or self.until > self.observed_at + REFERENCE_TTL
         ):

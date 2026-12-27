@@ -118,6 +118,7 @@ class Scope:
             observer_retry_catalog,
             operator_recovery_catalog,
             ordered_panel_catalog,
+            panel_execution_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -308,6 +309,10 @@ class Scope:
                 replacement_panel_catalog.REVISION,
                 replacement_panel_catalog.CONTRACT,
             ): choice_panel_catalog.REVISION,
+            (
+                choice_panel_catalog.REVISION,
+                choice_panel_catalog.CONTRACT,
+            ): panel_execution_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -757,6 +762,17 @@ class Authority:
         if self.scope.successor != choice_panel_catalog.REVISION:
             raise Denied
         self._bind_data(target, ticket, until, "choice")
+
+    @property
+    def execution_bound(self) -> bool:
+        return self._upgrade_data == "execution"
+
+    def bind_execution(self, target: Target, ticket: UUID, until: datetime) -> None:
+        from game_market_intel.storage.postgresql import panel_execution_catalog
+
+        if self.scope.successor != panel_execution_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "execution")
 
     def bind_renewal(self, target: Target, ticket: UUID, until: datetime) -> None:
         from game_market_intel.storage.postgresql import standing_extension_catalog

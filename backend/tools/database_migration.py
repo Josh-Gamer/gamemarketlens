@@ -101,6 +101,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             observer_retry_catalog,
             operator_recovery_catalog,
             ordered_panel_catalog,
+            panel_execution_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -416,12 +417,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == citation:
             return after.pins == replacement
+        choice = (
+            choice_panel_catalog.REVISION,
+            choice_panel_catalog.CONTRACT,
+            choice_panel_catalog.FULL_SHA256,
+            choice_panel_catalog.COMPACT_SHA256,
+        )
         if before.pins == replacement:
+            return after.pins == choice
+        if before.pins == choice:
             return after.pins == (
-                choice_panel_catalog.REVISION,
-                choice_panel_catalog.CONTRACT,
-                choice_panel_catalog.FULL_SHA256,
-                choice_panel_catalog.COMPACT_SHA256,
+                panel_execution_catalog.REVISION,
+                panel_execution_catalog.CONTRACT,
+                panel_execution_catalog.FULL_SHA256,
+                panel_execution_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -704,6 +713,9 @@ REPLACEMENT_PREVIEW = "gmi_replacement_preview"
 CHOICE_SEAL = "gmi_choice_seal"
 CHOICE_DECISION = "gmi_choice_decision"
 CHOICE_PREVIEW = "gmi_choice_preview"
+EXECUTION_SEAL = "gmi_execution_seal"
+EXECUTION_DECISION = "gmi_execution_decision"
+EXECUTION_PREVIEW = "gmi_execution_preview"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -728,6 +740,9 @@ def _require_panel_writer(config: Config) -> None:
         CHOICE_SEAL,
         CHOICE_DECISION,
         CHOICE_PREVIEW,
+        EXECUTION_SEAL,
+        EXECUTION_DECISION,
+        EXECUTION_PREVIEW,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -891,6 +906,18 @@ class CitationUpgrade(HostedUpgrade):
         config.attributes[CITATION_DECISION] = self.settlement_decision
 
 
+def _preview_receipt(
+    plan: ReplacementUpgrade | ChoiceUpgrade | ExecutionUpgrade,
+) -> str:
+    """Bind the exact preview identifiers, projection and UTC cutoff to this plan."""
+    record = asdict(plan)
+    permit = record["preview"]
+    for key in ("owner", "study", "task"):
+        permit[key] = str(permit[key])
+    permit["cutoff"] = plan.preview.cutoff.isoformat()
+    return digest(record)
+
+
 @dataclass(frozen=True)
 class ReplacementUpgrade(HostedUpgrade):
     """Bind the withdrawn R5 panel, historical R4 decision and restricted preview."""
@@ -901,12 +928,7 @@ class ReplacementUpgrade(HostedUpgrade):
 
     def receipt(self) -> str:
         """Keep typed IDs and the exact UTC cutoff in the SC166 plan digest."""
-        record = asdict(self)
-        permit = record["preview"]
-        for key in ("owner", "study", "task"):
-            permit[key] = str(permit[key])
-        permit["cutoff"] = self.preview.cutoff.isoformat()
-        return digest(record)
+        return _preview_receipt(self)
 
     def validate(self, authority: Authority) -> None:
         from game_market_intel.storage.postgresql import (
@@ -958,12 +980,7 @@ class ChoiceUpgrade(HostedUpgrade):
 
     def receipt(self) -> str:
         """Bind the R6 projection and exact UTC cutoff to the SC167 plan."""
-        record = asdict(self)
-        permit = record["preview"]
-        for key in ("owner", "study", "task"):
-            permit[key] = str(permit[key])
-        permit["cutoff"] = self.preview.cutoff.isoformat()
-        return digest(record)
+        return _preview_receipt(self)
 
     def validate(self, authority: Authority) -> None:
         from game_market_intel.storage.postgresql import (
@@ -1001,6 +1018,57 @@ class ChoiceUpgrade(HostedUpgrade):
         config.attributes[CHOICE_SEAL] = self.predecessor_seal
         config.attributes[CHOICE_DECISION] = self.settlement_decision
         config.attributes[CHOICE_PREVIEW] = self.preview
+
+
+@dataclass(frozen=True)
+class ExecutionUpgrade(HostedUpgrade):
+    """Isolate the withdrawn R6 attempt while preserving both unresolved holds."""
+
+    predecessor_seal: str = field(repr=False)
+    isolation_decision: str = field(repr=False)
+    preview: Preview = field(repr=False)
+
+    def receipt(self) -> str:
+        return _preview_receipt(self)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            choice_panel_catalog,
+            panel_execution_catalog,
+        )
+        from game_market_intel.storage.postgresql.panel_execution_upgrade import (
+            Preview,
+        )
+
+        if (
+            type(self) is not ExecutionUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != choice_panel_catalog.REVISION
+            or self.after.revision != panel_execution_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.isolation_decision)
+            or type(self.preview) is not Preview
+        ):
+            raise Denied
+        try:
+            self.preview.validate(self.predecessor_seal, self.isolation_decision)
+        except ValueError:
+            raise Denied from None
+        super().validate(authority)
+
+    def bind_execution(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_execution(target, ticket, until)
+        config.attributes[EXECUTION_SEAL] = self.predecessor_seal
+        config.attributes[EXECUTION_DECISION] = self.isolation_decision
+        config.attributes[EXECUTION_PREVIEW] = self.preview
 
 
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
@@ -1236,6 +1304,7 @@ class Coordinator:
                 combined_panel_catalog,
                 independent_panel_catalog,
                 ordered_panel_catalog,
+                panel_execution_catalog,
                 replacement_panel_catalog,
             )
 
@@ -1249,6 +1318,7 @@ class Coordinator:
                 CitationUpgrade,
                 ReplacementUpgrade,
                 ChoiceUpgrade,
+                ExecutionUpgrade,
             )
             if (
                 scope_pin is None
@@ -1265,6 +1335,8 @@ class Coordinator:
                 != (plan.after.revision == replacement_panel_catalog.REVISION)
                 or (type(plan) is ChoiceUpgrade)
                 != (plan.after.revision == choice_panel_catalog.REVISION)
+                or (type(plan) is ExecutionUpgrade)
+                != (plan.after.revision == panel_execution_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1413,6 +1485,7 @@ class Coordinator:
                     or self._auth.citation_bound != (kind is CitationUpgrade)
                     or self._auth.replacement_bound != (kind is ReplacementUpgrade)
                     or self._auth.choice_bound != (kind is ChoiceUpgrade)
+                    or self._auth.execution_bound != (kind is ExecutionUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

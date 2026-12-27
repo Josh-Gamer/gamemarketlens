@@ -8,6 +8,7 @@ digests. R5 and R6 require a complete, separately authorized R4 cell.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import datetime
 from hashlib import sha256
 from typing import TYPE_CHECKING
@@ -29,6 +30,7 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_risk impor
     ExcludedReview,
     OrderedHistory,
     PanelHistory,
+    UnresolvedChoice,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import CitedPanel
 from game_market_intel.research_reports.strategy_contract import Hash
@@ -74,18 +76,30 @@ class _Binding(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_choice: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
         """Preserve all earlier liabilities independently of voting eligibility."""
-        if history.exclusions or history.prior_ordered is not None:
+        if (
+            history.exclusions
+            or history.prior_ordered is not None
+            or history.prior_choice is not None
+        ):
             raise ValueError("Earlier charges already attached.")
         if (grant.protocol == CHOICE) != (self.prior_citation is not None):
             raise ValueError("Missing or unexpected R5 settlement.")
+        choice = self.prior_choice
+        if (grant.version == "independent-panel-v6b") != (choice is not None):
+            raise ValueError("Missing or unexpected unresolved R6 execution.")
         linked = history.model_copy(
             update={
                 "excluded": self.excluded,
                 "prior_combined": self.prior_combined,
                 "prior_ordered": self.prior_ordered,
                 "prior_citation": self.prior_citation,
+                "prior_choice": choice,
             }
         )
         reserved = {
@@ -99,6 +113,13 @@ class _Binding(Frozen):
             grant.projection,
             grant.ledger,
         }
+        if choice is not None and (
+            grant.protocol != CHOICE
+            or grant.execution is None
+            or choice.identities & {grant.trial, grant.study, grant.owner, grant.ticket}
+            or choice.pins & (reserved | {grant.execution})
+        ):
+            raise ValueError("Conflicting historical execution.")
         for failed in linked.exclusions:
             if grant.trial in failed.identities or failed.pins & reserved:
                 raise ValueError("Reused historical panel evidence.")
@@ -310,7 +331,7 @@ def _project(
 ) -> CitedPanel:
     b = lane.study.bridge
     reg = b.registration
-    return project_panel(
+    panel = project_panel(
         previous,
         reg,
         grant.lanes,
@@ -322,6 +343,9 @@ def _project(
         at=b.clock(),
         allocation=lane.review.order.key,
     )
+    if grant.execution is None:
+        return panel
+    return replace(panel, execution=grant.execution)
 
 
 def preview(lane: Successor, grant: PanelGrant) -> Measurement:

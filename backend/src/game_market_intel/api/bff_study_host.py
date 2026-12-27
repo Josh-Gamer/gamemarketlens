@@ -133,6 +133,7 @@ ORDERED_PROFILE = "gml-security-v164-ordered-panel"
 CITATION_PROFILE = "gml-security-v165-citation-panel"
 REPLACEMENT_PROFILE = "gml-security-v166-replacement-panel"
 CHOICE_PROFILE = "gml-security-v167-choice-panel"
+EXECUTION_PROFILE = "gml-security-v168-panel-execution"
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
     {COMBINED_PROFILE},
@@ -140,6 +141,7 @@ _PANEL_PROFILES = (
     {CITATION_PROFILE},
     {REPLACEMENT_PROFILE},
     {CHOICE_PROFILE},
+    {EXECUTION_PROFILE},
 )
 _REGISTERED_PROFILES = (
     *_PANEL_PROFILES,
@@ -770,7 +772,7 @@ def _timing_supported(packet: Registration, profiles: set[str]) -> bool:
         return False
     if (protocol == COMBINED) != (profiles == {COMBINED_PROFILE}):
         return False
-    if (protocol == CHOICE) != (profiles == {CHOICE_PROFILE}):
+    if (protocol == CHOICE) != (profiles in ({CHOICE_PROFILE}, {EXECUTION_PROFILE})):
         return False
     if (protocol == CITATION) != (
         profiles in ({CITATION_PROFILE}, {REPLACEMENT_PROFILE})
@@ -990,6 +992,7 @@ def host_if_adopted(
                 or not grant.accepts_profile(
                     replacement=profiles == {REPLACEMENT_PROFILE},
                     choice=profiles == {CHOICE_PROFILE},
+                    execution=profiles == {EXECUTION_PROFILE},
                 )
                 or approved.cited is None
                 or approved.cited.following is None
@@ -997,6 +1000,10 @@ def host_if_adopted(
                 or approved.enrollment != continuation.enrollment
             ):
                 return None
+            if profiles == {EXECUTION_PROFILE}:
+                from .bff_study_panel import check_panel_transport
+
+                check_panel_transport()
             runner = PanelRuntime(
                 grant, packet, grant.queue(packet, config.release), clock
             )

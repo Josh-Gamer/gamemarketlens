@@ -708,6 +708,8 @@ def _once(
                 transport.arm(
                     _guard(clock, confirmation.checked, now, bound),
                     until=observed + room,
+                    task=after.ticket.ticket,
+                    contact=identifier,
                 )
             raw = transport.create(p.operation, request.envelope, seconds)
         else:

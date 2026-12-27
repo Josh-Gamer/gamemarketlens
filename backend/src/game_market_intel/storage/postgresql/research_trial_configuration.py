@@ -263,6 +263,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v165-citation-panel",
             "gml-security-v166-replacement-panel",
             "gml-security-v167-choice-panel",
+            "gml-security-v168-panel-execution",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

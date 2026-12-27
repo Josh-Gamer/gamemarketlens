@@ -118,6 +118,7 @@ class _Probe(_Panel):
         if name == "contact":
             return "5" * 64
         assert name == "confirm"
+        self.confirmed_contact = UUID(str(args[8]))
         return dict(
             operation=str(args[6]),
             ordinal=args[7],
@@ -150,6 +151,9 @@ class _Wire(BlindResponses):
 
     def create(self, operation: UUID, wire: Row, seconds: float) -> object:
         assert self._guard is not None
+        assert self._task == self.probe.worker.ticket.ticket
+        assert self._contact == self.probe.confirmed_contact
+        assert operation == self.probe.proposal.operation
         self.probe.events.append("setup")
         self.probe.now += timedelta(microseconds=self.setup)
         self._guard()

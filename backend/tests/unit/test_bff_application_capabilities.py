@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 181
+    assert len(profiles) == 182
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -250,6 +250,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert choice in profiles and application_capabilities(
         choice
     ) == application_capabilities(replacement)
+    execution = "gml-security-v168-panel-execution"
+    assert execution in profiles and application_capabilities(
+        execution
+    ) == application_capabilities(choice)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -353,6 +357,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         citation_panel,
         replacement,
         choice,
+        execution,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1113,12 +1118,22 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, cited)
     assert host._timing_supported(packet, replacement)
     choice = {host.CHOICE_PROFILE}
+    execution = {host.EXECUTION_PROFILE}
     assert not host._timing_supported(packet, choice)
+    assert not host._timing_supported(packet, execution)
     packet.order.rules.review_protocol = experiment_panel_compact.CHOICE
     assert host._timing_supported(packet, choice)
+    assert host._timing_supported(packet, execution)
+    assert not host._timing_supported(packet, choice | execution)
     for old in (replacement, cited, combined, ordered, panel, frozen):
         assert not host._timing_supported(packet, old)
         assert not host._timing_supported(packet, choice | old)
+        assert not host._timing_supported(packet, execution | old)
+    transfer = packet.frozen
+    packet.frozen = None
+    assert not host._timing_supported(packet, choice)
+    assert not host._timing_supported(packet, execution)
+    packet.frozen = transfer
     packet.order.rules.review_protocol = experiment_panel_compact.CITATION
     assert not host._timing_supported(packet, replacement | cited)
     assert not host._timing_supported(packet, cited | ordered)

@@ -256,6 +256,7 @@ class BffResearchObservation:
             "gml-security-v165-citation-panel",
             "gml-security-v166-replacement-panel",
             "gml-security-v167-choice-panel",
+            "gml-security-v168-panel-execution",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(

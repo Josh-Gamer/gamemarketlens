@@ -14,7 +14,11 @@ from sqlalchemy.engine import URL, Connection, Engine
 from game_market_intel.api.bff_study_host import LOOKUP_PROFILE, PROFILE
 from game_market_intel.storage.postgresql import choice_panel_upgrade as choice
 from game_market_intel.storage.postgresql import evaluation_catalog as catalog
-from game_market_intel.storage.postgresql import intake_upgrade
+from game_market_intel.storage.postgresql import (
+    evaluation_choice_isolation,
+    intake_upgrade,
+)
+from game_market_intel.storage.postgresql import panel_execution_upgrade as execution
 from game_market_intel.storage.postgresql import (
     replacement_panel_upgrade as replacement,
 )
@@ -312,6 +316,21 @@ def test_choice_panel_revision() -> None:
         revision.module.downgrade()
 
 
+def test_panel_execution_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6pe0199")
+    assert revision is not None
+    latest = acceptance.panel_execution
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.choice_panel.REVISION == "r6pc0198"
+    assert revision.module.install is execution.install
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v168-panel-execution"
+    assert execution.Preview is choice.Preview
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 def _preview() -> replacement.Preview:
     return replacement.Preview(
         uuid4(),
@@ -336,6 +355,11 @@ def _preview() -> replacement.Preview:
             "choice",
             ("panel", "combined", "ordered", "citation", "replacement"),
         ),
+        (
+            "r6pe0199",
+            "execution",
+            ("panel", "combined", "ordered", "citation", "replacement", "choice"),
+        ),
     ],
 )
 def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
@@ -346,7 +370,8 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
     assert revision is not None
     module = revision.module
     pins: dict[str, object] = {"seal": "a" * 64, "decision": "b" * 64}
-    if prefix in ("replacement", "choice"):
+    with_preview = prefix in ("replacement", "choice", "execution")
+    if with_preview:
         pins["preview"] = _preview()
     attributes = {f"gmi_{prefix}_{k}": v for k, v in pins.items()}
     with (
@@ -355,7 +380,7 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
         patch.object(module, "verify_upgrade") as check,
     ):
         operations.get_context.return_value.config.attributes = attributes
-        if prefix in ("replacement", "choice"):
+        if with_preview:
             for key, value in attributes.copy().items():
                 del attributes[key]
                 partial = attributes.copy()
@@ -365,7 +390,7 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
                 attributes[key] = value
         for previous in earlier:
             fields = ["seal", "decision"]
-            if previous == "replacement":
+            if previous in ("replacement", "choice"):
                 fields.append("preview")
             for field in fields:
                 key = f"gmi_{previous}_{field}"
@@ -387,10 +412,11 @@ def test_citation_revision_rejects_old_authority_and_consumes_only_its_pins(
 _PREVIEW_PAIRS = (
     (replacement, acceptance.citation_panel),
     (choice, acceptance.replacement_panel),
+    (execution, acceptance.choice_panel),
 )
 
 
-@pytest.mark.parametrize("upgrade", [replacement, choice])
+@pytest.mark.parametrize("upgrade", [replacement, choice, execution])
 def test_replacement_preview_checks_bindings_and_time_before_sql(
     upgrade: ModuleType,
 ) -> None:
@@ -473,7 +499,7 @@ def test_fresh_replacement_cannot_grant_preview_or_adopt_history(
     c.commit.assert_not_called()
 
 
-@pytest.mark.parametrize("upgrade", [replacement, choice])
+@pytest.mark.parametrize("upgrade", [replacement, choice, execution])
 def test_replacement_history_rejects_incomplete_or_uncertain_proof(
     upgrade: ModuleType,
 ) -> None:
@@ -491,7 +517,15 @@ def test_replacement_history_rejects_incomplete_or_uncertain_proof(
 
     c.in_transaction.return_value = True
     answer = c.exec_driver_sql.return_value.one
-    clear = (False,) * 7
+    if upgrade is execution:
+        proof = c.execute.return_value.scalar_one
+        for absent in (None, False):
+            proof.return_value = absent
+            with pytest.raises(ValueError, match="Missing current execution"):
+                upgrade._closed(c, seal, decision)
+            answer.assert_not_called()
+        proof.return_value = True
+    clear = (False,) * (6 if upgrade is execution else 7)
     for row in (clear[:-1], (*clear, False)):
         answer.return_value = row
         with pytest.raises(ValueError):
@@ -506,6 +540,25 @@ def test_replacement_history_rejects_incomplete_or_uncertain_proof(
     assert c.execute.call_args.args[1] == {"seal": seal, "decision": decision}
     query = c.exec_driver_sql.call_args.args[0]
     assert seal not in query and decision not in query
+
+
+def test_execution_stops_before_preview_on_failed_isolation() -> None:
+    c = Mock(spec=Connection)
+    c.in_transaction.return_value = True
+    seal, decision = "a" * 64, "b" * 64
+    with (
+        patch.object(acceptance.choice_panel, "admit_catalog"),
+        patch.object(
+            evaluation_choice_isolation, "isolate", side_effect=TimeoutError
+        ) as isolate,
+        patch.object(execution, "_definitions") as definitions,
+        pytest.raises(TimeoutError),
+    ):
+        execution.install(c, seal=seal, decision=decision, preview=_preview())
+    isolate.assert_called_once_with(c, seal, decision)
+    definitions.assert_not_called()
+    c.execute.assert_not_called()
+    c.commit.assert_not_called()
 
 
 def test_ordered_panel_revision() -> None:
@@ -590,6 +643,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.ordered_panel, acceptance.citation_panel),
         (acceptance.citation_panel, acceptance.replacement_panel),
         (acceptance.replacement_panel, acceptance.choice_panel),
+        (acceptance.choice_panel, acceptance.panel_execution),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -633,9 +687,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_citation_panel(migration)
         elif after is acceptance.replacement_panel:
             acceptance.verify_replacement_panel(migration)
-        else:
-            assert after is acceptance.choice_panel
+        elif after is acceptance.choice_panel:
             acceptance.verify_choice_panel(migration)
+        else:
+            assert after is acceptance.panel_execution
+            acceptance.verify_panel_execution(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -871,6 +927,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.citation_panel,
         acceptance.replacement_panel,
         acceptance.choice_panel,
+        acceptance.panel_execution,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

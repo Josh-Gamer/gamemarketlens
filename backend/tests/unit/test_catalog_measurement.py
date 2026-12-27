@@ -25,6 +25,7 @@ from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import operator_recovery_catalog as handoff
 from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
+from game_market_intel.storage.postgresql import panel_execution_catalog as execution
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import (
@@ -212,6 +213,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (replacement, choice) not in LEGACY_PAIRS
     assert lab._expected(choice, installing=True) == replacement.REVISION
     assert lab._expected(choice, installing=False) == choice.REVISION
+    assert (choice, execution) not in LEGACY_PAIRS
+    assert lab._expected(execution, installing=True) == choice.REVISION
+    assert lab._expected(execution, installing=False) == execution.REVISION
 
 
 @pytest.mark.parametrize(
@@ -221,6 +225,7 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
         (ordered, cited, 656),
         (cited, replacement, 657),
         (replacement, choice, 659),
+        (choice, execution, 660),
     ],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(
@@ -291,6 +296,7 @@ def _baseline(module: ModuleType = catalog) -> lab.Measurement:
         cited,
         replacement,
         choice,
+        execution,
     ],
 )
 def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) -> None:
@@ -331,6 +337,7 @@ def test_complete_literal_matches_the_reviewed_assignment(module: ModuleType) ->
         (ordered, cited),
         (cited, replacement),
         (replacement, choice),
+        (choice, execution),
     ],
 )
 def test_rejects_a_mixed_catalog(

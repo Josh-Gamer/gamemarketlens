@@ -13,6 +13,7 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_compact im
     CHOICE,
     CITATION,
 )
+from game_market_intel.services import experiment_panel_accounts
 from game_market_intel.services.experiment_panel_admission import (
     _fingerprint,
     _original,
@@ -47,6 +48,13 @@ def _rows() -> tuple[Frame, ...]:
     )
 
 
+def _receipts(rows: tuple[Frame, ...]) -> tuple[Frame, ...]:
+    return tuple(
+        (name, lane, pos, data, None if body is None else sha256(body).digest())
+        for name, lane, pos, data, body in reversed(rows)
+    )
+
+
 def test_both_readings_cover_each_historical_address_once() -> None:
     rows = _rows()
     info, first, second, books = _split(rows)
@@ -55,10 +63,7 @@ def test_both_readings_cover_each_historical_address_once() -> None:
     assert second == (("entry", 2, 2, {}, b"right"),)
     assert len(books) == 50
     pin = _fingerprint(rows, bodies=True)
-    receipts = tuple(
-        (name, lane, pos, data, None if body is None else sha256(body).digest())
-        for name, lane, pos, data, body in reversed(rows)
-    )
+    receipts = _receipts(rows)
     bridge, grant = MagicMock(), Mock()
     reader = bridge.factory.return_value.__enter__.return_value.evaluation
     reader.panel_research.return_value = receipts
@@ -154,6 +159,124 @@ def test_choice_reads_the_r5_settlement_separately_from_the_r4_cell() -> None:
     binding["prior_citation"] = {"paid": failed.paid}
     with pytest.raises(ValueError):
         _split(rows)
+
+
+def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from test_experiment_panel_risk import HISTORY, HOLD, replacement_case
+
+    from game_market_intel.research_reports.quality_pair.experiment_budget import (
+        Budget,
+    )
+    from game_market_intel.services import experiment_panel_admission as admission
+
+    order, target, history = replacement_case()
+    choice = history.prior_choice
+    assert choice
+    budget = Budget.quoted(order, daily=None)
+    rows = _rows()
+    binding = rows[0][3]
+    binding.update(
+        history.model_dump(
+            mode="json",
+            include={
+                "excluded",
+                "prior_combined",
+                "prior_ordered",
+                "prior_citation",
+                "heads",
+            },
+        ),
+        binding=HISTORY.ticket.binding,
+        withdrawn=HISTORY.withdrawn.isoformat(),
+        opened=HISTORY.ticket.opens.isoformat(),
+    )
+    old, *_ = _split(rows)
+    original = old.model_dump_json()
+    assert "prior_choice" not in old.model_dump(mode="json")
+    old_pin = _fingerprint(rows, bodies=True)
+    legacy = Mock(protocol=CHOICE, version="independent-panel-v6", execution=None)
+    assert old.attach(HISTORY, legacy) == history.model_copy(
+        update={"prior_choice": None}
+    )
+    grant = Mock(
+        protocol=CHOICE,
+        version="independent-panel-v6b",
+        execution=digest("independent replacement draw"),
+        owner=order.owner,
+        study=order.rules.study,
+        ticket=target.ticket,
+        deadline=target.deadline,
+        lanes=tuple(Mock(closed=t) for t in old.closed),
+        history=history.pin(HOLD, order, budget, target.ticket, target.deadline),
+    )
+    with pytest.raises(ValueError, match="unresolved R6"):
+        old.attach(HISTORY, grant)
+    binding["prior_choice"] = choice.model_dump(mode="json")
+    stamp, *_ = _split(rows)
+    assert stamp.attach(HISTORY, grant) == history
+    with pytest.raises(ValueError, match="unresolved R6"):
+        stamp.attach(HISTORY, legacy)
+    with pytest.raises(ValueError, match="already attached"):
+        stamp.attach(history, grant)
+
+    def reject(field: str, value: object) -> None:
+        with monkeypatch.context() as patch:
+            patch.setattr(grant, field, value)
+            with pytest.raises(ValueError, match="Conflicting historical"):
+                stamp.attach(HISTORY, grant)
+
+    for field in ("trial", "owner", "study", "ticket"):
+        for identity in choice.identities:
+            reject(field, identity)
+    for field in ("seal", "approval", "history", "projection", "ledger", "execution"):
+        for pin in choice.pins:
+            reject(field, pin)
+    reject("execution", None)
+
+    # Exercise the real history pin before allowing access to the prior panel.
+    lane = Mock()
+    reg = lane.study.bridge.registration
+    reg.order, reg.budget = order, budget
+    previous = Mock()
+    monkeypatch.setattr(admission, "_original", Mock())
+    monkeypatch.setattr(admission, "_previous", previous)
+    monkeypatch.setattr(
+        experiment_panel_accounts, "read", Mock(return_value=(HISTORY, HOLD))
+    )
+    assert admission._history(lane, grant, rows) == (
+        stamp,
+        history,
+        HOLD,
+        previous.return_value,
+    )
+    expected = _fingerprint(rows, bodies=True)
+    assert expected != old_pin
+    bridge = MagicMock()
+    reader = bridge.factory.return_value.__enter__.return_value.evaluation
+    grant.preview = True
+    reader.panel_research.return_value = _receipts(rows)
+    verify_history(bridge, grant, expected)
+    assert reader.panel_research.call_args.kwargs == {"bodies": False, "preview": True}
+    for field in ("seal", "request", "decision", "binding", "pin"):
+        binding["prior_choice"] = {
+            **choice.model_dump(mode="json"),
+            field: digest(["different", field]),
+        }
+        reader.panel_research.return_value = _receipts(rows)
+        with pytest.raises(PermissionError, match="Historical binding changed"):
+            verify_history(bridge, grant, expected)
+        with pytest.raises(PermissionError, match="historical costs"):
+            admission._history(lane, grant, rows)
+    previous.assert_called_once()
+    binding["prior_choice"] = {"held": choice.held}
+    with pytest.raises(ValueError):
+        _split(rows)
+    del binding["prior_choice"]
+    restored, *_ = _split(rows)
+    assert restored.model_dump_json() == original
+    assert _fingerprint(rows, bodies=True) == old_pin
 
 
 sample = projections.sample

@@ -112,9 +112,14 @@ def _history(
     ), tuple(frames)
 
 
-@pytest.mark.parametrize("protocol", (CITATION, CHOICE), ids=["R5", "R6"])
+@pytest.mark.parametrize(
+    ("protocol", "execution"),
+    [(CITATION, None), (CHOICE, None), (CHOICE, digest(["new assignment"]))],
+    ids=["R5", "R6", "independent R6"],
+)
 def test_complete_cell_is_referenced_once_without_replaying_old_ballots(
     protocol: str,
+    execution: str | None,
 ) -> None:
     source = probe._original(uuid4(), uuid4())
     before = source.batch.closes + timedelta(hours=1)
@@ -130,6 +135,17 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots(
     preview = probe._projection(
         source, uuid4(), prior.batch.closes + timedelta(minutes=15), protocol
     ).build()
+    if execution is not None:
+        old = current
+        current = replace(current, execution=execution)
+        preview = replace(preview, execution=execution)
+        assert old.key != current.key
+        assert replace(current).allocation() == current.allocation()
+        for repeated in (*old.reviewers, "0" * 64):
+            with pytest.raises(ValueError):
+                replace(current, execution=repeated).allocation()
+        with pytest.raises(ValueError):
+            replace(prior, execution=execution).allocation()
     assert preview.inherited is None and preview.key != current.key
     with patch.object(
         preflight, "_blueprint", wraps=experiment_review._blueprint
@@ -194,6 +210,24 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots(
     assert all(
         call.args[1].review_protocol == protocol for call in checked.call_args_list
     )
+    if execution is not None:
+
+        def roster(calls: Any) -> list[str]:
+            return [
+                call.args[1].packet.assignment.display.reviewer
+                for call in calls.call_args_list
+            ]
+
+        members = roster(checked)
+        assert members == roster(prepared)
+        assert members[::2] == members[1::2]
+        assert len(set(members).difference(prior.reviewers)) == 33
+        other = replace(current, execution=digest(["changed draw"]))
+        assert other.key != target.key
+        with pytest.raises(ValueError):
+            panel.advance(
+                replace(target, execution=other.execution), store.recover(), POLICY
+            )
     assert isinstance(start, Checkpoint) and start.kind == "panel"
     assert "cell_summary" not in json.loads(start.payload)
     assert store.spent == 0 and not store.rows
@@ -223,6 +257,14 @@ def test_complete_cell_is_referenced_once_without_replaying_old_ballots(
         ).next_vote
         assert ask and ask.key == step.proposal.proof
         assert ask.ordinal + 23 == step.proposal.slot
+        if execution is not None:
+            assert ask.packet.assignment.display.reviewer == members[(pos - 4) * 2]
+            assert execution not in json.dumps(req.envelope)
+            if pos == 4:
+                # A new reviewer never occupies the inherited role.
+                old_ask = replace(target, execution=None, inherited=None)
+                assert old_ask.key != target.key
+                assert ask.packet.assignment.display.reviewer not in old_ask.reviewers
         if pos == 4:
             assert (
                 ask.ordinal == 4 and ask.packet.assignment.display.language == "zh-CN"
