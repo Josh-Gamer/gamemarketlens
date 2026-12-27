@@ -414,8 +414,16 @@ def _admission(
         COMBINED,
         ORDERED,
     )
-    runtime = Mock(packet=reg, grant=Mock(ticket=j.ticket.ticket)) if linked else None
-    grant = runtime.grant if runtime else None
+    grant = (
+        Mock(
+            spec_set=["ticket", "execution"],
+            ticket=j.ticket.ticket,
+            execution=ready.panel.execution,
+        )
+        if linked
+        else None
+    )
+    runtime = Mock(packet=reg, grant=grant) if linked else None
     lane = Successor(Mock(bridge=b, panel=grant), Mock(), plan, Mock())
     prior = Prior(
         snap.slices[0].head,
