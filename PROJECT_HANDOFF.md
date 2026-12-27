@@ -500,8 +500,12 @@ Review assertions tied to SQL text, statement order, counts and internal
 names, including `test_evaluation_panel_isolation.py`. Keep necessary
 migration and privilege checks. Exercise the fee cases in item 21 below
 through real database and application paths. Require equivalent rewrites
-to pass and injected business defects to fail. Compare defect detection
-and feedback time across unit, contract, integration, end-to-end,
+to pass and injected business defects to fail. For §4A.9 diagnostics,
+check observable behavior, classification and effects. Match exact text
+only under an explicit compatibility promise. Replay the duplicate receipt
+in CI #1382. Equivalent wording and translations must pass where allowed.
+Detect acceptance, misclassification, unsafe retries and double settlement.
+Compare defect detection and feedback time across unit, contract, integration, end-to-end,
 performance and recovery suites. Reuse verified isolated database
 baselines. Measure current performance separately from historical
 compatibility. For CI phase two, start with §15.3 timings, grouping
@@ -765,6 +769,14 @@ deadlines, permissions, independent checks and single dispatch and billing.
 Replay the 4842 preflight and the 180 isolated timing combinations in 4853.
 Keep necessary stops. Boundary tests cannot estimate production failure rates.
 
+Use the Neon and isolated PostgreSQL measurements above to compare query
+plans, repeated work and effective timeouts on the same paths under normal
+and peak loads before and after changes. Distinguish execution time, lock
+waits and explicit cancellation using the diagnostics below. Keep the
+SC169 protected history query's 5 s limit as a baseline. In 7373,
+`57014` establishes cancellation only. The pass in 7384 cannot establish
+the earlier trigger.
+
 Use the [SC151 A2 rules](#acceptance-by-workstream) as a regression.
 Under SC151, only the second game's target and competitor collection stages
 allowed 180-second Worker claims and renewals. Reproduce the local verifier
@@ -819,9 +831,12 @@ checkpoints and results. Verify necessary stops and prevent repeat
 collection, dispatch, charges or approval.
 
 Unify failure categories and phase timings across the database, providers,
-Workers, frontend and backend. Correlate requests, decisions and recovery
-records without weakening permissions or duplicate prevention. Specify when
-to retry, stop, reconcile independently or keep an outcome unknown. Follow
+Workers, frontend and backend. Define stable machine-readable codes, typed
+exceptions and redacted, structured rejection reasons. Use those signals
+for business decisions and recovery independently of localized messages.
+Correlate requests, decisions and recovery records without weakening
+permissions or duplicate prevention. Specify when to retry, stop,
+reconcile independently or keep an outcome unknown. Follow
 nested exception chains for safe driver types, SQLSTATE and system error
 codes when available. Preserve unknowns when codes or other evidence are
 missing. Never log raw errors, parameters or secrets. Measure DNS resolution,

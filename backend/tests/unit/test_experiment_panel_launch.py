@@ -252,7 +252,7 @@ def test_submit_uses_original_cursor_without_claim_or_historical_bodies(
         ("generation", 2),
         ("cursor", BOUND),
         ("occupied_until", (NOW + timedelta(seconds=1)).isoformat()),
-        ("ticket", str(uuid4())),
+        pytest.param("ticket", str(uuid4()), id="foreign-ticket"),
         ("auth", "revoked"),
         ("cursor", None),
     ],
