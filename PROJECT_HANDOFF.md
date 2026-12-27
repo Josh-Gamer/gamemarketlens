@@ -172,11 +172,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     PostgreSQL checks, interrupted claims, simulated settlement and lifecycle.
     Fewer nested JSON choices came with more and deeper regex choices.
     Supplier compatibility remains unproven.
-    Production 7788 stopped during connection setup. Cause unknown.
-    Check 7795 confirmed no upgrade SQL. Checks 7798 and 7801 verified
-    restoration on SC170. Decision 7800 permits one bound successor and
-    transfer of the unused preview. Preserve the spent claim. Verify the
-    final controller, isolation, safety, compatibility, comparability, CI,
+    Attempts 7788 and 7851 stopped during different database connections.
+    Neither reached upgrade SQL (7795, 7853). The cause of each remains
+    unknown. Checks 7798/7801 and 7857/7859 confirmed SC170 restoration,
+    most recently on 44f8efca (CI 1392), queue 330, active count one.
+    Decision 7800 is spent. Preserve both claims. Decision 7860 permits
+    one further bound plan and short maintenance. Verify the unused 7849
+    preview before retiring it and transferring it once. No automatic retry.
+    Verify connection evidence, first-write margins, the final controller,
+    isolation, safety, compatibility, comparability, CI, three roles,
     deployment, migration and independent readback. Before opening, compare
     all 33 candidates both ways against SC170 in restricted service memory.
     Require complete evidence of improved structure, bindings, SDK bytes,
@@ -843,10 +847,14 @@ and partial index predicates. Use valid synthetic relationships. Vary row
 count, inheritance depth across batches for one account, progress within
 one task and statistics freshness independently. Extend 7587 and 7601
 with repeated cold and warm samples under normal and peak concurrency.
-Measure plans, repeated scans and computation, effective timeouts and
-tail latency. Remove redundant work and verify equivalent history checks,
-permissions and balances before and after optimization. Distinguish
-execution, lock waits and explicit cancellation. Keep the SC169 protected
+Compare plans, repeat scans, computation, effective timeouts and tail
+latency. In 7851 four Owner reads recorded 486 cursor calls over 165.959 s
+of read time. These observations do not apportion the delay. For each path
+separate local work, network round trips and SQL. Compare calls, time and
+slack before the earliest cutoff. Remove redundancy within each check while
+preserving fresh snapshots, independent reads, consistent history, access
+and balances (§4A.8). Separate execution, lock waits and explicit cancellation.
+Keep the SC169 protected
 history query's 5 s baseline. In 7373, `57014` establishes cancellation
 only. The pass in 7384 cannot establish the earlier trigger.
 
@@ -931,9 +939,11 @@ recovery. Preserve task isolation and blinding.
 Preserve the last successful stage, first fault, timing and commit evidence
 even if cancellation or cleanup fails later. Automate regressions that
 compare the injected fault with the reported stage, reason, transaction
-state and correlation across components. Test that redaction and diagnostic
-failures cannot alter the outcome, authorize replay or release funds.
-Require independent reconciliation of ambiguous effects.
+state and correlation across components. Extend the output fault tests
+in 7833 to statistics and `Trace.finish()` during commit confirmation and
+error handling. Prove each injection ran. Verify independent readback and
+unchanged outcomes even when diagnostics or redaction fail. Prevent replay,
+duplicate charges and erroneous releases. Reconcile ambiguous effects first.
 
 **Read-only migration preflight (§4A.9 with §4A.8, pending).** Replay
 5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed). Compare

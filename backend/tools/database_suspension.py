@@ -15,6 +15,7 @@ from typing import Any
 from uuid import UUID
 
 from tools.database_diagnostics import Denied
+from tools.database_panel_quiescence import PanelQuiescenceReturn
 from tools.database_panel_return import PanelReturn
 from tools.database_plan import Scope, checksum, digest
 from tools.database_prewrite import Miss
@@ -450,4 +451,5 @@ RecoveryEvidence = (
     | ReleaseRecovery
     | ConnectRecovery
     | PanelReturn
+    | PanelQuiescenceReturn
 )

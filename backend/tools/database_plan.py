@@ -572,10 +572,13 @@ class Authority:
         )
         path = self._journal.with_name(f"{key}.upgrade")
         if self._reconciliation is not None:
+            from tools.database_panel_quiescence import PanelQuiescenceReturn
             from tools.database_suspension import ConnectRecovery, ReleaseRecovery
 
             self._reconciliation.verify(path, self.scope)
-            if type(self._reconciliation) is ConnectRecovery:
+            if type(self._reconciliation) is PanelQuiescenceReturn:
+                path = self._reconciliation.after(path)
+            elif type(self._reconciliation) is ConnectRecovery:
                 path = self._reconciliation.after(path)
             elif type(self._reconciliation) is ReleaseRecovery:
                 path = path.with_suffix(".release-upgrade")

@@ -129,14 +129,30 @@ def _sqlstate(node: psycopg.Error) -> str:
     return "unrecognized"
 
 
+def connection_status(pg: object) -> str:
+    """A finished snapshot can default to BAD when libpq status was unreadable."""
+    if pg is None:
+        return "missing"
+    status = _field(pg, "status")
+    if status is None or status is _UNAVAILABLE:
+        return "unavailable"
+    if type(status) is int or isinstance(status, psycopg.pq.ConnStatus):
+        try:
+            state = psycopg.pq.ConnStatus(status)
+        except ValueError:
+            return "unrecognized"
+        if state is psycopg.pq.ConnStatus.BAD and isinstance(
+            pg, psycopg.errors.FinishedPGconn
+        ):
+            return "BAD_or_default"
+        return state.name
+    return "unrecognized"
+
+
 def _observe(node: BaseException) -> str:
     kind = next((tag for cls, tag in _TYPES if isinstance(node, cls)), "other")
     if isinstance(node, psycopg.Error):
-        pg = _field(node, "pgconn")
-        status = _field(pg, "status")
-        state = "missing" if pg is None else "unavailable"
-        if type(status) is int or isinstance(status, psycopg.pq.ConnStatus):
-            state = psycopg.pq.ConnStatus(status).name
+        state = connection_status(_field(node, "pgconn"))
         return (
             f"{kind},conn={state},sqlstate={_sqlstate(node)}"
             f",hints={_driver_hints(node)}"

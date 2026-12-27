@@ -35,6 +35,7 @@ from tools.database_diagnostics import (
 )
 from tools.database_hosting import PlatformBudget, Verified, verify_confirmation
 from tools.database_lifecycle import Lifecycle
+from tools.database_panel_quiescence import PanelQuiescenceReturn
 from tools.database_panel_return import PanelReturn
 from tools.database_plan import (
     RENEWAL_CHECKS,
@@ -1579,11 +1580,12 @@ class Coordinator:
                     ReleaseRecovery,
                     ConnectRecovery,
                     PanelReturn,
+                    PanelQuiescenceReturn,
                 )
                 or plan.recovery != digest(asdict(reconciliation))
             ):
                 raise Denied
-            if type(reconciliation) is PanelReturn:
+            if isinstance(reconciliation, (PanelReturn, PanelQuiescenceReturn)):
                 if type(plan) is not PanelBlocksUpgrade:
                     raise Denied
                 reconciliation.require_transfer(authority._journal, plan)
