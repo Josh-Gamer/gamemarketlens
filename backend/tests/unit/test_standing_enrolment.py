@@ -219,6 +219,14 @@ def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
     live = replace(item, binding=third, target=target, prior=prior)
     reviewed = live.pin()
     assert not live.activity(second, opening, opening, reviewed, _LATER)
+    # An empty second cycle still needs the original independent first audit.
+    from tools.standing_schedule import Cycle
+
+    watch = MagicMock(binding=third)
+    watch.now.return_value = _LATER
+    schedule = Cycle(live, reviewed, second, opening, watch, MagicMock())
+    assert schedule.predecessor(third, opening) is watch.prior_audit.return_value
+    watch.prior_audit.assert_called_once_with(third, opening)
     # Even three matching cuts cannot invent an unsealed second-cycle job.
     wrong = _charge().model_copy(update={"expires": _LATER - timedelta(seconds=1)})
     entries = (*second.history, wrong)

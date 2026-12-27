@@ -1,0 +1,279 @@
+"""Independent live cuts with synthetic role transactions. No external access."""
+
+from dataclasses import replace
+from datetime import timedelta
+from hashlib import sha256
+from pathlib import Path
+from unittest.mock import MagicMock
+from uuid import uuid4
+
+import pytest
+from test_standing_enrolment import _candidate
+from test_standing_extension import _LATER, _charge, _cycle
+from test_standing_inventory import KEY, provision
+
+from game_market_intel.api.bff_standing_watch import Watch
+from tools.database_diagnostics import Denied
+from tools.database_plan import digest
+from tools.standing_control import Intent
+from tools.standing_inventory import Unobserved
+from tools.standing_offer import Composer
+from tools.standing_schedule import Cycle
+from tools.standing_session import Intake, Review, Scheduler, Session
+from tools.standing_tasks import Task
+
+
+class Rig:
+    def __init__(self, home: Path) -> None:
+        admission = _candidate()
+        b = admission.binding
+        t = admission.target
+        first = admission.plan.amendment.previous
+        self.head = _cycle(admission.plan, 2)
+        self.at = _LATER
+        markers = home / "receipts"
+        markers.mkdir()
+        home = home / "inventory"
+        home.mkdir()
+        self.journal = provision(home)
+        self.review = Review(
+            digest("permission check"),
+            digest(str(home)),
+            t.service,
+            t.decision,
+            t.deployment,
+            ("services:read", "deploys:read"),
+            t.start,
+            t.until,
+            startup=t.witness(),
+        )
+        self.writer = MagicMock(side_effect=AssertionError)
+        self.owner = MagicMock(side_effect=AssertionError)
+        self.prior = MagicMock()
+        self.authority = MagicMock(return_value=True)
+        self.trusted = True
+        assert self.head.approval is not None and self.head.supplement is not None
+        self.task = Task(
+            parent=uuid4(),
+            login=digest("login"),
+            intent=digest("purpose"),
+            lane="profile",
+            ordinal=1,
+            submitted=self.at - timedelta(seconds=1),
+            deadline=self.at + timedelta(minutes=5),
+            scope=b.window.permission,
+            approval=self.head.approval,
+            supplement=self.head.supplement,
+            observation=None,
+            receipt=None,
+            received=None,
+        )
+        self.intent = Intent(
+            self.task.parent,
+            self.task.login,
+            self.task.intent,
+            "profile",
+            1,
+            self.head.commitment,
+        )
+        self.job = self.intent.key(b)
+        reader = MagicMock()
+        c = reader.return_value.__enter__.return_value
+        c.in_transaction.return_value = True
+        c.exec_driver_sql.return_value.scalar_one.return_value = "on"
+        c.scalar.side_effect = self.read
+        watch = Watch(
+            b, markers, reader, self.writer, MagicMock(), lambda: self.at, self.prior
+        )
+        self.cycle = Cycle(
+            admission, admission.pin(), first, self.head, watch, self.authority
+        )
+        self.home = home
+
+    def jobs(
+        self,
+        cycle: Cycle | None = None,
+        directory: Path | None = None,
+        *,
+        approved: bool = True,
+    ) -> Scheduler:
+        return (cycle or self.cycle).schedule(
+            owner=self.owner,
+            directory=directory or self.home,
+            review=self.review,
+            key_binding=sha256((self.review.pin() + KEY).encode("ascii")).digest(),
+            trusted=lambda plan: (
+                approved and self.trusted and plan.target == self.cycle.admission.target
+            ),
+            compose=Composer(MagicMock(side_effect=AssertionError)),
+            record=MagicMock(side_effect=AssertionError),
+        )
+
+    def read(self, sql: object, params: dict[str, object]) -> dict[str, object]:
+        if "ordinal" in params:
+            assert params["ordinal"] == self.task.ordinal
+            return self.task.model_dump(mode="json")
+        return self.head.model_dump(mode="json")
+
+    def clean(self) -> None:
+        assert self.journal.debits() == 0
+        assert not list(self.cycle.watch.directory.iterdir())
+        self.owner.assert_not_called()
+        self.writer.assert_not_called()
+
+
+def test_scheduler_binds_one_monitor_before_and_after_a_draw(tmp_path: Path) -> None:
+    r = Rig(tmp_path)
+    s = r.jobs()
+    t = s.plan.target
+    assert isinstance(s.receive, Intake) and s.receive.matches(s.plan)
+    assert s.receive.bound is not None
+    assert s.receive.bound[1].monitor is s.receive.monitor
+    assert s.receive.notify_names and s.receive.notify_profiles
+    assert not s.receive.notify_identity and not s.receive.notify_prepared
+    assert s.authority(r.intent, r.head)
+    assert s.plan.active(t, "profile", r.job, "before")
+    assert not s.plan.active(t, "profile", r.job, "after")
+    assert not s.plan.active(t, "name", r.job, "before")
+    assert not s.plan.active(t, "profile", digest("changed"), "before")
+    assert not s.plan.active(replace(t, cycle=3), "profile", r.job, "before")
+    assert not s.authority(replace(r.intent, ledger=digest("other")), r.head)
+    session = Session(s, lambda: r.at, lambda: True)
+    session.load(KEY)
+    assert session.ready()
+    session.close()
+    closed = _charge()
+    pending = closed.model_copy(update={"delivered": False})
+    r.head = _cycle(r.cycle.admission.plan, 2, pending)
+    assert s.authority(r.intent, r.head)
+    assert s.plan.active(t, "profile", r.job, "before")
+    assert not s.plan.active(t, "profile", r.job, "after")
+    r.head = _cycle(r.cycle.admission.plan, 2, closed)
+    assert not s.plan.active(t, "profile", r.job, "after")
+    r.task = r.task.model_copy(
+        update={
+            "receipt": digest("receipt"),
+            "received": r.at,
+            "observation": closed.observation,
+        }
+    )
+    assert not s.authority(r.intent, r.head)
+    assert s.plan.active(t, "profile", r.job, "after")
+    reopened = r.jobs()
+    assert reopened.plan.active(t, "profile", r.job, "after")
+    r.task = r.task.model_copy(update={"observation": digest("wrong")})
+    assert not reopened.plan.active(t, "profile", r.job, "after")
+    r.clean()
+
+
+@pytest.mark.parametrize("fault", ["expiry", "revoked", "closed"])
+def test_authority_changes_while_reading_the_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    r = Rig(tmp_path)
+    r.review = replace(r.review, until=r.at + timedelta(seconds=1))
+    s = r.jobs()
+    session = Session(s, lambda: r.at, lambda: True)
+    session.load(KEY)
+    reader = session._reader
+    assert reader is not None
+    link = MagicMock()
+    monkeypatch.setattr(
+        "tools.standing_render.HTTPSConnection", MagicMock(return_value=link)
+    )
+
+    def changed(*_: object) -> bool:
+        if link.connect.called:
+            if fault == "expiry":
+                r.at = r.review.until
+            elif fault == "revoked":
+                r.trusted = False
+            else:
+                reader.close()
+        return True
+
+    r.authority.side_effect = changed
+    with pytest.raises(Unobserved):
+        reader.sample("profile", r.job, "before")
+    link.connect.assert_called_once()
+    link.request.assert_not_called()
+    session.close()
+    assert (r.home / "1.start").is_file()
+    assert not (r.home / "1.done").exists()
+    assert not (r.home / "2.start").exists()
+    with pytest.raises(Unobserved):
+        r.journal.debits()
+    r.owner.assert_not_called()
+    r.writer.assert_not_called()
+
+
+def test_fresh_authority_and_stopped_predecessor(tmp_path: Path) -> None:
+    r = Rig(tmp_path)
+    s = r.jobs()
+    t = s.plan.target
+    b = r.cycle.admission.binding
+    assert r.cycle.predecessor(b, r.head) is r.prior.return_value
+    r.prior.assert_called_once_with(b, r.head)
+    r.authority.return_value = False
+    assert not s.plan.active(t, "profile", r.job, "before")
+    assert not s.authority(r.intent, r.head)
+    r.authority.return_value = True
+    r.task = r.task.model_copy(update={"login": digest("other")})
+    assert not s.plan.active(t, "profile", r.job, "before")
+    r.at = r.task.deadline
+    r.task = r.task.model_copy(update={"login": r.intent.login})
+    assert not s.plan.active(t, "profile", r.job, "before")
+    r.head = r.head.model_copy(update={"withdrawn": True})
+    with pytest.raises(Denied):
+        s.plan.active(t, "profile", r.job, "before")
+    with pytest.raises(Denied):
+        r.jobs()
+    r.clean()
+
+
+def test_idle_scan_and_wake_leave_both_ledgers_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tools import standing_tasks
+
+    r = Rig(tmp_path)
+    session = Session(r.jobs(), lambda: r.at, lambda: True)
+    session.load(KEY)
+    empty = MagicMock(return_value=None)
+    wait = MagicMock(side_effect=[False, True])
+    monkeypatch.setattr(standing_tasks, "read", empty)
+    monkeypatch.setattr(session._stop, "wait", wait)
+    session.run()
+    assert session.stopped and not session.failed
+    assert empty.call_count == wait.call_count == 2
+    for call in empty.call_args_list:
+        assert call.args[1:] == (r.cycle.watch.binding, 1)
+    r.authority.assert_not_called()
+    r.clean()
+
+
+def test_no_substituting_admission_or_opening(tmp_path: Path) -> None:
+    r = Rig(tmp_path)
+    c = r.cycle
+    for changed in (
+        replace(c, reviewed=digest("other")),
+        replace(c, previous=c.previous.model_copy(update={"stopped": False})),
+        replace(c, opening=_cycle(c.admission.plan, 2, _charge())),
+        replace(c, watch=replace(c.watch, binding=_candidate().binding)),
+    ):
+        with pytest.raises((Denied, Unobserved)):
+            r.jobs(changed)
+    with pytest.raises(Unobserved):
+        r.jobs(approved=False)
+    for directory in (c.watch.directory, tmp_path):
+        with pytest.raises(Unobserved):
+            r.jobs(directory=directory)
+    nested = r.journal.directory / "unexpected"
+    nested.mkdir()
+    try:
+        wrapped = replace(c, watch=replace(c.watch, directory=nested))
+        with pytest.raises(Unobserved):
+            r.jobs(wrapped)
+    finally:
+        nested.rmdir()
+    r.clean()

@@ -72,6 +72,73 @@ def setup(r: Rig) -> tuple[dict[str, object], Work, MagicMock]:
     return data, work, task
 
 
+@pytest.mark.parametrize("case", ["closed", "pending", "withdrawn", "other", "marker"])
+def test_watch_rechecks_intake_closed_during_current(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    from game_market_intel.storage.postgresql.standing_history import Unsettled
+
+    r = Rig(monkeypatch, tmp_path)
+    data, work, _ = setup(r)
+    h = r.shared.loop
+    binding = r.monitor.watch.binding
+    assert binding.intake is not None
+    marker = tmp_path / (work.key + ".offer")
+    proof = work.proof(binding).encode()
+    marker.write_bytes(proof)
+    row = debit(2, 1, False, "name").model_copy(
+        update={
+            "observation": work.observation,
+            "expires": work.item.evidence.manifest.order.deadline,
+        }
+    )
+    h.view = initial = h.view.model_copy(update={"history": (row,)})
+    assert not row.closed
+
+    def lost_race(*_: object) -> bool:
+        # The original task can finish between the first read and this check.
+        final = row.model_copy(
+            update={
+                "delivered": case != "pending",
+                "observation": pin("other") if case == "other" else work.observation,
+            }
+        )
+        if final.delivered:
+            data.update(
+                observation=final.observation,
+                received=r.clock.isoformat(),
+                receipt=pin("accepted"),
+            )
+        h.view = initial.model_copy(
+            update={"history": (final,), "withdrawn": case == "withdrawn"}
+        )
+        if case == "marker":
+            marker.write_bytes(pin("other marker").encode())
+        return False
+
+    current = MagicMock(side_effect=lost_race)
+    writer = MagicMock(side_effect=AssertionError)
+    watch = replace(r.monitor.watch, current=current, writer=writer)
+    try:
+        step = watch.advance(work)
+    except Unsettled:
+        assert case != "closed"
+    else:
+        if case == "closed":
+            assert step == Progress(
+                "verify", work.observation, h.view.commitment, *h.view.reserved
+            )
+        else:
+            assert step.state == "stopped"
+    current.assert_called_once_with(work.trigger, initial)
+    assert h.view.history[-1].closed == (case != "pending")
+    assert h.view.withdrawn == (case == "withdrawn")
+    writer.assert_not_called()
+    expected = pin("other marker").encode() if case == "marker" else proof
+    assert marker.read_bytes() == expected
+    assert not r.reads and not h.issued and not h.h.claims
+
+
 @pytest.mark.parametrize(
     "case",
     [

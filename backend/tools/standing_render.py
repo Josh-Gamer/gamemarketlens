@@ -90,6 +90,9 @@ class Reader:
             and t == p.target
             and self._allowed(p) is True
             and p.active(t, lane, job, phase) is True
+            # A fresh task read can outlast the independent permission.
+            and self._allowed(p) is True
+            and self._key is not None
         )
 
     @property

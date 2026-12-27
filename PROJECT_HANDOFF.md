@@ -40,8 +40,8 @@ Keep other study intake and publication closed. Decide defaults separately.
   [SC134 task intake](docs/product/source-support.md#authenticated-standing-intake)
   covers search and profile handoffs. [SC148 client receipts](docs/product/source-support.md#independent-client-receipts)
   are [installed and independently verified](docs/project/runtime-baseline.md#sc148-production-adoption).
-  Use one [client monitor](backend/tools/standing_session.py) for the
-  plan and intake. Isolated 5456 covered restart, mismatched bindings
+  Use the [authenticated scheduler](backend/tools/standing_schedule.py)
+  for search and profile. Isolated 5456 covered restart, mismatched bindings
   and missing receipts. Checks 6783–6789 cover foreground login changes
   with synthetic data. Verify live roles, delivery and notification timing.
   Attended operations cannot qualify as unattended.

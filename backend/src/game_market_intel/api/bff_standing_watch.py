@@ -280,9 +280,22 @@ class Watch:
             or view.withdrawn
             or at >= min(last.expires, work.trigger.until, view.deadline)
             or last.search_failed is True
-            or self.current(work.trigger, view) is not True
         ):
             state = "stopped"
+        elif self.current(work.trigger, view) is not True:
+            # Client confirmation can close this row during the fresh task
+            # check. Only recheck the original proof for final accounting.
+            state = "stopped"
+            if self.binding.intake is not None:
+                latest = self._read()
+                if (
+                    not latest.stopped
+                    and not latest.withdrawn
+                    and latest.history
+                    and latest.history[-1].closed
+                    and latest.history[-1].delivered is True
+                ):
+                    return self._status(work, marker, latest)
         elif last.claimed:
             state = "settling"
         else:

@@ -728,8 +728,12 @@ The [SC148 migration](../../backend/alembic/versions/r6cd0179_client_delivery.py
 second step for authenticated standing name searches and exact profiles.
 Keep intake off until the release, controls and remaining allowance have
 been independently verified. Bind `client_delivery=True` to intake and
-use [receiving_monitor](../../backend/tools/standing_tasks.py). Older mixed
-schedules require a separate verifier for identity and preview results.
+use [Cycle.schedule](../../backend/tools/standing_schedule.py) for name and
+profile work. Supply independent role checks, the stopped ledger and the
+confirmed opening on every start. Use separate receipt and observation
+directories. A closure during the task check can lead only to independent
+verification. Recheck key authority after the task read, before either GET.
+Older mixed schedules require a separate verifier for identity and preview results.
 
 If either result ends round two, use the stopped round's sealed delivery
 rules. The trusted controller must verify the admission pin and original
