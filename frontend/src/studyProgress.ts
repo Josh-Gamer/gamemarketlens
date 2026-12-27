@@ -1,5 +1,5 @@
 import type { AccountSession } from "./accountSession";
-import { PANEL_READ_MS, type BffFailure } from "./bffTransport";
+import { PANEL_READ_MS, sha256Hex, type BffFailure } from "./bffTransport";
 import { refusalNotice } from "./requestRefusal";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import { envelopeGuard, HISTORY_ERRORS, keys, uuid, type Guard } from "./bffWire";
@@ -180,7 +180,8 @@ export type StudyCheck = Checking | "panelTimeout" | "panelRefused";
 export async function command(
   account: AccountSession, registration: string, instruction: Instruction, signal: AbortSignal,
   report: (value: Position) => void, stopping: () => boolean, show: (state: StudyCheck) => void
-): Promise<"staged" | "previewed" | "stopped" | "released" | "accepted" | "recovering" | "panelUnconfirmed" | CheckResult> {
+): Promise<"staged" | "previewed" | "awaitingLink" | "stopped" | "released" | "accepted" |
+  "recovering" | "panelUnconfirmed" | CheckResult> {
   if (!seal(registration)) throw new Error("Invalid registration.");
   const permit = account.lease();
   let missing: Checking = "reconnecting";
@@ -265,6 +266,7 @@ export async function command(
     return follow(pending.initial, false);
   }
   if (!("position" in instruction)) {
+    let observed: Position;
     if (instruction.action === "read") {
       const next = instruction.restoring
         ? await recoveryRead(account, signal, registration, position, stopping, show)
@@ -280,15 +282,25 @@ export async function command(
       if (instruction.restoring && !panelReadback(next) && (!next.collection || next.collection === "ready")) {
         return next.lane === 0 ? "panelUnconfirmed" : "unconfirmed";
       }
-      report(next);
-      if (monitoring(next.collection)) return follow(next, false);
-      return "observed";
+      observed = next;
+    } else {
+      // Reject obsolete recovery commands even from an untyped caller.
+      if (action !== "stage" && action !== "register") throw new Error("Unsupported study command.");
+      if ((await send({ action }, receipt)).status !== "recorded") throw new Error("No confirmation.");
+      if (action === "stage") return "staged";
+      observed = await send({ action: "read" }, position);
     }
-    // Reject obsolete recovery commands even from an untyped caller.
-    if (action !== "stage" && action !== "register") throw new Error("Unsupported study command.");
-    if ((await send({ action }, receipt)).status !== "recorded") throw new Error("No confirmation.");
-    if (action === "stage") return "staged";
-    await observe();
+    // Only a verified read can carry the registration cursor. Its pointer
+    // identifies sealed research, not an active ticket or a model contact.
+    if (observed.status === "blocked" && observed.lane === 1 && observed.contacts === 0 && !observed.collection) {
+      const bytes = new TextEncoder().encode(JSON.stringify(["panel-registration-v2", registration]));
+      const cursor = await sha256Hex(bytes);
+      current();
+      if (panels.has(registration)) return "panelUnconfirmed";
+      if (observed.cursor === cursor) return "awaitingLink";
+    }
+    report(observed);
+    if (action === "read" && monitoring(observed.collection)) return follow(observed, false);
     return "observed";
   }
   let active = instruction.position;

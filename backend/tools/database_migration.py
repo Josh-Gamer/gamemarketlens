@@ -101,6 +101,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             observer_retry_catalog,
             operator_recovery_catalog,
             ordered_panel_catalog,
+            panel_blocks_catalog,
             panel_execution_catalog,
             panel_inline_catalog,
             panel_recovery_catalog,
@@ -443,12 +444,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == execution:
             return after.pins == recovery
+        inline = (
+            panel_inline_catalog.REVISION,
+            panel_inline_catalog.CONTRACT,
+            panel_inline_catalog.FULL_SHA256,
+            panel_inline_catalog.COMPACT_SHA256,
+        )
         if before.pins == recovery:
+            return after.pins == inline
+        if before.pins == inline:
             return after.pins == (
-                panel_inline_catalog.REVISION,
-                panel_inline_catalog.CONTRACT,
-                panel_inline_catalog.FULL_SHA256,
-                panel_inline_catalog.COMPACT_SHA256,
+                panel_blocks_catalog.REVISION,
+                panel_blocks_catalog.CONTRACT,
+                panel_blocks_catalog.FULL_SHA256,
+                panel_blocks_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -740,6 +749,9 @@ PANEL_RECOVERY_PREVIEW = "gmi_panel_recovery_preview"
 PANEL_INLINE_SEAL = "gmi_panel_inline_seal"
 PANEL_INLINE_DECISION = "gmi_panel_inline_decision"
 PANEL_INLINE_PREVIEW = "gmi_panel_inline_preview"
+PANEL_BLOCKS_SEAL = "gmi_panel_blocks_seal"
+PANEL_BLOCKS_DECISION = "gmi_panel_blocks_decision"
+PANEL_BLOCKS_PREVIEW = "gmi_panel_blocks_preview"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -773,6 +785,9 @@ def _require_panel_writer(config: Config) -> None:
         PANEL_INLINE_SEAL,
         PANEL_INLINE_DECISION,
         PANEL_INLINE_PREVIEW,
+        PANEL_BLOCKS_SEAL,
+        PANEL_BLOCKS_DECISION,
+        PANEL_BLOCKS_PREVIEW,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -941,7 +956,8 @@ def _preview_receipt(
     | ChoiceUpgrade
     | ExecutionUpgrade
     | PanelRecoveryUpgrade
-    | PanelInlineUpgrade,
+    | PanelInlineUpgrade
+    | PanelBlocksUpgrade,
 ) -> str:
     """Bind the exact preview identifiers, projection and UTC cutoff to this plan."""
     record = asdict(plan)
@@ -1207,6 +1223,57 @@ class PanelInlineUpgrade(HostedUpgrade):
         config.attributes[PANEL_INLINE_PREVIEW] = self.preview
 
 
+@dataclass(frozen=True)
+class PanelBlocksUpgrade(HostedUpgrade):
+    """Bind the fourth unresolved contact and the restricted blocks preview."""
+
+    predecessor_seal: str = field(repr=False)
+    closure_decision: str = field(repr=False)
+    preview: Preview = field(repr=False)
+
+    def receipt(self) -> str:
+        return _preview_receipt(self)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            panel_blocks_catalog,
+            panel_inline_catalog,
+        )
+        from game_market_intel.storage.postgresql.panel_blocks_upgrade import (
+            Preview,
+        )
+
+        if (
+            type(self) is not PanelBlocksUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != panel_inline_catalog.REVISION
+            or self.after.revision != panel_blocks_catalog.REVISION
+            or not _distinct_pins(self.predecessor_seal, self.closure_decision)
+            or type(self.preview) is not Preview
+        ):
+            raise Denied
+        try:
+            self.preview.validate(self.predecessor_seal, self.closure_decision)
+        except ValueError:
+            raise Denied from None
+        super().validate(authority)
+
+    def bind_panel_blocks(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_panel_blocks(target, ticket, until)
+        config.attributes[PANEL_BLOCKS_SEAL] = self.predecessor_seal
+        config.attributes[PANEL_BLOCKS_DECISION] = self.closure_decision
+        config.attributes[PANEL_BLOCKS_PREVIEW] = self.preview
+
+
 DISPATCH_CLOSEOUT = "gmi_dispatch_closeout_seal"
 
 
@@ -1440,6 +1507,7 @@ class Coordinator:
                 combined_panel_catalog,
                 independent_panel_catalog,
                 ordered_panel_catalog,
+                panel_blocks_catalog,
                 panel_execution_catalog,
                 panel_inline_catalog,
                 panel_recovery_catalog,
@@ -1459,6 +1527,7 @@ class Coordinator:
                 ExecutionUpgrade,
                 PanelRecoveryUpgrade,
                 PanelInlineUpgrade,
+                PanelBlocksUpgrade,
             )
             if (
                 scope_pin is None
@@ -1481,6 +1550,8 @@ class Coordinator:
                 != (plan.after.revision == panel_recovery_catalog.REVISION)
                 or (type(plan) is PanelInlineUpgrade)
                 != (plan.after.revision == panel_inline_catalog.REVISION)
+                or (type(plan) is PanelBlocksUpgrade)
+                != (plan.after.revision == panel_blocks_catalog.REVISION)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1632,6 +1703,7 @@ class Coordinator:
                     or self._auth.execution_bound != (kind is ExecutionUpgrade)
                     or self._auth.panel_recovery_bound != (kind is PanelRecoveryUpgrade)
                     or self._auth.panel_inline_bound != (kind is PanelInlineUpgrade)
+                    or self._auth.panel_blocks_bound != (kind is PanelBlocksUpgrade)
                 ):
                     raise Denied
                 if policy and step in ("suspend", "resume"):

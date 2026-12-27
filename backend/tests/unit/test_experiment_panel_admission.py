@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from hashlib import sha256
 from unittest.mock import MagicMock, Mock
 
@@ -12,6 +13,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     CHOICE,
     CITATION,
+    ORDERED,
 )
 from game_market_intel.services import experiment_panel_accounts
 from game_market_intel.services.experiment_panel_admission import (
@@ -64,7 +66,7 @@ def test_both_readings_cover_each_historical_address_once() -> None:
     assert len(books) == 50
     pin = _fingerprint(rows, bodies=True)
     receipts = _receipts(rows)
-    bridge, grant = MagicMock(), Mock()
+    bridge, grant = MagicMock(), Mock(blocks=False)
     reader = bridge.factory.return_value.__enter__.return_value.evaluation
     reader.panel_research.return_value = receipts
     verify_history(bridge, grant, pin)
@@ -93,6 +95,92 @@ def test_both_readings_cover_each_historical_address_once() -> None:
         _fingerprint(rows, bodies=False)
 
 
+def test_bounded_preview_keeps_one_observation_and_readback() -> None:
+    from game_market_intel.services.experiment_panel_comparison import Unit
+
+    grant = Mock(preview=True, blocks=True, projection="a" * 64)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    until = now + timedelta(seconds=90)
+    rows = _rows()
+    pin = _fingerprint(rows, bodies=True)
+    units = tuple(
+        Unit(i, 123, grant.projection, f"private-{i}") for i in range(4, 37, 3)
+    )
+    receipts = [(unit.receipt(),) for unit in units]
+    for fault, calls in (
+        ("none", 12),
+        ("timeout", 10),
+        ("late", 11),
+        ("stale", 11),
+        ("duplicate", 11),
+        ("missing", 0),
+        ("history", 12),
+    ):
+        bridge = MagicMock()
+        reader = bridge.factory.return_value.__enter__.return_value.evaluation
+        bridge.clock.side_effect = [now] * (calls * 2) + [until]
+        replies = [*receipts, _receipts(rows)]
+        if fault == "stale":
+            replies[10] = (replace(units[-1], document="wrong").receipt(),)
+        if fault == "duplicate":
+            replies[10] = receipts[0]
+        if fault == "history":
+            replies[-1] = replies[-1][1:]
+        reader.panel_research.side_effect = replies
+        witness = units[:-1] if fault == "missing" else units
+
+        verify = partial(
+            verify_history,
+            bridge,
+            grant,
+            pin,
+            witness=witness,
+            largest=123,
+            until=until,
+        )
+
+        if fault == "none":
+            verify()
+        else:
+            error = TimeoutError if fault in ("timeout", "late") else PermissionError
+            with pytest.raises(error) as failed:
+                verify()
+            assert "private" not in str(failed.value)
+        issued = reader.panel_research.call_args_list
+        expected = [unit.projection() for unit in units] + [grant.projection]
+        assert [call.args[3] for call in issued] == expected[:calls]
+        assert all(call.kwargs == {"bodies": False, "preview": True} for call in issued)
+        assert bridge.factory.call_count == calls
+        assert bridge.factory.return_value.__exit__.call_count == calls
+        assert bridge.current.call_count == calls * 2
+
+
+@pytest.mark.parametrize("finished", [0, 10, 11])
+def test_comparison_expires_during_authentication(finished: int) -> None:
+    from game_market_intel.services.experiment_panel_comparison import Unit
+
+    grant = Mock(preview=True, blocks=True, projection="b" * 64)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    until = now + timedelta(seconds=90)
+    units = tuple(
+        Unit(i, 123, grant.projection, f"private-{i}") for i in range(4, 37, 3)
+    )
+    bridge = MagicMock()
+    reader = bridge.factory.return_value.__enter__.return_value.evaluation
+    reader.panel_research.side_effect = [(unit.receipt(),) for unit in units]
+    bridge.clock.side_effect = [now] * (2 * finished + 1) + [until]
+    with pytest.raises(TimeoutError):
+        verify_history(bridge, grant, "c" * 64, witness=units, largest=123, until=until)
+    assert reader.panel_research.call_count == finished
+    assert bridge.factory.return_value.__exit__.call_count == finished + 1
+
+
+def _legacy_grant(protocol: str, **fields: object) -> Mock:
+    grant = Mock(protocol=protocol, allocated=False, inline=False, blocks=False)
+    grant.configure_mock(**fields)
+    return grant
+
+
 def test_both_exclusions_are_read_and_bound_separately() -> None:
     from test_experiment_panel_risk import HISTORY, ordered_case
 
@@ -105,15 +193,15 @@ def test_both_exclusions_are_read_and_bound_separately() -> None:
     binding["excluded"] = first.model_dump(mode="json")
     binding["prior_combined"] = second.model_dump(mode="json")
     stamp, _, _, books = _split(rows)
-    grant = Mock(allocated=False, inline=False)
+    grant = _legacy_grant(ORDERED)
     assert stamp.attach(HISTORY, grant) == history
     assert len(books) == 50
     with pytest.raises(ValueError, match="already attached"):
         stamp.attach(history, grant)
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(HISTORY, Mock(allocated=False, inline=False, seal=second.seal))
+        stamp.attach(HISTORY, _legacy_grant(ORDERED, seal=second.seal))
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(HISTORY, Mock(allocated=False, inline=False, trial=first.ticket))
+        stamp.attach(HISTORY, _legacy_grant(ORDERED, trial=first.ticket))
 
     original = _fingerprint(rows, bodies=True)
     for key in ("excluded", "prior_combined"):
@@ -141,20 +229,14 @@ def test_choice_reads_the_r5_settlement_separately_from_the_r4_cell() -> None:
         )
     )
     stamp, _, _, books = _split(rows)
-    grant = Mock(protocol=CHOICE, allocated=False, inline=False)
+    grant = _legacy_grant(CHOICE)
     assert len(books) == 50 and stamp.attach(HISTORY, grant) == history
     with pytest.raises(ValueError, match="R5 settlement"):
-        stamp.attach(HISTORY, Mock(protocol=CITATION))
+        stamp.attach(HISTORY, _legacy_grant(CITATION))
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(
-            HISTORY,
-            Mock(allocated=False, inline=False, protocol=CHOICE, trial=failed.ticket),
-        )
+        stamp.attach(HISTORY, _legacy_grant(CHOICE, trial=failed.ticket))
     with pytest.raises(ValueError, match="Reused"):
-        stamp.attach(
-            HISTORY,
-            Mock(allocated=False, inline=False, protocol=CHOICE, seal=failed.pin),
-        )
+        stamp.attach(HISTORY, _legacy_grant(CHOICE, seal=failed.pin))
     pin = _fingerprint(rows, bodies=True)
     del binding["prior_citation"]
     assert pin != _fingerprint(rows, bodies=True)
@@ -208,6 +290,7 @@ def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
         execution=None,
         allocated=False,
         inline=False,
+        blocks=False,
     )
     assert old.attach(HISTORY, legacy) == history.model_copy(
         update={"prior_choice": None}
@@ -217,6 +300,7 @@ def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
         version="independent-panel-v6b",
         allocated=True,
         inline=False,
+        blocks=False,
         execution=digest("independent replacement draw"),
         owner=order.owner,
         study=order.rules.study,
@@ -230,6 +314,10 @@ def test_replacement_binds_the_closed_r6_execution_without_changing_old_book(
     binding["prior_choice"] = choice.model_dump(mode="json")
     stamp, *_ = _split(rows)
     assert stamp.attach(HISTORY, grant) == history
+    with monkeypatch.context() as patch:
+        patch.setattr(grant, "blocks", True)
+        with pytest.raises(ValueError, match="unresolved R6"):
+            stamp.attach(HISTORY, grant)
     with pytest.raises(ValueError, match="unresolved R6"):
         stamp.attach(HISTORY, legacy)
     with pytest.raises(ValueError, match="already attached"):

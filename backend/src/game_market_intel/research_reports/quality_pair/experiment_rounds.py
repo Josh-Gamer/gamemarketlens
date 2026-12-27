@@ -197,10 +197,14 @@ class Request:
     previous: Hash
     review_protocol: Hash
     inline: bool = False
+    blocks: bool = False
 
     def __post_init__(self) -> None:
-        if type(self.inline) is not bool or (
-            self.inline and self.review_protocol != CHOICE
+        if (
+            type(self.inline) is not bool
+            or type(self.blocks) is not bool
+            or (self.inline and self.blocks)
+            or ((self.inline or self.blocks) and self.review_protocol != CHOICE)
         ):
             raise ValueError("Invalid ballot representation.")
 
@@ -443,6 +447,7 @@ class _Rounds[T: Batch | SteamReview | Order]:
                             seed,
                             root,
                             inline=isinstance(self, CitedPanel) and self.inline,
+                            blocks=isinstance(self, CitedPanel) and self.blocks,
                         )
                         if not current:
                             return Progress(
@@ -531,11 +536,19 @@ class CitedPanel(_Rounds[Order]):
     inherited: FirstCell | None = None
     execution: Hash | None = None
     inline: bool = False
+    blocks: bool = False
 
     def __post_init__(self) -> None:
-        if type(self.inline) is not bool or (
-            self.inline
-            and (self.execution is None or self.batch.rules.review_protocol != CHOICE)
+        if (
+            type(self.inline) is not bool
+            or type(self.blocks) is not bool
+            or (self.inline and self.blocks)
+            or (
+                (self.inline or self.blocks)
+                and (
+                    self.execution is None or self.batch.rules.review_protocol != CHOICE
+                )
+            )
         ):
             raise ValueError("Invalid ballot execution representation.")
 
@@ -556,6 +569,8 @@ class CitedPanel(_Rounds[Order]):
 
         def instance(role: Hash) -> Hash:
             tag = "panel-instance-inline-v1" if self.inline else "panel-instance-v1"
+            if self.blocks:
+                tag = "panel-instance-blocks-v1"
             return digest([tag, self.execution, unit, role])
 
         first, second, ruling = self.reviewers
@@ -596,6 +611,8 @@ class CitedPanel(_Rounds[Order]):
         if self.execution is None:
             return original
         tag = "panel-execution-inline-v1" if self.inline else "panel-execution-v1"
+        if self.blocks:
+            tag = "panel-execution-blocks-v1"
         return digest([tag, original, self.allocation()])
 
     def _check(self, expected: Hash, at: datetime) -> tuple[FixedMaterial, ...]:
@@ -710,6 +727,7 @@ def _request(
     root: Hash,
     *,
     inline: bool = False,
+    blocks: bool = False,
 ) -> Request:
     swap = int(digest(["side-v1", nonce])[:2], 16) % 2 == 1
     assignment = Assignment(
@@ -742,4 +760,5 @@ def _request(
         root,
         case.plan.rules.review_protocol,
         inline=inline,
+        blocks=blocks,
     )

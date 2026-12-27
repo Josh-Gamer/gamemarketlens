@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import re
 import time
@@ -18,10 +19,12 @@ import openai
 import pytest
 from openai._base_client import AsyncAPIClient
 
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.quality_pair import experiment_panel_choice
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.services import experiment_panel_wire as panel
+from game_market_intel.services.experiment_timing import monitor
 
 if TYPE_CHECKING:
     import test_experiment_panel_citation_equivalence as samples
@@ -37,8 +40,15 @@ _ID = "req_private_synthetic_only"
 
 
 @pytest.fixture(scope="module", params=[0, 2], ids=["initial", "arbiter"])
-def envelope(game: samples._Game, request: pytest.FixtureRequest) -> Row:
-    packet = samples._packet(game, "zh-CN", "first_visible", request.param, empty=False)
+def ballot_slot(request: pytest.FixtureRequest) -> int:
+    return 24 + int(request.param)
+
+
+@pytest.fixture(scope="module")
+def envelope(game: samples._Game, ballot_slot: int) -> Row:
+    packet = samples._packet(
+        game, "zh-CN", "first_visible", ballot_slot - 24, empty=False
+    )
     return _bind(experiment_panel_choice.payload(packet.body))
 
 
@@ -70,6 +80,8 @@ def _exchange(
     *,
     status: int = 500,
     identifiers: tuple[str, ...] = (_ID,),
+    processing: tuple[str, ...] = ("103",),
+    slot: int | None = None,
     fault: str = "",
 ) -> dict[str, str]:
     operation = UUID(envelope["metadata"]["gml_operation_id"])
@@ -120,7 +132,18 @@ def _exchange(
             raise httpx.ReadTimeout("private headers timeout")
         await trace("http11.receive_response_headers.complete", {})
         headers = [("x-request-id", value) for value in identifiers]
-        return httpx.Response(status, headers=headers, stream=Stream())
+        headers.extend(("OpenAI-Processing-Ms", value) for value in processing)
+        response = httpx.Response(status, headers=headers, stream=Stream())
+        if fault == "processing":
+
+            class Broken(httpx.Headers):
+                def get_list(self, key: str, split_commas: bool = False) -> list[str]:
+                    if key == "openai-processing-ms":
+                        raise RuntimeError("private diagnostic failure")
+                    return super().get_list(key, split_commas)
+
+            response.headers = Broken(response.headers)
+        return response
 
     logger = logging.getLogger(panel.__name__)
     handle = logger.handle
@@ -131,9 +154,21 @@ def _exchange(
             events["sink_error"] += 1
             raise RuntimeError("private diagnostic failure")
 
-    http = httpx.AsyncClient(transport=httpx.MockTransport(respond), trust_env=False)
+    worker = str(uuid4())
+    receipts: list[str] = []
+    observer = BffResearchObservation(receipts.append)
+
+    async def observe(request: httpx.Request) -> None:
+        observer.model_request(request)
+
+    http = httpx.AsyncClient(
+        transport=httpx.MockTransport(respond),
+        trust_env=False,
+        event_hooks={"request": [observe]},
+    )
     caplog.clear()
     with (
+        monitor(observer.study_timing, request_id=worker),
         asyncio.Runner() as runner,
         caplog.at_level(logging.INFO),
         patch.object(logger, "handle", report),
@@ -141,7 +176,13 @@ def _exchange(
         try:
             wire = panel.BlindResponses(_sdk(http), http, runner)
             guard = Mock()
-            wire.arm(guard, until=time.monotonic() + 150, task=task, contact=contact)
+            wire.arm(
+                guard,
+                until=time.monotonic() + 150,
+                task=task,
+                contact=contact,
+                slot=slot,
+            )
             outcome: str | None
             if status != 200:
                 limit = 0.5 if fault == "close_timeout" else 120
@@ -184,9 +225,38 @@ def _exchange(
         "Fixture ",
         "ChoiceResponse",
     )
-    assert all(token not in caplog.text for token in private)
+    assert all(token not in caplog.text + "".join(receipts) for token in private)
     (entry,) = (m for m in caplog.messages if m.startswith("study_blind_wire "))
     fields = dict(pair.split("=", 1) for pair in entry.split()[1:])
+    (receipt,) = receipts
+    event = json.loads(receipt)
+    assert event["event"] == "http_attempt" and event["category"] == "openai.responses"
+    assert event["request_id"] == fields["request_id"] == worker
+    assert event["request_bytes"] == int(fields["request_bytes"]) == len(expected)
+    assert event["stage"] == fields["panel_stage"]
+    if slot is None:
+        assert event["stage"] == "unclassified" and "panel_metrics" not in event
+    elif fault == "blocks_metrics":
+        assert event["panel_metrics"]["body_bytes"] == len(expected)
+        assert event["panel_metrics"]["format"] == "blocks"
+        metrics = event["panel_metrics"]
+        assert metrics["pattern_bytes"] >= metrics["longest_pattern_bytes"] > 0
+        assert metrics["patterns"] > 0 and metrics["alternations"] > 0
+        assert metrics["field_choices"] == metrics["path_bound"] > 0
+    elif fault == "metrics":
+        assert event["panel_metrics"] == {"bytes": len(expected)}
+    elif fault == "metrics_failure":
+        assert "panel_metrics" not in event
+        assert event["panel_metrics_reason"] == "schema_metrics_unavailable"
+    for kind in ("task", "operation", "contact", "attempt", "client"):
+        assert event[f"{kind}_tag"] == fields[f"{kind}_tag"]
+    assert "slot" not in event and "slot" not in fields
+    if before_headers:
+        assert fields["processing_state"] == "no_headers"
+        assert fields["processing_ms"] == "-"
+    elif processing == ("103",) and fault != "processing":
+        assert fields["processing_state"] == "valid"
+        assert fields["processing_ms"] == "103"
     assert fields["outcome"] == outcome
     if not before_headers:
         assert fields["http"] == str(status)
@@ -222,10 +292,101 @@ def _exchange(
 
 @pytest.mark.parametrize("status", [200, 400, 429, 500, 502, 503])
 def test_sdk_response(
-    caplog: pytest.LogCaptureFixture, envelope: Row, status: int
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int, ballot_slot: int
 ) -> None:
-    event = _exchange(caplog, envelope, uuid4(), status=status)
+    event = _exchange(caplog, envelope, uuid4(), status=status, slot=ballot_slot)
+    expected = "panel_initial" if ballot_slot == 24 else "panel_arbitration"
+    assert event["panel_stage"] == expected
     assert event["provider_id_state"] == "valid"
+    assert event["processing_state"] == "valid" and event["processing_ms"] == "103"
+
+
+@pytest.mark.parametrize("status", [200, 500])
+@pytest.mark.parametrize(
+    ("values", "state", "ms"),
+    [
+        ((), "missing", "-"),
+        (("0",), "valid", "0"),
+        (("12", "12"), "duplicate", "-"),
+        (("12, 34",), "duplicate", "-"),
+        (("-12",), "invalid", "-"),
+        (("1.25",), "invalid", "-"),
+        (("9" * 10,), "invalid", "-"),
+        (("private",), "invalid", "-"),
+    ],
+)
+def test_processing_header(
+    caplog: pytest.LogCaptureFixture,
+    envelope: Row,
+    status: int,
+    values: tuple[str, ...],
+    state: str,
+    ms: str,
+    ballot_slot: int,
+) -> None:
+    event = _exchange(
+        caplog, envelope, uuid4(), status=status, processing=values, slot=ballot_slot
+    )
+    assert event["processing_state"] == state and event["processing_ms"] == ms
+    assert event["provider_id_state"] == "valid"
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_processing_diagnostic_failure_is_inert(
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int, ballot_slot: int
+) -> None:
+    event = _exchange(
+        caplog, envelope, uuid4(), status=status, fault="processing", slot=ballot_slot
+    )
+    assert event["processing_state"] == "unavailable" and event["processing_ms"] == "-"
+    assert event["provider_id_state"] == "valid"
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_candidate_metrics_on_the_real_sdk_request(
+    caplog: pytest.LogCaptureFixture,
+    game: samples._Game,
+    status: int,
+    ballot_slot: int,
+) -> None:
+    from game_market_intel.research_reports.quality_pair import experiment_panel_blocks
+
+    packet = samples._packet(
+        game, "zh-CN", "first_visible", ballot_slot - 24, empty=False
+    )
+    candidate = _bind(experiment_panel_blocks.payload(packet.body))
+    _exchange(
+        caplog,
+        candidate,
+        uuid4(),
+        status=status,
+        slot=ballot_slot,
+        fault="blocks_metrics",
+    )
+
+
+@pytest.mark.parametrize("status", [200, 500])
+@pytest.mark.parametrize("fault", ["metrics", "metrics_failure"])
+def test_measurement_receives_actual_sdk_bytes_without_changing_outcome(
+    caplog: pytest.LogCaptureFixture,
+    envelope: Row,
+    status: int,
+    fault: str,
+    ballot_slot: int,
+) -> None:
+    from game_market_intel.services import experiment_panel_comparison as comparison
+
+    body = blind_wire.request_body(envelope)
+    with patch.object(comparison, "panel_request_metrics") as measure:
+        if fault == "metrics_failure":
+            measure.side_effect = RuntimeError("private metrics failure")
+        else:
+            measure.return_value = {"bytes": len(body)}
+        event = _exchange(
+            caplog, envelope, uuid4(), status=status, fault=fault, slot=ballot_slot
+        )
+        measure.assert_called_once_with(body)
+    assert event["outcome"] == ("read" if status == 200 else "provider_status")
 
 
 @pytest.mark.parametrize(

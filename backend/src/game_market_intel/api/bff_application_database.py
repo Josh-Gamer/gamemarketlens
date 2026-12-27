@@ -427,6 +427,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v168-panel-execution",
                     "gml-security-v169-panel-recovery",
                     "gml-security-v170-panel-inline",
+                    "gml-security-v171-panel-blocks",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

@@ -43,6 +43,31 @@ _PRIVATE = "synthetic-secret-must-not-appear"
 _PATH = "/api/v1/quality-study"
 
 
+@pytest.mark.parametrize(
+    ("code", "label"),
+    [
+        ("B1711", "panel_preview_profile"),
+        ("B1712", "panel_preview_pair"),
+        ("B1713", "panel_preview_binding"),
+        ("B1714", "panel_preview_contract"),
+        ("B1715", "panel_preview_order"),
+        ("B1716", "panel_preview_size"),
+        ("B1717", "database_unclassified"),
+    ],
+)
+def test_preview_database_rules_survive_wrapping(code: str, label: str) -> None:
+    cause = Mock(spec=Exception, sqlstate=code)
+    try:
+        raise OperationalError(_PRIVATE, {"sql": _PRIVATE}, cause)
+    except OperationalError as error:
+        wrapper = RuntimeError(_PRIVATE)
+        wrapper.__cause__ = error
+    info = BffResearchObservation._study_fields(wrapper)
+    assert info["database"] == label
+    assert info.get("sqlstate") == (None if code == "B1717" else code)
+    assert _PRIVATE not in repr(info)
+
+
 def _run(
     mp: pytest.MonkeyPatch, action: str, fault: str, *, sink_lost: bool = False
 ) -> tuple[int, list[dict[str, Any]]]:

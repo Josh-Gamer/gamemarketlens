@@ -236,6 +236,8 @@ def _fault(envelope: Row, rule: str) -> None:
             envelope["instructions"] = _PRIVATE
         case "schema_request":
             envelope["model"] = _PRIVATE
+        case "schema_binding":
+            del envelope["metadata"]
         case "schema_format":
             form["strict"] = False
         case _:

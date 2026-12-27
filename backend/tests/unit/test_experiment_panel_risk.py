@@ -819,6 +819,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         version="independent-panel-v6b" if replacement else version,
         allocated=replacement,
         inline=False,
+        blocks=False,
         history=history.pin(HOLD, order, budget, target.ticket, target.deadline),
         ticket=target.ticket,
         protocol=protocol,
@@ -832,7 +833,7 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         frozen=None,
         second_execution=(),
     )
-    panel = Mock(registration=reg, key=target.binding, inline=False)
+    panel = Mock(registration=reg, key=target.binding, inline=False, blocks=False)
 
     def verify(rows: tuple[Record, ...], action: Action) -> None:
         gates = checks(target, rows, PAID + prior_paid(protocol), held=held)
@@ -894,6 +895,10 @@ def test_gate_verifies_each_inherited_proof_before_the_first_live_reserve(
         with pytest.raises(PermissionError, match="Repeated"):
             verify(prefix, replace(step, proposal=replace(p, proof=proof)))
 
+    panel.blocks = True
+    with pytest.raises(PermissionError, match="historical liability"):
+        verify(prefix, step)
+    panel.blocks = False
     grant.version = version if replacement else "independent-panel-v6b"
     grant.allocated = not replacement
     with pytest.raises(PermissionError, match="historical liability"):

@@ -548,6 +548,8 @@ def test_final_checks_preflight_matrix_before_merged_receipts(
     monkeypatch.setenv("GITHUB_EVENT_NAME", event)
     monkeypatch.delenv("CI_PYTEST_PARTITION", raising=False)
     monkeypatch.delenv("CI_PYTEST_INDEX", raising=False)
+    expected = "serial" if event == "workflow_dispatch" else ""
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", expected)
     monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
     if mode == "docs" and matrix == "[]":
         main()
@@ -628,9 +630,13 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert set(workflow["on"]) == {"push", "workflow_dispatch"}
     assert workflow["on"]["push"] == {"branches": ["main"]}
     inputs = workflow["on"]["workflow_dispatch"]["inputs"]
-    assert set(inputs) == {"pytest_partition", "pytest_index"}
-    for trigger in inputs.values():
-        assert trigger["type"] == "string" and trigger["default"] == ""
+    assert set(inputs) == {"pytest_partition", "pytest_index", "pytest_expected_groups"}
+    target = inputs["pytest_expected_groups"]
+    assert target["type"] == "choice" and target["required"] is True
+    assert target["options"] == ["serial", "2", "3", "4", "6", "8"]
+    assert target["default"] == "serial"
+    for key in ("pytest_partition", "pytest_index"):
+        assert inputs[key]["type"] == "string" and inputs[key]["default"] == ""
     assert workflow["concurrency"] == {
         "group": (
             "${{ github.event_name == 'workflow_dispatch' && 'gmi-ci-manual' "
@@ -657,6 +663,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert guard["outputs"]["groups"] == "${{ steps.scope.outputs.groups }}"
     assert guard["steps"][-1]["env"] == {
         "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}",
+        "CI_PYTEST_EXPECTED_GROUPS": "${{ inputs.pytest_expected_groups }}",
         "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
         "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}",
     }
@@ -674,6 +681,7 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert final["steps"][-1]["run"].endswith("ci_contract verify-jobs")
     assert final["steps"][-1]["env"] == {
         "CI_NEEDS_JSON": "${{ toJSON(needs) }}",
+        "CI_PYTEST_EXPECTED_GROUPS": "${{ inputs.pytest_expected_groups }}",
         "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
         "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}",
     }

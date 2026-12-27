@@ -224,7 +224,7 @@ def _redirect(conn, cursor, statement, parameters, context, executemany):
     return replace_once(statement, prefix, _local(prefix)), parameters
 
 
-def _preview(c, proof, gateway, grant, *, bodies=False):
+def _preview(c, proof, gateway, grant, *, bodies=False, projection=None):
     factory = AuthenticatedPostgresqlSessionFactory(
         sessionmaker(bind=c, expire_on_commit=False)
     )
@@ -250,7 +250,7 @@ def _preview(c, proof, gateway, grant, *, bodies=False):
                 scope,
                 grant.task,
                 grant.history,
-                grant.projection,
+                grant.projection if projection is None else projection,
                 grant.ledger,
                 bodies=bodies,
                 preview=True,

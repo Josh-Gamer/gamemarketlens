@@ -8,9 +8,10 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 ### Acceptance by workstream
 
-**Goal 3 remains open.** The [latest A2 window](docs/project/runtime-baseline.md#sc169-production-adoption)
-is closed. Reuse sealed research without new collection, generation or
-signing. Any replacement needs explicit authority and independent admission.
+**Goal 3 remains open.** The [SC170 window](docs/project/runtime-baseline.md#sc170-production-adoption)
+is closed. SC171 has conditional approval. Production admission is pending
+and no SC171 window has opened. Preserve both sealed research lanes
+without new collection, generation or signing.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
@@ -142,28 +143,49 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     after 30 seconds and returned 403. Cause unknown. No checkpoint,
     acceptance, dispatch or new fee (7314–7316). Never reuse a registration,
     lease or window.
-  - **[SC169](docs/project/runtime-baseline.md#sc169-production-adoption) closed.**
-    One-time approval 7318 is spent. The R6 B method and independence
-    rules (7153, 7168) remained in force. The service checked 33 candidates
-    in both orders (7419). An automatic lookup returned 503 before 7425.
-    Its cause is unknown. The single launch returned HTTP 200 in 1.88
-    seconds (7430–7433). After the control page closed, the Worker claimed
-    and accepted the task and verified the three inherited R4 English votes.
-    The only new request received HTTP 500 at headers. Cause, execution
-    and charge remain unknown. No link to the 503 has been established.
-    Keep all three blind-review holds and the original ledger. No replay
-    or aggregation from this window.
-    Isolated run 7345 recovered with and without a checkpoint. In 7359,
-    two simulated votes settled without further client requests despite
-    a 30-second disconnect and a lost claim reply.
-  - **SC170 approved, pending independent admission.** Decision 7441
-    (recorded once in 7452) preserves R6 B and changes schema references
-    only. Verify ordered expansion, both orders of 33 real candidates in
-    the restricted service, the sealed English unit and 11 fresh independent
-    allocations. Isolate only the latest closed execution from active counts.
-    Preserve all three financial holds and exclude late votes. One conditional
-    three-hour window covers 22 reviews and up to 11 arbitrations. Stop
-    on any new anomaly and reconcile independently. No further data capture.
+  - **[SC169](https://github.com/Josh-Gamer/gamemarketlens/blob/a8521c385a011139ee997790481b28e1c021f449/PROJECT_HANDOFF.md#L145-L158).**
+    Approval 7318 is spent. The lookup 503 before 7425 remains unexplained.
+    After the page closed, the Worker verified the inherited unit. The only
+    new request received HTTP 500 at headers. No link to the 503 is proven.
+    Keep isolated recovery checks 7345 and 7359 separate.
+  - **SC170 withdrawn.** The window under 7441 and 7452 is spent.
+    Preserve the limited status check decision 7567. The restricted service
+    checked both orders of 33 candidates (7611). After the page closed, the
+    Worker accepted the task and verified the inherited unit (7626–7628).
+    The only new request received HTTP 500 at headers (7629). No answer
+    or settlement was recorded. The three HTTP 500s have no proven common
+    cause. Supplier execution and charges remain unknown. Keep all four
+    reservations (R1, R6, SC169, SC170), ledgers and reconciliation records
+    (7630–7633). Never replay old requests or admit late votes.
+  - **SC171 (§17.1).** Decision 7651, approved once in 7654, covers the
+    limited format change, minimal migration, restricted permission transfer
+    and one conditional execution with the specified same-purpose risk.
+    Keep R6 B (7153) and target-language IDs. Use eight-position blocks
+    for the other languages. Verify lossless decoding and test omissions
+    in review and arbitration. Structural checks cannot rule out scoring
+    bias. Reverify the R4 unit and count it once. Exclude all other old
+    votes. Preregister 11 independent units (7168). Before isolating only
+    SC170 from active counts once, verify old workers lost authority,
+    rule out pending work and late commits, and reconcile three ledgers
+    independently. Release no funds.
+    Earlier isolated checks 7648, 7650, 7658 and 7660 cover distinct cases.
+    PostgreSQL replay 7734 verified 11 independent transactions, recovered
+    a preclaim lock wait and settled two simulated reviews. In 7755 the
+    synthetic requests had fewer nested JSON choices but more and deeper
+    regex choices. This does not establish supplier compatibility. Recheck
+    the final build, including the local controller. Reject incomplete
+    measurements. Require safety, compatibility and comparability reviews,
+    CI, deployment, migration and independent production checks. Before
+    opening, the restricted service must compare all 33 candidates in both
+    orders against equivalent SC170 requests in memory. Verify reduced
+    complexity, bindings, SDK request
+    bytes, token ceilings and worst-case costs without dispatch. Recheck rights,
+    time, balances and the unused grant. Only after all gates pass, open
+    one window automatically for up to three hours, covering 22 reviews
+    and up to 11 necessary arbitrations.
+    On any §17.1(6) stop, block dispatch, close any open window and reconcile
+    independently. The unused one-time summary requires full panel sealing
+    and separate verification.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -220,9 +242,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both research lanes sealed on SC161 (5871). All later review windows through SC169 are closed. |
-| 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from the Worker’s production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. Item 3(7) remains open for lookup, cancellation, reconstruction timing and Worker diagnostics below. |
-| 4 | Open. No panel seal or aggregate. See SC170 above. Complete independent blind review and necessary arbitration before adoption. |
+| 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC170 are closed. |
+| 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
+| 4 | Open. SC171 admission, independent blind review, necessary arbitration, panel sealing and aggregation remain pending. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -231,22 +253,24 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC169](docs/project/runtime-baseline.md#sc169-production-adoption). Recheck each release. §15.3 CI comparison remains open. Compare 2/4/6/8 pytest groups on one commit with exact result coverage, free runners and unchanged release gates. |
+| 13 | Verified through [SC170](docs/project/runtime-baseline.md#sc170-production-adoption). Recheck each release. §15.3 remains open. CI 1388 passed serially. Both groups of 1389 refused comparison at collection (FastAPI changed from 0.168.5 to 0.169.0). All four inputs in 1389 matched the two-group plan. No eight-group run was confirmed. Pin the same dependencies for manual trials. Keep two pytest groups pending the 2/4/6/8 comparison on one commit with exact coverage, free runners and unchanged release gates. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
 | 17 | Public disclosure review open. Authorizations 6218/6220 are owner-confirmed for four competitor rows and one image only. Verify other [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Track exclusions and [text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) (isolated 6760). |
 
-For item 3(7), isolated checks 7472 and 7508 reproduced P0002 before
-registration and with incomplete, withdrawn or mismatched records.
-Accepted-task lookup succeeded in 7508. Prove authorized absence before
-returning `found=false`. The causes of 7425 and 7373 remain unknown.
-The driver confirmed a statement timeout in 7483 and a lock timeout in
-7493. All 24 protected history reads in the SC169 and SC170 isolation
-comparison (7508) matched at five and ten seconds. Keep the five-second
-statement and one-second lock limits. Measure reconstruction, commit
-and independent readback separately. Preview checks (7473, 7491) and
-Worker pickup (7501) use substitute ledgers. Verify balances independently.
+Item 3(7) remains open. Isolated checks 7472 and 7508 reproduced P0002
+for missing, incomplete, withdrawn and mismatched records. 7508 found
+an accepted task. Live lookup 7616 returned HTTP 200 with no task before
+registration. Only verified absence permits `found=false`. Keep 7373 and
+7425 unresolved. The driver confirmed statement timeout 7483 and lock
+timeout 7493. Keep 5 s and 1 s respectively (24 matched history reads at
+5 and 10 s in 7508). Checks 7473, 7491 and 7501 used substitute ledgers.
+Verify independent balances, Worker recovery and cancellation diagnostics.
+Measure reconstruction, commit and readback separately. Check the launch
+margin at the exact cutoff (7625). Connection failure 7621 preceded SQL.
+Its cause remains unknown despite recovery. Verify safe error tracing
+without changing retry eligibility.
 
 At Goal 3 final delivery, commit the [Goal 4A handoff](#goal-4a-handoff)
 and stop (§§21.2–21.3 and §22). Only the owner may start Goal 4A in a new
@@ -667,11 +691,18 @@ Compare independently measured research quality with real decision value
 in the [strategy pilot](#strategy-pilot-and-acceptance). Keep adoption
 subject to the owner's decision.
 
-Cover every model integration across ordinary products and
-experiments, including generation, automated revision, translation, final
-reviews and rechecks in all three languages, and blind scoring. Unify
-request construction, parsing, independent validation and recovery where
-duties match. Keep use-specific authority and quality gates. Use one
+Review whether each call is needed across ordinary products and experiments,
+from extraction and evidence selection to generation, translation, content
+and final review, rechecks, automated revision, blind scoring and arbitration.
+Compare a small fixed versioned schema first with current dynamic constraints,
+hybrids and removing calls where deterministic code suffices. Question large
+enums, patterns, nesting and fields that grow with input. Have code manage
+IDs, evidence bindings, exact citation restoration, uniqueness, dependencies
+and consistency. Preserve independent model judgment on selection, meaning,
+counterevidence and quality. Justify retained complexity per use.
+
+Unify request construction, parsing, independent validation and recovery
+where duties match. Keep use-specific authority and quality gates. Use one
 versioned structure definition for generation and parsing. Map each
 version to its owner, scope, adapters and independent rules. Automatically
 check these mappings. Specify field names, counts, required keys, allowed values,
@@ -684,8 +715,13 @@ rules and input. Keep the verifier independent of the generator's decision
 logic. Test whether constraints omit relevant text or counterevidence,
 bias selection or shift scores across versions, languages or anonymous
 sides. Preserve legitimate choices and distinguish structural tests from
-behavioral evidence (§4A.10). Record provider completion separately from
-format differences,
+behavioral evidence. Compare representative and extreme inputs under fault
+injection. Measure request size, structural complexity, tokens, time, cost,
+first-pass validity, error detection, research quality, recovery and upkeep.
+Apply §§4A.15–17. Independently review each affected entry and automate
+checks for complexity, rule agreement and quality. Include R4 citation and R5
+absence conflicts and the three HTTP 500 cases above, whose causes remain
+unconfirmed. Record provider completion separately from format differences,
 structural errors, quality failures, insufficient evidence and local faults
 without logging content. Prefer recovery of authorized, retained answers.
 Prove no repeat dispatch or charge. Independent checks add no model call by
@@ -785,13 +821,18 @@ deadlines, permissions, independent checks and single dispatch and billing.
 Replay the 4842 preflight and the 180 isolated timing combinations in 4853.
 Keep necessary stops. Boundary tests cannot estimate production failure rates.
 
-Use the Neon and isolated PostgreSQL measurements above to compare query
-plans, repeated work and effective timeouts on the same paths under normal
-and peak loads before and after changes. Distinguish execution time, lock
-waits and explicit cancellation using the diagnostics below. Keep the
-SC169 protected history query's 5 s limit as a baseline. In 7373,
-`57014` establishes cancellation only. The pass in 7384 cannot establish
-the earlier trigger.
+Apply the regression and capacity checks in §§4A.15–16 to slow queries.
+Compare the deployed catalog with isolated PostgreSQL, including constraints
+and partial index predicates. Use valid synthetic relationships. Vary row
+count, inheritance depth across batches for one account, progress within
+one task and statistics freshness independently. Extend 7587 and 7601
+with repeated cold and warm samples under normal and peak concurrency.
+Measure plans, repeated scans and computation, effective timeouts and
+tail latency. Remove redundant work and verify equivalent history checks,
+permissions and balances before and after optimization. Distinguish
+execution, lock waits and explicit cancellation. Keep the SC169 protected
+history query's 5 s baseline. In 7373, `57014` establishes cancellation
+only. The pass in 7384 cannot establish the earlier trigger.
 
 Use the [SC151 A2 rules](#acceptance-by-workstream) as a regression.
 Under SC151, only the second game's target and competitor collection stages
@@ -859,14 +900,18 @@ missing. Never log raw errors, parameters or secrets. Measure DNS resolution,
 TCP connection, TLS negotiation, authentication and pool waits separately.
 Distinguish timeouts, disconnects and internal failures. Validate redacted
 failure counts, latency analysis and admin diagnostics with fault injection.
-Extend verified blind review tracing (§6.1.6 item 8(11)) across model and
-data suppliers. Share task, operation and HTTP attempt tracking. Verify
-available client and server IDs at headers, including failures. Distinguish
-unsupported IDs or lookups, omitted or malformed IDs, no headers and
-recording failures. Log only redacted references. Match independently
-within audit rights and retention limits. Check every entry automatically
-for duplicate IDs, lost replies and cross-task isolation across process
-exit, service restart and recovery.
+Extend blind review tracing (§6.1.6 item 8(11)) to model and data suppliers.
+Distinguish a service process from each observer instance. Link durable
+tasks and operations to requests and individual HTTP attempts. Observer
+sequences can restart at one. In 7611 the sequence alone proves neither
+unique nor duplicate execution. Verify uniqueness by independently reading
+back durable operation records and reconciling applicable ledgers.
+Check client and server IDs at headers even on failure. Distinguish
+unsupported IDs or lookups, missing or malformed IDs, absent headers and
+recording failures. Use only redacted references within audit and retention
+rights. Automate isolated tests at every entry for observer recreation,
+process exit, restart, duplicate requests and IDs, lost replies and
+recovery. Preserve task isolation and blinding.
 Preserve the last successful stage, first fault, timing and commit evidence
 even if cancellation or cleanup fails later. Automate regressions that
 compare the injected fault with the reported stage, reason, transaction

@@ -46,6 +46,7 @@ def test_open_and_recover_same_independent_execution(
     bridge.clock.return_value = plan.opened
     grant = Mock(
         inline=inline,
+        blocks=False,
         execution=digest("distinct preregistration"),
         projection=plan.pin,
         lanes=plan.lanes,
@@ -114,6 +115,10 @@ def test_open_and_recover_same_independent_execution(
     with pytest.raises((ValueError, PermissionError)):
         lane.position()
     grant.inline = inline
+    grant.blocks = True
+    with pytest.raises((ValueError, PermissionError)):
+        lane.position()
+    grant.blocks = False
     grant.execution = digest("replacement after admission")
     with pytest.raises((ValueError, PermissionError)):
         lane.position()

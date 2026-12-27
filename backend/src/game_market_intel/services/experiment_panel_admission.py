@@ -53,6 +53,7 @@ if TYPE_CHECKING:
         Record,
     )
 
+    from .experiment_panel_comparison import Unit
     from .experiment_panel_preflight import Measurement
     from .experiment_panel_runtime import PanelGrant
     from .experiment_successor import Position, Successor
@@ -85,14 +86,20 @@ class _Binding(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_inline: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     def attach(self, history: PanelHistory, grant: PanelGrant) -> PanelHistory:
         """Preserve all earlier liabilities independently of voting eligibility."""
         if history.exclusions or history.prior_ordered is not None or history.contacts:
             raise ValueError("Earlier charges already attached.")
         if (grant.protocol == CHOICE) != (self.prior_citation is not None):
             raise ValueError("Missing or unexpected R5 settlement.")
-        if grant.allocated != (self.prior_choice is not None) or grant.inline != (
-            self.prior_launch is not None
+        if (
+            grant.allocated != (self.prior_choice is not None)
+            or (grant.inline or grant.blocks) != (self.prior_launch is not None)
+            or grant.blocks != (self.prior_inline is not None)
         ):
             raise ValueError("Missing or unexpected unresolved R6 execution.")
         linked = history.model_copy(
@@ -103,6 +110,7 @@ class _Binding(Frozen):
                 "prior_citation": self.prior_citation,
                 "prior_choice": self.prior_choice,
                 "prior_launch": self.prior_launch,
+                "prior_inline": self.prior_inline,
             }
         )
         reserved = {
@@ -156,32 +164,74 @@ def _fingerprint(rows: tuple[Frame, ...], *, bodies: bool) -> Hash:
     return digest(sorted(pins))
 
 
-def _read(bridge: Bridge, grant: PanelGrant, *, bodies: bool) -> tuple[Frame, ...]:
-    bridge.current()
-    queue = grant.queue(bridge.registration, bridge.release())
-    queue._session(bridge)
+def _read(
+    bridge: Bridge,
+    grant: PanelGrant,
+    *,
+    bodies: bool,
+    witness: tuple[Unit, ...] | None = None,
+    until: datetime | None = None,
+) -> tuple[Frame, ...]:
+    if witness is not None and (bodies or not grant.blocks or not grant.preview):
+        raise PermissionError("Preview attestation only.")
     stage: trace.Stage = "history_read" if bodies else "readback"
-    with (
-        trace.step("transaction"),
-        bridge.factory(grant.owner) as tx,
-        trace.step(stage),
-    ):
-        rows = tx.evaluation.panel_research(
-            queue.scope,
-            grant.ticket,
-            grant.history,
-            grant.projection,
-            grant.ledger,
-            bodies=bodies,
-            preview=grant.preview is True,
-        )
-    bridge.current()
-    return rows
+
+    def read(projection: str, *, comparing: bool = True) -> tuple[Frame, ...]:
+        # The protected gateway requires a fresh transaction for each call.
+        # Bind every unit to the same grant, then check the historical digest.
+        bridge.current()
+        queue = grant.queue(bridge.registration, bridge.release())
+        queue._session(bridge)
+        with (
+            trace.step("transaction"),
+            bridge.factory(grant.owner) as tx,
+            trace.step("comparison_read" if comparing else stage),
+        ):
+            if until is not None and bridge.clock() >= until:
+                raise TimeoutError("Expired preview before query.")
+            rows = tx.evaluation.panel_research(
+                queue.scope,
+                grant.ticket,
+                grant.history,
+                projection,
+                grant.ledger,
+                bodies=bodies,
+                preview=grant.preview is True,
+            )
+        bridge.current()
+        return rows
+
+    if witness is not None:
+        from .experiment_panel_comparison import attest
+
+        if until is None:
+            raise PermissionError("Missing comparison deadline.")
+        with trace.step("comparison_query"):
+            attest(witness, read, bridge.clock, until)
+    return read(grant.projection, comparing=False)
 
 
-def verify_history(bridge: Bridge, grant: PanelGrant, fingerprint: Hash) -> None:
-    rows = _read(bridge, grant, bodies=False)
+def verify_history(
+    bridge: Bridge,
+    grant: PanelGrant,
+    fingerprint: Hash,
+    *,
+    witness: tuple[Unit, ...] | None = None,
+    largest: int = 0,
+    until: datetime | None = None,
+) -> None:
+    from .experiment_panel_comparison import ReceiptError
+
+    if grant.preview is True and grant.blocks and not witness:
+        raise ReceiptError("receipt_missing")
+    if witness is not None and max((u.largest for u in witness), default=0) != largest:
+        raise ReceiptError("receipt_binding")
+    rows = _read(bridge, grant, bodies=False, witness=witness, until=until)
+    if witness is not None and not rows:
+        raise ReceiptError("receipt_missing")
     if _fingerprint(rows, bodies=False) != fingerprint:
+        if witness is not None:
+            raise ReceiptError("receipt_digest")
         raise PermissionError("Historical binding changed.")
 
 
@@ -359,22 +409,41 @@ def _project(
     )
     if grant.execution is None:
         return panel
-    return replace(panel, execution=grant.execution, inline=grant.inline)
+    return replace(
+        panel, execution=grant.execution, inline=grant.inline, blocks=grant.blocks
+    )
 
 
-def preview(lane: Successor, grant: PanelGrant) -> Measurement:
-    """Two authenticated transactions, no queue, old votes or executable study."""
+def preview(
+    lane: Successor, grant: PanelGrant, *, started: datetime
+) -> tuple[Measurement, datetime]:
+    """Keep a single observation through binding, readback and final authorization."""
+    from game_market_intel.authentication.business_session import current_authorization
+
+    from .experiment_panel_comparison import Comparison
     from .experiment_panel_preflight import measure
 
     stage = "authority"
     try:
         if grant.preview is not True:
             raise PermissionError("Separate preflight grant required.")
-        observed, until = _authority(lane, grant)
-        trace.limit(until)
         b = lane.study.bridge
+        with trace.step("authorization"):
+            observed, _ = _authority(lane, grant)
+            proof = current_authorization()
+            limits = {
+                "observation": started + REFERENCE_TTL,
+                "ticket": grant.deadline,
+                "order": b.registration.order.closes,
+            }
+            if proof is not None:
+                limits["session"] = proof.admission_deadline
+            source, until = min(limits.items(), key=lambda pair: pair[1])
+            trace.preview_limit(source, until)
+            if not started <= observed < until:
+                raise TimeoutError("Expired before history.")
         stage = "history"
-        rows = _read(b, grant, bodies=True)
+        rows = _read(b, grant, bodies=True, until=until)
         pin = _fingerprint(rows, bodies=True)
         # Unlike position(), fail closed on ANY cell frame in this projection.
         stamp, history, _, previous = _history(lane, grant, rows)
@@ -385,14 +454,23 @@ def preview(lane: Successor, grant: PanelGrant) -> Measurement:
             copied = _project(lane, grant, previous, stamp, b.clock())
         stage = "candidates"
         with trace.step("candidates"):
-            report = measure(copied, grant.ticket, b.policy)
+            comparison = Comparison() if grant.blocks else None
+            if comparison is not None:
+                report = measure(copied, grant.ticket, b.policy, comparison=comparison)
+                with trace.step("comparison_encode"):
+                    witness = comparison.binding(grant.projection)
+            else:
+                report = measure(copied, grant.ticket, b.policy)
+                witness = None
         stage = "readback"
-        verify_history(b, grant, pin)
+        verify_history(
+            b, grant, pin, witness=witness, largest=report.largest, until=until
+        )
         stage = "deadline"
         b.current()
         if not observed <= b.clock() < until:
             raise TimeoutError("Expired preflight observation.")
-        return report
+        return report, until
     except PermissionError as exc:
         raise PreviewDenied(stage) from exc
     except ResearchCostUnavailable as exc:

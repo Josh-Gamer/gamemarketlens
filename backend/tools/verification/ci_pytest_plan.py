@@ -203,10 +203,10 @@ def _serial_index(sha: str, serial: str) -> tuple[dict[str, object], dict[str, o
     return facts, plans
 
 
-def check_serial_index(sha: str, plan: str, serial: str) -> None:
-    """Bind the exact partition text to the operator's independent serial log."""
+def check_serial_index(sha: str, plan: str, serial: str) -> int:
+    """Return the group count bound to the exact plan and independent serial log."""
     if not plan and not serial:
-        return
+        return 1
     if not plan or not serial:
         raise ValueError("Supply both the partition and its serial index.")
     facts, plans = _serial_index(sha, serial)
@@ -221,6 +221,7 @@ def check_serial_index(sha: str, plan: str, serial: str) -> None:
         )
     ):
         raise ValueError("Partition does not match the serial index.")
+    return int(str(selected["parts"]))
 
 
 def verify_comparison(

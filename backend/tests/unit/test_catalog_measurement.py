@@ -25,6 +25,7 @@ from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import operator_recovery_catalog as handoff
 from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
+from game_market_intel.storage.postgresql import panel_blocks_catalog as blocks
 from game_market_intel.storage.postgresql import panel_execution_catalog as execution
 from game_market_intel.storage.postgresql import panel_inline_catalog as inline
 from game_market_intel.storage.postgresql import panel_recovery_catalog as recovery
@@ -224,6 +225,9 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (recovery, inline) not in LEGACY_PAIRS
     assert lab._expected(inline, installing=True) == recovery.REVISION
     assert lab._expected(inline, installing=False) == inline.REVISION
+    assert (inline, blocks) not in LEGACY_PAIRS
+    assert lab._expected(blocks, installing=True) == inline.REVISION
+    assert lab._expected(blocks, installing=False) == blocks.REVISION
 
 
 @pytest.mark.parametrize(
@@ -236,6 +240,7 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
         (choice, execution, 660),
         (execution, recovery, 664),
         (recovery, inline, 667),
+        (inline, blocks, 670),
     ],
 )
 def test_panel_measurement_uses_the_new_functions_and_a_strict_bound(

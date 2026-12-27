@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from collections.abc import Callable
+from dataclasses import asdict
 from datetime import UTC, datetime
 from threading import Lock
 from typing import Any, get_args
@@ -25,6 +26,11 @@ from game_market_intel.research_reports.joint_contract import (
 )
 from game_market_intel.research_reports.quality_pair.experiment_native_steps import LAST
 from game_market_intel.services import experiment_request_trace, experiment_timing
+from game_market_intel.services.experiment_panel_comparison import (
+    ReceiptError,
+    ReceiptRule,
+    Summary,
+)
 from game_market_intel.services.experiment_timing import (
     SAMPLES_PER_RECEIPT,
     Outcome,
@@ -134,6 +140,19 @@ def _panel_failure(error: BaseException) -> dict[str, object]:
                     fallback = _preview_reason(stage, current.__cause__)
                 else:
                     fallback = "permission"
+        # A nested trace can capture a unit refusal before preview wraps it.
+        if type(current) is ReceiptError and (
+            current is error
+            or (fields.get("phase") == "readback" and fallback == "permission")
+        ):
+            rule = getattr(current, "code", None)
+            fields["phase"] = "readback"
+            fields["reason"] = (
+                rule
+                if type(rule) is str and rule in get_args(ReceiptRule.__value__)
+                else "receipt_invalid"
+            )
+            break
         # Revalidation before the checkpoint can fail directly. The preview
         # also wraps this error explicitly. Never follow implicit context or
         # attach schema detail to a permission, history or other phase denial.
@@ -190,6 +209,8 @@ class BffResearchObservation:
     def _emit(self, event: str, values: dict[str, Any]) -> None:
         reference = request_reference()
         if not reference and event in (
+            "http_attempt",
+            "http_poll",
             "study_turn_ms",
             "study_failure",
             "study_request",
@@ -292,6 +313,7 @@ class BffResearchObservation:
             "gml-security-v168-panel-execution",
             "gml-security-v169-panel-recovery",
             "gml-security-v170-panel-inline",
+            "gml-security-v171-panel-blocks",
         } or (configured and catalog == "gml-security-v126-controlled-pairs"):
             raise ValueError("Unexpected study capability.")
         self._sink(
@@ -364,7 +386,13 @@ class BffResearchObservation:
             raise ValueError("Invalid turn timing.")
         self._emit("study_turn_ms", {"samples": samples})
 
-    def panel_preview(self, candidates: int, largest: int, limit: int) -> None:
+    def panel_preview(
+        self,
+        candidates: int,
+        largest: int,
+        limit: int,
+        summary: Summary | None = None,
+    ) -> None:
         """Aggregate preflight only. This is no evidence of dispatch or voting."""
         if (
             type(candidates) is not int
@@ -375,10 +403,30 @@ class BffResearchObservation:
             or not 0 < largest <= limit
         ):
             raise ValueError("Invalid panel preview.")
-        self._emit(
-            "study_panel_preview",
-            {"candidates": candidates, "largest": largest, "limit": limit},
-        )
+        fields: dict[str, Any] = {
+            "candidates": candidates,
+            "largest": largest,
+            "limit": limit,
+        }
+        if summary is not None:
+            if (
+                type(summary) is not Summary
+                or not all(
+                    (type(n) is int and 0 <= n < 2**31)
+                    or (n is None and key in Summary.optional_metrics())
+                    for key, n in asdict(summary).items()
+                )
+                or summary.pairs != 66
+                or not summary.valid_counts()
+                or summary.larger > 66
+                or summary.new_depth > 1
+                or not summary.min_reduction
+            ):
+                raise ValueError("Invalid comparison summary.")
+            fields["comparison"] = asdict(summary)
+            if summary.measured_pairs != summary.pairs:
+                fields["comparison_reason"] = "schema_metrics_unavailable"
+        self._emit("study_panel_preview", fields)
 
     def study_request(self, action: str, execute: Callable[[], Response]) -> Response:
         return self._study(action, execute)
@@ -805,6 +853,30 @@ class BffResearchObservation:
                 self._emit("http_poll", {"category": "openai.responses"})
                 return
             if request.method != "POST":
+                return
+            from game_market_intel.services.experiment_panel_wire import panel_attempt
+
+            ballot = panel_attempt(request)
+            if ballot is not None:
+                fields: dict[str, Any] = {
+                    "category": "openai.responses",
+                    "request_bytes": len(request.content),
+                    **ballot,
+                }
+                if ballot["stage"] in ("panel_initial", "panel_arbitration"):
+                    try:
+                        from game_market_intel.services import (
+                            experiment_panel_comparison as comparison,
+                        )
+
+                        metrics = comparison.panel_request_metrics(request.content)
+                    except Exception:
+                        metrics = {}
+                    if metrics:
+                        fields["panel_metrics"] = metrics
+                    else:
+                        fields["panel_metrics_reason"] = "schema_metrics_unavailable"
+                self._emit("http_attempt", fields)
                 return
             try:
                 body = json.loads(request.content)

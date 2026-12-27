@@ -26,6 +26,7 @@ from game_market_intel.research_reports.model_execution import (
 )
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair import (
+    experiment_panel_blocks,
     experiment_panel_choice,
     experiment_panel_citation,
     experiment_panel_ordered,
@@ -122,6 +123,8 @@ def matches_protocol(value: Hash, *, synthetic: bool = False) -> bool:
 
 def _request_payload(ask: Request) -> Row:
     if ask.review_protocol == CHOICE:
+        if ask.blocks:
+            return experiment_panel_blocks.payload(ask.packet.body)
         return experiment_panel_choice.payload(ask.packet.body, inline=ask.inline)
     if ask.review_protocol == CITATION:
         return experiment_panel_citation.payload(ask.packet.body)
@@ -221,7 +224,12 @@ class ReviewCall:
             rule = "panel_schema"
             reply: Response
             if self.ask.review_protocol == CHOICE:
-                reply = experiment_panel_choice.decode(self.ask.packet.body, answer)
+                codec = (
+                    experiment_panel_blocks
+                    if self.ask.blocks
+                    else experiment_panel_choice
+                )
+                reply = codec.decode(self.ask.packet.body, answer)
             elif self.ask.review_protocol == CITATION:
                 reply = experiment_panel_citation.decode(self.ask.packet.body, answer)
             elif self.ask.review_protocol == ORDERED:
@@ -350,7 +358,9 @@ def _blueprint(
 ) -> ReviewCall:
     """Pure construction shared with read-only sizing, never a dispatch permit."""
     request = ask.key
-    if ask.inline is not (isinstance(panel, CitedPanel) and panel.inline):
+    if ask.inline is not (
+        isinstance(panel, CitedPanel) and panel.inline
+    ) or ask.blocks is not (isinstance(panel, CitedPanel) and panel.blocks):
         raise ValueError("Different ballot representation.")
     if not operation.int or type(reserved) is not int:
         raise ValueError("Invalid review operation.")

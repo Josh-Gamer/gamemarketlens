@@ -67,6 +67,7 @@ def _gate(current: Round, snap: Snapshot) -> PanelGate:
     grant = Mock(
         allocated=False,
         inline=False,
+        blocks=False,
         execution=panel.execution,
         history=history.pin(
             held, order, panel.registration.budget, t.ticket, t.deadline
@@ -276,6 +277,7 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     grant = Mock(
         allocated=False,
         inline=False,
+        blocks=False,
         ticket=t.ticket,
         deadline=t.deadline,
         protocol=order.rules.review_protocol,
@@ -300,7 +302,7 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     snap = Snapshot((lane,), (), {pending.operation: TOTAL_LIMIT})
     g = PanelGate(
         grant,
-        Mock(registration=reg, key=t.binding, inline=False),
+        Mock(registration=reg, key=t.binding, inline=False, blocks=False),
         history,
         risk.HOLD,
         snap,
@@ -310,7 +312,7 @@ def test_ordered_gate_keeps_each_invalid_vote_out_of_the_pending_request() -> No
     )
     statement = _statement(g, snap)
     g._books(snap, statement, action, POLICY, t.opens)
-    for flag in ("allocated", "inline"):
+    for flag in ("allocated", "inline", "blocks"):
         setattr(grant, flag, True)
         with pytest.raises(PermissionError):
             g._books(snap, statement, action, POLICY, t.opens)
@@ -347,6 +349,7 @@ def _session(
         registration=original.panel.registration,
         reviewers=original.panel.reviewers,
         inline=original.panel.inline,
+        blocks=original.panel.blocks,
         execution=original.panel.execution,
         key=original.panel.key,
     )
@@ -383,6 +386,11 @@ def _session(
         g.review(b, action)
     history.assert_not_called()
     panel.inline = original.panel.inline
+    panel.blocks = not original.panel.blocks
+    with pytest.raises(PermissionError, match="independent"):
+        g.review(b, action)
+    history.assert_not_called()
+    panel.blocks = original.panel.blocks
     assert g.review(b, action) == (g.observed_at, g.until)
     assert g.check(b, "contact", action, issue) == g.until
     queue.status.return_value = "reconcile"

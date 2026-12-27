@@ -8,6 +8,13 @@
     },
     "workflow_dispatch": {
       "inputs": {
+        "pytest_expected_groups": {
+          "description": "Expected pytest groups (serial requires both other fields empty)",
+          "required": true,
+          "type": "choice",
+          "default": "serial",
+          "options": ["serial", "2", "3", "4", "6", "8"]
+        },
         "pytest_partition": {
           "description": "Optional same-commit plan from a completed serial pytest run",
           "required": false,
@@ -81,6 +88,7 @@
           "run": "/usr/bin/python3 -m tools.verification.ci_contract scope",
           "env": {
             "CI_PREDECESSOR_VERIFIED": "${{ steps.history.outputs.verified }}",
+            "CI_PYTEST_EXPECTED_GROUPS": "${{ inputs.pytest_expected_groups }}",
             "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
             "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}"
           }
@@ -138,7 +146,7 @@
           "id": "backend_install",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m pip install -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
+          "run": "constraints=()\nif [[ \"$GITHUB_EVENT_NAME\" == workflow_dispatch ]]; then\n  constraints=(--constraint ../.github/ci-pytest-constraints.txt)\nfi\n\"${{ steps.python.outputs.python-path }}\" -m pip install \"${constraints[@]}\" -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
         },
         {
           "name": "Record runner and dependency versions",
@@ -243,7 +251,7 @@
           "name": "Install backend and existing dev dependencies",
           "id": "backend_install",
           "working-directory": "backend",
-          "run": "\"${{ steps.python.outputs.python-path }}\" -m pip install -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
+          "run": "constraints=()\nif [[ \"$GITHUB_EVENT_NAME\" == workflow_dispatch ]]; then\n  constraints=(--constraint ../.github/ci-pytest-constraints.txt)\nfi\n\"${{ steps.python.outputs.python-path }}\" -m pip install \"${constraints[@]}\" -e \".[dev]\"\n\"${{ steps.python.outputs.python-path }}\" -m pip check"
         },
         {
           "name": "Record runner and dependency versions",
@@ -439,6 +447,7 @@
           "run": "/usr/bin/python3 -m tools.verification.ci_contract verify-jobs",
           "env": {
             "CI_NEEDS_JSON": "${{ toJSON(needs) }}",
+            "CI_PYTEST_EXPECTED_GROUPS": "${{ inputs.pytest_expected_groups }}",
             "CI_PYTEST_INDEX": "${{ inputs.pytest_index }}",
             "CI_PYTEST_PARTITION": "${{ inputs.pytest_partition }}"
           }

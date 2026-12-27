@@ -142,7 +142,8 @@ CHOICE_PROFILE = "gml-security-v167-choice-panel"
 EXECUTION_PROFILE = "gml-security-v168-panel-execution"
 RECOVERY_PROFILE = "gml-security-v169-panel-recovery"
 INLINE_PROFILE = "gml-security-v170-panel-inline"
-_DURABLE_PROFILES = ({RECOVERY_PROFILE}, {INLINE_PROFILE})
+BLOCKS_PROFILE = "gml-security-v171-panel-blocks"
+_DURABLE_PROFILES = ({RECOVERY_PROFILE}, {INLINE_PROFILE}, {BLOCKS_PROFILE})
 _EXECUTION_PROFILES = ({EXECUTION_PROFILE}, *_DURABLE_PROFILES)
 _PANEL_PROFILES = (
     {PANEL_PROFILE},
@@ -601,19 +602,35 @@ class Host:
             with trace.step("binding"):
                 raise PermissionError("Wrong panel operation.")
         if self.panel is not None and self.panel.grant.preview is True:
-            from game_market_intel.services.experiment_panel_admission import preview
+            from game_market_intel.services.experiment_panel_admission import (
+                PanelPreviewError,
+                preview,
+            )
 
             if command.action != "read" or not self._preview.acquire(blocking=False):
                 raise PermissionError("Only an explicit sizing check is permitted.")
             try:
-                preview_lane = self._panel_lane(owner, session, authorize, cancelled)
-                report = preview(preview_lane, self.panel.grant)
-                trace.final_authorization(authorize)
-                if cancelled():
-                    raise ReplyInterrupted("Disconnected preflight.")
-                BffResearchObservation().panel_preview(
-                    report.candidates, report.largest, report.limit
-                )
+                started = self.clock()
+                with trace.step("binding"):
+                    preview_lane = self._panel_lane(
+                        owner, session, authorize, cancelled
+                    )
+                report, until = preview(preview_lane, self.panel.grant, started=started)
+                with trace.step("final_authorization"):
+                    authorize()
+                    if cancelled():
+                        raise ReplyInterrupted("Disconnected preflight.")
+                    finished = self.clock()
+                    trace.preview_remaining(finished)
+                    if not started <= finished < until:
+                        raise PanelPreviewError("deadline") from TimeoutError()
+                emit = BffResearchObservation().panel_preview
+                if report.summary is None:
+                    emit(report.candidates, report.largest, report.limit)
+                else:
+                    emit(
+                        report.candidates, report.largest, report.limit, report.summary
+                    )
                 return {"status": "previewed"}
             finally:
                 self._preview.release()
@@ -1033,6 +1050,7 @@ def host_if_adopted(
             if (
                 grant is None
                 or grant.inline != (profiles == {INLINE_PROFILE})
+                or grant.blocks != (profiles == {BLOCKS_PROFILE})
                 or not grant.accepts_profile(
                     replacement=profiles == {REPLACEMENT_PROFILE},
                     choice=profiles == {CHOICE_PROFILE},

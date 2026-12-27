@@ -145,6 +145,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v168-panel-execution",
         "gml-security-v169-panel-recovery",
         "gml-security-v170-panel-inline",
+        "gml-security-v171-panel-blocks",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -227,6 +228,10 @@ def admit_product_job_catalog(connection: Connection) -> str:
         from game_market_intel.storage.postgresql import panel_inline_catalog
 
         panel_inline_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v171-panel-blocks":
+        from game_market_intel.storage.postgresql import panel_blocks_catalog
+
+        panel_blocks_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

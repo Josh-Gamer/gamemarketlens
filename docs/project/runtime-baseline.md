@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC170 production adoption
+
+**December 27, 2026, UTC.** CI 1387 passed on `a8521c385a011139ee997790481b28e1c021f449`.
+After isolated checks 7586–7587, suspension and drain, 7605 upgraded
+`r6pr0200` to `r6pi0201` once. An extra empty argument blocked verifier
+7606. Run 7607 verified the same receipts, catalog, controls 324 → 325 → 326,
+protected history and balances independently. Only the SC169 active count
+was newly isolated. No reservation was released. Check 7610 confirmed
+restoration of the service and durable Worker on the same build.
+After [panel withdrawal](../../PROJECT_HANDOFF.md#acceptance-by-workstream),
+7630–7633 confirmed removal of temporary settings, closed study execution,
+no active tasks and HTTP 204 readiness. Do not repeat the migration.
+
 ### SC169 production adoption
 
 All required checks in CI 1384 passed on `3d56a629400638bcdc9f33c67ad39af53e45f690`.

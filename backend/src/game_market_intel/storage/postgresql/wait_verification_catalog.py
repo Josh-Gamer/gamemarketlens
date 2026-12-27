@@ -133,6 +133,10 @@ def admit_supported_web_wait_catalog(connection: Connection) -> None:
         from game_market_intel.storage.postgresql import panel_inline_catalog
 
         panel_inline_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v171-panel-blocks":
+        from game_market_intel.storage.postgresql import panel_blocks_catalog
+
+        panel_blocks_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

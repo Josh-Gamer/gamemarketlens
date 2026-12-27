@@ -150,6 +150,35 @@ def test_frozen_intent_cannot_extend_or_repeat(panel: sqlite3.Connection) -> Non
     assert c.execute(_ACCEPT, active).rowcount == 0
 
 
+def test_later_worker_does_not_reopen_or_invalidate_the_start(
+    panel: sqlite3.Connection,
+) -> None:
+    c = panel
+    assert c.execute(_LAUNCH, _args(c)).rowcount == 1
+    _lease(c, checkpoint=True)
+    assert c.execute(_ACCEPT, _args(c, now=80)).rowcount == 1
+    for generation in (2, 3):
+        c.execute(
+            "UPDATE evaluation_leases SET worker=?, fence=?, until_at=?",
+            (f"worker-{generation}", generation, 100 + 20 * generation),
+        )
+        tick = _args(c, now=81 + 20 * generation)
+        # The original receipt and current execution have separate readers.
+        assert c.execute(_STATUS, tick).fetchone() == ("accepted",)
+        assert c.execute(original._STATUS, tick).fetchone() == ("accepted",)
+        assert not c.execute(_TAKE, tick).fetchall()
+        assert not c.execute(_WAKE, tick).fetchall()
+        assert c.execute(_LAUNCH, tick).rowcount == 0
+    assert c.execute("SELECT generation FROM evaluation_panel_starts").fetchall() == [
+        (1,)
+    ]
+    c.execute("UPDATE evaluation_plans SET withdrawn=150")
+    assert c.execute(original._STATUS, _args(c, now=151)).fetchone() == ("inactive",)
+    c.execute("UPDATE application_sessions SET revoked_at=152")
+    for query in (_STATUS, original._STATUS):
+        assert c.execute(query, _args(c, now=153)).fetchone() is None
+
+
 @pytest.mark.parametrize(
     "change",
     [

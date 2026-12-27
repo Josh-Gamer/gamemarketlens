@@ -751,6 +751,68 @@ def test_host_pickup_uses_only_durable_start(
     assert len(writes) == int(not restart)
 
 
+def test_only_an_authenticated_empty_packet_signals_waiting_for_link(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job = _Panel(linked=CHOICE)
+    host, runtime = _host(job, monkeypatch)
+    packet = _registration(job)
+    packet.scope = job.packet.scope
+    runtime.packet = packet
+    bridge = MagicMock(approval=job.bridge.approval, registration=packet)
+    monkeypatch.setattr(Host, "bind", Mock(return_value=Mock(bridge=bridge)))
+    tx = bridge.factory.return_value.__enter__.return_value
+    command = Command(
+        experiment="controlled-pair-v1", registration=packet.seal, action="read"
+    )
+    authorize = Mock()
+    info = dict(
+        scope=packet.scope, seal=packet.seal, tickets=0, positions=0, contacts=0
+    )
+
+    def read(**changes: object) -> dict[str, object]:
+        tx.evaluation.receipts.return_value = (
+            ("packet", -1, 0, info | changes, packet.seal),
+        )
+        return host.handle(
+            command, job.proof.owner, job.proof.session, authorize, lambda: False
+        )
+
+    try:
+        with authorization_scope(job.proof):
+            view = read()
+            authorize.assert_called_once_with()
+            assert bridge.current.call_count == 2
+            assert isinstance(view["head"], str) and len(view["head"]) == 64
+            assert view["head"] not in (view["cursor"], packet.seal)
+            assert view == {
+                "status": "blocked",
+                "lane": 1,
+                "contacts": 0,
+                "ticket": str(packet.continuation.ticket),
+                "head": view["head"],
+                "cursor": digest(["panel-registration-v2", packet.seal]),
+            }
+            assert not runtime.progress(bridge, locate=True)
+            for change in (
+                dict(tickets=1),
+                dict(positions=1),
+                dict(contacts=False),
+                dict(contacts=1),
+                dict(scope="other"),
+                dict(seal="other"),
+            ):
+                with pytest.raises(PermissionError):
+                    read(**change)
+            authorize.side_effect = PermissionError
+            with pytest.raises(PermissionError):
+                read()
+            bridge.apply.assert_not_called()
+            tx.commit.assert_not_called()
+    finally:
+        host.close()
+
+
 def test_current_or_unknown_task_never_promotes_a_new_start(
     monkeypatch: pytest.MonkeyPatch, job: _Panel
 ) -> None:

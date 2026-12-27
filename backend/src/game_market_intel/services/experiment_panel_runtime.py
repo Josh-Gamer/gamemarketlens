@@ -86,6 +86,7 @@ class PanelGrant(Frozen):
         "independent-panel-v6",
         "independent-panel-v6b",
         "independent-panel-v6c",
+        "independent-panel-v6d",
     ]
     owner: UUID
     study: UUID
@@ -123,8 +124,12 @@ class PanelGrant(Frozen):
         return self.version == "independent-panel-v6c"
 
     @property
+    def blocks(self) -> bool:
+        return self.version == "independent-panel-v6d"
+
+    @property
     def allocated(self) -> bool:
-        return self.version == "independent-panel-v6b" or self.inline
+        return self.version == "independent-panel-v6b" or self.inline or self.blocks
 
     def preview_scope(self) -> Hash:
         """Compare the signed research, independent of fresh use identities."""
@@ -672,7 +677,9 @@ class PanelRuntime:
             if bridge.approval.scope != scope or bridge.registration != self.packet:
                 raise PermissionError("Foreign panel reader.")
         trace.limit(self.queue.deadline)
-        checking = locate and self.durable_launch and self.grant.inline
+        checking = (
+            locate and self.durable_launch and (self.grant.inline or self.grant.blocks)
+        )
         with trace.step("authorization"):
             bridge.current()
             if checking:
@@ -724,11 +731,15 @@ class PanelRuntime:
                     or info.get("seal") != scope.seal
                     or checksum != scope.seal
                     or info.get("scope") != self.packet.scope
+                    or type(index) is not int
                     or any(
-                        info.get(k) != 0 for k in ("tickets", "positions", "contacts")
+                        type(info.get(k)) is not int or info[k] != 0
+                        for k in ("tickets", "positions", "contacts")
                     )
                 ):
                     raise PermissionError("Unconfirmed panel registration.")
+                # Only this authenticated, empty registration has the
+                # panel-registration-v2 cursor. Keep its read-only wire shape.
                 pointer, _ = markers(self.packet)
                 return dict(
                     status="blocked",

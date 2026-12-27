@@ -348,6 +348,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v168-panel-execution",
         "gml-security-v169-panel-recovery",
         "gml-security-v170-panel-inline",
+        "gml-security-v171-panel-blocks",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

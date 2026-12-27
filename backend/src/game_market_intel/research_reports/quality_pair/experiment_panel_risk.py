@@ -62,11 +62,24 @@ INLINE_CALLS = REPLACEMENT_CALLS + 1
 INLINE_LIMIT = REPLACEMENT_LIMIT + UNIT
 INLINE_TOTAL = REPLACEMENT_TOTAL + UNIT
 
+# SC171. Carry the inline submission as an additional unresolved liability.
+BLOCKS_CALLS = INLINE_CALLS + 1
+BLOCKS_LIMIT = INLINE_LIMIT + UNIT
+BLOCKS_TOTAL = INLINE_TOTAL + UNIT
+
 
 def panel_limits(
-    protocol: Hash, *, replacement: bool = False, inline: bool = False
+    protocol: Hash,
+    *,
+    replacement: bool = False,
+    inline: bool = False,
+    blocks: bool = False,
 ) -> tuple[int, int, int]:
     """Physical submissions, cumulative blind exposure and full batch exposure."""
+    if blocks:
+        if protocol != CHOICE or not replacement or inline:
+            raise ValueError("Incomplete block execution history.")
+        return BLOCKS_CALLS, BLOCKS_LIMIT, min(BLOCKS_TOTAL, TOTAL_LIMIT)
     if inline:
         if protocol != CHOICE or not replacement:
             raise ValueError("Incomplete execution history.")
@@ -291,11 +304,17 @@ class PanelHistory(Frozen):
         default=None, exclude_if=lambda value: value is None
     )
 
+    prior_inline: UnresolvedChoice | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @property
     def contacts(self) -> tuple[UnresolvedChoice, ...]:
-        if self.prior_launch is not None and self.prior_choice is None:
+        sequence = (self.prior_choice, self.prior_launch, self.prior_inline)
+        present = tuple(c for c in sequence if c is not None)
+        if sequence[: len(present)] != present:
             raise ValueError("Missing earlier unresolved R6 contact.")
-        return tuple(c for c in (self.prior_choice, self.prior_launch) if c is not None)
+        return present
 
     @property
     def legacy_held(self) -> int:
@@ -640,7 +659,10 @@ def reconcile_panel(
     extra = sum(failed.paid for failed in exclusions)
     prior_calls = len(h.submissions) + 1 + len(exclusions)
     limit, blind, total = panel_limits(
-        protocol, replacement=bool(h.contacts), inline=h.prior_launch is not None
+        protocol,
+        replacement=bool(h.contacts),
+        inline=h.prior_launch is not None and h.prior_inline is None,
+        blocks=h.prior_inline is not None,
     )
     blocked = {*h.positions, *h.submissions, old.operation, h.ticket.ticket}
     for choice in h.contacts:

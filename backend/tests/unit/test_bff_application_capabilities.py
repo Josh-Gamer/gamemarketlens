@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 184
+    assert len(profiles) == 185
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -262,6 +262,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert panel_inline in profiles and application_capabilities(
         panel_inline
     ) == application_capabilities(panel_recovery)
+    panel_blocks = "gml-security-v171-panel-blocks"
+    assert panel_blocks in profiles and application_capabilities(
+        panel_blocks
+    ) == application_capabilities(panel_inline)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -368,6 +372,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         execution,
         panel_recovery,
         panel_inline,
+        panel_blocks,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1133,6 +1138,8 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert not host._timing_supported(packet, recovery)
     inline = {host.INLINE_PROFILE}
     assert not host._timing_supported(packet, inline)
+    blocks = {host.BLOCKS_PROFILE}
+    assert not host._timing_supported(packet, blocks)
     assert not host._timing_supported(packet, choice)
     assert not host._timing_supported(packet, execution)
     packet.order.rules.review_protocol = experiment_panel_compact.CHOICE
@@ -1140,6 +1147,9 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, execution)
     assert host._timing_supported(packet, recovery)
     assert host._timing_supported(packet, inline)
+    assert host._timing_supported(packet, blocks)
+    assert not host._timing_supported(packet, blocks | inline)
+    assert not host._timing_supported(packet, blocks | recovery)
     assert not host._timing_supported(packet, inline | recovery)
     assert not host._timing_supported(packet, execution | recovery)
     assert not host._timing_supported(packet, choice | recovery)
@@ -1254,6 +1264,79 @@ def test_scoped_recheck_needs_one_current_profile_and_full_history() -> None:
     assert host._timing_supported(packet, {host.KEY_ORDER_PROFILE})
     assert host._timing_supported(packet, current)
     assert not host._timing_supported(packet, {host.REVIEW_TRANSFER_PROFILE})
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("independent-panel-v6c", "gml-security-v170-panel-inline"),
+        ("independent-panel-v6d", "gml-security-v171-panel-blocks"),
+    ],
+)
+def test_host_binds_the_exact_durable_panel_execution(
+    monkeypatch: pytest.MonkeyPatch, version: str, expected: str
+) -> None:
+    from uuid import uuid4
+
+    from game_market_intel.api import bff_study_host as host
+    from game_market_intel.api import bff_study_panel
+    from game_market_intel.research_reports.quality_pair import experiment_panel_compact
+    from game_market_intel.research_reports.quality_pair.experiment_admission import (
+        Registration,
+        SettledComparison,
+    )
+    from game_market_intel.services.experiment_deployment import Manifest
+    from game_market_intel.services.experiment_native import REQUIRED
+    from game_market_intel.services.experiment_panel_runtime import PanelGrant
+
+    # Isolate version binding after manifest verification. No keys or worker.
+    packet = Mock(
+        trial=uuid4(),
+        continuation=Mock(acquisition_seconds=180),
+        third=Mock(spec=SettledComparison),
+        dispatch_retry="a" * 64,
+        registered_retry="b" * 64,
+        operator_retry="c" * 64,
+        seal_retry="d" * 64,
+    )
+    packet.order.rules.review_protocol = experiment_panel_compact.CHOICE
+    grant = PanelGrant.model_construct(version=version)
+    approval = Mock(panel=grant)
+    config = Mock(repair=None, clearance=None)
+    resources = Mock(
+        configured_streams=REQUIRED,
+        synthetic=False,
+        transport_factory=None,
+        igdb_credentials=None,
+        reviewed_igdb=None,
+        critic_key=None,
+    )
+    queue, transport = Mock(), Mock()
+    monkeypatch.setattr(Registration, "model_validate_json", Mock(return_value=packet))
+    monkeypatch.setattr(Manifest, "read", Mock(return_value=approval))
+    monkeypatch.setattr(PanelGrant, "accepts_profile", Mock(return_value=True))
+    monkeypatch.setattr(PanelGrant, "queue", queue)
+    monkeypatch.setattr(bff_study_panel, "check_panel_transport", transport)
+    for profile in (host.RECOVERY_PROFILE, host.INLINE_PROFILE, host.BLOCKS_PROFILE):
+        created = host.host_if_adopted(
+            config,
+            profiles={profile},
+            trial=packet.trial,
+            factory=Mock(),
+            clock=Mock(),
+            resources=resources,
+            client=Mock(),
+            continuation=host.Continuation(Mock(), Mock(), approval.enrollment),
+            review_client=Mock(),
+        )
+        if profile == expected:
+            assert created and created.panel and created.panel.durable_launch
+            assert created.panel.grant is grant
+            created.close()
+        else:
+            assert created is None
+    transport.assert_called_once_with()
+    queue.assert_called_once_with(packet, config.release)
 
 
 @pytest.mark.parametrize(("inherited", "contacts"), [(2, 1), (3, 0)])

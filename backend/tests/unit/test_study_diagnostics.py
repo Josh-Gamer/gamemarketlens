@@ -16,6 +16,9 @@ from game_market_intel.identity.service import IdentityServiceError
 from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
+)
 from game_market_intel.research_reports.quality_pair.experiment_release import (
     ScreenedIdentity,
 )
@@ -25,9 +28,13 @@ from game_market_intel.services.experiment_timing import monitor
 if TYPE_CHECKING:
     import test_experiment_panel_preview as preview
     from test_experiment_custody import ready
+    from test_experiment_panel_queue import _Panel
+    from test_experiment_panel_runtime import _grant
 else:
     from tests.unit import test_experiment_panel_preview as preview
     from tests.unit.test_experiment_custody import ready
+    from tests.unit.test_experiment_panel_queue import _Panel
+    from tests.unit.test_experiment_panel_runtime import _grant
 
 
 check = preview.check
@@ -258,10 +265,111 @@ def test_preview_refusals_preserve_phase_and_reason(
     outer.__cause__ = err.value
     for failure in (err.value, outer):
         record = observe(failure)
-        assert record["phase"] == ("deadline" if fault == "expiry" else "candidates")
+        assert record["phase"] == ("readback" if fault == "expiry" else "candidates")
         assert record["reason"] == reason
         assert {"request_bytes", "limit"}.isdisjoint(record)
         assert "risk_budget" not in json.dumps(record)
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("ok", ""),
+        ("partial", "receipt_missing"),
+        ("missing", "receipt_missing"),
+        ("extra", "receipt_duplicate"),
+        ("repeated", "receipt_duplicate"),
+        ("malformed", "receipt_invalid"),
+        ("position", "receipt_binding"),
+        ("size", "receipt_binding"),
+        ("digest", "receipt_digest"),
+        ("permission", "permission"),
+        ("late", "timeout"),
+        ("final", "receipt_missing"),
+        ("changed", "receipt_digest"),
+        ("expired", "timeout"),
+    ],
+)
+def test_final_preview_transaction(
+    monkeypatch: pytest.MonkeyPatch, fault: str, reason: str
+) -> None:
+    from unittest.mock import Mock
+
+    from game_market_intel.authentication.business_session import authorization_scope
+    from game_market_intel.services.experiment_panel_admission import PreviewDenied
+    from game_market_intel.services.experiment_panel_comparison import Comparison, Unit
+    from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
+
+    job = _Panel(linked=CHOICE)
+    grant = _grant(job).model_copy(
+        update=dict(version="independent-panel-v6d", receipt=None, execution="9" * 64)
+    )
+    monkeypatch.setattr(preview, "_Panel", Mock(return_value=job))
+    monkeypatch.setattr(preview, "_grant", Mock(return_value=grant))
+    case = preview._Preview(monkeypatch)
+    units = tuple(
+        Unit(n, case.size.largest, grant.projection, f"sentinel{n}")
+        for n in range(4, 37, 3)
+    )
+    monkeypatch.setattr(
+        Comparison,
+        "binding",
+        Mock(return_value=units[:-1] if fault == "partial" else units),
+    )
+    first, final = case.read.side_effect
+    responses = [first, *((u.receipt(),) for u in units), final]
+    last = units[-1].receipt()
+    fields = last[3]
+    wrong = {
+        "missing": (),
+        "extra": (last, last),
+        "repeated": (units[-2].receipt(),),
+        "malformed": (("sentinel",),),
+        "position": ((last[0], 37, *last[2:]),),
+        "size": ((*last[:3], dict(fields, size=1), None),),
+        "digest": ((*last[:3], dict(fields, binding="sentinel"), None),),
+    }
+    if fault in wrong:
+        responses[-2] = wrong[fault]
+    if fault == "final":
+        responses[-1] = ()
+    if fault == "changed":
+        responses[-1] = ((*final[0][:4], b"0" * 32),)
+
+    def read(*args: object, **kwargs: object) -> object:
+        count = case.read.call_count
+        if fault == "permission" and count == 12:
+            raise PermissionError("sentinel")
+        if (fault == "late" and count == 12) or (fault == "expired" and count == 13):
+            job.now += REFERENCE_TTL
+        return responses[count - 1]
+
+    case.read.side_effect = read
+    try:
+        with authorization_scope(job.proof):
+            if not reason:
+                assert case.run() == {"status": "previewed"}
+                case.observer.panel_preview.assert_called_once()
+            else:
+                events: list[str] = []
+                reporter = BffResearchObservation(events.append)
+                with pytest.raises((PreviewDenied, PanelPreviewError)) as failed:
+                    reporter.study_request("read", Mock(side_effect=case.run))
+                assert "sentinel" not in "".join(events)
+                first, timeline = map(json.loads, events)
+                assert timeline["first_reason"] == first["reason"] == reason
+                receipt = observe(failed.value)
+                phase = "deadline" if fault == "expired" else "readback"
+                assert (receipt["phase"], receipt["reason"]) == (phase, reason)
+                case.observer.panel_preview.assert_not_called()
+        expected = 13 if fault in {"ok", "expired", "final", "changed"} else 12
+        assert case.read.call_count == (1 if fault == "partial" else expected)
+        assert case.factory.call_count == case.read.call_count
+        assert not case.panel._started
+        case.client.assert_not_called()
+        case.tx.commit.assert_not_called()
+    finally:
+        case.host.close()
 
 
 @pytest.mark.parametrize(

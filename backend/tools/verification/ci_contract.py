@@ -250,14 +250,23 @@ def verify_jobs(jobs: Mapping[str, object], sha: str) -> None:
 
 
 def pytest_schedule(sha: str, event: str, mode: str) -> str:
-    """Only the checked plan can determine the matrix dimensions."""
+    """Check dispatch intent, the serial plan and the matrix before and after pytest."""
     text = os.environ.get("CI_PYTEST_PARTITION", "")
-    check_serial_index(sha, text, os.environ.get("CI_PYTEST_INDEX", ""))
+    expected = os.environ.get("CI_PYTEST_EXPECTED_GROUPS", "")
+    parts = check_serial_index(sha, text, os.environ.get("CI_PYTEST_INDEX", ""))
+    if event == "push" and expected:
+        raise ValueError("Unexpected manual pytest target on push.")
     if mode == "docs":
         if text or event != "push":
             raise ValueError("Unexpected documentation trial.")
         return "[]"
-    return json.dumps(indices(sha, text, current=event == "push"))
+    matrix = json.dumps(indices(sha, text, current=event == "push"))
+    if event == "workflow_dispatch":
+        if expected != (str(parts) if text else "serial"):
+            raise ValueError("Expected pytest groups do not match the serial plan.")
+        if matrix != json.dumps(list(range(parts))):
+            raise ValueError("Unexpected pytest matrix for the serial plan.")
+    return matrix
 
 
 def check_public_push(root: Path, before: str, head: str) -> None:

@@ -23,6 +23,9 @@ type Stage = Literal[
     "reconstruction",
     "projection",
     "candidates",
+    "comparison_encode",
+    "comparison_query",
+    "comparison_read",
     "inheritance",
     "books",
     "readback",
@@ -79,6 +82,7 @@ class Trace:
     first_ms: int | None = None
     known_remaining_ms: int | None = None
     deadline: datetime | None = None
+    preview_bound: str | None = None
     # Exclusive phase durations. Nested calls pause their parent. The
     # transaction phase includes setup and cleanup outside query and commit.
     elapsed_ns: dict[Stage, int | None] = field(default_factory=dict)
@@ -198,6 +202,29 @@ def limit(*deadlines: datetime) -> None:
             pass
 
 
+def preview_limit(source: str, until: datetime) -> None:
+    limit(until)
+    try:
+        observed = _CURRENT.get()
+        if observed is not None and type(source) is str:
+            if source in {"observation", "ticket", "order", "session"}:
+                observed.preview_bound = (
+                    source if observed.deadline == until else "prior"
+                )
+    except Exception:
+        pass
+
+
+def preview_remaining(now: datetime) -> None:
+    """Report rounded-down milliseconds only. Admission uses the exact clock."""
+    try:
+        observed = _CURRENT.get()
+        if observed is not None and observed.deadline is not None:
+            observed.known_remaining_ms = (observed.deadline - now) // _MS
+    except Exception:
+        pass
+
+
 def fail(phase: Stage, error: Exception | None = None) -> None:
     """Also record denials returned as HTTP responses, without their content."""
     trace = _CURRENT.get()
@@ -251,6 +278,11 @@ def observe[T](
                     "first_stop": trace.first_stop,
                     "failed_step_ms": trace.first_ms,
                     "known_remaining_ms": trace.known_remaining_ms,
+                    **(
+                        {"preview_bound": trace.preview_bound}
+                        if trace.preview_bound is not None
+                        else {}
+                    ),
                     "phase_ms": {k: _ms(ns) for k, ns in trace.elapsed_ns.items()},
                     "phase_calls": trace.calls,
                     "elapsed_ms": _ms(_duration(trace.started, _now())),

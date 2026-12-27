@@ -184,6 +184,7 @@ def _execute_groups(
 ) -> dict[str, str]:
     nodes, _, outcomes = _trial_inputs()
     monkeypatch.setenv("CI_PYTEST_PARTITION", text)
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", str(parts))
     matrix = pytest_schedule(SHA, "workflow_dispatch", "business")
     assert json.loads(matrix) == list(range(parts))
     with pytest.raises(ValueError):
@@ -262,8 +263,13 @@ def test_serial_and_documentation_are_distinct(
     assert TRIAL_GROUPS == (2, 3, 4, 6, 8)
     monkeypatch.delenv("CI_PYTEST_PARTITION", raising=False)
     monkeypatch.delenv("CI_PYTEST_INDEX", raising=False)
-    assert pytest_schedule(SHA, "push", "docs") == "[]"
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", "8")
+    with pytest.raises(ValueError, match="Expected pytest groups"):
+        pytest_schedule(SHA, "workflow_dispatch", "business")
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", "serial")
     assert pytest_schedule(SHA, "workflow_dispatch", "business") == "[0]"
+    monkeypatch.delenv("CI_PYTEST_EXPECTED_GROUPS")
+    assert pytest_schedule(SHA, "push", "docs") == "[]"
     matrix = json.loads(pytest_schedule(SHA, "push", "business"))
     assert matrix == list(range(PUSH_GROUPS))
     docs = {"backend_peer": {"result": "skipped"}}
@@ -350,6 +356,55 @@ def _serial_log(
     (index,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
     monkeypatch.setenv("CI_PYTEST_INDEX", index)
     return lines
+
+
+def test_requested_groups_bind_plan_matrix_and_final_receipts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from tools.verification import ci_contract
+
+    lines = _serial_log(monkeypatch, capsys)
+    prefix = "GMI measured 2-group partition "
+    (text,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
+    outputs = _execute_groups(2, text, tmp_path, monkeypatch)
+    schedule = {
+        "head": SHA,
+        "verified": "false",
+        "mode": "business",
+        "groups": "[0, 1]",
+    }
+    good = {"result": "success", "outputs": {"proof": f"{SHA}:business:all:true"}}
+    needs = {
+        "preflight": {"result": "success", "outputs": schedule},
+        "backend": good,
+        "frontend": good,
+        "backend_peer": {"result": "success", "outputs": outputs},
+    }
+    monkeypatch.setattr("sys.argv", ["ci_contract", "verify-jobs"])
+    monkeypatch.setenv("GITHUB_SHA", SHA)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
+    ci_contract.main()
+    for wrong in ("8", "serial", "", "02"):
+        monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", wrong)
+        with pytest.raises(ValueError, match="Expected pytest groups"):
+            pytest_schedule(SHA, "workflow_dispatch", "business")
+        with pytest.raises(ValueError, match="Expected pytest groups"):
+            ci_contract.main()
+    monkeypatch.setenv("CI_PYTEST_EXPECTED_GROUPS", "2")
+    with monkeypatch.context() as patch:
+        patch.setattr(ci_contract, "indices", Mock(return_value=[0]))
+        with pytest.raises(ValueError, match="pytest matrix"):
+            pytest_schedule(SHA, "workflow_dispatch", "business")
+    schedule["groups"] = "[0]"
+    monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
+    with pytest.raises(ValueError, match="pytest matrix"):
+        ci_contract.main()
+    schedule["groups"] = "[0, 1]"
+    outputs.pop("receipt1")
+    monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
+    with pytest.raises(ValueError, match="pytest receipt"):
+        ci_contract.main()
 
 
 def test_schedule_requires_exact_plan_from_separate_serial_record(

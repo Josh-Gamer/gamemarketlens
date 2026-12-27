@@ -201,7 +201,10 @@ class PanelGate:
         size = len(closed)
         if (
             self.grant.allocated != (self.history.prior_choice is not None)
-            or self.grant.inline != (self.history.prior_launch is not None)
+            or (self.grant.inline or self.grant.blocks)
+            != (self.history.prior_launch is not None)
+            or self.grant.blocks != (self.history.prior_inline is not None)
+            or self.grant.blocks != self.panel.blocks
             or self.grant.inline != self.panel.inline
             or self.history.ticket.stopped != self.history.withdrawn
             or len(self.history.submissions) != 45
@@ -240,6 +243,7 @@ class PanelGate:
             self.grant.protocol,
             replacement=self.grant.allocated,
             inline=self.grant.inline,
+            blocks=self.grant.blocks,
         )
         if (
             exposure.ceiling > total
@@ -358,6 +362,7 @@ class PanelGate:
             or self.panel.reviewers != bridge.approval.reviewers
             or self.panel.execution != self.grant.execution
             or self.panel.inline != self.grant.inline
+            or self.panel.blocks != self.grant.blocks
             or self.panel.synthetic
             or self.until > self.observed_at + REFERENCE_TTL
         ):

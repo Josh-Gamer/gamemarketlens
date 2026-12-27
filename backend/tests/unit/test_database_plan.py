@@ -54,6 +54,7 @@ from game_market_intel.storage.postgresql import (
     operator_recovery_catalog as operator_recovery,
 )
 from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
+from game_market_intel.storage.postgresql import panel_blocks_catalog as blocks
 from game_market_intel.storage.postgresql import panel_execution_catalog as execution
 from game_market_intel.storage.postgresql import panel_inline_catalog as inline
 from game_market_intel.storage.postgresql import panel_recovery_catalog as recovery
@@ -122,6 +123,7 @@ from tools.database_migration import (
     HostedUpgrade,
     Observation,
     OrderedUpgrade,
+    PanelBlocksUpgrade,
     PanelInlineUpgrade,
     PanelRecoveryUpgrade,
     PanelUpgrade,
@@ -904,6 +906,14 @@ PANEL_INLINE = Catalog(
     digest("withdrawn launch with a third unresolved exposure"),
 )
 
+PANEL_BLOCKS = Catalog(
+    blocks.REVISION,
+    blocks.CONTRACT,
+    blocks.FULL_SHA256,
+    blocks.COMPACT_SHA256,
+    digest("closed inline run with independent retained exposure"),
+)
+
 _PANEL_TARGETS = {
     "SC162": (SEGMENTS, PANEL, "gmi_panel_seal", "gmi_panel_decision"),
     "SC163": (PANEL, COMBINED, "gmi_combined_seal", "gmi_combined_decision"),
@@ -929,6 +939,12 @@ _PANEL_TARGETS = {
         "gmi_panel_inline_seal",
         "gmi_panel_inline_decision",
     ),
+    "SC171": (
+        PANEL_INLINE,
+        PANEL_BLOCKS,
+        "gmi_panel_blocks_seal",
+        "gmi_panel_blocks_decision",
+    ),
 }
 type _PanelPlan = (
     PanelUpgrade
@@ -940,13 +956,14 @@ type _PanelPlan = (
     | ExecutionUpgrade
     | PanelRecoveryUpgrade
     | PanelInlineUpgrade
+    | PanelBlocksUpgrade
 )
 
 
 def _panel_plan(
     base: HostedUpgrade, revision: str, seal: str, decision: str
 ) -> _PanelPlan:
-    if revision in ("SC166", "SC167", "SC168", "SC169", "SC170"):
+    if revision in ("SC166", "SC167", "SC168", "SC169", "SC170", "SC171"):
         preview = Preview(
             uuid4(),
             uuid4(),
@@ -958,6 +975,13 @@ def _panel_plan(
             digest("ledger"),
             datetime.now(UTC) + timedelta(hours=1),
         )
+        if revision == "SC171":
+            return PanelBlocksUpgrade(
+                **vars(base),
+                predecessor_seal=seal,
+                closure_decision=decision,
+                preview=preview,
+            )
         if revision == "SC170":
             return PanelInlineUpgrade(
                 **vars(base),
@@ -1030,6 +1054,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "SC168": auth.bind_execution,
                     "SC169": auth.bind_panel_recovery,
                     "SC170": auth.bind_panel_inline,
+                    "SC171": auth.bind_panel_blocks,
                 }
                 for name, wrong in binders.items():
                     if name != revision:
@@ -1057,6 +1082,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                     "gmi_execution_preview",
                     "gmi_panel_recovery_preview",
                     "gmi_panel_inline_preview",
+                    "gmi_panel_blocks_preview",
                 ):
                     cfg.attributes[key] = None
                     with pytest.raises(Denied):
@@ -1077,6 +1103,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
                 if isinstance(plan, PanelInlineUpgrade):
                     preview = cfg.attributes.pop("gmi_panel_inline_preview")
                     assert preview is plan.preview
+                if isinstance(plan, PanelBlocksUpgrade):
+                    preview = cfg.attributes.pop("gmi_panel_blocks_preview")
+                    assert preview is plan.preview
                 assert cfg.attributes == {"connection": conn}
             with pytest.raises(Denied):
                 bind_review(cfg, auth, TARGET, ticket, until)
@@ -1085,7 +1114,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     writer = Writer()
     base = hosted(before, after, adapter_pin(writer))
     plan = _panel_plan(base, revision, seal, decision)
-    if isinstance(plan, PanelInlineUpgrade):
+    if isinstance(plan, PanelBlocksUpgrade):
+        bind_review = plan.bind_panel_blocks
+    elif isinstance(plan, PanelInlineUpgrade):
         bind_review = plan.bind_panel_inline
     elif isinstance(plan, PanelRecoveryUpgrade):
         bind_review = plan.bind_panel_recovery
@@ -1136,7 +1167,8 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
         | ChoiceUpgrade
         | ExecutionUpgrade
         | PanelRecoveryUpgrade
-        | PanelInlineUpgrade,
+        | PanelInlineUpgrade
+        | PanelBlocksUpgrade,
     ):
         original = plan.preview
         assert original.seal not in repr(plan) + repr(original)
@@ -1156,7 +1188,9 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
             with pytest.raises(Denied):
                 modified.validate(auth)
         with pytest.raises(Denied):
-            if isinstance(plan, PanelRecoveryUpgrade | PanelInlineUpgrade):
+            if isinstance(
+                plan, PanelRecoveryUpgrade | PanelInlineUpgrade | PanelBlocksUpgrade
+            ):
                 replace(
                     plan, predecessor_seal=decision, closure_decision=seal
                 ).validate(auth)
@@ -1183,6 +1217,7 @@ def test_panel_upgrade_requires_independent_pins_and_active_writer(
     assert auth.execution_bound is (revision == "SC168")
     assert auth.panel_recovery_bound is (revision == "SC169")
     assert auth.panel_inline_bound is (revision == "SC170")
+    assert auth.panel_blocks_bound is (revision == "SC171")
     assert auth.revoked
     assert not auth.dispatch_bound and not auth.renewal_bound
     assert writer.writes == ["pause", "suspend", "upgrade", "resume", "restore"]
@@ -1208,6 +1243,7 @@ def test_missing_panel_isolation_never_resumes(tmp_path: Path, revision: str) ->
     assert not auth.choice_bound and not auth.execution_bound
     assert not auth.panel_recovery_bound
     assert not auth.panel_inline_bound
+    assert not auth.panel_blocks_bound
     assert writer.writes == ["pause", "suspend", "upgrade"]
 
 

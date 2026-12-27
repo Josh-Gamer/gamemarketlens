@@ -1,4 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { createHash } from "node:crypto";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
@@ -410,7 +411,52 @@ const panelDenied = (_: unknown, id: string) => new Response(
   JSON.stringify({ data: null, errors: [{ code: "forbidden" }], warnings: [] }),
   { status: 403, headers: { "Content-Type": "application/json", "X-GML-Request-ID": id, "X-GML-Error-Class": "authorization_denied" } });
 
+const registrationCursor = (seal: string) =>
+  createHash("sha256").update(JSON.stringify(["panel-registration-v2", seal])).digest("hex");
+const waitingForLink = { ...ready, status: "blocked", cursor: registrationCursor(registration) };
+
 it.each([
+  { language: "en", register: "Register approved plan", read: "Check status", note: /Plan registered.*sealed research/ },
+  { language: "zh-CN", register: "登记已批准的计划", read: "核对状态", note: /计划已登记.*已封存的研究成果/ },
+  { language: "zh-TW", register: "登記已核准的計畫", read: "核對狀態", note: /計畫已登記.*已封存的研究成果/ }
+] as const)("shows only a status check while the sealed pair is being linked in $language",
+async ({ language, register, read, note }) => {
+  const { calls, account, unmount } = await setup(recorded, waitingForLink, waitingForLink);
+  unmount();
+  render(<InterfaceLanguageProvider initialLanguage={language}><StudyCommands account={account} /></InterfaceLanguageProvider>);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: registration } });
+  for (const action of [register, read]) {
+    await click(action);
+    await screen.findByText(note);
+    expect(screen.getByRole("status")).not.toHaveTextContent(/Stopped|已停止|Research 1|研究 1/);
+    expect(screen.getByRole("button")).toHaveAccessibleName(read);
+  }
+  expect(calls.map(c => c.action)).toEqual(["register", "read", "read"]);
+});
+
+it.each([
+  { ...waitingForLink, cursor: registrationCursor("a".repeat(64)) },
+  { ...waitingForLink, contacts: 1 },
+  { ...waitingForLink, lane: 2 }
+])("keeps a different blocked read distinct from registration %#", async value => {
+  const { calls } = await setup(value);
+  await click("Check status");
+  await screen.findByText(/Stopped for verification/);
+  expect(calls.map(c => c.action)).toEqual(["read"]);
+});
+
+it("drops a previous registration message if a fresh authenticated read is denied", async () => {
+  const { calls } = await setup(waitingForLink, panelDenied);
+  await click("Check status");
+  await screen.findByText(/Plan registered/);
+  await click("Check status");
+  await screen.findByText(/requires current approval/);
+  expect(screen.queryByText(/Plan registered|Start background|Register approved/)).toBeNull();
+  expect(calls.map(c => c.action)).toEqual(["read", "read"]);
+});
+
+it.each([
+  // A 403 alone cannot determine what the server accepted.
   { next: panel, text: /requires current approval/ },
   { next: acceptedPanel, text: /Blind review accepted/ },
   { next: pendingPanel, text: /Start request recorded/ },

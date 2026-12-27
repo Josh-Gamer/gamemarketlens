@@ -707,6 +707,7 @@ def _once(
                     until=observed + room,
                     task=after.ticket.ticket,
                     contact=identifier,
+                    slot=p.slot,
                 )
             raw = transport.create(p.operation, request.envelope, seconds)
         else:

@@ -174,7 +174,7 @@ def test_no_pickup_discovery_or_execution(check: _Preview) -> None:
         with pytest.raises(PermissionError):
             admission.position(check.lane, check.grant)
         with pytest.raises(PermissionError):
-            admission.preview(check.lane, _grant(check.job))
+            admission.preview(check.lane, _grant(check.job), started=check.job.now)
     check.bind.assert_not_called()
     check.factory.assert_not_called()
     check.measure.assert_not_called()
@@ -229,10 +229,90 @@ def test_time_includes_sizing_and_readback(check: _Preview, offset: int) -> None
         else:
             with pytest.raises(admission.PanelPreviewError) as error:
                 check.run()
-            assert error.value.stage == "deadline"
+            assert error.value.stage == "readback"
             assert isinstance(error.value.__cause__, TimeoutError)
             check.observer.panel_preview.assert_not_called()
-    assert check.read.call_count == 2
+    assert check.read.call_count == (2 if offset < 0 else 1)
+
+
+@pytest.mark.parametrize("offset", [-1, 0, 1])
+@pytest.mark.parametrize("where", ["binding", "before_auth", "after_auth", "session"])
+def test_original_preview_clock(check: _Preview, offset: int, where: str) -> None:
+    from typing import Any
+
+    from game_market_intel.services import experiment_request_trace as trace
+
+    started = check.job.now
+    duration = timedelta(seconds=20) if where == "session" else REFERENCE_TTL
+    expiry = started + duration
+    point = expiry + timedelta(microseconds=offset)
+    proof = check.job.proof
+    if where == "session":
+        proof = replace(proof, idle_deadline=expiry)
+
+    def delay(*_: object, **__: object) -> object:
+        check.job.now = point
+        return check.lane.study
+
+    if where == "binding":
+        check.bind.side_effect = delay
+    elif where == "before_auth":
+        rows = iter(check.read.side_effect)
+
+        def read(*_: object, **__: object) -> object:
+            if check.read.call_count == 2:
+                delay()
+            return next(rows)
+
+        check.read.side_effect = read
+    else:
+        check.auth.side_effect = delay
+
+    timeline: list[dict[str, Any]] = []
+
+    def run() -> dict[str, object]:
+        return trace.observe("read", check.run, Mock(), timeline.append)
+
+    with authorization_scope(proof):
+        if offset < 0:
+            assert run() == {"status": "previewed"}
+            check.observer.panel_preview.assert_called_once()
+            (event,) = timeline
+            assert event["known_remaining_ms"] == 0
+            assert event["first_stop"] is None
+            bound = "session" if where == "session" else "observation"
+            assert event["preview_bound"] == bound
+        else:
+            with pytest.raises(admission.PanelPreviewError) as failed:
+                run()
+            assert isinstance(failed.value.__cause__, TimeoutError)
+            check.observer.panel_preview.assert_not_called()
+            if where in {"binding", "before_auth"}:
+                check.auth.assert_not_called()
+            else:
+                check.auth.assert_called_once()
+                assert timeline[0]["first_stop"] == "final_authorization"
+
+
+def test_time_includes_final_readback(check: _Preview) -> None:
+    responses = iter(check.read.side_effect)
+    count = 0
+
+    def delayed(*args: object, **kwargs: object) -> object:
+        nonlocal count
+        count += 1
+        if count == 2:
+            check.job.now += REFERENCE_TTL
+        return next(responses)
+
+    check.read.side_effect = delayed
+    with authorization_scope(check.job.proof):
+        with pytest.raises(admission.PanelPreviewError) as failed:
+            check.run()
+    assert failed.value.stage == "deadline"
+    assert isinstance(failed.value.__cause__, TimeoutError)
+    assert count == 2
+    check.observer.panel_preview.assert_not_called()
 
 
 def test_oversize_request_never_gets_a_receipt(check: _Preview) -> None:

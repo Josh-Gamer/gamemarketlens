@@ -48,6 +48,7 @@ def roster(
     *,
     execution: Hash | None = None,
     inline: bool = False,
+    blocks: bool = False,
 ) -> CitedPanel:
     reg = bridge.registration
     if len(snap.slices) not in (2, 3):
@@ -75,6 +76,7 @@ def roster(
         bridge.policy.synthetic,
         execution=execution,
         inline=inline,
+        blocks=blocks,
     )
     panel.advance((), expected=panel.key, at=opened)
     return panel

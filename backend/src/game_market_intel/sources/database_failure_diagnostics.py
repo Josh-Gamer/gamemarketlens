@@ -19,6 +19,12 @@ _STATES = {
     "23514": "constraint_rejected",
     "P0001": "contract_rejected",
     "P0002": "required_record_unavailable",
+    "B1711": "panel_preview_profile",
+    "B1712": "panel_preview_pair",
+    "B1713": "panel_preview_binding",
+    "B1714": "panel_preview_contract",
+    "B1715": "panel_preview_order",
+    "B1716": "panel_preview_size",
 }
 _CONTRACTS = {
     "Trial discovery unavailable.": "discovery_unavailable",

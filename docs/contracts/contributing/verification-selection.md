@@ -127,10 +127,12 @@ checks the commit, collection, skips, assignment and actual results across
 all groups. Missing, repeated or mismatched work fails the comparison.
 Preserve the required checks, CLI, frontend, extension and build coverage.
 
-For §15.3, dispatch on one unchanged main SHA with both inputs empty to
-measure the serial reference. Pair each measured 2-, 4-, 6- or 8-group
-`pytest_partition` with its `pytest_index` from that same successful
-reference. Use free standard runners. Include only successful first
+For §15.3, keep one main SHA and the same manual dependency constraints.
+Set `pytest_expected_groups` to `serial` and leave the other two fields
+empty for the reference run. For each trial choose 2, 4, 6 or 8 explicitly
+and pair the matching `pytest_partition` with its `pytest_index` from
+that successful reference. Check the intended count against the plan,
+matrix and job receipts. Use free standard runners. Count only successful first
 attempts in timing comparisons. A rerun may satisfy the original gate.
 Compare the verified trial receipts,
 queue and total elapsed time, slowest group, spread, total runner time

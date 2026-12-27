@@ -17,6 +17,7 @@ from datetime import datetime
 from hashlib import sha256
 from math import isfinite
 from uuid import UUID, uuid4
+from weakref import ReferenceType, ref
 
 import httpx
 from openai import APIConnectionError, APITimeoutError, AsyncOpenAI
@@ -85,8 +86,13 @@ def _tag(kind: str, value: str | UUID | None) -> str:
     return sha256(f"panel-http-v1/{kind}/{value}".encode("ascii")).hexdigest()[:32]
 
 
-@dataclass
+@dataclass(repr=False)
 class _Progress:
+    source: ReferenceType[httpx.Request] | None = None
+    panel_stage: str = "unclassified"
+    request_bytes: int | None = None
+    processing_state: str = "no_headers"
+    processing_ms: int | None = None
     task_tag: str = "-"
     operation_tag: str = "-"
     contact_tag: str = "-"
@@ -114,18 +120,44 @@ class _Progress:
         except Exception:
             pass
 
-    def attempt(self, operation: UUID, request: httpx.Request) -> None:
+    def attempt(
+        self, operation: UUID, request: httpx.Request, slot: int | None
+    ) -> None:
         try:
             self.attempt_tag = _tag("attempt", uuid4())
+            self.request_bytes = len(request.content)
             sent = request.headers.get_list("x-client-request-id")
             if sent == [f"gml-study-{operation}"]:
                 self.client_tag = _tag("client", sent[0])
+            # The independently verified journal maps each ballot triple to
+            # two initial reviews and a possible ruling. Never emit the slot.
+            if type(slot) is int and 24 <= slot <= 41:
+                self.panel_stage = (
+                    "panel_arbitration" if (slot - 23) % 3 == 0 else "panel_initial"
+                )
+            # Local to this exact HTTPX object. No global last-attempt state,
+            # extra HTTP headers, or retention of the request by the receipt.
+            self.source = ref(request)
+            request.extensions["gml_panel_attempt"] = ref(self)
         except Exception:
             pass
 
     def response(self, headers: httpx.Headers) -> None:
-        # Process this one header even on 4xx/5xx. Do not retain its value or
-        # allow a duplicate, joined or malformed value to identify a request.
+        # Read the two allowlisted fields independently, before status handling.
+        self.processing_state = "unavailable"
+        try:
+            durations = headers.get_list("openai-processing-ms", split_commas=True)
+            if not durations:
+                self.processing_state = "missing"
+            elif len(durations) != 1:
+                self.processing_state = "duplicate"
+            elif not re.fullmatch(r"[0-9]{1,9}", durations[0]):
+                self.processing_state = "invalid"
+            else:
+                self.processing_ms = int(durations[0])
+                self.processing_state = "valid"
+        except Exception:
+            pass
         self.provider_id_state = "unavailable"
         try:
             values = headers.get_list("x-request-id")
@@ -194,6 +226,7 @@ class _Progress:
                 "remaining_ms=%d decoded_bytes=%d http=%s outcome=%s "
                 "task_tag=%s operation_tag=%s contact_tag=%s attempt_tag=%s "
                 "client_tag=%s provider_id_state=%s provider_tag=%s "
+                "panel_stage=%s request_bytes=%s processing_state=%s processing_ms=%s "
                 "last_ok=%s first_stage=%s first_reason=%s cleanup=%s phases_ms=%s"
             )
             fields = (
@@ -212,6 +245,10 @@ class _Progress:
                 self.client_tag,
                 self.provider_id_state,
                 self.provider_tag,
+                self.panel_stage,
+                self.request_bytes if self.request_bytes is not None else "-",
+                self.processing_state,
+                self.processing_ms if self.processing_ms is not None else "-",
                 self.last_ok,
                 self.first_stage or (self.stage if error else "-"),
                 first or (outcome if error else "-"),
@@ -226,6 +263,26 @@ class _Progress:
                 logging.getLogger(__name__).info(template, *fields)
         except Exception:
             pass
+
+
+def panel_attempt(request: httpx.Request) -> dict[str, str] | None:
+    """Expose only the matching local hook's non-secret fields to the BFF."""
+    marker = request.extensions.get("gml_panel_attempt")
+    progress = marker() if type(marker) is ReferenceType else None
+    if (
+        type(progress) is not _Progress
+        or progress.source is None
+        or progress.source() is not request
+    ):
+        return None
+    return {
+        "stage": progress.panel_stage,
+        "task_tag": progress.task_tag,
+        "operation_tag": progress.operation_tag,
+        "contact_tag": progress.contact_tag,
+        "attempt_tag": progress.attempt_tag,
+        "client_tag": progress.client_tag,
+    }
 
 
 def reason(error: BaseException) -> str | None:
@@ -370,6 +427,7 @@ class BlindResponses:
         until: float,
         task: UUID | None = None,
         contact: UUID | None = None,
+        slot: int | None = None,
     ) -> None:
         if self._guard is not None or self.used:
             raise PermissionError("Repeated blind guard.")
@@ -378,6 +436,7 @@ class BlindResponses:
         self._guard = guard
         self._task = task
         self._contact = contact
+        self._slot = slot if task is not None and contact is not None else None
         self._until = until
 
     def retrieve(self, identifier: UUID, response: str, seconds: float) -> object:
@@ -444,7 +503,7 @@ class BlindResponses:
             if expected is not None:
                 blind_wire.require_body(expected, request.content)
             request.extensions["trace"] = record
-            progress.attempt(operation, request)
+            progress.attempt(operation, request, self._slot)
 
         # HTTPX closes a rejected response before it propagates a hook error.
         # Closing can itself fail or exceed the original absolute deadline.

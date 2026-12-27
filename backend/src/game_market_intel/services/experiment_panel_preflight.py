@@ -8,7 +8,10 @@ from uuid import UUID, uuid5
 from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
-from game_market_intel.research_reports.quality_pair import experiment_panel_choice
+from game_market_intel.research_reports.quality_pair import (
+    experiment_panel_blocks,
+    experiment_panel_choice,
+)
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
 from game_market_intel.research_reports.quality_pair.experiment_batch import charges
@@ -24,6 +27,8 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     require_dispatch,
 )
 
+from .experiment_panel_block_check import canonical_references, equivalent
+from .experiment_panel_comparison import Comparison, Shape, Summary
 from .experiment_review import _blueprint
 
 
@@ -32,6 +37,7 @@ class Measurement:
     candidates: int
     largest: int
     limit: int
+    summary: Summary | None = None
 
 
 def _sides(ticket: UUID, pos: int) -> tuple[str, str]:
@@ -78,6 +84,7 @@ type PanelSchemaRule = Literal[
     "schema_inputs",
     "schema_instructions",
     "schema_request",
+    "schema_binding",
     "schema_format",
 ]
 
@@ -151,19 +158,21 @@ def _choice_leaf(node: Row) -> None:
         raise PanelSchemaError("schema_enum")
 
 
-def _schema(root: Row, *, choice: bool = False, inline: bool = False) -> None:
+def _schema(
+    root: Row, *, choice: bool = False, inline: bool = False
+) -> tuple[int, int, int]:
     """Count every use of a reference, including every possible branch."""
     if not isinstance(root, dict) or root.get("type") != "object":
         raise PanelSchemaError("schema_root")
-    fields = enums = 0
+    fields = enums = choices = nesting = 0
     definitions = root.get("$defs", {})
     if not isinstance(definitions, dict):
         raise PanelSchemaError("schema_definitions")
     names = sum(map(len, definitions))
     referenced: set[str] = set()
 
-    def inspect(node: Row, depth: int) -> None:
-        nonlocal fields, enums, names
+    def inspect(node: Row, depth: int, forks: int = 0) -> None:
+        nonlocal fields, enums, names, choices, nesting
         if depth > (9 if inline else 10):
             raise PanelSchemaError("schema_depth")
         if not isinstance(node, dict):
@@ -172,8 +181,10 @@ def _schema(root: Row, *, choice: bool = False, inline: bool = False) -> None:
             if not choice or depth == 1 or len(node) != 1:
                 raise PanelSchemaError("schema_anyof")
             _choice_heads(node["anyOf"])
+            choices += 1
+            nesting = max(nesting, forks + 1)
             for branch in node["anyOf"]:
-                inspect(branch, depth + 1)
+                inspect(branch, depth + 1, forks + 1)
             return
         if "$ref" in node:
             ref = node["$ref"]
@@ -185,7 +196,7 @@ def _schema(root: Row, *, choice: bool = False, inline: bool = False) -> None:
             ):
                 raise PanelSchemaError("schema_reference")
             referenced.add(ref[8:])
-            inspect(definitions[ref[8:]], depth + 1)
+            inspect(definitions[ref[8:]], depth + 1, forks)
             return
         if node.get("type") == "object":
             props = node.get("properties")
@@ -211,12 +222,12 @@ def _schema(root: Row, *, choice: bool = False, inline: bool = False) -> None:
             if fields > 5_000:
                 raise PanelSchemaError("schema_field_limit")
             for value in props.values():
-                inspect(value, depth + 1)
+                inspect(value, depth + 1, forks)
         else:
             if choice:
                 _choice_leaf(node)
             if node.get("type") == "array":
-                inspect(node["items"], depth + 1)
+                inspect(node["items"], depth + 1, forks)
         values = node.get("enum", ())
         amount = sum(len(v) for v in values if isinstance(v, str))
         if len(values) > 250 and amount > 15_000:
@@ -244,6 +255,7 @@ def _schema(root: Row, *, choice: bool = False, inline: bool = False) -> None:
         raise PanelSchemaError("schema_name_capacity")
     if enums > 1_000:
         raise PanelSchemaError("schema_enum_capacity")
+    return fields, choices, nesting
 
 
 def _expanded(schema: Row) -> str:
@@ -291,7 +303,59 @@ def _verify_inline(body: str, envelope: Row) -> None:
         raise PanelSchemaError("schema_request")
 
 
-def _contract(body: str, envelope: Row, *, choice: bool, inline: bool) -> None:
+def _verify_blocks(
+    body: str, envelope: Row, comparison: Comparison | None = None
+) -> None:
+    """Check both orderings against R6 and the separately pinned format."""
+    original = experiment_panel_choice.payload(body, inline=True)
+    before = original["text"]["format"]["schema"]
+    after = envelope["text"]["format"]["schema"]
+    old = _schema(before, choice=True, inline=True)
+    new = _schema(after, choice=True, inline=True)
+    if original["input"] != envelope.get("input"):
+        raise PanelSchemaError("schema_inputs")
+    expected = experiment_panel_blocks.template()
+    if envelope.get("instructions") != expected["instructions"]:
+        raise PanelSchemaError("schema_instructions")
+    expected["input"] = original["input"]
+    expected["text"]["format"]["schema"] = after
+    actual = {k: v for k, v in envelope.items() if k != "metadata"}
+    if json.dumps(expected, ensure_ascii=False) != json.dumps(
+        actual, ensure_ascii=False
+    ):
+        raise PanelSchemaError("schema_request")
+    if not canonical_references(after):
+        raise PanelSchemaError("schema_definition_order")
+    left, right = _expanded(before), _expanded(after)
+    doc = json.loads(original["input"])
+    if (
+        new[0] >= old[0]
+        or new[1] >= old[1]
+        or new[2] > 1
+        or not equivalent(doc, left, right)
+    ):
+        raise PanelSchemaError("schema_expansion")
+    if comparison is not None:
+        comparison.record(
+            original,
+            envelope,
+            doc,
+            Shape(*old, len(left.encode())),
+            Shape(*new, len(right.encode())),
+        )
+
+
+def _contract(
+    body: str,
+    envelope: Row,
+    *,
+    choice: bool,
+    inline: bool,
+    blocks: bool = False,
+    comparison: Comparison | None = None,
+) -> None:
+    if not isinstance(envelope.get("metadata"), dict):
+        raise PanelSchemaError("schema_binding")
     text = envelope.get("text")
     form = text.get("format") if isinstance(text, dict) else None
     name = "ChoiceResponse" if choice else "CitationResponse"
@@ -302,7 +366,11 @@ def _contract(body: str, envelope: Row, *, choice: bool, inline: bool) -> None:
         or "schema" not in form
     ):
         raise PanelSchemaError("schema_format")
-    if inline:
+    if blocks:
+        if inline or not choice:
+            raise PanelSchemaError("schema_format")
+        _verify_blocks(body, envelope, comparison)
+    elif inline:
         _verify_inline(body, envelope)
     else:
         _schema(form["schema"], choice=choice)
@@ -320,7 +388,13 @@ def check_remaining(
     return measure(panel, ticket, policy)
 
 
-def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Measurement:
+def measure(
+    panel: CitedPanel,
+    ticket: UUID,
+    policy: ResearchCostPolicy,
+    *,
+    comparison: Comparison | None = None,
+) -> Measurement:
     """No dispatch, reservation or old ballot access, even before enrollment."""
     if (
         panel.batch.rules.review_protocol not in INHERITING
@@ -359,6 +433,7 @@ def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Meas
                             nonce,
                             root,
                             inline=panel.inline,
+                            blocks=panel.blocks,
                         )
                         sides.add(ask.packet.assignment.candidate)
                         call = _blueprint(
@@ -370,7 +445,26 @@ def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Meas
                             envelope,
                             choice=panel.batch.rules.review_protocol == CHOICE,
                             inline=panel.inline,
+                            blocks=panel.blocks,
+                            comparison=comparison,
                         )
+                        if panel.blocks:
+                            base = {
+                                k: v for k, v in envelope.items() if k != "metadata"
+                            }
+                            if envelope.get("metadata") != {
+                                "gml_operation_id": str(op),
+                                "gml_stage": "synthesis",
+                                "gml_request_sha256": digest(base),
+                            }:
+                                raise PanelSchemaError("schema_binding")
+                        if comparison is not None:
+                            comparison.check_limits(call.cost, envelope)
+                            comparison.candidates[-1].update(
+                                pos=pos,
+                                side=ask.packet.assignment.candidate,
+                                sources=len(case.inputs.packet["evidence"]),
+                            )
                         size = len(blind_wire.request_body(envelope))
                         largest = max(largest, size)
                     if sides != {"left", "right"}:
@@ -378,4 +472,5 @@ def measure(panel: CitedPanel, ticket: UUID, policy: ResearchCostPolicy) -> Meas
                     count += 1
     if (pos, count) != (36, 33):
         raise ValueError("Changed panel scope.")
-    return Measurement(count, largest, blind_wire.POLICY.limit)
+    summary = comparison.summary() if comparison is not None else None
+    return Measurement(count, largest, blind_wire.POLICY.limit, summary)
