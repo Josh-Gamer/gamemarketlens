@@ -5,6 +5,7 @@ import json
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 from uuid import UUID, uuid4, uuid5
 
@@ -15,7 +16,6 @@ from sqlalchemy import Connection
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import UNIT
 from game_market_intel.storage.postgresql import panel_retirement_catalog as sc173
 from game_market_intel.storage.postgresql.panel_retirement_scope import Withdrawal
-from tests.unit.test_database_plan import PANEL_RENEWAL, TARGET, Transition, hosted
 from tools.database_diagnostics import Denied, Role
 from tools.database_hosting import Verified
 from tools.database_migration import (
@@ -28,6 +28,11 @@ from tools.database_migration import (
     adapter_pin,
 )
 from tools.database_plan import digest
+
+if TYPE_CHECKING:
+    from test_database_plan import PANEL_RENEWAL, TARGET, Transition, hosted
+else:
+    from tests.unit.test_database_plan import PANEL_RENEWAL, TARGET, Transition, hosted
 
 AFTER = Catalog(
     sc173.REVISION,
