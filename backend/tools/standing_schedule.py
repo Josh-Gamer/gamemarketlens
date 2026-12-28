@@ -162,7 +162,9 @@ class Cycle:
             raise Unobserved()
         watch = replace(self.watch, prior_audit=self.predecessor)
         receiver = ClientReceiver(watch=watch, owner=owner, other=product_reader)
-        plan = Plan(self.admission.target, directory, review.pin(), self.active)
+        plan = Plan(
+            self.admission.target, directory, review.pin(), self.active, watch.now
+        )
         review.check(plan, watch.now())
         if trusted(plan) is not True:
             raise Unobserved()

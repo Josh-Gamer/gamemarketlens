@@ -490,7 +490,13 @@ class Inventory:
         raise Unobserved()
 
     def _claim(
-        self, t: Target, event: str, pair: str, phase: Phase, begin: datetime
+        self,
+        t: Target,
+        event: str,
+        pair: str,
+        phase: Phase,
+        begin: datetime,
+        before_claim: Callable[[], None] | None,
     ) -> tuple[int, str | None]:
         root = self.identity(self.decision, self.service)
         rows, anchor = self._bound(t)
@@ -506,12 +512,22 @@ class Inventory:
             and rows[-1][1].through > begin
         ):
             raise Unobserved()
+        if before_claim is not None:
+            before_claim()
         # Exclusive creation wins. Torn or competing markers stop the journal.
         _mark(self.directory / (event + ".event"), digest([root, n, previous]))
         _mark(self.directory / f"{n}.start", event)
         return n, anchor
 
-    def sample(self, t: Target, lane: Lane, job: str, phase: Phase) -> Evidence:
+    def sample(
+        self,
+        t: Target,
+        lane: Lane,
+        job: str,
+        phase: Phase,
+        *,
+        before_claim: Callable[[], None] | None = None,
+    ) -> Evidence:
         try:
             pair = self._pair(t, lane, job, phase)
             begin = last = self.now()
@@ -530,7 +546,7 @@ class Inventory:
 
             check()
             event = digest([pair, phase])
-            slot, anchor = self._claim(t, event, pair, phase, begin)
+            slot, anchor = self._claim(t, event, pair, phase, begin, before_claim)
             check()
             live, start, finish = _live(self.fetch(t.path(_DEPLOYS)), t, begin)
             check()

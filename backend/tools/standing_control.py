@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from game_market_intel.api.bff_standing_audit import AUDITED, Lane
@@ -133,6 +133,13 @@ class Controller:
 
     def next_intent(self) -> Intent | None:
         """Read the next submitted slot. Never infer a task from a free quota."""
+        candidate = self._candidate()
+        return candidate[0] if candidate else None
+
+    def _candidate(
+        self, sampled: datetime | None = None
+    ) -> tuple[Intent, datetime] | None:
+        """Bind the latest start to this task and this lease, including slow checks."""
         try:
             b, _ = self._target()
             with self.monitor.watch.reader() as conn:
@@ -158,13 +165,12 @@ class Controller:
                 and view.next_slot(intent.lane, at) == n
                 and self.authorized(intent, view) is True
             ):
-                # Use the deadline read with this ledger, including any time
-                # spent verifying authority. Recovery reads never enter here.
-                ready = self.monitor.watch.now()
-                if at <= ready and ready + timedelta(seconds=IGDB_SOURCE_SECONDS) < min(
-                    task.deadline, b.window.lease_end(ready)
-                ):
-                    return intent
+                lease = b.window.lease_end(sampled or at)
+                start_before = min(task.deadline, lease) - timedelta(
+                    seconds=IGDB_SOURCE_SECONDS
+                )
+                if at <= self.monitor.watch.now() < start_before:
+                    return intent, start_before
         except Exception:
             pass
         raise Unobserved()
@@ -263,9 +269,19 @@ class Controller:
                 raise Unobserved()
             # Resolve the previous scope before charging either deployment GET.
             prior = watch._check_prior_cycle(intent.ordinal, view)
-            if b.intake is not None and self.next_intent() != intent:
-                raise Unobserved()
-            if evidence is None:
+            if b.intake is not None:
+                candidate = self._candidate(evidence.sampled if evidence else at)
+                if candidate is None or candidate[0] != intent:
+                    raise Unobserved()
+                if evidence is None:
+                    evidence = self.reader.sample(
+                        intent.lane, key, "before", start_before=candidate[1]
+                    )
+                # A complete pair stays on the journal even if its last
+                # response arrived too late to compose a new offer.
+                if watch.now() >= candidate[1]:
+                    raise Unobserved()
+            elif evidence is None:
                 evidence = self.reader.sample(intent.lane, key, "before")
             if evidence.sequence != spent + 1 or not self._fresh(evidence):
                 raise Unobserved()

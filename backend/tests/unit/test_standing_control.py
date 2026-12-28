@@ -169,9 +169,20 @@ class Rig:
         rig = self
 
         class Offline(Reader):
-            def sample(self, lane: Lane, job: str, phase: Phase) -> Evidence:
+            def sample(
+                self,
+                lane: Lane,
+                job: str,
+                phase: Phase,
+                *,
+                start_before: datetime | None = None,
+            ) -> Evidence:
+                def check() -> None:
+                    if start_before is not None and rig.clock >= start_before:
+                        raise Unobserved()
+
                 return replace(self.journal(), fetch=rig.get).sample(
-                    rig.target, lane, job, phase
+                    rig.target, lane, job, phase, before_claim=check
                 )
 
         reader = Offline(self.plan, KEY, lambda _: self.active, lambda: self.clock)

@@ -46,6 +46,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   One Session.run verified search and profile via PostgreSQL notifications
   (9425). In 9459 the simulated client submitted its selection before the
   search seal. Profile handoff waited for that seal. Retain settling (9420).
+  After a lost local seal readback, the listener stopped at the reduced
+  time boundary (9537). With time remaining, a new observer in the same
+  process verified the original seal before profile handoff (9542).
+  Preserve the [sampling period](docs/product/source-support.md#independent-client-receipts)
+  across slow checks and restarts (9545, 9548).
   For [mixed schedules](docs/product/source-support.md#independent-client-receipts)
   check original receipt times. Synthetic snapshots accepted early receipts
   (9466). After correction, receipts before verification or download and
@@ -240,8 +245,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     Retain seal checks (9221, 9312) and the source gap in 9308. Discard
     retrospective dispatch timing (9339–9342). With no native dispute,
     independent review caught one shared causal error and preserved
-    the clean control (9356–9357). The comparator, dual-format journal
-    and recovery remain simulations. Keep all limits (8712, 8768, 9127)
+    the clean control (9356–9357). With a native dispute, one paired
+    replay preserved scores and blocked expansion only for the flawed
+    inference on a qualifying test budget (9525). Historical limits
+    blocked both runs. The dual-format journal rejected all 45
+    substitutions from other tickets (9546). These remain simulations.
+    Keep all limits (8712, 8768, 9127)
     and the spending pause. No live benefit or adoption is established.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
@@ -310,7 +319,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Keep eight groups and the two-group fallback under [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153). Independent reconciliation (9439) matched 28,943 cases in 1395, 28,960 in [1401](docs/project/runtime-baseline.md#sc173-production-adoption) and 29,113 in [1410](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52366613650), including the same six skips. Across 1402–1404, 1406 and 1410, median time to green was 645 s and median group spread was 39.1% (9394). Keep measuring across runners. The 15% spread target remains open. Check the independent skip expectations on the next material CI run. Retain the 1389 collection refusal and 1391–1393 dependency differences. |
+| 13 | Keep eight groups and the two-group fallback under [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153). Independent reconciliation (9439) matched 28,943 cases in 1395, 28,960 in [1401](docs/project/runtime-baseline.md#sc173-production-adoption) and 29,113 in [1410](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52366613650), including the same six skips. Across 1402–1404, 1406 and 1410, median time to green was 645 s and median group spread was 39.1% (9394). Keep measuring across runners. The 15% spread target remains open. Keep the [1411](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52394951116) checkout cancellation separate from its successful rerun (29,114 cases). Reweighting the two split modules worsened three of four replays (9555). Retain the current weights and verify skips on each run. Retain the 1389 collection refusal and 1391–1393 dependency differences. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |

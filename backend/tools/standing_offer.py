@@ -274,7 +274,7 @@ class Composer:
         maximum = min(
             task.deadline,
             facts.until,
-            b.window.lease_end(at),
+            b.window.lease_end(cut.sampled),
             facts.case.expires,
             facts.observation.until,
             facts.interval.until,

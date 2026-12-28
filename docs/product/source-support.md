@@ -836,9 +836,14 @@ Missing records never authorize starting over.
 
 The [local controller](../../backend/tools/standing_control.py) binds each
 opening sample to an authenticated task, reviewed boot and exact ledger
-position. Confirm the accounting independently before taking the closing
-sample. Recheck the ledger on a new connection after it. On restart, use
-the original work and markers. An expired window permits no new sampling.
+position. Reserve the full IGDB turn against the earlier task or sampling
+period deadline. Check both clocks before charging the pair and before
+each GET, including after connection setup. If the final response uses
+up that margin, keep the completed observation without offering work.
+A restart cannot move the sample into a later period. Confirm the
+accounting independently before taking the closing sample. Recheck the
+ledger on a new connection after it. On restart, use the original work
+and markers. An expired window permits no new sampling.
 Use the monitor and local inventory records for separately authorized
 read-only reconciliation. Neither a sample nor an audit grants a new task.
 Deployment and instance snapshots alone cannot prove retirement of the old
@@ -870,8 +875,7 @@ reconciliation. Never persist session credentials or response bodies in
 these records.
 
 For [identity and preparation previews](../../backend/src/game_market_intel/api/bff_standing_wait.py),
-check the remaining time for a full IGDB turn before spending a pair of
-deployment reads, issuing the observation and claiming it. A preview must
+retain the same turn margin at issue and claim. A preview must
 also fit the original image request and order when consuming the picture
 permit. The [receiver](../../backend/tools/standing_tasks.py) waits for a
 committed task receipt and a separate matching product result. A candidate

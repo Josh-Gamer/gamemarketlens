@@ -41,6 +41,7 @@ class Plan:
     directory: Path
     permissions: str
     active: Callable[[Target, Lane, str, Phase], bool]
+    turn_clock: Callable[[], datetime] | None = None
 
 
 class Reader:
@@ -126,9 +127,23 @@ class Reader:
         """Read the local record only, never replace a missing or torn result."""
         return self.journal().recorded(self._plan.target, lane, job, phase)
 
-    def sample(self, lane: Lane, job: str, phase: Phase) -> Evidence:
+    def sample(
+        self,
+        lane: Lane,
+        job: str,
+        phase: Phase,
+        *,
+        start_before: datetime | None = None,
+    ) -> Evidence:
         p, t = self._plan, self._plan.target
         deadline = monotonic() + 30
+
+        def check_turn() -> None:
+            if phase == "before" and p.turn_clock is not None:
+                if start_before is None or p.turn_clock() >= start_before:
+                    raise Unobserved()
+            if start_before is not None and self._clock() >= start_before:
+                raise Unobserved()
 
         def fetch(path: str) -> bytes:
             if monotonic() >= deadline or path not in (
@@ -136,6 +151,7 @@ class Reader:
                 t.path("instances"),
             ):
                 raise Unobserved()
+            check_turn()
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
             ctx.minimum_version = ssl.TLSVersion.TLSv1_2
             ctx.load_verify_locations(cafile=certifi.where())
@@ -149,6 +165,7 @@ class Reader:
                 t.check(self._clock())
                 if monotonic() >= min(deadline, started + 8) or link.sock is None:
                     raise Unobserved()
+                check_turn()
                 link.request(
                     "GET",
                     path,
@@ -191,7 +208,7 @@ class Reader:
         try:
             return Inventory(
                 p.directory, t.decision, t.service, self._current, self._clock, fetch
-            ).sample(t, lane, job, phase)
+            ).sample(t, lane, job, phase, before_claim=check_turn)
         except Exception:
             self.close()
         raise Unobserved()

@@ -1,7 +1,8 @@
 """Independent live cuts with synthetic role transactions. No external access."""
 
+import json
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -13,12 +14,15 @@ from test_standing_extension import _charge, _cycle
 from test_standing_intake import debit
 from test_standing_inventory import KEY, provision
 
+from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.api.bff_standing_watch import Watch
+from game_market_intel.api.bff_trial_identity import IGDB_SOURCE_SECONDS
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
-from tools.standing_control import Intent
-from tools.standing_inventory import Unobserved
+from tools.standing_control import Controller, Intent
+from tools.standing_inventory import Evidence, Lane, Phase, Startup, Unobserved
 from tools.standing_offer import Composer
+from tools.standing_render import Reader
 from tools.standing_schedule import Cycle
 from tools.standing_session import Intake, Review, Scheduler, Session
 from tools.standing_tasks import Task
@@ -348,7 +352,12 @@ def test_authority_changes_while_reading_the_task(
 
     r.authority.side_effect = changed
     with pytest.raises(Unobserved):
-        reader.sample("profile", r.job, "before")
+        reader.sample(
+            "profile",
+            r.job,
+            "before",
+            start_before=r.task.deadline - timedelta(seconds=IGDB_SOURCE_SECONDS),
+        )
     link.connect.assert_called_once()
     link.request.assert_not_called()
     session.close()
@@ -359,6 +368,180 @@ def test_authority_changes_while_reading_the_task(
         r.journal.debits()
     r.owner.assert_not_called()
     r.writer.assert_not_called()
+
+
+def test_scheduled_opening_requires_a_bound_turn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    r = Rig(tmp_path)
+    s = r.jobs()
+    link = MagicMock(side_effect=AssertionError)
+    monkeypatch.setattr("tools.standing_render.HTTPSConnection", link)
+    reader = Reader(s.plan, KEY, s.trusted, lambda: r.at)
+    with pytest.raises(Unobserved):
+        reader.sample("profile", r.job, "before")
+    link.assert_not_called()
+    r.clean()
+
+
+@pytest.mark.parametrize("period", [False, True])
+@pytest.mark.parametrize(
+    ("delay", "offset", "reads", "compositions"),
+    [
+        ("authority", 0, 0, 0),
+        ("connect", 0, 0, 0),
+        ("connect", 1, 0, 0),
+        ("slow-watch", 0, 0, 0),
+        ("slow-reader", 0, 0, 0),
+        ("first", 0, 1, 0),
+        ("second", 0, 2, 0),
+        ("connect", -1, 2, 1),
+    ],
+)
+def test_opening_reserves_a_full_turn_across_slow_checks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    period: bool,
+    delay: str,
+    offset: int,
+    reads: int,
+    compositions: int,
+) -> None:
+    r = Rig(tmp_path, post_cutoff=True)
+    s = r.jobs()
+    assert isinstance(s.receive, Intake)
+    watch = s.receive.monitor.watch
+    window = watch.binding.window
+    if period:
+        r.at = window.lease_end(r.at) - timedelta(seconds=100)
+        r.task = r.task.model_copy(
+            update={"submitted": r.at, "deadline": r.at + timedelta(minutes=5)}
+        )
+    end = min(window.lease_end(r.at), r.task.deadline)
+    latest = end - timedelta(seconds=IGDB_SOURCE_SECONDS)
+    r.at = latest - timedelta(microseconds=2)
+    last = next(row for row in reversed(r.head.history) if row.claimed)
+    assert last.lane == "profile" or last.lane == "name"
+    r.prior.return_value = AuditReceipt(
+        last.lane,
+        last.ordinal,
+        last.observation,
+        uuid4(),
+        digest("closed"),
+        15,
+        4 + (last.wikidata_permits or 0),
+        16,
+        10,
+        last.http,
+        last.bytes,
+        last.expires,
+        True,
+        False,
+    )
+    reached: list[str] = []
+    link = MagicMock()
+    target = s.plan.target
+    assert isinstance(target.created, Startup)
+    stamp = target.created.earliest.isoformat()
+
+    initial = r.at
+
+    def advance(stage: str) -> None:
+        if stage == "connect" and delay in ("slow-watch", "slow-reader"):
+            stage = delay
+        if delay == stage and not reached:
+            reached.append(stage)
+            if delay != "slow-reader":
+                r.at = latest + timedelta(microseconds=offset)
+
+    def observer_time() -> datetime:
+        if delay == "slow-reader" and reached:
+            return latest
+        return initial if delay == "slow-watch" else r.at
+
+    def respond() -> MagicMock:
+        response = MagicMock()
+        msg = response.__enter__.return_value
+        msg.status = 200
+        msg.getheader.side_effect = {"Content-Type": "application/json"}.get
+        row: dict[str, object]
+        if link.request.call_count == 1:
+            advance("first")
+            row = {
+                "deploy": {
+                    "id": target.deployment,
+                    "status": "live",
+                    "commit": {"id": target.build},
+                    "startedAt": stamp,
+                    "finishedAt": stamp,
+                }
+            }
+        else:
+            advance("second")
+            row = {
+                "id": target.instance,
+                "status": "RUNNING",
+                "ready": True,
+                "createdAt": stamp,
+            }
+        msg.read.return_value = json.dumps([row]).encode()
+        return response
+
+    class Probe(Reader):
+        def sample(
+            self,
+            lane: Lane,
+            job: str,
+            phase: Phase,
+            *,
+            start_before: datetime | None = None,
+        ) -> Evidence:
+            def slow(*_: object) -> bool:
+                advance("authority")
+                return True
+
+            r.authority.side_effect = slow
+            return super().sample(lane, job, phase, start_before=start_before)
+
+    link.connect.side_effect = lambda: advance("connect")
+    link.getresponse.side_effect = respond
+    monkeypatch.setattr(
+        "tools.standing_render.HTTPSConnection", MagicMock(return_value=link)
+    )
+    reader = Probe(s.plan, KEY, s.trusted, observer_time)
+    control = Controller(s.receive.monitor, reader, s.authority)
+    compose = MagicMock(side_effect=Unobserved)
+    assert control.next_intent() == r.intent
+    with pytest.raises(Unobserved):
+        control.prepare(r.intent, compose)
+    reader.close()
+    assert reached == [delay] and link.request.call_count == reads
+    assert compose.call_count == compositions
+    assert not list(watch.directory.iterdir())
+    r.owner.assert_not_called()
+    r.writer.assert_not_called()
+    if delay == "authority":
+        r.clean()
+    elif reads < 2:
+        assert (r.home / "1.start").is_file() and not (r.home / "1.done").exists()
+        with pytest.raises(Unobserved):
+            r.journal.debits()
+    else:
+        assert r.journal.debits() == 1
+        if period:
+            r.at = end + timedelta(microseconds=1)
+            again = r.jobs()
+            assert isinstance(again.receive, Intake)
+            reader2 = Reader(again.plan, KEY, again.trusted, lambda: r.at)
+            restarted = Controller(again.receive.monitor, reader2, again.authority)
+            assert restarted.next_intent() == r.intent
+            original = reader2.recorded("profile", r.job, "before")
+            assert original and restarted._fresh(original)
+            with pytest.raises(Unobserved):
+                restarted.prepare(r.intent, compose)
+            reader2.close()
+            assert compose.call_count == compositions and link.request.call_count == 2
+            assert r.journal.debits() == 1
 
 
 def test_fresh_authority_and_stopped_predecessor(tmp_path: Path) -> None:
