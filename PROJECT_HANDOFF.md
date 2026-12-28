@@ -29,9 +29,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC157](docs/project/runtime-baseline.md#sc157-production-adoption)
   installed the [first renewal](docs/product/source-support.md#standing-renewal).
   Decisions 8609 and 8612 authorize a time-only extension from 2026-12-30
-  01:51 UTC to 2027-01-13 01:51 UTC and one limited migration. Pending
-  SC174 installation and independent readback, enforce the old cutoff
-  and any earlier limits. Synthetic checks 8685–8686, 8701 and 8745 cover
+  01:51 UTC to 2027-01-13 01:51 UTC. After the
+  [interrupted installation](docs/project/runtime-baseline.md#sc174-interrupted-installation),
+  decision 8897 permits one separately reviewed successor and brief
+  maintenance. Verify the spent claim, restoration, three roles and
+  unchanged usage before admission. Stop on another unclassified fault,
+  uncertain write or mismatch and reconcile independently. Enforce the old
+  cutoff and earlier limits until installation and independent readback.
+  Synthetic checks 8685–8686, 8701 and 8745 cover
   both cycle positions and lock waits. Empty-history Alembic rollback
   and readback passed in isolation (8808). Historical rehearsal 8819
   rolled back a cycle-two extension and committed the cycle-three case,
@@ -279,7 +284,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | See [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Validate both panel splits on the next eight-way push. Compare actual results, skips and timings with the independent inventory. Replay 8778 used 28,943 synthetic positions. CI 1401 collected 28,960 tests. CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
+| 13 | See [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Both panel splits ran in CI [1402](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52265711684) and [1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209). The latter verified 29,046 unique cases with six skips. The slowest group took 570.269 s and the spread was 232.335 s. Common work slowed for 88/89 and 84/87 items in groups 6 and 7 but just 2/80 in group 2. Calibrate across runs before attributing shifts to modules or runners. Validate estimates on normal pushes. CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -1058,13 +1063,19 @@ reconcile independently or keep an outcome unknown. Follow
 nested exception chains for safe driver types, SQLSTATE and system error
 codes when available. Preserve unknowns when codes or other evidence are
 missing. Never log raw errors, parameters or secrets. Separate DNS, TCP,
-TLS, authentication and pool waits on the same connection. Mark combined
-intervals explicitly. Compare cache, resolver retries, scheduling and
+TLS, startup negotiation, authentication, initialization, role checks and
+pool waits on the same connection. Mark combined intervals and missing
+milestones explicitly. Compare cache, resolver retries, scheduling and
 changes to candidate sets versus order without recording addresses.
-Retain 7788, 7851 and 7945 as observations, with no attribution from
-timing alone. Distinguish timeouts, disconnects and internal failures.
-Validate redacted
-failure counts, latency analysis and admin diagnostics with fault injection.
+Keep 7788, 7851, 7945, 8755 and 8889 as controls. Separate driver and
+connection evidence before wrapping or cleanup. Cross-check authorized
+server and proxy observations only within their coverage and retention.
+Silence cannot establish non-delivery. Vary driver, libpq and verbosity
+independently under the dependency controls in §4A.15. Verify when settings
+take effect and distinguish structured codes, formatted hints, contradictions
+and absent codes. Test real isolated authentication alongside interrupted
+handshakes. Check redaction, deadlines and recovery with injected faults.
+Neither timing nor a close hint establishes cause or permits a retry.
 Extend blind review tracing (§6.1.6 item 8(11)) to model and data suppliers.
 Distinguish a service process from each observer instance. Link durable
 tasks and operations to requests and individual HTTP attempts. Observer

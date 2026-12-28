@@ -22,6 +22,18 @@ same build resumed with the application and durable Worker running.
 Final verification completed at 08:53 UTC. Review intake remains closed.
 Do not repeat the migration or transfer.
 
+### SC174 interrupted installation
+
+**December 28, 2026, UTC.** [CI 1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209)
+passed on `01b9688106c50eab2ff736708791324623abb354`. Render remained
+live. After intake closed at revision 337, the Owner connection failed
+before the drain callback (8889). The driver reported a closed connection
+without a usable cause. No upgrade ticket was issued. Independent readback
+8894 verified SC173 and no work in flight. Recovery 8896 restored intake
+once. Two fresh Owner reads and one Operator read confirmed revision 338,
+the old catalog and unchanged accounts by 10:36:52 UTC. Keep the original
+claim and all six assessed risks. The later expiry had not taken effect.
+
 ### SC172 production adoption
 
 **December 28, 2026, UTC.** [CI 1395](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52183059414)

@@ -33,6 +33,7 @@ from tools.database_diagnostics import (
     diagnose,
     record_failure,
 )
+from tools.database_followon_return import FollowOnReturn
 from tools.database_hosting import PlatformBudget, Verified, verify_confirmation
 from tools.database_lifecycle import Lifecycle
 from tools.database_panel_quiescence import PanelQuiescenceReturn
@@ -1962,9 +1963,11 @@ class Coordinator:
                 != (plan.after.revision == panel_retirement_catalog.REVISION)
                 or (type(plan) is StandingFollowOnUpgrade)
                 != (plan.after.revision == standing_followon_catalog.REVISION)
+                or (type(plan) is PanelRetirementUpgrade and reconciliation is not None)
                 or (
-                    type(plan) in (PanelRetirementUpgrade, StandingFollowOnUpgrade)
+                    type(plan) is StandingFollowOnUpgrade
                     and reconciliation is not None
+                    and type(reconciliation) is not FollowOnReturn
                 )
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
@@ -1991,6 +1994,7 @@ class Coordinator:
                     SuspensionRecovery,
                     ReleaseRecovery,
                     ConnectRecovery,
+                    FollowOnReturn,
                     PanelReturn,
                     PanelQuiescenceReturn,
                 )
@@ -2001,6 +2005,27 @@ class Coordinator:
                 if type(plan) is not PanelBlocksUpgrade:
                     raise Denied
                 reconciliation.require_transfer(authority._journal, plan)
+            if type(reconciliation) is FollowOnReturn:
+                journal = authority._journal
+                if (
+                    type(plan) is not StandingFollowOnUpgrade
+                    or journal is None
+                    or reconciliation.history != digest(asdict(plan.history))
+                ):
+                    raise Denied
+                claim = digest(
+                    [
+                        authority.scope.environment,
+                        target.project,
+                        target.branch,
+                        target.database,
+                        plan.after.revision,
+                    ]
+                )
+                slot = journal.with_name(f"{claim}.reconciled-upgrade")
+                if slot.exists() or slot.is_symlink():
+                    raise Denied
+                reconciliation.verify(slot.with_suffix(".upgrade"), authority.scope)
             authority._register_controlled(target, scope_pin, reconciliation)
         elif scope_pin is not None or reconciliation is not None:
             raise Denied
