@@ -40,8 +40,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   All six unattended production checks remain open. After missing receivers
   (6151), isolated tests covered search, profile, restart, a ten-minute gap
   (6236, 6790, 8420) and scheduling (8579). A PostgreSQL name search recovered
-  from a lost receipt without duplicate intake (9223). With simulated transport
-  and client, independent readback confirmed one acknowledgment (9225).
+  from a lost receipt without duplicate intake (9223). Independent readback
+  confirmed one acknowledgment with a simulated client and transport (9225).
+  The nonempty search in 9250 passed the same business check but failed an
+  outer assertion expecting empty results. Check 9257 verified this from
+  the original log.
   [Observer coverage](docs/product/source-support.md#independent-observer-coverage)
   includes inactive identity and preview confirmations. Connect live
   authorization and verify mixed schedules before enabling them.
@@ -219,9 +222,16 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     (9142). Test scope, negation and shared mistakes. In 9187 all five
     defects were targeted and all six random picks were valid first items.
     In fault replays, sampling corrected eight judgments and added ten errors
-    (9219). Gains varied across two more batches (9243). Check objections against cited
-    observations (9248). Blanket holds blocked valid reports. Preserve
-    confirmed defects and denominators. Resolve roster and inheritance
+    (9219). Gains varied across two more batches (9243). Check the actual
+    observations cited (9248). In 224 fault injections across four cases,
+    letting a checker label alone trigger review increased incorrect holds
+    from 21 to 26 (9264). In three other cases, suppressing all other
+    warnings left only a correct label (9276). With separately mapped
+    scope and intent, checking evidence before risk selection caught three
+    misses without changing the final recommendations (9283).
+    Review the simpler source-first option (9284). Keep blind sampling
+    for monitoring. Automatic interpretation remains unverified.
+    Resolve roster and inheritance
     conflicts (8764–8765, 9129, 9222) and overlapping caps (8712, 8768,
     9127) before proposing live use. No new spending is approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
@@ -838,20 +848,35 @@ of key facts and limits before either report is visible. Preregister risk
 criteria, the sampling frame, probabilities and multiple seeds. Freeze
 independent judgments on every item. Mask results to compare full review,
 targeted review alone and targeted review with blind sampling of other
-undisputed claims. Test hidden risks across games and positions. Measure
-work, corrections and new errors per group. Separate observed defects
-from injected faults. Preserve mandatory checks.
-Independently verify the scope and sufficiency of evidence for each objection.
-Test reviewer mistakes both alone and shared with the checker. Include
-correct minority views, shared omissions, false objections, valid exclusions,
-missed arbitration evidence and cross-language conflicts. Limit uncertainty
-to affected claims. Retain confirmed defects and denominators. Agreement,
-valid structure and common sources cannot prove semantic coverage.
-Keep required arbitration separate. Measure incremental detection, false
-holds, decisions, calls and cost. Simplify optional steps without stable gains.
-Change or withdraw evidence and verify that dependent conclusions are
-invalidated or minimally repaired, unaffected work survives and all three
-languages agree on Web, Evidence and downloaded PDFs.
+undisputed claims. Compare monitoring with using sampled findings in
+decisions. Vary only the trigger when measuring the value of a label.
+Test hidden risks across games and positions. Preserve mandatory checks.
+Always examine material counterevidence, missing premises and scope
+conflicts, including on unselected items.
+
+For each claim and scoring item, trace the cited observation through four
+checks. Verify authenticity, applicability, sufficiency and the inference
+to action. Match population, platform, market, period, denominator,
+comparator and direction. Test limits and competing explanations.
+Record which facts were extracted, which interpretations were supplied
+and which were added after review. Track the grounds and effect of each
+objection through a bounded independent review and any required arbitration.
+Confirm, refute or leave the grounds unresolved. A faulty objection can
+still point to a real defect. Test minority evidence, shared errors,
+valid exclusions, missed arbitration evidence and cross-language conflicts.
+Limit uncertainty to affected claims. Retain confirmed defects and
+denominators. Agreement, valid structure and shared sources cannot
+prove semantic coverage.
+
+Use §§4A.9, 4A.11 and 4A.15 for recovery, sources and regression tests.
+Test changed, withdrawn, misassigned, equivalent and irrelevant evidence.
+Invalidate or repair only affected conclusions. Verify all three languages
+agree on Web, Evidence and downloaded PDFs. Score every frozen first
+answer on unseen cases separately from repairs and fault injection.
+Measure corrections, new errors, false holds, calls and cost per group
+at claim, report and decision level. Vary defect frequency, severity and
+shared mistakes without counting repeated draws as new cases. Simplify
+optional steps without stable gains.
 
 Keep six stages a bounded candidate within the shared workflow.
 Compare independently measured research quality with real decision value
