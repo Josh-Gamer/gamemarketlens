@@ -12,8 +12,9 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 review window is closed. Paid attempts stopped under §17.1(6). Preserve
 both sealed research lanes without collecting, generating or signing them
 again. Keep new windows and paid attempts paused. Never replay a request.
-Use synthetic inputs for the three-design comparison. The sixth hold
-decision below grants no execution rights.
+Compare the three designs on synthetic inputs only. The completed
+[SC173 disposition](docs/project/runtime-baseline.md#sc173-production-adoption)
+does not authorize execution.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
@@ -29,8 +30,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   installed the [first renewal](docs/product/source-support.md#standing-renewal).
   Decisions 8609 and 8612 authorize a time-only extension from 2026-12-30
   01:51 UTC to 2027-01-13 01:51 UTC and one limited migration. Pending
-  installation and independent readback, enforce the old cutoff. Earlier
-  limits always apply. Verify prior settlement and unused scope before use.
+  SC174 installation and independent readback, enforce the old cutoff
+  and any earlier limits. Synthetic checks 8685–8686, 8701 and 8745 cover
+  both cycle positions and lock waits. Empty-history Alembic rollback
+  and readback passed in isolation (8808). Historical rehearsal 8819
+  rolled back a cycle-two extension and committed the cycle-three case,
+  with three fresh Owner checks. Verify the latest stopped cycle, shared
+  debits and unused scope before intake.
   All six unattended production checks remain open. Isolation 6151 found
   missing receivers. Synthetic PG tests (6236, 6790, 8420) covered search,
   profile, restart and a ten-minute gap. Scheduler checks 8579 were offline.
@@ -186,27 +192,26 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     Preserve the delayed cleanup and independent readbacks (8301–8314).
     Eleven independently assigned units (7168) remain incomplete.
     The summary permission went unused. Do not unblind or aggregate.
-  - **Five transfers verified, sixth approved and pending.** Preserve the
-    [five assessed risks](docs/project/runtime-baseline.md#sc172-production-adoption)
-    under 7783, 7790, 7792–7793 and 7978–7980. Decisions 8451–8452 allow
-    one minimal migration and brief maintenance for the SC172 hold only.
-    Require isolation tests, both reviews, CI and fresh independent evidence
-    of withdrawal, a fenced sender, no pending work or late commit, unchanged
-    evidence and matching account, site and original UTC day balances.
-    Only if this operation alone occupies one account and one site slot,
-    remove each once, transfer the hold to equal risk and append audit in
-    one transaction. Independently read back. Preserve buying power, limits,
-    all six external unknowns and original operations. Stop and reconcile
-    on any discrepancy or uncertain commit. See [fee reconciliation](#fee-reconciliation).
+  - **All six internal transfers verified.** The [first five](docs/project/runtime-baseline.md#sc172-production-adoption)
+    and the [sixth](docs/project/runtime-baseline.md#sc173-production-adoption)
+    have separate approvals and receipts. Preserve external uncertainty,
+    exposure and original operations. Reconcile late charges against those
+    operations only. Do not repeat a transfer or reclaim capacity twice.
+    See [fee reconciliation](#fee-reconciliation) for future automation.
   - **Offline comparison (8319, 8360, 8451).** Keep the original scoring,
     review protocol and blinding. Production diagnostic custody stays off.
-    Both formats missed omissions. Check the source inventory independently.
-    Preserve verified report defects and denominators. Synthetic replay
-    8598 sealed one unresolved unit (8604). In 8645 and its correction
-    8650, twelve-unit replay caught offsetting score errors. Separate
-    holdouts exposed shared misses in all three review schedules. Check
-    source independence before any decision. A seal alone cannot support
-    adoption.
+    Preserve 8604, 8650 and the shared misses in 8698. In 8702 and 8710
+    a third vote and a separate evidence audit both missed upstream losses.
+    The targeted repair (8777, 8782) matched all 21 known scenarios. On
+    18 independent holdouts (8789), the two rule sets identified 9 and 3
+    of 19 defects across all three translations. Both missed five in every
+    language. Pooling their findings still left all four multi-defect
+    cases incomplete. The detailed replay (8801–8802, 8812) bound the
+    predicted facts and passage locations. Neither route located the two
+    damaged cases. Test independent source checks through the final
+    simulated decision. Keep confirmed defects in the original denominator.
+    Resolve roster compatibility (8764–8765) and overlapping limits (8712,
+    8768) before proposing a live protocol. No new spending is approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -274,7 +279,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC172](docs/project/runtime-baseline.md#sc172-production-adoption). CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
+| 13 | See [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Validate both panel splits on the next eight-way push. Compare actual results, skips and timings with the independent inventory. Replay 8778 used 28,943 synthetic positions. CI 1401 collected 28,960 tests. CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -386,7 +391,10 @@ and measurements below to choose repair, redesign or removal.
 
 **Architecture and simplification (§4A.1).** Design from real needs,
 capabilities, incidents and operating limits before mapping the current
-system. Justify each major module, abstraction, protocol, workflow,
+system. Start with the [modular monolith](docs/architecture/overview.md),
+Python Workers and PostgreSQL. Use versioned declarative workflows with
+explicit state transitions for durable execution. Require measured benefits
+for alternatives such as LangGraph. Justify each major module, abstraction, protocol, workflow,
 setting, database object and dependency by its continuing value.
 Investment, deployment and test volume alone cannot justify retention.
 For heavily indebted subsystems compare incremental change, replacement
@@ -433,9 +441,10 @@ establishes a production incident.
 
 Compare ordinary product and experimental
 paths for source acquisition, evidence handling, scheduling, checkpoint
-recovery, metering and settlement. Share execution where responsibilities
-match and remove redundant code. Retain distinct policies, data permissions
-and independent review. Prove equivalent unattended product behavior,
+recovery, metering and settlement. Share task execution, authorization,
+cost control, diagnostics, custody and audit with strategy research.
+Test failure isolation across accounts, tasks and study arms. Retain
+distinct quality rules, data permissions and independent review. Prove equivalent unattended product behavior,
 source isolation and limited reports alongside complete common inputs,
 independent approval and blind review isolation for paired studies.
 
@@ -457,7 +466,12 @@ calls, manual recovery and interfaces that block unrelated work.
   by version and stage across database, backend, frontend, Workers,
   controllers, independent verifiers and tools. Remove duplicate rules,
   hardcoded legacy values and silent defaults. Preserve independent
-  decisions, permission boundaries and revocation checks.
+  decisions, permission boundaries and revocation checks. Version review
+  methods, protocol formats and execution separately. Test compatible
+  method changes without changing Worker scheduling or database structure.
+  Keep routine [renewals](#standing-renewal-controls) and
+  [risk reconciliation](#fee-reconciliation) within the approved data model.
+  Review changes to that model, grants or charging semantics separately.
 - **Automatic consistency checks (§§4A.6, 4A.8–9, 4A.15).** When rules,
   contracts, schemas or settings change, identify affected entry points
   automatically. Check leases, deadlines, permissions, metering, data
@@ -538,7 +552,10 @@ and compatibility review, full regression, deployment and live acceptance.
 For each injected failure, pass the control, verify the intended change
 reached its rule, check the first cause and side effects, then restore
 and pass again. Preserve failures for measures 5 and 6 above.
-Carry confirmed cases into the continuous regression checks in item 20.
+Keep approved synthetic counterexamples in the continuous regression
+checks in item 20. Give shared fixtures one import path. Replay CI #1400
+under strict mypy and isolated and grouped pytest runs, verifying a single
+module identity and independent expectations.
 Review assertions tied to SQL text, statement order, counts and internal
 names, including `test_evaluation_panel_isolation.py`. Keep necessary
 migration and privilege checks. Exercise the fee cases in item 21 below
@@ -766,27 +783,36 @@ Retain the isolated account-lock wait as a regression. The production
 503 lacked a driver code and its precise cause remains unconfirmed.
 
 **Structured model output and independent validation (§4A.10, pending).**
-Use a versioned Claim–Evidence Graph as the research model (§4A.17 items
-8–9). Track material facts, claims, supporting and contrary evidence, scope,
+<a id="source-coverage"></a>
+Use one versioned Claim–Evidence Graph for ordinary, experimental and
+strategy research (§4A.17 items 8–9). Build the independent reference
+with the same fact, evidence and judgment definitions. Freeze its inputs
+separately and keep them out of reviewer contexts. Track material facts,
+claims, supporting and contrary evidence, scope,
 assumptions, confidence, limits, conclusions, recommendations and dependencies.
 Trace collection, filtering, analysis, generation, translation, review,
 revision, blind assessment, arbitration, trilingual delivery and strategy.
 Verify authority, custody, blinding and independence at each step. Track
 recommendations, actual adoption and observed outcomes without judging
 the original research solely by hindsight. Keep the pilot in Goal 4B.
-Freeze permitted candidates independently of both generated claims and
-reviewer selections. Record use, justified exclusions and unresolved
-links. Detect evidence lost before generation or graph construction.
+Freeze the permitted source scope independently of collection results,
+filters, the graph, reports and reviewer choices. Trace claims back to
+evidence and sources forward to uses, justified exclusions and unresolved
+gaps. Reconcile source availability, collection and each projection.
+Test common omissions even when all readers agree. Keep coverage unknown
+when independent evidence of completeness is unavailable.
 Replay §17.1(6) with shared reviewer omissions, missed arbitration evidence,
 cross-language conflicts and legitimate exclusions. Neither common sources,
 valid structure nor identical scores establish semantic coverage.
+Measure the separate effects of deterministic source checks and independent
+semantic review on missed evidence, false holds, decisions and total cost.
+Compare another regular reviewer on the same inputs. Keep required
+arbitration separate.
 Change or withdraw evidence and verify that dependent conclusions are
 invalidated or minimally repaired, unaffected work survives and all three
 languages agree on Web, Evidence and downloaded PDFs.
 
-Keep six stages a bounded candidate. Use Python Workers and PostgreSQL for
-durable execution with versioned declarative protocols and explicit state
-transitions. Require measured benefits for alternatives such as LangGraph.
+Keep six stages a bounded candidate within the shared workflow.
 Compare independently measured research quality with real decision value
 in the [strategy pilot](#strategy-pilot-and-acceptance). Keep adoption
 subject to the owner's decision.
@@ -852,7 +878,8 @@ response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent
 behavior, isolated faults, complex multilingual and multiplatform games, bundles,
 exact limits and overflow. Track evidence use, languages and omissions.
 
-For source access (§4A.11), apply the [renewal rules](#standing-renewal-controls).
+For source access (§4A.11), apply the [renewal rules](#standing-renewal-controls)
+and [source coverage checks](#source-coverage).
 Record request success, parsing under the source contract and evidence
 sufficiency for the task separately. Keep the Steam
 English negative review regression in `test_experiment_supplement.py`.
@@ -1210,14 +1237,16 @@ Reconcile C/D gaps with the adopted A–E definitions and deployed behavior.
 Before E, identify the decision maker and real market choice. Freeze the
 baseline, options including deferral, assumptions and disconfirming tests,
 criteria, samples, sources, market, platform, currency, dates, versions,
-model, budget and quality measures. Have the decision maker compare the
-basis, completeness and feasibility of actions before and after research.
+model, budget and quality measures. Record the decision maker's choice
+and reasons before and after research. Compare action feasibility,
+completeness and recognition of market opportunities and risks.
 Check whether evidence, counterevidence and uncertainty inform tradeoffs,
 priorities, validation metrics and conditions to change or stop. Keeping a
 decision, deferring it or finding insufficient evidence can be valid.
 Assess research quality separately from decision value and first delivery
-separately from repairs. Compare cost, duration and reliability. State
-limits and justify adoption or rejection.
+separately from repairs. Compare gains against the baseline per hour and
+per unit of cost, including zero gain or harm. Report cost, duration and
+reliability separately. State limits and justify adoption or rejection.
 For adopted paths, verify the full ordinary journey with eligible accounts,
 including permissions, pricing, multilingual evidence and charts, library,
 Web, images, downloaded PDF, exports, recovery and fee reconciliation.

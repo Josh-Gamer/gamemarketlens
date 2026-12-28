@@ -45,6 +45,7 @@ from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import source_lease_catalog as lease
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
 from game_market_intel.storage.postgresql import standing_extension_catalog as renewal
+from game_market_intel.storage.postgresql import standing_followon_catalog as followon
 from game_market_intel.storage.postgresql import (
     third_recovery_catalog as third_recovery,
 )
@@ -240,6 +241,23 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert retired.FULL_SHA256 != renewed.FULL_SHA256
     assert retired.COMPACT_SHA256 != renewed.COMPACT_SHA256
     _baseline(retired).verify(retired)
+    assert (retired, followon) not in LEGACY_PAIRS
+    assert lab._expected(followon, installing=True) == retired.REVISION
+    assert lab._expected(followon, installing=False) == followon.REVISION
+    assert followon.COUNTS == {
+        "tables": retired.COUNTS["tables"] + 1,
+        "columns": retired.COUNTS["columns"] + 13,
+        "indexes": retired.COUNTS["indexes"] + 5,
+        "policies": retired.COUNTS["policies"] + 1,
+        "functions": retired.COUNTS["functions"],
+        "constraints": retired.COUNTS["constraints"] + 29,
+    }
+    assert followon.RELATION_LIMIT == retired.RELATION_LIMIT + 6
+    assert followon.FUNCTION_LIMIT == retired.FUNCTION_LIMIT
+    assert followon.TRIGGER_LIMIT == retired.TRIGGER_LIMIT
+    assert followon.FULL_SHA256 != retired.FULL_SHA256
+    assert followon.COMPACT_SHA256 != retired.COMPACT_SHA256
+    _baseline(followon).verify(followon)
 
 
 @pytest.mark.parametrize(

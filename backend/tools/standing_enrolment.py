@@ -24,6 +24,7 @@ from tools.database_diagnostics import Denied
 from tools.database_plan import digest
 from tools.standing_control import Intent, Verified
 from tools.standing_extension import Extension, Renewal
+from tools.standing_followon import FollowOn, FollowOnRecord
 from tools.standing_inventory import Evidence, Inventory, Lane, Target
 
 _CONTEXT = TypeAdapter(tuple[Installation, Target])
@@ -302,14 +303,37 @@ class Admission:
     binding: Installation
     target: Target
     prior: Prior | None = None
+    followon: tuple[FollowOn, FollowOnRecord] | None = None
+
+    def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
+        """Select the reviewed clock. Never retry a failed check with SC157."""
+        if type(self.plan) is not Extension or type(self.renewal) is not Renewal:
+            raise Denied
+        pair = self.followon
+        if pair is None:
+            return self.plan, self.renewal
+        if type(pair) is not tuple or len(pair) != 2:
+            raise Denied
+        plan, record = pair
+        if (
+            type(plan) is not FollowOn
+            or type(record) is not FollowOnRecord
+            or plan.extension != self.plan
+            or plan.renewal != self.renewal
+        ):
+            raise Denied
+        return plan, record
 
     def pin(self) -> str:
+        plan, record = self._grant()
         prior = self.prior
         return digest(
             (
-                "standing-renewed-admission-v1",
-                self.plan.evidence,
-                self.renewal.recorded.isoformat(),
+                "standing-renewed-admission-v1"
+                if self.followon is None
+                else "standing-renewed-admission-v2",
+                plan.evidence,
+                record.recorded.isoformat(),
                 _context(self.binding, self.target),
                 None
                 if prior is None
@@ -331,15 +355,15 @@ class Admission:
     def _review(self, reviewed: str, now: datetime) -> str:
         """Verify the pinned installation without assuming an empty GET journal."""
         b = self.binding
-        first = self.plan.amendment
+        plan, _ = self._grant()
+        first = plan.amendment
         w = b.window
         if (
-            type(self.plan) is not Extension
-            or type(b) is not Installation
+            type(b) is not Installation
             or type(self.target) is not Target
             or b.intake is None
             or b.intake[1] != self.plan.supplement
-            or b.ends != self.plan.until_at
+            or b.ends != plan.until_at
             or (b.origin, b.trial) != (self.plan.origin, self.plan.trial)
             or (b.owner, b.application, b.study, b.gap, w.authorization)
             != (
@@ -365,6 +389,16 @@ class Admission:
             or reviewed != self.pin()
         ):
             raise Denied
+        if self.followon is not None and self.prior is not None:
+            follow = self.followon[1]
+            prior_start = self.prior.monitor.watch.binding.window.starts
+            recorded = (
+                follow.recorded if follow.first_cycle == 2 else self.renewal.recorded
+            )
+            if prior_start < max(first.previous.ends, recorded):
+                raise Denied
+            if follow.first_cycle == 3 and prior_start > follow.recorded:
+                raise Denied
         self.target.check(now)
         return b.intake[0]
 
@@ -425,8 +459,9 @@ class Admission:
             b = self.binding
             prior = self.prior
             w = b.window
-            self.plan.before_enrol(
-                self.renewal,
+            plan, record = self._grant()
+            plan.before_enrol(
+                record,
                 previous,
                 approval,
                 now,
@@ -450,8 +485,9 @@ class Admission:
         b = self.binding
         if b.intake is None:
             raise Denied
-        self.plan.confirm(
-            self.renewal,
+        plan, record = self._grant()
+        plan.confirm(
+            record,
             previous,
             current,
             b.intake[0],

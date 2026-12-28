@@ -53,6 +53,7 @@ from tools.database_suspension import (
     SuspensionRecovery,
 )
 from tools.standing_extension import Extension
+from tools.standing_followon import FollowOn
 
 if TYPE_CHECKING:
     from game_market_intel.storage.postgresql.evaluation_panel_assessment import (
@@ -63,6 +64,9 @@ if TYPE_CHECKING:
     )
     from game_market_intel.storage.postgresql.panel_retirement_scope import Withdrawal
     from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
+    from game_market_intel.storage.postgresql.standing_followon_upgrade import (
+        History as StandingHistory,
+    )
 
 
 @dataclass(frozen=True)
@@ -132,6 +136,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_catalog,
             standing_delivery_catalog,
             standing_extension_catalog,
+            standing_followon_catalog,
             third_recovery_catalog,
             transfer_catalog,
         )
@@ -478,12 +483,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == blocks:
             return after.pins == renewal
+        retirement = (
+            panel_retirement_catalog.REVISION,
+            panel_retirement_catalog.CONTRACT,
+            panel_retirement_catalog.FULL_SHA256,
+            panel_retirement_catalog.COMPACT_SHA256,
+        )
         if before.pins == renewal:
+            return after.pins == retirement
+        if before.pins == retirement:
             return after.pins == (
-                panel_retirement_catalog.REVISION,
-                panel_retirement_catalog.CONTRACT,
-                panel_retirement_catalog.FULL_SHA256,
-                panel_retirement_catalog.COMPACT_SHA256,
+                standing_followon_catalog.REVISION,
+                standing_followon_catalog.CONTRACT,
+                standing_followon_catalog.FULL_SHA256,
+                standing_followon_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -782,6 +795,7 @@ PANEL_RENEWAL_SEAL = "gmi_panel_renewal_seal"
 PANEL_RENEWAL_DECISION = "gmi_panel_renewal_decision"
 PANEL_RENEWAL_PREVIEW = "gmi_panel_renewal_preview"
 PANEL_RETIREMENT = "gmi_panel_retirement"
+STANDING_FOLLOWON = "gmi_standing_followon"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -822,6 +836,7 @@ def _require_panel_writer(config: Config) -> None:
         PANEL_RENEWAL_DECISION,
         PANEL_RENEWAL_PREVIEW,
         PANEL_RETIREMENT,
+        STANDING_FOLLOWON,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1620,6 +1635,169 @@ class PanelRetirementUpgrade(HostedUpgrade):
 
 
 @dataclass(frozen=True)
+class StandingFollowOnUpgrade(HostedUpgrade):
+    """One SC173 to SC174 maintenance, with no second writer or new intake."""
+
+    history: StandingHistory = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            panel_retirement_catalog,
+            standing_followon_catalog,
+        )
+        from game_market_intel.storage.postgresql.standing_followon_upgrade import (
+            History,
+        )
+
+        if (
+            type(self) is not StandingFollowOnUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != panel_retirement_catalog.REVISION
+            or self.after.revision != standing_followon_catalog.REVISION
+            or type(self.history) is not History
+        ):
+            raise Denied
+        try:
+            self.history.validate()
+        except (TypeError, ValueError):
+            raise Denied from None
+        super().validate(authority)
+
+    @property
+    def renewal(self) -> str:
+        return self.history.evidence
+
+    def _match(self, decision: FollowOn) -> None:
+        h = self.history
+        if (
+            type(decision) is not FollowOn
+            or h.original != decision.renewal.original
+            or h.predecessor != decision.renewal.evidence
+            or h.decision != decision.amendment.decision
+            or h.evidence != decision.evidence
+        ):
+            raise Denied
+
+    def apply_followon(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+        decision: FollowOn,
+        previous: Interval,
+    ) -> None:
+        """Run once on the reviewed adapter's transaction. Never commit here."""
+        from alembic import command
+        from game_market_intel.storage.postgresql import standing_followon_upgrade
+
+        self.validate(authority)
+        self._match(decision)
+        _require_panel_writer(config)
+        c = config.attributes["connection"]
+        if (
+            not isinstance(c, Connection)
+            or c.in_nested_transaction()
+            or any(k.startswith("gmi_") for k in config.attributes)
+        ):
+            raise Denied
+        tx = c.get_transaction()
+        if tx is None:
+            raise Denied
+        change = StandingFollowOnWrite(
+            self, authority, target, ticket, until, decision, previous, c, tx
+        )
+        with authority._followon(target, ticket, until):
+            change.check(c, self.before.revision)
+            config.attributes[STANDING_FOLLOWON] = change
+            try:
+                command.upgrade(config, self.after.revision)
+                if STANDING_FOLLOWON in config.attributes or not change.used:
+                    raise Denied
+            finally:
+                config.attributes.pop(STANDING_FOLLOWON, None)
+            # Alembic stamps the version only after the revision body returns.
+            # Recheck the same transaction and row. Do not append a second time.
+            change.check(c, self.after.revision)
+            standing_followon_upgrade.require_installed(c, self.history, until)
+            change.check(c, self.after.revision)
+
+    def confirm_followon(
+        self,
+        c: Connection,
+        authority: Authority,
+        target: Target,
+        until: datetime,
+        decision: FollowOn,
+    ) -> str:
+        self.validate(authority)
+        self._match(decision)
+        return authority.observe_renewal(
+            c, target, until, decision, self.history.evidence
+        )
+
+
+@dataclass(slots=True, repr=False)
+class StandingFollowOnWrite:
+    """Internal capability for this one Alembic call, never a supplied callback."""
+
+    plan: StandingFollowOnUpgrade
+    authority: Authority
+    target: Target
+    ticket: UUID
+    until: datetime
+    decision: FollowOn
+    previous: Interval
+    connection: Connection
+    transaction: object
+    used: bool = field(default=False, init=False)
+
+    def check(self, c: Connection, revision: str) -> None:
+        self.plan.validate(self.authority)
+        self.plan._match(self.decision)
+        if (
+            not self.authority.followon_bound
+            or self.authority.in_flight(self.target, Role.MIGRATION, self.until)
+            != (self.ticket, "upgrade")
+            or self.connection is not c
+            or c.closed
+            or c.invalidated
+            or c.in_nested_transaction()
+            or not c.in_transaction()
+            or c.get_transaction() is not self.transaction
+        ):
+            raise Denied
+        identity = c.exec_driver_sql(
+            "SELECT current_database(),session_user,current_user=session_user,"
+            "(SELECT version_num FROM public.gmi_alembic_version)"
+        ).one()
+        expected = self.target.database, self.target.migration, True, revision
+        if tuple(identity) != expected or self.authority.in_flight(
+            self.target, Role.MIGRATION, self.until
+        ) != (self.ticket, "upgrade"):
+            raise Denied
+        self.decision.before_install(
+            self.plan.history.evidence, self.previous, datetime.now(UTC)
+        )
+
+    def append(self, c: Connection) -> None:
+        from tools.database_standing_followon import install
+
+        if self.used:
+            raise Denied
+        self.used = True
+        self.check(c, self.plan.before.revision)
+        install(
+            c,
+            self.decision,
+            reviewed=self.plan.history.evidence,
+            previous=self.previous,
+        )
+        self.check(c, self.plan.before.revision)
+
+
+@dataclass(frozen=True)
 class Observation:
     """One new database snapshot for the assigned read step."""
 
@@ -1734,12 +1912,14 @@ class Coordinator:
                 panel_renewal_catalog,
                 panel_retirement_catalog,
                 replacement_panel_catalog,
+                standing_followon_catalog,
             )
 
             accepted = (
                 HostedUpgrade,
                 DispatchUpgrade,
                 StandingUpgrade,
+                StandingFollowOnUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -1780,7 +1960,12 @@ class Coordinator:
                 != (plan.after.revision == panel_renewal_catalog.REVISION)
                 or (type(plan) is PanelRetirementUpgrade)
                 != (plan.after.revision == panel_retirement_catalog.REVISION)
-                or (type(plan) is PanelRetirementUpgrade and reconciliation is not None)
+                or (type(plan) is StandingFollowOnUpgrade)
+                != (plan.after.revision == standing_followon_catalog.REVISION)
+                or (
+                    type(plan) in (PanelRetirementUpgrade, StandingFollowOnUpgrade)
+                    and reconciliation is not None
+                )
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1898,7 +2083,7 @@ class Coordinator:
                 or not isinstance(row.connection, UUID)
                 or row.role is not role
                 or (
-                    type(self._plan) is StandingUpgrade
+                    isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
                         type(row) is not RenewalObservation
@@ -1960,6 +2145,11 @@ class Coordinator:
                 if step == "upgrade" and (
                     self._auth.dispatch_bound != (kind is DispatchUpgrade)
                     or self._auth.renewal_bound != (kind is StandingUpgrade)
+                    or self._auth.followon_bound != (kind is StandingFollowOnUpgrade)
+                    or (
+                        kind is StandingFollowOnUpgrade
+                        and not self._auth.followon_checked(ticket)
+                    )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)
                     or self._auth.ordered_bound != (kind is OrderedUpgrade)

@@ -2,7 +2,13 @@
 
 Status: current structural guide at the documentation baseline. Adopted platform/schema/session facts live in [runtime baseline](../project/runtime-baseline.md); acceptance and grants remain separate from implementation.
 
-The Python modular monolith keeps domain/services independent of CLI, FastAPI, React and provider transports. There is one bounded report pipeline with typed source/evidence/projection/synthesis/publication owners; thin delivery surfaces do not introduce another analysis path.
+The Python modular monolith keeps domain/services independent of CLI, FastAPI, React and provider transports. There is one bounded report pipeline with typed source/evidence/projection/synthesis/publication owners; thin delivery surfaces use that same analysis path.
+
+The [target architecture](../../PROJECT_HANDOFF.md#goal-4--strategic-research-product-completion)
+retains the modular monolith, Python Workers and PostgreSQL. The
+[source coverage and evidence model](../../PROJECT_HANDOFF.md#source-coverage)
+defines future acceptance across ordinary, experimental and strategic
+research. A successful prototype does not change the production workflow.
 
 | Surface | Composition / authority |
 | --- | --- |

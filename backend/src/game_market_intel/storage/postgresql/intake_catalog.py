@@ -58,6 +58,7 @@ INTAKE_PROFILES = (
     "gml-security-v171-panel-blocks",
     "gml-security-v172-panel-renewal",
     "gml-security-v173-panel-assessment",
+    "gml-security-v174-standing-followon",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

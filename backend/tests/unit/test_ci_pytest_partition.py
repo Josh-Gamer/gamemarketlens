@@ -142,6 +142,9 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
     from tools.verification.ci_contract import main
 
     monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", parts)
+    # This tiny CI1383 fixture has no panel modules. Test their required
+    # inventory separately on the actual eight-group entry points below.
+    monkeypatch.setattr("tools.verification.ci_pytest_partition._SPLITS", {})
     nodes = [*NODES, "a.py::new", *(f"new{i}.py::case" for i in range(8))]
     outputs: dict[str, str] = {}
     jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
@@ -1074,23 +1077,45 @@ def test_independent_collection_and_actual_reports_reject_silent_drift(
             verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
 
 
-@pytest.mark.parametrize("parts", [2, 8])
-def test_verified_cell_pairs_preserve_ordinals_and_timing(
-    monkeypatch: pytest.MonkeyPatch, parts: int
-) -> None:
-    from tools.verification import ci_pytest_plan
-
-    monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", parts)
+def _panel_nodes() -> tuple[list[str], list[str]]:
     cell = "tests/unit/test_experiment_panel_cell.py"
     case = "test_complete_cell_is_referenced_once_without_replaying_old_ballots"
-    ids = [
-        f"{cell}::{case}[{label}]"
-        for label in ("R5", "R6", "independent R6", "independent inline R6")
-    ]
-    nodes = ids + [f"other{i}.py::test" for i in range(12)]
-    independent = json.loads(_inventory(nodes, [], push=True))
+    cited = "tests/unit/test_experiment_cited_panel.py"
+    review = "test_mixed_review_requires_distinct_closed_targets"
+    return (
+        [
+            f"{cell}::{case}[{label}]"
+            for label in ("R5", "R6", "independent R6", "independent inline R6")
+        ],
+        [
+            f"{cited}::{review}[{label}]"
+            for label in ("False", "True", "combined", "ordered")
+        ],
+    )
+
+
+@pytest.mark.parametrize("parts", [2, 8])
+def test_verified_panel_pairs_preserve_ordinals_and_timing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, parts: int
+) -> None:
+    from tools.verification import ci_pytest_plan
+    from tools.verification.ci_pytest_cases import audit
+
+    monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", parts)
+    cells, citations = _panel_nodes()
+    nodes = cells + citations + [f"other{i}.py::test" for i in range(12)]
+    full = _inventory(nodes, ["platform.py"], push=True)
+    independent = json.loads(full)
+    skipped = {cells[1], citations[3]}
+    expected = {
+        i: OUTCOMES["d.py::skip" if node in skipped else "a.py::x"]
+        for i, node in enumerate(sorted(nodes))
+    }
+    outputs: dict[str, str] = {}
     owners: dict[str, int] = {}
     for group in range(parts):
+        path = tmp_path / str(group)
+        monkeypatch.setenv("GITHUB_OUTPUT", str(path))
         run = Coverage(SHA, "", group, current=True, push=True)
         items: list[pytest.Item] = [Mock(nodeid=node) for node in reversed(nodes)]
         run.pytest_collection_modifyitems(Mock(), items)
@@ -1098,33 +1123,195 @@ def test_verified_cell_pairs_preserve_ordinals_and_timing(
         assert Manifest.measure(actual).pack() == independent["default_groups"][group]
         assert not owners.keys() & set(actual)
         owners.update(dict.fromkeys(actual, group))
-        assert [run.ordinal[node] for node in ids] == list(range(12, 16))
-        picked = [node for node in ids if node in actual]
-        if not picked:
-            continue
-        for node in picked:
+        assert run.ordinal == {node: i for i, node in enumerate(sorted(nodes))}
+        run.collection_skips = ["platform.py"]
+        for node in actual:
             run.pytest_runtest_logstart(node)
-            run.pytest_runtest_logreport(
-                Mock(nodeid=node, when="call", outcome="passed", duration=0.25)
+            phases = (
+                (("setup", "skipped", 0.22), ("teardown", "passed", 0.03))
+                if node in skipped
+                else (
+                    ("setup", "passed", 0.02),
+                    ("call", "passed", 0.2),
+                    ("teardown", "passed", 0.03),
+                )
             )
-        if parts == 2:
-            assert picked == ids
-            assert run._timings({cell: 1.0}) == {cell: (4, 1000)}
-            continue
-        assert picked in ([ids[0], ids[3]], [ids[1], ids[2]])
-        assert run._timings({cell: 0.5}) == dict.fromkeys(picked, (1, 250))
-        for invalid in ({}, {cell: 0.25}, {cell: 0.5, picked[0]: 0.25}):
+            for phase, outcome, seconds in phases:
+                run.pytest_runtest_logreport(
+                    Mock(
+                        spec=["nodeid", "when", "outcome", "duration"],
+                        nodeid=node,
+                        when=phase,
+                        outcome=outcome,
+                        duration=seconds,
+                    )
+                )
+        elapsed = {k: len(v) * 0.25 for k, v in inventory(actual).items()}
+        rows = run._timings(elapsed)
+        for ids in (cells, citations):
+            picked = [node for node in ids if node in actual]
+            if not picked:
+                continue
+            module = ids[0].partition("::")[0]
+            if parts == 2:
+                assert picked == ids and rows[module] == (4, 1000)
+                continue
+            assert picked in ([ids[0], ids[3]], [ids[1], ids[2]])
+            assert module not in rows and all(rows[n] == (1, 250) for n in picked)
+            for invalid in ({}, {module: 0.25}, {module: 0.5, picked[0]: 0.25}):
+                with pytest.raises(ValueError):
+                    run._timings(invalid)
+            missing = run.case_seconds.pop(picked[1])
             with pytest.raises(ValueError):
-                run._timings(invalid)
-        missing = run.cell_seconds.pop(picked[1])
-        with pytest.raises(ValueError):
-            run._timings({cell: 0.25, picked[1]: missing})
+                run._timings({**elapsed, module: 0.25, picked[1]: missing})
+            run.case_seconds[picked[1]] = missing
+        run.finish(elapsed)
+        key, text = path.read_text(encoding="utf-8").strip().split("=", 1)
+        outputs[key] = text
     assert set(owners) == set(nodes)
-    assert len({owners[n] for n in ids}) == (2 if parts == 8 else 1)
+    jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
+    verify_pytest_groups(jobs, SHA, "", current=True, push=True, collection=full)
+    receipts = [json.loads(outputs[f"receipt{i}"]) for i in range(parts)]
+    joined, _ = audit(
+        independent, receipts, independent["run"], int(independent["default_bits"], 16)
+    )
+    assert joined == expected
+    exceptions = {
+        key: value
+        for receipt in receipts
+        for key, value in receipt["cases"]["exceptions"].items()
+    }
+    assert exceptions == {
+        str(sorted(nodes).index(n)): OUTCOMES["d.py::skip"] for n in skipped
+    }
+    # Dropping a skip from the compact evidence must fail at the final gate.
+    slot = owners[citations[3]]
+    damaged = deepcopy(receipts[slot])
+    del damaged["cases"]["exceptions"][str(sorted(nodes).index(citations[3]))]
+    key = f"receipt{slot}"
+    outputs[key] = json.dumps(damaged)
+    with pytest.raises(ValueError, match="changed case evidence"):
+        verify_pytest_groups(jobs, SHA, "", current=True, push=True, collection=full)
+    outputs[key] = json.dumps(receipts[slot])
+    for ids in (cells, citations):
+        assert len({owners[n] for n in ids}) == (2 if parts == 8 else 1)
+        if parts == 8:
+            for bad in (ids[1:], [*ids, ids[0]], [*ids[1:], ids[0] + "x"], []):
+                with pytest.raises(ValueError):
+                    _inventory([n for n in nodes if n not in ids] + bad, [], push=True)
     if parts == 8:
-        for changed in (nodes[1:], nodes + [f"{cell}::unexpected"]):
-            with pytest.raises(ValueError):
-                _inventory(changed, [], push=True)
+        # Even when both modules vanish, the remaining inventory fits eight jobs.
+        unrelated = [n for n in nodes if n not in cells and n not in citations]
+        with pytest.raises(ValueError, match="Missing panel parameter inventory"):
+            _inventory(unrelated, [], push=True)
+        run = Coverage(SHA, "", 0, current=True, push=True)
+        with pytest.raises(ValueError, match="Missing panel parameter inventory"):
+            items = [Mock(nodeid=n) for n in unrelated]
+            run.pytest_collection_modifyitems(Mock(), items)
+        left, right = (f"receipt{owners[node]}" for node in citations[:2])
+        outputs[left], outputs[right] = outputs[right], outputs[left]
+        with pytest.raises(ValueError):
+            verify_pytest_groups(
+                jobs, SHA, "", current=True, push=True, collection=full
+            )
+
+
+def test_split_rejects_wrong_pairs_and_cross_module_timing() -> None:
+    from tools.verification import ci_pytest_partition as partition
+
+    cells, citations = _panel_nodes()
+    for ids in (cells, citations):
+        for invalid in (ids[:1], ids[:2], ids[1:], ids, [ids[1], ids[1]]):
+            with pytest.raises(ValueError, match="parameter inventory"):
+                partition._schedule(invalid, split=True, selected=True)
+    observer = Coverage(SHA, "", 0, current=True, push=True)
+    observer.split = True
+    observer.started = [cells[0], cells[3], citations[1], citations[2]]
+    observer.case_seconds.update(dict.fromkeys(observer.started, 1.0))
+    observer.case_seconds[citations[2]] = 2.0
+    cell, cited = (ids[0].partition("::")[0] for ids in (cells, citations))
+    assert len(observer._timings({cell: 2.0, cited: 3.0})) == 4
+    with pytest.raises(ValueError, match="Inconsistent per-case"):
+        observer._timings({cell: 3.0, cited: 2.0})
+
+
+def test_split_profiles_follow_reviewed_case_and_pair_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from tools.verification import ci_pytest_partition as partition
+
+    cells, citations = _panel_nodes()
+    nodes = cells + citations + [f"other{i}.py::test" for i in range(12)]
+    modules = partition._schedule(nodes, split=True)
+    cell, cited = (ids[0].partition("::")[0] for ids in (cells, citations))
+    history = {cell: (4, 400), cited: (4, 800)}
+    first, second = citations[::3], citations[1:3]
+    case_key, pair_key = fingerprint(cells), fingerprint([first, second])
+    samples = {
+        case_key: {SHA: [10, 20, 30, 40], "b" * 40: [300, 100, 200, 400]},
+        pair_key: {SHA: [1, 3]},
+    }
+    _, costs, physical = partition._placement(modules, history, 8, samples)
+    assert physical == inventory(nodes)
+    assert [costs[n] for n in cells] == pytest.approx([80, 60, 100, 160])
+    assert [sum(costs[n] for n in pair) for pair in (first, second)] == [200, 600]
+    for row in ([0, 1], [True, 2], [2], [1, 2, 3, 4]):
+        with pytest.raises(ValueError, match="profile"):
+            partition._placement(modules, history, 8, {**samples, pair_key: {SHA: row}})
+    wrong = {
+        case_key: samples[case_key],
+        fingerprint([second, first]): samples[pair_key],
+    }
+    with pytest.raises(ValueError, match="bindings"):
+        partition._placement(modules, history, 8, wrong)
+    with pytest.raises(ValueError, match="bindings"):
+        partition._placement(modules, history, 2, samples)
+    snapshot: dict[str, Any] = {"sha": SHA, "milliseconds": history}
+    snapshot["timings"] = reference_id(snapshot)
+    snapshot["split_ms"] = samples
+    snapshot["split_digest"] = reference_id(
+        {"timings": snapshot["timings"], "split_ms": samples}
+    )
+    monkeypatch.setattr(partition, "__file__", str(tmp_path / "partition.py"))
+    target = tmp_path / "ci_pytest_timings.json"
+    target.write_text(json.dumps(snapshot), encoding="utf-8")
+    assert partition.current_bits(modules, 8) > 0
+
+    def refresh(size: int) -> dict[str, object]:
+        names = [cited, cell]
+        rows = [[size, 790], [4, 450]]
+        labels = [fingerprint(name) for name in names]
+        facts = {
+            "basis": "paired",
+            "sha": "c" * 40,
+            "run": "42",
+            "suite": Manifest.measure(cells + citations[:size]).pack(),
+            "modules": Manifest.measure(names).pack(),
+            "timing_order": fingerprint(labels),
+            "timings": fingerprint({"sizes": [size, 4], "ms": [790, 450]}),
+        }
+        chunk = {
+            "sha": facts["sha"],
+            "run": facts["run"],
+            "milliseconds": {f"{i:08d}-{k}": rows[i] for i, k in enumerate(labels)},
+        }
+        return partition.refresh_split_timings(
+            json.dumps({"facts": facts}), [json.dumps(chunk)], snapshot
+        )
+
+    refreshed = refresh(4)
+    assert refreshed["sha"] != snapshot["sha"] and refreshed["split_ms"] == samples
+    assert refreshed["split_digest"] != snapshot["split_digest"]
+    target.write_text(json.dumps(refreshed), encoding="utf-8")
+    assert partition.current_bits(modules, 8) > 0
+    with pytest.raises(ValueError, match="physical panel inventory"):
+        refresh(3)
+    samples[pair_key][SHA].reverse()
+    with pytest.raises(ValueError, match="prior split timings"):
+        refresh(4)
+    target.write_text(json.dumps(snapshot), encoding="utf-8")
+    with pytest.raises(ValueError, match="split timings"):
+        partition.current_bits(modules, 8)
 
 
 def test_historical_timings_remain_weights_only() -> None:

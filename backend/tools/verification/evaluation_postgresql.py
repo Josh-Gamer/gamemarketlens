@@ -108,6 +108,9 @@ from game_market_intel.storage.postgresql import (
     standing_extension_catalog as standing_extension,
 )
 from game_market_intel.storage.postgresql import (
+    standing_followon_catalog as standing_followon,
+)
+from game_market_intel.storage.postgresql import (
     third_recovery_catalog as third_recovery,
 )
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
@@ -162,6 +165,7 @@ __all__ = [
     "panel_recovery",
     "panel_renewal",
     "panel_retirement",
+    "standing_followon",
     "continuation",
     "disposition",
     "intake",
@@ -212,6 +216,7 @@ __all__ = [
     "verify_panel_recovery",
     "verify_panel_renewal",
     "verify_panel_retirement",
+    "verify_standing_followon",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -429,6 +434,10 @@ def verify_panel_retirement(migration: Engine) -> None:
     _exercise(migration, panel_renewal, panel_retirement)
 
 
+def verify_standing_followon(migration: Engine) -> None:
+    _exercise(migration, panel_retirement, standing_followon)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -519,6 +528,7 @@ def _exercise(
             (panel_inline, panel_blocks),
             (panel_blocks, panel_renewal),
             (panel_renewal, panel_retirement),
+            (panel_retirement, standing_followon),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

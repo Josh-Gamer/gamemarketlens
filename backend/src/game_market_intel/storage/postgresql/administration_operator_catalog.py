@@ -211,6 +211,7 @@ def admit_operator_administration_catalog(
     panel_blocks: bool = False,
     panel_renewal: bool = False,
     panel_retirement: bool = False,
+    standing_followon: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -362,6 +363,7 @@ def admit_operator_administration_catalog(
                 panel_blocks,
                 panel_renewal,
                 panel_retirement,
+                standing_followon,
             )
         )
         > 1
@@ -462,6 +464,11 @@ def admit_operator_administration_catalog(
 
         catalog = panel_retirement_catalog
         expected = panel_retirement_catalog.FULL_SHA256
+    elif standing_followon:
+        from game_market_intel.storage.postgresql import standing_followon_catalog
+
+        catalog = standing_followon_catalog
+        expected = standing_followon_catalog.FULL_SHA256
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

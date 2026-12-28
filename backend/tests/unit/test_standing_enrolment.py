@@ -9,15 +9,18 @@ from uuid import uuid4
 
 import pytest
 from test_standing_extension import _LATER, _SECOND, _cycle, _plan, _row
+from test_standing_followon import _record
 from test_standing_inventory import T, provision
 
 from game_market_intel.api.bff_lookup_host import reviewed_scope_pin
 from game_market_intel.api.bff_provider_window import Window
 from game_market_intel.api.bff_standing_name import name_fence, owner_pin
 from game_market_intel.api.bff_standing_observer import Installation
+from game_market_intel.storage.postgresql.standing_history import Interval
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
 from tools.standing_enrolment import Admission
+from tools.standing_followon import FollowOn
 from tools.standing_inventory import Inventory, Startup
 
 
@@ -109,6 +112,53 @@ def _candidate(
     binding.check()
     target.check(_LATER)
     return Admission(plan, _row(plan), binding, target)
+
+
+def _continued(item: Admission, at_install: Interval) -> Admission:
+    approved = _LATER - timedelta(seconds=45 if at_install.cycle == 1 else 15)
+    plan = FollowOn(
+        item.plan,
+        item.renewal,
+        at_install,
+        approved,
+        item.renewal.until_at + timedelta(hours=336),
+        item.plan.ceiling,
+        digest("further approval"),
+        digest("further security"),
+        digest("further compatibility"),
+    )
+    return replace(
+        item,
+        binding=replace(item.binding, ends=plan.until_at),
+        followon=(plan, _record(plan)),
+    )
+
+
+def test_admission_rechecks_both_rows_and_rejects_old_pins(journal: Inventory) -> None:
+    old = _candidate()
+    first = old.plan.amendment.previous
+    item = _continued(old, first)
+    reviewed = item.pin()
+    assert reviewed != old.pin()
+    assert item.check(first, journal, reviewed, _LATER) == 68
+    assert item.renewal == old.renewal
+    opening = _cycle(item.plan, 2).model_copy(update={"ends": item.binding.ends})
+    assert not replace(item).activity(first, opening, opening, reviewed, _LATER)
+    assert item.followon is not None
+    plan, record = item.followon
+    for bad in (
+        old,
+        replace(item, followon=None),
+        replace(item, binding=old.binding),
+        replace(item, renewal=replace(old.renewal, evidence=digest("swapped receipt"))),
+        replace(item, followon=(plan, replace(record, ceiling=plan.until_at))),
+    ):
+        with pytest.raises(Denied):
+            bad.check(first, journal, reviewed, _LATER)
+    with pytest.raises(Denied):
+        item.check(first, journal, old.pin(), _LATER)
+    with pytest.raises(Denied):
+        item.check(first, journal, reviewed, item.target.until)
 
 
 def _reject(item: Admission, journal: Inventory) -> None:
@@ -219,6 +269,23 @@ def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
     live = replace(item, binding=third, target=target, prior=prior)
     reviewed = live.pin()
     assert not live.activity(second, opening, opening, reviewed, _LATER)
+    # The stopped second can have been issued either before or after renewal.
+    for latest in (second, item.plan.amendment.previous):
+        renewed = _continued(live, latest)
+        end = renewed.binding.ends
+        previous_end = b.ends if latest.cycle == 2 else end
+        previous = second.model_copy(update={"ends": previous_end})
+        previous_watch = MagicMock()
+        previous_watch.watch.binding = replace(b, ends=previous_end)
+        saved = replace(prior, monitor=previous_watch)
+        renewed = replace(renewed, prior=saved)
+        current = opening.model_copy(update={"ends": end})
+        seal = renewed.pin()
+        assert not renewed.activity(previous, current, current, seal, _LATER)
+        swapped_end = end if latest.cycle == 2 else b.ends
+        swapped = previous.model_copy(update={"ends": swapped_end})
+        with pytest.raises(Denied):
+            renewed.activity(swapped, current, current, seal, _LATER)
     # An empty second cycle still needs the original independent first audit.
     from tools.standing_schedule import Cycle
 

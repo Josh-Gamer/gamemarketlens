@@ -184,11 +184,15 @@ build and deployment rules. Do not trigger extra production deployments.
    same suite, environment and per-case results before taking medians.
    Scale changed modules by case count and use the median rate per case
    for new modules. Historical weights affect placement only.
-   On eight-way pushes, pair the four independently verified panel cell
-   cases by CI1399 duration (longest with shortest). Give each pair half
-   the module weight. Preserve case ordinals, verify individual times
-   against the physical module total in each job and reject changed case
-   identities. Two-way fallback and manual trials keep whole modules.
+   On eight-way pushes, split only the four independently exercised cases
+   of each panel cell and cited panel module. Keep the first and last
+   ordinals together and the middle two together, in separate jobs.
+   Derive shares from normalized CI1400 and CI1401 case durations for
+   panel cells and paired durations for cited panels. Verify the split
+   profile digest and retain its run identities on a physical timing refresh.
+   Preserve actual case ordinals, reconcile case times against the physical
+   module in each job and reject changes in membership or pair placement.
+   Two-way fallback and manual comparisons retain whole modules.
 4. Feed the [offline summary](../../../backend/tools/verification/ci_pytest_plan.py)
    UTF-8 JSON on standard input. Supply `sha`, the index as `baseline`
    (or `serial` for the fallback), verified trial rows as `trials`,

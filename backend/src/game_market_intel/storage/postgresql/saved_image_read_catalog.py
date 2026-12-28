@@ -247,6 +247,7 @@ def install(connection: Connection) -> None:
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

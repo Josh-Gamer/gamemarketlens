@@ -51,6 +51,8 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "panel_blocks",
         "panel_renewal",
         "panel_recovery",
+        "panel_retirement",
+        "standing_followon",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -81,6 +83,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         panel_inline_catalog,
         panel_recovery_catalog,
         panel_renewal_catalog,
+        panel_retirement_catalog,
         reading_recovery_catalog,
         recheck_transfer_catalog,
         registered_recovery_catalog,
@@ -92,6 +95,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         source_lease_catalog,
         standing_delivery_catalog,
         standing_extension_catalog,
+        standing_followon_catalog,
         third_recovery_catalog,
         transfer_catalog,
         verified_reading_catalog,
@@ -138,6 +142,8 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "panel_blocks": panel_blocks_catalog,
         "panel_renewal": panel_renewal_catalog,
         "panel_recovery": panel_recovery_catalog,
+        "panel_retirement": panel_retirement_catalog,
+        "standing_followon": standing_followon_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -161,6 +167,8 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "panel_blocks",
         "panel_renewal",
         "panel_recovery",
+        "panel_retirement",
+        "standing_followon",
     ],
 )
 def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
@@ -173,7 +181,9 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         panel_inline_catalog,
         panel_recovery_catalog,
         panel_renewal_catalog,
+        panel_retirement_catalog,
         replacement_panel_catalog,
+        standing_followon_catalog,
     )
 
     target = {
@@ -186,6 +196,8 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "panel_blocks": panel_blocks_catalog,
         "panel_renewal": panel_renewal_catalog,
         "panel_recovery": panel_recovery_catalog,
+        "panel_retirement": panel_retirement_catalog,
+        "standing_followon": standing_followon_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "snapshot") as snapshot:
@@ -218,6 +230,8 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "panel_blocks",
         "panel_renewal",
         "panel_recovery",
+        "panel_retirement",
+        "standing_followon",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -241,11 +255,13 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         panel_inline_catalog,
         panel_recovery_catalog,
         panel_renewal_catalog,
+        panel_retirement_catalog,
         registered_recovery_catalog,
         replacement_panel_catalog,
         seal_recovery_catalog,
         security_contract,
         standing_extension_catalog,
+        standing_followon_catalog,
         third_recovery_catalog,
         wait_verification_catalog,
     )
@@ -271,6 +287,8 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "panel_blocks": panel_blocks_catalog,
         "panel_renewal": panel_renewal_catalog,
         "panel_recovery": panel_recovery_catalog,
+        "panel_retirement": panel_retirement_catalog,
+        "standing_followon": standing_followon_catalog,
     }
     selected = profiles[profile]
     other = (

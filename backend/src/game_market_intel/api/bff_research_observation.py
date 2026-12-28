@@ -334,12 +334,14 @@ class BffResearchObservation:
             "gml-security-v171-panel-blocks",
             "gml-security-v172-panel-renewal",
             "gml-security-v173-panel-assessment",
+            "gml-security-v174-standing-followon",
         } or (
             configured
             and catalog
             in {
                 "gml-security-v126-controlled-pairs",
                 "gml-security-v173-panel-assessment",
+                "gml-security-v174-standing-followon",
             }
         ):
             raise ValueError("Unexpected study capability.")

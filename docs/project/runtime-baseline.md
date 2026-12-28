@@ -4,6 +4,24 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC173 production adoption
+
+**December 28, 2026, UTC.** [CI 1401](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52243084103)
+passed on `e1d1c3aa2fba0202c5af9ff6e6143b8bf47a0dff` after the fixture
+import failure in [CI 1400](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52241498344).
+The Operator connection failed before maintenance (8755). Independent
+readback 8767 confirmed no write or upgrade claim. Its cause remains
+unknown. Under decisions 8451–8452 and 8769–8770, the sole successor
+8775 advanced `r6pn0203` to `r6pa0204` and moved the sixth hold to equal
+assessed risk in one transaction. The account and site each released
+one execution slot. All six external liabilities remain unresolved.
+
+Readback 8790 verified ten snapshots, the account, site and original
+UTC day, unchanged spending power and controls 334 → 335 → 336. The
+same build resumed with the application and durable Worker running.
+Final verification completed at 08:53 UTC. Review intake remains closed.
+Do not repeat the migration or transfer.
+
 ### SC172 production adoption
 
 **December 28, 2026, UTC.** [CI 1395](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52183059414)

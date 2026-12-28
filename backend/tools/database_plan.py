@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from tools.database_session import Target
     from tools.database_suspension import RecoveryEvidence
     from tools.standing_extension import Extension
+    from tools.standing_followon import FollowOn, FollowOnRecord
 
 
 class Purpose(StrEnum):
@@ -144,6 +145,7 @@ class Scope:
             standing_catalog,
             standing_delivery_catalog,
             standing_extension_catalog,
+            standing_followon_catalog,
             third_recovery_catalog,
             transfer_catalog,
         )
@@ -340,6 +342,10 @@ class Scope:
                 panel_renewal_catalog.REVISION,
                 panel_renewal_catalog.CONTRACT,
             ): panel_retirement_catalog.REVISION,
+            (
+                panel_retirement_catalog.REVISION,
+                panel_retirement_catalog.CONTRACT,
+            ): standing_followon_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -426,6 +432,9 @@ class Authority:
         self._upgrade_data: str | None = None
         self._assessment_ticket: UUID | None = None
         self._assessment_applied = False
+        self._followon_checked: UUID | None = None
+        self._followon_observation: UUID | None = None
+        self._followon_record: FollowOnRecord | None = None
         self._renewal_read: tuple[UUID, str, str, str] | None = None
         self._progress: list[str] = []
         self._failed = False
@@ -882,6 +891,29 @@ class Authority:
             raise Denied
         self._bind_data(target, ticket, until, "panel_retirement")
 
+    @property
+    def followon_bound(self) -> bool:
+        return self._upgrade_data == "standing_followon"
+
+    @contextmanager
+    def _followon(
+        self, target: Target, ticket: UUID, until: datetime
+    ) -> Iterator[None]:
+        """Consume before DDL. A failed or ambiguous write cannot use it again."""
+        from game_market_intel.storage.postgresql import standing_followon_catalog
+
+        if self.scope.successor != standing_followon_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "standing_followon")
+        yield
+        if self.in_flight(target, Role.MIGRATION, until) != (ticket, "upgrade"):
+            raise Denied
+        self._followon_checked = ticket
+
+    def followon_checked(self, ticket: UUID) -> bool:
+        """Precommit evidence only. The writer owns commit and acknowledgement."""
+        return self.followon_bound and self._followon_checked == ticket
+
     @contextmanager
     def _assessment(
         self, target: Target, ticket: UUID, until: datetime
@@ -915,17 +947,25 @@ class Authority:
         c: Connection,
         target: Target,
         until: datetime,
-        decision: Extension,
+        decision: Extension | FollowOn,
         reviewed: str,
     ) -> str:
         """Issue evidence only after this Owner ticket reads back the renewal."""
         from sqlalchemy import Connection
 
-        from tools.database_standing_extension import read_renewal
+        from tools.standing_extension import Extension, Renewal
+        from tools.standing_followon import FollowOn
 
         ticket, step = self.in_flight(target, Role.OWNER, until)
         if (
-            not self.renewal_bound
+            not (
+                (self.renewal_bound and type(decision) is Extension)
+                or (
+                    self.followon_bound
+                    and self._followon_checked is not None
+                    and type(decision) is FollowOn
+                )
+            )
             or self._renewal_read is not None
             or step not in RENEWAL_CHECKS
             or not isinstance(c, Connection)
@@ -935,6 +975,10 @@ class Authority:
             or c.in_nested_transaction()
         ):
             raise Denied
+        if self.followon_bound:
+            if self._followon_observation == ticket:
+                raise Denied
+            self._followon_observation = ticket
         tx = c.get_transaction()
         row = c.exec_driver_sql(
             "SELECT current_database(),session_user,current_user=session_user "
@@ -944,7 +988,24 @@ class Authority:
         ).one()
         if tuple(row) != (target.database, target.owner, True, self.scope.successor):
             raise Denied
-        record = read_renewal(c, decision, reviewed=reviewed)
+        if type(decision) is FollowOn:
+            from tools.database_standing_followon import readback
+
+            if c.exec_driver_sql("SHOW transaction_read_only").scalar_one() != "on":
+                raise Denied
+            record: Renewal = readback(c, decision, reviewed=reviewed)
+            decision.readback(record, datetime.now(UTC))
+            if self._followon_record is not None and self._followon_record != record:
+                raise Denied
+            restored = c.exec_driver_sql("SELECT current_user=session_user")
+            if restored.scalar_one() is not True:
+                raise Denied
+        elif type(decision) is Extension:
+            from tools.database_standing_extension import read_renewal
+
+            record = read_renewal(c, decision, reviewed=reviewed)
+        else:
+            raise Denied
         if (
             record.evidence != reviewed
             or tx is None
@@ -953,9 +1014,36 @@ class Authority:
             or self.in_flight(target, Role.OWNER, until) != (ticket, step)
         ):
             raise Denied
+        if type(decision) is FollowOn:
+            from tools.standing_followon import FollowOnRecord
+
+            if type(record) is not FollowOnRecord:
+                raise Denied
+            self._followon_record = record
         proof = digest([ticket.hex, step, reviewed, uuid4().hex])
         self._renewal_read = (ticket, step, reviewed, proof)
         return proof
+
+    def followon_record(
+        self, target: Target, until: datetime, decision: FollowOn, proof: str
+    ) -> FollowOnRecord:
+        """Hand off the verified row within this Owner read, before closing it."""
+        from tools.standing_followon import FollowOn
+
+        ticket, step = self.in_flight(target, Role.OWNER, until)
+        row = self._followon_record
+        if (
+            type(decision) is not FollowOn
+            or type(proof) is not str
+            or not self.followon_bound
+            or row is None
+            or self._followon_observation != ticket
+            or step not in RENEWAL_CHECKS
+            or not self.observed_renewal(ticket, step, decision.evidence, proof)
+        ):
+            raise Denied
+        decision.readback(row, datetime.now(UTC))
+        return row
 
     def observed_renewal(
         self, ticket: UUID, step: str, reviewed: str, proof: str
@@ -968,6 +1056,9 @@ class Authority:
         if ticket not in self._open or not isinstance(outcome, Outcome):
             raise Denied
         role, action, _ = self._open[ticket]
+        if action == "upgrade" and outcome is Outcome.ACK and self.followon_bound:
+            if not self.followon_checked(ticket):
+                raise Denied
         if action == "assess" and outcome is Outcome.ACK:
             if not self.assessment_applied(ticket):
                 raise Denied

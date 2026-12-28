@@ -224,6 +224,7 @@ def admit_administration_principal(
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -273,6 +274,7 @@ def admit_administration_principal(
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
@@ -317,6 +319,7 @@ def admit_administration_principal(
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -464,6 +467,7 @@ def admit_administration_principal(
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -582,6 +586,7 @@ def admit_administration_principal(
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

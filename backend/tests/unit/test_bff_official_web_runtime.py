@@ -355,4 +355,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v171-panel-blocks",
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
+        "gml-security-v174-standing-followon",
     }

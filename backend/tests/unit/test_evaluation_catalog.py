@@ -39,6 +39,9 @@ from game_market_intel.storage.postgresql.source_checkpoint_upgrade import (
 from game_market_intel.storage.postgresql.standing_extension_upgrade import (
     install as install_extension,
 )
+from game_market_intel.storage.postgresql.standing_followon_upgrade import (
+    install as install_followon,
+)
 from tools.verification import evaluation_postgresql as acceptance
 from tools.verification import postgresql_foundation as pg
 
@@ -805,6 +808,52 @@ def test_time_only_standing_extension_revision() -> None:
         revision.module.downgrade()
 
 
+def test_standing_followon_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6sf0205")
+    assert revision is not None
+    latest = acceptance.standing_followon
+    assert revision.revision == latest.REVISION
+    assert revision.down_revision == acceptance.panel_retirement.REVISION == "r6pa0204"
+    assert revision.module.install is install_followon
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v174-standing-followon"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
+@pytest.mark.parametrize(
+    "version,other_key",
+    [
+        ("r6pa0204", "gmi_standing_followon"),
+        ("r6sf0205", "gmi_panel_retirement"),
+    ],
+)
+def test_standing_and_retirement_grants_cannot_substitute(
+    version: str, other_key: str
+) -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision(version)
+    assert revision is not None
+    module = revision.module
+    with (
+        patch.object(module, "op") as operations,
+        patch.object(module, "install") as install_step,
+        patch.object(module, "verify_upgrade") as verify,
+    ):
+        connection = operations.get_bind.return_value
+        connection.exec_driver_sql.return_value.one.return_value = ("public", 9, 9)
+        binding = object()
+        attrs = {"connection": connection, other_key: binding}
+        operations.get_context.return_value.config.attributes = attrs
+        with pytest.raises(RuntimeError, match="Unexpected secondary authority"):
+            module.upgrade()
+        assert attrs == {"connection": connection, other_key: binding}
+        install_step.assert_not_called()
+        verify.assert_not_called()
+        connection.execute.assert_not_called()
+
+
 @pytest.mark.parametrize(
     "before,after",
     [
@@ -825,6 +874,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.panel_inline, acceptance.panel_blocks),
         (acceptance.panel_blocks, acceptance.panel_renewal),
         (acceptance.panel_renewal, acceptance.panel_retirement),
+        (acceptance.panel_retirement, acceptance.standing_followon),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -880,9 +930,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_panel_blocks(migration)
         elif after is acceptance.panel_renewal:
             acceptance.verify_panel_renewal(migration)
-        else:
-            assert after is acceptance.panel_retirement
+        elif after is acceptance.panel_retirement:
             acceptance.verify_panel_retirement(migration)
+        else:
+            assert after is acceptance.standing_followon
+            acceptance.verify_standing_followon(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1124,6 +1176,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.panel_blocks,
         acceptance.panel_renewal,
         acceptance.panel_retirement,
+        acceptance.standing_followon,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

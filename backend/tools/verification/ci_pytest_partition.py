@@ -31,10 +31,12 @@ from tools.verification.ci_pytest_cases import (
 )
 from tools.verification.ci_pytest_plan import (
     TRIAL_GROUPS,
+    _unique,
     automatic_parts,
     indices,
     read_plan,
     reference_id,
+    timing_snapshot,
 )
 
 
@@ -130,55 +132,131 @@ def timing_rows(
     }
 
 
-# Only these four independently exercised cases may cross worker boundaries.
+# Only these exact inventories have independent-run evidence for splitting.
 _CELL = "tests/unit/test_experiment_panel_cell.py"
+_CITED = "tests/unit/test_experiment_cited_panel.py"
 _PARAMETERS = tuple(
     f"{_CELL}::test_complete_cell_is_referenced_once_without_replaying_old_ballots"
     f"[{key}]"
     for key in ("R5", "R6", "independent R6", "independent inline R6")
 )
-_PAIRS = ((_PARAMETERS[0], _PARAMETERS[3]), (_PARAMETERS[1], _PARAMETERS[2]))
+_CITATIONS = tuple(
+    f"{_CITED}::test_mixed_review_requires_distinct_closed_targets[{key}]"
+    for key in ("False", "True", "combined", "ordered")
+)
+_SPLITS = {_CELL: _PARAMETERS, _CITED: _CITATIONS}
+_CASES = frozenset(_PARAMETERS + _CITATIONS)
+
+
+def _pairs(nodes: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+    return ((nodes[0], nodes[3]), (nodes[1], nodes[2]))
 
 
 def _schedule(
     nodes: Sequence[str], *, split: bool, selected: bool = False
 ) -> dict[str, list[str]]:
     modules = inventory(nodes)
-    if not split or _CELL not in modules:
+    if not split:
         return modules
-    cell = tuple(sorted(modules.pop(_CELL)))
-    if cell != _PARAMETERS and not (selected and cell in _PAIRS):
-        raise ValueError("Changed panel parameter inventory.")
-    # Retain the physical collection order for cross-layout outcome checks.
-    return dict(sorted({**modules, **{key: [key] for key in cell}}.items()))
+    for module, params in _SPLITS.items():
+        if module not in modules:
+            if selected:
+                continue
+            raise ValueError("Missing panel parameter inventory.")
+        actual = tuple(sorted(modules.pop(module)))
+        allowed = _pairs(params) if selected else (params,)
+        if actual not in allowed:
+            raise ValueError("Changed panel parameter inventory.")
+        modules.update({key: [key] for key in actual})
+    # Keep lexical node order across physical and split layouts.
+    return dict(sorted(modules.items()))
+
+
+def _shares(samples: object, size: int) -> list[float]:
+    """Normalize within each run first so a slow runner cannot dominate."""
+    if not isinstance(samples, dict) or not samples:
+        raise ValueError("Missing panel timing profile.")
+    rows: list[list[float]] = []
+    for sha, row in samples.items():
+        if (
+            not re.fullmatch("[0-9a-f]{40}", sha)
+            or not isinstance(row, list)
+            or len(row) != size
+            or not all(type(ms) is int and 0 < ms <= 10**9 for ms in row)
+        ):
+            raise ValueError("Invalid panel timing profile.")
+        total = sum(row)
+        rows.append([ms / total for ms in row])
+    ratios = [median(column) for column in zip(*rows, strict=True)]
+    scale = sum(ratios)
+    return [value / scale for value in ratios]
+
+
+def _profiles(split_ms: object) -> tuple[list[float], list[float]]:
+    cell_key = fingerprint(_PARAMETERS)
+    cited_key = fingerprint(_pairs(_CITATIONS))
+    if not isinstance(split_ms, dict) or split_ms.keys() != {cell_key, cited_key}:
+        raise ValueError("Invalid split timing bindings.")
+    return _shares(split_ms[cell_key], 4), _shares(split_ms[cited_key], 2)
+
+
+def refresh_split_timings(
+    index: str, chunks: Sequence[str], prior: Mapping[str, object]
+) -> dict[str, object]:
+    """Refresh physical weights only. Retain each reviewed split sample's SHA."""
+    sha, weights = prior.get("sha"), prior.get("milliseconds")
+    if not re.fullmatch("[0-9a-f]{40}", str(sha)) or not isinstance(weights, dict):
+        raise ValueError("Missing physical timing history.")
+    old = reference_id({"sha": sha, "milliseconds": weights})
+    samples = prior.get("split_ms")
+    if prior.get("timings") != old or prior.get("split_digest") != reference_id(
+        {"timings": old, "split_ms": samples}
+    ):
+        raise ValueError("Invalid prior split timings.")
+    _profiles(samples)
+    updated = timing_snapshot(index, chunks)
+    rows = updated["milliseconds"]
+    if not isinstance(rows, dict) or any(
+        fingerprint(module) not in rows or rows[fingerprint(module)][0] != len(params)
+        for module, params in _SPLITS.items()
+    ):
+        raise ValueError("Changed physical panel inventory.")
+    updated["split_ms"] = samples
+    updated["split_digest"] = reference_id(
+        {"timings": updated["timings"], "split_ms": samples}
+    )
+    return updated
 
 
 def _placement(
     modules: Mapping[str, list[str]],
     history: Mapping[str, tuple[int, int]],
     parts: int,
+    split_ms: object = None,
 ) -> tuple[int, dict[str, float], Mapping[str, list[str]]]:
-    if not set(_PARAMETERS).intersection(modules):
+    if not _CASES.intersection(modules):
         costs = module_weights(modules, history)
         return balanced_bits(list(modules), costs, parts), costs, modules
     if (
         parts != 8
-        or _CELL in modules
-        or any(modules.get(k) != [k] for k in _PARAMETERS)
+        or modules.keys() & _SPLITS.keys()
+        or any(modules.get(k) != [k] for k in _CASES)
     ):
-        raise ValueError("Invalid split layout.")
-    physical = {k: v for k, v in modules.items() if k not in _PARAMETERS}
-    physical[_CELL] = list(_PARAMETERS)
+        raise ValueError("Invalid split layout or timing bindings.")
+    cell_shares, cited_shares = _profiles(split_ms)
+    physical = {k: v for k, v in modules.items() if k not in _CASES}
+    jobs: dict[str, tuple[str, ...]] = {k: (k,) for k in physical}
+    for name, params in _SPLITS.items():
+        physical[name] = list(params)
+        jobs.update({pair[0]: pair for pair in _pairs(params)})
     costs = module_weights(physical, history)
-    weights = {
-        k: costs[_CELL] / len(_PARAMETERS) if k in _PARAMETERS else costs[k]
-        for k in modules
-    }
-    # Balance two bundles, then restore all four original case ordinals.
-    jobs: dict[str, tuple[str, ...]] = {
-        k: (k,) for k in modules if k not in _PARAMETERS
-    }
-    jobs.update({pair[0]: tuple(pair) for pair in _PAIRS})
+    weights = {name: costs.get(name, 0.0) for name in modules}
+    for node, share in zip(_PARAMETERS, cell_shares, strict=True):
+        weights[node] = costs[_CELL] * share
+    # Cited timings are measured per pair. Charge each indivisible job once
+    # at its first ordinal. Actual receipts still measure both nodes separately.
+    for pair, share in zip(_pairs(_CITATIONS), cited_shares, strict=True):
+        weights[pair[0]] = costs[_CITED] * share
     keys = sorted(jobs)
     loads = {k: sum(weights[x] for x in jobs[k]) for k in keys}
     mask = balanced_bits(keys, loads, parts)
@@ -189,6 +267,9 @@ def _placement(
         for index in slot
         for name in jobs[keys[index]]
     }
+    for params in _SPLITS.values():
+        if len({owner[k] for k in params}) != 2:
+            raise ValueError("Both bundles assigned to one worker.")
     width = (parts - 1).bit_length()
     bits = sum(owner[k] << (i * width) for i, k in enumerate(modules))
     return bits, weights, physical
@@ -200,6 +281,7 @@ def current_bits(
     # Historical weights only influence automatic placement.
     path = Path(__file__).with_name("ci_pytest_timings.json")
     history: dict[str, tuple[int, int]] = {}
+    split_ms: object = None
     if not path.exists() and parts == 2:
         # CI968 measured this layout. Only module placement carries across commits.
         if Manifest.measure(modules).pack() == (
@@ -213,7 +295,7 @@ def current_bits(
                 16,
             )
     elif path.exists():
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique)
         if (
             not isinstance(data, dict)
             or not re.fullmatch(r"[0-9a-f]{40}", str(data.get("sha")))
@@ -232,7 +314,12 @@ def current_bits(
         expected = reference_id({"sha": data["sha"], "milliseconds": history})
         if data.get("timings") != expected:
             raise ValueError("Changed or incomplete historical module snapshot.")
-    bits, weights, physical = _placement(modules, history, parts)
+        if _CASES.intersection(modules):
+            split_ms = data.get("split_ms")
+            digest = reference_id({"timings": expected, "split_ms": split_ms})
+            if data.get("split_digest") != digest:
+                raise ValueError("Changed or incomplete split timings.")
+    bits, weights, physical = _placement(modules, history, parts, split_ms)
     if describe:
         rows = [
             history.get(name) or history.get(fingerprint(name)) for name in physical
@@ -337,7 +424,7 @@ class Coverage:
         self.plan = read_plan(plan, sha) if plan else {}
         self.parts = len(indices(sha, plan, current=current, push=push))
         self.split = current and push and self.parts == 8
-        self.cell_seconds: dict[str, float] = defaultdict(float)
+        self.case_seconds: dict[str, float] = defaultdict(float)
         self.plan_id = hashlib.sha256(plan.encode()).hexdigest()
         self.environment = environment()
         if group not in range(self.parts):
@@ -409,25 +496,29 @@ class Coverage:
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
         label = f"{report.when}:{report.outcome}:{hasattr(report, 'wasxfail')}"
         self.outcomes[report.nodeid].append(label)
-        if self.split and report.nodeid in _PARAMETERS:
-            self.cell_seconds[report.nodeid] += report.duration
+        if self.split and report.nodeid in _CASES:
+            self.case_seconds[report.nodeid] += report.duration
 
     def _timings(self, durations: Mapping[str, float]) -> dict[str, tuple[int, int]]:
         groups = _schedule(self.started, split=self.split, selected=True)
-        if not self.split or not groups.keys() & set(_PARAMETERS):
+        if not self.split:
             return timing_rows(groups, durations)
-        if _CELL not in durations:
-            raise ValueError("Missing panel module timing.")
-        seconds = dict(durations)
-        total = seconds.pop(_CELL)
-        expected = groups.keys() & set(_PARAMETERS)
-        if self.cell_seconds.keys() != expected or seconds.keys() & set(_PARAMETERS):
+        expected = groups.keys() & _CASES
+        if self.case_seconds.keys() != expected or durations.keys() & _CASES:
             raise ValueError("Missing or repeated panel case timing.")
-        if not math.isclose(
-            sum(self.cell_seconds.values()), total, rel_tol=1e-12, abs_tol=1e-9
-        ):
-            raise ValueError("Inconsistent per-case timing.")
-        return timing_rows(groups, seconds | self.cell_seconds)
+        seconds = dict(durations)
+        for name, params in _SPLITS.items():
+            picked = expected.intersection(params)
+            if not picked:
+                continue
+            if name not in seconds:
+                raise ValueError("Missing panel module timing.")
+            subtotal = sum(self.case_seconds[key] for key in picked)
+            if not math.isclose(
+                subtotal, seconds.pop(name), rel_tol=1e-12, abs_tol=1e-9
+            ):
+                raise ValueError("Inconsistent per-case timing.")
+        return timing_rows(groups, seconds | self.case_seconds)
 
     def finish(self, durations: Mapping[str, float]) -> None:
         executed = Manifest.measure(self.started).pack()

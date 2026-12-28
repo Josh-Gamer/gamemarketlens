@@ -269,6 +269,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v171-panel-blocks",
             "gml-security-v172-panel-renewal",
             "gml-security-v173-panel-assessment",
+            "gml-security-v174-standing-followon",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:
