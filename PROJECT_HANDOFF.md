@@ -43,17 +43,18 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
-  One Session.run verified search and profile once each via PostgreSQL
-  notifications (9425). The simulated client waited for search verification
-  before submitting its selection. A separate delayed confirmation reached
-  settling (9420). Verify launch, prompt handoff and independent observation
-  under actual permissions before claiming unattended operation.
-  Verify [mixed schedules](docs/product/source-support.md#independent-client-receipts)
-  against original product receipts and independent permissions. In
-  isolation, identity and preview challenges remained inactive (9302).
-  Standing intake skipped IGDB in competitive and joint collection
-  (9303–9305). Verify [report turns](docs/product/source-support.md#report-turns)
-  under their own authority.
+  One Session.run verified search and profile via PostgreSQL notifications
+  (9425). In 9459 the simulated client submitted its selection before the
+  search seal. Profile handoff waited for that seal. Retain settling (9420).
+  For [mixed schedules](docs/product/source-support.md#independent-client-receipts)
+  check original receipt times. Synthetic snapshots accepted early receipts
+  (9466). After correction, receipts before verification or download and
+  at observation expiry were rejected (9477). Check for clock skew.
+  Identity and preview challenges remained inactive (9302). Standing intake
+  skipped IGDB for [report turns](docs/product/source-support.md#report-turns)
+  (9303–9305). Isolated PostgreSQL projections exercised competitive and
+  joint receipt queries (9481). Verify real launch, permissions, delivery
+  and independent readback for each entry.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)

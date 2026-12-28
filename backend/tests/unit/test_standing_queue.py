@@ -391,15 +391,34 @@ def test_companion_waits_for_the_committed_product_after_restart(
         received=r.clock.isoformat(),
     )
     recovered = receiving_monitor(watch, owner, other=other)
+    expected_reads = int(fault != "observation")
     if fault == "ok":
+        # Each restart must reconcile the product time with the committed task.
         assert recovered.result(work) == result
+        data["received"] = (r.clock + timedelta(microseconds=1)).isoformat()
+        assert recovered.result(work) == result
+        data["received"] = (r.clock - timedelta(microseconds=1)).isoformat()
+        with pytest.raises(Unsettled):
+            recovered.result(work)
+        expected_reads += 2
+        if lane == "identity":
+            expires = r.clock + timedelta(microseconds=2)
+            short = replace(result, projection=replace(selection, expires=expires))
+            other.return_value = short
+            data["received"] = (expires - timedelta(microseconds=1)).isoformat()
+            assert recovered.result(work) == short
+            for late in (expires, expires + timedelta(microseconds=1)):
+                data["received"] = late.isoformat()
+                with pytest.raises(Unsettled):
+                    recovered.result(work)
+            expected_reads += 3
     elif fault == "not-ready":
         other.return_value = None
         assert recovered.result(work) is None
     else:
         with pytest.raises(Unsettled):
             recovered.result(work)
-    assert other.call_count == int(fault != "observation")
+    assert other.call_count == expected_reads
     assert not list(tmp_path.glob("*.settled"))
     writer.assert_not_called()
     owner.assert_not_called()

@@ -250,6 +250,9 @@ def test_mixed_schedule_requires_product_result(tmp_path: Path, lane: str) -> No
     work.trigger.previous_closed = r.at
     work.trigger.until = target.until
     work.trigger.predecessor = uuid4()
+    cutoff = r.at + timedelta(microseconds=1)
+    assert cutoff + timedelta(microseconds=1) < min(r.task.deadline, target.until)
+    work.item.evidence.manifest.order.deadline = cutoff
     assert connected().monitor.result(work) is None
     reader.assert_not_called()
 
@@ -260,9 +263,14 @@ def test_mixed_schedule_requires_product_result(tmp_path: Path, lane: str) -> No
             "receipt": digest(["received", 2]),
         }
     )
+    timely = r.task
     assert connected().monitor.result(work) == _product(work)
+    for late in (cutoff, cutoff + timedelta(microseconds=1)):
+        r.task = timely.model_copy(update={"received": late})
+        with pytest.raises(Unsettled):
+            connected().monitor.result(work)
     reader.assert_called_once_with(work)
-    r.task = r.task.model_copy(update={"receipt": digest("another product")})
+    r.task = timely.model_copy(update={"receipt": digest("another product")})
     with pytest.raises(Unsettled):
         connected().monitor.result(work)
     r.clean()

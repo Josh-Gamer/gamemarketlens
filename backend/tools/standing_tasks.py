@@ -131,14 +131,23 @@ def receiving_monitor(
         task = _received(watch, work)
         if task is None:
             return None
+        # The observation may expire before the task. Reconcile the original
+        # delivery time, even when the product is read on a later restart.
+        received = task.received
+        if received is None or received >= work.item.evidence.manifest.order.deadline:
+            raise Unsettled()
         outcome = other(work)
         if outcome is None:
             return None
         value = outcome.projection
         if lane == "identity" and type(value) is Selection:
+            if not value.verified <= received < value.expires:
+                raise Unsettled()
             parent, game, proof = value.parent, value.game, value.projection
         elif lane == "prepared" and type(value) is PreviewReadback:
             image = value.download
+            if image.fetched > received:
+                raise Unsettled()
             parent, game, proof = image.claim, image.game, image.projection
         else:
             raise Unsettled()
