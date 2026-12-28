@@ -24,7 +24,8 @@ from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.quality_pair import experiment_panel_choice
 from game_market_intel.research_reports.quality_pair.content import Row
 from game_market_intel.services import experiment_panel_wire as panel
-from game_market_intel.services.experiment_timing import monitor
+from game_market_intel.services.experiment_timing import SAMPLES_PER_RECEIPT, monitor
+from game_market_intel.services.experiment_transmission import _ContactTiming
 
 if TYPE_CHECKING:
     import test_experiment_panel_citation_equivalence as samples
@@ -119,17 +120,32 @@ def _exchange(
         trace = request.extensions["trace"]
         await trace("http11.send_request_headers.started", {})
         await trace("http11.send_request_headers.complete", {})
-        if fault == "write_error":
+        if fault in ("write_error", "repeated"):
             await trace("http11.send_request_body.started", {})
             await trace(
                 "http11.send_request_body.failed",
                 {"exception": httpx.WriteError("private")},
             )
+        if fault == "repeated":
+            # Repeated transport notifications, still only one SDK send.
+            await trace("http11.send_request_body.started", {})
+            await trace("http11.send_request_body.complete", {"private": _ID})
         await trace("http11.receive_response_headers.started", {})
         if fault == "headers_disconnect":
             raise httpx.RemoteProtocolError("private connection lost")
         if fault == "headers_timeout":
-            raise httpx.ReadTimeout("private headers timeout")
+            raise httpx.ReadTimeout("private header wait")
+        if fault in ("headers_trace_timeout", "headers_trace_cancel"):
+            try:
+                if fault == "headers_trace_cancel":
+                    await asyncio.sleep(2)
+                    events["late"] += 1
+                raise httpx.ReadTimeout("private headers timeout")
+            except (httpx.ReadTimeout, asyncio.CancelledError) as error:
+                await trace(
+                    "http11.receive_response_headers.failed", {"exception": error}
+                )
+                raise
         await trace("http11.receive_response_headers.complete", {})
         headers = [("x-request-id", value) for value in identifiers]
         headers.extend(("OpenAI-Processing-Ms", value) for value in processing)
@@ -193,7 +209,10 @@ def _exchange(
                 with pytest.raises(
                     (openai.APIConnectionError, TimeoutError, ConnectionError)
                 ) as raised:
-                    limit = 0.5 if fault.startswith("body_deadline") else 120
+                    late = fault.startswith("body_deadline") or (
+                        fault == "headers_trace_cancel"
+                    )
+                    limit = 0.5 if late else 120
                     wire.create(operation, envelope, limit)
                 outcome = panel.reason(raised.value)
             else:
@@ -267,17 +286,23 @@ def _exchange(
     assert fields["operation_tag"] == panel._tag("operation", operation)
     assert fields["client_tag"] == panel._tag("client", f"gml-study-{operation}")
     assert re.fullmatch("[0-9a-f]{32}", fields["attempt_tag"])
-    assert "model_write_headers=" in fields["phases_ms"]
-    assert "headers=" in fields["phases_ms"]
-    if before_headers or fault == "write_error":
+    if fault == "timeline_failure":
+        assert fields["events_ms"] == fields["phases_ms"] == "unavailable"
+    else:
+        assert "model_write_headers=" in fields["phases_ms"]
+        assert "headers=" in fields["phases_ms"]
+    write_failed = fault in ("write_error", "repeated")
+    if before_headers or write_failed:
         assert fields["last_ok"] == "model_write_headers"
     else:
         assert fields["last_ok"] == "headers"
-    if fault == "write_error":
+    if write_failed:
         assert fields["first_stage"] == "model_write_body"
         assert fields["first_reason"] == "write_error"
+    elif fault.startswith("headers_trace_"):
+        assert fields["first_stage"] == "headers"
     elif outcome != "read":
-        assert fields["first_reason"] == outcome
+        assert outcome == fields["first_reason"]
         assert fields["first_stage"] == fields["stage"]
     else:
         assert fields["first_reason"] == fields["first_stage"] == "-"
@@ -288,6 +313,120 @@ def _exchange(
     else:
         assert fields["provider_tag"] == "-"
     return fields
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_repeated_phase(
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int, ballot_slot: int
+) -> None:
+    # The public turn uses 24 for both private roles, as in transmission.
+    timer = _ContactTiming(24)
+    sink = Mock()
+    with monitor(sink), timer.turn():
+        fields = _exchange(
+            caplog, envelope, uuid4(), status=status, slot=ballot_slot, fault="repeated"
+        )
+    sink.assert_called_once_with(tuple(timer.samples))
+    assert {s[0] for s in timer.samples} == {24}
+    assert fields["phases_ms"].count("model_write_body=") == 2
+    events = [item.split(":") for item in fields["events_ms"].split(",")]
+    assert [(p, result) for p, result, _, _ in events] == [
+        ("model_write_headers", "started"),
+        ("model_write_headers", "complete"),
+        ("model_write_body", "started"),
+        ("model_write_body", "failed"),
+        ("model_write_body", "started"),
+        ("model_write_body", "complete"),
+        ("headers", "started"),
+        ("headers", "complete"),
+    ]
+    offsets = [int(t) for _, _, t, _ in events]
+    margins = [int(r) for _, _, _, r in events]
+    assert offsets == sorted(offsets) and margins == sorted(margins, reverse=True)
+    for elapsed, remaining in zip(offsets, margins, strict=True):
+        assert 0 <= int(fields["limit_ms"]) - (elapsed + remaining) <= 1
+    assert [s[3] for s in timer.samples if s[1] == "model_write_body"] == [
+        "transport",
+        "ok",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("fault", "first", "observed", "outcome"),
+    [
+        ("headers_trace_timeout", "read_timeout", "timeout", "headers_timeout"),
+        ("headers_trace_cancel", "cancelled", "cancelled", "request_timeout"),
+    ],
+)
+def test_failed_event_preserves_category(
+    caplog: pytest.LogCaptureFixture,
+    envelope: Row,
+    ballot_slot: int,
+    fault: str,
+    first: str,
+    observed: str,
+    outcome: str,
+) -> None:
+    timer = _ContactTiming(24)
+    with timer.turn():
+        fields = _exchange(
+            caplog, envelope, uuid4(), status=200, slot=ballot_slot, fault=fault
+        )
+    assert fields["first_reason"] == first and fields["outcome"] == outcome
+    assert [s[3] for s in timer.samples if s[1] == "headers"] == [observed]
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_timeline_failure_keeps_outcome(
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int, ballot_slot: int
+) -> None:
+    with patch.object(
+        panel._Progress, "_timeline", side_effect=RuntimeError("private")
+    ) as render:
+        _exchange(
+            caplog,
+            envelope,
+            uuid4(),
+            status=status,
+            slot=ballot_slot,
+            fault="timeline_failure",
+        )
+    render.assert_called_once()
+
+
+def test_wire_clock_gap_and_bounded_history() -> None:
+    progress = panel._Progress(received=2)
+    with patch.object(panel, "time") as clock:
+        clock.monotonic_ns.side_effect = [
+            1_000_000_000,
+            1_000_000_000,
+            RuntimeError("private"),
+            1_500_000_000,
+            1_600_000_000,
+        ]
+        progress.event("private.started", {})
+        progress.event("connection.connect_tcp.started", {})
+        progress.event("connection.connect_tcp.complete", {})
+        progress.event("connection.connect_tcp.started", {})
+        progress.event("connection.connect_tcp.failed", {"exception": ValueError()})
+        progress.event("connection.connect_tcp.started", {})
+    spans, events = progress._timeline(1, 2)
+    assert spans == "connect=0,connect=-,connect=-"
+    assert events == (
+        "connect:started:0:1000,connect:complete:0:1000,connect:started:-:-,"
+        "connect:failed:500:500,connect:started:600:400"
+    )
+    for _ in range(SAMPLES_PER_RECEIPT):
+        progress.event("connection.start_tls.started", {})
+    progress.event(
+        "connection.start_tls.failed", {"exception": httpx.ReadError("private")}
+    )
+    lines: list[str] = []
+    progress.report(1, 2, panel.ResponseStatus(), lines.append)
+    (line,) = lines
+    assert "events_omitted=6" in line and "private" not in line
+    assert f"events_ms={events}," in line
+    assert "first_stage=connect first_reason=unknown" in line
 
 
 @pytest.mark.parametrize("status", [200, 400, 429, 500, 502, 503])
@@ -425,6 +564,8 @@ def test_interrupted_response(
 ) -> None:
     event = _exchange(caplog, envelope, uuid4(), status=200, fault=fault)
     assert event["outcome"] == outcome
+    if fault.startswith("body_deadline_"):
+        assert event["cleanup"] == fault.replace("body_deadline_", "close_")
     state = "no_headers" if fault.startswith("headers_") else "valid"
     assert event["provider_id_state"] == state
 
@@ -437,6 +578,22 @@ def test_first_error_survives_cleanup(
 ) -> None:
     event = _exchange(caplog, envelope, uuid4(), fault=fault)
     assert event["provider_id_state"] == "valid"
+    assert event["cleanup"] == (fault if fault.startswith("close_") else "-")
+
+
+@pytest.mark.parametrize("status", [200, 500])
+def test_close_diagnostic_fault(
+    caplog: pytest.LogCaptureFixture, envelope: Row, status: int
+) -> None:
+    fault = "body_deadline_error" if status == 200 else "close_error"
+    with patch.object(
+        panel._Progress, "note_close", side_effect=RuntimeError("private")
+    ) as diagnostic:
+        event = _exchange(caplog, envelope, uuid4(), status=status, fault=fault)
+    diagnostic.assert_called_once()
+    assert event["cleanup"] == "unavailable"
+    expected = "request_timeout" if status == 200 else "provider_status"
+    assert event["outcome"] == event["first_reason"] == expected
 
 
 def test_attempt_is_distinct_from_logical_binding(

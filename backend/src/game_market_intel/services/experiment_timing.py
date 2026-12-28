@@ -189,7 +189,9 @@ class Wire:
     timer: Timing
     pending: dict[Phase, float] = field(default_factory=dict, init=False)
 
-    async def trace(self, name: str, info: object) -> None:
+    async def trace(
+        self, name: str, info: object, *, failure: Outcome = "failed"
+    ) -> None:
         prefix, _, event = name.rpartition(".")
         phase = wire_phase(prefix)
         if phase is None or (
@@ -198,8 +200,13 @@ class Wire:
             return
         if event == "started":
             self.pending[phase] = self.timer.clock()
-        elif event == "complete" and phase in self.pending:
-            self.timer.append(phase, self.pending.pop(phase), "ok")
+        elif phase in self.pending:
+            if event == "complete":
+                self.timer.append(phase, self.pending.pop(phase), "ok")
+            elif event == "failed" and self.timer.model is not None:
+                # A later response can succeed within this same model attempt.
+                # Source requests still classify mapped HTTPX errors in finish().
+                self.timer.append(phase, self.pending.pop(phase), failure)
 
     def finish(self, error: BaseException | None) -> None:
         # HTTPX maps lower-level exceptions at the transport boundary.

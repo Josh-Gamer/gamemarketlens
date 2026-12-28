@@ -38,7 +38,14 @@ from game_market_intel.research_reports.quality_pair.content import Row
 
 from . import experiment_panel_error
 from .experiment_panel_audit import FailureAudit, SealedId
-from .experiment_timing import blind_trace, margin, request_reference, wire_phase
+from .experiment_timing import (
+    SAMPLES_PER_RECEIPT,
+    Outcome,
+    blind_trace,
+    margin,
+    request_reference,
+    wire_phase,
+)
 
 # Keep the original end-to-end deadline when reading an error.
 BLIND_HTTP_SECONDS = 120.0
@@ -89,8 +96,25 @@ def _tag(kind: str, value: str | UUID | None) -> str:
     return sha256(f"panel-http-v1/{kind}/{value}".encode("ascii")).hexdigest()[:32]
 
 
+# HTTP core reports failures before the SDK maps them to public exceptions.
+_WIRE_FAILURES: dict[str, tuple[str, Outcome]] = {
+    "WriteError": ("write_error", "transport"),
+    "WriteTimeout": ("write_timeout", "timeout"),
+    "ReadError": ("read_error", "transport"),
+    "ReadTimeout": ("read_timeout", "timeout"),
+    "RemoteProtocolError": ("protocol_error", "transport"),
+    "ConnectError": ("connect_error", "transport"),
+    "ConnectTimeout": ("connect_timeout", "timeout"),
+    "PoolTimeout": ("pool_timeout", "timeout"),
+    "TimeoutError": ("timeout", "timeout"),
+    "CancelledError": ("cancelled", "cancelled"),
+}
+
+
 @dataclass(repr=False)
 class _Progress:
+    """Bounded trace of one attempt. Durations do not grant retry rights."""
+
     source: ReferenceType[httpx.Request] | None = None
     panel_stage: str = "unclassified"
     request_bytes: int | None = None
@@ -107,13 +131,31 @@ class _Progress:
     last_ok: str = "model_fence"
     first_stage: str | None = None
     first_reason: str | None = None
-    pending: dict[str, int] = field(default_factory=dict)
-    elapsed: dict[str, int] = field(default_factory=dict)
+    events: list[tuple[str, str, int | None]] = field(default_factory=list)
+    omitted: int = 0
     size: int = 0
     stage: str = "setup"
     status: int | None = None
     received: float | None = None
     cleanup: str = "-"
+    audit_cancelled: bool = False
+
+    def note_close(self, error: BaseException, primary: BaseException | None) -> None:
+        # The SDK may wrap the original exception itself.
+        other = error.__cause__ if isinstance(error, APIConnectionError) else error
+        if other is None or other is primary:
+            return
+        if (
+            self.audit_cancelled
+            and isinstance(other, TimeoutError)
+            and isinstance(other.__cause__, asyncio.CancelledError)
+        ):
+            return
+        self.cleanup = (
+            "close_timeout"
+            if isinstance(other, (TimeoutError, httpx.TimeoutException))
+            else "close_error"
+        )
 
     def bind(self, task: UUID | None, contact: UUID | None, operation: UUID) -> None:
         # A local refusal still belongs to the task, even without an HTTP attempt.
@@ -181,32 +223,54 @@ class _Progress:
             pass
         return None
 
-    def event(self, name: str, info: object) -> None:
+    def event(self, name: str, info: object) -> Outcome:
         prefix, _, event = name.rpartition(".")
         phase = wire_phase(prefix)
-        if phase is None:
-            return
+        if phase is None or event not in ("started", "complete", "failed"):
+            return "failed"
+        failure: Outcome = "failed"
         if event == "started":
             self.stage = phase
-            self.pending[phase] = time.monotonic_ns()
-        elif event in ("complete", "failed") and phase in self.pending:
-            self.elapsed[phase] = time.monotonic_ns() - self.pending.pop(phase)
-            if event == "complete" and self.first_stage is None:
-                self.last_ok = phase
-            if event == "failed" and self.first_stage is None:
-                # HTTP/1.1 can continue reading a reply after a write error.
-                # Keep that earlier observation separate from the final outcome.
+        elif event == "complete" and self.first_stage is None:
+            self.last_ok = phase
+        elif event == "failed":
+            error = info.get("exception") if type(info) is dict else None
+            label, failure = _WIRE_FAILURES.get(
+                type(error).__name__, ("unknown", "failed")
+            )
+            if self.first_stage is None:
+                # A reply may follow a write error. Preserve the first observation.
                 self.first_stage = phase
-                error = info.get("exception") if type(info) is dict else None
-                self.first_reason = {
-                    "WriteError": "write_error",
-                    "WriteTimeout": "write_timeout",
-                    "ReadError": "read_error",
-                    "ReadTimeout": "read_timeout",
-                    "RemoteProtocolError": "protocol_error",
-                    "ConnectError": "connect_error",
-                    "ConnectTimeout": "connect_timeout",
-                }.get(type(error).__name__)
+                self.first_reason = label
+        if len(self.events) >= SAMPLES_PER_RECEIPT:
+            self.omitted += 1
+        else:
+            try:
+                stamp: int | None = time.monotonic_ns()
+            except Exception:
+                stamp = None
+            self.events.append((phase, event, stamp))
+        return failure
+
+    def _timeline(self, start: float, end: float) -> tuple[str, str]:
+        # Index spans by occurrence. A new start leaves an unmatched one unknown.
+        active: dict[str, tuple[int, int | None]] = {}
+        spans: list[str] = []
+        events: list[str] = []
+        for phase, event, stamp in self.events:
+            offset = remaining = "-"
+            if stamp is not None:
+                offset = str(max(0, stamp - round(start * 1e9)) // 1_000_000)
+                remaining = str(max(0, round(end * 1e9) - stamp) // 1_000_000)
+            events.append(f"{phase}:{event}:{offset}:{remaining}")
+            if event == "started":
+                active[phase] = len(spans), stamp
+                spans.append(f"{phase}=-")
+            elif phase in active:
+                index, since = active.pop(phase)
+                if since is not None and stamp is not None and stamp >= since:
+                    spans[index] = f"{phase}={(stamp - since) // 1_000_000}"
+        return ",".join(spans) or "-", ",".join(events) or "-"
 
     def report(
         self,
@@ -217,16 +281,12 @@ class _Progress:
     ) -> None:
         try:
             now = self.received if self.received is not None else time.monotonic()
-            phases = self.elapsed.copy()
-            for phase, since in self.pending.items():
-                phases[phase] = time.monotonic_ns() - since
-            durations = ",".join(f"{p}={n // 1_000_000}" for p, n in phases.items())
+            try:
+                durations, events = self._timeline(start, end)
+            except Exception:
+                durations = events = "unavailable"
             outcome = (reason(error) or "unknown") if error else "read"
             first = self.first_reason
-            if first is None and self.first_stage is not None:
-                first = (
-                    outcome if error and self.first_stage == self.stage else "unknown"
-                )
             template = (
                 "study_blind_wire request_id=%s stage=%s elapsed_ms=%d limit_ms=%d "
                 "remaining_ms=%d decoded_bytes=%d http=%s outcome=%s "
@@ -234,7 +294,8 @@ class _Progress:
                 "client_tag=%s provider_id_state=%s provider_tag=%s "
                 "panel_stage=%s request_bytes=%s processing_state=%s processing_ms=%s "
                 "error_state=%s error_type=%s error_code=%s last_ok=%s "
-                "first_stage=%s first_reason=%s cleanup=%s phases_ms=%s"
+                "first_stage=%s first_reason=%s cleanup=%s phases_ms=%s "
+                "events_ms=%s events_omitted=%d"
             )
             fields = (
                 request_reference(),
@@ -261,7 +322,9 @@ class _Progress:
                 self.first_stage or (self.stage if error else "-"),
                 first if first else (outcome if error else "-"),
                 self.cleanup,
-                durations or "-",
+                durations,
+                events,
+                self.omitted,
             )
             if receipt is not None:
                 receipt(template % fields)
@@ -525,13 +588,14 @@ class BlindResponses:
                 "http2.send_request_headers.started",
             ):
                 send_fence()
+            observed: Outcome = "failed"
             try:
-                progress.event(name, info)
+                observed = progress.event(name, info)
             except Exception:
                 pass
             if trace is not None:
                 try:
-                    await trace.trace(name, None)
+                    await trace.trace(name, None, failure=observed)
                 except Exception:
                     pass
 
@@ -585,6 +649,15 @@ class BlindResponses:
                                 safe = experiment_panel_error.sanitize_labels(labels)
                                 if self._audit.current() and time.monotonic() < end:
                                     progress.error_labels = safe
+                        except asyncio.CancelledError:
+                            # A diagnostic deadline does not prove a failed close.
+                            progress.audit_cancelled = True
+                            progress.error_labels = (
+                                "interrupted",
+                                "unavailable",
+                                "unavailable",
+                            )
+                            raise
                         except Exception:
                             pass
                     raise rejected
@@ -635,25 +708,30 @@ class BlindResponses:
                                 first_read = error
                                 raise
                             progress.stage = "closing"
-                    except Exception:
+                    except Exception as closing:
                         # Let the timeout context distinguish its own cancellation
                         # from an external one even when __aexit__ also fails.
                         if cancelled is not None:
+                            try:
+                                progress.note_close(closing, cancelled)
+                            except Exception:
+                                progress.cleanup = "unavailable"
                             raise cancelled from None
                         raise
             except Exception as cleanup:
-                if first_header is not None and first_header is not cleanup:
-                    raise first_header from None
-                if first_read is not None and first_read is not cleanup:
-                    raise first_read from None
+                primary = first_header if first_header is not None else first_read
+                if primary is cleanup:
+                    raise
+                if primary is not None or content is not None:
+                    try:
+                        progress.note_close(cleanup, primary)
+                    except Exception:
+                        progress.cleanup = "unavailable"
+                if primary is not None:
+                    raise primary from None
                 if content is None:
                     raise
                 # EOF was already confirmed. Keep cleanup separate from decoding.
-                progress.cleanup = (
-                    "close_timeout"
-                    if isinstance(cleanup, (TimeoutError, httpx.TimeoutException))
-                    else "close_error"
-                )
             progress.stage = "parse"
             return _decode(content)
         except APIConnectionError as error:

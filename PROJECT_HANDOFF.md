@@ -12,7 +12,7 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 review window is closed. Paid attempts stopped under §17.1(6). Preserve
 both sealed research lanes without collecting, generating or signing them
 again. Keep new windows and paid attempts paused. Never replay a request.
-Compare the three designs on synthetic inputs only. The completed
+Follow §17.1(6) for the synthetic comparison priorities. The completed
 [SC173 disposition](docs/project/runtime-baseline.md#sc173-production-adoption)
 does not authorize execution.
 Keep other study intake and publication closed. Decide defaults separately.
@@ -211,14 +211,16 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     language. Pooling their findings still left all four multi-defect
     cases incomplete. The detailed replay (8801–8802, 8812) bound the
     predicted facts and passage locations. Neither route located the two
-    damaged cases. On ten further scenarios (8953), the two checks together
-    found 2 of 33 translated defects and held all 18 valid reports. Preserve
-    the failed reference check 8951. Independent binding tests 8956
-    distinguished absent rows from unknown group membership. Test scope,
-    negation and refund verification (8955) through the simulated decision.
-    Keep confirmed defects in the original denominator.
-    Resolve roster compatibility (8764–8765) and overlapping limits (8712,
-    8768) before proposing a live protocol. No new spending is approved.
+    damaged cases. Across ten scenarios (8953), the checks found 2 of
+    33 translated defects. All 12 clean reports and six with missing
+    sources or unclear groups were held (9079). Preserve the failed
+    reference check (8951), refund controls (8955) and the distinction
+    between missing and unassigned rows (8956).
+    Use synthetic inputs only. Test independent discovery before seeing
+    reports (9142), including scope, negation and shared mistakes. Retain
+    confirmed defects and denominators. Resolve roster and inheritance
+    conflicts (8764–8765, 9129) and overlapping caps (8712, 8768, 9127)
+    before proposing live use. No new spending is approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -399,10 +401,13 @@ and measurements below to choose repair, redesign or removal.
 **Architecture and simplification (§4A.1).** Design from real needs,
 capabilities, incidents and operating limits before mapping the current
 system. Start with the [modular monolith](docs/architecture/overview.md),
-Python Workers and PostgreSQL. Use versioned declarative workflows with
-explicit state transitions for durable execution. Require measured benefits
-for alternatives such as LangGraph. Justify each major module, abstraction, protocol, workflow,
-setting, database object and dependency by its continuing value.
+Python Workers and PostgreSQL. Keep one authoritative workflow state
+with explicit transitions, durable checkpoints and versioned declarations.
+Under §4A.6 compare small DBOS or LangGraph prototypes with the current
+Worker on recovery, duplicate effects after lost receipts, database load
+and operating and maintenance costs. Require measured benefits.
+Justify each module, abstraction, protocol, workflow, setting, database
+object and dependency by its continuing value.
 Investment, deployment and test volume alone cannot justify retention.
 For heavily indebted subsystems compare incremental change, replacement
 and eliminating the need through simpler workflows. Use isolated prototypes,
@@ -474,8 +479,11 @@ calls, manual recovery and interfaces that block unrelated work.
   controllers, independent verifiers and tools. Remove duplicate rules,
   hardcoded legacy values and silent defaults. Preserve independent
   decisions, permission boundaries and revocation checks. Version review
-  methods, protocol formats and execution separately. Test compatible
-  method changes without changing Worker scheduling or database structure.
+  methods and protocols, model schemas, grants, fee rules, inheritance,
+  diagnostic custody and execution separately from the database schema.
+  Test compatible changes through audited declarations without changing
+  Worker scheduling or migrating the database. Verify historical bindings,
+  permissions and rollback.
   Keep routine [renewals](#standing-renewal-controls) and
   [risk reconciliation](#fee-reconciliation) within the approved data model.
   Review changes to that model, grants or charging semantics separately.
@@ -483,9 +491,10 @@ calls, manual recovery and interfaces that block unrelated work.
   contracts, schemas or settings change, identify affected entry points
   automatically. Check leases, deadlines, permissions, metering, data
   structures, state transitions and version compatibility in tests, CI,
-  deployment and applicable preflight. Locate missing arguments, wrong
-  defaults, version mismatches and missed updates. Block affected work
-  before external calls, charges or use of a formal review opportunity.
+  deployment and applicable preflight. Compare state machine property
+  tests against known incidents for missing transitions and repeat charges.
+  Locate missing arguments, wrong defaults and missed updates. Stop
+  affected work before external calls, charges or a formal review.
 - **End-to-end regression tests (§§4A.15–16).** Turn confirmed failures
   into repeatable tests, including the SC151 case under §4A.9 below.
   Share setup and use production builders for synthetic fixtures.
@@ -808,13 +817,18 @@ evidence and sources forward to uses, justified exclusions and unresolved
 gaps. Reconcile source availability, collection and each projection.
 Test common omissions even when all readers agree. Keep coverage unknown
 when independent evidence of completeness is unavailable.
-Replay §17.1(6) with shared reviewer omissions, missed arbitration evidence,
-cross-language conflicts and legitimate exclusions. Neither common sources,
-valid structure nor identical scores establish semantic coverage.
-Measure the separate effects of deterministic source checks and independent
-semantic review on missed evidence, false holds, decisions and total cost.
-Compare another regular reviewer on the same inputs. Keep required
-arbitration separate.
+Keep the shared data model independent of the review protocol. Represent
+joint requirements, alternative sufficient sets, projections of one
+observation, independent corroboration, scope and conflicting evidence.
+Replay §17.1(6) in ordinary research, experiments and strategy. Compare
+deterministic checks, independent semantic review, another regular reviewer
+and discovery of key facts and limits before either report is visible.
+Recheck objections independently. Localize uncertainty and retain confirmed
+defects and denominators. Test shared omissions, false objections, legitimate
+exclusions, missed arbitration evidence and cross-language conflicts. Shared
+sources, valid structure and equal scores cannot prove semantic coverage.
+Keep required arbitration separate. Measure incremental detection, false
+holds, decisions, calls and cost. Simplify optional steps without stable gains.
 Change or withdraw evidence and verify that dependent conclusions are
 invalidated or minimally repaired, unaffected work survives and all three
 languages agree on Web, Evidence and downloaded PDFs.
@@ -862,7 +876,10 @@ bounds on identical inputs and orders. Record maximum increases and ratios,
 zero baselines and missing data. Compare tokens, latency, cost, first-pass
 validity, error detection, research quality, recovery and upkeep.
 Apply §§4A.15–17. Independently review each entry and automate regressions
-for R4 citation, R5 absence, the four HTTP 500 cases and missed counterevidence.
+for R4 citation, R5 absence, missed counterevidence and the five HTTP 500
+cases (SC167, SC169–172). Compare matched successes and failures. Stopping
+after the first failure leaves later positions untested and cannot establish
+a position-specific cause.
 Record provider completion separately from format differences,
 structural errors, quality failures, insufficient evidence and local faults
 without logging content. Prefer recovery of authorized, retained answers.
@@ -1136,7 +1153,11 @@ seal and settlement. Independently reconcile unknown effects before acting.
    failures waiting for headers, reading a body or validating a response.
 2. Link requests, tasks, lease generations, steps and attempts across browser,
    Render edge, application, Worker, database and available provider records
-   with safe IDs such as `X-GML-Request-ID`. Account for clock skew.
+   using redacted IDs such as `X-GML-Request-ID`. Account for clock skew.
+   Preserve each attempt's ordered events, including repeated phases,
+   outcomes, elapsed and remaining time. Distinguish missing times from
+   zero. Assess OpenTelemetry against existing tracing for coverage,
+   privacy, runtime cost and operational burden.
 3. Capture available edge evidence of who closed the connection, why and
    after how long. Preserve the last success and first failure. Label causes
    confirmed, suspected or unknown. Require evidence before attributing a
@@ -1257,9 +1278,11 @@ criteria, samples, sources, market, platform, currency, dates, versions,
 model, budget and quality measures. Record the decision maker's choice
 and reasons before and after research. Compare action feasibility,
 completeness and recognition of market opportunities and risks.
-Check whether evidence, counterevidence and uncertainty inform tradeoffs,
-priorities, validation metrics and conditions to change or stop. Keeping a
-decision, deferring it or finding insufficient evidence can be valid.
+Use capabilities verified in 4A to check that all three languages retain
+the same evidence, counterevidence, limits and uncertainty. Trace their
+effect on tradeoffs, priorities, recommendations, validation metrics and
+conditions to change or stop. Keeping a decision, deferring it or finding
+insufficient evidence can be valid.
 Assess research quality separately from decision value and first delivery
 separately from repairs. Compare gains against the baseline per hour and
 per unit of cost, including zero gain or harm. Report cost, duration and

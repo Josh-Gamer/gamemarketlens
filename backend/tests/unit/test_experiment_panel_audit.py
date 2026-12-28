@@ -65,6 +65,7 @@ def _encode(key: rsa.RSAPrivateKey) -> str:
         (500, "incomplete"),
         (500, "disconnect"),
         (500, "timeout"),
+        (500, "timeout_close"),
         (500, "classify"),
         (500, "seal"),
         (500, "store"),
@@ -109,13 +110,15 @@ def test_one_failure(
             reads += 1
             if fault == "disconnect":
                 raise httpx.ReadError("canary")
-            if fault == "timeout":
+            if fault.startswith("timeout"):
                 await asyncio.sleep(3)
             yield b"{}" if status == 200 else payload
 
         async def aclose(self) -> None:
             nonlocal closes
             closes += 1
+            if fault == "timeout_close":
+                raise TimeoutError("canary")
             if fault == "close":
                 raise httpx.ReadError("canary")
 
@@ -163,16 +166,22 @@ def test_one_failure(
                 assert not rows and not classify.called and not seal.called
             else:
                 with pytest.raises(ResponseStatus):
-                    wire.create(op, body, 0.5 if fault == "timeout" else 120)
+                    seconds = 0.5 if fault.startswith("timeout") else 120
+                    wire.create(op, body, seconds)
                 assert classify.await_count == 1
                 assert len(rows) == int(fault not in {"duplicate", "missing", "seal"})
                 assert seal.call_count == int(fault not in {"duplicate", "missing"})
                 assert "first_reason=provider_status" in events[0]
                 assert "first_stage=headers" in events[0]
+                cleanup = {"close": "close_error", "timeout_close": "close_timeout"}
+                expected_close = cleanup.get(fault, "-")
+                assert f"cleanup={expected_close} " in events[0]
                 assert "decoded_bytes=0" in events[0]
                 if fault in ("classify", "unsafe"):
                     assert "error_state=unavailable" in events[0]
-                elif fault not in ("timeout", "oversize", "disconnect", "incomplete"):
+                elif fault.startswith("timeout"):
+                    assert "error_state=interrupted" in events[0]
+                elif fault not in ("oversize", "disconnect", "incomplete"):
                     assert (
                         "error_type=server_error error_code=server_error" in events[0]
                     )
