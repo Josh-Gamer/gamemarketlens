@@ -130,6 +130,40 @@ def _fetch(c: Connection, plan: FollowOn, reviewed: str) -> FollowOnRecord:
     return result
 
 
+# The audit login reads a complete snapshot using its own privileges. Only
+# the migration writer changes role. A filtered anti-join can hide a stop.
+_FIRST_TABLES = (
+    "provider_renewals",
+    "provider_scopes",
+    "provider_intervals",
+    "provider_scope_stops",
+    "provider_intake_rules",
+    "provider_decision_stops",
+    "provider_draws",
+    "provider_observations",
+    "provider_turn_reviews",
+    "provider_turn_facts",
+    "evaluation_source_calls",
+    "evaluation_source_windows",
+    "provider_followons",
+)
+_SECOND_TABLES = ("provider_intakes", "provider_tasks", "provider_deliveries")
+_AUDIT = text("""
+SELECT current_user=session_user
+   AND current_setting('transaction_read_only')='on'
+   AND current_setting('transaction_isolation') IN ('repeatable read','serializable')
+   AND NOT pg_is_in_recovery()
+   AND has_schema_privilege(current_user,'gmi','USAGE')
+   AND count(*)=:expected
+   AND bool_and(relkind='r' AND relrowsecurity AND relforcerowsecurity
+       AND pg_get_userbyid(relowner)='gmi_schema_owner'
+       AND has_table_privilege(current_user,oid,'SELECT')
+       AND NOT row_security_active(oid))
+FROM pg_catalog.pg_class
+WHERE relnamespace='gmi'::regnamespace AND relname=ANY(CAST(:tables AS name[]))
+""")
+
+
 def readback(c: Connection, plan: FollowOn, *, reviewed: str) -> FollowOnRecord:
     """Fresh installation readback only. Active-cycle receipts remain separate."""
     if (
@@ -138,19 +172,15 @@ def readback(c: Connection, plan: FollowOn, *, reviewed: str) -> FollowOnRecord:
         or c.in_nested_transaction()
     ):
         raise Denied
-    if (
-        c.exec_driver_sql("""SELECT current_setting('transaction_read_only')='on'
-        AND current_setting('transaction_isolation')
-            IN ('repeatable read','serializable')
-        AND NOT pg_is_in_recovery()""").scalar_one()
-        is not True
-    ):
+    tables: tuple[str, ...] = _FIRST_TABLES
+    if plan.previous.cycle == 2:
+        tables += _SECOND_TABLES
+    params = {"tables": list(tables), "expected": len(tables)}
+    if c.execute(_AUDIT, params).scalar_one() is not True:
         raise Denied
     plan.check(reviewed, _now(c))
-    c.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
     _predecessor(c, plan)
     result = _fetch(c, plan, reviewed)
-    c.exec_driver_sql("RESET ROLE")
     plan.readback(result, _now(c))
     return result
 

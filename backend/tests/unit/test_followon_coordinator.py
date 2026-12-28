@@ -42,6 +42,48 @@ _CUTS = ("conservation", "readiness", "final")
 _WRITES = ["pause", "suspend", "upgrade", "resume", "restore"]
 
 
+@pytest.mark.parametrize("old_second", [False, True])
+@pytest.mark.parametrize("visible", [False, None, True])
+def test_readback_stays_on_independent_login(
+    monkeypatch: pytest.MonkeyPatch, old_second: bool, visible: bool | None
+) -> None:
+    plan = _decision(old_second=old_second)
+    row = _record(plan)
+    c = _connection()
+    c.execute.return_value.scalar_one.return_value = visible
+    predecessor, fetch = Mock(), Mock(return_value=row)
+    monkeypatch.setattr(installer, "_predecessor", predecessor)
+    monkeypatch.setattr(installer, "_fetch", fetch)
+
+    def clock(statement: str) -> Mock:
+        # The independent audit login has no membership in the writer roles.
+        assert statement == "SELECT clock_timestamp()"
+        result = Mock()
+        result.scalar_one.return_value = row.recorded + timedelta(seconds=1)
+        return result
+
+    c.exec_driver_sql.side_effect = clock
+    if visible is True:
+        assert installer.readback(c, plan, reviewed=plan.evidence) == row
+        predecessor.assert_called_once_with(c, plan)
+        fetch.assert_called_once_with(c, plan, plan.evidence)
+    else:
+        with pytest.raises(Denied):
+            installer.readback(c, plan, reviewed=plan.evidence)
+        predecessor.assert_not_called()
+        fetch.assert_not_called()
+        c.exec_driver_sql.assert_not_called()
+    c.execute.assert_called_once()
+    query, params = c.execute.call_args.args
+    assert query is installer._AUDIT
+    tables = set(params["tables"])
+    assert len(tables) == params["expected"] == (16 if old_second else 13)
+    assert {"provider_followons", "provider_decision_stops"} <= tables
+    assert ("provider_tasks" in tables) == old_second
+    c.commit.assert_not_called()
+    c.rollback.assert_not_called()
+
+
 @pytest.mark.parametrize(
     ("fault", "old_second", "reads", "accepted"),
     [
