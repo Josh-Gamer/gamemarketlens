@@ -1074,6 +1074,59 @@ def test_independent_collection_and_actual_reports_reject_silent_drift(
             verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
 
 
+@pytest.mark.parametrize("parts", [2, 8])
+def test_verified_cell_pairs_preserve_ordinals_and_timing(
+    monkeypatch: pytest.MonkeyPatch, parts: int
+) -> None:
+    from tools.verification import ci_pytest_plan
+
+    monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", parts)
+    cell = "tests/unit/test_experiment_panel_cell.py"
+    case = "test_complete_cell_is_referenced_once_without_replaying_old_ballots"
+    ids = [
+        f"{cell}::{case}[{label}]"
+        for label in ("R5", "R6", "independent R6", "independent inline R6")
+    ]
+    nodes = ids + [f"other{i}.py::test" for i in range(12)]
+    independent = json.loads(_inventory(nodes, [], push=True))
+    owners: dict[str, int] = {}
+    for group in range(parts):
+        run = Coverage(SHA, "", group, current=True, push=True)
+        items: list[pytest.Item] = [Mock(nodeid=node) for node in reversed(nodes)]
+        run.pytest_collection_modifyitems(Mock(), items)
+        actual = [item.nodeid for item in items]
+        assert Manifest.measure(actual).pack() == independent["default_groups"][group]
+        assert not owners.keys() & set(actual)
+        owners.update(dict.fromkeys(actual, group))
+        assert [run.ordinal[node] for node in ids] == list(range(12, 16))
+        picked = [node for node in ids if node in actual]
+        if not picked:
+            continue
+        for node in picked:
+            run.pytest_runtest_logstart(node)
+            run.pytest_runtest_logreport(
+                Mock(nodeid=node, when="call", outcome="passed", duration=0.25)
+            )
+        if parts == 2:
+            assert picked == ids
+            assert run._timings({cell: 1.0}) == {cell: (4, 1000)}
+            continue
+        assert picked in ([ids[0], ids[3]], [ids[1], ids[2]])
+        assert run._timings({cell: 0.5}) == dict.fromkeys(picked, (1, 250))
+        for invalid in ({}, {cell: 0.25}, {cell: 0.5, picked[0]: 0.25}):
+            with pytest.raises(ValueError):
+                run._timings(invalid)
+        missing = run.cell_seconds.pop(picked[1])
+        with pytest.raises(ValueError):
+            run._timings({cell: 0.25, picked[1]: missing})
+    assert set(owners) == set(nodes)
+    assert len({owners[n] for n in ids}) == (2 if parts == 8 else 1)
+    if parts == 8:
+        for changed in (nodes[1:], nodes + [f"{cell}::unexpected"]):
+            with pytest.raises(ValueError):
+                _inventory(changed, [], push=True)
+
+
 def test_historical_timings_remain_weights_only() -> None:
     rows = {"a.py": [2, 100]}
     snapshot = {"sha": SHA, "milliseconds": rows}

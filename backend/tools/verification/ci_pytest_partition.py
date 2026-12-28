@@ -130,10 +130,74 @@ def timing_rows(
     }
 
 
+# Only these four independently exercised cases may cross worker boundaries.
+_CELL = "tests/unit/test_experiment_panel_cell.py"
+_PARAMETERS = tuple(
+    f"{_CELL}::test_complete_cell_is_referenced_once_without_replaying_old_ballots"
+    f"[{key}]"
+    for key in ("R5", "R6", "independent R6", "independent inline R6")
+)
+_PAIRS = ((_PARAMETERS[0], _PARAMETERS[3]), (_PARAMETERS[1], _PARAMETERS[2]))
+
+
+def _schedule(
+    nodes: Sequence[str], *, split: bool, selected: bool = False
+) -> dict[str, list[str]]:
+    modules = inventory(nodes)
+    if not split or _CELL not in modules:
+        return modules
+    cell = tuple(sorted(modules.pop(_CELL)))
+    if cell != _PARAMETERS and not (selected and cell in _PAIRS):
+        raise ValueError("Changed panel parameter inventory.")
+    # Retain the physical collection order for cross-layout outcome checks.
+    return dict(sorted({**modules, **{key: [key] for key in cell}}.items()))
+
+
+def _placement(
+    modules: Mapping[str, list[str]],
+    history: Mapping[str, tuple[int, int]],
+    parts: int,
+) -> tuple[int, dict[str, float], Mapping[str, list[str]]]:
+    if not set(_PARAMETERS).intersection(modules):
+        costs = module_weights(modules, history)
+        return balanced_bits(list(modules), costs, parts), costs, modules
+    if (
+        parts != 8
+        or _CELL in modules
+        or any(modules.get(k) != [k] for k in _PARAMETERS)
+    ):
+        raise ValueError("Invalid split layout.")
+    physical = {k: v for k, v in modules.items() if k not in _PARAMETERS}
+    physical[_CELL] = list(_PARAMETERS)
+    costs = module_weights(physical, history)
+    weights = {
+        k: costs[_CELL] / len(_PARAMETERS) if k in _PARAMETERS else costs[k]
+        for k in modules
+    }
+    # Balance two bundles, then restore all four original case ordinals.
+    jobs: dict[str, tuple[str, ...]] = {
+        k: (k,) for k in modules if k not in _PARAMETERS
+    }
+    jobs.update({pair[0]: tuple(pair) for pair in _PAIRS})
+    keys = sorted(jobs)
+    loads = {k: sum(weights[x] for x in jobs[k]) for k in keys}
+    mask = balanced_bits(keys, loads, parts)
+    groups = assign([1] * len(keys), mask, parts)
+    owner = {
+        name: group
+        for group, slot in enumerate(groups)
+        for index in slot
+        for name in jobs[keys[index]]
+    }
+    width = (parts - 1).bit_length()
+    bits = sum(owner[k] << (i * width) for i, k in enumerate(modules))
+    return bits, weights, physical
+
+
 def current_bits(
     modules: Mapping[str, list[str]], parts: int, *, describe: bool = False
 ) -> int:
-    # Only reviewed timing weights carry across commits.
+    # Historical weights only influence automatic placement.
     path = Path(__file__).with_name("ci_pytest_timings.json")
     history: dict[str, tuple[int, int]] = {}
     if not path.exists() and parts == 2:
@@ -168,16 +232,16 @@ def current_bits(
         expected = reference_id({"sha": data["sha"], "milliseconds": history})
         if data.get("timings") != expected:
             raise ValueError("Changed or incomplete historical module snapshot.")
-    weights = module_weights(modules, history)
-    bits = balanced_bits(list(modules), weights, parts)
+    bits, weights, physical = _placement(modules, history, parts)
     if describe:
-        rows = [history.get(name) or history.get(fingerprint(name)) for name in modules]
-        sizes = [len(nodes) for nodes in modules.values()]
+        rows = [
+            history.get(name) or history.get(fingerprint(name)) for name in physical
+        ]
         scaled = sum(
-            row is not None and row[0] != size
-            for row, size in zip(rows, sizes, strict=True)
+            row is not None and row[0] != len(nodes)
+            for row, nodes in zip(rows, physical.values(), strict=True)
         )
-        slots = assign(sizes, bits, parts)
+        slots = assign([len(group) for group in modules.values()], bits, parts)
         durations = list(weights.values())
         forecast = {
             "parts": parts,
@@ -272,6 +336,8 @@ class Coverage:
         self.sha = sha
         self.plan = read_plan(plan, sha) if plan else {}
         self.parts = len(indices(sha, plan, current=current, push=push))
+        self.split = current and push and self.parts == 8
+        self.cell_seconds: dict[str, float] = defaultdict(float)
         self.plan_id = hashlib.sha256(plan.encode()).hexdigest()
         self.environment = environment()
         if group not in range(self.parts):
@@ -291,7 +357,7 @@ class Coverage:
     ) -> None:
         nodes = [item.nodeid for item in items]
         whole = Manifest.measure(nodes).pack()
-        modules = inventory(nodes)
+        modules = _schedule(nodes, split=self.split)
         self.module_numbers = {name: i for i, name in enumerate(modules)}
         ordered = [n for group in modules.values() for n in sorted(group)]
         self.ordinal = {node: i for i, node in enumerate(ordered)}
@@ -343,6 +409,25 @@ class Coverage:
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
         label = f"{report.when}:{report.outcome}:{hasattr(report, 'wasxfail')}"
         self.outcomes[report.nodeid].append(label)
+        if self.split and report.nodeid in _PARAMETERS:
+            self.cell_seconds[report.nodeid] += report.duration
+
+    def _timings(self, durations: Mapping[str, float]) -> dict[str, tuple[int, int]]:
+        groups = _schedule(self.started, split=self.split, selected=True)
+        if not self.split or not groups.keys() & set(_PARAMETERS):
+            return timing_rows(groups, durations)
+        if _CELL not in durations:
+            raise ValueError("Missing panel module timing.")
+        seconds = dict(durations)
+        total = seconds.pop(_CELL)
+        expected = groups.keys() & set(_PARAMETERS)
+        if self.cell_seconds.keys() != expected or seconds.keys() & set(_PARAMETERS):
+            raise ValueError("Missing or repeated panel case timing.")
+        if not math.isclose(
+            sum(self.cell_seconds.values()), total, rel_tol=1e-12, abs_tol=1e-9
+        ):
+            raise ValueError("Inconsistent per-case timing.")
+        return timing_rows(groups, seconds | self.cell_seconds)
 
     def finish(self, durations: Mapping[str, float]) -> None:
         executed = Manifest.measure(self.started).pack()
@@ -365,7 +450,7 @@ class Coverage:
                 raise ValueError("Per-test outcomes differ from the reference.")
             if skipped != self.plan["collection_skips"]:
                 raise ValueError("Skipped collectors differ from the reference.")
-        rows = timing_rows(inventory(self.started), durations)
+        rows = self._timings(durations)
         cases = case_record(records, [ms for _, ms in rows.values()], self.bits)
         run = os.environ.get("GITHUB_RUN_ID", "local")
         if not self.plan:
@@ -427,11 +512,11 @@ class CompleteCollection:
     def record(self, sha: str, run: str, *, push: bool = False) -> dict[str, object]:
         if not self.items or sorted(self.items) != sorted(self.retained):
             raise ValueError("Independent collection lost tests.")
-        modules = inventory(self.items)
-        rows = list(modules.values())
-        sizes = [len(nodes) for nodes in rows]
         # Manual trials bind to the paired or serial reference inventory.
         parts = automatic_parts(push=push)
+        modules = _schedule(self.items, split=push and parts == 8)
+        rows = list(modules.values())
+        sizes = [len(nodes) for nodes in rows]
         bits = current_bits(modules, parts, describe=push)
         # Build node manifests from the unfiltered inventory without relying
         # on group_nodes() or on the execution jobs agreeing with one another.

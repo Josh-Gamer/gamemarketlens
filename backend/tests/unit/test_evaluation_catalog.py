@@ -824,6 +824,7 @@ def test_time_only_standing_extension_revision() -> None:
         (acceptance.panel_recovery, acceptance.panel_inline),
         (acceptance.panel_inline, acceptance.panel_blocks),
         (acceptance.panel_blocks, acceptance.panel_renewal),
+        (acceptance.panel_renewal, acceptance.panel_retirement),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -877,9 +878,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_panel_inline(migration)
         elif after is acceptance.panel_blocks:
             acceptance.verify_panel_blocks(migration)
-        else:
-            assert after is acceptance.panel_renewal
+        elif after is acceptance.panel_renewal:
             acceptance.verify_panel_renewal(migration)
+        else:
+            assert after is acceptance.panel_retirement
+            acceptance.verify_panel_retirement(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1120,6 +1123,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.panel_inline,
         acceptance.panel_blocks,
         acceptance.panel_renewal,
+        acceptance.panel_retirement,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

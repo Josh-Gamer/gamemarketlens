@@ -125,6 +125,7 @@ class Scope:
             panel_inline_catalog,
             panel_recovery_catalog,
             panel_renewal_catalog,
+            panel_retirement_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -335,6 +336,10 @@ class Scope:
                 panel_blocks_catalog.REVISION,
                 panel_blocks_catalog.CONTRACT,
             ): panel_renewal_catalog.REVISION,
+            (
+                panel_renewal_catalog.REVISION,
+                panel_renewal_catalog.CONTRACT,
+            ): panel_retirement_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -863,6 +868,19 @@ class Authority:
         if self.scope.successor != panel_renewal_catalog.REVISION:
             raise Denied
         self._bind_data(target, ticket, until, "panel_renewal")
+
+    @property
+    def panel_retirement_bound(self) -> bool:
+        return self._upgrade_data == "panel_retirement"
+
+    def bind_panel_retirement(
+        self, target: Target, ticket: UUID, until: datetime
+    ) -> None:
+        from game_market_intel.storage.postgresql import panel_retirement_catalog
+
+        if self.scope.successor != panel_retirement_catalog.REVISION:
+            raise Denied
+        self._bind_data(target, ticket, until, "panel_retirement")
 
     @contextmanager
     def _assessment(

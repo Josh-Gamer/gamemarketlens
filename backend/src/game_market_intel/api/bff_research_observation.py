@@ -333,7 +333,15 @@ class BffResearchObservation:
             "gml-security-v170-panel-inline",
             "gml-security-v171-panel-blocks",
             "gml-security-v172-panel-renewal",
-        } or (configured and catalog == "gml-security-v126-controlled-pairs"):
+            "gml-security-v173-panel-assessment",
+        } or (
+            configured
+            and catalog
+            in {
+                "gml-security-v126-controlled-pairs",
+                "gml-security-v173-panel-assessment",
+            }
+        ):
             raise ValueError("Unexpected study capability.")
         self._sink(
             json.dumps(

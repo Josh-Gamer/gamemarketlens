@@ -30,6 +30,7 @@ from game_market_intel.storage.postgresql import panel_execution_catalog as exec
 from game_market_intel.storage.postgresql import panel_inline_catalog as inline
 from game_market_intel.storage.postgresql import panel_recovery_catalog as recovery
 from game_market_intel.storage.postgresql import panel_renewal_catalog as renewed
+from game_market_intel.storage.postgresql import panel_retirement_catalog as retired
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_transfer_catalog as scoped
 from game_market_intel.storage.postgresql import (
@@ -232,6 +233,13 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert (blocks, renewed) not in LEGACY_PAIRS
     assert lab._expected(renewed, installing=True) == blocks.REVISION
     assert lab._expected(renewed, installing=False) == renewed.REVISION
+    assert (renewed, retired) not in LEGACY_PAIRS
+    assert lab._expected(retired, installing=True) == renewed.REVISION
+    assert lab._expected(retired, installing=False) == retired.REVISION
+    assert retired.COUNTS == renewed.COUNTS
+    assert retired.FULL_SHA256 != renewed.FULL_SHA256
+    assert retired.COMPACT_SHA256 != renewed.COMPACT_SHA256
+    _baseline(retired).verify(retired)
 
 
 @pytest.mark.parametrize(

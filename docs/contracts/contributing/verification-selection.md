@@ -175,11 +175,20 @@ build and deployment rules. Do not trigger extra production deployments.
    attempt in Actions on main for this repository and workflow. Digests
    alone establish consistency. Confirm the origin separately.
    The [placement weights](../../../backend/tools/verification/ci_pytest_timings.json)
-   come from [CI1391](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52131427116).
-   Check all 1,298 module rows against the original timing digest before
-   replacing paths with opaque labels. Use the historical measurements only
-   for placement, scaling changed modules by case count and using the median
-   rate per case for new modules.
+   use the median elapsed milliseconds per module from
+   [CI1395](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52183059414),
+   [CI1396](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52187358842),
+   [CI1397](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52189364290)
+   and [CI1398](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52191194152).
+   Verify all 1,310 module labels, sizes, order and receipts against the
+   same suite, environment and per-case results before taking medians.
+   Scale changed modules by case count and use the median rate per case
+   for new modules. Historical weights affect placement only.
+   On eight-way pushes, pair the four independently verified panel cell
+   cases by CI1399 duration (longest with shortest). Give each pair half
+   the module weight. Preserve case ordinals, verify individual times
+   against the physical module total in each job and reject changed case
+   identities. Two-way fallback and manual trials keep whole modules.
 4. Feed the [offline summary](../../../backend/tools/verification/ci_pytest_plan.py)
    UTF-8 JSON on standard input. Supply `sha`, the index as `baseline`
    (or `serial` for the fallback), verified trial rows as `trials`,

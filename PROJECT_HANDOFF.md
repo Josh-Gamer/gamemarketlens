@@ -11,7 +11,9 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 **Goal 3 remains open.** The [SC172](docs/project/runtime-baseline.md#sc172-production-adoption)
 review window is closed. Paid attempts stopped under §17.1(6). Preserve
 both sealed research lanes without collecting, generating or signing them
-again. No replacement, replay or release of the new hold is authorized.
+again. Keep new windows and paid attempts paused. Never replay a request.
+Use synthetic inputs for the three-design comparison. The sixth hold
+decision below grants no execution rights.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
@@ -23,13 +25,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [One profile closed](docs/product/source-support.md#sc131-profile-and-health-evidence).
   Retain the separate earlier discovery cleanup gap. No repeat log sweeps.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
-  The [STANDING-01 renewal](docs/product/source-support.md#standing-renewal)
-  is [installed](docs/project/runtime-baseline.md#sc157-production-adoption).
-  Check remaining rights and the previous settlement before activation.
-  Unattended production acceptance remains open for all six entries.
-  Isolation 6151 found missing receiver paths. PG18 checks 6213, 6217,
-  6219 and 6770 covered authenticated search, profile, restart and a
-  ten-minute gap using synthetic sources (6236, 6790).
+  [SC157](docs/project/runtime-baseline.md#sc157-production-adoption)
+  installed the [first renewal](docs/product/source-support.md#standing-renewal).
+  Decisions 8609 and 8612 authorize a time-only extension from 2026-12-30
+  01:51 UTC to 2027-01-13 01:51 UTC and one limited migration. Pending
+  installation and independent readback, enforce the old cutoff. Earlier
+  limits always apply. Verify prior settlement and unused scope before use.
+  All six unattended production checks remain open. Isolation 6151 found
+  missing receivers. Synthetic PG tests (6236, 6790, 8420) covered search,
+  profile, restart and a ten-minute gap. Scheduler checks 8579 were offline.
   [Observer coverage](docs/product/source-support.md#independent-observer-coverage)
   includes inactive identity and preview confirmations. Connect live
   authorization and verify mixed schedules before enabling them.
@@ -182,15 +186,27 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     Preserve the delayed cleanup and independent readbacks (8301–8314).
     Eleven independently assigned units (7168) remain incomplete.
     The summary permission went unused. Do not unblind or aggregate.
-  - **Internal disposition complete.** Decisions 7783, 7790, 7792–7793
-    and 7978–7980 covered R1, SC167 and SC169–171. Preserve the
+  - **Five transfers verified, sixth approved and pending.** Preserve the
     [five assessed risks](docs/project/runtime-baseline.md#sc172-production-adoption)
-    and the separate SC172 hold. Reconcile all six unresolved external
-    outcomes only by original operation. See [fee reconciliation](#fee-reconciliation).
-  - **Synthetic comparison only (8315–8319).** Keeping rubric keys in a
-    lighter schema reduced all 264 paired request sizes. Both formats
-    still accepted 144 substitutions omitting critical evidence. Separate
-    omission from justified exclusion. See §4A.10 for project-wide work.
+    under 7783, 7790, 7792–7793 and 7978–7980. Decisions 8451–8452 allow
+    one minimal migration and brief maintenance for the SC172 hold only.
+    Require isolation tests, both reviews, CI and fresh independent evidence
+    of withdrawal, a fenced sender, no pending work or late commit, unchanged
+    evidence and matching account, site and original UTC day balances.
+    Only if this operation alone occupies one account and one site slot,
+    remove each once, transfer the hold to equal risk and append audit in
+    one transaction. Independently read back. Preserve buying power, limits,
+    all six external unknowns and original operations. Stop and reconcile
+    on any discrepancy or uncertain commit. See [fee reconciliation](#fee-reconciliation).
+  - **Offline comparison (8319, 8360, 8451).** Keep the original scoring,
+    review protocol and blinding. Production diagnostic custody stays off.
+    Both formats missed omissions. Check the source inventory independently.
+    Preserve verified report defects and denominators. Synthetic replay
+    8598 sealed one unresolved unit (8604). In 8645 and its correction
+    8650, twelve-unit replay caught offsetting score errors. Separate
+    holdouts exposed shared misses in all three review schedules. Check
+    source independence before any decision. A seal alone cannot support
+    adoption.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -557,7 +573,7 @@ real timing checks, independent review and deployment gates.
 Apply the final independent review in §4A.1.
 
 <a id="fee-reconciliation"></a>
-**通用费用异常对账及恢复机制 (Goal 4A §4A.17 item 21, pending acceptance,
+**通用费用异常对账、风险生命周期、无人值守恢复及业务连续性 (Goal 4A §4A.17 item 21, pending acceptance,
 with §§4A.6, 4A.8–9, 4A.15–16).** Cover ordinary
 products, controlled experiments, models, paid sources and every other
 reservation or settlement path. Build on the [existing recovery rules](docs/project/model-cost-recovery.md#implemented-repair).
@@ -576,16 +592,46 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
    The 36-call check required USD 0.765228 extra available headroom without
    posting a hold or charge. Test that inherited positions require no new
    funds and that earlier liabilities remain fully covered once.
-2. Within authority, automatically reconcile the operation, owner and
-   balance. Automatically release a registered hold only after independent proof of no
-   send, a fenced sender, no in-flight work and no contradictory evidence.
-   Read back independently and resume only if still eligible. Keep uncertain
-   holds, isolate affected work and continue reconciliation. A timeout,
-   disconnect, process exit or missing receipt cannot justify release or retry.
-3. Give account A a redacted management view of exceptions, holds, stages,
-   evidence, progress, recovery conditions and audit outcomes. Permit scoped
-   rechecks and recovery with role separation, revocation and independent
-   review. Forbid direct ledger editing. Reproduce the SC171 discrepancy
+2. Separate execution slots, ordinary holds, temporary risk capacity and
+   long-term liabilities covered by a dedicated exception loss budget.
+   Persist revocable preapproval with scope, intervals, deadlines, caps,
+   exceptions and loss budget periods. Reconcile independently on schedule
+   and resume after interruption without an operator. For proven non-dispatch
+   fence the sender, exclude pending or late commits and conflicts, reconcile
+   the books, then release and independently read back. Settle once on
+   verified results and charge evidence. Resume only if still eligible and
+   authorized. For unknowns, require verified ownership, a fenced sender,
+   no local work or late commits, consistent account, site and original-day
+   books, no conflicts and a credible upper bound. Atomically transfer
+   holds to equal risk. To retire temporary capacity for a persistent unknown,
+   atomically charge the entire uncovered worst case against sufficient
+   approved loss budget. Free the corresponding capacity or execution slots
+   only after independent readback of the applicable transfer. Keep provider
+   status unknown. Record neither payment nor free use. Match late charges,
+   refunds and reversals to the original operation. Periodic limits never
+   erase liabilities, restore spent budget or create purchasing power.
+   Elapsed time, HTTP errors, lost receipts or diagnostic expiry alone
+   cannot close a liability. Test unattended recovery with (4)–(5).
+3. Give account A one redacted view of exceptions, historical liabilities,
+   payments, holds, temporary exposure, shared cap and headroom, loss
+   budget, evidence, age, disposition and audit outcomes. Support policy
+   controls, disabling automation and one-action verification and release.
+   Preview affected work, releasable amounts, loss budget impact and
+   exclusions. After explicit confirmation of the worst case, the owner
+   may force batch closure under (2) without waiting for the provider.
+   Temporary exposure may reach zero when all items qualify and the full
+   risk is covered. Use the same idempotent path as automation. Recheck
+   authority and balances per operation with role separation, revocation
+   and independent review. Report results, exclusions and readback.
+   Let the owner configure the shared temporary cap separately from account,
+   site, experiment and loss budgets. Test permissions, demand and impact
+   previews against live utilization, controlled activation, version checks,
+   rejection of concurrent conflicts, independent readback and safe rollback.
+   Forbid direct ledger editing. Show configurable, tiered warnings by
+   shared utilization, remaining capacity, loss budget, expected demand
+   and incident frequency. Explain near or actual blocks, scope, cause
+   and available actions. Test delivery, escalation, burst deduplication
+   and recovery notices. Reproduce the SC171 discrepancy
    where shared balances included experimental holds missing from the
    detailed inventory. Mix ordinary and experimental entries across pages.
    Check totals before and after separately authorized dispositions, reject
@@ -597,12 +643,33 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
    may occur at most once across network loss, restarts, Worker crashes,
    races, lost receipts, unknown commits and window changes. Independently
    verify final state, original postings, authorized corrections, actual
-   charges, remaining holds and audit evidence.
+   charges, remaining holds and audit evidence. Reconcile the three books
+   and each sublimit across the management view and admission paths, including
+   late adjustments and cross-period transfers. Reuse Goal 3 §17.1 (1), (5)
+   without inheriting case-specific grants.
 5. Handle covered exceptions without per-case code, migrations, deployment
-   or downtime. Automate the SC155 / 4934 regression with varied accounts,
-   tasks, amounts and failure points. Test isolation, recovery and balance
-   conservation. Block release and duplicate billing for sent, conflicting,
-   unproven or still executable requests. Never hardcode incident data.
+   or downtime. Vary accounts, tasks, amounts and failure points across
+   SC155 / 4934 and SC171–172 regressions. Enforce (2) and reject unsupported
+   releases, replays and duplicate billing. Track exposure, frequency and
+   recurring faults by account, provider, activity and site. Pause and alert
+   on affected work for repeated failures, conflicts or lost isolation.
+   Test sustained local failures, exhaustion, concurrency, restart and late
+   adjustments with (4). Exercise unattended and batch closure at near-full
+   shared capacity and with exhausted loss budgets. Under identical loads
+   compare the then-effective cap, reasonable intermediate settings and
+   USD 40 as a candidate only. Mix concurrent reports, models, paid sources,
+   experiments and legacy liabilities. Measure blocking, ordinary headroom,
+   worst exposure, isolation of persistent failures, warnings, exhaustion
+   and automatic recovery before selecting a cap.
+   Test reserved capacity within the total and continue eligible independent
+   tasks with their own funds.
+   At a shared hard cap, block only new paid actions needing that
+   capacity. Preserve queries, downloads, prior results, administration,
+   reconciliation and recovery. Verify conservation. Never hardcode cases.
+   Compare mean and worst resolution times, automatic recovery rate, manual
+   interventions, time capacity stays occupied, false blocks, affected
+   services and duplicate costs before and after the change. Submit the
+   evidence for independent review and keep regression tests.
 
 **Goal 4A §4A.14, pending — 全项目文档体系重构、历史文档清理及 AI 开发上下文优化.**
 Redesign navigation around real user, developer, operator, researcher
@@ -702,10 +769,17 @@ Retain the isolated account-lock wait as a regression. The production
 Use a versioned Claim–Evidence Graph as the research model (§4A.17 items
 8–9). Track material facts, claims, supporting and contrary evidence, scope,
 assumptions, confidence, limits, conclusions, recommendations and dependencies.
-Build a permitted candidate inventory independently of generated claims.
-Record which evidence was used, excluded with reasons or left unresolved.
-Inject and detect omissions before graph construction, including missing
-counterevidence.
+Trace collection, filtering, analysis, generation, translation, review,
+revision, blind assessment, arbitration, trilingual delivery and strategy.
+Verify authority, custody, blinding and independence at each step. Track
+recommendations, actual adoption and observed outcomes without judging
+the original research solely by hindsight. Keep the pilot in Goal 4B.
+Freeze permitted candidates independently of both generated claims and
+reviewer selections. Record use, justified exclusions and unresolved
+links. Detect evidence lost before generation or graph construction.
+Replay §17.1(6) with shared reviewer omissions, missed arbitration evidence,
+cross-language conflicts and legitimate exclusions. Neither common sources,
+valid structure nor identical scores establish semantic coverage.
 Change or withdraw evidence and verify that dependent conclusions are
 invalidated or minimally repaired, unaffected work survives and all three
 languages agree on Web, Evidence and downloaded PDFs.
@@ -778,8 +852,9 @@ response sizes, peaks, P95/P99, overflows and alerts by use. Test equivalent
 behavior, isolated faults, complex multilingual and multiplatform games, bundles,
 exact limits and overflow. Track evidence use, languages and omissions.
 
-During the Goal 4 refactor, record request success, parsing under the source
-contract and evidence sufficiency for the task separately. Keep the Steam
+For source access (§4A.11), apply the [renewal rules](#standing-renewal-controls).
+Record request success, parsing under the source contract and evidence
+sufficiency for the task separately. Keep the Steam
 English negative review regression in `test_experiment_supplement.py`.
 On HTTP 200 with a parse failure, ordinary reports may retain other valid
 languages, disclose the gap and limit conclusions. Strict paired studies
@@ -838,6 +913,22 @@ failure appears as a supplier error. Fix demonstrated problems per
 source. Regress with slow local checks, late connections and responses,
 real error statuses and insufficient total time. Preserve independent
 sources, each path's limits and unknown outcomes.
+
+<a id="standing-renewal-controls"></a>
+**Renewing continuing authorizations (§4A.9).** Separate business
+authority, execution permits, tickets, leases and custody. Compare the
+operating cost of STANDING-01 renewals before and after removing routine
+manual intervention, code changes, migrations and redeployments. Let the
+owner configure scope, validity, conditions, duration per renewal,
+cumulative limits, fees, calls, reminders, stops and revocation. Show
+status, time left, history, warnings and failure reasons in administration
+with permission checks for changes and revocation. Before unattended
+renewal verify preapproval, identity, role, revocation, version, usage,
+balance and independent deadlines. Never broaden scope, raise budgets,
+reset consumption, revive tickets or extend material access or custody.
+Verify unique effect, independent readback and audit across normal use,
+races, restart, lost receipts, expiry, withdrawal, cap exhaustion and
+failures. Stop only affected work.
 
 Use one time budget across database connections and transactions, sources,
 models, queue and Worker claims and renewals, independent approval, sealing,

@@ -165,6 +165,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v170-panel-inline",
                 "gml-security-v171-panel-blocks",
                 "gml-security-v172-panel-renewal",
+                "gml-security-v173-panel-assessment",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

@@ -61,6 +61,7 @@ if TYPE_CHECKING:
     from game_market_intel.storage.postgresql.panel_renewal_upgrade import (
         Preview as RenewalPreview,
     )
+    from game_market_intel.storage.postgresql.panel_retirement_scope import Withdrawal
     from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
 
 
@@ -113,6 +114,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             panel_inline_catalog,
             panel_recovery_catalog,
             panel_renewal_catalog,
+            panel_retirement_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -468,12 +470,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == inline:
             return after.pins == blocks
+        renewal = (
+            panel_renewal_catalog.REVISION,
+            panel_renewal_catalog.CONTRACT,
+            panel_renewal_catalog.FULL_SHA256,
+            panel_renewal_catalog.COMPACT_SHA256,
+        )
         if before.pins == blocks:
+            return after.pins == renewal
+        if before.pins == renewal:
             return after.pins == (
-                panel_renewal_catalog.REVISION,
-                panel_renewal_catalog.CONTRACT,
-                panel_renewal_catalog.FULL_SHA256,
-                panel_renewal_catalog.COMPACT_SHA256,
+                panel_retirement_catalog.REVISION,
+                panel_retirement_catalog.CONTRACT,
+                panel_retirement_catalog.FULL_SHA256,
+                panel_retirement_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -771,6 +781,7 @@ PANEL_BLOCKS_PREVIEW = "gmi_panel_blocks_preview"
 PANEL_RENEWAL_SEAL = "gmi_panel_renewal_seal"
 PANEL_RENEWAL_DECISION = "gmi_panel_renewal_decision"
 PANEL_RENEWAL_PREVIEW = "gmi_panel_renewal_preview"
+PANEL_RETIREMENT = "gmi_panel_retirement"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -810,6 +821,7 @@ def _require_panel_writer(config: Config) -> None:
         PANEL_RENEWAL_SEAL,
         PANEL_RENEWAL_DECISION,
         PANEL_RENEWAL_PREVIEW,
+        PANEL_RETIREMENT,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1557,7 +1569,60 @@ class StandingUpgrade(HostedUpgrade):
 
 
 @dataclass(frozen=True)
+class PanelRetirementUpgrade(HostedUpgrade):
+    """Withdraw only the stopped operation. Never authorize another panel."""
+
+    withdrawal: Withdrawal = field(repr=False)
+    prior_journal: str = field(repr=False)
+    final_journal: str = field(repr=False)
+
+    def receipt(self) -> str:
+        record = asdict(self)
+        record["withdrawal"]["owner"] = self.withdrawal.owner.hex
+        return digest(record)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            panel_renewal_catalog,
+            panel_retirement_catalog,
+        )
+        from game_market_intel.storage.postgresql.panel_retirement_scope import (
+            Withdrawal,
+        )
+
+        if (
+            type(self) is not PanelRetirementUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != panel_renewal_catalog.REVISION
+            or self.after.revision != panel_retirement_catalog.REVISION
+            or type(self.withdrawal) is not Withdrawal
+            or not _distinct_pins(self.prior_journal, self.final_journal)
+        ):
+            raise Denied
+        try:
+            self.withdrawal.validate()
+        except (TypeError, ValueError):
+            raise Denied from None
+        super().validate(authority)
+
+    def bind_panel_retirement(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        self.validate(authority)
+        _require_panel_writer(config)
+        authority.bind_panel_retirement(target, ticket, until)
+        config.attributes[PANEL_RETIREMENT] = (self.withdrawal, until)
+
+
+@dataclass(frozen=True)
 class Observation:
+    """One new database snapshot for the assigned read step."""
+
     connection: UUID
     target_hash: str
     role: Role
@@ -1580,6 +1645,14 @@ class RenewalObservation(Observation):
     """An Owner verified the original grant and the new row in this read."""
 
     renewal_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class RetirementObservation(Observation):
+    """Verified journal projection and complete rows, including actual times."""
+
+    journal: str = field(repr=False)
+    complete: str = field(repr=False)
 
 
 class Adapter(Protocol):
@@ -1659,6 +1732,7 @@ class Coordinator:
                 panel_inline_catalog,
                 panel_recovery_catalog,
                 panel_renewal_catalog,
+                panel_retirement_catalog,
                 replacement_panel_catalog,
             )
 
@@ -1677,6 +1751,7 @@ class Coordinator:
                 PanelInlineUpgrade,
                 PanelBlocksUpgrade,
                 PanelRenewalUpgrade,
+                PanelRetirementUpgrade,
             )
             if (
                 scope_pin is None
@@ -1703,6 +1778,9 @@ class Coordinator:
                 != (plan.after.revision == panel_blocks_catalog.REVISION)
                 or (type(plan) is PanelRenewalUpgrade)
                 != (plan.after.revision == panel_renewal_catalog.REVISION)
+                or (type(plan) is PanelRetirementUpgrade)
+                != (plan.after.revision == panel_retirement_catalog.REVISION)
+                or (type(plan) is PanelRetirementUpgrade and reconciliation is not None)
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
                 or len(
@@ -1747,6 +1825,7 @@ class Coordinator:
         self._adapter = adapter
         self._paused = plan.paused_controls
         self._seen: set[UUID] = set()
+        self._journals: dict[bool, str] = {}
         self._started = False
         self.uncertain: str | None = None
         self.last_read: Observation | None = None
@@ -1773,7 +1852,35 @@ class Coordinator:
         with capture(self._stage):
             return await self._read(step)
 
+    def _check_journal(
+        self, step: str, row: Observation, plan: PanelRetirementUpgrade
+    ) -> None:
+        # The audit field still covers the control switches. Check the two
+        # append-only journals separately, including across role changes.
+        if step in ("baseline", "precheck", "controls", "drain", "quiescent"):
+            after = False
+        elif step in ("postcheck", "conservation", "readiness", "switches", "final"):
+            after = True
+        elif step == "reconcile" and row.catalog in (plan.before, plan.after):
+            after = row.catalog == plan.after
+        else:
+            raise Denied
+        if (
+            type(row) is not RetirementObservation
+            or row.journal != (plan.final_journal if after else plan.prior_journal)
+            or not _distinct_pins(row.journal, row.complete)
+            or (
+                after
+                and (
+                    False not in self._journals or row.complete == self._journals[False]
+                )
+            )
+            or self._journals.setdefault(after, row.complete) != row.complete
+        ):
+            raise Denied
+
     async def _read(self, step: str) -> Observation:
+        # Issue once for the complete read, including journal verification.
         ticket, until = self._issue(step, 100)
         role = self._auth.upgrade_roles[step]
         try:
@@ -1783,6 +1890,8 @@ class Coordinator:
                     + (until - datetime.now(UTC)).total_seconds()
                 ):
                     row = await self._adapter.observe(role, until)
+            if type(self._plan) is PanelRetirementUpgrade:
+                self._check_journal(step, row, self._plan)
             if (
                 datetime.now(UTC) >= until
                 or row.connection in self._seen
@@ -1862,6 +1971,8 @@ class Coordinator:
                     or self._auth.panel_inline_bound != (kind is PanelInlineUpgrade)
                     or self._auth.panel_blocks_bound != (kind is PanelBlocksUpgrade)
                     or self._auth.panel_renewal_bound != (kind is PanelRenewalUpgrade)
+                    or self._auth.panel_retirement_bound
+                    != (kind is PanelRetirementUpgrade)
                 ):
                     raise Denied
                 if step == "assess" and (
