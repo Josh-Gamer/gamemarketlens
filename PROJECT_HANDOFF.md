@@ -31,18 +31,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC174](docs/project/runtime-baseline.md#sc174-production-adoption)
   is installed and independently verified (8940, 8958). Do not repeat
   maintenance. Check the [standing chain](docs/product/source-support.md#standing-renewal)
-  before round two. Offline check 8960 used synthetic balances. Replace
-  the obsolete registration cutoff and verify the client session, prior
-  closure and shared observation allowance before live use.
-  Synthetic checks 8685–8686, 8701 and 8745 cover
-  both cycle positions and lock waits. Empty-history Alembic rollback
-  and readback passed in isolation (8808). Historical rehearsal 8819
-  rolled back a cycle-two extension and committed the cycle-three case,
-  with three fresh Owner checks. Verify the latest stopped cycle, shared
-  debits and unused scope before intake.
-  All six unattended production checks remain open. Isolation 6151 found
-  missing receivers. Synthetic PG tests (6236, 6790, 8420) covered search,
-  profile, restart and a ten-minute gap. Scheduler checks 8579 were offline.
+  before round two. Replace the obsolete registration cutoff. Check the
+  client session, latest closure, shared observation allowance and debits,
+  and unused scope. Offline checks covered both positions, lock waits
+  and balances (8685–8686, 8701, 8745, 8960), empty-history rollback and
+  readback (8808), cycle-two rollback and a cycle-three commit with three
+  fresh Owner checks (8819).
+  All six unattended production checks remain open. After missing receivers
+  (6151), isolated tests covered search, profile, restart, a ten-minute gap
+  (6236, 6790, 8420) and scheduling (8579). A PostgreSQL name search recovered
+  from a lost receipt without duplicate intake (9223). With simulated transport
+  and client, independent readback confirmed one acknowledgment (9225).
   [Observer coverage](docs/product/source-support.md#independent-observer-coverage)
   includes inactive identity and preview confirmations. Connect live
   authorization and verify mixed schedules before enabling them.
@@ -216,11 +215,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     sources or unclear groups were held (9079). Preserve the failed
     reference check (8951), refund controls (8955) and the distinction
     between missing and unassigned rows (8956).
-    Use synthetic inputs only. Test independent discovery before seeing
-    reports (9142), including scope, negation and shared mistakes. Retain
+    Keep §17.1(6) synthetic. Freeze source findings before report review
+    (9142). Test scope, negation and shared mistakes. In 9187 all five
+    defects were targeted and all six random picks were valid first items.
+    In fault replays, sampling corrected eight judgments and added ten errors
+    (9219). Gains varied across two more batches (9243). Check objections against cited
+    observations (9248). Blanket holds blocked valid reports. Preserve
     confirmed defects and denominators. Resolve roster and inheritance
-    conflicts (8764–8765, 9129) and overlapping caps (8712, 8768, 9127)
-    before proposing live use. No new spending is approved.
+    conflicts (8764–8765, 9129, 9222) and overlapping caps (8712, 8768,
+    9127) before proposing live use. No new spending is approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -288,7 +291,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | See [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Both panel splits ran in CI [1402](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52265711684) and [1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209). The latter verified 29,046 unique cases with six skips. The slowest group took 570.269 s and the spread was 232.335 s. Common work slowed for 88/89 and 84/87 items in groups 6 and 7 but just 2/80 in group 2. [CI 1404](docs/project/runtime-baseline.md#sc174-production-adoption) had a 564.851 s maximum and 262.880 s spread. Group 4 sped up while most comparable work in groups 3 and 5 slowed. Check module weights against future pushes before rescheduling. CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
+| 13 | [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Both panel splits ran in [1402](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52265711684) and [1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209). The latter verified 29,046 unique cases with six skips. Comparable items slowed in group 6 (88/89), 7 (84/87) and 2 (2/80). In [1404](docs/project/runtime-baseline.md#sc174-production-adoption), group 4 sped up while most of groups 3 and 5 slowed. [1406](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52323411007) verified 29,102 cases once each, six skipped. Slowest pytest group and spread in seconds for 1403, 1404 and 1406 were 570.269/232.335, 564.851/262.880 and 555.46/272.20 (9197). Replays showed mixed gains (9244). Keep the current groups. CI 1388 passed serially. Both 1389 groups refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. Follow [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267) on normal pushes. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -600,9 +603,11 @@ automated checks block reuse.
 
 For CI phase two, start with §15.3 timings, grouping decision and
 unresolved costs from [item 13](#goal-3-acceptance-index).
-Track slow modules across groups. Separate runner variance, order, cache
-and resource contention from uneven assignments. Use repeated samples,
-per-case results and queue and runner times. Retain the two-group fallback.
+Freeze weights from earlier runs and replay on later ones before testing
+the schedule in normal CI. Separate collection, setup, execution and cleanup.
+Track per-case and module times across groups, queue delays and runner time.
+Separate runner variance, order, caching and contention from schedule
+imbalance. Retain the two-group fallback.
 Reduce redundant setup, slow fixtures and cache misses. Track effective
 coverage and detection of seeded defects against the baseline. Preserve
 real timing checks, independent review and deployment gates.
@@ -829,14 +834,19 @@ quantities from sources using the original units, denominators and
 criteria. Check the reasoning from facts to decisions, including
 missing assumptions, scope changes and invalid conclusions from true facts.
 Compare independent semantic review, another regular reviewer and discovery
-of key facts and limits before either report is visible. Freeze independent
-judgments on every item. Mask results to replay targeted review with and
-without a preregistered random sample of other undisputed claims. Measure
-work, corrections and new errors per group. Preserve mandatory checks.
-Recheck objections independently. Keep uncertainty local and retain confirmed
-defects and denominators. Test shared omissions, false objections, legitimate
-exclusions, missed arbitration evidence and cross-language conflicts. Shared
-sources, valid structure and equal scores cannot prove semantic coverage.
+of key facts and limits before either report is visible. Preregister risk
+criteria, the sampling frame, probabilities and multiple seeds. Freeze
+independent judgments on every item. Mask results to compare full review,
+targeted review alone and targeted review with blind sampling of other
+undisputed claims. Test hidden risks across games and positions. Measure
+work, corrections and new errors per group. Separate observed defects
+from injected faults. Preserve mandatory checks.
+Independently verify the scope and sufficiency of evidence for each objection.
+Test reviewer mistakes both alone and shared with the checker. Include
+correct minority views, shared omissions, false objections, valid exclusions,
+missed arbitration evidence and cross-language conflicts. Limit uncertainty
+to affected claims. Retain confirmed defects and denominators. Agreement,
+valid structure and common sources cannot prove semantic coverage.
 Keep required arbitration separate. Measure incremental detection, false
 holds, decisions, calls and cost. Simplify optional steps without stable gains.
 Change or withdraw evidence and verify that dependent conclusions are
