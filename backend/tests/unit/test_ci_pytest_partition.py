@@ -243,13 +243,28 @@ def _trial_inputs() -> tuple[list[str], dict[str, float], dict[str, list[str]]]:
     return nodes, timing, outcomes
 
 
-def _inventory(nodes: list[str], skips: list[str], *, push: bool = False) -> str:
+def _inventory(
+    nodes: list[str],
+    skips: list[str],
+    *,
+    push: bool = False,
+    setup: tuple[str, ...] = ("d.py::skip",),
+) -> str:
+    from tools.verification.ci_pytest_cases import results
+
     complete = CompleteCollection()
     complete.items = list(reversed(nodes))
     complete.retained = nodes.copy()
     complete.skips = skips
     run = os.environ.get("GITHUB_RUN_ID", "local")
-    return json.dumps(complete.record(SHA, run, push=push))
+    row = complete.record(SHA, run, push=push)
+    row["expected_outcomes"] = results(
+        {
+            i: OUTCOMES["d.py::skip" if node in setup else "a.py::x"]
+            for i, node in enumerate(sorted(nodes))
+        }
+    )
+    return json.dumps(row)
 
 
 def _independent(run: str) -> str:
@@ -1104,9 +1119,9 @@ def test_verified_panel_pairs_preserve_ordinals_and_timing(
     monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", parts)
     cells, citations = _panel_nodes()
     nodes = cells + citations + [f"other{i}.py::test" for i in range(12)]
-    full = _inventory(nodes, ["platform.py"], push=True)
-    independent = json.loads(full)
     skipped = {cells[1], citations[3]}
+    full = _inventory(nodes, ["platform.py"], push=True, setup=tuple(skipped))
+    independent = json.loads(full)
     expected = {
         i: OUTCOMES["d.py::skip" if node in skipped else "a.py::x"]
         for i, node in enumerate(sorted(nodes))
@@ -1184,8 +1199,48 @@ def test_verified_panel_pairs_preserve_ordinals_and_timing(
     assert exceptions == {
         str(sorted(nodes).index(n)): OUTCOMES["d.py::skip"] for n in skipped
     }
-    # Dropping a skip from the compact evidence must fail at the final gate.
+    # Recompute the receipt too. Its internal consistency cannot establish
+    # that the intended test ran, even if the total skip count is unchanged.
+    from tools.verification.ci_pytest_cases import case_record
+
     slot = owners[citations[3]]
+    key = f"receipt{slot}"
+    original = outputs[key]
+    phases_by_id = {
+        i: expected[i] for i, node in enumerate(sorted(nodes)) if owners[node] == slot
+    }
+    source = sorted(nodes).index(citations[3])
+    target = next(
+        i for i, phases in phases_by_id.items() if phases == OUTCOMES["a.py::x"]
+    )
+    call_skip = ["setup:passed:False", "call:skipped:False", "teardown:passed:False"]
+    for delta in (
+        {source: phases_by_id[target], target: phases_by_id[source]},
+        {target: phases_by_id[source]},
+        {source: phases_by_id[target]},
+        {source: call_skip},
+        {target: [*phases_by_id[target][:2], "teardown:skipped:False"]},
+        {source: ["setup:skipped:True", "teardown:passed:False"]},
+    ):
+        changed = deepcopy(receipts[slot])
+        changed["cases"] = case_record(
+            phases_by_id | delta,
+            changed["cases"]["ms"],
+            int(independent["default_bits"], 16),
+        )
+        changed["outcome"] = changed["cases"]["results"]
+        outputs[key] = json.dumps(changed)
+        with pytest.raises(ValueError, match="Unexpected hosted pytest outcomes"):
+            verify_pytest_groups(
+                jobs, SHA, "", current=True, push=True, collection=full
+            )
+    outputs[key] = original
+    del independent["expected_outcomes"]
+    with pytest.raises(ValueError, match="Unexpected hosted pytest outcomes"):
+        verify_pytest_groups(
+            jobs, SHA, "", current=True, push=True, collection=json.dumps(independent)
+        )
+    # An incomplete receipt must still be caught by the earlier audit.
     damaged = deepcopy(receipts[slot])
     del damaged["cases"]["exceptions"][str(sorted(nodes).index(citations[3]))]
     key = f"receipt{slot}"
@@ -1512,11 +1567,12 @@ def test_large_suite_rejoins_by_position_with_bounded_transport() -> None:
         ).pack()
         for slot in assign(sizes, default_bits, PUSH_GROUPS)
     ]
-    require_transport(json.dumps(complete, separators=(",", ":")))
     spans = positions(sizes)
     target = dict.fromkeys(range(sum(sizes)), PASS)
     for i in (1, 111, 369, 5800, 19999, 28499):
         target[i] = ["setup:skipped:False", "teardown:passed:False"]
+    complete["expected_outcomes"] = results(target)
+    require_transport(json.dumps(complete, separators=(",", ":")))
     for parts in COMPARISON_GROUPS:
         bits = balanced_bits(names, weights, parts)
         slots = assign(sizes, bits, parts)
@@ -1560,7 +1616,52 @@ def test_large_suite_rejoins_by_position_with_bounded_transport() -> None:
         require_transport('"' * (MAX_QUOTED_BYTES // 2))
 
 
+def test_linux_skip_contract_is_independent_of_pytest_reports() -> None:
+    from tools.verification.ci_pytest_cases import results
+    from tools.verification.ci_pytest_partition import linux_outcomes
+
+    unit = "tests/unit/test_"
+    strategy = (
+        unit + "strategy_source_snapshot.py::"
+        "test_owned_capture_matches_independent_snapshot_or_refuses"
+    )
+    complete = CompleteCollection()
+    complete.items = [
+        strategy + f"[{pair}-False]"
+        for pair in (
+            "True-missing_phase-True",
+            "False-missing_phase-False",
+            "True-missing_phase-False",
+            "False-missing_phase-True",
+        )
+    ] + [
+        unit + "local_json_storage.py::"
+        "test_windows_containment_reresolves_root_and_preserves_resolved_io_path",
+        unit + "account_export_files.py::test_cli_real_publication_outcomes[collision]",
+        "a.py::ordinary",
+    ]
+    expected = {
+        i: ["setup:passed:False", "call:skipped:False", "teardown:passed:False"]
+        for i in (1, 3, 4, 5, 6)
+    }
+    expected[0] = OUTCOMES["a.py::x"]
+    expected[2] = OUTCOMES["d.py::skip"]
+    assert linux_outcomes(complete) == results(expected)
+    complete.skips = ["module.py"]
+    with pytest.raises(ValueError, match="Unexpected hosted pytest inventory"):
+        linux_outcomes(complete)
+    complete.skips.clear()
+    complete.items.append(complete.items[0])
+    with pytest.raises(ValueError, match="Unexpected hosted pytest inventory"):
+        linux_outcomes(complete)
+    complete.items.pop()
+    complete.items[0] = strategy + "[True-missing_phase-True-True]"
+    with pytest.raises(ValueError, match="Unexpected hosted pytest inventory"):
+        linux_outcomes(complete)
+
+
 def test_timing_labels_do_not_print_node_ids_or_raw_modules() -> None:
+    """Timing output contains only opaque identifiers."""
     from tools.verification.ci_pytest_profile import SuiteTiming
 
     timer = SuiteTiming()

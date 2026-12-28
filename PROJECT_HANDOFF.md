@@ -40,14 +40,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   and balances (8685–8686, 8701, 8745, 8960), empty-history rollback and
   readback (8808), cycle-two rollback and a cycle-three commit with three
   fresh Owner checks (8819).
-  All six unattended production checks remain open. After missing receivers
-  (6151), isolated tests covered search, profile, restart, a ten-minute gap
-  (6236, 6790, 8420) and scheduling (8579). A PostgreSQL name search recovered
-  from a lost receipt without duplicate intake (9223). Independent readback
-  confirmed one acknowledgment with a simulated client and transport (9225).
-  The nonempty search in 9250 passed the same business check but failed an
-  outer assertion expecting empty results. Check 9257 verified this from
-  the original log.
+  All six unattended production checks remain open. Isolated checks covered
+  restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
+  (9223, 9392) and a corrected empty-result assertion (9250, 9257).
+  One Session.run verified search and profile once each via PostgreSQL
+  notifications (9425). The simulated client waited for search verification
+  before submitting its selection. A separate delayed confirmation reached
+  settling (9420). Verify launch, prompt handoff and independent observation
+  under actual permissions before claiming unattended operation.
   Verify [mixed schedules](docs/product/source-support.md#independent-client-receipts)
   against original product receipts and independent permissions. In
   isolation, identity and preview challenges remained inactive (9302).
@@ -309,7 +309,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Both panel splits ran in [1402](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52265711684) and [1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209). The latter verified 29,046 unique cases with six skips. Comparable items slowed in group 6 (88/89), 7 (84/87) and 2 (2/80). In [1404](docs/project/runtime-baseline.md#sc174-production-adoption), group 4 sped up while most of groups 3 and 5 slowed. [1406](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52323411007) verified 29,102 cases once each, six skipped. Slowest pytest group and spread in seconds for 1403, 1404 and 1406 were 570.269/232.335, 564.851/262.880 and 555.46/272.20 (9197). Replays showed mixed gains (9244). Keep the current groups. CI 1388 passed serially. Both 1389 groups refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. Follow [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267) on normal pushes. |
+| 13 | Keep eight groups and the two-group fallback under [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153). Independent reconciliation (9439) matched 28,943 cases in 1395, 28,960 in [1401](docs/project/runtime-baseline.md#sc173-production-adoption) and 29,113 in [1410](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52366613650), including the same six skips. Across 1402–1404, 1406 and 1410, median time to green was 645 s and median group spread was 39.1% (9394). Keep measuring across runners. The 15% spread target remains open. Check the independent skip expectations on the next material CI run. Retain the 1389 collection refusal and 1391–1393 dependency differences. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |

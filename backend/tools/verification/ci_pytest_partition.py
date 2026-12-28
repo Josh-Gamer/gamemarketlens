@@ -655,7 +655,48 @@ class CompleteCollection:
         }
 
 
+def linux_outcomes(collector: CompleteCollection) -> str:
+    """Predict hosted outcomes from unfiltered IDs without group reports."""
+    # Two Windows-only paths and four noncommercial cases without a phase.
+    setup = (
+        "tests/unit/test_local_json_storage.py::"
+        "test_windows_containment_reresolves_root_and_preserves_resolved_io_path"
+    )
+    calls = {
+        "tests/unit/test_strategy_source_snapshot.py::"
+        "test_owned_capture_matches_independent_snapshot_or_refuses"
+        f"[{shared}-missing_phase-{competition}-False]"
+        for shared in (False, True)
+        for competition in (False, True)
+    }
+    calls.add(
+        "tests/unit/test_account_export_files.py::"
+        "test_cli_real_publication_outcomes[collision]"
+    )
+    ids = set(collector.items)
+    if (
+        collector.skips
+        or len(ids) != len(collector.items)
+        or not (calls | {setup}) <= ids
+    ):
+        raise ValueError("Unexpected hosted pytest inventory or collection skip.")
+    ordered = sorted(ids, key=lambda node: (node.partition("::")[0], node))
+    reports = {}
+    for i, node in enumerate(ordered):
+        if node == setup:
+            reports[i] = ["setup:skipped:False", "teardown:passed:False"]
+        else:
+            outcome = "skipped" if node in calls else "passed"
+            reports[i] = [
+                "setup:passed:False",
+                f"call:{outcome}:False",
+                "teardown:passed:False",
+            ]
+    return results(reports)
+
+
 if __name__ == "__main__":
+    # Retain the independent roster until its expected outcomes are bound.
     collector = CompleteCollection()
     environment()
     base = Path(os.environ["RUNNER_TEMP"]) / "gmi-independent-collection"
@@ -673,6 +714,7 @@ if __name__ == "__main__":
         os.environ["GITHUB_RUN_ID"],
         push=os.environ["GITHUB_EVENT_NAME"] == "push",
     )
+    row["expected_outcomes"] = linux_outcomes(collector)
     payload = json.dumps(row, separators=(",", ":"))
     require_transport(payload)
     print("GMI independent collection " + payload)

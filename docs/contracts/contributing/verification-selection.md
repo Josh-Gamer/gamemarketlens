@@ -164,9 +164,15 @@ build and deployment rules. Do not trigger extra production deployments.
    Each group verifies collection, selected IDs, actual starts, all phases
    and skips. The [final check](../../../backend/tools/verification/ci_pytest_cases.py)
    reconstructs outcomes by position in the same sorted collection. Ordinary
-   three-phase passes use a compact default. All deviations are explicit and
-   the full execution and result digests must match. Missing, duplicate,
-   unexpected, failed or mismatched evidence blocks acceptance.
+   three-phase passes use a compact default. Every deviation is explicit.
+   The [independent collector](../../../backend/tools/verification/ci_pytest_partition.py)
+   derives the expected Linux result digest from the complete roster and the
+   reviewed skip identities and phases. It rejects skipped collectors. Review
+   changes to platform or fixture applicability alongside those expectations.
+   The final job requires the digest to match before accepting a push, issuing
+   a comparison index or validating a trial. A new run cannot use an archive
+   missing this proof. Historical comparisons retain their original checks.
+   Missing, duplicate, unexpected, failed or mismatched evidence blocks acceptance.
 3. From the successful final check copy the `GMI paired comparison index`
    to `pytest_index` and an exact `GMI measured N-group partition` value to
    `pytest_partition`. Set the expected count separately. Check the scheduled

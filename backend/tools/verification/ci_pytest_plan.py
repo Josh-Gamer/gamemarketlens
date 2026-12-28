@@ -179,6 +179,8 @@ def verify_pytest_groups(
     full = _object(collection, MAX_RECEIPT_BYTES)
     run = os.environ.get("GITHUB_RUN_ID", "local")
     joined, ms = _replay_groups(sha, receipts, full, run, plan, current, push=push)
+    if full.get("expected_outcomes") != results(joined):
+        raise ValueError("Unexpected hosted pytest outcomes or skips.")
     if not plan:
         if not current or len(expected) == REFERENCE_GROUPS:
             _verified_reference(full, receipts, joined, ms, scope)
