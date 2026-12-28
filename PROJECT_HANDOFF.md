@@ -45,9 +45,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   The nonempty search in 9250 passed the same business check but failed an
   outer assertion expecting empty results. Check 9257 verified this from
   the original log.
-  [Observer coverage](docs/product/source-support.md#independent-observer-coverage)
-  includes inactive identity and preview confirmations. Connect live
-  authorization and verify mixed schedules before enabling them.
+  Verify [mixed schedules](docs/product/source-support.md#independent-client-receipts)
+  against original product receipts and independent permissions. In
+  isolation, identity and preview challenges remained inactive (9302).
+  Standing intake skipped IGDB in competitive and joint collection
+  (9303–9305). Verify [report turns](docs/product/source-support.md#report-turns)
+  under their own authority.
   [Standing round one](docs/product/source-support.md#first-standing-round) stopped and restored.
   Never replay its four draws or reset limits. Keep the failed release check.
   [Windows release verification](docs/product/source-support.md#windows-release-evidence)
@@ -218,22 +221,21 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     sources or unclear groups were held (9079). Preserve the failed
     reference check (8951), refund controls (8955) and the distinction
     between missing and unassigned rows (8956).
-    Keep §17.1(6) synthetic. Freeze source findings before report review
-    (9142). Test scope, negation and shared mistakes. In 9187 all five
-    defects were targeted and all six random picks were valid first items.
-    In fault replays, sampling corrected eight judgments and added ten errors
-    (9219). Gains varied across two more batches (9243). Check the actual
-    observations cited (9248). In 224 fault injections across four cases,
-    letting a checker label alone trigger review increased incorrect holds
-    from 21 to 26 (9264). In three other cases, suppressing all other
-    warnings left only a correct label (9276). With separately mapped
-    scope and intent, checking evidence before risk selection caught three
-    misses without changing the final recommendations (9283).
-    Review the simpler source-first option (9284). Keep blind sampling
-    for monitoring. Automatic interpretation remains unverified.
-    Resolve roster and inheritance
-    conflicts (8764–8765, 9129, 9222) and overlapping caps (8712, 8768,
-    9127) before proposing live use. No new spending is approved.
+    Keep §17.1(6) synthetic. Retain the simpler source-first candidate
+    for review (9142, 9300, 9314). Check cited observations before risk
+    selection (9248, 9283). Monitor with blind sampling. It missed risk
+    diversity in 9187 and corrected eight judgments while adding ten
+    errors in 9219. Results varied in 9243. A label alone increased
+    errors from 21 to 26 across 224 injections (9264), but supplied the
+    only correct warning in three cases (9276). Check its grounds once.
+    Preserve the 12/12 first answers (9290). Only the paired fault replay
+    (9309–9310) tested unanimous mistakes. Scope still needs supplied
+    intent and comparison rules (9311). Rebuild evidence and charges
+    from seals (9221, 9312). Native arbitration left a source gap open
+    despite zero pending relations (9308). Verify the lightweight request
+    and objections before sealing, roster compatibility and original-plan
+    inheritance (9285–9288). Keep all caps (8712, 8768, 9127) and the
+    spending pause. Neither model gains nor adoption are established.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.

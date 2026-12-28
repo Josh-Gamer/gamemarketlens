@@ -96,8 +96,10 @@ class Rig:
         directory: Path | None = None,
         *,
         approved: bool = True,
+        product_reader: MagicMock | None = None,
     ) -> Scheduler:
         return (cycle or self.cycle).schedule(
+            product_reader=product_reader,
             owner=self.owner,
             directory=directory or self.home,
             review=self.review,
@@ -120,6 +122,77 @@ class Rig:
         assert not list(self.cycle.watch.directory.iterdir())
         self.owner.assert_not_called()
         self.writer.assert_not_called()
+
+
+@pytest.mark.parametrize("lane", ["identity", "prepared"])
+def test_mixed_schedule_requires_product_result(tmp_path: Path, lane: str) -> None:
+    from test_standing_enrolment import _continued
+    from test_standing_previous_cycle import _binding, _product
+
+    from game_market_intel.storage.postgresql.standing_history import Unsettled
+
+    r = Rig(tmp_path)
+    reader = MagicMock(side_effect=_product)
+    with pytest.raises(Unobserved):
+        r.jobs(product_reader=reader)
+
+    c = r.cycle
+    a = _continued(c.admission, c.previous)
+    window = a.binding.window.model_copy(
+        update={"uses": ("name", "profile", "identity", "image")}
+    )
+    b = _binding(a.binding, window)
+    target = replace(a.target, scope=b.window.permission, boot=b.boot)
+    a = replace(a, target=target, binding=b)
+    r.review = replace(r.review, startup=target.witness())
+    r.head = r.head.model_copy(update={"ends": b.ends})
+    r.cycle = replace(
+        c,
+        admission=a,
+        reviewed=a.pin(),
+        opening=r.head,
+        watch=replace(c.watch, binding=b),
+    )
+    for invalid in (None, r.owner, r.writer):
+        with pytest.raises(Unobserved):
+            r.jobs(product_reader=invalid)
+
+    def connected() -> Intake:
+        jobs = r.jobs(product_reader=reader)
+        intake = jobs.receive
+        assert isinstance(intake, Intake) and intake.matches(jobs.plan)
+        assert intake.notify_identity and intake.notify_prepared
+        return intake
+
+    # Only model the input to the independent audit. No dispatch or Owner seal.
+    r.task = r.task.model_copy(
+        update={"scope": b.window.permission, "lane": lane, "ordinal": 2}
+    )
+    work = MagicMock(observation=digest("observation"))
+    work.parent = r.task.parent
+    work.item.window = b.window
+    work.item.ordinal = r.task.ordinal
+    work.item.lane = work.trigger.lane = lane
+    work.item.intent = work.trigger.intent = r.task.intent
+    work.trigger.previous_closed = r.at
+    work.trigger.until = target.until
+    work.trigger.predecessor = uuid4()
+    assert connected().monitor.result(work) is None
+    reader.assert_not_called()
+
+    r.task = r.task.model_copy(
+        update={
+            "received": r.at,
+            "observation": work.observation,
+            "receipt": digest(["received", 2]),
+        }
+    )
+    assert connected().monitor.result(work) == _product(work)
+    reader.assert_called_once_with(work)
+    r.task = r.task.model_copy(update={"receipt": digest("another product")})
+    with pytest.raises(Unsettled):
+        connected().monitor.result(work)
+    r.clean()
 
 
 def test_scheduler_binds_one_monitor_before_and_after_a_draw(tmp_path: Path) -> None:

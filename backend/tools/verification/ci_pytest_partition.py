@@ -192,12 +192,20 @@ def _shares(samples: object, size: int) -> list[float]:
     return [value / scale for value in ratios]
 
 
+# CI1400 and CI1401. Bind both modules, source SHAs and measured rows
+# independently of the snapshot digest renewed on physical weight refresh.
+_REVIEWED_SPLIT = "5dac0597c7f24f69209cda00e92bf2ee3c917a9549bd83b611a22dc9ab6677f2"
+
+
 def _profiles(split_ms: object) -> tuple[list[float], list[float]]:
     cell_key = fingerprint(_PARAMETERS)
     cited_key = fingerprint(_pairs(_CITATIONS))
     if not isinstance(split_ms, dict) or split_ms.keys() != {cell_key, cited_key}:
         raise ValueError("Invalid split timing bindings.")
-    return _shares(split_ms[cell_key], 4), _shares(split_ms[cited_key], 2)
+    shares = _shares(split_ms[cell_key], 4), _shares(split_ms[cited_key], 2)
+    if fingerprint(split_ms) != _REVIEWED_SPLIT:
+        raise ValueError("Unreviewed split timing sources.")
+    return shares
 
 
 def refresh_split_timings(

@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from game_market_intel.api.bff_standing_audit import AuditReceipt
-from game_market_intel.api.bff_standing_monitor import Pending
+from game_market_intel.api.bff_standing_monitor import Outcome, Pending
 from game_market_intel.api.bff_standing_observer import Installation
 from game_market_intel.api.bff_standing_watch import (
     PriorDelivery,
@@ -142,8 +142,13 @@ class Cycle:
         trusted: Callable[[Plan], bool],
         compose: Composer,
         record: Callable[[EventTask, Pending | Verified], None],
+        product_reader: Callable[[Work], Outcome | None] | None = None,
     ) -> Scheduler:
-        """Use only client-confirmed lanes. All markers belong to the same monitor."""
+        """Require original product evidence for legacy identity and preview lanes."""
+        # A dynamically assembled launcher can supply the wrong callback.
+        transactions: tuple[object, ...] = (owner, self.watch.reader, self.watch.writer)
+        if product_reader is not None and product_reader in transactions:
+            raise Unobserved()
         if (
             self._rows(self.opening)
             or type(compose) is not Composer
@@ -156,7 +161,7 @@ class Cycle:
         if directory.is_relative_to(markers) or markers.is_relative_to(directory):
             raise Unobserved()
         watch = replace(self.watch, prior_audit=self.predecessor)
-        receiver = ClientReceiver(watch=watch, owner=owner)
+        receiver = ClientReceiver(watch=watch, owner=owner, other=product_reader)
         plan = Plan(self.admission.target, directory, review.pin(), self.active)
         review.check(plan, watch.now())
         if trusted(plan) is not True:

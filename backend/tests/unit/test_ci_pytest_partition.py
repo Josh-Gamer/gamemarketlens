@@ -1249,9 +1249,11 @@ def test_split_profiles_follow_reviewed_case_and_pair_order(
     case_key, pair_key = fingerprint(cells), fingerprint([first, second])
     samples = {
         case_key: {SHA: [10, 20, 30, 40], "b" * 40: [300, 100, 200, 400]},
-        pair_key: {SHA: [1, 3]},
+        pair_key: {"b" * 40: [2, 6], SHA: [1, 3]},
     }
-    _, costs, physical = partition._placement(modules, history, 8, samples)
+    with monkeypatch.context() as synthetic:
+        synthetic.setattr(partition, "_REVIEWED_SPLIT", fingerprint(samples))
+        _, costs, physical = partition._placement(modules, history, 8, samples)
     assert physical == inventory(nodes)
     assert [costs[n] for n in cells] == pytest.approx([80, 60, 100, 160])
     assert [sum(costs[n] for n in pair) for pair in (first, second)] == [200, 600]
@@ -1266,18 +1268,21 @@ def test_split_profiles_follow_reviewed_case_and_pair_order(
         partition._placement(modules, history, 8, wrong)
     with pytest.raises(ValueError, match="bindings"):
         partition._placement(modules, history, 2, samples)
-    snapshot: dict[str, Any] = {"sha": SHA, "milliseconds": history}
-    snapshot["timings"] = reference_id(snapshot)
-    snapshot["split_ms"] = samples
-    snapshot["split_digest"] = reference_id(
-        {"timings": snapshot["timings"], "split_ms": samples}
-    )
+
+    original = partition.current_bits(modules, 8)
+    assert original > 0
+    source = Path(partition.__file__).with_name("ci_pytest_timings.json")
+    snapshot = json.loads(source.read_text(encoding="utf-8"))
+    samples = snapshot["split_ms"]
+    runs = sorted(samples[case_key])
+    assert len(runs) == 2 and runs == sorted(samples[pair_key])
+    samples[pair_key] = dict(reversed(list(samples[pair_key].items())))
     monkeypatch.setattr(partition, "__file__", str(tmp_path / "partition.py"))
     target = tmp_path / "ci_pytest_timings.json"
     target.write_text(json.dumps(snapshot), encoding="utf-8")
-    assert partition.current_bits(modules, 8) > 0
+    assert partition.current_bits(modules, 8) == original
 
-    def refresh(size: int) -> dict[str, object]:
+    def refresh(size: int, prior: dict[str, Any]) -> dict[str, object]:
         names = [cited, cell]
         rows = [[size, 790], [4, 450]]
         labels = [fingerprint(name) for name in names]
@@ -1296,19 +1301,46 @@ def test_split_profiles_follow_reviewed_case_and_pair_order(
             "milliseconds": {f"{i:08d}-{k}": rows[i] for i, k in enumerate(labels)},
         }
         return partition.refresh_split_timings(
-            json.dumps({"facts": facts}), [json.dumps(chunk)], snapshot
+            json.dumps({"facts": facts}), [json.dumps(chunk)], prior
         )
 
-    refreshed = refresh(4)
+    refreshed = refresh(4, snapshot)
     assert refreshed["sha"] != snapshot["sha"] and refreshed["split_ms"] == samples
     assert refreshed["split_digest"] != snapshot["split_digest"]
     target.write_text(json.dumps(refreshed), encoding="utf-8")
     assert partition.current_bits(modules, 8) > 0
     with pytest.raises(ValueError, match="physical panel inventory"):
-        refresh(3)
-    samples[pair_key][SHA].reverse()
+        refresh(3, snapshot)
+
+    whole = partition._schedule(nodes, split=False)
+    fallback = partition.current_bits(whole, 2)
+    for change in ("missing", "substituted", "disjoint", "both", "duration"):
+        altered: dict[str, Any] = deepcopy(refreshed)
+        profiles = altered["split_ms"]
+        pair = profiles[pair_key]
+        if change == "duration":
+            pair[runs[0]][0] += 1
+        elif change == "missing":
+            del pair[runs[0]]
+        else:
+            pair[SHA] = pair.pop(runs[0])
+            if change == "disjoint":
+                pair["b" * 40] = pair.pop(runs[1])
+            if change == "both":
+                profiles[case_key][SHA] = profiles[case_key].pop(runs[0])
+        altered["split_digest"] = reference_id(
+            {"timings": altered["timings"], "split_ms": profiles}
+        )
+        target.write_text(json.dumps(altered), encoding="utf-8")
+        with pytest.raises(ValueError, match="Unreviewed split timing sources"):
+            partition.current_bits(modules, 8)
+        with pytest.raises(ValueError, match="Unreviewed split timing sources"):
+            refresh(4, altered)
+        assert partition.current_bits(whole, 2) == fallback
+
+    samples[pair_key][runs[0]].reverse()
     with pytest.raises(ValueError, match="prior split timings"):
-        refresh(4)
+        refresh(4, snapshot)
     target.write_text(json.dumps(snapshot), encoding="utf-8")
     with pytest.raises(ValueError, match="split timings"):
         partition.current_bits(modules, 8)

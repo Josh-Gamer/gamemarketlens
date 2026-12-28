@@ -736,7 +736,13 @@ profile work. Supply independent role checks, the stopped ledger and the
 confirmed opening on every start. Use separate receipt and observation
 directories. A closure during the task check can lead only to independent
 verification. Recheck key authority after the task read, before either GET.
-Older mixed schedules require a separate verifier for identity and preview results.
+For older mixed schedules, pass a separately authorized `product_reader`
+to `Cycle.schedule`. It reads the original identity or preview result only
+after the task receipt commits. A missing result keeps the audit pending.
+A mismatch stops verification. The task digest alone cannot reconstruct
+the product result. Keep the independent Owner audit and separate product
+permissions. The synthetic [scheduler tests](../../backend/tests/unit/test_standing_schedule.py)
+exercise this handoff. Live delivery remains unverified.
 
 If either result ends round two, use the stopped round's sealed delivery
 rules. The trusted controller must verify the admission pin and original
