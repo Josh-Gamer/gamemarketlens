@@ -28,14 +28,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   Keep [both risks open](docs/product/source-support.md#joint-review-of-historical-igdb-risk).
   [SC157](docs/project/runtime-baseline.md#sc157-production-adoption)
   installed the [first renewal](docs/product/source-support.md#standing-renewal).
-  Decisions 8609 and 8612 authorize a time-only extension from 2026-12-30
-  01:51 UTC to 2027-01-13 01:51 UTC. After the
-  [interrupted installation](docs/project/runtime-baseline.md#sc174-interrupted-installation),
-  decision 8897 permits one separately reviewed successor and brief
-  maintenance. Verify the spent claim, restoration, three roles and
-  unchanged usage before admission. Stop on another unclassified fault,
-  uncertain write or mismatch and reconcile independently. Enforce the old
-  cutoff and earlier limits until installation and independent readback.
+  [SC174](docs/project/runtime-baseline.md#sc174-production-adoption)
+  is installed and independently verified (8940, 8958). Do not repeat
+  maintenance. Check the [standing chain](docs/product/source-support.md#standing-renewal)
+  before round two. Offline check 8960 used synthetic balances. Replace
+  the obsolete registration cutoff and verify the client session, prior
+  closure and shared observation allowance before live use.
   Synthetic checks 8685–8686, 8701 and 8745 cover
   both cycle positions and lock waits. Empty-history Alembic rollback
   and readback passed in isolation (8808). Historical rehearsal 8819
@@ -213,8 +211,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     language. Pooling their findings still left all four multi-defect
     cases incomplete. The detailed replay (8801–8802, 8812) bound the
     predicted facts and passage locations. Neither route located the two
-    damaged cases. Test independent source checks through the final
-    simulated decision. Keep confirmed defects in the original denominator.
+    damaged cases. On ten further scenarios (8953), the two checks together
+    found 2 of 33 translated defects and held all 18 valid reports. Preserve
+    the failed reference check 8951. Independent binding tests 8956
+    distinguished absent rows from unknown group membership. Test scope,
+    negation and refund verification (8955) through the simulated decision.
+    Keep confirmed defects in the original denominator.
     Resolve roster compatibility (8764–8765) and overlapping limits (8712,
     8768) before proposing a live protocol. No new spending is approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
@@ -284,7 +286,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | See [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Both panel splits ran in CI [1402](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52265711684) and [1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209). The latter verified 29,046 unique cases with six skips. The slowest group took 570.269 s and the spread was 232.335 s. Common work slowed for 88/89 and 84/87 items in groups 6 and 7 but just 2/80 in group 2. Calibrate across runs before attributing shifts to modules or runners. Validate estimates on normal pushes. CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
+| 13 | See [SC173 and CI 1401](docs/project/runtime-baseline.md#sc173-production-adoption). Both panel splits ran in CI [1402](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52265711684) and [1403](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52271408209). The latter verified 29,046 unique cases with six skips. The slowest group took 570.269 s and the spread was 232.335 s. Common work slowed for 88/89 and 84/87 items in groups 6 and 7 but just 2/80 in group 2. [CI 1404](docs/project/runtime-baseline.md#sc174-production-adoption) had a 564.851 s maximum and 262.880 s spread. Group 4 sped up while most comparable work in groups 3 and 5 slowed. Check module weights against future pushes before rescheduling. CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -1072,9 +1074,13 @@ connection evidence before wrapping or cleanup. Cross-check authorized
 server and proxy observations only within their coverage and retention.
 Silence cannot establish non-delivery. Vary driver, libpq and verbosity
 independently under the dependency controls in §4A.15. Verify when settings
-take effect and distinguish structured codes, formatted hints, contradictions
-and absent codes. Test real isolated authentication alongside interrupted
-handshakes. Check redaction, deadlines and recovery with injected faults.
+take effect on the loaded library before the first poll. Distinguish
+structured codes, formatted hints, contradictions and missing codes.
+Compare polling and the deployed synchronous entry. Use one monotonic
+deadline across all waits and enforce earlier cutoffs. Verify skipped
+states against independent server timing, including interruptions before,
+during and after authentication. Reuse isolated Linux and Windows checks
+8959 and 8969. Test redaction, cleanup failures and recovery separately.
 Neither timing nor a close hint establishes cause or permits a retry.
 Extend blind review tracing (§6.1.6 item 8(11)) to model and data suppliers.
 Distinguish a service process from each observer instance. Link durable

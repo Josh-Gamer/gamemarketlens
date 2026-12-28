@@ -708,8 +708,11 @@ collection separate from these results.
 records the time-only amendment to STANDING-01. Approval preceded the old
 cutoff. [Installation and independent readback](../project/runtime-baseline.md#sc157-production-adoption)
 followed it. The amendment opens no interval and revives no ticket.
-Only rounds two and three remain eligible, through December 30, 2026
-at 01:51 UTC at latest. Earlier limits and revocation still apply.
+[SC174](../project/runtime-baseline.md#sc174-production-adoption)
+extended only the outer deadline for the unused second and third rounds.
+Use the original chain and its counters. Before each round check the
+latest stopped interval, current session, effective rights, expiry and
+revocation. A new login cannot take over an old ticket.
 
 Carry forward the [original allocation](#first-standing-round), both
 historical uncertainties, the two extra normal profile draws and the

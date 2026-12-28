@@ -4,6 +4,26 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC174 production adoption
+
+**December 28, 2026, UTC.** [CI 1404](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52278973393)
+passed on `a4f6cd0e416b4448130a2fc7900c8fa0bcd8cc0d`. After the
+[interrupted installation](#sc174-interrupted-installation), the single
+successor (8897) verified the spent claim, restored intake and unchanged
+usage. Isolated checks 8918 and 8939 covered the lifecycle and controller.
+Production preflight 8922 checked the three roles before maintenance.
+
+At 11:19:12 UTC the migration recorded the [standing extension](../product/source-support.md#standing-renewal)
+on the original chain. Production checks 8940 and 8958 verified
+`r6pa0204` → `r6sf0205`, controls 338 → 339 → 340 and the same application
+commit on a new Render deployment. The Worker started with intake closed.
+By 11:26:37 UTC intake and claims had resumed. Ten observations included
+three independent confirmations of the same extension. The last eligible
+instant remains subject to earlier limits. The outer cutoff moved from
+2026-12-30 to 2027-01-13 at 01:51 UTC. No round started, usage and all
+three ledgers were unchanged, and the six assessed risks remain open.
+Both installation attempts are spent.
+
 ### SC173 production adoption
 
 **December 28, 2026, UTC.** [CI 1401](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52243084103)
