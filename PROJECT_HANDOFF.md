@@ -401,11 +401,10 @@ and measurements below to choose repair, redesign or removal.
 **Architecture and simplification (§4A.1).** Design from real needs,
 capabilities, incidents and operating limits before mapping the current
 system. Start with the [modular monolith](docs/architecture/overview.md),
-Python Workers and PostgreSQL. Keep one authoritative workflow state
-with explicit transitions, durable checkpoints and versioned declarations.
-Under §4A.6 compare small DBOS or LangGraph prototypes with the current
-Worker on recovery, duplicate effects after lost receipts, database load
-and operating and maintenance costs. Require measured benefits.
+Python Workers and PostgreSQL. Use explicit transitions, durable checkpoints
+and versioned declarations (§4A.6). Compare small DBOS or LangGraph prototypes
+with the current Worker on recovery (§4A.9), database load, operations and
+maintenance. Require measured benefits.
 Justify each module, abstraction, protocol, workflow, setting, database
 object and dependency by its continuing value.
 Investment, deployment and test volume alone cannot justify retention.
@@ -476,9 +475,13 @@ calls, manual recovery and interfaces that block unrelated work.
   data, charges and audit records.
 - **Shared rules (§4A.6).** Give each business rule one traceable definition
   by version and stage across database, backend, frontend, Workers,
-  controllers, independent verifiers and tools. Remove duplicate rules,
-  hardcoded legacy values and silent defaults. Preserve independent
-  decisions, permission boundaries and revocation checks. Version review
+  controllers, independent verifiers and tools. Identify the authoritative
+  record for each domain (evidence and reasoning, task state, external
+  attempts, billing). Link records by stable IDs. Prevent competing writes
+  and automatic retention of restricted text in snapshots, histories or
+  errors. Remove duplicate rules, hardcoded legacy values and silent defaults.
+  Preserve independent decisions, permission boundaries and revocation
+  checks. Version review
   methods and protocols, model schemas, grants, fee rules, inheritance,
   diagnostic custody and execution separately from the database schema.
   Test compatible changes through audited declarations without changing
@@ -820,10 +823,17 @@ when independent evidence of completeness is unavailable.
 Keep the shared data model independent of the review protocol. Represent
 joint requirements, alternative sufficient sets, projections of one
 observation, independent corroboration, scope and conflicting evidence.
-Replay §17.1(6) in ordinary research, experiments and strategy. Compare
-deterministic checks, independent semantic review, another regular reviewer
-and discovery of key facts and limits before either report is visible.
-Recheck objections independently. Localize uncertainty and retain confirmed
+Replay §17.1(6) against a deterministic baseline in ordinary research,
+experiments and strategy. Reuse only what works in each setting. Recompute
+quantities from sources using the original units, denominators and
+criteria. Check the reasoning from facts to decisions, including
+missing assumptions, scope changes and invalid conclusions from true facts.
+Compare independent semantic review, another regular reviewer and discovery
+of key facts and limits before either report is visible. Freeze independent
+judgments on every item. Mask results to replay targeted review with and
+without a preregistered random sample of other undisputed claims. Measure
+work, corrections and new errors per group. Preserve mandatory checks.
+Recheck objections independently. Keep uncertainty local and retain confirmed
 defects and denominators. Test shared omissions, false objections, legitimate
 exclusions, missed arbitration evidence and cross-language conflicts. Shared
 sources, valid structure and equal scores cannot prove semantic coverage.
@@ -862,9 +872,12 @@ rules and input. Keep the verifier independent of the generator's decision
 logic. Test whether constraints omit relevant text or counterevidence,
 bias selection or shift scores across versions, languages or anonymous
 sides. For blind review compare a fixed schema retaining score keys and
-stable evidence IDs with the active method. Change one factor at a time,
-holding input, prompt, SDK, model settings, order, scores and arbitration
-rules fixed. Report coupled changes separately. Replay the 144 synthetic
+stable evidence IDs with the active method. Vary one factor at a time.
+Fix inputs, prompt, SDK, model settings, score keys, weights, scoring
+and arbitration rules. Change the display order of items, score options,
+sides and evidence separately. Reverse each mapping before comparing
+selections, scores, rulings and decisions. Separate program behavior
+from model bias and identify coupled changes. Replay the 144 synthetic
 omissions (7976) with legitimate controls. Check for lost support, limits or
 counterevidence even when scores, disputes and arbitration stay unchanged.
 Distinguish structural tests from observed behavior. Compare representative
@@ -874,7 +887,10 @@ resource guards. Reassess fixed caps with expanded bytes, memory, time
 and compatibility. Pair SDK bytes, branches, regex bytes, depth and path
 bounds on identical inputs and orders. Record maximum increases and ratios,
 zero baselines and missing data. Compare tokens, latency, cost, first-pass
-validity, error detection, research quality, recovery and upkeep.
+validity, error detection, quality, recovery and upkeep. Pin an open-source
+constraint compiler. Check equivalent valid and invalid samples and report
+unsupported features, cold and warm times, peak memory and grammar growth
+separately from provider behavior.
 Apply §§4A.15–17. Independently review each entry and automate regressions
 for R4 citation, R5 absence, missed counterevidence and the five HTTP 500
 cases (SC167, SC169–172). Compare matched successes and failures. Stopping
@@ -1171,9 +1187,12 @@ seal and settlement. Independently reconcile unknown effects before acting.
    statistics for failure phases and the rate of attributable causes.
    Verify continuous progress across eligible
    steps without client intervention. Restart the service and Worker with
-   all process memory lost. Verify recovery from the last independently
-   confirmed checkpoint, unique commit and no duplicate
-   dispatch, signatures or charges. Separate simulated and production evidence.
+   all process memory lost. Exercise duplicate delivery, late workers,
+   version upgrades and replay when an external action succeeded before
+   checkpoint commit. Reconcile effects (§4A.6) before resuming
+   from the last independently verified checkpoint.
+   Verify unique commit and no duplicate dispatch, signatures or charges.
+   Separate simulated and production evidence.
 
 Centralize deadlines, remaining time and unit conversions. Prefer integer
 nanoseconds or microseconds and document actual clock, database and API
@@ -1283,10 +1302,11 @@ the same evidence, counterevidence, limits and uncertainty. Trace their
 effect on tradeoffs, priorities, recommendations, validation metrics and
 conditions to change or stop. Keeping a decision, deferring it or finding
 insufficient evidence can be valid.
-Assess research quality separately from decision value and first delivery
-separately from repairs. Compare gains against the baseline per hour and
-per unit of cost, including zero gain or harm. Report cost, duration and
-reliability separately. State limits and justify adoption or rejection.
+Compare research quality and decision value separately, distinguishing
+first delivery from repairs. Follow actual adoption through observed
+outcomes (§4A.10). Report gains against the baseline per hour and per unit
+of cost, including zero gain or harm. Give cost, duration, reliability
+and limits separately. Justify adoption or rejection.
 For adopted paths, verify the full ordinary journey with eligible accounts,
 including permissions, pricing, multilingual evidence and charts, library,
 Web, images, downloaded PDF, exports, recovery and fee reconciliation.
