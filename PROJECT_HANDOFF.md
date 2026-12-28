@@ -228,14 +228,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     errors in 9219. Results varied in 9243. A label alone increased
     errors from 21 to 26 across 224 injections (9264), but supplied the
     only correct warning in three cases (9276). Check its grounds once.
-    Preserve the 12/12 first answers (9290). Only the paired fault replay
-    (9309–9310) tested unanimous mistakes. Scope still needs supplied
-    intent and comparison rules (9311). Rebuild evidence and charges
-    from seals (9221, 9312). Native arbitration left a source gap open
-    despite zero pending relations (9308). Verify the lightweight request
-    and objections before sealing, roster compatibility and original-plan
-    inheritance (9285–9288). Keep all caps (8712, 8768, 9127) and the
-    spending pause. Neither model gains nor adoption are established.
+    Separate the 12/12 first answers (9290) from fault replays (9309–9310).
+    Audit scope against the brief and keep intent mapping explicit
+    (9311, 9337, 9352). Under 9336 compare preregistered duties only
+    after checking independent identities, eligibility and contexts.
+    Count inherited English once under its original plan (9285–9288).
+    Retain seal checks (9221, 9312) and the source gap in 9308. Discard
+    retrospective dispatch timing (9339–9342). With no native dispute,
+    independent review caught one shared causal error and preserved
+    the clean control (9356–9357). The comparator, dual-format journal
+    and recovery remain simulations. Keep all limits (8712, 8768, 9127)
+    and the spending pause. No live benefit or adoption is established.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -1165,13 +1168,15 @@ rights. Automate isolated tests at every entry for observer recreation,
 process exit, restart, duplicate requests and IDs, lost replies and
 recovery. Preserve task isolation and blinding.
 Preserve the last successful stage, first fault, timing and commit evidence
-even if cancellation or cleanup fails later. Automate regressions that
-compare the injected fault with the reported stage, reason, transaction
-state and correlation across components. Extend the output fault tests
-in 7833 to statistics and `Trace.finish()` during commit confirmation and
-error handling. Prove each injection ran. Verify independent readback and
-unchanged outcomes even when diagnostics or redaction fail. Prevent replay,
-duplicate charges and erroneous releases. Reconcile ambiguous effects first.
+through cancellation and cleanup. Distinguish inferred stages, cursor calls,
+driver dispatch, database receipt, execution, commit acknowledgment and
+independent readback. Mark unobserved steps unknown. Diagnostics alone
+cannot authorize retries.
+Extend the 7833 output tests to statistics, redaction and `Trace.finish()`
+on success, first failure, commit confirmation, cleanup and independent
+readback. Verify each injection ran. Check stage, cause, transaction state,
+correlation and unchanged outcomes. Reconcile ambiguity first. Prevent
+replay, duplicate charges and erroneous releases.
 
 **Read-only migration preflight (§4A.9 with §4A.8, pending).** Replay
 5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed). Compare
