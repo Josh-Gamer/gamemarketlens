@@ -208,6 +208,31 @@ def _profiles(split_ms: object) -> tuple[list[float], list[float]]:
     return shares
 
 
+def _physical_timing(row: object) -> tuple[int, int]:
+    if (
+        not isinstance(row, list)
+        or len(row) != 2
+        or not all(type(n) is int and 0 < n <= 10**9 for n in row)
+    ):
+        raise ValueError("Invalid historical module size or duration.")
+    return row[0], row[1]
+
+
+def _require_physical_panels(rows: object) -> None:
+    """A split scales one reviewed module weight, never a per-case fallback."""
+    if not isinstance(rows, dict):
+        raise ValueError("Missing physical timing history.")
+    for module, params in _SPLITS.items():
+        key = fingerprint(module)
+        if (
+            key not in rows
+            or _physical_timing(rows[key])[0] != len(params)
+            or module in rows
+            or any(node in rows or fingerprint(node) in rows for node in params)
+        ):
+            raise ValueError("Changed physical panel inventory.")
+
+
 def refresh_split_timings(
     index: str, chunks: Sequence[str], prior: Mapping[str, object]
 ) -> dict[str, object]:
@@ -222,13 +247,9 @@ def refresh_split_timings(
     ):
         raise ValueError("Invalid prior split timings.")
     _profiles(samples)
+    _require_physical_panels(weights)
     updated = timing_snapshot(index, chunks)
-    rows = updated["milliseconds"]
-    if not isinstance(rows, dict) or any(
-        fingerprint(module) not in rows or rows[fingerprint(module)][0] != len(params)
-        for module, params in _SPLITS.items()
-    ):
-        raise ValueError("Changed physical panel inventory.")
+    _require_physical_panels(updated["milliseconds"])
     updated["split_ms"] = samples
     updated["split_digest"] = reference_id(
         {"timings": updated["timings"], "split_ms": samples}
@@ -311,18 +332,14 @@ def current_bits(
             or not data["milliseconds"]
         ):
             raise ValueError("Invalid CI timing snapshot.")
-        for name, row in data["milliseconds"].items():
-            if (
-                not isinstance(row, list)
-                or len(row) != 2
-                or not all(type(n) is int and 0 < n <= 10**9 for n in row)
-            ):
-                raise ValueError("Invalid historical module size or duration.")
-            history[name] = (row[0], row[1])
+        history = {
+            name: _physical_timing(row) for name, row in data["milliseconds"].items()
+        }
         expected = reference_id({"sha": data["sha"], "milliseconds": history})
         if data.get("timings") != expected:
             raise ValueError("Changed or incomplete historical module snapshot.")
         if _CASES.intersection(modules):
+            _require_physical_panels(data["milliseconds"])
             split_ms = data.get("split_ms")
             digest = reference_id({"timings": expected, "split_ms": split_ms})
             if data.get("split_digest") != digest:

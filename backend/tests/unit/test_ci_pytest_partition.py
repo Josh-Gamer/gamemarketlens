@@ -1346,6 +1346,64 @@ def test_split_profiles_follow_reviewed_case_and_pair_order(
         partition.current_bits(modules, 8)
 
 
+@pytest.mark.parametrize(
+    "change", ["missing", "size", "split", "alias", "source", "float", "zero"]
+)
+def test_push_rechecks_panel_history_before_selecting_tests(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, change: str
+) -> None:
+    from tools.verification import ci_pytest_partition as partition
+    from tools.verification import ci_pytest_plan
+
+    cells, citations = _panel_nodes()
+    nodes = cells + citations + [f"other{i}.py::test" for i in range(12)]
+    monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", 8)
+    assert len(json.loads(_inventory(nodes, [], push=True))["default_groups"]) == 8
+    source = Path(partition.__file__).with_name("ci_pytest_timings.json")
+    snapshot = json.loads(source.read_text(encoding="utf-8"))
+    rows = snapshot["milliseconds"]
+    module = citations[0].partition("::")[0]
+    key = fingerprint(module)
+    reason = "Changed physical panel inventory"
+    if change in ("float", "zero"):
+        rows[key] = [4.0, 100] if change == "float" else [4, 0]
+        reason = "Invalid historical module size or duration"
+    elif change == "missing":
+        del rows[key]
+    elif change == "size":
+        rows[key][0] = 3
+    elif change == "split":
+        del rows[key]
+        rows.update({fingerprint(node): [1, 100] for node in citations})
+    elif change == "alias":
+        rows[module] = [4, 100]
+    else:
+        reason = "Unreviewed split timing sources"
+        samples = snapshot["split_ms"][fingerprint(cells)]
+        samples[SHA] = samples.pop(min(samples))
+    stamp = reference_id({"sha": snapshot["sha"], "milliseconds": rows})
+    snapshot["timings"] = stamp
+    snapshot["split_digest"] = reference_id(
+        {"timings": stamp, "split_ms": snapshot["split_ms"]}
+    )
+    monkeypatch.setattr(partition, "__file__", str(tmp_path / "partition.py"))
+    target = tmp_path / "ci_pytest_timings.json"
+    target.write_text(json.dumps(snapshot), encoding="utf-8")
+    if change in ("float", "zero"):
+        with pytest.raises(ValueError, match=reason):
+            partition.current_bits(inventory(nodes), 2)
+    items: list[pytest.Item] = [Mock(nodeid=node) for node in nodes]
+    run = Coverage(SHA, "", 0, current=True, push=True)
+    with pytest.raises(ValueError, match=reason):
+        run.pytest_collection_modifyitems(Mock(), items)
+    assert [item.nodeid for item in items] == nodes
+    assert not run.selected and not run.layout
+    with pytest.raises(ValueError, match=reason):
+        _inventory(nodes, [], push=True)
+    with pytest.raises(ValueError, match=reason):
+        partition.refresh_split_timings("", [], snapshot)
+
+
 def test_historical_timings_remain_weights_only() -> None:
     rows = {"a.py": [2, 100]}
     snapshot = {"sha": SHA, "milliseconds": rows}

@@ -190,8 +190,11 @@ build and deployment rules. Do not trigger extra production deployments.
    Derive shares from normalized CI1400 and CI1401 case durations for
    panel cells and paired durations for cited panels. Verify both modules'
    run identities and durations against the independently reviewed split
-   digest on load and refresh. A physical weight refresh preserves that
-   digest. Changing split samples requires reviewing the original runs
+   digest on load and refresh. Require exactly one physical timing row
+   for each split module with four cases and a positive integer duration.
+   Reject aliases and case rows in that physical history. A physical
+   refresh preserves the reviewed split digest. Changing split samples
+   requires reviewing the original runs
    and updating the pin in [the scheduler](../../../backend/tools/verification/ci_pytest_partition.py).
    Preserve actual case ordinals, reconcile case times against the physical
    module in each job and reject changes in membership or pair placement.

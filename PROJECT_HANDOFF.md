@@ -31,9 +31,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC174](docs/project/runtime-baseline.md#sc174-production-adoption)
   is installed and independently verified (8940, 8958). Do not repeat
   maintenance. Check the [standing chain](docs/product/source-support.md#standing-renewal)
-  before round two. Replace the obsolete registration cutoff. Check the
-  client session, latest closure, shared observation allowance and debits,
-  and unused scope. Offline checks covered both positions, lock waits
+  before round two. Bind a fresh admission to both renewal records, the
+  SC174 deadline and any earlier independent cutoff. Confirm the actual
+  launcher, client session, latest closure, shared observation allowance,
+  debits and unused scope. Check 9370 used simulated transactions and a
+  rebuilt scheduler after the SC157 cutoff. It did not register a live
+  round. Offline checks covered both positions, lock waits
   and balances (8685–8686, 8701, 8745, 8960), empty-history rollback and
   readback (8808), cycle-two rollback and a cycle-three commit with three
   fresh Owner checks (8819).

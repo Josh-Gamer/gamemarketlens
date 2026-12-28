@@ -141,6 +141,130 @@ def test_application_composes_b_only_for_exact_capability_and_open_mode(
     asyncio.run(run())
 
 
+def test_standing_boot_never_supplies_a_report_or_companion_grant(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from unittest.mock import AsyncMock
+
+    from sqlalchemy.engine import Engine
+
+    from game_market_intel import igdb_maintenance
+    from game_market_intel.api import bff_lookup_keeper
+    from game_market_intel.api.bff_provider_window import Controller, Window
+    from game_market_intel.api.bff_standing_connection import StandingConnection
+    from game_market_intel.api.bff_standing_name import name_fence, owner_pin
+    from game_market_intel.api.bff_study_config import RELEASE
+    from game_market_intel.research_reports.model_recovery import (
+        canonical_sha256 as digest,
+    )
+    from game_market_intel.storage.postgresql import visual_catalog
+    from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
+
+    probe = ResourceProbe(monkeypatch)
+    config = configuration()
+    controlled = config.controlled_research
+    assert controlled is not None and controlled.trial is not None
+    trial = controlled.trial.model_copy(update={"version": "private-research-v2"})
+    build = "a" * 40
+    audience = owner_pin(build, trial.trial_id, trial.owner_user_id)
+    window = Window(
+        pin=digest("standing"),
+        authorization=digest("original"),
+        starts=NOW,
+        ends=NOW + timedelta(hours=1),
+        purpose="product",
+        uses=("name", "profile", "identity", "image"),
+        identities=(),
+        turns=4,
+        period_seconds=600,
+    )
+    stamp = digest(
+        [
+            "standing-name-boot-v1",
+            name_fence(window),
+            window.permission,
+            audience,
+            build,
+            str(trial.trial_id),
+        ]
+    )
+    hold = igdb_maintenance.IssuanceHold()
+    hold.bind(window.pin, audience=audience)
+    monkeypatch.setattr(igdb_maintenance, "issuance", hold)
+    for extra in ("discovery", "reference", "ordinary"):
+        mixed = window.model_copy(update={"uses": (*window.uses, extra)})
+        with pytest.raises(ValueError, match="^Invalid product scope[.]$"):
+            Controller.from_product_hold(
+                mixed.model_dump_json(), standing=stamp, intake=True
+            )
+    controller = Controller.from_product_hold(
+        window.model_dump_json(), standing=stamp, intake=True
+    )
+    # Admit the isolated application shape only. No socket or product task.
+    from game_market_intel.publication import private_saved_visual
+
+    monkeypatch.setattr(private_saved_visual, "PrivateVisualExpiry", Mock())
+    connect = Mock(side_effect=AssertionError("unexpected database access"))
+    monkeypatch.setattr(Engine, "connect", connect)
+    monkeypatch.setattr(bff_lookup_keeper, "check_admission", Mock())
+    monkeypatch.setattr(visual_catalog, "require_visual_schema", Mock())
+    monkeypatch.setattr(application, "has_preparation_visual_schema", lambda _: True)
+    profile = INTAKE_PROFILES[-1]
+    capabilities = application_capabilities(profile) & {
+        "strategy",
+        "trial",
+        "joint",
+        "model_execution",
+        "model_queue",
+        "daily_product",
+        "product_queue",
+        "source_schedule",
+        "competition_product",
+        "automatic_research",
+    }
+    monkeypatch.setattr(application, "application_capabilities", lambda _: capabilities)
+    monkeypatch.setattr(application, "admit_application_database", lambda *_: profile)
+    build_trial = Mock(return_value=Mock(aclose=AsyncMock()))
+    monkeypatch.setattr(application, "build_trial_direct_runtime", build_trial)
+    values = {
+        key: value.replace("@localhost/", "@127.0.0.1/")
+        for key, value in synthetic_configuration().items()
+    }
+    local = load_bff_application_configuration(values)
+    assert local is not None
+    config = replace(
+        config,
+        databases=local.databases,
+        product_queue_enabled=True,
+        controlled_research=replace(controlled, trial=trial),
+        joint_key_source=JointKeySource({**values, RELEASE: build}),
+    )
+    factories = replace(probe.factories(), standing_controller=controller)
+    owner = application.BffApplicationResources(config, factories)
+
+    async def run() -> None:
+        async with owner.history() as runtime:
+            assert runtime.strategy is not None
+            competition = runtime.strategy.competition
+            assert competition is not None
+            profiles = competition._collection._profiles
+            assert profiles is not None and profiles.reviewed is None
+            async with owner.research(runtime):
+                current = build_trial.call_args.args[0]
+                gate = current.serial_search
+                assert isinstance(gate, StandingConnection)
+                assert gate.intake and gate.covers(trial.owner_user_id)
+                assert current.reviewed_search is None
+                assert "igdb" in current.resources.configured_streams
+                assert current.resources.reviewed_igdb is None
+                assert gate.accompanied("identity", owner=trial.owner_user_id) is None
+                assert gate.accompanied("image") is None
+                assert current.artwork is not None and current.artwork.reviewed is None
+        connect.assert_not_called()
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize(
     "missing", ["queue", "execution", "scheduler", "keys", "transport"]
 )

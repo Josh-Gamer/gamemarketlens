@@ -38,16 +38,18 @@ def _candidate(
     foreign_owner: bool = False,
     foreign_scope: bool = False,
     foreign_trial: bool = False,
+    post_cutoff: bool = False,
 ) -> Admission:
     template = _plan()
     first = replace(template.amendment, decision=T.decision)
     plan = replace(template, amendment=first, supplement=first.pin)
     view = _cycle(plan, 2)
+    now = plan.until_at + timedelta(hours=1) if post_cutoff else _LATER
     window = Window(
         pin=digest("scope pin"),
         authorization=first.decision,
-        starts=_LATER - timedelta(seconds=30),
-        ends=view.deadline,
+        starts=now - timedelta(seconds=30),
+        ends=now + (view.deadline - _LATER),
         purpose="product",
         uses=("name", "profile"),
         identities=(),
@@ -89,7 +91,7 @@ def _candidate(
         owner=owner,
         origin=origin,
         cycle=view.cycle,
-        ends=plan.until_at,
+        ends=plan.until_at + timedelta(days=14) if post_cutoff else plan.until_at,
         application=first.application,
         build=T.build,
         security=security,
@@ -107,22 +109,28 @@ def _candidate(
         boot=boot,
         start=window.starts,
         until=window.ends,
-        created=Startup(window.starts, _LATER, digest("boot proof")),
+        created=Startup(window.starts, now, digest("boot proof")),
     )
     binding.check()
-    target.check(_LATER)
-    return Admission(plan, _row(plan), binding, target)
+    target.check(now)
+    admission = Admission(plan, _row(plan), binding, target)
+    if post_cutoff:
+        return _continued(admission, first.previous, new_ceiling=True)
+    return admission
 
 
-def _continued(item: Admission, at_install: Interval) -> Admission:
+def _continued(
+    item: Admission, at_install: Interval, *, new_ceiling: bool = False
+) -> Admission:
     approved = _LATER - timedelta(seconds=45 if at_install.cycle == 1 else 15)
+    until = item.renewal.until_at + timedelta(hours=336)
     plan = FollowOn(
         item.plan,
         item.renewal,
         at_install,
         approved,
-        item.renewal.until_at + timedelta(hours=336),
-        item.plan.ceiling,
+        until,
+        until if new_ceiling else item.plan.ceiling,
         digest("further approval"),
         digest("further security"),
         digest("further compatibility"),

@@ -913,9 +913,14 @@ read-only connections per path verified the saved results. Changed bindings
 and revocation prevented confirmation. Rollback succeeded with no receipts
 and refused to discard evidence.
 
-Production SC167 does not issue these challenges. Live authorization,
-end-to-end delivery and service restart checks remain open. Verify Web and
-downloaded PDF images separately.
+SC167 did not issue these challenges. In the isolated SC174
+[application assembly check](../../backend/tests/unit/test_bff_competition_runtime.py)
+(9370), the standing controller admitted search and profile scope. Identity
+and image checks lacked their own current authorization callbacks. Neither
+competition nor joint collection received a report channel, even with IGDB
+configured. The test used simulated database admission and stopped before
+any product request. Live authorization, end-to-end delivery and service
+restart checks remain open. Verify Web and downloaded PDF images separately.
 
 Unattended production operation remains unverified. Bind a short-lived
 authenticated intent before either provider can send. Independently check

@@ -8,8 +8,9 @@ from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
-from test_standing_enrolment import _candidate
-from test_standing_extension import _LATER, _charge, _cycle
+from test_standing_enrolment import _candidate, _continued
+from test_standing_extension import _charge, _cycle
+from test_standing_intake import debit
 from test_standing_inventory import KEY, provision
 
 from game_market_intel.api.bff_standing_watch import Watch
@@ -24,13 +25,15 @@ from tools.standing_tasks import Task
 
 
 class Rig:
-    def __init__(self, home: Path) -> None:
-        admission = _candidate()
+    def __init__(self, home: Path, *, post_cutoff: bool = False) -> None:
+        admission = _candidate(post_cutoff=post_cutoff)
         b = admission.binding
         t = admission.target
         first = admission.plan.amendment.previous
-        self.head = _cycle(admission.plan, 2)
-        self.at = _LATER
+        self.head = _cycle(admission.plan, 2).model_copy(
+            update={"deadline": t.until, "ends": b.ends}
+        )
+        self.at = t.start + timedelta(seconds=30)
         markers = home / "receipts"
         markers.mkdir()
         home = home / "inventory"
@@ -124,9 +127,79 @@ class Rig:
         self.writer.assert_not_called()
 
 
+def test_confirmed_continuation_after_old_cutoff_survives_restart(
+    tmp_path: Path,
+) -> None:
+    r = Rig(tmp_path, post_cutoff=True)
+    item, previous, reviewed = r.cycle.admission, r.cycle.previous, r.cycle.reviewed
+    assert item.followon is not None
+    assert item.plan.until_at < r.at < item.target.until < item.followon[1].until_at
+    assert item.check(previous, r.journal, reviewed, r.at) == 68
+    old = replace(item, followon=None)
+    early = _continued(item, previous)
+    for candidate, pin in ((item, old.pin()), (old, old.pin()), (early, early.pin())):
+        with pytest.raises(Denied):
+            candidate.check(previous, r.journal, pin, r.at)
+
+    writer, reader = MagicMock(), MagicMock()
+    for c in (writer, reader):
+        c.in_transaction.return_value = True
+        c.exec_driver_sql.return_value.one.return_value = (r.at, True)
+    original = r.head.model_dump(mode="json")
+    writer.scalar.side_effect = [True, True, original]
+    item.enrol(writer, previous, r.journal, reviewed)
+    reader.exec_driver_sql.return_value.scalar_one.return_value = "on"
+    reader.scalar.return_value = original
+    confirmed = replace(item).confirm(reader, previous, r.journal, reviewed)
+    assert confirmed == r.head and confirmed.history == previous.history
+    r.cycle = replace(r.cycle, opening=confirmed)
+    for n, lane in enumerate(("profile", "name"), 1):
+        r.task = r.task.model_copy(
+            update={
+                "parent": uuid4(),
+                "intent": digest(["task", n]),
+                "lane": lane,
+                "ordinal": n,
+                "receipt": None,
+                "received": None,
+                "observation": None,
+            }
+        )
+        intent = Intent(
+            r.task.parent,
+            r.task.login,
+            r.task.intent,
+            r.task.lane,
+            n,
+            r.head.commitment,
+        )
+        job = intent.key(item.binding)
+        live = r.jobs()
+        assert live.plan.active(item.target, r.task.lane, job, "before")
+        closed = debit(2, n, True, r.task.lane).model_copy(
+            update={"expires": r.task.deadline}
+        )
+        r.head = r.head.model_copy(update={"history": (*r.head.history, closed)})
+        r.task = r.task.model_copy(
+            update={
+                "receipt": digest(["receipt", n]),
+                "received": r.at,
+                "observation": closed.observation,
+            }
+        )
+        restarted = r.jobs()
+        assert restarted.plan.active(item.target, r.task.lane, job, "after")
+        assert not restarted.authority(intent, r.head)
+    assert r.head.reserved == (33, 8755200) and previous.reserved == (22, 5836800)
+    assert writer.scalar.call_count == 3 and reader.scalar.call_count == 1
+    r.at = item.target.until
+    with pytest.raises(Denied):
+        r.jobs()
+    r.clean()
+
+
 @pytest.mark.parametrize("lane", ["identity", "prepared"])
 def test_mixed_schedule_requires_product_result(tmp_path: Path, lane: str) -> None:
-    from test_standing_enrolment import _continued
     from test_standing_previous_cycle import _binding, _product
 
     from game_market_intel.storage.postgresql.standing_history import Unsettled
