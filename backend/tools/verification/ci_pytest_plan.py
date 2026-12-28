@@ -24,7 +24,8 @@ from tools.verification.ci_pytest_cases import (
 
 COMPARISON_GROUPS = (2, 4, 6, 8)
 TRIAL_GROUPS = tuple(sorted((*COMPARISON_GROUPS, 3)))
-PUSH_GROUPS = 2
+PUSH_GROUPS = 8
+REFERENCE_GROUPS = 2
 MAX_PLAN_BYTES = 4096
 BASE_KEYS = ("sha", "suite", "modules", "collection_skips", "environment")
 LAYOUT_FIELDS = {
@@ -128,11 +129,19 @@ def read_plan(text: str, sha: str) -> dict[str, object]:
     return plan
 
 
-def indices(sha: str, text: str, *, current: bool) -> list[int]:
+def automatic_parts(*, push: bool) -> int:
+    """Keep manual collection and archived paired baselines independent of push."""
+    return PUSH_GROUPS if push else REFERENCE_GROUPS
+
+
+def indices(sha: str, text: str, *, current: bool, push: bool = False) -> list[int]:
+    if push and not current:
+        raise ValueError("Push jobs require the automatic pytest partition.")
     if current:
-        if text or PUSH_GROUPS not in TRIAL_GROUPS:
+        parts = automatic_parts(push=push)
+        if text or parts not in COMPARISON_GROUPS:
             raise ValueError("Unexpected push partition.")
-        return list(range(PUSH_GROUPS))
+        return list(range(parts))
     if not text:
         return [0]
     return list(range(int(str(read_plan(text, sha)["parts"]))))
@@ -144,6 +153,7 @@ def verify_pytest_groups(
     plan: str,
     *,
     current: bool = False,
+    push: bool = False,
     docs: bool = False,
     collection: str | None = None,
     scope: str = "business:all:true",
@@ -158,7 +168,7 @@ def verify_pytest_groups(
         return
     if job.get("result") != "success" or not isinstance(outputs, dict):
         raise ValueError("Every required pytest job must succeed.")
-    expected = indices(sha, plan, current=current)
+    expected = indices(sha, plan, current=current, push=push)
     if {key for key, value in outputs.items() if value != ""} != {
         f"receipt{i}" for i in expected
     }:
@@ -168,9 +178,9 @@ def verify_pytest_groups(
         raise ValueError("Missing independent collection.")
     full = _object(collection, MAX_RECEIPT_BYTES)
     run = os.environ.get("GITHUB_RUN_ID", "local")
-    joined, ms = _replay_groups(sha, receipts, full, run, plan, current)
+    joined, ms = _replay_groups(sha, receipts, full, run, plan, current, push=push)
     if not plan:
-        if not current or len(expected) == 2:
+        if not current or len(expected) == REFERENCE_GROUPS:
             _verified_reference(full, receipts, joined, ms, scope)
         return
     index_text = os.environ.get("CI_PYTEST_INDEX", "")
@@ -210,9 +220,11 @@ def _replay_groups(
     run: str,
     plan: str,
     current: bool,
+    *,
+    push: bool = False,
 ) -> tuple[dict[int, list[str]], list[int]]:
     """Apply the same strict receipt checks in the hosted gate and offline replay."""
-    expected = indices(sha, plan, current=current)
+    expected = indices(sha, plan, current=current, push=push)
     if len(receipts) != len(expected):
         raise ValueError("Unexpected receipt count.")
     baseline = read_plan(plan, sha) if plan else {}

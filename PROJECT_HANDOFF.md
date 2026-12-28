@@ -8,10 +8,10 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 
 ### Acceptance by workstream
 
-**Goal 3 remains open.** [SC171](docs/project/runtime-baseline.md#sc171-production-adoption)
-was withdrawn after a provider failure. SC172 has conditional approval
-only. Preserve both sealed research lanes without collecting, generating
-or signing them again. Never restart an earlier window.
+**Goal 3 remains open.** The [SC172](docs/project/runtime-baseline.md#sc172-production-adoption)
+review window is closed. Paid attempts stopped under §17.1(6). Preserve
+both sealed research lanes without collecting, generating or signing them
+again. No replacement, replay or release of the new hold is authorized.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
@@ -138,8 +138,9 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     refusals (6650). SC166 settled one new result. Its `panel_presence`
     rejection left no recoverable vote or specific conflict (6737).
     On SC167, R6 B received HTTP 500 at headers. No ballot or settlement
-    was recorded. Preserve the unresolved hold (6926–6927). Synthetic
-    replay cannot establish model bias. SC168 lost the launch receipt
+    was recorded. Preserve original hold evidence (6926–6927) and the
+    unresolved external risk. Synthetic replay cannot establish model bias.
+    SC168 lost the launch receipt
     after 30 seconds and returned 403. Cause unknown. No checkpoint,
     acceptance, dispatch or new fee (7314–7316). Never reuse a registration,
     lease or window.
@@ -162,35 +163,34 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     both orders of 33 candidates. No complete request grew. Regex bytes,
     branches, depth and path bounds increased in all pairs. The two peaks
     do not establish a paired maximum increase. Never repeat this preview.
-    Local issuance 7954 failed before writing. Preserve 7955–7960 and
-    rerun the isolated issuance regression through separate readbacks of
-    both files and duplicate refusal. Only 7961 issued a real window.
-    Start, durable acceptance, checkpoint and three inherited positions
-    were verified in 7968–7970. The only new initial review returned
-    HTTP 500 at headers after 4.412 s (7971). No answer or settlement was
-    recorded. Four HTTP 500s have no established common cause.
-  - **SC172 pending.** Decisions 7978–7980 permit a single independent
-    execution using the unchanged SC171 method. Follow 7979 for every
-    overlapping limit, including same-purpose cost. Verify the inherited
-    R4 English unit once. Exclude all other old or late votes. Preregister
-    11 independent units (7168). Require the restricted failure channel,
-    diagnostic and isolation tests, independent safety, compatibility and
-    comparability reviews, CI, deployment, migration, rights, financial
-    reconciliation, time checks and a fresh authorized bidirectional
-    preview before one automatic window of at most three hours.
-    Stop on any §17.1(6) condition, withdraw and reconcile. Never use
-    a paid probe. Preserve unresolved causes even after a later success.
-    If SC172 fails without a known cause, suspend further paid attempts.
-    Use the offline comparison in §4A.10 (7976–7977) before any new decision.
-    The unused summary requires all votes sealed and separate acceptance.
-  - **Internal disposition approved, not executed.** Decisions 7783,
-    7790, 7792 and 7793 apply to R1, R6, SC169 and SC170. Decisions
-    7978–7980 add SC171. Keep all five external outcomes unknown and
-    fully constrained. Verify no pending work and isolate only the last
-    active count once. Reconcile the original operations, three ledgers
-    and two accounting days. Stop on conflicts or new evidence. Require
-    atomic transfer, five audit records, unchanged capacity and independent
-    readback. See [fee reconciliation](#fee-reconciliation).
+    Local issuance 7954 failed before writing. Preserve 7955–7960.
+    Only 7961 issued a real window. Start, durable acceptance, checkpoint
+    and three inherited positions were verified in 7968–7970. The sole
+    new review received HTTP 500 at headers after 4.412 s (7971).
+    Preserve withdrawal and reconciliation 7972–7974.
+  - **SC172 withdrawn.** Decisions 7978–7980 are spent. An empty lookup
+    in the wrong browser profile returned 403 without business changes
+    (8275–8276). One restricted preview checked all 66 directions (8277).
+    Requests shrank while all four regex metrics grew. After a local
+    pre-write failure (8278), isolated issuance verified both files and
+    duplicate refusal (8283–8284). Only 8285 issued a window.
+    The Worker accepted the start, committed the checkpoint and verified
+    the three inherited votes (8293–8296). The only new request received
+    HTTP 500 with `server_error` (8297). No answer or settlement followed.
+    This was the fifth 500 at that position. The common cause is unknown.
+    Full identifier retrieval was unconfirmed at withdrawal (8298–8300).
+    Preserve the delayed cleanup and independent readbacks (8301–8314).
+    Eleven independently assigned units (7168) remain incomplete.
+    The summary permission went unused. Do not unblind or aggregate.
+  - **Internal disposition complete.** Decisions 7783, 7790, 7792–7793
+    and 7978–7980 covered R1, SC167 and SC169–171. Preserve the
+    [five assessed risks](docs/project/runtime-baseline.md#sc172-production-adoption)
+    and the separate SC172 hold. Reconcile all six unresolved external
+    outcomes only by original operation. See [fee reconciliation](#fee-reconciliation).
+  - **Synthetic comparison only (8315–8319).** Keeping rubric keys in a
+    lighter schema reduced all 264 paired request sizes. Both formats
+    still accepted 144 substitutions omitting critical evidence. Separate
+    omission from justified exclusion. See §4A.10 for project-wide work.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -247,9 +247,9 @@ inapplicable only with the owner's explicit scope and rationale.
 | §21 | State and next evidence required |
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC171 are closed. |
+| 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC172 are closed. |
 | 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. After 7974, complete SC172 admission, independent review, necessary arbitration, sealing and aggregation under 7979–7980. |
+| 4 | Open. After 8314, use the synthetic comparison (8319) for the next decision. Independent review, arbitration, seals and aggregation remain incomplete. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -258,7 +258,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Verified through [SC171](docs/project/runtime-baseline.md#sc171-production-adoption). §15.3 open. CI 1388 passed serially. Both groups in 1389 refused comparison at collection. Its four inputs specified two groups. Manual 1391 and push 1392–1393 differed on FastAPI (0.168.5 versus 0.169.0). Use 1391 only for load estimates. Measure 2/4/6/8 groups on one commit and verified dependencies against the [CI contract](docs/contracts/contributing/verification-selection.md). |
+| 13 | Verified through [SC172](docs/project/runtime-baseline.md#sc172-production-adoption). CI 1388 passed serially. Both groups in 1389 refused comparison at collection despite four matching two-group inputs. Manual 1391 and pushes 1392–1393 differed on FastAPI. For §15.3 use [same-commit results and selection](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) (8267). Verify actual pushes and track variance. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |

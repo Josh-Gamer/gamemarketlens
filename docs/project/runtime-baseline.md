@@ -4,6 +4,24 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC172 production adoption
+
+**December 28, 2026, UTC.** [CI 1395](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52183059414)
+passed on `38616acb8b11dbab16de49cd0121bce314097e16`. Isolated PostgreSQL
+checks 8210 and 8230 covered both accounting days, including atomic
+rollback on a one-unit post-transfer discrepancy (`B1724`). Production
+upgrade and independent readback 8266 and 8270 verified `r6pb0202` →
+`r6pn0203`, controls 332 → 333 → 334 and isolation of only the SC171
+active count. Five internal holds moved to equal assessed risk in one
+transaction. Original operations, accounting days, audit and available
+capacity were preserved. External charges remain unresolved.
+
+After [withdrawal](../../PROJECT_HANDOFF.md#acceptance-by-workstream),
+8310–8312 confirmed an empty receipt relay and no active work. Check 8313
+verified removal of temporary configuration and recovery on the same build
+at 01:29 UTC with the study adapter closed and the Worker running.
+Do not repeat the migration, disposition or execution.
+
 ### SC171 production adoption
 
 **December 27, 2026, UTC.** [CI 1393](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52144191443)

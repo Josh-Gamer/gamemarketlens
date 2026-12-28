@@ -120,10 +120,34 @@ Compared with two groups, three saved 2:08 elapsed and used 7:18 more runner
 time. Its last backend job took 10:17 and frontend took 8:58. Each configuration
 has one hosted sample. Two groups give the lower measured runner use.
 
-**Comparing pytest schedules (§15.3)**
+<a id="comparing-pytest-schedules-153"></a>
+**Comparing pytest schedules (Goal 3 §15.3)**
 
-Keep two groups as the default and fallback while measuring 2, 4, 6 and 8.
-Use the same main SHA, full test scope, standard free Linux runners and
+Use eight backend pytest groups on pushes that run pytest. Keep the
+two-group manual reference and fallback. To revert automatic selection,
+set `PUSH_GROUPS` to 2 in the [planner](../../../backend/tools/verification/ci_pytest_plan.py)
+and verify the same collection, matrix and final check. A normal eight-group
+push does not produce a paired index or substitute for a comparison trial.
+
+On `38616acb`, all four first attempts matched the environment, 1,310
+modules and 28,943 outcomes including six skips. Times are seconds.
+Spread is the difference between the slowest and fastest groups divided
+by the slowest. Summed job time includes parallel work.
+
+| Groups and run | Trigger to green | First start to green | Slowest group | Spread | Summed job time |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [2 · 1395](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52183059414) | 1923 | 1920 | 1894 | 30.6% | 3655 |
+| [4 · 1396](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52187358842) | 798 | 794 | 764 | 20.3% | 3239 |
+| [6 · 1397](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52189364290) | 783 | 779 | 756 | 41.0% | 3939 |
+| [8 · 1398](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52191194152) | 638 | 633 | 613 | 40.8% | 4843 |
+
+Eight groups cut elapsed time by 66.8% against two and used 32.5% more
+summed job time. Four used the least job time. Choose eight for the
+shortest wait on existing free runners. Every spread missed the target.
+Track the slowest modules and runner variation on subsequent pushes.
+One sample per schedule cannot establish median or tail performance.
+
+For comparisons use the same main SHA, full test scope, standard free Linux runners and
 [dependency constraints](../../../.github/ci-pytest-constraints.txt) on push
 and manual runs. Check the installed environment fingerprint, runner image,
 commit and event. Keep the required offline checks, CLI, frontend, extension,

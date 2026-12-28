@@ -272,7 +272,7 @@ def pytest_schedule(sha: str, event: str, mode: str) -> str:
             raise ValueError("Unexpected documentation trial.")
         return "[]"
     current = _current(event)
-    matrix = indices(sha, text, current=current)
+    matrix = indices(sha, text, current=current, push=event == "push")
     if event == "workflow_dispatch":
         count = 2 if current else parts
         if expected != ("serial" if count == 1 else str(count)):
@@ -321,6 +321,7 @@ def main() -> None:
             sha,
             os.environ.get("CI_PYTEST_PARTITION", ""),
             current=_current(event) and mode == "business",
+            push=event == "push",
             docs=mode == "docs",
             collection=needs["backend"]["outputs"].get("collection", ""),
             scope=needs["backend"]["outputs"]["proof"][len(sha) + 1 :],

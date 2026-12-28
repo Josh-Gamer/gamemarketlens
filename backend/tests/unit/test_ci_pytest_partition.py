@@ -132,9 +132,16 @@ def test_changed_serial_manifest_or_selection_fails(field: str) -> None:
         observer.pytest_collection_modifyitems(Mock(), [Mock(nodeid=n) for n in NODES])
 
 
+@pytest.mark.parametrize("parts", (8, 2))
 def test_current_push_covers_added_tests_and_rejects_stale_receipts(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, parts: int
 ) -> None:
+    import sys
+
+    from tools.verification import ci_pytest_plan
+    from tools.verification.ci_contract import main
+
+    monkeypatch.setattr(ci_pytest_plan, "PUSH_GROUPS", parts)
     nodes = [*NODES, "a.py::new", *(f"new{i}.py::case" for i in range(8))]
     outputs: dict[str, str] = {}
     jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
@@ -142,7 +149,7 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
 
     def run_group(group: int, collected: list[str], output: Path) -> str:
         monkeypatch.setenv("GITHUB_OUTPUT", str(output))
-        observer = Coverage(SHA, "", group, current=True)
+        observer = Coverage(SHA, "", group, current=True, push=True)
         items = [Mock(nodeid=node) for node in reversed(collected)]
         observer.pytest_collection_modifyitems(Mock(), list(items))
         if collected is nodes:
@@ -156,15 +163,55 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
         assert key == f"receipt{group}"
         return text
 
-    for group in range(PUSH_GROUPS):
+    for group in range(parts):
         outputs[f"receipt{group}"] = run_group(group, nodes, tmp_path / str(group))
     assert sorted(selected) == sorted(nodes)
     with pytest.raises(ValueError, match="independent collection"):
-        verify_pytest_groups(jobs, SHA, "", current=True)
-    full = _inventory(nodes, ["platform.py"])
-    verify_pytest_groups(jobs, SHA, "", current=True, collection=full)
+        verify_pytest_groups(jobs, SHA, "", current=True, push=True)
+    full = _inventory(nodes, ["platform.py"], push=True)
+
+    def verify(sha: str = SHA, collection: str = full) -> None:
+        verify_pytest_groups(
+            jobs, sha, "", current=True, push=True, collection=collection
+        )
+
+    verify()
     with pytest.raises(ValueError):
-        verify_pytest_groups(jobs, "b" * 40, "", current=True, collection=full)
+        verify("b" * 40)
+    if parts != 2:
+        with pytest.raises(ValueError):
+            verify_pytest_groups(jobs, SHA, "", current=True, collection=full)
+        with pytest.raises(ValueError):
+            verify(collection=_inventory(nodes, ["platform.py"]))
+    last = f"receipt{parts - 1}"
+    original = outputs.pop(last)
+    with pytest.raises(ValueError):
+        verify()
+    outputs[last] = outputs["receipt0"]
+    with pytest.raises(ValueError):
+        verify()
+    outputs[last] = original
+    for name in ("CI_PYTEST_INDEX", "CI_PYTEST_PARTITION", "CI_PYTEST_EXPECTED_GROUPS"):
+        monkeypatch.delenv(name, raising=False)
+    matrix = pytest_schedule(SHA, "push", "business")
+    proof = {"proof": f"{SHA}:business:all:true"}
+    schedule = dict(head=SHA, verified="true", mode="business", groups=matrix)
+    needs = {
+        **jobs,
+        "preflight": {"result": "success", "outputs": schedule},
+        "frontend": {"result": "success", "outputs": proof},
+        "backend": {"result": "success", "outputs": {**proof, "collection": full}},
+    }
+    monkeypatch.setattr(sys, "argv", ["ci_contract", "verify-jobs"])
+    monkeypatch.setenv("GITHUB_SHA", SHA)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
+    monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
+    main()
+    assert json.loads(matrix) == list(range(parts))
+    schedule["groups"] = json.dumps(list(range(2 if parts == 8 else 8)))
+    monkeypatch.setenv("CI_NEEDS_JSON", json.dumps(needs))
+    with pytest.raises(ValueError, match="pytest matrix"):
+        main()
     # CI 1383: group 1 ran exactly its assigned tests but saw a different
     # parameter ID in group 0. Counts and skipped collectors still matched.
     changed = [n + "[other]" if n == selected[0] else n for n in nodes]
@@ -181,7 +228,7 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
     for value in ("", outputs["receipt0"], json.dumps(stale), drift):
         outputs["receipt1"] = value
         with pytest.raises(ValueError):
-            verify_pytest_groups(jobs, SHA, "", current=True, collection=full)
+            verify()
     with pytest.raises(ValueError):
         Coverage(SHA, plan(), 0, current=True)
 
@@ -193,12 +240,13 @@ def _trial_inputs() -> tuple[list[str], dict[str, float], dict[str, list[str]]]:
     return nodes, timing, outcomes
 
 
-def _inventory(nodes: list[str], skips: list[str]) -> str:
+def _inventory(nodes: list[str], skips: list[str], *, push: bool = False) -> str:
     complete = CompleteCollection()
     complete.items = list(reversed(nodes))
     complete.retained = nodes.copy()
     complete.skips = skips
-    return json.dumps(complete.record(SHA, os.environ.get("GITHUB_RUN_ID", "local")))
+    run = os.environ.get("GITHUB_RUN_ID", "local")
+    return json.dumps(complete.record(SHA, run, push=push))
 
 
 def _independent(run: str) -> str:
@@ -764,7 +812,7 @@ def test_damaged_execution_cannot_issue_any_receipt(
 
 
 def test_reviewed_history_adapts_to_new_and_renamed_modules(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     from tools.verification import ci_pytest_partition as partition
 
@@ -780,6 +828,16 @@ def test_reviewed_history_adapts_to_new_and_renamed_modules(
     assert warm != cold
     assert warm == partition.current_bits(inventory(NODES[::-1]), 2)
     assert group_nodes(modules, warm, 0) == ["b.py::x"]
+    extended = inventory([*NODES, "a.py::added"])
+    partition.current_bits(extended, 2, describe=True)
+    line = capsys.readouterr().out.strip()
+    assert json.loads(line.removeprefix("GMI automatic pytest weights ")) == {
+        "parts": 2,
+        "exact": 1,
+        "scaled": 1,
+        "fallback": 2,
+        "estimated_ms": [1000, 5],
+    }
     for bad in ([0, 2], [True, 50], [-10, 40], [1, 0], [1]):
         history["b.py"] = bad
         target.write_text(json.dumps(record), encoding="utf-8")

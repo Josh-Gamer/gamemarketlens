@@ -30,8 +30,8 @@ from tools.verification.ci_pytest_cases import (
     validate_outcomes,
 )
 from tools.verification.ci_pytest_plan import (
-    PUSH_GROUPS,
     TRIAL_GROUPS,
+    automatic_parts,
     indices,
     read_plan,
     reference_id,
@@ -130,7 +130,9 @@ def timing_rows(
     }
 
 
-def current_bits(modules: Mapping[str, list[str]], parts: int) -> int:
+def current_bits(
+    modules: Mapping[str, list[str]], parts: int, *, describe: bool = False
+) -> int:
     # Only reviewed timing weights carry across commits.
     path = Path(__file__).with_name("ci_pytest_timings.json")
     history: dict[str, tuple[int, int]] = {}
@@ -166,7 +168,26 @@ def current_bits(modules: Mapping[str, list[str]], parts: int) -> int:
         expected = reference_id({"sha": data["sha"], "milliseconds": history})
         if data.get("timings") != expected:
             raise ValueError("Changed or incomplete historical module snapshot.")
-    return balanced_bits(list(modules), module_weights(modules, history), parts)
+    weights = module_weights(modules, history)
+    bits = balanced_bits(list(modules), weights, parts)
+    if describe:
+        rows = [history.get(name) or history.get(fingerprint(name)) for name in modules]
+        sizes = [len(nodes) for nodes in modules.values()]
+        scaled = sum(
+            row is not None and row[0] != size
+            for row, size in zip(rows, sizes, strict=True)
+        )
+        slots = assign(sizes, bits, parts)
+        durations = list(weights.values())
+        forecast = {
+            "parts": parts,
+            "exact": len(rows) - rows.count(None) - scaled,
+            "scaled": scaled,
+            "fallback": rows.count(None),
+            "estimated_ms": [round(sum(durations[i] for i in slot)) for slot in slots],
+        }
+        print("GMI automatic pytest weights " + json.dumps(forecast))
+    return bits
 
 
 def _serial_facts(
@@ -236,7 +257,13 @@ def measured_plan(
 
 class Coverage:
     def __init__(
-        self, sha: str, plan: str, group: int, *, current: bool = False
+        self,
+        sha: str,
+        plan: str,
+        group: int,
+        *,
+        current: bool = False,
+        push: bool = False,
     ) -> None:
         if current and plan:
             raise ValueError("Current and comparison partitions are exclusive.")
@@ -244,7 +271,7 @@ class Coverage:
         self.layout: dict[str, object] = {}
         self.sha = sha
         self.plan = read_plan(plan, sha) if plan else {}
-        self.parts = len(indices(sha, plan, current=current))
+        self.parts = len(indices(sha, plan, current=current, push=push))
         self.plan_id = hashlib.sha256(plan.encode()).hexdigest()
         self.environment = environment()
         if group not in range(self.parts):
@@ -397,18 +424,20 @@ class CompleteCollection:
     def pytest_collection_finish(self, session: pytest.Session) -> None:
         self.retained = [item.nodeid for item in session.items]
 
-    def record(self, sha: str, run: str) -> dict[str, object]:
+    def record(self, sha: str, run: str, *, push: bool = False) -> dict[str, object]:
         if not self.items or sorted(self.items) != sorted(self.retained):
             raise ValueError("Independent collection lost tests.")
         modules = inventory(self.items)
         rows = list(modules.values())
         sizes = [len(nodes) for nodes in rows]
-        bits = current_bits(modules, PUSH_GROUPS)
+        # Manual trials bind to the paired or serial reference inventory.
+        parts = automatic_parts(push=push)
+        bits = current_bits(modules, parts, describe=push)
         # Build node manifests from the unfiltered inventory without relying
         # on group_nodes() or on the execution jobs agreeing with one another.
         default_groups = [
             Manifest.measure(node for module in slot for node in rows[module]).pack()
-            for slot in assign(sizes, bits, PUSH_GROUPS)
+            for slot in assign(sizes, bits, parts)
         ]
         return {
             "run": run,
@@ -438,7 +467,11 @@ if __name__ == "__main__":
     if status != pytest.ExitCode.OK:
         print("GMI collection failed", int(status), collector.failed[:10])
         raise SystemExit(status)
-    row = collector.record(os.environ["GITHUB_SHA"], os.environ["GITHUB_RUN_ID"])
+    row = collector.record(
+        os.environ["GITHUB_SHA"],
+        os.environ["GITHUB_RUN_ID"],
+        push=os.environ["GITHUB_EVENT_NAME"] == "push",
+    )
     payload = json.dumps(row, separators=(",", ":"))
     require_transport(payload)
     print("GMI independent collection " + payload)
