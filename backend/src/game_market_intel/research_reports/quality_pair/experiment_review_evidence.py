@@ -53,6 +53,9 @@ class Observation(Frozen):
     subject: Hash
     scope: Hash
     origin: Hash | None
+    # Independently registered upstream observation, shared by syndications.
+    # Omit when it cannot be established from the frozen sources.
+    upstream: Hash | None = None
     direction: Literal["support", "oppose", "unknown"]
     equivalent_to: Hash | None = None
     # Name the specific locations corrected, independently of source identity.
@@ -83,13 +86,17 @@ def _response(
     if not responses:
         return "none"
     challenged = {v.location for v in objections}
-    original = {v.origin for v in (*objections, *cited) if v.origin is not None}
+    prior = (*objections, *cited)
+    original = {key for v in prior for key in (v.origin, v.upstream) if key}
     covered = {location for row in responses for location in row.rebuts}
     if not covered <= challenged:
         raise ValueError("Different challenged observation.")
-    if any(v.origin in original or v.scope != claim.scope for v in responses):
+    if any(
+        v.origin in original or v.upstream in original or v.scope != claim.scope
+        for v in responses
+    ):
         return "invalid"
-    if not all(v.applicable(claim) for v in (*objections, *responses)):
+    if not all(v.applicable(claim) and v.upstream for v in (*prior, *responses)):
         return "insufficient"
     if any(v.direction == claim.assessment for v in objections) or any(
         v.direction != claim.assessment or not v.rebuts for v in responses
@@ -115,8 +122,18 @@ def _resolve(
         or (contrary and support)
     ):
         return "insufficient"
-    # Insufficient independent sources can be a correctly identified defect.
     satisfied = len(support) >= required
+    if required == 2 and satisfied:
+        # Distinct publishers can repeat the same study. Both the native
+        # origin and the independently frozen observation must differ.
+        known = [v for v in applicable if v.upstream is not None]
+        satisfied = any(
+            a.origin != b.origin and a.upstream != b.upstream
+            for a in known
+            for b in known
+        )
+        if not satisfied and len(known) != len(applicable):
+            return "insufficient"
     if satisfied != (claim.assessment == "support"):
         return "misreading"
     # An unused positive row cannot establish corroboration in the report.
@@ -219,6 +236,7 @@ class SourceReading(Frozen):
         return Observation(
             location=self.location,
             origin=self.original,
+            upstream=self.original,
             claim=self.claim,
             subject=self.subject,
             scope=self.scope,

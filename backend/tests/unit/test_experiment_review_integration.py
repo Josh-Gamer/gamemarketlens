@@ -309,6 +309,7 @@ def _evidence(target: CitedPanel) -> EvidenceSet:
                 scope=scope,
                 location=location,
                 origin=origin,
+                upstream=digest(["synthetic original", origin]),
                 direction="support",
             )
         )

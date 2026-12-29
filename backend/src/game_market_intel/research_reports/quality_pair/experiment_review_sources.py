@@ -27,11 +27,31 @@ def locate(
     Unknown source independence is never inferred from a paragraph count.
     """
     records = case.inputs.packet["evidence"]
-    record = records[reference]
-    root = records[record.get("original_fact_id", reference)]
-    source = root.get("url") or root.get("source_url") or root.get("source_id")
-    if not source:
-        raise ValueError("Missing original source.")
+    row = records[reference]
+    original = case.inputs.spec.original_sha256
+    root = records.get(row.get("original_fact_id", reference))
+    # Use the inventory's exact projection rule. A supplemental observation
+    # may legitimately have no matching fact in the target game's report.
+    if "original_fact_id" in row and not (
+        root
+        and row.get("original_sha256") == original
+        and root.get("url")
+        and row.get("source_url") == root["url"]
+        and all(row[k] == root[k] for k in ("statement", "locator", "retrieved_at"))
+    ):
+        if not row.get("subject_id") or not row.get("source_id"):
+            raise ValueError("Unbound supplemental source.")
+        source = ("supplement", row["subject_id"], row["source_id"])
+    else:
+        catalog = json.loads(case.inputs.canonical)["report"]["source_records"]
+        sources = [
+            item
+            for item in catalog
+            if root and item["source_id"] == root.get("source_id")
+        ]
+        if len(sources) != 1 or not root or root.get("stream") != sources[0]["stream"]:
+            raise ValueError("Unbound original source.")
+        source = ("native", sources[0]["stream"], sources[0]["provider_source_id"])
     position = digest(
         [
             case.key,
@@ -124,6 +144,7 @@ def _check_group(
             and other.scope == row.scope
             and other.direction == row.direction
             and other.origin == row.origin == available.get(other.location)
+            and other.upstream == row.upstream
             for other in evidence.values()
         ):
             raise ValueError("Different source or cited occurrence.")

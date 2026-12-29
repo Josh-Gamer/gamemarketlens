@@ -39,8 +39,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   predecessor and per-task debits across processes (9731). With only the
   first observation recorded, a replacement verified the original name
   result once and read it again without another debit (9762). Preserve
-  the earlier failed repeat check (9754). Verify the live receiver and
-  actual operating limits before use. No second live round is established.
+  the earlier failed repeat check (9754). The ordered receiver (9777)
+  rejected wrong arrival slots. In isolation, 9784 checked for an extra
+  task within the authorized range and resumed a withheld result after
+  one observation. One verification survived a further read. Check the
+  actual Windows host, authority and counters before use. No second live
+  round is established.
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -261,8 +265,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     checks original plans, independent assignments, measured objections,
     seals and net exposure. Readback of the same synthetic votes (9769,
     9770) preserved both improvements while the disputed evidence changed
-    eligibility. Scope and semantic equivalence still need independent
-    registration. Apply 9711 only here (92 calls, USD 10.182955490 including
+    eligibility. The cold reader (9796) verified 11 pre-ruling witnesses
+    per variant and rejected missing or substituted cuts. In 9798, 30
+    positions used one fact wording across two original observations.
+    Two candidate references need not be two selected citations. Distinct
+    links do not prove independent support. Check both registered upstream
+    observations and native sources, including rebuttals. A repeated
+    calculation can repeat a shared mistake (9794). Scope, lineage and
+    semantic equivalence still need independent registration.
+    Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). Retain all overlapping limits.
     No new calls, window, production activation or adoption are approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936

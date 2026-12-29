@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import json
+from types import SimpleNamespace
+from typing import cast
+from unittest.mock import patch
+
 import pytest
 from pydantic import ValidationError
 
@@ -18,7 +23,9 @@ from game_market_intel.research_reports.quality_pair.experiment_review_evidence 
 )
 from game_market_intel.research_reports.quality_pair.experiment_review_sources import (
     _check_group,
+    locate,
 )
+from game_market_intel.research_reports.quality_pair.experiment_rounds import Case
 
 REPORT = Claim(
     unit=1,
@@ -50,6 +57,7 @@ def support(claim: Claim) -> Observation:
         claim=claim.claim,
         scope=claim.scope,
         origin=digest(["original", claim.claim]),
+        upstream=digest(["study", claim.claim]),
         direction="support",
     )
 
@@ -61,6 +69,7 @@ COUNTER = BASE.model_copy(
     update={
         "location": digest("appendix"),
         "origin": digest("contrary record"),
+        "upstream": digest("contrary record"),
         "direction": "oppose",
     }
 )
@@ -68,6 +77,7 @@ CORRECTION = BASE.model_copy(
     update={
         "location": digest("reconciliation"),
         "origin": digest("separate record"),
+        "upstream": digest("separate record"),
         "rebuts": (COUNTER.location,),
     }
 )
@@ -115,7 +125,12 @@ def test_corroboration_follows_cited_original_observations() -> None:
     uncertain = combined.model_copy(update={"assessment": "uncertain"})
     held = evidence(uncertain, BASE, REPEAT).derive().findings[0]
     assert held.status() == "unresolved"
-    valid = evidence(combined, BASE, REPEAT).derive()
+    unattributed = REPEAT.model_copy(update={"upstream": None})
+    unknown = evidence(combined, BASE, unattributed).derive()
+    assert unknown.findings[0].status() == "unresolved"
+    trial = BASE.model_copy(update={"upstream": digest("study A")})
+    repeat = REPEAT.model_copy(update={"upstream": digest("study B")})
+    valid = evidence(combined, trial, repeat).derive()
     assert valid.findings[0].status() == "clear"
     listed = combined.model_copy(update={"requirement": "cited"})
     assert evidence(listed, BASE, COPY).derive().findings[0].status() == "clear"
@@ -124,6 +139,77 @@ def test_corroboration_follows_cited_original_observations() -> None:
     assert partial.findings[0].status() == "unresolved"
     moved = REPEAT.model_copy(update={"scope": digest("another market")})
     assert evidence(combined, BASE, moved).derive().findings[0].status() == "unresolved"
+
+
+@pytest.mark.parametrize(
+    ("reference", "upstream", "expected"),
+    (
+        ("mirror", "survey A", "restricted"),
+        ("translation", "survey A", "restricted"),
+        ("syndication", "survey A", "restricted"),
+        ("separate", None, "unresolved"),
+        ("separate", "survey B", "clear"),
+    ),
+)
+def test_source_lineage_not_url_count(
+    reference: str, upstream: str | None, expected: str
+) -> None:
+    # Different links and publishers can all report the same survey.
+    providers = {"first": "a", "mirror": "a", "syndication": "b", "separate": "c"}
+    sources = [
+        {"stream": "igdb", "source_id": key, "provider_source_id": value}
+        for key, value in providers.items()
+    ]
+    rows = {
+        key: {"stream": "igdb", "url": f"https://example.org/{key}", "source_id": key}
+        for key in providers
+    }
+    rows["mirror"].update(statement="same", locator="index", retrieved_at="prior")
+    rows["translation"] = {
+        **rows["mirror"],
+        "original_fact_id": "mirror",
+        "original_sha256": digest("edition"),
+        "source_url": rows["mirror"]["url"],
+    }
+    rows["profile"] = {
+        "original_fact_id": "profile-summary",
+        "subject_id": "other",
+        "source_id": "local",
+    }
+    inputs = SimpleNamespace(
+        spec=SimpleNamespace(original_sha256=digest("edition")),
+        canonical=json.dumps({"report": {"source_records": sources}}).encode(),
+        packet={"evidence": rows},
+    )
+    case = cast(Case, SimpleNamespace(key=REPORT.subject, inputs=inputs))
+
+    def observation(key: str, study: str | None) -> Observation:
+        place, source = locate(case, REPORT, "en", 0, 0, key)
+        return BASE.model_copy(
+            update={
+                "location": place,
+                "origin": source,
+                "upstream": digest(study) if study else None,
+            }
+        )
+
+    a, b = observation("first", "survey A"), observation(reference, upstream)
+    assert observation("profile", None).origin not in (a.origin, b.origin)
+    assert (a.origin == b.origin) == (reference in ("mirror", "translation"))
+    claim = REPORT.model_copy(
+        update={"locations": (a.location, b.location), "requirement": "independent"}
+    )
+    record = evidence(claim, a, b)
+    verdict = record.derive()
+    record.verify(verdict, expected=record.commitment)
+    assert verdict.resolve()[digest("expand")] == expected
+    if reference == "syndication":
+        # Same incorrect rule on both reads passes an integrity comparison.
+        # Only the separately specified disposition catches the common error.
+        with patch(f"{EvidenceSet.__module__}._resolve", return_value="unchallenged"):
+            wrong = record.derive()
+            record.verify(wrong, expected=record.commitment)
+            assert wrong.resolve()[digest("expand")] == "clear" != expected
 
 
 def test_confirmed_defect_remains_scoreable_but_joint_mistake_does_not() -> None:
@@ -160,6 +246,10 @@ def test_only_a_bound_independent_correction_resolves_an_objection() -> None:
         (None, "none"),
         (CORRECTION.model_copy(update={"origin": BASE.origin}), "invalid"),
         (CORRECTION.model_copy(update={"origin": COUNTER.origin}), "invalid"),
+        (CORRECTION.model_copy(update={"origin": BASE.upstream}), "invalid"),
+        (CORRECTION.model_copy(update={"upstream": BASE.upstream}), "invalid"),
+        (CORRECTION.model_copy(update={"upstream": COUNTER.upstream}), "invalid"),
+        (CORRECTION.model_copy(update={"upstream": None}), "insufficient"),
         (CORRECTION.model_copy(update={"scope": digest("other")}), "invalid"),
         (CORRECTION.model_copy(update={"direction": "oppose"}), "invalid"),
         (CORRECTION.model_copy(update={"rebuts": ()}), "invalid"),
