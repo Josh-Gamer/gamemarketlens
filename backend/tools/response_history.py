@@ -46,6 +46,7 @@ from tools.database_archive import BATCH
 from tools.database_diagnostics import Denied, Role
 from tools.database_plan import Purpose, Scope, _unique, checksum, digest
 from tools.database_readback import CONTRACT, REVISION
+from tools.database_resolution import ResolutionChannel
 from tools.database_session import Permit, Reason, Target
 from tools.history_binding import _binding
 from tools.project_credentials import Api, _use
@@ -232,6 +233,7 @@ class HistoryAudit:
         ):
             raise Denied
         self._target = target
+        self.resolution = ResolutionChannel(series=ResolutionChannel.current())
         self._plan = plan
         self._pin = approved_pin
         self._pid = os.getpid()
@@ -310,6 +312,7 @@ class HistoryAudit:
                     p.edition,
                     p.observation,
                     self._check,
+                    self.resolution,
                 )
                 ref = row.remote.response_id
                 if (

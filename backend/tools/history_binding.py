@@ -23,6 +23,7 @@ from tools.database_readback import (
     CONTRACT,
     REVISION,
 )
+from tools.database_resolution import ResolutionChannel
 from tools.database_session import Permit, _address, _open
 from tools.project_credentials import _use
 
@@ -137,6 +138,7 @@ async def _binding(
     edition: str | None,
     pin: str,
     check: Callable[[], None],
+    resolution: ResolutionChannel | None = None,
 ) -> Settled:
     """Only called inside the restricted historical ticket."""
     target = permit.target
@@ -148,10 +150,16 @@ async def _binding(
     ):
         raise Denied
     async with asyncio.timeout(permit.remaining()):
-        async with asyncio.timeout(permit.wait):
-            address = await _address(target.host, "neon-production")
+        until = asyncio.get_running_loop().time() + permit.wait
+        async with asyncio.timeout_at(until):
+            address = await _address(target.host, "neon-production", resolution)
             check()
             with _use(target, Role.OWNER) as password:
+                if (
+                    asyncio.get_running_loop().time() >= until
+                    or permit.remaining() <= 0
+                ):
+                    raise TimeoutError
                 db = await _open(permit, address, password)
         try:
             check()

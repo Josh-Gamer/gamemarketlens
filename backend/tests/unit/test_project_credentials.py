@@ -292,6 +292,7 @@ def test_history_single_use(
     op = HistoryAudit(TARGET, plan, plan.key, tmp_path)
 
     async def fake(*args: object) -> Any:
+        assert args[-1] is op.resolution
         return a.rows[5] if fault == "wrong" else row
 
     monkeypatch.setattr(hist, "_binding", fake)

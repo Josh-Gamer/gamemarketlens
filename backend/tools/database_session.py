@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-import ipaddress
 import os
 import re
-import socket
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -23,6 +21,7 @@ import psycopg
 from tools.database_diagnostics import Denied, Outcome, Role, Stage, Trace, diagnose
 from tools.database_plan import PAIRED, Authority, Purpose, Scope, digest
 from tools.database_readback import CONTRACT, REVISION, readback
+from tools.database_resolution import ResolutionChannel
 from tools.project_credentials import _use
 
 if TYPE_CHECKING:
@@ -136,16 +135,14 @@ def _password(target: Target, role: Role, url: str) -> bytearray:
     return bytearray(value, "utf-8")
 
 
-async def _address(host: str, environment: str) -> str:
+async def _address(
+    host: str, environment: str, channel: ResolutionChannel | None = None
+) -> str:
     if environment != "neon-production":
         raise Denied
-    rows = await asyncio.get_running_loop().getaddrinfo(
-        host, 5432, type=socket.SOCK_STREAM
-    )
-    if not rows or not all(ipaddress.ip_address(r[4][0]).is_global for r in rows):
-        raise Denied
-    # One address so libpq cannot multiply connect_timeout across addresses.
-    return str(rows[0][4][0])
+    if channel is None:
+        channel = ResolutionChannel.current()
+    return await channel.resolve(host)
 
 
 async def _open(
@@ -217,6 +214,7 @@ class Session:
         self._upgrade = upgrade
         self._connected: set[UUID] = set()
         self.connect_traces: list[str] = []
+        self.resolution = ResolutionChannel()
         self._authority = authority
         self._pid = os.getpid()
         self._target = target
@@ -434,15 +432,19 @@ class Session:
         self._active = asyncio.current_task()
         trace = Trace(permit.role, permit.wait)
         self._used.add(permit)
+        self.resolution.latest = None
         result, code = Outcome.OK, "-"
         try:
             if permit.remaining() <= permit.wait:
                 raise TimeoutError
             async with asyncio.timeout(permit.remaining()):
                 trace.enter(Stage.DNS)
-                async with asyncio.timeout(permit.wait):
+                until = asyncio.get_running_loop().time() + permit.wait
+                async with asyncio.timeout_at(until):
                     address = await _address(
-                        self._target.host, self._authority.scope.environment
+                        self._target.host,
+                        self._authority.scope.environment,
+                        self.resolution,
                     )
                     self._check()
                     trace.enter(Stage.CONNECT)
@@ -450,6 +452,11 @@ class Session:
                         self._target, permit.role, purpose, permit.until
                     )
                     with self._access(permit.role) as password:
+                        if (
+                            asyncio.get_running_loop().time() >= until
+                            or permit.remaining() <= 0
+                        ):
+                            raise TimeoutError
                         db = await _open(permit, address, password)
                 try:
                     self._check()
@@ -489,4 +496,10 @@ class Session:
             elif not all(map(all, inventory)):
                 result = Outcome.INCOMPLETE
         self._authority.finish(ticket, result, inventory=inventory)
-        return f"{ticket.hex[:10]} {permit.reason} " + trace.finish(result, code)
+        report = f"{ticket.hex[:10]} {permit.reason} " + trace.finish(result, code)
+        try:
+            if self.resolution.latest is not None:
+                return f"{report} dns_detail={self.resolution.latest!r}"
+        except Exception:
+            return report + " dns_detail=unknown"
+        return report

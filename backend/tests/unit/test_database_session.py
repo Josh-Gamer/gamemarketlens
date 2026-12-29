@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import os
 import pickle
+import socket
 import ssl
+import threading
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -15,7 +18,9 @@ import psycopg
 import pytest
 from sqlalchemy.exc import DBAPIError
 
+from tools import database_resolution as resolution
 from tools import database_session as ops
+from tools import history_binding
 from tools.database_diagnostics import (
     Denied,
     Outcome,
@@ -110,7 +115,10 @@ class Database:
 def connections(monkeypatch: pytest.MonkeyPatch) -> list[Database]:
     calls: list[Database] = []
 
-    async def address(host: str, environment: str) -> str:
+    async def address(
+        host: str, environment: str, channel: resolution.ResolutionChannel
+    ) -> str:
+        assert isinstance(channel, resolution.ResolutionChannel)
         assert host == TARGET.host and environment in {"isolated", "neon-production"}
         return IP
 
@@ -772,6 +780,224 @@ def test_time_and_readback_boundaries(monkeypatch: pytest.MonkeyPatch) -> None:
     assert compare(a, a, a) == Persistence.UNKNOWN
     assert compare(digest("other"), a, b) == Persistence.UNKNOWN
     assert compare("", a, b) == Persistence.UNKNOWN
+
+
+def test_resolver_receipt_and_driver_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Exercise the same permit, resolver and pre-connect checks with inert
+    # candidates. Nothing is loaded from the vault or sent to a real host.
+    scope = replace(
+        authority().scope,
+        goal="GameMarketLens/Goal-3",
+        environment="neon-production",
+    )
+    session = Session(TARGET, Authority(scope, tmp_path / "read"))
+    session.supply(M, url(M))
+    monkeypatch.setattr(psycopg.pq, "version", lambda: 180004)
+    calls: list[int] = []
+    selected: list[str] = []
+    first, second = "44.0.0.1", "2600::1"
+    candidates = [first, second]
+    ticks = iter(range(0, 1000, 10))
+
+    def lookup(host: str, port: int, *, type: int) -> list[tuple[object, ...]]:
+        assert host == TARGET.host and port == 5432 and type == socket.SOCK_STREAM
+        calls.append(port)
+        if not candidates:
+            raise socket.gaierror(MARKER)
+        return [(0, type, 0, "", (v, port)) for v in candidates]
+
+    async def fail(p: Permit, addr: str, value: bytearray) -> None:
+        assert p.wait == 30 and value
+        selected.append(addr)
+        raise psycopg.OperationalError("server closed the connection " + MARKER)
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(ops, "_open", fail)
+    monkeypatch.setattr(resolution, "monotonic_ns", lambda: next(ticks))
+
+    def read() -> str:
+        ticket = replace(permit(M), wait=30, reason=Reason.CONNECT)
+        result = asyncio.run(session.run(ticket))
+        assert all(x not in result for x in (first, second, TARGET.host, MARKER))
+        if channel.latest is not None:
+            assert result.endswith(f"dns_detail={channel.latest!r}")
+        return result
+
+    channel = session.resolution
+    failure = read()
+    assert " connection_lost_with_context SQLSTATE=- " in failure
+    assert "stage=connect " in failure
+    event = channel.latest
+    assert event == resolution.Resolution(
+        None, 10, 10, 10, 10, 2, (4, 6), None, None, None, True
+    )
+    early = asyncio.run(session.run(permit(M, 1)))
+    assert "dns_detail" not in early and channel.latest is None
+    candidates.reverse()
+    assert " connection_lost_with_context SQLSTATE=- " in read()
+    nxt = channel.latest
+    assert nxt and nxt.gap_ns == 10 and nxt.changed_first and nxt.reordered
+    assert nxt.changed_set is False
+    candidates.pop()
+    assert " connection_lost_with_context SQLSTATE=- " in read()
+    changed = channel.latest
+    assert changed and changed.changed_set and changed.changed_first is False
+    assert changed.reordered is None
+    assert selected == [first, second, second]
+    assert all(x not in repr(event) for x in (first, second, TARGET.host, MARKER))
+    candidates.append("127.0.0.1")
+    assert "denied" in read()
+    assert channel.latest and not channel.latest.validated
+    candidates.clear()
+    assert "network" in read()
+    error = channel.latest
+    assert error and error.resolver_ns == 10 and error.validation_ns is None
+
+    def broken(*args: object) -> None:
+        raise RuntimeError(MARKER)
+
+    monkeypatch.setattr(channel, "_record", broken)
+    failure = read()
+    assert "network" in failure and MARKER not in failure and channel.latest is None
+    assert len(calls) == 6 and len(selected) == 3
+    candidates.append(first)
+    assert " connection_lost_with_context SQLSTATE=- " in read()
+    assert len(calls) == 7 and len(selected) == 4 and channel.latest is None
+
+
+def test_serial_controller_and_history_resolution(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Match the controller's two-argument entry, including across event loops.
+    calls = 0
+    opened = 0
+    first, second = "44.0.0.1", "2600::1"
+
+    def lookup(*args: object, **kwargs: object) -> list[tuple[object, ...]]:
+        nonlocal calls
+        calls += 1
+        addresses = [first, second] if calls == 1 else [second, first]
+        return [(0, 0, 0, "", (value, 5432)) for value in addresses]
+
+    async def fail(ticket: Permit, addr: str, value: bytearray) -> None:
+        nonlocal opened
+        opened += 1
+        assert ticket.role == A and addr == second and value
+        raise psycopg.OperationalError(MARKER)
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    monkeypatch.setattr(psycopg.pq, "version", lambda: 180004)
+    monkeypatch.setattr(history_binding, "_use", lambda *_: nullcontext(bytearray(1)))
+    monkeypatch.setattr(history_binding, "_open", fail)
+
+    async def history() -> None:
+        with pytest.raises(psycopg.OperationalError, match=MARKER):
+            await history_binding._binding(permit(A), 1, 1, None, "", lambda: None)
+
+    outer = resolution.ResolutionChannel.current()
+    assert resolution.ResolutionChannel.current() is outer
+    channel = resolution.ResolutionChannel()
+    with channel.observe():
+        assert asyncio.run(ops._address(TARGET.host, "neon-production")) == first
+        asyncio.run(history())
+        asyncio.run(history())
+        assert asyncio.run(ops._address("other.test", "neon-production")) == second
+    assert resolution.ResolutionChannel.current() is outer
+    assert calls == 4 and opened == 2
+    start, changed, stable, other = channel.events
+    assert start and start.gap_ns is None and start.validated
+    assert changed and changed.gap_ns is not None and changed.reordered
+    assert stable and stable.gap_ns is not None and stable.changed_first is False
+    assert other and other.gap_ns is None and other.changed_first is None
+    assert not any(
+        s in repr(channel.events) for s in (MARKER, first, second, TARGET.host)
+    )
+    # A parent context can retain the two-argument path over fresh loops.
+    start_count = len(outer.events)
+    asyncio.run(ops._address(TARGET.host, "neon-production"))
+    asyncio.run(ops._address(TARGET.host, "neon-production"))
+    assert len(outer.events) == start_count + 2
+    assert outer.latest and outer.latest.gap_ns is not None
+    child = resolution.ResolutionChannel(series=outer)
+    assert not child.events and child.latest is None
+    asyncio.run(ops._address(TARGET.host, "neon-production", child))
+    assert child.latest is outer.latest and child.events == (outer.latest,)
+    assert outer.latest.gap_ns is not None and len(outer.events) == start_count + 3
+
+
+def test_no_open_after_synchronous_diagnostic_spends_budget(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    session = Session(TARGET, authority())
+    session.supply(M, url(M))
+    monkeypatch.setattr(psycopg.pq, "version", lambda: 180004)
+
+    async def check() -> None:
+        loop = asyncio.get_running_loop()
+        real = loop.time
+        offset = 0
+
+        async def address(*args: object) -> str:
+            nonlocal offset
+            offset += 15
+            return IP
+
+        async def unexpected(*args: object) -> None:
+            pytest.fail("expired before connect")
+
+        with monkeypatch.context() as m:
+            m.setattr(loop, "time", lambda: real() + offset)
+            m.setattr(ops, "_address", address)
+            m.setattr(ops, "_open", unexpected)
+            m.setattr(history_binding, "_address", address)
+            m.setattr(history_binding, "_use", lambda *_: nullcontext(bytearray(1)))
+            m.setattr(history_binding, "_open", unexpected)
+            assert "timeout" in await session.run(permit(M))
+            with pytest.raises(TimeoutError):
+                await history_binding._binding(permit(A), 1, 1, None, "", lambda: None)
+
+    asyncio.run(check())
+
+
+def test_resolver_deadline_and_late_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    active = threading.Event()
+    release = threading.Event()
+    calls = []
+
+    def lookup(*args: object, **kwargs: object) -> list[tuple[object, ...]]:
+        calls.append(1)
+        if len(calls) == 1:
+            active.set()
+            assert release.wait(timeout=5)
+        return [(0, 0, 0, "", ("44.0.0.1", 5432))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
+    channel = resolution.ResolutionChannel()
+
+    async def expire() -> resolution.Resolution:
+        try:
+            async with asyncio.timeout(0.1):
+                await ops._address(TARGET.host, "neon-production", channel)
+        except TimeoutError:
+            assert active.is_set()
+        else:
+            pytest.fail("earlier deadline was ignored")
+        try:
+            event = channel.latest
+            assert event and not event.validated and event.resolver_ns is None
+            assert event.candidates is None and event.changed_first is None
+            assert await ops._address(TARGET.host, "neon-production", channel)
+            return event
+        finally:
+            release.set()
+
+    result = asyncio.run(expire())
+    following = channel.latest
+    assert following and following.validated and following.gap_ns is None
+    assert channel.events == (result, following) and result.interrupted
+    assert len(calls) == 2
 
 
 def test_no_retry_manual_diagnosis(
