@@ -7,10 +7,94 @@ import json
 from ..model_recovery import canonical_sha256 as digest
 from ..report_language import ReportLanguage
 from ..strategy_contract import Hash
+from .claim_graph import Frozen
 from .editions import LOCALE
 from .experiment_panel_relations import LinkedResponse
 from .experiment_review_evidence import Assessment, Claim, EvidenceSet, Observation
-from .experiment_rounds import Case, Request
+from .experiment_rounds import Case, CitedPanel, Request, Round, _texts
+
+type Address = tuple[int, str, int]
+
+
+def review_positions(panel: CitedPanel) -> dict[Address, Hash]:
+    """Derive applicable slots from the originals, never from submitted claims."""
+    slots: dict[Address, Hash] = {}
+    if not panel.synthetic or panel.inherited is None or len(panel.cases) != 2:
+        raise ValueError("Missing registered synthetic pair.")
+    for game, case in enumerate(panel.cases):
+        saved = case.restore(panel.opened)
+        for unit in range(1, 12):
+            if (unit // 3) % 2 != game:
+                continue
+            stage: Round = "first_visible" if unit < 6 else "raw"
+            lang = tuple(LOCALE)[unit % 3]
+            texts = _texts(saved, stage, lang)
+            if texts is None:
+                raise ValueError("Missing review originals.")
+            for i, (side, pin) in enumerate(
+                (("control", texts.base_pin), ("candidate", texts.other_pin))
+            ):
+                if i == 1 and stage == "raw" and texts.statuses[i] == "not_applicable":
+                    continue
+                if texts.statuses[i] not in ("delivered", "partial"):
+                    raise ValueError("Unavailable review side.")
+                for index, item in enumerate(case.plan.inventory):
+                    slots[unit, side, index] = digest(
+                        [case.key, stage, lang, side, pin, index, item.key]
+                    )
+    return slots
+
+
+class Coverage(Frozen):
+    """Separately preregister source obligations, exclusions and dependency edges.
+
+    A position may require multiple claims. An exclusion is an explicit
+    scoped reason, never an inferred pass or a replacement for a missing vote.
+    """
+
+    required: tuple[Hash, ...]
+    excluded: tuple[tuple[Hash, Hash], ...]
+    dependencies: Hash
+
+    def verify(self, panel: CitedPanel, source: EvidenceSet) -> None:
+        slots = review_positions(panel)
+        excluded = dict(self.excluded)
+        if (
+            not self.required
+            or len(set(self.required)) != len(self.required)
+            or len(excluded) != len(self.excluded)
+            or "0" * 64 in excluded.values()
+            or len(source.claims) != len(self.required)
+            or {row.key for row in source.claims} != set(self.required)
+            or digest([c.model_dump(mode="json") for c in source.conclusions])
+            != self.dependencies
+        ):
+            raise ValueError("Incomplete source obligations.")
+        identities = {v.location: (v.subject, v.claim) for v in source.observations}
+        if len(identities) != len(source.observations):
+            raise ValueError("Repeated source location.")
+        covered: set[Hash] = set()
+        for row in source.claims:
+            key = slots.get((row.unit, row.side, row.rubric))
+            if key is None or row.subject != panel.cases[(row.unit // 3) % 2].key:
+                raise ValueError("Misplaced source obligation.")
+            if len(set(row.locations)) != len(row.locations):
+                raise ValueError("Repeated evidence location.")
+            if any(
+                identities.get(loc) != (row.subject, row.claim) for loc in row.locations
+            ):
+                raise ValueError("Different evidence binding.")
+            covered.add(key)
+        # Exclusions cannot silently remove an original, a delivered
+        # comparison or a real revision, even from both submitted lists.
+        if {(c.unit, c.side) for c in source.claims} != {
+            (unit, side) for unit, side, _ in slots
+        }:
+            raise ValueError("Missing review side.")
+        if covered.intersection(excluded) or covered.union(excluded) != set(
+            slots.values()
+        ):
+            raise ValueError("Unaccounted review position.")
 
 
 def locate(
@@ -122,9 +206,9 @@ def _check_group(
     evidence: dict[Hash, Observation],
     claim: Claim,
     available: dict[Hash, Hash],
-    selected: set[Hash],
+    selected: set[Hash] | None,
 ) -> None:
-    """Check a complete combination for one person, never a union of votes."""
+    """Check availability first, then the actual selection for a single vote."""
     for location in claim.locations:
         row = evidence.get(location)
         if (
@@ -133,7 +217,7 @@ def _check_group(
             or (row.origin is not None and row.origin != available[location])
         ):
             raise ValueError("Different source or cited occurrence.")
-        if location in selected:
+        if selected is None or location in selected:
             continue
         # Neither coincident wording nor a shared origin proves equivalence.
         if row.origin is None or not any(
@@ -148,6 +232,18 @@ def _check_group(
             for other in evidence.values()
         ):
             raise ValueError("Different source or cited occurrence.")
+
+
+def verify_locations(
+    case: Case, source: EvidenceSet, unit: int, ask: Request, reply: LinkedResponse
+) -> None:
+    """Before a ruling, check only availability, not the disputed assessment."""
+    rows = {v.location: v for v in source.observations}
+    for claim in source.claims:
+        if claim.unit != unit:
+            continue
+        available, _, _ = _choices(case, ask, reply, claim)
+        _check_group(rows, claim, available, None)
 
 
 def verify_choices(

@@ -56,8 +56,9 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   stalled worker and concurrent cleanup failure (9965). Preserve the
   missing receipt (9962). Check the host environment and require an
   independent receipt even on exit code zero (9966–9967).
-  Before round two, verify explicit `intake=true` on the
-  correct deployment, the Windows launcher, current authority, counters
+  Isolation 10012 confirmed that matching boot digests alone cannot
+  distinguish intake modes. Before round two, verify explicit
+  `intake=true` on the correct deployment, the Windows launcher, current authority, counters
   and [both directories](docs/product/source-support.md#independent-observer-coverage).
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
@@ -275,13 +276,9 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     removing a restriction. See 9729 for the synthetic engineering review.
     Decision 9732 covered the disabled synthetic revision under 9336.
     Decision 9839 approves only restricted preparation under item 1 of
-    9799. Decision 9925 permits one minimal installation after the
-    checks in 9865. Keep it empty and disabled. Preserve the closed
-    association. The [SC175 candidate](backend/src/game_market_intel/storage/postgresql/review_preparation_upgrade.py)
-    passed isolated rollback and installation with synthetic history
-    (9954). Keep the failed pre-role inspection (9948). Verify the
-    paused controls twice and the restored state on the final Owner
-    read. Deployment alone cannot confirm installation or activation.
+    9799. The [SC175 installation](docs/project/runtime-baseline.md#sc175-production-adoption)
+    used decision 9925. Keep it empty and disabled. Preserve the
+    closed association and the failed pre-role inspection (9948).
     Assess source discovery and independent review in
     separate contexts offline, with a separate witness. Two human
     reviewers are no longer a prerequisite for this preparation.
@@ -304,6 +301,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     observations (9798). Independent and unknown origins were tested
     separately. These 30 checks covered ten first-round scoring
     positions. None covered the six second-round units (9927).
+    The synthetic omission (9991) left six required original-side
+    checks unregistered. Derive scope before reviewing each round.
+    Bind actual revisions and the grounds for exclusions separately.
+    Do not certify an old seal from a reconstructed checklist.
+    Two new synthetic scenarios (10001) separated discovery from
+    interpretation. They cannot establish live model performance.
     Verify scope, lineage, rebuttals and semantic support independently.
     Recalculation can repeat a shared error (9794).
     Apply 9711 only here (92 calls, USD 10.182955490 including
@@ -663,6 +666,9 @@ Keep approved synthetic counterexamples in the continuous regression
 checks in item 20. Give shared fixtures one import path. Replay CI #1400
 under strict mypy and isolated and grouped pytest runs, verifying a single
 module identity and independent expectations.
+Group holdouts by upstream observation and business scenario under §4A.10.
+Keep translations, reposts and variants together and count each scenario
+once. Move cases used for repairs into regression coverage.
 Review assertions tied to SQL text, statement order, counts and internal
 names, including `test_evaluation_panel_isolation.py`. Keep necessary
 migration and privilege checks. Exercise the fee cases in item 21 below
@@ -950,6 +956,13 @@ Limit uncertainty to affected claims. Retain confirmed defects and
 denominators. Agreement, valid structure and shared sources cannot
 prove semantic coverage.
 
+Freeze the source-only findings before showing reports. Compare claims
+alone, independent discovery, separately verified evidence without the
+answer, and distracting or incomplete evidence. Separate discovery,
+sufficiency, interpretation and decision errors. When evidence challenges
+a reference, use independent adjudication. Preserve the original reference,
+first predictions, grounds and version. Score any revision separately.
+
 Use §§4A.9, 4A.11 and 4A.15 for recovery, sources and regression tests.
 Test changed, withdrawn, misassigned, equivalent and irrelevant evidence.
 Invalidate or repair only affected conclusions. Verify all three languages
@@ -1219,7 +1232,13 @@ TLS, startup negotiation, authentication, initialization, role checks and
 pool waits on the same connection. Mark combined intervals and missing
 milestones explicitly. Compare cache, resolver retries, scheduling and
 changes to candidate sets versus order without recording addresses.
-Keep 7788, 7851, 7945, 8755 and 8889 as controls. Separate driver and
+Pair the first lookup after a wait with its successor. Measure the
+monotonic gap since the last completion for the same target. Mark first
+use per process and channel. Separate queue, resolver, event loop return
+and address validation where observable. Compare short and long gaps,
+cache hits and expiry. Preserve the slow unchanged first choice in 8940
+alongside 7945, 8775 and 9996 (isolated controls in 10013). Contrast
+these with dial failures in 7788, 7851, 8755 and 8889. Separate driver and
 connection evidence before wrapping or cleanup. Cross-check authorized
 server and proxy observations only within their coverage and retention.
 Silence cannot establish non-delivery. Vary driver, libpq and verbosity

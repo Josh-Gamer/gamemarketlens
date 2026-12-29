@@ -6,7 +6,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from time import perf_counter_ns
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID, uuid4, uuid5
 
 import pytest
@@ -39,6 +39,9 @@ from game_market_intel.research_reports.quality_pair.experiment_progress import 
     Checkpoint,
     compare,
 )
+from game_market_intel.research_reports.quality_pair.experiment_replay import (
+    FixedMaterial,
+)
 from game_market_intel.research_reports.quality_pair.experiment_review_budget import (
     ReviewHistory,
 )
@@ -56,13 +59,17 @@ from game_market_intel.research_reports.quality_pair.experiment_review_roster im
     historical_pin,
 )
 from game_market_intel.research_reports.quality_pair.experiment_review_sources import (
+    Coverage,
     locate,
+    review_positions,
 )
 from game_market_intel.research_reports.quality_pair.experiment_review_wire import (
     ReviewWire,
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    Case,
     CitedPanel,
+    Round,
     _texts,
 )
 from game_market_intel.research_reports.quality_pair.experiment_scoring import (
@@ -273,52 +280,90 @@ def _books(prior: OrderedHistory) -> ReviewHistory:
     )
 
 
-def _evidence(target: CitedPanel) -> EvidenceSet:
+def _register(target: CitedPanel) -> tuple[Coverage, EvidenceSet]:
     claims = []
     sources = []
     conclusions = []
-    for game, unit in enumerate((1, 3)):
+    # Freeze a narrow synthetic rule before producing any replies.
+    # Enumerate actual editions independently of the coverage validator.
+    exclusions = []
+    by_side = {}
+    saved = [case.restore(target.opened) for case in target.cases]
+    for unit in range(1, 12):
+        game = (unit // 3) % 2
         case = target.cases[game]
         subject = case.key
-        scope = digest([subject, unit, "first delivery"])
+        stage: Round = "raw" if unit >= 6 else "first_visible"
         language = tuple(LOCALE)[unit % 3]
-        texts = _texts(case.restore(target.opened), "first_visible", language)
+        texts = _texts(saved[game], stage, language)
         assert texts
-        edition = next(v for v in texts.other if v.language == language)
-        rubric, sn, pn, ref = next(
-            (i, s, p, r)
-            for s, section in enumerate(edition.sections)
-            for p, line in enumerate(section.paragraphs)
-            for i, u in enumerate(case.plan.inventory)
-            for r in line.supporting
-            if r in u.supporting
-        )
-        key = digest([scope, case.plan.inventory[rubric].key])
-        claim = Claim(
-            unit=unit,
-            side="candidate",
-            rubric=rubric,
-            claim=key,
-            subject=subject,
-            scope=scope,
-            locations=(key,),
-        )
-        location, origin = locate(case, claim, language, sn, pn, ref)
-        claims.append(claim.model_copy(update={"locations": (location,)}))
-        sources.append(
-            Observation(
+        for candidate in (True, False):
+            readings = texts.other if candidate else texts.base
+            if not readings:
+                assert candidate and stage == "raw"
+                continue
+            material = texts.other_pin if candidate else texts.base_pin
+            side: Literal["candidate", "control"] = (
+                "candidate" if candidate else "control"
+            )
+            scope = digest([subject, unit, stage, language, side, material])
+            edition = next(v for v in readings if v.language == language)
+            rubric, sn, pn, ref = next(
+                (i, s, p, r)
+                for s, section in enumerate(edition.sections)
+                for p, line in enumerate(section.paragraphs)
+                for i, u in enumerate(case.plan.inventory)
+                for r in line.supporting
+                if r in u.supporting
+            )
+            key = digest([scope, case.plan.inventory[rubric].key])
+            claim = Claim(
+                unit=unit,
+                side=side,
+                rubric=rubric,
                 claim=key,
                 subject=subject,
                 scope=scope,
-                location=location,
-                origin=origin,
-                upstream=digest(["synthetic original", origin]),
-                direction="support",
+                locations=(key,),
+            )
+            location, origin = locate(case, claim, language, sn, pn, ref)
+            claims.append(claim.model_copy(update={"locations": (location,)}))
+            sources.append(
+                Observation(
+                    claim=key,
+                    subject=subject,
+                    scope=scope,
+                    location=location,
+                    origin=origin,
+                    upstream=digest(["synthetic original", origin]),
+                    direction="support",
+                )
+            )
+            conclusions.append(
+                Conclusion(key=digest([key, "finding"]), game=game, depends=(key,))
+            )
+            by_side[unit, side] = key
+            for i, entry in enumerate(case.plan.inventory):
+                if i != rubric:
+                    pin = digest(
+                        [subject, stage, language, side, material, i, entry.key]
+                    )
+                    reason = digest(["first supported item only", scope, rubric, i])
+                    exclusions.append((pin, reason))
+    for unit in range(1, 6):
+        final = by_side.get((unit + 6, "candidate"), by_side[unit + 6, "control"])
+        conclusions.append(
+            Conclusion(
+                key=digest(["across rounds", unit]),
+                game=unit // 3,
+                depends=(by_side[unit, "candidate"], final),
             )
         )
-        conclusions.append(
-            Conclusion(key=digest([key, "finding"]), game=game, depends=(key,))
-        )
+    coverage = Coverage(
+        required=tuple(row.key for row in claims),
+        excluded=tuple(exclusions),
+        dependencies=digest([c.model_dump(mode="json") for c in conclusions]),
+    )
     # Keep the raw records fixed. Only the response to the objection varies.
     item = claims[0]
     first = SourceReading(
@@ -341,7 +386,7 @@ def _evidence(target: CitedPanel) -> EvidenceSet:
     issue = Objection(
         target=item.key, locations=(first.location,), rebuttal=(second.location,)
     )
-    return EvidenceSet(
+    return coverage, EvidenceSet(
         claims=tuple(claims),
         observations=(*sources, first.observation(), second.observation()),
         readings=(first, second),
@@ -371,7 +416,7 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
     target = replace(fresh, inherited=inherited)
     store = _TimedStorage(target)
     books = _books(prior)
-    evidence = _evidence(target)
+    coverage, evidence = _register(target)
     ids = tuple(f"resp_fixture_{store.ticket.ticket.hex}_{n}" for n in range(4, 37))
     contexts = tuple(digest(["private-context-v1", rid]) for rid in ids)
     registration = review.Registration(
@@ -382,6 +427,7 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
         inherited=historical_pin(inherited, books.paid, ordered=prior),
         history=books.commitment,
         evidence=evidence.discovery,
+        coverage=coverage,
         witness=review.witness_scope(store.ticket),
     )
     anchor = witness_dir / "registration"
@@ -670,6 +716,9 @@ def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
     seal = run.seal(POLICY, expected=expected, witnesses=witnesses)
     decision = run.read(POLICY, expected=expected, sealed=seal)
     assert decision.commitment == seal
+    readonly = replace(decision, coverage=None)
+    assert readonly.commitment != seal
+    assert not any(readonly.permitted(i) for i in range(2))
     book = decision.budget
     assert book.eligible and book.spent_nano == 345_000 and not book.held_nano
     assert book.prior_unresolved_nano == 1_530_456_000
@@ -716,6 +765,92 @@ def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
     )
 
 
+def test_verify_obligations_before_accepting_a_review(witnessed: Witnessed) -> None:
+    run, witnesses, expected, _ = witnessed
+    coverage = run.registration.coverage
+    assert coverage is not None
+    source = run.evidence
+    slots = review_positions(run.panel)
+    assert {(u, s) for u, s, _ in slots} == {
+        *((u, "control") for u in range(1, 12)),
+        *((u, "candidate") for u in range(1, 6)),
+    }
+    original = next(c for c in source.claims if c.unit == 6)
+    for changed in (
+        original.model_copy(update={"unit": 1}),
+        original.model_copy(update={"side": "candidate"}),
+        original.model_copy(update={"subject": run.panel.cases[1].key}),
+    ):
+        rows = tuple(changed if c is original else c for c in source.claims)
+        altered = source.model_copy(update={"claims": rows})
+        with pytest.raises(ValueError, match=r"^Incomplete source obligations\.$"):
+            coverage.verify(run.panel, altered)
+    first = tuple(c for c in source.claims if c.unit < 6)
+    ids = {c.claim for c in first}
+    deps = tuple(c for c in source.conclusions if set(c.depends) <= ids)
+    incomplete = source.model_copy(update={"claims": first, "conclusions": deps})
+    # Simultaneous omission in both lists must fail even with new digests.
+    skipped = tuple(
+        (slots[c.unit, c.side, c.rubric], digest("skipped"))
+        for c in source.claims
+        if c.unit >= 6
+    )
+    reduced = Coverage(
+        required=tuple(c.key for c in first),
+        excluded=coverage.excluded + skipped,
+        dependencies=digest([c.model_dump(mode="json") for c in deps]),
+    )
+    reg = run.registration.model_copy(
+        update={"coverage": reduced, "evidence": incomplete.discovery}
+    )
+    bad = replace(run, evidence=incomplete, registration=reg)
+    with pytest.raises(ValueError, match=r"^Missing review side\.$"):
+        bad.seal(POLICY, expected=reg.commitment, witnesses=witnesses)
+    with pytest.raises(ValueError, match=r"^Missing review side\.$"):
+        bad.read(POLICY, expected=reg.commitment, sealed=expected)
+    for invalid, reason in (
+        (coverage.excluded[1:], "Unaccounted review position"),
+        (coverage.excluded * 2, "Incomplete source obligations"),
+    ):
+        modified = coverage.model_copy(update={"excluded": invalid})
+        with pytest.raises(ValueError, match=rf"^{reason}\.$"):
+            modified.verify(run.panel, source)
+
+
+def test_revised_side_must_be_registered(
+    witnessed: Witnessed, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run, _, _, _ = witnessed
+    # Exercise projection after restoration. No historical wire is re-signed.
+    case = run.panel.cases[0]
+    material = case.restore(run.panel.opened)
+    audit = material.result.audit
+    assert audit and not audit.corrections
+    old = audit.finals[0]
+    fix = replace(
+        old,
+        review=old.review.model_copy(update={"material_sha256": digest("revision")}),
+    )
+    archive = audit.model_copy(update={"corrections": (fix,)})
+    revised = material.model_copy(
+        update={"result": replace(material.result, audit=archive)}
+    )
+    restore = Case.restore
+
+    def changed(item: Case, at: datetime) -> FixedMaterial:
+        return revised if item is case else restore(item, at)
+
+    monkeypatch.setattr(Case, "restore", changed)
+    assert run.registration.coverage
+    with pytest.raises(ValueError, match=r"^Missing review side\.$"):
+        run.registration.coverage.verify(run.panel, run.evidence)
+    coverage, updated = _register(run.panel)
+    coverage.verify(run.panel, updated)
+    assert {
+        c.unit for c in updated.claims if c.unit >= 6 and c.side == "candidate"
+    } == {6}
+
+
 def test_require_ordered_light_pair_before_ruling(witnessed: Witnessed) -> None:
     run, cuts, expected, _ = witnessed
     second = next(e for e in run.entries if e.position == 17 and e.kind == "response")
@@ -732,6 +867,33 @@ def test_require_ordered_light_pair_before_ruling(witnessed: Witnessed) -> None:
     assert rows[-1].state == rows[-2].state == "answered"
     assert sum(len(r.postings) for r in rows) == 20
     at = second.recorded
+    item = next(c for c in prefix.evidence.claims if c.unit == 5)
+    initial = prefix.evidence.observations
+    for field, reason in (
+        ("origin", "Different source or cited occurrence"),
+        ("subject", "Different evidence binding"),
+        ("claim", "Different evidence binding"),
+        ("duplicate", "Repeated source location"),
+    ):
+        facts: tuple[Observation, ...]
+        if field == "duplicate":
+            facts = (*initial, initial[0])
+        else:
+            facts = tuple(
+                r.model_copy(update={field: digest("other original")})
+                if r.location in item.locations
+                else r
+                for r in initial
+            )
+        wrong = prefix.evidence.model_copy(update={"observations": facts})
+        reg = prefix.registration.model_copy(update={"evidence": wrong.discovery})
+        rebound = replace(prefix, registration=reg, evidence=wrong)
+        rebound = replace(rebound, cuts=rebound._checkpoints()[:-1])
+        with pytest.raises(ValueError, match=rf"^{reason}\.$"):
+            rebound.witness(POLICY, expected=reg.commitment, at=at)
+        ready_bad = replace(rebound, cuts=rebound._checkpoints())
+        with pytest.raises(ValueError, match=rf"^{reason}\.$"):
+            ready_bad.proceed(POLICY, expected=reg.commitment, at=at)
     a, b = prefix.pins[-2:]
     assert a != b
     crossed = replace(prefix, pins=(*prefix.pins[:-2], b, a))

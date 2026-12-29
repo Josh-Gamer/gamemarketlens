@@ -46,7 +46,9 @@ from game_market_intel.research_reports.quality_pair.experiment_review_roster im
     verify_roster,
 )
 from game_market_intel.research_reports.quality_pair.experiment_review_sources import (
+    Coverage,
     verify_choices,
+    verify_locations,
 )
 from game_market_intel.research_reports.quality_pair.experiment_review_wire import (
     ReviewWire,
@@ -85,6 +87,7 @@ class Registration(Frozen):
     evidence: Hash
     # Unversioned registrations are readable only with their existing seal.
     witness: Hash | None = None
+    coverage: Coverage | None = None
 
     @property
     def commitment(self) -> Hash:
@@ -196,6 +199,10 @@ class ReviewRun:
             or panel.inherited != self.inherited
         ):
             raise ValueError("Unregistered review.")
+        if reg.coverage is not None:
+            reg.coverage.verify(panel, self.evidence)
+        elif self.ticket.stopped is None:
+            raise ValueError("Missing independent coverage.")
         self.evidence.verify_register()
         return Journal.read(
             self.panel.batch,
@@ -315,7 +322,11 @@ class ReviewRun:
     def _check_initials(self, journal: Journal, at: datetime) -> None:
         history, _ = _recover(journal, self.panel)
         _, requests = self.panel.inspect(history, expected=self.panel.key, at=at)
-        self._bound_votes(requests, history)
+        votes = self._bound_votes(requests, history)
+        unit = len(self.records) // 3
+        case = self.panel.cases[(unit // 3) % 2]
+        for ask, answer in votes[unit]:
+            verify_locations(case, self.evidence, unit, ask, answer)
 
     def witness(
         self, policy: ResearchCostPolicy, *, expected: Hash, at: datetime
@@ -451,7 +462,18 @@ class ReviewRun:
         )
         results = tuple(self._compare(i, reviewed, budget, journal) for i in (0, 1))
         return ReviewDecision(
-            roster, budget, scope, results, journal, expected, self.evidence
+            roster,
+            budget,
+            scope,
+            results,
+            journal,
+            expected,
+            self.evidence,
+            coverage=(
+                digest(reg.coverage.model_dump(mode="json"))
+                if reg.coverage is not None
+                else None
+            ),
         )
 
     def seal(
@@ -464,6 +486,7 @@ class ReviewRun:
         """Require the separate receipts retained before each ruling or skip."""
         if (
             self.registration.witness is None
+            or self.registration.coverage is None
             or type(witnesses) is not tuple
             or len(witnesses) != 11
             or witnesses != self.cuts

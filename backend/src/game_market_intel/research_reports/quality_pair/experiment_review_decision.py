@@ -117,12 +117,14 @@ class ReviewDecision:
     journal: Hash
     purpose: Hash
     evidence: EvidenceSet
+    coverage: Hash | None = None
 
     @property
     def commitment(self) -> Hash:
         return digest(
             [
                 VERSION,
+                *([] if self.coverage is None else [self.coverage]),
                 self.purpose,
                 self.journal,
                 self.roster.commitment,
@@ -145,6 +147,8 @@ class ReviewDecision:
         purposes = ("expansion", "adoption")
         if type(game) is not int or game not in (0, 1) or use not in purposes:
             raise ValueError("Unknown decision purpose.")
+        if self.coverage is None:
+            return False
         status = self.scope.resolve()
         required = [
             c.key

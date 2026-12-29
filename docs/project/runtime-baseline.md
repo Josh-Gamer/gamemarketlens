@@ -4,6 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC175 production adoption
+
+**December 29, 2026, UTC.** [CI 1421](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52475945846)
+passed on `1d256abf7a15404c849a2068fa9e38af4bddbcc4` after the import
+failure in CI 1420. Isolated lifecycle and rollback checks (9992) and
+the three-role preflight (9988) preceded the single installation (9925).
+Production execution 9996 and independent readback 10000 confirmed
+`r6sf0205` → `r6rp0206` and controls 340 → 341 → 342. The same application
+revision and Worker restarted with intake closed. By 08:33:21 UTC intake
+had resumed. Ten observations included three independent confirmations.
+
+The [preparation functions](../../backend/src/game_market_intel/storage/postgresql/review_preparation_upgrade.py)
+remain disabled with no business rows. No live preflight, custody, ballot
+or new window was enabled. The three ledgers and six unresolved exposures
+(USD 1.530456) were unchanged. The installation authority is spent.
+
 ### SC174 production adoption
 
 **December 28, 2026, UTC.** [CI 1404](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52278973393)
