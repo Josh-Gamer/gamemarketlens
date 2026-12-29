@@ -18,6 +18,9 @@ from uuid import UUID
 
 from pydantic import Field, StrictBool
 
+from game_market_intel.authentication.password_revalidation_scope import (
+    execution_deadline,
+)
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
@@ -401,6 +404,15 @@ class Turn:
                     ):
                         raise Unconfirmed()
                     async with asyncio.timeout(remaining):
+                        if ticket.binding.feature == "image" and phase != "revoking":
+                            # The session check can run on another event loop.
+                            # Charge the fence and validation to the same deadline.
+                            end = start + (deadline - live.at).total_seconds()
+                            if monotonic() >= end:
+                                raise Unconfirmed()
+                            with execution_deadline(end):
+                                started = True
+                                return await send()
                         started = True
                         return await send()
         except Exception:

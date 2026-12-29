@@ -176,12 +176,19 @@ class PreparedVisualDelivery:
             if route is None and not reserve():
                 return None
 
-            def current() -> bool:
+            def live() -> bool:
                 return (
                     not cancelled.is_set()
                     and not self._cancelled.is_set()
                     and self.clock() < ends_at
+                )
+
+            def current() -> bool:
+                # Session revalidation can outlive the request or this service.
+                return (
+                    live()
                     and self.admission.check(owner, manifest, game, claim)
+                    and live()
                 )
 
             def remaining() -> float:

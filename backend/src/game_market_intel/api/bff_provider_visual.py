@@ -101,7 +101,9 @@ class ImageRead:
         claimed = False
 
         def permitted(item: GameRead) -> bool:
-            return item == job and current() and (not claimed or active())
+            return (
+                item == job and current() and (not claimed or (active() and current()))
+            )
 
         standing = self.discovery.controller.contract in DUAL_RISK
         lease: CompanionLease | None = None

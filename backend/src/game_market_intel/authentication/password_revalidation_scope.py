@@ -48,7 +48,13 @@ _DEADLINE: ContextVar[float | None] = ContextVar(
 
 @contextmanager
 def execution_budget(seconds: float) -> Iterator[None]:
-    proposed = monotonic() + max(0.0, seconds)
+    with execution_deadline(monotonic() + max(0.0, seconds)):
+        yield
+
+
+@contextmanager
+def execution_deadline(proposed: float) -> Iterator[None]:
+    """Narrow the monotonic deadline without restarting a handoff clock."""
     previous = _DEADLINE.get()
     token = _DEADLINE.set(min(previous, proposed) if previous is not None else proposed)
     try:

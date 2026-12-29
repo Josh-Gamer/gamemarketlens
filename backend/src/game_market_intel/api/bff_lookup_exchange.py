@@ -11,9 +11,13 @@ import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
-from time import monotonic_ns
+from time import monotonic, monotonic_ns
 
 from game_market_intel import igdb_maintenance
+from game_market_intel.authentication.password_revalidation_scope import (
+    check_deadline,
+    execution_deadline,
+)
 from game_market_intel.identity import service
 from game_market_intel.identity.igdb import build_igdb_query, project_igdb_candidates
 from game_market_intel.identity.models import (
@@ -35,6 +39,7 @@ from game_market_intel.services.experiment_authentication import Phase, Send
 from game_market_intel.services.experiment_availability import Review
 from game_market_intel.services.experiment_turn import Snapshot, Turn, Unconfirmed
 
+from .bff_http_common import await_owned
 from .bff_lookup_register import Register
 from .bff_provider_query import GameRead, Projection
 
@@ -263,7 +268,7 @@ class Exchange:
             ):
                 raise Unconfirmed()
 
-        async def network() -> None:
+        async def network(end: float) -> None:
             used = False
 
             class Handoff(HttpxIgdbIdentityTransport):
@@ -279,9 +284,39 @@ class Exchange:
                     if used or expected != stage:
                         raise Unconfirmed()
                     used = True
-                    ready()
+                    if not check_image:
+                        ready()
 
-            wire = Handoff()
+            check_image = (
+                product is not None
+                and product.purpose == "image"
+                and phase != "revoking"
+            )
+            checked = False
+
+            async def before_image_request(_: object) -> None:
+                nonlocal checked
+                if not used or checked:
+                    raise Unconfirmed()
+                checked = True
+                # Check after client setup. Join the session's own Runner
+                # inside the original handoff, even on cancellation.
+                loop = asyncio.get_running_loop()
+                cutoff = check_deadline(end - loop.time())
+                if monotonic() >= cutoff or loop.time() >= end:
+                    raise Unconfirmed()
+                with execution_deadline(cutoff):
+                    await await_owned(lambda: asyncio.to_thread(ready))
+                if (
+                    monotonic() >= cutoff
+                    or loop.time() >= end
+                    or not igdb_maintenance.issuance.matches(assignment.generation)
+                ):
+                    raise Unconfirmed()
+
+            wire = (
+                Handoff(on_request=before_image_request) if check_image else Handoff()
+            )
             started = monotonic_ns()
             if phase == "issuing":
                 reply = await wire.acquire_app_token(
@@ -320,8 +355,9 @@ class Exchange:
                 "querying": service.GAMES_TIMEOUT_SECONDS,
                 "revoking": service.REVOKE_TIMEOUT_SECONDS,
             }[phase]
-            async with asyncio.timeout(seconds):
-                await network()
+            end = asyncio.get_running_loop().time() + seconds
+            async with asyncio.timeout_at(end):
+                await network(end)
 
         ready()
         before = self.read()

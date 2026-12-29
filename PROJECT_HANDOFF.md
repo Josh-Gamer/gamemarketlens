@@ -55,7 +55,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   check original receipt times. Synthetic snapshots accepted early receipts
   (9466). After correction, receipts before verification or download and
   at observation expiry were rejected (9477). Check for clock skew.
-  Identity and preview challenges remained inactive (9302). Standing intake
+  Identity and preview challenges remained inactive (9302). Preserve the
+  [isolated preview checks](docs/product/source-support.md#independent-observer-coverage)
+  and the failed session revalidation inside the event loop (9599–9603).
+  Confirm separate live permissions before either path runs. Standing intake
   skipped IGDB for [report turns](docs/product/source-support.md#report-turns)
   (9303–9305). Isolated PostgreSQL projections exercised competitive and
   joint receipt queries (9481). Verify real launch, permissions, delivery

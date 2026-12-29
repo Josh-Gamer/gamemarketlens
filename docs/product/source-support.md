@@ -882,6 +882,21 @@ committed task receipt and a separate matching product result. A candidate
 digest saved before that commit cannot close the task. Keep the original
 deadline and ledger across restart.
 
+For reviewed image metadata, the [sender](../../backend/src/game_market_intel/api/bff_lookup_exchange.py)
+runs the synchronous session check on a worker thread and waits for it
+inside the original handoff. Keep the original session and the earliest
+applicable cutoff, including the time reserved for revocation. Check again
+after slow validation. A retained dispatch marker requires reconciliation.
+A missing preview alone cannot establish whether a request was sent.
+
+Isolated PostgreSQL run 9609 used a candidate sender, separate test grants
+and simulated transport. It exercised identity selection, prepared JPEG
+delivery, cache reuse and independent receipt recovery. It did not enable
+production callbacks. [Turn tests](../../backend/tests/unit/test_lookup_exchange.py)
+cover session timeouts during validation and query, refusal to repeat the
+operation and one simulated revocation. Database pool contention and
+revocation timing under load remain unverified.
+
 Offline handoff 6295 exercised 32 SC163 identity and preview cases,
 including lost acknowledgements, withdrawal and late claims. With
 synthetic transport and separate challenges, test verifier 6298 computed
