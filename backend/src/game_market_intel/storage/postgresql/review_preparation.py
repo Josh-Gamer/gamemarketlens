@@ -4,7 +4,7 @@ A future permit would bind a closed predecessor, both directions of the
 preview and a fresh association. Its absence disables all three functions.
 """
 
-from .cost_input_schema import OPERATOR_GUARD
+from game_market_intel.storage.postgresql.cost_input_schema import OPERATOR_GUARD
 
 RECORD = "review_prepare(uuid,uuid,text,integer,integer,text,text,text)"
 WITNESS = "review_witness(uuid,uuid,integer,integer,text,text,text)"
