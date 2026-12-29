@@ -106,6 +106,29 @@ def _posting(paid: int | None) -> Posting:
     )
 
 
+def _settle(send: charges.Event, at: datetime) -> charges.Event:
+    bill = {
+        "model": "gpt-6-luna",
+        "service_tier": "default",
+        "usage": {
+            "input_tokens": 10,
+            "output_tokens": 5,
+            "total_tokens": 15,
+            "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0},
+            "output_tokens_details": {"reasoning_tokens": 0},
+        },
+    }
+    return charges.Event(
+        operation=send.operation,
+        kind="settle",
+        at=at,
+        body=send.body,
+        response=digest("response"),
+        bill=bill,
+        posting=_posting(3500),
+    )
+
+
 def _prefix(data: dict[str, Any], *events: charges.Event) -> dict[str, Any]:
     head = data["expected"]
     for item in events:
@@ -143,26 +166,7 @@ def test_readback_and_recovery() -> None:
         audit(**dict(saved, events=(reserve,)))
     with pytest.raises(ValueError, match="Unexpected check transition"):
         audit(**_prefix(args, reserve, send, send))
-    bill = {
-        "model": "gpt-6-luna",
-        "service_tier": "default",
-        "usage": {
-            "input_tokens": 10,
-            "output_tokens": 5,
-            "total_tokens": 15,
-            "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 0},
-            "output_tokens_details": {"reasoning_tokens": 0},
-        },
-    }
-    done = charges.Event(
-        operation=send.operation,
-        kind="settle",
-        at=START + timedelta(seconds=1),
-        body=row.body,
-        response=digest("response"),
-        bill=bill,
-        posting=_posting(3500),
-    )
+    done = _settle(send, START + timedelta(seconds=1))
     resumed = _prefix(args, *restored, done)
     settled = audit(**resumed)
     assert settled.settled == 1 and settled.spent_nano == 3500
@@ -190,6 +194,115 @@ def test_readback_and_recovery() -> None:
     result = audit(**_prefix(args, reserve, send, done, *extra))
     assert result.state == "complete" and result.spent_nano == 7000
     assert result.over == r.over and result.worst == r.worst
+
+
+def _late_prefix(reason: str) -> dict[str, Any]:
+    args = _case((1, "D1", "zh.first"), (1, "V", "separate"))
+    stop = None if reason == "expired" else START + timedelta(minutes=1)
+    ticket = TICKET.model_copy(update={"stopped": stop})
+    args["ticket"] = ticket
+    row = args["checks"][0]
+    reserve = charges.Event(
+        operation=row.operation(ticket),
+        kind="reserve",
+        at=START,
+        body=row.body,
+        posting=_posting(None),
+    )
+    send = reserve.model_copy(
+        update={"kind": "dispatch", "posting": None, "at": START + timedelta(seconds=2)}
+    )
+    return _prefix(args, reserve, send)
+
+
+def _late_receipt(
+    saved: dict[str, Any], bill: charges.Event, reason: str, received: datetime
+) -> charges.LateReceipt:
+    send = saved["events"][-1]
+    pin = digest(
+        [
+            "late-check-bill-v1",
+            saved["ticket"].model_dump(mode="json"),
+            saved["witness"],
+            reason,
+            received.isoformat(),
+            str(send.operation),
+            send.body,
+            bill.response,
+            bill.bill,
+        ]
+    )
+    return charges.LateReceipt.model_validate(
+        dict(reason=reason, received=received, pin=pin)
+    )
+
+
+@pytest.mark.parametrize("reason", ("stopped", "revoked", "expired"))
+def test_late_bill_is_terminal_and_accounting_only(reason: str) -> None:
+    audit = charges.audit_checks
+    saved = _late_prefix(reason)
+    ticket = saved["ticket"]
+    end = ticket.stopped or ticket.deadline
+    reserve, send = saved["events"]
+    following = saved["checks"][1]
+    unknown = audit(**saved)
+    assert (unknown.state, unknown.held_nano, unknown.settled) == ("unknown", UNIT, 0)
+    done = _settle(send, START + timedelta(days=1))
+    proof = _late_receipt(saved, done, reason, START + timedelta(seconds=3))
+    closed = _prefix(saved, reserve, send, done)
+    result = audit(**closed, late=proof)
+    assert (result.state, result.settled, result.spent_nano) == ("reconciled", 1, 3500)
+    assert result.held_nano == 0
+    assert (result.worst, result.over) == (unknown.worst, unknown.over)
+    assert result.worst["zh.first"] == (9, 1_809_790_855)
+    assert result.worst["batch"] == (94, 10_693_107_490)
+    restored = charges.LateReceipt.model_validate_json(proof.model_dump_json())
+    assert audit(**closed, late=restored) == result
+    with pytest.raises(ValueError, match="Unexpected check transition"):
+        audit(**closed)
+    with pytest.raises(ValueError, match="Unexpected check transition"):
+        audit(**saved, late=proof)
+    tick = timedelta(microseconds=1)
+    for when in (send.at, end - tick, end, end + tick, done.at):
+        assert audit(**closed, late=_late_receipt(saved, done, reason, when)) == result
+    for when in (send.at - tick, done.at + tick):
+        with pytest.raises(ValueError, match="Unverified late check bill"):
+            audit(**closed, late=_late_receipt(saved, done, reason, when))
+    with pytest.raises(ValueError, match="Unverified late check bill"):
+        audit(**closed, late=proof.model_copy(update={"received": end}))
+    at_stop = _prefix(saved, reserve, send, _settle(send, end))
+    assert audit(**at_stop, late=proof) == result
+    with pytest.raises(ValueError, match="Unexpected check transition"):
+        audit(**_prefix(saved, reserve, send, _settle(send, end - tick)), late=proof)
+    changes: tuple[dict[str, Any], ...] = (
+        {"operation": following.operation(ticket)},
+        {"body": following.body},
+        {"response": digest("other")},
+        {"bill": None},
+    )
+    for change in changes:
+        altered = done.model_copy(update=change)
+        with pytest.raises(ValueError, match="Unverified late check bill"):
+            audit(**_prefix(saved, reserve, send, altered), late=proof)
+    changed = send.model_copy(update={"at": START + timedelta(seconds=1)})
+    with pytest.raises(ValueError, match="Unverified late check bill"):
+        audit(**_prefix(saved, reserve, changed, done), late=proof)
+    wrong_day = _posting(3500).model_copy(update={"account_day": done.at.date()})
+    for posting in (wrong_day, _posting(3501)):
+        wrong = done.model_copy(update={"posting": posting})
+        with pytest.raises(ValueError, match="Posting differs"):
+            audit(**_prefix(saved, reserve, send, wrong), late=proof)
+    next_reserve = reserve.model_copy(
+        update={
+            "operation": following.operation(ticket),
+            "body": following.body,
+            "at": done.at,
+        }
+    )
+    for extra in (done, send, next_reserve):
+        with pytest.raises(ValueError, match="Unexpected check transition"):
+            audit(**_prefix(saved, reserve, send, done, extra), late=proof)
+    assert audit(**saved) == unknown
 
 
 def test_budget_scope_and_binding() -> None:

@@ -751,11 +751,11 @@ def _check_supplemental_quote(run: review.ReviewRun, expected: Hash) -> None:
     from game_market_intel.services import experiment_review_charges as checks
 
     if TYPE_CHECKING:
-        from test_experiment_review_charges import _request
+        import test_experiment_review_charges as sample
     else:
-        from tests.unit.test_experiment_review_charges import _request
+        from tests.unit import test_experiment_review_charges as sample
 
-    extra, body = _request(1, "D1", "separate", run.ticket)
+    extra, body = sample._request(1, "D1", "separate", run.ticket)
     charge_pin = checks.plan_pin(run.ticket, run.history.commitment, expected, (extra,))
     quote = checks.audit_run(
         run,
@@ -769,6 +769,57 @@ def _check_supplemental_quote(run: review.ReviewRun, expected: Hash) -> None:
     )
     assert quote.state == "pending" and "batch" in quote.over
     assert quote.worst["batch"] == (93, 10_438_031_490)
+    # A billing receipt at the exact stop may reconcile the original dispatch.
+    # It cannot turn an over-limit proposal into a ballot or resume the run.
+    stop = run.ticket.stopped
+    assert stop is not None and run.ticket.opens < stop < run.ticket.deadline
+    original_day = run.ticket.opens.date()
+    reserve = checks.Event(
+        operation=extra.operation(run.ticket),
+        kind="reserve",
+        at=run.ticket.opens,
+        body=extra.body,
+        posting=sample._posting(None).model_copy(update={"account_day": original_day}),
+    )
+    send = reserve.model_copy(update={"kind": "dispatch", "posting": None})
+    head = send.advance(reserve.advance(charge_pin))
+    bill = sample._settle(send, stop + timedelta(days=1))
+    assert bill.posting is not None
+    posting = bill.posting.model_copy(update={"account_day": original_day})
+    bill = bill.model_copy(update={"posting": posting})
+    proof = checks.LateReceipt(
+        reason="stopped",
+        received=stop,
+        pin=digest(
+            [
+                "late-check-bill-v1",
+                run.ticket.model_dump(mode="json"),
+                head,
+                "stopped",
+                stop.isoformat(),
+                str(send.operation),
+                send.body,
+                bill.response,
+                bill.bill,
+            ]
+        ),
+    )
+    before = run.records
+    closed = checks.audit_run(
+        run,
+        registration=expected,
+        checks=(extra,),
+        wires=(body,),
+        expected=charge_pin,
+        events=(reserve, send, bill),
+        witness=bill.advance(head),
+        late=proof,
+        synthetic=True,
+    )
+    assert closed.state == "reconciled" and closed.settled == 1
+    assert (closed.spent_nano, closed.held_nano) == (3500, 0)
+    assert (closed.over, closed.worst) == (quote.over, quote.worst)
+    assert run.records == before and run.ticket.stopped == stop
     for ctx in (run.registration.contexts[0], next(iter(run.inherited.identities))):
         with pytest.raises(ValueError, match="Missing witness or shared context"):
             duplicate = extra.model_copy(update={"context": ctx})

@@ -107,7 +107,42 @@ class Projection:
     settled: int
     spent_nano: int
     held_nano: int
-    state: Literal["pending", "reserved", "unknown", "complete"]
+    state: Literal["pending", "reserved", "unknown", "complete", "reconciled"]
+
+
+class LateReceipt(Frozen):
+    """Separate custody pin over the dispatch prefix and verified synthetic bill."""
+
+    reason: Literal["stopped", "revoked", "expired"]
+    received: datetime
+    pin: Hash
+
+    def verify(
+        self, ticket: Ticket, head: Hash, event: Event, dispatched: datetime
+    ) -> None:
+        require_utc(self.received)
+        end = min(ticket.deadline, ticket.stopped or ticket.deadline)
+        # The bill may predate closure even when the posting follows a restart.
+        if (
+            (self.reason == "expired") != (end == ticket.deadline)
+            or not dispatched < end <= event.at
+            or not dispatched <= self.received <= event.at
+            or self.pin
+            != digest(
+                [
+                    "late-check-bill-v1",
+                    ticket.model_dump(mode="json"),
+                    head,
+                    self.reason,
+                    self.received.isoformat(),
+                    str(event.operation),
+                    event.body,
+                    event.response,
+                    event.bill,
+                ]
+            )
+        ):
+            raise ValueError("Unverified late check bill.")
 
 
 def _wire(
@@ -140,6 +175,7 @@ def audit_checks(
     expected: Hash,
     events: tuple[Event, ...],
     witness: Hash,
+    late: LateReceipt | None = None,
 ) -> Projection:
     """Require independently frozen purposes, context, full requests and latest head."""
     if synthetic is not True:
@@ -206,11 +242,17 @@ def audit_checks(
     seconds = 7045 + 180 * len(checks)
     if seconds > (ticket.deadline - ticket.opens).total_seconds():
         over.append("time")
+    if late is not None:
+        if not events or type(late) is not LateReceipt:
+            raise ValueError("Missing late check settlement.")
+        late = LateReceipt.model_validate_json(late.model_dump_json())
     settled, spent, held, phase = _replay(
-        ticket, checks, events, expected, witness, policy
+        ticket, checks, events, expected, witness, policy, late
     )
-    state: Literal["pending", "reserved", "unknown", "complete"]
-    if settled == len(checks):
+    state: Literal["pending", "reserved", "unknown", "complete", "reconciled"]
+    if late is not None:
+        state = "reconciled"
+    elif settled == len(checks):
         state = "complete"
     elif phase == 0:
         state = "pending"
@@ -228,21 +270,28 @@ def _replay(
     head: Hash,
     witness: Hash,
     policy: ResearchCostPolicy,
+    late: LateReceipt | None,
 ) -> tuple[int, int, int, int]:
     responses: set[str] = set()
     stamp = ticket.opens
+    end = min(ticket.deadline, ticket.stopped or ticket.deadline)
     day = stamp.date()
     index = phase = held = spent = 0
-    for raw in events:
+    for n, raw in enumerate(events, 1):
         event = Event.model_validate_json(raw.model_dump_json())
         require_utc(event.at)
+        # Only the final, already dispatched operation can reconcile after closure.
+        tail = late is not None and n == len(events)
         if (
             index >= len(checks)
             or event.kind != ("reserve", "dispatch", "settle")[phase]
-            or not stamp <= event.at < ticket.deadline
-            or (ticket.stopped is not None and event.at >= ticket.stopped)
+            or event.at < stamp
+            or (event.at >= end) != tail
+            or (tail and phase != 2)
         ):
             raise ValueError("Unexpected check transition.")
+        if late is not None and tail:
+            late.verify(ticket, head, event, dispatched=stamp)
         check = checks[index]
         if event.operation != check.operation(ticket) or event.body != check.body:
             raise ValueError("Different check operation.")
@@ -290,6 +339,7 @@ def audit_run(
     expected: Hash,
     events: tuple[Event, ...],
     witness: Hash,
+    late: LateReceipt | None = None,
     synthetic: bool = False,
 ) -> Projection:
     """Pair the separate cost projection with the original synthetic journal."""
@@ -323,4 +373,5 @@ def audit_run(
         expected=expected,
         events=events,
         witness=witness,
+        late=late,
     )
