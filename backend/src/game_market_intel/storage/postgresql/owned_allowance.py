@@ -169,6 +169,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v172-panel-renewal",
         "gml-security-v173-panel-assessment",
         "gml-security-v174-standing-followon",
+        "gml-security-v175-review-preparation",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

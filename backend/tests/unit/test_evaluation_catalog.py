@@ -827,6 +827,8 @@ def test_standing_followon_revision() -> None:
     [
         ("r6pa0204", "gmi_standing_followon"),
         ("r6sf0205", "gmi_panel_retirement"),
+        ("r6sf0205", "gmi_review_preparation"),
+        ("r6rp0206", "gmi_standing_followon"),
     ],
 )
 def test_standing_and_retirement_grants_cannot_substitute(
@@ -875,6 +877,7 @@ def test_standing_and_retirement_grants_cannot_substitute(
         (acceptance.panel_blocks, acceptance.panel_renewal),
         (acceptance.panel_renewal, acceptance.panel_retirement),
         (acceptance.panel_retirement, acceptance.standing_followon),
+        (acceptance.standing_followon, acceptance.review_preparation),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -932,9 +935,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_panel_renewal(migration)
         elif after is acceptance.panel_retirement:
             acceptance.verify_panel_retirement(migration)
-        else:
-            assert after is acceptance.standing_followon
+        elif after is acceptance.standing_followon:
             acceptance.verify_standing_followon(migration)
+        else:
+            assert after is acceptance.review_preparation
+            acceptance.verify_review_preparation(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1177,6 +1182,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.panel_renewal,
         acceptance.panel_retirement,
         acceptance.standing_followon,
+        acceptance.review_preparation,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

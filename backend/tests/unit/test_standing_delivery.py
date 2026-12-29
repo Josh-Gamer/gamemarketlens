@@ -63,6 +63,7 @@ DELIVERY_CATALOGS = (
     OPERATOR_RECOVERY,
     SEAL_RECOVERY,
     "gml-security-v173-panel-assessment",
+    "gml-security-v174-standing-followon",
     INTAKE_PROFILES[-1],
 )
 
@@ -71,8 +72,11 @@ def test_delivery_support_tracks_intake_after_client_confirmation() -> None:
     start = INTAKE_PROFILES.index(FIRST_DELIVERY)
     assert delivery.CLIENT_PROFILES == INTAKE_PROFILES[start:]
     assert set(DELIVERY_CATALOGS) <= set(delivery.CLIENT_PROFILES)
-    assert INTAKE_PROFILES[-1] == "gml-security-v174-standing-followon"
-    for contract in INTAKE_PROFILES[-2:]:
+    assert INTAKE_PROFILES[-2:] == (
+        "gml-security-v174-standing-followon",
+        "gml-security-v175-review-preparation",
+    )
+    for contract in INTAKE_PROFILES[-3:]:
         assert delivery.requires_client(contract, "name")
         assert delivery.requires_client(contract, "profile")
         assert not delivery.requires_client(contract, "identity")

@@ -39,6 +39,9 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     replacement_panel_catalog as replacement,
 )
+from game_market_intel.storage.postgresql import (
+    review_preparation_catalog as preparation,
+)
 from game_market_intel.storage.postgresql import review_transfer_catalog as catalog
 from game_market_intel.storage.postgresql import seal_recovery_catalog as closing
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
@@ -258,6 +261,31 @@ def test_grouped_verification_starts_at_review_transfer() -> None:
     assert followon.FULL_SHA256 != retired.FULL_SHA256
     assert followon.COMPACT_SHA256 != retired.COMPACT_SHA256
     _baseline(followon).verify(followon)
+
+
+def test_review_preparation_measurement() -> None:
+    from tools.verification.evaluation_postgresql import LEGACY_PAIRS
+
+    assert (followon, preparation) not in LEGACY_PAIRS
+    assert lab._expected(preparation, installing=True) == followon.REVISION
+    assert lab._expected(preparation, installing=False) == preparation.REVISION
+    deltas = {
+        "tables": 2,
+        "columns": 18,
+        "indexes": 5,
+        "policies": 3,
+        "functions": 3,
+        "constraints": 43,
+    }
+    assert preparation.COUNTS == {
+        k: followon.COUNTS[k] + delta for k, delta in deltas.items()
+    }
+    assert preparation.RELATION_LIMIT == followon.RELATION_LIMIT + 7
+    assert preparation.FUNCTION_LIMIT == followon.FUNCTION_LIMIT + 3
+    assert preparation.TRIGGER_LIMIT == followon.TRIGGER_LIMIT
+    assert preparation.FULL_SHA256 != followon.FULL_SHA256
+    assert preparation.COMPACT_SHA256 != followon.COMPACT_SHA256
+    _baseline(preparation).verify(preparation)
 
 
 @pytest.mark.parametrize(

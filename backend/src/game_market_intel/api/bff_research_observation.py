@@ -335,6 +335,7 @@ class BffResearchObservation:
             "gml-security-v172-panel-renewal",
             "gml-security-v173-panel-assessment",
             "gml-security-v174-standing-followon",
+            "gml-security-v175-review-preparation",
         } or (
             configured
             and catalog
@@ -342,6 +343,7 @@ class BffResearchObservation:
                 "gml-security-v126-controlled-pairs",
                 "gml-security-v173-panel-assessment",
                 "gml-security-v174-standing-followon",
+                "gml-security-v175-review-preparation",
             }
         ):
             raise ValueError("Unexpected study capability.")

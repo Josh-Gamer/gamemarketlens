@@ -476,6 +476,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v172-panel-renewal",
                     "gml-security-v173-panel-assessment",
                     "gml-security-v174-standing-followon",
+                    "gml-security-v175-review-preparation",
                 }
             ):
                 raise PersistenceValidationError()
@@ -720,6 +721,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v172-panel-renewal",
             "gml-security-v173-panel-assessment",
             "gml-security-v174-standing-followon",
+            "gml-security-v175-review-preparation",
         }:
             raise PersistenceValidationError()
         raw = self._session.scalar(
@@ -1010,6 +1012,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v172-panel-renewal",
                         "gml-security-v173-panel-assessment",
                         "gml-security-v174-standing-followon",
+                        "gml-security-v175-review-preparation",
                     }:
                         return
                 admit_product_transaction(self._session)
@@ -1394,6 +1397,7 @@ class PostgresqlDailyProductRepository:
                     "gml-security-v172-panel-renewal",
                     "gml-security-v173-panel-assessment",
                     "gml-security-v174-standing-followon",
+                    "gml-security-v175-review-preparation",
                 }:
                     return None  # Independently admitted historical implementation.
                 raw = self._session.scalar(
@@ -1649,6 +1653,7 @@ class PostgresqlDailyProductRepository:
             "gml-security-v172-panel-renewal",
             "gml-security-v173-panel-assessment",
             "gml-security-v174-standing-followon",
+            "gml-security-v175-review-preparation",
         }:
             return None
         return self._product_change(

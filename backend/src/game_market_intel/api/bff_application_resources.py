@@ -606,6 +606,8 @@ class BffApplicationResources:
                 )
                 owned.own(self._password_gateway.aclose)
                 engines.append(receiver_engine)
+            # SC175 cannot consume a leftover study configuration on any principal.
+            preparation_only = "gml-security-v175-review-preparation" in profiles
             revalidate: Callable[[UUID], None] | None = None
             if config.password_revalidation is not None:
                 stage = "independent password database admission"
@@ -636,7 +638,7 @@ class BffApplicationResources:
                 )
                 owned.own_client(check)
                 revalidate = check.ensure
-                if config.study_deployment is not None:
+                if not preparation_only and config.study_deployment is not None:
                     from game_market_intel.api.bff_study_host import study_revalidation
 
                     revalidate = study_revalidation(revalidate)
@@ -1156,6 +1158,7 @@ class BffApplicationResources:
                 controlled_study = None
                 if (
                     trial_config is not None
+                    and not preparation_only
                     and config.study_deployment is not None
                     and trial_config.version == "private-research-v2"
                     and config.product_queue_enabled
@@ -1301,6 +1304,7 @@ class BffApplicationResources:
                 {"gml-security-v172-panel-renewal"},
                 {"gml-security-v173-panel-assessment"},
                 {"gml-security-v174-standing-followon"},
+                {"gml-security-v175-review-preparation"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

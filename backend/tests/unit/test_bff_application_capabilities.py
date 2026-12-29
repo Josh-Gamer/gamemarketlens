@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 188
+    assert len(profiles) == 189
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -278,6 +278,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert followon in profiles and application_capabilities(
         followon
     ) == application_capabilities(retirement)
+    preparation = "gml-security-v175-review-preparation"
+    assert preparation in profiles and application_capabilities(
+        preparation
+    ) == application_capabilities(followon)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -388,6 +392,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         panel_renewal,
         retirement,
         followon,
+        preparation,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1345,6 +1350,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         host.RENEWED_PROFILE,
         "gml-security-v173-panel-assessment",
         "gml-security-v174-standing-followon",
+        "gml-security-v175-review-preparation",
     ):
         created = host.host_if_adopted(
             config,
@@ -1425,6 +1431,9 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "r6sf0205",
         "gml-security-v174-standing-followon ",
         "gml-security-v175-standing-followon",
+        "r6rp0206",
+        "gml-security-v175-review-preparation ",
+        "gml-security-v176-review-preparation",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

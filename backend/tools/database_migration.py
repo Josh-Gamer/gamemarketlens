@@ -39,6 +39,7 @@ from tools.database_lifecycle import Lifecycle
 from tools.database_panel_quiescence import PanelQuiescenceReturn
 from tools.database_panel_return import PanelReturn
 from tools.database_plan import (
+    PREPARATION_CHECKS,
     RENEWAL_CHECKS,
     Authority,
     Purpose,
@@ -65,6 +66,9 @@ if TYPE_CHECKING:
     )
     from game_market_intel.storage.postgresql.panel_retirement_scope import Withdrawal
     from game_market_intel.storage.postgresql.replacement_panel_upgrade import Preview
+    from game_market_intel.storage.postgresql.review_preparation_upgrade import (
+        History as PreparationHistory,
+    )
     from game_market_intel.storage.postgresql.standing_followon_upgrade import (
         History as StandingHistory,
     )
@@ -127,6 +131,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             registered_recovery_catalog,
             replacement_panel_catalog,
             resume_catalog,
+            review_preparation_catalog,
             review_transfer_catalog,
             reviewed_catalog,
             revisit_catalog,
@@ -492,12 +497,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == renewal:
             return after.pins == retirement
+        followon = (
+            standing_followon_catalog.REVISION,
+            standing_followon_catalog.CONTRACT,
+            standing_followon_catalog.FULL_SHA256,
+            standing_followon_catalog.COMPACT_SHA256,
+        )
         if before.pins == retirement:
+            return after.pins == followon
+        if before.pins == followon:
             return after.pins == (
-                standing_followon_catalog.REVISION,
-                standing_followon_catalog.CONTRACT,
-                standing_followon_catalog.FULL_SHA256,
-                standing_followon_catalog.COMPACT_SHA256,
+                review_preparation_catalog.REVISION,
+                review_preparation_catalog.CONTRACT,
+                review_preparation_catalog.FULL_SHA256,
+                review_preparation_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -714,9 +727,13 @@ class Upgrade:
         return digest(asdict(self))
 
     def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import review_preparation_catalog
+
         scope = authority.scope
         if (
-            not _admitted(scope.environment, self.before, self.after)
+            (type(self) is ReviewPreparationUpgrade)
+            != (self.after.revision == review_preparation_catalog.REVISION)
+            or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
             or set(scope.roles) != set(Role)
@@ -797,6 +814,7 @@ PANEL_RENEWAL_DECISION = "gmi_panel_renewal_decision"
 PANEL_RENEWAL_PREVIEW = "gmi_panel_renewal_preview"
 PANEL_RETIREMENT = "gmi_panel_retirement"
 STANDING_FOLLOWON = "gmi_standing_followon"
+REVIEW_PREPARATION = "gmi_review_preparation"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -838,6 +856,7 @@ def _require_panel_writer(config: Config) -> None:
         PANEL_RENEWAL_PREVIEW,
         PANEL_RETIREMENT,
         STANDING_FOLLOWON,
+        REVIEW_PREPARATION,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1799,6 +1818,139 @@ class StandingFollowOnWrite:
 
 
 @dataclass(frozen=True)
+class ReviewPreparationUpgrade(HostedUpgrade):
+    """One empty SC175 installation. No renewal, enrollment or payment."""
+
+    history: PreparationHistory = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        from game_market_intel.storage.postgresql import (
+            review_preparation_catalog,
+            standing_followon_catalog,
+        )
+        from game_market_intel.storage.postgresql.review_preparation_upgrade import (
+            History,
+        )
+
+        if (
+            type(self) is not ReviewPreparationUpgrade
+            or not authority.scope.controlled_upgrade
+            or self.before.revision != standing_followon_catalog.REVISION
+            or self.after.revision != review_preparation_catalog.REVISION
+            or type(self.history) is not History
+        ):
+            raise Denied
+        try:
+            self.history.validate()
+        except (TypeError, ValueError):
+            raise Denied from None
+        super().validate(authority)
+
+    def apply_review_preparation(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        """Keep the original migration transaction through the post-stamp check."""
+        from alembic import command
+
+        self.validate(authority)
+        _require_panel_writer(config)
+        c = config.attributes["connection"]
+        if (
+            not isinstance(c, Connection)
+            or c.in_nested_transaction()
+            or any(k.startswith("gmi_") for k in config.attributes)
+        ):
+            raise Denied
+        tx = c.get_transaction()
+        if tx is None:
+            raise Denied
+        change = ReviewPreparationWrite(self, authority, target, ticket, until, c, tx)
+        with authority._review_preparation(change):
+            change.check(c, self.before.revision)
+            config.attributes[REVIEW_PREPARATION] = change
+            try:
+                command.upgrade(config, self.after.revision)
+                if (
+                    not change.used
+                    or config.attributes.get("connection") is not c
+                    or any(k.startswith("gmi_") for k in config.attributes)
+                ):
+                    raise Denied
+            finally:
+                config.attributes.pop(REVIEW_PREPARATION, None)
+
+    def confirm_review_preparation(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        """Verify the empty installation and its history in this Owner snapshot."""
+        return authority.observe_review_preparation(c, target, until, self)
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ReviewPreparationWrite:
+    """Bind the revision body and its receipt to one live connection and ticket."""
+
+    plan: ReviewPreparationUpgrade
+    authority: Authority
+    target: Target
+    ticket: UUID
+    until: datetime
+    connection: Connection
+    transaction: object
+    used: bool = field(default=False, init=False)
+
+    def _active(self, c: Connection) -> None:
+        if (
+            self.authority._preparation_write is not self
+            or self.authority.in_flight(self.target, Role.MIGRATION, self.until)
+            != (self.ticket, "upgrade")
+            or self.connection is not c
+            or c.closed
+            or c.invalidated
+            or c.in_nested_transaction()
+            or not c.in_transaction()
+            or c.get_transaction() is not self.transaction
+        ):
+            raise Denied
+
+    def check(self, c: Connection, revision: str) -> None:
+        if (
+            type(self.plan) is not ReviewPreparationUpgrade
+            or revision != (self.plan.after if self.used else self.plan.before).revision
+        ):
+            raise Denied
+        self.plan.validate(self.authority)
+        self._active(c)
+        identity = c.exec_driver_sql(
+            "SELECT current_database(),session_user,current_user=session_user,"
+            "(SELECT version_num FROM public.gmi_alembic_version)"
+        ).one()
+        self._active(c)
+        expected = self.target.database, self.target.migration, True, revision
+        if tuple(identity) != expected:
+            raise Denied
+
+    def consume(self, c: Connection) -> None:
+        if self.used:
+            raise Denied
+        self.check(c, self.plan.before.revision)
+        object.__setattr__(self, "used", True)
+
+    def verify_installed(self) -> None:
+        from game_market_intel.storage.postgresql import review_preparation_upgrade
+
+        c = self.connection
+        self.check(c, self.plan.after.revision)
+        review_preparation_upgrade.require_installed(c, self.plan.history, self.until)
+        self.check(c, self.plan.after.revision)
+
+
+@dataclass(frozen=True)
 class Observation:
     """One new database snapshot for the assigned read step."""
 
@@ -1824,6 +1976,13 @@ class RenewalObservation(Observation):
     """An Owner verified the original grant and the new row in this read."""
 
     renewal_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class ReviewPreparationObservation(Observation):
+    """One SC175 readback bound to the current Owner ticket."""
+
+    preparation_proof: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -1921,6 +2080,7 @@ class Coordinator:
                 DispatchUpgrade,
                 StandingUpgrade,
                 StandingFollowOnUpgrade,
+                ReviewPreparationUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -1963,7 +2123,10 @@ class Coordinator:
                 != (plan.after.revision == panel_retirement_catalog.REVISION)
                 or (type(plan) is StandingFollowOnUpgrade)
                 != (plan.after.revision == standing_followon_catalog.REVISION)
-                or (type(plan) is PanelRetirementUpgrade and reconciliation is not None)
+                or (
+                    type(plan) in (PanelRetirementUpgrade, ReviewPreparationUpgrade)
+                    and reconciliation is not None
+                )
                 or (
                     type(plan) is StandingFollowOnUpgrade
                     and reconciliation is not None
@@ -2108,6 +2271,19 @@ class Coordinator:
                 or not isinstance(row.connection, UUID)
                 or row.role is not role
                 or (
+                    type(self._plan) is ReviewPreparationUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not ReviewPreparationObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_preparation(
+                            ticket, step, self._plan.receipt(), row.preparation_proof
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -2174,6 +2350,12 @@ class Coordinator:
                     or (
                         kind is StandingFollowOnUpgrade
                         and not self._auth.followon_checked(ticket)
+                    )
+                    or self._auth.review_preparation_bound
+                    != (kind is ReviewPreparationUpgrade)
+                    or (
+                        kind is ReviewPreparationUpgrade
+                        and not self._auth.review_preparation_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

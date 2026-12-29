@@ -52,6 +52,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   withdrawal and expiry (9892, 9901). Two boot modes shared one pin
   in 9923. An isolated receiver preserved the first visible failure
   during diagnostics and cleanup and released its lock (9932).
+  A Windows parent verified six synthetic exit receipts, including a
+  stalled worker and concurrent cleanup failure (9965). Preserve the
+  missing receipt (9962). Check the host environment and require an
+  independent receipt even on exit code zero (9966–9967).
   Before round two, verify explicit `intake=true` on the
   correct deployment, the Windows launcher, current authority, counters
   and [both directories](docs/product/source-support.md#independent-observer-coverage).
@@ -273,7 +277,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     Decision 9839 approves only restricted preparation under item 1 of
     9799. Decision 9925 permits one minimal installation after the
     checks in 9865. Keep it empty and disabled. Preserve the closed
-    association. Assess source discovery and independent review in
+    association. The [SC175 candidate](backend/src/game_market_intel/storage/postgresql/review_preparation_upgrade.py)
+    passed isolated rollback and installation with synthetic history
+    (9954). Keep the failed pre-role inspection (9948). Verify the
+    paused controls twice and the restored state on the final Owner
+    read. Deployment alone cannot confirm installation or activation.
+    Assess source discovery and independent review in
     separate contexts offline, with a separate witness. Two human
     reviewers are no longer a prerequisite for this preparation.
     The existing comparison still expects matching reviewers. The

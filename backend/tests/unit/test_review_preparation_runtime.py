@@ -1,0 +1,131 @@
+"""SC175 keeps the previous product paths and the experiment boundary closed."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, Mock, PropertyMock, patch
+
+import pytest
+
+from game_market_intel.api import bff_application_database as admission
+from game_market_intel.api import bff_application_resources as application
+from game_market_intel.api.bff_application_capabilities import application_capabilities
+from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.storage.postgresql import (
+    model_queue_budget_catalog,
+    review_preparation_catalog,
+    standing_followon_catalog,
+)
+from game_market_intel.storage.postgresql.security_roles import (
+    ENVIRONMENT_LOGIN_MEMBERSHIPS,
+)
+
+if TYPE_CHECKING:
+    from test_bff_application_resources import ResourceProbe
+    from test_bff_competition_runtime import configuration
+else:
+    from tests.unit.test_bff_application_resources import ResourceProbe
+    from tests.unit.test_bff_competition_runtime import configuration
+
+PROFILE = "gml-security-v175-review-preparation"
+
+
+def test_stale_study_is_not_read_when_composing_ordinary_products(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    probe = ResourceProbe(monkeypatch)
+    config = configuration()
+    assert config.controlled_research and config.controlled_research.trial
+    stale = PropertyMock(side_effect=AssertionError("Dormant study read"))
+    monkeypatch.setattr(type(config), "study_deployment", stale)
+    capabilities = application_capabilities(PROFILE) & {
+        "strategy",
+        "trial",
+        "model_execution",
+        "model_queue",
+        "daily_product",
+        "source_schedule",
+        "competition_product",
+        "automatic_research",
+    }
+    monkeypatch.setattr(application, "admit_application_database", lambda *_: PROFILE)
+    monkeypatch.setattr(application, "application_capabilities", lambda _: capabilities)
+    owner = application.BffApplicationResources(config, probe.factories())
+
+    async def run() -> None:
+        async with owner.history() as runtime:
+            assert runtime.strategy is not None and runtime.products is not None
+            assert runtime.strategy.competition is not None
+            assert runtime.strategy.controlled_study is None
+
+    asyncio.run(run())
+    stale.assert_not_called()
+
+
+@pytest.mark.parametrize("login", ["authenticated", "pre_auth", "auth"])
+@pytest.mark.parametrize("closed", [True, False, None])
+def test_application_requires_closed_registry(
+    login: admission.ApplicationLogin, closed: bool | None
+) -> None:
+    role = next(
+        item.target
+        for item in ENVIRONMENT_LOGIN_MEMBERSHIPS
+        if item.login_class == login
+    )
+    engine = MagicMock()
+    engine.url.database, engine.url.username = "task", "app"
+    connection = engine.connect.return_value.__enter__.return_value
+    identity = ("task", "app", "app", True, False, False, False, False, False)
+    membership = (role, "app", False, True, False)
+    schema = ("gmi_schema_owner", True, False, False)
+    connection.execute.side_effect = [
+        None,
+        None,
+        Mock(**{"one.return_value": identity}),
+        Mock(**{"one.return_value": (False,) * 6}),
+        Mock(**{"all.return_value": [membership]}),
+        Mock(**{"one.return_value": schema}),
+        Mock(**{"all.return_value": [("administration_grants",)]}),
+        Mock(**{"scalar_one.return_value": f"SELECT '{PROFILE}'::text"}),
+    ]
+    connection.scalar.return_value = closed
+    with patch.object(review_preparation_catalog, "admit_catalog") as exact:
+        if closed is True:
+            assert admission.admit_application_database(engine, login) == PROFILE
+        else:
+            with pytest.raises(admission.BffDatabaseAdmissionError):
+                admission.admit_application_database(engine, login)
+        exact.assert_called_once_with(connection)
+    connection.scalar.assert_called_once()
+    assert "register_experiment_sample" in str(connection.scalar.call_args.args[0])
+    connection.commit.assert_not_called()
+
+
+def test_product_execution_requires_exact_preparation_catalog() -> None:
+    connection = MagicMock()
+    marker = f"SELECT '{PROFILE}'::text"
+    connection.execute.return_value.scalar_one.return_value = marker
+    admit = model_queue_budget_catalog.admit_product_execution_catalog
+    with (
+        patch.object(review_preparation_catalog, "admit_catalog") as exact,
+        patch.object(standing_followon_catalog, "admit_catalog") as previous,
+    ):
+        assert admit(connection) == PROFILE
+        exact.assert_called_once_with(connection)
+        exact.side_effect = ValueError("Catalog mismatch")
+        with pytest.raises(ValueError, match="Catalog mismatch"):
+            admit(connection)
+        previous.assert_not_called()
+
+
+def test_review_preparation_observation_only_accepts_closed_adapter() -> None:
+    events: list[str] = []
+    observation = BffResearchObservation(events.append)
+    observation.comparison_adapter(catalog=PROFILE, configured=False)
+    with pytest.raises(ValueError, match="Unexpected study capability"):
+        observation.comparison_adapter(catalog=PROFILE, configured=True)
+    assert len(events) == 1
+    receipt = json.loads(events[0])
+    assert receipt["catalog"] == PROFILE and receipt["adapter"] == "closed"

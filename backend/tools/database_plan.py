@@ -25,6 +25,10 @@ from tools.database_diagnostics import Denied, Outcome, Role
 if TYPE_CHECKING:
     from sqlalchemy import Connection
 
+    from tools.database_migration import (
+        ReviewPreparationUpgrade,
+        ReviewPreparationWrite,
+    )
     from tools.database_session import Target
     from tools.database_suspension import RecoveryEvidence
     from tools.standing_extension import Extension
@@ -63,6 +67,7 @@ UPGRADE_ROLES = {
 }
 
 RENEWAL_CHECKS = frozenset({"conservation", "readiness", "final"})
+PREPARATION_CHECKS = frozenset({"conservation", "readiness", "final"})
 
 _SUPPORT_READS = {
     "catalog_read": Role.MIGRATION,
@@ -134,6 +139,7 @@ class Scope:
             registered_recovery_catalog,
             replacement_panel_catalog,
             resume_catalog,
+            review_preparation_catalog,
             review_transfer_catalog,
             reviewed_catalog,
             revisit_catalog,
@@ -346,6 +352,10 @@ class Scope:
                 panel_retirement_catalog.REVISION,
                 panel_retirement_catalog.CONTRACT,
             ): standing_followon_catalog.REVISION,
+            (
+                standing_followon_catalog.REVISION,
+                standing_followon_catalog.CONTRACT,
+            ): review_preparation_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -430,6 +440,11 @@ class Authority:
         self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
         self._upgrade_data: str | None = None
+        self._preparation_write: ReviewPreparationWrite | None = None
+        self._preparation_checked: UUID | None = None
+        self._preparation_attempt: UUID | None = None
+        self._preparation_read: tuple[UUID, str, str, str] | None = None
+        self._preparation_sessions: set[int] = set()
         self._assessment_ticket: UUID | None = None
         self._assessment_applied = False
         self._followon_checked: UUID | None = None
@@ -914,6 +929,125 @@ class Authority:
         """Precommit evidence only. The writer owns commit and acknowledgement."""
         return self.followon_bound and self._followon_checked == ticket
 
+    @property
+    def review_preparation_bound(self) -> bool:
+        return self._upgrade_data == "review_preparation"
+
+    @contextmanager
+    def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
+        """Fence a single empty installation, even if the transaction fails."""
+        from game_market_intel.storage.postgresql import review_preparation_catalog
+        from tools.database_migration import ReviewPreparationWrite
+
+        if (
+            type(change) is not ReviewPreparationWrite
+            or change.authority is not self
+            or change.used
+            or self._reconciliation is not None
+            or self.scope.successor != review_preparation_catalog.REVISION
+        ):
+            raise Denied
+        target, ticket, until = change.target, change.ticket, change.until
+        self._bind_data(target, ticket, until, "review_preparation")
+        self._preparation_write = change
+        try:
+            yield
+            if not change.used or self.in_flight(target, Role.MIGRATION, until) != (
+                ticket,
+                "upgrade",
+            ):
+                raise Denied
+            # Consumption alone cannot establish the stamp or the preserved history.
+            change.verify_installed()
+            self._preparation_checked = ticket
+        finally:
+            self._preparation_write = None
+
+    def review_preparation_checked(self, ticket: UUID) -> bool:
+        return self.review_preparation_bound and self._preparation_checked == ticket
+
+    def observe_review_preparation(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: ReviewPreparationUpgrade,
+    ) -> str:
+        """Consume this Owner read once, even if the history check fails."""
+        from sqlalchemy import Connection
+
+        from game_market_intel.storage.postgresql import review_preparation_upgrade
+        from tools.database_migration import ReviewPreparationUpgrade
+
+        ticket, step = self.in_flight(target, Role.OWNER, until)
+        if (
+            type(plan) is not ReviewPreparationUpgrade
+            or not self.review_preparation_bound
+            or self._preparation_checked is None
+            or step not in PREPARATION_CHECKS
+            or self._preparation_attempt == ticket
+            or self._preparation_read is not None
+            or not isinstance(c, Connection)
+        ):
+            raise Denied
+        plan.validate(self)
+        self._preparation_attempt = ticket
+        tx = c.get_transaction()
+
+        def active() -> None:
+            if (
+                tx is None
+                or c.closed
+                or c.invalidated
+                or not c.in_transaction()
+                or c.in_nested_transaction()
+                or c.get_transaction() is not tx
+                or self.in_flight(target, Role.OWNER, until) != (ticket, step)
+            ):
+                raise Denied
+
+        def session() -> int:
+            active()
+            row = c.exec_driver_sql(
+                "SELECT current_database(),session_user,current_user=session_user "
+                "AND NOT pg_is_in_recovery(),current_setting('transaction_isolation'),"
+                "current_setting('transaction_read_only'),pg_backend_pid(),"
+                "(SELECT version_num FROM public.gmi_alembic_version)"
+            ).one()
+            active()
+            database, owner, valid, isolation, mode, pid, revision = row
+            if (
+                revision != plan.after.revision
+                or database != target.database
+                or owner != target.owner
+                or valid is not True
+                or isolation != "repeatable read"
+                or mode != "on"
+                or type(pid) is not int
+                or pid <= 0
+            ):
+                raise Denied
+            return pid
+
+        pid = session()
+        if pid in self._preparation_sessions:
+            raise Denied
+        self._preparation_sessions.add(pid)
+        review_preparation_upgrade.verify_readback(c, plan.history, until, step)
+        if session() != pid:
+            raise Denied
+        plan.validate(self)
+        reviewed = plan.receipt()
+        proof = digest([ticket.hex, step, reviewed, pid, uuid4().hex])
+        self._preparation_read = (ticket, step, reviewed, proof)
+        return proof
+
+    def observed_preparation(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return type(proof) is str and self._preparation_read == expected
+
     @contextmanager
     def _assessment(
         self, target: Target, ticket: UUID, until: datetime
@@ -1056,8 +1190,16 @@ class Authority:
         if ticket not in self._open or not isinstance(outcome, Outcome):
             raise Denied
         role, action, _ = self._open[ticket]
-        if action == "upgrade" and outcome is Outcome.ACK and self.followon_bound:
-            if not self.followon_checked(ticket):
+        if action == "upgrade" and outcome is Outcome.ACK:
+            from game_market_intel.storage.postgresql import review_preparation_catalog
+
+            if self.followon_bound and not self.followon_checked(ticket):
+                raise Denied
+            if (
+                self.scope.controlled_upgrade
+                and self.scope.successor == review_preparation_catalog.REVISION
+                and not self.review_preparation_checked(ticket)
+            ):
                 raise Denied
         if action == "assess" and outcome is Outcome.ACK:
             if not self.assessment_applied(ticket):
@@ -1076,6 +1218,18 @@ class Authority:
             raise Denied
         if self._renewal_read is not None and self._renewal_read[0] == ticket:
             self._renewal_read = None
+        if (
+            self.review_preparation_bound
+            and action in PREPARATION_CHECKS
+            and outcome is Outcome.OK
+            and (
+                self._preparation_read is None
+                or self._preparation_read[:2] != (ticket, action)
+            )
+        ):
+            raise Denied
+        if self._preparation_read is not None and self._preparation_read[0] == ticket:
+            self._preparation_read = None
         del self._open[ticket]
         event = Event(ticket, role, action, outcome, datetime.now(UTC), inventory)
         self._record(event)
