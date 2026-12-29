@@ -158,8 +158,36 @@ def test_partial_or_foreign_catalog(catalog: sqlite3.Connection, change: str) ->
     assert not _visible(catalog)
 
 
+@pytest.mark.parametrize(
+    ("read_only", "isolation", "allowed"),
+    (
+        ("on", "repeatable read", True),
+        ("on", "serializable", True),
+        ("off", "repeatable read", False),
+        ("off", "serializable", False),
+        ("on", "read committed", False),
+        ("on", "read uncommitted", False),
+        (None, "repeatable read", False),
+        ("on", None, False),
+    ),
+)
+def test_active_transaction_settings(
+    catalog: sqlite3.Connection,
+    read_only: str | None,
+    isolation: str | None,
+    allowed: bool,
+) -> None:
+    # Substitute only the PostgreSQL settings lookup in this synthetic verdict.
+    settings = {"transaction_read_only": read_only, "transaction_isolation": isolation}
+    catalog.create_function("current_setting", 1, settings.__getitem__)
+    predicate = guard._SNAPSHOT.replace("pg_catalog.", "")
+    result = catalog.execute(f"SELECT ({predicate}) IS TRUE").fetchone()
+    assert result == (int(allowed),)
+
+
 def test_guard_uses_the_projection_snapshot() -> None:
     sql = guard.GUARDED_PROJECTION
+    assert f"checked.fourth_visible AND ({guard._SNAPSHOT}) AS fourth_visible" in sql
     assert sql.count(guard.VISIBILITY_SQL) == sql.count(fourth.PROJECTION) == 1
     assert "WITH gate AS MATERIALIZED" in sql and "LEFT JOIN LATERAL" in sql
     assert "LIMIT CASE WHEN gate.fourth_visible IS TRUE THEN 2 ELSE 0 END" in sql

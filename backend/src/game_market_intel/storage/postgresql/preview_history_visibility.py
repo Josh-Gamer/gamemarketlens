@@ -7,6 +7,11 @@ snapshot. Never use an earlier visibility result to authorize a later read.
 
 import re
 from collections.abc import Mapping, Sequence
+from uuid import UUID
+
+import psycopg
+from psycopg.pq import TransactionStatus
+from sqlalchemy import Connection, text
 
 from game_market_intel.storage.postgresql import preview_history_fourth as fourth
 
@@ -154,8 +159,17 @@ VISIBILITY_SQL = f"WITH {_MANIFEST}, {_CATALOG} {_VERDICT}"
 
 # LIMIT 0 prevents a filtered history from being interpreted as zero activity.
 # Two results suffice to reject a duplicate. Preserve the native column types.
+# Check the active transaction on the server, not the session defaults.
+_SNAPSHOT = """
+pg_catalog.current_setting('transaction_read_only') = 'on'
+AND pg_catalog.current_setting('transaction_isolation')
+    IN ('repeatable read', 'serializable')
+"""
 GUARDED_PROJECTION = f"""
-WITH gate AS MATERIALIZED ({VISIBILITY_SQL})
+WITH gate AS MATERIALIZED (
+    SELECT checked.fourth_visible AND ({_SNAPSHOT}) AS fourth_visible
+    FROM ({VISIBILITY_SQL}) AS checked
+)
 SELECT gate.fourth_visible, h.*
 FROM gate
 LEFT JOIN LATERAL (
@@ -163,6 +177,71 @@ LEFT JOIN LATERAL (
     LIMIT CASE WHEN gate.fourth_visible IS TRUE THEN 2 ELSE 0 END
 ) h ON true
 """
+
+
+def read_visible(
+    connection: Connection,
+    *,
+    owner: UUID,
+    old_study: UUID,
+    old_task: UUID,
+    ledger_pin: str,
+    fourth_seal: str,
+) -> tuple[dict[str, object]]:
+    """Read inside the caller's protected snapshot, without switching roles."""
+    ids = owner, old_study, old_task
+    if (
+        any(type(value) is not UUID or not value.int for value in ids)
+        or len(set(ids)) != len(ids)
+        or any(
+            type(pin) is not str
+            or re.fullmatch("[0-9a-f]{64}", pin) is None
+            or pin == "0" * 64
+            for pin in (ledger_pin, fourth_seal)
+        )
+    ):
+        raise ValueError("Invalid fourth binding.")
+    transaction = connection.get_transaction()
+    if (
+        connection.dialect.name != "postgresql"
+        or transaction is None
+        or not connection.in_transaction()
+        or connection.engine.echo
+        or not connection.engine.hide_parameters
+    ):
+        raise ValueError("Protected preview snapshot required.")
+    driver = connection.connection.driver_connection
+
+    def check_transaction() -> None:
+        # SQLAlchemy can have a logical transaction before BEGIN or in autocommit.
+        if (
+            connection.get_transaction() is not transaction
+            or connection.connection.driver_connection is not driver
+            or not isinstance(driver, psycopg.Connection)
+            or driver.autocommit is not False
+            or driver.info.transaction_status is not TransactionStatus.INTRANS
+        ):
+            raise ValueError("Protected preview snapshot required.")
+
+    check_transaction()
+    if connection.get_isolation_level() not in ("REPEATABLE READ", "SERIALIZABLE"):
+        raise ValueError("Protected preview snapshot required.")
+    with connection.execute(
+        text(GUARDED_PROJECTION),
+        {
+            "owner": owner,
+            "old_study": old_study,
+            "old_task": old_task,
+            "ledger_pin": ledger_pin,
+            "fourth_seal": fourth_seal,
+        },
+    ) as result:
+        keys = tuple(result.keys())
+        if len(set(keys)) != len(keys):
+            raise ValueError("Ambiguous fourth columns.")
+        rows = tuple(dict(zip(keys, row, strict=True)) for row in result)
+    check_transaction()
+    return visible_rows(rows)
 
 
 def visible_rows(

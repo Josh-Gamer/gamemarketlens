@@ -3,8 +3,43 @@
 from collections.abc import Mapping, Sequence
 from uuid import UUID
 
+from sqlalchemy import Connection
+
 from game_market_intel.services import experiment_preview_lineage as lineage
 from game_market_intel.storage.postgresql.preview_history_fourth import decode
+from game_market_intel.storage.postgresql.preview_history_visibility import read_visible
+
+
+def verify_guarded_preview(
+    connection: Connection,
+    history: tuple[lineage.Panel, ...],
+    anchors: tuple[lineage.Anchor, ...],
+    *,
+    owner: UUID,
+    old_study: UUID,
+    old_task: UUID,
+    ledger_pin: str,
+    fourth_seal: str,
+) -> lineage.Exclusion:
+    """Compose the same-snapshot history check, never issue a reading permit."""
+    rows = read_visible(
+        connection,
+        owner=owner,
+        old_study=old_study,
+        old_task=old_task,
+        ledger_pin=ledger_pin,
+        fourth_seal=fourth_seal,
+    )
+    return verify_preview(
+        history,
+        anchors,
+        rows,
+        owner=owner,
+        old_study=old_study,
+        old_task=old_task,
+        ledger_pin=ledger_pin,
+        fourth_seal=fourth_seal,
+    )
 
 
 def project(

@@ -1,16 +1,20 @@
 """Offline native-column fixtures for the fourth history projection."""
 
 import re
+from unittest.mock import MagicMock
 
+import psycopg
 import pytest
 import test_experiment_preview_lineage as cases
 import test_preview_chain_integrity as history
+from psycopg.pq import TransactionStatus
 from pydantic import ValidationError
-from sqlalchemy import text
+from sqlalchemy import Connection, text
 
 from game_market_intel.services import experiment_preview_fourth as registration
 from game_market_intel.services import experiment_preview_lineage as preview
 from game_market_intel.storage.postgresql import preview_history_fourth as pg
+from game_market_intel.storage.postgresql import preview_history_visibility as visible
 
 batch = cases.batch
 fourth = history.fourth
@@ -57,6 +61,94 @@ def _verify(
         ledger_pin=cases._pin("ledger"),
         fourth_seal=cases._pin("seal-4"),
     )
+
+
+def test_guarded_history_readback(
+    batch: cases.Batch, fourth: preview.FourthEvidence
+) -> None:
+    connection = MagicMock(spec=Connection)
+    connection.dialect = MagicMock()
+    connection.dialect.name = "postgresql"
+    connection.engine = MagicMock(echo=False, hide_parameters=True)
+    result = connection.execute.return_value.__enter__.return_value
+    panels, pins = batch
+    row = dict(_row(fourth), fourth_visible=True)
+    anchors = (pins[0], *pins[2:])
+
+    def check(*items: dict[str, object]) -> preview.Exclusion:
+        result.keys.return_value = tuple(row)
+        result.__iter__.return_value = [tuple(item.values()) for item in items]
+        return registration.verify_guarded_preview(
+            connection,
+            panels,
+            anchors,
+            owner=cases._id("owner"),
+            old_study=cases._id("original"),
+            old_task=cases._id("task"),
+            ledger_pin=cases._pin("ledger"),
+            fourth_seal=cases._pin("seal-4"),
+        )
+
+    required = "^Protected preview snapshot required[.]$"
+    connection.in_transaction.return_value = True
+    connection.get_isolation_level.return_value = "REPEATABLE READ"
+    driver = MagicMock(spec=psycopg.Connection)
+    connection.connection.driver_connection = driver
+    for autocommit, state in (
+        (True, TransactionStatus.INTRANS),
+        (False, TransactionStatus.IDLE),
+        (False, TransactionStatus.ACTIVE),
+        (False, TransactionStatus.INERROR),
+        (False, TransactionStatus.UNKNOWN),
+    ):
+        driver.autocommit = autocommit
+        driver.info.transaction_status = state
+        with pytest.raises(ValueError, match=required):
+            check(row)
+    connection.get_isolation_level.assert_not_called()
+    driver.autocommit = False
+    driver.info.transaction_status = TransactionStatus.INTRANS
+    for active, isolation in ((True, "READ COMMITTED"), (False, "REPEATABLE READ")):
+        connection.in_transaction.return_value = active
+        connection.get_isolation_level.return_value = isolation
+        with pytest.raises(ValueError, match=required):
+            check(row)
+    connection.execute.assert_not_called()
+    connection.in_transaction.return_value = True
+    assert check(row) == _verify(batch, _row(fourth))
+    connection.execute.assert_called_once()
+
+    def replace_transaction(*args: object) -> bool:
+        connection.get_transaction.return_value = object()
+        return False
+
+    connection.execute.return_value.__exit__.side_effect = replace_transaction
+    with pytest.raises(ValueError, match=required):
+        check(row)
+    connection.execute.return_value.__exit__.side_effect = None
+    connection.get_isolation_level.return_value = "SERIALIZABLE"
+    assert check(row) == _verify(batch, _row(fourth))
+    statement, params = connection.execute.call_args.args
+    assert str(statement) == visible.GUARDED_PROJECTION
+    assert params == {
+        "owner": cases._id("owner"),
+        "old_study": cases._id("original"),
+        "old_task": cases._id("task"),
+        "ledger_pin": cases._pin("ledger"),
+        "fourth_seal": cases._pin("seal-4"),
+    }
+    for gate in (False, None, 1, "true"):
+        with pytest.raises(ValueError, match="^Incomplete fourth visibility[.]$"):
+            check(dict(row, fourth_visible=gate))
+    for rows in ((), (row, row), (dict(row, enrollment__singleton=None),)):
+        with pytest.raises(ValueError, match="^Missing or repeated fourth history[.]$"):
+            check(*rows)
+    with pytest.raises(ValueError, match="^Unexpected fourth activity[.]$"):
+        check(dict(row, counts__postings=1))
+    with pytest.raises(ValueError, match="^Unconfirmed fourth source markers[.]$"):
+        check(dict(row, marker__matches=False))
+    connection.commit.assert_not_called()
+    connection.rollback.assert_not_called()
 
 
 def test_registration_stays_server_side(fourth: preview.FourthEvidence) -> None:
