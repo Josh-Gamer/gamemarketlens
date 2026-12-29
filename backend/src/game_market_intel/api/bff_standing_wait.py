@@ -25,7 +25,7 @@ from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
 from .bff_provider_query import GameRead
 from .bff_search_admission import Key
-from .bff_standing_exchange import Job, Submitted
+from .bff_standing_exchange import ExchangeTrace, Job, Submitted
 from .bff_standing_lanes import CompanionLease, read_lane
 from .bff_standing_result import NameResult
 from .bff_trial_identity import IGDB_SOURCE_SECONDS
@@ -226,6 +226,7 @@ def stage_companion(
 
 def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
     """Wait without holding a transaction or consuming a scheduler turn or draw."""
+    trace = ExchangeTrace("wait")
     try:
         # Disabled web factories must not load a database driver or its metadata.
         from psycopg import Connection, sql
@@ -249,24 +250,42 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
 
         if not enough():
             raise Unconfirmed()
-        with job.source.controller.engine.connect() as listener:
+        trace.stage = "connect"
+        with job.source.controller.engine.connect() as listener, trace.observe():
+            trace.stage = "detach"
             peer = listener.connection.driver_connection
             listener.detach()
             if not isinstance(peer, Connection) or listener.in_transaction():
                 raise Unconfirmed()
-            with listener.begin():
-                with peer.cursor() as cursor:
+            trace.stage = "listen_begin"
+            with listener.begin(), trace.observe():
+                trace.stage = "listen"
+                with peer.cursor() as cursor, trace.observe():
                     cursor.execute(sql.SQL("LISTEN {}").format(sql.Identifier(signal)))
+                    trace.stage = "cursor_close"
+                trace.stage = "listen_commit"
+            trace.stage = "pre_submit"
             if listener.in_transaction() or not enough():
                 raise Unconfirmed()
+            trace.stage, trace.transaction = "submit", "submit_unconfirmed"
             ticket = job.submit()
+            trace.transaction = "submit_returned"
+            trace.stage = "wait_budget"
             while enough():
-                with closing(peer.notifies(timeout=0.25, stop_after=1)) as notices:
+                trace.stage = "notification"
+                pending = peer.notifies(timeout=0.25, stop_after=1)
+                with closing(pending) as notices, trace.observe():
                     wake = next(notices, None)
+                    trace.stage = "notification_close"
                 if wake is not None:
+                    trace.stage = "validate"
                     if wake.channel != signal or wake.payload or not enough():
                         raise Unconfirmed()
+                    trace.stage = "listener_close"
                     return Handoff(ticket)
-    except Exception:
-        pass
+                trace.stage = "wait_budget"
+            # A missing notification does not establish that the task was lost.
+            raise Unconfirmed()
+    except Exception as error:
+        trace.report(error)
     raise Unconfirmed()

@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { webcrypto } from "node:crypto";
+import { createHash, webcrypto } from "node:crypto";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import App from "./App";
@@ -12,7 +12,8 @@ import { BffTransport } from "./bffTransport";
 import ProfileReview from "./ProfileReview";
 import { createReportWorkflow } from "./reportWorkflow";
 import { confirmDelivery, identityReceipt, nameReceipt, profileReceipt } from "./standingDelivery";
-import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+import { createGameIdentityMatchResolveData, createRankedGameIdentityMatches } from "./test/gameIdentityMatchFixture";
+import { isTrialSearch } from "./trialResearch";
 
 const challenge = "a".repeat(64);
 const ack = { action: "confirm_delivery", challenge };
@@ -214,6 +215,56 @@ it("acknowledges validated private search once with only the challenge and local
   expect(init).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store", redirect: "error" });
   expect(new Headers(init.headers).get("X-GMI-CSRF")).toBe(csrf);
   expect(JSON.parse(String(init.body))).toEqual({ ...ack, receipt: await nameReceipt(challenge, data.matches, request) });
+});
+
+it.each([
+  { index: 1, id: 102, title: "Synthetic Lantern Two", wrongId: false },
+  { index: 0, id: 101, title: "Synthetic Lantern", wrongId: false },
+  { index: 1, id: 102, title: "Synthetic Lantern Two", wrongId: true }
+])("confirms the ordered list before explicit profile entry for $id, wrong ID returned $wrongId", async ({
+  index, id, title, wrongId
+}) => {
+  const data = { ...trial(), matches: createRankedGameIdentityMatches() };
+  const pin = "b".repeat(64);
+  const shown = { ...profile, igdb_id: wrongId ? 101 : id, title };
+  const responses = [json(ack), json(shown, pin), json({ ...ack, challenge: pin })];
+  const { account, calls, workflow } = await setup(() => json(data, challenge), () => {
+    const response = responses.shift();
+    if (!response) throw new Error("Unexpected additional request.");
+    return response;
+  });
+
+  const reply = await workflow.resolveGameIdentityMatches(request);
+  expect(reply).toEqual({ data, warnings: [], errors: [] });
+  expect(calls.map(c => c.path)).toEqual([search, prepare]);
+  const vector = ["gml-client-name-v1", "a".repeat(64), [[101, "idc-000000000101"], [102, "idc-000000000102"]]];
+  expect(JSON.parse(String(calls[1].init.body))).toEqual({
+    ...ack, receipt: createHash("sha256").update(JSON.stringify(vector)).digest("hex")
+  });
+
+  // The operator explicitly enters one returned row. Eligibility belongs to the receiver.
+  if (!isTrialSearch(reply.data, request)) throw new Error("Expected a validated name search.");
+  const row = reply.data.matches.provider_records.filter(record => record.provider === "igdb")[index];
+  expect(row).toMatchObject({ provider_record_id: id, display_title: title });
+  render(<ProfileReview account={account} />);
+  const [name, number] = screen.getAllByRole("textbox");
+  fireEvent.change(name, { target: { value: row.display_title } });
+  fireEvent.change(number, { target: { value: String(row.provider_record_id) } });
+  const button = screen.getByRole("button");
+  fireEvent.click(button);
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(
+    wrongId ? "Do not resubmit." : "Profile received."
+  ));
+  fireEvent.click(button);
+  expect(JSON.parse(String(calls[2].init.body))).toEqual({
+    action: "review_profile", igdb_id: id, selected_title: title
+  });
+  expect(calls.map(c => c.path)).toEqual(wrongId ? [search, prepare, prepare] : [search, prepare, prepare, prepare]);
+  if (!wrongId) {
+    expect(JSON.parse(String(calls[3].init.body))).toEqual({
+      action: "confirm_delivery", challenge: pin, receipt: await profileReceipt(pin, shown, id, title)
+    });
+  }
 });
 
 it("preserves old paths and does not confirm unrelated, malformed or degraded results", async () => {

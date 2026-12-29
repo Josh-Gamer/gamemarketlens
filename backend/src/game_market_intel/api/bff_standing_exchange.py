@@ -6,20 +6,30 @@ resolved from the independent Operator and Owner views. Neither write retries.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from threading import Lock
 from uuid import UUID
 
 from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from game_market_intel import igdb_maintenance
-from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+    current_authorization,
+)
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.identity.discovery_observation import emit_discovery
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.sources.database_failure_diagnostics import (
+    database_failure_label,
+    database_failure_state,
+)
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
 from game_market_intel.storage.postgresql.password_authorization import (
@@ -88,6 +98,72 @@ def _binding(
         published=image.published_digest if image else None,
         product=receipt,
     )
+
+
+@dataclass(slots=True, repr=False)
+class ExchangeTrace:
+    """Observe local boundaries without inferring server receipt or retry rights."""
+
+    action: str
+    stage: str = "bindings"
+    transaction: str = "not_started"
+    first: dict[str, object] = field(default_factory=dict)
+
+    @contextmanager
+    def observe(self) -> Iterator[None]:
+        try:
+            yield
+        except Exception as error:
+            try:
+                self._capture(error)
+            except Exception:
+                pass
+            raise
+
+    def _capture(self, error: Exception) -> None:
+        if self.first:
+            return
+        reason = "unexpected"
+        if isinstance(error, Unconfirmed):
+            reason = "unconfirmed"
+        elif isinstance(error, SessionAuthorizationRequired):
+            reason = "session_required"
+        elif isinstance(error, TimeoutError):
+            reason = "timeout"
+        elif isinstance(error, DBAPIError):
+            reason = "database"
+        self.first.update(
+            {self.action + "_stage": self.stage},
+            transaction=self.transaction,
+            reason=reason,
+        )
+        if self.action == "wait" and not isinstance(error, DBAPIError):
+            try:
+                # The listener uses a driver cursor directly. Keep its codebook
+                # identical to that of wrapped database failures.
+                from psycopg import Error
+
+                if isinstance(error, Error):
+                    self.first["reason"] = "database"
+                    error = DBAPIError(None, None, error)
+            except Exception:
+                pass
+        for name, read in (
+            ("database", database_failure_label),
+            ("sqlstate", database_failure_state),
+        ):
+            try:
+                self.first[name] = read(error)
+            except Exception:
+                self.first[name] = None
+
+    def report(self, error: Exception) -> None:
+        try:
+            self._capture(error)
+            emit_discovery(self.first)
+        except Exception:
+            # An unavailable observer cannot reopen a one-shot operation.
+            pass
 
 
 @dataclass(frozen=True, repr=False)
@@ -170,25 +246,38 @@ class Job:
         """
         if not self._start.acquire(blocking=False):
             raise Unconfirmed()
+        trace = ExchangeTrace("submit")
         try:
-            lane, args = self._bindings()
-            proof = current_authorization()
-            if proof is None:
-                raise Unconfirmed()
-            if delivery.requires_client(self.source.controller.contract, lane):
-                delivery.recipient()
-            with Session(self.source.controller.engine) as db, db.begin():
-                bind_transaction_authorization(db, proof.owner)
-                n = db.scalar(_START, dict(args, lane=lane, deadline=self.deadline))
-                if (
-                    type(n) is not int
-                    or not 1 <= n <= self.source.window.turns
-                    or (lane, args) != self._bindings()
-                ):
+            with trace.observe():
+                lane, args = self._bindings()
+                proof = current_authorization()
+                if proof is None:
                     raise Unconfirmed()
-            return Submitted(self, n)
-        except Exception:
-            pass
+                if delivery.requires_client(self.source.controller.contract, lane):
+                    delivery.recipient()
+                trace.stage = "session"
+                # Capture the original failure before rollback or close can replace it.
+                with Session(self.source.controller.engine) as db, trace.observe():
+                    trace.stage, trace.transaction = "begin", "begin_unconfirmed"
+                    with db.begin(), trace.observe():
+                        trace.stage, trace.transaction = "initialize", "entered"
+                        bind_transaction_authorization(db, proof.owner)
+                        trace.stage = "submit_sql"
+                        n = db.scalar(
+                            _START, dict(args, lane=lane, deadline=self.deadline)
+                        )
+                        trace.stage = "result"
+                        if type(n) is not int or not 1 <= n <= self.source.window.turns:
+                            raise Unconfirmed()
+                        trace.stage = "precommit"
+                        if (lane, args) != self._bindings():
+                            raise Unconfirmed()
+                        trace.stage, trace.transaction = "commit", "commit_unknown"
+                    trace.stage, trace.transaction = "close", "commit_returned"
+                trace.stage = "receipt"
+                return Submitted(self, n)
+        except Exception as error:
+            trace.report(error)
         raise Unconfirmed()
 
 
@@ -305,6 +394,7 @@ class Submitted:
         """Only the receiving product calls this after successful processing."""
         if not self._finish.acquire(blocking=False):
             raise Unconfirmed()
+        trace = ExchangeTrace("receive")
         try:
             lane, args = self.job._bindings()
             proof = current_authorization()
@@ -318,6 +408,7 @@ class Submitted:
                 )
             ):
                 raise Unconfirmed()
+            trace.stage = "validate"
             receipt = self._digest(result)
             if not _pin(receipt):
                 raise Unconfirmed()
@@ -392,20 +483,30 @@ class Submitted:
                     and names._now() < min(self.job.deadline, until)
                 )
 
-            with Session(self.job.source.controller.engine) as db, db.begin():
-                bind_transaction_authorization(db, proof.owner)
-                if authorized is not None and authorized() is not True:
-                    raise Unconfirmed()
-                until = db.scalar(statement, params)
-                if (lane, args) != self.job._bindings():
-                    raise Unconfirmed()
-                if reply is None:
-                    if until is not True or (
-                        authorized is not None and authorized() is not True
-                    ):
+            trace.stage = "session"
+            with Session(self.job.source.controller.engine) as db, trace.observe():
+                trace.stage, trace.transaction = "begin", "begin_unconfirmed"
+                with db.begin(), trace.observe():
+                    trace.stage, trace.transaction = "initialize", "entered"
+                    bind_transaction_authorization(db, proof.owner)
+                    trace.stage = "authorize"
+                    if authorized is not None and authorized() is not True:
                         raise Unconfirmed()
-                elif not current():
-                    raise Unconfirmed()
+                    trace.stage = "confirm" if reply is None else "present"
+                    until = db.scalar(statement, params)
+                    trace.stage = "precommit"
+                    if (lane, args) != self.job._bindings():
+                        raise Unconfirmed()
+                    if reply is None:
+                        if until is not True or (
+                            authorized is not None and authorized() is not True
+                        ):
+                            raise Unconfirmed()
+                    elif not current():
+                        raise Unconfirmed()
+                    trace.stage, trace.transaction = "commit", "commit_unknown"
+                trace.stage, trace.transaction = "close", "commit_returned"
+            trace.stage = "receipt"
             if reply is not None:
                 if lane in ("identity", "prepared"):
                     # The handoff checks the original lease and task locally.
@@ -420,6 +521,6 @@ class Submitted:
                     reply.timely = timely
                 reply.bind(plan.challenge, current)
             return
-        except Exception:
-            pass
+        except Exception as error:
+            trace.report(error)
         raise Unconfirmed()

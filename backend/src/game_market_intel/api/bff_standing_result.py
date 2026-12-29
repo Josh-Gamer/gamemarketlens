@@ -95,6 +95,26 @@ class NameResult:
             raise ValueError("Invalid result challenge.")
         return digest(["gml-client-name-v1", challenge, self._pairs])
 
+    def verify_selection(
+        self, challenge: str, owner_receipt: str, *, game: int, candidate: str
+    ) -> None:
+        """Bind one explicit choice to the complete, independently confirmed list.
+
+        This does not establish title eligibility or authorize a profile task.
+        """
+        received = self.client_receipt(challenge)
+        if (
+            type(owner_receipt) is not str
+            or owner_receipt
+            != digest(["standing-client-receipt-v1", challenge, received])
+            or type(game) is not int
+            or type(candidate) is not str
+            or (game, candidate) not in self._pairs
+            or sum(g == game for g, _ in self._pairs) != 1
+            or sum(c == candidate for _, c in self._pairs) != 1
+        ):
+            raise ValueError("Unverified name selection.")
+
     def proof(self, operation: str, intent: str) -> str:
         if any(
             type(pin) is not str

@@ -15,17 +15,26 @@ from uuid import UUID
 from pydantic import Field, StrictInt, model_validator
 from sqlalchemy import Connection, text
 
-from game_market_intel.api.bff_standing_audit import Lane, audit_session
+from game_market_intel.api.bff_profile_models import ProfileRequest
+from game_market_intel.api.bff_search_admission import search_draw
+from game_market_intel.api.bff_standing_audit import AuditReceipt, Lane, audit_session
 from game_market_intel.api.bff_standing_client_audit import ClientPreview, ClientResult
+from game_market_intel.api.bff_standing_delivery import expected
 from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor, Outcome
 from game_market_intel.api.bff_standing_observer import Installation
 from game_market_intel.api.bff_standing_preview import PreviewReadback
+from game_market_intel.api.bff_standing_result import NameResult
 from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.api.bff_standing_watch import Transaction, Watch, Work
 from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.research_trial_configuration import (
+    TrialSourceUse,
+)
 from game_market_intel.storage.postgresql.standing_history import Unsettled
 
 _READ = text(
@@ -68,6 +77,112 @@ class Task(Frozen):
         ):
             raise ValueError("Inconsistent task receipt.")
         return self
+
+
+def verify_profile_selection(
+    b: Installation,
+    name: Task,
+    profile: Task,
+    receipt: AuditReceipt,
+    result: NameResult,
+    *,
+    choice: ProfileRequest,
+    candidate: str,
+    chosen_at: datetime,
+    eligible: ProfileRequest,
+    use: TrialSourceUse,
+) -> None:
+    """Recheck one name-to-profile transition before observation or on restart.
+
+    The caller supplies an independent Owner audit, the original client choice
+    and the separately qualified target and grant. No selection is inferred
+    from rank, a task digest or a matching title. This check grants no rights.
+    """
+    if (
+        type(b) is not Installation
+        or type(name) is not Task
+        or type(profile) is not Task
+        or type(receipt) is not AuditReceipt
+        or type(result) is not NameResult
+        or type(choice) is not ProfileRequest
+        or type(eligible) is not ProfileRequest
+        or type(use) is not TrialSourceUse
+        or type(chosen_at) is not datetime
+    ):
+        raise Unsettled()
+    w = b.window
+    try:
+        b.check()
+        for selection in (choice, eligible):
+            ProfileRequest.model_validate(selection.model_dump(warnings="error"))
+        TrialSourceUse.model_validate(use.model_dump(warnings="error"))
+        require_utc(chosen_at)
+        require_utc(receipt.closed)
+        for row in (name, profile):
+            Task.model_validate_json(row.model_dump_json(warnings="error"))
+        if (
+            b.intake is None
+            or not b.client_delivery
+            or "name" not in w.uses
+            or "profile" not in w.uses
+            or name.lane != "name"
+            or profile.lane != "profile"
+            or not name.ordinal + 1 == profile.ordinal <= w.turns
+            or name.parent == profile.parent
+            or name.login != profile.login
+            or not name.scope == profile.scope == w.permission
+            or (name.approval, name.supplement) != b.intake
+            or (profile.approval, profile.supplement) != b.intake
+            or name.received is None
+            or name.observation is None
+            or name.receipt is None
+            or not w.starts <= name.submitted <= receipt.closed <= name.received
+            or not name.received <= chosen_at < profile.submitted < w.ends
+            or receipt.lane != name.lane
+            or receipt.ordinal != name.ordinal
+            or receipt.observation != name.observation
+            or receipt.request != search_draw(name.parent)
+            or receipt.proof != name.receipt
+            or receipt.phases != 15
+            or receipt.stopped
+            or receipt.withdrawn
+            or not receipt.bound_result
+            or receipt.client_receipt is None
+        ):
+            raise Unsettled()
+        operation = digest(["provider-draw-v1", w.pin, str(receipt.request)])
+        rights = digest(
+            [
+                "selected-profile-v1",
+                choice.model_dump(mode="json"),
+                use.model_dump(mode="json"),
+            ]
+        )
+        if (
+            result.proof(operation, name.intent) != name.receipt
+            or choice != eligible
+            or use.stream != "igdb"
+            or use.display is not True
+            or profile.intent != rights
+        ):
+            raise Unsettled()
+        ref = expected(
+            name.scope,
+            name.ordinal,
+            name.parent,
+            name.observation,
+            name.receipt,
+            "name",
+            result,
+        )
+        result.verify_selection(
+            ref.challenge,
+            receipt.client_receipt,
+            game=choice.igdb_id,
+            candidate=candidate,
+        )
+    except (ValueError, TypeError, Unconfirmed):
+        raise Unsettled() from None
 
 
 _BOUND_DRAW = """

@@ -1,5 +1,31 @@
 import type { GameIdentityMatchResolveData } from "../gameIdentityMatches";
 
+// The combined display ranks IGDB 102 first, while the provider returned 101 first.
+export function createRankedGameIdentityMatches(): GameIdentityMatchResolveData {
+  const data = createGameIdentityMatchResolveData();
+  const igdb = data.provider_records[1];
+  if (igdb.provider !== "igdb") throw new Error("Invalid fixture.");
+  data.provider_statuses[1].record_count = 2;
+  data.provider_statuses[1].message = "Igdb returned 2 bounded identity record(s).";
+  const display_title = "Synthetic Lantern Two";
+  data.provider_records.push({
+    ...igdb, display_title, record_id: "pir-a1bfa815b161", source_candidate_id: "idc-000000000102",
+    provider_record_id: 102, provider_order: 1, external_identifiers: []
+  });
+  const first = data.matches[0];
+  data.matches.unshift({
+    ...first, display_title, match_id: "gim-111111111111", match_classification: "single_source",
+    member_record_ids: ["pir-a1bfa815b161"], match_reason_codes: [], match_explanations: [],
+    capabilities: {
+      ...first.capabilities, source_coverage_available: ["igdb"],
+      runtime_report_reason_code: "current_igdb_profile_report_on_primary_route",
+      runtime_report_explanation:
+        "The exact-ID IGDB profile report is available after explicit IGDB-only selection on the primary Research a game route."
+    }
+  });
+  return data;
+}
+
 export function createGameIdentityMatchResolveData(): GameIdentityMatchResolveData {
   return {
     operation: "game_identity_match_resolve",

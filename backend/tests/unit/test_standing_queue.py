@@ -747,6 +747,8 @@ def test_restart_closes_first_against_product_then_finds_second(
             trace.append("wake")
             return False
 
+        process: Session
+
         def next_job(
             control: Controller, intent: object, compose: object, previous: object
         ) -> Work:

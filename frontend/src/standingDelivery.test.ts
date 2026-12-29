@@ -1,7 +1,9 @@
 import { createHash, webcrypto } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nameReceipt, profileReceipt } from "./standingDelivery";
-import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+import {
+  createGameIdentityMatchResolveData, createRankedGameIdentityMatches as ranked
+} from "./test/gameIdentityMatchFixture";
 
 const challenge = "a".repeat(64);
 const request = { game_name: "Synthetic Lantern", language: "en-US" };
@@ -10,29 +12,6 @@ const expected = (wire: string) => createHash("sha256").update(wire, "utf8").dig
 
 beforeEach(() => { vi.stubGlobal("crypto", webcrypto); });
 afterEach(() => { vi.unstubAllGlobals(); });
-
-function ranked() {
-  const data = createGameIdentityMatchResolveData();
-  const igdb = data.provider_records[1];
-  if (igdb.provider !== "igdb") throw new Error("Invalid fixture.");
-  data.provider_statuses[1].record_count = 2;
-  data.provider_records.push({
-    ...igdb, record_id: "pir-a1bfa815b161", source_candidate_id: "idc-000000000102",
-    provider_record_id: 102, provider_order: 1, external_identifiers: []
-  });
-  const first = data.matches[0];
-  data.matches.unshift({
-    ...first, match_id: "gim-111111111111", match_classification: "single_source",
-    member_record_ids: ["pir-a1bfa815b161"], match_reason_codes: [], match_explanations: [],
-    capabilities: {
-      ...first.capabilities, source_coverage_available: ["igdb"],
-      runtime_report_reason_code: "current_igdb_profile_report_on_primary_route",
-      runtime_report_explanation:
-        "The exact-ID IGDB profile report is available after explicit IGDB-only selection on the primary Research a game route."
-    }
-  });
-  return data;
-}
 
 const profile = {
   action: "review_profile", igdb_id: 101, title: "\u706f\u5854 \ud83c\udfae",

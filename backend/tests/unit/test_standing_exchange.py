@@ -2,19 +2,29 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import replace
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 from uuid import uuid4
 
 import pytest
+from psycopg import Connection
+from psycopg.errors import InsufficientPrivilege
+from sqlalchemy.exc import DBAPIError
 
 from game_market_intel import igdb_maintenance
 from game_market_intel.api import bff_standing_exchange as port
 from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_result import NameResult
+from game_market_intel.api.bff_standing_wait import await_offer, channel
 from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.identity.discovery_observation import (
+    reset_discovery_observer,
+    set_discovery_observer,
+)
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as pin
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.cited_catalog import CONTRACT as CITED
@@ -122,4 +132,210 @@ def test_submit_requires_current_login_and_restrictions(
         monkeypatch.setattr(igdb_maintenance, "issuance", MagicMock())
     with authorization_scope(proof), pytest.raises(Unconfirmed):
         job.submit()
-    db.scalar.assert_not_called()
+    assert db.scalar.call_count == 0
+    db.begin.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("fault", "phase", "boundary", "calls"),
+    [
+        ("rights", "bindings", "not_started", 0),
+        ("init", "initialize", "entered", 0),
+        ("missing", "submit_sql", "entered", 1),
+        ("stale", "submit_sql", "entered", 1),
+        ("unreadable", "submit_sql", "entered", 1),
+        ("revoked", "precommit", "entered", 1),
+        ("ack", "commit", "commit_unknown", 1),
+        ("close", "close", "commit_returned", 1),
+    ],
+)
+def test_first_submission_failure(
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+    phase: str,
+    boundary: str,
+    calls: int,
+) -> None:
+    s, job, db = fixture(monkeypatch)
+    records: list[dict[str, object]] = []
+    if fault == "rights":
+        s.running = False
+    elif fault == "init":
+        monkeypatch.setattr(
+            port, "bind_transaction_authorization", MagicMock(side_effect=TimeoutError)
+        )
+    elif fault in {"missing", "stale", "unreadable"}:
+        message = (
+            "Password safety verification unavailable."
+            if fault == "stale"
+            else "a private detail"
+        )
+
+        class DriverFailure(Exception):
+            sqlstate = "P0002"
+            diag = SimpleNamespace(message_primary=message)
+
+        db.scalar.side_effect = DBAPIError("private", {}, DriverFailure())
+        db.begin.return_value.__exit__.side_effect = RuntimeError("cleanup")
+        if fault == "unreadable":
+            monkeypatch.setattr(
+                port, "database_failure_label", MagicMock(side_effect=TypeError)
+            )
+    elif fault == "revoked":
+        job = replace(job, current=MagicMock(side_effect=[True, False]))
+    elif fault == "ack":
+        db.begin.return_value.__exit__.side_effect = TimeoutError("unknown")
+    else:
+        session: MagicMock = vars(port)["Session"]
+        session.return_value.__exit__.side_effect = RuntimeError("cleanup")
+    token = set_discovery_observer(records.append)
+    try:
+        with authorization_scope(s.db.proof):
+            for _ in range(2):
+                with pytest.raises(Unconfirmed) as refused:
+                    job.submit()
+                assert refused.value.__context__ is None
+    finally:
+        reset_discovery_observer(token)
+    assert db.scalar.call_count == calls
+    reason = {
+        "rights": "unconfirmed",
+        "init": "timeout",
+        "revoked": "unconfirmed",
+        "ack": "timeout",
+        "close": "unexpected",
+    }.get(fault, "database")
+    assert records == [
+        {
+            "submit_stage": phase,
+            "transaction": boundary,
+            "reason": reason,
+            "database": {
+                "stale": "password_revalidation_unavailable",
+                "missing": "required_record_unavailable",
+            }.get(fault),
+            "sqlstate": "P0002" if reason == "database" else None,
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("fault", "phase", "transaction"),
+    [
+        ("listen", "listen", "not_started"),
+        ("late", "wait_budget", "submit_returned"),
+        ("lost", "notification", "submit_returned"),
+        ("close", "listener_close", "submit_returned"),
+    ],
+)
+def test_listener_failure_cannot_resubmit(
+    monkeypatch: pytest.MonkeyPatch, fault: str, phase: str, transaction: str
+) -> None:
+    s, job, db = fixture(monkeypatch)
+    seen: list[dict[str, object]] = []
+    peer = MagicMock(spec=Connection)
+    socket = MagicMock()
+    listener = socket.return_value.__enter__.return_value
+    listener.connection.driver_connection = peer
+    listener.in_transaction.return_value = False
+    monkeypatch.setattr(s.db.engine, "connect", socket)
+    remaining = MagicMock(return_value=60.0)
+    signal = channel(job.source.window.permission, s.db.parent)
+
+    def notices() -> Iterator[SimpleNamespace]:
+        if fault == "late":
+            remaining.return_value = 0.0
+            return
+        if fault == "lost":
+            raise TimeoutError("private")
+        yield SimpleNamespace(channel=signal, payload="")
+
+    peer.notifies.return_value = notices()
+    if fault == "listen":
+        cursor = peer.cursor.return_value
+        cursor.__enter__.return_value.execute.side_effect = InsufficientPrivilege(
+            "private"
+        )
+        cursor.__exit__.side_effect = TimeoutError("cleanup")
+    socket.return_value.__exit__.side_effect = RuntimeError("close")
+    token = set_discovery_observer(seen.append)
+    try:
+        with authorization_scope(s.db.proof), pytest.raises(Unconfirmed) as exc:
+            await_offer(job, remaining)
+        assert exc.value.__context__ is None
+    finally:
+        reset_discovery_observer(token)
+    assert db.scalar.call_count == peer.notifies.call_count == int(fault != "listen")
+    assert seen == [
+        {
+            "wait_stage": phase,
+            "transaction": transaction,
+            "reason": {
+                "lost": "timeout",
+                "close": "unexpected",
+                "late": "unconfirmed",
+                "listen": "database",
+            }[fault],
+            "database": "permission_denied" if fault == "listen" else None,
+            "sqlstate": "42501" if fault == "listen" else None,
+        }
+    ]
+
+
+@pytest.mark.parametrize("phase", ["confirm", "commit", "close"])
+def test_receipt_failure_preserves_first_boundary(
+    monkeypatch: pytest.MonkeyPatch, phase: str
+) -> None:
+    s, job, db = fixture(monkeypatch)
+    result = NameResult(_response(*_rows()))
+    seen: list[dict[str, object]] = []
+    session: MagicMock = vars(port)["Session"]
+    token = set_discovery_observer(seen.append)
+    try:
+        with authorization_scope(s.db.proof):
+            task = job.submit()
+            if phase == "confirm":
+                db.scalar.side_effect = DBAPIError(
+                    "private", {}, InsufficientPrivilege("private")
+                )
+            if phase != "close":
+                db.begin.return_value.__exit__.side_effect = TimeoutError("private")
+            session.return_value.__exit__.side_effect = RuntimeError("cleanup")
+            for _ in range(2):
+                with pytest.raises(Unconfirmed) as exc:
+                    task.receive(pin("observation"), result)
+                assert exc.value.__context__ is None
+    finally:
+        reset_discovery_observer(token)
+    assert db.scalar.call_count == 2
+    assert seen == [
+        {
+            "receive_stage": phase,
+            "transaction": {
+                "confirm": "entered",
+                "commit": "commit_unknown",
+                "close": "commit_returned",
+            }[phase],
+            "reason": {
+                "confirm": "database",
+                "commit": "timeout",
+                "close": "unexpected",
+            }[phase],
+            "database": "permission_denied" if phase == "confirm" else None,
+            "sqlstate": "42501" if phase == "confirm" else None,
+        }
+    ]
+
+
+def test_diagnostics_cannot_retry_submission(monkeypatch: pytest.MonkeyPatch) -> None:
+    s, job, db = fixture(monkeypatch)
+    db.scalar.side_effect = TimeoutError("private")
+    sink = MagicMock(side_effect=RuntimeError("diagnostic"))
+    monkeypatch.setattr(port, "emit_discovery", sink)
+    with authorization_scope(s.db.proof):
+        for _ in range(2):
+            with pytest.raises(Unconfirmed) as refused:
+                job.submit()
+            assert refused.value.__context__ is None
+    db.scalar.assert_called_once()
+    sink.assert_called_once()
