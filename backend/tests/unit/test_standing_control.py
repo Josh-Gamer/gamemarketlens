@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -176,10 +177,13 @@ class Rig:
                 phase: Phase,
                 *,
                 start_before: datetime | None = None,
+                reserve: Callable[[], None] | None = None,
             ) -> Evidence:
                 def check() -> None:
                     if start_before is not None and rig.clock >= start_before:
                         raise Unobserved()
+                    if reserve is not None:
+                        reserve()
 
                 return replace(self.journal(), fetch=rig.get).sample(
                     rig.target, lane, job, phase, before_claim=check

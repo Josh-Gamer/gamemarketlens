@@ -42,9 +42,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   the earlier failed repeat check (9754). The ordered receiver (9777)
   rejected wrong arrival slots. In isolation, 9784 checked for an extra
   task within the authorized range and resumed a withheld result after
-  one observation. One verification survived a further read. Check the
-  actual Windows host, authority and counters before use. No second live
-  round is established.
+  one observation. One verification survived a further read. In the
+  isolated baseline (9810), reverting the observation ledger alone
+  repeated a pair of reads. Parent exit during final readback also
+  allowed a stale confirmation. With the revised receiver (9860), a fresh
+  process recovered the result after sealing without a callback. One
+  task, two observations and one verification survived a repeat read.
+  Check the [two original directories](docs/product/source-support.md#independent-observer-coverage),
+  the actual Windows host, authority and counters before use.
+  No second live round is established.
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -259,7 +265,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     misreadings to the judgments and dependent conclusions they affect.
     Keep votes, scores and denominators. Recheck contrary evidence before
     removing a restriction. See 9729 for the synthetic engineering review.
-    Decision 9732 permits a disabled, synthetic-only revision under 9336.
+    Decision 9732 covered the disabled synthetic revision under 9336.
+    Decision 9839 approves only restricted preparation under item 1 of
+    9799. See 9865 for catalog, custody and reviewer gaps. Preserve the
+    closed association and do not populate its successor in advance.
     The existing comparison still expects matching reviewers. The
     [synthetic candidate](backend/src/game_market_intel/services/experiment_review_audit.py)
     checks original plans, independent assignments, measured objections,
@@ -334,7 +343,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
 | 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC172 are closed. |
 | 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. After 8314, use the synthetic comparison (8319) for the next decision. Independent review, arbitration, seals and aggregation remain incomplete. |
+| 4 | Open. See §17.1(6) and the preparation decision above. The disabled candidate has synthetic evidence only. Independent live review, arbitration, sealing and aggregation still need separate approval. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |

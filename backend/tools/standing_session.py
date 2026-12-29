@@ -457,6 +457,9 @@ class Session:
                 if not self.ready():
                     return
                 state = control.advance(event.intent, work, event.previous)
+                # The independent readback can outlive this receiver.
+                if isinstance(s.receive, Intake) and not self._present(s.plan):
+                    raise Unobserved()
                 if (
                     isinstance(s.receive, Intake)
                     and isinstance(state, Pending)
@@ -471,9 +474,12 @@ class Session:
                 if isinstance(state, Verified) and isinstance(s.receive, Intake):
                     from .standing_queue import record_close
 
-                    if record_close(event, state):
-                        s.record(event, state)
+                    publish = record_close(event, state)
                 else:
+                    publish = True
+                if publish:
+                    if isinstance(s.receive, Intake) and not self._present(s.plan):
+                        raise Unobserved()
                     s.record(event, state)
 
                 if isinstance(state, Verified):

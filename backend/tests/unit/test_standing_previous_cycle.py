@@ -24,10 +24,10 @@ from game_market_intel.api.bff_standing_selection import Selection
 from game_market_intel.api.bff_standing_watch import Work
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
-from tools.standing_checkpoint import save
+from tools.standing_checkpoint import cut_path, save
 from tools.standing_control import Verified
 from tools.standing_enrolment import Prior
-from tools.standing_inventory import Evidence
+from tools.standing_inventory import Evidence, Unobserved
 from tools.standing_queue import receive, record_close
 from tools.standing_session import EventTask
 from tools.standing_tasks import receiving_monitor
@@ -181,7 +181,7 @@ def _seal(
     return state
 
 
-@pytest.mark.parametrize("fault", ["missing", "wrong", "missing-work"])
+@pytest.mark.parametrize("fault", ["missing", "wrong", "missing-work", "prior-cut"])
 def test_recover_checks_first_marker_and_work_before_returning_prior(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
@@ -286,6 +286,25 @@ def _recover(
     one = _seal(rig, first, audit, None)
     rig.monitor = replace(rig.monitor, watch=watch)
     two = _seal(rig, second, audit, one, preview)
+    if fault == "prior-cut":
+        assert rig.open().advance(two.intent, two.work, one) == two
+        path = cut_path(tmp_path, rig.target, 1, "after")
+        path.unlink()
+        audits = audit.call_count
+        with pytest.raises(Unobserved):
+            rig.open().advance(two.intent, two.work, one)
+        assert audit.call_count == audits and rig.reads == 8 and not path.exists()
+        loop.view = loop.view.model_copy(update={"stopped": True})
+        audit.return_value = replace(two.result.receipt, stopped=True)
+        product = MagicMock(side_effect=rig.monitor.result)
+        resumed_monitor = replace(rig.monitor, result=product)
+        with pytest.raises(Denied):
+            Prior.recover(
+                resumed_monitor, rig.target, rig.open().reader.journal(), loop.view
+            )
+        product.assert_not_called()
+        assert audit.call_count == audits and rig.reads == 8 and not path.exists()
+        return
     loop.view = stopped = loop.view.model_copy(update={"stopped": True})
     assert stopped.history[:4] == prefix and len(stopped.history) == 6
     assert rig.reads == 8

@@ -25,7 +25,7 @@ from tools.database_plan import digest
 from tools.standing_control import Intent, Verified
 from tools.standing_extension import Extension, Renewal
 from tools.standing_followon import FollowOn, FollowOnRecord
-from tools.standing_inventory import Evidence, Inventory, Lane, Target
+from tools.standing_inventory import Evidence, Inventory, Lane, Phase, Target
 
 _CONTEXT = TypeAdapter(tuple[Installation, Target])
 _SCOPE = text("""
@@ -64,6 +64,36 @@ class Prior:
     target: Target
     verified: tuple[Verified, ...]
 
+    def _cuts(self, last: tuple[Intent, Evidence, Evidence] | None = None) -> None:
+        """A stopped interval cannot leave an unmatched inventory reservation."""
+        root = self.monitor.watch.directory
+        phases: tuple[Phase, Phase] = ("before", "after")
+        try:
+            if not root.is_absolute() or root.resolve(strict=True) != root:
+                raise Denied
+            items = [(v.intent, v.opening, v.closing) for v in self.verified]
+            if last is not None:
+                items.append(last)
+            for ordinal, (intent, opening, closing) in enumerate(items, 1):
+                if intent.ordinal != ordinal:
+                    raise Denied
+                for phase, sample in zip(phases, (opening, closing), strict=True):
+                    standing_checkpoint.guard_cut(
+                        self.monitor, self.target, intent, phase, sample.sequence
+                    )
+            # Also check empty intervals and the unoffered tail. Neither has
+            # an observation in the business ledger to reconcile against.
+            turns = self.monitor.watch.binding.window.turns
+            unused = {
+                standing_checkpoint.cut_path(root, self.target, i, phase)
+                for i in range(len(items) + 1, turns + 1)
+                for phase in phases
+            }
+            if unused.intersection(root.iterdir()):
+                raise Denied
+        except Exception:
+            raise Denied from None
+
     @classmethod
     def recover(
         cls, monitor: Monitor, target: Target, journal: Inventory, previous: Interval
@@ -90,7 +120,9 @@ class Prior:
                 if b.read(c) != previous:
                     raise Denied
                 if not rows:
-                    return cls(monitor, target, ())
+                    empty = cls(monitor, target, ())
+                    empty._cuts()
+                    return empty
                 last = rows[-1]
                 task = standing_tasks.read(c, b, last.ordinal)
             if (
@@ -138,6 +170,8 @@ class Prior:
                 event = standing_checkpoint.restore(event.previous.intent, monitor)
             if len(earlier) != limit:
                 raise Denied
+            prefix = cls(monitor, target, tuple(reversed(earlier)))
+            prefix._cuts((intent, opening, closing))
             progress = watch._status(work, offer, previous)
             if progress.state != "verify":
                 raise Denied
@@ -155,7 +189,9 @@ class Prior:
                 or seal != state.seal.encode()
             ):
                 raise Denied
-            return cls(monitor, target, (*reversed(earlier), state))
+            prior = cls(monitor, target, (*prefix.verified, state))
+            prior._cuts()
+            return prior
         except Exception:
             pass
         raise Denied
@@ -191,6 +227,7 @@ class Prior:
         # but cannot prove a completed pair of deployment observations.
         if len(rows) != len(self.verified):
             raise Denied
+        self._cuts()
         prior = None
         cuts = []
         # Work and Operator progress committed to the then-live ledger.

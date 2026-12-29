@@ -832,7 +832,13 @@ inactive by default. Check key permissions separately. Pin one protected
 journal directory per decision across restarts, separate from the controller
 markers. Each sample reserves two reads before network activity. Preserve
 old complete pairs as debits only. A torn pair requires reconciliation.
-Missing records never authorize starting over.
+For client delivery the controller also reserves each opening and closing
+pair in the separate, protected task directory before debit. Keep both
+directories across restarts. Reconcile missing, torn or mismatched records,
+including legacy client records without a matching reservation. Do not
+recreate them. Check for unmatched reservations even in an empty or stopped
+interval before admitting a successor. If both stores roll back together,
+local agreement cannot prove the original draw count.
 
 The [local controller](../../backend/tools/standing_control.py) binds each
 opening sample to an authenticated task, reviewed boot and exact ledger
@@ -863,7 +869,10 @@ Start the [desktop observer](../../backend/tools/standing_session.py) only
 in a reviewed, isolated Windows process. Its permission verifier must bind
 the exact read-only key to the review in memory before use. Never derive
 the expected binding from the unchecked entry or save it. Parent exit,
-closure, withdrawal and expiry end the session.
+closure, withdrawal and expiry end the session. Recheck after the last
+ledger read and before notifying the local consumer. If authority ends
+after sealing, an authorized successor must read the seal directly.
+It cannot count on a repeated notification.
 
 Use the [local checkpoint](../../backend/tools/standing_checkpoint.py) in
 the observer's protected marker directory. Save the original work before

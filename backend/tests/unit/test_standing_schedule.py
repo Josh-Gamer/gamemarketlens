@@ -1,6 +1,7 @@
 """Independent live cuts with synthetic role transactions. No external access."""
 
 import json
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime, timedelta
 from hashlib import sha256
@@ -17,6 +18,7 @@ from test_standing_inventory import KEY, provision
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.api.bff_standing_watch import Watch
 from game_market_intel.api.bff_trial_identity import IGDB_SOURCE_SECONDS
+from tools import standing_checkpoint
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
 from tools.standing_control import Controller, Intent
@@ -389,6 +391,7 @@ def test_scheduled_opening_requires_a_bound_turn(
     ("delay", "offset", "reads", "compositions"),
     [
         ("authority", 0, 0, 0),
+        ("reserve", 0, 0, 0),
         ("connect", 0, 0, 0),
         ("connect", 1, 0, 0),
         ("slow-watch", 0, 0, 0),
@@ -495,13 +498,21 @@ def test_opening_reserves_a_full_turn_across_slow_checks(
             phase: Phase,
             *,
             start_before: datetime | None = None,
+            reserve: Callable[[], None] | None = None,
         ) -> Evidence:
             def slow(*_: object) -> bool:
                 advance("authority")
                 return True
 
+            def witness() -> None:
+                assert reserve is not None
+                reserve()
+                advance("reserve")
+
             r.authority.side_effect = slow
-            return super().sample(lane, job, phase, start_before=start_before)
+            return super().sample(
+                lane, job, phase, start_before=start_before, reserve=witness
+            )
 
     link.connect.side_effect = lambda: advance("connect")
     link.getresponse.side_effect = respond
@@ -517,11 +528,20 @@ def test_opening_reserves_a_full_turn_across_slow_checks(
     reader.close()
     assert reached == [delay] and link.request.call_count == reads
     assert compose.call_count == compositions
-    assert not list(watch.directory.iterdir())
+    if delay == "authority":
+        assert not list(watch.directory.iterdir())
+    else:
+        opening = standing_checkpoint.cut_path(watch.directory, target, 1, "before")
+        assert list(watch.directory.iterdir()) == [opening]
+        standing_checkpoint.guard_cut(s.receive.monitor, target, r.intent, "before", 1)
     r.owner.assert_not_called()
     r.writer.assert_not_called()
     if delay == "authority":
         r.clean()
+    elif delay == "reserve":
+        link.connect.assert_not_called()
+        assert r.journal.debits() == 0
+        assert not (r.home / "1.start").exists()
     elif reads < 2:
         assert (r.home / "1.start").is_file() and not (r.home / "1.done").exists()
         with pytest.raises(Unobserved):

@@ -134,6 +134,7 @@ class Reader:
         phase: Phase,
         *,
         start_before: datetime | None = None,
+        reserve: Callable[[], None] | None = None,
     ) -> Evidence:
         p, t = self._plan, self._plan.target
         deadline = monotonic() + 30
@@ -144,6 +145,12 @@ class Reader:
                     raise Unobserved()
             if start_before is not None and self._clock() >= start_before:
                 raise Unobserved()
+
+        def claim() -> None:
+            check_turn()
+            if reserve is not None:
+                reserve()
+                check_turn()
 
         def fetch(path: str) -> bytes:
             if monotonic() >= deadline or path not in (
@@ -208,7 +215,7 @@ class Reader:
         try:
             return Inventory(
                 p.directory, t.decision, t.service, self._current, self._clock, fetch
-            ).sample(t, lane, job, phase, before_claim=check_turn)
+            ).sample(t, lane, job, phase, before_claim=claim)
         except Exception:
             self.close()
         raise Unobserved()

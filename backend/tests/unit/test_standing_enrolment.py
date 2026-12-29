@@ -223,7 +223,7 @@ def test_live_activity_is_distinct_from_empty_admission(journal: Inventory) -> N
     assert item.plan.amendment.remainder() == ((83, 42151936), (21, 5819392))
 
 
-def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
+def test_live_third_cycle_requires_the_sealed_previous_result(tmp_path: Path) -> None:
     from test_standing_extension import _THIRD, _charge
 
     from tools.standing_enrolment import Prior
@@ -233,6 +233,7 @@ def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
     second = _cycle(item.plan, 2).model_copy(update={"stopped": True})
     monitor = MagicMock()
     monitor.watch.binding = b
+    monitor.watch.directory = tmp_path
     prior = Prior(monitor, item.target, ())
     opening = _cycle(item.plan, 3)
     w = b.window.model_copy(update={"starts": _LATER, "ends": opening.deadline})
@@ -285,6 +286,7 @@ def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
         previous = second.model_copy(update={"ends": previous_end})
         previous_watch = MagicMock()
         previous_watch.watch.binding = replace(b, ends=previous_end)
+        previous_watch.watch.directory = tmp_path
         saved = replace(prior, monitor=previous_watch)
         renewed = replace(renewed, prior=saved)
         current = opening.model_copy(update={"ends": end})
@@ -318,6 +320,16 @@ def test_live_third_cycle_requires_the_sealed_previous_result() -> None:
             reviewed,
             _LATER,
         )
+
+    # A journal restored to zero cannot erase a draw before the first offer.
+    from tools.standing_checkpoint import cut_path
+
+    path = cut_path(tmp_path, item.target, 1, "before")
+    path.write_bytes(digest("unmatched").encode())
+    with pytest.raises(Denied):
+        live.activity(second, opening, opening, reviewed, _LATER)
+    with pytest.raises(Denied):
+        prior.proofs(second, third)
 
 
 def test_live_activity_rejects_drift_and_pending_predecessors() -> None:
@@ -461,7 +473,7 @@ def test_third_cycle_checks_both_receipts_and_the_original_ledger(
 
     from game_market_intel.api.bff_standing_audit import AuditReceipt
     from game_market_intel.api.bff_standing_monitor import Outcome
-    from tools.standing_checkpoint import save
+    from tools.standing_checkpoint import cut_path, save
     from tools.standing_control import Verified
     from tools.standing_enrolment import Prior
     from tools.standing_queue import receive, record_close
@@ -576,6 +588,16 @@ def test_third_cycle_checks_both_receipts_and_the_original_ledger(
     bad = replace(state, result=replace(state.result, progress=wrong))
     with pytest.raises(Denied):
         replace(prior, verified=(bad,)).proofs(stopped, following)
+    # The next slot can consume a deployment pair before the offer exists.
+    assert b.window.turns >= 2
+    orphan = cut_path(tmp_path, r.target, 2, "before")
+    orphan.write_bytes(digest("unmatched").encode())
+    with pytest.raises(Denied):
+        prior.proofs(stopped, following)
+    with pytest.raises(Denied):
+        Prior.recover(r.monitor, r.target, journal, stopped)
+    orphan.unlink()
+    assert prior.proofs(stopped, following) == proofs
     (tmp_path / (work.key + ".verified")).write_bytes(digest("wrong").encode())
     with pytest.raises(Denied):
         prior.proofs(stopped, following)

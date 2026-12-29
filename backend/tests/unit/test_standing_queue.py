@@ -800,6 +800,105 @@ def _client(
     return r, receiver, data, task
 
 
+def _lose_pair(directory: Path, n: int) -> None:
+    start = directory / f"{n}.start"
+    event = start.read_text("ascii")
+    (directory / (event + ".event")).unlink()
+    (directory / f"{n}.done").unlink()
+    start.unlink()
+
+
+@pytest.mark.parametrize("fault", ["inventory", "torn", "missing", "foreign"])
+def test_client_before_work_reconciles_both_records(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
+) -> None:
+    r, _, _, _ = _client(monkeypatch, tmp_path)
+
+    def prepare() -> Work:
+        return r.open().prepare(
+            r.intent, lambda cut: replace(r.compose(cut), parent=r.intent.parent)
+        )
+
+    first = prepare()
+    assert not (tmp_path / (first.key + ".work")).exists()
+    assert prepare() == first and r.reads == 2
+    (guard,) = tmp_path.glob("*.cut")
+    if fault == "inventory":
+        _lose_pair(r.plan.directory, 1)
+        assert r.open().reader.journal().debits() == 0
+    elif fault == "missing":
+        guard.unlink()
+    else:
+        guard.write_bytes(b"" if fault == "torn" else pin("foreign").encode())
+    with pytest.raises(Unobserved):
+        prepare()
+    assert r.reads == 2 and not r.shared.loop.issued
+
+
+@pytest.mark.parametrize("fault", ["parent", "rollback", "after_seal"])
+def test_client_loses_authority_during_final_read_or_publication(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
+) -> None:
+    r, receiver, data, task = _client(monkeypatch, tmp_path)
+    job, ack = _closed_task(r, tmp_path)
+    data.update(
+        observation=job.observation, receipt=ack.proof, received=r.clock.isoformat()
+    )
+    task.side_effect = lambda n: data if n == 1 else None
+    monkeypatch.setattr(
+        "game_market_intel.api.bff_standing_monitor.audit",
+        MagicMock(return_value=replace(ack, client_receipt=pin("client"))),
+    )
+    monkeypatch.setattr("tools.standing_session.Reader", lambda *args: r.open().reader)
+    jobs = scheduler(r)
+    record = MagicMock()
+    jobs = replace(
+        jobs,
+        receive=receiver.intake(jobs.plan),
+        compose=MagicMock(side_effect=AssertionError),
+        record=record,
+    )
+    marker = tmp_path / (job.key + ".verified")
+    assert isinstance(receiver.watch.reader, MagicMock)
+    read = receiver.watch.reader.return_value.__enter__.return_value.scalar
+    original = read.side_effect
+    final_read = Event()
+
+    def observe(*args: object, **kwargs: object) -> object:
+        result = original(*args, **kwargs)
+        if r.reads == 4:
+            final_read.set()
+        return result
+
+    read.side_effect = observe
+
+    def run(restarted: bool) -> bool:
+        def alive() -> bool:
+            if restarted:
+                return True
+            if fault == "after_seal":
+                return not marker.exists()
+            return not final_read.is_set()
+
+        process = Session(jobs, lambda: r.clock, alive)
+        process.load(KEY)
+        monkeypatch.setattr(process._stop, "wait", lambda _: True)
+        process.run()
+        return process.failed
+
+    assert run(False) and final_read.is_set()
+    assert marker.exists() == (fault == "after_seal")
+    record.assert_not_called()
+    assert r.reads == 4 and r.open().reader.journal().debits() == 2
+    if fault == "rollback":
+        _lose_pair(r.plan.directory, 2)
+    for _ in range(2):
+        assert run(True) == (fault == "rollback")
+        assert marker.exists() == (fault != "rollback")
+        assert record.call_count == int(fault == "parent")
+        assert r.reads == 4 and not r.shared.loop.issued
+
+
 def test_client_only_wakes_until_expiry_without_deployment_reads(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

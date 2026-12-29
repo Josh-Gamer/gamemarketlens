@@ -23,7 +23,7 @@ from game_market_intel.services.experiment_quiescence import Observation, Popula
 from game_market_intel.storage.postgresql.standing_history import Interval
 
 from . import standing_tasks
-from .standing_inventory import Evidence, Target, Unobserved, _pin
+from .standing_inventory import Evidence, Phase, Target, Unobserved, _pin
 from .standing_render import Reader
 
 
@@ -216,6 +216,21 @@ class Controller:
             raise Unobserved()
         return len(history) * 2
 
+    def _guard_cut(
+        self, intent: Intent, phase: Phase, sequence: int, *, reserve: bool = False
+    ) -> None:
+        from .standing_checkpoint import guard_cut
+
+        if self.monitor.watch.binding.client_delivery:
+            guard_cut(
+                self.monitor,
+                self.reader.plan.target,
+                intent,
+                phase,
+                sequence,
+                reserve=reserve,
+            )
+
     def _prior(self, intent: Intent, previous: Verified | None) -> Checked | None:
         if intent.ordinal == 1:
             if previous is not None:
@@ -236,6 +251,8 @@ class Controller:
             or previous.closing.sampled < previous.result.receipt.closed
         ):
             raise Unobserved()
+        self._guard_cut(prior, "before", previous.opening.sequence)
+        self._guard_cut(prior, "after", previous.closing.sequence)
         self._match(prior, previous.work, previous.opening)
         return previous.result
 
@@ -275,7 +292,13 @@ class Controller:
                     raise Unobserved()
                 if evidence is None:
                     evidence = self.reader.sample(
-                        intent.lane, key, "before", start_before=candidate[1]
+                        intent.lane,
+                        key,
+                        "before",
+                        start_before=candidate[1],
+                        reserve=lambda: self._guard_cut(
+                            intent, "before", spent + 1, reserve=True
+                        ),
                     )
                 # A complete pair stays on the journal even if its last
                 # response arrived too late to compose a new offer.
@@ -285,6 +308,7 @@ class Controller:
                 evidence = self.reader.sample(intent.lane, key, "before")
             if evidence.sequence != spent + 1 or not self._fresh(evidence):
                 raise Unobserved()
+            self._guard_cut(intent, "before", evidence.sequence)
             work = compose(evidence)
             work.check_predecessor(prior)
             self._match(intent, work, evidence)
@@ -323,14 +347,16 @@ class Controller:
             key = intent.key(b)
             # Existing markers enter Monitor's read-only recovery path. A lost
             # marker cannot lead to reissue without a verified predecessor.
-            prior = (
-                None
-                if (self.monitor.watch.directory / (work.key + ".offer")).exists()
-                else self._prior(intent, previous)
-            )
+            offered = (self.monitor.watch.directory / (work.key + ".offer")).exists()
+            prior = None
+            if not offered or b.client_delivery:
+                checked = self._prior(intent, previous)
+                if not offered:
+                    prior = checked
             before = self.reader.recorded(intent.lane, key, "before")
             if before is None:
                 raise Unobserved()
+            self._guard_cut(intent, "before", before.sequence)
             self._match(intent, work, before)
             watch = self.monitor.watch
 
@@ -367,7 +393,15 @@ class Controller:
                     or not self.reader.current(intent.lane, key, "after")
                 ):
                     raise Unobserved()
-                after = self.reader.sample(intent.lane, key, "after")
+                after = self.reader.sample(
+                    intent.lane,
+                    key,
+                    "after",
+                    reserve=lambda: self._guard_cut(
+                        intent, "after", before.sequence + 1, reserve=True
+                    ),
+                )
+            self._guard_cut(intent, "after", after.sequence)
             if (
                 after.sequence != before.sequence + 1
                 or after.sampled < state.receipt.closed

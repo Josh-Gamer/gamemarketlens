@@ -20,9 +20,10 @@ from game_market_intel.api.bff_standing_watch import Work
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 
 from .standing_control import Intent, Verified
-from .standing_inventory import Unobserved, _pin
+from .standing_inventory import Phase, Target, Unobserved, _mark, _pin
 from .standing_session import EventTask
 
+_TARGET = TypeAdapter(Target)
 _RECORD = TypeAdapter(tuple[Intent, Work, Verified | None])
 # Two observations (98,304 bytes each) plus typed commitments and timestamps.
 _LIMIT = 256 * 1024
@@ -41,6 +42,34 @@ def _read(path: Path, limit: int) -> bytes:
     if not data or len(data) > limit:
         raise Unobserved()
     return data
+
+
+def cut_path(root: Path, target: Target, ordinal: int, phase: Phase) -> Path:
+    # A changed parent or deployment must not create another slot.
+    slot = digest(["standing-cut-v1", target.decision, target.cycle, ordinal, phase])
+    return root / (slot + ".cut")
+
+
+def guard_cut(
+    monitor: Monitor,
+    target: Target,
+    intent: Intent,
+    phase: Phase,
+    sequence: int,
+    *,
+    reserve: bool = False,
+) -> None:
+    """Fence one client slot independently of a restorable inventory."""
+    watch = monitor.watch
+    path = cut_path(watch.directory, target, intent.ordinal, phase)
+    job = intent.key(watch.binding)
+    context = _TARGET.dump_python(target, mode="json", warnings="error")
+    binding = digest([path.stem, context, job, sequence])
+    if reserve:
+        # A crash between the two exclusive writes requires reconciliation.
+        _mark(path, binding)
+    if _read(path, 64) != binding.encode("ascii"):
+        raise Unobserved()
 
 
 def _frame(event: EventTask, work: Work, payload: bytes) -> bytes:
