@@ -54,12 +54,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   during diagnostics and cleanup and released its lock (9932).
   A Windows parent verified six synthetic exit receipts, including a
   stalled worker and concurrent cleanup failure (9965). Preserve the
-  missing receipt (9962). Check the host environment and require an
-  independent receipt even on exit code zero (9966–9967).
-  Isolation 10012 confirmed that matching boot digests alone cannot
-  distinguish intake modes. Before round two, verify explicit
-  `intake=true` on the correct deployment, the Windows launcher, current authority, counters
-  and [both directories](docs/product/source-support.md#independent-observer-coverage).
+  missing receipt (9962). Require independent readback even on exit
+  code zero (9966–9967). Windows simulation 10087 completed
+  `connect` in two processes with synthetic transactions and no tasks.
+  For name and profile, check the frozen first closure separately
+  from the current tail. Require explicit `intake=true` on the
+  correct deployment (10012), current login, rights, counters and
+  [both directories](docs/product/source-support.md#independent-observer-coverage).
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -303,10 +304,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     positions. None covered the six second-round units (9927).
     The synthetic omission (9991) left six required original-side
     checks unregistered. The [coverage check](backend/src/game_market_intel/research_reports/quality_pair/experiment_review_sources.py)
-    now requires all applicable scoring positions in both rounds and
-    verifies absent revisions from the originals. Earlier subsets are
-    read-only. A complete roster of positions cannot prove that all
-    necessary conditions and contrary observations were discovered.
+    verifies both rounds (364 and 222 positions in 10055) and absent
+    revisions from the originals. Keep earlier subsets read-only.
+    Rebuild each ballot independently at seal and readback. Position
+    coverage alone cannot establish discovery of conditions or counterevidence.
     Two synthetic scenarios (10001, paired replay 10057) yielded the
     same four claim decisions with independent supply and discovery.
     Reuse evidence only after independent checks of scope, version,

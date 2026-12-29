@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from hashlib import sha256
 from time import perf_counter_ns
 from typing import TYPE_CHECKING, Literal
+from unittest.mock import patch
 from uuid import UUID, uuid4, uuid5
 
 import pytest
@@ -746,9 +747,30 @@ def _check_preview_failures(
 
 
 def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
+    from game_market_intel.research_reports.quality_pair import (
+        experiment_review_sources,
+    )
+    from game_market_intel.services.experiment_review import ReviewCall
+
     run, witnesses, expected, held = witnessed
-    seal = run.seal(POLICY, expected=expected, witnesses=witnesses)
-    decision = run.read(POLICY, expected=expected, sealed=seal)
+    # Each reconstruction checks its own envelope and codebook for every
+    # answered request. Neither is shared between sealing and readback.
+    replies = sum(bool(row.postings) for row in run.records)
+    assert replies == 23
+    with (
+        patch.object(
+            experiment_review_sources,
+            "_Ballot",
+            wraps=experiment_review_sources._Ballot,
+        ) as ballots,
+        patch.object(
+            ReviewCall, "envelope", autospec=True, side_effect=ReviewCall.envelope
+        ) as envelopes,
+    ):
+        seal = run.seal(POLICY, expected=expected, witnesses=witnesses)
+        assert ballots.call_count == envelopes.call_count == replies
+        decision = run.read(POLICY, expected=expected, sealed=seal)
+        assert ballots.call_count == envelopes.call_count == 2 * replies
     assert decision.commitment == seal
     legacy = replace(decision, coverage_basis=None)
     assert legacy.commitment != seal and legacy.results == decision.results

@@ -203,16 +203,27 @@ def _position(
 type _Selected = tuple[dict[Hash, Hash], set[Hash], Assessment]
 
 
+class _Ballot:
+    """Resolve the anonymous codebook once per ballot in this verification."""
+
+    def __init__(self, case: Case, ask: Request, reply: LinkedResponse) -> None:
+        self.packet = ask.packet
+        self.reply = reply
+        self.data = json.loads(ask.packet.body)
+        self.names = {
+            digest(["blind-v1", ask.nonce, i])[:20]: key
+            for i, key in enumerate(sorted(case.inputs.packet["evidence"]), 1)
+        }
+
+
 def _choices(
     case: Case,
-    ask: Request,
-    reply: LinkedResponse,
+    ballot: _Ballot,
     claim: Claim,
     subject: Hash,
     origins: dict[str, Hash],
 ) -> _Selected:
-    packet = ask.packet
-    data = json.loads(packet.body)
+    packet, reply = ballot.packet, ballot.reply
     side = packet.assignment.candidate
     if claim.side == "control":
         side = "right" if side == "left" else "left"
@@ -222,17 +233,12 @@ def _choices(
         raise ValueError("Missing claim rating.")
     link, rating = links[claim.rubric], ratings[claim.rubric]
     rubric = case.plan.inventory[claim.rubric]
-    records = case.inputs.packet["evidence"]
-    names = {
-        digest(["blind-v1", ask.nonce, i])[:20]: key
-        for i, key in enumerate(sorted(records), 1)
-    }
     if link.code != rating.code or link.code != packet.units[claim.rubric]:
         raise ValueError("Different review item.")
     expected = claim.comparison_language or packet.assignment.display.language
     available: dict[Hash, Hash] = {}
     selected: set[Hash] = set()
-    for edition in data[side]:
+    for edition in ballot.data[side]:
         lang = edition["language"]
         if lang != expected:
             continue
@@ -240,7 +246,7 @@ def _choices(
         for sn, section in enumerate(edition["sections"]):
             for pn, line in enumerate(section["paragraphs"]):
                 for code in line["supporting"] + line["opposing"]:
-                    key = names[code]
+                    key = ballot.names[code]
                     if key in rubric.supporting or key in rubric.contrary:
                         if key not in origins:
                             origins[key] = _origin(case, key)
@@ -295,10 +301,11 @@ def verify_locations(
     subject = case.key
     origins: dict[str, Hash] = {}
     rows = {v.location: v for v in source.observations}
+    ballot = _Ballot(case, ask, reply)
     for claim in source.claims:
         if claim.unit != unit:
             continue
-        available, _, _ = _choices(case, ask, reply, claim, subject, origins)
+        available, _, _ = _choices(case, ballot, claim, subject, origins)
         _check_group(rows, claim, available, None)
 
 
@@ -320,12 +327,13 @@ def verify_choices(
     subject = case.key
     origins: dict[str, Hash] = {}
     rows = {v.location: v for v in source.observations}
+    ballots = [_Ballot(case, ask, reply) for ask, reply in votes]
     for claim in source.claims:
         if claim.unit != unit:
             continue
         if claim.subject != subject or claim.rubric >= len(case.plan.inventory):
             raise ValueError("Claim outside the registered sample.")
-        judgments = [_choices(case, a, r, claim, subject, origins) for a, r in votes]
+        judgments = [_choices(case, b, claim, subject, origins) for b in ballots]
         first, second = judgments[:2]
         if first[2] != second[2]:
             if len(judgments) != 3:

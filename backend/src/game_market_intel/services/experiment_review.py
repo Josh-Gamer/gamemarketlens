@@ -343,10 +343,21 @@ def _checked_call(
     policy: ResearchCostPolicy,
 ) -> ReviewCall:
     """Only use after the panel's independent request reconstruction."""
+    call, _ = _checked_envelope(panel, ask, operation, reserved, policy)
+    return call
+
+
+def _checked_envelope(
+    panel: DispatchPanel,
+    ask: Request,
+    operation: UUID,
+    reserved: int,
+    policy: ResearchCostPolicy,
+) -> tuple[ReviewCall, Row]:
+    """Return the exact envelope checked against the independent blueprint."""
     require_dispatch(panel, synthetic=policy.synthetic)
     call = _blueprint(panel, ask, operation, reserved, policy)
-    call.envelope()
-    return call
+    return call, call.envelope()
 
 
 def _blueprint(

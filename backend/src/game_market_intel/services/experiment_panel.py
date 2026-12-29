@@ -48,7 +48,7 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_review import (
-    _checked_call,
+    _checked_envelope,
     matches_protocol,
 )
 
@@ -207,8 +207,10 @@ def _replay(
                 root,
             ):
                 raise ValueError("Wrong anonymous review position.")
-            call = _checked_call(panel, ask, op, charges()[22 + ordinal], policy)
-            req = Request(nonce=ask.nonce, envelope=call.envelope())
+            _, envelope = _checked_envelope(
+                panel, ask, op, charges()[22 + ordinal], policy
+            )
+            req = Request(nonce=ask.nonce, envelope=envelope)
             proof = ask.key
         proposed = Proposal(op, sample, pos, ordinal + 23, proof, req)
         step = compare(journal, proposed, policy)
