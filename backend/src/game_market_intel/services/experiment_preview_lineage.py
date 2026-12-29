@@ -1,8 +1,9 @@
 """Metadata-only continuity of the inherited English cell for preview position 0.
 
-A restricted reader must supply the complete closed rows and separately bound
-anchors from the same locked snapshot. It checks the plans, owners, ordered
-games, markers, withdrawal, ledgers and book entries before projecting counts.
+The restricted reader supplies closed rows and independent anchors from one
+locked snapshot. Only the unstarted fourth enrollment may instead use the
+original protected ticket and corroborating FourthEvidence. The reader checks
+the plans, owners, ordered games, markers, withdrawals, ledgers and book entries.
 Never populate an anchor from a journal under test. A successful projection
 excludes three positions from sizing only. It cannot verify a vote or grant
 access to a packet, dispatch, charge or execution.
@@ -11,7 +12,7 @@ access to a packet, dispatch, charge or execution.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from hashlib import sha256
 from typing import Annotated, Literal
 from uuid import UUID, uuid5
@@ -27,7 +28,10 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_compact im
 )
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     CITATION_FEE,
+    CITATION_LIMIT,
+    CITATION_TOTAL,
     ORDERED_FEES,
+    R2_LIMIT,
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 
@@ -130,11 +134,162 @@ class Panel(_Plan):
 class Exclusion:
     excluded: tuple[int, ...] = field(default=(1, 2, 3), init=False)
     original_seals_reverified: bool = field(default=False, init=False)
+    fourth_binding_reverified: bool = field(default=False, init=False)
     new_cost: int = field(default=0, init=False)
     authorized: bool = field(default=False, init=False)
 
 
-def _check_journal(panel: Panel, anchor: Anchor) -> None:
+def _utc(value: datetime) -> datetime:
+    require_utc(value)
+    return value
+
+
+type Stamp = Annotated[datetime, AfterValidator(_utc)]
+type Version = Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
+
+
+class Enrollment(_Metadata):
+    """evaluation_panel_r2 for the withdrawn registration and its successor."""
+
+    singleton: int
+    owner_id: UUID
+    old_study: UUID
+    old_task: UUID
+    ledger_pin: Pin
+    study: UUID
+    ticket: UUID
+    seal: Pin
+    protocol_hash: Pin
+    release: Version
+    history_pin: Pin
+    projection_pin: Pin
+    approval: Pin
+    deadline: Stamp
+    research_paid: Count
+
+
+class FourthPlan(_Metadata):
+    study: UUID
+    owner_id: UUID
+    trial_id: UUID
+    seal: Pin
+    deadline: Stamp
+    withdrawn: Stamp
+
+
+class FourthRoster(_Metadata):
+    study: UUID
+    owner_id: UUID
+    trial_id: UUID
+    approval: Pin
+    samples: tuple[UUID, UUID]
+    review: Count
+    opens: Stamp
+    deadline: Stamp
+    stopped: Stamp
+
+
+class FourthMarkers(_Metadata):
+    study: UUID
+    first_ticket: UUID
+    second_ticket: UUID
+    installed: Stamp
+
+
+class ClosedTicket(_Metadata):
+    study: UUID
+    ticket: UUID
+    lane: int
+    binding: Pin
+    opens: Stamp
+    deadline: Stamp
+    stopped: Stamp
+
+
+class FourthDecision(_Metadata):
+    study: UUID
+    request_id: UUID
+    lane: int
+    decided: Stamp
+
+
+class FourthQueue(_Metadata):
+    operation_id: UUID
+    owner_user_id: UUID
+    kind: str
+    state: str
+    created_at: Stamp
+    deadline: Stamp
+    finished_at: Stamp
+
+
+class FourthAdmission(_Metadata):
+    ticket: UUID
+    operation: UUID | None
+    reason: str
+    exposure: Count
+    checked: Stamp
+
+
+class FourthCounts(_Metadata):
+    """Unfiltered study totals over all lanes, except global binding_uses."""
+
+    study: UUID
+    binding_uses: Count
+    tickets: Count
+    risk_checks: Count
+    starts: Count
+    leases: Count
+    entries: Count
+    positions: Count
+    holds: Count
+    contacts: Count
+    results: Count
+    postings: Count
+
+
+class FirstPreview(_Metadata):
+    """The permanent non-executable SC166 preview, not a current permission."""
+
+    singleton: int
+    owner_id: UUID
+    study: UUID
+    ticket: UUID
+    seal: Pin
+    release: Version
+    history_pin: Pin
+    projection_pin: Pin
+    ledger_pin: Pin
+    old_seal: Pin
+    decision: Pin
+    born: Stamp
+    cutoff: Stamp
+
+
+class FourthEvidence(_Metadata):
+    """Position zero only. Read each record separately in the locked snapshot.
+
+    registration.binding is the protected original value from evaluation_tickets.
+    No other row independently attests it. Never turn it into an Anchor.
+    """
+
+    enrollment: Enrollment
+    plan: FourthPlan
+    roster: FourthRoster
+    markers: FourthMarkers
+    pointers: tuple[ClosedTicket, ClosedTicket]
+    registration: ClosedTicket
+    permit: FourthDecision
+    stop: FourthDecision
+    queue: FourthQueue
+    admit: FourthAdmission
+    counts: FourthCounts
+    preview: FirstPreview
+    successor: Enrollment
+    successor_roster: FourthRoster
+
+
+def _check_journal(panel: Panel, tip: str | None) -> None:
     previous = panel.binding
     fence = 0
     workers: dict[UUID, int] = {}
@@ -169,7 +324,7 @@ def _check_journal(panel: Panel, anchor: Anchor) -> None:
         or panel.lease_fence is None
         or panel.lease_fence < fence
         or (panel.singleton > 5 and panel.lease_fence != fence)
-        or previous != anchor.tip
+        or previous != tip
     ):
         raise ValueError("Unbound preview journal.")
 
@@ -230,7 +385,7 @@ def _check_call(row: Position, steps: tuple[Entry, ...], singleton: int) -> None
         raise ValueError("Changed original result.")
 
 
-def _check_panel(panel: Panel, anchor: Anchor) -> None:
+def _check_panel(panel: Panel, tip: str | None) -> None:
     n = panel.singleton
     protocol = ORDERED if n == 3 else CITATION if n in (4, 5) else CHOICE
     if panel.protocol_hash != protocol:
@@ -240,7 +395,7 @@ def _check_panel(panel: Panel, anchor: Anchor) -> None:
             panel.entries
             or panel.positions
             or panel.checkpoint is not None
-            or anchor.tip is not None
+            or tip is not None
             or panel.lease_fence != (None if n == 4 else 1)
         ):
             raise ValueError("Changed unstarted plan.")
@@ -249,7 +404,7 @@ def _check_panel(panel: Panel, anchor: Anchor) -> None:
         16 if n == 3 else 7 if n == 5 else 6
     ):
         raise ValueError("Incomplete preview history.")
-    _check_journal(panel, anchor)
+    _check_journal(panel, tip)
     for i, row in enumerate(panel.positions, 1):
         if (
             row.position != i
@@ -277,8 +432,193 @@ def _proofs(panel: Panel) -> tuple[str, ...]:
     return tuple(proofs)
 
 
+def _check_fourth_plan(panel: Panel, proof: FourthEvidence, origin: Anchor) -> None:
+    plan, roster, ticket = proof.plan, proof.roster, proof.registration
+    old = proof.enrollment
+    if (
+        plan.study != panel.study
+        or plan.owner_id != panel.owner
+        or plan.seal != panel.seal
+        or plan.withdrawn != panel.withdrawn
+        or not plan.trial_id.int
+        or roster.study != panel.study
+        or roster.owner_id != panel.owner
+        or roster.trial_id != plan.trial_id
+        or roster.approval != old.approval
+        or roster.stopped != plan.withdrawn
+        or roster.deadline != plan.deadline
+        or roster.deadline != old.deadline
+        or not origin.withdrawn <= roster.opens <= panel.opened < roster.deadline
+        or roster.deadline - roster.opens > timedelta(hours=3)
+        or roster.samples[0] != panel.sample
+        or roster.samples[0] == roster.samples[1]
+        or not roster.samples[1].int
+        or roster.review != R2_LIMIT
+    ):
+        raise ValueError("Different fourth plan or roster.")
+    if (
+        ticket.study != panel.study
+        or ticket.ticket != panel.ticket
+        or ticket.lane != 0
+        or ticket.binding != panel.binding
+        or proof.counts.binding_uses != 1
+        or ticket.opens != panel.opened
+        or ticket.stopped != panel.withdrawn
+        or not ticket.opens < ticket.deadline <= roster.deadline
+    ):
+        raise ValueError("Different fourth registration.")
+
+
+def _check_fourth_markers(proof: FourthEvidence) -> None:
+    old, roster, markers = proof.enrollment, proof.roster, proof.markers
+    first, second = proof.pointers
+
+    def pin(label: str) -> str:
+        value = f"sealed-panel-r5:{old.seal}:{label}"
+        return sha256(value.encode("ascii")).hexdigest()
+
+    if (
+        markers.study != old.study
+        or markers.first_ticket != first.ticket
+        or markers.second_ticket != second.ticket
+        or second.ticket != UUID(hex=pin("ticket")[:32])
+        or not first.ticket.int
+        or not second.ticket.int
+        or len({first.ticket, second.ticket, old.ticket}) != 3
+        or first.deadline != second.deadline
+        or not roster.opens <= markers.installed < first.deadline <= roster.deadline
+    ):
+        raise ValueError("Different fourth markers.")
+    for lane, ticket, label in ((1, first, "first"), (2, second, "second")):
+        if (
+            ticket.study != old.study
+            or ticket.lane != lane
+            or ticket.opens != roster.opens
+            or ticket.stopped != roster.opens
+            or ticket.binding != pin(label)
+            or ticket.binding == proof.registration.binding
+        ):
+            raise ValueError("Different fourth pointer.")
+
+
+def _check_fourth_activity(proof: FourthEvidence) -> None:
+    ticket, permit, stop = proof.registration, proof.permit, proof.stop
+    admit, queue, counts = proof.admit, proof.queue, proof.counts
+    if (
+        permit.study != ticket.study
+        or permit.lane != 0
+        or not proof.markers.installed <= permit.decided <= ticket.opens
+        or stop.study != ticket.study
+        or stop.lane != -2
+        or stop.decided != ticket.stopped
+        or not permit.request_id.int
+        or not stop.request_id.int
+        or permit.request_id == stop.request_id
+        or admit.ticket != ticket.ticket
+        or admit.reason != "admit"
+        or admit.operation is not None
+        or admit.exposure != proof.roster.review
+        or not ticket.opens <= admit.checked < ticket.deadline
+    ):
+        raise ValueError("Different fourth admission or withdrawal.")
+    if (
+        queue.operation_id != ticket.ticket
+        or queue.owner_user_id != proof.plan.owner_id
+        or queue.kind != "experiment"
+        or queue.state != "cancelled"
+        or queue.deadline != ticket.deadline
+        or queue.finished_at != ticket.stopped
+        or not admit.checked <= queue.created_at <= queue.finished_at
+        or queue.created_at >= ticket.deadline
+    ):
+        raise ValueError("Different fourth queue cancellation.")
+    if (
+        counts.study != ticket.study
+        or counts.tickets != 3
+        or counts.risk_checks != 1
+        or counts.starts
+        or counts.leases
+        or counts.entries
+        or counts.positions
+        or counts.holds
+        or counts.contacts
+        or counts.results
+        or counts.postings
+    ):
+        raise ValueError("Unexpected fourth activity.")
+
+
+def _check_fourth_preview(
+    panel: Panel, proof: FourthEvidence, origin: Anchor, successor: Panel
+) -> None:
+    old, new, pin = proof.enrollment, proof.successor, proof.preview
+    for record, expected in ((old, panel), (new, successor)):
+        if (
+            record.singleton != expected.singleton
+            or record.owner_id != expected.owner
+            or record.old_study != expected.old_study
+            or record.old_task != expected.old_task
+            or record.ledger_pin != expected.ledger_pin
+            or record.study != expected.study
+            or record.ticket != expected.ticket
+            or record.seal != expected.seal
+            or record.protocol_hash != CITATION
+            or record.release == "0" * 40
+            or record.research_paid != CITATION_TOTAL - CITATION_LIMIT
+            or expected.opened >= record.deadline
+        ):
+            raise ValueError("Different fourth or successor enrollment.")
+    # SC166 bounds preview creation by the fifth roster opening, inclusive.
+    roster = proof.successor_roster
+    if (
+        roster.study != new.study
+        or roster.owner_id != new.owner_id
+        or roster.trial_id != proof.plan.trial_id
+        or roster.approval != new.approval
+        or roster.samples[0] != successor.sample
+        or roster.samples[0] == roster.samples[1]
+        or not roster.samples[1].int
+        or roster.review != R2_LIMIT
+        or roster.deadline != new.deadline
+        or roster.stopped != successor.withdrawn
+        or not roster.opens <= successor.opened < roster.deadline
+        or roster.deadline - roster.opens > timedelta(hours=3)
+    ):
+        raise ValueError("Different fourth successor roster.")
+    identities = {old.owner_id, old.study, old.ticket, new.study, new.ticket}
+    preview_pins = {
+        pin.old_seal,
+        pin.seal,
+        pin.history_pin,
+        pin.projection_pin,
+        pin.ledger_pin,
+        pin.decision,
+    }
+    if (
+        pin.singleton != 1
+        or pin.owner_id != old.owner_id
+        or pin.ledger_pin != old.ledger_pin
+        or pin.old_seal != old.seal
+        or pin.decision != origin.decision
+        or pin.release != new.release
+        or not panel.withdrawn <= pin.born <= proof.successor_roster.opens
+        or not timedelta(0) < pin.cutoff - pin.born <= timedelta(hours=3)
+        or not pin.study.int
+        or not pin.ticket.int
+        or pin.study == pin.ticket
+        or pin.study in identities
+        or pin.ticket in identities
+        or old.approval == new.approval
+        or len({old.seal, new.seal, pin.seal}) != 3
+        or len({old.history_pin, new.history_pin, pin.history_pin}) != 3
+        or len({old.projection_pin, new.projection_pin, pin.projection_pin}) != 3
+        or len(preview_pins) != 6
+    ):
+        raise ValueError("Different fourth successor preview.")
+
+
 def verify_lineage(
-    history: tuple[Panel, ...], anchors: tuple[Anchor, ...]
+    history: tuple[Panel, ...], anchors: tuple[Anchor | FourthEvidence, ...]
 ) -> Exclusion:
     """Verify the historical prefix in order, without reconstructing R4 seals."""
     if (
@@ -288,6 +628,8 @@ def verify_lineage(
         or len(anchors) != 9
     ):
         raise ValueError("Incomplete preview lineage.")
+    if any(isinstance(a, FourthEvidence) and n != 4 for n, a in enumerate(anchors, 3)):
+        raise ValueError("Misplaced fourth evidence.")
     origin = Anchor.model_validate(anchors[0])
     ids = {origin.owner, origin.old_study, origin.old_task}
     if len(ids) != 3 or any(not key.int for key in ids):
@@ -298,10 +640,8 @@ def verify_lineage(
     previous: Panel | None = None
     for n, (raw, proof) in enumerate(zip(history, anchors, strict=True), 3):
         panel = Panel.model_validate(raw)
-        anchor = Anchor.model_validate(proof)
         require_utc(panel.opened)
         require_utc(panel.withdrawn)
-        require_utc(anchor.withdrawn)
         if (
             panel.singleton != n
             or panel.owner != origin.owner
@@ -310,9 +650,24 @@ def verify_lineage(
             or panel.ledger_pin != origin.ledger_pin
             or panel.opened > panel.withdrawn
             or (previous is not None and previous.withdrawn > panel.opened)
-            or any(getattr(panel, k) != getattr(anchor, k) for k in _Plan.model_fields)
         ):
             raise ValueError("Foreign or unordered preview plan.")
+        if isinstance(proof, FourthEvidence):
+            fourth = FourthEvidence.model_validate(proof)
+            successor = Panel.model_validate(history[2])
+            require_utc(successor.opened)
+            _check_fourth_plan(panel, fourth, origin)
+            _check_fourth_markers(fourth)
+            _check_fourth_activity(fourth)
+            _check_fourth_preview(panel, fourth, origin, successor)
+            tip = None
+        else:
+            anchor = Anchor.model_validate(proof)
+            require_utc(anchor.withdrawn)
+            for name in _Plan.model_fields:
+                if getattr(panel, name) != getattr(anchor, name):
+                    raise ValueError("Foreign or unordered preview plan.")
+            tip = anchor.tip
         if previous is not None and n in (4, 7):
             expected = previous.decision
             if n == 7:
@@ -322,7 +677,7 @@ def verify_lineage(
                 expected = sha256(value.encode("ascii")).hexdigest()
             if panel.decision != expected:
                 raise ValueError("Changed unstarted plan link.")
-        _check_panel(panel, anchor)
+        _check_panel(panel, tip)
         for key in (panel.study, panel.ticket, *(p.operation for p in panel.positions)):
             if not key.int or key in ids or key in samples:
                 raise ValueError("Repeated preview identity.")
