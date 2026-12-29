@@ -606,8 +606,13 @@ class BffApplicationResources:
                 )
                 owned.own(self._password_gateway.aclose)
                 engines.append(receiver_engine)
-            # SC175 cannot consume a leftover study configuration on any principal.
-            preparation_only = "gml-security-v175-review-preparation" in profiles
+            # Neither catalog may consume a leftover study configuration.
+            preparation_only = not profiles.isdisjoint(
+                {
+                    "gml-security-v175-review-preparation",
+                    "gml-security-v176-observation-validity",
+                }
+            )
             revalidate: Callable[[UUID], None] | None = None
             if config.password_revalidation is not None:
                 stage = "independent password database admission"
@@ -1305,6 +1310,7 @@ class BffApplicationResources:
                 {"gml-security-v173-panel-assessment"},
                 {"gml-security-v174-standing-followon"},
                 {"gml-security-v175-review-preparation"},
+                {"gml-security-v176-observation-validity"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

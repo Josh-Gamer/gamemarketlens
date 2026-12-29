@@ -124,6 +124,7 @@ async def review_profile(
                 or await await_worker(partial(runtime.admission.permissions, owner))
                 != permissions
                 or remaining() <= IGDB_SOURCE_SECONDS
+                or names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS) >= deadline
                 or not current()
             ):
                 raise JointStop("identity_admission")

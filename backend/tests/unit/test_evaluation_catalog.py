@@ -31,6 +31,9 @@ from game_market_intel.storage.postgresql.lookup_upgrade import STUDY_GUARD
 from game_market_intel.storage.postgresql.lookup_upgrade import (
     install as install_lookup,
 )
+from game_market_intel.storage.postgresql.observation_validity_upgrade import (
+    install as install_validity,
+)
 from game_market_intel.storage.postgresql.provider_upgrade import ACTIVE
 from game_market_intel.storage.postgresql.search_upgrade import PENDING
 from game_market_intel.storage.postgresql.source_checkpoint_upgrade import (
@@ -822,6 +825,22 @@ def test_standing_followon_revision() -> None:
         revision.module.downgrade()
 
 
+def test_observation_validity_revision() -> None:
+    scripts = ScriptDirectory.from_config(pg._alembic_config())
+    revision = scripts.get_revision("r6ov0207")
+    assert revision is not None
+    latest = acceptance.observation_validity
+    assert revision.revision == latest.REVISION
+    assert (
+        revision.down_revision == acceptance.review_preparation.REVISION == "r6rp0206"
+    )
+    assert revision.module.install is install_validity
+    assert revision.module.verify_upgrade is latest.verify_upgrade
+    assert latest.CONTRACT == "gml-security-v176-observation-validity"
+    with pytest.raises(RuntimeError, match="Preserve"):
+        revision.module.downgrade()
+
+
 @pytest.mark.parametrize(
     "version,other_key",
     [
@@ -829,6 +848,8 @@ def test_standing_followon_revision() -> None:
         ("r6sf0205", "gmi_panel_retirement"),
         ("r6sf0205", "gmi_review_preparation"),
         ("r6rp0206", "gmi_standing_followon"),
+        ("r6rp0206", "gmi_observation_validity"),
+        ("r6ov0207", "gmi_review_preparation"),
     ],
 )
 def test_standing_and_retirement_grants_cannot_substitute(
@@ -878,6 +899,7 @@ def test_standing_and_retirement_grants_cannot_substitute(
         (acceptance.panel_renewal, acceptance.panel_retirement),
         (acceptance.panel_retirement, acceptance.standing_followon),
         (acceptance.standing_followon, acceptance.review_preparation),
+        (acceptance.review_preparation, acceptance.observation_validity),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -937,9 +959,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_panel_retirement(migration)
         elif after is acceptance.standing_followon:
             acceptance.verify_standing_followon(migration)
-        else:
-            assert after is acceptance.review_preparation
+        elif after is acceptance.review_preparation:
             acceptance.verify_review_preparation(migration)
+        else:
+            assert after is acceptance.observation_validity
+            acceptance.verify_observation_validity(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1183,6 +1207,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.panel_retirement,
         acceptance.standing_followon,
         acceptance.review_preparation,
+        acceptance.observation_validity,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

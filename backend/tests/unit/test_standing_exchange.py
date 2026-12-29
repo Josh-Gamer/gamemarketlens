@@ -39,6 +39,10 @@ from game_market_intel.storage.postgresql.intake_catalog import CONTRACT
 from game_market_intel.storage.postgresql.reviewed_catalog import CONTRACT as REVIEWED
 
 INTAKE_VERSIONS = (CONTRACT, CONTINUATION, CITED, REVIEWED)
+CLIENT_PROFILES = (
+    "gml-security-v175-review-preparation",
+    "gml-security-v176-observation-validity",
+)
 
 if TYPE_CHECKING:
     from test_standing_connection import Setup
@@ -331,11 +335,12 @@ def test_receipt_failure_preserves_first_boundary(
     ]
 
 
+@pytest.mark.parametrize("contract", CLIENT_PROFILES)
 def test_listener_reports_submission_before_outer_failure(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, contract: str
 ) -> None:
     s, job, db = fixture(monkeypatch)
-    s.host.contract = "gml-security-v175-review-preparation"
+    s.host.contract = contract
     peer = MagicMock(spec=Connection)
     socket = MagicMock()
     listener = socket.return_value.__enter__.return_value
@@ -387,15 +392,17 @@ def test_listener_reports_submission_before_outer_failure(
         ("receipt", "commit_returned", "unconfirmed", 3),
     ],
 )
+@pytest.mark.parametrize("contract", CLIENT_PROFILES)
 def test_presentation_failure_never_issues_a_challenge(
     monkeypatch: pytest.MonkeyPatch,
+    contract: str,
     phase: str,
     boundary: str,
     reason: str,
     checks: int,
 ) -> None:
     s, job, db = fixture(monkeypatch)
-    s.host.contract = "gml-security-v175-review-preparation"
+    s.host.contract = contract
     result = NameResult(_response(*_rows()))
     session: MagicMock = vars(port)["Session"]
     sink = MagicMock(side_effect=RuntimeError("diagnostic"))
@@ -447,15 +454,17 @@ def test_presentation_failure_never_issues_a_challenge(
         ("ok", "", "", None),
     ],
 )
+@pytest.mark.parametrize("contract", CLIENT_PROFILES)
 def test_client_confirmation_is_separate_from_presentation(
     monkeypatch: pytest.MonkeyPatch,
+    contract: str,
     phase: str,
     boundary: str,
     reason: str,
     error: type[Exception] | None,
 ) -> None:
     s, job, db = fixture(monkeypatch)
-    s.host.contract = "gml-security-v175-review-preparation"
+    s.host.contract = contract
     db.scalar.side_effect = (1, job.deadline)
     result = NameResult(_response(*_rows()))
     session = MagicMock()

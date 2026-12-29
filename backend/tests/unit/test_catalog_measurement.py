@@ -22,6 +22,9 @@ from game_market_intel.storage.postgresql import independent_panel_catalog as pa
 from game_market_intel.storage.postgresql import inventory_transfer_catalog as prior
 from game_market_intel.storage.postgresql import key_order_catalog as key_order
 from game_market_intel.storage.postgresql import lookup_retry_catalog as retry
+from game_market_intel.storage.postgresql import (
+    observation_validity_catalog as validity,
+)
 from game_market_intel.storage.postgresql import observer_retry_catalog as observer
 from game_market_intel.storage.postgresql import operator_recovery_catalog as handoff
 from game_market_intel.storage.postgresql import ordered_panel_catalog as ordered
@@ -286,6 +289,26 @@ def test_review_preparation_measurement() -> None:
     assert preparation.FULL_SHA256 != followon.FULL_SHA256
     assert preparation.COMPACT_SHA256 != followon.COMPACT_SHA256
     _baseline(preparation).verify(preparation)
+
+
+def test_observation_validity_measurement() -> None:
+    from tools.verification.evaluation_postgresql import LEGACY_PAIRS
+
+    assert (preparation, validity) not in LEGACY_PAIRS
+    assert lab._expected(validity, installing=True) == preparation.REVISION
+    assert lab._expected(validity, installing=False) == validity.REVISION
+    assert validity.COUNTS == preparation.COUNTS
+    assert validity.LIMITS == preparation.LIMITS
+    assert validity.RELATION_LIMIT == preparation.RELATION_LIMIT
+    assert validity.FUNCTION_LIMIT == preparation.FUNCTION_LIMIT
+    assert validity.TRIGGER_LIMIT == preparation.TRIGGER_LIMIT
+    assert validity.FULL_SHA256 not in (preparation.FULL_SHA256, "0" * 64)
+    assert validity.COMPACT_SHA256 not in (preparation.COMPACT_SHA256, "0" * 64)
+    assert validity.FULL_BYTES > 0
+    installed = _baseline(validity)
+    installed.verify(validity)
+    with pytest.raises(ValueError, match="Versioned catalog pins differ"):
+        replace(installed, observed_revision=preparation.REVISION).verify(validity)
 
 
 @pytest.mark.parametrize(

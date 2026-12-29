@@ -91,6 +91,7 @@ def _cause(error: BaseException, stage: Stage) -> tuple[str, str, str]:
                 reason = {
                     "42501": "permission_denied",
                     "GM401": "account_denied",
+                    "GM412": "observation_conflict",
                     "40P01": "deadlock",
                 }.get(code, "unknown")
                 return reason, code, driver

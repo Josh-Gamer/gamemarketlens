@@ -202,6 +202,7 @@ def expand_password_revalidation(
         "gml-security-v173-panel-assessment",
         "gml-security-v174-standing-followon",
         "gml-security-v175-review-preparation",
+        "gml-security-v176-observation-validity",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v15-model-execution",

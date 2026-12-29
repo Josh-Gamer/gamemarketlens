@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 189
+    assert len(profiles) == 190
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -282,6 +282,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert preparation in profiles and application_capabilities(
         preparation
     ) == application_capabilities(followon)
+    validity = "gml-security-v176-observation-validity"
+    assert validity in profiles and application_capabilities(
+        validity
+    ) == application_capabilities(preparation)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -393,6 +397,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         retirement,
         followon,
         preparation,
+        validity,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1351,6 +1356,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         "gml-security-v173-panel-assessment",
         "gml-security-v174-standing-followon",
         "gml-security-v175-review-preparation",
+        "gml-security-v176-observation-validity",
     ):
         created = host.host_if_adopted(
             config,
@@ -1434,6 +1440,9 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "r6rp0206",
         "gml-security-v175-review-preparation ",
         "gml-security-v176-review-preparation",
+        "r6ov0207",
+        "gml-security-v176-observation-validity ",
+        "gml-security-v177-observation-validity",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

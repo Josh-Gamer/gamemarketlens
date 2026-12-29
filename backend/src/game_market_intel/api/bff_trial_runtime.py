@@ -5,12 +5,13 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import partial
 from threading import Event
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from game_market_intel.api import bff_standing_name as names
 from game_market_intel.api.bff_bundle_edition_identity import (
     BundleEditionIdentityAdapter,
 )
@@ -275,6 +276,8 @@ class BffTrialResearch:
                     await await_worker(partial(self.admission.permissions, owner))
                     != staged_permissions
                     or remaining() <= IGDB_SOURCE_SECONDS
+                    or names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS)
+                    >= handoff.task.job.deadline
                     or not handoff.task.job.current()
                 ):
                     raise JointStop("identity_admission")

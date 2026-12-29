@@ -58,13 +58,19 @@ def record(caplog: pytest.LogCaptureFixture) -> dict[str, str]:
     return fields
 
 
+class _Conflict(psycopg.DatabaseError):
+    sqlstate = "GM412"
+
+
 @pytest.mark.parametrize(
+    # A contradiction does not enter the refresh path.
     ("stage", "failure", "reason", "state"),
     [
         ("connect", psycopg.errors.ConnectionTimeout, "connection_timeout", "-"),
         ("connect", psycopg.OperationalError, "connection_failed", "-"),
         ("execute", psycopg.errors.LockNotAvailable, "lock_unavailable", "55P03"),
         ("execute", psycopg.errors.QueryCanceled, "query_cancelled", "57014"),
+        ("execute", _Conflict, "observation_conflict", "GM412"),
         ("execute", psycopg.errors.InsufficientPrivilege, "permission_denied", "42501"),
         ("fetch", psycopg.errors.ConnectionFailure, "connection_failed", "08006"),
         ("fetch", psycopg.OperationalError, "unknown", "-"),

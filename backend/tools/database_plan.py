@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from sqlalchemy import Connection
 
     from tools.database_migration import (
+        ObservationValidityUpgrade,
+        ObservationValidityWrite,
         ReviewPreparationUpgrade,
         ReviewPreparationWrite,
     )
@@ -123,6 +125,7 @@ class Scope:
             key_order_catalog,
             lookup_catalog,
             lookup_retry_catalog,
+            observation_validity_catalog,
             observer_retry_catalog,
             operator_recovery_catalog,
             ordered_panel_catalog,
@@ -356,6 +359,10 @@ class Scope:
                 standing_followon_catalog.REVISION,
                 standing_followon_catalog.CONTRACT,
             ): review_preparation_catalog.REVISION,
+            (
+                review_preparation_catalog.REVISION,
+                review_preparation_catalog.CONTRACT,
+            ): observation_validity_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -440,7 +447,9 @@ class Authority:
         self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
         self._upgrade_data: str | None = None
-        self._preparation_write: ReviewPreparationWrite | None = None
+        self._preparation_write: (
+            ReviewPreparationWrite | ObservationValidityWrite | None
+        ) = None
         self._preparation_checked: UUID | None = None
         self._preparation_attempt: UUID | None = None
         self._preparation_read: tuple[UUID, str, str, str] | None = None
@@ -933,22 +942,62 @@ class Authority:
     def review_preparation_bound(self) -> bool:
         return self._upgrade_data == "review_preparation"
 
+    @property
+    def observation_validity_bound(self) -> bool:
+        return self._upgrade_data == "observation_validity"
+
     @contextmanager
     def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
-        """Fence a single empty installation, even if the transaction fails."""
-        from game_market_intel.storage.postgresql import review_preparation_catalog
         from tools.database_migration import ReviewPreparationWrite
 
+        if type(change) is not ReviewPreparationWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
+    def _observation_validity(self, change: ObservationValidityWrite) -> Iterator[None]:
+        from tools.database_migration import ObservationValidityWrite
+
+        if type(change) is not ObservationValidityWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
+    def _install_history(
+        self, change: ReviewPreparationWrite | ObservationValidityWrite
+    ) -> Iterator[None]:
+        """Consume one revision-specific installation, even on rollback."""
+        from tools.database_migration import (
+            ObservationValidityUpgrade,
+            ObservationValidityWrite,
+            ReviewPreparationUpgrade,
+            ReviewPreparationWrite,
+        )
+
         if (
-            type(change) is not ReviewPreparationWrite
-            or change.authority is not self
+            type(change) is ReviewPreparationWrite
+            and type(change.plan) is ReviewPreparationUpgrade
+        ):
+            action = "review_preparation"
+        elif (
+            type(change) is ObservationValidityWrite
+            and type(change.plan) is ObservationValidityUpgrade
+        ):
+            action = "observation_validity"
+        else:
+            raise Denied
+        if (
+            change.authority is not self
             or change.used
             or self._reconciliation is not None
-            or self.scope.successor != review_preparation_catalog.REVISION
+            or self.scope.successor != change.plan.after.revision
         ):
             raise Denied
+        change.plan.validate(self)
         target, ticket, until = change.target, change.ticket, change.until
-        self._bind_data(target, ticket, until, "review_preparation")
+        self._bind_data(target, ticket, until, action)
         self._preparation_write = change
         try:
             yield
@@ -966,6 +1015,9 @@ class Authority:
     def review_preparation_checked(self, ticket: UUID) -> bool:
         return self.review_preparation_bound and self._preparation_checked == ticket
 
+    def observation_validity_checked(self, ticket: UUID) -> bool:
+        return self.observation_validity_bound and self._preparation_checked == ticket
+
     def observe_review_preparation(
         self,
         c: Connection,
@@ -973,17 +1025,51 @@ class Authority:
         until: datetime,
         plan: ReviewPreparationUpgrade,
     ) -> str:
+        if not self.review_preparation_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
+    def observe_observation_validity(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: ObservationValidityUpgrade,
+    ) -> str:
+        if not self.observation_validity_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
+    def _observe_history(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: ReviewPreparationUpgrade | ObservationValidityUpgrade,
+    ) -> str:
         """Consume this Owner read once, even if the history check fails."""
         from sqlalchemy import Connection
 
-        from game_market_intel.storage.postgresql import review_preparation_upgrade
-        from tools.database_migration import ReviewPreparationUpgrade
+        from game_market_intel.storage.postgresql import (
+            observation_validity_upgrade,
+            review_preparation_upgrade,
+        )
+        from tools.database_migration import (
+            ObservationValidityUpgrade,
+            ReviewPreparationUpgrade,
+        )
 
+        if type(plan) is ReviewPreparationUpgrade and self.review_preparation_bound:
+            verify_readback = review_preparation_upgrade.verify_readback
+        elif (
+            type(plan) is ObservationValidityUpgrade and self.observation_validity_bound
+        ):
+            verify_readback = observation_validity_upgrade.verify_readback
+        else:
+            raise Denied
         ticket, step = self.in_flight(target, Role.OWNER, until)
         if (
-            type(plan) is not ReviewPreparationUpgrade
-            or not self.review_preparation_bound
-            or self._preparation_checked is None
+            self._preparation_checked is None
             or step not in PREPARATION_CHECKS
             or self._preparation_attempt == ticket
             or self._preparation_read is not None
@@ -1033,7 +1119,7 @@ class Authority:
         if pid in self._preparation_sessions:
             raise Denied
         self._preparation_sessions.add(pid)
-        review_preparation_upgrade.verify_readback(c, plan.history, until, step)
+        verify_readback(c, plan.history, until, step)
         if session() != pid:
             raise Denied
         plan.validate(self)
@@ -1046,7 +1132,21 @@ class Authority:
         self, ticket: UUID, step: str, reviewed: str, proof: str
     ) -> bool:
         expected = (ticket, step, reviewed, proof)
-        return type(proof) is str and self._preparation_read == expected
+        return (
+            self.review_preparation_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
+
+    def observed_validity(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return (
+            self.observation_validity_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
 
     @contextmanager
     def _assessment(
@@ -1191,16 +1291,23 @@ class Authority:
             raise Denied
         role, action, _ = self._open[ticket]
         if action == "upgrade" and outcome is Outcome.ACK:
-            from game_market_intel.storage.postgresql import review_preparation_catalog
+            from game_market_intel.storage.postgresql import (
+                observation_validity_catalog,
+                review_preparation_catalog,
+            )
 
             if self.followon_bound and not self.followon_checked(ticket):
                 raise Denied
-            if (
-                self.scope.controlled_upgrade
-                and self.scope.successor == review_preparation_catalog.REVISION
-                and not self.review_preparation_checked(ticket)
-            ):
-                raise Denied
+            if self.scope.controlled_upgrade:
+                successor = self.scope.successor
+                if (
+                    successor == review_preparation_catalog.REVISION
+                    and not self.review_preparation_checked(ticket)
+                ) or (
+                    successor == observation_validity_catalog.REVISION
+                    and not self.observation_validity_checked(ticket)
+                ):
+                    raise Denied
         if action == "assess" and outcome is Outcome.ACK:
             if not self.assessment_applied(ticket):
                 raise Denied
@@ -1219,7 +1326,7 @@ class Authority:
         if self._renewal_read is not None and self._renewal_read[0] == ticket:
             self._renewal_read = None
         if (
-            self.review_preparation_bound
+            (self.review_preparation_bound or self.observation_validity_bound)
             and action in PREPARATION_CHECKS
             and outcome is Outcome.OK
             and (
