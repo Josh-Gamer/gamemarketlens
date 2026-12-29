@@ -746,6 +746,62 @@ def _check_preview_failures(
         ReviewPreview.measure(run, POLICY, expected=run.registration.commitment, at=at)
 
 
+def _check_supplemental_quote(run: review.ReviewRun, expected: Hash) -> None:
+    # Reconcile the extra check stream against this actual closed synthetic run.
+    from game_market_intel.services import experiment_review_charges as checks
+
+    if TYPE_CHECKING:
+        from test_experiment_review_charges import _request
+    else:
+        from tests.unit.test_experiment_review_charges import _request
+
+    extra, body = _request(1, "D1", "separate", run.ticket)
+    charge_pin = checks.plan_pin(run.ticket, run.history.commitment, expected, (extra,))
+    quote = checks.audit_run(
+        run,
+        registration=expected,
+        checks=(extra,),
+        wires=(body,),
+        expected=charge_pin,
+        events=(),
+        witness=charge_pin,
+        synthetic=True,
+    )
+    assert quote.state == "pending" and "batch" in quote.over
+    assert quote.worst["batch"] == (93, 10_438_031_490)
+    for ctx in (run.registration.contexts[0], next(iter(run.inherited.identities))):
+        with pytest.raises(ValueError, match="Missing witness or shared context"):
+            duplicate = extra.model_copy(update={"context": ctx})
+            checks.audit_run(
+                run,
+                registration=expected,
+                checks=(duplicate,),
+                wires=(body,),
+                expected=charge_pin,
+                events=(),
+                witness=charge_pin,
+                synthetic=True,
+            )
+    with pytest.raises(ValueError, match="Different ballot or reused response"):
+        duplicate_bill = checks.Event(
+            operation=extra.operation(run.ticket),
+            kind="settle",
+            at=run.ticket.opens,
+            body=extra.body,
+            response=next(r.response for r in run.records if r.response),
+        )
+        checks.audit_run(
+            run,
+            registration=expected,
+            checks=(extra,),
+            wires=(body,),
+            expected=charge_pin,
+            events=(duplicate_bill,),
+            witness=charge_pin,
+            synthetic=True,
+        )
+
+
 def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
     from game_market_intel.research_reports.quality_pair import (
         experiment_review_sources,
@@ -772,6 +828,7 @@ def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
         decision = run.read(POLICY, expected=expected, sealed=seal)
         assert ballots.call_count == envelopes.call_count == 2 * replies
     assert decision.commitment == seal
+    _check_supplemental_quote(run, expected)
     legacy = replace(decision, coverage_basis=None)
     assert legacy.commitment != seal and legacy.results == decision.results
     assert not any(legacy.permitted(i, "adoption") for i in range(2))

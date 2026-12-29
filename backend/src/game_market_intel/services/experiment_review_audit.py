@@ -131,6 +131,24 @@ def cut(
     registration: Registration, evidence: EvidenceSet, unit: int, second: Entry
 ) -> Hash:
     """Bind the independent finding to both receipts before ruling or skip."""
+    return _checked_cut(
+        registration,
+        evidence,
+        unit,
+        second,
+        registration.commitment,
+        evidence.discovery,
+    )
+
+
+def _checked_cut(
+    registration: Registration,
+    evidence: EvidenceSet,
+    unit: int,
+    second: Entry,
+    commitment: Hash,
+    discovery: Hash,
+) -> Hash:
     second.check()
     if (
         type(unit) is not int
@@ -138,7 +156,7 @@ def cut(
         or second.ticket != registration.ticket
         or second.position != unit * 3 + 2
         or second.kind != "response"
-        or registration.evidence != evidence.discovery
+        or registration.evidence != discovery
     ):
         raise ValueError("Wrong review checkpoint.")
     # Neither the direction of a future ruling nor the final resolution is
@@ -150,7 +168,7 @@ def cut(
     return digest(
         [
             VERSION,
-            registration.commitment,
+            commitment,
             unit,
             second.head,
             second.recorded.isoformat(),
@@ -221,7 +239,11 @@ class ReviewRun:
         """Commit the ordered light calls and settled ledger up to each pair."""
         reg = self.registration
         pins = iter(self.pins)
-        head = reg.commitment
+        # Immutable inputs within this reconstruction only. Never reuse between
+        # witness, pre-ruling confirmation, seal and independent readback.
+        commitment = reg.commitment
+        head = commitment
+        discovery = None
         result = []
         for entry in self.entries:
             if entry.kind != "response":
@@ -244,7 +266,11 @@ class ReviewRun:
                     ]
                 )
             if n % 3 == 2:
-                original = cut(reg, self.evidence, n // 3, entry)
+                if discovery is None:
+                    discovery = self.evidence.discovery
+                original = _checked_cut(
+                    reg, self.evidence, n // 3, entry, commitment, discovery
+                )
                 result.append(
                     original if reg.witness is None else digest([original, head])
                 )

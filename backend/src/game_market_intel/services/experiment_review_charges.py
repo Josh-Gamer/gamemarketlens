@@ -1,0 +1,326 @@
+"""Synthetic D0/D1/V costs against the unchanged full ballot reservation.
+
+Read-only replay of an independently witnessed prefix. No transport, writes
+or execution permits. Even a hypothetical over-limit trace is auditable.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from hashlib import sha256
+from typing import Literal
+from uuid import UUID, uuid5
+
+from pydantic import Field
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports import blind_wire
+from game_market_intel.research_reports.controlled_research import (
+    calibrated_cost_policy,
+)
+from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
+from game_market_intel.research_reports.quality_pair.content import Row
+from game_market_intel.research_reports.quality_pair.editions import LOCALE
+from game_market_intel.research_reports.quality_pair.experiment_accounting import (
+    Posting,
+)
+from game_market_intel.research_reports.quality_pair.experiment_journal import Ticket
+from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    TOTAL_LIMIT,
+    UNIT,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_budget import (
+    ReviewBudget,
+    ReviewHistory,
+    _scopes,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_wire import _read
+from game_market_intel.research_reports.strategy_contract import Hash
+
+from .experiment_review_audit import ReviewRun, witness_scope
+
+_VERSION = "synthetic-review-checks-v1"
+_FORMAT = {
+    "D0": "SourceDiscoveryExample",
+    "D1": "ScopedCheckExample",
+    "V": "IssueReviewExample",
+}
+
+
+class Check(Frozen):
+    unit: int = Field(strict=True, ge=1, le=11)
+    role: Literal["D0", "D1", "V"]
+    purpose: Literal["separate", "zh.first", "zh.second"]
+    context: Hash
+    body: Hash
+
+    def operation(self, ticket: Ticket) -> UUID:
+        return uuid5(ticket.ticket, f"{_VERSION}/{self.unit}/{self.role}")
+
+    def scopes(self) -> tuple[str, ...]:
+        # A unit identifies the game, language and round, never a ballot slot.
+        keys = tuple(k for k in _scopes(self.unit * 3 + 1) if k != "zh.first")
+        if self.purpose == "separate":
+            return keys
+        if self.unit != 1:
+            raise ValueError("Wrong same-purpose unit.")
+        return (*keys, self.purpose)
+
+
+class Event(Frozen):
+    operation: UUID
+    kind: Literal["reserve", "dispatch", "settle"]
+    at: datetime
+    body: Hash
+    posting: Posting | None = None
+    response: Hash | None = None
+    bill: Row | None = None
+
+    def advance(self, previous: Hash) -> Hash:
+        return digest([_VERSION, previous, self.model_dump(mode="json")])
+
+
+def plan_pin(
+    ticket: Ticket, history: Hash, registration: Hash, checks: tuple[Check, ...]
+) -> Hash:
+    return digest(
+        [
+            _VERSION,
+            blind_wire.SDK_VERSION,
+            ticket.model_dump(mode="json", exclude={"stopped"}),
+            history,
+            registration,
+            [check.model_dump(mode="json") for check in checks],
+        ]
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Projection:
+    # Prefix exposure is included in the full quote, not added to it.
+    worst: dict[str, tuple[int, int]]
+    over: tuple[str, ...]
+    seconds: int
+    settled: int
+    spent_nano: int
+    held_nano: int
+    state: Literal["pending", "reserved", "unknown", "complete"]
+
+
+def _wire(
+    ticket: Ticket, check: Check, wire: bytes, policy: ResearchCostPolicy
+) -> None:
+    if (
+        not 0 < len(wire) <= policy.request_bytes
+        or sha256(wire).hexdigest() != check.body
+    ):
+        raise ValueError("Changed check request.")
+    payload = _read(wire.decode("utf-8"))
+    policy.check_blind_request(payload)
+    blind_wire.require_body(blind_wire.request_body(payload), wire)
+    if (
+        payload["metadata"]["gml_operation_id"] != str(check.operation(ticket))
+        or payload["text"]["format"]["name"] != _FORMAT[check.role]
+        or _read(payload["input"]).get("language") != tuple(LOCALE)[check.unit % 3]
+    ):
+        raise ValueError("Wrong check binding.")
+
+
+def audit_checks(
+    *,
+    synthetic: bool = False,
+    ticket: Ticket,
+    history: ReviewHistory,
+    registration: Hash,
+    checks: tuple[Check, ...],
+    wires: tuple[bytes, ...],
+    expected: Hash,
+    events: tuple[Event, ...],
+    witness: Hash,
+) -> Projection:
+    """Require independently frozen purposes, context, full requests and latest head."""
+    if synthetic is not True:
+        raise PermissionError("Synthetic checks only.")
+    require_utc(ticket.opens)
+    require_utc(ticket.deadline)
+    if ticket.stopped is not None:
+        require_utc(ticket.stopped)
+    checks = tuple(Check.model_validate_json(c.model_dump_json()) for c in checks)
+    if (
+        ticket.lane != 0
+        or not ticket.ticket.int
+        or ticket.ticket in history.operations
+        or not ticket.opens < ticket.deadline
+        or (ticket.deadline - ticket.opens).total_seconds() > 10_800
+        or (ticket.stopped is not None and ticket.stopped < ticket.opens)
+        or len(checks) > 33
+        or len(wires) != len(checks)
+        or len({v.context for v in checks}) != len(checks)
+        or any(v.context == "0" * 64 for v in checks)
+        or len({v.body for v in checks}) != len(checks)
+        or plan_pin(ticket, history.commitment, registration, checks) != expected
+    ):
+        raise ValueError("Unregistered check plan.")
+    base = ReviewBudget.worst_case(history=history, expected_history=history.commitment)
+    worst = base.totals
+    policy = ResearchCostPolicy.model_validate(
+        {
+            **calibrated_cost_policy(synthetic=True).model_dump(),
+            "synthesis_output": 32768,
+        }
+    )
+    policy.check_execution()
+    if base.over or policy.synthetic is not True or policy.reserve("synthesis") != UNIT:
+        raise ValueError("Changed check pricing.")
+    seen = set(history.operations)
+    ballots = {uuid5(ticket.ticket, f"blind-v1/{p}") for p in range(1, 37)}
+    if not ballots.isdisjoint(seen):
+        raise ValueError("Reused historical operation.")
+    seen.update(ballots)
+    roles: set[tuple[int, str]] = set()
+    for check, wire in zip(checks, wires, strict=True):
+        unit, role = check.unit, check.role
+        op = check.operation(ticket)
+        if (
+            op in seen
+            or (role == "V" and (unit, "D1") not in roles)
+            or (role == "D0" and (unit, "D1") in roles)
+        ):
+            raise ValueError("Invalid check order or reuse.")
+        _wire(ticket, check, wire, policy)
+        roles.add((unit, role))
+        seen.add(op)
+        for scope in check.scopes():
+            count, amount = worst[scope]
+            worst[scope] = count + 1, amount + UNIT
+
+    # The existing worst case exhausts EVERY scope, including the same-purpose rows.
+    over = [
+        k for k, (n, v) in base.totals.items() if worst[k][0] > n or worst[k][1] > v
+    ]
+    if worst["batch"][1] > TOTAL_LIMIT:
+        over.append("hard")
+    seconds = 7045 + 180 * len(checks)
+    if seconds > (ticket.deadline - ticket.opens).total_seconds():
+        over.append("time")
+    settled, spent, held, phase = _replay(
+        ticket, checks, events, expected, witness, policy
+    )
+    state: Literal["pending", "reserved", "unknown", "complete"]
+    if settled == len(checks):
+        state = "complete"
+    elif phase == 0:
+        state = "pending"
+    elif phase == 1:
+        state = "reserved"
+    else:
+        state = "unknown"
+    return Projection(worst, tuple(over), seconds, settled, spent, held, state)
+
+
+def _replay(
+    ticket: Ticket,
+    checks: tuple[Check, ...],
+    events: tuple[Event, ...],
+    head: Hash,
+    witness: Hash,
+    policy: ResearchCostPolicy,
+) -> tuple[int, int, int, int]:
+    responses: set[str] = set()
+    stamp = ticket.opens
+    day = stamp.date()
+    index = phase = held = spent = 0
+    for raw in events:
+        event = Event.model_validate_json(raw.model_dump_json())
+        require_utc(event.at)
+        if (
+            index >= len(checks)
+            or event.kind != ("reserve", "dispatch", "settle")[phase]
+            or not stamp <= event.at < ticket.deadline
+            or (ticket.stopped is not None and event.at >= ticket.stopped)
+        ):
+            raise ValueError("Unexpected check transition.")
+        check = checks[index]
+        if event.operation != check.operation(ticket) or event.body != check.body:
+            raise ValueError("Different check operation.")
+        if phase != 2 and (event.response is not None or event.bill is not None):
+            raise ValueError("Premature check receipt.")
+        if phase == 1:
+            if event.posting is not None or event.at.date() != day:
+                raise ValueError("Invalid check dispatch.")
+        elif event.posting is None:
+            raise ValueError("Missing check posting.")
+        elif phase == 0:
+            day = event.at.date()
+            event.posting.check(day, "reserve", UNIT, 0)
+            held = UNIT
+        else:
+            fee = policy.usage_cost("synthesis", event.bill)
+            if (
+                not event.response
+                or event.response == "0" * 64
+                or event.response in responses
+                or event.bill is None
+                or event.bill.keys() != {"model", "service_tier", "usage"}
+                or fee is None
+                or not 0 <= fee <= UNIT
+            ):
+                raise ValueError("Unconfirmed check settlement.")
+            event.posting.check(day, "settle", -UNIT, fee)
+            responses.add(event.response)
+            spent += fee
+            held = 0
+            index += 1
+        head = event.advance(head)
+        stamp, phase = event.at, (phase + 1) % 3
+    if head != witness:
+        raise ValueError("Different check prefix.")
+    return index, spent, held, phase
+
+
+def audit_run(
+    run: ReviewRun,
+    *,
+    registration: Hash,
+    checks: tuple[Check, ...],
+    wires: tuple[bytes, ...],
+    expected: Hash,
+    events: tuple[Event, ...],
+    witness: Hash,
+    synthetic: bool = False,
+) -> Projection:
+    """Pair the separate cost projection with the original synthetic journal."""
+    if synthetic is not True:
+        raise PermissionError("Synthetic checks only.")
+    run._load(calibrated_cost_policy(synthetic=True), registration)
+    identities = set(run.registration.contexts) | run.inherited.identities
+    if (
+        run.registration.witness != witness_scope(run.ticket)
+        or run.ticket.binding != run.panel.key
+        or len(run.registration.contexts) != 33
+        or len(run.inherited.identities) != 9
+        or len(identities) != 42
+        or "0" * 64 in identities
+        or identities.intersection(c.context for c in checks)
+    ):
+        raise ValueError("Missing witness or shared context.")
+    responses = {r.response for r in run.records if r.response}
+    if any(
+        row.operation != uuid5(run.ticket.ticket, f"blind-v1/{n}")
+        for n, row in enumerate(run.records, 1)
+    ) or any(e.response in responses for e in events if e.response):
+        raise ValueError("Different ballot or reused response.")
+    return audit_checks(
+        synthetic=True,
+        ticket=run.ticket,
+        history=run.history,
+        registration=registration,
+        checks=checks,
+        wires=wires,
+        expected=expected,
+        events=events,
+        witness=witness,
+    )

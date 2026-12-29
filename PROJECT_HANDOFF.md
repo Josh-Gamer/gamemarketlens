@@ -57,8 +57,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   missing receipt (9962). Require independent readback even on exit
   code zero (9966–9967). Windows simulation 10087 completed
   `connect` in two processes with synthetic transactions and no tasks.
-  For name and profile, check the frozen first closure separately
-  from the current tail. Require explicit `intake=true` on the
+  Isolated Owner snapshots (10101) checked all four original
+  closures and the application tail while the last two still matched.
+  Keep the frozen first-round anchor separate as the tail advances.
+  The two-round capacity replay (10107) cannot prove continuous
+  delivery. Before spending a round, verify two eligible distinct
+  targets across leases, all four ordered positions and restoration.
+  The old two-task receiver rejects a third arrival.
+  Require explicit `intake=true` on the
   correct deployment (10012), current login, rights, counters and
   [both directories](docs/product/source-support.md#independent-observer-coverage).
   All six unattended production checks remain open. Isolated checks covered
@@ -316,9 +322,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     is no measured gain to justify eleven extra discovery calls by
     default. The human mappings and repeated projections establish
     neither live model performance nor cross-round equivalence.
-    Recalculation can repeat a shared error (9794).
+    Recalculation can repeat a shared error (9794). In 10108, skipping
+    required evidence checks let two injected errors through. A forced
+    sample flagged one. Sampling only monitors missed triggers.
+    Preserve independent reconstruction at each boundary. The local
+    10106 checkpoint change reduced repeated hashing within a single
+    reconstruction. The original timeout location (10040) remains unknown.
     Apply 9711 only here (92 calls, USD 10.182955490 including
-    six unknowns once, within USD 14). Retain all overlapping limits.
+    six unknowns once, within USD 14). The [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
+    keeps supplemental operations separate from ballots. Under the
+    full reservation, even one additional check exceeds current
+    sublimits. Keep unconfirmed dispatches reserved.
     No new calls, window, production activation or adoption are approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
