@@ -8,7 +8,6 @@ Filtered rows cannot attest absence. No registration payload leaves PostgreSQL.
 """
 
 from collections.abc import Mapping, Sequence
-from uuid import UUID
 
 from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
     CITATION,
@@ -16,7 +15,6 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_compact im
 from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
     R2_LIMIT,
 )
-from game_market_intel.services import experiment_preview_lineage as lineage
 
 # Keep the native uuid, uuid[], timestamptz, integer and bigint representations.
 # One fixed column list drives both the statement and its exact result shape.
@@ -223,16 +221,8 @@ WHERE g4.singleton=4
 """
 
 
-def project(
-    rows: Sequence[Mapping[str, object]],
-    *,
-    owner: UUID,
-    old_study: UUID,
-    old_task: UUID,
-    ledger_pin: str,
-    fourth_seal: str,
-) -> lineage.FourthEvidence:
-    """Decode one restricted result. Only verify_preview validates the full chain."""
+def decode(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """Decode one projection. The caller verifies registration and history."""
     if len(rows) != 1:
         raise ValueError("Missing or repeated fourth history.")
     row = rows[0]
@@ -250,49 +240,4 @@ def project(
             record["samples"] = tuple(samples)
         records[group] = record
     records["pointers"] = (records.pop("first"), records.pop("second"))
-    proof = lineage.FourthEvidence.model_validate(records)
-    seals = (proof.enrollment.seal, proof.plan.seal, proof.preview.old_seal)
-    if seals != (fourth_seal,) * 3:
-        raise ValueError("Different fourth registration seal.")
-    for link, n in ((proof.enrollment, 4), (proof.successor, 5)):
-        if (
-            link.singleton != n
-            or link.owner_id != owner
-            or link.old_study != old_study
-            or link.old_task != old_task
-            or link.ledger_pin != ledger_pin
-        ):
-            raise ValueError("Foreign fourth history.")
-    if (proof.preview.owner_id, proof.preview.ledger_pin) != (owner, ledger_pin):
-        raise ValueError("Foreign fourth history.")
-    return proof
-
-
-def verify_preview(
-    history: tuple[lineage.Panel, ...],
-    anchors: tuple[lineage.Anchor, ...],
-    rows: Sequence[Mapping[str, object]],
-    *,
-    owner: UUID,
-    old_study: UUID,
-    old_task: UUID,
-    ledger_pin: str,
-    fourth_seal: str,
-) -> lineage.Exclusion:
-    """Position zero accepts independent anchors only for the other generations."""
-    expected = (3, 5, 6, 7, 8, 9, 10, 11)
-    if (
-        type(anchors) is not tuple
-        or any(type(item) is not lineage.Anchor for item in anchors)
-        or tuple(item.singleton for item in anchors) != expected
-    ):
-        raise ValueError("Unexpected preview anchors.")
-    fourth = project(
-        rows,
-        owner=owner,
-        old_study=old_study,
-        old_task=old_task,
-        ledger_pin=ledger_pin,
-        fourth_seal=fourth_seal,
-    )
-    return lineage.verify_lineage(history, (anchors[0], fourth, *anchors[1:]))
+    return records

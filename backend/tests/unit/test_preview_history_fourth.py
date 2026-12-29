@@ -8,6 +8,7 @@ import test_preview_chain_integrity as history
 from pydantic import ValidationError
 from sqlalchemy import text
 
+from game_market_intel.services import experiment_preview_fourth as registration
 from game_market_intel.services import experiment_preview_lineage as preview
 from game_market_intel.storage.postgresql import preview_history_fourth as pg
 
@@ -30,7 +31,7 @@ def _row(proof: preview.FourthEvidence) -> dict[str, object]:
 
 
 def _decode(*rows: dict[str, object]) -> preview.FourthEvidence:
-    return pg.project(
+    return registration.project(
         rows,
         owner=cases._id("owner"),
         old_study=cases._id("original"),
@@ -46,7 +47,7 @@ def _verify(
     anchors: tuple[preview.Anchor, ...] | None = None,
 ) -> preview.Exclusion:
     panels, pins = batch
-    return pg.verify_preview(
+    return registration.verify_preview(
         panels,
         (pins[0], *pins[2:]) if anchors is None else anchors,
         (row,),

@@ -35,6 +35,10 @@ _POLICIES = (
     *((t, "functions", "ALL", _DEFINER) for t in _SHARED),
     *((t, "operator", "SELECT", "{gmi_operator_runtime}") for t in _SHARED),
 )
+_INCIDENT = (
+    "('model_queue','administration_incident_source',"
+    "'SELECT','{gmi_operator_function_owner}')"
+)
 
 
 def _check_scope(sql: str) -> None:
@@ -88,6 +92,17 @@ principal AS (
             WHERE i.inhparent=c.oid OR i.inhrelid=c.oid) AS inherited
     FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
     WHERE n.nspname='gmi' AND c.relname IN (SELECT tab FROM expected)
+), incident_columns AS (
+    SELECT col.attname AS field, (
+        a.privilege_type='SELECT' AND NOT a.is_grantable AND
+        a.grantee=(SELECT oid FROM pg_catalog.pg_roles
+                   WHERE rolname='gmi_operator_function_owner')
+    ) AS permitted
+    FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+    JOIN pg_catalog.pg_attribute col ON col.attrelid=c.oid
+    CROSS JOIN LATERAL pg_catalog.aclexplode(col.attacl) a
+    WHERE n.nspname='gmi' AND c.relname='model_queue'
+        AND col.attnum>0 AND NOT col.attisdropped
 ), policies AS (
     SELECT tablename AS tab, policyname AS rule_name, cmd,
         ARRAY(SELECT id FROM pg_catalog.unnest(roles) x(id)
@@ -107,7 +122,15 @@ SELECT (
         AND NOT (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole
             OR rolreplication OR rolbypassrls OR can_create OR member_of_other))=1
     AND (SELECT count(*) FROM relations)=29
-    AND (SELECT count(*) FROM policies)=34
+    AND (SELECT count(*) FROM policies)=35
+    AND (SELECT count(*) FROM incident_columns)=7
+    AND NOT EXISTS (
+        SELECT 1 FROM incident_columns
+        WHERE NOT permitted OR permitted IS NULL OR field NOT IN (
+            'owner_user_id','kind','operation_id','state','created_at','deadline','finished_at'
+        )
+    )
+    AND (SELECT count(DISTINCT field) FROM incident_columns)=7
     AND NOT EXISTS (
         SELECT 1 FROM expected e
         WHERE NOT EXISTS (
@@ -126,7 +149,7 @@ SELECT (
     )
 ) AS fourth_visible
 """
-_MANIFEST = f"expected(tab,rule_name,cmd,grantees) AS (VALUES {_EXPECTED})"
+_MANIFEST = f"expected(tab,rule_name,cmd,grantees) AS (VALUES {_EXPECTED}, {_INCIDENT})"
 VISIBILITY_SQL = f"WITH {_MANIFEST}, {_CATALOG} {_VERDICT}"
 
 # LIMIT 0 prevents a filtered history from being interpreted as zero activity.
@@ -145,7 +168,7 @@ LEFT JOIN LATERAL (
 def visible_rows(
     rows: Sequence[Mapping[str, object]],
 ) -> tuple[dict[str, object]]:
-    """Feed only the guarded result into fourth.verify_preview in this snapshot."""
+    """Pass this snapshot to services.experiment_preview_fourth.verify_preview."""
     if len(rows) != 1:
         raise ValueError("Missing or repeated fourth history.")
     row = dict(rows[0])

@@ -42,6 +42,12 @@ def _seed_rules(c: sqlite3.Connection, table: str) -> None:
     elif table in ("model_queue", "source_turns"):
         add("functions", "ALL", _AUTH)
         add("operator", "SELECT", "{gmi_operator_runtime}")
+        if table == "model_queue":
+            c.execute(
+                "INSERT INTO policies VALUES('model_queue',"
+                "'administration_incident_source',"
+                "'SELECT','{gmi_operator_function_owner}','PERMISSIVE','true',NULL)"
+            )
     else:
         add("internal", "ALL", _AUTH)
 
@@ -67,6 +73,9 @@ def catalog() -> Iterator[sqlite3.Connection]:
             CREATE TABLE relations(tab,relkind,relpersistence,table_owner,
                 relrowsecurity,relforcerowsecurity,active,can_read,direct_read,
                 unsafe_read,inherited);
+            CREATE TABLE incident_columns(field,permitted);
+            INSERT INTO incident_columns VALUES ('owner_user_id',1),('kind',1),
+                ('operation_id',1),('state',1),('created_at',1),('deadline',1),('finished_at',1);
             CREATE TABLE policies(tab,rule_name,cmd,grantees,permissive,
                 qual,with_check);
             """
@@ -122,6 +131,15 @@ def test_every_relation_is_required(catalog: sqlite3.Connection) -> None:
         "UPDATE relations SET can_read=NULL WHERE tab='evaluation_contacts'",
         "UPDATE relations SET unsafe_read=1 WHERE tab='evaluation_packets'",
         "UPDATE relations SET inherited=1 WHERE tab='evaluation_postings'",
+        "DELETE FROM policies WHERE rule_name='administration_incident_source'",
+        "UPDATE policies SET grantees='{public}' "
+        "WHERE rule_name='administration_incident_source'",
+        "DELETE FROM incident_columns WHERE field='kind'",
+        "UPDATE incident_columns SET permitted=0 WHERE field='state'",
+        "UPDATE incident_columns SET permitted=NULL WHERE field='deadline'",
+        "UPDATE incident_columns SET field='other' WHERE field='kind'",
+        "UPDATE incident_columns SET field='created_at' WHERE field='kind'",
+        "INSERT INTO incident_columns VALUES('other',1)",
         "DELETE FROM policies WHERE tab='evaluation_leases'",
         "UPDATE policies SET grantees='{public}' WHERE tab='evaluation_results'",
         "UPDATE policies SET cmd='SELECT' WHERE tab='evaluation_attestations'",
