@@ -84,9 +84,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   short 10349 replay, both entries stopped after revalidation with
   24 s or less left. The scheduler refused early advancement both
   before the third confirmation committed and before independent
-  reconciliation. Recheck the selected item against the complete
+  reconciliation. In 10424 both entries reached the insert. At 24 s
+  and one microsecond below, four transactions rolled back. Independent
+  readers verified the original registrations and counters. One
+  microsecond above, each committed and confirmed once with simulated
+  source records. Recheck the selected item against the complete
   ordered receipt before any observation or provider debit.
-  Require explicit `intake=true` on the
+  [SC176 is installed](docs/project/runtime-baseline.md#sc176-production-adoption).
+  Do not repeat the preflight or maintenance. Require explicit
+  `intake=true` on the
   correct deployment (10012), current login, rights, counters and
   [both directories](docs/product/source-support.md#independent-observer-coverage).
   All six unattended production checks remain open. Isolated checks covered
@@ -652,7 +658,9 @@ calls, manual recovery and interfaces that block unrelated work.
   into repeatable tests, including the SC151 case under §4A.9 below.
   Share setup and use production builders for synthetic fixtures.
   Derive each case from explicit inputs. Check outcomes, rights and balances
-  against independent expectations.
+  against independent expectations. Derive counts from transaction outcomes,
+  independent business readbacks and transport events. Separate synthetic
+  projections from actual requests. Follow §4A.15 for package checks.
   Before costly rehearsals, check version, identity, ticket, fee and time
   bindings without synchronizing independent clocks. Include savepoint
   visibility and empty or single-choice schemas. After migration, run complete
@@ -725,6 +733,11 @@ Keep approved synthetic counterexamples in the continuous regression
 checks in item 20. Give shared fixtures one import path. Replay CI #1400
 under strict mypy and isolated and grouped pytest runs, verifying a single
 module identity and independent expectations.
+Before long runs, resolve eager and delayed imports from the final package.
+Verify versions and both inner and outer digests against independently pinned
+bytes. Test stale names and swapped helpers. Accept equivalent wording only
+when ordered stage IDs and verified outcomes agree. Reject missing, repeated,
+premature or failed stages. Preserve failure evidence under §4A.9.
 Group holdouts by upstream observation and business scenario under §4A.10.
 Keep translations, reposts and variants together and count each scenario
 once. Move cases used for repairs into regression coverage.
@@ -1306,9 +1319,14 @@ and address validation where observable. Compare short and long gaps,
 cache hits and expiry. Preserve the slow unchanged first choice in 8940
 alongside 7945, 8775 and 9996 (isolated controls in 10013 and 10065).
 Keep an ordered, sanitized series within the caller's observation scope.
-Separate cancellation from late completion. Mark breaks across scopes
-or processes as unknown. Contrast these with dial failures in 7788,
-7851, 8755 and 8889. Separate driver and connection evidence before
+Separate cancellation from late completion. Within one authorized scope,
+compare candidates, order, first choice and the observed peer across
+channels and processes. Distinguish first use, unavailable comparison
+and actual change. Discard temporary correlation state at expiry.
+Retain the same first choice after the pause in 10447 and the changed
+one after resumption (10458). Both connected. Compare dial failures
+in 7788, 7851, 8755, 8889 and 10406 separately, controlling for address,
+role, version, wait and service state. Separate driver and connection evidence before
 wrapping or cleanup. Cross-check authorized
 server and proxy observations only within their coverage and retention.
 Silence cannot establish non-delivery. Vary driver, libpq and verbosity
@@ -1337,7 +1355,9 @@ Preserve the last successful stage, first fault, timing and commit evidence
 through cancellation and cleanup. Distinguish inferred stages, cursor calls,
 driver dispatch, database receipt, execution, commit acknowledgment and
 independent readback. Mark unobserved steps unknown. Diagnostics alone
-cannot authorize retries.
+cannot authorize retries. Preserve the first sanitized exception type,
+stage and nearest safe source location across process boundaries. Report
+missing events, child exit, timeout and cleanup failures separately.
 Extend the 7833 output tests to statistics, redaction and `Trace.finish()`
 on success, first failure, commit confirmation, cleanup and independent
 readback. Verify each injection ran. Check stage, cause, transaction state,
@@ -1345,7 +1365,10 @@ correlation and unchanged outcomes. Reconcile ambiguity first. Prevent
 replay, duplicate charges and erroneous releases.
 
 **Read-only migration preflight (§4A.9 with §4A.8, pending).** Replay
-5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed). Compare
+5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed) and
+10415 (client transaction margin reached after successful connection).
+Compare grouped reads within each snapshot against the original checks.
+Preserve independent snapshots, audit coverage and rollback time. Compare
 12 and 30 seconds for `idle_in_transaction_session_timeout` on the same
 remote read-only path under normal latency, high latency and short stalls.
 Measure transaction lifetime, lock duration and connection occupancy before

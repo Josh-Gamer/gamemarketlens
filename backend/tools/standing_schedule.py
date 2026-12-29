@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.api.bff_standing_monitor import Outcome, Pending
@@ -30,6 +31,15 @@ from .standing_offer import Composer
 from .standing_render import Plan
 from .standing_session import ClientReceiver, EventTask, Review, Scheduler
 
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from game_market_intel.api.bff_profile_models import ProfileRequest
+    from game_market_intel.api.bff_standing_result import NameResult
+    from game_market_intel.storage.postgresql.research_trial_configuration import (
+        TrialSourceUse,
+    )
+
 
 @dataclass(frozen=True, slots=True, repr=False)
 class Cycle:
@@ -41,6 +51,50 @@ class Cycle:
     opening: Interval
     watch: Watch
     allowed: Callable[[Intent, Interval], bool]
+
+    def bind_profiles(
+        self,
+        *,
+        audit: Callable[[standing_tasks.Task], AuditReceipt | None],
+        client: Callable[
+            [standing_tasks.Task, standing_tasks.Task],
+            tuple[NameResult, ProfileRequest, str, datetime] | None,
+        ],
+        eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None],
+    ) -> Cycle:
+        """Add choice evidence without replacing the launcher's live policy."""
+        if (
+            not self._profile_pairs()
+            or isinstance(self.allowed, standing_tasks.ProfileChoices)
+            or not all(callable(f) for f in (self.allowed, audit, client, eligibility))
+        ):
+            raise Unobserved()
+        choices = standing_tasks.ProfileChoices(
+            self.watch, self.allowed, audit, client, eligibility
+        )
+        return replace(self, allowed=choices)
+
+    def _profile_pairs(self) -> bool:
+        b = self.admission.binding
+        return (
+            b.cycle == 2
+            and set(b.window.uses) == {"name", "profile"}
+            and b.window.turns == 4
+        )
+
+    def _bound(self) -> bool:
+        if not self._profile_pairs():
+            return True
+        b = self.admission.binding
+        return (
+            b == self.watch.binding
+            and b.window.uses == ("name", "profile")
+            and b.intake is not None
+            and b.client_delivery
+            and b.window.period_seconds == 600
+            and type(self.allowed) is standing_tasks.ProfileChoices
+            and self.allowed.watch is self.watch
+        )
 
     def _rows(self, view: Interval) -> tuple[Entry, ...]:
         if self.watch.binding != self.admission.binding:
@@ -67,7 +121,7 @@ class Cycle:
 
     def authorized(self, intent: Intent, view: Interval) -> bool:
         """Bind an offer to the original head even while its last row changes."""
-        return self._allowed(intent, view, self._rows(view))
+        return self._bound() and self._allowed(intent, view, self._rows(view))
 
     def _allowed(self, intent: Intent, view: Interval, rows: tuple[Entry, ...]) -> bool:
         intent.key(self.watch.binding)
@@ -86,7 +140,11 @@ class Cycle:
 
     def active(self, target: Target, lane: Lane, job: str, phase: Phase) -> bool:
         """Recheck the receiver task before spending each deployment observation."""
-        if target != self.admission.target or phase not in ("before", "after"):
+        if (
+            not self._bound()
+            or target != self.admission.target
+            or phase not in ("before", "after")
+        ):
             return False
         watch = self.watch
         b = watch.binding
@@ -150,7 +208,8 @@ class Cycle:
         if product_reader is not None and product_reader in transactions:
             raise Unobserved()
         if (
-            self._rows(self.opening)
+            not self._bound()
+            or self._rows(self.opening)
             or type(compose) is not Composer
             or (self.admission.prior is None or not self.admission.prior.verified)
             and not callable(self.watch.prior_audit)

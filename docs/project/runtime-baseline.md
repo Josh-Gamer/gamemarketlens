@@ -4,6 +4,26 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC176 production adoption
+
+**December 29, 2026, UTC.** [CI 1429](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52540230407)
+passed on `b95537615872820c7e8a46dcbf9b67af282ce9a5` after the import
+failure in CI 1428. Keep the unclassified connection closure (10406)
+and the local transaction reserve stop (10415) separate. The one
+successor authorized in 10430 was consumed by preflight 10433.
+
+After isolated rollback and transaction checks (10424), the approved
+[observation validity change](../../backend/src/game_market_intel/storage/postgresql/observation_validity_upgrade.py)
+ran once (10447). It aligned probe, claim and confirmation checks without
+changing the 600 s validity, 10 s lead or 24 s source reserve. Independent
+verification (10458) confirmed `r6rp0206` → `r6ov0207`, controls
+342 → 343 → 344, ten snapshots and three confirmations. The same Web
+and Worker revision resumed before intake reopened. Final readback at
+15:22:18 UTC found no active jobs or ordinary holds. Readiness returned
+204 at 15:22:33 UTC. Ledgers and six unresolved exposures were unchanged.
+SC175 preparation remained empty and disabled. The separate position-zero
+check and unattended IGDB production acceptance remain outstanding.
+
 ### SC175 production adoption
 
 **December 29, 2026, UTC.** [CI 1421](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52475945846)

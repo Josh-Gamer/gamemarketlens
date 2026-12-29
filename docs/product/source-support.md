@@ -732,7 +732,16 @@ second step for authenticated standing name searches and exact profiles.
 Keep intake off until the release, controls and remaining allowance have
 been independently verified. Bind `client_delivery=True` to intake and
 use [Cycle.schedule](../../backend/tools/standing_schedule.py) for name and
-profile work. Supply independent role checks, the stopped ledger and the
+profile work. For the four-task second round, call `Cycle.bind_profiles`
+before scheduling. Bind the original ordered name results, explicit choices,
+independent Owner receipts and separate target eligibility to the same
+[watch and policy](../../backend/tools/standing_tasks.py) on each start.
+Retain the full prefix, including the first selection, for the second pair.
+Require distinct eligible games and more than 600 seconds from first
+profile delivery to second profile submission. A delivered task still
+needs an independent confirmation before progression.
+
+Supply independent role checks, the stopped ledger and the
 confirmed opening on every start. Use separate receipt and observation
 directories. A closure during the task check can lead only to independent
 verification. Recheck key authority after the task read, before either GET.

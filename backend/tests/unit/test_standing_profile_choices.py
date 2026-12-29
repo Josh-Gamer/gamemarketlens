@@ -27,7 +27,7 @@ from game_market_intel.storage.postgresql.research_trial_configuration import (
 )
 from game_market_intel.storage.postgresql.standing_history import Entry
 from tools.standing_control import Intent
-from tools.standing_inventory import Phase
+from tools.standing_inventory import Phase, Unobserved
 from tools.standing_schedule import Cycle
 from tools.standing_tasks import ProfileChoices, Task
 
@@ -195,14 +195,13 @@ class Batch:
         watch = replace(
             r.cycle.watch, binding=self.base.admission.binding, reader=reader
         )
-        choices = ProfileChoices(
-            watch,
-            r.authority,
-            lambda task: self.owner.get(task.ordinal),
-            lambda name, profile: self.client.get(name.ordinal),
-            self.grants.get,
+        cycle = replace(self.base, watch=watch)
+        bound = cycle.bind_profiles(
+            audit=lambda task: self.owner.get(task.ordinal),
+            client=lambda name, profile: self.client.get(name.ordinal),
+            eligibility=self.grants.get,
         )
-        return replace(self.base, watch=watch, allowed=choices), intent
+        return bound, intent
 
     def active(self, n: int, phase: Phase = "before") -> bool:
         cycle, item = self.restart(n, phase)
@@ -325,6 +324,100 @@ def test_qualification_does_not_freeze_admission(tmp_path: Path, fault: str) -> 
 
     assert not replace(gate, audit=audit)(intent, head)
     batch.rig.clean()
+
+
+@pytest.mark.parametrize("phase", ["before", "after"])
+def test_four_step_schedule_requires_original_watch(
+    tmp_path: Path, phase: Phase
+) -> None:
+    batch = Batch(tmp_path, 615 * _STEP)
+    r = batch.rig
+    cycle, intent = batch.restart(4, phase)
+    gate = cycle.allowed
+    assert type(gate) is ProfileChoices
+    assert gate.watch is cycle.watch
+    assert gate.permitted is r.authority
+    target = cycle.admission.target
+    r.cycle = cycle
+    r.review = replace(r.review, startup=target.witness())
+    job = intent.key(cycle.watch.binding)
+    jobs = r.jobs(cycle)
+    assert jobs.plan.active(target, intent.lane, job, phase)
+    assert jobs.authority(intent, r.head) is (phase == "before")
+    with pytest.raises(Unobserved):
+        cycle.bind_profiles(
+            audit=gate.audit, client=gate.client, eligibility=gate.eligibility
+        )
+
+    other = replace(cycle.watch)
+    assert other is not cycle.watch
+    unrestricted = MagicMock(return_value=True)
+    for invalid in (
+        replace(cycle, allowed=unrestricted),
+        replace(cycle, allowed=replace(gate, watch=other)),
+    ):
+        assert not invalid.active(target, intent.lane, job, phase)
+        assert not invalid.authorized(intent, r.head)
+        with pytest.raises(Unobserved):
+            r.jobs(invalid)
+    unrestricted.assert_not_called()
+    r.clean()
+
+
+def test_restarted_profile_rechecks_original_choice_and_permission(
+    tmp_path: Path,
+) -> None:
+    batch = Batch(tmp_path, 615 * _STEP)
+    r = batch.rig
+    first, _ = batch.restart(4)
+    r.cycle = first
+    target = first.admission.target
+    r.review = replace(r.review, startup=target.witness())
+    original = batch.client.pop(1)
+    restarted, intent = batch.restart(4)
+    assert restarted.watch is not first.watch
+    job = intent.key(restarted.watch.binding)
+    jobs = r.jobs(restarted)
+    assert not jobs.plan.active(target, intent.lane, job, "before")
+    assert not jobs.authority(intent, r.head)
+
+    batch.client[1] = original
+    assert jobs.plan.active(target, intent.lane, job, "before")
+    assert jobs.authority(intent, r.head)
+    r.authority.return_value = False
+    assert not jobs.plan.active(target, intent.lane, job, "before")
+    assert not jobs.authority(intent, r.head)
+    r.clean()
+
+
+def test_reversed_profile_scope_cannot_use_generic_permission(tmp_path: Path) -> None:
+    batch = Batch(tmp_path, 615 * _STEP)
+    r = batch.rig
+    cycle, intent = batch.restart(4)
+    b = cycle.watch.binding
+    window = b.window.model_copy(update={"uses": ("profile", "name")})
+    reversed_binding = _binding(b, window)
+    assert reversed_binding.window.permission == b.window.permission
+    target = replace(cycle.admission.target, boot=reversed_binding.boot)
+    admission = replace(cycle.admission, binding=reversed_binding, target=target)
+    watch = replace(cycle.watch, binding=reversed_binding)
+    generic = MagicMock(return_value=True)
+    candidate = replace(
+        cycle,
+        admission=admission,
+        reviewed=admission.pin(),
+        watch=watch,
+        allowed=generic,
+    )
+    r.cycle = candidate
+    r.review = replace(r.review, startup=target.witness())
+    job = intent.key(reversed_binding)
+    with pytest.raises(Unobserved):
+        r.jobs(candidate)
+    assert not candidate.active(target, intent.lane, job, "before")
+    assert not candidate.authorized(intent, r.head)
+    generic.assert_not_called()
+    r.clean()
 
 
 def test_prior_choice_and_commitment_survive_a_new_name(tmp_path: Path) -> None:
