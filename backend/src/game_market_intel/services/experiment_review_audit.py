@@ -200,6 +200,8 @@ class ReviewRun:
         ):
             raise ValueError("Unregistered review.")
         if reg.coverage is not None:
+            if reg.coverage.basis is None and self.ticket.stopped is None:
+                raise ValueError("Read-only historical coverage.")
             reg.coverage.verify(panel, self.evidence)
         elif self.ticket.stopped is None:
             raise ValueError("Missing independent coverage.")
@@ -469,6 +471,7 @@ class ReviewRun:
             journal,
             expected,
             self.evidence,
+            coverage_basis=reg.coverage.basis if reg.coverage is not None else None,
             coverage=(
                 digest(reg.coverage.model_dump(mode="json"))
                 if reg.coverage is not None
@@ -487,6 +490,7 @@ class ReviewRun:
         if (
             self.registration.witness is None
             or self.registration.coverage is None
+            or self.registration.coverage.basis != "applicable-v2"
             or type(witnesses) is not tuple
             or len(witnesses) != 11
             or witnesses != self.cuts

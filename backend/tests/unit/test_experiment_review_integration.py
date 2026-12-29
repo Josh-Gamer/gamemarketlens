@@ -284,10 +284,11 @@ def _register(target: CitedPanel) -> tuple[Coverage, EvidenceSet]:
     claims = []
     sources = []
     conclusions = []
-    # Freeze a narrow synthetic rule before producing any replies.
+    # Cover each frozen criterion. A simulated support is not an
+    # independent determination of a report's semantic quality.
     # Enumerate actual editions independently of the coverage validator.
     exclusions = []
-    by_side = {}
+    by_side: dict[tuple[int, str], list[Hash]] = {}
     saved = [case.restore(target.opened) for case in target.cases]
     for unit in range(1, 12):
         game = (unit // 3) % 2
@@ -301,6 +302,13 @@ def _register(target: CitedPanel) -> tuple[Coverage, EvidenceSet]:
             readings = texts.other if candidate else texts.base
             if not readings:
                 assert candidate and stage == "raw"
+                assert texts.statuses[1] == "not_applicable"
+                omitted = digest(
+                    [subject, stage, language, "candidate", texts.other_pin]
+                )
+                exclusions.append(
+                    (omitted, digest(["no-revision", omitted, texts.base_pin]))
+                )
                 continue
             material = texts.other_pin if candidate else texts.base_pin
             side: Literal["candidate", "control"] = (
@@ -308,58 +316,52 @@ def _register(target: CitedPanel) -> tuple[Coverage, EvidenceSet]:
             )
             scope = digest([subject, unit, stage, language, side, material])
             edition = next(v for v in readings if v.language == language)
-            rubric, sn, pn, ref = next(
-                (i, s, p, r)
-                for s, section in enumerate(edition.sections)
-                for p, line in enumerate(section.paragraphs)
-                for i, u in enumerate(case.plan.inventory)
-                for r in line.supporting
-                if r in u.supporting
-            )
-            key = digest([scope, case.plan.inventory[rubric].key])
-            claim = Claim(
-                unit=unit,
-                side=side,
-                rubric=rubric,
-                claim=key,
-                subject=subject,
-                scope=scope,
-                locations=(key,),
-            )
-            location, origin = locate(case, claim, language, sn, pn, ref)
-            claims.append(claim.model_copy(update={"locations": (location,)}))
-            sources.append(
-                Observation(
+            for rubric, entry in enumerate(case.plan.inventory):
+                sn, pn, ref = next(
+                    (s, p, r)
+                    for s, section in enumerate(edition.sections)
+                    for p, line in enumerate(section.paragraphs)
+                    for r in line.supporting
+                    if r in entry.supporting
+                )
+                key = digest([scope, entry.key])
+                claim = Claim(
+                    unit=unit,
+                    side=side,
+                    rubric=rubric,
                     claim=key,
                     subject=subject,
                     scope=scope,
-                    location=location,
-                    origin=origin,
-                    upstream=digest(["synthetic original", origin]),
-                    direction="support",
+                    locations=(key,),
                 )
-            )
-            conclusions.append(
-                Conclusion(key=digest([key, "finding"]), game=game, depends=(key,))
-            )
-            by_side[unit, side] = key
-            for i, entry in enumerate(case.plan.inventory):
-                if i != rubric:
-                    pin = digest(
-                        [subject, stage, language, side, material, i, entry.key]
+                location, origin = locate(case, claim, language, sn, pn, ref)
+                claims.append(claim.model_copy(update={"locations": (location,)}))
+                sources.append(
+                    Observation(
+                        claim=key,
+                        subject=subject,
+                        scope=scope,
+                        location=location,
+                        origin=origin,
+                        upstream=digest(["synthetic original", origin]),
+                        direction="support",
                     )
-                    reason = digest(["first supported item only", scope, rubric, i])
-                    exclusions.append((pin, reason))
+                )
+                conclusions.append(
+                    Conclusion(key=digest([key, "finding"]), game=game, depends=(key,))
+                )
+                by_side.setdefault((unit, side), []).append(key)
     for unit in range(1, 6):
         final = by_side.get((unit + 6, "candidate"), by_side[unit + 6, "control"])
         conclusions.append(
             Conclusion(
                 key=digest(["across rounds", unit]),
                 game=unit // 3,
-                depends=(by_side[unit, "candidate"], final),
+                depends=(*by_side[unit, "candidate"], *final),
             )
         )
     coverage = Coverage(
+        basis="applicable-v2",
         required=tuple(row.key for row in claims),
         excluded=tuple(exclusions),
         dependencies=digest([c.model_dump(mode="json") for c in conclusions]),
@@ -577,6 +579,12 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
                 stream.write(witness)
             cuts.append(witness)
             if unit == 1:
+                silent = evidence.model_copy(update={"objections": ()})
+                cut = replace(checkpoint, evidence=silent).witness(
+                    POLICY, expected=expected, at=store.clock()
+                )
+                with (witness_dir / "silent").open("x", encoding="ascii") as stream:
+                    stream.write(cut)
                 pending = _before_correction(evidence)
                 other = replace(checkpoint, evidence=pending).witness(
                     POLICY, expected=expected, at=store.clock()
@@ -615,7 +623,33 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
         (witness_dir / f"pending-{i}").read_text(encoding="ascii") for i in range(1, 12)
     )
     assert tuple(held) == pending_cuts
+    saved_cut = (witness_dir / "silent").read_text(encoding="ascii")
+    _check_silent_discovery(run, expected, (saved_cut, *witnesses[1:]))
     return run, witnesses, expected, pending_cuts
+
+
+def _check_silent_discovery(
+    run: review.ReviewRun, expected: Hash, cuts: tuple[Hash, ...]
+) -> None:
+    """A frozen contrary reading survives two agreeing votes and no objection."""
+    silent = run.evidence.model_copy(update={"objections": ()})
+    branch = replace(run, evidence=silent, cuts=cuts)
+    seal = branch.seal(POLICY, expected=expected, witnesses=cuts)
+    result = branch.read(POLICY, expected=expected, sealed=seal)
+    assert result.scope.findings[0].status() == "unresolved"
+    assert not result.permitted(0, "adoption") and result.permitted(1, "adoption")
+    assert result.budget.eligible and result.budget.totals["batch"] == (
+        82,
+        1_765_792_490,
+    )
+    assert all(item.improved(review=result, expected=seal) for item in result.results)
+    assert not request_expansion(
+        result.results,
+        frozen=tuple(item.plan.key for item in result.results),
+        budget=result.budget.net_nano,
+        review=result,
+        expected=seal,
+    )
 
 
 def _check_empty_run(run: review.ReviewRun, at: datetime) -> None:
@@ -716,6 +750,16 @@ def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
     seal = run.seal(POLICY, expected=expected, witnesses=witnesses)
     decision = run.read(POLICY, expected=expected, sealed=seal)
     assert decision.commitment == seal
+    legacy = replace(decision, coverage_basis=None)
+    assert legacy.commitment != seal and legacy.results == decision.results
+    assert not any(legacy.permitted(i, "adoption") for i in range(2))
+    assert not request_expansion(
+        legacy.results,
+        frozen=tuple(item.plan.key for item in legacy.results),
+        budget=legacy.budget.net_nano,
+        review=legacy,
+        expected=legacy.commitment,
+    )
     readonly = replace(decision, coverage=None)
     assert readonly.commitment != seal
     assert not any(readonly.permitted(i) for i in range(2))
@@ -753,6 +797,22 @@ def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
     assert not blocked.permitted(0, "adoption") and blocked.permitted(1, "adoption")
     assert blocked.scope.findings[0].status() == "unresolved"
     assert blocked.scope.findings[1:] == decision.scope.findings[1:]
+    # Both votes still agree. Withhold the objection entirely. The frozen
+    # adverse reading remains available independent of their selections.
+    silent = run.evidence.model_copy(update={"objections": ()})
+    assert silent.discovery == run.evidence.discovery
+    silent.verify_register()
+    findings = silent.derive().findings
+    assert findings[0].status() == "unresolved"
+    assert findings[1:] == blocked.scope.findings[1:]
+    first = run.evidence.readings[0]
+    assert first.actual is not None and first.actual < first.minimum
+    without = silent.model_copy(
+        update={"observations": silent.observations[:-2], "readings": ()}
+    )
+    assert without.discovery != run.registration.evidence
+    with pytest.raises(ValueError, match=r"^Unregistered review\.$"):
+        replace(run, evidence=without).read(POLICY, expected=expected, sealed=seal)
     for before, after in zip(blocked.results, results, strict=True):
         assert before.pairs == after.pairs
         assert before.improved(review=blocked, expected=pending_seal)
@@ -796,6 +856,7 @@ def test_verify_obligations_before_accepting_a_review(witnessed: Witnessed) -> N
         if c.unit >= 6
     )
     reduced = Coverage(
+        basis=coverage.basis,
         required=tuple(c.key for c in first),
         excluded=coverage.excluded + skipped,
         dependencies=digest([c.model_dump(mode="json") for c in deps]),
@@ -815,6 +876,52 @@ def test_verify_obligations_before_accepting_a_review(witnessed: Witnessed) -> N
         modified = coverage.model_copy(update={"excluded": invalid})
         with pytest.raises(ValueError, match=rf"^{reason}\.$"):
             modified.verify(run.panel, source)
+
+
+def _assert_exclusion_denied(
+    target: CitedPanel, coverage: Coverage, source: EvidenceSet, item: Claim
+) -> None:
+    # Recompute both declarations, keeping every physical slot accounted
+    # for. Even a well-formed exclusion cannot waive an applicable check.
+    addr = (item.unit, item.side, item.rubric)
+    slot = review_positions(target)[addr]
+    claims = tuple(c for c in source.claims if c != item)
+    trimmed = source.model_copy(update={"claims": claims})
+    forged = coverage.model_copy(
+        update={
+            "required": tuple(c.key for c in claims),
+            "excluded": (*coverage.excluded, (slot, digest(["no-revision", slot]))),
+        }
+    )
+    with pytest.raises(ValueError, match=r"^Unaccounted review position\.$"):
+        forged.verify(target, trimmed)
+
+
+def test_check_reasons_against_frozen_originals(witnessed: Witnessed) -> None:
+    run, _, _, _ = witnessed
+    coverage = run.registration.coverage
+    assert coverage and len(coverage.excluded) == 6
+    assert len(coverage.required) == len(review_positions(run.panel))
+    coverage.verify(run.panel, run.evidence)
+    (slot, _), *rest = coverage.excluded
+    wrong = coverage.model_copy(
+        update={"excluded": ((slot, digest("unknown reason")), *rest)}
+    )
+    with pytest.raises(ValueError, match=r"^Unaccounted review position\.$"):
+        wrong.verify(run.panel, run.evidence)
+    # The source reading contradicts the first claim before the response.
+    item = run.evidence.claims[0]
+    assert item.key == run.evidence.objections[0].target
+    _assert_exclusion_denied(
+        run.panel, coverage, _before_correction(run.evidence), item
+    )
+    condition = next(
+        c
+        for c in run.evidence.claims
+        if c.unit == 6
+        and run.panel.cases[0].plan.inventory[c.rubric].dimension == "judgment"
+    )
+    _assert_exclusion_denied(run.panel, coverage, run.evidence, condition)
 
 
 def test_revised_side_must_be_registered(
@@ -846,6 +953,9 @@ def test_revised_side_must_be_registered(
         run.registration.coverage.verify(run.panel, run.evidence)
     coverage, updated = _register(run.panel)
     coverage.verify(run.panel, updated)
+    assert len(coverage.excluded) == 5
+    revision = next(c for c in updated.claims if c.unit == 6 and c.side == "candidate")
+    _assert_exclusion_denied(run.panel, coverage, updated, revision)
     assert {
         c.unit for c in updated.claims if c.unit >= 6 and c.side == "candidate"
     } == {6}
@@ -927,6 +1037,18 @@ def test_require_ordered_light_pair_before_ruling(witnessed: Witnessed) -> None:
         replace(ready, ticket=changed).proceed(POLICY, expected=expected, at=at)
     issue = run.evidence.objections[0]
     other = next(c for c in run.evidence.claims if c.key != issue.target)
+    assert prefix.registration.coverage
+    legacy = prefix.registration.coverage.model_copy(update={"basis": None})
+    assert "basis" not in legacy.model_dump(mode="json")
+    old = prefix.registration.model_copy(update={"coverage": legacy})
+    with pytest.raises(ValueError, match=r"^Read-only historical coverage\.$"):
+        replace(prefix, registration=old).witness(
+            POLICY, expected=old.commitment, at=at
+        )
+    with pytest.raises(ValueError, match=r"^Changed pre-ruling evidence\.$"):
+        replace(run, registration=old).seal(
+            POLICY, expected=old.commitment, witnesses=cuts
+        )
     for extra, reason in (
         (issue, "Different or repeated objection target"),
         (

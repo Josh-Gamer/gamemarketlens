@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+from typing import Literal
+
+from pydantic import Field
 
 from ..model_recovery import canonical_sha256 as digest
 from ..report_language import ReportLanguage
@@ -16,13 +19,15 @@ from .experiment_rounds import Case, CitedPanel, Request, Round, _texts
 type Address = tuple[int, str, int]
 
 
-def review_positions(panel: CitedPanel) -> dict[Address, Hash]:
-    """Derive applicable slots from the originals, never from submitted claims."""
+def _positions(panel: CitedPanel) -> tuple[dict[Address, Hash], dict[Hash, Hash]]:
+    """Only an absent revision has a mechanically verifiable exclusion."""
     slots: dict[Address, Hash] = {}
+    absent: dict[Hash, Hash] = {}
     if not panel.synthetic or panel.inherited is None or len(panel.cases) != 2:
         raise ValueError("Missing registered synthetic pair.")
     for game, case in enumerate(panel.cases):
         saved = case.restore(panel.opened)
+        subject = case.key
         for unit in range(1, 12):
             if (unit // 3) % 2 != game:
                 continue
@@ -35,14 +40,25 @@ def review_positions(panel: CitedPanel) -> dict[Address, Hash]:
                 (("control", texts.base_pin), ("candidate", texts.other_pin))
             ):
                 if i == 1 and stage == "raw" and texts.statuses[i] == "not_applicable":
+                    if texts.other or pin != digest(
+                        [texts.base_pin, lang, "not_applicable"]
+                    ):
+                        raise ValueError("Inconsistent revision history.")
+                    key = digest([subject, stage, lang, side, pin])
+                    absent[key] = digest(["no-revision", key, texts.base_pin])
                     continue
                 if texts.statuses[i] not in ("delivered", "partial"):
                     raise ValueError("Unavailable review side.")
                 for index, item in enumerate(case.plan.inventory):
                     slots[unit, side, index] = digest(
-                        [case.key, stage, lang, side, pin, index, item.key]
+                        [subject, stage, lang, side, pin, index, item.key]
                     )
-    return slots
+    return slots, absent
+
+
+def review_positions(panel: CitedPanel) -> dict[Address, Hash]:
+    """Derive applicable slots from the originals, never from submitted claims."""
+    return _positions(panel)[0]
 
 
 class Coverage(Frozen):
@@ -55,9 +71,12 @@ class Coverage(Frozen):
     required: tuple[Hash, ...]
     excluded: tuple[tuple[Hash, Hash], ...]
     dependencies: Hash
+    basis: Literal["applicable-v2"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def verify(self, panel: CitedPanel, source: EvidenceSet) -> None:
-        slots = review_positions(panel)
+        slots, absent = _positions(panel)
         excluded = dict(self.excluded)
         if (
             not self.required
@@ -73,10 +92,11 @@ class Coverage(Frozen):
         identities = {v.location: (v.subject, v.claim) for v in source.observations}
         if len(identities) != len(source.observations):
             raise ValueError("Repeated source location.")
+        subjects = tuple(case.key for case in panel.cases)
         covered: set[Hash] = set()
         for row in source.claims:
             key = slots.get((row.unit, row.side, row.rubric))
-            if key is None or row.subject != panel.cases[(row.unit // 3) % 2].key:
+            if key is None or row.subject != subjects[(row.unit // 3) % 2]:
                 raise ValueError("Misplaced source obligation.")
             if len(set(row.locations)) != len(row.locations):
                 raise ValueError("Repeated evidence location.")
@@ -91,9 +111,19 @@ class Coverage(Frozen):
             (unit, side) for unit, side, _ in slots
         }:
             raise ValueError("Missing review side.")
-        if covered.intersection(excluded) or covered.union(excluded) != set(
-            slots.values()
-        ):
+        # A reason hash alone cannot waive a qualification, contrary
+        # evidence or a delivered revision. Check actual editorial status
+        # and keep the entire applicable inventory in the original denominator.
+        if self.basis is None:
+            # Historical subset. Only readback under its original seal.
+            complete = covered.union(excluded) == set(slots.values())
+        else:
+            complete = (
+                self.basis == "applicable-v2"
+                and excluded == absent
+                and covered == set(slots.values())
+            )
+        if covered.intersection(excluded) or not complete:
             raise ValueError("Unaccounted review position.")
 
 
@@ -110,6 +140,13 @@ def locate(
     Treat another projection or timestamp of the same source as one witness.
     Unknown source independence is never inferred from a paragraph count.
     """
+    return (
+        _position(case.key, claim, language, section, paragraph, reference),
+        _origin(case, reference),
+    )
+
+
+def _origin(case: Case, reference: str) -> Hash:
     records = case.inputs.packet["evidence"]
     row = records[reference]
     original = case.inputs.spec.original_sha256
@@ -136,9 +173,20 @@ def locate(
         if len(sources) != 1 or not root or root.get("stream") != sources[0]["stream"]:
             raise ValueError("Unbound original source.")
         source = ("native", sources[0]["stream"], sources[0]["provider_source_id"])
-    position = digest(
+    return digest([original, source])
+
+
+def _position(
+    subject: Hash,
+    claim: Claim,
+    language: ReportLanguage,
+    section: int,
+    paragraph: int,
+    reference: str,
+) -> Hash:
+    return digest(
         [
-            case.key,
+            subject,
             claim.unit,
             claim.side,
             claim.rubric,
@@ -150,14 +198,18 @@ def locate(
             reference,
         ]
     )
-    return position, digest([case.inputs.spec.original_sha256, source])
 
 
 type _Selected = tuple[dict[Hash, Hash], set[Hash], Assessment]
 
 
 def _choices(
-    case: Case, ask: Request, reply: LinkedResponse, claim: Claim
+    case: Case,
+    ask: Request,
+    reply: LinkedResponse,
+    claim: Claim,
+    subject: Hash,
+    origins: dict[str, Hash],
 ) -> _Selected:
     packet = ask.packet
     data = json.loads(packet.body)
@@ -190,8 +242,10 @@ def _choices(
                 for code in line["supporting"] + line["opposing"]:
                     key = names[code]
                     if key in rubric.supporting or key in rubric.contrary:
-                        location, origin = locate(case, claim, lang, sn, pn, key)
-                        available[location] = origin
+                        if key not in origins:
+                            origins[key] = _origin(case, key)
+                        location = _position(subject, claim, lang, sn, pn, key)
+                        available[location] = origins[key]
                         if line["id"] in chosen:
                             selected.add(location)
     # A zero can also mean a critical error on a different dimension.
@@ -238,11 +292,13 @@ def verify_locations(
     case: Case, source: EvidenceSet, unit: int, ask: Request, reply: LinkedResponse
 ) -> None:
     """Before a ruling, check only availability, not the disputed assessment."""
+    subject = case.key
+    origins: dict[str, Hash] = {}
     rows = {v.location: v for v in source.observations}
     for claim in source.claims:
         if claim.unit != unit:
             continue
-        available, _, _ = _choices(case, ask, reply, claim)
+        available, _, _ = _choices(case, ask, reply, claim, subject, origins)
         _check_group(rows, claim, available, None)
 
 
@@ -259,13 +315,17 @@ def verify_choices(
     """
     if len(votes) not in (2, 3):
         raise ValueError("Incomplete review pair.")
+    # Reuse immutable source identities only within this verification.
+    # Every occurrence and every ballot is still checked independently.
+    subject = case.key
+    origins: dict[str, Hash] = {}
     rows = {v.location: v for v in source.observations}
     for claim in source.claims:
         if claim.unit != unit:
             continue
-        if claim.subject != case.key or claim.rubric >= len(case.plan.inventory):
+        if claim.subject != subject or claim.rubric >= len(case.plan.inventory):
             raise ValueError("Claim outside the registered sample.")
-        judgments = [_choices(case, a, r, claim) for a, r in votes]
+        judgments = [_choices(case, a, r, claim, subject, origins) for a, r in votes]
         first, second = judgments[:2]
         if first[2] != second[2]:
             if len(judgments) != 3:

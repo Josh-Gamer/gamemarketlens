@@ -302,12 +302,19 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     separately. These 30 checks covered ten first-round scoring
     positions. None covered the six second-round units (9927).
     The synthetic omission (9991) left six required original-side
-    checks unregistered. Derive scope before reviewing each round.
-    Bind actual revisions and the grounds for exclusions separately.
-    Do not certify an old seal from a reconstructed checklist.
-    Two new synthetic scenarios (10001) separated discovery from
-    interpretation. They cannot establish live model performance.
-    Verify scope, lineage, rebuttals and semantic support independently.
+    checks unregistered. The [coverage check](backend/src/game_market_intel/research_reports/quality_pair/experiment_review_sources.py)
+    now requires all applicable scoring positions in both rounds and
+    verifies absent revisions from the originals. Earlier subsets are
+    read-only. A complete roster of positions cannot prove that all
+    necessary conditions and contrary observations were discovered.
+    Two synthetic scenarios (10001, paired replay 10057) yielded the
+    same four claim decisions with independent supply and discovery.
+    Reuse evidence only after independent checks of scope, version,
+    lineage and sufficiency. Recheck affected revisions, contrary
+    observations and material gaps. Retain independent review. There
+    is no measured gain to justify eleven extra discovery calls by
+    default. The human mappings and repeated projections establish
+    neither live model performance nor cross-round equivalence.
     Recalculation can repeat a shared error (9794).
     Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). Retain all overlapping limits.
@@ -1237,9 +1244,12 @@ monotonic gap since the last completion for the same target. Mark first
 use per process and channel. Separate queue, resolver, event loop return
 and address validation where observable. Compare short and long gaps,
 cache hits and expiry. Preserve the slow unchanged first choice in 8940
-alongside 7945, 8775 and 9996 (isolated controls in 10013). Contrast
-these with dial failures in 7788, 7851, 8755 and 8889. Separate driver and
-connection evidence before wrapping or cleanup. Cross-check authorized
+alongside 7945, 8775 and 9996 (isolated controls in 10013 and 10065).
+Keep an ordered, sanitized series within the caller's observation scope.
+Separate cancellation from late completion. Mark breaks across scopes
+or processes as unknown. Contrast these with dial failures in 7788,
+7851, 8755 and 8889. Separate driver and connection evidence before
+wrapping or cleanup. Cross-check authorized
 server and proxy observations only within their coverage and retention.
 Silence cannot establish non-delivery. Vary driver, libpq and verbosity
 independently under the dependency controls in §4A.15. Verify when settings

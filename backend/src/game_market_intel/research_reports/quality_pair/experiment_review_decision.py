@@ -118,12 +118,14 @@ class ReviewDecision:
     purpose: Hash
     evidence: EvidenceSet
     coverage: Hash | None = None
+    coverage_basis: Literal["applicable-v2"] | None = None
 
     @property
     def commitment(self) -> Hash:
         return digest(
             [
                 VERSION,
+                *([] if self.coverage_basis is None else [self.coverage_basis]),
                 *([] if self.coverage is None else [self.coverage]),
                 self.purpose,
                 self.journal,
@@ -147,7 +149,7 @@ class ReviewDecision:
         purposes = ("expansion", "adoption")
         if type(game) is not int or game not in (0, 1) or use not in purposes:
             raise ValueError("Unknown decision purpose.")
-        if self.coverage is None:
+        if self.coverage is None or self.coverage_basis != "applicable-v2":
             return False
         status = self.scope.resolve()
         required = [
