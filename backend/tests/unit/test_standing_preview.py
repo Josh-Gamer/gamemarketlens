@@ -718,6 +718,7 @@ def test_prepared_intake_acknowledges_only_the_released_image(
     source.controller.trial = uuid4()
     source.controller.contract = INTAKE_PROFILES[0]
     source.companion_intake = True
+    source.choice_relay = None
     source.active.return_value = True
     source.companion_current.return_value = True
     if fault == "no-fence":

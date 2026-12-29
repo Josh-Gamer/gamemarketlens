@@ -22,6 +22,7 @@ from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_wait import Handoff
 from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.acquisition_catalog import CONTRACT
 
@@ -46,6 +47,21 @@ def _setup() -> Lane:
         intake=True,
     )
     return lane
+
+
+def test_enabled_relay_requires_selection_before_offer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lane = _setup()
+    lane.channel.choice_relay = Mock()
+    offer = Mock()
+    monkeypatch.setattr(profile, "await_offer", offer)
+    with pytest.raises(JointStop) as refusal:
+        lane.run(dispatch=True)
+    assert refusal.value.reason == "identity_admission"
+    offer.assert_not_called()
+    lane.channel.read.assert_not_called()
+    assert not lane.raw.mock_calls and not lane.runtime.client.mock_calls
 
 
 @pytest.mark.parametrize(

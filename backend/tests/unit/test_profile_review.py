@@ -120,7 +120,7 @@ class Lane:
             retention_until=None,
             providers=("igdb",),
         )
-        self.channel = Mock(spec=Discovery)
+        self.channel = Mock(spec=Discovery, choice_relay=None)
         self.channel.controller = Mock(trial=item.trial, contract=CONTRACT)
         self.channel.active = Mock(return_value=True)
         self.channel.window = windows.scope().model_copy(
