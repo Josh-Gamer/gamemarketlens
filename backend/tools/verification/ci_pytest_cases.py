@@ -107,6 +107,18 @@ def positions(sizes: list[int]) -> list[range]:
     return ranges
 
 
+def phase_digest(
+    inventory: Mapping[str, object],
+    order: str,
+    run: str,
+    group: int,
+    plan: str,
+    rows: Sequence[tuple[int, int, int]],
+) -> str:
+    """Bind ordered (global position, case count, milliseconds) to this run."""
+    return fingerprint([inventory, order, run, group, plan, rows])
+
+
 def audit(
     independent: dict[str, Any],
     receipts: list[dict[str, Any]],
@@ -168,7 +180,25 @@ def audit(
         mapped = {str(k): v for k, v in reports.items()}
         validate_outcomes(list(mapped), mapped)
         joined.update(reports)
-        for module, elapsed in zip(slots[group], ms, strict=True):
+        measured = [
+            (i, sizes[i], elapsed) for i, elapsed in zip(slots[group], ms, strict=True)
+        ]
+        timing_order = independent.get("timing_order")
+        if (
+            not isinstance(timing_order, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", timing_order)
+            or receipt.get("phase_digest")
+            != phase_digest(
+                receipt["inventory"],
+                timing_order,
+                run,
+                group,
+                receipt["plan"],
+                measured,
+            )
+        ):
+            raise ValueError("Missing or inconsistent pytest phase timing.")
+        for module, _, elapsed in measured:
             durations[module] = elapsed
     if len(joined) != sum(sizes) or not all(durations):
         raise ValueError("Incomplete merged reports.")

@@ -17,6 +17,7 @@ from tools.verification.ci_pytest_cases import (
     MAX_QUOTED_BYTES,
     MAX_RECEIPT_BYTES,
     fingerprint,
+    phase_digest,
     require_transport,
 )
 from tools.verification.ci_pytest_partition import (
@@ -49,6 +50,19 @@ OUTCOMES = {
     for node in NODES
 }
 OUTCOMES["d.py::skip"] = ["setup:skipped:False", "teardown:passed:False"]
+
+
+def _calls(run: Coverage, seconds: dict[str, float]) -> dict[str, float]:
+    """Supply CallInfo events for the small whole-module receipt fixtures."""
+    for name, nodes in inventory(run.started).items():
+        for node in nodes:
+            for row in run.outcomes[node]:
+                phase = row.partition(":")[0]
+                duration = seconds[name] / len(nodes) if phase == "setup" else 0.0
+                run.pytest_runtest_makereport(
+                    Mock(nodeid=node), Mock(when=phase, duration=duration)
+                )
+    return seconds
 
 
 def plan(parts: int = 2) -> str:
@@ -102,7 +116,7 @@ def test_executed_node_and_outcome_manifest(
             cover.pytest_runtest_logstart(item.nodeid)
             cover.outcomes[item.nodeid] = OUTCOMES[item.nodeid].copy()
         if fault == "none":
-            cover.finish(dict.fromkeys(inventory(cover.started), 0.1))
+            cover.finish(_calls(cover, dict.fromkeys(inventory(cover.started), 0.1)))
             continue
         if fault == "omitted":
             cover.started.pop()
@@ -161,7 +175,9 @@ def test_current_push_covers_added_tests_and_rejects_stale_receipts(
             observer.pytest_runtest_logstart(node)
             observer.outcomes[node] = OUTCOMES.get(node, OUTCOMES["a.py::x"]).copy()
         observer.collection_skips = ["platform.py"]
-        observer.finish(dict.fromkeys(inventory(observer.started), 0.1))
+        observer.finish(
+            _calls(observer, dict.fromkeys(inventory(observer.started), 0.1))
+        )
         key, text = output.read_text(encoding="utf-8").strip().split("=", 1)
         assert key == f"receipt{group}"
         return text
@@ -295,7 +311,7 @@ def _execute_groups(
             run.pytest_runtest_logstart(item.nodeid)
             run.outcomes[item.nodeid] = outcomes[item.nodeid].copy()
             executed.append(item.nodeid)
-        run.finish(dict.fromkeys(inventory(run.started), 0.1))
+        run.finish(_calls(run, dict.fromkeys(inventory(run.started), 0.1)))
         key, value = output.read_text(encoding="utf-8").strip().split("=", 1)
         assert key == f"receipt{index}" and len(value.encode()) <= MAX_PLAN_BYTES
         outputs[key] = value
@@ -379,7 +395,7 @@ def test_serial_and_documentation_are_distinct(
         run.pytest_runtest_logstart(node)
         run.outcomes[node] = OUTCOMES["a.py::x"].copy()
     timing = dict.fromkeys(inventory(nodes), 0.25)
-    run.finish(timing)
+    run.finish(_calls(run, timing))
     key, value = output.read_text(encoding="utf-8").strip().split("=", 1)
     jobs = {"backend_peer": {"result": "success", "outputs": {key: value}}}
     verify_pytest_groups(jobs, SHA, "", collection=_inventory(nodes, []))
@@ -446,7 +462,7 @@ def _serial_log(
     for node in nodes:
         serial.pytest_runtest_logstart(node)
         serial.outcomes[node] = outcomes[node].copy()
-    serial.finish(timing)
+    serial.finish(_calls(serial, timing))
     lines = capsys.readouterr().out.splitlines()
     prefix = "GMI pytest receipt "
     (receipt,) = [s.removeprefix(prefix) for s in lines if s.startswith(prefix)]
@@ -909,13 +925,95 @@ def _parallel_log(
         for node in run.selected:
             run.pytest_runtest_logstart(node)
             run.outcomes[node] = reports[node].copy()
-        run.finish({key: timings[key] for key in inventory(run.started)})
+        run.finish(_calls(run, {key: timings[key] for key in inventory(run.started)}))
         name, payload = output.read_text(encoding="utf-8").strip().split("=", 1)
         outputs[name] = payload
     jobs = {"backend_peer": {"result": "success", "outputs": outputs}}
     independent = _independent("200")
     verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
     return outputs, independent, capsys.readouterr().out.splitlines()
+
+
+def test_timings_rebuilt_before_writing_either_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "report"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(path))
+    observer = Coverage(SHA, "", 0)
+    nodes = ["b.py::b", "a.py::a"]
+    observer.pytest_collection_modifyitems(Mock(), [Mock(nodeid=n) for n in nodes])
+    for node in nodes:
+        observer.pytest_runtest_logstart(node)
+        observer.outcomes[node] = OUTCOMES["a.py::x"].copy()
+    real = _calls(observer, {"a.py": 0.239, "b.py": 0.109})
+    original = observer.calls.copy()
+    with pytest.raises(ValueError, match="Reported timings differ"):
+        observer.finish({"a.py": 0.109, "b.py": 0.239})
+    for broken in (original[1:], original + original[:1]):
+        observer.calls = broken
+        with pytest.raises(ValueError, match="differ from reported phases"):
+            observer.finish(real)
+    for bad in (-0.01, float("nan"), float("inf")):
+        observer.calls = [(nodes[0], "setup", bad), *original[1:]]
+        with pytest.raises(ValueError, match="Invalid pytest phase duration"):
+            observer.finish(real)
+    assert not path.exists() and "GMI timing rows" not in capsys.readouterr().out
+    observer.calls = original
+    observer.finish(real)
+    stored = json.loads(path.read_text(encoding="utf-8").split("=", 1)[1])
+    assert stored["cases"]["ms"] == [239, 109]
+    assert len(stored["phase_digest"]) == 64
+
+
+def test_group_phase_digest_rejects_shifted_times_and_bindings(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    from tools.verification.ci_pytest_cases import assign
+
+    outputs, independent, _ = _parallel_log(monkeypatch, capsys, tmp_path)
+    full = json.loads(independent)
+    key = "receipt0"
+    group = json.loads(outputs[key])
+    slots = assign(full["sizes"], int(group["cases"]["assigned"], 16), 2)[0]
+    rows = [
+        (i, full["sizes"][i], ms)
+        for i, ms in zip(slots, group["cases"]["ms"], strict=True)
+    ]
+    left, right = [j for j, (_, size, _) in enumerate(rows) if size == 1][:2]
+    assert rows[left][2] != rows[right][2]
+
+    def reject(change: dict[str, Any]) -> None:
+        replacement = {**outputs, key: json.dumps(change)}
+        jobs = {"backend_peer": {"result": "success", "outputs": replacement}}
+        with pytest.raises(ValueError, match="inconsistent pytest phase timing"):
+            verify_pytest_groups(jobs, SHA, "", current=True, collection=independent)
+
+    missing = deepcopy(group)
+    del missing["phase_digest"]
+    reject(missing)
+    shifted = deepcopy(group)
+    ms = shifted["cases"]["ms"]
+    ms[left], ms[right] = ms[right], ms[left]
+    reject(shifted)
+    binding: dict[str, Any] = {
+        "inventory": group["inventory"],
+        "order": full["timing_order"],
+        "run": "200",
+        "group": 0,
+        "plan": group["plan"],
+        "rows": rows,
+    }
+    assert phase_digest(**binding) == group["phase_digest"]
+    for patch in (
+        {"inventory": {**group["inventory"], "sha": "b" * 40}},
+        {"inventory": {**group["inventory"], "environment": "e" * 64}},
+        {"order": "f" * 64},
+        {"run": "201"},
+        {"group": 1},
+        {"plan": "b" * 64},
+        {"rows": rows[::-1]},
+    ):
+        reject({**group, "phase_digest": phase_digest(**{**binding, **patch})})
 
 
 def test_push_baseline_binds_all_comparisons_without_a_serial_run(
@@ -1152,6 +1250,12 @@ def test_verified_panel_pairs_preserve_ordinals_and_timing(
                 )
             )
             for phase, outcome, seconds in phases:
+                if parts == 8 and phase == "setup" and node in cells + citations:
+                    # Each split pair still totals 500 ms, including setup skips.
+                    seconds += 0.01 if node in cells[:2] + citations[:2] else -0.01
+                run.pytest_runtest_makereport(
+                    Mock(nodeid=node), Mock(when=phase, duration=seconds)
+                )
                 run.pytest_runtest_logreport(
                     Mock(
                         spec=["nodeid", "when", "outcome", "duration"],
@@ -1172,7 +1276,15 @@ def test_verified_panel_pairs_preserve_ordinals_and_timing(
                 assert picked == ids and rows[module] == (4, 1000)
                 continue
             assert picked in ([ids[0], ids[3]], [ids[1], ids[2]])
-            assert module not in rows and all(rows[n] == (1, 250) for n in picked)
+            left, right = picked
+            assert module not in rows
+            assert (rows[left], rows[right]) == ((1, 260), (1, 240))
+            times = run.case_seconds
+            times[left], times[right] = times[right], times[left]
+            with pytest.raises(ValueError, match="Reported timings differ"):
+                run.finish(elapsed)
+            assert not path.exists()
+            times[left], times[right] = times[right], times[left]
             for invalid in ({}, {module: 0.25}, {module: 0.5, picked[0]: 0.25}):
                 with pytest.raises(ValueError):
                     run._timings(invalid)
@@ -1594,10 +1706,19 @@ def test_large_suite_rejoins_by_position_with_bounded_transport() -> None:
         receipts: list[dict[str, Any]] = []
         for j, group in enumerate(groups):
             actual = {i: target[i] for i in group}
+            layout = {**inventory_row, "parts": parts, "groups": covered}
             row = {
                 "run": "7",
                 "group": j,
-                "inventory": {**inventory_row, "parts": parts, "groups": covered},
+                "inventory": layout,
+                "phase_digest": phase_digest(
+                    layout,
+                    str(complete["timing_order"]),
+                    "7",
+                    j,
+                    "3" * 64,
+                    [(m, sizes[m], 1234) for m in slots[j]],
+                ),
                 "mode": "trial",
                 "plan": "3" * 64,
                 "coverage": covered[j],

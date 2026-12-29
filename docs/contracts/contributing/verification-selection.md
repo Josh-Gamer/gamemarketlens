@@ -171,7 +171,12 @@ build and deployment rules. Do not trigger extra production deployments.
    changes to platform or fixture applicability alongside those expectations.
    The final job requires the digest to match before accepting a push, issuing
    a comparison index or validating a trial. A new run cannot use an archive
-   missing this proof. Historical comparisons retain their original checks.
+   missing this proof. Each group also rebuilds timings from pytest calls
+   before report generation and checks each scheduling unit against report
+   totals. Its `phase_digest` binds ordered positions, counts and milliseconds
+   to the inventory, plan, run and group. The final job verifies this against
+   the independent collection and received times. Both paths use the same
+   pytest clock. Recheck older receipts with their original code only.
    Missing, duplicate, unexpected, failed or mismatched evidence blocks acceptance.
 3. From the successful final check copy the `GMI paired comparison index`
    to `pytest_index` and an exact `GMI measured N-group partition` value to

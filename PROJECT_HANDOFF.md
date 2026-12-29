@@ -34,21 +34,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   before round two. Bind a fresh admission to both renewal records, the
   SC174 deadline and any earlier independent cutoff. Confirm the actual
   launcher, client session, latest closure, shared observation allowance,
-  debits and unused scope. Check 9370 used simulated transactions and a
-  rebuilt scheduler after the SC157 cutoff. It did not register a live
-  round. Offline checks covered both positions, lock waits
-  and balances (8685–8686, 8701, 8745, 8960), empty-history rollback and
-  readback (8808), cycle-two rollback and a cycle-three commit with three
-  fresh Owner checks (8819).
+  debits and unused scope. The old receiver still rejects at the SC157
+  cutoff (9649). Checks 9674 and 9679 verified search and profile in
+  isolation with the SC174 chain, earlier deadlines and seal recovery.
+  Keep post-install checks separate from registration (8819). Verify the
+  active receiver before live use. No second live round is established.
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
-  One Session.run verified search and profile via PostgreSQL notifications
-  (9425). In 9459 the simulated client submitted its selection before the
-  search seal. Profile handoff waited for that seal. Retain settling (9420).
-  After a lost local seal readback, the listener stopped at the reduced
-  time boundary (9537). With time remaining, a new observer in the same
-  process verified the original seal before profile handoff (9542).
+  Keep notification and seal ordering (9420, 9425, 9459). A lost
+  readback stopped handoff at the deadline (9537). With time remaining,
+  a new observer verified the original seal (9542, 9644).
   Preserve the [sampling period](docs/product/source-support.md#independent-client-receipts)
   across slow checks and restarts (9545, 9548).
   For [mixed schedules](docs/product/source-support.md#independent-client-receipts)
@@ -57,7 +53,8 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   at observation expiry were rejected (9477). Check for clock skew.
   Identity and preview challenges remained inactive (9302). Preserve the
   [isolated preview checks](docs/product/source-support.md#independent-observer-coverage)
-  and the failed session revalidation inside the event loop (9599–9603).
+  and the failed session revalidation (9599–9603). The corrected
+  final check passed in isolation at 626252ab (9634, 9646).
   Confirm separate live permissions before either path runs. Standing intake
   skipped IGDB for [report turns](docs/product/source-support.md#report-turns)
   (9303–9305). Isolated PostgreSQL projections exercised competitive and
@@ -252,8 +249,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     replay preserved scores and blocked expansion only for the flawed
     inference on a qualifying test budget (9525). Historical limits
     blocked both runs. The dual-format journal rejected all 45
-    substitutions from other tickets (9546). These remain simulations.
-    Keep all limits (8712, 8768, 9127)
+    substitutions from other tickets (9546). See 9612 and 9636 for
+    original-plan verification and remaining policy limits. The production
+    comparison still expects matching reviewers. Check prior exposure once
+    across the batch before expansion. Keep all limits (8712, 8768, 9127)
     and the spending pause. No live benefit or adoption is established.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
@@ -322,7 +321,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Keep eight groups and the two-group fallback under [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153). Independent reconciliation (9439) matched 28,943 cases in 1395, 28,960 in [1401](docs/project/runtime-baseline.md#sc173-production-adoption) and 29,113 in [1410](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52366613650), including the same six skips. Across 1402–1404, 1406 and 1410, median time to green was 645 s and median group spread was 39.1% (9394). Keep measuring across runners. The 15% spread target remains open. Keep the [1411](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52394951116) checkout cancellation separate from its successful rerun (29,114 cases). Reweighting the two split modules worsened three of four replays (9555). Retain the current weights and verify skips on each run. Retain the 1389 collection refusal and 1391–1393 dependency differences. |
+| 13 | Close phase one after the [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) timing check (9600) passes normal CI. Retain eight groups, current weights and the two-group fallback (9535, 9555). [1413](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52426359507) covered 29,144 cases once with six skips. Across 1402–1404, 1406, 1410, 1412 and 1413, median time to green was 645 s, P90 941 s and median group spread 39.1%. No run met 15%. The group seven fetch alone took 382 s in 1413 (9646). Keep the interrupted 1411 and its rerun separate. Retain 1389 and 1391–1393 as collection and dependency controls. Defer performance work to §4A.15. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |

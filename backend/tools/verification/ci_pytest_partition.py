@@ -25,6 +25,7 @@ from tools.verification.ci_pytest_cases import (
     case_record,
     coverage,
     fingerprint,
+    phase_digest,
     require_transport,
     results,
     validate_outcomes,
@@ -462,6 +463,14 @@ class Coverage:
         self.ordinal: dict[str, int] = {}
         self.module_numbers: dict[str, int] = {}
         self.bits = 0
+        self.calls: list[tuple[str, str, float]] = []
+
+    @pytest.hookimpl(tryfirst=True)
+    def pytest_runtest_makereport(
+        self, item: pytest.Item, call: pytest.CallInfo[None]
+    ) -> None:
+        # Observe the phase before report formation. Leave the report to pytest.
+        self.calls.append((item.nodeid, call.when, call.duration))
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(
@@ -545,6 +554,35 @@ class Coverage:
                 raise ValueError("Inconsistent per-case timing.")
         return timing_rows(groups, seconds | self.case_seconds)
 
+    def _check_calls(self, rows: dict[str, tuple[int, int]], run: str) -> str:
+        """Rebuild each scheduled duration independently of TestReport totals."""
+        phases: dict[str, list[str]] = defaultdict(list)
+        counts: dict[str, int] = defaultdict(int)
+        totals: dict[str, float] = defaultdict(float)
+        for node, when, duration in self.calls:
+            if not math.isfinite(duration) or duration < 0:
+                raise ValueError("Invalid pytest phase duration.")
+            phases[node].append(when)
+            name = node if node in self.module_numbers else node.partition("::")[0]
+            counts[name] += int(when == "setup")
+            totals[name] += duration
+        if phases != {
+            node: [s.partition(":")[0] for s in labels]
+            for node, labels in self.outcomes.items()
+        }:
+            raise ValueError("Pytest calls differ from reported phases.")
+        measured = [
+            (i, counts[name], max(1, round(1000 * totals[name])))
+            for i, name in enumerate(self.module_numbers)
+            if name in totals
+        ]
+        if measured != [
+            (self.module_numbers[name], size, ms) for name, (size, ms) in rows.items()
+        ]:
+            raise ValueError("Reported timings differ from pytest calls.")
+        order = fingerprint([fingerprint(name) for name in self.module_numbers])
+        return phase_digest(self.layout, order, run, self.group, self.plan_id, measured)
+
     def finish(self, durations: Mapping[str, float]) -> None:
         executed = Manifest.measure(self.started).pack()
         if executed != Manifest.measure(self.selected).pack():
@@ -567,8 +605,9 @@ class Coverage:
             if skipped != self.plan["collection_skips"]:
                 raise ValueError("Skipped collectors differ from the reference.")
         rows = self._timings(durations)
-        cases = case_record(records, [ms for _, ms in rows.values()], self.bits)
         run = os.environ.get("GITHUB_RUN_ID", "local")
+        checked = self._check_calls(rows, run)
+        cases = case_record(records, [ms for _, ms in rows.values()], self.bits)
         if not self.plan:
             ordered = [
                 (f"{self.module_numbers[name]:08d}-{fingerprint(name)}", row)
@@ -587,6 +626,7 @@ class Coverage:
             {
                 "run": run,
                 "cases": cases,
+                "phase_digest": checked,
                 "skipped_collectors": sorted(map(fingerprint, self.collection_skips)),
                 "mode": mode,
                 "group": self.group,
