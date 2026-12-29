@@ -69,12 +69,23 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   not identify the cause of 10177. Supplier events were fixtures.
   In the separate observer race (10214), one process won. Reuse a
   complete observation. Reconcile a torn claim before any further GET.
-  Short SC175 replay 10229 added correlated listener and submission
-  evidence. Two overlapping checks shared one synthetic lookup. Login
-  activity, idle and absolute deadlines stayed unchanged. The replay
-  invoked the shared checker directly. Verify automatic use at both
-  product entries and recheck the client's actual selection before
-  spending any observation or supplier allowance.
+  Keep the listener and submission evidence from 10229. In isolated
+  SC176, 10287 verified startup order and closed permissions. With
+  historical balances, 10291 verified rollback to SC175, upgrade and
+  three independent reads. Conflicting live password records stopped
+  before a new claim. Both protected entries rechecked on demand in
+  the pre-transport matrix. Preserve the 600 s validity, 10 s lead,
+  24 s source reserve and earlier cutoffs. The short replay failed
+  the fourth time gate. In 10303 the independent reader found the
+  second confirmation after process exit without a reply. A new
+  process took the fourth task after the third worker exited. The
+  database measured 616.216074 s from the first profile delivery to
+  the second profile submission. The source was simulated. In the
+  short 10349 replay, both entries stopped after revalidation with
+  24 s or less left. The scheduler refused early advancement both
+  before the third confirmation committed and before independent
+  reconciliation. Recheck the selected item against the complete
+  ordered receipt before any observation or provider debit.
   Require explicit `intake=true` on the
   correct deployment (10012), current login, rights, counters and
   [both directories](docs/product/source-support.md#independent-observer-coverage).
@@ -301,7 +312,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     after a gated empty installation. Neither has run. Under 10204,
     verify the original plan, three unique positions, continuous skip
     references and zero new charges before excluding the inherited
-    cell. Never parse old votes here. Report original seals as unchecked
+    cell. Only for the withdrawn, unexecuted fourth registration,
+    10284 allows the protected registration, plan, two markers,
+    admission, cancellation, zero activity and successor link in
+    place of a second copy of the binding. Report that original
+    value as independently unchecked. Stop on any missing proof.
+    Never parse old votes here. Report original seals as unchecked
     (10202). Actual execution still requires original-plan verification.
     Assess source discovery and independent review in
     separate contexts offline, with a separate witness. Two human
