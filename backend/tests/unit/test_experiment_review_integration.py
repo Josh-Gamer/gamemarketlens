@@ -1,0 +1,599 @@
+"""Read back one synthetic light ballot run through the native panel journal."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import datetime, timedelta
+from hashlib import sha256
+from time import perf_counter_ns
+from typing import TYPE_CHECKING
+from uuid import UUID, uuid4, uuid5
+
+import pytest
+
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.research_reports.quality_pair.core import encoded
+from game_market_intel.research_reports.quality_pair.editions import LOCALE
+from game_market_intel.research_reports.quality_pair.experiment_accounting import (
+    Posting,
+    Record,
+)
+from game_market_intel.research_reports.quality_pair.experiment_batch import charges
+from game_market_intel.research_reports.quality_pair.experiment_journal import (
+    Entry,
+    Journal,
+    Kind,
+    Step,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_compact import (
+    CHOICE,
+    ORDERED,
+)
+from game_market_intel.research_reports.quality_pair.experiment_panel_risk import (
+    ORDERED_FEES,
+    OrderedHistory,
+)
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Checkpoint,
+    compare,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_budget import (
+    ReviewHistory,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_decision import (
+    Conclusion,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_evidence import (
+    Claim,
+    EvidenceSet,
+    Objection,
+    Observation,
+    SourceReading,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_roster import (
+    historical_pin,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_sources import (
+    locate,
+)
+from game_market_intel.research_reports.quality_pair.experiment_review_wire import (
+    ReviewWire,
+)
+from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    CitedPanel,
+    _texts,
+)
+from game_market_intel.research_reports.quality_pair.experiment_scoring import (
+    request_expansion,
+)
+from game_market_intel.research_reports.strategy_contract import Hash
+from game_market_intel.services import experiment_observation
+from game_market_intel.services import experiment_panel as panel
+from game_market_intel.services import experiment_review_audit as review
+from game_market_intel.services.experiment_panel_cell import verify_cell
+from tools.verification import citation_panel_fixture as probe
+from tools.verification.experiment_journal_audit import fixture
+
+if TYPE_CHECKING:
+    from test_experiment_accounting import balances
+    from test_experiment_panel_blocks import _accept, _adapt
+    from test_experiment_panel_bytes import _sdk_body
+    from test_experiment_panel_cell import _history
+    from test_experiment_panel_choice import from_citation
+    from test_experiment_panel_citation import _answer
+    from test_experiment_panel_relations import linked_answer
+    from test_experiment_progress import POLICY, Storage
+else:
+    from tests.unit.test_experiment_accounting import balances
+    from tests.unit.test_experiment_panel_blocks import _accept, _adapt
+    from tests.unit.test_experiment_panel_bytes import _sdk_body
+    from tests.unit.test_experiment_panel_cell import _history
+    from tests.unit.test_experiment_panel_choice import from_citation
+    from tests.unit.test_experiment_panel_citation import _answer
+    from tests.unit.test_experiment_panel_relations import linked_answer
+    from tests.unit.test_experiment_progress import POLICY, Storage
+
+
+class _TimedStorage(Storage):
+    """Use one monotonic timeline from opening through the last checkpoint."""
+
+    def __init__(self, target: CitedPanel) -> None:
+        super().__init__(target.batch, 0, target.key, registration=target.registration)
+        self.ticket = self.ticket.model_copy(update={"opens": target.opened})
+        self.now = target.opened
+        self.started = perf_counter_ns()
+
+    def clock(self) -> datetime:
+        elapsed = (perf_counter_ns() - self.started) // 1000
+        at = self.ticket.opens + timedelta(microseconds=elapsed)
+        assert self.now <= at < self.ticket.deadline
+        return at
+
+    def append(self, kind: Kind, pos: int, data: bytes, pin: str) -> None:
+        self.now = self.clock()
+        item = Entry(
+            ticket=self.ticket.ticket,
+            seq=len(self.entries) + 1,
+            kind=kind,
+            position=pos,
+            prior=self.tip,
+            evidence=pin,
+            checksum=sha256(data).hexdigest(),
+            head=self.tip,
+            recorded=self.now,
+            worker=None if kind == "response" else self.agent,
+            generation=None if kind == "response" else 1,
+            content=data,
+        )
+        self.tip = item.computed_head()
+        self.entries.append(item.model_copy(update={"head": self.tip}))
+
+    def send(self, action: Action) -> tuple[Journal, Action]:
+        p = action.proposal
+        assert action.head == self.tip and p.position == self.position + 1
+        assert action.kind == "prepare" and p.request and p.checksum
+        p.check(POLICY)
+        self.append("request", p.position, p.content, p.proof)
+        maximum = charges()[p.slot - 1]
+        reserve = Posting(
+            reason="reserve",
+            account_day=self.now.date(),
+            held_change=maximum,
+            spent_change=0,
+            prior=balances(0, self.spent, 0),
+            balances=balances(maximum, self.spent, 1),
+        )
+        row = Record(
+            study=self.order.rules.study,
+            owner=self.order.owner,
+            approval=self.order.approval,
+            sample=p.sample,
+            operation=p.operation,
+            slot=p.slot,
+            pin=p.proof,
+            request=p.checksum,
+            issued=self.now,
+            dispatched=None,
+            response=None,
+            state=None,
+            consumed=None,
+            evidence=None,
+            bill=None,
+            postings=(reserve,),
+        )
+        self.rows.append(row)
+        if p.position == 17:
+            reserved = compare(self.recover(), p, POLICY)
+            assert isinstance(reserved, Action) and reserved.kind == "reserved"
+        data = p.operation.bytes + bytes.fromhex(p.checksum)
+        self.append("dispatch", p.position, data, p.proof)
+        self.rows[-1] = row.model_copy(update={"dispatched": self.now})
+        journal = self.recover()
+        unknown = compare(journal, p, POLICY)
+        assert isinstance(unknown, Action) and unknown.kind == "unknown"
+        return journal, unknown
+
+    def settle(
+        self,
+        journal: Journal,
+        unknown: Action,
+        rid: str,
+        answer: str,
+        seal: str,
+        target: CitedPanel,
+    ) -> None:
+        p = unknown.proposal
+        assert p.request and journal.head == self.tip
+        # Reuse the original storage envelope only after checking both formats.
+        raw = {
+            **fixture(1)[1].bill,
+            "id": rid,
+            "status": "completed",
+            "metadata": p.request.envelope["metadata"],
+            "store": False,
+            "background": False,
+            "tools": [],
+            "tool_choice": "none",
+            "output": [
+                dict(
+                    type="message",
+                    status="completed",
+                    content=[dict(type="output_text", text=answer)],
+                )
+            ],
+        }
+        observed = experiment_observation.inspect(
+            journal, unknown, raw, POLICY, panel=target
+        )
+        assert observed.state == "answered" and observed.actual == 15_000
+        assert observed.document and observed.document.review_seal == seal
+        assert observed.binding == {"request": p.checksum, "response_id": rid}
+        response = sha256(rid.encode()).hexdigest()
+        row = self.rows[-1].model_copy(update={"response": response})
+        self.rows[-1] = row
+        bound = self.recover()
+        invoice, content = observed.settlement(bound)
+        proof = sha256(content).hexdigest()
+        assert invoice["evidence"] == proof
+        self.append("response", p.position, content, proof)
+        self.spent += observed.actual
+        (reserve,) = row.postings
+        final = Posting(
+            reason="settle",
+            account_day=reserve.account_day,
+            held_change=-reserve.held_change,
+            spent_change=observed.actual,
+            prior=reserve.balances,
+            balances=balances(0, self.spent, 0),
+        )
+        self.rows[-1] = row.model_copy(
+            update=dict(
+                state="answered",
+                consumed=observed.actual,
+                evidence=proof,
+                bill=invoice["bill"],
+                postings=(reserve, final),
+            )
+        )
+        if p.position == 17:
+            restored = self.recover()
+            done = compare(restored, p, POLICY)
+            assert isinstance(done, Step) and done.state == "done"
+            with pytest.raises(ValueError, match="Missing confirmed binding"):
+                observed.settlement(restored)
+            assert self.spent == 150_000
+            assert [e.kind for e in self.entries if e.position == 17] == [
+                "request",
+                "dispatch",
+                "response",
+            ]
+
+
+def _books(prior: OrderedHistory) -> ReviewHistory:
+    """Synthetic predecessor IDs except the five actual ordered fixture rows."""
+    assert tuple(row.paid for row in prior.entries) == ORDERED_FEES
+
+    def operation(label: str, position: int) -> UUID:
+        issued = uuid5(prior.study, label)
+        return uuid5(issued, f"blind-v1/{position}")
+
+    return ReviewHistory(
+        tuple(uuid5(prior.study, f"research/{n}") for n in range(45)),
+        (
+            operation("prior", 1),
+            operation("combined", 1),
+            *(v.operation for v in prior.entries),
+            operation("citation", 4),
+        ),
+        (operation("unresolved", 1), *(operation(f"unknown/{n}", 4) for n in range(5))),
+    )
+
+
+def _evidence(target: CitedPanel) -> EvidenceSet:
+    claims = []
+    sources = []
+    conclusions = []
+    for game, unit in enumerate((1, 3)):
+        case = target.cases[game]
+        subject = case.key
+        scope = digest([subject, unit, "first delivery"])
+        language = tuple(LOCALE)[unit % 3]
+        texts = _texts(case.restore(target.opened), "first_visible", language)
+        assert texts
+        edition = next(v for v in texts.other if v.language == language)
+        rubric, sn, pn, ref = next(
+            (i, s, p, r)
+            for s, section in enumerate(edition.sections)
+            for p, line in enumerate(section.paragraphs)
+            for i, u in enumerate(case.plan.inventory)
+            for r in line.supporting
+            if r in u.supporting
+        )
+        key = digest([scope, case.plan.inventory[rubric].key])
+        claim = Claim(
+            unit=unit,
+            side="candidate",
+            rubric=rubric,
+            claim=key,
+            subject=subject,
+            scope=scope,
+            locations=(key,),
+        )
+        location, origin = locate(case, claim, language, sn, pn, ref)
+        claims.append(claim.model_copy(update={"locations": (location,)}))
+        sources.append(
+            Observation(
+                claim=key,
+                subject=subject,
+                scope=scope,
+                location=location,
+                origin=origin,
+                direction="support",
+            )
+        )
+        conclusions.append(
+            Conclusion(key=digest([key, "finding"]), game=game, depends=(key,))
+        )
+    # Keep the raw records fixed. Only the response to the objection varies.
+    item = claims[0]
+    first = SourceReading(
+        subject=item.subject,
+        scope=item.scope,
+        claim=item.claim,
+        original=digest("observed count"),
+        location=digest("initial record"),
+        actual=9,
+        minimum=10,
+    )
+    second = first.model_copy(
+        update={
+            "original": digest("independent count"),
+            "location": digest("correction record"),
+            "actual": 10,
+            "corrects": (first.location,),
+        }
+    )
+    issue = Objection(
+        target=item.key, locations=(first.location,), rebuttal=(second.location,)
+    )
+    return EvidenceSet(
+        claims=tuple(claims),
+        observations=(*sources, first.observation(), second.observation()),
+        readings=(first, second),
+        objections=(issue,),
+        conclusions=tuple(conclusions),
+    )
+
+
+def _before_correction(source: EvidenceSet) -> EvidenceSet:
+    issue = source.objections[0].model_copy(update={"rebuttal": ()})
+    return source.model_copy(update={"objections": (issue,)})
+
+
+type Witnessed = tuple[review.ReviewRun, tuple[Hash, ...], Hash, tuple[Hash, ...]]
+
+
+@pytest.fixture(scope="module")
+def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
+    witness_dir = tmp_path_factory.mktemp("review-witnesses")
+    source = probe._original(uuid4(), uuid4())
+    gap = timedelta(hours=1)
+    old = probe._projection(source, uuid4(), source.batch.closes + gap, ORDERED).build()
+    current = probe._projection(source, uuid4(), old.batch.closes + gap, CHOICE)
+    fresh = replace(current.build(), execution=digest("light draw"), blocks=True)
+    prior, frames = _history(old, probe.ordered_rows(old, uuid4(), history="b" * 64))
+    inherited = verify_cell(old, fresh, prior, frames, POLICY)
+    target = replace(fresh, inherited=inherited)
+    store = _TimedStorage(target)
+    books = _books(prior)
+    evidence = _evidence(target)
+    ids = tuple(f"resp_fixture_{store.ticket.ticket.hex}_{n}" for n in range(4, 37))
+    contexts = tuple(digest(["private-context-v1", rid]) for rid in ids)
+    registration = review.Registration(
+        panel=target.key,
+        allocation=target.allocation(),
+        ticket=store.ticket.ticket,
+        contexts=contexts,
+        inherited=historical_pin(inherited, books.paid, ordered=prior),
+        history=books.commitment,
+        evidence=evidence.discovery,
+    )
+    anchor = witness_dir / "registration"
+    with anchor.open("x", encoding="ascii") as stream:
+        stream.write(registration.commitment)
+    start = panel.advance(target, store.recover(), POLICY)
+    assert isinstance(start, Checkpoint) and start.kind == "panel"
+    store.mark(start)
+    pins = []
+    cuts = []
+    for n in range(1, 37):
+        journal = store.recover()
+        action = panel.advance(target, journal, POLICY)
+        assert isinstance(action, Action)
+        proposal = action.proposal
+        assert proposal.position == n
+        assert proposal.operation == uuid5(store.ticket.ticket, f"blind-v1/{n}")
+        request = proposal.request
+        if n <= 3 or (n % 3 == 0 and n != 18):
+            assert action.kind == "skip" and request is None
+            if n <= 3:
+                assert proposal.proof == prior.reference(target.key, n)
+            store.record(action)
+            assert not store.rows[-1].postings
+            continue
+        assert action.kind == "prepare" and request and request.nonce
+        votes, _ = panel._recover(journal, target)
+        ask = target.advance(
+            votes, expected=target.key, at=target.opened, nonce=request.nonce
+        ).next_vote
+        assert ask and ask.key == proposal.proof
+        wire = ReviewWire.build(ask, proposal.operation, synthetic=target.synthetic)
+        light = wire.envelope
+        native = request.envelope
+        assert light["text"]["format"]["name"] == "BoundLocationsV2"
+        assert native["text"]["format"]["name"] == "ChoiceResponse"
+        common = {"metadata", "text"}
+        assert {k: v for k, v in light.items() if k not in common} == {
+            k: v for k, v in native.items() if k not in common
+        }
+        for packet in (native, light):
+            meta = packet["metadata"]
+            assert meta["gml_operation_id"] == str(proposal.operation)
+            assert meta["gml_stage"] == "synthesis"
+            assert meta["gml_request_sha256"] == digest(
+                {k: v for k, v in packet.items() if k != "metadata"}
+            )
+        assert native["metadata"] != light["metadata"]
+        prepared = store.clock()
+        sent, unknown = store.send(action)
+        started = store.clock()
+        body = _sdk_body(light)
+        received = wire.received(ask, proposal.operation, body)
+        answer = linked_answer(received, disagree=n == 17)
+        # One first-delivery criterion differs in both independent fixtures.
+        if n in (4, 5, 13, 14):
+            assignment = ask.packet.assignment
+            assert assignment.display.stage == "first_visible"
+            assert assignment.display.language == "zh-CN"
+            control = "right" if assignment.candidate == "left" else "left"
+            marks = answer.right if control == "right" else answer.left
+            assert marks[-1].points == 2
+            last = marks[-1].model_copy(update={"points": 1})
+            answer = answer.model_copy(update={control: (*marks[:-1], last)})
+        value = _adapt(from_citation(_answer(ask.packet, answer)))
+        text = encoded(value)
+        answered = store.clock()
+        assert _accept(light, value) and _accept(native, value)
+        reply, pin = review.receive(
+            ask, proposal, body, text, synthetic=target.synthetic
+        )
+        assert wire.decode(ask, proposal.operation, body, text) == reply
+        assert reply == answer
+        pins.append(pin)
+        case = next(c for c in target.cases if c.inputs.spec.sample == ask.sample)
+        sealed = ask.packet.seal(
+            case.plan, reply, expected=ask.packet.key, context=contexts[n - 4]
+        )
+        verified = store.clock()
+        store.settle(sent, unknown, ids[n - 4], text, sealed.key, target)
+        row = store.rows[-1]
+        assert row.issued and row.dispatched
+        assert prepared <= row.issued <= row.dispatched <= started
+        assert started <= answered <= verified <= store.entries[-1].recorded
+        assert [p.reason for p in store.rows[-1].postings] == ["reserve", "settle"]
+        if n % 3 == 2:
+            unit = (n - 1) // 3
+            witness = review.cut(registration, evidence, unit, store.entries[-1])
+            with (witness_dir / str(unit)).open("x", encoding="ascii") as stream:
+                stream.write(witness)
+            cuts.append(witness)
+            pending = _before_correction(evidence)
+            other = review.cut(registration, pending, unit, store.entries[-1])
+            path = witness_dir / f"pending-{unit}"
+            with path.open("x", encoding="ascii") as stream:
+                stream.write(other)
+
+    finish = panel.advance(target, store.recover(), POLICY)
+    assert isinstance(finish, Checkpoint) and finish.kind == "review"
+    store.mark(finish)
+    result = panel.advance(target, store.recover(), POLICY)
+    assert isinstance(result, panel.Reviewed)
+    assert len(pins) == len(result.history) == 23 and len(cuts) == 11
+    assert store.spent == 345_000 and len(result.assessment.results) == 12
+    assert len(store.rows) == len({r.operation for r in store.rows}) == 36
+    units = result.assessment.results
+    dispute = units[5]
+    others = (*units[1:5], *units[6:])
+    assert units[0] == inherited.result
+    assert dispute.pair and dispute.pair.ruling is None and dispute.relationship_dispute
+    assert all(not u.relationship_dispute for u in others)
+    paid = tuple(r for r in store.rows if r.postings)
+    for row, vote in zip(paid, result.history, strict=True):
+        assert row.pin == vote.request and row.binding() == vote.accounting
+    run = review.ReviewRun(
+        registration,
+        target,
+        inherited,
+        books,
+        evidence,
+        store.ticket,
+        tuple(store.entries),
+        tuple(store.rows),
+        store.tip,
+        tuple(pins),
+        tuple(cuts),
+    )
+    witnesses = tuple(
+        (witness_dir / str(i)).read_text(encoding="ascii") for i in range(1, 12)
+    )
+    assert witnesses == run.cuts
+    held = tuple(
+        (witness_dir / f"pending-{i}").read_text(encoding="ascii") for i in range(1, 12)
+    )
+    expected = anchor.read_text(encoding="ascii")
+    return run, witnesses, expected, held
+
+
+def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
+    run, witnesses, expected, held = witnessed
+    seal = run.seal(POLICY, expected=expected, witnesses=witnesses)
+    decision = run.read(POLICY, expected=expected, sealed=seal)
+    assert decision.commitment == seal
+    book = decision.budget
+    assert book.eligible and book.spent_nano == 345_000 and not book.held_nano
+    assert book.prior_unresolved_nano == 1_530_456_000
+    assert book.net_nano == 12_234_207_510
+    assert book.totals["batch"] == (82, 1_765_792_490)
+    assert all(decision.permitted(i) for i in range(2))
+    assert decision.roster.origin(0, "en") == run.inherited.result.inherited_plan
+    results = decision.results
+    assert len(results) == 2 and decision.funded(results, book.net_nano)
+    for i, item in enumerate(results):
+        for pair in item.pairs:
+            lang = pair.first.assignment.display.language
+            plan = decision.roster.origin(i, lang)
+            old, new, _ = pair.read(plan)
+            assert old.denominator == new.denominator == 2 * len(plan.inventory)
+            assert new.points - old.points == int(lang == "zh-CN")
+        assert item.improved(review=decision, expected=seal)
+        assert decision.permitted(i, "adoption")
+    assert request_expansion(
+        results,
+        frozen=tuple(item.plan.key for item in results),
+        budget=book.net_nano,
+        review=decision,
+        expected=seal,
+    )
+    assert decision.evidence.rebuttals()[run.evidence.claims[0].claim] == "valid"
+    assert held[0] != witnesses[0] and held[1:] == witnesses[1:]
+    pending = replace(run, evidence=_before_correction(run.evidence), cuts=held)
+    pending_seal = pending.seal(POLICY, expected=expected, witnesses=held)
+    blocked = pending.read(POLICY, expected=expected, sealed=pending_seal)
+    assert blocked.budget == decision.budget
+    assert not blocked.permitted(0, "adoption") and blocked.permitted(1, "adoption")
+    assert blocked.scope.findings[0].status() == "unresolved"
+    assert blocked.scope.findings[1:] == decision.scope.findings[1:]
+    for before, after in zip(blocked.results, results, strict=True):
+        assert before.pairs == after.pairs
+        assert before.improved(review=blocked, expected=pending_seal)
+    assert not request_expansion(
+        blocked.results,
+        frozen=tuple(item.plan.key for item in results),
+        budget=book.net_nano,
+        review=blocked,
+        expected=pending_seal,
+    )
+
+
+def test_reject_replaced_registration_and_wires(witnessed: Witnessed) -> None:
+    run, witnesses, expected, _ = witnessed
+    reg = run.registration.model_copy(update={"inherited": digest("other cell")})
+    assert reg.commitment != expected
+    changed = replace(run, registration=reg)
+    with pytest.raises(ValueError, match=r"^Unregistered review\.$"):
+        changed.seal(POLICY, expected=expected, witnesses=witnesses)
+    first, second, *others = run.pins
+    crossed = replace(run, pins=(second, first, *others))
+    with pytest.raises(ValueError, match="Changed light request or settlement"):
+        crossed.seal(POLICY, expected=expected, witnesses=witnesses)
+
+
+def test_reject_missing_and_recomputed_cuts(witnessed: Witnessed) -> None:
+    run, witnesses, expected, _ = witnessed
+    claim = run.evidence.claims[0]
+    objection = Objection(target=claim.key, locations=claim.locations)
+    changed = run.evidence.model_copy(update={"objections": (objection,)})
+    assert changed.discovery == run.registration.evidence
+    cuts = tuple(
+        review.cut(run.registration, changed, row.position // 3, row)
+        for row in run.entries
+        if row.kind == "response" and row.position % 3 == 2
+    )
+    assert cuts[0] != witnesses[0] and cuts[1:] == witnesses[1:]
+    for replay in (
+        replace(run, cuts=run.cuts[1:]),
+        replace(run, evidence=changed, cuts=cuts),
+    ):
+        with pytest.raises(ValueError, match=r"^Changed pre-ruling evidence\.$"):
+            replay.seal(POLICY, expected=expected, witnesses=witnesses)

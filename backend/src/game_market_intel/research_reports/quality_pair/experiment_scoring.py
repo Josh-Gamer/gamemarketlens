@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 from secrets import randbits
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -18,6 +18,9 @@ from .claim_graph import Frozen
 from .content import Row
 from .editions import LOCALE
 from .experiment_freeze import Dimension, Freeze, Triple, batch_risk
+
+if TYPE_CHECKING:
+    from .experiment_review_decision import ReviewDecision
 
 type Stage = Literal["raw", "automatic", "first_visible", "repair"]
 type Side = Literal["left", "right"]
@@ -346,12 +349,24 @@ class Comparison:
     pairs: tuple[Pair, Pair, Pair]
     checks: Checks
 
-    def improved(self) -> bool:
+    def improved(
+        self, *, review: ReviewDecision | None = None, expected: Hash | None = None
+    ) -> bool:
+        origin = None
+        if review is not None or expected is not None:
+            from .experiment_review_decision import checked_review
+
+            proof = checked_review(review, expected)
+            game = proof.identify(self)
+            # Preserve the observed grade. Decision-specific dependencies are
+            # enforced separately when using it to recommend expansion.
+            origin = proof.roster
+        elif any(pair.roster != self.pairs[0].roster for pair in self.pairs):
+            return False
         guard = self.checks
         if (
             not guard.all_clear
             or any(pair.review_pending for pair in self.pairs)
-            or any(pair.roster != self.pairs[0].roster for pair in self.pairs)
             or guard.freeze != self.plan.key
             or guard.expected_citations != guard.verified_citations
             or guard.elapsed_ms > 1000 * self.plan.rules.max_seconds
@@ -368,7 +383,8 @@ class Comparison:
             p = pair.first.assignment.display
             if p.language != lang or p.stage != "first_visible":
                 raise ValueError("Need the three original first deliveries.")
-            old, new, reverse = pair.read(self.plan)
+            plan = self.plan if origin is None else origin.origin(game, lang)
+            old, new, reverse = pair.read(plan)
             if (
                 reverse
                 or old.errors
@@ -385,11 +401,23 @@ class Comparison:
 
 
 def request_expansion(
-    results: tuple[Comparison, ...], *, frozen: tuple[Hash, ...], budget: int
+    results: tuple[Comparison, ...],
+    *,
+    frozen: tuple[Hash, ...],
+    budget: int,
+    review: ReviewDecision | None = None,
+    expected: Hash | None = None,
 ) -> bool:
     """Evidence for a separate user decision. No adoption flag exists here."""
     if len(results) < 2 or tuple(r.plan.key for r in results) != frozen:
         return False
+    if review is not None or expected is not None:
+        from .experiment_review_decision import checked_review
+
+        proof = checked_review(review, expected)
+        eligible = proof.funded(results, budget)
+        grades = tuple(r.improved(review=proof, expected=expected) for r in results)
+        return eligible and all(grades) and all(proof.permitted(i) for i in (0, 1))
     batch_risk(
         tuple(r.plan for r in results), approved_nano=budget, prior_unresolved_nano=0
     )

@@ -34,11 +34,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   before round two. Bind a fresh admission to both renewal records, the
   SC174 deadline and any earlier independent cutoff. Confirm the actual
   launcher, client session, latest closure, shared observation allowance,
-  debits and unused scope. The old receiver still rejects at the SC157
-  cutoff (9649). Checks 9674 and 9679 verified search and profile in
-  isolation with the SC174 chain, earlier deadlines and seal recovery.
-  Keep post-install checks separate from registration (8819). Verify the
-  active receiver before live use. No second live round is established.
+  debits and unused scope. Keep the old receiver's rejection at the SC157
+  cutoff (9649). The isolated SC174 receiver (9730) checked the opening,
+  predecessor and per-task debits across processes (9731). With only the
+  first observation recorded, a replacement verified the original name
+  result once and read it again without another debit (9762). Preserve
+  the earlier failed repeat check (9754). Verify the live receiver and
+  actual operating limits before use. No second live round is established.
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -249,11 +251,20 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     replay preserved scores and blocked expansion only for the flawed
     inference on a qualifying test budget (9525). Historical limits
     blocked both runs. The dual-format journal rejected all 45
-    substitutions from other tickets (9546). See 9612 and 9636 for
-    original-plan verification and remaining policy limits. The production
-    comparison still expects matching reviewers. Check prior exposure once
-    across the batch before expansion. Keep all limits (8712, 8768, 9127)
-    and the spending pause. No live benefit or adoption is established.
+    substitutions from other tickets (9546). Decision 9698 limits shared
+    misreadings to the judgments and dependent conclusions they affect.
+    Keep votes, scores and denominators. Recheck contrary evidence before
+    removing a restriction. See 9729 for the synthetic engineering review.
+    Decision 9732 permits a disabled, synthetic-only revision under 9336.
+    The existing comparison still expects matching reviewers. The
+    [synthetic candidate](backend/src/game_market_intel/services/experiment_review_audit.py)
+    checks original plans, independent assignments, measured objections,
+    seals and net exposure. Readback of the same synthetic votes (9769,
+    9770) preserved both improvements while the disputed evidence changed
+    eligibility. Scope and semantic equivalence still need independent
+    registration. Apply 9711 only here (92 calls, USD 10.182955490 including
+    six unknowns once, within USD 14). Retain all overlapping limits.
+    No new calls, window, production activation or adoption are approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.
@@ -321,7 +332,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
 | 11 | Owner adoption decision pending independent comparison. |
 | 12 | Await that decision before integrating the selected workflow. |
-| 13 | Close phase one after the [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) timing check (9600) passes normal CI. Retain eight groups, current weights and the two-group fallback (9535, 9555). [1413](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52426359507) covered 29,144 cases once with six skips. Across 1402–1404, 1406, 1410, 1412 and 1413, median time to green was 645 s, P90 941 s and median group spread 39.1%. No run met 15%. The group seven fetch alone took 382 s in 1413 (9646). Keep the interrupted 1411 and its rerun separate. Retain 1389 and 1391–1393 as collection and dependency controls. Defer performance work to §4A.15. |
+| 13 | [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) phase one closed (9707, 9716). Retain eight groups, current weights and the two-group fallback (9535, 9555). [1414](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52437238358) covered 29,146 cases once with six skips. The 249.05 s group spread missed the 15% target. Across 1402–1404, 1406, 1410, 1412 and 1413, median time to green was 645 s, P90 941 s and median group spread 39.1%. No run met 15%. The group seven fetch alone took 382 s in 1413 (9646). Keep the interrupted 1411 and its rerun separate. Retain 1389 and 1391–1393 as collection and dependency controls. Defer performance work to §4A.15. |
 | 14 | Synchronize contracts, evidence and this index with the final build. |
 | 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
 | 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
@@ -693,7 +704,14 @@ reservation or settlement path. Build on the [existing recovery rules](docs/proj
    Temporary exposure may reach zero when all items qualify and the full
    risk is covered. Use the same idempotent path as automation. Recheck
    authority and balances per operation with role separation, revocation
-   and independent review. Report results, exclusions and readback.
+   and independent review. Report exclusions and verify the result by readback.
+   The first real 4A closure cases are the R1 timeout and the five HTTP 500s
+   in SC167, SC169, SC170, SC171 and SC172 (Goal 3 §17.1(1),(5)). Start
+   from the independently verified SC172 and SC173 transfers. Reconcile
+   each original operation at that time. Require separate authority and
+   full loss coverage under (2) before releasing eligible temporary capacity.
+   Preserve the audit and unique late matching. All six external liabilities
+   remain unknown in Goal 3 (USD 1.530456). No current closure is authorized.
    Let the owner configure the shared temporary cap separately from account,
    site, experiment and loss budgets. Test permissions, demand and impact
    previews against live utilization, controlled activation, version checks,
