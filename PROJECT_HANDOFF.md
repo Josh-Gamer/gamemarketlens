@@ -48,10 +48,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   allowed a stale confirmation. With the revised receiver (9860), a fresh
   process recovered the result after sealing without a callback. One
   task, two observations and one verification survived a repeat read.
-  Windows isolation (9892) covered idle scans, parent exit, withdrawal
-  and expiry. Before a second live round, verify the Windows launcher
-  with a task, the [two original directories](docs/product/source-support.md#independent-observer-coverage),
-  authority, counters and actual intake configuration (9875).
+  Windows isolation covered idle and nonempty scans, parent exit,
+  withdrawal and expiry (9892, 9901). Two boot modes shared one pin
+  in 9923. An isolated receiver preserved the first visible failure
+  during diagnostics and cleanup and released its lock (9932).
+  Before round two, verify explicit `intake=true` on the
+  correct deployment, the Windows launcher, current authority, counters
+  and [both directories](docs/product/source-support.md#independent-observer-coverage).
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -268,8 +271,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     removing a restriction. See 9729 for the synthetic engineering review.
     Decision 9732 covered the disabled synthetic revision under 9336.
     Decision 9839 approves only restricted preparation under item 1 of
-    9799. See 9865 for catalog, custody and reviewer gaps. Preserve the
-    closed association and do not populate its successor in advance.
+    9799. Decision 9925 permits one minimal installation after the
+    checks in 9865. Keep it empty and disabled. Preserve the closed
+    association. Assess source discovery and independent review in
+    separate contexts offline, with a separate witness. Two human
+    reviewers are no longer a prerequisite for this preparation.
     The existing comparison still expects matching reviewers. The
     [synthetic candidate](backend/src/game_market_intel/services/experiment_review_audit.py)
     checks original plans, independent assignments, measured objections,
@@ -278,14 +284,19 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     eligibility. Preserve the cold read (9796) and the late rejection
     of swapped request digests (9876). New pre-ruling witnesses bind
     the ticket, ordered lightweight requests, objections and postings.
-    Keep old seals readable only (9889). In isolation (9891), a new
-    process recovered an unacknowledged witness before arbitration.
+    Keep old seals readable only (9889). The synthetic [paired preview](backend/src/game_market_intel/services/experiment_review_preview.py)
+    binds both directions of 33 positions to one registration. Recheck
+    the selected request against the journal and SDK bytes before
+    reservation. The isolated replay (9924) recovered the unacknowledged
+    witness before arbitration and rebuilt both previews on cold read.
     Both reviewers selected two passages for each of 18 judgments in
     the second game (9872). These share one upstream observation.
     Across both games, 30 positions use one wording and two original
     observations (9798). Independent and unknown origins were tested
-    separately. Verify scope, lineage, rebuttals and semantic support
-    independently. Recalculation can repeat a shared error (9794).
+    separately. These 30 checks covered ten first-round scoring
+    positions. None covered the six second-round units (9927).
+    Verify scope, lineage, rebuttals and semantic support independently.
+    Recalculation can repeat a shared error (9794).
     Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). Retain all overlapping limits.
     No new calls, window, production activation or adoption are approved.

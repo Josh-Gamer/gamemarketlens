@@ -43,6 +43,9 @@ from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     Receipt,
     require_dispatch,
 )
+from game_market_intel.research_reports.quality_pair.experiment_rounds import (
+    Request as Ballot,
+)
 from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.services.experiment_review import (
     _checked_call,
@@ -163,6 +166,22 @@ def advance(
     final, verified = panel.inspect(
         history, expected=pinned, at=panel.opened, nonce=nonce
     )
+    return _replay(panel, journal, policy, history, final, verified)
+
+
+def _replay(
+    panel: DispatchPanel,
+    journal: Journal,
+    policy: ResearchCostPolicy,
+    history: tuple[Receipt, ...],
+    final: Progress,
+    verified: tuple[Ballot, ...],
+) -> Checkpoint | Action | Reviewed:
+    """Match every position after inspection, including inherited and skipped rows."""
+    ticket = journal.ticket
+    pinned = ticket.binding
+    batch = panel.batch
+    marks = journal.checkpoints
     cursor = 0
     cell = panel.inherited if isinstance(panel, CitedPanel) else None
     root = cell.root if cell else pinned

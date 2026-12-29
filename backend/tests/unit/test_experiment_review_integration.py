@@ -11,6 +11,7 @@ from uuid import UUID, uuid4, uuid5
 
 import pytest
 
+from game_market_intel.research_reports.blind_wire import BlindWireError
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.core import encoded
 from game_market_intel.research_reports.quality_pair.editions import LOCALE
@@ -72,6 +73,8 @@ from game_market_intel.services import experiment_observation
 from game_market_intel.services import experiment_panel as panel
 from game_market_intel.services import experiment_review_audit as review
 from game_market_intel.services.experiment_panel_cell import verify_cell
+from game_market_intel.services.experiment_panel_preflight import _sides
+from game_market_intel.services.experiment_review_preview import ReviewPreview
 from tools.verification import citation_panel_fixture as probe
 from tools.verification.experiment_journal_audit import fixture
 
@@ -384,9 +387,6 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
     anchor = witness_dir / "registration"
     with anchor.open("x", encoding="ascii") as stream:
         stream.write(registration.commitment)
-    start = panel.advance(target, store.recover(), POLICY)
-    assert isinstance(start, Checkpoint) and start.kind == "panel"
-    store.mark(start)
     pins: list[Hash] = []
     cuts: list[Hash] = []
     held: list[Hash] = []
@@ -407,6 +407,19 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
         )
 
     expected = anchor.read_text(encoding="ascii")
+    _check_empty_run(prefix(), store.clock())
+    preview = ReviewPreview.measure(
+        prefix(), POLICY, expected=expected, at=store.clock()
+    )
+    receipt = witness_dir / "preview"
+    with receipt.open("x", encoding="ascii") as stream:
+        stream.write(preview.commitment)
+    assert len(preview.probes) == len({p[0] for p in preview.probes}) == 66
+    assert all(0 < size < original for _, original, size in preview.probes)
+    assert not store.entries and not store.rows and int(store.spent) == 0
+    start = panel.advance(target, store.recover(), POLICY)
+    assert isinstance(start, Checkpoint) and start.kind == "panel"
+    store.mark(start)
     action: Action | Checkpoint | panel.Reviewed
     for n in range(1, 37):
         journal = store.recover()
@@ -433,12 +446,24 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
             assert not store.rows[-1].postings
             continue
         assert action.kind == "prepare" and request and request.nonce
-        votes, _ = panel._recover(journal, target)
-        ask = target.advance(
-            votes, expected=target.key, at=target.opened, nonce=request.nonce
-        ).next_vote
-        assert ask and ask.key == proposal.proof
-        wire = ReviewWire.build(ask, proposal.operation, synthetic=target.synthetic)
+        state = prefix()
+        pin = receipt.read_text(encoding="ascii")
+        if n == 4:
+            _check_preview_failures(state, preview, pin, action, store.clock())
+        if n == 18:
+            with pytest.raises(ValueError, match=r"^Incomplete light prefix\.$"):
+                preview.prepare(
+                    replace(state, cuts=state.cuts[:-1]),
+                    action,
+                    POLICY,
+                    expected=pin,
+                    at=store.clock(),
+                )
+        ask, wire = preview.prepare(
+            state, action, POLICY, expected=pin, at=store.clock()
+        )
+        assert ask.key == proposal.proof
+        assert wire == ReviewWire.build(ask, proposal.operation, synthetic=True)
         light = wire.envelope
         native = request.envelope
         assert light["text"]["format"]["name"] == "BoundLocationsV2"
@@ -455,10 +480,16 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
                 {k: v for k, v in packet.items() if k != "metadata"}
             )
         assert native["metadata"] != light["metadata"]
+        body = _sdk_body(light)
+        if n == 4:
+            for changed in (body[:-1] + b" ", _sdk_body(native)):
+                with pytest.raises(BlindWireError, match="^sdk_body$"):
+                    wire.check(ask, proposal.operation, changed)
+            assert int(store.spent) == 0 and not any(r.postings for r in store.rows)
+        wire.check(ask, proposal.operation, body)
         prepared = store.clock()
         sent, unknown = store.send(action)
         started = store.clock()
-        body = _sdk_body(light)
         received = wire.received(ask, proposal.operation, body)
         answer = linked_answer(received, disagree=n == 17)
         # One first-delivery criterion differs in both independent fixtures.
@@ -539,6 +570,99 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
     )
     assert tuple(held) == pending_cuts
     return run, witnesses, expected, pending_cuts
+
+
+def _check_empty_run(run: review.ReviewRun, at: datetime) -> None:
+    reg, ticket = run.registration, run.ticket.ticket
+    limit_error = r"^Different synthetic panel or pricing\.$"
+    for previous in (ticket, uuid5(ticket, "blind-v1/4"), uuid5(ticket, "blind-v1/36")):
+        ids = previous, *run.history.unresolved[1:]
+        history = replace(run.history, unresolved=ids)
+        new = reg.model_copy(update={"history": history.commitment})
+        other = replace(run, registration=new, history=history)
+        with pytest.raises(ValueError, match=limit_error):
+            ReviewPreview.measure(other, POLICY, expected=new.commitment, at=at)
+    for reused in ("0" * 64, next(iter(run.inherited.identities))):
+        new = reg.model_copy(update={"contexts": (reused, *reg.contexts[1:])})
+        other = replace(run, registration=new)
+        with pytest.raises(ValueError, match=r"^Inactive light preview\.$"):
+            ReviewPreview.measure(other, POLICY, expected=new.commitment, at=at)
+    wrong = POLICY.model_copy(update={"request_bytes": 1})
+    with pytest.raises(ValueError, match=limit_error):
+        ReviewPreview.measure(run, wrong, expected=reg.commitment, at=at)
+
+
+def _check_preview_failures(
+    run: review.ReviewRun,
+    preview: ReviewPreview,
+    pin: Hash,
+    action: Action,
+    at: datetime,
+) -> None:
+    rows = preview.probes
+    swapped = replace(preview, probes=(rows[1], rows[0], *rows[2:]))
+    for other in (swapped, replace(preview, probes=rows[:-1])):
+        with pytest.raises(ValueError, match=r"^Changed light preview\.$"):
+            other.prepare(run, action, POLICY, expected=pin, at=at)
+    # Even a newly pinned reversal must fail reconstruction of the chosen side.
+    with pytest.raises(ValueError, match=r"^Changed light direction or size\.$"):
+        swapped.prepare(run, action, POLICY, expected=swapped.commitment, at=at)
+    with pytest.raises(ValueError, match=r"^Inactive light preview\.$"):
+        preview.prepare(run, action, POLICY, expected=pin, at=run.ticket.deadline)
+    wrong = replace(action.proposal, operation=uuid5(run.ticket.ticket, "blind-v1/5"))
+    request = action.proposal.request
+    assert request is not None
+    other_seed = request.model_copy(update={"nonce": _sides(run.ticket.ticket, 5)[0]})
+    for moved in (wrong, replace(action.proposal, request=other_seed)):
+        with pytest.raises(ValueError, match=r"^Wrong light proposal\.$"):
+            preview.prepare(
+                run, replace(action, proposal=moved), POLICY, expected=pin, at=at
+            )
+    reordered = request.model_copy(deep=True)
+    text = reordered.envelope["text"]
+    text["format"] = dict(reversed(text["format"].items()))
+    proposal = replace(action.proposal, request=reordered)
+    assert proposal == action.proposal and proposal.content != action.proposal.content
+    with pytest.raises(ValueError, match=r"^Wrong light request\.$"):
+        preview.prepare(
+            run, replace(action, proposal=proposal), POLICY, expected=pin, at=at
+        )
+    foreign = replace(run, ticket=run.ticket.model_copy(update={"ticket": uuid4()}))
+    with pytest.raises(ValueError, match=r"^Inactive light preview\.$"):
+        preview.prepare(foreign, action, POLICY, expected=pin, at=at)
+    with pytest.raises(PermissionError, match=r"^Synthetic review only\.$"):
+        preview.prepare(
+            run,
+            action,
+            POLICY.model_copy(update={"synthetic": False}),
+            expected=pin,
+            at=at,
+        )
+    # A self-consistent no-call event still has to match the original cell.
+    proof = digest("other inherited vote")
+    data = proof.encode("ascii")
+    skip = run.entries[-1].model_copy(
+        update={
+            "content": data,
+            "checksum": sha256(data).hexdigest(),
+            "evidence": proof,
+        }
+    )
+    skip = skip.model_copy(update={"head": skip.computed_head()})
+    row = run.records[-1].model_copy(update={"pin": proof, "evidence": proof})
+    changed = replace(
+        run,
+        entries=(*run.entries[:-1], skip),
+        head=skip.head,
+        records=(*run.records[:-1], row),
+    )
+    message = r"^Executed request differs from computed next step\.$"
+    with pytest.raises(ValueError, match=message):
+        preview.prepare(
+            changed, replace(action, head=skip.head), POLICY, expected=pin, at=at
+        )
+    with pytest.raises(ValueError, match=r"^Late light preview\.$"):
+        ReviewPreview.measure(run, POLICY, expected=run.registration.commitment, at=at)
 
 
 def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:

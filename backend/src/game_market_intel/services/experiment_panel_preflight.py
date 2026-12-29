@@ -1,6 +1,7 @@
 """Offline sizing for both possible side assignments, without voting."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal
 from uuid import UUID, uuid5
@@ -21,6 +22,7 @@ from game_market_intel.research_reports.quality_pair.experiment_panel_compact im
 )
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     CitedPanel,
+    Request,
     Round,
     _request,
     _texts,
@@ -474,6 +476,21 @@ def measure(
     comparison: Comparison | None = None,
 ) -> Measurement:
     """No dispatch, reservation or old ballot access, even before enrollment."""
+    return _measure(panel, ticket, policy, comparison=comparison)
+
+
+def _measure(
+    panel: CitedPanel,
+    ticket: UUID,
+    policy: ResearchCostPolicy,
+    *,
+    comparison: Comparison | None = None,
+    synthetic_check: Callable[[int, Request, Row, int], None] | None = None,
+) -> Measurement:
+    if synthetic_check is not None and (
+        panel.synthetic is not True or policy.synthetic is not True
+    ):
+        raise PermissionError("Synthetic review only.")
     if (
         panel.batch.rules.review_protocol not in INHERITING
         or panel.synthetic is not policy.synthetic
@@ -545,6 +562,8 @@ def measure(
                             )
                         size = len(blind_wire.request_body(envelope))
                         largest = max(largest, size)
+                        if synthetic_check is not None:
+                            synthetic_check(pos, ask, envelope, size)
                     if sides != {"left", "right"}:
                         raise ValueError("Incomplete orientation coverage.")
                     count += 1

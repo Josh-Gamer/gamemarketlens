@@ -314,4 +314,118 @@ def test_automated_observer_reuses_one_reader_and_requires_saved_work(
     else:
         assert seen == ["saved", "advanced", "recorded"]
     assert owner.failed == (fault in ("secret", "save", "stop", "revoke"))
+    if fault == "secret":
+        assert owner.first_failure is not None
+        assert owner.first_failure.stage == "advance"
+        assert owner.first_failure.reasons == ("RuntimeError",)
+        assert KEY not in repr(owner.first_failure)
     assert owner.stopped and not r.reads and owner._reader is None
+
+
+@pytest.mark.parametrize("fault", ["none", "record", "combined", "cleanup"])
+def test_waiting_receiver_preserves_first_failure_and_releases_lock(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
+) -> None:
+    from game_market_intel.api.bff_standing_monitor import Checked, Monitor
+    from tools import standing_session
+
+    if TYPE_CHECKING:
+        from test_standing_queue import _client, _closed_task
+    else:
+        from tests.unit.test_standing_queue import _client, _closed_task
+
+    r, receiver, data, task = _client(monkeypatch, tmp_path)
+    job, ack = _closed_task(r, tmp_path)
+    data.update(
+        observation=job.observation, receipt=ack.proof, received=r.clock.isoformat()
+    )
+    task.side_effect = lambda n: data if n == 1 else None
+    original = Monitor.advance
+    observed: list[str] = []
+    hits: list[str] = []
+
+    def waiting(
+        monitor: Monitor, work: Work, previous: Checked | None = None
+    ) -> Pending | Checked:
+        return original(replace(monitor, result=lambda _: None), work, previous)
+
+    def record(event: EventTask, state: object) -> None:
+        assert event.work == job and isinstance(state, Pending)
+        observed.append(state.phase)
+        if fault in ("record", "combined"):
+            raise RuntimeError(KEY) from AssertionError(KEY)
+
+    monkeypatch.setattr(Monitor, "advance", waiting)
+    jobs = scheduler(r)
+    jobs = replace(jobs, receive=receiver.intake(jobs.plan), record=record)
+    process = Session(jobs, lambda: r.clock, lambda: True)
+    process.load(KEY)
+    reader = process._reader
+    assert reader is not None and reader._key is not None
+    buffer = reader._key
+    close = process.close
+
+    def fail_close() -> None:
+        close()
+        hits.append("cleanup")
+        raise OSError(KEY)
+
+    def fail_diagnostic(_: BaseException) -> int:
+        hits.append("diagnostic")
+        raise ValueError(KEY)
+
+    if fault == "combined":
+        monkeypatch.setattr(standing_session, "_receiver_line", fail_diagnostic)
+    if fault in ("combined", "cleanup"):
+        monkeypatch.setattr(process, "close", fail_close)
+    monkeypatch.setattr(process._stop, "wait", lambda _: True)
+    process.run()
+
+    assert observed == ["awaiting-result"]
+    assert process.stopped and process.failed == (fault != "none")
+    assert process.cleanup_failed == (fault in ("combined", "cleanup"))
+    assert process._lock.acquire(blocking=False)
+    process._lock.release()
+    assert not any(buffer) and process._reader is None
+    assert reader.journal().debits() == 1 and r.reads == 2
+    assert not r.shared.loop.issued
+    assert not (tmp_path / (job.key + ".verified")).exists()
+    if fault == "none":
+        assert not hits and process.first_failure is None
+        return
+    error = standing_session.ReceiverStopped(process)
+    first = error.first_failure
+    assert first is not None and not error.args and KEY not in repr(first)
+    assert error.cleanup_failed == process.cleanup_failed
+    if fault == "cleanup":
+        assert hits == ["cleanup"] and first.stage == "session-close"
+        assert first.reasons == ("OSError",)
+    else:
+        assert first.stage == "record"
+        assert first.reasons == ("AssertionError", "RuntimeError")
+        if fault == "combined":
+            assert hits == ["diagnostic", "cleanup"] and first.line is None
+        else:
+            assert not hits and first.line == record.__code__.co_firstlineno + 4
+
+
+@pytest.mark.parametrize("prior", [False, True])
+def test_thread_timeout_always_marks_cleanup_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, prior: bool
+) -> None:
+    from tools import standing_session
+
+    r = Rig(monkeypatch, tmp_path)
+    process = Session(scheduler(r), lambda: r.clock, lambda: True)
+    worker = MagicMock(spec=Thread)
+    worker.is_alive.return_value = True
+    if prior:
+        process._fail("record", ValueError(KEY))
+    process._cleanup("worker-join", lambda: standing_session._join_worker(worker))
+    worker.join.assert_called_once_with(timeout=2)
+    error = standing_session.ReceiverStopped(process)
+    assert error.cleanup_failed and process.failed
+    first = error.first_failure
+    assert first is not None and KEY not in repr(first)
+    assert first.stage == ("record" if prior else "worker-join")
+    assert first.reasons == (("ValueError",) if prior else ("TimeoutError",))

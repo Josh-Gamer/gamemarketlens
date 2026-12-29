@@ -268,6 +268,60 @@ def stored_binding(
     raise Unobserved()
 
 
+@dataclass(frozen=True, slots=True)
+class ReceiverFailure:
+    """First cause first. No exception objects, messages, paths or locals."""
+
+    stage: str
+    reasons: tuple[str, ...]
+    line: int | None = None
+
+
+class ReceiverStopped(Unobserved):
+    def __init__(self, session: Session) -> None:
+        super().__init__()
+        self.first_failure = session.first_failure
+        self.cleanup_failed = session.cleanup_failed
+
+
+def _reasons(error: BaseException) -> tuple[str, ...]:
+    allowed = (
+        AssertionError,
+        KeyError,
+        OSError,
+        RuntimeError,
+        TimeoutError,
+        TypeError,
+        ValueError,
+        Unobserved,
+    )
+    seen: list[BaseException] = []
+    reasons: list[str] = []
+    while len(seen) < 6 and not any(error is prior for prior in seen):
+        seen.append(error)
+        reasons.append(next((c.__name__ for c in allowed if type(error) is c), "other"))
+        cause = error.__cause__
+        if cause is None and not error.__suppress_context__:
+            cause = error.__context__
+        if cause is None:
+            break
+        error = cause
+    return tuple(reversed(reasons))
+
+
+def _receiver_line(error: BaseException) -> int | None:
+    tb = error.__traceback__
+    while tb and tb.tb_next:
+        tb = tb.tb_next
+    return tb.tb_lineno if tb else None
+
+
+def _join_worker(worker: Thread) -> None:
+    worker.join(timeout=2)
+    if worker.is_alive():
+        raise TimeoutError()
+
+
 class Session:
     """Consume authenticated events in one process. Revocation is terminal."""
 
@@ -285,6 +339,37 @@ class Session:
         self._reader: Reader | None = None
         self._started = False
         self._failed = False
+        self._failure_lock = Lock()
+        self._first_failure: ReceiverFailure | None = None
+        self.cleanup_failed = False
+
+    @property
+    def first_failure(self) -> ReceiverFailure | None:
+        return self._first_failure
+
+    def _fail(self, stage: str, error: BaseException) -> None:
+        self._failed = True
+        with self._failure_lock:
+            if self._first_failure is not None:
+                return
+            try:
+                reasons = _reasons(error)
+            except BaseException:
+                reasons = ("other",)
+            first = ReceiverFailure(stage, reasons)
+            self._first_failure = first
+            try:
+                self._first_failure = replace(first, line=_receiver_line(error))
+            except BaseException:
+                # Optional source location cannot replace the original cause.
+                self._first_failure = first
+
+    def _cleanup(self, stage: str, close: Callable[[], None]) -> None:
+        try:
+            close()
+        except BaseException as error:
+            self.cleanup_failed = True
+            self._fail(stage, error)
 
     def __reduce__(self) -> Never:
         raise TypeError("Session cannot be exported.")
@@ -383,7 +468,7 @@ class Session:
         self._stop.set()
         reader, self._reader = self._reader, None
         if reader is not None:
-            reader.close()
+            self._cleanup("reader-close", reader.close)
 
     @property
     def stopped(self) -> bool:
@@ -400,6 +485,7 @@ class Session:
         if not self._lock.acquire(blocking=False):
             self.abort()
             return
+        stage = "start"
         try:
             s = self._jobs
             reader = self._reader
@@ -409,6 +495,7 @@ class Session:
             scan = True
             signalled: set[str] = set()
             while self.ready():
+                stage = "receive"
                 event: EventTask | None
                 if isinstance(s.receive, Intake):
                     from .standing_queue import Idle, receive
@@ -437,6 +524,7 @@ class Session:
                 control = Controller(event.monitor, reader, s.authority)
                 work = event.work
                 if work is None:
+                    stage = "prepare"
                     original = event
                     proposed = control.prepare(
                         event.intent,
@@ -445,6 +533,7 @@ class Session:
                     )
                     if not self.ready():
                         return
+                    stage = "checkpoint"
                     if isinstance(s.receive, Intake):
                         from .standing_checkpoint import save
 
@@ -456,8 +545,10 @@ class Session:
                     event = replace(event, work=work)
                 if not self.ready():
                     return
+                stage = "advance"
                 state = control.advance(event.intent, work, event.previous)
                 # The independent readback can outlive this receiver.
+                stage = "authority"
                 if isinstance(s.receive, Intake) and not self._present(s.plan):
                     raise Unobserved()
                 if (
@@ -469,17 +560,21 @@ class Session:
                 ):
                     if not self.ready():
                         return
+                    stage = "notify"
                     notify(event, state)
                     signalled.add(work.key)
                 if isinstance(state, Verified) and isinstance(s.receive, Intake):
                     from .standing_queue import record_close
 
+                    stage = "seal"
                     publish = record_close(event, state)
                 else:
                     publish = True
                 if publish:
+                    stage = "authority"
                     if isinstance(s.receive, Intake) and not self._present(s.plan):
                         raise Unobserved()
+                    stage = "record"
                     s.record(event, state)
 
                 if isinstance(state, Verified):
@@ -493,12 +588,15 @@ class Session:
                     ):
                         return
                 elif state.phase == "stopped":
+                    stage = "stopped"
                     raise Unobserved()
-        except BaseException:
-            self._failed = True
+        except BaseException as error:
+            self._fail(stage, error)
         finally:
-            self.close()
-            self._lock.release()
+            try:
+                self._cleanup("session-close", self.close)
+            finally:
+                self._lock.release()
 
 
 def serve(scheduler: Scheduler) -> None:
@@ -565,7 +663,9 @@ def serve(scheduler: Scheduler) -> None:
             worker.start()
         root.protocol("WM_DELETE_WINDOW", cancel)
 
-        def fail(*_: object) -> None:
+        def fail(*details: object) -> None:
+            if len(details) > 1 and isinstance(details[1], BaseException):
+                session._fail("desktop-callback", details[1])
             session.abort()
 
         root.report_callback_exception = fail
@@ -573,18 +673,16 @@ def serve(scheduler: Scheduler) -> None:
             root.update()
             if session.wait_closed():
                 break
+    except Exception as error:
+        session._fail("desktop", error)
     finally:
-        session.close()
+        session._cleanup("session-close", session.close)
+        if root is not None:
+            session._cleanup("desktop-close", root.destroy)
         try:
-            if root is not None:
-                root.destroy()
+            if worker.ident is not None:
+                session._cleanup("worker-join", lambda: _join_worker(worker))
         finally:
-            try:
-                if worker.ident is not None:
-                    worker.join(timeout=2)
-                    if worker.is_alive():
-                        session.abort()
-            finally:
-                parent.close()
+            session._cleanup("parent-close", parent.close)
     if session.failed:
-        raise Unobserved()
+        raise ReceiverStopped(session)
