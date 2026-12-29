@@ -60,10 +60,21 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   Isolated Owner snapshots (10101) checked all four original
   closures and the application tail while the last two still matched.
   Keep the frozen first-round anchor separate as the tail advances.
-  The two-round capacity replay (10107) cannot prove continuous
-  delivery. Before spending a round, verify two eligible distinct
-  targets across leases, all four ordered positions and restoration.
-  The old two-task receiver rejects a third arrival.
+  Keep the two-task receiver (10107) out of a four-task round.
+  In disconnected SC175 (10199), two ordered candidate lists, one
+  nonfirst selection and four client confirmations survived a change
+  of executor after the third task. The profile gap was 614.544594 s.
+  The expired password check returned P0002 with a specific reason.
+  The same synthetic session continued after revalidation. This does
+  not identify the cause of 10177. Supplier events were fixtures.
+  In the separate observer race (10214), one process won. Reuse a
+  complete observation. Reconcile a torn claim before any further GET.
+  Short SC175 replay 10229 added correlated listener and submission
+  evidence. Two overlapping checks shared one synthetic lookup. Login
+  activity, idle and absolute deadlines stayed unchanged. The replay
+  invoked the shared checker directly. Verify automatic use at both
+  product entries and recheck the client's actual selection before
+  spending any observation or supplier allowance.
   Require explicit `intake=true` on the
   correct deployment (10012), current login, rights, counters and
   [both directories](docs/product/source-support.md#independent-observer-coverage).
@@ -286,6 +297,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     9799. The [SC175 installation](docs/project/runtime-baseline.md#sc175-production-adoption)
     used decision 9925. Keep it empty and disabled. Preserve the
     closed association and the failed pre-role inspection (9948).
+    Decisions 10196 and 10201 permit one separate position 0 preview
+    after a gated empty installation. Neither has run. Under 10204,
+    verify the original plan, three unique positions, continuous skip
+    references and zero new charges before excluding the inherited
+    cell. Never parse old votes here. Report original seals as unchecked
+    (10202). Actual execution still requires original-plan verification.
     Assess source discovery and independent review in
     separate contexts offline, with a separate witness. Two human
     reviewers are no longer a prerequisite for this preparation.
@@ -328,11 +345,15 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     Preserve independent reconstruction at each boundary. The local
     10106 checkpoint change reduced repeated hashing within a single
     reconstruction. The original timeout location (10040) remains unknown.
+    In 10162 the injected timeout after four completed cases preserved
+    the last checkpoint, partial count, exit and missing receipt.
     Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). The [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
     keeps supplemental operations separate from ballots. Under the
     full reservation, even one additional check exceeds current
-    sublimits. Keep unconfirmed dispatches reserved.
+    sublimits. Keep unconfirmed dispatches reserved. In 10203 the
+    receipt process exited before closure. Independent synthetic recovery
+    joined the two records and settled once on the original day.
     No new calls, window, production activation or adoption are approved.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
@@ -1154,6 +1175,14 @@ models, queue and Worker claims and renewals, independent approval, sealing,
 Web and PDF. Keep each workflow's parameters, rights and fees separate.
 Ordinary reports must recover without experiment observers or human approval.
 Use the durable task and recovery checks below for both paths.
+Audit password safety at each protected entry and after waits or takeover.
+Keep its validity separate from login activity, idle and absolute expiry,
+business leases and permissions. Trigger revalidation on demand when
+remaining validity cannot cover the protected step. Coalesce concurrent
+checks within the original budget. Revalidate identity, revocation, task state and balances
+before resuming. Test expiry during a wait, unavailable checks and lost
+receipts without extending any deadline or repeating a business action.
+Measure availability, latency and check costs before changing the interval.
 
 **Reduce sensitivity to network and timing variations across GML.** Run
 ordinary reports, controlled experiments and other critical paths before
