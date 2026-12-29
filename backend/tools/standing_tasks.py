@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Self
+from typing import TYPE_CHECKING, Self
 from uuid import UUID
 
 from pydantic import Field, StrictInt, model_validator
@@ -35,7 +36,10 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
 )
-from game_market_intel.storage.postgresql.standing_history import Unsettled
+from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
+
+if TYPE_CHECKING:
+    from .standing_control import Intent
 
 _READ = text(
     "SELECT gmi.provider_pending_task(:command,:scope,:decision,:approval,:ordinal)"
@@ -183,6 +187,165 @@ def verify_profile_selection(
         )
     except (ValueError, TypeError, Unconfirmed):
         raise Unsettled() from None
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ProfileChoices:
+    """Narrow Cycle.allowed to two ordered name/profile pairs.
+
+    The protected host supplies its existing admission and ledger checks,
+    independent Owner receipts and eligible targets. The client must still
+    have the original ordered pairs and explicit choice in memory. Do not
+    persist them or reconstruct missing choices from task digests. The
+    permitted callback must be read-only and safe to repeat after validation.
+    """
+
+    watch: Watch
+    permitted: Callable[[Intent, Interval], bool]
+    audit: Callable[[Task], AuditReceipt | None]
+    client: Callable[
+        [Task, Task], tuple[NameResult, ProfileRequest, str, datetime] | None
+    ]
+    eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None]
+
+    def __call__(self, intent: Intent, view: Interval) -> bool:
+        b = self.watch.binding
+        n = intent.ordinal
+        order = ("name", "profile", "name", "profile")
+        if (
+            b.cycle != 2
+            or b.intake is None
+            or not b.client_delivery
+            or b.window.uses != ("name", "profile")
+            or b.window.turns != len(order)
+            or b.window.period_seconds != 600
+            or type(n) is not int
+            or not 1 <= n <= len(order)
+            or intent.lane != order[n - 1]
+            or view.withdrawn
+            or view.stopped
+            or self.permitted(intent, view) is not True
+        ):
+            return False
+        rows = tuple(row for row in view.history if row.cycle == b.cycle)
+        if len(rows) not in (n - 1, n):
+            return False
+        before = view
+        if len(rows) == n:
+            before = view.model_copy(update={"history": view.history[:-1]})
+        if intent.ledger != before.commitment:
+            return False
+
+        # Bind the entire submitted prefix on every check, including takeover.
+        tasks: list[Task] = []
+        with self.watch.reader() as conn:
+            for pos, lane in enumerate(order, 1):
+                task = read(conn, b, pos)
+                if pos > n:
+                    if task is not None:
+                        return False
+                    continue
+                last = tasks[-1].received if tasks else None
+                if (
+                    task is None
+                    or task.lane != lane
+                    or task.login != intent.login
+                    or pos < n
+                    and task.received is None
+                    or pos > 1
+                    and (last is None or last >= task.submitted)
+                ):
+                    return False
+                if pos <= len(rows):
+                    row = rows[pos - 1]
+                    if (
+                        row.ordinal != pos
+                        or row.lane != lane
+                        or row.expires > task.deadline
+                        or row.closed != (task.received is not None)
+                        or task.received is not None
+                        and (
+                            row.delivered is not True
+                            or row.observation != task.observation
+                            or task.received >= row.expires
+                        )
+                    ):
+                        return False
+                elif task.received is not None:
+                    return False
+                tasks.append(task)
+            if b.read(conn) != view:
+                return False
+        current = tasks[-1]
+        if (
+            current.parent != intent.parent
+            or current.intent != intent.intent
+            or len({task.parent for task in tasks}) != n
+        ):
+            return False
+        if n == 4:
+            first = tasks[1].received
+            if (
+                first is None
+                or current.submitted - first <= timedelta(seconds=600)
+                or current.submitted < b.window.lease_end(first)
+            ):
+                return False
+
+        start = current.received or current.submitted
+        end = view.deadline
+        if current.received is None:
+            end = min(end, current.deadline)
+            if len(rows) == n:
+                end = min(end, rows[-1].expires)
+        now = self.watch.now()
+        if not start <= now < end or not self._selected(tasks):
+            return False
+        # Owner and client checks can block. Reopen a separate read-only
+        # snapshot before the final permission and time checks. Never reuse an
+        # old head as evidence of the current state.
+        with self.watch.reader() as conn:
+            if b.read(conn) != view or any(
+                read(conn, b, pos) != (tasks[pos - 1] if pos <= n else None)
+                for pos in range(1, len(order) + 1)
+            ):
+                return False
+        if self.permitted(intent, view) is not True:
+            return False
+        return now <= self.watch.now() < end
+
+    def _selected(self, tasks: list[Task]) -> bool:
+        games: set[int] = set()
+        for pos in range(2, len(tasks) + 1, 2):
+            name, profile = tasks[pos - 2 : pos]
+            receipt = self.audit(name)
+            grant = self.eligibility(pos)
+            if receipt is None or grant is None:
+                return False
+            selected = self.client(name, profile)
+            if selected is None:
+                return False
+            eligible, use = grant
+            result, choice, candidate, chosen_at = selected
+            try:
+                verify_profile_selection(
+                    self.watch.binding,
+                    name,
+                    profile,
+                    receipt,
+                    result,
+                    choice=choice,
+                    candidate=candidate,
+                    chosen_at=chosen_at,
+                    eligible=eligible,
+                    use=use,
+                )
+            except Unsettled:
+                return False
+            if choice.igdb_id in games:
+                return False
+            games.add(choice.igdb_id)
+        return True
 
 
 _BOUND_DRAW = """

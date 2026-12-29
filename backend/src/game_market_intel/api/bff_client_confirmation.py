@@ -20,6 +20,7 @@ from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
 from .bff_delivery_models import ConfirmDelivery, DeliveryConfirmed
 from .bff_standing_connection import StandingConnection
+from .bff_standing_exchange import ExchangeTrace
 
 if TYPE_CHECKING:
     from .bff_trial_runtime import BffTrialResearch
@@ -30,10 +31,41 @@ _CONFIRM = text(
 )
 
 
+class _ConfirmationTrace(ExchangeTrace):
+    # Keep the caller's exception only until rollback and close have returned.
+    # The observer receives only the finite fields in ExchangeTrace.first.
+    primary: Exception | None = None
+
+    def _capture(self, error: Exception) -> None:
+        if self.primary is None:
+            self.primary = error
+        super()._capture(self.primary)
+        if isinstance(self.primary, JointStop):
+            self.first["reason"] = "admission"
+
+
 def confirm(
     runtime: BffTrialResearch | None, owner: UUID, value: ConfirmDelivery
 ) -> DeliveryConfirmed:
     """No admission, source queue or automatic retries, even after commit loss."""
+    trace = _ConfirmationTrace("client_confirm", "authorize")
+    try:
+        return _confirm(runtime, owner, value, trace)
+    except Exception as error:
+        trace.report(error)
+        primary, trace.primary = trace.primary, None
+        if primary is None or primary is error:
+            raise
+    # Re-raise outside the cleanup handler without chaining its exception.
+    raise primary
+
+
+def _confirm(
+    runtime: BffTrialResearch | None,
+    owner: UUID,
+    value: ConfirmDelivery,
+    trace: ExchangeTrace,
+) -> DeliveryConfirmed:
     if runtime is None or type(value) is not ConfirmDelivery:
         raise JointStop("identity_admission")
     runtime.require_owner(owner)
@@ -94,25 +126,37 @@ def confirm(
         return key
 
     review = check(window.ends)
-    with Session(host.engine) as db, db.begin():
-        bind_transaction_authorization(db, owner)
-        accepted = db.scalar(
-            _CONFIRM,
-            dict(
-                owner=owner,
-                trial=host.trial,
-                build=host.build,
-                scope=window.permission,
-                decision=window.authorization,
-                challenge=value.challenge,
-                receipt=value.receipt,
-                review=review,
-            ),
-        )
-        if type(accepted) is not datetime or check(accepted) != review:
-            raise JointStop("identity_admission")
+    trace.stage = "session"
+    with Session(host.engine) as db, trace.observe():
+        trace.stage, trace.transaction = "begin", "begin_unconfirmed"
+        with db.begin(), trace.observe():
+            trace.stage, trace.transaction = "initialize", "entered"
+            bind_transaction_authorization(db, owner)
+            trace.stage = "confirm_sql"
+            accepted = db.scalar(
+                _CONFIRM,
+                dict(
+                    owner=owner,
+                    trial=host.trial,
+                    build=host.build,
+                    scope=window.permission,
+                    decision=window.authorization,
+                    challenge=value.challenge,
+                    receipt=value.receipt,
+                    review=review,
+                ),
+            )
+            trace.stage = "result"
+            if type(accepted) is not datetime:
+                raise JointStop("identity_admission")
+            trace.stage = "precommit"
+            if check(accepted) != review:
+                raise JointStop("identity_admission")
+            trace.stage, trace.transaction = "commit", "commit_unknown"
+        trace.stage, trace.transaction = "close", "commit_returned"
     if value.challenge.startswith(("2", "3")):
         # Both companion replies can outlive admission during commit.
+        trace.stage = "postcommit"
         check(accepted)
         if value.challenge.startswith("3") and runtime.artwork is not None:
             # A lost cache never undoes a durable receipt or triggers acquisition.
@@ -123,4 +167,5 @@ def confirm(
                 expires=min(accepted, window.ends, auth.admission_deadline),
             )
             check(accepted)
+    trace.stage = "receipt"
     return DeliveryConfirmed(action="confirm_delivery", challenge=value.challenge)
