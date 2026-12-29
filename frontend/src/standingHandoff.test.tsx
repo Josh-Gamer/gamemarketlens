@@ -11,7 +11,8 @@ import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import ProfileReview from "./ProfileReview";
 import { createReportWorkflow } from "./reportWorkflow";
-import { confirmDelivery, identityReceipt, nameReceipt, profileReceipt } from "./standingDelivery";
+import { confirmDelivery, identityReceipt, nameReceipt, orderedProfileFor, profileReceipt } from "./standingDelivery";
+import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { createGameIdentityMatchResolveData, createRankedGameIdentityMatches } from "./test/gameIdentityMatchFixture";
 import { isTrialSearch } from "./trialResearch";
 
@@ -62,6 +63,231 @@ async function setup(first: () => Response, confirm: (init: RequestInit) => Resp
   await account.check();
   return { account, calls, workflow: createReportWorkflow(account) };
 }
+
+const namePin = "0" + "a".repeat(63);
+function orderedReply(data: unknown, pin = namePin, mode = "ordered-v1") {
+  const reply = json(data, pin);
+  reply.headers.set("X-GML-Profile-Selection", mode);
+  return reply;
+}
+
+it("offers original IGDB rows only after acknowledgement and submits the chosen non-first row once", async () => {
+  const data = { ...trial(), matches: { ...createRankedGameIdentityMatches(), requested_language: "en" } };
+  const received = deferred<Response>(), details = deferred<Response>(), confirmed = deferred<Response>();
+  const pin = "0" + "b".repeat(63);
+  const shown = { ...profile, title: "Synthetic Lantern Two", igdb_id: 102 };
+  const nextTitle = "Synthetic Lantern B";
+  const replies = [received.promise, details.promise, confirmed.promise,
+    json({ ...data, matches: { ...data.matches, requested_name: nextTitle } })];
+  const { account, calls } = await setup(() => orderedReply(data), () => {
+    const next = replies.shift();
+    if (!next) throw Error("Unexpected extra call.");
+    return next;
+  });
+  vi.stubGlobal("fetch", withEmptyCapacity(globalThis.fetch));
+  render(<MemoryRouter><AccountSessionProvider account={account}>
+    <GameResearchWorkspace active />
+  </AccountSessionProvider></MemoryRouter>);
+  await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+  fireEvent.change(screen.getByLabelText("Game name"), { target: { value: request.game_name } });
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+  await waitFor(() => expect(calls.map(c => c.path)).toEqual([search, prepare]));
+  expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+  expect(JSON.parse(String(calls[1].init.body))).toEqual({
+    ...ack, challenge: namePin, receipt: await nameReceipt(namePin, data.matches, { ...request, language: "en" })
+  });
+  await act(async () => { received.resolve(json({ ...ack, challenge: namePin })); });
+  const options = await screen.findAllByRole("button", { name: /Check game details/ });
+  expect(options).toHaveLength(2);
+  expect(options[0]).toHaveTextContent("IGDB game ID 101");
+  expect(options[1]).toHaveTextContent("IGDB game ID 102");
+  expect(calls).toHaveLength(2);
+  const name = screen.getByLabelText("Game name");
+  const submit = screen.getByRole("button", { name: "Search games" });
+  const clear = screen.getByRole("button", { name: "Clear game research" });
+  const assertHeld = (count: number) => {
+    expect(name).toBeDisabled();
+    expect(submit).toBeDisabled();
+    expect(clear).toBeDisabled();
+    expect(screen.queryByText("Verify a game by source ID")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel game search" })).toBeNull();
+    fireEvent.change(name, { target: { value: nextTitle } });
+    fireEvent.click(clear);
+    fireEvent.click(submit);
+    fireEvent.submit(name.closest("form")!);
+    expect(name).toHaveValue(request.game_name);
+    expect(calls).toHaveLength(count);
+    expect(calls[count - 1].init.signal?.aborted).toBe(false);
+  };
+  fireEvent.click(options[1]);
+  fireEvent.click(options[0]);
+  await waitFor(() => expect(calls).toHaveLength(3));
+  assertHeld(3);
+  await act(async () => { details.resolve(json(shown, pin)); });
+  await waitFor(() => expect(calls).toHaveLength(4));
+  assertHeld(4);
+  await act(async () => { confirmed.resolve(json({ ...ack, challenge: pin })); });
+  expect(await screen.findByText("Profile received.")).toBeVisible();
+  expect(calls.map(c => c.path)).toEqual([search, prepare, prepare, prepare]);
+  expect(JSON.parse(String(calls[2].init.body))).toEqual({
+    action: "review_profile", igdb_id: 102, selected_title: shown.title,
+    selection: { challenge: namePin, candidate: "idc-000000000102" }
+  });
+  expect(JSON.parse(String(calls[3].init.body))).toEqual({
+    ...ack, challenge: pin, receipt: await profileReceipt(pin, shown, 102, shown.title)
+  });
+  expect(screen.queryByRole("button", { name: /Check game details|Check another game/ })).toBeNull();
+  expect(name).toBeEnabled();
+  expect(clear).toBeEnabled();
+  expect(submit).toBeEnabled();
+  fireEvent.change(name, { target: { value: nextTitle } });
+  fireEvent.click(submit);
+  await waitFor(() => expect(submit).toBeEnabled());
+  expect(calls.map(c => c.path)).toEqual([search, prepare, prepare, prepare, search]);
+  expect(JSON.parse(String(calls[4].init.body)).game_name).toBe(nextTitle);
+});
+
+it.each(["absent", "unknown", "wrong challenge", "missing challenge"])(
+  "does not offer a selection on %s", async fault => {
+    const { workflow, account, calls } = await setup(() => {
+      if (fault === "absent") return json(trial(), namePin);
+      const reply = orderedReply(trial(), fault === "wrong challenge" ? challenge : namePin,
+        fault === "unknown" ? "ordered-v2" : "ordered-v1");
+      if (fault === "missing challenge") reply.headers.delete("X-GML-Result-Challenge");
+      return reply;
+    }, () => json({ ...ack, challenge: namePin }));
+    const result = await workflow.resolveGameIdentityMatches(request);
+    if (!isTrialSearch(result.data, request)) throw Error("Expected the original search.");
+    const offered = orderedProfileFor(account, result.data.matches);
+    if (fault === "absent" || fault === "unknown") {
+      expect(offered).toBeUndefined();
+      expect(calls.map(c => c.path)).toEqual([search, prepare]);
+    } else {
+      expect(offered?.closed.aborted).toBe(true);
+      expect(offered?.rows).toEqual([]);
+      expect(calls.map(c => c.path)).toEqual([search]);
+    }
+  });
+
+async function openList(next: () => Response | Promise<Response>) {
+  const data = { ...trial(), matches: { ...createRankedGameIdentityMatches(), requested_language: "en" } };
+  const scope = await setup(() => orderedReply(data), next);
+  vi.stubGlobal("fetch", withEmptyCapacity(globalThis.fetch));
+  const page = (show: boolean) => <MemoryRouter><AccountSessionProvider account={scope.account}>
+    {show && <GameResearchWorkspace active />}
+  </AccountSessionProvider></MemoryRouter>;
+  const { rerender } = render(page(true));
+  await waitFor(() => expect(scope.account.snapshot().status).toBe("authenticated"));
+  fireEvent.change(screen.getByLabelText("Game name"), { target: { value: request.game_name } });
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+  await waitFor(() => expect(scope.calls.map(c => c.path)).toEqual([search, prepare]));
+  return { ...scope, show: (visible: boolean) => rerender(page(visible)) };
+}
+
+it.each(["lost", "late"])("keeps the declared list read-only after a %s name acknowledgement", async fault => {
+  const receipt = deferred<Response>();
+  const { calls } = await openList(() => receipt.promise);
+  const clock = vi.spyOn(Date, "now");
+  try {
+    if (fault === "late") clock.mockReturnValue(Date.now() + 120_001);
+    await act(async () => { receipt.resolve(fault === "lost" ? Response.error() : json({ ...ack, challenge: namePin })); });
+    expect(await screen.findByText(/This selection is no longer available/)).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Unified game identity matches" })).toBeVisible();
+    expect(screen.queryByText("Verify a game by source ID")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+    for (const button of screen.getAllByRole("button", { name: /^Select / })) {
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+    }
+    expect(calls.map(c => c.path)).toEqual([search, prepare]);
+  } finally { clock.mockRestore(); }
+});
+
+it.each(["lost", "unmount", "invalidate"])("does not replay a submitted profile on %s", async fault => {
+  const pin = "0" + "b".repeat(63);
+  const receipt = deferred<Response>();
+  const replies = [json({ ...ack, challenge: namePin }), json(profile, pin), receipt.promise];
+  const { account, calls, show, workflow } = await openList(() => replies.shift()!);
+  fireEvent.click((await screen.findAllByRole("button", { name: /Check game details/ }))[0]);
+  await waitFor(() => expect(calls).toHaveLength(4));
+  if (fault === "lost") {
+    await act(async () => { receipt.resolve(Response.error()); });
+    expect(await screen.findByText(/Result unconfirmed/)).toBeVisible();
+  } else {
+    show(false);
+    expect(calls[3].init.signal?.aborted).toBe(true);
+    if (fault === "invalidate") await act(async () => { await account.revalidate(); });
+    await act(async () => { receipt.resolve(json({ ...ack, challenge: pin })); });
+    show(true);
+  }
+  const submit = screen.getByRole("button", { name: "Search games" });
+  expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+  expect(screen.queryByText("Profile received.")).toBeNull();
+  if (fault === "invalidate") {
+    expect(submit).toBeEnabled();
+    expect(screen.getByLabelText("Game name")).toHaveValue("");
+  } else {
+    expect(submit).toBeDisabled();
+    await expect(workflow.resolveGameIdentityMatches(request)).rejects.toMatchObject({ name: "AbortError" });
+    await expect(workflow.prepareTrial(selection)).rejects.toMatchObject({ name: "AbortError" });
+  }
+  expect(calls.map(c => c.path)).toEqual([search, prepare, prepare, prepare]);
+});
+
+it.each(["edit", "clear", "unmount"])("destroys an unsubmitted selection on %s", async action => {
+  const lookup = vi.spyOn(await import("./standingDelivery"), "orderedProfileFor");
+  try {
+    const { account, calls, show } = await openList(() => json({ ...ack, challenge: namePin }));
+    await screen.findAllByRole("button", { name: /Check game details/ });
+    const last = lookup.mock.results.at(-1);
+    if (last?.type !== "return" || !last.value) throw Error("Expected an active selection.");
+    const offer = last.value;
+    const original = offer.rows[0];
+    expect(offer.rows).toHaveLength(2);
+    if (action === "edit") fireEvent.change(screen.getByLabelText("Game name"), { target: { value: "B" } });
+    else if (action === "clear") fireEvent.click(screen.getByRole("button", { name: "Clear game research" }));
+    else show(false);
+    expect(offer.closed.aborted).toBe(true);
+    expect(offer.rows).toEqual([]);
+    expect(offer.take(account, original)).toBeNull();
+    expect(calls.map(c => c.path)).toEqual([search, prepare]);
+  } finally { lookup.mockRestore(); }
+});
+
+it.each(["replace", "invalidate", "cancel", "expire"])(
+  "clears a confirmed choice on %s without reusing a same-game row", async fault => {
+    const second = "0" + "c".repeat(63);
+    const responses = [json({ ...ack, challenge: namePin }), orderedReply(trial(), second),
+      json({ ...ack, challenge: second })];
+    const { account, calls, workflow } = await setup(() => orderedReply(trial()), () => responses.shift()!);
+    const controller = new AbortController();
+    const result = await workflow.resolveGameIdentityMatches(request, controller.signal);
+    if (!isTrialSearch(result.data, request)) throw Error("Expected the original search.");
+    const first = orderedProfileFor(account, result.data.matches);
+    if (!first) throw Error("Expected an acknowledged list.");
+    expect(JSON.stringify(result)).not.toContain(namePin);
+    expect(orderedProfileFor(account, structuredClone(result.data.matches))).toBeUndefined();
+    const original = first.rows[0];
+    const clock = vi.spyOn(Date, "now");
+    try {
+      if (fault === "replace") {
+        const next = await workflow.resolveGameIdentityMatches(request);
+        if (!isTrialSearch(next.data, request)) throw Error("Expected another search.");
+        const current = orderedProfileFor(account, next.data.matches);
+        if (!current) throw Error("Expected another acknowledged list.");
+        expect(current.rows[0]).toEqual(original);
+        expect(current.take(account, original)).toBeNull();
+      } else if (fault === "cancel") controller.abort();
+      else if (fault === "invalidate") {
+        account.invalidate();
+        expect(orderedProfileFor(account, result.data.matches)).toBeUndefined();
+      } else clock.mockReturnValue(Date.now() + 120_001);
+      expect(first.take(account, original)).toBeNull();
+      expect(first.closed.aborted).toBe(true);
+      expect(first.rows).toEqual([]);
+      expect(calls.map(c => c.path)).toEqual(fault === "replace" ? [search, prepare, search, prepare] : [search, prepare]);
+    } finally { clock.mockRestore(); }
+  });
 
 const identityChallenge = "2" + "a".repeat(63);
 const selection = { igdb_id: 101, selected_title: "Synthetic Lantern", language: "en" } as const;

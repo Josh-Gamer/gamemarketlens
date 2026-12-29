@@ -1,0 +1,297 @@
+"""Private single-use selection retrieval. No browser or general login."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from concurrent.futures import Future
+from datetime import UTC, datetime
+from threading import Lock
+from typing import TYPE_CHECKING, Never
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from starlette.responses import Response
+
+from game_market_intel.services.experiment_turn import Unconfirmed
+
+from . import bff_choice_presence as presence
+from . import bff_choice_wire as wire
+from .bff_session_runtime import canonical_origin
+from .bff_standing_handoff import ChoiceRelay, ServiceRound
+from .web_cache import PRIVATE_CACHE_HEADERS
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+
+def _utc() -> datetime:
+    return datetime.now(UTC)
+
+
+class Receiver:
+    """The service has the approved public identity, never its private key."""
+
+    def __init__(
+        self,
+        origin: str,
+        public: str,
+        plan: str,
+        *,
+        now: Callable[[], datetime] = _utc,
+    ) -> None:
+        if (
+            not canonical_origin(origin)
+            or not origin.startswith("https://")
+            or ":" in origin.removeprefix("https://")
+            or len({public, plan, "0" * 64}) != 3
+            or not all(re.fullmatch("[a-f0-9]{64}", x) for x in (public, plan))
+        ):
+            raise ValueError("Invalid choice installation.")
+        self.origin = origin
+        self._key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public))
+        self._plan = plan
+        self._now = now
+        self._guard = Lock()
+        self._stop: Future[None] = Future()
+        self._relay: ChoiceRelay | None = None
+        self._current: Callable[[], bool] | None = None
+        self._window: tuple[datetime, datetime] | None = None
+        self._next = 2
+        self._receipt: str | None = None
+        self._presence: presence.Presence | None = None
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Transient binding.")
+
+    def bind(self, service: ServiceRound, active: Callable[[], bool]) -> ChoiceRelay:
+        with self._guard:
+            if self._stop.done() or self._relay is not None or active() is not True:
+                raise Unconfirmed()
+            self._receipt = wire.boot_receipt(
+                self.origin,
+                self._key.public_bytes_raw().hex(),
+                self._plan,
+                service.boot,
+            )
+            self._window = service.window.starts, service.window.ends
+            lease = presence.Presence(*self._window, self._now, self.close)
+            self._presence = lease
+
+            def current() -> bool:
+                return active() is True and lease.active()
+
+            self._relay = ChoiceRelay(
+                service, stopped=self._stop, now=self._now, current=current
+            )
+            self._current = active
+            return self._relay
+
+    def receipt(self) -> str:
+        with self._guard:
+            if self._receipt is None or self._relay is None or self._stop.done():
+                raise Unconfirmed()
+            return self._receipt
+
+    def close(self) -> None:
+        with self._guard:
+            if not self._stop.done():
+                self._stop.set_result(None)
+                if self._presence is not None:
+                    self._presence.close()
+
+    def remaining(
+        self, issued: datetime, cutoff: datetime, *, signal: bool = False
+    ) -> float:
+        now = self._now()
+        if (
+            self._stop.done()
+            or self._current is None
+            or self._current() is not True
+            or self._presence is None
+            or not self._presence.active()
+            or self._window is None
+            or not self._window[0] <= issued <= now < cutoff <= self._window[1]
+            or self._relay is None
+            or (not self._relay.presence_allowed() if signal else self._relay.closed)
+        ):
+            raise Unconfirmed()
+        return (cutoff - now).total_seconds()
+
+    async def respond(self, data: bytes, send: Send) -> None:
+        if data[64:].startswith(presence.PREFIX):
+            await self._heartbeat(data, send)
+            return
+        number, challenge, parent, issued, cutoff = wire.verify_request(
+            data, self._key, self._plan, self.origin
+        )
+        with self._guard:
+            relay = self._relay
+            if number != self._next or relay is None:
+                raise Unconfirmed()
+            self._next += 2
+        try:
+            async with asyncio.timeout(self.remaining(issued, cutoff)):
+                # The event loop still has to accept the commit notification.
+                event = await asyncio.to_thread(
+                    relay.take, challenge, parent, number=number, until=cutoff
+                )
+                if event.witnessed >= issued:
+                    raise Unconfirmed()
+                body = wire.encode_reply(event, data[64:])
+                self.remaining(issued, cutoff)
+                response = Response(
+                    body,
+                    media_type=wire.MIME,
+                    headers={
+                        **PRIVATE_CACHE_HEADERS,
+                        "X-Content-Type-Options": "nosniff",
+                    },
+                )
+                await send(
+                    {
+                        "type": "http.response.start",
+                        "status": 200,
+                        "headers": response.raw_headers,
+                    }
+                )
+                self.remaining(issued, cutoff)
+                await send({"type": "http.response.body", "body": body})
+        except BaseException:
+            self.close()
+            raise
+
+    async def _heartbeat(self, data: bytes, send: Send) -> None:
+        lease, active = self._presence, self._current
+        number, issued, end = presence.read(data, self._key, self.receipt())
+        if lease is None or active is None:
+            raise Unconfirmed()
+        try:
+            if (
+                active() is not True
+                or self._relay is None
+                or not self._relay.presence_allowed()
+            ):
+                self.close()
+                raise Unconfirmed()
+            lease.accept(number, issued, end)
+        except Unconfirmed:
+            # A stale authenticated message cannot extend or cancel a live lease.
+            raise
+        except BaseException:
+            self.close()
+            raise
+        try:
+            async with asyncio.timeout(self.remaining(issued, end, signal=True)):
+                reply = Response(
+                    presence.acknowledgement(data[64:]),
+                    media_type=wire.MIME,
+                    headers=PRIVATE_CACHE_HEADERS,
+                )
+                await send(
+                    {
+                        "type": "http.response.start",
+                        "status": 200,
+                        "headers": reply.raw_headers,
+                    }
+                )
+                self.remaining(issued, end, signal=True)
+                await send({"type": "http.response.body", "body": reply.body})
+        except BaseException:
+            self.close()
+            raise
+
+
+async def _read(scope: Scope, receive: Receive, origin: str) -> bytes:
+    if (
+        scope["scheme"] != "https"
+        or scope["method"] != "POST"
+        or scope.get("query_string", b"")
+        or scope.get("root_path", "")
+        or scope.get("raw_path") != wire.PATH.encode()
+    ):
+        raise Unconfirmed()
+    headers: dict[bytes, list[bytes]] = {}
+    for name, value in scope["headers"]:
+        headers.setdefault(name.lower(), []).append(value)
+    if (
+        headers.get(b"host") != [origin.removeprefix("https://").encode()]
+        or headers.get(b"content-type") != [wire.MIME.encode()]
+        or headers.get(b"accept") != [wire.MIME.encode()]
+        or headers.get(b"accept-encoding") != [b"identity"]
+        or headers.keys()
+        & {
+            b"cookie",
+            b"authorization",
+            b"proxy-authorization",
+            b"origin",
+            b"referer",
+            b"content-encoding",
+            b"transfer-encoding",
+        }
+    ):
+        raise Unconfirmed()
+    (length,) = headers[b"content-length"]
+    if not re.fullmatch(rb"[1-9][0-9]{0,3}", length) or not 64 < int(length) <= 2048:
+        raise Unconfirmed()
+    buf = bytearray()
+    async with asyncio.timeout(8):
+        while True:
+            part = await receive()
+            if part["type"] != "http.request":
+                raise Unconfirmed()
+            chunk = part.get("body", b"")
+            if len(buf) + len(chunk) > int(length):
+                raise Unconfirmed()
+            buf.extend(chunk)
+            if not part.get("more_body", False):
+                break
+    if len(buf) != int(length):
+        raise Unconfirmed()
+    return bytes(buf)
+
+
+class ChoiceEndpoint:
+    """Inside the fixed Render origin guard, outside browser routes."""
+
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        receiver: Receiver,
+        ready: Callable[[], bool],
+    ) -> None:
+        self.app = app
+        self.receiver = receiver
+        self.ready = ready
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "lifespan":
+            try:
+                await self.app(scope, receive, send)
+            finally:
+                self.receiver.close()
+            return
+        if scope["type"] != "http" or scope["path"] != wire.PATH:
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def guarded(message: Message) -> None:
+            nonlocal started
+            if self.ready() is not True:
+                raise Unconfirmed()
+            started = True
+            await send(message)
+
+        try:
+            if self.ready() is not True:
+                raise Unconfirmed()
+            data = await _read(scope, receive, self.receiver.origin)
+            await self.receiver.respond(data, guarded)
+        except Exception:
+            if not started:
+                await Response(status_code=404, headers=PRIVATE_CACHE_HEADERS)(
+                    scope, receive, send
+                )

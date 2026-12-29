@@ -1,0 +1,142 @@
+"""Short, signed receiver presence. It grants no task or delivery authority."""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timedelta
+from hashlib import sha256
+from threading import Lock, Timer
+from time import monotonic
+from typing import TYPE_CHECKING
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.services.experiment_turn import Unconfirmed
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+PREFIX = b"gml-choice-active-v1."
+PERIOD = timedelta(seconds=10)
+# Cap from issue time, not receipt. Reserve five seconds for cleanup.
+LIFE = timedelta(seconds=25)
+
+
+def frame(receipt: str, number: int, at: datetime, end: datetime) -> bytes:
+    require_utc(at)
+    require_utc(end)
+    if (
+        not re.fullmatch("[0-9a-f]{64}", receipt)
+        or type(number) is not int
+        or not 1 <= number <= 1080
+        or not at < end <= at + LIFE
+    ):
+        raise Unconfirmed()
+    return PREFIX + json.dumps(
+        [receipt, number, at.isoformat(), end.isoformat()], separators=(",", ":")
+    ).encode("ascii")
+
+
+def acknowledgement(message: bytes) -> bytes:
+    return sha256(b"gml-choice-accepted-v1." + message).digest()
+
+
+def read(
+    data: bytes, key: Ed25519PublicKey, receipt: str
+) -> tuple[int, datetime, datetime]:
+    try:
+        if type(data) is not bytes or not 64 < len(data) <= 512:
+            raise Unconfirmed()
+        message = data[64:]
+        key.verify(data[:64], message)
+        _, number, issued, deadline = json.loads(message[len(PREFIX) :])
+        at = datetime.fromisoformat(issued)
+        end = datetime.fromisoformat(deadline)
+        if message == frame(receipt, number, at, end):
+            return number, at, end
+    except Exception:
+        pass
+    raise Unconfirmed()
+
+
+class Presence:
+    """An expired or interrupted receiver can never re-arm the same service."""
+
+    def __init__(
+        self,
+        starts: datetime,
+        ends: datetime,
+        now: Callable[[], datetime],
+        release: Callable[[], None],
+    ) -> None:
+        self._lock = Lock()
+        self._starts = starts
+        self._ends = ends
+        self._now = now
+        self._release = release
+        self._number = 0
+        self._until = starts
+        self._last = starts
+        self._issued = starts
+        self._stop = 0.0
+        self._timer: Timer | None = None
+
+    def _expire(self, number: int) -> None:
+        with self._lock:
+            if self._number != number:
+                return
+            self._number = -1
+        self._release()
+
+    def close(self) -> None:
+        with self._lock:
+            self._number = -1
+            if self._timer is not None:
+                self._timer.cancel()
+
+    def _live(self, now: datetime) -> bool:
+        return (
+            self._number > 0
+            and self._last <= now < self._until
+            and monotonic() < self._stop
+        )
+
+    def active(self) -> bool:
+        with self._lock:
+            now = self._now()
+            if not self._live(now):
+                return False
+            self._last = now
+            return True
+
+    def accept(self, number: int, issued: datetime, until: datetime) -> None:
+        with self._lock:
+            now = self._now()
+            if (
+                self._number < 0
+                or number != self._number + 1
+                or not self._starts <= issued <= now < until <= self._ends
+                or now - issued >= timedelta(seconds=8)
+                or until > issued + LIFE
+                or self._number
+                and (not self._live(now) or issued - self._issued < PERIOD)
+            ):
+                raise Unconfirmed()
+            seconds = (until - now).total_seconds()
+            stop = monotonic() + seconds
+            replacement = Timer(seconds, self._expire, args=(number,))
+            replacement.daemon = True
+            # Keep the old deadline armed until the new timer actually starts.
+            replacement.start()
+            previous, self._timer = self._timer, replacement
+            if previous is not None:
+                previous.cancel()
+            if until < issued + LIFE:
+                self._ends = until
+            self._number = number
+            self._issued = issued
+            self._last = now
+            self._until = until
+            self._stop = stop

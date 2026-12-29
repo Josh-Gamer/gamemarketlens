@@ -173,6 +173,7 @@ class Job:
     session: UUID
     deadline: datetime
     current: Callable[[], bool]
+    selection: tuple[str, str] | None = None
     _start: Lock = field(default_factory=Lock, init=False, compare=False)
 
     def _bindings(self) -> tuple[Lane, dict[str, object]]:
@@ -228,6 +229,15 @@ class Job:
             raise Unconfirmed()
         if LANES[lane] not in window.uses or not parent.int:
             raise Unconfirmed()
+        relay = self.source.choice_relay
+        if (self.selection is not None) != (relay is not None and lane == "profile"):
+            raise Unconfirmed()
+        if relay is not None and (
+            lane not in ("name", "profile")
+            or not delivery.requires_client(host.contract, lane)
+            or not relay.matches(proof.owner, host.trial, host.build)
+        ):
+            raise Unconfirmed()
         return lane, dict(
             owner=proof.owner,
             trial=host.trial,
@@ -255,6 +265,10 @@ class Job:
                     raise Unconfirmed()
                 if delivery.requires_client(self.source.controller.contract, lane):
                     delivery.recipient()
+                relay = self.source.choice_relay
+                if relay is not None and lane == "name":
+                    trace.stage = "choice"
+                    relay.admit_name(self.source.window, self.session)
                 trace.stage = "session"
                 # Capture the original failure before rollback or close can replace it.
                 with Session(self.source.controller.engine) as db, trace.observe():
@@ -262,6 +276,27 @@ class Job:
                     with db.begin(), trace.observe():
                         trace.stage, trace.transaction = "initialize", "entered"
                         bind_transaction_authorization(db, proof.owner)
+                        item = self.request
+                        if relay is not None and lane == "profile":
+                            trace.stage = "choice"
+                            if type(item) is not GameRead or self.selection is None:
+                                raise Unconfirmed()
+                            # Observe the authenticated request before the database
+                            # assigns its own submission timestamp. Never backdate.
+                            seen = db.scalar(
+                                text("SELECT pg_catalog.clock_timestamp()")
+                            )
+                            if type(seen) is not datetime:
+                                raise Unconfirmed()
+                            relay.select(
+                                self.source.window,
+                                self.session,
+                                item.parent,
+                                item.game,
+                                self.selection,
+                                seen,
+                                self.deadline,
+                            )
                         trace.stage = "submit_sql"
                         n = db.scalar(
                             _START, dict(args, lane=lane, deadline=self.deadline)
@@ -270,14 +305,22 @@ class Job:
                         if type(n) is not int or not 1 <= n <= self.source.window.turns:
                             raise Unconfirmed()
                         trace.stage = "precommit"
+                        if relay is not None and lane == "name":
+                            relay.admit_name(self.source.window, self.session, n)
                         if (lane, args) != self._bindings():
                             raise Unconfirmed()
                         trace.stage, trace.transaction = "commit", "commit_unknown"
                     trace.stage, trace.transaction = "close", "commit_returned"
                 trace.stage = "receipt"
+                if relay is not None and lane == "profile":
+                    if type(item) is not GameRead or self._bindings() != (lane, args):
+                        raise Unconfirmed()
+                    relay.committed(n, item.parent)
                 return Submitted(self, n)
         except Exception as error:
             trace.report(error)
+            if isinstance(self.source, Discovery):
+                self.source.stop_choice()
         raise Unconfirmed()
 
 
@@ -520,7 +563,36 @@ class Submitted:
 
                     reply.timely = timely
                 reply.bind(plan.challenge, current)
+                relay = self.job.source.choice_relay
+                if relay is not None:
+                    reply.watch(self.job.source.stop_choice)
+                    end = min(until, self.job.deadline, self.job.source.window.ends)
+                    reply.timely = lambda: not relay.closed and names._now() < end
+                if relay is not None and type(result) is NameResult:
+                    relay.present(
+                        self.job.source.window,
+                        self.job.session,
+                        self.ordinal,
+                        plan.challenge,
+                        result._pairs,
+                        min(until, self.job.deadline),
+                    )
+                    reply.ordered_profile_selection = bool(result._pairs)
+                elif relay is not None:
+                    if lane != "profile" or type(self.job.request) is not GameRead:
+                        raise Unconfirmed()
+                    relay.profile_presented(
+                        self.job.source.window,
+                        self.job.session,
+                        self.ordinal,
+                        self.job.request.parent,
+                        plan.challenge,
+                        plan.receipt,
+                        min(until, self.job.deadline),
+                    )
             return
         except Exception as error:
             trace.report(error)
+            if isinstance(self.job.source, Discovery):
+                self.job.source.stop_choice()
         raise Unconfirmed()

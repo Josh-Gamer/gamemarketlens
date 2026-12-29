@@ -1,0 +1,466 @@
+"""Only the reviewed receiver can take each committed selection."""
+
+from __future__ import annotations
+
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from threading import Event, Lock
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, Mock
+from uuid import uuid4
+
+import httpx
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from starlette.applications import Starlette
+from test_standing_choice_client import Pair
+
+from game_market_intel.api import bff_choice_presence as presence
+from game_market_intel.api import bff_choice_wire as wire
+from game_market_intel.api import render_entry
+from game_market_intel.api.bff_choice_endpoint import ChoiceEndpoint, Receiver
+from game_market_intel.api.bff_standing_handoff import ServiceRound
+from game_market_intel.api.bff_standing_name import owner_pin
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as pin
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.standing_history import Unsettled
+from tools import standing_choice_client as local
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
+
+
+class Channel:
+    def __init__(self, pair: Pair) -> None:
+        cfg = pair.config
+        plan = cfg.binding
+        self.pair = pair
+        self.ready = True
+        self.current = True
+        self.delivered: list[int] = []
+        self.signals: list[bytes] = []
+        self.login = uuid4()
+        self.client = pair.start(self.exchange)
+        self.server = Receiver(
+            cfg.origin,
+            self.client.public_bytes_raw().hex(),
+            wire.commitment(plan),
+            now=pair.now,
+        )
+        self.scope = ServiceRound(
+            plan.window,
+            plan.trial,
+            plan.build,
+            owner_pin(plan.build, plan.trial, plan.owner),
+            plan.boot,
+        )
+        self.relay = self.server.bind(self.scope, lambda: self.current)
+        self.app = render_entry.RenderFreeIngress(
+            ChoiceEndpoint(Starlette(), receiver=self.server, ready=lambda: self.ready),
+            host=cfg.origin.removeprefix("https://"),
+        )
+
+    def post(
+        self, body: bytes, headers: dict[str, str] | None = None, path: str = wire.PATH
+    ) -> httpx.Response:
+        async def run() -> httpx.Response:
+            async with httpx.AsyncClient(
+                base_url=self.pair.config.origin.replace("https://", "http://"),
+                transport=httpx.ASGITransport(app=self.app),
+            ) as client:
+                return await client.post(
+                    path,
+                    content=body,
+                    headers={
+                        "content-type": wire.MIME,
+                        "accept": wire.MIME,
+                        "accept-encoding": "identity",
+                        **(headers or {}),
+                    },
+                )
+
+        return asyncio.run(run())
+
+    def exchange(self, origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        assert origin == self.pair.config.origin and remaining() > 0
+        response = self.post(body)
+        if body[64:].startswith(presence.PREFIX):
+            assert response.status_code == 200
+            self.signals.append(body)
+            return response.content
+        self.delivered.append(response.status_code)
+        assert response.headers["cache-control"] == "no-store"
+        assert "set-cookie" not in response.headers
+        if response.status_code != 200:
+            assert not response.content
+            raise Unsettled()
+        assert response.headers["content-type"] == wire.MIME
+        duplicate = self.post(body)
+        assert duplicate.status_code == 404 and not duplicate.content
+        return response.content
+
+    def confirmed_selection(self, position: int, *, notify: bool = True) -> None:
+        pair, relay = self.pair, self.relay
+        pair.position = position
+        before = pair.now()
+        pair.batch.restart(position)
+        until = pair.now()
+        pair.batch.rig.at = before
+        while pair.now() + timedelta(seconds=12) < until:
+            pair.batch.rig.at += timedelta(seconds=12)
+            self.client.heartbeat(lambda: True)
+        pair.batch.rig.at = until
+        choice = pair.proofs[position]
+        name, profile = pair.batch.tasks[position - 2 : position]
+        w, session = self.scope.window, self.login
+        key, rows = choice.challenge, choice.pairs
+        relay.admit_name(w, session, position - 1)
+        relay.present(w, session, position - 1, key, rows, name.deadline)
+        relay.confirmed(w, session, key, pin(["gml-client-name-v1", key, rows]))
+        relay.select(
+            w,
+            session,
+            choice.parent,
+            choice.game,
+            (key, choice.candidate),
+            choice.witnessed,
+            profile.deadline,
+        )
+        if notify:
+            relay.committed(position, choice.parent)
+
+    def acknowledge(self, position: int) -> None:
+        parent = self.pair.proofs[position].parent
+        deadline = self.pair.batch.tasks[position - 1].deadline
+        key, expected = "0" + "b" * 63, pin("profile")
+        w = self.scope.window
+        self.relay.profile_presented(
+            w, self.login, position, parent, key, expected, deadline
+        )
+        assert not self.relay.confirming(w, self.login, key, expected)
+
+
+@pytest.fixture
+def channel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Channel]:
+    monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
+    pair = Pair(tmp_path)
+    initial = pair.now()
+
+    def clock() -> float:
+        return 100.0 + (pair.now() - initial).total_seconds()
+
+    monkeypatch.setattr(local, "monotonic", clock)
+    monkeypatch.setattr(presence, "monotonic", clock)
+    instance = Channel(pair)
+    try:
+        instance.client.heartbeat(lambda: True)
+        yield instance
+    finally:
+        instance.server.close()
+        instance.pair.stopped.set_result(None)
+        instance.pair.batch.rig.clean()
+
+
+_START = datetime(2026, 4, 7, tzinfo=UTC)
+_SECOND = timedelta(seconds=1)
+
+
+@pytest.mark.parametrize("offset", [9, 10, 24, 25, 26])
+def test_no_resurrection(offset: int) -> None:
+    now = _START
+    released = Event()
+    lease = presence.Presence(now, now + 120 * _SECOND, lambda: now, released.set)
+    try:
+        assert not lease.active()
+        lease.accept(1, now, now + presence.LIFE)
+        now += offset * _SECOND
+        for wrong in (1, 3):
+            with pytest.raises(Unconfirmed):
+                lease.accept(wrong, now, now + presence.LIFE)
+        if 10 <= offset < 25:
+            lease.accept(2, now, now + presence.LIFE)
+            now += 20 * _SECOND
+            assert lease.active()
+        else:
+            with pytest.raises(Unconfirmed):
+                lease.accept(2, now, now + presence.LIFE)
+            assert lease.active() == (offset < 25)
+    finally:
+        lease.close()
+    assert not lease.active()
+
+
+def test_deadline_cannot_be_relaxed() -> None:
+    now = _START
+    lease = presence.Presence(now, now + 120 * _SECOND, lambda: now, Event().set)
+    try:
+        lease.accept(1, now, now + 17 * _SECOND)
+        now += 10 * _SECOND
+        with pytest.raises(Unconfirmed):
+            lease.accept(2, now, now + presence.LIFE)
+        now += 7 * _SECOND
+        assert not lease.active()
+    finally:
+        lease.close()
+
+
+def test_idle_server_removes_pending_without_request(channel: Channel) -> None:
+    pair = channel.pair
+    key = Ed25519PrivateKey.generate()
+    server = Receiver(
+        pair.config.origin,
+        key.public_key().public_bytes_raw().hex(),
+        wire.commitment(pair.config.binding),
+        now=pair.now,
+    )
+    relay = server.bind(channel.scope, lambda: True)
+    fired = Event()
+    original = channel.server
+    channel.server = server
+    try:
+        server._stop.add_done_callback(lambda _: fired.set())
+        channel.app = render_entry.RenderFreeIngress(
+            ChoiceEndpoint(Starlette(), receiver=server, ready=lambda: True),
+            host=pair.config.origin.removeprefix("https://"),
+        )
+        start = pair.now()
+        message = presence.frame(
+            server.receipt(), 1, start, start + timedelta(milliseconds=600)
+        )
+        body = key.sign(message) + message
+        assert channel.post(body).content == presence.acknowledgement(message)
+        first = pair.proofs[2]
+        relay.present(
+            channel.scope.window,
+            channel.login,
+            1,
+            first.challenge,
+            first.pairs,
+            pair.batch.tasks[0].deadline,
+        )
+        assert not relay.closed
+        assert fired.wait(3)
+        assert relay.closed and relay._list is None and relay._event is None
+        assert channel.post(body).status_code == 404
+    finally:
+        server.close()
+        channel.server = original
+
+
+def test_replayed_or_other_identity_never_extends(channel: Channel) -> None:
+    pair = channel.pair
+    (first,) = channel.signals
+    assert channel.post(first).status_code == 404
+    other = Ed25519PrivateKey.generate()
+    pair.batch.rig.at += presence.PERIOD
+    now = pair.now()
+    text = presence.frame(channel.server.receipt(), 2, now, now + presence.LIFE)
+    assert channel.post(other.sign(text) + text).status_code == 404
+    assert channel.client.heartbeat(lambda: True) == (2, now, now + presence.LIFE)
+    with pytest.raises(Unsettled):
+        channel.client.heartbeat(lambda: True)
+    assert len(channel.signals) == 2 and channel.client.closed
+
+
+def test_delayed_connection_cannot_compress_http_writes(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pair = channel.pair
+    conn = Mock()
+    link = conn.return_value
+    response = Mock(status=200)
+    link.getresponse.return_value = MagicMock()
+    link.getresponse.return_value.__enter__.return_value = response
+    writes: list[datetime] = []
+
+    def advance(seconds: float) -> None:
+        pair.batch.rig.at += timedelta(seconds=seconds)
+
+    def dispatch(
+        method: str, path: str, *, body: bytes, headers: dict[str, str]
+    ) -> None:
+        assert method == "POST" and path == wire.PATH
+        writes.append(pair.now())
+        reply = channel.post(body)
+        assert reply.status_code == 200
+        response.getheader.side_effect = reply.headers.get
+        response.read.return_value = reply.content
+
+    link.connect.side_effect = lambda: advance(7.5 if not writes else 0.0)
+    link.request.side_effect = dispatch
+    monkeypatch.setattr(local, "HTTPSConnection", conn)
+    monkeypatch.setattr(local, "sleep", advance)
+    monkeypatch.setattr(channel.client, "_transport", local.post_once)
+    for n in (2, 3, 4):
+        advance(channel.client.next_signal_delay())
+        assert channel.client.heartbeat(lambda: True)[0] == n
+    assert writes[1] - writes[0] == presence.PERIOD
+    assert writes[2] - writes[1] >= presence.PERIOD
+    assert link.close.call_count == len(writes) == 3
+
+
+def test_timer_failure_retires_the_waiting_selection(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    channel.confirmed_selection(2)
+    assert channel.relay._event is not None
+    channel.pair.batch.rig.at += presence.PERIOD
+    timer = Mock()
+    timer.return_value.start.side_effect = RuntimeError
+    monkeypatch.setattr(presence, "Timer", timer)
+    with pytest.raises(Unsettled):
+        channel.client.heartbeat(lambda: True)
+    timer.return_value.start.assert_called_once()
+    assert channel.relay.closed and not channel.relay.presence_allowed()
+    assert channel.relay._event is None and channel.client.closed
+
+
+@pytest.mark.parametrize("lag", [7.5, 8.0])
+def test_renewal_uses_issue_time(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch, lag: float
+) -> None:
+    pair = channel.pair
+    issued: list[datetime] = []
+
+    def slow(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        issued.append(pair.now())
+        result = channel.exchange(origin, body, remaining)
+        pair.batch.rig.at += timedelta(seconds=lag)
+        return result
+
+    monkeypatch.setattr(channel.client, "_transport", slow)
+    for n in (2, 3, 4):
+        wait = channel.client.next_signal_delay()
+        assert wait == (10.5 if n == 2 else 3.0)
+        pair.batch.rig.at += timedelta(seconds=wait)
+        if lag == 8.0:
+            with pytest.raises(Unsettled):
+                channel.client.heartbeat(lambda: True)
+            assert len(issued) == 1 and channel.client.closed
+            return
+        assert channel.client.heartbeat(lambda: True)[0] == n
+    assert issued[-1] - issued[0] == 21 * _SECOND
+
+
+def test_local_revocation_does_not_send_another_message(channel: Channel) -> None:
+    channel.pair.batch.rig.at += presence.PERIOD
+    with pytest.raises(Unsettled):
+        channel.client.heartbeat(lambda: False)
+    assert channel.client.closed and len(channel.signals) == 1
+
+
+def test_once_for_each_original_ordered_list(channel: Channel) -> None:
+    pair = channel.pair
+    binding = pair.config.binding
+    assert channel.relay.matches(binding.owner, binding.trial, binding.build)
+    assert not channel.relay.matches(uuid4(), binding.trial, binding.build)
+    with pytest.raises(Unconfirmed):
+        channel.server.bind(channel.scope, lambda: True)
+    for number in (2, 4):
+        channel.confirmed_selection(number)
+        assert pair.read(channel.client) == pair.proofs[number]
+        channel.acknowledge(number)
+    assert channel.delivered == [200, 200]
+    assert len(channel.signals) > 50
+    # Only the final independent ledger check may outlive proof custody.
+    assert channel.relay.closed and channel.relay.presence_allowed()
+    pair.batch.rig.at += presence.PERIOD
+    assert channel.client.heartbeat(lambda: True)[0] == len(channel.signals)
+    assert channel.delivered == [200, 200] and channel.relay.closed
+    channel.relay.close()
+    assert not channel.relay.presence_allowed()
+    pair.batch.rig.at += presence.PERIOD
+    with pytest.raises(Unsettled):
+        channel.client.heartbeat(lambda: True)
+    channel.client.close()
+    assert channel.relay.closed and channel.client.closed
+
+
+@pytest.mark.parametrize("state", ["ready", "closed", "revoked", "expired", "lost"])
+def test_inflight(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    pair, relay = channel.pair, channel.relay
+    channel.confirmed_selection(2, notify=False)
+    entered = Event()
+    initial = relay.take
+
+    def track(*args: object, **kwargs: object) -> object:
+        entered.set()
+        value: object = original(*args, **kwargs)
+        if state == "revoked":
+            channel.current = False
+        return value
+
+    original = Mock(wraps=initial)
+    monkeypatch.setattr(relay, "take", track)
+    if state == "lost":
+
+        def drop(origin: str, data: bytes, remaining: local.Remaining) -> bytes:
+            channel.exchange(origin, data, remaining)
+            raise TimeoutError
+
+        monkeypatch.setattr(channel.client, "_transport", drop)
+    with ThreadPoolExecutor(1) as pool:
+        first = pool.submit(pair.read, channel.client)
+        assert entered.wait(3) and not first.done()
+        if state == "closed":
+            channel.server.close()
+        else:
+            if state == "expired":
+                pair.batch.rig.at += timedelta(seconds=8)
+            relay.committed(2, pair.proofs[2].parent)
+        if state == "ready":
+            assert first.result(3) == pair.proofs[2]
+            assert channel.delivered == [200]
+        else:
+            with pytest.raises(Unsettled):
+                first.result(3)
+            assert channel.client.closed
+            with pytest.raises(Unsettled):
+                pair.read(channel.client)
+            assert channel.delivered == ([200] if state == "lost" else [404])
+    assert original.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "reason",
+    ["key", "scope", "cookie", "origin", "gzip", "path", "transfer", "ready"],
+)
+def test_invalid_message_never_claims(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch, reason: str
+) -> None:
+    pair = channel.pair
+    channel.confirmed_selection(2)
+    send = channel.exchange
+
+    def post(origin: str, data: bytes, remaining: local.Remaining) -> bytes:
+        path = wire.PATH
+        headers = {}
+        bad = data
+        if reason == "key":
+            bad = bytes([data[0] ^ 1]) + data[1:]
+        if reason == "scope":
+            bad = data[:-1]
+        if reason == "cookie":
+            headers["cookie"] = "synthetic=example"
+        if reason == "origin":
+            headers["origin"] = origin
+        if reason == "gzip":
+            headers["content-encoding"] = "gzip"
+        if reason == "path":
+            path += "?bad=1"
+        if reason == "transfer":
+            headers["transfer-encoding"] = "chunked"
+        channel.ready = reason != "ready"
+        rejected = channel.post(bad, headers, path)
+        assert rejected.status_code == 404 and not rejected.content
+        assert not channel.relay.closed
+        channel.ready = True
+        return send(origin, data, remaining)
+
+    monkeypatch.setattr(channel.client, "_transport", post)
+    assert pair.read(channel.client) == pair.proofs[2]
+    assert channel.delivered == [200]

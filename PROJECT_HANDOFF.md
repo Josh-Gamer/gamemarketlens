@@ -18,6 +18,13 @@ does not authorize execution.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
+- **Connection recovery.** Decision 10679 paused root-cause investigation
+  and packet capture. Capture never started. No additional probes or
+  exports. The owner ended observation early. On 2026-12-29 at 18:24 UTC
+  independent readback confirmed the DNS log was disabled with its original
+  circular size (1,052,672 bytes), and the temporary TCP/IP session and both
+  tasks were absent (10574, 10680). Keep recovery and reconciliation in scope.
+  Historical attribution and the observation period do not gate delivery.
 - **IGDB (§6.1.12).** [SC143](docs/project/runtime-baseline.md#sc143-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
@@ -91,9 +98,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   source records. Recheck the selected item against the complete
   ordered receipt before any observation or provider debit.
   [SC176 is installed](docs/project/runtime-baseline.md#sc176-production-adoption).
-  Do not repeat the preflight or maintenance. Require explicit
-  `intake=true` on the
-  correct deployment (10012), current login, rights, counters and
+  Do not repeat that maintenance. Keep the [second-round receiver](docs/product/source-support.md#standing-renewal)
+  disabled outside its approved scope (10510, 10629, 10651). Preserve
+  the failed teardown in 10670. The corrected isolated SC176 run
+  (10689) verified four deliveries, four audits and a 612.066127 s
+  gap with simulated sources and a pipe to the service. Windows
+  worker replacement and loss after release (10708, 10723) used a
+  simulated clock. The isolated HTTPS check (10721) exercised the
+  real client on loopback, including a lost reply. None verifies
+  production handoff across hosts. Require explicit `intake=true`
+  and the matching receiver on the correct deployment, the current
+  login, rights, counters and
   [both directories](docs/product/source-support.md#independent-observer-coverage).
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
@@ -923,9 +938,14 @@ calls or full CI runs. Measure the complete task reading path.
 Reject cosmetic compression, hidden appendices or moving text without
 reducing the reader's work.
 
-**Goal 4A engineering acceptance and AI context trial, pending.** Apply
-the [engineering principles](docs/contracts/contributing/engineering.md#proactive-engineering-responsibility)
-across the project. Record baselines, matched results, historical failures,
+**Goal 4A engineering acceptance and AI context trial (§4A.1.1), pending.**
+Use the existing [seven engineering responsibilities](docs/contracts/contributing/engineering.md#proactive-engineering-responsibility)
+with AGENTS.md. Treat [pstack](https://github.com/cursor/plugins/tree/main/pstack)
+by Lauren Tan as an external reference. Compare each practice's measured
+benefit in the trial below before retaining them. Prefer simpler structure,
+constraints and behavioral tests for repeatable lessons. Do not install or
+copy the whole package, grant authority or add a standing gate.
+Record baselines, matched results, historical failures,
 critical invariants, fault injection and counterexamples. Demonstrate
 equivalent coverage for rules moved into executable checks. Measure whether
 to retain, simplify or retire each relevant prompt, Skill, handoff or
@@ -938,7 +958,8 @@ full instructions and Skills, B uses essential root and domain guidance and
 C uses only minimal root instructions. Vary only that context. Hold code, task, model,
 tools, permissions, budget and required protections constant. Check actual
 reads and context leakage. Anonymize diffs and build artifacts for
-independent blind review and run automated checks. Compare correctness,
+independent blind review and run automated checks. Reuse this comparison
+for the documentation and regression decisions in §§4A.14–16. Compare correctness,
 regressions, architecture, safety, time, context consumed, manual effort,
 repair cost and maintenance benefit. Report inconclusive evidence.
 Keep Goal 3 research experiments and independent blind review separate.
@@ -1329,6 +1350,14 @@ in 7788, 7851, 8755, 8889 and 10406 separately, controlling for address,
 role, version, wait and service state. Separate driver and connection evidence before
 wrapping or cleanup. Cross-check authorized
 server and proxy observations only within their coverage and retention.
+Separate local maintenance and receiver paths from browser traffic and
+cloud service or Worker connections. For each authorized observation
+match resolver and transport events to the same attempt. Preserve the
+event version, distinguish absent, zero and unreadable fields, and flag
+overwritten events or ambiguous process attribution. Require evidence
+of the applied route and any address translation before attributing a
+failure to a tunnel or proxy. Evaluate extraction and cleanup with
+synthetic events. Future diagnostics require their own authority.
 Silence cannot establish non-delivery. Vary driver, libpq and verbosity
 independently under the dependency controls in §4A.15. Verify when settings
 take effect on the loaded library before the first poll. Distinguish
@@ -1383,7 +1412,11 @@ After `25P03`, automatically reconnect and rerun the entire preflight on
 a fresh snapshot only while authority and time suffice and independent
 checks confirm a read-only operation with no writes or unresolved effects.
 Test expiry, revocation and ambiguous outcomes. Stop or reconcile first.
-Never combine snapshots or replay writes.
+For pre-SQL failures distinguish stage estimates, cursor calls, driver
+dispatch, server execution and commit acknowledgement. A later readback
+must establish the original ledger, no active predecessor and sufficient
+authority and time before a classified, bounded recovery. An unclassified
+close must stop. Never combine snapshots or replay writes.
 
 **Connection loss and recovery (§4A.9, pending).** Apply the
 [durable cloud task rules](docs/contracts/contributing/engineering.md#durable-cloud-tasks)
@@ -1423,7 +1456,11 @@ seal and settlement. Independently reconcile unknown effects before acting.
    checkpoint commit. Reconcile effects (§4A.6) before resuming
    from the last independently verified checkpoint.
    Verify unique commit and no duplicate dispatch, signatures or charges.
-   Separate simulated and production evidence.
+   For maintenance interruptions, reconcile the original control version
+   and independently verify restored intake and Worker readiness. Exercise
+   handover during a live check, a lost acknowledgement and revocation
+   with no further requests. Reuse the preflight rules above for database
+   recovery. Separate simulated and production evidence.
 
 Centralize deadlines, remaining time and unit conversions. Prefer integer
 nanoseconds or microseconds and document actual clock, database and API

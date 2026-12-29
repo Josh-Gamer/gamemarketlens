@@ -239,6 +239,17 @@ def prepare_render_app(
         )
     except Exception:
         raise RenderPreparationError() from None
+    standing = factories.standing_controller if factories is not None else None
+    if standing is not None and standing.receiver is not None:
+        from game_market_intel.api.bff_choice_endpoint import ChoiceEndpoint
+
+        if not standing.intake or standing.receiver.origin != origin:
+            raise RenderPreparationError()
+        app.add_middleware(
+            ChoiceEndpoint,
+            receiver=standing.receiver,
+            ready=lambda: app.state.gmi_web_ready is True,
+        )
     app.add_middleware(
         RenderFreeIngress,
         host=host,
@@ -258,6 +269,21 @@ def main() -> None:
         standing = None
         if pin is not None and pin.startswith("serial-v1:"):
             _, pin, audience = pin.split(":")
+        elif pin is not None and pin.startswith("standing-choice-v1:"):
+            from dataclasses import replace
+
+            from game_market_intel.api.bff_choice_endpoint import Receiver
+            from game_market_intel.api.bff_provider_window import Controller
+
+            _, audience, stamp, public, plan, scope = pin.split(":", 5)
+            receiver = Receiver(
+                os.environ.get("GMI_BFF_EXPECTED_ORIGIN", ""), public, plan
+            )
+            standing = replace(
+                Controller.from_product_hold(scope, standing=stamp, intake=True),
+                receiver=receiver,
+            )
+            pin = standing.window.pin
         elif pin is not None and pin.startswith(
             ("product-v1:", "standing-v1:", "standing-intake-v1:")
         ):

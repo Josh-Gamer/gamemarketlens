@@ -23,6 +23,7 @@ from .bff_standing_connection import StandingConnection
 from .bff_standing_exchange import ExchangeTrace
 
 if TYPE_CHECKING:
+    from .bff_provider_window import Discovery
     from .bff_trial_runtime import BffTrialResearch
 
 _CONFIRM = text(
@@ -35,6 +36,7 @@ class _ConfirmationTrace(ExchangeTrace):
     # Keep the caller's exception only until rollback and close have returned.
     # The observer receives only the finite fields in ExchangeTrace.first.
     primary: Exception | None = None
+    source: Discovery | None = None
 
     def _capture(self, error: Exception) -> None:
         if self.primary is None:
@@ -53,6 +55,8 @@ def confirm(
         return _confirm(runtime, owner, value, trace)
     except Exception as error:
         trace.report(error)
+        if trace.source is not None:
+            trace.source.stop_choice()
         primary, trace.primary = trace.primary, None
         if primary is None or primary is error:
             raise
@@ -64,7 +68,7 @@ def _confirm(
     runtime: BffTrialResearch | None,
     owner: UUID,
     value: ConfirmDelivery,
-    trace: ExchangeTrace,
+    trace: _ConfirmationTrace,
 ) -> DeliveryConfirmed:
     if runtime is None or type(value) is not ConfirmDelivery:
         raise JointStop("identity_admission")
@@ -126,6 +130,16 @@ def _confirm(
         return key
 
     review = check(window.ends)
+    trace.source = source
+    relay = source.choice_relay
+    confirm_name = False
+    if relay is not None:
+        trace.stage = "choice"
+        if not relay.matches(owner, host.trial, host.build):
+            raise JointStop("identity_admission")
+        confirm_name = relay.confirming(
+            window, auth.session, value.challenge, value.receipt
+        )
     trace.stage = "session"
     with Session(host.engine) as db, trace.observe():
         trace.stage, trace.transaction = "begin", "begin_unconfirmed"
@@ -168,4 +182,7 @@ def _confirm(
             )
             check(accepted)
     trace.stage = "receipt"
+    if relay is not None and confirm_name:
+        check(accepted)
+        relay.confirmed(window, auth.session, value.challenge, value.receipt)
     return DeliveryConfirmed(action="confirm_delivery", challenge=value.challenge)

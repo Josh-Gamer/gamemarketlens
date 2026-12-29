@@ -15,7 +15,7 @@ import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
 import { exact, object, same } from "./jointSchema";
-import { confirmDelivery } from "./standingDelivery";
+import { beginProfileSearch, confirmDelivery, profilePending } from "./standingDelivery";
 import { isTrialSearch, trialSelectionMatches, type TrialSearch, type TrialSelection } from "./trialResearch";
 import { selectedJoint, type SelectedJointResearchObject } from "./jointSelection";
 import { nativeReviewGuard, confirmedIdentityGuard, type NativeRecord, type ReviewProvider } from "./nativeSourceReview";
@@ -235,7 +235,9 @@ export function createReportWorkflow(account: AccountSession | null) {
     signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection, paid: boolean | BffReportDetail = false,
     handledChoice?: (data: T) => boolean): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
-    if (!current()) throw staleRequest();
+    if (!current() || ((operation === "search" || operation === "prepareTrial") && profilePending(account))) {
+      throw staleRequest();
+    }
     const createsReport = ["available", "igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
       (["steamBrowser", "feedbackBrowser", "regenerateSteamBrowser", "regenerateFeedbackBrowser"].includes(operation) &&
         !(typeof body === "object" && body !== null && "handoff_stage" in body && body.handoff_stage === "cancel"));
@@ -253,6 +255,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     try {
       const options = { body, signal: controller.signal, id, selection };
       const transport = account.transport;
+      const offer = operation === "search" ? beginProfileSearch(account, signal) : undefined;
       const result = await (paid
         ? products.execute(paid === true ? JSON.stringify([operation, id, selection, body]) :
           { regeneration: regenerationKey(paid) }, productRequestId =>
@@ -268,12 +271,13 @@ export function createReportWorkflow(account: AccountSession | null) {
           object(body) && typeof body.game_name === "string" && typeof body.language === "string") {
         const input = { ...body, game_name: body.game_name, language: body.language };
         const search = result.data;
-        const confirmed = isTrialSearch(search, input) && search.ends_at === null &&
-          search.canonical_sources?.includes("IGDB") &&
-          await confirmDelivery(account, permit, controller.signal, result.resultChallenge,
-            { lane: "name", data: search.matches, request: input });
+        const matches = isTrialSearch(search, input) && search.ends_at === null &&
+          search.canonical_sources?.includes("IGDB") ? search.matches : null;
+        const confirmed = matches && await confirmDelivery(account, permit, controller.signal, result.resultChallenge,
+          { lane: "name", data: matches, request: input });
         if (!permit.current()) await permit.confirmed?.(controller.signal);
         requireCurrent(permit, controller.signal);
+        if (matches && result.orderedProfile) offer?.(matches, confirmed ? result.resultChallenge : undefined);
         // Preserve the validated search, including independent source results.
         if (!confirmed) return { ok: true, data: search, warnings: [...result.warnings, {
           code: "Status", message: "Search results arrived, but receipt is unconfirmed. Do not repeat the search. An administrator must verify delivery."

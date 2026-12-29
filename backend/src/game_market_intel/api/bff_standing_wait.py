@@ -288,4 +288,6 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
             raise Unconfirmed()
     except Exception as error:
         trace.report(error)
+        if type(job) is Job:
+            job.source.stop_choice()
     raise Unconfirmed()

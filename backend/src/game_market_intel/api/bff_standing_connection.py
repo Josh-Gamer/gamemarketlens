@@ -441,9 +441,20 @@ def standing_boot(
         raise Unconfirmed()
     _limits()
     bff_lookup_keeper.check_admission(authenticated)
+    relay = None
+    if controller.receiver is not None:
+        from .bff_standing_handoff import ServiceRound
+
+        if not controller.intake:
+            raise Unconfirmed()
+        relay = controller.receiver.bind(
+            ServiceRound(window, trial, build, audience, stamp), controller.active
+        )
     event: dict[str, str | bool] = {"event": "standing_name_boot", "pin": stamp}
     if controller.intake:
         event["intake"] = True
+    if controller.receiver is not None:
+        event["choice_receiver"] = controller.receiver.receipt()
     print(json.dumps(event), flush=True)
     (contract,) = profiles
     host = Host(trial, build, keys, engine, authenticated, contract=contract)
@@ -454,6 +465,7 @@ def standing_boot(
             controller.observe,
             controller.active,
             companion_intake=controller.intake,
+            choice_relay=relay,
         ),
         audience,
         intake=controller.intake,

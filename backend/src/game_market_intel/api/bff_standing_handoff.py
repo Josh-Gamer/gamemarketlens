@@ -1,0 +1,444 @@
+"""Title-free, single-use bridge from confirmed names to the next profile.
+
+Only a separately installed four-task controller can supply this bridge.
+The same authenticated client confirms the exact ordered list and submits
+an explicit IGDB number. The database timestamps the latter before insert.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Iterator
+from concurrent.futures import Future
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime
+from threading import Condition, Lock, Timer
+from typing import Never
+from uuid import UUID
+
+from game_market_intel.daily_product_usage import require_utc
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.services.experiment_turn import Unconfirmed
+
+from .bff_provider_window import Window
+from .bff_standing_observer import Installation
+
+type IdPairs = tuple[tuple[int, str], ...]
+
+
+def _valid(pairs: IdPairs) -> bool:
+    return (
+        type(pairs) is tuple
+        and len(pairs) <= 5
+        and all(
+            type(row) is tuple
+            and len(row) == 2
+            and type(row[0]) is int
+            and 1 <= row[0] < 2**53
+            and type(row[1]) is str
+            and re.fullmatch("idc-[0-9a-f]{12}", row[1]) is not None
+            for row in pairs
+        )
+        and len({g for g, _ in pairs}) == len(pairs)
+        and len({c for _, c in pairs}) == len(pairs)
+    )
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class SelectionEvent:
+    challenge: str
+    parent: UUID
+    pairs: tuple[tuple[int, str], ...]
+    game: int
+    candidate: str
+    witnessed: datetime
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Transient event.")
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ServiceRound:
+    """The service knows the boot commitment and audience, never the local plan."""
+
+    window: Window
+    trial: UUID
+    build: str
+    audience: str
+    boot: str
+
+    def check(self) -> None:
+        from .bff_standing_name import name_fence
+
+        expected = digest(
+            [
+                "standing-name-boot-v1",
+                name_fence(self.window),
+                self.window.permission,
+                self.audience,
+                self.build,
+                str(self.trial),
+            ]
+        )
+        if self.boot != expected or self.window.profile_target is not None:
+            raise Unconfirmed()
+
+
+class ChoiceRelay:
+    """Per-boot service memory. Authority must be rechecked on both ends."""
+
+    def __init__(
+        self,
+        binding: Installation | ServiceRound,
+        *,
+        stopped: Future[None],
+        now: Callable[[], datetime],
+        current: Callable[[], bool],
+    ) -> None:
+        binding.check()
+        window = binding.window
+        if (
+            (
+                isinstance(binding, Installation)
+                and (
+                    binding.cycle != 2
+                    or not binding.client_delivery
+                    or binding.intake is None
+                )
+            )
+            or type(binding) not in (Installation, ServiceRound)
+            or window.uses != ("name", "profile")
+            or window.turns != 4
+            or window.period_seconds != 600
+            or window.purpose != "product"
+        ):
+            raise Unconfirmed()
+        self._binding = binding
+        self._window = window
+        self._now = now
+        self._current = current
+        self._lock = Condition(Lock())
+        self._profile: UUID | None = None
+        self._profile_until: datetime | None = None
+        self._presentation: tuple[str, str] | None = None
+        self._slot = 1
+        self._drained = False
+        self._login: str | None = None
+        self._list: tuple[str, IdPairs] | None = None
+        self._confirmed = False
+        self._event: SelectionEvent | None = None
+        self._ready = False
+        self._last = window.starts
+        self._until = window.ends
+        self._timer: Timer | None = None
+        stopped.add_done_callback(lambda _: self.close())
+
+    @property
+    def closed(self) -> bool:
+        with self._lock:
+            return not self._slot and self._list is None and self._event is None
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Transient relay.")
+
+    def _clear(self) -> None:
+        timer, self._timer = self._timer, None
+        self._list = None
+        self._confirmed = False
+        self._event = None
+        self._ready = False
+        self._presentation = None
+        self._profile = None
+        self._profile_until = None
+        self._lock.notify_all()
+        if timer is not None:
+            timer.cancel()
+
+    def presence_allowed(self) -> bool:
+        """A final ledger check may outlive selection custody, never its deadline."""
+        with self._lock:
+            return (
+                bool(self._slot or self._drained)
+                and self._last <= self._now() < self._until
+            )
+
+    def _stop(self) -> None:
+        self._drained = False
+        self._login = None
+        self._slot = 0
+        self._clear()
+
+    def close(self) -> None:
+        with self._lock:
+            self._stop()
+
+    def _expire(self, slot: int, until: datetime) -> None:
+        with self._lock:
+            if self._slot == slot and self._until == until:
+                self._stop()
+
+    def _arm(self, at: datetime, until: datetime) -> None:
+        if self._timer is not None:
+            self._timer.cancel()
+        self._until = until
+        self._timer = Timer(
+            (until - at).total_seconds(), self._expire, args=(self._slot, until)
+        )
+        self._timer.daemon = True
+        self._timer.start()
+
+    def _check(self) -> datetime:
+        stamp = self._now()
+        require_utc(stamp)
+        if not self._slot or not self._last <= stamp < self._until:
+            raise Unconfirmed()
+        self._last = stamp
+        return stamp
+
+    @contextmanager
+    def _step(self) -> Iterator[datetime]:
+        try:
+            if self._current() is not True:
+                raise Unconfirmed()
+            with self._lock:
+                try:
+                    yield self._check()
+                except BaseException:
+                    self._stop()
+                    raise
+        except BaseException:
+            self.close()
+            raise
+
+    def matches(self, owner: UUID, trial: UUID, build: str) -> bool:
+        from .bff_standing_name import owner_pin
+
+        b = self._binding
+        if (trial, build) != (b.trial, b.build):
+            return False
+        if isinstance(b, ServiceRound):
+            return b.audience == owner_pin(build, trial, owner)
+        return owner == b.owner
+
+    def _bind(self, window: Window, session: UUID) -> None:
+        if window != self._window or type(session) is not UUID or not session.int:
+            raise Unconfirmed()
+        login = digest(["standing-pair-login-v1", window.permission, str(session)])
+        if self._login is not None and login != self._login:
+            raise Unconfirmed()
+        self._login = login
+
+    def admit_name(
+        self, window: Window, session: UUID, ordinal: int | None = None
+    ) -> None:
+        with self._step() as at:
+            self._bind(window, session)
+            if (
+                self._slot not in (1, 3)
+                or ordinal is not None
+                and self._slot != ordinal
+                or self._list is not None
+                or self._event is not None
+            ):
+                raise Unconfirmed()
+            if self._timer is None:
+                self._arm(at, self._until)
+
+    def profile_presented(
+        self,
+        window: Window,
+        session: UUID,
+        ordinal: int,
+        parent: UUID,
+        challenge: str,
+        expected: str,
+        until: datetime,
+    ) -> None:
+        with self._step() as at:
+            self._bind(window, session)
+            require_utc(until)
+            if (
+                self._slot != ordinal
+                or ordinal not in (2, 4)
+                or self._profile != parent
+                or self._presentation is not None
+                or not at < until <= window.ends
+            ):
+                raise Unconfirmed()
+            self._presentation = challenge, expected
+            self._arm(at, min(self._until, until))
+
+    def confirming(
+        self, window: Window, session: UUID, challenge: str, receipt: str
+    ) -> bool:
+        """Classify a verified presentation, never infer lane from the prefix.
+
+        Retire profile handoff data before SQL. Only database confirmation
+        advances delivery. A failed transaction stops the relay.
+        """
+        with self._step():
+            self._bind(window, session)
+            if self._list is not None:
+                expected, pairs = self._list
+                if (
+                    self._confirmed
+                    or challenge != expected
+                    or digest(["gml-client-name-v1", challenge, pairs]) != receipt
+                ):
+                    raise Unconfirmed()
+                return True
+            if self._slot not in (2, 4) or self._presentation != (challenge, receipt):
+                raise Unconfirmed()
+            if self._slot == 4:
+                self._stop()
+                # No selection, login or task remains available for retrieval.
+                self._drained = True
+            else:
+                self._clear()
+                self._slot = 3
+                self._arm(self._check(), self._window.ends)
+            return False
+
+    def present(
+        self,
+        window: Window,
+        session: UUID,
+        ordinal: int,
+        challenge: str,
+        pairs: IdPairs,
+        until: datetime,
+    ) -> None:
+        """Only after the original presentation transaction has committed."""
+        with self._step() as at:
+            require_utc(until)
+            if (
+                self._slot != ordinal
+                or ordinal not in (1, 3)
+                or self._list is not None
+                or self._event is not None
+                or not _valid(pairs)
+                or type(challenge) is not str
+                or re.fullmatch("0[0-9a-f]{63}", challenge) is None
+                or challenge == "0" * 64
+                or not at < until <= window.ends
+            ):
+                raise Unconfirmed()
+            self._bind(window, session)
+            self._arm(at, until)
+            self._list = (challenge, pairs)
+
+    def confirmed(
+        self, window: Window, session: UUID, challenge: str, receipt: str
+    ) -> None:
+        """Require the original client's independent list acknowledgement."""
+        with self._step():
+            if self._list is None:
+                raise Unconfirmed()
+            self._bind(window, session)
+            expected, pairs = self._list
+            if (
+                self._confirmed
+                or challenge != expected
+                or digest(["gml-client-name-v1", challenge, pairs]) != receipt
+            ):
+                raise Unconfirmed()
+            self._confirmed = True
+            if not pairs:
+                self._stop()
+
+    def select(
+        self,
+        window: Window,
+        session: UUID,
+        parent: UUID,
+        game: int,
+        selection: tuple[str, str],
+        seen: datetime,
+        deadline: datetime,
+    ) -> None:
+        """Use the explicit profile request. Never infer a choice from rank."""
+        with self._step() as at:
+            self._bind(window, session)
+            require_utc(seen)
+            require_utc(deadline)
+            if (
+                not self._confirmed
+                or self._list is None
+                or type(game) is not int
+                or not 1 <= game <= 2_147_483_647
+                or type(parent) is not UUID
+                or not parent.int
+                or at >= deadline
+                or not window.starts <= seen < min(deadline, self._until)
+            ):
+                raise Unconfirmed()
+            challenge, pairs = self._list
+            selected = [cid for gid, cid in pairs if gid == game]
+            if len(selected) != 1 or selection != (challenge, selected[0]):
+                raise Unconfirmed()
+            if deadline < self._until:
+                self._arm(self._check(), deadline)
+            self._profile_until = min(deadline, window.ends)
+            self._event = SelectionEvent(
+                challenge, parent, pairs, game, selected[0], seen
+            )
+            self._list = None
+            self._confirmed = False
+
+    def committed(self, ordinal: int, parent: UUID) -> None:
+        with self._step():
+            if (
+                self._event is None
+                or self._event.parent != parent
+                or ordinal != self._slot + 1
+                or self._ready
+            ):
+                raise Unconfirmed()
+            self._ready = True
+            self._lock.notify_all()
+
+    def take(
+        self,
+        challenge: str,
+        parent: UUID,
+        *,
+        number: int | None = None,
+        until: datetime | None = None,
+    ) -> SelectionEvent:
+        """Only for the authenticated receiver adapter, after task readback."""
+        with self._lock:
+            pending = self._event
+            limit = self._until if until is None else min(self._until, until)
+            if (
+                pending is not None
+                and not self._ready
+                and pending.parent == parent
+                and pending.challenge == challenge
+            ):
+                # A task can be visible before the submitter has observed
+                # commit. Do not turn that interval into a destructive take.
+                self._lock.wait_for(
+                    lambda: self._ready or self._event is not pending,
+                    max(0.0, (limit - self._now()).total_seconds()),
+                )
+        with self._step() as at:
+            event = self._event
+            profile_until = self._profile_until
+            if (
+                profile_until is None
+                or at >= min(profile_until, limit)
+                or (number is not None and number != self._slot + 1)
+                or event is None
+                or not self._ready
+                or event.parent != parent
+                or event.challenge != challenge
+            ):
+                raise Unconfirmed()
+            self._clear()
+            self._slot += 1
+            # The original name deadline governs selection and transfer.
+            # Once erased, only the profile's own confirmation is outstanding.
+            self._profile = parent
+            self._arm(at, profile_until)
+            return event

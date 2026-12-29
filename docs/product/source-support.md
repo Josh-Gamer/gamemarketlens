@@ -741,6 +741,17 @@ Require distinct eligible games and more than 600 seconds from first
 profile delivery to second profile submission. A delivered task still
 needs an independent confirmation before progression.
 
+The [dedicated receiver](../../backend/src/game_market_intel/api/bff_choice_endpoint.py)
+is off by default. Only the approved second round may use the independently
+verified service binding. The [custody parent](../../backend/tools/standing_choice_parent.py)
+keeps its signing key in memory. Require the first confirmed heartbeat
+before work, at most one send per ten seconds and cleanup within thirty
+seconds of loss or stop, subject to earlier cutoffs. Keep the live check
+through the last independent read. Use a new [private channel](../../backend/tools/standing_choice_link.py)
+for a verified successor only after the previous worker has retired.
+Retain neither the proof nor the key on disk. On loss or uncertainty stop
+and reconcile before further action.
+
 Supply independent role checks, the stopped ledger and the
 confirmed opening on every start. Use separate receipt and observation
 directories. A closure during the task check can lead only to independent

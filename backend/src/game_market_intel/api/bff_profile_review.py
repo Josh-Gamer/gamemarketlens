@@ -64,6 +64,17 @@ async def review_profile(
         or source_deadline is None
     ):
         raise JointStop("identity_admission")
+    selection = request.selection
+    if selection is not None or (
+        isinstance(serial, StandingConnection) and discovery.choice_relay is not None
+    ):
+        if (
+            not isinstance(serial, StandingConnection)
+            or not serial.intake
+            or selection is None
+            or discovery.choice_relay is None
+        ):
+            raise JointStop("identity_admission")
     window = await await_worker(partial(runtime.admission.window, owner))
     window.require_configuration(runtime.configuration)
     permissions = await await_worker(partial(runtime.admission.permissions, owner))
@@ -102,7 +113,16 @@ async def review_profile(
             )
 
         try:
-            job = Job(discovery, item, proof.session, deadline, current)
+            job = Job(
+                discovery,
+                item,
+                proof.session,
+                deadline,
+                current,
+                None
+                if selection is None
+                else (selection.challenge, selection.candidate),
+            )
             handoff = await await_worker(
                 partial(await_offer, job, remaining), on_cancel=cancelled.set
             )

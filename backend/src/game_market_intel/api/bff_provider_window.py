@@ -50,6 +50,8 @@ from .bff_standing_selection import Selection
 from .bff_study_config import RELEASE
 
 if TYPE_CHECKING:
+    from .bff_choice_endpoint import Receiver
+    from .bff_standing_handoff import ChoiceRelay
     from .bff_standing_wait import Handoff
 
 _STANDING = (STANDING, *DUAL_RISK)
@@ -335,6 +337,7 @@ class Controller:
     require_product_claim: bool = False
     boot_pin: str | None = None
     intake: bool = False
+    receiver: Receiver | None = None
 
     @classmethod
     def from_product_hold(
@@ -453,6 +456,16 @@ class Discovery:
     report_channel: Channel | None = None
     companion_intake: bool = False
     preview_delivery: Callable[[PreviewReadback], None] | None = None
+    # Only supplied by the reviewed second-round host. Ordinary tasks have none.
+    choice_relay: ChoiceRelay | None = None
+
+    def stop_choice(self) -> None:
+        if self.choice_relay is not None:
+            try:
+                self.choice_relay.close()
+            except Exception:
+                # A failed timer cleanup cannot replace a transaction failure.
+                pass
 
     def run(
         self,

@@ -1,0 +1,127 @@
+"""Exercise real Render control parsing, service boot and receipt binding offline."""
+
+from __future__ import annotations
+
+import json
+from threading import Lock
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
+from unittest.mock import Mock
+
+import pytest
+import uvicorn
+from fastapi import FastAPI
+from pydantic import SecretStr
+from sqlalchemy import Engine
+from test_render_entry import render_inputs
+from test_standing_choice_client import Pair
+
+from game_market_intel import igdb_maintenance
+from game_market_intel.api import bff_choice_wire as wire
+from game_market_intel.api import bff_lookup_keeper, render_entry
+from game_market_intel.api.bff_choice_endpoint import ChoiceEndpoint
+from game_market_intel.api.bff_joint_config import IGDB_KEYS, JointKeySource
+from game_market_intel.api.bff_standing_connection import standing_boot
+from game_market_intel.api.bff_standing_name import owner_pin
+from game_market_intel.api.bff_study_config import RELEASE
+from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+from game_market_intel.storage.postgresql.intake_catalog import INTAKE_PROFILES
+from tools import standing_choice_client as local
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+def test_installed_binding(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
+    pair = Pair(tmp_path)
+    try:
+        client = pair.start(pair.exchange)
+        b = pair.config.binding
+        origin = pair.config.origin
+        public = client.public_bytes_raw().hex()
+        plan = wire.commitment(b)
+        expected = wire.boot_receipt(origin, public, plan, b.boot)
+        audience = owner_pin(b.build, b.trial, b.owner)
+        config = ":".join(
+            (
+                "standing-choice-v1",
+                audience,
+                b.boot,
+                public,
+                plan,
+                b.window.model_dump_json(),
+            )
+        )
+        inputs = render_inputs(tmp_path, custom=True)
+        inputs.update(
+            GMI_RENDER_IGDB_HOLD=config,
+            GMI_BFF_EXPECTED_ORIGIN=origin,
+            GMI_BFF_CALLBACK_URI=origin + "/api/v1/auth/callback",
+        )
+        for key, value in inputs.items():
+            monkeypatch.setenv(key, value)
+        monkeypatch.setenv("PORT", "10000")
+        build = Mock(return_value=FastAPI())
+        serve = Mock()
+        monkeypatch.setattr(render_entry, "create_protected_web_app", build)
+        monkeypatch.setattr(uvicorn, "run", serve)
+        monkeypatch.setattr(
+            igdb_maintenance, "issuance", igdb_maintenance.IssuanceHold()
+        )
+        monkeypatch.setattr(bff_lookup_keeper, "check_admission", Mock())
+        render_entry.main()
+        app = serve.call_args.args[0]
+        assert [m.cls for m in app.user_middleware[:2]] == [
+            render_entry.RenderFreeIngress,
+            ChoiceEndpoint,
+        ]
+        controller = build.call_args.kwargs["factories"].standing_controller
+        assert controller.active() and controller.intake
+        with pytest.raises(Unconfirmed):
+            controller.receiver.receipt()
+        dsn = SecretStr("postgresql+psycopg://synthetic@127.0.0.1/lab")
+        engine = Mock(
+            spec=Engine,
+            echo=False,
+            hide_parameters=True,
+            dialect=SimpleNamespace(driver="psycopg", name="postgresql"),
+            url=parse_postgresql_url(dsn),
+        )
+        keys = JointKeySource(
+            {RELEASE: b.build, IGDB_KEYS[0]: "fake", IGDB_KEYS[1]: "synthetic"}
+        )
+        args = ({INTAKE_PROFILES[-1]}, b.trial, keys, engine, dsn, controller)
+        gate = standing_boot(*args)
+        assert gate.covers(b.owner) and gate.controller.choice_relay is not None
+        assert controller.receiver.receipt() == expected
+        with pytest.raises(Unconfirmed):
+            standing_boot(*args)
+        engine.connect.assert_not_called()
+        logs = capsys.readouterr().out
+        rows = [
+            json.loads(line)
+            for line in logs.splitlines()
+            if "standing_name_boot" in line
+        ]
+        assert rows == [
+            {
+                "event": "standing_name_boot",
+                "pin": b.boot,
+                "intake": True,
+                "choice_receiver": expected,
+            }
+        ]
+        assert public not in logs and plan not in logs and config not in logs
+        for index in range(4):
+            values = [origin, public, plan, b.boot]
+            values[index] = "https://other.invalid" if index == 0 else "a" * 64
+            assert wire.boot_receipt(*values) != expected
+        controller.receiver.close()
+        assert gate.controller.choice_relay.closed
+    finally:
+        pair.stopped.set_result(None)
+        pair.batch.rig.clean()

@@ -9,8 +9,9 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+from threading import Lock
 from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
@@ -89,17 +90,34 @@ class Reply:
 
     current: Callable[[], bool] | None = None
     timely: Callable[[], bool] | None = None
+    ordered_profile_selection: bool = False
+    _gate: Lock = field(default_factory=Lock, init=False, compare=False)
+    _discard: Callable[[], None] | None = field(default=None, init=False)
+    _ended: bool = field(default=False, init=False)
+
+    def watch(self, discard: Callable[[], None]) -> None:
+        # A cancelled HTTP coroutine can leave its copied worker context alive.
+        with self._gate:
+            if not self._ended and self._discard is None:
+                self._discard = discard
+                return
+        discard()
+        raise Unconfirmed()
+
+    def finish(self, *, returned: bool) -> None:
+        with self._gate:
+            self._ended = True
+            discard, self._discard = self._discard, None
+        if not returned and discard is not None:
+            discard()
 
     def in_time(self) -> bool:
         """Local check only, after returning from the final worker admission."""
-        return bool(
-            self.challenge is not None
-            and (
-                not self.challenge.startswith(("2", "3"))
-                or self.timely is not None
-                and self.timely() is True
-            )
-        )
+        if self.challenge is None:
+            return False
+        if self.timely is not None:
+            return self.timely() is True
+        return not self.challenge.startswith(("2", "3")) and self._discard is None
 
     def bind(self, challenge: str, current: Callable[[], bool]) -> None:
         if self.challenge is not None or current() is not True:
@@ -117,7 +135,7 @@ _CURRENT: ContextVar[Reply | None] = ContextVar("standing_reply", default=None)
 
 
 @contextmanager
-def receiving() -> Iterator[Reply]:
+def receiving(*, http: bool = False) -> Iterator[Reply]:
     # The authenticated HTTP request owns this object, including any worker
     # threads entered through the original request's copied context.
     reply = Reply()
@@ -126,6 +144,8 @@ def receiving() -> Iterator[Reply]:
         yield reply
     finally:
         _CURRENT.reset(token)
+        if http:
+            reply.finish(returned=False)
 
 
 def recipient() -> Reply:

@@ -1,0 +1,409 @@
+"""Local transport doubles and the existing synthetic two-profile batch."""
+
+from __future__ import annotations
+
+import pickle
+import ssl
+from collections.abc import Iterator
+from concurrent.futures import Future, ThreadPoolExecutor
+from dataclasses import replace
+from datetime import datetime, timedelta
+from pathlib import Path
+from threading import Event, Lock
+from unittest.mock import MagicMock
+from uuid import UUID, uuid4
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from test_standing_choice import _proofs
+from test_standing_profile_choices import Batch
+
+from game_market_intel.api import bff_choice_wire as wire
+from game_market_intel.api.bff_standing_handoff import SelectionEvent
+from game_market_intel.storage.postgresql.standing_history import Unsettled
+from tools import standing_choice_client as local
+from tools.standing_choice import WitnessedChoice
+from tools.standing_handoff import ChoiceHold
+
+_ORIGIN = "https://synthetic.example.org"
+
+
+class Pair:
+    def __init__(self, home: Path) -> None:
+        self.batch = Batch(home, timedelta(seconds=615))
+        self.proofs = _proofs(self.batch)
+        self.batch.restart(2)
+        b = self.batch.base.admission.binding
+        self.config = local.Configuration(b, _ORIGIN, b.window.ends, 8)
+        self.stopped: Future[None] = Future()
+        self.calls: list[int] = []
+        self.live = True
+        self.position = 2
+        self.limit = b.window.ends
+        self.public: Ed25519PublicKey
+
+    def now(self) -> datetime:
+        return self.batch.rig.at
+
+    def authorize(
+        self, config: local.Configuration, n: int, challenge: str, parent: UUID
+    ) -> datetime:
+        if (
+            config != self.config
+            or n != self.position
+            or challenge != self.proofs[n].challenge
+            or parent != self.batch.tasks[n - 1].parent
+            or not self.live
+        ):
+            raise Unsettled()
+        return min(self.limit, self.batch.tasks[n - 2].deadline)
+
+    def start(self, transport: local.Transport | None) -> local.ChoiceClient:
+        client = local.ChoiceClient(
+            self.config,
+            approved=lambda c: c == self.config and self.live,
+            stopped=self.stopped,
+            now=self.now,
+            authorize=self.authorize,
+            transport=transport,
+        )
+        key = client.public_bytes_raw()
+        assert len(key) == 32
+        self.public = Ed25519PublicKey.from_public_bytes(key)
+        return client
+
+    def exchange(self, origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        assert origin == _ORIGIN and 0 < remaining() <= 8
+        n, challenge, parent, issued, cutoff = wire.verify_request(
+            body, self.public, wire.commitment(self.config.binding), _ORIGIN
+        )
+        choice = self.proofs[n]
+        assert (challenge, parent) == (choice.challenge, choice.parent)
+        assert issued == self.now()
+        assert cutoff == min(issued + timedelta(seconds=8), self.limit)
+        self.calls.append(n)
+        event = SelectionEvent(
+            challenge,
+            parent,
+            choice.pairs,
+            choice.game,
+            choice.candidate,
+            choice.witnessed,
+        )
+        return wire.encode_reply(event, body[64:])
+
+    def read(self, client: local.ChoiceClient) -> WitnessedChoice:
+        event = self.proofs[self.position]
+        return client.receive(event.challenge, event.parent)
+
+
+@pytest.fixture
+def pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pair]:
+    # Model one fresh parent per test without a production reset hook.
+    monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
+    case = Pair(tmp_path)
+    try:
+        yield case
+    finally:
+        if not case.stopped.done():
+            case.stopped.set_result(None)
+        case.batch.rig.clean()
+
+
+def test_one_parent_two_transfers_across_workers(pair: Pair) -> None:
+    client = pair.start(pair.exchange)
+    holder = uuid4()
+    batch = pair.batch
+    hold = ChoiceHold(
+        pair.config.binding,
+        holder=holder,
+        stopped=pair.stopped,
+        now=pair.now,
+        until=pair.config.until,
+        live=lambda who: pair.live and who == holder,
+        receive=client.receive,
+    )
+    try:
+        for pos in (2, 4):
+            pair.position = pos
+            if pos == 4:
+                old, holder = holder, uuid4()
+                hold.transfer(old, holder, retired=lambda who: who == old)
+            batch.restart(pos)
+            name, profile = batch.tasks[pos - 2 : pos]
+            pending = profile.model_copy(
+                update={"received": None, "receipt": None, "observation": None}
+            )
+            reader = hold.client(holder)
+            assert reader(name, pending) == pair.proofs[pos]
+            assert reader(name, pending) == pair.proofs[pos]
+            batch.restart(pos, "after")
+            assert reader(name, profile) == pair.proofs[pos]
+            assert pair.calls == [2, 4][: pos // 2]
+        assert client.closed
+        assert hold.client(holder)(batch.tasks[0], batch.tasks[1]) == pair.proofs[2]
+        with pytest.raises(Unsettled):
+            pair.read(client)
+        assert pair.calls == [2, 4]
+    finally:
+        hold.close()
+
+
+def test_only_one_nonserializable_identity(pair: Pair) -> None:
+    with pytest.raises(Unsettled):
+        pair.start(None)
+    client = pair.start(pair.exchange)
+    for value in (client, pair.config, client.receive):
+        assert _ORIGIN not in repr(value)
+        with pytest.raises(TypeError):
+            pickle.dumps(value)
+    with pytest.raises(Unsettled):
+        pair.start(pair.exchange)
+    assert not client.closed
+    pair.stopped.set_result(None)
+    assert client.closed and not pair.calls
+    with pytest.raises(Unsettled):
+        client.public_bytes_raw()
+
+
+@pytest.mark.parametrize("fault", ["origin", "http", "path", "port", "time", "cycle"])
+def test_preapproval_and_configuration(pair: Pair, fault: str) -> None:
+    cfg = pair.config
+    if fault == "cycle":
+        cfg = replace(cfg, binding=replace(cfg.binding, cycle=3))
+    elif fault == "time":
+        cfg = replace(cfg, timeout_seconds=8.001)
+    else:
+        origin = {
+            "origin": "https://other.example.org",
+            "http": "http://synthetic.example.org",
+            "path": _ORIGIN + "/",
+            "port": _ORIGIN + ":443",
+        }[fault]
+        cfg = replace(cfg, origin=origin)
+    with pytest.raises(Unsettled):
+        local.ChoiceClient(
+            cfg,
+            approved=lambda c: fault != "origin" or c.origin == _ORIGIN,
+            stopped=pair.stopped,
+            now=pair.now,
+            authorize=pair.authorize,
+            transport=pair.exchange,
+        )
+    assert not pair.calls
+
+
+@pytest.mark.parametrize(
+    "fault", ["pid", "ordinal", "duplicate-task", "duplicate-name"]
+)
+def test_no_cross_parent_or_replay(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    client = pair.start(pair.exchange)
+    prior = pair.proofs[2]
+    if fault == "pid":
+        with monkeypatch.context() as scoped:
+            scoped.setattr(local, "getpid", lambda: -1)
+            with pytest.raises(Unsettled):
+                pair.read(client)
+        assert not pair.calls
+    elif fault == "ordinal":
+        pair.position = 4
+        with pytest.raises(Unsettled):
+            pair.read(client)
+        assert not pair.calls
+    else:
+        assert pair.read(client) == prior
+        pair.position = 4
+        pair.batch.restart(4)
+        other = pair.proofs[4]
+        with pytest.raises(Unsettled):
+            if fault == "duplicate-task":
+                client.receive(other.challenge, prior.parent)
+            else:
+                client.receive(prior.challenge, other.parent)
+        assert pair.calls == [2]
+    assert client.closed
+
+
+def test_tighter_deadline_is_signed(pair: Pair) -> None:
+    pair.limit = pair.now() + timedelta(seconds=3)
+    assert pair.read(pair.start(pair.exchange)) == pair.proofs[2]
+    assert pair.calls == [2]
+
+
+def test_shortened_before_signing(pair: Pair, monkeypatch: pytest.MonkeyPatch) -> None:
+    send = MagicMock()
+    client = pair.start(send)
+    original = wire.request_bytes
+    event = pair.proofs[2]
+    message = original(
+        pair.config.binding,
+        _ORIGIN,
+        2,
+        event.challenge,
+        event.parent,
+        pair.now(),
+        cutoff=pair.now() + timedelta(seconds=8),
+    )
+
+    def shorten(*args: object, **kwargs: object) -> bytes:
+        pair.limit = pair.now() + timedelta(seconds=3)
+        return message
+
+    wrapped = MagicMock(side_effect=shorten)
+    monkeypatch.setattr(wire, "request_bytes", wrapped)
+    with pytest.raises(Unsettled):
+        pair.read(client)
+    wrapped.assert_called_once()
+    send.assert_not_called()
+    assert client.closed
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "withdraw",
+        "revoked",
+        "backwards",
+        "timeout",
+        "earlier",
+        "reply",
+        "future",
+        "oversize",
+        "lost",
+        "reentrant",
+    ],
+)
+def test_bad_or_late_reply_stops_without_retry(pair: Pair, fault: str) -> None:
+    def send(origin: str, packet: bytes, check: local.Remaining) -> bytes:
+        if fault == "future":
+            pair.proofs[2] = replace(pair.proofs[2], witnessed=pair.now())
+        data = pair.exchange(origin, packet, check)
+        if fault == "withdraw":
+            pair.stopped.set_result(None)
+        elif fault == "revoked":
+            pair.live = False
+        elif fault == "backwards":
+            pair.batch.rig.at -= timedelta(microseconds=1)
+        elif fault == "timeout":
+            pair.batch.rig.at += timedelta(seconds=8)
+        elif fault == "earlier":
+            pair.limit = pair.now() + timedelta(seconds=2)
+        elif fault == "reply":
+            return data.replace(b'"', b'"0', 1)
+        elif fault == "oversize":
+            return b" " * 2049
+        elif fault == "lost":
+            raise TimeoutError("synthetic private reply")
+        elif fault == "reentrant":
+            with pytest.raises(Unsettled):
+                pair.read(client)
+        return data
+
+    client = pair.start(send)
+    with pytest.raises(Unsettled) as error:
+        pair.read(client)
+    assert error.value.__context__ is None
+    assert client.closed
+    with pytest.raises(Unsettled):
+        pair.read(client)
+    assert pair.calls == [2]
+
+
+def test_concurrent_use_cannot_release_late_reply(pair: Pair) -> None:
+    entered, release = Event(), Event()
+
+    def block(origin: str, data: bytes, remaining: local.Remaining) -> bytes:
+        result = pair.exchange(origin, data, remaining)
+        entered.set()
+        assert release.wait(5)
+        return result
+
+    client = pair.start(block)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(pair.read, client)
+        try:
+            assert entered.wait(5)
+            with pytest.raises(Unsettled):
+                pair.read(client)
+            assert client.closed
+        finally:
+            release.set()
+        with pytest.raises(Unsettled):
+            first.result(timeout=5)
+    assert pair.calls == [2]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "ok",
+        "deadline",
+        "redirect",
+        "mime",
+        "cookie",
+        "compression",
+        "length",
+        "truncated",
+    ],
+)
+def test_https_boundary_without_network(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    conn = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", conn)
+    link = conn.return_value
+    response = link.getresponse.return_value.__enter__.return_value
+    response.status = 307 if fault == "redirect" else 200
+    client = pair.start(local.post_once)
+    if fault == "deadline":
+        link.connect.side_effect = lambda: setattr(
+            pair.batch.rig, "at", pair.now() + timedelta(seconds=8)
+        )
+
+    def request(
+        method: str, path: str, *, body: bytes, headers: dict[str, str]
+    ) -> None:
+        assert (method, path) == ("POST", wire.PATH)
+        assert set(headers) == {
+            "Content-Type",
+            "Accept",
+            "Accept-Encoding",
+            "Cache-Control",
+            "Connection",
+        }
+        data = pair.exchange(_ORIGIN, body, lambda: 1.0)
+        fields = {"Content-Type": wire.MIME, "Content-Length": str(len(data))}
+        if fault == "mime":
+            fields["Content-Type"] = "text/plain"
+        elif fault == "compression":
+            fields["Content-Encoding"] = "gzip"
+        elif fault == "cookie":
+            fields["Set-Cookie"] = "sentinel"
+        elif fault == "length":
+            fields["Content-Length"] = "2049"
+        response.getheader.side_effect = fields.get
+        response.read.return_value = data[:-1] if fault == "truncated" else data
+
+    link.request.side_effect = request
+    if fault == "ok":
+        assert pair.read(client) == pair.proofs[2]
+    else:
+        with pytest.raises(Unsettled):
+            pair.read(client)
+        assert client.closed
+    conn.assert_called_once()
+    assert conn.call_args.args == ("synthetic.example.org",)
+    options = conn.call_args.kwargs
+    assert 0 < options["timeout"] <= 8
+    assert options["context"].verify_mode == ssl.CERT_REQUIRED
+    assert options["context"].check_hostname
+    link.connect.assert_called_once()
+    link.close.assert_called_once()
+    if fault == "deadline":
+        link.request.assert_not_called()
+        assert not pair.calls
+    else:
+        link.request.assert_called_once()
+        assert pair.calls == [2]

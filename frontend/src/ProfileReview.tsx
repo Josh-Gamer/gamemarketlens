@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
 import { researchEnvelopeGuard } from "./bffWire";
 import { requireCurrent } from "./bffTransport";
-import { confirmDelivery } from "./standingDelivery";
+import { confirmDelivery, profilePending, subscribeProfile, type OrderedProfile, type ProfileRow } from "./standingDelivery";
 import { isProfileEvidence, plain, type ProfileEvidence as Evidence } from "./profileEvidence";
 import { useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 import { ReleaseEvidence } from "./ReleaseEvidence";
@@ -55,22 +55,43 @@ function evidence(id: number, title: string) {
 // Persistent metering, withdrawal and replay protection remain server-owned.
 const sent = new WeakMap<AccountSession, { epoch: number; ids: Set<number> }>();
 
-export default function ProfileReview({ account }: { account: AccountSession }) {
+const orderedCopy = {
+  en: { choose: "Choose the approved game to check its details once. This will not start a report.",
+    closed: "This selection is no longer available. Check the original request before continuing." },
+  "zh-CN": { choose: "请选择已批准的游戏，核对一次资料。不会生成报告。",
+    closed: "本次选择已失效。请先核对原请求。" },
+  "zh-TW": { choose: "請選擇已核准的遊戲，核對一次資料。不會產生報告。",
+    closed: "本次選擇已失效。請先核對原請求。" }
+};
+
+type ReviewProps = { account: AccountSession; ordered?: OrderedProfile };
+
+export default function ProfileReview({ account, ordered }: ReviewProps) {
   const { session, epoch } = useSyncExternalStore(account.subscribe, account.snapshot);
   const language = useWebsiteLanguage();
-  const [scope, setScope] = useState({ account, epoch, key: 0 });
-  if (account !== scope.account || epoch !== scope.epoch) {
-    setScope({ account, epoch, key: scope.key + 1 });
+  const [scope, setScope] = useState({ account, epoch, ordered, key: 0 });
+  if (account !== scope.account || epoch !== scope.epoch || ordered !== scope.ordered) {
+    setScope({ account, epoch, ordered, key: scope.key + 1 });
     return null;
   }
   // A foreground check hides this operation without cancelling its single receipt.
   return session ? <PrivateSessionGate key={scope.key} account={account} label={copy[language].heading}>
-    <ReviewForm account={account} epoch={epoch} />
+    <ReviewForm account={account} epoch={epoch} ordered={ordered} />
   </PrivateSessionGate> : null;
 }
 
-function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number }) {
-  const t = copy[useWebsiteLanguage()];
+function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }) {
+  const language = useWebsiteLanguage();
+  const t = copy[language];
+  const prompt = orderedCopy[language];
+  const [closed, setClosed] = useState(ordered?.closed.aborted ?? false);
+  useEffect(() => {
+    if (!ordered) return;
+    const close = () => setClosed(true);
+    if (ordered.closed.aborted) close();
+    else ordered.closed.addEventListener("abort", close);
+    return () => ordered.closed.removeEventListener("abort", close);
+  }, [ordered]);
   const [target, setTarget] = useState({ name: "", id: "" });
   const [phase, setPhase] = useState<"hint" | "busy" | "stop" | "ok">("hint");
   const [result, setResult] = useState<Evidence>();
@@ -80,13 +101,18 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
 
   const id = Number(target.id);
   const valid = /^[1-9][0-9]{0,9}$/.test(target.id) && id <= 2147483647 && plain(target.name);
-  const used = () => {
+  const used = (game = id) => {
     const prior = sent.get(account);
-    return prior?.epoch === epoch && prior.ids.has(id);
+    return prior?.epoch === epoch && prior.ids.has(game);
   };
-  async function check() {
+  const selectable = (row: ProfileRow) => row.id <= 2147483647 && plain(row.name) && !used(row.id);
+  async function check(row?: ProfileRow) {
     const active = account.snapshot();
-    if (!valid || used() || pending.current || active.epoch !== epoch || active.status !== "authenticated") return;
+    if (pending.current || profilePending(account) || active.epoch !== epoch || active.status !== "authenticated") return;
+    if (ordered ? !row || !selectable(row) : row || !valid || used()) return;
+    const selection = ordered && row ? ordered.take(account, row) : null;
+    if (ordered && !selection) return;
+    const game = row?.id ?? id, title = row?.name ?? target.name;
     const controller = new AbortController();
     pending.current = controller;
     setPhase("busy");
@@ -94,18 +120,19 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
       const permit = account.lease();
       const prior = sent.get(account);
       const ids = prior?.epoch === epoch ? prior.ids : new Set<number>();
-      ids.add(id);
+      ids.add(game);
       sent.set(account, { epoch, ids });
-      const reply = await account.transport.request("prepareTrial", evidence(id, target.name), permit, {
-        body: { action: "review_profile", igdb_id: id, selected_title: target.name },
+      const reply = await account.transport.request("prepareTrial", evidence(game, title), permit, {
+        body: { action: "review_profile", igdb_id: game, selected_title: title, ...(selection && { selection }) },
         signal: controller.signal
       });
       if (!reply.ok || reply.warnings.length || !reply.data) throw Error();
       if (!permit.current()) await permit.confirmed?.(controller.signal);
       requireCurrent(permit, controller.signal);
-      const confirmed = reply.resultChallenge === undefined ||
+      const confirmed = reply.resultChallenge === undefined ? !ordered :
+        (!selection || (reply.resultChallenge !== selection.challenge && /^[01]/.test(reply.resultChallenge))) &&
         await confirmDelivery(account, permit, controller.signal, reply.resultChallenge,
-          { lane: "profile", data: reply.data, id, title: target.name });
+          { lane: "profile", data: reply.data, id: game, title, ordered });
       if (!permit.current()) await permit.confirmed?.(controller.signal);
       requireCurrent(permit, controller.signal);
       if (pending.current === controller) {
@@ -117,16 +144,27 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
     }
   }
 
-  const locked = phase !== "hint";
+  const held = useSyncExternalStore(subscribeProfile, () => profilePending(account));
+  const locked = phase !== "hint" || held;
   const flag = (value: boolean) => value ? t.yes : t.no;
   return <section className={styles.study}>
     <h2>{t.heading}</h2>
-    <label>{t.name}<input ref={nameField} autoComplete="off" maxLength={360} disabled={locked} value={target.name}
-      onChange={event => setTarget({ ...target, name: event.currentTarget.value })} /></label>
-    <label>{t.id}<input autoComplete="off" maxLength={10} inputMode="numeric" disabled={locked} value={target.id}
-      onChange={event => setTarget({ ...target, id: event.currentTarget.value })} /></label>
-    <button type="button" disabled={locked || !valid || used()} onClick={() => void check()}>{t.run}</button>
-    <p role="status">{!locked && used() ? t.used : t[phase]}</p>
+    {ordered ? <>
+      <p role="status">{locked ? t[phase] : closed ? prompt.closed :
+        ordered.rows.some(selectable) ? prompt.choose : t.used}</p>
+      {!closed && ordered.rows.map(row => <button type="button" key={row.id}
+        disabled={locked || !selectable(row)} onClick={() => void check(row)}>
+        {t.run} · <bdi>{row.name}</bdi> · {t.id} {row.id}
+      </button>)}
+      {result && <p><bdi>{result.title}</bdi> · {t.id} {result.igdb_id}</p>}
+    </> : <>
+      <label>{t.name}<input ref={nameField} autoComplete="off" maxLength={360} disabled={locked} value={target.name}
+        onChange={event => setTarget({ ...target, name: event.currentTarget.value })} /></label>
+      <label>{t.id}<input autoComplete="off" maxLength={10} inputMode="numeric" disabled={locked} value={target.id}
+        onChange={event => setTarget({ ...target, id: event.currentTarget.value })} /></label>
+      <button type="button" disabled={locked || !valid || used()} onClick={() => void check()}>{t.run}</button>
+      <p role="status">{!locked && used() ? t.used : t[phase]}</p>
+    </>}
     {result && <>
       <dl>
         <dt>{t.type}</dt><dd>{result.game_type === null ? t.unknown :
@@ -141,7 +179,7 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
         ? <ReleaseEvidence assessment={result.release_assessment} profile />
         : result.truncated && <p>{t.limit}</p>}
       <p>{t.note}</p>
-      <button type="button" disabled={phase !== "ok"} onClick={() => {
+      {!ordered && <button type="button" disabled={phase !== "ok"} onClick={() => {
         const active = account.snapshot();
         if (active.epoch !== epoch || active.status !== "authenticated") return;
         pending.current = null;
@@ -149,7 +187,7 @@ function ReviewForm({ account, epoch }: { account: AccountSession; epoch: number
         setResult(undefined);
         setPhase("hint");
         requestAnimationFrame(() => nameField.current?.focus());
-      }}>{t.next}</button>
+      }}>{t.next}</button>}
     </>}
   </section>;
 }

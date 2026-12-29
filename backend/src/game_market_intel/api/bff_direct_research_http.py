@@ -325,7 +325,7 @@ async def _submission_operation(
     if operation == "search" or type(request) in (ProfileRequest, TrialSelection):
         from . import bff_standing_delivery as delivery
 
-        with delivery.receiving() as reply:
+        with delivery.receiving(http=True) as reply:
             response = await _authorized_operation(
                 runtime, value, operation, request, context
             )
@@ -335,6 +335,9 @@ async def _submission_operation(
                     if not reply.in_time():
                         return safe_research_error(503, "source_unavailable")
                     response.headers[delivery.HEADER] = challenge
+                    if operation == "search" and reply.ordered_profile_selection:
+                        response.headers["X-GML-Profile-Selection"] = "ordered-v1"
+                    reply.finish(returned=True)
                 except Exception:
                     return safe_research_error(503, "source_unavailable")
             return response

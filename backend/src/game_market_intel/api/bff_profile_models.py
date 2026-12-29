@@ -9,8 +9,16 @@ from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.sources.igdb_game_profile import PROJECTED_LIST_CAP
 
 
+class NameSelection(Frozen):
+    """Original display binding for a single in-memory profile handoff."""
+
+    challenge: str = Field(pattern=r"^0[0-9a-f]{63}$", repr=False)
+    candidate: str = Field(pattern=r"^idc-[0-9a-f]{12}$", repr=False)
+
+
 class ProfileRequest(Frozen):
     action: Literal["review_profile"]
+    selection: NameSelection | None = Field(default=None, exclude=True, repr=False)
     igdb_id: int = Field(strict=True, gt=0, le=2_147_483_647)
     selected_title: str = Field(
         min_length=1, max_length=180, pattern=r"^[^\x00-\x1f\x7f]+$"

@@ -19,7 +19,7 @@ function validChallenge(value: string): boolean {
 
 type Delivery =
   | { lane: "name"; data: GameIdentityMatchResolveData; request: GameIdentityMatchResolveRequest }
-  | { lane: "profile"; data: unknown; id: number; title: string }
+  | { lane: "profile"; data: unknown; id: number; title: string; ordered?: OrderedProfile }
   | { lane: "identity"; data: JointIdentity; request: unknown }
   | { lane: "preview"; data: JointIdentity; blob: Blob; kind: "artwork" | "cover" | "screenshot";
       synthetic: boolean; expiresAt: string; expiresMonotonic: number };
@@ -42,7 +42,100 @@ async function receiptFor(challenge: string, value: Delivery): Promise<string> {
   }
 }
 
-// Only the server can settle a lost response. Never retain the original query or result here.
+export type ProfileRow = Readonly<{ name: string; id: number }>;
+export interface OrderedProfile {
+  readonly rows: readonly ProfileRow[];
+  readonly closed: AbortSignal;
+  discard(): void;
+  take(account: AccountSession, row: ProfileRow): { challenge: string; candidate: string } | null;
+}
+
+const unavailable: OrderedProfile = Object.freeze({
+  closed: AbortSignal.abort(), rows: Object.freeze([]), take: () => null, discard() {}
+});
+
+// A submitted selection stays blocked across remounts and lost replies. Keep
+// only its emptied signal until this same review is confirmed or login ends.
+const pending = new WeakMap<AccountSession, { signal: AbortSignal; clear: () => void }>();
+const listeners = new Set<() => void>();
+export function subscribeProfile(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+export function profilePending(account: AccountSession | null) {
+  return !!account && pending.has(account);
+}
+function hold(account: AccountSession, signal: AbortSignal) {
+  const clear = () => {
+    unregister();
+    pending.delete(account);
+    for (const listener of listeners) listener();
+  };
+  const unregister = account.cleanupOnInvalidation(clear);
+  pending.set(account, { signal, clear });
+  for (const listener of listeners) listener();
+}
+
+// Never put the challenge into a match, report, route or storage. An equivalent
+// row from a second list cannot claim the original selection.
+const offers = new WeakMap<GameIdentityMatchResolveData, { owner: AccountSession; epoch: number; offer: OrderedProfile }>();
+const searches = new WeakMap<AccountSession, AbortController>();
+
+export function orderedProfileFor(account: AccountSession, data: GameIdentityMatchResolveData) {
+  const found = offers.get(data);
+  return found?.owner === account && found.epoch === account.snapshot().epoch ? found.offer : undefined;
+}
+
+export function beginProfileSearch(account: AccountSession, signal?: AbortSignal) {
+  searches.get(account)?.abort();
+  const lifetime = new AbortController();
+  searches.set(account, lifetime);
+  const { session, epoch } = account.snapshot();
+  // The server still enforces any earlier task, withdrawal or window cutoff.
+  const until = session ? Math.min(Date.now() + 120_000,
+    Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at)) : 0;
+  const ticks = performance.now() + Math.max(0, until - Date.now());
+  const current = () => !lifetime.signal.aborted && !signal?.aborted && searches.get(account) === lifetime &&
+    account.snapshot().epoch === epoch && account.snapshot().status === "authenticated" &&
+    Date.now() < until && performance.now() < ticks;
+
+  return (data: GameIdentityMatchResolveData, challenge?: string) => {
+    // Declared results stay read-only even if name confirmation failed or timed out.
+    offers.set(data, { owner: account, epoch, offer: unavailable });
+    if (!challenge || !current() || !validChallenge(challenge) || !challenge.startsWith("0")) return;
+    const selections = new Map<ProfileRow, { challenge: string; candidate: string }>();
+    for (const row of data.provider_records) {
+      if (row.provider !== "igdb") continue;
+      const choice = Object.freeze({ id: row.provider_record_id, name: row.display_title });
+      selections.set(choice, { challenge, candidate: row.source_candidate_id });
+    }
+    if (!selections.size) return;
+    const close = () => lifetime.abort();
+    const unregister = account.cleanupOnInvalidation(close);
+    signal?.addEventListener("abort", close, { once: true });
+    const timer = setTimeout(close, Math.min(until - Date.now(), ticks - performance.now()));
+    lifetime.signal.addEventListener("abort", () => {
+      selections.clear();
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", close);
+      unregister();
+    }, { once: true });
+    const offer: OrderedProfile = {
+      get rows() { return Object.freeze([...selections.keys()]); },
+      closed: lifetime.signal,
+      discard: close,
+      take(owner, row) {
+        const selected = owner === account && current() && !profilePending(account) ? selections.get(row) : undefined;
+        close();
+        if (selected) hold(account, lifetime.signal);
+        return selected ?? null;
+      }
+    };
+    offers.set(data, { owner: account, epoch, offer });
+  };
+}
+
+// Only the server can settle a lost response. Do not retain its contents.
 const attempted = new WeakMap<AccountSession, Set<string>>();
 
 export async function confirmDelivery(
@@ -74,7 +167,13 @@ export async function confirmDelivery(
     requireCurrent(permit, signal);
     account.observeFailure(reply, permit);
     requireCurrent(permit, signal);
-    return reply.ok && reply.warnings.length === 0 && currentDelivery(delivery);
+    if (!reply.ok || reply.warnings.length || !currentDelivery(delivery)) return false;
+    if (delivery.lane === "profile" && delivery.ordered) {
+      const held = pending.get(account);
+      if (!held || held.signal !== delivery.ordered.closed) return false;
+      held.clear();
+    }
+    return true;
   } catch {
     // Keep the validated result, never replay the receipt or release it to another login.
     if (!signal.aborted && !permit.current() && permit.inFlight?.()) await permit.confirmed?.(signal);

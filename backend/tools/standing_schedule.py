@@ -32,10 +32,7 @@ from .standing_render import Plan
 from .standing_session import ClientReceiver, EventTask, Review, Scheduler
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from game_market_intel.api.bff_profile_models import ProfileRequest
-    from game_market_intel.api.bff_standing_result import NameResult
     from game_market_intel.storage.postgresql.research_trial_configuration import (
         TrialSourceUse,
     )
@@ -58,7 +55,7 @@ class Cycle:
         audit: Callable[[standing_tasks.Task], AuditReceipt | None],
         client: Callable[
             [standing_tasks.Task, standing_tasks.Task],
-            tuple[NameResult, ProfileRequest, str, datetime] | None,
+            standing_tasks.ClientChoice | None,
         ],
         eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None],
     ) -> Cycle:

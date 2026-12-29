@@ -20,7 +20,7 @@ from game_market_intel.api.bff_profile_models import ProfileRequest
 from game_market_intel.api.bff_search_admission import search_draw
 from game_market_intel.api.bff_standing_audit import AuditReceipt, Lane, audit_session
 from game_market_intel.api.bff_standing_client_audit import ClientPreview, ClientResult
-from game_market_intel.api.bff_standing_delivery import expected
+from game_market_intel.api.bff_standing_delivery import challenge_pin, expected
 from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor, Outcome
 from game_market_intel.api.bff_standing_observer import Installation
@@ -37,6 +37,8 @@ from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
 )
 from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
+
+from .standing_choice import WitnessedChoice
 
 if TYPE_CHECKING:
     from .standing_control import Intent
@@ -83,6 +85,9 @@ class Task(Frozen):
         return self
 
 
+type ClientChoice = tuple[NameResult, ProfileRequest, str, datetime] | WitnessedChoice
+
+
 def verify_profile_selection(
     b: Installation,
     name: Task,
@@ -102,23 +107,59 @@ def verify_profile_selection(
     and the separately qualified target and grant. No selection is inferred
     from rank, a task digest or a matching title. This check grants no rights.
     """
+    if type(result) is not NameResult or type(choice) is not ProfileRequest:
+        raise Unsettled()
+    _verify_transition(
+        b, name, profile, receipt, (result, choice, candidate, chosen_at), eligible, use
+    )
+
+
+def _verify_transition(
+    b: Installation,
+    name: Task,
+    profile: Task,
+    receipt: AuditReceipt,
+    selection: ClientChoice,
+    eligible: ProfileRequest,
+    use: TrialSourceUse,
+) -> None:
     if (
         type(b) is not Installation
         or type(name) is not Task
         or type(profile) is not Task
         or type(receipt) is not AuditReceipt
-        or type(result) is not NameResult
-        or type(choice) is not ProfileRequest
         or type(eligible) is not ProfileRequest
         or type(use) is not TrialSourceUse
-        or type(chosen_at) is not datetime
     ):
+        raise Unsettled()
+    if type(selection) is WitnessedChoice:
+        if (
+            b.cycle != 2
+            or b.window.uses != ("name", "profile")
+            or b.window.turns != 4
+            or b.window.period_seconds != 600
+            or name.ordinal not in (1, 3)
+        ):
+            raise Unsettled()
+        chosen_at = selection.witnessed
+    elif type(selection) is tuple and len(selection) == 4:
+        result, choice, candidate, chosen_at = selection
+        if (
+            type(result) is not NameResult
+            or type(choice) is not ProfileRequest
+            or choice != eligible
+        ):
+            raise Unsettled()
+    else:
+        raise Unsettled()
+    if type(chosen_at) is not datetime:
         raise Unsettled()
     w = b.window
     try:
         b.check()
-        for selection in (choice, eligible):
-            ProfileRequest.model_validate(selection.model_dump(warnings="error"))
+        ProfileRequest.model_validate(eligible.model_dump(warnings="error"))
+        if type(selection) is tuple:
+            ProfileRequest.model_validate(selection[1].model_dump(warnings="error"))
         TrialSourceUse.model_validate(use.model_dump(warnings="error"))
         require_utc(chosen_at)
         require_utc(receipt.closed)
@@ -158,17 +199,33 @@ def verify_profile_selection(
         rights = digest(
             [
                 "selected-profile-v1",
-                choice.model_dump(mode="json"),
+                eligible.model_dump(mode="json"),
                 use.model_dump(mode="json"),
             ]
         )
-        if (
-            result.proof(operation, name.intent) != name.receipt
-            or choice != eligible
-            or use.stream != "igdb"
-            or use.display is not True
-            or profile.intent != rights
-        ):
+        if use.stream != "igdb" or use.display is not True or profile.intent != rights:
+            raise Unsettled()
+        if isinstance(selection, WitnessedChoice):
+            selection.verify(
+                challenge=challenge_pin(
+                    name.scope,
+                    name.ordinal,
+                    name.parent,
+                    name.observation,
+                    name.receipt,
+                    None,
+                    None,
+                ),
+                parent=profile.parent,
+                operation=operation,
+                intent=name.intent,
+                proof=name.receipt,
+                client_receipt=receipt.client_receipt,
+                eligible=eligible.igdb_id,
+            )
+            return
+        result, choice, candidate, _ = selection
+        if result.proof(operation, name.intent) != name.receipt:
             raise Unsettled()
         ref = expected(
             name.scope,
@@ -203,9 +260,7 @@ class ProfileChoices:
     watch: Watch
     permitted: Callable[[Intent, Interval], bool]
     audit: Callable[[Task], AuditReceipt | None]
-    client: Callable[
-        [Task, Task], tuple[NameResult, ProfileRequest, str, datetime] | None
-    ]
+    client: Callable[[Task, Task], ClientChoice | None]
     eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None]
 
     def __call__(self, intent: Intent, view: Interval) -> bool:
@@ -326,25 +381,15 @@ class ProfileChoices:
             if selected is None:
                 return False
             eligible, use = grant
-            result, choice, candidate, chosen_at = selected
             try:
-                verify_profile_selection(
-                    self.watch.binding,
-                    name,
-                    profile,
-                    receipt,
-                    result,
-                    choice=choice,
-                    candidate=candidate,
-                    chosen_at=chosen_at,
-                    eligible=eligible,
-                    use=use,
+                _verify_transition(
+                    self.watch.binding, name, profile, receipt, selected, eligible, use
                 )
             except Unsettled:
                 return False
-            if choice.igdb_id in games:
+            if eligible.igdb_id in games:
                 return False
-            games.add(choice.igdb_id)
+            games.add(eligible.igdb_id)
         return True
 
 

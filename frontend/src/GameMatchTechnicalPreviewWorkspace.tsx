@@ -5,7 +5,8 @@ import {
   useId,
   useLayoutEffect,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from "react";
 
 import Button from "./components/ui/button";
@@ -19,6 +20,9 @@ import { nativeId, type CanonicalSource } from "./jointSelection";
 import { JointReportWorkspace } from "./JointReportWorkspace";
 import type { ReportLanguage } from "./reportLanguage";
 import { NativeGameEntry } from "./NativeGameEntry";
+import { useAccountSession } from "./AccountSessionBoundary";
+import ProfileReview from "./ProfileReview";
+import { orderedProfileFor, profilePending, subscribeProfile } from "./standingDelivery";
 import { SteamCandidates } from "./SteamCandidatePanel";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
   type ProfileReport, type SteamReport } from "./reportWorkflow";
@@ -402,7 +406,7 @@ export function GameResearchWorkspace({
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
-  const identityBusy = state === "pending" || state === "verifying";
+  const identityPending = state === "pending" || state === "verifying";
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
   const [jointReportLanguage, setJointReportLanguage] = useState<ReportLanguage>();
   const [dynamicSelection, setDynamicSelection] = useState(false);
@@ -410,6 +414,11 @@ export function GameResearchWorkspace({
   const [canonicalSources, setCanonicalSources] = useState<CanonicalSource[]>(["IGDB"]);
   const [jointReportAvailable, setJointReportAvailable] = useState(false);
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
+  const account = useAccountSession();
+  const held = useSyncExternalStore(subscribeProfile, () => profilePending(account));
+  const identityBusy = identityPending || held;
+  const ordered = account && privateSearch && result ? orderedProfileFor(account, result) : undefined;
+  useLayoutEffect(() => () => ordered?.discard(), [ordered]);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
   const [chosenMatchId, setChosenMatchId] = useState<string | null>(null);
@@ -534,6 +543,7 @@ export function GameResearchWorkspace({
 
   function updateValue(field: keyof GameIdentityMatchInputValues) {
     return (event: ChangeEvent<HTMLInputElement>) => {
+      if (profilePending(account)) return;
       invalidateForInputEdit();
       setValues((current) => ({ ...current, [field]: event.target.value }));
     };
@@ -541,7 +551,7 @@ export function GameResearchWorkspace({
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (identityBusy) return;
+    if (identityBusy || profilePending(account)) return;
     const requestValues = { ...values, language: interfaceLanguage === "zh-CN"
       ? "zh-Hans" : interfaceLanguage === "zh-TW" ? "zh-Hant" : "en" };
     setValues(requestValues);
@@ -624,6 +634,7 @@ export function GameResearchWorkspace({
   }
 
   function clearPreview(): void {
+    if (profilePending(account)) return;
     requestRevision.current += 1;
     controllerRef.current?.abort();
     controllerRef.current = null;
@@ -640,7 +651,7 @@ export function GameResearchWorkspace({
   }
 
   function selectMatch(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
-    if (!result || identityBusy || !workflowCurrent() || !activeWorkspace.current) return;
+    if (!result || ordered || identityBusy || !workflowCurrent() || !activeWorkspace.current) return;
     lastSelectButton.current = trigger;
     selectionRevision.current += 1;
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
@@ -664,7 +675,7 @@ export function GameResearchWorkspace({
   }
 
   function verifyRecord(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
-    if (!result || !privateSearch || !dynamicSelection || identityBusy || !workflowCurrent() ||
+    if (!result || ordered || !privateSearch || !dynamicSelection || identityBusy || !workflowCurrent() ||
         !activeWorkspace.current || !result.matches.includes(match)) return;
     const records = result.provider_records.filter(record => match.member_record_ids.includes(record.record_id));
     const record = independentRecord(match, records, canonicalSources);
@@ -1206,6 +1217,7 @@ export function GameResearchWorkspace({
               aria-describedby={["game-match-name-helper", inputErrors.gameName ? "game-match-name-error" : null].filter(Boolean).join(" ")}
               aria-invalid={Boolean(inputErrors.gameName)}
               id="game-match-name"
+              disabled={held}
               onChange={updateValue("gameName")}
               value={values.gameName}
             />
@@ -1216,18 +1228,18 @@ export function GameResearchWorkspace({
 
         <div className={styles.actions}>
           <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={identityBusy} ref={resolveButton} type="submit" variant="contained"><UiText text={"Search games"} /></Button>
-          {identityBusy ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button"><UiText text={state === "verifying" ? "Cancel game verification" : "Cancel game search"} /></Button> : null}
+          {identityPending && !held ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button"><UiText text={state === "verifying" ? "Cancel game verification" : "Cancel game search"} /></Button> : null}
           <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={identityBusy} hidden={Boolean(selected)} onClick={clearPreview} type="button"><UiText text={"Clear game research"} /></Button>
         </div>
         <details className={styles.hints}>
           <summary><UiText text={"Can't find the right game?"} /></summary>
           {onUseManualResearch ? <>
             <Typography component="p"><UiText text={"Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection."} /></Typography>
-            <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button"><UiText text={"Use entered title for Manual research"} /></Button>
+            <Button disabled={held || !values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button"><UiText text={"Use entered title for Manual research"} /></Button>
           </> : <Typography component="p"><UiText text={"Try the game's full name or a known alias. A report requires a supported match and your explicit selection."} /></Typography>}
         </details>
       </UiElement>
-      {dynamicSelection && <NativeGameEntry sources={canonicalSources} title={values.gameName} language={interfaceLanguage}
+      {dynamicSelection && !ordered && <NativeGameEntry sources={canonicalSources} title={values.gameName} language={interfaceLanguage}
         disabled={identityBusy || !active || !workflowCurrent()} onPrepare={input => {
           clearReport(true); clearSteamState(); setChosenMatchId(null);
           void prepareTrialSelection(input);
@@ -1249,14 +1261,15 @@ export function GameResearchWorkspace({
         <Typography component="h3" id="game-match-results-heading" ref={resultsHeading} tabIndex={-1} variant="h3"><UiText text={"Unified game identity matches"} /></Typography>
         <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
+      {account && ordered && <ProfileReview account={account} ordered={ordered} />}
       {chosenMatch && <MatchCard data={result} key={chosenMatch.match_id} match={chosenMatch}
-        disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources}
+        disabled={identityBusy || !!ordered} joint={dynamicSelection} canonicalSources={canonicalSources}
         onVerify={privateSearch ? verifyRecord : undefined} onSelect={selectMatch} />}
       <details key={chosenMatch ? `alternatives-${chosenMatch.match_id}` : "all-results"} open={chosenMatch ? undefined : true}
         hidden={!!chosenMatch && primaryMatches.length + secondaryMatches.length === 0}>
         <summary hidden={!chosenMatch}><UiText text={"Other search results ({count})"} values={{ count: primaryMatches.length + secondaryMatches.length }} /></summary>
       {primaryMatches.length ? <div className={styles.matchList}>
-        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
+        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy || !!ordered} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
       </div> : <Typography component="p"><UiText text={"No identity-selectable matches are available."} /></Typography>}
       <section aria-labelledby="game-match-secondary-heading" className={styles.secondary}>
         <div className={styles.resultHeading}>
@@ -1264,7 +1277,7 @@ export function GameResearchWorkspace({
           <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
         </div>
         {secondaryMatches.length ? <div className={styles.matchList}>
-          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy}
+          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy || !!ordered}
             joint={dynamicSelection} canonicalSources={canonicalSources} onVerify={privateSearch ? verifyRecord : undefined} onSelect={selectMatch} />)}
         </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
