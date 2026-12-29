@@ -8,9 +8,10 @@ cannot change a grade, fabricate a third vote or confer execution rights.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from uuid import UUID
 
+from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
@@ -24,7 +25,10 @@ from game_market_intel.research_reports.quality_pair.experiment_journal import (
 from game_market_intel.research_reports.quality_pair.experiment_panel_relations import (
     LinkedResponse,
 )
-from game_market_intel.research_reports.quality_pair.experiment_progress import Proposal
+from game_market_intel.research_reports.quality_pair.experiment_progress import (
+    Action,
+    Proposal,
+)
 from game_market_intel.research_reports.quality_pair.experiment_review_budget import (
     ReviewBudget,
     ReviewHistory,
@@ -50,6 +54,7 @@ from game_market_intel.research_reports.quality_pair.experiment_review_wire impo
 from game_market_intel.research_reports.quality_pair.experiment_rounds import (
     CitedPanel,
     FirstCell,
+    Receipt,
     Request,
     _texts,
     require_dispatch,
@@ -60,7 +65,14 @@ from game_market_intel.research_reports.quality_pair.experiment_scoring import (
 )
 from game_market_intel.research_reports.strategy_contract import Hash
 
-from .experiment_panel import Reviewed, advance
+from .experiment_panel import Reviewed, _recover, advance
+
+
+def witness_scope(ticket: Ticket) -> Hash:
+    """The closing timestamp is unknown when the original ticket is pinned."""
+    return digest(
+        ["ordered-light-v2", ticket.model_dump(mode="json", exclude={"stopped"})]
+    )
 
 
 class Registration(Frozen):
@@ -71,10 +83,12 @@ class Registration(Frozen):
     inherited: Hash
     history: Hash
     evidence: Hash
+    # Unversioned registrations are readable only with their existing seal.
+    witness: Hash | None = None
 
     @property
     def commitment(self) -> Hash:
-        return digest([VERSION, self.model_dump(mode="json")])
+        return digest([VERSION, self.model_dump(mode="json", exclude_none=True)])
 
 
 def _pin(
@@ -162,7 +176,7 @@ class ReviewRun:
     pins: tuple[Hash, ...]
     cuts: tuple[Hash, ...]
 
-    def _journal(self, policy: ResearchCostPolicy, expected: Hash) -> Reviewed:
+    def _load(self, policy: ResearchCostPolicy, expected: Hash) -> Journal:
         reg = self.registration
         panel = self.panel
         require_dispatch(panel, synthetic=True)
@@ -177,11 +191,13 @@ class ReviewRun:
             or reg.evidence != self.evidence.discovery
             or not panel.blocks
             or policy.synthetic is not True
-            or self.ticket.stopped is None
+            or reg.witness not in (None, witness_scope(self.ticket))
+            or reg.allocation != panel.allocation()
+            or panel.inherited != self.inherited
         ):
             raise ValueError("Unregistered review.")
         self.evidence.verify_register()
-        journal = Journal.read(
+        return Journal.read(
             self.panel.batch,
             self.ticket,
             self.entries,
@@ -191,17 +207,143 @@ class ReviewRun:
             policy=policy,
             registration=panel.registration,
         )
-        checkpoints: tuple[Hash, ...] = tuple(
-            cut(reg, self.evidence, row.position // 3, row)
-            for row in self.entries
-            if row.kind == "response" and row.position % 3 == 2
-        )
-        if len(checkpoints) != 11 or checkpoints != self.cuts:
-            raise ValueError("Changed pre-ruling evidence.")
-        outcome = advance(panel, journal, policy)
+
+    def _checkpoints(self) -> tuple[Hash, ...]:
+        """Commit the ordered light calls and settled ledger up to each pair."""
+        reg = self.registration
+        pins = iter(self.pins)
+        head = reg.commitment
+        result = []
+        for entry in self.entries:
+            if entry.kind != "response":
+                continue
+            n = entry.position
+            if reg.witness is not None:
+                pin = next(pins, None)
+                if not pin:
+                    raise ValueError("Missing light request binding.")
+                row = self.records[n - 1]
+                head = digest(
+                    [
+                        reg.witness,
+                        head,
+                        n,
+                        pin,
+                        row.model_dump(mode="json"),
+                        entry.head,
+                        entry.recorded.isoformat(),
+                    ]
+                )
+            if n % 3 == 2:
+                original = cut(reg, self.evidence, n // 3, entry)
+                result.append(
+                    original if reg.witness is None else digest([original, head])
+                )
+        if reg.witness is not None and next(pins, None) is not None:
+            raise ValueError("Extra light request binding.")
+        return tuple(result)
+
+    def _journal(self, policy: ResearchCostPolicy, expected: Hash) -> Reviewed:
+        if self.ticket.stopped is None:
+            raise ValueError("Unregistered review.")
+        journal = self._load(policy, expected)
+        outcome = advance(self.panel, journal, policy)
         if not isinstance(outcome, Reviewed):
             raise ValueError("Incomplete review.")
         return outcome
+
+    def _bound_votes(
+        self, requests: tuple[Request, ...], history: tuple[Receipt, ...]
+    ) -> dict[int, list[tuple[Request, LinkedResponse]]]:
+        paid = ((i, r) for i, r in enumerate(self.records, 1) if r.postings)
+        votes: dict[int, list[tuple[Request, LinkedResponse]]] = {}
+        contexts = self.registration.contexts
+        if len(contexts) != 33 or len(set(contexts)) != 33:
+            raise ValueError("Invalid or repeated review context.")
+        for (position, row), ask, receipt, pin in zip(
+            paid, requests, history, self.pins, strict=True
+        ):
+            wire = ReviewWire.build(ask, row.operation, synthetic=True)
+            if (
+                position < 4
+                or receipt.context != contexts[position - 4]
+                or ask.sample != row.sample
+                or ask.key != row.pin
+                or receipt.request != ask.key
+                or receipt.accounting != row.binding()
+                or not isinstance(receipt.response, LinkedResponse)
+                or pin != _pin(wire, position, row.request, receipt.response)
+            ):
+                raise ValueError("Changed light request or settlement.")
+            votes.setdefault((position - 1) // 3, []).append((ask, receipt.response))
+        return votes
+
+    def _prefix(
+        self, policy: ResearchCostPolicy, expected: Hash, at: datetime
+    ) -> Journal:
+        require_utc(at)
+        n = len(self.records)
+        if (
+            self.registration.witness is None
+            or not 5 <= n <= 35
+            or n % 3 != 2
+            or not self.entries
+            or self.entries[-1].kind != "response"
+            or self.entries[-1].position != n
+            or self.ticket.stopped is not None
+            or not self.entries[-1].recorded <= at < self.ticket.deadline
+        ):
+            raise ValueError("Not an open pre-ruling checkpoint.")
+        journal = self._load(policy, expected)
+        if not all(r.state == "answered" for r in self.records[-2:]):
+            raise ValueError("Missing initial review.")
+        claims = {item.key: item.claim for item in self.evidence.claims}
+        readings = {item.location: item.claim for item in self.evidence.readings}
+        seen: set[Hash] = set()
+        for issue in self.evidence.objections:
+            owner = claims.get(issue.target)
+            if not owner or issue.target in seen:
+                raise ValueError("Different or repeated objection target.")
+            seen.add(issue.target)
+            places = issue.locations + issue.rebuttal
+            if len(set(places)) != len(places) or any(
+                readings.get(loc) != owner for loc in places
+            ):
+                raise ValueError("Different challenged observation.")
+        return journal
+
+    def _check_initials(self, journal: Journal, at: datetime) -> None:
+        history, _ = _recover(journal, self.panel)
+        _, requests = self.panel.inspect(history, expected=self.panel.key, at=at)
+        self._bound_votes(requests, history)
+
+    def witness(
+        self, policy: ResearchCostPolicy, *, expected: Hash, at: datetime
+    ) -> Hash:
+        """Independently verify a prefix ending at the second initial answer."""
+        journal = self._prefix(policy, expected, at)
+        cuts = self._checkpoints()
+        if len(cuts) != len(self.records) // 3 or cuts[:-1] != self.cuts:
+            raise ValueError("Changed pre-ruling evidence.")
+        self._check_initials(journal, at)
+        return cuts[-1]
+
+    def proceed(
+        self, policy: ResearchCostPolicy, *, expected: Hash, at: datetime
+    ) -> Action:
+        """Only propose a ruling or skip after reading the independent receipt."""
+        journal = self._prefix(policy, expected, at)
+        if len(self.cuts) != len(self.records) // 3 or self.cuts != self._checkpoints():
+            raise ValueError("Changed pre-ruling evidence.")
+        self._check_initials(journal, at)
+        action = advance(self.panel, journal, policy)
+        if (
+            not isinstance(action, Action)
+            or action.kind not in ("prepare", "skip")
+            or action.proposal.position != len(self.records) + 1
+        ):
+            raise ValueError("Unexpected ruling position.")
+        return action
 
     def _verify_calls(self, reviewed: Reviewed) -> None:
         panel = self.panel
@@ -211,22 +353,9 @@ class ReviewRun:
         progress, requests = panel.inspect(reviewed.history, expected=panel.key, at=at)
         if progress != reviewed.assessment:
             raise ValueError("Inconsistent journal replay.")
-        paid = ((i, r) for i, r in enumerate(self.records, 1) if r.postings)
-        votes: dict[int, list[tuple[Request, LinkedResponse]]] = {}
-        for (position, row), ask, receipt, pin in zip(
-            paid, requests, reviewed.history, self.pins, strict=True
-        ):
-            wire = ReviewWire.build(ask, row.operation, synthetic=True)
-            if (
-                ask.sample != row.sample
-                or ask.key != row.pin
-                or receipt.request != ask.key
-                or receipt.accounting != row.binding()
-                or not isinstance(receipt.response, LinkedResponse)
-                or pin != _pin(wire, position, row.request, receipt.response)
-            ):
-                raise ValueError("Changed light request or settlement.")
-            votes.setdefault((position - 1) // 3, []).append((ask, receipt.response))
+        votes = self._bound_votes(requests, reviewed.history)
+        if len(self.cuts) != 11 or self.cuts != self._checkpoints():
+            raise ValueError("Changed pre-ruling evidence.")
         for unit, items in votes.items():
             case = panel.cases[(unit // 3) % 2]
             verify_choices(case, self.evidence, unit, tuple(items))
@@ -334,7 +463,8 @@ class ReviewRun:
     ) -> Hash:
         """Require the separate receipts retained before each ruling or skip."""
         if (
-            type(witnesses) is not tuple
+            self.registration.witness is None
+            or type(witnesses) is not tuple
             or len(witnesses) != 11
             or witnesses != self.cuts
         ):

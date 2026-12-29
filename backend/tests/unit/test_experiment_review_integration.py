@@ -379,6 +379,7 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
         inherited=historical_pin(inherited, books.paid, ordered=prior),
         history=books.commitment,
         evidence=evidence.discovery,
+        witness=review.witness_scope(store.ticket),
     )
     anchor = witness_dir / "registration"
     with anchor.open("x", encoding="ascii") as stream:
@@ -386,11 +387,39 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
     start = panel.advance(target, store.recover(), POLICY)
     assert isinstance(start, Checkpoint) and start.kind == "panel"
     store.mark(start)
-    pins = []
-    cuts = []
+    pins: list[Hash] = []
+    cuts: list[Hash] = []
+    held: list[Hash] = []
+
+    def prefix() -> review.ReviewRun:
+        return review.ReviewRun(
+            registration,
+            target,
+            inherited,
+            books,
+            evidence,
+            store.ticket,
+            tuple(store.entries),
+            tuple(store.rows),
+            store.tip,
+            tuple(pins),
+            tuple(cuts),
+        )
+
+    expected = anchor.read_text(encoding="ascii")
+    action: Action | Checkpoint | panel.Reviewed
     for n in range(1, 37):
         journal = store.recover()
-        action = panel.advance(target, journal, POLICY)
+        if n > 3 and n % 3 == 0:
+            saved = tuple(
+                (witness_dir / str(i)).read_text(encoding="ascii")
+                for i in range(1, n // 3)
+            )
+            action = replace(prefix(), cuts=saved).proceed(
+                POLICY, expected=expected, at=store.clock()
+            )
+        else:
+            action = panel.advance(target, journal, POLICY)
         assert isinstance(action, Action)
         proposal = action.proposal
         assert proposal.position == n
@@ -465,12 +494,19 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
         assert [p.reason for p in store.rows[-1].postings] == ["reserve", "settle"]
         if n % 3 == 2:
             unit = (n - 1) // 3
-            witness = review.cut(registration, evidence, unit, store.entries[-1])
+            checkpoint = prefix()
+            witness = checkpoint.witness(POLICY, expected=expected, at=store.clock())
             with (witness_dir / str(unit)).open("x", encoding="ascii") as stream:
                 stream.write(witness)
             cuts.append(witness)
-            pending = _before_correction(evidence)
-            other = review.cut(registration, pending, unit, store.entries[-1])
+            if unit == 1:
+                pending = _before_correction(evidence)
+                other = replace(checkpoint, evidence=pending).witness(
+                    POLICY, expected=expected, at=store.clock()
+                )
+            else:
+                other = witness
+            held.append(other)
             path = witness_dir / f"pending-{unit}"
             with path.open("x", encoding="ascii") as stream:
                 stream.write(other)
@@ -492,28 +528,17 @@ def witnessed(tmp_path_factory: pytest.TempPathFactory) -> Witnessed:
     paid = tuple(r for r in store.rows if r.postings)
     for row, vote in zip(paid, result.history, strict=True):
         assert row.pin == vote.request and row.binding() == vote.accounting
-    run = review.ReviewRun(
-        registration,
-        target,
-        inherited,
-        books,
-        evidence,
-        store.ticket,
-        tuple(store.entries),
-        tuple(store.rows),
-        store.tip,
-        tuple(pins),
-        tuple(cuts),
-    )
+    run = prefix()
     witnesses = tuple(
         (witness_dir / str(i)).read_text(encoding="ascii") for i in range(1, 12)
     )
     assert witnesses == run.cuts
-    held = tuple(
+    assert expected == anchor.read_text(encoding="ascii")
+    pending_cuts = tuple(
         (witness_dir / f"pending-{i}").read_text(encoding="ascii") for i in range(1, 12)
     )
-    expected = anchor.read_text(encoding="ascii")
-    return run, witnesses, expected, held
+    assert tuple(held) == pending_cuts
+    return run, witnesses, expected, pending_cuts
 
 
 def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
@@ -567,6 +592,81 @@ def test_replay_improvement_and_accounting(witnessed: Witnessed) -> None:
     )
 
 
+def test_require_ordered_light_pair_before_ruling(witnessed: Witnessed) -> None:
+    run, cuts, expected, _ = witnessed
+    second = next(e for e in run.entries if e.position == 17 and e.kind == "response")
+    rows = run.records[:17]
+    prefix = replace(
+        run,
+        ticket=run.ticket.model_copy(update={"stopped": None}),
+        records=rows,
+        entries=run.entries[: second.seq],
+        head=second.head,
+        pins=run.pins[: sum(bool(row.postings) for row in rows)],
+        cuts=cuts[:4],
+    )
+    assert rows[-1].state == rows[-2].state == "answered"
+    assert sum(len(r.postings) for r in rows) == 20
+    at = second.recorded
+    a, b = prefix.pins[-2:]
+    assert a != b
+    crossed = replace(prefix, pins=(*prefix.pins[:-2], b, a))
+    with pytest.raises(ValueError, match=r"^Changed light request or settlement\.$"):
+        crossed.witness(POLICY, expected=expected, at=at)
+    for bad, reason in (
+        (prefix, "Changed pre-ruling evidence"),
+        (replace(crossed, cuts=cuts[:5]), "Changed pre-ruling evidence"),
+        (
+            replace(prefix, pins=prefix.pins[:-1], cuts=cuts[:5]),
+            "Missing light request binding",
+        ),
+        (
+            replace(prefix, pins=(*prefix.pins, a), cuts=cuts[:5]),
+            "Extra light request binding",
+        ),
+        (replace(prefix, cuts=(*cuts[:4], cuts[5])), "Changed pre-ruling evidence"),
+    ):
+        with pytest.raises(ValueError, match=rf"^{reason}\.$"):
+            bad.proceed(POLICY, expected=expected, at=at)
+    with pytest.raises(ValueError, match=r"^Changed light request or settlement\.$"):
+        replace(crossed, cuts=crossed._checkpoints()).proceed(
+            POLICY, expected=expected, at=at
+        )
+    ready = replace(prefix, cuts=cuts[:5])
+    changed = ready.ticket.model_copy(
+        update={"deadline": ready.ticket.deadline - timedelta(microseconds=1)}
+    )
+    assert at < changed.deadline
+    with pytest.raises(ValueError, match=r"^Unregistered review\.$"):
+        replace(ready, ticket=changed).proceed(POLICY, expected=expected, at=at)
+    issue = run.evidence.objections[0]
+    other = next(c for c in run.evidence.claims if c.key != issue.target)
+    for extra, reason in (
+        (issue, "Different or repeated objection target"),
+        (
+            issue.model_copy(update={"target": digest("foreign")}),
+            "Different or repeated objection target",
+        ),
+        (
+            issue.model_copy(update={"target": other.key}),
+            "Different challenged observation",
+        ),
+    ):
+        forged = run.evidence.model_copy(update={"objections": (issue, extra)})
+        assert forged.discovery == run.registration.evidence
+        with pytest.raises(ValueError, match=rf"^{reason}\.$"):
+            replace(prefix, evidence=forged).witness(POLICY, expected=expected, at=at)
+        with pytest.raises(ValueError, match=rf"^{reason}\.$"):
+            replace(ready, evidence=forged).proceed(POLICY, expected=expected, at=at)
+    for moment in (at - timedelta(microseconds=1), ready.ticket.deadline):
+        with pytest.raises(ValueError, match=r"^Not an open pre-ruling checkpoint\.$"):
+            ready.proceed(POLICY, expected=expected, at=moment)
+    assert ready.records == rows and ready.entries[-1] == second
+    action = ready.proceed(POLICY, expected=expected, at=at)
+    assert action.kind == "prepare" and action.proposal.position == 18
+    assert action.head == second.head and ready.records == rows
+
+
 def test_reject_replaced_registration_and_wires(witnessed: Witnessed) -> None:
     run, witnesses, expected, _ = witnessed
     reg = run.registration.model_copy(update={"inherited": digest("other cell")})
@@ -586,11 +686,7 @@ def test_reject_missing_and_recomputed_cuts(witnessed: Witnessed) -> None:
     objection = Objection(target=claim.key, locations=claim.locations)
     changed = run.evidence.model_copy(update={"objections": (objection,)})
     assert changed.discovery == run.registration.evidence
-    cuts = tuple(
-        review.cut(run.registration, changed, row.position // 3, row)
-        for row in run.entries
-        if row.kind == "response" and row.position % 3 == 2
-    )
+    cuts = replace(run, evidence=changed)._checkpoints()
     assert cuts[0] != witnesses[0] and cuts[1:] == witnesses[1:]
     for replay in (
         replace(run, cuts=run.cuts[1:]),

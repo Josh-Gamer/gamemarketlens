@@ -48,9 +48,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   allowed a stale confirmation. With the revised receiver (9860), a fresh
   process recovered the result after sealing without a callback. One
   task, two observations and one verification survived a repeat read.
-  Check the [two original directories](docs/product/source-support.md#independent-observer-coverage),
-  the actual Windows host, authority and counters before use.
-  No second live round is established.
+  Windows isolation (9892) covered idle scans, parent exit, withdrawal
+  and expiry. Before a second live round, verify the Windows launcher
+  with a task, the [two original directories](docs/product/source-support.md#independent-observer-coverage),
+  authority, counters and actual intake configuration (9875).
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -274,14 +275,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     checks original plans, independent assignments, measured objections,
     seals and net exposure. Readback of the same synthetic votes (9769,
     9770) preserved both improvements while the disputed evidence changed
-    eligibility. The cold reader (9796) verified 11 pre-ruling witnesses
-    per variant and rejected missing or substituted cuts. In 9798, 30
-    positions used one fact wording across two original observations.
-    Two candidate references need not be two selected citations. Distinct
-    links do not prove independent support. Check both registered upstream
-    observations and native sources, including rebuttals. A repeated
-    calculation can repeat a shared mistake (9794). Scope, lineage and
-    semantic equivalence still need independent registration.
+    eligibility. Preserve the cold read (9796) and the late rejection
+    of swapped request digests (9876). New pre-ruling witnesses bind
+    the ticket, ordered lightweight requests, objections and postings.
+    Keep old seals readable only (9889). In isolation (9891), a new
+    process recovered an unacknowledged witness before arbitration.
+    Both reviewers selected two passages for each of 18 judgments in
+    the second game (9872). These share one upstream observation.
+    Across both games, 30 positions use one wording and two original
+    observations (9798). Independent and unknown origins were tested
+    separately. Verify scope, lineage, rebuttals and semantic support
+    independently. Recalculation can repeat a shared error (9794).
     Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). Retain all overlapping limits.
     No new calls, window, production activation or adoption are approved.
