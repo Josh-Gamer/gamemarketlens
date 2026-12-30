@@ -452,7 +452,8 @@ class ChoiceClient:
             # Neither the network timeout nor a new signature extends it.
             cutoff = end if previous is None else min(end, previous + presence.LIFE)
             prior = trace.started + (cutoff - stamp).total_seconds()
-            lease_first = prior < stop
+            # A tie retains the request or overall deadline at every check.
+            expiry = "prior_lease" if prior < stop else "deadline"
             stop = min(stop, prior)
             trace.stage, trace.stop = "sign", stop
             trace.mark()  # Pre-sign authorization, including any transfer wait.
@@ -493,7 +494,7 @@ class ChoiceClient:
                 trace.left = left
                 if left <= 0:
                     trace.decision = at
-                    trace.boundary = "prior_lease" if lease_first else "deadline"
+                    trace.boundary = expiry
                     raise TimeoutError()
                 trace.boundary = None
                 return left
@@ -533,7 +534,7 @@ class ChoiceClient:
                 at = monotonic()
                 if at >= stop:
                     trace.decision = at
-                    trace.boundary = "deadline"
+                    trace.boundary = expiry
                     raise TimeoutError()
                 self._signalling = False
             return self._sequence, stamp, end

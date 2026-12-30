@@ -73,13 +73,15 @@ def test_delivery_support_tracks_intake_after_client_confirmation() -> None:
     start = INTAKE_PROFILES.index(FIRST_DELIVERY)
     assert delivery.CLIENT_PROFILES == INTAKE_PROFILES[start:]
     assert set(DELIVERY_CATALOGS) <= set(delivery.CLIENT_PROFILES)
-    assert INTAKE_PROFILES[-4:] == (
+    since_followon = INTAKE_PROFILES.index("gml-security-v174-standing-followon")
+    assert INTAKE_PROFILES[since_followon:] == (
         "gml-security-v174-standing-followon",
         "gml-security-v175-review-preparation",
         "gml-security-v176-observation-validity",
         "gml-security-v177-standing-final",
+        "gml-security-v178-standing-continuation",
     )
-    for contract in INTAKE_PROFILES[-4:]:
+    for contract in INTAKE_PROFILES[since_followon:]:
         assert delivery.requires_client(contract, "name")
         assert delivery.requires_client(contract, "profile")
         assert not delivery.requires_client(contract, "identity")

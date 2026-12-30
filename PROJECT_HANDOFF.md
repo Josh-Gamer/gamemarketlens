@@ -700,8 +700,8 @@ calls, manual recovery and interfaces that block unrelated work.
   Test compatible changes through audited declarations without changing
   Worker scheduling or migrating the database. Verify historical bindings,
   permissions and rollback.
-  Keep routine [renewals](#standing-renewal-controls) and
-  [risk reconciliation](#fee-reconciliation) within the approved data model.
+  Keep [rounds, temporary identities and recovery](#standing-renewal-controls)
+  and [risk reconciliation](#fee-reconciliation) within the approved data model.
   Review changes to that model, grants or charging semantics separately.
 - **Automatic consistency checks (§§4A.6, 4A.8–9, 4A.15).** When rules,
   contracts, schemas or settings change, identify affected entry points
@@ -1285,9 +1285,16 @@ with permission checks for changes and revocation. Before unattended
 renewal verify preapproval, identity, role, revocation, version, usage,
 balance and independent deadlines. Never broaden scope, raise budgets,
 reset consumption, revive tickets or extend material access or custody.
-Verify unique effect, independent readback and audit across normal use,
-races, restart, lost receipts, expiry, withdrawal, cap exhaustion and
-failures. Stop only affected work.
+Use SC177 and SC178 as regression cases. If the same authorization
+explicitly covers successors, register the next round and issue one fresh
+temporary identity under policy without another owner prompt. First
+confirm that the previous executor has lost authority and that no work
+remains in flight or independent reconciliation proves safe takeover.
+Preserve the account, purpose, risk bounds, cumulative usage and deadlines.
+Stop at a one-time limit or scope change. Verify unique execution,
+independent readback and audit history across repeated failures, competing
+takeovers, restart, lost receipts, expiry, withdrawal and cap exhaustion.
+Stop only affected work.
 
 Use one time budget across database connections and transactions, sources,
 models, queue and Worker claims and renewals, independent approval, sealing,

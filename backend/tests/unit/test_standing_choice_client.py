@@ -280,6 +280,57 @@ def test_renewal_cannot_write_beyond_prior_lease(
     assert written == [1] and client.closed
 
 
+@pytest.mark.parametrize(
+    ("renew_at", "overall", "advance", "cause"),
+    [
+        (21, 60, 4, "prior_lease"),
+        (16, 60, 8, "deadline"),
+        (15, 21, 6, "deadline"),
+        (17, 60, 8, "deadline"),
+        (20, 25, 5, "deadline"),
+    ],
+)
+def test_heartbeat_accept_keeps_earliest_bound(
+    pair: Pair,
+    monkeypatch: pytest.MonkeyPatch,
+    renew_at: int,
+    overall: int,
+    advance: int,
+    cause: str,
+) -> None:
+    start = pair.now()
+    pair.config = replace(pair.config, until=start + timedelta(seconds=overall))
+    monkeypatch.setattr(
+        local, "monotonic", lambda: (pair.now() - start).total_seconds()
+    )
+    replies: list[bytes] = []
+    acknowledge = presence.acknowledgement
+
+    def post(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        assert remaining() > 0
+        replies.append(acknowledge(body[64:]))
+        return replies[-1]
+
+    def finish_checking(message: bytes) -> bytes:
+        # Time elapses after post-transport revalidation, before final acceptance.
+        pair.batch.rig.at += timedelta(seconds=advance)
+        return acknowledge(message)
+
+    client = pair.start(post)
+    assert client.heartbeat(lambda: True)[0] == 1
+    pair.batch.rig.at += timedelta(seconds=renew_at)
+    monkeypatch.setattr(presence, "acknowledgement", finish_checking)
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    first = client.failure
+    assert first is not None and first.stage == "accept"
+    assert (first.reason, first.sequence, first.boundary) == ("timeout", 2, cause)
+    assert first.remaining_us == 0 and first.elapsed_us == advance * 1_000_000
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    assert client.closed and client.failure is first and len(replies) == 2
+
+
 def test_diagnostic_failure_cannot_change_stop(
     pair: Pair, monkeypatch: pytest.MonkeyPatch
 ) -> None:
