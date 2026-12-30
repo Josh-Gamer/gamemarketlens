@@ -126,9 +126,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   before observation. Preserve the unknown exit cause (13054), restored
   service (13055), failed read-only ticket (13062) and independent closure
   (13068). Neither search nor profile delivery is established.
-  Before the [one seventh round](docs/product/source-support.md#independent-client-receipts)
-  verify supervisor exit reporting and the current [renewal](docs/product/source-support.md#standing-renewal).
-  Keep the first intent bound to the expired task and use a new operation.
+  [SC180 installation](docs/project/runtime-baseline.md#sc180-production-adoption)
+  was independently confirmed (13866). The [seventh round](docs/product/source-support.md#independent-client-receipts)
+  ended with a connection timeout on heartbeat five (14143). Preserve
+  both expired first tasks and the independent stop (14148). Verify the
+  [renewal](docs/product/source-support.md#standing-renewal) and any
+  applicable successor decision before a new operation.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters

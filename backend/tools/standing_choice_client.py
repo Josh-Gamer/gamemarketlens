@@ -45,7 +45,15 @@ class Configuration:
     binding: Installation
     origin: str
     until: datetime
+    # Existing signed exchange and parent handover limits stay independent
+    # of an explicitly approved longer whole-request budget.
     timeout_seconds: float
+    request_timeout_seconds: float | None = None
+
+    @property
+    def request_seconds(self) -> float:
+        total = self.request_timeout_seconds
+        return self.timeout_seconds if total is None else total
 
     def __reduce__(self) -> Never:
         raise TypeError("Local handoff only.")
@@ -347,6 +355,8 @@ class ChoiceClient:
                 or not window.starts < config.until <= window.ends
                 or type(config.timeout_seconds) not in (float, int)
                 or not 0 < config.timeout_seconds <= 8
+                or type(config.request_seconds) not in (float, int)
+                or not config.timeout_seconds <= config.request_seconds <= 12
                 or not callable(authorize)
                 or approved(config) is not True
                 or stopped.done()
@@ -478,7 +488,7 @@ class ChoiceClient:
         cfg = self._config
         try:
             trace.origin = trace.started = monotonic()
-            request_stop = min(self._end, trace.started + cfg.timeout_seconds)
+            request_stop = min(self._end, trace.started + cfg.request_seconds)
             trace.stop = request_stop
             with self._lock:
                 trace.proposed = self._sequence + 1
@@ -560,7 +570,7 @@ class ChoiceClient:
             def issue() -> bytes:
                 # Keep the original timeout and prior lease through acceptance.
                 # The new lease and its ACK both use the actual wire timestamp.
-                nonlocal stamp, end, message
+                nonlocal stamp, end, message, stop, cutoff, expiry
                 socket_budget()
                 with self._lock:
                     if (
@@ -572,6 +582,16 @@ class ChoiceClient:
                     ):
                         raise Unsettled()
                     stamp = self._last
+                    signed = monotonic()
+                    if stamp >= cutoff or signed >= stop:
+                        trace.boundary = expiry
+                        raise TimeoutError()
+                    # Tighten the ACK budget without extending the prior lease
+                    # or shortening the lifetime encoded in the new signal.
+                    if signed + cfg.timeout_seconds <= stop:
+                        expiry = "deadline"
+                        stop = trace.stop = signed + cfg.timeout_seconds
+                    cutoff = min(cutoff, stamp + timedelta(seconds=cfg.timeout_seconds))
                     end = min(cfg.until, stamp + presence.LIFE)
                     message = presence.frame(receipt, sequence, stamp, end)
                     frame = self._key.sign(message) + message
@@ -593,12 +613,15 @@ class ChoiceClient:
             if answer != presence.acknowledgement(message):
                 raise Unsettled()
             trace.stage = "accept"
+            verified = self._now()
+            require_utc(verified)
             with self._lock:
-                if self._key is None or self._stopped.done():
+                if self._key is None or self._stopped.done() or verified < stamp:
                     raise Unsettled()
                 at = monotonic()
-                if at >= stop:
+                if at >= stop or verified >= cutoff:
                     trace.decision = at
+                    trace.left = min(stop - at, (cutoff - verified).total_seconds())
                     trace.boundary = expiry
                     raise TimeoutError()
                 self._signalling = False
@@ -649,7 +672,7 @@ class ChoiceClient:
         cfg = self._config
         number = 2 if prior is None else 4
         trace.started = trace.origin = monotonic()
-        end = min(trace.started + cfg.timeout_seconds, self._end)
+        end = min(trace.started + cfg.request_seconds, self._end)
         trace.stop = end
         if (
             type(challenge) is not str
@@ -669,7 +692,8 @@ class ChoiceClient:
             return min(limit, cfg.until)
 
         initial = self._current()
-        cutoff = min(allowed(), initial + timedelta(seconds=cfg.timeout_seconds))
+        authorized = min(allowed(), initial + timedelta(seconds=cfg.request_seconds))
+        cutoff = authorized
         end = min(end, monotonic() + (cutoff - self._current()).total_seconds())
         trace.stop = end
         trace.stage = "before_transport"
@@ -678,7 +702,7 @@ class ChoiceClient:
 
         def remaining() -> float:
             trace.boundary = "authority"
-            if self.closed or self._stopped.done() or allowed() < cutoff:
+            if self.closed or self._stopped.done() or allowed() < authorized:
                 raise Unsettled()
             at = self._current()
             left = min(end - monotonic(), (cutoff - at).total_seconds())
@@ -693,10 +717,23 @@ class ChoiceClient:
         message = b""
 
         def issue() -> bytes:
-            nonlocal issued, message
+            nonlocal issued, message, end, cutoff
             issued = self._current()
-            if message or issued >= cutoff or monotonic() >= end:
+            signed = monotonic()
+            if message or issued >= cutoff or signed >= end:
                 raise Unsettled()
+            end = trace.stop = min(end, signed + cfg.timeout_seconds)
+            if cfg.request_seconds > cfg.timeout_seconds:
+                # Also bound the wire's UTC expiry by the remaining request
+                # clock. Revalidation above still checks the original grant.
+                left_us = int((end - signed) * 1_000_000)
+                cutoff = min(
+                    cutoff,
+                    issued + timedelta(seconds=cfg.timeout_seconds),
+                    issued + timedelta(microseconds=left_us),
+                )
+                if cutoff <= issued:
+                    raise Unsettled()
             message = wire.request_bytes(
                 cfg.binding,
                 cfg.origin,

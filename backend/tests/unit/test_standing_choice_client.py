@@ -283,10 +283,13 @@ def test_initial_check_cannot_restart_request(
         assert first.remaining_us == -6_499_999
 
 
+@pytest.mark.parametrize("total", [None, 12])
 def test_renewal_cannot_write_beyond_prior_lease(
     pair: Pair,
     monkeypatch: pytest.MonkeyPatch,
+    total: int | None,
 ) -> None:
+    pair.config = replace(pair.config, request_timeout_seconds=total)
     rig = pair.batch.rig
     start = pair.now()
     monkeypatch.setattr(
@@ -323,8 +326,10 @@ def test_renewal_cannot_write_beyond_prior_lease(
         (20, 25, 5, "deadline"),
     ],
 )
+@pytest.mark.parametrize("total", [None, 12])
 def test_heartbeat_accept_keeps_earliest_bound(
     pair: Pair,
+    total: int | None,
     monkeypatch: pytest.MonkeyPatch,
     renew_at: int,
     overall: int,
@@ -332,7 +337,11 @@ def test_heartbeat_accept_keeps_earliest_bound(
     cause: str,
 ) -> None:
     start = pair.now()
-    pair.config = replace(pair.config, until=start + timedelta(seconds=overall))
+    pair.config = replace(
+        pair.config,
+        until=start + timedelta(seconds=overall),
+        request_timeout_seconds=total,
+    )
     monkeypatch.setattr(
         local, "monotonic", lambda: (pair.now() - start).total_seconds()
     )
@@ -362,6 +371,38 @@ def test_heartbeat_accept_keeps_earliest_bound(
     with pytest.raises(Unsettled):
         client.heartbeat(lambda: True)
     assert client.closed and client.failure is first and len(replies) == 2
+
+
+@pytest.mark.parametrize("clock", ["utc", "monotonic"])
+def test_extended_request_cannot_accept_an_eight_second_old_ack(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch, clock: str
+) -> None:
+    pair.config = replace(pair.config, request_timeout_seconds=12)
+    tick = [100.0]
+    monkeypatch.setattr(local, "monotonic", lambda: tick[0])
+    ack = presence.acknowledgement
+    sent: list[int] = []
+
+    def post(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        assert remaining() == 8
+        sent.append(1)
+        return ack(body[64:])
+
+    def verify(message: bytes) -> bytes:
+        if clock == "utc":
+            pair.batch.rig.at += timedelta(seconds=8)
+        else:
+            tick[0] += 8
+        return ack(message)
+
+    client = pair.start(post)
+    monkeypatch.setattr(presence, "acknowledgement", verify)
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    first = client.failure
+    assert first is not None and first.stage == "accept"
+    assert first.boundary == "deadline" and first.remaining_us == 0
+    assert client.closed and sent == [1]
 
 
 def test_diagnostic_failure_cannot_change_stop(
@@ -431,6 +472,16 @@ def test_only_one_nonserializable_identity(pair: Pair) -> None:
     assert client.closed and not pair.calls
     with pytest.raises(Unsettled):
         client.public_bytes_raw()
+
+
+@pytest.mark.parametrize("total", [12.001, 7, float("nan"), float("inf"), True])
+def test_request_bound_requires_explicit_finite_duration(
+    pair: Pair, total: float
+) -> None:
+    pair.config = replace(pair.config, request_timeout_seconds=total)
+    with pytest.raises(Unsettled):
+        pair.start(pair.exchange)
+    assert not pair.calls
 
 
 @pytest.mark.parametrize("fault", ["origin", "http", "path", "port", "time", "cycle"])

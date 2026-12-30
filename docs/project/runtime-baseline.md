@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC180 production adoption
+
+**December 30, 2026, UTC.** [CI 1444](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52768982523)
+passed on `925cfbba735bf6bbc0a7d2f234609f5b2fc2a0bd`. The [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_resume_upgrade.py)
+from `r6sz0210` to `r6sr0211` ran once. The original controller failed
+after the intake restore acknowledgment (13854). The Owner readback
+connection closed before SQL. Preserve its unknown result. The authorized
+read-only supplement (13858, 13865–13866) independently confirmed the
+final state at 15:11 UTC. The combined record covers ten snapshots,
+three confirmations, controls 350 → 351 → 352, matching Web and Worker
+startup and restored intake and claiming. No new charge was recorded.
+All six earlier exposures remain. See [receiver eligibility](../product/source-support.md#independent-client-receipts)
+for the separate business outcome.
+
 ### SC179 production adoption
 
 **December 30, 2026, UTC.** [CI 1442](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52743051826)

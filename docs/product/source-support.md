@@ -767,17 +767,19 @@ before and after stopping the receiver (13067–13068) confirmed one
 accepted name task. It had no observation, claim, presentation, delivery,
 confirmation or downstream usage. No raw field states were obtained.
 
-Decision 13077 permits a [seventh round](../../backend/alembic/versions/r6sr0211_standing_resume.py)
-with one new receiver after isolated checks, both reviews, CI, deployment,
-installation and independent reconciliation. Require the original four
-confirmed tasks, stopped empty rounds two through five and exactly that
-stopped, expired, unobserved sixth-round task. Preserve the original
-operation and bind a fresh first task to the same verified intent.
-Count every reserved interval, including stopped ones. Only this successor
-may add up to 100 minutes to the ten hours already reserved. Keep the
-three-hour round limit including recovery, all earlier cutoffs
-and the original quotas. Never reuse a retired identity or restore spent
-allowances. The [custody parent](../../backend/tools/standing_choice_parent.py)
+Decision 13077 covered one [seventh round](../../backend/alembic/versions/r6sr0211_standing_resume.py).
+The first four heartbeats succeeded. The fifth timed out while connecting
+before signing or writing (14143). The first name task was accepted.
+HTTP 400 occurred while waiting for confirmation after submission.
+The specific waiting condition is unknown. The temporary service setting
+was removed (14144). Independent reconciliation before and after stopping
+the scope (14147–14148) confirmed the original four deliveries, empty
+stopped rounds two through five and one expired name task in each of
+rounds six and seven. Neither task had an observation, claim, presentation,
+delivery, confirmation or downstream usage. Field states remain unknown.
+Count all 700 reserved minutes, including stopped intervals. Keep the
+three-hour round limit including recovery, all earlier cutoffs and original
+quotas. Never reuse a retired identity or restore spent allowances. The [custody parent](../../backend/tools/standing_choice_parent.py)
 keeps its signing key in memory. Require the first confirmed heartbeat
 before work, at most one send per ten seconds and cleanup within thirty
 seconds of loss or stop, subject to earlier cutoffs. Keep the live check

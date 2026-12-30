@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from threading import Event, Lock
 from typing import TYPE_CHECKING
@@ -144,9 +145,13 @@ class Channel:
 
 
 @pytest.fixture
-def channel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Channel]:
+def channel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> Iterator[Channel]:
     monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
     pair = Pair(tmp_path)
+    if hasattr(request, "param"):
+        pair.config = replace(pair.config, request_timeout_seconds=request.param)
     initial = pair.now()
 
     def clock() -> float:
@@ -335,6 +340,7 @@ def test_edge_preferences_do_not_change_the_signed_body(
     assert channel.client.heartbeat(lambda: True)[0] == 2
 
 
+@pytest.mark.parametrize("channel", [None, 12], indirect=True)
 def test_delayed_connection_cannot_compress_http_writes(
     channel: Channel, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -359,7 +365,8 @@ def test_delayed_connection_cannot_compress_http_writes(
         response.getheader.side_effect = reply.headers.get
         response.read.return_value = reply.content
 
-    link.connect.side_effect = lambda: advance(7.5 if not writes else 0.0)
+    slow = 8.008890 if pair.config.request_seconds == 12 else 7.5
+    link.connect.side_effect = lambda: advance(slow if not writes else 0.0)
     link.request.side_effect = dispatch
     monkeypatch.setattr(local, "HTTPSConnection", conn)
     monkeypatch.setattr(local, "sleep", advance)
@@ -373,17 +380,23 @@ def test_delayed_connection_cannot_compress_http_writes(
 
 
 @pytest.mark.parametrize(
-    ("connect_us", "flight_us", "server_skew_us", "outcome"),
+    ("channel", "connect_us", "flight_us", "server_skew_us", "outcome"),
     [
-        (6_262_644, 926_613, 1_000_000, "ok"),
-        (6_262_644, 926_613, -500_000, "ok"),
-        (6_262_644, 926_613, -926_614, "window"),
-        (100_000, 6_999_999, 1_000_000, "ok"),
-        (100_000, 7_000_000, 1_000_000, "age"),
-        (7_999_999, 1, 0, "late"),
-        (8_000_000, 0, 0, "no_write"),
-        (6_262_644, 0, 0, "revoked"),
+        (None, 6_262_644, 926_613, 1_000_000, "ok"),
+        (None, 6_262_644, 926_613, -500_000, "ok"),
+        (None, 6_262_644, 926_613, -926_614, "window"),
+        (None, 100_000, 6_999_999, 1_000_000, "ok"),
+        (None, 100_000, 7_000_000, 1_000_000, "age"),
+        (None, 7_999_999, 1, 0, "late"),
+        (None, 8_000_000, 0, 0, "no_write"),
+        (None, 6_262_644, 0, 0, "revoked"),
+        (12, 8_008_890, 500_000, 0, "ok"),
+        (12, 11_999_999, 1, 0, "late"),
+        (12, 12_000_000, 0, 0, "no_write"),
+        (12, 8_008_890, 0, 0, "revoked"),
+        (12, 100_000, 7_000_000, 1_000_000, "age"),
     ],
+    indirect=["channel"],
 )
 def test_age_at_verified_write(
     channel: Channel,
@@ -476,6 +489,7 @@ def test_age_at_verified_write(
     link.close.assert_called_once()
 
 
+@pytest.mark.parametrize("channel", [None, 12], indirect=True)
 @pytest.mark.parametrize("skew_us", [-250_000, 250_000])
 def test_original_choice_witness_precedes_late_signature(
     channel: Channel, monkeypatch: pytest.MonkeyPatch, skew_us: int
@@ -492,7 +506,8 @@ def test_original_choice_witness_precedes_late_signature(
             body, pair.public, wire.commitment(pair.config.binding), pair.config.origin
         )
         assert pair.proofs[n].witnessed < issued == pair.now()
-        assert cutoff - issued == timedelta(seconds=2)
+        expected = 2 if pair.config.request_seconds == 8 else (8 if n == 2 else 3)
+        assert cutoff - issued == timedelta(seconds=expected)
         calls.append(n)
         pair.batch.rig.at += timedelta(milliseconds=500)
         result = channel.post(body)
@@ -501,7 +516,8 @@ def test_original_choice_witness_precedes_late_signature(
         reply.read.return_value = result.content
 
     def connect() -> None:
-        pair.batch.rig.at += timedelta(seconds=6)
+        delay = 6 if pair.config.request_seconds == 8 else (1 if not calls else 9)
+        pair.batch.rig.at += timedelta(seconds=delay)
 
     link.connect.side_effect = connect
     link.request.side_effect = dispatch
@@ -550,6 +566,7 @@ def test_timer_failure_retires_the_waiting_selection(
     assert channel.relay._event is None and channel.client.closed
 
 
+@pytest.mark.parametrize("channel", [None, 12], indirect=True)
 @pytest.mark.parametrize("lag", [7.5, 8.0])
 def test_renewal_uses_issue_time(
     channel: Channel, monkeypatch: pytest.MonkeyPatch, lag: float
