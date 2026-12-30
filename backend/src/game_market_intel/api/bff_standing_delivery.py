@@ -19,6 +19,7 @@ from game_market_intel.identity.platform_release import adjudicate
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 
+from .bff_choice_qualification import NativeCheck
 from .bff_profile_models import ProfileReview
 from .bff_standing_result import NameResult
 
@@ -91,6 +92,8 @@ class Reply:
     current: Callable[[], bool] | None = None
     timely: Callable[[], bool] | None = None
     ordered_profile_selection: bool = False
+    qualified_selection: bool | None = None
+    native: NativeCheck | None = None
     _gate: Lock = field(default_factory=Lock, init=False, compare=False)
     _discard: Callable[[], None] | None = field(default=None, init=False)
     _ended: bool = field(default=False, init=False)
@@ -107,6 +110,7 @@ class Reply:
     def finish(self, *, returned: bool) -> None:
         with self._gate:
             self._ended = True
+            self.native = None
             discard, self._discard = self._discard, None
         if not returned and discard is not None:
             discard()
@@ -146,6 +150,14 @@ def receiving(*, http: bool = False) -> Iterator[Reply]:
         _CURRENT.reset(token)
         if http:
             reply.finish(returned=False)
+
+
+def observe_native(query: str, payload: object) -> None:
+    reply = _CURRENT.get()
+    if reply is not None:
+        with reply._gate:
+            if not reply._ended and reply.native is not None:
+                reply.native.observe(query, payload)
 
 
 def recipient() -> Reply:

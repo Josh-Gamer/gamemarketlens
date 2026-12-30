@@ -14,6 +14,9 @@ class NameSelection(Frozen):
 
     challenge: str = Field(pattern=r"^0[0-9a-f]{63}$", repr=False)
     candidate: str = Field(pattern=r"^idc-[0-9a-f]{12}$", repr=False)
+    qualification: str | None = Field(
+        default=None, pattern=r"^[0-9a-f]{64}$", repr=False
+    )
 
 
 class ProfileRequest(Frozen):

@@ -448,7 +448,8 @@ def standing_boot(
         if not controller.intake:
             raise Unconfirmed()
         relay = controller.receiver.bind(
-            ServiceRound(window, trial, build, audience, stamp), controller.active
+            ServiceRound(window, trial, build, audience, stamp, qualification=True),
+            controller.active,
         )
     event: dict[str, str | bool] = {"event": "standing_name_boot", "pin": stamp}
     if controller.intake:

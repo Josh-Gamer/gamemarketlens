@@ -736,7 +736,16 @@ profile work. For the four-task second round, call `Cycle.bind_profiles`
 before scheduling. Bind the original ordered name results, explicit choices,
 independent Owner receipts and separate target eligibility to the same
 [watch and policy](../../backend/tools/standing_tasks.py) on each start.
-Retain the full prefix, including the first selection, for the second pair.
+In the restricted second round (11373), use a `Proposal` on both sides of
+the private channel. Check the selected row against the [published
+template](../../backend/src/game_market_intel/api/bff_choice_qualification.py)
+and the original response before clipping the list or filling missing
+fields. The service and browser must agree on the title, Windows base
+entry and absence of version and parent relations. Missing fields or an
+ambiguous store association stop qualification. Two checks of the same
+observation count as one source. Transfer only the approved commitment
+with the ordered identifiers, explicit choice, task and service timestamp.
+Recheck the first selection when verifying the second pair after takeover.
 Require distinct eligible games and more than 600 seconds from first
 profile delivery to second profile submission. A delivered task still
 needs an independent confirmation before progression.

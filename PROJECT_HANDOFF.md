@@ -99,8 +99,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   ordered receipt before any observation or provider debit.
   [SC176 is installed](docs/project/runtime-baseline.md#sc176-production-adoption).
   Do not repeat that maintenance. Keep the [second-round receiver](docs/product/source-support.md#standing-renewal)
-  disabled outside its approved scope (10510, 10629, 10651). Preserve
-  the failed teardown in 10670. The corrected isolated SC176 run
+  disabled outside its approved scope (10510, 10629, 10651, 11373).
+  In 11405 synthetic choices reached the receiver policy for both pairs.
+  The external host must supply verified proposals on both sides.
+  Preserve the failed teardown in 10670. The corrected isolated SC176 run
   (10689) verified four deliveries, four audits and a 612.066127 s
   gap with simulated sources and a pipe to the service. Windows
   worker replacement and loss after release (10708, 10723) used a
@@ -386,12 +388,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     the last checkpoint, partial count, exit and missing receipt.
     Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). The [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
-    keeps supplemental operations separate from ballots. Only a new
-    synthetic plan with an explicit byte limit may measure separate V
-    reviews by complete SDK UTF-8 bytes up to 276 KiB. In 11290 four
-    long requests exceeded 256 KiB only after ASCII escaping. Three
-    also exceeded it on the wire. The largest was 282,144 bytes.
-    Keep tighter limits, legacy digests and the same-unit D1 prerequisite.
+    keeps supplemental operations separate from ballots. Under 11374,
+    synthetic v3 plans measure complete SDK UTF-8 bytes. Cap separate
+    V at 512 KiB and D0, D1 and same-purpose V at 256 KiB. Preserve
+    tighter limits, the same-unit D1 prerequisite and historical plans
+    including the 276 KiB v2 ceiling. In 11290 four requests exceeded
+    256 KiB only after ASCII escaping and three exceeded it on the wire.
+    The largest was 282,144 bytes. The 11383 replay used synthetic fees.
     Size checks cannot certify token fit or real review coverage.
     Under the full reservation even one additional check exceeds current
     sublimits. Keep unconfirmed dispatches reserved. In 10203 the

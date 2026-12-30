@@ -20,6 +20,7 @@ from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import (
+    LEGACY_REVIEW_V_BYTES,
     MAX_REVIEW_V_BYTES,
     ResearchCostPolicy,
 )
@@ -73,6 +74,21 @@ class Check(Frozen):
         return (*keys, self.purpose)
 
 
+class CheckLimits(Frozen):
+    """Explicit synthetic v3 plan. Tighter caller budgets are part of its pin."""
+
+    d0: int = Field(default=262_144, strict=True, gt=0, le=262_144)
+    d1: int = Field(default=262_144, strict=True, gt=0, le=262_144)
+    v: int = Field(default=MAX_REVIEW_V_BYTES, strict=True, gt=0, le=MAX_REVIEW_V_BYTES)
+
+    def limit(self, check: Check) -> int:
+        if check.role == "D0":
+            return self.d0
+        if check.role == "D1":
+            return self.d1
+        return self.v if check.purpose == "separate" else min(self.v, 262_144)
+
+
 class Event(Frozen):
     operation: UUID
     kind: Literal["reserve", "dispatch", "settle"]
@@ -93,6 +109,7 @@ def plan_pin(
     checks: tuple[Check, ...],
     *,
     v_limit: int | None = None,
+    sdk_limits: CheckLimits | None = None,
 ) -> Hash:
     # Preserve existing registrations and operation IDs for reconciliation.
     original = digest(
@@ -105,11 +122,18 @@ def plan_pin(
             [check.model_dump(mode="json") for check in checks],
         ]
     )
+    if sdk_limits is not None:
+        if v_limit is not None or type(sdk_limits) is not CheckLimits:
+            raise ValueError("Invalid SDK limits.")
+        limits = CheckLimits.model_validate_json(sdk_limits.model_dump_json())
+        return digest(
+            ["synthetic-check-sdk-v3", original, limits.model_dump(mode="json")]
+        )
     if v_limit is None:
         return original
     if (
         type(v_limit) is not int
-        or not 0 < v_limit <= MAX_REVIEW_V_BYTES
+        or not 0 < v_limit <= LEGACY_REVIEW_V_BYTES
         or not any(c.role == "V" and c.purpose == "separate" for c in checks)
     ):
         raise ValueError("Invalid V byte limit.")
@@ -170,18 +194,29 @@ def _wire(
     policy: ResearchCostPolicy,
     *,
     v_limit: int | None = None,
+    sdk_limits: CheckLimits | None = None,
 ) -> None:
     review_v = False
-    if v_limit is not None and check.role == "V" and check.purpose == "separate":
+    if sdk_limits is not None:
+        limit = sdk_limits.limit(check)
+        if len(wire) > limit:
+            raise ValueError("Changed check request.")
+        # Only separate V can exceed the calibrated 256 KiB default. Never
+        # override an already tighter policy or change the accounting policy.
+        if policy.request_bytes == 262_144 and limit > policy.request_bytes:
+            policy = ResearchCostPolicy.model_validate(
+                {**policy.model_dump(), "request_bytes": limit}
+            )
+    elif v_limit is not None and check.role == "V" and check.purpose == "separate":
         review_v = True
         # Only audit_checks constructs this calibrated policy. The new plan
         # explicitly pins its own ceiling, including any tighter local cap.
-        if policy.request_bytes != 262_144 or not 0 < v_limit <= MAX_REVIEW_V_BYTES:
+        if policy.request_bytes != 262_144 or not 0 < v_limit <= LEGACY_REVIEW_V_BYTES:
             raise ValueError("Invalid V byte limit.")
         if len(wire) > v_limit:
             raise ValueError("Changed check request.")
         policy = ResearchCostPolicy.model_validate(
-            {**policy.model_dump(), "request_bytes": MAX_REVIEW_V_BYTES}
+            {**policy.model_dump(), "request_bytes": LEGACY_REVIEW_V_BYTES}
         )
     if (
         not 0 < len(wire) <= policy.request_bytes
@@ -189,7 +224,9 @@ def _wire(
     ):
         raise ValueError("Changed check request.")
     payload = _read(wire.decode("utf-8"))
-    policy.check_blind_request(payload, review_v=review_v)
+    policy.check_blind_request(
+        payload, review_v=review_v, review_sdk=sdk_limits is not None
+    )
     blind_wire.require_body(blind_wire.request_body(payload), wire)
     if (
         payload["metadata"]["gml_operation_id"] != str(check.operation(ticket))
@@ -203,6 +240,7 @@ def audit_checks(
     *,
     synthetic: bool = False,
     v_limit: int | None = None,
+    sdk_limits: CheckLimits | None = None,
     ticket: Ticket,
     history: ReviewHistory,
     registration: Hash,
@@ -233,7 +271,14 @@ def audit_checks(
         or len({v.context for v in checks}) != len(checks)
         or any(v.context == "0" * 64 for v in checks)
         or len({v.body for v in checks}) != len(checks)
-        or plan_pin(ticket, history.commitment, registration, checks, v_limit=v_limit)
+        or plan_pin(
+            ticket,
+            history.commitment,
+            registration,
+            checks,
+            v_limit=v_limit,
+            sdk_limits=sdk_limits,
+        )
         != expected
     ):
         raise ValueError("Unregistered check plan.")
@@ -263,7 +308,7 @@ def audit_checks(
             or (role == "D0" and (unit, "D1") in roles)
         ):
             raise ValueError("Invalid check order or reuse.")
-        _wire(ticket, check, wire, policy, v_limit=v_limit)
+        _wire(ticket, check, wire, policy, v_limit=v_limit, sdk_limits=sdk_limits)
         roles.add((unit, role))
         seen.add(op)
         for scope in check.scopes():
@@ -379,6 +424,7 @@ def audit_run(
     late: LateReceipt | None = None,
     synthetic: bool = False,
     v_limit: int | None = None,
+    sdk_limits: CheckLimits | None = None,
 ) -> Projection:
     """Pair the separate cost projection with the original synthetic journal."""
     if synthetic is not True:
@@ -404,6 +450,7 @@ def audit_run(
     return audit_checks(
         synthetic=True,
         v_limit=v_limit,
+        sdk_limits=sdk_limits,
         ticket=run.ticket,
         history=run.history,
         registration=registration,

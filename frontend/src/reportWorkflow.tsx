@@ -277,7 +277,13 @@ export function createReportWorkflow(account: AccountSession | null) {
           { lane: "name", data: matches, request: input });
         if (!permit.current()) await permit.confirmed?.(controller.signal);
         requireCurrent(permit, controller.signal);
-        if (matches && result.orderedProfile) offer?.(matches, confirmed ? result.resultChallenge : undefined);
+        if (matches && result.orderedProfile) {
+          const selectable = confirmed && result.orderedProfile !== "ordered-z1-blocked";
+          await offer?.(matches, selectable ? result.resultChallenge : undefined,
+            result.orderedProfile === "ordered-z1" ? input.game_name : undefined);
+          if (!permit.current()) await permit.confirmed?.(controller.signal);
+          requireCurrent(permit, controller.signal);
+        }
         // Preserve the validated search, including independent source results.
         if (!confirmed) return { ok: true, data: search, warnings: [...result.warnings, {
           code: "Status", message: "Search results arrived, but receipt is unconfirmed. Do not repeat the search. An administrator must verify delivery."

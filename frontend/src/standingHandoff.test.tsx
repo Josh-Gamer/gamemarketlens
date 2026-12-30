@@ -147,6 +147,128 @@ it("offers original IGDB rows only after acknowledgement and submits the chosen 
   expect(JSON.parse(String(calls[4].init.body)).game_name).toBe(nextTitle);
 });
 
+// Public template inputs from activated-feature-access and edition-base-research.
+// The returned lists, release claims and task challenges below are synthetic.
+const products = [
+  { game: 228525, title: "Hades II", uid: "1145350" },
+  { game: 361826, title: "Denshattack!", uid: "2524850" }
+];
+
+function qualifiedList({ game, title, uid } = products[0]) {
+  const matches = createRankedGameIdentityMatches();
+  const row = matches.provider_records[2];
+  if (row.provider !== "igdb") throw Error("Expected an IGDB row.");
+  matches.requested_name = matches.matches[0].display_title = row.display_title = title;
+  row.provider_record_id = game;
+  row.entity_class = "unknown";
+  row.platforms = ["PC (Microsoft Windows)"];
+  row.external_identifiers = [{ source: "Steam", uid, name: null }];
+  row.release_assessment = { version: "windows-release-v1", kind: "Main Game", verdict: "insufficient",
+    coverage: "missing", source: "none", overall: null, checked: 0, retained: 0, windows_full: 0, conflicts: 0 };
+  return { data: { ...trial(), matches }, row, input: { ...request, game_name: title } };
+}
+
+it.each(products)("binds the qualified non-first row for $game only on explicit choice", async product => {
+  const { data, row, input } = qualifiedList(product);
+  const detailPin = "0" + "b".repeat(63);
+  const { game, title, uid } = product;
+  const replies = [json({ ...ack, challenge: namePin }), json({ ...profile, igdb_id: game, title }, detailPin),
+    json({ ...ack, challenge: detailPin })];
+  const { workflow, account, calls } = await setup(() => orderedReply(data, namePin, "ordered-z1"), () => replies.shift()!);
+  const result = await workflow.resolveGameIdentityMatches(input);
+  if (!isTrialSearch(result.data, input)) throw Error("Expected the original search.");
+  const offer = orderedProfileFor(account, result.data.matches);
+  expect(offer?.rows).toEqual([{ id: game, name: title }]);
+  expect(result.data.matches.provider_records).toEqual(data.matches.provider_records);
+  expect(JSON.parse(String(calls[1].init.body))).toEqual({ ...ack, challenge: namePin,
+    receipt: await nameReceipt(namePin, data.matches, input) });
+  render(<ProfileReview account={account} ordered={offer} />);
+  const button = screen.getByRole("button", { name: /Check game details/ });
+  expect(calls.map(c => c.path)).toEqual([search, prepare]);
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Profile received."));
+  const candidate = row.source_candidate_id;
+  const qualification = createHash("sha256").update(JSON.stringify([
+    "z-choice-client-v1", namePin, game, candidate, title, uid, true, true, false, false, false
+  ])).digest("hex");
+  expect(JSON.parse(String(calls[2].init.body))).toEqual({
+    action: "review_profile", igdb_id: game, selected_title: title, selection: { challenge: namePin, candidate, qualification }
+  });
+  expect(calls.map(c => c.path)).toEqual([search, prepare, prepare, prepare]);
+  expect(JSON.stringify(result)).not.toContain(qualification);
+  expect(offer?.rows).toEqual([]);
+});
+
+it("acknowledges a blocked original list without offering the apparently eligible row or manual entry", async () => {
+  const { data, input } = qualifiedList();
+  input.language = data.matches.requested_language = "en";
+  const { account, calls } = await setup(() => orderedReply(data, namePin, "ordered-z1-blocked"),
+    () => json({ ...ack, challenge: namePin }));
+  vi.stubGlobal("fetch", withEmptyCapacity(globalThis.fetch));
+  render(<MemoryRouter><AccountSessionProvider account={account}>
+    <GameResearchWorkspace active />
+  </AccountSessionProvider></MemoryRouter>);
+  await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+  fireEvent.change(screen.getByLabelText("Game name"), { target: { value: input.game_name } });
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+  expect(await screen.findByText(/This selection is no longer available/)).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Unified game identity matches" })).toBeVisible();
+  expect(screen.queryByText("Verify a game by source ID")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+  expect(calls.map(c => c.path)).toEqual([search, prepare]);
+  expect(JSON.parse(String(calls[1].init.body))).toEqual({ ...ack, challenge: namePin,
+    receipt: await nameReceipt(namePin, data.matches, input) });
+});
+
+it.each([
+  "name", "title", "id", "platform", "class", "kind", "assessment", "edition", "version", "parent",
+  "base", "Steam", "missing Steam", "ambiguous Steam", "late"
+])(
+  "keeps a qualified search read-only on mismatched %s", async fault => {
+    const { data, row, input } = qualifiedList();
+    const ref = { provider_record_id: 987, name: "Synthetic parent" };
+    switch (fault) {
+      case "name": input.game_name = data.matches.requested_name = "Synthetic Lantern"; break;
+      case "title": row.display_title += " II"; break;
+      case "id": row.provider_record_id++; break;
+      case "platform": row.platforms = ["PC"]; break;
+      case "class": row.entity_class = "bundle"; break;
+      case "kind": row.release_assessment!.kind = "Game"; break;
+      case "assessment": delete row.release_assessment; break;
+      case "edition": row.release_assessment!.verdict = "different-edition"; break;
+      case "version": row.provider_relation_context.version_title = "Deluxe"; break;
+      case "parent": row.provider_relation_context.parent_game = ref; break;
+      case "base": row.provider_relation_context.version_parent = ref; break;
+      case "Steam": row.external_identifiers[0].uid = products[1].uid; break;
+      case "missing Steam": row.external_identifiers = []; break;
+      case "ambiguous Steam": row.external_identifiers.push({ source: "steam", uid: "7", name: null }); break;
+    }
+    const { workflow, account, calls } = await setup(() => orderedReply(data, namePin, "ordered-z1"),
+      () => json({ ...ack, challenge: namePin }));
+    const clock = vi.spyOn(Date, "now");
+    let expiredWhileHashing = false;
+    try {
+      if (fault === "late") vi.stubGlobal("crypto", {
+        randomUUID: () => webcrypto.randomUUID(),
+        subtle: { digest: (algorithm: string, bytes: ArrayBuffer) => {
+          if (new TextDecoder().decode(bytes).includes("z-choice-client-v1")) {
+            expiredWhileHashing = true;
+            clock.mockReturnValue(Date.now() + 120_001);
+          }
+          return webcrypto.subtle.digest(algorithm, bytes);
+        } }
+      });
+      const result = await workflow.resolveGameIdentityMatches(input);
+      if (!isTrialSearch(result.data, input)) throw Error("Expected the original search.");
+      expect(expiredWhileHashing).toBe(fault === "late");
+      const offer = orderedProfileFor(account, result.data.matches);
+      expect(offer?.closed.aborted).toBe(true);
+      expect(offer?.rows).toEqual([]);
+      expect(calls.map(c => c.path)).toEqual([search, prepare]);
+    } finally { clock.mockRestore(); }
+  });
+
 it.each(["absent", "unknown", "wrong challenge", "missing challenge"])(
   "does not offer a selection on %s", async fault => {
     const { workflow, account, calls } = await setup(() => {

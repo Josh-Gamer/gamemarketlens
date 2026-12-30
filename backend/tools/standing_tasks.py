@@ -16,6 +16,7 @@ from uuid import UUID
 from pydantic import Field, StrictInt, model_validator
 from sqlalchemy import Connection, text
 
+from game_market_intel.api.bff_choice_qualification import verify_template
 from game_market_intel.api.bff_profile_models import ProfileRequest
 from game_market_intel.api.bff_search_admission import search_draw
 from game_market_intel.api.bff_standing_audit import AuditReceipt, Lane, audit_session
@@ -247,6 +248,58 @@ def _verify_transition(
 
 
 @dataclass(frozen=True, slots=True, repr=False)
+class Proposal:
+    """Public template only. Confirm the actual row before authorizing a draw."""
+
+    request: ProfileRequest
+    use: TrialSourceUse
+    store: str
+    confirm: Callable[[Task, Task, WitnessedChoice], bool]
+
+    def verify(
+        self,
+        binding: Installation,
+        name: Task,
+        profile: Task,
+        receipt: AuditReceipt | None,
+        choice: ClientChoice,
+    ) -> None:
+        if (
+            receipt is None
+            or type(choice) is not WitnessedChoice
+            or type(self.request) is not ProfileRequest
+            or self.request.selection is not None
+            or type(self.store) is not str
+        ):
+            raise Unsettled()
+        _verify_transition(
+            binding, name, profile, receipt, choice, self.request, self.use
+        )
+        try:
+            verify_template(
+                ordinal=name.ordinal,
+                name=name.parent,
+                challenge=choice.challenge,
+                game=choice.game,
+                candidate=choice.candidate,
+                title=self.request.selected_title,
+                store=self.store,
+                stamp=choice.qualification,
+                profile=profile.parent,
+                witnessed=choice.witnessed,
+            )
+        except Unconfirmed:
+            raise Unsettled() from None
+        if self.confirm(name, profile, choice) is not True:
+            raise Unsettled()
+
+
+type Eligibility = Callable[
+    [int], Proposal | tuple[ProfileRequest, TrialSourceUse] | None
+]
+
+
+@dataclass(frozen=True, slots=True, repr=False)
 class ProfileChoices:
     """Narrow Cycle.allowed to two ordered name/profile pairs.
 
@@ -261,7 +314,7 @@ class ProfileChoices:
     permitted: Callable[[Intent, Interval], bool]
     audit: Callable[[Task], AuditReceipt | None]
     client: Callable[[Task, Task], ClientChoice | None]
-    eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None]
+    eligibility: Eligibility
 
     def __call__(self, intent: Intent, view: Interval) -> bool:
         b = self.watch.binding
@@ -380,11 +433,26 @@ class ProfileChoices:
             selected = self.client(name, profile)
             if selected is None:
                 return False
-            eligible, use = grant
             try:
-                _verify_transition(
-                    self.watch.binding, name, profile, receipt, selected, eligible, use
-                )
+                if isinstance(grant, Proposal):
+                    grant.verify(self.watch.binding, name, profile, receipt, selected)
+                    eligible = grant.request
+                else:
+                    if (
+                        isinstance(selected, WitnessedChoice)
+                        and selected.qualification is not None
+                    ):
+                        return False
+                    eligible, use = grant
+                    _verify_transition(
+                        self.watch.binding,
+                        name,
+                        profile,
+                        receipt,
+                        selected,
+                        eligible,
+                        use,
+                    )
             except Unsettled:
                 return False
             if eligible.igdb_id in games:

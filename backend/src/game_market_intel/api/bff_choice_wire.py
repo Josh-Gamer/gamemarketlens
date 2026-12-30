@@ -147,15 +147,22 @@ def encode_reply(event: SelectionEvent, message: bytes) -> bytes:
         or (event.game, event.candidate) not in event.pairs
     ):
         raise Unconfirmed()
-    return _pack(
-        [
-            sha256(message).hexdigest(),
-            event.pairs,
-            event.game,
-            event.candidate,
-            event.witnessed.isoformat(),
-        ]
-    )
+    fields: list[object] = [
+        sha256(message).hexdigest(),
+        event.pairs,
+        event.game,
+        event.candidate,
+        event.witnessed.isoformat(),
+    ]
+    if event.qualification is not None:
+        if (
+            type(event.qualification) is not str
+            or not re.fullmatch("[0-9a-f]{64}", event.qualification)
+            or event.qualification == "0" * 64
+        ):
+            raise Unconfirmed()
+        fields.append(event.qualification)
+    return _pack(fields)
 
 
 def decode_reply(data: bytes, message: bytes) -> SelectionEvent:
@@ -166,7 +173,7 @@ def decode_reply(data: bytes, message: bytes) -> SelectionEvent:
         if type(data) is not bytes or not 0 < len(data) <= _MAX:
             raise Unconfirmed()
         _, _, _, _, _, challenge, parent, _, _ = json.loads(message)
-        _, rows, game, candidate, instant = json.loads(data)
+        _, rows, game, candidate, instant, *proof = json.loads(data)
         pairs = tuple(tuple(row) for row in rows)
         if _valid(pairs) and type(game) is int and type(candidate) is str:
             value = SelectionEvent(
@@ -176,6 +183,7 @@ def decode_reply(data: bytes, message: bytes) -> SelectionEvent:
                 game,
                 candidate,
                 datetime.fromisoformat(instant),
+                proof[0] if proof else None,
             )
             if encode_reply(value, message) == data:
                 return value

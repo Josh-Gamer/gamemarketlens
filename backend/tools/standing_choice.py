@@ -38,6 +38,7 @@ class WitnessedChoice:
     game: int
     candidate: str
     witnessed: datetime
+    qualification: str | None = None
 
     def __reduce__(self) -> Never:
         raise TypeError("Transient selection.")
@@ -55,6 +56,12 @@ class WitnessedChoice:
             or not _identity((self.game, self.candidate))
             or self.game > 2_147_483_647
             or (self.game, self.candidate) not in self.pairs
+            or self.qualification is not None
+            and (
+                type(self.qualification) is not str
+                or not re.fullmatch("[0-9a-f]{64}", self.qualification)
+                or self.qualification == "0" * 64
+            )
         ):
             raise Unsettled()
 

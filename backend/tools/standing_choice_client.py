@@ -429,7 +429,13 @@ class ChoiceClient:
             raise Unsettled()
         require_utc(event.witnessed)
         result = WitnessedChoice(
-            challenge, parent, event.pairs, event.game, event.candidate, event.witnessed
+            challenge,
+            parent,
+            event.pairs,
+            event.game,
+            event.candidate,
+            event.witnessed,
+            event.qualification,
         )
         result.check_shape()
         remaining()

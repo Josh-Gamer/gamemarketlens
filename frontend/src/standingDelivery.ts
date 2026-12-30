@@ -43,11 +43,36 @@ async function receiptFor(challenge: string, value: Delivery): Promise<string> {
 }
 
 export type ProfileRow = Readonly<{ name: string; id: number }>;
+type Selection = { challenge: string; candidate: string; qualification?: string };
 export interface OrderedProfile {
   readonly rows: readonly ProfileRow[];
   readonly closed: AbortSignal;
   discard(): void;
-  take(account: AccountSession, row: ProfileRow): { challenge: string; candidate: string } | null;
+  take(account: AccountSession, row: ProfileRow): Selection | null;
+}
+
+// Only the two approved public IGDB/title/Steam templates for the second round.
+// A displayed null cannot establish whether the provider supplied the field.
+// The service must check the original evidence and task independently.
+const templates = new Set([
+  "c2342b0eee959c25408cb0d7717565e3d5c3d13daef4ca85acbd7b931c83726e",
+  "23e68636c7905ae383f77782a532398cea6105a03501a024703305c09a1f0289"
+]);
+
+async function qualify(row: GameIdentityMatchResolveData["provider_records"][number], name: string, challenge: string) {
+  if (row.provider !== "igdb" || row.display_title !== name || !/^[ -~]+$/.test(name) ||
+      row.release_assessment?.kind !== "Main Game" || row.release_assessment.verdict === "different-edition" ||
+      (row.entity_class !== "unknown" && row.entity_class !== "main/base game") ||
+      !row.platforms.includes("PC (Microsoft Windows)")) return;
+  const relations = row.provider_relation_context;
+  if (relations.version_title !== null || relations.version_parent !== null || relations.parent_game !== null) return;
+  const steam = row.external_identifiers.filter(item => item.source.toLowerCase() === "steam");
+  if (steam.length !== 1 || !/^[1-9][0-9]*$/.test(steam[0].uid)) return;
+  const { provider_record_id: game, source_candidate_id: candidate } = row;
+  const uid = steam[0].uid;
+  const pin = (values: unknown[]) => sha256Hex(new TextEncoder().encode(JSON.stringify(values)));
+  if (!templates.has(await pin([game, name, uid]))) return;
+  return pin(["z-choice-client-v1", challenge, game, candidate, name, uid, true, true, false, false, false]);
 }
 
 const unavailable: OrderedProfile = Object.freeze({
@@ -99,17 +124,27 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
     account.snapshot().epoch === epoch && account.snapshot().status === "authenticated" &&
     Date.now() < until && performance.now() < ticks;
 
-  return (data: GameIdentityMatchResolveData, challenge?: string) => {
+  return async (data: GameIdentityMatchResolveData, challenge?: string, qualifiedName?: string) => {
     // Declared results stay read-only even if name confirmation failed or timed out.
     offers.set(data, { owner: account, epoch, offer: unavailable });
     if (!challenge || !current() || !validChallenge(challenge) || !challenge.startsWith("0")) return;
-    const selections = new Map<ProfileRow, { challenge: string; candidate: string }>();
+    const selections = new Map<ProfileRow, Selection>();
+    const seen = new Set<number>();
     for (const row of data.provider_records) {
       if (row.provider !== "igdb") continue;
       const choice = Object.freeze({ id: row.provider_record_id, name: row.display_title });
-      selections.set(choice, { challenge, candidate: row.source_candidate_id });
+      const selection: Selection = { challenge, candidate: row.source_candidate_id };
+      if (qualifiedName !== undefined) {
+        if (qualifiedName !== data.requested_name || seen.has(choice.id)) return;
+        seen.add(choice.id);
+        const pin = await qualify(row, qualifiedName, challenge).catch(() => undefined);
+        if (!current()) return;
+        if (!pin) continue;
+        selection.qualification = pin;
+      }
+      selections.set(choice, selection);
     }
-    if (!selections.size) return;
+    if (!selections.size || (qualifiedName !== undefined && selections.size !== 1)) return;
     const close = () => lifetime.abort();
     const unregister = account.cleanupOnInvalidation(close);
     signal?.addEventListener("abort", close, { once: true });

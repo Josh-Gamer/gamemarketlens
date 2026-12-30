@@ -160,7 +160,9 @@ class Handoff:
     def finish(self, data: GameIdentityMatchResolveData) -> None:
         if self.observation is None:
             raise Unconfirmed()
-        self.task.receive(self.observation, NameResult.from_matches(data))
+        self.task.receive(
+            self.observation, NameResult.from_matches(data), original=data
+        )
 
 
 def stage_companion(

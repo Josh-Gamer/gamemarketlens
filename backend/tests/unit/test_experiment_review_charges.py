@@ -368,7 +368,7 @@ def _sized_check(data: dict[str, Any], index: int, size: int) -> dict[str, Any]:
 
     checks, wires = list(data["checks"]), list(data["wires"])
     form = json.loads(wires[index])
-    form["instructions"] += ' \u4e2d\u6587 "quoted" \\ \n\U0001f9ea'
+    form["instructions"] += ' \u4e2d\u6587 \u8a9e\u8a00 "quoted" \\ \n\U0001f9ea'
     pad = size - len(blind_wire.request_body(form))
     assert pad >= 0
     form["instructions"] += "x" * pad
@@ -376,12 +376,163 @@ def _sized_check(data: dict[str, Any], index: int, size: int) -> dict[str, Any]:
         {k: v for k, v in form.items() if k != "metadata"}
     )
     body = _sdk_body(form)
-    assert len(body) == size and body == blind_wire.request_body(form)
+    assert len(body) == size
+    if size <= blind_wire.POLICY.limit:
+        assert body == blind_wire.request_body(form)
+    else:
+        with pytest.raises(blind_wire.BlindWireError, match="^request_size$") as caught:
+            blind_wire.request_body(form)
+        assert caught.value.size == size
     assert "\u4e2d\u6587".encode() in body
     assert len(json.dumps(form, ensure_ascii=True).encode()) > size + 1
     checks[index] = checks[index].model_copy(update={"body": sha256(body).hexdigest()})
     wires[index] = body
     return dict(data, checks=tuple(checks), wires=tuple(wires))
+
+
+def _sdk_plan(data: dict[str, Any], limits: charges.CheckLimits) -> dict[str, Any]:
+    pin = charges.plan_pin(
+        TICKET, HISTORY.commitment, REG, data["checks"], sdk_limits=limits
+    )
+    return dict(data, expected=pin, witness=pin, sdk_limits=limits)
+
+
+@pytest.mark.parametrize(("index", "limit"), ((0, 262_144), (1, 262_144), (2, 524_288)))
+def test_check_sdk_limits(index: int, limit: int) -> None:
+    data = _case((1, "D0", "separate"), (1, "D1", "separate"), (1, "V", "separate"))
+    audit = charges.audit_checks
+    limits = charges.CheckLimits()
+    quote = audit(**data)
+    assert quote.worst["batch"] == (95, 10_948_183_490)
+    assert quote.worst["panel"] == (50, 10_810_465_170)
+    assert quote.worst["zh.first"] == (8, 1_554_714_855)
+    assert "batch" in quote.over and "panel" in quote.over
+    for size in (limit - 1, limit, limit + 1):
+        sized = _sized_check(data, index, size)
+        bound = _sdk_plan(sized, limits)
+        if size > limit:
+            with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+                audit(**bound)
+        else:
+            assert audit(**bound) == quote
+    exact = _sized_check(data, index, limit)
+    field = ("d0", "d1", "v")[index]
+    tighter = limits.model_copy(update={field: limit - 1})
+    bound = _sdk_plan(exact, limits)
+    with pytest.raises(ValueError, match=r"^Unregistered check plan\.$"):
+        audit(**dict(bound, sdk_limits=tighter))
+    with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+        audit(**_sdk_plan(exact, tighter))
+    with pytest.raises(ValueError, match=r"^Invalid SDK limits\.$"):
+        audit(**dict(bound, v_limit=282_624))
+    with pytest.raises(PermissionError, match="Synthetic checks only"):
+        audit(**dict(bound, synthetic=False))
+    with pytest.raises(ValueError):
+        _sdk_plan(exact, limits.model_copy(update={field: limit + 1}))
+
+
+def test_sdk_limits_do_not_reprice_or_reauthorize_prior_plans() -> None:
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+    data = _case((1, "D1", "separate"), (1, "V", "separate"))
+    legacy = _v_pin(data, 282_624)
+    assert legacy["expected"] == digest(
+        ["synthetic-v-sdk-v2", data["expected"], 282_624]
+    )
+    limits = charges.CheckLimits()
+    current = _sdk_plan(data, limits)
+    assert len({data["expected"], legacy["expected"], current["expected"]}) == 3
+    audit = charges.audit_checks
+    assert audit(**current) == audit(**legacy)
+    for old in (legacy, data):
+        with pytest.raises(ValueError, match=r"^Unregistered check plan\.$"):
+            audit(**dict(current, expected=old["expected"]))
+    for role in ("D0", "D1"):
+        d = _sized_check(_case((1, role, "separate")), 0, 262_144)
+        assert audit(**_sdk_plan(d, limits)).state == "pending"
+        with pytest.raises(ResearchCostUnavailable):
+            audit(**_v_pin(d, None))
+    for purpose in ("zh.first", "zh.second"):
+        plan = _case((1, "D1", "separate"), (1, "V", purpose))
+        at = _sdk_plan(_sized_check(plan, 1, 262_144), limits)
+        assert purpose in audit(**at).over
+        with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+            audit(**_sdk_plan(_sized_check(plan, 1, 262_145), limits))
+
+
+def test_sdk_plan_rejects_foreign_roles_and_tighter_wire(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+    limits = charges.CheckLimits()
+    data = _case((1, "D1", "separate"), (1, "V", "separate"))
+    d1, v = data["checks"]
+    for unit, role in ((2, "V"), (1, "D0")):
+        foreign, wire = _request(unit, role, "separate")
+        changed = dict(
+            data,
+            checks=(d1, v.model_copy(update={"body": foreign.body})),
+            wires=(data["wires"][0], wire),
+        )
+        with pytest.raises(ValueError, match=r"^Wrong check binding\.$"):
+            charges.audit_checks(**_sdk_plan(changed, limits))
+    sized = _sdk_plan(_sized_check(data, 1, 524_288), limits)
+    monkeypatch.setattr(blind_wire, "POLICY", blind_wire.BlindWirePolicy(524_287))
+    with pytest.raises(ResearchCostUnavailable) as err:
+        charges.audit_checks(**sized)
+    cause = err.value.__cause__
+    assert isinstance(cause, blind_wire.BlindWireError)
+    assert (cause.code, cause.size, cause.limit) == ("request_size", 524_288, 524_287)
+
+
+def test_sized_v_preserves_reservation_and_operation_binding() -> None:
+    audit = charges.audit_checks
+    base = _case((1, "D1", "separate"), (1, "V", "separate"))
+    data = _sdk_plan(_sized_check(base, 1, 524_288), charges.CheckLimits())
+    d1, v = data["checks"]
+    initial = charges.Event(
+        operation=d1.operation(TICKET),
+        kind="reserve",
+        at=START,
+        body=d1.body,
+        posting=_posting(None),
+    )
+    sent = initial.model_copy(update={"kind": "dispatch", "posting": None})
+    done = _settle(sent, START + timedelta(seconds=1))
+    prefix = (initial, sent, done)
+    assert done.posting is not None
+    locked = (UNIT, 3500, 1_530_456_000, 1)
+    hold = _posting(None).model_copy(
+        update={
+            "prior": done.posting.balances,
+            "balances": (locked, locked, locked[:3]),
+        }
+    )
+    extra = charges.Event(
+        operation=v.operation(TICKET),
+        kind="reserve",
+        at=done.at,
+        body=v.body,
+        posting=hold,
+    )
+    saved = _prefix(data, *prefix, extra)
+    result = audit(**saved)
+    assert result.state == "reserved" and result.settled == 1
+    assert (result.held_nano, result.spent_nano) == (255_076_000, 3500)
+    assert result.worst["batch"] == (94, 10_693_107_490) and "batch" in result.over
+    assert audit(**saved) == result
+    with pytest.raises(ValueError, match="Unexpected check transition"):
+        audit(**_prefix(data, *prefix, extra, extra))
+    with pytest.raises(ValueError, match="Different check operation"):
+        wrong = extra.model_copy(update={"operation": d1.operation(TICKET)})
+        audit(**_prefix(data, *prefix, wrong))
+    with pytest.raises(ValueError, match="Posting differs"):
+        under = hold.model_copy(update={"held_change": UNIT - 1})
+        audit(**_prefix(data, *prefix, extra.model_copy(update={"posting": under})))
+    with pytest.raises(ValueError, match="Changed check request"):
+        over = _sized_check(base, 1, 524_289)
+        audit(**_prefix(_sdk_plan(over, charges.CheckLimits()), *prefix, extra))
 
 
 @pytest.mark.parametrize("limit", (262_144, 282_624))

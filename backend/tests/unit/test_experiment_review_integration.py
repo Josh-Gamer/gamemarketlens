@@ -795,6 +795,34 @@ def _check_supplemental_quote(run: review.ReviewRun, expected: Hash) -> None:
     assert (full.held_nano, full.spent_nano) == (0, 0)
     assert run.records == before_v
 
+    # A distinct v3 pin meters the final SDK bytes for both duties. Reuse
+    # the same run, contexts, operation identifiers, ledger and prior risk.
+    limits = checks.CheckLimits()
+    sized = sample._sized_check(
+        {"checks": (extra, issue), "wires": (body, raw)}, 0, 262_144
+    )
+    sized = sample._sized_check(sized, 1, 524_288)
+    pinned = checks.plan_pin(
+        run.ticket,
+        run.history.commitment,
+        expected,
+        sized["checks"],
+        sdk_limits=limits,
+    )
+    assert pinned != limit_pin
+    measured = checks.audit_run(
+        run,
+        registration=expected,
+        checks=sized["checks"],
+        wires=sized["wires"],
+        expected=pinned,
+        events=(),
+        witness=pinned,
+        sdk_limits=limits,
+        synthetic=True,
+    )
+    assert measured == full and run.records == before_v
+
     # A billing receipt at the exact stop may reconcile the original dispatch.
     # It cannot turn an over-limit proposal into a ballot or resume the run.
     stop = run.ticket.stopped

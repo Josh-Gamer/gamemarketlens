@@ -21,6 +21,7 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 
+from .bff_choice_qualification import CheckedRow
 from .bff_provider_window import Window
 from .bff_standing_observer import Installation
 
@@ -53,6 +54,7 @@ class SelectionEvent:
     game: int
     candidate: str
     witnessed: datetime
+    qualification: str | None = None
 
     def __reduce__(self) -> Never:
         raise TypeError("Transient event.")
@@ -67,6 +69,7 @@ class ServiceRound:
     build: str
     audience: str
     boot: str
+    qualification: bool = False
 
     def check(self) -> None:
         from .bff_standing_name import name_fence
@@ -128,6 +131,7 @@ class ChoiceRelay:
         self._list: tuple[str, IdPairs] | None = None
         self._confirmed = False
         self._event: SelectionEvent | None = None
+        self._checked: CheckedRow | None = None
         self._ready = False
         self._last = window.starts
         self._until = window.ends
@@ -147,6 +151,7 @@ class ChoiceRelay:
         self._list = None
         self._confirmed = False
         self._event = None
+        self._checked = None
         self._ready = False
         self._presentation = None
         self._profile = None
@@ -154,6 +159,10 @@ class ChoiceRelay:
         self._lock.notify_all()
         if timer is not None:
             timer.cancel()
+
+    @property
+    def needs_qualification(self) -> bool:
+        return type(self._binding) is ServiceRound and self._binding.qualification
 
     def presence_allowed(self) -> bool:
         """A final ledger check may outlive selection custody, never its deadline."""
@@ -308,6 +317,8 @@ class ChoiceRelay:
         challenge: str,
         pairs: IdPairs,
         until: datetime,
+        *,
+        checked: CheckedRow | None = None,
     ) -> None:
         """Only after the original presentation transaction has committed."""
         with self._step() as at:
@@ -326,6 +337,13 @@ class ChoiceRelay:
                 raise Unconfirmed()
             self._bind(window, session)
             self._arm(at, until)
+            if checked is not None and (
+                not self.needs_qualification
+                or type(checked) is not CheckedRow
+                or (checked.game, checked.candidate) not in pairs
+            ):
+                raise Unconfirmed()
+            self._checked = checked
             self._list = (challenge, pairs)
 
     def confirmed(
@@ -356,6 +374,8 @@ class ChoiceRelay:
         selection: tuple[str, str],
         seen: datetime,
         deadline: datetime,
+        *,
+        qualification: tuple[str, str] | None = None,
     ) -> None:
         """Use the explicit profile request. Never infer a choice from rank."""
         with self._step() as at:
@@ -380,8 +400,18 @@ class ChoiceRelay:
             if deadline < self._until:
                 self._arm(self._check(), deadline)
             self._profile_until = min(deadline, window.ends)
+            stamp = None
+            if self.needs_qualification:
+                if self._checked is None:
+                    raise Unconfirmed()
+                stamp = self._checked.attest(
+                    challenge, game, selected[0], qualification, parent, seen
+                )
+            elif qualification is not None:
+                raise Unconfirmed()
+            self._checked = None
             self._event = SelectionEvent(
-                challenge, parent, pairs, game, selected[0], seen
+                challenge, parent, pairs, game, selected[0], seen, stamp
             )
             self._list = None
             self._confirmed = False

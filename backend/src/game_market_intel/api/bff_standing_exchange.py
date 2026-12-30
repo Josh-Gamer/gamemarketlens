@@ -24,6 +24,7 @@ from game_market_intel.authentication.business_session import (
 )
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.identity.discovery_observation import emit_discovery
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveData
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.sources.database_failure_diagnostics import (
@@ -38,6 +39,7 @@ from game_market_intel.storage.postgresql.password_authorization import (
 
 from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
+from .bff_choice_qualification import NativeCheck, inspect_list
 from .bff_profile_models import ProfileRequest
 from .bff_profile_projection import project
 from .bff_provider_query import GameRead
@@ -174,6 +176,7 @@ class Job:
     deadline: datetime
     current: Callable[[], bool]
     selection: tuple[str, str] | None = None
+    qualification: tuple[str, str] | None = None
     _start: Lock = field(default_factory=Lock, init=False, compare=False)
 
     def _bindings(self) -> tuple[Lane, dict[str, object]]:
@@ -231,6 +234,10 @@ class Job:
             raise Unconfirmed()
         relay = self.source.choice_relay
         if (self.selection is not None) != (relay is not None and lane == "profile"):
+            raise Unconfirmed()
+        if (self.qualification is not None) != (
+            relay is not None and lane == "profile" and relay.needs_qualification
+        ):
             raise Unconfirmed()
         if relay is not None and (
             lane not in ("name", "profile")
@@ -296,6 +303,7 @@ class Job:
                                 self.selection,
                                 seen,
                                 self.deadline,
+                                qualification=self.qualification,
                             )
                         trace.stage = "submit_sql"
                         n = db.scalar(
@@ -312,6 +320,11 @@ class Job:
                         trace.stage, trace.transaction = "commit", "commit_unknown"
                     trace.stage, trace.transaction = "close", "commit_returned"
                 trace.stage = "receipt"
+                if relay is not None and lane == "name" and relay.needs_qualification:
+                    recipient = delivery.recipient()
+                    if type(item) is not Key or recipient.native is not None:
+                        raise Unconfirmed()
+                    recipient.native = NativeCheck(item.operation, n)
                 if relay is not None and lane == "profile":
                     if type(item) is not GameRead or self._bindings() != (lane, args):
                         raise Unconfirmed()
@@ -429,6 +442,7 @@ class Submitted:
         observation: str,
         result: Delivery,
         *,
+        original: GameIdentityMatchResolveData | None = None,
         display: (
             delivery.Display | delivery.IdentityDisplay | delivery.PreviewDisplay | None
         ) = None,
@@ -569,6 +583,21 @@ class Submitted:
                     end = min(until, self.job.deadline, self.job.source.window.ends)
                     reply.timely = lambda: not relay.closed and names._now() < end
                 if relay is not None and type(result) is NameResult:
+                    checked = None
+                    if relay.needs_qualification:
+                        key = self.job.request
+                        if type(key) is not Key or original is None:
+                            raise Unconfirmed()
+                        checked = inspect_list(
+                            original,
+                            native=reply.native,
+                            ordinal=self.ordinal,
+                            name=key.operation,
+                            query=key.search.game_name,
+                            challenge=plan.challenge,
+                            pairs=result._pairs,
+                        )
+                        reply.qualified_selection = checked is not None
                     relay.present(
                         self.job.source.window,
                         self.job.session,
@@ -576,6 +605,7 @@ class Submitted:
                         plan.challenge,
                         result._pairs,
                         min(until, self.job.deadline),
+                        checked=checked,
                     )
                     reply.ordered_profile_selection = bool(result._pairs)
                 elif relay is not None:

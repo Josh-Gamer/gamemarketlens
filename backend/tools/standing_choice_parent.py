@@ -19,12 +19,8 @@ from uuid import UUID
 
 from game_market_intel.api import bff_choice_wire as wire
 from game_market_intel.api.bff_choice_presence import Presence
-from game_market_intel.api.bff_profile_models import ProfileRequest
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.daily_product_usage import require_utc
-from game_market_intel.storage.postgresql.research_trial_configuration import (
-    TrialSourceUse,
-)
 from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
 
 from . import standing_choice_client as local
@@ -33,7 +29,7 @@ from .standing_control import Intent
 from .standing_handoff import ChoiceHold
 from .standing_inventory import _pin
 from .standing_schedule import Cycle
-from .standing_tasks import ProfileChoices, Task
+from .standing_tasks import Eligibility, ProfileChoices, Task
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -229,7 +225,7 @@ class ChoiceParent:
         *,
         holder: UUID,
         audit: Callable[[Task], AuditReceipt | None],
-        eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None],
+        eligibility: Eligibility,
         previous: UUID | None = None,
         retired: Callable[[UUID], bool] | None = None,
     ) -> Cycle:

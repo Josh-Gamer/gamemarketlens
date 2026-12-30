@@ -113,9 +113,14 @@ def discovery(
     service._validate_response_bytes(reply, GAMES_RESPONSE_BYTES)
     if reply.status_code != 200:
         raise Unconfirmed()
-    return project_igdb_candidates(
-        service._json_payload(reply), search, evaluation_instant=instant.timestamp()
+    from .bff_standing_delivery import observe_native
+
+    payload = service._json_payload(reply)
+    rows = project_igdb_candidates(
+        payload, search, evaluation_instant=instant.timestamp()
     )
+    observe_native(search.game_name, payload)
+    return rows
 
 
 def name_result_ids(

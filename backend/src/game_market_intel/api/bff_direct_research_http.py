@@ -336,7 +336,13 @@ async def _submission_operation(
                         return safe_research_error(503, "source_unavailable")
                     response.headers[delivery.HEADER] = challenge
                     if operation == "search" and reply.ordered_profile_selection:
-                        response.headers["X-GML-Profile-Selection"] = "ordered-v1"
+                        response.headers["X-GML-Profile-Selection"] = (
+                            "ordered-v1"
+                            if reply.qualified_selection is None
+                            else "ordered-z1"
+                            if reply.qualified_selection
+                            else "ordered-z1-blocked"
+                        )
                     reply.finish(returned=True)
                 except Exception:
                     return safe_research_error(503, "source_unavailable")

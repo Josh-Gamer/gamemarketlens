@@ -40,7 +40,7 @@ export interface BffFailure {
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   resultChallenge?: string;
-  orderedProfile?: true;
+  orderedProfile?: true | "ordered-z1" | "ordered-z1-blocked";
   productState?: { requestId: string; state: ProductStatus["state"] } } |
   { ok: false; failure: BffFailure };
 export const staleRequest = () => new DOMException("Request is no longer current.", "AbortError");
@@ -490,13 +490,13 @@ export class BffTransport {
                     record(value.data) && value.data.operation === "joint_game_identity_manifest")))) {
               const pin = response.headers.get("X-GML-Result-Challenge");
               // A missing or malformed challenge cannot silently select the legacy path.
-              const ordered = operation === "search" &&
-                response.headers.get("X-GML-Profile-Selection") === "ordered-v1";
+              const mode = operation === "search" ? response.headers.get("X-GML-Profile-Selection") : null;
+              const ordered = mode === "ordered-v1" || mode === "ordered-z1" || mode === "ordered-z1-blocked";
               if (pin !== null || ordered) {
                 const resultChallenge = pin && /^[0-9a-f]{64}$/.test(pin) && pin !== "0".repeat(64) &&
                   (!ordered || pin.startsWith("0")) ? pin : "";
                 return { ok: true, data: value.data, warnings: value.warnings, resultChallenge,
-                  ...(ordered && { orderedProfile: true as const }) };
+                  ...(ordered && { orderedProfile: mode === "ordered-v1" ? true as const : mode }) };
               }
             }
             return { ok: true, data: value.data, warnings: value.warnings };

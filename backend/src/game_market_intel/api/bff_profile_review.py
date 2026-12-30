@@ -23,6 +23,7 @@ from game_market_intel.storage.postgresql.standing_catalog import (
 
 from . import bff_standing_delivery as delivery
 from . import bff_standing_name as names
+from .bff_choice_qualification import title_pin
 from .bff_http_common import await_worker
 from .bff_neutral_identity import admitted
 from .bff_profile_models import ProfileRequest, ProfileReview
@@ -122,6 +123,12 @@ async def review_profile(
                 None
                 if selection is None
                 else (selection.challenge, selection.candidate),
+                qualification=None
+                if selection is None or selection.qualification is None
+                else (
+                    selection.qualification,
+                    title_pin(request.igdb_id, request.selected_title),
+                ),
             )
             handoff = await await_worker(
                 partial(await_offer, job, remaining), on_cancel=cancelled.set

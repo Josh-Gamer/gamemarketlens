@@ -10,7 +10,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.api.bff_standing_monitor import Outcome, Pending
@@ -30,12 +29,6 @@ from .standing_inventory import Lane, Phase, Target, Unobserved
 from .standing_offer import Composer
 from .standing_render import Plan
 from .standing_session import ClientReceiver, EventTask, Review, Scheduler
-
-if TYPE_CHECKING:
-    from game_market_intel.api.bff_profile_models import ProfileRequest
-    from game_market_intel.storage.postgresql.research_trial_configuration import (
-        TrialSourceUse,
-    )
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -57,7 +50,7 @@ class Cycle:
             [standing_tasks.Task, standing_tasks.Task],
             standing_tasks.ClientChoice | None,
         ],
-        eligibility: Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None],
+        eligibility: standing_tasks.Eligibility,
     ) -> Cycle:
         """Add choice evidence without replacing the launcher's live policy."""
         if (

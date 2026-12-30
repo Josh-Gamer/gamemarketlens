@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 
 class Channel:
-    def __init__(self, pair: Pair) -> None:
+    def __init__(self, pair: Pair, *, qualification: bool = False) -> None:
         cfg = pair.config
         plan = cfg.binding
         self.pair = pair
@@ -55,6 +55,7 @@ class Channel:
             plan.build,
             owner_pin(plan.build, plan.trial, plan.owner),
             plan.boot,
+            qualification=qualification,
         )
         self.relay = self.server.bind(self.scope, lambda: self.current)
         self.app = render_entry.RenderFreeIngress(

@@ -15,12 +15,8 @@ from typing import Never, Protocol
 from uuid import UUID
 
 from game_market_intel.api import bff_choice_wire as wire
-from game_market_intel.api.bff_profile_models import ProfileRequest
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.api.bff_standing_handoff import SelectionEvent
-from game_market_intel.storage.postgresql.research_trial_configuration import (
-    TrialSourceUse,
-)
 from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
 
 from . import standing_tasks
@@ -30,9 +26,8 @@ from .standing_control import Intent
 from .standing_handoff import _request
 from .standing_inventory import _pin
 from .standing_schedule import Cycle
-from .standing_tasks import ProfileChoices, Task
+from .standing_tasks import Eligibility, ProfileChoices, Task
 
-type Eligibility = Callable[[int], tuple[ProfileRequest, TrialSourceUse] | None]
 type Audit = Callable[[Task], AuditReceipt | None]
 
 
@@ -206,10 +201,17 @@ class Custody:
         ):
             raise Unsettled()
         self._parent._check(cycle, self._holder, view)
+        grant = checks.eligibility(slot)
+        if grant is None:
+            raise Unsettled()
         chosen = checks.client(name, task)
         if type(chosen) is not WitnessedChoice:
             raise Unsettled()
         chosen.check_shape()
+        if isinstance(grant, standing_tasks.Proposal):
+            grant.verify(b, name, task, checks.audit(name), chosen)
+        elif chosen.qualification is not None:
+            raise Unsettled()
         return wire.encode_reply(
             SelectionEvent(
                 chosen.challenge,
@@ -218,6 +220,7 @@ class Custody:
                 chosen.game,
                 chosen.candidate,
                 chosen.witnessed,
+                chosen.qualification,
             ),
             expected,
         )
@@ -318,6 +321,7 @@ class Worker:
                         event.game,
                         event.candidate,
                         event.witnessed,
+                        event.qualification,
                     )
                     choice.check_shape()
                     return choice
