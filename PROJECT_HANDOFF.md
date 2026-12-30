@@ -375,8 +375,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     The [SC175 installation](docs/project/runtime-baseline.md#sc175-production-adoption)
     used decision 9925. Keep it empty and disabled. Preserve the
     closed association and the failed pre-role inspection (9948).
-    Decisions 10196 and 10201 permit one separate position 0 preview
-    after a gated empty installation. Neither has run. Under 10204,
+    The [SC183 installation](docs/project/runtime-baseline.md#sc183-production-adoption)
+    used decision 10201. Decision 10196 remains unused. Before issue,
+    bind the restricted service to the authenticated session and verify
+    the independent history, current rights and one-use receipt path.
+    Archived metadata (15773) and isolated measurements (15589) do
+    not establish a live measurement. Under 10204,
     verify the original plan, three unique positions, continuous skip
     references and zero new charges before excluding the inherited
     cell. Only for the withdrawn, unexecuted fourth registration,

@@ -4,6 +4,22 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC183 production adoption
+
+**December 30, 2026, UTC.** [CI 1450](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52845317863)
+passed on `ffd93ec4df57319946bed3b2314d1921570d19c9`. The
+[upgrade](../../backend/src/game_market_intel/storage/postgresql/position_zero_upgrade.py)
+from `r6rt0213` to `r6pz0214` ran once under decision 10201. The
+first controller confirmed the pause at 357, installation and conservation.
+Render resumed. Its original resume ticket remains unknown and reconciliation
+was denied (15758–15761). Two independent observations confirmed the same
+release, Web and Worker ready. After checking the original ledger and
+absence of a restore ticket, a separate controller restored intake and
+claiming once within the original deadline. At 22:39 UTC independent
+readback verified both controls at 358, three confirmations, no active
+work or holds, no new charges and six preserved exposures (15768–15770).
+Position 0 was empty and the review adapter remained disabled.
+
 ### SC182 production adoption
 
 **December 30, 2026, UTC.** [CI 1448](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52816860039)
