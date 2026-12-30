@@ -171,6 +171,7 @@ ALLOWANCE_SECURITY_CONTRACTS = frozenset(
         "gml-security-v174-standing-followon",
         "gml-security-v175-review-preparation",
         "gml-security-v176-observation-validity",
+        "gml-security-v177-standing-final",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
     }

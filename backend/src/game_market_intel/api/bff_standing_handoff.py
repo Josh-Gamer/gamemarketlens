@@ -162,7 +162,9 @@ class ChoiceRelay:
 
     @property
     def needs_qualification(self) -> bool:
-        return type(self._binding) is ServiceRound and self._binding.qualification
+        if isinstance(self._binding, Installation):
+            return self._binding.cycle == 4
+        return self._binding.qualification
 
     def presence_allowed(self) -> bool:
         """A final ledger check may outlive selection custody, never its deadline."""

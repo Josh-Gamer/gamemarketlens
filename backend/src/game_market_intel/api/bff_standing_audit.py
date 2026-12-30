@@ -529,7 +529,14 @@ def _read(
         and all(_pin(x) for x in (t.app, t.observation, t.intent, t.previous_proof))
         and re.fullmatch("[a-f0-9]{40}", t.deployment) is not None
         and type(t.cycle) is int
-        and 1 <= t.cycle <= 3
+        and (
+            t.cycle in (1, 2, 3)
+            or t.cycle == 4
+            and w.uses == ("name", "profile")
+            and w.turns == 4
+            and w.period_seconds == 600
+            and view.approval is not None
+        )
         and type(t.ordinal) is int
         and 1 <= t.ordinal <= w.turns
         and type(w) is Window

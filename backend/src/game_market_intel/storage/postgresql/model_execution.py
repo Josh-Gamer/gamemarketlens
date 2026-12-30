@@ -169,6 +169,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v174-standing-followon",
                 "gml-security-v175-review-preparation",
                 "gml-security-v176-observation-validity",
+                "gml-security-v177-standing-final",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

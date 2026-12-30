@@ -60,7 +60,7 @@ class Cycle:
             or not all(callable(f) for f in (self.allowed, audit, client, eligibility))
         ):
             raise Unobserved()
-        if self.admission.binding.cycle == 3 and self._rows(self.opening):
+        if self.admission.binding.cycle in (3, 4) and self._rows(self.opening):
             raise Unobserved()
         gate = standing_tasks.ProfileChoices(
             self.watch, self.allowed, audit, client, eligibility
@@ -70,7 +70,7 @@ class Cycle:
     def _profile_pairs(self) -> bool:
         b = self.admission.binding
         return (
-            b.cycle in (2, 3)
+            b.cycle in (2, 3, 4)
             and set(b.window.uses) == {"name", "profile"}
             and b.window.turns == 4
         )
@@ -108,7 +108,7 @@ class Cycle:
             if last.intent.lane in ("identity", "prepared"):
                 return prior.delivery(self.previous, binding, view)
             return last.result.receipt
-        # An empty second cycle leaves the original first-round predecessor.
+        # Empty intervening cycles leave the original first-round predecessor.
         if self.watch.prior_audit is None:
             raise Unobserved()
         return self.watch.prior_audit(binding, view)

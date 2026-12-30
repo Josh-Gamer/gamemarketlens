@@ -55,7 +55,11 @@ _S = 1_000_000
 
 @pytest.mark.parametrize(
     "contract",
-    ("gml-security-v175-review-preparation", "gml-security-v176-observation-validity"),
+    (
+        "gml-security-v175-review-preparation",
+        "gml-security-v176-observation-validity",
+        "gml-security-v177-standing-final",
+    ),
 )
 @pytest.mark.parametrize("kind", ("name", "profile"))
 @pytest.mark.parametrize(

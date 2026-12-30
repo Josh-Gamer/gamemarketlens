@@ -103,10 +103,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   but binding failed before the first search. The cause is unknown.
   The temporary service setting was removed. Independent reads before
   and after stopping that scope found no tasks, observations, claims,
-  presentations, deliveries or confirmations (11702–11703). Preserve the
-  registration and elapsed allowance. Under 11675 bind one fresh receiver
-  in the remaining third round only after checking that empty interval
-  against the first round and the [renewal](docs/product/source-support.md#standing-renewal).
+  presentations, deliveries or confirmations (11702–11703). Round three
+  used 11675. The first heartbeat was accepted and the worker started.
+  A later check failed after HTTP 200, before business readiness. The
+  sequence and cause remain unknown (11827, corrected in 11845).
+  The temporary setting was removed. Independent reads confirmed both
+  rounds stopped and empty (11834, 11837). Retain their registrations
+  and elapsed time. Decision 11838 permits the [limited successor](docs/product/source-support.md#independent-client-receipts).
+  In isolation, 11863 verified the SC177 upgrade, rollback, historical
+  counters and three independent reads. The first submission was
+  rolled back. Verify installation and the current [renewal](docs/product/source-support.md#standing-renewal)
+  before registering a fourth round.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters

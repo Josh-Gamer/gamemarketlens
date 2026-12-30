@@ -436,6 +436,10 @@ class ProfileChoices:
             grant = self.eligibility(pos)
             if receipt is None or grant is None:
                 return False
+            # The final pair needs its independently checked template, including
+            # the original row, task and service-witnessed qualification.
+            if self.watch.binding.cycle == 4 and not isinstance(grant, Proposal):
+                return False
             selected = self.client(name, profile)
             if selected is None:
                 return False

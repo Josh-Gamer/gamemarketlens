@@ -192,6 +192,7 @@ def host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Host]:
         return pair.exchange(origin, body, remaining)
 
     monkeypatch.setattr(local, "monotonic", clock)
+    monkeypatch.setattr(custody, "monotonic", clock)
     monkeypatch.setattr(presence, "monotonic", clock)
     monkeypatch.setattr(custody, "Event", Ticks)
     monkeypatch.setattr(local, "post_once", post)
@@ -213,7 +214,15 @@ def test_first_signal_unconfirmed_cannot_start_or_repeat(host: Host) -> None:
     assert host.parent.closed
     first = host.parent.failure
     assert first == local.ChoiceFailure(
-        "presence", "acknowledgement", "unsettled", "unknown", None, 8000
+        "presence",
+        "acknowledgement",
+        "unsettled",
+        "unknown",
+        None,
+        8000,
+        1,
+        0,
+        8_000_000,
     )
     host.defect = ""
     with pytest.raises(Unsettled):
@@ -408,6 +417,152 @@ def test_transfer_during_renewal(
     assert not running[0].is_alive()
     assert host.numbers == list(range(1, count + 2))
     assert pair.batch.rig.head == head and pair.calls == [2]
+
+
+@pytest.mark.parametrize("state", ["ok", "withdrawn"])
+def test_one_transfer_waits_for_renewal_readback(
+    host: Host, state: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = host.attach()
+    for n in (1, 2, 3):
+        assert host.active(first, n)
+        assert host.active(first, n, "after")
+    parent = host.parent
+    previous, successor = host.holder, uuid4()
+    head = host.pair.batch.rig.head
+    entered, proceed, waiting = Event(), Event(), Event()
+    read, live = parent._readback, parent._live
+    ticks = parent._closed
+    assert isinstance(ticks, Ticks) and ticks.ready.wait(3)
+    count = len(host.numbers)
+
+    def blocked(who: UUID) -> Readback | None:
+        if who == previous:
+            entered.set()
+            assert proceed.wait(5)
+        return read(who)
+
+    def current(who: UUID) -> bool:
+        if who == successor:
+            host.holder = successor
+        return live(who)
+
+    def transfer() -> None:
+        try:
+            parent.bind(
+                host.cycle,
+                holder=successor,
+                audit=lambda task: host.pair.batch.owner.get(task.ordinal),
+                eligibility=host.pair.batch.grants.get,
+                previous=previous,
+                retired=lambda old: old == previous,
+            )
+            results.append(True)
+        except Unsettled:
+            results.append(False)
+
+    switch = parent._switch
+
+    class Observed:
+        def __enter__(self) -> None:
+            switch.acquire()
+
+        def __exit__(self, *args: object) -> None:
+            switch.release()
+
+        def acquire(self, *, blocking: bool = True, timeout: float = -1) -> bool:
+            if timeout > 0:
+                waiting.set()
+            return switch.acquire(blocking, timeout)
+
+        def release(self) -> None:
+            switch.release()
+
+    results: list[bool] = []
+    worker = Thread(target=transfer)
+    monkeypatch.setattr(parent, "_readback", blocked)
+    monkeypatch.setattr(parent, "_live", current)
+    monkeypatch.setattr(parent, "_switch", Observed())
+    host.pair.batch.rig.at = host.last + ticks.period
+    ticks.ready.clear()
+    ticks.tick.set()
+    assert entered.wait(3)
+    worker.start()
+    try:
+        assert waiting.wait(3)
+        assert parent._binding.locked() and switch.locked()
+        with pytest.raises(Unsettled):
+            host.attach(previous)
+        if state == "withdrawn":
+            host.pair.stopped.set_result(None)
+    finally:
+        proceed.set()
+        worker.join(5)
+    assert not worker.is_alive() and results == [state == "ok"]
+    assert ticks.ready.wait(3)
+    assert not parent._current(previous)
+    if state == "ok":
+        assert parent._current(successor) and parent.failure is None
+        assert host.numbers == list(range(1, count + 2))
+    else:
+        assert parent.closed and len(host.numbers) == count
+    assert host.pair.batch.rig.head == head and host.pair.calls == [2]
+
+
+def test_wait_expiry_shuts_down_without_a_second_claim(
+    host: Host, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host.attach()
+    parent = host.parent
+    ticks = parent._closed
+    assert isinstance(ticks, Ticks) and ticks.ready.wait(3)
+    original = host.holder
+    host.holder = uuid4()
+
+    class Busy:
+        def acquire(self, *, blocking: bool = True, timeout: float = -1) -> bool:
+            if blocking:
+                assert timeout == 8
+                host.pair.batch.rig.at += timedelta(seconds=timeout)
+            return False
+
+    binding = parent._binding
+
+    class Gate:
+        def acquire(self, *, blocking: bool) -> bool:
+            return binding.acquire(blocking=blocking)
+
+        def release(self) -> None:
+            assert ticks.is_set()
+            binding.release()
+
+    monkeypatch.setattr(parent, "_binding", Gate())
+    monkeypatch.setattr(parent, "_switch", Busy())
+    with pytest.raises(Unsettled):
+        host.attach(original)
+    first = parent.failure
+    assert first is not None and first.stage == "handover_wait"
+    assert first.reason == "timeout" and first.write == "not_started"
+    assert (first.elapsed_us, first.remaining_us) == (8_000_000, 0)
+    assert parent.closed and not binding.locked()
+    assert host.numbers == [1] and not host.pair.calls
+
+
+def test_renewal_rejected_before_signing_has_no_assigned_sequence(host: Host) -> None:
+    host.attach()
+    parent = host.parent
+    ticks = parent._closed
+    assert isinstance(ticks, Ticks) and ticks.ready.wait(3)
+    host.defect = "missing"
+    host.pair.batch.rig.at = host.last + ticks.period
+    ticks.ready.clear()
+    ticks.tick.set()
+    assert ticks.ready.wait(3) and ticks.is_set()
+    first = parent.failure
+    assert first is not None and first.stage == "authorize"
+    assert first.proposed == 2 and first.sequence is None
+    assert first.write == "not_started" and first.remaining_us is None
+    assert parent.closed and host.numbers == [1] and not host.pair.calls
 
 
 def test_private_parent_and_observations_cannot_be_serialized(host: Host) -> None:

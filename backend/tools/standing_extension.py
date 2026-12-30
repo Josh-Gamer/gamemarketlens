@@ -180,12 +180,15 @@ class Extension:
         starts: datetime,
         deadline: datetime,
         previous_approval: str | None = None,
+        second: Interval | None = None,
     ) -> tuple[tuple[int, int], tuple[int, int]]:
         """Reconcile the proposed scope against the stopped predecessor.
 
         The normal balance and untouched recovery reserve do not certify
         independent deployment GET usage or authorize the next task.
         """
+        if second is not None:  # Two predecessors require the later amendment.
+            raise Denied
         self.readback(record, now)
         _interval(previous)
         _timestamps(starts, deadline)
@@ -264,6 +267,7 @@ class Extension:
         starts: datetime,
         deadline: datetime,
         previous_approval: str | None = None,
+        second: Interval | None = None,
     ) -> tuple[tuple[int, int], tuple[int, int]]:
         """Recheck at the fresh readback time, then compare the actual interval.
 
@@ -279,6 +283,7 @@ class Extension:
             starts=starts,
             deadline=deadline,
             previous_approval=previous_approval,
+            second=second,
         )
         _interval(installed)
         if (

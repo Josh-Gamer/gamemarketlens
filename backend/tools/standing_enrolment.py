@@ -58,7 +58,7 @@ def _context(binding: Installation, target: Target) -> str:
 
 @dataclass(frozen=True, repr=False)
 class Prior:
-    """Independent sealed work for the stopped second interval, in journal order."""
+    """Independently read work for a stopped interval, in journal order."""
 
     monitor: Monitor
     target: Target
@@ -109,7 +109,12 @@ class Prior:
             b = watch.binding
             _context(b, target)
             if (
-                b.cycle != 2
+                b.cycle not in (2, 3)
+                or b.cycle == 3
+                and (
+                    b.pair_previous is None
+                    or previous.history != b.pair_previous[1].history
+                )
                 or not previous.stopped
                 or previous.withdrawn
                 or previous.cycle != b.cycle
@@ -203,8 +208,15 @@ class Prior:
         b = watch.binding
         _context(b, self.target)
         if (
-            b.cycle != 2
-            or previous.cycle != 2
+            b.cycle not in (2, 3)
+            or previous.cycle != b.cycle
+            or b.cycle == 3
+            and (
+                binding.cycle != 4
+                or binding.pair_previous is None
+                or b.pair_previous is None
+                or b.pair_previous != binding.pair_second
+            )
             or not previous.stopped
             or previous.withdrawn
             or b.window.authorization != binding.window.authorization
@@ -234,7 +246,7 @@ class Prior:
             or b.boot == binding.boot
         ):
             raise Denied
-        rows = tuple(r for r in previous.history if r.cycle == 2)
+        rows = tuple(r for r in previous.history if r.cycle == b.cycle)
         # An expired, unclaimed offer can be counted in the business balance,
         # but cannot prove a completed pair of deployment observations.
         if len(rows) != len(self.verified):
@@ -353,6 +365,7 @@ class Admission:
     target: Target
     prior: Prior | None = None
     followon: tuple[FollowOn, FollowOnRecord] | None = None
+    second: Prior | None = None
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -376,7 +389,7 @@ class Admission:
     def pin(self) -> str:
         plan, record = self._grant()
         prior = self.prior
-        return digest(
+        current = digest(
             (
                 "standing-renewed-admission-v1"
                 if self.followon is None
@@ -390,6 +403,15 @@ class Admission:
                     _context(prior.monitor.watch.binding, prior.target),
                     [v.seal for v in prior.verified],
                 ),
+            )
+        )
+        if self.second is None:
+            return current
+        return digest(
+            (
+                "standing-final-pair-v1",
+                current,
+                _context(self.second.monitor.watch.binding, self.second.target),
             )
         )
 
@@ -422,7 +444,8 @@ class Admission:
                 first.gap,
                 first.decision,
             )
-            or (self.prior is not None) != (b.cycle == 3)
+            or (self.prior is not None) != (b.cycle in (3, 4))
+            or (self.second is not None) != (b.cycle == 4)
             or w.pin
             != reviewed_scope_pin(
                 b.trial,
@@ -441,7 +464,7 @@ class Admission:
         # A replacement four-task receiver must keep the original first cut.
         # The trusted host separately reconciles unobserved tasks and debits.
         if (
-            b.cycle == 3
+            b.cycle in (3, 4)
             and set(w.uses) == {"name", "profile"}
             and w.turns == 4
             and (
@@ -462,6 +485,30 @@ class Admission:
             if prior_start < max(first.previous.ends, recorded):
                 raise Denied
             if follow.first_cycle == 3 and prior_start > follow.recorded:
+                raise Denied
+        if self.second is not None:
+            if self.prior is None or self.followon is None or b.pair_second is None:
+                raise Denied
+            # Reconcile the second interval against the original third binding.
+            # The third is independently checked against this one in proofs().
+            second = self.second.monitor.watch.binding
+            third = self.prior.monitor.watch.binding
+            if (
+                second.cycle != 2
+                or third.cycle != 3
+                or third.pair_previous != b.pair_second
+                or second.window.starts
+                < max(first.previous.ends, self.followon[1].recorded)
+                or second.window.permission == w.permission
+                or second.boot == b.boot
+                or first.registration
+                in (second.registration, third.registration, b.registration)
+                or first.original
+                in (second.window.permission, third.window.permission, w.permission)
+                or self.second.target.service != self.target.service
+                or self.prior.target.service != self.target.service
+                or self.second.proofs(b.pair_second[1], third)
+            ):
                 raise Denied
         self.target.check(now)
         return b.intake[0]
@@ -533,10 +580,12 @@ class Admission:
                 starts=w.starts,
                 deadline=w.ends,
                 previous_approval=self._previous(),
+                second=b.pair_second[1] if b.pair_second else None,
             )
             return journal.preflight(
                 self.target,
                 now,
+                second=self.second.target if self.second else None,
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -560,6 +609,7 @@ class Admission:
             starts=b.window.starts,
             deadline=b.window.ends,
             previous_approval=self._previous(),
+            second=b.pair_second[1] if b.pair_second else None,
         )
 
     def enrol(

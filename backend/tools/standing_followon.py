@@ -219,6 +219,7 @@ class FollowOn:
         starts: datetime,
         deadline: datetime,
         previous_approval: str | None = None,
+        second: Interval | None = None,
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -229,7 +230,8 @@ class FollowOn:
         limit = min(self.until_at, self.ceiling)
         if (
             type(cycle) is not int
-            or cycle not in (2, 3)
+            or cycle not in (2, 3, 4)
+            or (cycle == 4) != (second is not None)
             or cycle != previous.cycle + 1
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
@@ -237,7 +239,24 @@ class FollowOn:
             or any(row.expires > deadline for row in previous.history)
         ):
             raise Denied
-        if previous.cycle == self.previous.cycle:
+        if second is not None:
+            _interval(second)
+            self._second(second, earliest, self.until_at, self.ceiling, starts)
+            if (
+                self.previous != first
+                or second.history != first.history
+                or previous.history != first.history
+                or not previous.stopped
+                or previous.withdrawn
+                or previous.supplement != self.supplement
+                or previous.ends != self.until_at
+                or not earliest < previous.deadline <= limit
+                or second.approval is None
+                or previous.approval is None
+            ):
+                raise Denied
+            self._pins(approval, second.approval, previous.approval)
+        elif previous.cycle == self.previous.cycle:
             if previous != self.previous:
                 raise Denied
         else:
@@ -274,6 +293,7 @@ class FollowOn:
         starts: datetime,
         deadline: datetime,
         previous_approval: str | None = None,
+        second: Interval | None = None,
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -285,6 +305,7 @@ class FollowOn:
             starts=starts,
             deadline=deadline,
             previous_approval=previous_approval,
+            second=second,
         )
         _interval(installed)
         if (

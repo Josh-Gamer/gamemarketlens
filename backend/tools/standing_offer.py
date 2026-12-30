@@ -241,7 +241,13 @@ class Composer:
         b = watch.binding
         intent = event.intent
         n = intent.ordinal
-        if b.intake is None or event.work is not None or b.cycle not in (2, 3):
+        if (
+            b.intake is None
+            or event.work is not None
+            or b.cycle not in (2, 3, 4)
+            or b.cycle == 4
+            and not b.pair_cycle
+        ):
             raise Unobserved()
         intent.key(b)
         facts = self.survey(event, cut)

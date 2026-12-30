@@ -211,6 +211,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v174-standing-followon'::text",
         "SELECT 'gml-security-v175-review-preparation'::text",
         "SELECT 'gml-security-v176-observation-validity'::text",
+        "SELECT 'gml-security-v177-standing-final'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -339,6 +340,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v174-standing-followon'::text",
                 "SELECT 'gml-security-v175-review-preparation'::text",
                 "SELECT 'gml-security-v176-observation-validity'::text",
+                "SELECT 'gml-security-v177-standing-final'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

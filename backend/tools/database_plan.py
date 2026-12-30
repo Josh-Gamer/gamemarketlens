@@ -30,11 +30,20 @@ if TYPE_CHECKING:
         ObservationValidityWrite,
         ReviewPreparationUpgrade,
         ReviewPreparationWrite,
+        StandingFinalUpgrade,
+        StandingFinalWrite,
     )
     from tools.database_session import Target
     from tools.database_suspension import RecoveryEvidence
     from tools.standing_extension import Extension
     from tools.standing_followon import FollowOn, FollowOnRecord
+
+    type _HistoryWrite = (
+        ReviewPreparationWrite | ObservationValidityWrite | StandingFinalWrite
+    )
+    type _HistoryPlan = (
+        ReviewPreparationUpgrade | ObservationValidityUpgrade | StandingFinalUpgrade
+    )
 
 
 class Purpose(StrEnum):
@@ -154,6 +163,7 @@ class Scope:
             standing_catalog,
             standing_delivery_catalog,
             standing_extension_catalog,
+            standing_final_catalog,
             standing_followon_catalog,
             third_recovery_catalog,
             transfer_catalog,
@@ -363,6 +373,10 @@ class Scope:
                 review_preparation_catalog.REVISION,
                 review_preparation_catalog.CONTRACT,
             ): observation_validity_catalog.REVISION,
+            (
+                observation_validity_catalog.REVISION,
+                observation_validity_catalog.CONTRACT,
+            ): standing_final_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -447,9 +461,7 @@ class Authority:
         self._reconciliation: RecoveryEvidence | None = None
         self._claimed = False
         self._upgrade_data: str | None = None
-        self._preparation_write: (
-            ReviewPreparationWrite | ObservationValidityWrite | None
-        ) = None
+        self._preparation_write: _HistoryWrite | None = None
         self._preparation_checked: UUID | None = None
         self._preparation_attempt: UUID | None = None
         self._preparation_read: tuple[UUID, str, str, str] | None = None
@@ -946,6 +958,10 @@ class Authority:
     def observation_validity_bound(self) -> bool:
         return self._upgrade_data == "observation_validity"
 
+    @property
+    def standing_final_bound(self) -> bool:
+        return self._upgrade_data == "standing_final"
+
     @contextmanager
     def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
         from tools.database_migration import ReviewPreparationWrite
@@ -965,15 +981,24 @@ class Authority:
             yield
 
     @contextmanager
-    def _install_history(
-        self, change: ReviewPreparationWrite | ObservationValidityWrite
-    ) -> Iterator[None]:
+    def _standing_final(self, change: StandingFinalWrite) -> Iterator[None]:
+        from tools.database_migration import StandingFinalWrite
+
+        if type(change) is not StandingFinalWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
+    def _install_history(self, change: _HistoryWrite) -> Iterator[None]:
         """Consume one revision-specific installation, even on rollback."""
         from tools.database_migration import (
             ObservationValidityUpgrade,
             ObservationValidityWrite,
             ReviewPreparationUpgrade,
             ReviewPreparationWrite,
+            StandingFinalUpgrade,
+            StandingFinalWrite,
         )
 
         if (
@@ -986,6 +1011,11 @@ class Authority:
             and type(change.plan) is ObservationValidityUpgrade
         ):
             action = "observation_validity"
+        elif (
+            type(change) is StandingFinalWrite
+            and type(change.plan) is StandingFinalUpgrade
+        ):
+            action = "standing_final"
         else:
             raise Denied
         if (
@@ -1018,6 +1048,9 @@ class Authority:
     def observation_validity_checked(self, ticket: UUID) -> bool:
         return self.observation_validity_bound and self._preparation_checked == ticket
 
+    def standing_final_checked(self, ticket: UUID) -> bool:
+        return self.standing_final_bound and self._preparation_checked == ticket
+
     def observe_review_preparation(
         self,
         c: Connection,
@@ -1040,12 +1073,23 @@ class Authority:
             raise Denied
         return self._observe_history(c, target, until, plan)
 
+    def observe_standing_final(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: StandingFinalUpgrade,
+    ) -> str:
+        if not self.standing_final_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
     def _observe_history(
         self,
         c: Connection,
         target: Target,
         until: datetime,
-        plan: ReviewPreparationUpgrade | ObservationValidityUpgrade,
+        plan: _HistoryPlan,
     ) -> str:
         """Consume this Owner read once, even if the history check fails."""
         from sqlalchemy import Connection
@@ -1053,10 +1097,12 @@ class Authority:
         from game_market_intel.storage.postgresql import (
             observation_validity_upgrade,
             review_preparation_upgrade,
+            standing_final_upgrade,
         )
         from tools.database_migration import (
             ObservationValidityUpgrade,
             ReviewPreparationUpgrade,
+            StandingFinalUpgrade,
         )
 
         if type(plan) is ReviewPreparationUpgrade and self.review_preparation_bound:
@@ -1065,6 +1111,8 @@ class Authority:
             type(plan) is ObservationValidityUpgrade and self.observation_validity_bound
         ):
             verify_readback = observation_validity_upgrade.verify_readback
+        elif type(plan) is StandingFinalUpgrade and self.standing_final_bound:
+            verify_readback = standing_final_upgrade.verify_readback
         else:
             raise Denied
         ticket, step = self.in_flight(target, Role.OWNER, until)
@@ -1144,6 +1192,16 @@ class Authority:
         expected = (ticket, step, reviewed, proof)
         return (
             self.observation_validity_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
+
+    def observed_standing_final(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return (
+            self.standing_final_bound
             and type(proof) is str
             and self._preparation_read == expected
         )
@@ -1294,6 +1352,7 @@ class Authority:
             from game_market_intel.storage.postgresql import (
                 observation_validity_catalog,
                 review_preparation_catalog,
+                standing_final_catalog,
             )
 
             if self.followon_bound and not self.followon_checked(ticket):
@@ -1301,11 +1360,18 @@ class Authority:
             if self.scope.controlled_upgrade:
                 successor = self.scope.successor
                 if (
-                    successor == review_preparation_catalog.REVISION
-                    and not self.review_preparation_checked(ticket)
-                ) or (
-                    successor == observation_validity_catalog.REVISION
-                    and not self.observation_validity_checked(ticket)
+                    (
+                        successor == review_preparation_catalog.REVISION
+                        and not self.review_preparation_checked(ticket)
+                    )
+                    or (
+                        successor == observation_validity_catalog.REVISION
+                        and not self.observation_validity_checked(ticket)
+                    )
+                    or (
+                        successor == standing_final_catalog.REVISION
+                        and not self.standing_final_checked(ticket)
+                    )
                 ):
                     raise Denied
         if action == "assess" and outcome is Outcome.ACK:
@@ -1326,7 +1392,11 @@ class Authority:
         if self._renewal_read is not None and self._renewal_read[0] == ticket:
             self._renewal_read = None
         if (
-            (self.review_preparation_bound or self.observation_validity_bound)
+            (
+                self.review_preparation_bound
+                or self.observation_validity_bound
+                or self.standing_final_bound
+            )
             and action in PREPARATION_CHECKS
             and outcome is Outcome.OK
             and (

@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from test_standing_choice import _proofs
 from test_standing_profile_choices import Batch
 
+from game_market_intel.api import bff_choice_presence as presence
 from game_market_intel.api import bff_choice_wire as wire
 from game_market_intel.api.bff_standing_handoff import SelectionEvent
 from game_market_intel.storage.postgresql.standing_history import Unsettled
@@ -147,7 +148,9 @@ def test_presence_first_failure_survives_cleanup(
         client.heartbeat(lambda: True)
     assert caught.value.__context__ is None
     first = client.failure
-    assert first == local.ChoiceFailure("presence", stage, reason, write, status, 8000)
+    assert first == local.ChoiceFailure(
+        "presence", stage, reason, write, status, 8000, 1, 0, 8_000_000
+    )
     assert client.closed
     with pytest.raises(Unsettled):
         client.heartbeat(lambda: True)
@@ -155,6 +158,82 @@ def test_presence_first_failure_survives_cleanup(
     conn.assert_called_once()
     link.close.assert_called_once()
     assert link.request.call_count == (0 if stage == "connect" else 1)
+
+
+@pytest.mark.parametrize(
+    "condition", ["live", "before_write", "after_transport", "late", "lost"]
+)
+def test_presence_budget_includes_ledger_and_network(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch, condition: str
+) -> None:
+    clock = [100.0]
+    monkeypatch.setattr(local, "monotonic", lambda: clock[0])
+    conn = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", conn)
+    link = conn.return_value
+    reply = link.getresponse.return_value.__enter__.return_value
+    reply.status = 200
+    checks = []
+
+    def authorize() -> bool:
+        # Cost of inspecting the whole current ledger. Only pre-sign is
+        # outside the eight-second clock, which never resets on a reply.
+        clock[0] += 1.5
+        checks.append(link.request.call_count)
+        if condition == "before_write" and len(checks) == 2:
+            return False
+        if condition == "after_transport" and checks[-1]:
+            return False
+        if condition == "late" and checks[-1]:
+            clock[0] += 4
+        return True
+
+    def request(*args: object, body: bytes, **kwargs: object) -> None:
+        assert checks == [0, 0]
+        clock[0] += 1
+        pair.public.verify(body[:64], body[64:])
+        ack = presence.acknowledgement(body[64:])
+        headers = {"Content-Type": wire.MIME, "Content-Length": str(len(ack))}
+        reply.getheader.side_effect = headers.get
+        reply.read.return_value = ack
+        if condition == "lost":
+            reply.read.side_effect = TimeoutError()
+
+    link.request.side_effect = request
+    client = pair.start(local.post_once)
+    if condition == "live":
+        assert client.heartbeat(authorize)[0] == 1
+        assert checks == [0, 0, 1]
+        assert [c.args[0] for c in link.sock.settimeout.call_args_list] == [
+            6.5,
+            5.5,
+            5.5,
+        ]
+    else:
+        with pytest.raises(Unsettled):
+            client.heartbeat(authorize)
+        first = client.failure
+        assert first is not None and client.closed
+        if condition == "before_write":
+            assert (first.stage, first.write) == ("before_write", "not_started")
+        elif condition == "lost":
+            assert (first.stage, first.reason) == ("body", "timeout")
+        else:
+            assert first.stage == "after_transport" and first.status == 200
+            assert first.sequence == 1
+            if condition == "late":
+                assert first.reason == "timeout" and first.remaining_ms == 0
+                assert first.boundary == "deadline"
+                assert (first.elapsed_us, first.remaining_us) == (8_000_000, 0)
+            else:
+                assert first.reason == "unsettled" and first.remaining_ms == 4000
+                assert first.boundary == "authority"
+                assert (first.elapsed_us, first.remaining_us) == (4_000_000, 4_000_000)
+        with pytest.raises(Unsettled):
+            client.heartbeat(authorize)
+        assert client.failure is first
+    assert link.request.call_count == int(condition != "before_write")
+    link.close.assert_called_once()
 
 
 def test_diagnostic_failure_cannot_change_stop(

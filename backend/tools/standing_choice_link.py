@@ -202,7 +202,9 @@ class Custody:
             raise Unsettled()
         self._parent._check(cycle, self._holder, view)
         grant = checks.eligibility(slot)
-        if grant is None:
+        if grant is None or (
+            b.cycle == 4 and not isinstance(grant, standing_tasks.Proposal)
+        ):
             raise Unsettled()
         chosen = checks.client(name, task)
         if type(chosen) is not WitnessedChoice:

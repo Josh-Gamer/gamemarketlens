@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from os import getpid
 from threading import Event, Lock, Thread
+from time import monotonic
 from typing import Never
 from uuid import UUID
 
@@ -69,6 +70,7 @@ class ChoiceParent:
         self._live = live
         self._readback = readback
         self._switch = Lock()
+        self._binding = Lock()
         self._closed = Event()
         self._presence_slot = Lock()
         self._holder: UUID | None = None
@@ -230,6 +232,42 @@ class ChoiceParent:
             raise Unsettled()
         return observed
 
+    def _acquire_switch(self, previous: UUID | None) -> None:
+        # Only one successor may wait for an in-flight ledger check. No
+        # network operation or change of holder occurs while waiting.
+        if not self._binding.acquire(blocking=False):
+            raise Unsettled()
+        try:
+            if self._switch.acquire(blocking=False):
+                return
+            if previous is None or self._holder != previous or self._closed.is_set():
+                raise Unsettled()
+            trace = local._Attempt("bind", "handover_wait", self._client._record)
+            with trace.before_cleanup():
+                now = self._now()
+                require_utc(now)
+                start = monotonic()
+                stop = min(
+                    self._client._end,
+                    start + self._config.timeout_seconds,
+                    start + (self._config.until - now).total_seconds(),
+                )
+                trace.started, trace.stop = start, stop
+                acquired = stop > start and self._switch.acquire(timeout=stop - start)
+                trace.decision = monotonic()
+                if not acquired or trace.decision >= stop:
+                    if acquired:
+                        self._switch.release()
+                    raise TimeoutError()
+        except TimeoutError:
+            self._closed.set()
+            self._binding.release()
+            self.close()
+            raise Unsettled() from None
+        except BaseException:
+            self._binding.release()
+            raise
+
     def bind(
         self,
         cycle: Cycle,
@@ -242,11 +280,13 @@ class ChoiceParent:
     ) -> Cycle:
         """Bind once per worker. A successor must prove its predecessor retired."""
         self._parent()
-        if not self._switch.acquire(blocking=False):
-            raise Unsettled()
+        self._acquire_switch(previous)
         try:
             # A late competing claim must not invalidate the actual successor.
             if self._holder != previous or self._closed.is_set():
+                raise Unsettled()
+            if previous is not None and not self._presence.active():
+                self.close()
                 raise Unsettled()
             trace = local._Attempt("bind", "scope", self._client._record)
             try:
@@ -313,6 +353,7 @@ class ChoiceParent:
             raise Unsettled()
         finally:
             self._switch.release()
+            self._binding.release()
 
     def _start_presence(self, cycle: Cycle) -> None:
         """One supervisor per approved boot. The host supplies current local checks."""

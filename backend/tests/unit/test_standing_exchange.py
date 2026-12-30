@@ -42,6 +42,7 @@ INTAKE_VERSIONS = (CONTRACT, CONTINUATION, CITED, REVIEWED)
 CLIENT_PROFILES = (
     "gml-security-v175-review-preparation",
     "gml-security-v176-observation-validity",
+    "gml-security-v177-standing-final",
 )
 
 if TYPE_CHECKING:

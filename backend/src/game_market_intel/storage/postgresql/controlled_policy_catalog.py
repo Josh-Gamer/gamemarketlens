@@ -163,6 +163,10 @@ def admit_administration_version(connection: Connection) -> str:
         from game_market_intel.storage.postgresql import observation_validity_catalog
 
         observation_validity_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v177-standing-final":
+        from game_market_intel.storage.postgresql import standing_final_catalog
+
+        standing_final_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

@@ -66,6 +66,11 @@ class ChoiceFailure:
     write: str
     status: int | None
     remaining_ms: int | None
+    sequence: int | None = None
+    elapsed_us: int | None = None
+    remaining_us: int | None = None
+    boundary: str | None = None
+    proposed: int | None = None
 
 
 @dataclass(slots=True, repr=False)
@@ -77,6 +82,11 @@ class _Attempt:
     status: int | None = None
     stop: float | None = None
     left: float | None = None
+    sequence: int | None = None
+    started: float | None = None
+    decision: float | None = None
+    boundary: str | None = None
+    proposed: int | None = None
 
     def failed(self, error: BaseException) -> None:
         # Never copy an exception, traceback or request into the receipt.
@@ -91,15 +101,31 @@ class _Attempt:
                 (RuntimeError, "runtime"),
             )
             reason = next((s for cls, s in reasons if isinstance(error, cls)), "other")
-            ms = None
+            ms = elapsed = slack = None
+            if self.stop is None and self.started is not None:
+                elapsed = round((monotonic() - self.started) * 1_000_000)
             if self.stop is not None:
-                left = self.stop - monotonic()
+                at = self.decision if self.decision is not None else monotonic()
+                left = self.stop - at
                 if self.left is not None:
                     left = min(left, self.left)
                 ms = max(0, int(left * 1000))
+                if self.started is not None:
+                    elapsed = round((at - self.started) * 1_000_000)
+                    slack = round(left * 1_000_000)
             self.record(
                 ChoiceFailure(
-                    self.operation, self.stage, reason, self.write, self.status, ms
+                    self.operation,
+                    self.stage,
+                    reason,
+                    self.write,
+                    self.status,
+                    ms,
+                    self.sequence,
+                    elapsed,
+                    slack,
+                    self.boundary,
+                    self.proposed if self.sequence is None else None,
                 )
             )
 
@@ -125,12 +151,13 @@ class _Budget:
 class _SignalBudget(_Budget):
     next_write: float
     written: Callable[[], None]
+    socket_budget: Remaining
 
     def before_write(self) -> None:
         # A slow connection followed by a fast one can compress actual writes.
         wait = self.next_write - monotonic()
         if wait > 0:
-            if wait >= self.remaining():
+            if wait >= self.socket_budget():
                 raise Unsettled()
             sleep(wait)
         if monotonic() < self.next_write:
@@ -158,7 +185,12 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_verify_locations(cafile=certifi.where())
-    link = HTTPSConnection(_host(origin), timeout=remaining(), context=ctx)
+    # For a heartbeat, socket reads need the live identity and both clocks.
+    # Check the full ledger before signing, before writing and on return.
+    budget = (
+        remaining.socket_budget if isinstance(remaining, _SignalBudget) else remaining
+    )
+    link = HTTPSConnection(_host(origin), timeout=budget(), context=ctx)
     link.set_debuglevel(0)
     try:
         trace.stage = "connect"
@@ -187,7 +219,7 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
         trace.stage, trace.write = "response", "returned"
         if isinstance(remaining, _SignalBudget):
             remaining.written()
-        sock.settimeout(remaining())
+        sock.settimeout(budget())
         with link.getresponse() as reply, trace.before_cleanup():
             trace.stage = "headers"
             if type(reply.status) is int and 100 <= reply.status <= 599:
@@ -211,7 +243,7 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
             ):
                 raise Unsettled()
             trace.stage = "body"
-            sock.settimeout(remaining())
+            sock.settimeout(budget())
             data = reply.read(int(length))
             if len(data) != int(length):
                 raise Unsettled()
@@ -387,13 +419,17 @@ class ChoiceClient:
         trace = _trace or _Attempt("presence", "authorize", self._record)
         cfg = self._config
         try:
+            trace.started = monotonic()
+            with self._lock:
+                trace.proposed = self._sequence + 1
             if check() is not True:
                 raise Unsettled()
             stamp = self._current()
             end = min(cfg.until, stamp + presence.LIFE)
+            trace.started = monotonic()
             stop = min(
                 self._end,
-                monotonic() + min(cfg.timeout_seconds, (end - stamp).total_seconds()),
+                trace.started + min(cfg.timeout_seconds, (end - stamp).total_seconds()),
             )
             trace.stage, trace.stop = "sign", stop
             with self._lock:
@@ -411,6 +447,7 @@ class ChoiceClient:
                     raise Unsettled()
                 self._signalling = True
                 self._sequence += 1
+                trace.sequence = self._sequence
                 receipt = wire.boot_receipt(
                     cfg.origin,
                     self._key.public_key().public_bytes_raw().hex(),
@@ -421,25 +458,37 @@ class ChoiceClient:
                 self._sent = stamp
                 frame = self._key.sign(message) + message
 
-            def remaining() -> float:
-                if check() is not True:
-                    raise Unsettled()
+            def socket_budget() -> float:
+                trace.boundary = "identity"
                 now = self._current()
-                left = min(stop - monotonic(), (end - now).total_seconds())
+                at = monotonic()
+                left = min(stop - at, (end - now).total_seconds())
                 trace.left = left
                 if left <= 0:
-                    raise Unsettled()
+                    trace.decision = at
+                    trace.boundary = "deadline"
+                    raise TimeoutError()
+                trace.boundary = None
                 return left
 
+            def remaining() -> float:
+                trace.boundary = "authority"
+                if check() is not True:
+                    trace.decision = monotonic()
+                    raise Unsettled()
+                return socket_budget()
+
             trace.stage = "before_transport"
-            remaining()
+            socket_budget()
             with self._lock:
                 self._earliest = monotonic() + presence.PERIOD.total_seconds()
 
             def written() -> None:
                 self._next_write = monotonic() + presence.PERIOD.total_seconds()
 
-            budget = _SignalBudget(remaining, trace, self._next_write, written)
+            budget = _SignalBudget(
+                remaining, trace, self._next_write, written, socket_budget
+            )
             trace.stage, trace.write = "transport", "unknown"
             answer = self._transport(cfg.origin, frame, budget)
             trace.stage = "after_transport"
@@ -447,9 +496,15 @@ class ChoiceClient:
             trace.stage = "acknowledgement"
             if answer != presence.acknowledgement(message):
                 raise Unsettled()
+            trace.stage = "accept"
             with self._lock:
-                if self._key is None or self._stopped.done() or monotonic() >= stop:
+                if self._key is None or self._stopped.done():
                     raise Unsettled()
+                at = monotonic()
+                if at >= stop:
+                    trace.decision = at
+                    trace.boundary = "deadline"
+                    raise TimeoutError()
                 self._signalling = False
             return self._sequence, stamp, end
         except Exception as exc:

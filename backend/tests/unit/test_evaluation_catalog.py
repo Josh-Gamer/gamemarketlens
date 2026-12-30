@@ -850,6 +850,8 @@ def test_observation_validity_revision() -> None:
         ("r6rp0206", "gmi_standing_followon"),
         ("r6rp0206", "gmi_observation_validity"),
         ("r6ov0207", "gmi_review_preparation"),
+        ("r6ov0207", "gmi_standing_final"),
+        ("r6fz0208", "gmi_observation_validity"),
     ],
 )
 def test_standing_and_retirement_grants_cannot_substitute(
@@ -900,6 +902,7 @@ def test_standing_and_retirement_grants_cannot_substitute(
         (acceptance.panel_retirement, acceptance.standing_followon),
         (acceptance.standing_followon, acceptance.review_preparation),
         (acceptance.review_preparation, acceptance.observation_validity),
+        (acceptance.observation_validity, acceptance.standing_final),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -961,9 +964,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_standing_followon(migration)
         elif after is acceptance.review_preparation:
             acceptance.verify_review_preparation(migration)
-        else:
-            assert after is acceptance.observation_validity
+        elif after is acceptance.observation_validity:
             acceptance.verify_observation_validity(migration)
+        else:
+            assert after is acceptance.standing_final
+            acceptance.verify_standing_final(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1208,6 +1213,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.standing_followon,
         acceptance.review_preparation,
         acceptance.observation_validity,
+        acceptance.standing_final,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

@@ -757,12 +757,15 @@ profile delivery to second profile submission. A delivered task still
 needs an independent confirmation before progression.
 
 The [dedicated receiver](../../backend/src/game_market_intel/api/bff_choice_endpoint.py)
-is off by default. Decision 11675 extends the second-round restrictions
-to a single new receiver identity for the same two pairs in round three.
-Independently verify the stopped second registration, zero activity
-including unobserved submissions, and the unchanged first-round history.
-Bind the last confirmed first-round evidence and the stopped interval
-to the new admission. Never reuse the old identity or restore spent
+is off by default. Decision 11675 covered one new identity for round
+three. Under 11838, [SC177](../../backend/alembic/versions/r6fz0208_standing_final.py)
+permits a fourth round only for the same two pairs with one fresh
+receiver. Independently verify both stopped registrations (two and
+three), zero activity including unobserved submissions, and the
+unchanged first-round history. Bind the original confirmations and
+both stopped intervals to admission. Keep the three-hour round and
+ten-hour cumulative limits including recovery, all earlier cutoffs
+and the original quotas. Never reuse a retired identity or restore spent
 allowances. The [custody parent](../../backend/tools/standing_choice_parent.py)
 keeps its signing key in memory. Require the first confirmed heartbeat
 before work, at most one send per ten seconds and cleanup within thirty

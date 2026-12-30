@@ -143,6 +143,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_catalog,
             standing_delivery_catalog,
             standing_extension_catalog,
+            standing_final_catalog,
             standing_followon_catalog,
             third_recovery_catalog,
             transfer_catalog,
@@ -514,12 +515,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == followon:
             return after.pins == preparation
+        validity = (
+            observation_validity_catalog.REVISION,
+            observation_validity_catalog.CONTRACT,
+            observation_validity_catalog.FULL_SHA256,
+            observation_validity_catalog.COMPACT_SHA256,
+        )
         if before.pins == preparation:
+            return after.pins == validity
+        if before.pins == validity:
             return after.pins == (
-                observation_validity_catalog.REVISION,
-                observation_validity_catalog.CONTRACT,
-                observation_validity_catalog.FULL_SHA256,
-                observation_validity_catalog.COMPACT_SHA256,
+                standing_final_catalog.REVISION,
+                standing_final_catalog.CONTRACT,
+                standing_final_catalog.FULL_SHA256,
+                standing_final_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -739,6 +748,7 @@ class Upgrade:
         from game_market_intel.storage.postgresql import (
             observation_validity_catalog,
             review_preparation_catalog,
+            standing_final_catalog,
         )
 
         scope = authority.scope
@@ -747,6 +757,8 @@ class Upgrade:
             != (self.after.revision == review_preparation_catalog.REVISION)
             or (type(self) is ObservationValidityUpgrade)
             != (self.after.revision == observation_validity_catalog.REVISION)
+            or (type(self) is StandingFinalUpgrade)
+            != (self.after.revision == standing_final_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -830,6 +842,7 @@ PANEL_RETIREMENT = "gmi_panel_retirement"
 STANDING_FOLLOWON = "gmi_standing_followon"
 REVIEW_PREPARATION = "gmi_review_preparation"
 OBSERVATION_VALIDITY = "gmi_observation_validity"
+STANDING_FINAL = "gmi_standing_final"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -873,6 +886,7 @@ def _require_panel_writer(config: Config) -> None:
         STANDING_FOLLOWON,
         REVIEW_PREPARATION,
         OBSERVATION_VALIDITY,
+        STANDING_FINAL,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1843,6 +1857,7 @@ class _HistoryUpgrade(HostedUpgrade):
         from game_market_intel.storage.postgresql import (
             observation_validity_catalog,
             review_preparation_catalog,
+            standing_final_catalog,
             standing_followon_catalog,
         )
         from game_market_intel.storage.postgresql.review_preparation_upgrade import (
@@ -1855,6 +1870,9 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is ObservationValidityUpgrade:
             before = review_preparation_catalog.REVISION
             after = observation_validity_catalog.REVISION
+        elif type(self) is StandingFinalUpgrade:
+            before = observation_validity_catalog.REVISION
+            after = standing_final_catalog.REVISION
         else:
             raise Denied
         if (
@@ -1893,7 +1911,7 @@ class _HistoryUpgrade(HostedUpgrade):
         tx = c.get_transaction()
         if tx is None:
             raise Denied
-        change: ReviewPreparationWrite | ObservationValidityWrite
+        change: ReviewPreparationWrite | ObservationValidityWrite | StandingFinalWrite
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
             change = ReviewPreparationWrite(
@@ -1906,6 +1924,10 @@ class _HistoryUpgrade(HostedUpgrade):
                 self, authority, target, ticket, until, c, tx
             )
             bound = authority._observation_validity(change)
+        elif type(self) is StandingFinalUpgrade:
+            key = STANDING_FINAL
+            change = StandingFinalWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._standing_final(change)
         else:
             raise Denied
         with bound:
@@ -1968,11 +1990,33 @@ class ObservationValidityUpgrade(_HistoryUpgrade):
         return authority.observe_observation_validity(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class StandingFinalUpgrade(_HistoryUpgrade):
+    """Install the SC177 final route without activating or debiting it."""
+
+    def apply_standing_final(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not StandingFinalUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_standing_final(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_standing_final(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
 
-    plan: ReviewPreparationUpgrade | ObservationValidityUpgrade
+    plan: ReviewPreparationUpgrade | ObservationValidityUpgrade | StandingFinalUpgrade
     authority: Authority
     target: Target
     ticket: UUID
@@ -2001,6 +2045,8 @@ class _HistoryWrite:
             expected_plan = ReviewPreparationUpgrade
         elif type(self) is ObservationValidityWrite:
             expected_plan = ObservationValidityUpgrade
+        elif type(self) is StandingFinalWrite:
+            expected_plan = StandingFinalUpgrade
         else:
             raise Denied
         if (
@@ -2029,6 +2075,7 @@ class _HistoryWrite:
         from game_market_intel.storage.postgresql import (
             observation_validity_upgrade,
             review_preparation_upgrade,
+            standing_final_upgrade,
         )
 
         c = self.connection
@@ -2041,6 +2088,8 @@ class _HistoryWrite:
             observation_validity_upgrade.require_installed(
                 c, self.plan.history, self.until
             )
+        elif type(self) is StandingFinalWrite:
+            standing_final_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2054,6 +2103,11 @@ class ReviewPreparationWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class ObservationValidityWrite(_HistoryWrite):
     plan: ObservationValidityUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class StandingFinalWrite(_HistoryWrite):
+    plan: StandingFinalUpgrade
 
 
 @dataclass(frozen=True)
@@ -2096,6 +2150,13 @@ class ObservationValidityObservation(Observation):
     """One SC176 readback bound to the current Owner ticket."""
 
     validity_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class StandingFinalObservation(Observation):
+    """One SC177 readback bound to the current Owner ticket."""
+
+    standing_final_proof: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -2195,6 +2256,7 @@ class Coordinator:
                 StandingFollowOnUpgrade,
                 ReviewPreparationUpgrade,
                 ObservationValidityUpgrade,
+                StandingFinalUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -2243,6 +2305,7 @@ class Coordinator:
                         PanelRetirementUpgrade,
                         ReviewPreparationUpgrade,
                         ObservationValidityUpgrade,
+                        StandingFinalUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -2416,6 +2479,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is StandingFinalUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not StandingFinalObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_standing_final(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.standing_final_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -2494,6 +2573,11 @@ class Coordinator:
                     or (
                         kind is ObservationValidityUpgrade
                         and not self._auth.observation_validity_checked(ticket)
+                    )
+                    or self._auth.standing_final_bound != (kind is StandingFinalUpgrade)
+                    or (
+                        kind is StandingFinalUpgrade
+                        and not self._auth.standing_final_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)
