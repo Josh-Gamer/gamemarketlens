@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 192
+    assert len(profiles) == 193
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -294,6 +294,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert fifth in profiles and application_capabilities(
         fifth
     ) == application_capabilities(final)
+    sixth = "gml-security-v179-standing-successor"
+    assert sixth in profiles and application_capabilities(
+        sixth
+    ) == application_capabilities(fifth)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -408,6 +412,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         validity,
         final,
         fifth,
+        sixth,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1369,6 +1374,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         "gml-security-v176-observation-validity",
         "gml-security-v177-standing-final",
         "gml-security-v178-standing-continuation",
+        "gml-security-v179-standing-successor",
     ):
         created = host.host_if_adopted(
             config,
@@ -1461,6 +1467,9 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "r6nz0209",
         "gml-security-v178-standing-continuation ",
         "gml-security-v179-standing-continuation",
+        "r6sz0210",
+        "gml-security-v179-standing-successor ",
+        "gml-security-v180-standing-successor",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

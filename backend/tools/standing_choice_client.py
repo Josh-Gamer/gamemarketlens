@@ -52,6 +52,9 @@ class Configuration:
 
 
 type Remaining = Callable[[], float]
+type Timing = Callable[
+    [int, str, int | None, str, int | None, tuple[int, ...], int | None], None
+]
 type Transport = Callable[[str, bytes, Remaining], bytes]
 type Authorization = Callable[[Configuration, int, str, UUID], datetime]
 
@@ -93,11 +96,20 @@ class _Attempt:
     # if the diagnostic clock becomes unavailable.
     origin: float | None = None
     milestones: tuple[int, ...] = ()
+    signing_us: int | None = None
+
+    def mark_sign(self) -> None:
+        if self.origin is not None:
+            with suppress(Exception):
+                self.signing_us = round((monotonic() - self.origin) * 1_000_000)
 
     def mark(self) -> None:
         if self.origin is not None:
-            with suppress(Exception):
+            try:
                 self.milestones += (round((monotonic() - self.origin) * 1_000_000),)
+            except Exception:
+                # Keep a contiguous prefix. Later marks must not shift stages.
+                self.origin = None
 
     def failed(self, error: BaseException) -> None:
         # Never copy an exception, traceback or request into the receipt.
@@ -186,8 +198,10 @@ def _host(origin: str) -> str:
     return origin.removeprefix("https://")
 
 
-def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
-    """Direct HTTPS only. No URL resolution from responses or ambient clients."""
+def post_once(
+    origin: str, body: bytes | Callable[[], bytes], remaining: Remaining
+) -> bytes:
+    """Direct HTTPS. Sign after the connection and final live authorization."""
     trace = (
         remaining.attempt
         if isinstance(remaining, _Budget)
@@ -215,8 +229,16 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
         trace.stage = "before_write"
         if isinstance(remaining, _SignalBudget):
             remaining.before_write()
-        sock.settimeout(remaining())
-        trace.mark()  # Write spacing and fresh authority confirmed.
+        left = remaining()
+        if callable(body):
+            if not isinstance(remaining, _Budget):
+                raise Unsettled()
+            trace.stage = "sign"
+            trace.mark_sign()
+            body = body()
+            left = budget()
+        sock.settimeout(left)
+        trace.mark()  # Write spacing, authority and actual frame confirmed.
         trace.stage, trace.write = "request", "attempted"
         link.request(
             "POST",
@@ -274,6 +296,10 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
     return data
 
 
+# Injected byte transports receive a complete frame at their call boundary.
+_DIRECT_POST = post_once
+
+
 class ChoiceClient:
     """Generate exactly once after explicit approval in the supervised parent."""
 
@@ -286,8 +312,10 @@ class ChoiceClient:
         now: Callable[[], datetime],
         authorize: Authorization,
         transport: Transport | None = None,
+        timing: Timing | None = None,
     ) -> None:
         self._pid = getpid()
+        self._timing = timing
         self._lock = Lock()
         self._failure_lock = Lock()
         self._first: ChoiceFailure | None = None
@@ -355,6 +383,20 @@ class ChoiceClient:
         with self._failure_lock:
             if self._first is None:
                 self._first = failure
+
+    def _report(self, trace: _Attempt) -> None:
+        # A numeric timeline of this request only. No message or identifiers.
+        if self._timing is not None:
+            with suppress(Exception):
+                self._timing(
+                    self._config.binding.cycle,
+                    trace.operation,
+                    trace.sequence or trace.proposed,
+                    trace.stage,
+                    trace.status,
+                    trace.milestones,
+                    trace.signing_us,
+                )
 
     def _parent(self) -> None:
         if getpid() != self._pid:
@@ -436,6 +478,8 @@ class ChoiceClient:
         cfg = self._config
         try:
             trace.origin = trace.started = monotonic()
+            request_stop = min(self._end, trace.started + cfg.timeout_seconds)
+            trace.stop = request_stop
             with self._lock:
                 trace.proposed = self._sequence + 1
                 previous = self._sent
@@ -443,15 +487,12 @@ class ChoiceClient:
                 raise Unsettled()
             stamp = self._current()
             end = min(cfg.until, stamp + presence.LIFE)
-            trace.started = monotonic()
-            stop = min(
-                self._end,
-                trace.started + min(cfg.timeout_seconds, (end - stamp).total_seconds()),
-            )
-            # The prior signed lease can run out while authorizing a renewal.
-            # Neither the network timeout nor a new signature extends it.
+            # Map UTC at the check, never restart the entry clock. The first
+            # authorization may have waited for the previous worker to exit.
+            checked = monotonic()
+            stop = min(request_stop, checked + (end - stamp).total_seconds())
             cutoff = end if previous is None else min(end, previous + presence.LIFE)
-            prior = trace.started + (cutoff - stamp).total_seconds()
+            prior = checked + (cutoff - stamp).total_seconds()
             # A tie retains the request or overall deadline at every check.
             expiry = "prior_lease" if prior < stop else "deadline"
             stop = min(stop, prior)
@@ -482,9 +523,9 @@ class ChoiceClient:
                     self._pin,
                     cfg.binding.boot,
                 )
-                message = presence.frame(receipt, self._sequence, stamp, end)
-                self._sent = stamp
-                frame = self._key.sign(message) + message
+                sequence = self._sequence
+
+            message = b""
 
             def socket_budget() -> float:
                 trace.boundary = "identity"
@@ -508,8 +549,6 @@ class ChoiceClient:
 
             trace.stage = "before_transport"
             socket_budget()
-            with self._lock:
-                self._earliest = monotonic() + presence.PERIOD.total_seconds()
 
             def written() -> None:
                 self._next_write = monotonic() + presence.PERIOD.total_seconds()
@@ -517,9 +556,35 @@ class ChoiceClient:
             budget = _SignalBudget(
                 remaining, trace, self._next_write, written, socket_budget
             )
-            trace.mark()  # Signed frame ready for transport.
+
+            def issue() -> bytes:
+                # Keep the original timeout and prior lease through acceptance.
+                # The new lease and its ACK both use the actual wire timestamp.
+                nonlocal stamp, end, message
+                socket_budget()
+                with self._lock:
+                    if (
+                        self._key is None
+                        or self._stopped.done()
+                        or self._sent != previous
+                        or self._sequence != sequence
+                        or message
+                    ):
+                        raise Unsettled()
+                    stamp = self._last
+                    end = min(cfg.until, stamp + presence.LIFE)
+                    message = presence.frame(receipt, sequence, stamp, end)
+                    frame = self._key.sign(message) + message
+                    self._sent = stamp
+                    self._earliest = monotonic() + presence.PERIOD.total_seconds()
+                    return frame
+
+            trace.mark()  # Sequence reserved, transport starting.
             trace.stage, trace.write = "transport", "unknown"
-            answer = self._transport(cfg.origin, frame, budget)
+            if self._transport is _DIRECT_POST:
+                answer = _DIRECT_POST(cfg.origin, issue, budget)
+            else:
+                answer = self._transport(cfg.origin, issue(), budget)
             trace.mark()  # Transport returned.
             trace.stage = "after_transport"
             remaining()
@@ -537,6 +602,7 @@ class ChoiceClient:
                     trace.boundary = expiry
                     raise TimeoutError()
                 self._signalling = False
+            trace.stage = "accepted"
             return self._sequence, stamp, end
         except Exception as exc:
             trace.failed(exc)
@@ -545,6 +611,8 @@ class ChoiceClient:
             trace.failed(exc)
             self.close()
             raise
+        finally:
+            self._report(trace)
         raise Unsettled()
 
     def receive(self, challenge: str, parent: UUID) -> WitnessedChoice:
@@ -566,6 +634,8 @@ class ChoiceClient:
             trace.failed(exc)
             self.close()
             raise
+        finally:
+            self._report(trace)
         # Keep the transport exception and any nested data out of the caller.
         raise Unsettled()
 
@@ -578,7 +648,8 @@ class ChoiceClient:
     ) -> WitnessedChoice:
         cfg = self._config
         number = 2 if prior is None else 4
-        end = min(monotonic() + cfg.timeout_seconds, self._end)
+        trace.started = trace.origin = monotonic()
+        end = min(trace.started + cfg.timeout_seconds, self._end)
         trace.stop = end
         if (
             type(challenge) is not str
@@ -597,38 +668,67 @@ class ChoiceClient:
             require_utc(limit)
             return min(limit, cfg.until)
 
-        self._current()
-        cutoff = allowed()
-        issued = self._current()
-        cutoff = min(cutoff, issued + timedelta(seconds=cfg.timeout_seconds))
-        end = min(end, monotonic() + (cutoff - issued).total_seconds())
+        initial = self._current()
+        cutoff = min(allowed(), initial + timedelta(seconds=cfg.timeout_seconds))
+        end = min(end, monotonic() + (cutoff - self._current()).total_seconds())
         trace.stop = end
         trace.stage = "before_transport"
+        trace.sequence = number
+        trace.mark()
 
         def remaining() -> float:
+            trace.boundary = "authority"
             if self.closed or self._stopped.done() or allowed() < cutoff:
                 raise Unsettled()
             at = self._current()
             left = min(end - monotonic(), (cutoff - at).total_seconds())
             trace.left = left
             if left <= 0:
+                trace.boundary = "deadline"
                 raise Unsettled()
+            trace.boundary = None
             return left
 
-        remaining()
-        message = wire.request_bytes(
-            cfg.binding, cfg.origin, number, challenge, parent, issued, cutoff=cutoff
-        )
-        remaining()
-        with self._lock:
-            if self._key is None or len(message) > _MAX - 64:
+        issued = initial
+        message = b""
+
+        def issue() -> bytes:
+            nonlocal issued, message
+            issued = self._current()
+            if message or issued >= cutoff or monotonic() >= end:
                 raise Unsettled()
-            body = self._key.sign(message) + message
+            message = wire.request_bytes(
+                cfg.binding,
+                cfg.origin,
+                number,
+                challenge,
+                parent,
+                issued,
+                cutoff=cutoff,
+            )
+            with self._lock:
+                if (
+                    self._key is None
+                    or self._stopped.done()
+                    or len(message) > _MAX - 64
+                ):
+                    raise Unsettled()
+                return self._key.sign(message) + message
+
         remaining()
+        budget = _Budget(remaining, trace)
+        trace.mark()
         trace.stage, trace.write = "transport", "unknown"
-        data = self._transport(cfg.origin, body, _Budget(remaining, trace))
+        if self._transport is _DIRECT_POST:
+            data = _DIRECT_POST(cfg.origin, issue, budget)
+        else:
+            body = issue()
+            remaining()
+            data = self._transport(cfg.origin, body, budget)
+        trace.mark()
         trace.stage = "after_transport"
         remaining()
+        trace.mark()
         trace.stage = "verify_reply"
         if type(data) is not bytes or not 0 < len(data) <= _MAX:
             raise Unsettled()
@@ -664,4 +764,5 @@ class ChoiceClient:
             else:
                 self._prior = pair
             self._busy = False
+            trace.stage = "accepted"
             return result

@@ -105,24 +105,31 @@ class Installation:
         PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
     ] = None
 
+    # Round six pins the fourth cut separately from its immediate predecessor.
+    pair_fourth: Annotated[
+        tuple[UUID, Interval] | None,
+        Field(exclude_if=lambda v: v is None),
+        PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
+    ] = None
+
     @property
     def pair_cycle(self) -> bool:
-        pair, second, third = self.pair_previous, self.pair_second, self.pair_third
-        if self.cycle in (4, 5):
-            if (
-                pair is None
-                or second is None
-                or (self.cycle == 5) != (third is not None)
+        pair = self.pair_previous
+        earlier = (self.pair_second, self.pair_third, self.pair_fourth)
+        if self.cycle in (4, 5, 6):
+            if pair is None or any(
+                (cut is not None) != (n < self.cycle - 1)
+                for n, cut in enumerate(earlier, 2)
             ):
                 return False
-            cuts = (second, pair) if third is None else (second, third, pair)
+            cuts = [cut for cut in earlier if cut is not None] + [pair]
             return (
                 all(self._stopped_pair(cut, n) for n, cut in enumerate(cuts, 2))
                 and len({key for key, _ in cuts}) == len(cuts)
                 and len({cut.approval for _, cut in cuts}) == len(cuts)
-                and all(cut.history == second[1].history for _, cut in cuts)
+                and all(cut.history == pair[1].history for _, cut in cuts)
             )
-        if second is not None or third is not None:
+        if any(cut is not None for cut in earlier):
             return False
         if pair is None:
             return self.cycle == 2
@@ -208,7 +215,7 @@ class Installation:
             or not all(type(x) is UUID and x.int for x in keys)
             or self.registration.version != 4
             or type(self.cycle) is not int
-            or self.cycle not in (1, 2, 3, 4, 5)
+            or self.cycle not in (1, 2, 3, 4, 5, 6)
             or type(self.client_delivery) is not bool
             or type(self.companion_delivery) is not bool
             or self.companion_delivery
@@ -225,10 +232,11 @@ class Installation:
             )
             or w.profile_target is not None
             or (
-                self.cycle in (4, 5)
+                self.cycle in (4, 5, 6)
                 or self.pair_previous is not None
                 or self.pair_second is not None
                 or self.pair_third is not None
+                or self.pair_fourth is not None
             )
             and not self.pair_cycle
             or not w.starts < w.ends <= self.ends

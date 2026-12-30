@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
 from threading import Lock, Timer
@@ -69,8 +70,20 @@ class Refused(Unconfirmed):
         self.rule = rule
 
 
+@dataclass(slots=True)
+class Reading:
+    """One verified frame. UTC delta includes peer clock skew."""
+
+    number: int | None = None
+    age_us: int | None = None
+
+    def observe(self, number: int, issued: datetime, now: datetime) -> None:
+        self.number = number
+        self.age_us = (now - issued) // timedelta(microseconds=1)
+
+
 class Presence:
-    """An expired or interrupted receiver cannot re-arm the same service."""
+    """No expired or interrupted receiver can re-arm the same service."""
 
     def __init__(
         self,
@@ -126,9 +139,18 @@ class Presence:
             self._last = now
             return True
 
-    def accept(self, number: int, issued: datetime, until: datetime) -> None:
+    def accept(
+        self,
+        number: int,
+        issued: datetime,
+        until: datetime,
+        *,
+        reading: Reading | None = None,
+    ) -> None:
         with self._lock:
             now = self._now()
+            if reading is not None:
+                reading.observe(number, issued, now)
             if self._number < 0:
                 raise Refused("timer_expired" if self._expired else "closed")
             if number != self._number + 1:

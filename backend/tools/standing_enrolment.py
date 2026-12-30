@@ -109,8 +109,8 @@ class Prior:
             b = watch.binding
             _context(b, target)
             if (
-                b.cycle not in (2, 3, 4)
-                or b.cycle in (3, 4)
+                b.cycle not in (2, 3, 4, 5)
+                or b.cycle in (3, 4, 5)
                 and (
                     b.pair_previous is None
                     or previous.history != b.pair_previous[1].history
@@ -208,7 +208,7 @@ class Prior:
         b = watch.binding
         _context(b, self.target)
         if (
-            b.cycle not in (2, 3, 4)
+            b.cycle not in (2, 3, 4, 5)
             or previous.cycle != b.cycle
             or binding.cycle != b.cycle + 1
             or b.cycle == 3
@@ -221,6 +221,13 @@ class Prior:
             and (
                 binding.pair_previous is None
                 or b.pair_previous != binding.pair_third
+                or b.pair_second != binding.pair_second
+            )
+            or b.cycle == 5
+            and (
+                binding.pair_previous is None
+                or b.pair_previous != binding.pair_fourth
+                or b.pair_third != binding.pair_third
                 or b.pair_second != binding.pair_second
             )
             or not previous.stopped
@@ -373,6 +380,7 @@ class Admission:
     followon: tuple[FollowOn, FollowOnRecord] | None = None
     second: Prior | None = None
     third: Prior | None = None
+    fourth: Prior | None = None
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -412,24 +420,16 @@ class Admission:
                 ),
             )
         )
-        if self.second is None:
-            return current
-        pair = digest(
-            (
-                "standing-final-pair-v1",
-                current,
-                _context(self.second.monitor.watch.binding, self.second.target),
-            )
-        )
-        if self.third is None:
-            return pair
-        return digest(
-            (
-                "standing-continuation-pair-v1",
-                pair,
-                _context(self.third.monitor.watch.binding, self.third.target),
-            )
-        )
+        # Each new predecessor extends the original digest without repinning it.
+        for tag, old in (
+            ("standing-final-pair-v1", self.second),
+            ("standing-continuation-pair-v1", self.third),
+            ("standing-successor-pair-v1", self.fourth),
+        ):
+            if old is not None:
+                context = _context(old.monitor.watch.binding, old.target)
+                current = digest((tag, current, context))
+        return current
 
     def _previous(self) -> str | None:
         if self.prior is None:
@@ -460,9 +460,10 @@ class Admission:
                 first.gap,
                 first.decision,
             )
-            or (self.prior is not None) != (b.cycle in (3, 4, 5))
-            or (self.second is not None) != (b.cycle in (4, 5))
-            or (self.third is not None) != (b.cycle == 5)
+            or (self.prior is not None) != (b.cycle in (3, 4, 5, 6))
+            or (self.second is not None) != (b.cycle in (4, 5, 6))
+            or (self.third is not None) != (b.cycle in (5, 6))
+            or (self.fourth is not None) != (b.cycle == 6)
             or w.pin
             != reviewed_scope_pin(
                 b.trial,
@@ -481,7 +482,7 @@ class Admission:
         # A replacement four-task receiver must keep the original first cut.
         # The trusted host separately reconciles unobserved tasks and debits.
         if (
-            b.cycle in (3, 4, 5)
+            b.cycle in (3, 4, 5, 6)
             and set(w.uses) == {"name", "profile"}
             and w.turns == 4
             and (
@@ -508,9 +509,11 @@ class Admission:
                 raise Denied
             # Reconcile every empty interval against its own immediate successor.
             # The final link uses the independently read predecessor in proofs().
-            earlier = [self.second]
-            if self.third is not None:
-                earlier.append(self.third)
+            earlier = (
+                (self.second, b.pair_second),
+                (self.third, b.pair_third),
+                (self.fourth, b.pair_fourth),
+            )
             later = self.prior.monitor.watch.binding
             if (
                 self.prior.target.service != self.target.service
@@ -521,12 +524,14 @@ class Admission:
             scopes = {first.original, w.permission, later.window.permission}
             boots = {b.boot, later.boot}
             earliest = max(first.previous.ends, self.followon[1].recorded)
-            for old in reversed(earlier):
+            for old, expected in reversed(earlier):
+                if old is None:
+                    continue
                 prior = old.monitor.watch.binding
                 cut = later.pair_previous
                 if (
                     cut is None
-                    or cut != (b.pair_second if prior.cycle == 2 else b.pair_third)
+                    or cut != expected
                     or prior.window.starts < earliest
                     or prior.window.permission in scopes
                     or prior.boot in boots
@@ -610,12 +615,14 @@ class Admission:
                 previous_approval=self._previous(),
                 second=b.pair_second[1] if b.pair_second else None,
                 third=b.pair_third[1] if b.pair_third else None,
+                fourth=b.pair_fourth[1] if b.pair_fourth else None,
             )
             return journal.preflight(
                 self.target,
                 now,
                 second=self.second.target if self.second else None,
                 third=self.third.target if self.third else None,
+                fourth=self.fourth.target if self.fourth else None,
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -641,6 +648,7 @@ class Admission:
             previous_approval=self._previous(),
             second=b.pair_second[1] if b.pair_second else None,
             third=b.pair_third[1] if b.pair_third else None,
+            fourth=b.pair_fourth[1] if b.pair_fourth else None,
         )
 
     def enrol(

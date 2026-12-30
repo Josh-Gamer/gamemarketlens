@@ -115,12 +115,16 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   during worker startup before any search (12397). Its origin is
   unconfirmed. The temporary setting was removed (12399). Independent
   reads confirmed rounds two through four stopped and empty (12405).
-  In disconnected PostgreSQL (12424) the SC178 candidate passed rollback,
-  conservation, readiness and final readback. It admitted the
-  [limited fifth round](docs/product/source-support.md#independent-client-receipts)
-  after checking all three stops, rolled back the first search and
-  refused a sixth round. Verify installation and the current
-  [renewal](docs/product/source-support.md#standing-renewal) before live use.
+  After disconnected rollback and ledger checks (12424, 12487),
+  [SC178 was installed](docs/project/runtime-baseline.md#sc178-production-adoption).
+  Round five used 12406. The service rejected heartbeat six for age
+  before any search (12915). The client still had 810,743 µs left.
+  The cause of the earlier 404 remains unknown. The temporary setting
+  was removed and independent readback confirmed rounds two through five
+  stopped and empty (12920). For the [one sixth round](docs/product/source-support.md#independent-client-receipts)
+  check the new installation, pre-write authorization after connection,
+  signed age and the current [renewal](docs/product/source-support.md#standing-renewal)
+  before live use. Neither search nor profile delivery is established.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -1275,10 +1279,12 @@ sources, each path's limits and unknown outcomes.
 
 <a id="standing-renewal-controls"></a>
 **Renewing continuing authorizations (§4A.9).** Separate business
-authority, execution permits, tickets, leases and custody. Compare the
-operating cost of STANDING-01 renewals before and after removing routine
-manual intervention, code changes, migrations and redeployments. Let the
-owner configure scope, validity, conditions, duration per renewal,
+authority, execution permits, tickets, leases and custody. For STANDING-01
+compare manual interventions, migrations and deployments per recovery,
+elapsed recovery time and the share of actual business tasks completed
+before and after decoupling renewals from code and schema changes. Use
+the same eligible workload and count failed recoveries. Let the owner
+configure scope, validity, conditions, duration per renewal,
 cumulative limits, fees, calls, reminders, stops and revocation. Show
 status, time left, history, warnings and failure reasons in administration
 with permission checks for changes and revocation. Before unattended

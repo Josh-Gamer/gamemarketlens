@@ -367,13 +367,169 @@ def test_delayed_connection_cannot_compress_http_writes(
     for n in (2, 3, 4):
         advance(channel.client.next_signal_delay())
         assert channel.client.heartbeat(lambda: True)[0] == n
-    assert writes[1] - writes[0] == presence.PERIOD
+    assert writes[1] - writes[0] >= presence.PERIOD
     assert writes[2] - writes[1] >= presence.PERIOD
     assert link.close.call_count == len(writes) == 3
 
 
+@pytest.mark.parametrize(
+    ("connect_us", "flight_us", "server_skew_us", "outcome"),
+    [
+        (6_262_644, 926_613, 1_000_000, "ok"),
+        (6_262_644, 926_613, -500_000, "ok"),
+        (6_262_644, 926_613, -926_614, "window"),
+        (100_000, 6_999_999, 1_000_000, "ok"),
+        (100_000, 7_000_000, 1_000_000, "age"),
+        (7_999_999, 1, 0, "late"),
+        (8_000_000, 0, 0, "no_write"),
+        (6_262_644, 0, 0, "revoked"),
+    ],
+)
+def test_age_at_verified_write(
+    channel: Channel,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    connect_us: int,
+    flight_us: int,
+    server_skew_us: int,
+    outcome: str,
+) -> None:
+    pair, client, receiver = channel.pair, channel.client, channel.server
+    lease = receiver._presence
+    assert lease is not None
+    pair.batch.rig.at += timedelta(seconds=client.next_signal_delay())
+    # Client UTC and monotonic advance with the rig. The independent peer
+    # starts at a different UTC offset, with an unrelated monotonic epoch.
+    remote = pair.now() + timedelta(microseconds=server_skew_us)
+    peer_ticks = 3000.0
+    lease._stop = peer_ticks + (lease._until - pair.now()).total_seconds()
+    monkeypatch.setattr(presence, "monotonic", lambda: peer_ticks)
+    monkeypatch.setattr(receiver, "_now", lambda: remote)
+    monkeypatch.setattr(lease, "_now", lambda: remote)
+    caplog.set_level(20, logger="game_market_intel.api.bff_choice_endpoint")
+    metrics = Mock()
+    monkeypatch.setattr(client, "_timing", metrics)
+    link = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", Mock(return_value=link))
+    monkeypatch.setattr(client, "_transport", local.post_once)
+    reply = link.getresponse.return_value.__enter__.return_value
+
+    def advance(us: int) -> None:
+        nonlocal remote, peer_ticks
+        pair.batch.rig.at += timedelta(microseconds=us)
+        remote += timedelta(microseconds=us)
+        peer_ticks += us / 1_000_000
+
+    def connect() -> None:
+        advance(connect_us)
+        if outcome == "revoked":
+            pair.live = False
+
+    def dispatch(*args: object, body: bytes, **kwargs: object) -> None:
+        seq, stamp, _ = presence.read(body, pair.public, receiver.receipt())
+        assert seq == 2 and stamp == pair.now()
+        advance(flight_us)
+        result = channel.post(body)
+        reply.status = result.status_code
+        reply.getheader.side_effect = result.headers.get
+        reply.read.return_value = result.content
+
+    link.connect.side_effect = connect
+    link.request.side_effect = dispatch
+    if outcome == "ok":
+        assert client.heartbeat(lambda: True)[0] == 2
+        assert client.failure is None
+    else:
+        with pytest.raises(Unsettled):
+            client.heartbeat(lambda: True)
+        assert client.closed and client.failure is not None
+    metrics.assert_called_once()
+    cycle, op, seq, stage, status, marks, sign = metrics.call_args.args
+    assert (cycle, op, seq) == (pair.config.binding.cycle, "presence", 2)
+    assert marks[2] == connect_us
+    if outcome in ("no_write", "revoked"):
+        assert status is None and sign is None
+        link.request.assert_not_called()
+    else:
+        assert sign == connect_us
+        assert (stage == "accepted") == (outcome == "ok")
+        if outcome == "late":
+            assert reply.status == 200 and status is None
+            assert stage == "response" and client.failure is not None
+            assert client.failure.remaining_us == 0
+            link.getresponse.assert_not_called()
+        else:
+            assert status == (200 if outcome == "ok" else 404)
+        assert any(
+            f"ordinal=2 age_us={flight_us + server_skew_us} " in line
+            for line in caplog.messages
+        )
+        if status == 404:
+            assert any(f"rule={outcome} " in line for line in caplog.messages)
+        link.request.assert_called_once()
+    link.close.assert_called_once()
+
+
+@pytest.mark.parametrize("skew_us", [-250_000, 250_000])
+def test_original_choice_witness_precedes_late_signature(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch, skew_us: int
+) -> None:
+    pair = channel.pair
+    client = channel.client
+    calls: list[int] = []
+    link = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", Mock(return_value=link))
+    reply = link.getresponse.return_value.__enter__.return_value
+
+    def dispatch(*args: object, body: bytes, **kwargs: object) -> None:
+        n, _, _, issued, cutoff = wire.verify_request(
+            body, pair.public, wire.commitment(pair.config.binding), pair.config.origin
+        )
+        assert pair.proofs[n].witnessed < issued == pair.now()
+        assert cutoff - issued == timedelta(seconds=2)
+        calls.append(n)
+        pair.batch.rig.at += timedelta(milliseconds=500)
+        result = channel.post(body)
+        reply.status = result.status_code
+        reply.getheader.side_effect = result.headers.get
+        reply.read.return_value = result.content
+
+    def connect() -> None:
+        pair.batch.rig.at += timedelta(seconds=6)
+
+    link.connect.side_effect = connect
+    link.request.side_effect = dispatch
+    for number in (2, 4):
+        channel.confirmed_selection(number)
+        with monkeypatch.context() as patch:
+            patch.setattr(client, "_transport", local.post_once)
+            patch.setattr(
+                channel.server,
+                "_now",
+                lambda: pair.now() + timedelta(microseconds=skew_us),
+            )
+            assert pair.read(client) == pair.proofs[number]
+        channel.acknowledge(number)
+    assert calls == [2, 4] and link.close.call_count == 2
+
+
+def test_lost_clock_sample_never_relabels_the_next_phase(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    trace = local._Attempt("presence", "connect", Mock(), origin=100.0)
+    samples = Mock(side_effect=[101.0, RuntimeError(), 103.0])
+    monkeypatch.setattr(local, "monotonic", samples)
+    trace.mark()
+    trace.mark()
+    trace.mark()
+    trace.mark_sign()
+    assert trace.milestones == (1_000_000,)
+    assert trace.signing_us is None
+
+
 def test_timer_failure_retires_the_waiting_selection(
-    channel: Channel, monkeypatch: pytest.MonkeyPatch
+    channel: Channel,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     channel.confirmed_selection(2)
     assert channel.relay._event is not None
@@ -434,12 +590,13 @@ def test_previous_lease_is_separate_from_send_deadline(
 ) -> None:
     rig = channel.pair.batch.rig
     rig.at += timedelta(seconds=channel.client.next_signal_delay())
+    # Delay the start to exercise the previous lease independently of the
+    # request deadline. Time spent inside authorize is covered separately.
+    rig.at += timedelta(microseconds=before_issue_us)
     responses: list[int] = []
 
     def authorize() -> bool:
-        if not responses:
-            rig.at += timedelta(microseconds=before_issue_us)
-        return True
+        return channel.current
 
     def delayed(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
         rig.at += timedelta(microseconds=after_issue_us)

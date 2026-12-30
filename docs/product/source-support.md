@@ -759,10 +759,11 @@ needs an independent confirmation before progression.
 The [dedicated receiver](../../backend/src/game_market_intel/api/bff_choice_endpoint.py)
 is off by default. Decision 11675 covered one new identity for round
 three. Under 11838, [SC177](../../backend/alembic/versions/r6fz0208_standing_final.py)
-permitted a fourth round for the same two pairs. Decision 12406
-permits one [fifth round](../../backend/alembic/versions/r6nz0209_standing_continuation.py)
-with a new receiver after verified installation. Independently verify
-that rounds two through four stopped with zero activity, including
+permitted a fourth round for the same two pairs. Decision 12406 covered
+the [fifth round](../../backend/alembic/versions/r6nz0209_standing_continuation.py).
+Decision 12921 permits one [sixth round](../../backend/alembic/versions/r6sz0210_standing_successor.py)
+with a fresh receiver after verified installation and independent checks.
+Verify that rounds two through five stopped with zero activity, including
 unobserved submissions. Bind their registrations and intervals to
 admission along with the unchanged first-round history and original
 confirmations. Keep the three-hour round and

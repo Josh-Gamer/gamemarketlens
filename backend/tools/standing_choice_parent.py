@@ -59,6 +59,7 @@ class ChoiceParent:
         authorize: local.Authorization,
         live: Callable[[UUID], bool],
         readback: Callable[[UUID], Readback | None],
+        timing: local.Timing | None = None,
     ) -> None:
         if not all(callable(f) for f in (live, readback, authorize)):
             raise Unsettled()
@@ -103,6 +104,7 @@ class ChoiceParent:
             now=now,
             authorize=task,
             transport=local.post_once,
+            timing=timing,
         )
         try:
             stopped.add_done_callback(lambda _: self.close())

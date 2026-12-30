@@ -244,8 +244,8 @@ class Composer:
         if (
             b.intake is None
             or event.work is not None
-            or b.cycle not in (2, 3, 4, 5)
-            or b.cycle in (4, 5)
+            or b.cycle not in (2, 3, 4, 5, 6)
+            or b.cycle in (4, 5, 6)
             and not b.pair_cycle
         ):
             raise Unobserved()

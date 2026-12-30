@@ -221,6 +221,7 @@ class FollowOn:
         previous_approval: str | None = None,
         second: Interval | None = None,
         third: Interval | None = None,
+        fourth: Interval | None = None,
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -231,9 +232,10 @@ class FollowOn:
         limit = min(self.until_at, self.ceiling)
         if (
             type(cycle) is not int
-            or cycle not in (2, 3, 4, 5)
-            or (cycle in (4, 5)) != (second is not None)
-            or (cycle == 5) != (third is not None)
+            or cycle not in (2, 3, 4, 5, 6)
+            or (cycle in (4, 5, 6)) != (second is not None)
+            or (cycle in (5, 6)) != (third is not None)
+            or (cycle == 6) != (fourth is not None)
             or cycle != previous.cycle + 1
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
@@ -247,31 +249,26 @@ class FollowOn:
             if (
                 self.previous != first
                 or second.history != first.history
-                or previous.history != first.history
-                or not previous.stopped
-                or previous.withdrawn
-                or previous.supplement != self.supplement
-                or previous.ends != self.until_at
-                or not earliest < previous.deadline <= limit
                 or second.approval is None
-                or previous.approval is None
             ):
                 raise Denied
-            approvals = [approval, second.approval, previous.approval]
-            if third is not None:
-                _interval(third)
+            approvals = [approval, second.approval]
+            cuts = [cut for cut in (third, fourth) if cut is not None] + [previous]
+            for n, cut in enumerate(cuts, 3):
+                if cut is not previous:
+                    _interval(cut)
                 if (
-                    third.cycle != 3
-                    or third.history != first.history
-                    or not third.stopped
-                    or third.withdrawn
-                    or third.supplement != self.supplement
-                    or third.ends != self.until_at
-                    or not earliest < third.deadline <= limit
-                    or third.approval is None
+                    cut.cycle != n
+                    or cut.history != first.history
+                    or not cut.stopped
+                    or cut.withdrawn
+                    or cut.supplement != self.supplement
+                    or cut.ends != self.until_at
+                    or not earliest < cut.deadline <= limit
+                    or cut.approval is None
                 ):
                     raise Denied
-                approvals.append(third.approval)
+                approvals.append(cut.approval)
             self._pins(*approvals)
         elif previous.cycle == self.previous.cycle:
             if previous != self.previous:
@@ -312,6 +309,7 @@ class FollowOn:
         previous_approval: str | None = None,
         second: Interval | None = None,
         third: Interval | None = None,
+        fourth: Interval | None = None,
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -325,6 +323,7 @@ class FollowOn:
             previous_approval=previous_approval,
             second=second,
             third=third,
+            fourth=fourth,
         )
         _interval(installed)
         if (

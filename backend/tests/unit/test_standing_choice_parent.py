@@ -562,7 +562,7 @@ def test_renewal_rejected_before_signing_has_no_assigned_sequence(host: Host) ->
     first = parent.failure
     assert first is not None and first.stage == "authorize"
     assert first.proposed == 2 and first.sequence is None
-    assert first.write == "not_started" and first.remaining_us is None
+    assert first.write == "not_started" and first.remaining_us == 8_000_000
     assert parent.closed and host.numbers == [1] and not host.pair.calls
 
 

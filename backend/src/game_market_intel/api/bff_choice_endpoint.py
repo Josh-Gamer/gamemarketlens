@@ -103,9 +103,16 @@ class Receiver:
                     self._presence.close()
 
     def remaining(
-        self, issued: datetime, cutoff: datetime, *, signal: bool = False
+        self,
+        issued: datetime,
+        cutoff: datetime,
+        *,
+        signal: bool = False,
+        reading: presence.Reading | None = None,
     ) -> float:
         now = self._now()
+        if reading is not None and reading.number is not None:
+            reading.observe(reading.number, issued, now)
         if (
             self._stop.done()
             or self._current is None
@@ -121,19 +128,45 @@ class Receiver:
         return (cutoff - now).total_seconds()
 
     async def respond(self, data: bytes, send: Send) -> None:
-        if data[64:].startswith(presence.PREFIX):
-            await self._heartbeat(data, send)
-            return
+        reading = presence.Reading()
+        signal = data[64:].startswith(presence.PREFIX)
+        complete = False
+        try:
+            if signal:
+                await self._heartbeat(data, send, reading)
+            else:
+                await self._selection(data, send, reading)
+            complete = True
+        finally:
+            # The deployment's unique receiver binds these ordinals to one
+            # round. Never log unverified fields, a plan or an absolute time.
+            if reading.number is not None:
+                try:
+                    logging.getLogger(__name__).info(
+                        "choice_clock kind=%s ordinal=%d age_us=%s sent=%s",
+                        "presence" if signal else "selection",
+                        reading.number,
+                        reading.age_us,
+                        complete,
+                    )
+                except Exception:
+                    pass
+
+    async def _selection(
+        self, data: bytes, send: Send, reading: presence.Reading
+    ) -> None:
         number, challenge, parent, issued, cutoff = wire.verify_request(
             data, self._key, self._plan, self.origin
         )
+        reading.number = number
         with self._guard:
             relay = self._relay
             if number != self._next or relay is None:
                 raise Unconfirmed()
             self._next += 2
         try:
-            async with asyncio.timeout(self.remaining(issued, cutoff)):
+            budget = self.remaining(issued, cutoff, reading=reading)
+            async with asyncio.timeout(budget):
                 # The event loop still has to accept the commit notification.
                 event = await asyncio.to_thread(
                     relay.take, challenge, parent, number=number, until=cutoff
@@ -163,7 +196,9 @@ class Receiver:
             self.close()
             raise
 
-    async def _heartbeat(self, data: bytes, send: Send) -> None:
+    async def _heartbeat(
+        self, data: bytes, send: Send, reading: presence.Reading
+    ) -> None:
         lease, active = self._presence, self._current
         try:
             receipt = self.receipt()
@@ -175,7 +210,8 @@ class Receiver:
             number, issued, end = presence.read(data, self._key, receipt)
         except Unconfirmed as exc:
             raise presence.Refused("binding") from exc
-        if lease is None or active is None:
+        reading.number = number
+        if active is None or lease is None:
             raise presence.Refused("receiver")
         try:
             if active() is not True:
@@ -185,7 +221,7 @@ class Receiver:
                 rule = "timer_expired" if lease.expired else "relay"
                 self.close()
                 raise presence.Refused(rule)
-            lease.accept(number, issued, end)
+            lease.accept(number, issued, end, reading=reading)
         except Unconfirmed:
             # A stale authenticated message cannot extend or cancel a live lease.
             raise

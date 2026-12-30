@@ -186,8 +186,8 @@ def test_presence_budget_includes_ledger_and_network(
     checks = []
 
     def authorize() -> bool:
-        # Cost of inspecting the whole current ledger. Only pre-sign is
-        # outside the eight-second clock, which never resets on a reply.
+        # Initial and pre-write ledger checks share one request clock.
+        # Neither signing nor receiving the reply restarts it.
         clock[0] += 1.5
         checks.append(link.request.call_count)
         if condition == "before_write" and len(checks) == 2:
@@ -215,9 +215,9 @@ def test_presence_budget_includes_ledger_and_network(
         assert client.heartbeat(authorize)[0] == 1
         assert checks == [0, 0, 1]
         assert [c.args[0] for c in link.sock.settimeout.call_args_list] == [
-            6.5,
-            5.5,
-            5.5,
+            5.0,
+            4.0,
+            4.0,
         ]
     else:
         with pytest.raises(Unsettled):
@@ -239,11 +239,11 @@ def test_presence_budget_includes_ledger_and_network(
             if condition == "late":
                 assert first.reason == "timeout" and first.remaining_ms == 0
                 assert first.boundary == "deadline"
-                assert (first.elapsed_us, first.remaining_us) == (8_000_000, 0)
+                assert (first.elapsed_us, first.remaining_us) == (9_500_000, -1_500_000)
             else:
-                assert first.reason == "unsettled" and first.remaining_ms == 4000
+                assert first.reason == "unsettled" and first.remaining_ms == 2500
                 assert first.boundary == "authority"
-                assert (first.elapsed_us, first.remaining_us) == (4_000_000, 4_000_000)
+                assert (first.elapsed_us, first.remaining_us) == (5_500_000, 2_500_000)
         with pytest.raises(Unsettled):
             client.heartbeat(authorize)
         assert client.failure is first
@@ -251,8 +251,41 @@ def test_presence_budget_includes_ledger_and_network(
     link.close.assert_called_once()
 
 
+@pytest.mark.parametrize("delay", [6_815_120, 8_000_000])
+def test_initial_check_cannot_restart_request(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch, delay: int
+) -> None:
+    start = pair.now()
+    monkeypatch.setattr(
+        local, "monotonic", lambda: (pair.now() - start).total_seconds()
+    )
+    replies: list[bytes] = []
+
+    def post(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        replies.append(presence.acknowledgement(body[64:]))
+        pair.batch.rig.at += timedelta(microseconds=7_684_879)
+        return replies[-1]
+
+    def check() -> bool:
+        if not replies:
+            pair.batch.rig.at += timedelta(microseconds=delay)
+        return True
+
+    client = pair.start(post)
+    with pytest.raises(Unsettled):
+        client.heartbeat(check)
+    first = client.failure
+    assert client.closed and first is not None and first.boundary == "deadline"
+    if delay == 8_000_000:
+        assert first.remaining_us == 0 and not replies
+    else:
+        assert first.stage == "after_transport" and len(replies) == 1
+        assert first.remaining_us == -6_499_999
+
+
 def test_renewal_cannot_write_beyond_prior_lease(
-    pair: Pair, monkeypatch: pytest.MonkeyPatch
+    pair: Pair,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     rig = pair.batch.rig
     start = pair.now()
