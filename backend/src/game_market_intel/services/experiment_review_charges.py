@@ -19,7 +19,10 @@ from game_market_intel.research_reports import blind_wire
 from game_market_intel.research_reports.controlled_research import (
     calibrated_cost_policy,
 )
-from game_market_intel.research_reports.cost_policy import ResearchCostPolicy
+from game_market_intel.research_reports.cost_policy import (
+    MAX_REVIEW_V_BYTES,
+    ResearchCostPolicy,
+)
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.research_reports.quality_pair.claim_graph import Frozen
 from game_market_intel.research_reports.quality_pair.content import Row
@@ -84,9 +87,15 @@ class Event(Frozen):
 
 
 def plan_pin(
-    ticket: Ticket, history: Hash, registration: Hash, checks: tuple[Check, ...]
+    ticket: Ticket,
+    history: Hash,
+    registration: Hash,
+    checks: tuple[Check, ...],
+    *,
+    v_limit: int | None = None,
 ) -> Hash:
-    return digest(
+    # Preserve existing registrations and operation IDs for reconciliation.
+    original = digest(
         [
             _VERSION,
             blind_wire.SDK_VERSION,
@@ -96,6 +105,15 @@ def plan_pin(
             [check.model_dump(mode="json") for check in checks],
         ]
     )
+    if v_limit is None:
+        return original
+    if (
+        type(v_limit) is not int
+        or not 0 < v_limit <= MAX_REVIEW_V_BYTES
+        or not any(c.role == "V" and c.purpose == "separate" for c in checks)
+    ):
+        raise ValueError("Invalid V byte limit.")
+    return digest(["synthetic-v-sdk-v2", original, v_limit])
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,15 +164,32 @@ class LateReceipt(Frozen):
 
 
 def _wire(
-    ticket: Ticket, check: Check, wire: bytes, policy: ResearchCostPolicy
+    ticket: Ticket,
+    check: Check,
+    wire: bytes,
+    policy: ResearchCostPolicy,
+    *,
+    v_limit: int | None = None,
 ) -> None:
+    review_v = False
+    if v_limit is not None and check.role == "V" and check.purpose == "separate":
+        review_v = True
+        # Only audit_checks constructs this calibrated policy. The new plan
+        # explicitly pins its own ceiling, including any tighter local cap.
+        if policy.request_bytes != 262_144 or not 0 < v_limit <= MAX_REVIEW_V_BYTES:
+            raise ValueError("Invalid V byte limit.")
+        if len(wire) > v_limit:
+            raise ValueError("Changed check request.")
+        policy = ResearchCostPolicy.model_validate(
+            {**policy.model_dump(), "request_bytes": MAX_REVIEW_V_BYTES}
+        )
     if (
         not 0 < len(wire) <= policy.request_bytes
         or sha256(wire).hexdigest() != check.body
     ):
         raise ValueError("Changed check request.")
     payload = _read(wire.decode("utf-8"))
-    policy.check_blind_request(payload)
+    policy.check_blind_request(payload, review_v=review_v)
     blind_wire.require_body(blind_wire.request_body(payload), wire)
     if (
         payload["metadata"]["gml_operation_id"] != str(check.operation(ticket))
@@ -167,6 +202,7 @@ def _wire(
 def audit_checks(
     *,
     synthetic: bool = False,
+    v_limit: int | None = None,
     ticket: Ticket,
     history: ReviewHistory,
     registration: Hash,
@@ -197,7 +233,8 @@ def audit_checks(
         or len({v.context for v in checks}) != len(checks)
         or any(v.context == "0" * 64 for v in checks)
         or len({v.body for v in checks}) != len(checks)
-        or plan_pin(ticket, history.commitment, registration, checks) != expected
+        or plan_pin(ticket, history.commitment, registration, checks, v_limit=v_limit)
+        != expected
     ):
         raise ValueError("Unregistered check plan.")
     base = ReviewBudget.worst_case(history=history, expected_history=history.commitment)
@@ -226,7 +263,7 @@ def audit_checks(
             or (role == "D0" and (unit, "D1") in roles)
         ):
             raise ValueError("Invalid check order or reuse.")
-        _wire(ticket, check, wire, policy)
+        _wire(ticket, check, wire, policy, v_limit=v_limit)
         roles.add((unit, role))
         seen.add(op)
         for scope in check.scopes():
@@ -341,6 +378,7 @@ def audit_run(
     witness: Hash,
     late: LateReceipt | None = None,
     synthetic: bool = False,
+    v_limit: int | None = None,
 ) -> Projection:
     """Pair the separate cost projection with the original synthetic journal."""
     if synthetic is not True:
@@ -365,6 +403,7 @@ def audit_run(
         raise ValueError("Different ballot or reused response.")
     return audit_checks(
         synthetic=True,
+        v_limit=v_limit,
         ticket=run.ticket,
         history=run.history,
         registration=registration,

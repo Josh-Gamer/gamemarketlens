@@ -769,6 +769,32 @@ def _check_supplemental_quote(run: review.ReviewRun, expected: Hash) -> None:
     )
     assert quote.state == "pending" and "batch" in quote.over
     assert quote.worst["batch"] == (93, 10_438_031_490)
+
+    # Bind the larger V body to this run, after the same unit's D1. The
+    # independent byte allowance cannot make the exhausted scopes eligible.
+    issue, raw = sample._request(1, "V", "separate", run.ticket)
+    sized = sample._sized_check({"checks": (issue,), "wires": (raw,)}, 0, 282_624)
+    pair = (extra, sized["checks"][0])
+    limit_pin = checks.plan_pin(
+        run.ticket, run.history.commitment, expected, pair, v_limit=282_624
+    )
+    before_v = run.records
+    full = checks.audit_run(
+        run,
+        registration=expected,
+        checks=pair,
+        wires=(body, sized["wires"][0]),
+        expected=limit_pin,
+        events=(),
+        witness=limit_pin,
+        v_limit=282_624,
+        synthetic=True,
+    )
+    assert full.worst["batch"] == (94, 10_693_107_490)
+    assert full.over == quote.over and full.state == "pending"
+    assert (full.held_nano, full.spent_nano) == (0, 0)
+    assert run.records == before_v
+
     # A billing receipt at the exact stop may reconcile the original dispatch.
     # It cannot turn an over-limit proposal into a ballot or resume the run.
     stop = run.ticket.stopped

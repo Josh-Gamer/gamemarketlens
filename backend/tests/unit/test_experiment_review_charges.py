@@ -346,4 +346,148 @@ def test_maximum(n: int) -> None:
     assert ("hard" in q.over) == (n > 14)
     assert ("time" in q.over) == (n > 20)
     assert q.seconds == 7045 + 180 * n
-    assert "batch" in q.over and "panel" in q.over
+    assert "batch" in q.over
+    assert "panel" in q.over
+
+
+def _v_pin(data: dict[str, Any], limit: int | None) -> dict[str, Any]:
+    pin = charges.plan_pin(
+        TICKET, HISTORY.commitment, REG, data["checks"], v_limit=limit
+    )
+    return dict(data, expected=pin, witness=pin, v_limit=limit)
+
+
+def _sized_check(data: dict[str, Any], index: int, size: int) -> dict[str, Any]:
+    import json
+    from typing import TYPE_CHECKING
+
+    if TYPE_CHECKING:
+        from test_experiment_panel_bytes import _sdk_body
+    else:
+        from tests.unit.test_experiment_panel_bytes import _sdk_body
+
+    checks, wires = list(data["checks"]), list(data["wires"])
+    form = json.loads(wires[index])
+    form["instructions"] += ' \u4e2d\u6587 "quoted" \\ \n\U0001f9ea'
+    pad = size - len(blind_wire.request_body(form))
+    assert pad >= 0
+    form["instructions"] += "x" * pad
+    form["metadata"]["gml_request_sha256"] = digest(
+        {k: v for k, v in form.items() if k != "metadata"}
+    )
+    body = _sdk_body(form)
+    assert len(body) == size and body == blind_wire.request_body(form)
+    assert "\u4e2d\u6587".encode() in body
+    assert len(json.dumps(form, ensure_ascii=True).encode()) > size + 1
+    checks[index] = checks[index].model_copy(update={"body": sha256(body).hexdigest()})
+    wires[index] = body
+    return dict(data, checks=tuple(checks), wires=tuple(wires))
+
+
+@pytest.mark.parametrize("limit", (262_144, 282_624))
+def test_separate_v_sdk_limit_and_legacy(limit: int) -> None:
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+    audit = charges.audit_checks
+    data = _case((1, "D1", "separate"), (1, "V", "separate"))
+    quote = audit(**data)
+    assert quote.worst["batch"] == (94, 10_693_107_490) and "batch" in quote.over
+    assert audit(**_v_pin(data, None)) == quote
+    for size in (limit - 1, limit, limit + 1):
+        sample = _sized_check(data, 1, size)
+        bound = _v_pin(sample, limit)
+        if size > limit:
+            with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+                audit(**bound)
+            continue
+        assert audit(**bound) == quote
+        legacy = _v_pin(sample, None)
+        if size <= 262_144:
+            with pytest.raises(ResearchCostUnavailable):
+                audit(**legacy)
+        else:
+            with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+                audit(**legacy)
+
+
+def test_v_limit_is_part_of_the_plan() -> None:
+    data = _case((1, "D1", "separate"), (1, "V", "separate"))
+    audit = charges.audit_checks
+    legacy = digest(
+        [
+            "synthetic-review-checks-v1",
+            blind_wire.SDK_VERSION,
+            TICKET.model_dump(mode="json", exclude={"stopped"}),
+            HISTORY.commitment,
+            REG,
+            [c.model_dump(mode="json") for c in data["checks"]],
+        ]
+    )
+    assert data["expected"] == _v_pin(data, None)["expected"] == legacy
+    for limit in (None, 262_144, 282_624):
+        bound = _v_pin(data, limit)
+        for other in (None, 262_144, 282_624):
+            if other != limit:
+                with pytest.raises(ValueError, match=r"^Unregistered check plan\.$"):
+                    audit(**dict(bound, v_limit=other))
+    for bad in (True, 0, -1, 282_625):
+        with pytest.raises(ValueError, match=r"^Invalid V byte limit\.$"):
+            _v_pin(data, bad)
+    for sample in (
+        _case((1, "D0", "separate"), (1, "D1", "separate")),
+        _case((1, "D1", "separate"), (1, "V", "zh.first")),
+        _case((1, "D1", "separate"), (1, "V", "zh.second")),
+    ):
+        with pytest.raises(ValueError, match=r"^Invalid V byte limit\.$"):
+            _v_pin(sample, 282_624)
+    foreign = _case((2, "D1", "separate"), (1, "V", "separate"))
+    with pytest.raises(ValueError, match=r"^Invalid check order or reuse\.$"):
+        audit(**_v_pin(foreign, 282_624))
+
+
+def test_only_separate_v_uses_the_new_meter() -> None:
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+    data = _case(
+        (1, "D0", "separate"),
+        (1, "D1", "separate"),
+        (1, "V", "zh.first"),
+        (2, "D1", "separate"),
+        (2, "V", "separate"),
+    )
+    audit = charges.audit_checks
+    assert audit(**_v_pin(data, 282_624)) == audit(**data)
+    for index in (0, 1, 2):
+        at = _v_pin(_sized_check(data, index, 262_144), 282_624)
+        over = _v_pin(_sized_check(data, index, 262_145), 282_624)
+        with pytest.raises(ResearchCostUnavailable):
+            audit(**at)
+        with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+            audit(**over)
+
+
+def test_v_wire_and_metadata_pins_are_independent() -> None:
+    import json
+
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+    data = _case((1, "D1", "separate"), (1, "V", "separate"))
+    first, last = data["wires"]
+    row, check = data["checks"]
+    form = json.loads(last)
+    form["metadata"]["gml_request_sha256"] = "0" * 64
+    broken = blind_wire.request_body(form)
+    assert broken != last and len(broken) == len(last)
+    data["wires"] = (first, broken)
+    with pytest.raises(ValueError, match=r"^Changed check request\.$"):
+        charges.audit_checks(**_v_pin(data, 282_624))
+    altered = check.model_copy(update={"body": sha256(broken).hexdigest()})
+    data["checks"] = (row, altered)
+    with pytest.raises(ResearchCostUnavailable):
+        charges.audit_checks(**_v_pin(data, 282_624))
+    altered_wire = b"{ " + last[1:]
+    assert json.loads(altered_wire) == json.loads(last)
+    other = check.model_copy(update={"body": sha256(altered_wire).hexdigest()})
+    changed = dict(data, checks=(row, other), wires=(first, altered_wire))
+    with pytest.raises(blind_wire.BlindWireError, match="^sdk_body$"):
+        charges.audit_checks(**_v_pin(changed, 282_624))

@@ -386,8 +386,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     the last checkpoint, partial count, exit and missing receipt.
     Apply 9711 only here (92 calls, USD 10.182955490 including
     six unknowns once, within USD 14). The [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
-    keeps supplemental operations separate from ballots. Under the
-    full reservation, even one additional check exceeds current
+    keeps supplemental operations separate from ballots. Only a new
+    synthetic plan with an explicit byte limit may measure separate V
+    reviews by complete SDK UTF-8 bytes up to 276 KiB. In 11290 four
+    long requests exceeded 256 KiB only after ASCII escaping. Three
+    also exceeded it on the wire. The largest was 282,144 bytes.
+    Keep tighter limits, legacy digests and the same-unit D1 prerequisite.
+    Size checks cannot certify token fit or real review coverage.
+    Under the full reservation even one additional check exceeds current
     sublimits. Keep unconfirmed dispatches reserved. In 10203 the
     receipt process exited before closure. Independent synthetic recovery
     joined the two records and settled once on the original day.
@@ -750,7 +756,14 @@ under strict mypy and isolated and grouped pytest runs, verifying a single
 module identity and independent expectations.
 Before long runs, resolve eager and delayed imports from the final package.
 Verify versions and both inner and outer digests against independently pinned
-bytes. Test stale names and swapped helpers. Accept equivalent wording only
+bytes. Bind controllers outside the repository to the exact release, review
+and test receipts. Distinguish local verification from CI coverage and
+deployed behavior. Recheck affected paths when any binding changes.
+Apply the versioned rules in section 4A.6 to the harness and the delivered
+entry point. Check both against independent expectations for eligibility,
+sequence and deadlines. Catch false refusals and false passes. An unrelated
+exception must fail a rejection test.
+Test stale names and swapped helpers. Accept equivalent wording only
 when ordered stage IDs and verified outcomes agree. Reject missing, repeated,
 premature or failed stages. Preserve failure evidence under §4A.9.
 Group holdouts by upstream observation and business scenario under §4A.10.
@@ -1078,7 +1091,9 @@ Compare a small fixed versioned schema first with current dynamic constraints,
 hybrids and removing calls where deterministic code suffices. Question large
 enums, patterns, nesting and fields that grow with input. Have code manage
 IDs, evidence bindings, exact citation restoration, uniqueness, dependencies
-and consistency. Preserve independent model judgment on selection, meaning,
+and consistency. Verify that compact IDs map back to the exact frozen
+sources, claims, roles and anonymous sides after recovery. Reject missing
+or ambiguous mappings. Preserve independent model judgment on selection, meaning,
 counterevidence and quality. Justify retained complexity per use.
 
 Unify request construction, parsing, independent validation and recovery
@@ -1105,8 +1120,14 @@ omissions (7976) with legitimate controls. Check for lost support, limits or
 counterevidence even when scores, disputes and arbitration stay unchanged.
 Distinguish structural tests from observed behavior. Compare representative
 and extreme inputs under fault injection. Separate provider limits,
-incomplete example checks and local
-resource guards. Reassess fixed caps with expanded bytes, memory, time
+incomplete example checks and local resource guards. Measure the complete
+UTF-8 request body in bytes as serialized by the pinned SDK, including
+defaults, escaping and metadata. Use the same measure for preflight,
+cost checks and dispatch. Bound fields supplied later and verify the
+final body before sending. Test multilingual limits against independent
+byte counts.
+Keep token budgets and canonical digests separate from wire size.
+Reassess fixed caps with expanded bytes, memory, time
 and compatibility. Pair SDK bytes, branches, regex bytes, depth and path
 bounds on identical inputs and orders. Record maximum increases and ratios,
 zero baselines and missing data. Compare tokens, latency, cost, first-pass
@@ -1123,7 +1144,10 @@ Record provider completion separately from format differences,
 structural errors, quality failures, insufficient evidence and local faults
 without logging content. Prefer recovery of authorized, retained answers.
 Prove no repeat dispatch or charge. Independent checks add no model call by
-default. Turn historical failures including the
+default. Track required duties separately from calls. Distinguish duties
+known at preflight from those triggered by later answers. Prove that planned
+calls can cover the required evidence and replies within all limits.
+Stop if coverage is unknown or insufficient. Turn historical failures including the
 [position 12 mismatch](docs/project/evidence-grounded-strategic-research.md#continuing-after-an-invalid-language-review)
 into cross-language and cross-entry tests for missing, extra, misnamed,
 duplicate, reordered and correct fields. Preserve product capabilities,
@@ -1223,6 +1247,12 @@ failures. Stop only affected work.
 Use one time budget across database connections and transactions, sources,
 models, queue and Worker claims and renewals, independent approval, sealing,
 Web and PDF. Keep each workflow's parameters, rights and fees separate.
+For a single-use operation, recheck the earliest deadline immediately before
+claiming it. Reserve time for work, independent readback and cleanup. Test
+the exact boundary and time spent preparing the claim. Before a claim,
+insufficient time must leave the opportunity unused. After a claim,
+reconcile the original attempt before any recovery, including on a lost
+commit acknowledgement. A new process must not reset the claim.
 Ordinary reports must recover without experiment observers or human approval.
 Use the durable task and recovery checks below for both paths.
 Audit password safety at each protected entry and after waits or takeover.
@@ -1307,7 +1337,13 @@ late dispatch.
 
 Keep business results independent of observer lifetime. Within authorized
 custody, persist verifiable results, state and receipts across observer exit,
-timeout or restart. Distinguish collected pending review from signed. A new
+timeout or restart. Within those limits, preserve the minimum original
+audit records needed to verify historical authority, operations and
+outcomes independently across versions. Check links and completeness in
+one consistent snapshot against independent records fixed at the time.
+Test a changed record with a matching recomputed digest. Distinguish
+restricted visibility from absence and stop dependent work if evidence
+is insufficient. Distinguish collected pending review from signed. A new
 observer may resume verification at a checkpoint only after rechecking the
 original deadline, authority, task identity, integrity, cost and required
 independence. Never infer approval or continuous observation, revive expired
@@ -1479,7 +1515,14 @@ and display-only values from errors affecting eligibility. No production
 incident is confirmed at these five sites.
 
 Bind completed results to their historical generation separately from
-the current holder.
+the current holder. Bind each stage only to facts available at that point.
+For name searches, bind the authorized name and query first. Verify the
+complete ordered result and the explicit choice of one unique entry.
+Independently check eligibility for the intended use and bind that choice
+to the exact profile task before dispatch. On takeover, block the previous
+worker and verify those bindings, prior confirmations and the current
+ledger before advancing. Reject proof from a different list or task even
+when the target matches.
 Test unique successor takeover after expiry, stale owners, skipped or
 concurrent generations, mismatched records, revocation and repeated reads.
 Preserve original deadlines, one-use rights and verified checkpoints.

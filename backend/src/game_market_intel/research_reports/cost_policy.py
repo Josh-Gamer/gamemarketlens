@@ -16,6 +16,7 @@ from game_market_intel.research_reports.strategy_capacity import (
 )
 
 MAX_MONEY = 9_000_000_000_000_000
+MAX_REVIEW_V_BYTES = 276 * 1024
 HISTORIC_MODEL = "gpt-5.6-luna"
 HISTORIC_PRICING: Literal["openai-direct-luna-standard-2026-09-14"] = (
     "openai-direct-luna-standard-2026-09-14"
@@ -225,7 +226,9 @@ class ResearchCostPolicy(BaseModel):
     def check_request(self, stage: CostStage, request: dict[str, object]) -> None:
         self._check_text_request(stage, request, blind=False)
 
-    def check_blind_request(self, request: dict[str, object]) -> None:
+    def check_blind_request(
+        self, request: dict[str, object], *, review_v: bool = False
+    ) -> None:
         """Separate synchronous review only. No stored or background responses."""
         if (
             self.model != LUNA_MODEL
@@ -234,10 +237,15 @@ class ResearchCostPolicy(BaseModel):
             or "metadata" not in request
         ):
             raise ResearchCostUnavailable()
-        self._check_text_request("synthesis", request, blind=True)
+        self._check_text_request("synthesis", request, blind=True, review_v=review_v)
 
     def _check_text_request(
-        self, stage: CostStage, request: dict[str, object], *, blind: bool
+        self,
+        stage: CostStage,
+        request: dict[str, object],
+        *,
+        blind: bool,
+        review_v: bool = False,
     ) -> None:
         self.check_execution()
         correlation = {"metadata"} if "metadata" in request else set()
@@ -319,20 +327,28 @@ class ResearchCostPolicy(BaseModel):
             or type(request["input"]) is not str
         ):
             raise ResearchCostUnavailable()
-        # Preserve ordinary and historical accounting, including the
-        # canonical ASCII metadata digest above. Only the new ballot wire
-        # has a separately reviewed complete-body limit.
+        # Keep canonical ASCII for the signed metadata. Only the two ballot
+        # formats and explicitly selected synthetic V use SDK body size.
         if blind:
             from . import blind_wire
 
-            if blind_wire.citation_request(request):
+            if review_v and (
+                review_v is not True
+                or not self.synthetic
+                or format_value["name"] != "IssueReviewExample"
+            ):
+                raise ResearchCostUnavailable()
+            if review_v or blind_wire.citation_request(request):
                 if self.version != LUNA_INPUT_POLICY_VERSION:
                     raise ResearchCostUnavailable()
                 try:
                     body = blind_wire.request_body(request)
                 except blind_wire.BlindWireError as error:
                     raise ResearchCostUnavailable() from error
-                if self.request_bytes != 262_144 and len(body) > self.request_bytes:
+                if review_v:
+                    if len(body) > min(self.request_bytes, MAX_REVIEW_V_BYTES):
+                        raise ResearchCostUnavailable()
+                elif self.request_bytes != 262_144 and len(body) > self.request_bytes:
                     raise ResearchCostUnavailable()
                 return
         try:
