@@ -137,10 +137,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   both expired first tasks and the independent stop (14148).
   After [SC181 installation](docs/project/runtime-baseline.md#sc181-production-adoption),
   round eight stopped without a registered task (14993). Preserve the SQL
-  refusal and later relay failure separately. For the [ninth round](docs/product/source-support.md#independent-client-receipts)
-  (14994), verify the original [renewal](docs/product/source-support.md#standing-renewal),
-  same-version deployment and installation, prior ledger and both English
-  requests before registration. Restore the interface after the attempt.
+  refusal and later relay failure separately. After [SC182 installation](docs/project/runtime-baseline.md#sc182-production-adoption),
+  the [ninth round](docs/product/source-support.md#independent-client-receipts)
+  stopped after a single expired first task (15587). The interface and
+  service were restored. Preserve the original [renewal](docs/product/source-support.md#standing-renewal)
+  and all nine registrations. Reduce repeated connections and verify
+  the time available for independent checks before using any successor.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -1517,9 +1519,15 @@ replay, duplicate charges and erroneous releases.
 Compare grouped reads within each snapshot against the original checks.
 Preserve independent snapshots, audit coverage and rollback time. Test
 legitimate access changes and unauthorized drift against the same prior
-image (11888). Verify each change independently and identify any effect
-on admission. On failure, explicitly roll back when the connection and
-deadline permit. Verify the driver returns to idle and distinguish server
+image (11888). Replay the SC182 preflight and independent reconciliation
+(15234, 15244). The old check allowed at most one password recheck.
+Three were confirmed, including one after its fixed cutoff. Vary both
+count and timing. Verify each change against the effective grant,
+independent accounting and current snapshot. Never turn observed counts
+or dates into policy. Reject expiry, revocation, unexplained changes and
+drift after reconciliation. Identify each change's effect on admission.
+On failure, explicitly roll back when the connection and deadline permit.
+Verify the driver returns to idle and distinguish server
 acknowledgment from local closure or a lost reply. Preserve the first
 fault under the diagnostic rules above. Reconciliation alone grants no
 migration authority. Compare

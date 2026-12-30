@@ -784,16 +784,19 @@ registered search language. These produce different intent commitments
 received HTTP 404. The service was restored and independent reads before
 and after stopping confirmed no task or downstream activity (14993).
 
-Decision 14994 permits one [ninth round](../../backend/alembic/versions/r6rt0213_standing_return.py)
-for the same account and two targets. Require empty stopped rounds two
-through five and eight. Reconcile both expired first tasks in six and
-seven, their distinct parents and zero downstream activity. Check both
-English request templates before registration, including absent optional
-hints, and restore the original interface language afterward. Require one
-fresh identity and a new first operation matching both historical intents.
-Count all 800 reserved minutes toward the 900-minute total. Keep the
-three-hour round limit including recovery, earlier cutoffs and original
-quotas. Never restore spent allowances.
+Decision 14994 covered one [ninth round](../../backend/alembic/versions/r6rt0213_standing_return.py).
+Both English requests matched their templates before registration.
+The first search used a new operation matching both expired historical
+intents. The client disconnected while waiting after submission. The
+ninth heartbeat later received HTTP 404 with time left on the client
+(15579). The original interface language and service configuration
+were restored. Independent checks before and after stopping (15587)
+confirmed one expired first task with no observation, dispatch, delivery
+or added usage. The three field states remain unknown. Preserve empty
+stopped rounds two through five and eight, and distinct expired first
+tasks in six, seven and nine. All 900 minutes remain allocated.
+Keep the three-hour round limit including recovery, earlier cutoffs
+and original quotas. Never restore spent allowances.
 
 For the [temporary handoff](../../backend/tools/standing_choice_client.py)
 allow up to 12 seconds total for a heartbeat or selection retrieval.

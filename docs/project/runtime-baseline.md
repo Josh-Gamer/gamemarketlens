@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC182 production adoption
+
+**December 30, 2026, UTC.** [CI 1448](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52816860039)
+passed on `f674f0ced8ac16974dd4d8b04f194a670e7a8cff`. The
+[upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_return_upgrade.py)
+from `r6re0212` to `r6rt0213` ran once. Preserve the rolled-back
+preflight and independent activity check (15234, 15244). Fresh checks
+passed before maintenance (15272). At 19:43 UTC independent readback
+(15276) confirmed ten snapshots, three confirmations, matching Web
+and Worker startup and intake restored at 356. The blind review adapter
+remained closed. No new charges were recorded. All six prior exposures
+remain. See the [ninth round](../product/source-support.md#independent-client-receipts).
+
 ### SC181 production adoption
 
 **December 30, 2026, UTC.** [CI 1446](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52792731215)
