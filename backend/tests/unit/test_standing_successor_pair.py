@@ -108,7 +108,7 @@ def test_successor_keeps_first_history_and_fifth_closure(tmp_path: Path) -> None
         replace(item.binding, cycle=7).check()
     with pytest.raises(ValidationError):
         Interval.model_validate_json(
-            restored.model_copy(update={"cycle": 8}).model_dump_json()
+            restored.model_copy(update={"cycle": 9}).model_dump_json()
         )
     r.clean()
 

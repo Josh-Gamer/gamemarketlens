@@ -84,7 +84,11 @@ class Receiver:
                 return active() is True and lease.active()
 
             self._relay = ChoiceRelay(
-                service, stopped=self._stop, now=self._now, current=current
+                service,
+                stopped=self._stop,
+                now=self._now,
+                current=current,
+                lease_live=lease.active,
             )
             self._current = active
             return self._relay

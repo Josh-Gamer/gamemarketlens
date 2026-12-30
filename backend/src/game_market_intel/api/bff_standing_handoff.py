@@ -98,6 +98,7 @@ class ChoiceRelay:
         stopped: Future[None],
         now: Callable[[], datetime],
         current: Callable[[], bool],
+        lease_live: Callable[[], bool] | None = None,
     ) -> None:
         binding.check()
         window = binding.window
@@ -121,6 +122,7 @@ class ChoiceRelay:
         self._window = window
         self._now = now
         self._current = current
+        self._lease_live = lease_live
         self._lock = Condition(Lock())
         self._profile: UUID | None = None
         self._profile_until: datetime | None = None
@@ -163,8 +165,17 @@ class ChoiceRelay:
     @property
     def needs_qualification(self) -> bool:
         if isinstance(self._binding, Installation):
-            return self._binding.cycle in (4, 5, 6, 7)
+            return self._binding.cycle in (4, 5, 6, 7, 8)
         return self._binding.qualification
+
+    def waiting_allowed(self) -> bool:
+        """Local only, after submit and before discovery admission."""
+        # A timer callback may be delayed. Check the signed lease directly,
+        # outside the relay lock. Never run the authority callback on the loop.
+        if self._lease_live is not None and self._lease_live() is not True:
+            return False
+        with self._lock:
+            return bool(self._slot) and self._last <= self._now() < self._until
 
     def presence_allowed(self) -> bool:
         """A final ledger check may outlive selection custody, never its deadline."""

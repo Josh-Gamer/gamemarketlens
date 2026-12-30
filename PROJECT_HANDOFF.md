@@ -129,9 +129,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC180 installation](docs/project/runtime-baseline.md#sc180-production-adoption)
   was independently confirmed (13866). The [seventh round](docs/product/source-support.md#independent-client-receipts)
   ended with a connection timeout on heartbeat five (14143). Preserve
-  both expired first tasks and the independent stop (14148). Verify the
-  [renewal](docs/product/source-support.md#standing-renewal) and any
-  applicable successor decision before a new operation.
+  both expired first tasks and the independent stop (14148). The approved
+  [eighth round](docs/product/source-support.md#independent-client-receipts)
+  requires the original [renewal](docs/product/source-support.md#standing-renewal)
+  and a new identity. The connection budget fix passed
+  [CI 1445](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52784805827)
+  and Render showed `a49f6529` live. Confirm the successor deployment,
+  installation and independent reconciliation before registration.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters

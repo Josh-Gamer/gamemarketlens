@@ -17,6 +17,10 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 
+@pytest.mark.parametrize(
+    "catalog",
+    ["gml-security-v180-standing-resume", "gml-security-v181-standing-reentry"],
+)
 @pytest.mark.parametrize("profile", [False, True])
 @pytest.mark.parametrize("limit", ["lease", "task", "monotonic", "precommit"])
 @pytest.mark.parametrize(
@@ -35,10 +39,10 @@ from game_market_intel.services.experiment_turn import Unconfirmed
     ],
 )
 def test_paired_offer_room(
-    monkeypatch: pytest.MonkeyPatch, profile: bool, limit: str, us: int
+    monkeypatch: pytest.MonkeyPatch, profile: bool, limit: str, us: int, catalog: str
 ) -> None:
     s, job, db = fixture(monkeypatch)
-    s.host.contract = "gml-security-v180-standing-resume"
+    s.host.contract = catalog
     now, auth = s.db.now, s.db.proof
     relay = MagicMock()
     relay.needs_qualification = False

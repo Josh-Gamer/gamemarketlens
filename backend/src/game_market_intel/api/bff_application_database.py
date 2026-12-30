@@ -437,6 +437,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v178-standing-continuation",
                     "gml-security-v179-standing-successor",
                     "gml-security-v180-standing-resume",
+                    "gml-security-v181-standing-reentry",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

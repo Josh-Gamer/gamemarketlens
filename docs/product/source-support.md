@@ -777,9 +777,19 @@ the scope (14147–14148) confirmed the original four deliveries, empty
 stopped rounds two through five and one expired name task in each of
 rounds six and seven. Neither task had an observation, claim, presentation,
 delivery, confirmation or downstream usage. Field states remain unknown.
-Count all 700 reserved minutes, including stopped intervals. Keep the
-three-hour round limit including recovery, all earlier cutoffs and original
-quotas. Never reuse a retired identity or restore spent allowances. The [custody parent](../../backend/tools/standing_choice_parent.py)
+Decision 14197 permits one [eighth round](../../backend/alembic/versions/r6re0212_standing_reentry.py)
+for the same account and two targets. Recheck both expired first tasks,
+their distinct parent operations and the absence of downstream activity.
+Require a fresh identity and first operation with the same intent. Count
+the 700 reserved minutes, including stopped intervals, toward the 800-minute
+total. Keep the three-hour round limit including recovery, all earlier
+cutoffs and original quotas. Never restore spent allowances.
+
+For the [temporary handoff](../../backend/tools/standing_choice_client.py)
+allow up to 12 seconds total for a heartbeat or selection retrieval.
+Connect first and sign at write time. Limit the signed message to eight
+seconds within that same budget and respect any earlier lease or cutoff.
+The [custody parent](../../backend/tools/standing_choice_parent.py)
 keeps its signing key in memory. Require the first confirmed heartbeat
 before work, at most one send per ten seconds and cleanup within thirty
 seconds of loss or stop, subject to earlier cutoffs. Keep the live check

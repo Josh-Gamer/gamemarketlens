@@ -51,6 +51,11 @@ class Handoff:
     _lease: CompanionLease | None = field(default=None, init=False)
     _remaining: Callable[[], float] | None = field(default=None, init=False)
 
+    def receiver_available(self) -> bool:
+        """Pre-admission only. An admitted operation owns its cleanup."""
+        relay = self.task.job.source.choice_relay
+        return relay is None or relay.waiting_allowed() is True
+
     def _can_draw(self) -> bool:
         return (
             self._remaining is not None
@@ -242,13 +247,28 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
         # and the earlier login, parent, order and task cutoffs.
         reserve = timedelta(seconds=IGDB_SOURCE_SECONDS)
 
-        def enough() -> bool:
-            return (
-                job.current() is True
-                and job.source.active() is True
-                and remaining() > reserve.total_seconds()
-                and names._now() + reserve < job.deadline
-            )
+        def enough(handoff: Handoff | None = None) -> bool:
+            # Submission itself validates initial receiver presence. After
+            # commit do not wait for an offer this receiver can no longer use.
+            relay = job.source.choice_relay
+            if (relay is not None and relay.closed) or (
+                handoff is not None and not handoff.receiver_available()
+            ):
+                trace.stage = "receiver_unavailable"
+                return False
+            if job.current() is not True:
+                trace.stage = "task_inactive"
+                return False
+            if job.source.active() is not True:
+                trace.stage = "authority_inactive"
+                return False
+            if not remaining() > reserve.total_seconds():
+                trace.stage = "wait_budget"
+                return False
+            if names._now() + reserve >= job.deadline:
+                trace.stage = "task_deadline"
+                return False
+            return True
 
         if not enough():
             raise Unconfirmed()
@@ -270,10 +290,10 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
             if listener.in_transaction() or not enough():
                 raise Unconfirmed()
             trace.stage, trace.transaction = "submit", "submit_unconfirmed"
-            ticket = job.submit(remaining=remaining)
+            handoff = Handoff(job.submit(remaining=remaining))
             trace.transaction = "submit_returned"
             trace.stage = "wait_budget"
-            while enough():
+            while enough(handoff):
                 trace.stage = "notification"
                 pending = peer.notifies(timeout=0.25, stop_after=1)
                 with closing(pending) as notices, trace.observe():
@@ -281,15 +301,17 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
                     trace.stage = "notification_close"
                 if wake is not None:
                     trace.stage = "validate"
-                    if wake.channel != signal or wake.payload or not enough():
+                    if wake.channel != signal or wake.payload or not enough(handoff):
                         raise Unconfirmed()
                     trace.stage = "listener_close"
-                    return Handoff(ticket)
+                    return handoff
                 trace.stage = "wait_budget"
             # A missing notification does not establish that the task was lost.
             raise Unconfirmed()
     except Exception as error:
         trace.report(error)
         if type(job) is Job:
-            job.source.stop_choice()
+            relay = job.source.choice_relay
+            if relay is not None and not relay.closed:
+                job.source.stop_choice()
     raise Unconfirmed()

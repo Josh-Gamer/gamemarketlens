@@ -22,6 +22,10 @@ from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_wait import Handoff
 from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.identity.discovery_observation import (
+    reset_discovery_observer,
+    set_discovery_observer,
+)
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.acquisition_catalog import CONTRACT
@@ -62,6 +66,55 @@ def test_enabled_relay_requires_selection_before_offer(
     offer.assert_not_called()
     lane.channel.read.assert_not_called()
     assert not lane.raw.mock_calls and not lane.runtime.client.mock_calls
+
+
+def test_receiver_ends_after_profile_wake(monkeypatch: pytest.MonkeyPatch) -> None:
+    lane = _setup()
+    relay = lane.channel.choice_relay = Mock()
+    relay.waiting_allowed.return_value = True
+    request = ProfileRequest.model_validate(
+        {
+            **BODY,
+            "selection": {"challenge": "0" + "a" * 63, "candidate": "idc-" + "b" * 12},
+        }
+    )
+
+    def offer(job: Job, remaining: Callable[[], float]) -> Handoff:
+        assert job.selection is not None and job.current() and remaining() > 24
+        handoff = Handoff(Submitted(job, 2))
+        assert handoff.receiver_available()
+
+        def refreshed(owner: UUID) -> object:
+            assert owner == lane.owner
+            relay.waiting_allowed.return_value = False
+            return lane.admission.permissions.return_value
+
+        lane.admission.permissions.side_effect = refreshed
+        return handoff
+
+    monkeypatch.setattr(profile, "await_offer", offer)
+
+    async def run() -> None:
+        with pytest.raises(JointStop) as error:
+            await profile.review_profile(
+                lane.runtime,
+                lane.owner,
+                request,
+                source_deadline=asyncio.get_running_loop().time() + 120,
+            )
+        assert error.value.reason == "identity_admission"
+
+    observed: list[dict[str, object]] = []
+    token = set_discovery_observer(observed.append)
+    try:
+        with authorization_scope(lane.login):
+            asyncio.run(run())
+    finally:
+        reset_discovery_observer(token)
+    assert {"profile_stage": "receiver_unavailable"} in observed
+    assert relay.waiting_allowed.call_count == 2
+    lane.admission.discovery.assert_not_called()
+    lane.channel.read.assert_not_called()
 
 
 @pytest.mark.parametrize(

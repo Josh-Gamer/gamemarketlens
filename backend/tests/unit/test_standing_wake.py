@@ -15,15 +15,26 @@ from uuid import uuid4
 
 import pytest
 from psycopg import Connection
+from starlette.requests import ClientDisconnect, Request
+from starlette.responses import Response
+from starlette.types import Message
 
 from game_market_intel.api import bff_standing_connection as bridge
+from game_market_intel.api import bff_standing_delivery as delivery
 from game_market_intel.api import bff_standing_exchange as exchange
 from game_market_intel.api import bff_trial_identity as identity
+from game_market_intel.api import bff_trial_runtime as runtime
 from game_market_intel.api.bff_provider_window import Discovery
+from game_market_intel.api.bff_research_http_common import _with_disconnect
+from game_market_intel.api.bff_standing_handoff import ChoiceRelay
 from game_market_intel.api.bff_standing_monitor import Pending
 from game_market_intel.api.bff_standing_wait import channel
 from game_market_intel.api.bff_standing_watch import Progress
 from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.identity.discovery_observation import (
+    reset_discovery_observer,
+    set_discovery_observer,
+)
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.storage.postgresql.acquisition_catalog import CONTRACT
 from tools.standing_inventory import Unobserved
@@ -55,6 +66,10 @@ else:
         "nonempty",
         "igdb-failed",
         "cancel",
+        "disconnect",
+        "receiver-idle",
+        "receiver-wake",
+        "receiver-recheck",
         "revoked",
         "wrong-channel",
         "payload",
@@ -77,12 +92,19 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     run.original, run.parent, run.permissions = _REQUEST, s.window, s.permissions
     run.admission.window.return_value = run.parent
     s.host.contract = s.worker.contract = CONTRACT
+    service = s.service
+    relay = Mock(spec=ChoiceRelay, closed=False, needs_qualification=False)
+    if fault.startswith("receiver-"):
+        s.host.contract = s.worker.contract = delivery.CLIENT_PROFILES[-1]
+        relay.matches.return_value = True
+        relay.waiting_allowed.return_value = True
+        service = replace(service, controller=replace(s.controller, choice_relay=relay))
     run.app = replace(
         run.app,
         configuration=run.app.configuration.model_copy(
             update={"trial_id": run.trial, "owner_user_id": run.owner}
         ),
-        serial_search=replace(s.service, intake=True),
+        serial_search=replace(service, intake=True),
     )
     monkeypatch.setattr(identity, "uuid4", lambda: h.parent)
     monkeypatch.setattr(Discovery, "_worker", s.make_worker)
@@ -97,7 +119,9 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     s.store.return_value.enroll.side_effect = lambda: h.steps.append("enrolled")
     s.worker.run.return_value = ()
     events = run.events
-    listening, resume = Event(), Event()
+    listening, resume, abandoned = Event(), Event(), Event()
+    if fault == "disconnect":
+        monkeypatch.setattr(runtime, "Event", lambda: abandoned)
     if fault == "nonempty":
         s.worker.run.return_value = (_igdb_candidate(123, _REQUEST.game_name),)
     if fault == "igdb-failed":
@@ -128,6 +152,17 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     def listen(*args: object, **kwargs: object) -> Iterator[Mock]:
         assert events[-1] == "submit" and not run.operation
         events.append("wake")
+        if fault == "disconnect":
+            listening.set()
+            assert abandoned.wait(4)
+            return
+        if fault in {"receiver-idle", "receiver-wake"}:
+            relay.closed = True
+            relay.waiting_allowed.return_value = False
+            if fault == "receiver-idle":
+                return
+        if fault == "receiver-recheck":
+            relay.waiting_allowed.side_effect = lambda: events.count("permissions") < 2
         if fault == "cancel":
             listening.set()
             assert resume.wait(5)
@@ -211,6 +246,44 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
 
         with authorization_scope(run.session):
             asyncio.run(cancel())
+    elif fault == "disconnect":
+
+        async def disconnect() -> None:
+            async def receive() -> Message:
+                assert await asyncio.to_thread(listening.wait, 3)
+                return {"type": "http.disconnect"}
+
+            async def operation() -> Response:
+                await run.app.search(run.owner, run.original)
+                raise AssertionError("unexpected response")
+
+            with pytest.raises(ClientDisconnect):
+                await _with_disconnect(Request({"type": "http"}, receive), operation)
+            assert abandoned.is_set() and events[-1] == "disconnected"
+
+        observed: list[dict[str, object]] = []
+        token = set_discovery_observer(observed.append)
+        try:
+            with authorization_scope(run.session):
+                asyncio.run(disconnect())
+        finally:
+            reset_discovery_observer(token)
+        assert {"search_stage": "cancelled_before_admission"} in observed
+        assert any(item.get("wait_stage") == "task_inactive" for item in observed)
+        assert peer.notifies.call_count == 1
+    elif fault.startswith("receiver-"):
+        stages: list[dict[str, object]] = []
+        token = set_discovery_observer(stages.append)
+        try:
+            with delivery.receiving(), pytest.raises(JointStop) as refusal:
+                run.execute()
+        finally:
+            reset_discovery_observer(token)
+        first = "search_stage" if fault == "receiver-recheck" else "wait_stage"
+        assert any(item.get(first) == "receiver_unavailable" for item in stages)
+        assert refusal.value.reason == "identity_admission"
+        assert peer.notifies.call_count == 1
+        assert events.count("permissions") == (2 if fault == "receiver-recheck" else 1)
     elif fault == "igdb-failed":
         response = run.execute()
         independent, failed = response.matches.provider_statuses

@@ -44,6 +44,7 @@ from game_market_intel.api.bff_trial_identity import (
 from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.api.bff_trial_wikidata import TrialWikidataIdentityClient
 from game_market_intel.config import AppSettings
+from game_market_intel.identity.discovery_observation import emit_discovery
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.identity.game_matches import GameIdentityMatchService
 from game_market_intel.identity.igdb import IgdbIdentityAdapter
@@ -253,10 +254,12 @@ class BffTrialResearch:
                 return source_deadline - before.time()
 
             request = request.model_copy(deep=True)
+            stage = "permissions"
             try:
                 staged_permissions = await await_worker(
                     partial(self.admission.permissions, owner)
                 )
+                stage = "offer"
                 handoff = await await_worker(
                     partial(
                         serial.stage,
@@ -272,19 +275,37 @@ class BffTrialResearch:
                 )
                 # No browser, scheduler turn or pending database transaction
                 # supplies authority. Recheck this login's original rights.
+                stage = "permissions_recheck"
                 if (
                     await await_worker(partial(self.admission.permissions, owner))
                     != staged_permissions
-                    or remaining() <= IGDB_SOURCE_SECONDS
-                    or names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS)
-                    >= handoff.task.job.deadline
-                    or not handoff.task.job.current()
                 ):
                     raise JointStop("identity_admission")
+                stage = "source_budget"
+                if remaining() <= IGDB_SOURCE_SECONDS:
+                    raise JointStop("identity_admission")
+                stage = "task_deadline"
+                if (
+                    names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS)
+                    >= handoff.task.job.deadline
+                ):
+                    raise JointStop("identity_admission")
+                stage = "task_inactive"
+                if not handoff.task.job.current():
+                    raise JointStop("identity_admission")
+                stage = "receiver_unavailable"
+                if not handoff.receiver_available():
+                    raise JointStop("identity_admission")
+                stage = "handoff_binding"
                 serial = replace(serial, pending=handoff)
+            except asyncio.CancelledError:
+                emit_discovery({"search_stage": "cancelled_before_admission"})
+                raise
             except Exception:
                 if cancelled.is_set():
+                    emit_discovery({"search_stage": "cancelled_before_admission"})
                     raise asyncio.CancelledError() from None
+                emit_discovery({"search_stage": stage})
                 raise JointStop("identity_admission") from None
             # From begin onwards the owned operation must drain, even when
             # the original caller is gone. No await between this and begin.

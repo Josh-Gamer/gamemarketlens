@@ -330,6 +330,10 @@ def password_catalog_snapshot(
         from game_market_intel.storage.postgresql import standing_resume_catalog
 
         return standing_resume_catalog.snapshot(connection)
+    if revision == "gml-security-v181-standing-reentry":
+        from game_market_intel.storage.postgresql import standing_reentry_catalog
+
+        return standing_reentry_catalog.snapshot(connection)
     if revision in {
         "gml-security-v67-device-sessions",
         "gml-security-v68-historical-search",
@@ -809,6 +813,11 @@ def admit_password_catalog(
         from game_market_intel.storage.postgresql import standing_resume_catalog
 
         standing_resume_catalog.admit_catalog(connection)
+        return
+    if revision == "gml-security-v181-standing-reentry":
+        from game_market_intel.storage.postgresql import standing_reentry_catalog
+
+        standing_reentry_catalog.admit_catalog(connection)
         return
     if revision == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog

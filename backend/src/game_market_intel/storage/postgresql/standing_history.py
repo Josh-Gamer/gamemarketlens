@@ -44,7 +44,7 @@ class Unsettled(Exception):
 
 
 class Entry(Frozen):
-    cycle: StrictInt = Field(ge=1, le=7)
+    cycle: StrictInt = Field(ge=1, le=8)
     ordinal: StrictInt = Field(ge=1, le=17)
     observation: Hash
     lane: Lane
@@ -113,7 +113,7 @@ class Interval(Frozen):
 
     approval: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     supplement: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
-    cycle: StrictInt = Field(ge=1, le=7)
+    cycle: StrictInt = Field(ge=1, le=8)
     deadline: datetime
     ends: datetime
     withdrawn: StrictBool
@@ -134,7 +134,7 @@ class Interval(Frozen):
             )
         ):
             raise ValueError("Invalid interval or amendment.")
-        if self.cycle in (4, 5, 6, 7):
+        if self.cycle in (4, 5, 6, 7, 8):
             head, tail = self.history[:4], self.history[4:]
             order = ("name", "profile", "name", "profile")
             if (
@@ -201,7 +201,7 @@ class Interval(Frozen):
         slot = 1 + sum(i.cycle == self.cycle for i in self.history)
         if (
             used >= self.limit(lane, self.approval is not None)
-            or self.cycle in (4, 5, 6, 7)
+            or self.cycle in (4, 5, 6, 7, 8)
             and (slot > 4 or lane != ("name" if slot % 2 else "profile"))
         ):
             raise Unsettled()

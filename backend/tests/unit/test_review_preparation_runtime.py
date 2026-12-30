@@ -1,4 +1,4 @@
-"""SC175 through SC180 retain product paths while keeping the experiment closed."""
+"""SC175 through SC181 retain product paths while keeping the experiment closed."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from game_market_intel.storage.postgresql import (
     standing_continuation_catalog,
     standing_final_catalog,
     standing_followon_catalog,
+    standing_reentry_catalog,
     standing_resume_catalog,
     standing_successor_catalog,
 )
@@ -58,6 +59,10 @@ CATALOGS = {
     "gml-security-v180-standing-resume": (
         standing_resume_catalog,
         standing_successor_catalog,
+    ),
+    "gml-security-v181-standing-reentry": (
+        standing_reentry_catalog,
+        standing_resume_catalog,
     ),
 }
 

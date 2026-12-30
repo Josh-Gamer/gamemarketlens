@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from game_market_intel.authentication.business_session import current_authorization
+from game_market_intel.identity.discovery_observation import emit_discovery
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 from game_market_intel.storage.postgresql.intake_catalog import DUAL_RISK
@@ -114,6 +115,7 @@ async def review_profile(
             )
 
         try:
+            stage = "offer"
             job = Job(
                 discovery,
                 item,
@@ -135,29 +137,50 @@ async def review_profile(
             )
             # A private receipt is dated anew by PostgreSQL on every read.
             # Check both receipts now, but never move this job to the new cutoff.
+            stage = "window_recheck"
             refreshed = await await_worker(partial(runtime.admission.window, owner))
             refreshed.require_configuration(runtime.configuration)
             now = runtime.clock()
             window.require_active(owner, now)
             refreshed.require_active(owner, now)
+            if handoff.task.job is not job:
+                stage = "handoff_binding"
+                raise JointStop("identity_admission")
             if (
-                handoff.task.job is not job
-                or not refreshed.private_access
+                not refreshed.private_access
                 or refreshed.trial_id != window.trial_id
                 or refreshed.spend_policy != window.spend_policy
                 or refreshed.retention_until != window.retention_until
                 or refreshed.starts_at < window.starts_at
                 or refreshed.ends_at < window.ends_at
-                or await await_worker(partial(runtime.admission.permissions, owner))
-                != permissions
-                or remaining() <= IGDB_SOURCE_SECONDS
-                or names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS) >= deadline
-                or not current()
             ):
                 raise JointStop("identity_admission")
+            stage = "permissions_recheck"
+            if (
+                await await_worker(partial(runtime.admission.permissions, owner))
+                != permissions
+            ):
+                raise JointStop("identity_admission")
+            stage = "source_budget"
+            if remaining() <= IGDB_SOURCE_SECONDS:
+                raise JointStop("identity_admission")
+            stage = "task_deadline"
+            if names._now() + timedelta(seconds=IGDB_SOURCE_SECONDS) >= deadline:
+                raise JointStop("identity_admission")
+            stage = "task_inactive"
+            if not current():
+                raise JointStop("identity_admission")
+            stage = "receiver_unavailable"
+            if not handoff.receiver_available():
+                raise JointStop("identity_admission")
+        except asyncio.CancelledError:
+            emit_discovery({"profile_stage": "cancelled_before_admission"})
+            raise
         except Exception:
             if cancelled.is_set():
+                emit_discovery({"profile_stage": "cancelled_before_admission"})
                 raise asyncio.CancelledError() from None
+            emit_discovery({"profile_stage": stage})
             raise JointStop("identity_admission") from None
         waiting = False
     async with session as (_, transport):

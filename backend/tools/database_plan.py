@@ -34,6 +34,8 @@ if TYPE_CHECKING:
         StandingContinuationWrite,
         StandingFinalUpgrade,
         StandingFinalWrite,
+        StandingReentryUpgrade,
+        StandingReentryWrite,
         StandingResumeUpgrade,
         StandingResumeWrite,
         StandingSuccessorUpgrade,
@@ -51,6 +53,7 @@ if TYPE_CHECKING:
         | StandingContinuationWrite
         | StandingSuccessorWrite
         | StandingResumeWrite
+        | StandingReentryWrite
     )
     type _HistoryPlan = (
         ReviewPreparationUpgrade
@@ -59,6 +62,7 @@ if TYPE_CHECKING:
         | StandingContinuationUpgrade
         | StandingSuccessorUpgrade
         | StandingResumeUpgrade
+        | StandingReentryUpgrade
     )
 
 
@@ -182,6 +186,7 @@ class Scope:
             standing_extension_catalog,
             standing_final_catalog,
             standing_followon_catalog,
+            standing_reentry_catalog,
             standing_resume_catalog,
             standing_successor_catalog,
             third_recovery_catalog,
@@ -408,6 +413,10 @@ class Scope:
                 standing_successor_catalog.REVISION,
                 standing_successor_catalog.CONTRACT,
             ): standing_resume_catalog.REVISION,
+            (
+                standing_resume_catalog.REVISION,
+                standing_resume_catalog.CONTRACT,
+            ): standing_reentry_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -1005,6 +1014,10 @@ class Authority:
     def standing_resume_bound(self) -> bool:
         return self._upgrade_data == "standing_resume"
 
+    @property
+    def standing_reentry_bound(self) -> bool:
+        return self._upgrade_data == "standing_reentry"
+
     @contextmanager
     def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
         from tools.database_migration import ReviewPreparationWrite
@@ -1062,6 +1075,15 @@ class Authority:
             yield
 
     @contextmanager
+    def _standing_reentry(self, change: StandingReentryWrite) -> Iterator[None]:
+        from tools.database_migration import StandingReentryWrite
+
+        if type(change) is not StandingReentryWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
     def _install_history(self, change: _HistoryWrite) -> Iterator[None]:
         """Consume one revision-specific installation, even on rollback."""
         from tools.database_migration import (
@@ -1073,6 +1095,8 @@ class Authority:
             StandingContinuationWrite,
             StandingFinalUpgrade,
             StandingFinalWrite,
+            StandingReentryUpgrade,
+            StandingReentryWrite,
             StandingResumeUpgrade,
             StandingResumeWrite,
             StandingSuccessorUpgrade,
@@ -1109,6 +1133,11 @@ class Authority:
             and type(change.plan) is StandingResumeUpgrade
         ):
             action = "standing_resume"
+        elif (
+            type(change) is StandingReentryWrite
+            and type(change.plan) is StandingReentryUpgrade
+        ):
+            action = "standing_reentry"
         else:
             raise Denied
         if (
@@ -1152,6 +1181,9 @@ class Authority:
 
     def standing_resume_checked(self, ticket: UUID) -> bool:
         return self.standing_resume_bound and self._preparation_checked == ticket
+
+    def standing_reentry_checked(self, ticket: UUID) -> bool:
+        return self.standing_reentry_bound and self._preparation_checked == ticket
 
     def observe_review_preparation(
         self,
@@ -1219,6 +1251,17 @@ class Authority:
             raise Denied
         return self._observe_history(c, target, until, plan)
 
+    def observe_standing_reentry(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: StandingReentryUpgrade,
+    ) -> str:
+        if not self.standing_reentry_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
     def _observe_history(
         self,
         c: Connection,
@@ -1234,6 +1277,7 @@ class Authority:
             review_preparation_upgrade,
             standing_continuation_upgrade,
             standing_final_upgrade,
+            standing_reentry_upgrade,
             standing_resume_upgrade,
             standing_successor_upgrade,
         )
@@ -1242,6 +1286,7 @@ class Authority:
             ReviewPreparationUpgrade,
             StandingContinuationUpgrade,
             StandingFinalUpgrade,
+            StandingReentryUpgrade,
             StandingResumeUpgrade,
             StandingSuccessorUpgrade,
         )
@@ -1263,6 +1308,8 @@ class Authority:
             verify_readback = standing_successor_upgrade.verify_readback
         elif type(plan) is StandingResumeUpgrade and self.standing_resume_bound:
             verify_readback = standing_resume_upgrade.verify_readback
+        elif type(plan) is StandingReentryUpgrade and self.standing_reentry_bound:
+            verify_readback = standing_reentry_upgrade.verify_readback
         else:
             raise Denied
         ticket, step = self.in_flight(target, Role.OWNER, until)
@@ -1382,6 +1429,16 @@ class Authority:
         expected = (ticket, step, reviewed, proof)
         return (
             self.standing_resume_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
+
+    def observed_standing_reentry(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return (
+            self.standing_reentry_bound
             and type(proof) is str
             and self._preparation_read == expected
         )
@@ -1534,6 +1591,7 @@ class Authority:
                 review_preparation_catalog,
                 standing_continuation_catalog,
                 standing_final_catalog,
+                standing_reentry_catalog,
                 standing_resume_catalog,
                 standing_successor_catalog,
             )
@@ -1567,6 +1625,10 @@ class Authority:
                         successor == standing_resume_catalog.REVISION
                         and not self.standing_resume_checked(ticket)
                     )
+                    or (
+                        successor == standing_reentry_catalog.REVISION
+                        and not self.standing_reentry_checked(ticket)
+                    )
                 ):
                     raise Denied
         if action == "assess" and outcome is Outcome.ACK:
@@ -1594,6 +1656,7 @@ class Authority:
                 or self.standing_continuation_bound
                 or self.standing_successor_bound
                 or self.standing_resume_bound
+                or self.standing_reentry_bound
             )
             and action in PREPARATION_CHECKS
             and outcome is Outcome.OK

@@ -173,6 +173,7 @@ class PostgresqlModelExecutionRepository:
                 "gml-security-v178-standing-continuation",
                 "gml-security-v179-standing-successor",
                 "gml-security-v180-standing-resume",
+                "gml-security-v181-standing-reentry",
             ):
                 # Older catalogs store four receipt fields and settle the original call.
                 observation = observation.model_copy(

@@ -76,6 +76,7 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.authentication.current_session import (
     SafeAuthenticatedSessionContext,
 )
+from game_market_intel.identity.discovery_observation import emit_discovery
 from game_market_intel.identity.game_match_models import (
     MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES,
     GameIdentityMatchResolveData,
@@ -857,11 +858,15 @@ def build_direct_research_router(
                         partial(_operation, runtime, value, operation, selected),
                     )
             except common.RejectedRequest as error:
+                if operation == "search" and error.status == 400:
+                    emit_discovery({"search_http": "request_rejected"})
                 return safe_research_error(
                     error.status,
                     "forbidden" if error.status == 403 else "invalid_request",
                 )
             except ClientDisconnect:
+                if operation == "search":
+                    emit_discovery({"search_http": "client_disconnect"})
                 return safe_research_error(400, "invalid_request")
             except ResearchAdmissionRejected as error:
                 return safe_research_error(error.status, error.reason)

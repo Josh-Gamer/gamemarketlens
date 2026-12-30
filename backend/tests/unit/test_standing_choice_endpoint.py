@@ -218,12 +218,16 @@ def test_first_close_survives_cleanup_and_late_timers(
 ) -> None:
     lease = channel.server._presence
     assert lease is not None
+    assert channel.relay.waiting_allowed()
     channel.pair.batch.rig.at += presence.LIFE
+    # The lease itself expires even before its timer callback has run.
+    assert not channel.relay.waiting_allowed()
     if timer_first:
         lease._expire(1)
     channel.server.close()
     lease._expire(1)
     assert lease.expired is timer_first and channel.relay.closed
+    assert not channel.relay.waiting_allowed()
     reply = channel.post(channel.signals[0])
     assert reply.status_code == 404 and reply.content == b""
     reason = "timer_expired" if timer_first else "receiver"
@@ -663,6 +667,7 @@ def test_response_unchanged_when_diagnostic_fails(
     assert duplicate.status_code == 404 and not duplicate.content
     fail.assert_called_once()
     assert "private" not in caplog.text and not channel.delivered
+    assert channel.relay.waiting_allowed()  # A rejected duplicate is not a stop.
 
 
 def test_local_revocation_does_not_send_another_message(channel: Channel) -> None:
@@ -687,6 +692,7 @@ def test_once_for_each_original_ordered_list(channel: Channel) -> None:
     assert len(channel.signals) > 50
     # Only the final independent ledger check may outlive proof custody.
     assert channel.relay.closed and channel.relay.presence_allowed()
+    assert not channel.relay.waiting_allowed()
     pair.batch.rig.at += presence.PERIOD
     assert channel.client.heartbeat(lambda: True)[0] == len(channel.signals)
     assert channel.delivered == [200, 200] and channel.relay.closed

@@ -258,9 +258,9 @@ class Job:
     def _require_offer_room(self, remaining: Callable[[], float] | None) -> None:
         # The receiver needs over 77 s to start the offer transaction.
         # Its 54 s in-transaction check applies only once writing has begun.
-        if (
-            self.source.choice_relay is not None
-            and self.source.controller.contract == "gml-security-v180-standing-resume"
+        if self.source.choice_relay is not None and self.source.controller.contract in (
+            "gml-security-v180-standing-resume",
+            "gml-security-v181-standing-reentry",
         ):
             now = names._now()
             reserve = 77

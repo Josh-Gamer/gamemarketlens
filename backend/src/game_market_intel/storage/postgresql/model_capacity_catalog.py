@@ -155,6 +155,7 @@ PRODUCT_JOB_CONTRACTS = frozenset(
         "gml-security-v178-standing-continuation",
         "gml-security-v179-standing-successor",
         "gml-security-v180-standing-resume",
+        "gml-security-v181-standing-reentry",
     }
 )
 # Independently captured in PostgreSQL 18.6; runtime controls stay unchanged.
@@ -277,6 +278,10 @@ def admit_product_job_catalog(connection: Connection) -> str:
         from game_market_intel.storage.postgresql import standing_resume_catalog
 
         standing_resume_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v181-standing-reentry":
+        from game_market_intel.storage.postgresql import standing_reentry_catalog
+
+        standing_reentry_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 
