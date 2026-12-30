@@ -215,6 +215,7 @@ def admit_operator_administration_catalog(
     review_preparation: bool = False,
     observation_validity: bool = False,
     standing_final: bool = False,
+    standing_continuation: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -370,6 +371,7 @@ def admit_operator_administration_catalog(
                 review_preparation,
                 observation_validity,
                 standing_final,
+                standing_continuation,
             )
         )
         > 1
@@ -490,6 +492,11 @@ def admit_operator_administration_catalog(
 
         catalog = standing_final_catalog
         expected = standing_final_catalog.FULL_SHA256
+    elif standing_continuation:
+        from game_market_intel.storage.postgresql import standing_continuation_catalog
+
+        catalog = standing_continuation_catalog
+        expected = standing_continuation_catalog.FULL_SHA256
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

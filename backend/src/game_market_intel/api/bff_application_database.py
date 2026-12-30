@@ -434,6 +434,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v175-review-preparation",
                     "gml-security-v176-observation-validity",
                     "gml-security-v177-standing-final",
+                    "gml-security-v178-standing-continuation",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

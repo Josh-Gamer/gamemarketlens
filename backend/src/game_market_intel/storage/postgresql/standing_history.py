@@ -31,7 +31,7 @@ class Unsettled(Exception):
 
 
 class Entry(Frozen):
-    cycle: StrictInt = Field(ge=1, le=4)
+    cycle: StrictInt = Field(ge=1, le=5)
     ordinal: StrictInt = Field(ge=1, le=17)
     observation: Hash
     lane: Lane
@@ -100,7 +100,7 @@ class Interval(Frozen):
 
     approval: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     supplement: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
-    cycle: StrictInt = Field(ge=1, le=4)
+    cycle: StrictInt = Field(ge=1, le=5)
     deadline: datetime
     ends: datetime
     withdrawn: StrictBool
@@ -121,14 +121,14 @@ class Interval(Frozen):
             )
         ):
             raise ValueError("Invalid interval or amendment.")
-        if self.cycle == 4:
+        if self.cycle in (4, 5):
             head, tail = self.history[:4], self.history[4:]
             order = ("name", "profile", "name", "profile")
             if (
                 self.approval is None
                 or not all(row.cycle == 1 and row.closed for row in head)
                 or sorted(row.lane for row in head) != sorted(order)
-                or not all(row.cycle == 4 for row in tail)
+                or not all(row.cycle == self.cycle for row in tail)
                 or tuple(row.lane for row in tail) != order[: len(tail)]
             ):
                 raise ValueError("Invalid final pair history.")
@@ -188,7 +188,7 @@ class Interval(Frozen):
         slot = 1 + sum(i.cycle == self.cycle for i in self.history)
         if (
             used >= self.limit(lane, self.approval is not None)
-            or self.cycle == 4
+            or self.cycle in (4, 5)
             and (slot > 4 or lane != ("name" if slot % 2 else "profile"))
         ):
             raise Unsettled()

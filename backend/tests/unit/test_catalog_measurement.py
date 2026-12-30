@@ -49,6 +49,9 @@ from game_market_intel.storage.postgresql import review_transfer_catalog as cata
 from game_market_intel.storage.postgresql import seal_recovery_catalog as closing
 from game_market_intel.storage.postgresql import sealed_pair_catalog as sealed
 from game_market_intel.storage.postgresql import source_lease_catalog as lease
+from game_market_intel.storage.postgresql import (
+    standing_continuation_catalog as paired,
+)
 from game_market_intel.storage.postgresql import standing_delivery_catalog as delivery
 from game_market_intel.storage.postgresql import standing_extension_catalog as renewal
 from game_market_intel.storage.postgresql import standing_final_catalog as final
@@ -330,6 +333,26 @@ def test_standing_final_measurement() -> None:
     installed.verify(final)
     with pytest.raises(ValueError, match="Versioned catalog pins differ"):
         replace(installed, observed_revision=validity.REVISION).verify(final)
+
+
+def test_standing_continuation_measurement() -> None:
+    from tools.verification.evaluation_postgresql import LEGACY_PAIRS
+
+    assert (final, paired) not in LEGACY_PAIRS
+    assert lab._expected(paired, installing=True) == final.REVISION
+    assert lab._expected(paired, installing=False) == paired.REVISION
+    assert paired.COUNTS == final.COUNTS
+    assert paired.LIMITS == final.LIMITS
+    assert paired.RELATION_LIMIT == final.RELATION_LIMIT
+    assert paired.FUNCTION_LIMIT == final.FUNCTION_LIMIT
+    assert paired.TRIGGER_LIMIT == final.TRIGGER_LIMIT
+    assert paired.FULL_SHA256 not in (final.FULL_SHA256, "0" * 64)
+    assert paired.COMPACT_SHA256 not in (final.COMPACT_SHA256, "0" * 64)
+    assert paired.FULL_BYTES > 0
+    installed = _baseline(paired)
+    installed.verify(paired)
+    with pytest.raises(ValueError, match="Versioned catalog pins differ"):
+        replace(installed, observed_revision=final.REVISION).verify(paired)
 
 
 @pytest.mark.parametrize(

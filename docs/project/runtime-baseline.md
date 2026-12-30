@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC177 production adoption
+
+**December 30, 2026, UTC.** [CI 1438](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52702039481)
+passed on `0986bc0a797d51a153f0d2e107400e3433f35245`. Preserve the
+failed read-only checks (11879, 11885). Their precise rejection rules
+and rollback acknowledgments remain unknown. The replacement check
+(11893–11896) preceded one [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_final_upgrade.py)
+from `r6ov0207` to `r6fz0208` (12390). Independent readback (12393)
+confirmed ten snapshots, three confirmations, controls 344 → 345 → 346
+and the same Web and Worker revision. Intake and claiming had resumed
+by 08:40:34 UTC. The ledgers and six unresolved exposures were unchanged.
+See [receiver eligibility](../product/source-support.md#independent-client-receipts)
+for the separate business requirements.
+
 ### SC176 production adoption
 
 **December 29, 2026, UTC.** [CI 1429](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52540230407)

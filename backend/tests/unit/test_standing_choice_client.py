@@ -148,8 +148,18 @@ def test_presence_first_failure_survives_cleanup(
         client.heartbeat(lambda: True)
     assert caught.value.__context__ is None
     first = client.failure
+    count = {"connect": 2, "request": 4, "response": 5, "headers": 6}[stage]
     assert first == local.ChoiceFailure(
-        "presence", stage, reason, write, status, 8000, 1, 0, 8_000_000
+        "presence",
+        stage,
+        reason,
+        write,
+        status,
+        8000,
+        1,
+        0,
+        8_000_000,
+        milestones=(0,) * count,
     )
     assert client.closed
     with pytest.raises(Unsettled):
@@ -214,8 +224,13 @@ def test_presence_budget_includes_ledger_and_network(
             client.heartbeat(authorize)
         first = client.failure
         assert first is not None and client.closed
+        assert first.milestones[:3] == (1_500_000,) * 3
+        if condition != "before_write":
+            assert first.milestones[3:6] == (3_000_000, 4_000_000, 4_000_000)
         if condition == "before_write":
+            assert len(first.milestones) == 3
             assert (first.stage, first.write) == ("before_write", "not_started")
+            assert first.status is None
         elif condition == "lost":
             assert (first.stage, first.reason) == ("body", "timeout")
         else:
@@ -236,10 +251,39 @@ def test_presence_budget_includes_ledger_and_network(
     link.close.assert_called_once()
 
 
+def test_renewal_cannot_write_beyond_prior_lease(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rig = pair.batch.rig
+    start = pair.now()
+    monkeypatch.setattr(
+        local, "monotonic", lambda: (pair.now() - start).total_seconds()
+    )
+    written: list[int] = []
+
+    def post(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        if written:
+            assert remaining() == pytest.approx(4)
+            rig.at += timedelta(seconds=4)
+        assert remaining() > 0
+        written.append(1)
+        return presence.acknowledgement(body[64:])
+
+    client = pair.start(post)
+    client.heartbeat(lambda: True)
+    rig.at += timedelta(seconds=21)
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    first = client.failure
+    assert first is not None and first.boundary == "prior_lease"
+    assert first.sequence == 2 and first.remaining_us == 0
+    assert written == [1] and client.closed
+
+
 def test_diagnostic_failure_cannot_change_stop(
     pair: Pair, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    transport = MagicMock(side_effect=TimeoutError("sentinel"))
+    transport = MagicMock(side_effect=TimeoutError("synthetic sentinel"))
     client = pair.start(transport)
     monkeypatch.setattr(client, "_record", MagicMock(side_effect=RuntimeError()))
     with pytest.raises(Unsettled) as caught:

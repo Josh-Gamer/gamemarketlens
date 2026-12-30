@@ -359,4 +359,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v175-review-preparation",
         "gml-security-v176-observation-validity",
         "gml-security-v177-standing-final",
+        "gml-security-v178-standing-continuation",
     }

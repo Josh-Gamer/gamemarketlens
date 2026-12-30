@@ -109,8 +109,8 @@ class Prior:
             b = watch.binding
             _context(b, target)
             if (
-                b.cycle not in (2, 3)
-                or b.cycle == 3
+                b.cycle not in (2, 3, 4)
+                or b.cycle in (3, 4)
                 and (
                     b.pair_previous is None
                     or previous.history != b.pair_previous[1].history
@@ -208,14 +208,20 @@ class Prior:
         b = watch.binding
         _context(b, self.target)
         if (
-            b.cycle not in (2, 3)
+            b.cycle not in (2, 3, 4)
             or previous.cycle != b.cycle
+            or binding.cycle != b.cycle + 1
             or b.cycle == 3
             and (
-                binding.cycle != 4
-                or binding.pair_previous is None
+                binding.pair_previous is None
                 or b.pair_previous is None
                 or b.pair_previous != binding.pair_second
+            )
+            or b.cycle == 4
+            and (
+                binding.pair_previous is None
+                or b.pair_previous != binding.pair_third
+                or b.pair_second != binding.pair_second
             )
             or not previous.stopped
             or previous.withdrawn
@@ -366,6 +372,7 @@ class Admission:
     prior: Prior | None = None
     followon: tuple[FollowOn, FollowOnRecord] | None = None
     second: Prior | None = None
+    third: Prior | None = None
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -407,11 +414,20 @@ class Admission:
         )
         if self.second is None:
             return current
-        return digest(
+        pair = digest(
             (
                 "standing-final-pair-v1",
                 current,
                 _context(self.second.monitor.watch.binding, self.second.target),
+            )
+        )
+        if self.third is None:
+            return pair
+        return digest(
+            (
+                "standing-continuation-pair-v1",
+                pair,
+                _context(self.third.monitor.watch.binding, self.third.target),
             )
         )
 
@@ -444,8 +460,9 @@ class Admission:
                 first.gap,
                 first.decision,
             )
-            or (self.prior is not None) != (b.cycle in (3, 4))
-            or (self.second is not None) != (b.cycle == 4)
+            or (self.prior is not None) != (b.cycle in (3, 4, 5))
+            or (self.second is not None) != (b.cycle in (4, 5))
+            or (self.third is not None) != (b.cycle == 5)
             or w.pin
             != reviewed_scope_pin(
                 b.trial,
@@ -464,7 +481,7 @@ class Admission:
         # A replacement four-task receiver must keep the original first cut.
         # The trusted host separately reconciles unobserved tasks and debits.
         if (
-            b.cycle in (3, 4)
+            b.cycle in (3, 4, 5)
             and set(w.uses) == {"name", "profile"}
             and w.turns == 4
             and (
@@ -489,27 +506,38 @@ class Admission:
         if self.second is not None:
             if self.prior is None or self.followon is None or b.pair_second is None:
                 raise Denied
-            # Reconcile the second interval against the original third binding.
-            # The third is independently checked against this one in proofs().
-            second = self.second.monitor.watch.binding
-            third = self.prior.monitor.watch.binding
+            # Reconcile every empty interval against its own immediate successor.
+            # The final link uses the independently read predecessor in proofs().
+            earlier = [self.second]
+            if self.third is not None:
+                earlier.append(self.third)
+            later = self.prior.monitor.watch.binding
             if (
-                second.cycle != 2
-                or third.cycle != 3
-                or third.pair_previous != b.pair_second
-                or second.window.starts
-                < max(first.previous.ends, self.followon[1].recorded)
-                or second.window.permission == w.permission
-                or second.boot == b.boot
-                or first.registration
-                in (second.registration, third.registration, b.registration)
-                or first.original
-                in (second.window.permission, third.window.permission, w.permission)
-                or self.second.target.service != self.target.service
-                or self.prior.target.service != self.target.service
-                or self.second.proofs(b.pair_second[1], third)
+                self.prior.target.service != self.target.service
+                or first.registration in (b.registration, later.registration)
+                or first.original in (w.permission, later.window.permission)
             ):
                 raise Denied
+            scopes = {first.original, w.permission, later.window.permission}
+            boots = {b.boot, later.boot}
+            earliest = max(first.previous.ends, self.followon[1].recorded)
+            for old in reversed(earlier):
+                prior = old.monitor.watch.binding
+                cut = later.pair_previous
+                if (
+                    cut is None
+                    or cut != (b.pair_second if prior.cycle == 2 else b.pair_third)
+                    or prior.window.starts < earliest
+                    or prior.window.permission in scopes
+                    or prior.boot in boots
+                    or prior.registration == first.registration
+                    or old.target.service != self.target.service
+                    or old.proofs(cut[1], later)
+                ):
+                    raise Denied
+                scopes.add(prior.window.permission)
+                boots.add(prior.boot)
+                later = prior
         self.target.check(now)
         return b.intake[0]
 
@@ -581,11 +609,13 @@ class Admission:
                 deadline=w.ends,
                 previous_approval=self._previous(),
                 second=b.pair_second[1] if b.pair_second else None,
+                third=b.pair_third[1] if b.pair_third else None,
             )
             return journal.preflight(
                 self.target,
                 now,
                 second=self.second.target if self.second else None,
+                third=self.third.target if self.third else None,
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -610,6 +640,7 @@ class Admission:
             deadline=b.window.ends,
             previous_approval=self._previous(),
             second=b.pair_second[1] if b.pair_second else None,
+            third=b.pair_third[1] if b.pair_third else None,
         )
 
     def enrol(

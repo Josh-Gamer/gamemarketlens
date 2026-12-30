@@ -531,7 +531,7 @@ def _read(
         and type(t.cycle) is int
         and (
             t.cycle in (1, 2, 3)
-            or t.cycle == 4
+            or t.cycle in (4, 5)
             and w.uses == ("name", "profile")
             and w.turns == 4
             and w.period_seconds == 600

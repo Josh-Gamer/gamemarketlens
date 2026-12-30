@@ -220,6 +220,7 @@ class FollowOn:
         deadline: datetime,
         previous_approval: str | None = None,
         second: Interval | None = None,
+        third: Interval | None = None,
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -230,8 +231,9 @@ class FollowOn:
         limit = min(self.until_at, self.ceiling)
         if (
             type(cycle) is not int
-            or cycle not in (2, 3, 4)
-            or (cycle == 4) != (second is not None)
+            or cycle not in (2, 3, 4, 5)
+            or (cycle in (4, 5)) != (second is not None)
+            or (cycle == 5) != (third is not None)
             or cycle != previous.cycle + 1
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
@@ -255,7 +257,22 @@ class FollowOn:
                 or previous.approval is None
             ):
                 raise Denied
-            self._pins(approval, second.approval, previous.approval)
+            approvals = [approval, second.approval, previous.approval]
+            if third is not None:
+                _interval(third)
+                if (
+                    third.cycle != 3
+                    or third.history != first.history
+                    or not third.stopped
+                    or third.withdrawn
+                    or third.supplement != self.supplement
+                    or third.ends != self.until_at
+                    or not earliest < third.deadline <= limit
+                    or third.approval is None
+                ):
+                    raise Denied
+                approvals.append(third.approval)
+            self._pins(*approvals)
         elif previous.cycle == self.previous.cycle:
             if previous != self.previous:
                 raise Denied
@@ -294,6 +311,7 @@ class FollowOn:
         deadline: datetime,
         previous_approval: str | None = None,
         second: Interval | None = None,
+        third: Interval | None = None,
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -306,6 +324,7 @@ class FollowOn:
             deadline=deadline,
             previous_approval=previous_approval,
             second=second,
+            third=third,
         )
         _interval(installed)
         if (

@@ -273,6 +273,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v175-review-preparation",
             "gml-security-v176-observation-validity",
             "gml-security-v177-standing-final",
+            "gml-security-v178-standing-continuation",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

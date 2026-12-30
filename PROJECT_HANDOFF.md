@@ -109,11 +109,18 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   sequence and cause remain unknown (11827, corrected in 11845).
   The temporary setting was removed. Independent reads confirmed both
   rounds stopped and empty (11834, 11837). Retain their registrations
-  and elapsed time. Decision 11838 permits the [limited successor](docs/product/source-support.md#independent-client-receipts).
-  In isolation, 11863 verified the SC177 upgrade, rollback, historical
-  counters and three independent reads. The first submission was
-  rolled back. Verify installation and the current [renewal](docs/product/source-support.md#standing-renewal)
-  before registering a fourth round.
+  and elapsed time. After isolated rollback and historical ledger checks
+  (11863), [SC177 was installed](docs/project/runtime-baseline.md#sc177-production-adoption).
+  Round four consumed 11838. The second heartbeat returned HTTP 404
+  during worker startup before any search (12397). Its origin is
+  unconfirmed. The temporary setting was removed (12399). Independent
+  reads confirmed rounds two through four stopped and empty (12405).
+  In disconnected PostgreSQL (12424) the SC178 candidate passed rollback,
+  conservation, readiness and final readback. It admitted the
+  [limited fifth round](docs/product/source-support.md#independent-client-receipts)
+  after checking all three stops, rolled back the first search and
+  refused a sixth round. Verify installation and the current
+  [renewal](docs/product/source-support.md#standing-renewal) before live use.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -406,9 +413,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     and 11525, document demonstrated benefit, worst-case exposure and
     each affected limit before any increase. The
     [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
-    keeps supplemental operations separate from ballots. Under 11374,
-    synthetic v3 plans measure complete SDK UTF-8 bytes. Cap separate
-    V at 512 KiB and D0, D1 and same-purpose V at 256 KiB. Under
+    keeps supplemental operations separate from ballots. Under 12400,
+    v4 measures the complete SDK UTF-8 body against 512 KiB for V
+    under either purpose and 256 KiB for D0 and D1. Preserve the
+    original fee attribution and v3 shared-purpose limit (11374). Under
     11638 increase an affected cap or the inherited verification reserve
     only on evidence of need. Recheck actual SDK bytes, tokens, cost
     and time within three hours and every earlier deadline. Preserve
@@ -785,12 +793,17 @@ module identity and independent expectations.
 Before long runs, resolve eager and delayed imports from the final package.
 Verify versions and both inner and outer digests against independently pinned
 bytes. Bind controllers outside the repository to the exact release, review
-and test receipts. Distinguish local verification from CI coverage and
+and test receipts. Reuse one versioned controller source and check the
+assembled entry against its actual imports, including fallback diagnostics.
+Distinguish local verification from CI coverage and
 deployed behavior. Recheck affected paths when any binding changes.
 Apply the versioned rules in section 4A.6 to the harness and the delivered
 entry point. Check both against independent expectations for eligibility,
 sequence and deadlines. Catch false refusals and false passes. An unrelated
-exception must fail a rejection test.
+exception must fail a rejection test. Exercise the actual receipt writer,
+independent reader and database constraints together for both production
+and synthetic modes. Reject crossed modes. Keep measured obligations,
+conditional bounds and unknown future calls distinct.
 Test stale names and swapped helpers. Accept equivalent wording only
 when ordered stage IDs and verified outcomes agree. Reject missing, repeated,
 premature or failed stages. Preserve failure evidence under §4A.9.
@@ -1175,7 +1188,11 @@ Prove no repeat dispatch or charge. Independent checks add no model call by
 default. Track required duties separately from calls. Distinguish duties
 known at preflight from those triggered by later answers. Prove that planned
 calls can cover the required evidence and replies within all limits.
-Stop if coverage is unknown or insufficient. Turn historical failures including the
+Test merged objections per unit against the active role and purpose
+limits, including output and reasoning tokens, overlapping fees and
+the remaining time for verification and closure. Keep historical control
+sizes separate from live limits. Stop dispatch if coverage is unknown
+or insufficient. Turn historical failures including the
 [position 12 mismatch](docs/project/evidence-grounded-strategic-research.md#continuing-after-an-invalid-language-review)
 into cross-language and cross-entry tests for missing, extra, misnamed,
 duplicate, reordered and correct fields. Preserve product capabilities,
@@ -1451,6 +1468,9 @@ independent readback. Mark unobserved steps unknown. Diagnostics alone
 cannot authorize retries. Preserve the first sanitized exception type,
 stage and nearest safe source location across process boundaries. Report
 missing events, child exit, timeout and cleanup failures separately.
+Replay 11885 with normal traceback display disabled. Both primary and
+fallback diagnostics must identify an injected failure in the assembled
+version by safe stage and rule, even if its module name changed.
 Extend the 7833 output tests to statistics, redaction and `Trace.finish()`
 on success, first failure, commit confirmation, cleanup and independent
 readback. Verify each injection ran. Check stage, cause, transaction state,
@@ -1461,7 +1481,14 @@ replay, duplicate charges and erroneous releases.
 5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed) and
 10415 (client transaction margin reached after successful connection).
 Compare grouped reads within each snapshot against the original checks.
-Preserve independent snapshots, audit coverage and rollback time. Compare
+Preserve independent snapshots, audit coverage and rollback time. Test
+legitimate access changes and unauthorized drift against the same prior
+image (11888). Verify each change independently and identify any effect
+on admission. On failure, explicitly roll back when the connection and
+deadline permit. Verify the driver returns to idle and distinguish server
+acknowledgment from local closure or a lost reply. Preserve the first
+fault under the diagnostic rules above. Reconciliation alone grants no
+migration authority. Compare
 12 and 30 seconds for `idle_in_transaction_session_timeout` on the same
 remote read-only path under normal latency, high latency and short stalls.
 Measure transaction lifetime, lock duration and connection occupancy before

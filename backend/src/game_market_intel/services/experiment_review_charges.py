@@ -75,7 +75,11 @@ class Check(Frozen):
 
 
 class CheckLimits(Frozen):
-    """Explicit synthetic v3 plan. Tighter caller budgets are part of its pin."""
+    """Explicit SDK plan. Unversioned v3 records retain their original bytes."""
+
+    version: Literal["v3", "v4"] = Field(
+        default="v3", exclude_if=lambda value: value == "v3"
+    )
 
     d0: int = Field(default=262_144, strict=True, gt=0, le=262_144)
     d1: int = Field(default=262_144, strict=True, gt=0, le=262_144)
@@ -86,7 +90,9 @@ class CheckLimits(Frozen):
             return self.d0
         if check.role == "D1":
             return self.d1
-        return self.v if check.purpose == "separate" else min(self.v, 262_144)
+        if self.version == "v3" and check.purpose != "separate":
+            return min(self.v, 262_144)
+        return self.v
 
 
 class Event(Frozen):
@@ -126,9 +132,8 @@ def plan_pin(
         if v_limit is not None or type(sdk_limits) is not CheckLimits:
             raise ValueError("Invalid SDK limits.")
         limits = CheckLimits.model_validate_json(sdk_limits.model_dump_json())
-        return digest(
-            ["synthetic-check-sdk-v3", original, limits.model_dump(mode="json")]
-        )
+        domain = f"synthetic-check-sdk-{limits.version}"
+        return digest([domain, original, limits.model_dump(mode="json")])
     if v_limit is None:
         return original
     if (
@@ -201,9 +206,9 @@ def _wire(
         limit = sdk_limits.limit(check)
         if len(wire) > limit:
             raise ValueError("Changed check request.")
-        # Only separate V can exceed the calibrated 256 KiB default. Never
-        # override an already tighter policy or change the accounting policy.
-        if policy.request_bytes == 262_144 and limit > policy.request_bytes:
+        # Apply the pinned V ceiling to the calibrated size check only.
+        # Purpose still determines fee scopes, including both zh rows.
+        if check.role == "V" and policy.request_bytes == 262_144 and limit > 262_144:
             policy = ResearchCostPolicy.model_validate(
                 {**policy.model_dump(), "request_bytes": limit}
             )

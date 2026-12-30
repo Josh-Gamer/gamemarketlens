@@ -71,6 +71,7 @@ class ChoiceFailure:
     remaining_us: int | None = None
     boundary: str | None = None
     proposed: int | None = None
+    milestones: tuple[int, ...] = ()
 
 
 @dataclass(slots=True, repr=False)
@@ -87,6 +88,16 @@ class _Attempt:
     decision: float | None = None
     boundary: str | None = None
     proposed: int | None = None
+
+    # Cumulative microseconds from entry. Never change a business decision
+    # if the diagnostic clock becomes unavailable.
+    origin: float | None = None
+    milestones: tuple[int, ...] = ()
+
+    def mark(self) -> None:
+        if self.origin is not None:
+            with suppress(Exception):
+                self.milestones += (round((monotonic() - self.origin) * 1_000_000),)
 
     def failed(self, error: BaseException) -> None:
         # Never copy an exception, traceback or request into the receipt.
@@ -126,6 +137,7 @@ class _Attempt:
                     slack,
                     self.boundary,
                     self.proposed if self.sequence is None else None,
+                    self.milestones,
                 )
             )
 
@@ -197,12 +209,14 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
         link.connect()
         if link.sock is None:
             raise Unsettled()
+        trace.mark()  # Connected.
         # DNS and TLS can outlast the original task. Recheck before writing.
         sock = link.sock
         trace.stage = "before_write"
         if isinstance(remaining, _SignalBudget):
             remaining.before_write()
         sock.settimeout(remaining())
+        trace.mark()  # Write spacing and fresh authority confirmed.
         trace.stage, trace.write = "request", "attempted"
         link.request(
             "POST",
@@ -216,11 +230,13 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
                 "Connection": "close",
             },
         )
+        trace.mark()  # Request written.
         trace.stage, trace.write = "response", "returned"
         if isinstance(remaining, _SignalBudget):
             remaining.written()
         sock.settimeout(budget())
         with link.getresponse() as reply, trace.before_cleanup():
+            trace.mark()  # Received response headers.
             trace.stage = "headers"
             if type(reply.status) is int and 100 <= reply.status <= 599:
                 trace.status = reply.status
@@ -419,9 +435,10 @@ class ChoiceClient:
         trace = _trace or _Attempt("presence", "authorize", self._record)
         cfg = self._config
         try:
-            trace.started = monotonic()
+            trace.origin = trace.started = monotonic()
             with self._lock:
                 trace.proposed = self._sequence + 1
+                previous = self._sent
             if check() is not True:
                 raise Unsettled()
             stamp = self._current()
@@ -431,8 +448,18 @@ class ChoiceClient:
                 self._end,
                 trace.started + min(cfg.timeout_seconds, (end - stamp).total_seconds()),
             )
+            # The prior signed lease can run out while authorizing a renewal.
+            # Neither the network timeout nor a new signature extends it.
+            cutoff = end if previous is None else min(end, previous + presence.LIFE)
+            prior = trace.started + (cutoff - stamp).total_seconds()
+            lease_first = prior < stop
+            stop = min(stop, prior)
             trace.stage, trace.stop = "sign", stop
+            trace.mark()  # Pre-sign authorization, including any transfer wait.
             with self._lock:
+                if self._sent != previous or stamp >= cutoff:
+                    trace.boundary = "prior_lease"
+                    raise Unsettled()
                 if (
                     self._key is None
                     or self._signalling
@@ -462,11 +489,11 @@ class ChoiceClient:
                 trace.boundary = "identity"
                 now = self._current()
                 at = monotonic()
-                left = min(stop - at, (end - now).total_seconds())
+                left = min(stop - at, (cutoff - now).total_seconds())
                 trace.left = left
                 if left <= 0:
                     trace.decision = at
-                    trace.boundary = "deadline"
+                    trace.boundary = "prior_lease" if lease_first else "deadline"
                     raise TimeoutError()
                 trace.boundary = None
                 return left
@@ -489,10 +516,13 @@ class ChoiceClient:
             budget = _SignalBudget(
                 remaining, trace, self._next_write, written, socket_budget
             )
+            trace.mark()  # Signed frame ready for transport.
             trace.stage, trace.write = "transport", "unknown"
             answer = self._transport(cfg.origin, frame, budget)
+            trace.mark()  # Transport returned.
             trace.stage = "after_transport"
             remaining()
+            trace.mark()  # Fresh readback after transport.
             trace.stage = "acknowledgement"
             if answer != presence.acknowledgement(message):
                 raise Unsettled()

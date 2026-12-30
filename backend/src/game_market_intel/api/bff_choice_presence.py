@@ -61,8 +61,16 @@ def read(
     raise Unconfirmed()
 
 
+class Refused(Unconfirmed):
+    """Local category only. Never put signed message fields into an error."""
+
+    def __init__(self, rule: str) -> None:
+        super().__init__()
+        self.rule = rule
+
+
 class Presence:
-    """An expired or interrupted receiver can never re-arm the same service."""
+    """An expired or interrupted receiver cannot re-arm the same service."""
 
     def __init__(
         self,
@@ -82,11 +90,18 @@ class Presence:
         self._issued = starts
         self._stop = 0.0
         self._timer: Timer | None = None
+        self._expired = False
+
+    @property
+    def expired(self) -> bool:
+        with self._lock:
+            return self._expired
 
     def _expire(self, number: int) -> None:
         with self._lock:
             if self._number != number:
                 return
+            self._expired = True
             self._number = -1
         self._release()
 
@@ -114,16 +129,19 @@ class Presence:
     def accept(self, number: int, issued: datetime, until: datetime) -> None:
         with self._lock:
             now = self._now()
-            if (
-                self._number < 0
-                or number != self._number + 1
-                or not self._starts <= issued <= now < until <= self._ends
-                or now - issued >= timedelta(seconds=8)
-                or until > issued + LIFE
-                or self._number
-                and (not self._live(now) or issued - self._issued < PERIOD)
-            ):
-                raise Unconfirmed()
+            if self._number < 0:
+                raise Refused("timer_expired" if self._expired else "closed")
+            if number != self._number + 1:
+                raise Refused("sequence")
+            if not self._starts <= issued <= now < until <= self._ends:
+                raise Refused("window")
+            if now - issued >= timedelta(seconds=8) or until > issued + LIFE:
+                raise Refused("age")
+            if self._number:
+                if not self._live(now):
+                    raise Refused("prior_lease")
+                if issued - self._issued < PERIOD:
+                    raise Refused("interval")
             seconds = (until - now).total_seconds()
             stop = monotonic() + seconds
             replacement = Timer(seconds, self._expire, args=(number,))

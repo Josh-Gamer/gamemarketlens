@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from concurrent.futures import Future
 from datetime import UTC, datetime
@@ -164,17 +165,26 @@ class Receiver:
 
     async def _heartbeat(self, data: bytes, send: Send) -> None:
         lease, active = self._presence, self._current
-        number, issued, end = presence.read(data, self._key, self.receipt())
-        if lease is None or active is None:
-            raise Unconfirmed()
         try:
-            if (
-                active() is not True
-                or self._relay is None
-                or not self._relay.presence_allowed()
-            ):
+            receipt = self.receipt()
+        except Unconfirmed as exc:
+            expired = lease is not None and lease.expired
+            rule = "timer_expired" if expired else "receiver"
+            raise presence.Refused(rule) from exc
+        try:
+            number, issued, end = presence.read(data, self._key, receipt)
+        except Unconfirmed as exc:
+            raise presence.Refused("binding") from exc
+        if lease is None or active is None:
+            raise presence.Refused("receiver")
+        try:
+            if active() is not True:
                 self.close()
-                raise Unconfirmed()
+                raise presence.Refused("authority")
+            if self._relay is None or not self._relay.presence_allowed():
+                rule = "timer_expired" if lease.expired else "relay"
+                self.close()
+                raise presence.Refused(rule)
             lease.accept(number, issued, end)
         except Unconfirmed:
             # A stale authenticated message cannot extend or cancel a live lease.
@@ -255,8 +265,39 @@ async def _read(scope: Scope, receive: Receive, origin: str) -> bytes:
     return bytes(buf)
 
 
+def _diagnose(stage: str, exc: Exception, started: bool) -> None:
+    """Only closed categories can reach the service log, even on malformed input."""
+    try:
+        rule = "unexpected"
+        if isinstance(exc, Unconfirmed):
+            rule = "unconfirmed"
+        elif isinstance(exc, TimeoutError):
+            rule = "timeout"
+        elif stage == "envelope" and isinstance(exc, (KeyError, ValueError)):
+            rule = "headers"
+        if isinstance(exc, presence.Refused) and exc.rule in {
+            "receiver",
+            "binding",
+            "authority",
+            "relay",
+            "sequence",
+            "closed",
+            "timer_expired",
+            "prior_lease",
+            "window",
+            "age",
+            "interval",
+        }:
+            rule = exc.rule
+        logging.getLogger(__name__).warning(
+            "choice_rejected stage=%s rule=%s started=%s", stage, rule, started
+        )
+    except Exception:
+        return
+
+
 class ChoiceEndpoint:
-    """Inside the fixed Render origin guard, outside browser routes."""
+    """Handle the private receiver inside the fixed origin guard."""
 
     def __init__(
         self,
@@ -280,20 +321,26 @@ class ChoiceEndpoint:
             await self.app(scope, receive, send)
             return
         started = False
+        stage = "ready"
 
         async def guarded(message: Message) -> None:
-            nonlocal started
+            nonlocal stage, started
+            stage = "response_ready"
             if self.ready() is not True:
                 raise Unconfirmed()
             started = True
+            stage = "send"
             await send(message)
 
         try:
             if self.ready() is not True:
                 raise Unconfirmed()
+            stage = "envelope"
             data = await _read(scope, receive, self.receiver.origin)
+            stage = "presence" if data[64:].startswith(presence.PREFIX) else "selection"
             await self.receiver.respond(data, guarded)
-        except Exception:
+        except Exception as exc:
+            _diagnose(stage, exc, started)
             if not started:
                 await Response(status_code=404, headers=PRIVATE_CACHE_HEADERS)(
                     scope, receive, send

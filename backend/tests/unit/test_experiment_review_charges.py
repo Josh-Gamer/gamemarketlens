@@ -398,10 +398,12 @@ def _sdk_plan(data: dict[str, Any], limits: charges.CheckLimits) -> dict[str, An
 
 
 @pytest.mark.parametrize(("index", "limit"), ((0, 262_144), (1, 262_144), (2, 524_288)))
-def test_check_sdk_limits(index: int, limit: int) -> None:
+@pytest.mark.parametrize(
+    "limits", [charges.CheckLimits(), charges.CheckLimits(version="v4")]
+)
+def test_check_sdk_limits(index: int, limit: int, limits: charges.CheckLimits) -> None:
     data = _case((1, "D0", "separate"), (1, "D1", "separate"), (1, "V", "separate"))
     audit = charges.audit_checks
-    limits = charges.CheckLimits()
     quote = audit(**data)
     assert quote.worst["batch"] == (95, 10_948_183_490)
     assert quote.worst["panel"] == (50, 10_810_465_170)
@@ -460,13 +462,61 @@ def test_sdk_limits_do_not_reprice_or_reauthorize_prior_plans() -> None:
             audit(**_sdk_plan(_sized_check(plan, 1, 262_145), limits))
 
 
+@pytest.mark.parametrize("purpose", ("zh.first", "zh.second"))
+def test_v4_size_change_preserves_purpose_and_old_pins(purpose: str) -> None:
+    audit = charges.audit_checks
+    data = _case((1, "D1", "separate"), (1, "V", purpose))
+    prior = charges.CheckLimits()
+    current = charges.CheckLimits(version="v4")
+    fields = {"d0": 262_144, "d1": 262_144, "v": 524_288}
+    assert charges.CheckLimits.model_validate(fields) == prior
+    old, new = _sdk_plan(data, prior), _sdk_plan(data, current)
+    assert old["expected"] == digest(
+        ["synthetic-check-sdk-v3", data["expected"], fields]
+    )
+    assert new["expected"] == digest(
+        ["synthetic-check-sdk-v4", data["expected"], dict(fields, version="v4")]
+    )
+    assert audit(**old) == audit(**new)
+    for plan, swapped in ((old, current), (new, prior)):
+        with pytest.raises(ValueError, match="Unregistered check plan"):
+            audit(**dict(plan, sdk_limits=swapped))
+    other = _case((1, "D1", "separate"), (1, "V", "separate"))
+    with pytest.raises(ValueError, match="Unregistered check plan"):
+        audit(**dict(new, checks=other["checks"]))
+    with pytest.raises(ValueError, match="Wrong same-purpose unit"):
+        audit(**_sdk_plan(_case((2, "D1", "separate"), (2, "V", purpose)), current))
+    for size in (262_145, 524_287, 524_288):
+        sized = _sized_check(data, 1, size)
+        quote = audit(**_sdk_plan(sized, current))
+        assert quote == audit(**old)
+        assert purpose in quote.over
+        assert quote.worst["zh.first"] == (
+            (9, 1_809_790_855) if purpose == "zh.first" else (8, 1_554_714_855)
+        )
+        assert quote.worst["zh.second"] == (
+            (3, 521_055_930) if purpose == "zh.second" else (2, 265_979_930)
+        )
+        for limits in (prior, charges.CheckLimits(version="v4", v=262_144)):
+            with pytest.raises(ValueError, match="Changed check request"):
+                audit(**_sdk_plan(sized, limits))
+    with pytest.raises(ValueError, match="Changed check request"):
+        audit(**_sdk_plan(_sized_check(data, 1, 524_289), current))
+
+
+@pytest.mark.parametrize(
+    ("purpose", "limits"),
+    [
+        ("separate", charges.CheckLimits()),
+        ("zh.first", charges.CheckLimits(version="v4")),
+    ],
+)
 def test_sdk_plan_rejects_foreign_roles_and_tighter_wire(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, purpose: str, limits: charges.CheckLimits
 ) -> None:
     from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 
-    limits = charges.CheckLimits()
-    data = _case((1, "D1", "separate"), (1, "V", "separate"))
+    data = _case((1, "D1", "separate"), (1, "V", purpose))
     d1, v = data["checks"]
     for unit, role in ((2, "V"), (1, "D0")):
         foreign, wire = _request(unit, role, "separate")
@@ -486,10 +536,19 @@ def test_sdk_plan_rejects_foreign_roles_and_tighter_wire(
     assert (cause.code, cause.size, cause.limit) == ("request_size", 524_288, 524_287)
 
 
-def test_sized_v_preserves_reservation_and_operation_binding() -> None:
+@pytest.mark.parametrize(
+    ("purpose", "limits"),
+    [
+        ("separate", charges.CheckLimits()),
+        ("zh.second", charges.CheckLimits(version="v4")),
+    ],
+)
+def test_sized_v_preserves_reservation_and_operation_binding(
+    purpose: str, limits: charges.CheckLimits
+) -> None:
     audit = charges.audit_checks
-    base = _case((1, "D1", "separate"), (1, "V", "separate"))
-    data = _sdk_plan(_sized_check(base, 1, 524_288), charges.CheckLimits())
+    base = _case((1, "D1", "separate"), (1, "V", purpose))
+    data = _sdk_plan(_sized_check(base, 1, 524_288), limits)
     d1, v = data["checks"]
     initial = charges.Event(
         operation=d1.operation(TICKET),
@@ -532,7 +591,27 @@ def test_sized_v_preserves_reservation_and_operation_binding() -> None:
         audit(**_prefix(data, *prefix, extra.model_copy(update={"posting": under})))
     with pytest.raises(ValueError, match="Changed check request"):
         over = _sized_check(base, 1, 524_289)
-        audit(**_prefix(_sdk_plan(over, charges.CheckLimits()), *prefix, extra))
+        audit(**_prefix(_sdk_plan(over, limits), *prefix, extra))
+    dispatch = extra.model_copy(update={"kind": "dispatch", "posting": None})
+    pending = (*prefix, extra, dispatch)
+    unknown = audit(**_prefix(data, *pending))
+    assert (unknown.state, unknown.held_nano) == ("unknown", UNIT)
+    cleared = (0, 7000, 1_530_456_000, 0)
+    posting = _posting(3500).model_copy(
+        update={
+            "prior": hold.balances,
+            "balances": (cleared, cleared, cleared[:3]),
+        }
+    )
+    paid = _settle(dispatch, done.at + timedelta(seconds=1)).model_copy(
+        update={"posting": posting, "response": digest("V response")}
+    )
+    completed = audit(**_prefix(data, *pending, paid))
+    assert completed.state == "complete" and completed.worst == result.worst
+    assert completed.settled == 2
+    assert (completed.spent_nano, completed.held_nano) == (7000, 0)
+    with pytest.raises(ValueError, match="Unexpected check transition"):
+        audit(**_prefix(data, *pending, paid, paid))
 
 
 @pytest.mark.parametrize("limit", (262_144, 282_624))

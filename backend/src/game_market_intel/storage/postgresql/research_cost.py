@@ -215,6 +215,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v175-review-preparation",
             "gml-security-v176-observation-validity",
             "gml-security-v177-standing-final",
+            "gml-security-v178-standing-continuation",
         )
 
     def retain_root_input(

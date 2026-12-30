@@ -207,6 +207,43 @@ def test_deadline_cannot_be_relaxed() -> None:
         lease.close()
 
 
+@pytest.mark.parametrize("timer_first", [False, True])
+def test_first_close_survives_cleanup_and_late_timers(
+    channel: Channel, caplog: pytest.LogCaptureFixture, timer_first: bool
+) -> None:
+    lease = channel.server._presence
+    assert lease is not None
+    channel.pair.batch.rig.at += presence.LIFE
+    if timer_first:
+        lease._expire(1)
+    channel.server.close()
+    lease._expire(1)
+    assert lease.expired is timer_first and channel.relay.closed
+    reply = channel.post(channel.signals[0])
+    assert reply.status_code == 404 and reply.content == b""
+    reason = "timer_expired" if timer_first else "receiver"
+    assert f"stage=presence rule={reason} started=False" in caplog.text
+
+
+def test_timer_during_receiver_check(
+    channel: Channel, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lease = channel.server._presence
+    assert lease is not None
+
+    def active() -> bool:
+        channel.pair.batch.rig.at += presence.LIFE
+        lease._expire(1)
+        return True
+
+    monkeypatch.setattr(channel.server, "_current", active)
+    assert channel.post(channel.signals[0]).status_code == 404
+    assert channel.relay.closed and not channel.delivered
+    assert caplog.messages == [
+        "choice_rejected stage=presence rule=timer_expired started=False"
+    ]
+
+
 def test_idle_server_removes_pending_without_request(channel: Channel) -> None:
     pair = channel.pair
     key = Ed25519PrivateKey.generate()
@@ -376,6 +413,76 @@ def test_renewal_uses_issue_time(
             return
         assert channel.client.heartbeat(lambda: True)[0] == n
     assert issued[-1] - issued[0] == 21 * _SECOND
+
+
+@pytest.mark.parametrize(
+    ("before_issue_us", "after_issue_us", "rule"),
+    [
+        (0, 7_684_879, None),
+        (6_815_120, 7_684_879, None),
+        (6_815_121, 7_684_879, "prior_lease"),
+        (0, 8_000_000, "age"),
+    ],
+)
+def test_previous_lease_is_separate_from_send_deadline(
+    channel: Channel,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    before_issue_us: int,
+    after_issue_us: int,
+    rule: str | None,
+) -> None:
+    rig = channel.pair.batch.rig
+    rig.at += timedelta(seconds=channel.client.next_signal_delay())
+    responses: list[int] = []
+
+    def authorize() -> bool:
+        if not responses:
+            rig.at += timedelta(microseconds=before_issue_us)
+        return True
+
+    def delayed(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        rig.at += timedelta(microseconds=after_issue_us)
+        response = channel.post(body)
+        responses.append(response.status_code)
+        if response.status_code != 200:
+            assert response.status_code == 404 and not response.content
+            raise Unsettled()
+        return response.content
+
+    monkeypatch.setattr(channel.client, "_transport", delayed)
+    if rule is None:
+        assert channel.client.heartbeat(authorize)[0] == 2
+        assert responses == [200]
+        assert not caplog.messages
+    else:
+        with pytest.raises(Unsettled):
+            channel.client.heartbeat(authorize)
+        assert responses == [404]
+        assert caplog.messages == [
+            f"choice_rejected stage=presence rule={rule} started=False"
+        ]
+        assert channel.client.closed
+    assert not channel.delivered
+
+
+def test_response_unchanged_when_diagnostic_fails(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    import logging
+
+    (first,) = channel.signals
+    assert channel.post(first).status_code == 404
+    assert caplog.messages == [
+        "choice_rejected stage=presence rule=sequence started=False"
+    ]
+    fail = Mock(side_effect=RuntimeError("private diagnostic detail"))
+    logger = logging.getLogger("game_market_intel.api.bff_choice_endpoint")
+    monkeypatch.setattr(logger, "warning", fail)
+    duplicate = channel.post(first)
+    assert duplicate.status_code == 404 and not duplicate.content
+    fail.assert_called_once()
+    assert "private" not in caplog.text and not channel.delivered
 
 
 def test_local_revocation_does_not_send_another_message(channel: Channel) -> None:

@@ -291,6 +291,7 @@ _STEPS: tuple[tuple[str, tuple[ApplicationCapability, ...]], ...] = (
     ("gml-security-v175-review-preparation", ()),
     ("gml-security-v176-observation-validity", ()),
     ("gml-security-v177-standing-final", ()),
+    ("gml-security-v178-standing-continuation", ()),
 )
 
 

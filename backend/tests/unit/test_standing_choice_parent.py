@@ -223,6 +223,7 @@ def test_first_signal_unconfirmed_cannot_start_or_repeat(host: Host) -> None:
         1,
         0,
         8_000_000,
+        milestones=(0, 0, 0, 0),
     )
     host.defect = ""
     with pytest.raises(Unsettled):

@@ -1,4 +1,4 @@
-"""SC175 through SC177 retain product paths while keeping the experiment closed."""
+"""SC175 through SC178 retain product paths while keeping the experiment closed."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from game_market_intel.storage.postgresql import (
     model_queue_budget_catalog,
     observation_validity_catalog,
     review_preparation_catalog,
+    standing_continuation_catalog,
     standing_final_catalog,
     standing_followon_catalog,
 )
@@ -43,6 +44,10 @@ CATALOGS = {
     "gml-security-v177-standing-final": (
         standing_final_catalog,
         observation_validity_catalog,
+    ),
+    "gml-security-v178-standing-continuation": (
+        standing_continuation_catalog,
+        standing_final_catalog,
     ),
 }
 
