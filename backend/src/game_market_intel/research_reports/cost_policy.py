@@ -235,6 +235,12 @@ class ResearchCostPolicy(BaseModel):
         review_sdk: bool = False,
     ) -> None:
         """Separate synchronous review only. No stored or background responses."""
+        self._check_review_policy(request)
+        self._check_text_request(
+            "synthesis", request, blind=True, review_v=review_v, review_sdk=review_sdk
+        )
+
+    def _check_review_policy(self, request: dict[str, object]) -> None:
         if (
             self.model != LUNA_MODEL
             or self.bound_method != "responses-max-input-v1"
@@ -242,9 +248,19 @@ class ResearchCostPolicy(BaseModel):
             or "metadata" not in request
         ):
             raise ResearchCostUnavailable()
-        self._check_text_request(
-            "synthesis", request, blind=True, review_v=review_v, review_sdk=review_sdk
-        )
+
+    def quote_review_projection(self, request: dict[str, object], wire: bytes) -> int:
+        """Cost ceiling only. No execution permit or ledger operation."""
+        self._check_review_policy(request)
+        if (
+            self.synthetic is not False
+            or self.version != LUNA_INPUT_POLICY_VERSION
+            or type(wire) is not bytes
+            or not wire
+        ):
+            raise ResearchCostUnavailable()
+        self._check_text_request("synthesis", request, blind=True, projection=wire)
+        return self.reserve("synthesis")
 
     def _check_text_request(
         self,
@@ -254,6 +270,7 @@ class ResearchCostPolicy(BaseModel):
         blind: bool,
         review_v: bool = False,
         review_sdk: bool = False,
+        projection: bytes | None = None,
     ) -> None:
         self.check_execution()
         correlation = {"metadata"} if "metadata" in request else set()
@@ -335,11 +352,21 @@ class ResearchCostPolicy(BaseModel):
             or type(request["input"]) is not str
         ):
             raise ResearchCostUnavailable()
-        # Keep canonical ASCII for metadata and legacy plan validation. Only
-        # explicitly pinned synthetic checks join ballots in using SDK sizes.
+        # Canonical ASCII still binds metadata and legacy plans. A measured
+        # review uses the exact SDK body, without opening either dispatch path.
         if blind:
             from . import blind_wire
 
+            example = format_value["name"] in (
+                "SourceDiscoveryExample",
+                "ScopedCheckExample",
+                "IssueReviewExample",
+            )
+            if projection is not None:
+                if self.synthetic or not example or review_sdk or review_v:
+                    raise ResearchCostUnavailable()
+            elif example and not self.synthetic:
+                raise ResearchCostUnavailable()
             if review_v and (
                 review_v is not True
                 or not self.synthetic
@@ -347,25 +374,20 @@ class ResearchCostPolicy(BaseModel):
             ):
                 raise ResearchCostUnavailable()
             if review_sdk and (
-                review_sdk is not True
-                or review_v
-                or not self.synthetic
-                or format_value["name"]
-                not in (
-                    "SourceDiscoveryExample",
-                    "ScopedCheckExample",
-                    "IssueReviewExample",
-                )
+                review_sdk is not True or review_v or not self.synthetic or not example
             ):
                 raise ResearchCostUnavailable()
-            if review_sdk or review_v or blind_wire.citation_request(request):
+            sdk_check = projection is not None or review_sdk or review_v
+            if sdk_check or blind_wire.citation_request(request):
                 if self.version != LUNA_INPUT_POLICY_VERSION:
                     raise ResearchCostUnavailable()
                 try:
                     body = blind_wire.request_body(request)
+                    if projection is not None:
+                        blind_wire.require_body(body, projection)
                 except blind_wire.BlindWireError as error:
                     raise ResearchCostUnavailable() from error
-                if review_sdk or review_v:
+                if sdk_check:
                     cap = (
                         LEGACY_REVIEW_V_BYTES
                         if review_v

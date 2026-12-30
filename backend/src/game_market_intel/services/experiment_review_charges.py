@@ -1,7 +1,7 @@
-"""Synthetic D0/D1/V costs against the unchanged full ballot reservation.
+"""Position-zero review quotes and synthetic replay against the ballot ceiling.
 
-Read-only replay of an independently witnessed prefix. No transport, writes
-or execution permits. Even a hypothetical over-limit trace is auditable.
+No transport, writes or execution permits. Even a hypothetical over-limit
+trace is auditable. A quote never creates a reservation or an event.
 """
 
 from __future__ import annotations
@@ -62,7 +62,10 @@ class Check(Frozen):
     body: Hash
 
     def operation(self, ticket: Ticket) -> UUID:
-        return uuid5(ticket.ticket, f"{_VERSION}/{self.unit}/{self.role}")
+        return self._operation(ticket.ticket)
+
+    def _operation(self, namespace: UUID) -> UUID:
+        return uuid5(namespace, f"{_VERSION}/{self.unit}/{self.role}")
 
     def scopes(self) -> tuple[str, ...]:
         # A unit identifies the game, language and round, never a ballot slot.
@@ -93,6 +96,71 @@ class CheckLimits(Frozen):
         if self.version == "v3" and check.purpose != "separate":
             return min(self.v, 262_144)
         return self.v
+
+
+@dataclass(frozen=True, slots=True)
+class ReviewQuote:
+    sdk_bytes: int
+    maximum_nano: int
+    scopes: tuple[str, ...]
+
+
+def quote_projection(
+    *,
+    namespace: UUID,
+    check: Check,
+    wire: bytes,
+    policy: ResearchCostPolicy,
+    sdk_limits: CheckLimits,
+) -> ReviewQuote:
+    """Price one already inspected v4 projection, including its purpose.
+
+    The meter owns the frozen source/role mapping. The namespace is derived
+    for measurement only. Alternative purposes are mutually exclusive.
+    """
+    if (
+        type(namespace) is not UUID
+        or namespace.version != 5
+        or type(check) is not Check
+        or type(sdk_limits) is not CheckLimits
+        or type(policy) is not ResearchCostPolicy
+        or type(wire) is not bytes
+    ):
+        raise ValueError("Invalid review projection.")
+    check = Check.model_validate_json(check.model_dump_json())
+    limits = CheckLimits.model_validate_json(sdk_limits.model_dump_json())
+    expected = calibrated_cost_policy().model_copy(update={"synthesis_output": 32_768})
+    if (
+        limits.version != "v4"
+        or policy != expected
+        or not 0 < len(wire) <= limits.limit(check)
+        or sha256(wire).hexdigest() != check.body
+        or check.context
+        != digest(["size-11586", str(namespace), check.unit, check.role])
+    ):
+        raise ValueError("Changed review projection.")
+    scopes = check.scopes()
+    # As in _wire, only a pinned V projection may exceed the base policy.
+    if check.role == "V" and limits.v > expected.request_bytes:
+        expected = ResearchCostPolicy.model_validate(
+            {**expected.model_dump(), "request_bytes": limits.v}
+        )
+    payload = _read(wire.decode("utf-8"))
+    maximum = expected.quote_review_projection(payload, wire)
+    packet = _read(payload["input"])
+    fields = {"language", "subject", "focal", "sources"}
+    if check.role != "D0":
+        fields.update(("rubric", "reports", "tasks", "check", "alternative"))
+    if (
+        maximum != UNIT
+        or payload["metadata"]["gml_operation_id"] != str(check._operation(namespace))
+        or payload["text"]["format"]["name"] != _FORMAT[check.role]
+        or packet.keys() != fields
+        or packet["language"] != tuple(LOCALE)[check.unit % 3]
+        or packet["focal"] != digest([check.context, "subject", "subject-0"])[:8]
+    ):
+        raise ValueError("Wrong review projection binding.")
+    return ReviewQuote(len(wire), maximum, scopes)
 
 
 class Event(Frozen):

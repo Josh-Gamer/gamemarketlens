@@ -390,6 +390,120 @@ def _sized_check(data: dict[str, Any], index: int, size: int) -> dict[str, Any]:
     return dict(data, checks=tuple(checks), wires=tuple(wires))
 
 
+def _projection(role: str, purpose: str, size: int) -> dict[str, Any]:
+    import json
+    from uuid import uuid5
+
+    from game_market_intel.research_reports.controlled_research import (
+        calibrated_cost_policy,
+    )
+
+    namespace = uuid5(TICKET.ticket, "measure-only/sample")
+    context = digest(["size-11586", str(namespace), 1, role])
+    check, wire = _request(
+        1, role, purpose, TICKET.model_copy(update={"ticket": namespace})
+    )
+    packet = dict(
+        language="zh-CN",
+        subject="example",
+        focal=digest([context, "subject", "subject-0"])[:8],
+        sources=[{"id": "source"}],
+    )
+    if role != "D0":
+        packet.update(
+            rubric=[{}], reports=[{}], tasks=[{}], check="check", alternative="other"
+        )
+    form = json.loads(wire)
+    form["input"] = encoded(packet)
+    data = _sized_check(
+        dict(
+            checks=(check.model_copy(update={"context": context}),),
+            wires=(blind_wire.request_body(form),),
+        ),
+        0,
+        size,
+    )
+    return dict(
+        namespace=namespace,
+        check=data["checks"][0],
+        wire=data["wires"][0],
+        policy=calibrated_cost_policy().model_copy(update={"synthesis_output": 32_768}),
+        sdk_limits=charges.CheckLimits(version="v4"),
+    )
+
+
+@pytest.mark.parametrize(
+    ("role", "purpose", "limit"),
+    [
+        ("D0", "separate", 262_144),
+        ("D1", "zh.first", 262_144),
+        ("V", "separate", 524_288),
+        ("V", "zh.first", 524_288),
+        ("V", "zh.second", 524_288),
+    ],
+)
+def test_quote_projection_boundaries(role: str, purpose: str, limit: int) -> None:
+    for size in (limit - 1, limit):
+        args = _projection(role, purpose, size)
+        quote = charges.quote_projection(**args)
+        assert (quote.sdk_bytes, quote.maximum_nano) == (size, UNIT)
+        assert quote.scopes == args["check"].scopes()
+        assert set(quote.scopes) & {"zh.first", "zh.second"} == (
+            set() if purpose == "separate" else {purpose}
+        )
+    tighter = args["sdk_limits"].model_copy(update={role.lower(): limit - 1})
+    with pytest.raises(ValueError, match="Changed review"):
+        charges.quote_projection(**dict(args, sdk_limits=tighter))
+    with pytest.raises(ValueError, match="Changed review"):
+        charges.quote_projection(**_projection(role, purpose, limit + 1))
+
+
+def test_quote_uses_exact_projection_and_cannot_enable_dispatch() -> None:
+    import json
+
+    from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+
+    args = _projection("V", "zh.first", 8192)
+    policy, wire, check = args["policy"], args["wire"], args["check"]
+    for changes in (
+        dict(policy=policy.model_copy(update={"synthetic": True})),
+        dict(policy=policy.model_copy(update={"output_rate": 1})),
+        dict(sdk_limits=charges.CheckLimits()),
+        dict(namespace=TICKET.ticket),
+        dict(check=check.model_copy(update={"role": "D0"})),
+        dict(check=check.model_copy(update={"context": digest("other")})),
+        dict(wire=wire[:-1] + b" "),
+    ):
+        with pytest.raises(ValueError):
+            charges.quote_projection(**dict(args, **changes))
+    form = json.loads(wire)
+    for flags in ({}, {"review_sdk": True}, {"review_v": True}):
+        with pytest.raises(ResearchCostUnavailable):
+            policy.check_blind_request(form, **flags)
+    with pytest.raises(PermissionError):
+        charges.audit_checks(**dict(_case((1, "D1", "separate")), synthetic=False))
+
+    def rebind(changed: bytes) -> charges.ReviewQuote:
+        altered = check.model_copy(update={"body": sha256(changed).hexdigest()})
+        return charges.quote_projection(**dict(args, check=altered, wire=changed))
+
+    with pytest.raises(ResearchCostUnavailable):
+        rebind(b"{ " + wire[1:])
+    with pytest.raises(ResearchCostUnavailable):
+        rebind(blind_wire.request_body(dict(form, instructions="changed")))
+    form["metadata"]["gml_operation_id"] = str(TICKET.ticket)
+    with pytest.raises(ValueError, match="Wrong review projection binding"):
+        rebind(blind_wire.request_body(form))
+    for key in ("language", "focal"):
+        form = json.loads(wire)
+        form["input"] = encoded(dict(json.loads(form["input"]), **{key: "other"}))
+        form["metadata"]["gml_request_sha256"] = digest(
+            {k: v for k, v in form.items() if k != "metadata"}
+        )
+        with pytest.raises(ValueError, match="Wrong review projection binding"):
+            rebind(blind_wire.request_body(form))
+
+
 def _sdk_plan(data: dict[str, Any], limits: charges.CheckLimits) -> dict[str, Any]:
     pin = charges.plan_pin(
         TICKET, HISTORY.commitment, REG, data["checks"], sdk_limits=limits
