@@ -261,6 +261,7 @@ class Job:
         if self.source.choice_relay is not None and self.source.controller.contract in (
             "gml-security-v180-standing-resume",
             "gml-security-v181-standing-reentry",
+            "gml-security-v182-standing-return",
         ):
             now = names._now()
             reserve = 77

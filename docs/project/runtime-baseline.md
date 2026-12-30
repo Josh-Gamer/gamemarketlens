@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC181 production adoption
+
+**December 30, 2026, UTC.** [CI 1446](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52792731215)
+passed on `3ebe75c683e01069613a8ecb72e781256e265693`. The [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_reentry_upgrade.py)
+from `r6sr0211` to `r6re0212` ran once. The Operator connection for
+readback failed before SQL after the restore acknowledgment (14971).
+Keep the failed ticket. Under 14972 the successor used fresh read-only
+tickets and checked the existing state before completing the remaining
+reads within the original deadline. Independent verification at 17:42 UTC
+(14981) confirmed ten snapshots, three confirmations, matching Web and
+Worker startup, restored intake at 354 and active claiming. The paid
+balance and six exposures were unchanged. See the [handoff outcome](../product/source-support.md#independent-client-receipts).
+
 ### SC180 production adoption
 
 **December 30, 2026, UTC.** [CI 1444](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52768982523)

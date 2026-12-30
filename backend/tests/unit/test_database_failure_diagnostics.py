@@ -9,9 +9,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import DBAPIError
 
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_standing_exchange import ExchangeTrace
 from game_market_intel.api.request_diagnostics import (
     RequestDiagnostics,
     diagnostic_research_failure,
+)
+from game_market_intel.identity.discovery_observation import (
+    reset_discovery_observer,
+    set_discovery_observer,
 )
 from game_market_intel.sources.database_failure_diagnostics import (
     database_failure_label,
@@ -112,6 +117,50 @@ def test_only_exact_fixed_server_contract_messages_are_named() -> None:
     original.diag.message_primary += " PRIVATE_SUFFIX"
     label = database_failure_label(DBAPIError(None, None, original))
     assert label == "contract_rejected"
+
+
+@pytest.mark.parametrize(
+    ("primary", "label"),
+    [
+        ("Lookup handoff unavailable", "task_lock_or_isolation"),
+        ("Invalid task session", "task_session_or_permission"),
+        ("Task out of order", "task_order_or_scope"),
+        ("Task deadline unavailable", "task_deadline"),
+        ("Task history intent differs", "task_history_intent"),
+    ],
+)
+def test_task_trace_requires_exact_raise_and_preserves_first_error(
+    primary: str, label: str
+) -> None:
+    for state, message, expected in (
+        ("P0001", primary, label),
+        ("P0002", primary, "required_record_unavailable"),
+        ("P0001", primary + " PRIVATE_SUFFIX", "contract_rejected"),
+        ("P0001", "PRIVATE_UNKNOWN", "contract_rejected"),
+    ):
+        records: list[dict[str, object]] = []
+        token = set_discovery_observer(records.append)
+        try:
+            trace = ExchangeTrace("submit", "submit_sql", "entered")
+            with pytest.raises(DBAPIError), trace.observe():
+                raise DBAPIError(
+                    "PRIVATE_SQL",
+                    {"secret": "PRIVATE_PARAMETER"},
+                    SyntheticDatabaseError(state, message),
+                )
+            trace.stage = "close"
+            trace.report(RuntimeError("PRIVATE_CLEANUP"))
+        finally:
+            reset_discovery_observer(token)
+        assert records == [
+            {
+                "submit_stage": "submit_sql",
+                "transaction": "entered",
+                "reason": "database",
+                "database": expected,
+                "sqlstate": state,
+            }
+        ]
 
 
 def test_password_revalidation_label_requires_exact_owned_message() -> None:

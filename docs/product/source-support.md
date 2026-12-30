@@ -777,13 +777,23 @@ the scope (14147–14148) confirmed the original four deliveries, empty
 stopped rounds two through five and one expired name task in each of
 rounds six and seven. Neither task had an observation, claim, presentation,
 delivery, confirmation or downstream usage. Field states remain unknown.
-Decision 14197 permits one [eighth round](../../backend/alembic/versions/r6re0212_standing_reentry.py)
-for the same account and two targets. Recheck both expired first tasks,
-their distinct parent operations and the absence of downstream activity.
-Require a fresh identity and first operation with the same intent. Count
-the 700 reserved minutes, including stopped intervals, toward the 800-minute
-total. Keep the three-hour round limit including recovery, all earlier
-cutoffs and original quotas. Never restore spent allowances.
+Decision 14197 covered the [eighth round](../../backend/alembic/versions/r6re0212_standing_reentry.py).
+Submission failed in SQL. The interface language differed from the
+registered search language. These produce different intent commitments
+(14992). The exact rejection branch is unknown. A later heartbeat
+received HTTP 404. The service was restored and independent reads before
+and after stopping confirmed no task or downstream activity (14993).
+
+Decision 14994 permits one [ninth round](../../backend/alembic/versions/r6rt0213_standing_return.py)
+for the same account and two targets. Require empty stopped rounds two
+through five and eight. Reconcile both expired first tasks in six and
+seven, their distinct parents and zero downstream activity. Check both
+English request templates before registration, including absent optional
+hints, and restore the original interface language afterward. Require one
+fresh identity and a new first operation matching both historical intents.
+Count all 800 reserved minutes toward the 900-minute total. Keep the
+three-hour round limit including recovery, earlier cutoffs and original
+quotas. Never restore spent allowances.
 
 For the [temporary handoff](../../backend/tools/standing_choice_client.py)
 allow up to 12 seconds total for a heartbeat or selection retrieval.

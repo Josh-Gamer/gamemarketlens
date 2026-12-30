@@ -382,12 +382,29 @@ wait. Pin the same target, deployment, decisions and original hard deadline.
 The current transport recognizes a lost connection, a connection timeout,
 an unambiguous negotiation timeout or a compute wake during the initial
 Operator dial. Stop on certificate, binding, credential or permission
-failure, a composite TLS error, or any unclassified failure. Interactive
-read-only connections still require their own explicit reconnect.
-Require new tickets, full preflight and an exclusive successor tied to the
-last consumed claim. Keep both zero-client checks. A possible send, unknown
-outcome, changed state, invalid approval or inadequate time stops this path.
+failure, a composite TLS error or an unclassified failure on this
+write-capable path. Interactive read-only connections still require
+their own explicit reconnect. Require new tickets, full preflight
+and an exclusive successor tied to the last consumed claim. Keep both
+zero-client checks. A possible send, unknown outcome, changed state,
+invalid approval or inadequate time stops this path.
 Use independent reconciliation before any further decision.
+
+For a separately authorized **read-only** preflight, the cause of a
+connection loss may remain unknown. Permit autonomous recovery only
+when the recorded execution boundary proves no target SQL or business
+side effect and an independent connection and original audit confirm
+unchanged protected state and accounts, no pending work or uncertain
+writes and retirement of the old executor. Require validated recovery
+controls and one exclusive successor. Recheck authority, bindings,
+revocation and time on both sides of bounded backoff. Keep the first
+failure and its status. Use a new plan, tickets, connections and complete
+snapshots for all required roles under the original deadline, scope and
+risk limits. Never renew a one-time business grant. Stop on suspected
+certificate, identity, credential or permission faults, mixed failures,
+conflicting or missing evidence, drift, expiry or repeated failure
+without progress. Reconcile any uncertain effect before proceeding.
+Neither elapsed time nor a missing error code proves eligibility.
 
 For the [isolated session rehearsal](../../../backend/tools/verification/session_upgrade.py)
 use the [fresh PostgreSQL namespace](../../project/evidence-grounded-strategic-research.md#fixed-input-experiments-in-isolation)

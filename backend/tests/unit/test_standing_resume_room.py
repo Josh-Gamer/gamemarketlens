@@ -19,7 +19,11 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 
 @pytest.mark.parametrize(
     "catalog",
-    ["gml-security-v180-standing-resume", "gml-security-v181-standing-reentry"],
+    [
+        "gml-security-v180-standing-resume",
+        "gml-security-v181-standing-reentry",
+        "gml-security-v182-standing-return",
+    ],
 )
 @pytest.mark.parametrize("profile", [False, True])
 @pytest.mark.parametrize("limit", ["lease", "task", "monotonic", "precommit"])

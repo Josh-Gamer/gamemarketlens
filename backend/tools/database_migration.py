@@ -148,6 +148,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_followon_catalog,
             standing_reentry_catalog,
             standing_resume_catalog,
+            standing_return_catalog,
             standing_successor_catalog,
             third_recovery_catalog,
             transfer_catalog,
@@ -559,12 +560,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             return after.pins == successor
         if before.pins == successor:
             return after.pins == resume
+        reentry = (
+            standing_reentry_catalog.REVISION,
+            standing_reentry_catalog.CONTRACT,
+            standing_reentry_catalog.FULL_SHA256,
+            standing_reentry_catalog.COMPACT_SHA256,
+        )
         if before.pins == resume:
+            return after.pins == reentry
+        if before.pins == reentry:
             return after.pins == (
-                standing_reentry_catalog.REVISION,
-                standing_reentry_catalog.CONTRACT,
-                standing_reentry_catalog.FULL_SHA256,
-                standing_reentry_catalog.COMPACT_SHA256,
+                standing_return_catalog.REVISION,
+                standing_return_catalog.CONTRACT,
+                standing_return_catalog.FULL_SHA256,
+                standing_return_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -788,6 +797,7 @@ class Upgrade:
             standing_final_catalog,
             standing_reentry_catalog,
             standing_resume_catalog,
+            standing_return_catalog,
             standing_successor_catalog,
         )
 
@@ -807,6 +817,8 @@ class Upgrade:
             != (self.after.revision == standing_resume_catalog.REVISION)
             or (type(self) is StandingReentryUpgrade)
             != (self.after.revision == standing_reentry_catalog.REVISION)
+            or (type(self) is StandingReturnUpgrade)
+            != (self.after.revision == standing_return_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -895,6 +907,7 @@ STANDING_CONTINUATION = "gmi_standing_continuation"
 STANDING_SUCCESSOR = "gmi_standing_successor"
 STANDING_RESUME = "gmi_standing_resume"
 STANDING_REENTRY = "gmi_standing_reentry"
+STANDING_RETURN = "gmi_standing_return"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -943,6 +956,7 @@ def _require_panel_writer(config: Config) -> None:
         STANDING_SUCCESSOR,
         STANDING_RESUME,
         STANDING_REENTRY,
+        STANDING_RETURN,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1918,6 +1932,7 @@ class _HistoryUpgrade(HostedUpgrade):
             standing_followon_catalog,
             standing_reentry_catalog,
             standing_resume_catalog,
+            standing_return_catalog,
             standing_successor_catalog,
         )
         from game_market_intel.storage.postgresql.review_preparation_upgrade import (
@@ -1945,6 +1960,9 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is StandingReentryUpgrade:
             before = standing_resume_catalog.REVISION
             after = standing_reentry_catalog.REVISION
+        elif type(self) is StandingReturnUpgrade:
+            before = standing_reentry_catalog.REVISION
+            after = standing_return_catalog.REVISION
         else:
             raise Denied
         if (
@@ -1991,6 +2009,7 @@ class _HistoryUpgrade(HostedUpgrade):
             | StandingSuccessorWrite
             | StandingResumeWrite
             | StandingReentryWrite
+            | StandingReturnWrite
         )
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
@@ -2028,6 +2047,10 @@ class _HistoryUpgrade(HostedUpgrade):
             key = STANDING_REENTRY
             change = StandingReentryWrite(self, authority, target, ticket, until, c, tx)
             bound = authority._standing_reentry(change)
+        elif type(self) is StandingReturnUpgrade:
+            key = STANDING_RETURN
+            change = StandingReturnWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._standing_return(change)
         else:
             raise Denied
         with bound:
@@ -2200,6 +2223,28 @@ class StandingReentryUpgrade(_HistoryUpgrade):
         return authority.observe_standing_reentry(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class StandingReturnUpgrade(_HistoryUpgrade):
+    """Install the SC182 ninth round without activating or debiting it."""
+
+    def apply_standing_return(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not StandingReturnUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_standing_return(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_standing_return(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
@@ -2212,6 +2257,7 @@ class _HistoryWrite:
         | StandingSuccessorUpgrade
         | StandingResumeUpgrade
         | StandingReentryUpgrade
+        | StandingReturnUpgrade
     )
     authority: Authority
     target: Target
@@ -2251,6 +2297,8 @@ class _HistoryWrite:
             expected_plan = StandingResumeUpgrade
         elif type(self) is StandingReentryWrite:
             expected_plan = StandingReentryUpgrade
+        elif type(self) is StandingReturnWrite:
+            expected_plan = StandingReturnUpgrade
         else:
             raise Denied
         if (
@@ -2283,6 +2331,7 @@ class _HistoryWrite:
             standing_final_upgrade,
             standing_reentry_upgrade,
             standing_resume_upgrade,
+            standing_return_upgrade,
             standing_successor_upgrade,
         )
 
@@ -2310,6 +2359,8 @@ class _HistoryWrite:
             standing_resume_upgrade.require_installed(c, self.plan.history, self.until)
         elif type(self) is StandingReentryWrite:
             standing_reentry_upgrade.require_installed(c, self.plan.history, self.until)
+        elif type(self) is StandingReturnWrite:
+            standing_return_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2348,6 +2399,11 @@ class StandingResumeWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class StandingReentryWrite(_HistoryWrite):
     plan: StandingReentryUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class StandingReturnWrite(_HistoryWrite):
+    plan: StandingReturnUpgrade
 
 
 @dataclass(frozen=True)
@@ -2425,6 +2481,13 @@ class StandingReentryObservation(Observation):
     """One SC181 readback bound to the current Owner ticket."""
 
     standing_reentry_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class StandingReturnObservation(Observation):
+    """One SC182 readback bound to the current Owner ticket."""
+
+    standing_return_proof: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -2529,6 +2592,7 @@ class Coordinator:
                 StandingSuccessorUpgrade,
                 StandingResumeUpgrade,
                 StandingReentryUpgrade,
+                StandingReturnUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -2582,6 +2646,7 @@ class Coordinator:
                         StandingSuccessorUpgrade,
                         StandingResumeUpgrade,
                         StandingReentryUpgrade,
+                        StandingReturnUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -2835,6 +2900,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is StandingReturnUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not StandingReturnObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_standing_return(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.standing_return_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -2942,6 +3023,12 @@ class Coordinator:
                     or (
                         kind is StandingReentryUpgrade
                         and not self._auth.standing_reentry_checked(ticket)
+                    )
+                    or self._auth.standing_return_bound
+                    != (kind is StandingReturnUpgrade)
+                    or (
+                        kind is StandingReturnUpgrade
+                        and not self._auth.standing_return_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

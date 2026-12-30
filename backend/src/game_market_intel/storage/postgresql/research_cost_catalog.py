@@ -343,6 +343,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v179-standing-successor",
         "gml-security-v180-standing-resume",
         "gml-security-v181-standing-reentry",
+        "gml-security-v182-standing-return",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

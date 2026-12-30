@@ -72,6 +72,39 @@ function orderedReply(data: unknown, pin = namePin, mode = "ordered-v1") {
   return reply;
 }
 
+it.each([
+  ["en", "en", "Game name", "Search games", "Unified game identity matches"],
+  ["zh-CN", "zh-Hans", "游戏名称", "搜索游戏", "统一游戏身份匹配"]
+] as const)("sends both exact name searches with the %s interface language and no extra hints",
+  async (locale, language, label, action, heading) => {
+    const titles = ["Synthetic Lantern II", "Signalrush!"];
+    const result = (title: string) => {
+      const data = trial();
+      data.matches.requested_name = title;
+      data.matches.requested_language = language;
+      return json(data);
+    };
+    const { account, calls } = await setup(() => result(titles[0]), () => result(titles[1]));
+    vi.stubGlobal("fetch", withEmptyCapacity(globalThis.fetch));
+    render(<InterfaceLanguageProvider initialLanguage={locale}>
+      <MemoryRouter><AccountSessionProvider account={account}>
+        <GameResearchWorkspace active />
+      </AccountSessionProvider></MemoryRouter>
+    </InterfaceLanguageProvider>);
+    await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+    const input = screen.getByLabelText(label);
+    const submit = screen.getByRole("button", { name: action });
+    for (const title of titles) {
+      fireEvent.change(input, { target: { value: title } });
+      fireEvent.click(submit);
+      expect(await screen.findByRole("heading", { name: heading })).toBeVisible();
+    }
+    // The server defaults omitted platform, region and release_or_edition hints to null.
+    expect(calls.map(({ path, init }) => [path, init.method, JSON.parse(String(init.body))])).toStrictEqual(
+      titles.map(game_name => [search, "POST", { game_name, language }])
+    );
+  });
+
 it("offers original IGDB rows only after acknowledgement and submits the chosen non-first row once", async () => {
   const data = { ...trial(), matches: { ...createRankedGameIdentityMatches(), requested_language: "en" } };
   const received = deferred<Response>(), details = deferred<Response>(), confirmed = deferred<Response>();

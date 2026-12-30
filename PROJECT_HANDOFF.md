@@ -24,8 +24,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   exports. The owner ended observation early. On 2026-12-29 at 18:24 UTC
   independent readback confirmed the DNS log was disabled with its original
   circular size (1,052,672 bytes), and the temporary TCP/IP session and both
-  tasks were absent (10574, 10680). Keep recovery and reconciliation in scope.
+  tasks were absent (10574, 10680). Keep recovery and reconciliation
+  in scope.
   Historical attribution and the observation period do not gate delivery.
+  Apply [read-only recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
+  under §16.2.1(5) and decision 14972. The independent SC181 supplement
+  covered the remaining reads after a restore acknowledgment. It does
+  not establish general automatic takeover.
 - **IGDB (§6.1.12).** [SC143](docs/project/runtime-baseline.md#sc143-production-adoption) adopted.
   [R2-Q](docs/product/source-support.md#controlled-igdb-lookup) spent. Retain startup failures,
   [migration recovery](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) and full item 17 unknown.
@@ -129,13 +134,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC180 installation](docs/project/runtime-baseline.md#sc180-production-adoption)
   was independently confirmed (13866). The [seventh round](docs/product/source-support.md#independent-client-receipts)
   ended with a connection timeout on heartbeat five (14143). Preserve
-  both expired first tasks and the independent stop (14148). The approved
-  [eighth round](docs/product/source-support.md#independent-client-receipts)
-  requires the original [renewal](docs/product/source-support.md#standing-renewal)
-  and a new identity. The connection budget fix passed
-  [CI 1445](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52784805827)
-  and Render showed `a49f6529` live. Confirm the successor deployment,
-  installation and independent reconciliation before registration.
+  both expired first tasks and the independent stop (14148).
+  After [SC181 installation](docs/project/runtime-baseline.md#sc181-production-adoption),
+  round eight stopped without a registered task (14993). Preserve the SQL
+  refusal and later relay failure separately. For the [ninth round](docs/product/source-support.md#independent-client-receipts)
+  (14994), verify the original [renewal](docs/product/source-support.md#standing-renewal),
+  same-version deployment and installation, prior ledger and both English
+  requests before registration. Restore the interface after the attempt.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -1302,7 +1307,7 @@ with permission checks for changes and revocation. Before unattended
 renewal verify preapproval, identity, role, revocation, version, usage,
 balance and independent deadlines. Never broaden scope, raise budgets,
 reset consumption, revive tickets or extend material access or custody.
-Use SC177 and SC178 as regression cases. If the same authorization
+Use SC177 through SC181 as regression cases. If the same authorization
 explicitly covers successors, register the next round and issue one fresh
 temporary identity under policy without another owner prompt. First
 confirm that the previous executor has lost authority and that no work
@@ -1535,8 +1540,10 @@ Test expiry, revocation and ambiguous outcomes. Stop or reconcile first.
 For pre-SQL failures distinguish stage estimates, cursor calls, driver
 dispatch, server execution and commit acknowledgement. A later readback
 must establish the original ledger, no active predecessor and sufficient
-authority and time before a classified, bounded recovery. An unclassified
-close must stop. Never combine snapshots or replay writes.
+authority and time before bounded recovery. Test the narrow pre-SQL
+[read-only exception](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
+with consecutive disconnects, competing successors and revocation during
+backoff. Never combine snapshots or replay writes.
 
 **Connection loss and recovery (§4A.9, pending).** Apply the
 [durable cloud task rules](docs/contracts/contributing/engineering.md#durable-cloud-tasks)

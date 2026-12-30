@@ -38,6 +38,13 @@ _CONTRACTS = {
     "Trial discovery already admitted.": "discovery_duplicate",
     "Trial discovery dispatch unavailable.": "discovery_dispatch",
 }
+_TASK_REJECTIONS = {
+    "Lookup handoff unavailable": "task_lock_or_isolation",
+    "Invalid task session": "task_session_or_permission",
+    "Task out of order": "task_order_or_scope",
+    "Task deadline unavailable": "task_deadline",
+    "Task history intent differs": "task_history_intent",
+}
 
 
 def _driver_failure(error: BaseException) -> DBAPIError | TimeoutError | None:
@@ -98,8 +105,11 @@ def database_failure_label(error: BaseException) -> str | None:
             message = getattr(diagnostic, "message_primary", None)
         except Exception:
             return _STATES[state]
-        if type(message) is str and message in reasons:
-            return reasons[message]
+        if type(message) is str:
+            if state == "P0001" and message in _TASK_REJECTIONS:
+                return _TASK_REJECTIONS[message]
+            if message in reasons:
+                return reasons[message]
     return _STATES.get(
         state,
         "connection_failure" if state.startswith("08") else "database_unclassified",

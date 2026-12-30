@@ -58,6 +58,7 @@ from game_market_intel.storage.postgresql import standing_final_catalog as final
 from game_market_intel.storage.postgresql import standing_followon_catalog as followon
 from game_market_intel.storage.postgresql import standing_reentry_catalog as reentry
 from game_market_intel.storage.postgresql import standing_resume_catalog as resume
+from game_market_intel.storage.postgresql import standing_return_catalog as returned
 from game_market_intel.storage.postgresql import standing_successor_catalog as successor
 from game_market_intel.storage.postgresql import (
     third_recovery_catalog as third_recovery,
@@ -416,6 +417,26 @@ def test_standing_reentry_measurement() -> None:
     installed.verify(reentry)
     with pytest.raises(ValueError, match="Versioned catalog pins differ"):
         replace(installed, observed_revision=resume.REVISION).verify(reentry)
+
+
+def test_standing_return_measurement() -> None:
+    from tools.verification.evaluation_postgresql import LEGACY_PAIRS
+
+    assert (reentry, returned) not in LEGACY_PAIRS
+    assert lab._expected(returned, installing=True) == reentry.REVISION
+    assert lab._expected(returned, installing=False) == returned.REVISION
+    assert returned.COUNTS == reentry.COUNTS
+    assert returned.LIMITS == reentry.LIMITS
+    assert returned.RELATION_LIMIT == reentry.RELATION_LIMIT
+    assert returned.FUNCTION_LIMIT == reentry.FUNCTION_LIMIT
+    assert returned.TRIGGER_LIMIT == reentry.TRIGGER_LIMIT
+    assert returned.FULL_SHA256 not in (reentry.FULL_SHA256, "0" * 64)
+    assert returned.COMPACT_SHA256 not in (reentry.COMPACT_SHA256, "0" * 64)
+    assert returned.FULL_BYTES > 0
+    installed = _baseline(returned)
+    installed.verify(returned)
+    with pytest.raises(ValueError, match="Versioned catalog pins differ"):
+        replace(installed, observed_revision=reentry.REVISION).verify(returned)
 
 
 @pytest.mark.parametrize(
