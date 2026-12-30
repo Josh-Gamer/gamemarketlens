@@ -20,7 +20,19 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 @pytest.mark.parametrize("profile", [False, True])
 @pytest.mark.parametrize("limit", ["lease", "task", "monotonic", "precommit"])
 @pytest.mark.parametrize(
-    "us", [24000000, 24000001, 40000000, 53999999, 54000000, 54000001]
+    "us",
+    [
+        24000000,
+        24000001,
+        40000000,
+        53999999,
+        54000000,
+        54000001,
+        65000000,
+        76999999,
+        77000000,
+        77000001,
+    ],
 )
 def test_paired_offer_room(
     monkeypatch: pytest.MonkeyPatch, profile: bool, limit: str, us: int
@@ -42,7 +54,7 @@ def test_paired_offer_room(
     )
     job = replace(
         job,
-        deadline=now + room if limit == "task" else job.deadline,
+        deadline=now + room if limit == "task" else now + timedelta(seconds=120),
         source=replace(job.source, window=window, choice_relay=relay),
     )
     if profile:
@@ -68,10 +80,10 @@ def test_paired_offer_room(
             limit == "precommit" and db.scalar.call_count == (2 if profile else 1)
         ):
             return room.total_seconds()
-        return 60
+        return 120
 
     with authorization_scope(auth), delivery.receiving():
-        if us > 54000000:
+        if us > 77000000:
             assert job.submit(remaining=remaining).ordinal == (2 if profile else 1)
             assert db.begin.return_value.__exit__.call_args.args[0] is None
             assert relay.committed.call_count == int(profile)

@@ -256,17 +256,18 @@ class Job:
         )
 
     def _require_offer_room(self, remaining: Callable[[], float] | None) -> None:
-        # The paired receiver needs 54 s to issue a new offer. Keep the
-        # shorter source reserve after that offer has been issued.
+        # The receiver needs over 77 s to start the offer transaction.
+        # Its 54 s in-transaction check applies only once writing has begun.
         if (
             self.source.choice_relay is not None
             and self.source.controller.contract == "gml-security-v180-standing-resume"
         ):
             now = names._now()
+            reserve = 77
             if (
                 remaining is None
-                or not remaining() > 54
-                or now + timedelta(seconds=54)
+                or not remaining() > reserve
+                or now + timedelta(seconds=reserve)
                 >= min(self.deadline, self.source.window.lease_end(now))
             ):
                 raise Unconfirmed()
