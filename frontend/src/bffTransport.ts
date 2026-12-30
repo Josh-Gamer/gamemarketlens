@@ -37,9 +37,21 @@ export interface BffFailure {
   recoveryRequestId?: string;
   admission?: ProductAdmissionRefusal;
 }
+type RelationState = "m" | "n" | "v" | "u";
+export type RelationStates = readonly [RelationState, RelationState, RelationState];
+
+function relationStates(value: string | null, challenge: string): RelationStates | undefined {
+  if (!challenge || !value || value.length !== 68 || !value.startsWith(challenge + ".")) return;
+  const [title, version, parent] = value.slice(65);
+  if (title === "u" && version === "u" && parent === "u") return ["u", "u", "u"];
+  const known = (s: string) => s === "m" || s === "n" || s === "v";
+  if (known(title) && known(version) && known(parent)) return [title, version, parent];
+}
+
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   resultChallenge?: string;
+  relationStates?: RelationStates;
   orderedProfile?: true | "ordered-z1" | "ordered-z1-blocked";
   productState?: { requestId: string; state: ProductStatus["state"] } } |
   { ok: false; failure: BffFailure };
@@ -495,7 +507,10 @@ export class BffTransport {
               if (pin !== null || ordered) {
                 const resultChallenge = pin && /^[0-9a-f]{64}$/.test(pin) && pin !== "0".repeat(64) &&
                   (!ordered || pin.startsWith("0")) ? pin : "";
+                const states = mode === "ordered-z1" || mode === "ordered-z1-blocked"
+                  ? relationStates(response.headers.get("X-GML-Relation-States"), resultChallenge) : undefined;
                 return { ok: true, data: value.data, warnings: value.warnings, resultChallenge,
+                  ...(states && { relationStates: states }),
                   ...(ordered && { orderedProfile: mode === "ordered-v1" ? true as const : mode }) };
               }
             }

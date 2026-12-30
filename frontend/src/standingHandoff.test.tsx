@@ -1,6 +1,7 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { createHash, webcrypto } from "node:crypto";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { MemoryRouter } from "react-router";
 import App from "./App";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
@@ -219,6 +220,109 @@ it("acknowledges a blocked original list without offering the apparently eligibl
   expect(calls.map(c => c.path)).toEqual([search, prepare]);
   expect(JSON.parse(String(calls[1].init.body))).toEqual({ ...ack, challenge: namePin,
     receipt: await nameReceipt(namePin, data.matches, input) });
+});
+
+it("confirms an empty IGDB list before showing three unknown fields without enabling selection", async () => {
+  const data = trial();
+  data.matches.requested_name = products[0].title;
+  data.matches.requested_language = "en";
+  data.matches.provider_records = [];
+  data.matches.matches = [];
+  for (const status of data.matches.provider_statuses) {
+    status.status = "empty";
+    status.record_count = 0;
+    status.message = null;
+  }
+  const reply = orderedReply(data, namePin, "ordered-z1-blocked");
+  reply.headers.set("X-GML-Relation-States", namePin + ".uuu");
+  const confirmed = deferred<Response>();
+  const { account, calls } = await setup(() => reply, () => confirmed.promise);
+  vi.stubGlobal("fetch", withEmptyCapacity(globalThis.fetch));
+  render(<MemoryRouter><AccountSessionProvider account={account}>
+    <GameResearchWorkspace active />
+  </AccountSessionProvider></MemoryRouter>);
+  await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+  fireEvent.change(screen.getByLabelText("Game name"), { target: { value: data.matches.requested_name } });
+  fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+  await waitFor(() => expect(calls.map(c => c.path)).toEqual([search, prepare]));
+  expect(screen.queryByLabelText("IGDB search fields")).toBeNull();
+  const receipt = createHash("sha256").update(JSON.stringify(["gml-client-name-v1", namePin, []])).digest("hex");
+  expect(JSON.parse(String(calls[1].init.body))).toEqual({ ...ack, challenge: namePin, receipt });
+  await act(async () => { confirmed.resolve(json({ ...ack, challenge: namePin })); });
+  const fields = await screen.findByLabelText("IGDB search fields");
+  expect(within(fields).getAllByText("Unknown")).toHaveLength(3);
+  expect(screen.getByText(/This selection is no longer available/)).toBeVisible();
+  expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+  expect(screen.queryByText("Verify a game by source ID")).toBeNull();
+  expect(calls.map(c => c.path)).toEqual([search, prepare]);
+});
+
+it.each([
+  ["en", "IGDB search fields", "mnv", ["Field missing", "Explicitly empty", "Value present"]],
+  ["zh-CN", "IGDB 搜索字段", "vnm", ["有值", "明确为空", "字段缺失"]],
+  ["zh-TW", "IGDB 搜尋欄位", "uuu", ["未知", "未知", "未知"]]
+] as const)("shows only the confirmed field states in %s even when selection stays blocked",
+  async (language, label, codes, expected) => {
+    const { data, input } = qualifiedList();
+    const reply = orderedReply(data, namePin, "ordered-z1-blocked");
+    reply.headers.set("X-GML-Relation-States", namePin + "." + codes);
+    const { workflow, account, calls } = await setup(() => reply, () => json({ ...ack, challenge: namePin }));
+    const result = await workflow.resolveGameIdentityMatches(input);
+    if (!isTrialSearch(result.data, input)) throw Error("Expected the original search.");
+    const offer = orderedProfileFor(account, result.data.matches);
+    if (!offer?.relations) throw Error("Expected an independent field readback.");
+    expect(offer.closed.aborted).toBe(true);
+    expect(offer.rows).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain("relationStates");
+    expect(JSON.stringify(result)).not.toContain(namePin);
+    expect(calls.map(c => c.path)).toEqual([search, prepare]);
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({ ...ack, challenge: namePin,
+      receipt: await nameReceipt(namePin, data.matches, input) });
+    const other = await setup(() => json(ack));
+    expect(offer.relations.read(other.account)).toBeUndefined();
+    render(<InterfaceLanguageProvider initialLanguage={language}>
+      <ProfileReview account={account} ordered={offer} />
+    </InterfaceLanguageProvider>);
+    const fields = screen.getByLabelText(label);
+    expect(within(fields).getAllByRole("definition").map(node => node.textContent)).toEqual(expected);
+    expect(screen.queryByRole("button")).toBeNull();
+    act(() => offer.discard());
+    expect(offer.relations.read(account)).toBeUndefined();
+    expect(screen.queryByLabelText(label)).toBeNull();
+  });
+
+it.each([
+  ["bound", namePin + ".nnn"], ["absent", ""], ["wrong", "0" + "b".repeat(63) + ".nnn"],
+  ["mixed unknown", namePin + ".unv"], ["invalid", namePin + ".nxv"], ["extra", namePin + ".nnnv"],
+  ["duplicate", namePin + ".nnn," + namePin + ".nnn"], ["legacy", namePin + ".nnn"]
+])("keeps field metadata separate from selection eligibility (%s)", async (kind, value) => {
+  const { data, input } = qualifiedList(products[1]);
+  const reply = orderedReply(data, namePin, kind === "legacy" ? "ordered-v1" : "ordered-z1");
+  if (value) reply.headers.set("X-GML-Relation-States", value);
+  const { workflow, account, calls } = await setup(() => reply, () => json({ ...ack, challenge: namePin }));
+  const result = await workflow.resolveGameIdentityMatches(input);
+  if (!isTrialSearch(result.data, input)) throw Error("Expected the original search.");
+  const offer = orderedProfileFor(account, result.data.matches);
+  if (!offer) throw Error("Expected an offer.");
+  expect(offer.relations?.read(account)).toEqual(kind === "bound" ? ["n", "n", "n"] : undefined);
+  const selected = offer.rows.find(row => row.id === products[1].game);
+  if (!selected) throw Error("Missing original choice.");
+  expect(offer.take(account, selected)?.challenge).toBe(namePin);
+  expect(offer.relations?.read(account)).toBeUndefined();
+  expect(calls.map(c => c.path)).toEqual([search, prepare]);
+});
+
+it("hides a bound field readback when acknowledgement fails", async () => {
+  const { data, input } = qualifiedList();
+  const reply = orderedReply(data, namePin, "ordered-z1");
+  reply.headers.set("X-GML-Relation-States", namePin + ".nnn");
+  const { workflow, account, calls } = await setup(() => reply, () => json(ack));
+  const result = await workflow.resolveGameIdentityMatches(input);
+  if (!isTrialSearch(result.data, input)) throw Error("Expected the original search.");
+  const offer = orderedProfileFor(account, result.data.matches);
+  expect(offer?.closed.aborted).toBe(true);
+  expect(offer?.relations).toBeUndefined();
+  expect(calls.map(c => c.path)).toEqual([search, prepare]);
 });
 
 it.each([

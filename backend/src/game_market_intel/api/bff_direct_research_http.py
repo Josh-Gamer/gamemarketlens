@@ -335,7 +335,11 @@ async def _submission_operation(
                     if not reply.in_time():
                         return safe_research_error(503, "source_unavailable")
                     response.headers[delivery.HEADER] = challenge
-                    if operation == "search" and reply.ordered_profile_selection:
+                    # An empty scoped list still has a confirmed unknown state.
+                    if operation == "search" and (
+                        reply.ordered_profile_selection
+                        or reply.qualified_selection is False
+                    ):
                         response.headers["X-GML-Profile-Selection"] = (
                             "ordered-v1"
                             if reply.qualified_selection is None
@@ -343,6 +347,12 @@ async def _submission_operation(
                             if reply.qualified_selection
                             else "ordered-z1-blocked"
                         )
+                        native = reply.native
+                        if reply.qualified_selection is not None and native is not None:
+                            response.headers["X-GML-Relation-States"] = (
+                                native.relation_header(challenge)
+                            )
+                            response.headers["Cache-Control"] = "no-store"
                     reply.finish(returned=True)
                 except Exception:
                     return safe_research_error(503, "source_unavailable")

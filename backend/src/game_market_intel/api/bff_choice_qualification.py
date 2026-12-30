@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Never
 from uuid import UUID
@@ -23,7 +23,8 @@ _TEMPLATES = {
     1: "c2342b0eee959c25408cb0d7717565e3d5c3d13daef4ca85acbd7b931c83726e",
     3: "23e68636c7905ae383f77782a532398cea6105a03501a024703305c09a1f0289",
 }
-_RELATIONS = {"version_title", "version_parent", "parent_game"}
+# Order is part of the transient, same-response client contract.
+_RELATIONS = ("version_title", "version_parent", "parent_game")
 
 
 def title_pin(game: int, title: str) -> str:
@@ -134,6 +135,8 @@ class NativeCheck:
     ordinal: int
     observed: bool = False
     approved: str | None = None
+    _states: str | None = field(default=None, init=False)
+    _bound: tuple[str, str] | None = field(default=None, init=False)
 
     def __reduce__(self) -> Never:
         raise TypeError("Transient check.")
@@ -159,11 +162,35 @@ class NativeCheck:
                 and len(apps) == 1
                 and sum(uid == apps[0] for _, uid in edges) == 1
                 and digest([game, query, apps[0]]) == _TEMPLATES.get(self.ordinal)
-                and (item.get("game_type") or {}).get("type") == "Main Game"
-                and any(p["name"] == WINDOWS for p in item.get("platforms") or ())
-                and all(k in item and item[k] is None for k in _RELATIONS)
+                and sum(row["id"] == game for row in payload) == 1
             ):
-                self.approved = digest([game, query, apps[0]])
+                self._states = "".join(
+                    "m" if k not in item else "n" if item[k] is None else "v"
+                    for k in _RELATIONS
+                )
+                if (
+                    (item.get("game_type") or {}).get("type") == "Main Game"
+                    and any(p["name"] == WINDOWS for p in item.get("platforms") or ())
+                    and all(k in item and item[k] is None for k in _RELATIONS)
+                ):
+                    self.approved = digest([game, query, apps[0]])
+
+    def bind_states(self, challenge: str, unique: bool) -> None:
+        if self._bound is not None:
+            raise Unconfirmed()
+        states = self._states if unique and self.observed else None
+        self._bound = challenge, states or "uuu"
+
+    def relation_header(self, challenge: str) -> str:
+        if (
+            self._bound is None
+            or self._bound[0] != challenge
+            or not re.fullmatch("0[0-9a-f]{63}", challenge)
+            or challenge == "0" * 64
+            or not re.fullmatch("[mnv]{3}|uuu", self._bound[1])
+        ):
+            raise Unconfirmed()
+        return f"{challenge}.{self._bound[1]}"
 
 
 def inspect_list(
@@ -190,6 +217,11 @@ def inspect_list(
         != pairs
     ):
         raise Unconfirmed()
+    if type(native) is NativeCheck and (
+        native.name != name or native.ordinal != ordinal
+    ):
+        raise Unconfirmed()
+    unique_rows = 0
     matches: list[CheckedRow] = []
     for row in records:
         if row.display_title != query or not query.isascii():
@@ -207,7 +239,11 @@ def inspect_list(
             len(apps) != 1
             or not re.fullmatch("[1-9][0-9]*", apps[0])
             or digest([game, query, apps[0]]) != _TEMPLATES[ordinal]
-            or assessment is None
+        ):
+            continue
+        unique_rows += 1
+        if (
+            assessment is None
             or assessment.kind != "Main Game"
             or assessment.verdict == "different-edition"
             or row.entity_class not in ("unknown", "main/base game")
@@ -249,4 +285,6 @@ def inspect_list(
         matches.append(
             CheckedRow(name, challenge, game, candidate, title_pin(game, query), client)
         )
+    if type(native) is NativeCheck:
+        native.bind_states(challenge, unique_rows == 1)
     return matches[0] if len(matches) == 1 else None

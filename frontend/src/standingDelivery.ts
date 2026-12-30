@@ -1,5 +1,5 @@
 import type { AccountSession } from "./accountSession";
-import { requireCurrent, sha256Hex, type RequestPermit } from "./bffTransport";
+import { requireCurrent, sha256Hex, type RelationStates, type RequestPermit } from "./bffTransport";
 import { instant, keys, researchEnvelopeGuard } from "./bffWire";
 import {
   isGameIdentityMatchResolveData, type GameIdentityMatchResolveData, type GameIdentityMatchResolveRequest
@@ -47,6 +47,7 @@ type Selection = { challenge: string; candidate: string; qualification?: string 
 export interface OrderedProfile {
   readonly rows: readonly ProfileRow[];
   readonly closed: AbortSignal;
+  readonly relations?: { expires: AbortSignal; read(owner: AccountSession): RelationStates | undefined };
   discard(): void;
   take(account: AccountSession, row: ProfileRow): Selection | null;
 }
@@ -124,11 +125,28 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
     account.snapshot().epoch === epoch && account.snapshot().status === "authenticated" &&
     Date.now() < until && performance.now() < ticks;
 
-  return async (data: GameIdentityMatchResolveData, challenge?: string, qualifiedName?: string) => {
+  return async (data: GameIdentityMatchResolveData, challenge?: string, qualifiedName?: string,
+    states?: RelationStates) => {
     // Declared results stay read-only even if name confirmation failed or timed out.
     offers.set(data, { owner: account, epoch, offer: unavailable });
-    if (!challenge || !current() || !validChallenge(challenge) || !challenge.startsWith("0")) return;
+    if (!current() || (!challenge && !states)) return;
     const selections = new Map<ProfileRow, Selection>();
+    const close = () => lifetime.abort();
+    const unregister = account.cleanupOnInvalidation(close);
+    signal?.addEventListener("abort", close, { once: true });
+    const timer = setTimeout(close, Math.min(until - Date.now(), ticks - performance.now()));
+    lifetime.signal.addEventListener("abort", () => {
+      states = undefined;
+      selections.clear();
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", close);
+      unregister();
+    }, { once: true });
+    // A confirmed list can carry field states even when selection stays closed.
+    const relations = states && { expires: lifetime.signal,
+      read: (owner: AccountSession) => owner === account && current() ? states : undefined };
+    if (relations) offers.set(data, { owner: account, epoch, offer: { ...unavailable, relations, discard: close } });
+    if (!challenge || !validChallenge(challenge) || !challenge.startsWith("0")) return;
     const seen = new Set<number>();
     for (const row of data.provider_records) {
       if (row.provider !== "igdb") continue;
@@ -145,17 +163,8 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
       selections.set(choice, selection);
     }
     if (!selections.size || (qualifiedName !== undefined && selections.size !== 1)) return;
-    const close = () => lifetime.abort();
-    const unregister = account.cleanupOnInvalidation(close);
-    signal?.addEventListener("abort", close, { once: true });
-    const timer = setTimeout(close, Math.min(until - Date.now(), ticks - performance.now()));
-    lifetime.signal.addEventListener("abort", () => {
-      selections.clear();
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", close);
-      unregister();
-    }, { once: true });
     const offer: OrderedProfile = {
+      relations,
       get rows() { return Object.freeze([...selections.keys()]); },
       closed: lifetime.signal,
       discard: close,

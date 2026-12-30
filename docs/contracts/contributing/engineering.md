@@ -27,7 +27,11 @@ to the task's risk, reach and reversibility.
 1. **Own the outcome.** Combine the perspectives of a chief architect,
    technical lead, senior engineer and product adviser. For complex or
    repeatedly failing tasks, briefly state the real goal, constraints and
-   acceptance evidence before acting. Proceed when scope is clear.
+   acceptance evidence before acting. Proceed within the approved scope.
+   Prioritize product outcomes and delivery time over minimizing spend alone.
+   Explain what a repeated simulation, a local limit or a wait protects or
+   measures. When it adds no information, move to the smallest authorized
+   real check that can resolve the question (see Product-equivalent checks).
 2. **Look for problems.** Trace affected tasks and adjacent failure paths
    for omissions and regressions. Measure the baseline and question current
    limits. Explore ideas such as 100× speed, half the code or 90% less
@@ -92,10 +96,16 @@ The comprehensive project refactor belongs to Goal 4A.
 ### Product-equivalent checks
 
 - Use the current product rules for identity, association and eligibility in
-  diagnostics, audits, migration preflight and acceptance scripts. Never invoke
-  live business operations to check eligibility. When independent readback
-  needs its own implementation, compare decisions on the same inputs and
-  explain any deliberate differences.
+  diagnostics, audits, migration preflight and acceptance scripts. Verify
+  permission, budget, deadlines and entry conditions before each live action.
+  When only a real response can resolve a question, obtain that evidence
+  through the authorized operation. Keep any dependent step closed until
+  its own prerequisites pass. Treat a necessary repeat search, paid attempt
+  or new window as a new operation with its own authorization, metering
+  and duplicate protection. Preserve privacy, safety and stop conditions.
+  Reconcile an uncertain outcome before proceeding. When independent
+  readback needs its own implementation, compare decisions on the same
+  inputs and explain any deliberate differences.
 - Identify the authorized target and its links first. Then count matching
   permissions and inspect their state. If a prerequisite fails, report
   downstream results as unverified. Report zero only after a valid lookup.

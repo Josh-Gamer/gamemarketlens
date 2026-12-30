@@ -57,11 +57,17 @@ const sent = new WeakMap<AccountSession, { epoch: number; ids: Set<number> }>();
 
 const orderedCopy = {
   en: { choose: "Choose the approved game to check its details once. This will not start a report.",
-    closed: "This selection is no longer available. Check the original request before continuing." },
+    closed: "This selection is no longer available. Check the original request before continuing.",
+    fields: "IGDB search fields", title: "Version title", version: "Version parent", parent: "Parent game",
+    m: "Field missing", n: "Explicitly empty", v: "Value present", u: "Unknown" },
   "zh-CN": { choose: "请选择已批准的游戏，核对一次资料。不会生成报告。",
-    closed: "本次选择已失效。请先核对原请求。" },
+    closed: "本次选择已失效。请先核对原请求。",
+    fields: "IGDB 搜索字段", title: "版本标题", version: "版本所属游戏", parent: "父游戏",
+    m: "字段缺失", n: "明确为空", v: "有值", u: "未知" },
   "zh-TW": { choose: "請選擇已核准的遊戲，核對一次資料。不會產生報告。",
-    closed: "本次選擇已失效。請先核對原請求。" }
+    closed: "本次選擇已失效。請先核對原請求。",
+    fields: "IGDB 搜尋欄位", title: "版本標題", version: "版本所屬遊戲", parent: "父遊戲",
+    m: "欄位缺失", n: "明確為空", v: "有值", u: "未知" }
 };
 
 type ReviewProps = { account: AccountSession; ordered?: OrderedProfile };
@@ -84,14 +90,17 @@ function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }
   const language = useWebsiteLanguage();
   const t = copy[language];
   const prompt = orderedCopy[language];
-  const [closed, setClosed] = useState(ordered?.closed.aborted ?? false);
+  const expiry = ordered?.relations?.expires ?? ordered?.closed;
+  const [expired, setExpired] = useState(expiry?.aborted ?? false);
   useEffect(() => {
-    if (!ordered) return;
-    const close = () => setClosed(true);
-    if (ordered.closed.aborted) close();
-    else ordered.closed.addEventListener("abort", close);
-    return () => ordered.closed.removeEventListener("abort", close);
-  }, [ordered]);
+    if (!expiry) return;
+    const close = () => setExpired(true);
+    if (expiry.aborted) close();
+    else expiry.addEventListener("abort", close);
+    return () => expiry.removeEventListener("abort", close);
+  }, [expiry]);
+  const closed = expired || ordered?.closed.aborted;
+  const states = expired ? undefined : ordered?.relations?.read(account);
   const [target, setTarget] = useState({ name: "", id: "" });
   const [phase, setPhase] = useState<"hint" | "busy" | "stop" | "ok">("hint");
   const [result, setResult] = useState<Evidence>();
@@ -152,6 +161,11 @@ function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }
     {ordered ? <>
       <p role="status">{locked ? t[phase] : closed ? prompt.closed :
         ordered.rows.some(selectable) ? prompt.choose : t.used}</p>
+      {states && <dl aria-label={prompt.fields}>
+        <dt>{prompt.title}</dt><dd>{prompt[states[0]]}</dd>
+        <dt>{prompt.version}</dt><dd>{prompt[states[1]]}</dd>
+        <dt>{prompt.parent}</dt><dd>{prompt[states[2]]}</dd>
+      </dl>}
       {!closed && ordered.rows.map(row => <button type="button" key={row.id}
         disabled={locked || !selectable(row)} onClick={() => void check(row)}>
         {t.run} · <bdi>{row.name}</bdi> · {t.id} {row.id}

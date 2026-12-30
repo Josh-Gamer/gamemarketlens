@@ -135,18 +135,73 @@ def test_no_qualification(ordinal: int, fault: str) -> None:
         # The public JSON cannot serve as evidence of native field presence.
         twin = _response(NativeCheck(native.name, ordinal))
         assert data.model_dump_json() == twin.model_dump_json()
+    challenge = "0" + "a" * 63
     assert (
         inspect_list(
             data,
             native=native,
             ordinal=ordinal,
             name=native.name,
-            challenge="0" + "a" * 63,
+            challenge=challenge,
             query=data.requested_name,
             pairs=NameResult(data)._pairs,
         )
         is None
     )
+    # A matching row can have known relations even when eligibility fails.
+    states = {
+        "missing-version_title": "mnn",
+        "missing-version_parent": "nmn",
+        "missing-parent_game": "nnm",
+        "parent_game": "nnv",
+        "version_title": "vnn",
+        "version_parent": "nvn",
+        "platform": "nnn",
+        "spaces": "nnn",
+        "type": "nnn",
+    }.get(fault, "uuu")
+    assert native.relation_header(challenge) == f"{challenge}.{states}"
+
+
+@pytest.mark.parametrize("ordinal", (1, 3))
+def test_relation_receipt_requires_the_original_list_and_challenge(
+    ordinal: int,
+) -> None:
+    native = NativeCheck(uuid4(), ordinal)
+    data = _response(native)
+    pairs = NameResult(data)._pairs
+    challenge = "0" + "b" * 63
+    with pytest.raises(Unconfirmed):
+        native.relation_header(challenge)
+    for name, ordered in (
+        (uuid4(), pairs),
+        (native.name, pairs[::-1]),
+        (native.name, pairs[:-1]),
+    ):
+        with pytest.raises(Unconfirmed):
+            inspect_list(
+                data,
+                native=native,
+                ordinal=ordinal,
+                name=name,
+                query=data.requested_name,
+                challenge=challenge,
+                pairs=ordered,
+            )
+        with pytest.raises(Unconfirmed):
+            native.relation_header(challenge)
+    assert inspect_list(
+        data,
+        native=native,
+        ordinal=ordinal,
+        name=native.name,
+        query=data.requested_name,
+        challenge=challenge,
+        pairs=pairs,
+    )
+    assert native.relation_header(challenge) == challenge + ".nnn"
+    with pytest.raises(Unconfirmed):
+        native.relation_header("0" + "c" * 63)
 
 
 def test_original_selection_at_both_positions(

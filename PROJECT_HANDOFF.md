@@ -9,12 +9,13 @@ Read [task rules](AGENTS.md) and current work. Use the [docs index](docs/README.
 ### Acceptance by workstream
 
 **Goal 3 remains open.** The [SC172](docs/project/runtime-baseline.md#sc172-production-adoption)
-review window is closed. Paid attempts stopped under §17.1(6). Preserve
-both sealed research lanes without collecting, generating or signing them
-again. Keep new windows and paid attempts paused. Never replay a request.
-Follow §17.1(6) for the synthetic comparison priorities. The completed
+window closed under §17.1(6). Preserve both sealed research lanes without
+collecting, generating or signing them again. Under 11521 apply
+[product-equivalent checks](docs/contracts/contributing/engineering.md#product-equivalent-checks)
+to necessary new searches, paid attempts and windows. Never reuse a closed
+window or replay an unresolved request. The
 [SC173 disposition](docs/project/runtime-baseline.md#sc173-production-adoption)
-does not authorize execution.
+grants no execution rights.
 Keep other study intake and publication closed. Decide defaults separately.
 See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
@@ -98,20 +99,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   source records. Recheck the selected item against the complete
   ordered receipt before any observation or provider debit.
   [SC176 is installed](docs/project/runtime-baseline.md#sc176-production-adoption).
-  Do not repeat that maintenance. Keep the [second-round receiver](docs/product/source-support.md#standing-renewal)
-  disabled outside its approved scope (10510, 10629, 10651, 11373).
-  In 11405 synthetic choices reached the receiver policy for both pairs.
-  The external host must supply verified proposals on both sides.
-  Preserve the failed teardown in 10670. The corrected isolated SC176 run
-  (10689) verified four deliveries, four audits and a 612.066127 s
-  gap with simulated sources and a pipe to the service. Windows
-  worker replacement and loss after release (10708, 10723) used a
-  simulated clock. The isolated HTTPS check (10721) exercised the
-  real client on loopback, including a lost reply. None verifies
-  production handoff across hosts. Require explicit `intake=true`
-  and the matching receiver on the correct deployment, the current
-  login, rights, counters and
-  [both directories](docs/product/source-support.md#independent-observer-coverage).
+  Do not repeat that maintenance. Limit the [second-round receiver](docs/product/source-support.md#standing-renewal)
+  to 10510, 10629, 10651 and 11373. Check field states on the original
+  client only (11524). Require verified proposals on both sides, explicit
+  `intake=true`, matching deployment, receiver, login, rights, counters
+  and [both directories](docs/product/source-support.md#independent-observer-coverage).
+  Cross-host production handoff remains open. After the failed teardown
+  (10670), isolated SC176 run 10689 verified four deliveries, four audits
+  and a 612.066127 s lease gap using simulated sources and a pipe.
+  Windows takeover and loss after release used a simulated clock (10708,
+  10723). HTTPS reply loss used loopback (10721). Both receiver choices
+  (11405) and session, startup and supervisor checks (11526) were synthetic.
   All six unattended production checks remain open. Isolated checks covered
   restart and a ten-minute gap (6236, 6790, 8420), a lost search receipt
   (9223, 9392) and a corrected empty-result assertion (9250, 9257).
@@ -386,8 +384,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     reconstruction. The original timeout location (10040) remains unknown.
     In 10162 the injected timeout after four completed cases preserved
     the last checkpoint, partial count, exit and missing receipt.
-    Apply 9711 only here (92 calls, USD 10.182955490 including
-    six unknowns once, within USD 14). The [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
+    Keep the 9711 reference case (92 calls, USD 10.182955490 including
+    six unknowns once). USD 14 remains the current budget. Under 11497
+    and 11525, document demonstrated benefit, worst-case exposure and
+    each affected limit before any increase. The
+    [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
     keeps supplemental operations separate from ballots. Under 11374,
     synthetic v3 plans measure complete SDK UTF-8 bytes. Cap separate
     V at 512 KiB and D0, D1 and same-purpose V at 256 KiB. Preserve
@@ -400,7 +401,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     sublimits. Keep unconfirmed dispatches reserved. In 10203 the
     receipt process exited before closure. Independent synthetic recovery
     joined the two records and settled once on the original day.
-    No new calls, window, production activation or adoption are approved.
+    In 11533 one synthetic projection covered 66 directions, 678 rubric
+    positions, 18 with contrary evidence and two revised units. It did
+    not bound future objections, output tokens or actual model calls.
+    Keep position 0 single-use, with no dispatch or charge. A preview
+    does not authorize production activation or adoption.
   - **Isolated only.** Keep 5886 and the 30-second control. Test 5936
     accepted a 119-second header wait and stopped during a further
     1.547 seconds of body delay. Test 6131 blocked the local event loop.

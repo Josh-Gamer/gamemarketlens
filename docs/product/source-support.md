@@ -743,8 +743,14 @@ and the original response before clipping the list or filling missing
 fields. The service and browser must agree on the title, Windows base
 entry and absence of version and parent relations. Missing fields or an
 ambiguous store association stop qualification. Two checks of the same
-observation count as one source. Transfer only the approved commitment
-with the ordered identifiers, explicit choice, task and service timestamp.
+observation count as one source. For these two name tasks only, the original
+signed-in client can show whether each version and parent field was absent,
+explicitly null or populated on the unique template match, even on a blocked
+selection. Bind the transient states to the confirmed ordered list and its
+challenge. An ambiguous match remains unknown. Never send field contents
+through this check or use it to grant eligibility. Transfer only the
+approved commitment with the ordered identifiers, explicit choice, task
+and service timestamp.
 Recheck the first selection when verifying the second pair after takeover.
 Require distinct eligible games and more than 600 seconds from first
 profile delivery to second profile submission. A delivered task still

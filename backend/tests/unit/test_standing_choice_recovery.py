@@ -182,9 +182,69 @@ def test_relay_only_survives_successful_http_return(
     assert retired.is_set() is not success
     assert response.status_code == (200 if success else 503)
     assert response.headers.get(delivery.HEADER) == (challenge if success else None)
-    assert response.headers.get("X-GML-Profile-Selection") == (
-        "ordered-v1" if success and search else None
+    expected_mode = "ordered-v1" if success and search else None
+    assert response.headers.get("X-GML-Profile-Selection") == expected_mode
+    assert "X-GML-Relation-States" not in response.headers
+
+
+@pytest.mark.parametrize("states", ["nnn", "mnn", "uuu"])
+@pytest.mark.parametrize("timely", [True, False])
+def test_scoped_relation_states_on_original_response(
+    monkeypatch: pytest.MonkeyPatch, states: str, timely: bool
+) -> None:
+    import asyncio
+    from unittest.mock import MagicMock
+
+    from starlette.responses import Response
+    from test_choice_qualification import _response
+
+    from game_market_intel.api import bff_direct_research_http as http
+    from game_market_intel.api import bff_standing_delivery as delivery
+    from game_market_intel.api.bff_choice_qualification import NativeCheck
+
+    approved = states == "nnn"
+    observed = NativeCheck(uuid4(), 1)
+    if states == "uuu":
+        observed.observe("Hades II", [])
+    else:
+        _response(observed, "" if approved else "missing-version_title")
+    runtime = MagicMock()
+    runtime.history.products = None
+    monkeypatch.setattr(http, "_authorization", MagicMock())
+    monkeypatch.setattr(http, "bind_session", MagicMock())
+    challenge = "0" + "a" * 63
+    captured: list[delivery.Reply] = []  # Original response only.
+
+    async def operation(*args: object) -> Response:
+        reply = delivery.recipient()
+        captured.append(reply)
+        reply.timely = lambda: timely
+        reply.bind(challenge, lambda: True)
+        reply.ordered_profile_selection = states != "uuu"
+        reply.qualified_selection = approved
+        reply.native = observed
+        observed.bind_states(challenge, states != "uuu")
+        return Response(status_code=200)
+
+    monkeypatch.setattr(http, "_authorized_operation", operation)
+    request = http.validate_json_body(
+        b'{"game_name":"Hades II","language":"en"}', "search"
     )
+    response = asyncio.run(
+        http._submission_operation(
+            runtime, MagicMock(), "search", request, control=True
+        )
+    )
+    assert len(captured) == 1 and captured[0].native is None
+    assert response.status_code == (200 if timely else 503)
+    if timely:
+        assert response.headers["Cache-Control"] == "no-store"
+        assert response.headers["X-GML-Profile-Selection"] == (
+            "ordered-z1" if approved else "ordered-z1-blocked"
+        )
+        assert response.headers["X-GML-Relation-States"] == f"{challenge}.{states}"
+    else:
+        assert "X-GML-Relation-States" not in response.headers
 
 
 def test_cancelled_request_rejects_registration_from_late_worker() -> None:
