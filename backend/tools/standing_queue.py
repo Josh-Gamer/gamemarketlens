@@ -8,21 +8,25 @@ whether this is a new intent, a pending offer or a receipt to recheck.
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from game_market_intel.api.bff_standing_audit import Lane
 from game_market_intel.api.bff_standing_monitor import Pending
 from game_market_intel.api.bff_standing_wait import channel
 from game_market_intel.api.bff_standing_watch import Work
+from game_market_intel.storage.postgresql.standing_history import Unsettled
 
 from . import standing_tasks
 from .standing_checkpoint import _read as read_checkpoint
 from .standing_checkpoint import restore
 from .standing_control import Controller, Intent, Verified
 from .standing_inventory import Unobserved
-from .standing_session import EventTask
+from .standing_session import EventTask, ReceiverFailure, ReceiverStopped
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,23 +34,100 @@ class Idle:
     finished: bool
 
 
-def receive(control: Controller, previous: Verified | None) -> EventTask | Idle:
-    """Read the task ledger without sampling Render or issuing business calls."""
+_STAGES = (
+    "target",
+    "reader_enter",
+    "interval",
+    "history",
+    "task",
+    "reader_exit",
+    "intent",
+    "checkpoint",
+    "recheck",
+)
+
+
+def queue_failure(error: BaseException) -> tuple[str, str] | None:
+    """Return only a closed pair of diagnostic labels for the local supervisor."""
     try:
-        return _read(control, previous)
+        if type(error) is ReceiverStopped:
+            first = error.first_failure
+            if type(first) is not ReceiverFailure or first.stage != "receive":
+                return None
+            code = first.queue
+        else:
+            code = vars(error).get("_queue_failure")
+        if (
+            type(code) is tuple
+            and len(code) == 2
+            and all(type(label) is str for label in code)
+            and code[0] in _STAGES
+            and code[1] in ("read", "rejected", "unexpected")
+        ):
+            return code[0], code[1]
     except Exception:
         pass
-    raise Unobserved()
+    return None
 
 
-def _read(control: Controller, previous: Verified | None) -> EventTask | Idle:
+@dataclass(slots=True)
+class _Read:
+    stage: str = "target"
+    first: tuple[str, str] | None = None
+
+    def mark(self, error: Exception) -> None:
+        if self.first is None:
+            if isinstance(error, (OSError, SQLAlchemyError)):
+                reason = "read"
+            elif self.stage in ("interval", "task") and isinstance(error, Unsettled):
+                reason = error.read_reason
+            elif isinstance(error, (Unobserved, Unsettled)):
+                reason = "rejected"
+            else:
+                reason = "unexpected"
+            self.first = self.stage, reason
+
+    @contextmanager
+    def body(self) -> Iterator[None]:
+        try:
+            yield
+        except Exception as error:
+            # The host observes the body error before transaction cleanup.
+            self.mark(error)
+            try:
+                vars(error)["_queue_failure"] = self.first
+            except Exception:
+                pass
+            raise
+        finally:
+            self.stage = "reader_exit"
+
+
+def receive(control: Controller, previous: Verified | None) -> EventTask | Idle:
+    """Read the task ledger without sampling Render or issuing business calls."""
+    trace = _Read()
+    try:
+        return _read(control, previous, trace)
+    except Exception as error:
+        trace.mark(error)
+    stopped = Unobserved()
+    vars(stopped)["_queue_failure"] = trace.first
+    raise stopped
+
+
+def _read(
+    control: Controller, previous: Verified | None, trace: _Read
+) -> EventTask | Idle:
     watch = control.monitor.watch
     b, t = control._target()
     if b.intake is None:
         raise Unobserved()
     t.check(watch.now())
-    with watch.reader() as connection:
+    trace.stage = "reader_enter"
+    with watch.reader() as connection, trace.body():
+        trace.stage = "interval"
         view = b.read(connection)
+        trace.stage = "history"
         rows = tuple(r for r in view.history if r.cycle == b.cycle)
         n = len(rows)
         if n > b.window.turns or any(not r.closed for r in rows[:-1]):
@@ -76,11 +157,16 @@ def _read(control: Controller, previous: Verified | None) -> EventTask | Idle:
             if n == b.window.turns:
                 return Idle(True)
         number = n if recover else n + 1
+        trace.stage = "task"
         item = standing_tasks.read(connection, b, number)
+    if trace.first is not None:
+        raise Unobserved()
+    trace.stage = "task"
     if item is None:
         if recover:
             raise Unobserved()
         return Idle(False)
+    trace.stage = "intent"
     prior = (
         view.model_copy(
             update={"history": view.history[:-1], "stopped": False, "withdrawn": False}
@@ -92,6 +178,7 @@ def _read(control: Controller, previous: Verified | None) -> EventTask | Idle:
         item.parent, item.login, item.intent, item.lane, number, prior.commitment
     )
     intent.key(b)
+    trace.stage = "checkpoint"
     key = Work.slot(b.window.permission, number, item.parent)
     root = watch.directory
     if not root.is_absolute() or root.resolve(strict=True) != root:
@@ -116,7 +203,11 @@ def _read(control: Controller, previous: Verified | None) -> EventTask | Idle:
         return saved
     # Reuse the same checks as the pre-GET handoff, including the grant
     # and allowance. No call is inferred from quota, even on an empty slot.
-    if control.next_intent() != intent or any(
+    trace.stage = "recheck"
+    if control.next_intent() != intent:
+        raise Unobserved()
+    trace.stage = "checkpoint"
+    if any(
         os.path.lexists(root / (key + ext))
         for ext in (".offer", ".settled", ".verified")
     ):

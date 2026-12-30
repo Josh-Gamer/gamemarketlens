@@ -112,11 +112,18 @@ class Installation:
         PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
     ] = None
 
+    # Round seven keeps the fifth observation cut separate from round six.
+    pair_fifth: Annotated[
+        tuple[UUID, Interval] | None,
+        Field(exclude_if=lambda v: v is None),
+        PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
+    ] = None
+
     @property
     def pair_cycle(self) -> bool:
         pair = self.pair_previous
-        earlier = (self.pair_second, self.pair_third, self.pair_fourth)
-        if self.cycle in (4, 5, 6):
+        earlier = (self.pair_second, self.pair_third, self.pair_fourth, self.pair_fifth)
+        if self.cycle in (4, 5, 6, 7):
             if pair is None or any(
                 (cut is not None) != (n < self.cycle - 1)
                 for n, cut in enumerate(earlier, 2)
@@ -215,7 +222,7 @@ class Installation:
             or not all(type(x) is UUID and x.int for x in keys)
             or self.registration.version != 4
             or type(self.cycle) is not int
-            or self.cycle not in (1, 2, 3, 4, 5, 6)
+            or self.cycle not in (1, 2, 3, 4, 5, 6, 7)
             or type(self.client_delivery) is not bool
             or type(self.companion_delivery) is not bool
             or self.companion_delivery
@@ -232,11 +239,12 @@ class Installation:
             )
             or w.profile_target is not None
             or (
-                self.cycle in (4, 5, 6)
+                self.cycle in (4, 5, 6, 7)
                 or self.pair_previous is not None
                 or self.pair_second is not None
                 or self.pair_third is not None
                 or self.pair_fourth is not None
+                or self.pair_fifth is not None
             )
             and not self.pair_cycle
             or not w.starts < w.ends <= self.ends

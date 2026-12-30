@@ -97,7 +97,7 @@ class Target:
             not all(_pin(p) for p in (self.decision, self.scope, self.boot))
             or len({self.decision, self.scope, self.boot}) != 3
             or type(self.cycle) is not int
-            or self.cycle not in (2, 3, 4, 5, 6)
+            or self.cycle not in (2, 3, 4, 5, 6, 7)
             or not re.fullmatch("srv-[a-z0-9]{10,60}", self.service)
             or not re.fullmatch("dep-[a-z0-9]{10,60}", self.deployment)
             or not re.fullmatch("[a-f0-9]{40}", self.build)
@@ -306,8 +306,8 @@ class Inventory:
             if anchor:
                 cycle, witness, instance = anchor
                 if (
-                    cycle not in ("2", "3", "4", "5", "6")
-                    or cycle in ("4", "5", "6")
+                    cycle not in ("2", "3", "4", "5", "6", "7")
+                    or cycle in ("4", "5", "6", "7")
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
                     or not _pin(instance)
@@ -377,6 +377,7 @@ class Inventory:
         second: Target | None = None,
         third: Target | None = None,
         fourth: Target | None = None,
+        fifth: Target | None = None,
     ) -> int:
         """Return GETs left before this plan. Inspect one local cut only.
 
@@ -393,16 +394,17 @@ class Inventory:
                 or type(planned) is not int
                 or planned <= 0
                 or (target.cycle == 2) != (previous is None)
-                or (target.cycle in (4, 5, 6)) != (second is not None)
-                or (target.cycle in (5, 6)) != (third is not None)
-                or (target.cycle == 6) != (fourth is not None)
+                or (target.cycle in (4, 5, 6, 7)) != (second is not None)
+                or (target.cycle in (5, 6, 7)) != (third is not None)
+                or (target.cycle in (6, 7)) != (fourth is not None)
+                or (target.cycle == 7) != (fifth is not None)
             ):
                 raise Unobserved()
             target.check(now)
             if second is not None:
                 if type(previous) is not Target or verified or planned != 4:
                     raise Unobserved()
-                older = [t for t in (second, third, fourth) if t is not None]
+                older = [t for t in (second, third, fourth, fifth) if t is not None]
                 scopes = {previous.scope, target.scope}
                 boots = {previous.boot, target.boot}
                 later = previous

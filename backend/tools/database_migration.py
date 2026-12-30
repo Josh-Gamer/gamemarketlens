@@ -146,6 +146,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_extension_catalog,
             standing_final_catalog,
             standing_followon_catalog,
+            standing_resume_catalog,
             standing_successor_catalog,
             third_recovery_catalog,
             transfer_catalog,
@@ -541,12 +542,20 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
         )
         if before.pins == final:
             return after.pins == continuation
+        successor = (
+            standing_successor_catalog.REVISION,
+            standing_successor_catalog.CONTRACT,
+            standing_successor_catalog.FULL_SHA256,
+            standing_successor_catalog.COMPACT_SHA256,
+        )
         if before.pins == continuation:
+            return after.pins == successor
+        if before.pins == successor:
             return after.pins == (
-                standing_successor_catalog.REVISION,
-                standing_successor_catalog.CONTRACT,
-                standing_successor_catalog.FULL_SHA256,
-                standing_successor_catalog.COMPACT_SHA256,
+                standing_resume_catalog.REVISION,
+                standing_resume_catalog.CONTRACT,
+                standing_resume_catalog.FULL_SHA256,
+                standing_resume_catalog.COMPACT_SHA256,
             )
         if before.pins == (
             lookup_retry_catalog.REVISION,
@@ -768,6 +777,7 @@ class Upgrade:
             review_preparation_catalog,
             standing_continuation_catalog,
             standing_final_catalog,
+            standing_resume_catalog,
             standing_successor_catalog,
         )
 
@@ -783,6 +793,8 @@ class Upgrade:
             != (self.after.revision == standing_continuation_catalog.REVISION)
             or (type(self) is StandingSuccessorUpgrade)
             != (self.after.revision == standing_successor_catalog.REVISION)
+            or (type(self) is StandingResumeUpgrade)
+            != (self.after.revision == standing_resume_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -869,6 +881,7 @@ OBSERVATION_VALIDITY = "gmi_observation_validity"
 STANDING_FINAL = "gmi_standing_final"
 STANDING_CONTINUATION = "gmi_standing_continuation"
 STANDING_SUCCESSOR = "gmi_standing_successor"
+STANDING_RESUME = "gmi_standing_resume"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -915,6 +928,7 @@ def _require_panel_writer(config: Config) -> None:
         STANDING_FINAL,
         STANDING_CONTINUATION,
         STANDING_SUCCESSOR,
+        STANDING_RESUME,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1888,6 +1902,7 @@ class _HistoryUpgrade(HostedUpgrade):
             standing_continuation_catalog,
             standing_final_catalog,
             standing_followon_catalog,
+            standing_resume_catalog,
             standing_successor_catalog,
         )
         from game_market_intel.storage.postgresql.review_preparation_upgrade import (
@@ -1909,6 +1924,9 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is StandingSuccessorUpgrade:
             before = standing_continuation_catalog.REVISION
             after = standing_successor_catalog.REVISION
+        elif type(self) is StandingResumeUpgrade:
+            before = standing_successor_catalog.REVISION
+            after = standing_resume_catalog.REVISION
         else:
             raise Denied
         if (
@@ -1953,6 +1971,7 @@ class _HistoryUpgrade(HostedUpgrade):
             | StandingFinalWrite
             | StandingContinuationWrite
             | StandingSuccessorWrite
+            | StandingResumeWrite
         )
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
@@ -1982,6 +2001,10 @@ class _HistoryUpgrade(HostedUpgrade):
                 self, authority, target, ticket, until, c, tx
             )
             bound = authority._standing_successor(change)
+        elif type(self) is StandingResumeUpgrade:
+            key = STANDING_RESUME
+            change = StandingResumeWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._standing_resume(change)
         else:
             raise Denied
         with bound:
@@ -2110,6 +2133,28 @@ class StandingSuccessorUpgrade(_HistoryUpgrade):
         return authority.observe_standing_successor(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class StandingResumeUpgrade(_HistoryUpgrade):
+    """Install the SC180 seventh round without activating or debiting it."""
+
+    def apply_standing_resume(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not StandingResumeUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_standing_resume(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_standing_resume(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
@@ -2120,6 +2165,7 @@ class _HistoryWrite:
         | StandingFinalUpgrade
         | StandingContinuationUpgrade
         | StandingSuccessorUpgrade
+        | StandingResumeUpgrade
     )
     authority: Authority
     target: Target
@@ -2155,6 +2201,8 @@ class _HistoryWrite:
             expected_plan = StandingContinuationUpgrade
         elif type(self) is StandingSuccessorWrite:
             expected_plan = StandingSuccessorUpgrade
+        elif type(self) is StandingResumeWrite:
+            expected_plan = StandingResumeUpgrade
         else:
             raise Denied
         if (
@@ -2185,6 +2233,7 @@ class _HistoryWrite:
             review_preparation_upgrade,
             standing_continuation_upgrade,
             standing_final_upgrade,
+            standing_resume_upgrade,
             standing_successor_upgrade,
         )
 
@@ -2208,6 +2257,8 @@ class _HistoryWrite:
             standing_successor_upgrade.require_installed(
                 c, self.plan.history, self.until
             )
+        elif type(self) is StandingResumeWrite:
+            standing_resume_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2236,6 +2287,11 @@ class StandingContinuationWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class StandingSuccessorWrite(_HistoryWrite):
     plan: StandingSuccessorUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class StandingResumeWrite(_HistoryWrite):
+    plan: StandingResumeUpgrade
 
 
 @dataclass(frozen=True)
@@ -2299,6 +2355,13 @@ class StandingSuccessorObservation(Observation):
     """One SC179 readback bound to the current Owner ticket."""
 
     standing_successor_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class StandingResumeObservation(Observation):
+    """One SC180 readback bound to the current Owner ticket."""
+
+    standing_resume_proof: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -2401,6 +2464,7 @@ class Coordinator:
                 StandingFinalUpgrade,
                 StandingContinuationUpgrade,
                 StandingSuccessorUpgrade,
+                StandingResumeUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -2452,6 +2516,7 @@ class Coordinator:
                         StandingFinalUpgrade,
                         StandingContinuationUpgrade,
                         StandingSuccessorUpgrade,
+                        StandingResumeUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -2673,6 +2738,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is StandingResumeUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not StandingResumeObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_standing_resume(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.standing_resume_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -2768,6 +2849,12 @@ class Coordinator:
                     or (
                         kind is StandingSuccessorUpgrade
                         and not self._auth.standing_successor_checked(ticket)
+                    )
+                    or self._auth.standing_resume_bound
+                    != (kind is StandingResumeUpgrade)
+                    or (
+                        kind is StandingResumeUpgrade
+                        and not self._auth.standing_resume_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

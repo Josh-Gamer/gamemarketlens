@@ -13,6 +13,7 @@ from uuid import UUID
 
 from pydantic import Field, StrictBool, StrictInt, model_validator
 from sqlalchemy import Connection, text
+from sqlalchemy.exc import SQLAlchemyError
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -29,9 +30,21 @@ _ZERO = "0" * 64
 class Unsettled(Exception):
     """Requires independent evidence. Never replay the last operation."""
 
+    read_reason: Literal["rejected", "read", "unexpected"] = "rejected"
+
+    @classmethod
+    def failed_read(cls, error: Exception) -> Self:
+        """Retain a local category without carrying the row or driver exception."""
+        failure = cls()
+        if isinstance(error, (OSError, SQLAlchemyError)):
+            failure.read_reason = "read"
+        elif not isinstance(error, (Unsettled, ValueError)):
+            failure.read_reason = "unexpected"
+        return failure
+
 
 class Entry(Frozen):
-    cycle: StrictInt = Field(ge=1, le=6)
+    cycle: StrictInt = Field(ge=1, le=7)
     ordinal: StrictInt = Field(ge=1, le=17)
     observation: Hash
     lane: Lane
@@ -100,7 +113,7 @@ class Interval(Frozen):
 
     approval: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     supplement: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
-    cycle: StrictInt = Field(ge=1, le=6)
+    cycle: StrictInt = Field(ge=1, le=7)
     deadline: datetime
     ends: datetime
     withdrawn: StrictBool
@@ -121,7 +134,7 @@ class Interval(Frozen):
             )
         ):
             raise ValueError("Invalid interval or amendment.")
-        if self.cycle in (4, 5, 6):
+        if self.cycle in (4, 5, 6, 7):
             head, tail = self.history[:4], self.history[4:]
             order = ("name", "profile", "name", "profile")
             if (
@@ -188,7 +201,7 @@ class Interval(Frozen):
         slot = 1 + sum(i.cycle == self.cycle for i in self.history)
         if (
             used >= self.limit(lane, self.approval is not None)
-            or self.cycle in (4, 5, 6)
+            or self.cycle in (4, 5, 6, 7)
             and (slot > 4 or lane != ("name" if slot % 2 else "profile"))
         ):
             raise Unsettled()
@@ -219,6 +232,8 @@ def read_interval(
             )
             if type(data) is dict:
                 return Interval.model_validate_json(json.dumps(data, allow_nan=False))
-    except Exception:
-        pass
-    raise Unsettled()
+    except Exception as error:
+        failure = Unsettled.failed_read(error)
+    else:
+        failure = Unsettled()
+    raise failure

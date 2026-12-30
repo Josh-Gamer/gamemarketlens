@@ -222,6 +222,7 @@ class FollowOn:
         second: Interval | None = None,
         third: Interval | None = None,
         fourth: Interval | None = None,
+        fifth: Interval | None = None,
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -232,10 +233,11 @@ class FollowOn:
         limit = min(self.until_at, self.ceiling)
         if (
             type(cycle) is not int
-            or cycle not in (2, 3, 4, 5, 6)
-            or (cycle in (4, 5, 6)) != (second is not None)
-            or (cycle in (5, 6)) != (third is not None)
-            or (cycle == 6) != (fourth is not None)
+            or cycle not in (2, 3, 4, 5, 6, 7)
+            or (cycle in (4, 5, 6, 7)) != (second is not None)
+            or (cycle in (5, 6, 7)) != (third is not None)
+            or (cycle in (6, 7)) != (fourth is not None)
+            or (cycle == 7) != (fifth is not None)
             or cycle != previous.cycle + 1
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
@@ -253,7 +255,8 @@ class FollowOn:
             ):
                 raise Denied
             approvals = [approval, second.approval]
-            cuts = [cut for cut in (third, fourth) if cut is not None] + [previous]
+            cuts = [cut for cut in (third, fourth, fifth) if cut is not None]
+            cuts.append(previous)
             for n, cut in enumerate(cuts, 3):
                 if cut is not previous:
                     _interval(cut)
@@ -310,6 +313,7 @@ class FollowOn:
         second: Interval | None = None,
         third: Interval | None = None,
         fourth: Interval | None = None,
+        fifth: Interval | None = None,
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -324,6 +328,7 @@ class FollowOn:
             second=second,
             third=third,
             fourth=fourth,
+            fifth=fifth,
         )
         _interval(installed)
         if (

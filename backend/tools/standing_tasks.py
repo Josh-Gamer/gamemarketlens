@@ -438,7 +438,7 @@ class ProfileChoices:
                 return False
             # The final pair needs its independently checked template, including
             # the original row, task and service-witnessed qualification.
-            if self.watch.binding.cycle in (4, 5, 6) and not isinstance(
+            if self.watch.binding.cycle in (4, 5, 6, 7) and not isinstance(
                 grant, Proposal
             ):
                 return False
@@ -707,6 +707,8 @@ def read(c: Connection, b: Installation, ordinal: int) -> Task | None:
                 and task.deadline <= b.window.ends
             ):
                 return task
-    except Exception:
-        pass
-    raise Unsettled()
+    except Exception as error:
+        failure = Unsettled.failed_read(error)
+    else:
+        failure = Unsettled()
+    raise failure

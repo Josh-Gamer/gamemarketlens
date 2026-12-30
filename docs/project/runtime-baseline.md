@@ -4,6 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC179 production adoption
+
+**December 30, 2026, UTC.** [CI 1442](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52743051826)
+passed on `7fcff97ced793483d0ed8297679e3cd8eee4861d`. Retain the stopped
+read-only check and correction (12973). The [migration](../../backend/src/game_market_intel/storage/postgresql/standing_successor_upgrade.py)
+from `r6nz0209` to `r6sz0210` ran once (12976). Independent readback
+(12977) confirmed ten snapshots, three write confirmations, controls
+348 → 349 → 350 and matching Web and Worker startup. Intake and claiming
+resumed by 12:31:42 UTC. New charges were zero. All six earlier exposures
+remain. See [receiver eligibility](../product/source-support.md#independent-client-receipts)
+for the separate business outcome.
+
 ### SC178 production adoption
 
 **December 30, 2026, UTC.** The stale test inventory in CI 1439 was

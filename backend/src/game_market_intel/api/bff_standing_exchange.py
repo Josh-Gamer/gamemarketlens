@@ -255,7 +255,23 @@ class Job:
             intent=intent,
         )
 
-    def submit(self) -> Submitted:
+    def _require_offer_room(self, remaining: Callable[[], float] | None) -> None:
+        # The paired receiver needs 54 s to issue a new offer. Keep the
+        # shorter source reserve after that offer has been issued.
+        if (
+            self.source.choice_relay is not None
+            and self.source.controller.contract == "gml-security-v180-standing-resume"
+        ):
+            now = names._now()
+            if (
+                remaining is None
+                or not remaining() > 54
+                or now + timedelta(seconds=54)
+                >= min(self.deadline, self.source.window.lease_end(now))
+            ):
+                raise Unconfirmed()
+
+    def submit(self, *, remaining: Callable[[], float] | None = None) -> Submitted:
         """Use the reserved parent ID after login and rights preflight.
 
         Names require the independent offer before discovery admission. Keep
@@ -267,6 +283,7 @@ class Job:
         try:
             with trace.observe():
                 lane, args = self._bindings()
+                self._require_offer_room(remaining)
                 proof = current_authorization()
                 if proof is None:
                     raise Unconfirmed()
@@ -295,6 +312,7 @@ class Job:
                             )
                             if type(seen) is not datetime:
                                 raise Unconfirmed()
+                            self._require_offer_room(remaining)
                             relay.select(
                                 self.source.window,
                                 self.session,
@@ -305,6 +323,7 @@ class Job:
                                 self.deadline,
                                 qualification=self.qualification,
                             )
+                        self._require_offer_room(remaining)
                         trace.stage = "submit_sql"
                         n = db.scalar(
                             _START, dict(args, lane=lane, deadline=self.deadline)
@@ -317,6 +336,7 @@ class Job:
                             relay.admit_name(self.source.window, self.session, n)
                         if (lane, args) != self._bindings():
                             raise Unconfirmed()
+                        self._require_offer_room(remaining)
                         trace.stage, trace.transaction = "commit", "commit_unknown"
                     trace.stage, trace.transaction = "close", "commit_returned"
                 trace.stage = "receipt"

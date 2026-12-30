@@ -109,8 +109,8 @@ class Prior:
             b = watch.binding
             _context(b, target)
             if (
-                b.cycle not in (2, 3, 4, 5)
-                or b.cycle in (3, 4, 5)
+                b.cycle not in (2, 3, 4, 5, 6)
+                or b.cycle in (3, 4, 5, 6)
                 and (
                     b.pair_previous is None
                     or previous.history != b.pair_previous[1].history
@@ -208,7 +208,7 @@ class Prior:
         b = watch.binding
         _context(b, self.target)
         if (
-            b.cycle not in (2, 3, 4, 5)
+            b.cycle not in (2, 3, 4, 5, 6)
             or previous.cycle != b.cycle
             or binding.cycle != b.cycle + 1
             or b.cycle == 3
@@ -227,6 +227,14 @@ class Prior:
             and (
                 binding.pair_previous is None
                 or b.pair_previous != binding.pair_fourth
+                or b.pair_third != binding.pair_third
+                or b.pair_second != binding.pair_second
+            )
+            or b.cycle == 6
+            and (
+                binding.pair_previous is None
+                or b.pair_previous != binding.pair_fifth
+                or b.pair_fourth != binding.pair_fourth
                 or b.pair_third != binding.pair_third
                 or b.pair_second != binding.pair_second
             )
@@ -381,6 +389,7 @@ class Admission:
     second: Prior | None = None
     third: Prior | None = None
     fourth: Prior | None = None
+    fifth: Prior | None = None
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -425,6 +434,7 @@ class Admission:
             ("standing-final-pair-v1", self.second),
             ("standing-continuation-pair-v1", self.third),
             ("standing-successor-pair-v1", self.fourth),
+            ("standing-resume-pair-v1", self.fifth),
         ):
             if old is not None:
                 context = _context(old.monitor.watch.binding, old.target)
@@ -460,10 +470,11 @@ class Admission:
                 first.gap,
                 first.decision,
             )
-            or (self.prior is not None) != (b.cycle in (3, 4, 5, 6))
-            or (self.second is not None) != (b.cycle in (4, 5, 6))
-            or (self.third is not None) != (b.cycle in (5, 6))
-            or (self.fourth is not None) != (b.cycle == 6)
+            or (self.prior is not None) != (b.cycle in (3, 4, 5, 6, 7))
+            or (self.second is not None) != (b.cycle in (4, 5, 6, 7))
+            or (self.third is not None) != (b.cycle in (5, 6, 7))
+            or (self.fourth is not None) != (b.cycle in (6, 7))
+            or (self.fifth is not None) != (b.cycle == 7)
             or w.pin
             != reviewed_scope_pin(
                 b.trial,
@@ -482,7 +493,7 @@ class Admission:
         # A replacement four-task receiver must keep the original first cut.
         # The trusted host separately reconciles unobserved tasks and debits.
         if (
-            b.cycle in (3, 4, 5, 6)
+            b.cycle in (3, 4, 5, 6, 7)
             and set(w.uses) == {"name", "profile"}
             and w.turns == 4
             and (
@@ -513,6 +524,7 @@ class Admission:
                 (self.second, b.pair_second),
                 (self.third, b.pair_third),
                 (self.fourth, b.pair_fourth),
+                (self.fifth, b.pair_fifth),
             )
             later = self.prior.monitor.watch.binding
             if (
@@ -616,6 +628,7 @@ class Admission:
                 second=b.pair_second[1] if b.pair_second else None,
                 third=b.pair_third[1] if b.pair_third else None,
                 fourth=b.pair_fourth[1] if b.pair_fourth else None,
+                fifth=b.pair_fifth[1] if b.pair_fifth else None,
             )
             return journal.preflight(
                 self.target,
@@ -623,6 +636,7 @@ class Admission:
                 second=self.second.target if self.second else None,
                 third=self.third.target if self.third else None,
                 fourth=self.fourth.target if self.fourth else None,
+                fifth=self.fifth.target if self.fifth else None,
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -649,6 +663,7 @@ class Admission:
             second=b.pair_second[1] if b.pair_second else None,
             third=b.pair_third[1] if b.pair_third else None,
             fourth=b.pair_fourth[1] if b.pair_fourth else None,
+            fifth=b.pair_fifth[1] if b.pair_fifth else None,
         )
 
     def enrol(

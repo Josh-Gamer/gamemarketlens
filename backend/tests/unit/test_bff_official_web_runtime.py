@@ -361,4 +361,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v177-standing-final",
         "gml-security-v178-standing-continuation",
         "gml-security-v179-standing-successor",
+        "gml-security-v180-standing-resume",
     }

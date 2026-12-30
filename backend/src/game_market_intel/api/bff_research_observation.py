@@ -340,6 +340,7 @@ class BffResearchObservation:
             "gml-security-v177-standing-final",
             "gml-security-v178-standing-continuation",
             "gml-security-v179-standing-successor",
+            "gml-security-v180-standing-resume",
         } or (
             configured
             and catalog
@@ -352,6 +353,7 @@ class BffResearchObservation:
                 "gml-security-v177-standing-final",
                 "gml-security-v178-standing-continuation",
                 "gml-security-v179-standing-successor",
+                "gml-security-v180-standing-resume",
             }
         ):
             raise ValueError("Unexpected study capability.")

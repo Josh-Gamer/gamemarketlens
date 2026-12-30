@@ -275,6 +275,7 @@ class ReceiverFailure:
     stage: str
     reasons: tuple[str, ...]
     line: int | None = None
+    queue: tuple[str, str] | None = None
 
 
 class ReceiverStopped(Unobserved):
@@ -358,6 +359,13 @@ class Session:
                 reasons = ("other",)
             first = ReceiverFailure(stage, reasons)
             self._first_failure = first
+            if stage == "receive":
+                try:
+                    from .standing_queue import queue_failure
+
+                    first = replace(first, queue=queue_failure(error))
+                except BaseException:
+                    pass
             try:
                 self._first_failure = replace(first, line=_receiver_line(error))
             except BaseException:

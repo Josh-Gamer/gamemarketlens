@@ -121,10 +121,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   before any search (12915). The client still had 810,743 µs left.
   The cause of the earlier 404 remains unknown. The temporary setting
   was removed and independent readback confirmed rounds two through five
-  stopped and empty (12920). For the [one sixth round](docs/product/source-support.md#independent-client-receipts)
-  check the new installation, pre-write authorization after connection,
-  signed age and the current [renewal](docs/product/source-support.md#standing-renewal)
-  before live use. Neither search nor profile delivery is established.
+  stopped and empty (12920). After [SC179 installation](docs/project/runtime-baseline.md#sc179-production-adoption)
+  the original client submitted the first search. The receiver stopped
+  before observation. Preserve the unknown exit cause (13054), restored
+  service (13055), failed read-only ticket (13062) and independent closure
+  (13068). Neither search nor profile delivery is established.
+  Before the [one seventh round](docs/product/source-support.md#independent-client-receipts)
+  verify supervisor exit reporting and the current [renewal](docs/product/source-support.md#standing-renewal).
+  Keep the first intent bound to the expired task and use a new operation.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -1481,7 +1485,12 @@ independent readback. Mark unobserved steps unknown. Diagnostics alone
 cannot authorize retries. Preserve the first sanitized exception type,
 stage and nearest safe source location across process boundaries. Report
 missing events, child exit, timeout and cleanup failures separately.
-Replay 11885 with normal traceback display disabled. Both primary and
+Use 13054 to distinguish a filtered record from an event never emitted
+or a capture that ended early. Test each process boundary, loss of the
+supervisor and independent readback of the last durable event. Validate
+both legitimate presence and absence of earlier-version records before
+rejecting drift. Replay 11885 with normal traceback display disabled.
+Both primary and
 fallback diagnostics must identify an injected failure in the assembled
 version by safe stage and rule, even if its module name changed.
 Extend the 7833 output tests to statistics, redaction and `Trace.finish()`

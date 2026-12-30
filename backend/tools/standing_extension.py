@@ -183,13 +183,14 @@ class Extension:
         second: Interval | None = None,
         third: Interval | None = None,
         fourth: Interval | None = None,
+        fifth: Interval | None = None,
     ) -> tuple[tuple[int, int], tuple[int, int]]:
         """Reconcile the proposed scope against the stopped predecessor.
 
         The normal balance and untouched recovery reserve do not certify
         independent deployment GET usage or authorize the next task.
         """
-        if second is not None or third is not None or fourth is not None:
+        if any(cut is not None for cut in (second, third, fourth, fifth)):
             raise Denied
         self.readback(record, now)
         _interval(previous)
@@ -272,6 +273,7 @@ class Extension:
         second: Interval | None = None,
         third: Interval | None = None,
         fourth: Interval | None = None,
+        fifth: Interval | None = None,
     ) -> tuple[tuple[int, int], tuple[int, int]]:
         """Recheck at the fresh readback time, then compare the actual interval.
 
@@ -290,6 +292,7 @@ class Extension:
             second=second,
             third=third,
             fourth=fourth,
+            fifth=fifth,
         )
         _interval(installed)
         if (

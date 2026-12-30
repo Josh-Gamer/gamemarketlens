@@ -216,6 +216,137 @@ def test_startup_uses_the_current_operator_record_and_exact_checkpoint(
     assert not r.reads and not h.issued
 
 
+@pytest.mark.parametrize(
+    ("fault", "stage", "reason"),
+    [
+        ("target", "target", "rejected"),
+        ("enter", "reader_enter", "read"),
+        ("interval", "interval", "read"),
+        ("withdrawn", "history", "rejected"),
+        ("invalid-task", "task", "rejected"),
+        ("task-code", "task", "unexpected"),
+        ("interval-code", "interval", "unexpected"),
+        ("query", "task", "read"),
+        ("query-and-cleanup", "task", "read"),
+        ("exit", "reader_exit", "read"),
+        ("intent", "intent", "unexpected"),
+        ("checkpoint", "checkpoint", "rejected"),
+        ("recheck", "recheck", "rejected"),
+    ],
+)
+def test_receive_keeps_the_first_safe_stage(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    fault: str,
+    stage: str,
+    reason: str,
+) -> None:
+    from tools.standing_control import Intent
+    from tools.standing_queue import queue_failure
+
+    r = Rig(monkeypatch, tmp_path)
+    data, work, task = setup(r)
+    reader = r.monitor.watch.reader
+    assert isinstance(reader, MagicMock)
+    context = reader.return_value
+    observed = []
+
+    def close(cls: object, error: BaseException | None, tb: object) -> bool:
+        if error is not None:
+            observed.append(queue_failure(error))
+        if fault in ("exit", "query-and-cleanup"):
+            raise OSError("private cleanup")
+        return False
+
+    context.__exit__.side_effect = close
+    if fault == "target":
+        monkeypatch.setattr(Controller, "_target", MagicMock(side_effect=Unobserved()))
+    elif fault == "enter":
+        context.__enter__.side_effect = TimeoutError("private entry")
+    elif fault == "interval":
+        context.__enter__.return_value.scalar.side_effect = OSError("private row")
+    elif fault == "withdrawn":
+        h = r.shared.loop
+        h.view = h.view.model_copy(update={"withdrawn": True})
+    elif fault == "invalid-task":
+        data["ordinal"] = 2
+    elif fault == "task-code":
+        task.side_effect = RuntimeError("private task error")
+    elif fault == "interval-code":
+        context.__enter__.return_value.scalar.side_effect = KeyError("private interval")
+    elif fault in ("query", "query-and-cleanup"):
+        task.side_effect = OSError("private query")
+    elif fault == "intent":
+        monkeypatch.setattr(Intent, "key", MagicMock(side_effect=KeyError("private")))
+    elif fault == "checkpoint":
+        (tmp_path / (work.key + ".offer")).write_bytes(b"unconfirmed")
+    elif fault == "recheck":
+        monkeypatch.setattr(Controller, "next_intent", MagicMock(return_value=None))
+    with pytest.raises(Unobserved) as stopped:
+        receive(r.open(), None)
+    error = stopped.value
+    assert type(error) is Unobserved and not error.args and str(error) == ""
+    assert error.__cause__ is None and error.__context__ is None
+    assert queue_failure(error) == (stage, reason)
+    assert vars(error) == {"_queue_failure": (stage, reason)}
+    if stage in ("history", "task", "interval"):
+        assert observed == [(stage, reason)]
+    # Checkpoints follow the independent pre-GET intent read.
+    reads = 0 if stage in ("target", "reader_enter", "interval", "history") else 1
+    assert task.call_count == reads + int(stage == "checkpoint")
+    assert not r.reads and not r.shared.loop.issued
+
+
+@pytest.mark.parametrize("fault", ["empty", "query", "checkpoint", "diagnosis"])
+def test_session_preserves_receive_reason_without_the_exception(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault: str
+) -> None:
+    from tools.standing_queue import queue_failure
+    from tools.standing_session import ReceiverStopped
+
+    r = Rig(monkeypatch, tmp_path)
+    _, work, task = setup(r)
+    if fault == "empty":
+        task.return_value = None
+    elif fault == "query":
+        task.side_effect = TimeoutError("private row")
+    else:
+        (tmp_path / (work.key + ".offer")).write_bytes(b"orphan")
+        if fault == "diagnosis":
+            monkeypatch.setattr(
+                "tools.standing_session._receiver_line",
+                MagicMock(side_effect=ValueError("private location")),
+            )
+    jobs = replace(scheduler(r), receive=Intake(r.monitor, lambda stop: False))
+    process = Session(jobs, lambda: r.clock, lambda: True)
+    process.load(KEY)
+    process.run()
+    assert process.stopped and not r.reads and not r.shared.loop.issued
+    if fault == "empty":
+        assert not process.failed and process.first_failure is None
+        task.assert_called_once()
+        return
+    assert process.failed
+    stopped = ReceiverStopped(process)
+    first = stopped.first_failure
+    assert first is not None and first.stage == "receive"
+    assert first.reasons == ("Unobserved",)
+    expected = ("task", "read") if fault == "query" else ("checkpoint", "rejected")
+    assert first.queue == expected == queue_failure(stopped)
+    assert (first.line is None) is (fault == "diagnosis")
+    assert not str(stopped) and "private" not in repr(first)
+
+
+def test_receive_ignores_untrusted_labels() -> None:
+    from tools.standing_queue import queue_failure
+
+    error = Unobserved("private")
+    assert queue_failure(error) is None
+    for invalid in (("query text", "read"), ("task", "raw"), ("task", 1)):
+        vars(error)["_queue_failure"] = invalid
+        assert queue_failure(error) is None
+
+
 @pytest.mark.parametrize("send_wake", [False, True])
 def test_event_only_wakes_the_session_and_cannot_submit_another_task(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, send_wake: bool

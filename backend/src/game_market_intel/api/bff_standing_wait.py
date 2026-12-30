@@ -270,7 +270,7 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
             if listener.in_transaction() or not enough():
                 raise Unconfirmed()
             trace.stage, trace.transaction = "submit", "submit_unconfirmed"
-            ticket = job.submit()
+            ticket = job.submit(remaining=remaining)
             trace.transaction = "submit_returned"
             trace.stage = "wait_budget"
             while enough():

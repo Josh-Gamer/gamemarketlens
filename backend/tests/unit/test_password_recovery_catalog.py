@@ -58,6 +58,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "standing_final",
         "standing_continuation",
         "standing_successor",
+        "standing_resume",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -105,6 +106,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         standing_extension_catalog,
         standing_final_catalog,
         standing_followon_catalog,
+        standing_resume_catalog,
         standing_successor_catalog,
         third_recovery_catalog,
         transfer_catalog,
@@ -159,6 +161,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "standing_final": standing_final_catalog,
         "standing_continuation": standing_continuation_catalog,
         "standing_successor": standing_successor_catalog,
+        "standing_resume": standing_resume_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -189,6 +192,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "standing_final",
         "standing_continuation",
         "standing_successor",
+        "standing_resume",
     ],
 )
 def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
@@ -208,6 +212,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         standing_continuation_catalog,
         standing_final_catalog,
         standing_followon_catalog,
+        standing_resume_catalog,
         standing_successor_catalog,
     )
 
@@ -228,6 +233,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "standing_final": standing_final_catalog,
         "standing_continuation": standing_continuation_catalog,
         "standing_successor": standing_successor_catalog,
+        "standing_resume": standing_resume_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "snapshot") as snapshot:
@@ -267,6 +273,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "standing_final",
         "standing_continuation",
         "standing_successor",
+        "standing_resume",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -301,6 +308,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         standing_extension_catalog,
         standing_final_catalog,
         standing_followon_catalog,
+        standing_resume_catalog,
         standing_successor_catalog,
         third_recovery_catalog,
         wait_verification_catalog,
@@ -334,6 +342,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "standing_final": standing_final_catalog,
         "standing_continuation": standing_continuation_catalog,
         "standing_successor": standing_successor_catalog,
+        "standing_resume": standing_resume_catalog,
     }
     selected = profiles[profile]
     other = (

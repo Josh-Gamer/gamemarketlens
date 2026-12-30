@@ -761,13 +761,21 @@ is off by default. Decision 11675 covered one new identity for round
 three. Under 11838, [SC177](../../backend/alembic/versions/r6fz0208_standing_final.py)
 permitted a fourth round for the same two pairs. Decision 12406 covered
 the [fifth round](../../backend/alembic/versions/r6nz0209_standing_continuation.py).
-Decision 12921 permits one [sixth round](../../backend/alembic/versions/r6sz0210_standing_successor.py)
-with a fresh receiver after verified installation and independent checks.
-Verify that rounds two through five stopped with zero activity, including
-unobserved submissions. Bind their registrations and intervals to
-admission along with the unchanged first-round history and original
-confirmations. Keep the three-hour round and
-ten-hour cumulative limits including recovery, all earlier cutoffs
+Decision 12921 covered the [sixth round](../../backend/alembic/versions/r6sz0210_standing_successor.py).
+After the temporary service was restored (13055), independent checks
+before and after stopping the receiver (13067–13068) confirmed one
+accepted name task. It had no observation, claim, presentation, delivery,
+confirmation or downstream usage. No raw field states were obtained.
+
+Decision 13077 permits a [seventh round](../../backend/alembic/versions/r6sr0211_standing_resume.py)
+with one new receiver after isolated checks, both reviews, CI, deployment,
+installation and independent reconciliation. Require the original four
+confirmed tasks, stopped empty rounds two through five and exactly that
+stopped, expired, unobserved sixth-round task. Preserve the original
+operation and bind a fresh first task to the same verified intent.
+Count every reserved interval, including stopped ones. Only this successor
+may add up to 100 minutes to the ten hours already reserved. Keep the
+three-hour round limit including recovery, all earlier cutoffs
 and the original quotas. Never reuse a retired identity or restore spent
 allowances. The [custody parent](../../backend/tools/standing_choice_parent.py)
 keeps its signing key in memory. Require the first confirmed heartbeat
