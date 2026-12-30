@@ -334,6 +334,11 @@ def create_report_bff_app(
         openapi_url=None,
         redirect_slashes=False,
     )
+
+    def product_worker_running() -> bool:
+        return product_worker is not None and product_worker.running()
+
+    app.state.gmi_product_worker_running = product_worker_running
     if selected.mode != "disabled":
         app.add_middleware(BusinessAuthorizationScope)
 

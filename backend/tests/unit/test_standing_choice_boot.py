@@ -79,8 +79,19 @@ def test_installed_binding(
             render_entry.RenderFreeIngress,
             ChoiceEndpoint,
         ]
+        web, handoff = (m.kwargs["ready"] for m in app.user_middleware[:2])
+        app.state.gmi_web_ready = False
+        assert handoff() is False
+        app.state.gmi_web_ready = True
+        app.state.gmi_product_worker_running = Mock(return_value=False)
+        assert web() is True and handoff() is False
+        app.state.gmi_product_worker_running.return_value = True
+        assert handoff() is True
+        app.state.gmi_product_worker_running.return_value = False
+        assert handoff() is False and web() is True
+
         controller = build.call_args.kwargs["factories"].standing_controller
-        assert controller.active() and controller.intake
+        assert controller.intake and controller.active()
         with pytest.raises(Unconfirmed):
             controller.receiver.receipt()
         dsn = SecretStr("postgresql+psycopg://synthetic@127.0.0.1/lab")

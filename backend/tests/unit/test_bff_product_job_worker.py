@@ -436,10 +436,13 @@ def test_background_claim_never_inherits_request_authority_and_quiesce_drains() 
 
         store.claim.side_effect = acquire
         operation.side_effect = execute
+        assert worker.running() is False
         with authorization_scope(claim.authorization):
             worker.start()
         await asyncio.wait_for(entered.wait(), timeout=3)
+        assert worker.running() is True
         await worker.quiesce()
+        assert worker.running() is False
         assert worker._active
         assert observed and all(proof is None for proof in observed)
         requests.close_unfinished.assert_not_called()

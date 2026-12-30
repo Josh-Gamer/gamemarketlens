@@ -86,6 +86,14 @@ class ChoiceParent:
                 raise Unsettled()
             return end
 
+        # Presence is inert until the first acknowledgement. Check its inputs
+        # before creating a client that owns a private key and a process slot.
+        try:
+            self._presence = Presence(
+                config.binding.window.starts, config.until, now, self.close
+            )
+        except Exception:
+            raise Unsettled() from None
         self._client = local.ChoiceClient(
             config,
             approved=approved,
@@ -95,9 +103,6 @@ class ChoiceParent:
             transport=local.post_once,
         )
         try:
-            self._presence = Presence(
-                config.binding.window.starts, config.until, now, self.close
-            )
             stopped.add_done_callback(lambda _: self.close())
             self._plan = wire.commitment(config.binding)
             self._expected = wire.boot_receipt(

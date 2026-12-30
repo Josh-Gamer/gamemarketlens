@@ -151,9 +151,33 @@ class Host:
         return cycle.active(cycle.admission.target, intent.lane, job, phase)
 
 
+def test_presence_failure_precedes_key_creation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    slot = Lock()
+    monkeypatch.setattr(local, "_PROCESS_SLOT", slot)
+    pair = Pair(tmp_path)
+    error = ValueError("invalid presence")
+
+    def refuse(*args: object) -> None:
+        raise error
+
+    monkeypatch.setattr(custody, "Presence", refuse)
+    try:
+        with pytest.raises(Unsettled) as caught:
+            Host(pair)
+        assert caught.value.__context__ is error
+        assert not slot.locked() and not pair.calls
+        pair.batch.rig.authority.assert_not_called()
+    finally:
+        if not pair.stopped.done():
+            pair.stopped.set_result(None)
+        pair.batch.rig.clean()
+
+
 @pytest.fixture
 def host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Host]:
-    # Only the fixture models a fresh parent. Transport never opens a socket.
+    # Only the fixture models a fresh parent. No transport opens a socket.
     monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
     pair = Pair(tmp_path)
     initial = pair.now()

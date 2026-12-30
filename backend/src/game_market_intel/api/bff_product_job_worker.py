@@ -113,7 +113,20 @@ class BffProductJobWorker:
         # Never inherit a request, owner, session or diagnostic context.
         self._runner = asyncio.create_task(self._run(), context=Context())
 
+    def running(self) -> bool:
+        """Observe this loop's live runner without waking it or claiming a job."""
+        self._bound()
+        runner = self._runner
+        return (
+            runner is not None
+            and not self._stopping
+            and self._closing is None
+            and not runner.done()
+            and not runner.cancelling()
+        )
+
     def changed(self) -> None:
+        """Wake the worker on the owning event loop."""
         self._bound()
         if not self._stopping:
             self._wake.set()

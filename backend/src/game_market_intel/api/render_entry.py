@@ -248,7 +248,10 @@ def prepare_render_app(
         app.add_middleware(
             ChoiceEndpoint,
             receiver=standing.receiver,
-            ready=lambda: app.state.gmi_web_ready is True,
+            ready=lambda: (
+                app.state.gmi_web_ready is True
+                and app.state.gmi_product_worker_running() is True
+            ),
         )
     app.add_middleware(
         RenderFreeIngress,
