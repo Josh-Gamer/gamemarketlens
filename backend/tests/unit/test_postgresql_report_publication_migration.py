@@ -26,10 +26,11 @@ def test_linear_graph_and_twelve_file_sha256_predecessors() -> None:
     } == expected
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r6rt0213"]
+    assert script.get_heads() == ["r6pz0214"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 212
+    assert len(revisions) == 213
     for head, parent in (
+        ("r6pz0214", "r6rt0213"),
         ("r6rt0213", "r6re0212"),
         ("r6re0212", "r6sr0211"),
         ("r6sr0211", "r6sz0210"),

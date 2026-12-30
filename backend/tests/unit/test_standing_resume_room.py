@@ -23,6 +23,7 @@ from game_market_intel.services.experiment_turn import Unconfirmed
         "gml-security-v180-standing-resume",
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
+        "gml-security-v183-position-zero",
     ],
 )
 @pytest.mark.parametrize("profile", [False, True])

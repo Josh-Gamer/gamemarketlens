@@ -262,6 +262,7 @@ class Job:
             "gml-security-v180-standing-resume",
             "gml-security-v181-standing-reentry",
             "gml-security-v182-standing-return",
+            "gml-security-v183-position-zero",
         ):
             now = names._now()
             reserve = 77

@@ -220,6 +220,7 @@ def admit_operator_administration_catalog(
     standing_resume: bool = False,
     standing_reentry: bool = False,
     standing_return: bool = False,
+    position_zero: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -380,6 +381,7 @@ def admit_operator_administration_catalog(
                 standing_resume,
                 standing_reentry,
                 standing_return,
+                position_zero,
             )
         )
         > 1
@@ -525,6 +527,11 @@ def admit_operator_administration_catalog(
 
         catalog = standing_return_catalog
         expected = standing_return_catalog.FULL_SHA256
+    elif position_zero:
+        from game_market_intel.storage.postgresql import position_zero_catalog
+
+        catalog = position_zero_catalog
+        expected = position_zero_catalog.measurements(connection).full
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

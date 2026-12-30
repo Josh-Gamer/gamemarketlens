@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from tools.database_migration import (
         ObservationValidityUpgrade,
         ObservationValidityWrite,
+        PositionZeroUpgrade,
+        PositionZeroWrite,
         ReviewPreparationUpgrade,
         ReviewPreparationWrite,
         StandingContinuationUpgrade,
@@ -57,6 +59,7 @@ if TYPE_CHECKING:
         | StandingResumeWrite
         | StandingReentryWrite
         | StandingReturnWrite
+        | PositionZeroWrite
     )
     type _HistoryPlan = (
         ReviewPreparationUpgrade
@@ -67,6 +70,7 @@ if TYPE_CHECKING:
         | StandingResumeUpgrade
         | StandingReentryUpgrade
         | StandingReturnUpgrade
+        | PositionZeroUpgrade
     )
 
 
@@ -168,6 +172,7 @@ class Scope:
             panel_recovery_catalog,
             panel_renewal_catalog,
             panel_retirement_catalog,
+            position_zero_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -426,6 +431,10 @@ class Scope:
                 standing_reentry_catalog.REVISION,
                 standing_reentry_catalog.CONTRACT,
             ): standing_return_catalog.REVISION,
+            (
+                standing_return_catalog.REVISION,
+                standing_return_catalog.CONTRACT,
+            ): position_zero_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -1031,6 +1040,10 @@ class Authority:
     def standing_return_bound(self) -> bool:
         return self._upgrade_data == "standing_return"
 
+    @property
+    def position_zero_bound(self) -> bool:
+        return self._upgrade_data == "position_zero"
+
     @contextmanager
     def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
         from tools.database_migration import ReviewPreparationWrite
@@ -1106,11 +1119,22 @@ class Authority:
             yield
 
     @contextmanager
+    def _position_zero(self, change: PositionZeroWrite) -> Iterator[None]:
+        from tools.database_migration import PositionZeroWrite
+
+        if type(change) is not PositionZeroWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
     def _install_history(self, change: _HistoryWrite) -> Iterator[None]:
         """Consume one revision-specific installation, even on rollback."""
         from tools.database_migration import (
             ObservationValidityUpgrade,
             ObservationValidityWrite,
+            PositionZeroUpgrade,
+            PositionZeroWrite,
             ReviewPreparationUpgrade,
             ReviewPreparationWrite,
             StandingContinuationUpgrade,
@@ -1167,6 +1191,11 @@ class Authority:
             and type(change.plan) is StandingReturnUpgrade
         ):
             action = "standing_return"
+        elif (
+            type(change) is PositionZeroWrite
+            and type(change.plan) is PositionZeroUpgrade
+        ):
+            action = "position_zero"
         else:
             raise Denied
         if (
@@ -1216,6 +1245,9 @@ class Authority:
 
     def standing_return_checked(self, ticket: UUID) -> bool:
         return self.standing_return_bound and self._preparation_checked == ticket
+
+    def position_zero_checked(self, ticket: UUID) -> bool:
+        return self.position_zero_bound and self._preparation_checked == ticket
 
     def observe_review_preparation(
         self,
@@ -1305,6 +1337,17 @@ class Authority:
             raise Denied
         return self._observe_history(c, target, until, plan)
 
+    def observe_position_zero(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: PositionZeroUpgrade,
+    ) -> str:
+        if not self.position_zero_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
     def _observe_history(
         self,
         c: Connection,
@@ -1317,6 +1360,7 @@ class Authority:
 
         from game_market_intel.storage.postgresql import (
             observation_validity_upgrade,
+            position_zero_upgrade,
             review_preparation_upgrade,
             standing_continuation_upgrade,
             standing_final_upgrade,
@@ -1327,6 +1371,7 @@ class Authority:
         )
         from tools.database_migration import (
             ObservationValidityUpgrade,
+            PositionZeroUpgrade,
             ReviewPreparationUpgrade,
             StandingContinuationUpgrade,
             StandingFinalUpgrade,
@@ -1357,6 +1402,8 @@ class Authority:
             verify_readback = standing_reentry_upgrade.verify_readback
         elif type(plan) is StandingReturnUpgrade and self.standing_return_bound:
             verify_readback = standing_return_upgrade.verify_readback
+        elif type(plan) is PositionZeroUpgrade and self.position_zero_bound:
+            verify_readback = position_zero_upgrade.verify_readback
         else:
             raise Denied
         ticket, step = self.in_flight(target, Role.OWNER, until)
@@ -1496,6 +1543,16 @@ class Authority:
         expected = (ticket, step, reviewed, proof)
         return (
             self.standing_return_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
+
+    def observed_position_zero(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return (
+            self.position_zero_bound
             and type(proof) is str
             and self._preparation_read == expected
         )
@@ -1645,6 +1702,7 @@ class Authority:
         if action == "upgrade" and outcome is Outcome.ACK:
             from game_market_intel.storage.postgresql import (
                 observation_validity_catalog,
+                position_zero_catalog,
                 review_preparation_catalog,
                 standing_continuation_catalog,
                 standing_final_catalog,
@@ -1691,6 +1749,10 @@ class Authority:
                         successor == standing_return_catalog.REVISION
                         and not self.standing_return_checked(ticket)
                     )
+                    or (
+                        successor == position_zero_catalog.REVISION
+                        and not self.position_zero_checked(ticket)
+                    )
                 ):
                     raise Denied
         if action == "assess" and outcome is Outcome.ACK:
@@ -1720,6 +1782,7 @@ class Authority:
                 or self.standing_resume_bound
                 or self.standing_reentry_bound
                 or self.standing_return_bound
+                or self.position_zero_bound
             )
             and action in PREPARATION_CHECKS
             and outcome is Outcome.OK

@@ -360,6 +360,7 @@ def test_no_admitted_predecessor_grants_candidate_news_capability() -> None:
         "gml-security-v180-standing-resume",
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
+        "gml-security-v183-position-zero",
     }
     assert admitted <= _CAPABILITIES.keys()
     for profile, caps in _CAPABILITIES.items():

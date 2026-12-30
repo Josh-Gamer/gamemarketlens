@@ -196,7 +196,7 @@ def rehearse(
     closeout_seal: str | None = None,
 ) -> tuple[Startup, Startup]:
     """Upgrade a disposable labelled fixture only. Never called by a live adapter."""
-    from tools.verification.catalog_measurement import measure
+    from tools.verification.catalog_measurement import isolated_pins, measure
     from tools.verification.evaluation_postgresql import (
         LEGACY_PAIRS,
         _check,
@@ -251,12 +251,8 @@ def rehearse(
         with capture(Stage.READBACK), migration.connect() as c:
             _check(c, contract)
             assert scripts == script_pin()
-            pins = (
-                contract.REVISION,
-                contract.CONTRACT,
-                contract.FULL_SHA256,
-                contract.COMPACT_SHA256,
-            )
+            full, compact, _ = isolated_pins(contract)
+            pins = (contract.REVISION, contract.CONTRACT, full, compact)
             results.append(
                 Startup(
                     commit,

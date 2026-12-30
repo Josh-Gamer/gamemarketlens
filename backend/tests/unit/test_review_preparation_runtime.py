@@ -1,4 +1,4 @@
-"""SC175 through SC182 retain product paths while keeping the experiment closed."""
+"""SC175 through SC183 retain product paths while keeping the experiment closed."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from game_market_intel.api.bff_research_observation import BffResearchObservatio
 from game_market_intel.storage.postgresql import (
     model_queue_budget_catalog,
     observation_validity_catalog,
+    position_zero_catalog,
     review_preparation_catalog,
     standing_continuation_catalog,
     standing_final_catalog,
@@ -68,6 +69,10 @@ CATALOGS = {
     "gml-security-v182-standing-return": (
         standing_return_catalog,
         standing_reentry_catalog,
+    ),
+    "gml-security-v183-position-zero": (
+        position_zero_catalog,
+        standing_return_catalog,
     ),
 }
 

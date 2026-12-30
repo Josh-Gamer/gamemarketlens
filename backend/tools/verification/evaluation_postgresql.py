@@ -80,6 +80,7 @@ from game_market_intel.storage.postgresql import (
 from game_market_intel.storage.postgresql import (
     panel_retirement_catalog as panel_retirement,
 )
+from game_market_intel.storage.postgresql import position_zero_catalog as position_zero
 from game_market_intel.storage.postgresql import product_observation_catalog as product
 from game_market_intel.storage.postgresql import provider_catalog as provider
 from game_market_intel.storage.postgresql import recheck_catalog as recheck
@@ -198,6 +199,7 @@ __all__ = [
     "standing_resume",
     "standing_reentry",
     "standing_return",
+    "position_zero",
     "continuation",
     "disposition",
     "intake",
@@ -257,6 +259,7 @@ __all__ = [
     "verify_standing_resume",
     "verify_standing_reentry",
     "verify_standing_return",
+    "verify_position_zero",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -273,8 +276,13 @@ def _check(connection: Connection, contract: ModuleType) -> None:
     full = contract.snapshot(connection)
     compact = contract.snapshot(connection, compact=True)
     verify_parity(connection, full, compact)
-    assert catalog_fingerprint(full) == contract.FULL_SHA256
-    assert catalog_fingerprint(compact) == contract.COMPACT_SHA256
+    if contract is position_zero:
+        expected = position_zero.measurements(connection)
+        assert catalog_fingerprint(full) == expected.full
+        assert catalog_fingerprint(compact) == expected.compact
+    else:
+        assert catalog_fingerprint(full) == contract.FULL_SHA256
+        assert catalog_fingerprint(compact) == contract.COMPACT_SHA256
     contract.admit_catalog(connection)
 
 
@@ -510,6 +518,10 @@ def verify_standing_return(migration: Engine) -> None:
     _exercise(migration, standing_reentry, standing_return)
 
 
+def verify_position_zero(migration: Engine) -> None:
+    _exercise(migration, standing_return, position_zero)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -609,6 +621,7 @@ def _exercise(
             (standing_successor, standing_resume),
             (standing_resume, standing_reentry),
             (standing_reentry, standing_return),
+            (standing_return, position_zero),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

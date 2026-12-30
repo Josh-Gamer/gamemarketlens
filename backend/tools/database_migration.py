@@ -21,6 +21,7 @@ from uuid import UUID
 from alembic.config import Config
 from sqlalchemy import Connection
 
+from game_market_intel.storage.postgresql import position_zero
 from game_market_intel.storage.postgresql.standing_history import Interval
 from tools.database_diagnostics import (
     Denied,
@@ -125,6 +126,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             panel_recovery_catalog,
             panel_renewal_catalog,
             panel_retirement_catalog,
+            position_zero_catalog,
             product_observation_catalog,
             provider_catalog,
             recheck_catalog,
@@ -576,6 +578,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 standing_return_catalog.COMPACT_SHA256,
             )
         if before.pins == (
+            standing_return_catalog.REVISION,
+            standing_return_catalog.CONTRACT,
+            standing_return_catalog.FULL_SHA256,
+            standing_return_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                position_zero_catalog.REVISION,
+                position_zero_catalog.CONTRACT,
+                position_zero_catalog.FULL_SHA256,
+                position_zero_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
             lookup_retry_catalog.REVISION,
             lookup_retry_catalog.CONTRACT,
             lookup_retry_catalog.FULL_SHA256,
@@ -792,6 +806,7 @@ class Upgrade:
     def validate(self, authority: Authority) -> None:
         from game_market_intel.storage.postgresql import (
             observation_validity_catalog,
+            position_zero_catalog,
             review_preparation_catalog,
             standing_continuation_catalog,
             standing_final_catalog,
@@ -819,6 +834,8 @@ class Upgrade:
             != (self.after.revision == standing_reentry_catalog.REVISION)
             or (type(self) is StandingReturnUpgrade)
             != (self.after.revision == standing_return_catalog.REVISION)
+            or (type(self) is PositionZeroUpgrade)
+            != (self.after.revision == position_zero_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -861,10 +878,24 @@ class HostedUpgrade(Upgrade):
         self.hosting.check()
         if type(self.lifecycle) is not Lifecycle:
             raise Denied
+        startup = self.after.pins
+        if type(self) is PositionZeroUpgrade:
+            # The disconnected rehearsal cannot install the hosted target.
+            # _admitted still checks the production pair, never these pins.
+            from game_market_intel.storage.postgresql.position_zero_catalog import (
+                DISABLED,
+            )
+
+            startup = (
+                self.after.revision,
+                self.after.contract,
+                DISABLED.full,
+                DISABLED.compact,
+            )
         self.lifecycle.verify(
             self.deployment,
             digest(self.before.pins),
-            digest(self.after.pins),
+            digest(startup),
             self.compatibility,
         )
 
@@ -908,6 +939,7 @@ STANDING_SUCCESSOR = "gmi_standing_successor"
 STANDING_RESUME = "gmi_standing_resume"
 STANDING_REENTRY = "gmi_standing_reentry"
 STANDING_RETURN = "gmi_standing_return"
+POSITION_ZERO = "gmi_position_zero"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -957,6 +989,7 @@ def _require_panel_writer(config: Config) -> None:
         STANDING_RESUME,
         STANDING_REENTRY,
         STANDING_RETURN,
+        POSITION_ZERO,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1926,6 +1959,7 @@ class _HistoryUpgrade(HostedUpgrade):
     def validate(self, authority: Authority) -> None:
         from game_market_intel.storage.postgresql import (
             observation_validity_catalog,
+            position_zero_catalog,
             review_preparation_catalog,
             standing_continuation_catalog,
             standing_final_catalog,
@@ -1963,6 +1997,9 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is StandingReturnUpgrade:
             before = standing_reentry_catalog.REVISION
             after = standing_return_catalog.REVISION
+        elif type(self) is PositionZeroUpgrade:
+            before = standing_return_catalog.REVISION
+            after = position_zero_catalog.REVISION
         else:
             raise Denied
         if (
@@ -2010,6 +2047,7 @@ class _HistoryUpgrade(HostedUpgrade):
             | StandingResumeWrite
             | StandingReentryWrite
             | StandingReturnWrite
+            | PositionZeroWrite
         )
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
@@ -2051,6 +2089,10 @@ class _HistoryUpgrade(HostedUpgrade):
             key = STANDING_RETURN
             change = StandingReturnWrite(self, authority, target, ticket, until, c, tx)
             bound = authority._standing_return(change)
+        elif type(self) is PositionZeroUpgrade:
+            key = POSITION_ZERO
+            change = PositionZeroWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._position_zero(change)
         else:
             raise Denied
         with bound:
@@ -2245,6 +2287,37 @@ class StandingReturnUpgrade(_HistoryUpgrade):
         return authority.observe_standing_return(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class PositionZeroUpgrade(_HistoryUpgrade):
+    """Install the empty SC183 projection without issuing a preview."""
+
+    installation: position_zero.Installation = field(repr=False)
+
+    def validate(self, authority: Authority) -> None:
+        try:
+            position_zero.reviewed(self.installation)
+        except (ValueError, OSError):
+            raise Denied from None
+        super().validate(authority)
+
+    def apply_position_zero(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not PositionZeroUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_position_zero(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_position_zero(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
@@ -2258,6 +2331,7 @@ class _HistoryWrite:
         | StandingResumeUpgrade
         | StandingReentryUpgrade
         | StandingReturnUpgrade
+        | PositionZeroUpgrade
     )
     authority: Authority
     target: Target
@@ -2299,6 +2373,8 @@ class _HistoryWrite:
             expected_plan = StandingReentryUpgrade
         elif type(self) is StandingReturnWrite:
             expected_plan = StandingReturnUpgrade
+        elif type(self) is PositionZeroWrite:
+            expected_plan = PositionZeroUpgrade
         else:
             raise Denied
         if (
@@ -2326,6 +2402,7 @@ class _HistoryWrite:
     def verify_installed(self) -> None:
         from game_market_intel.storage.postgresql import (
             observation_validity_upgrade,
+            position_zero_upgrade,
             review_preparation_upgrade,
             standing_continuation_upgrade,
             standing_final_upgrade,
@@ -2361,6 +2438,8 @@ class _HistoryWrite:
             standing_reentry_upgrade.require_installed(c, self.plan.history, self.until)
         elif type(self) is StandingReturnWrite:
             standing_return_upgrade.require_installed(c, self.plan.history, self.until)
+        elif type(self) is PositionZeroWrite:
+            position_zero_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2404,6 +2483,11 @@ class StandingReentryWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class StandingReturnWrite(_HistoryWrite):
     plan: StandingReturnUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PositionZeroWrite(_HistoryWrite):
+    plan: PositionZeroUpgrade
 
 
 @dataclass(frozen=True)
@@ -2488,6 +2572,13 @@ class StandingReturnObservation(Observation):
     """One SC182 readback bound to the current Owner ticket."""
 
     standing_return_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class PositionZeroObservation(Observation):
+    """One SC183 readback bound to the current Owner ticket."""
+
+    position_zero_proof: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -2593,6 +2684,7 @@ class Coordinator:
                 StandingResumeUpgrade,
                 StandingReentryUpgrade,
                 StandingReturnUpgrade,
+                PositionZeroUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -2647,6 +2739,7 @@ class Coordinator:
                         StandingResumeUpgrade,
                         StandingReentryUpgrade,
                         StandingReturnUpgrade,
+                        PositionZeroUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -2916,6 +3009,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is PositionZeroUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not PositionZeroObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_position_zero(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.position_zero_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -3029,6 +3138,11 @@ class Coordinator:
                     or (
                         kind is StandingReturnUpgrade
                         and not self._auth.standing_return_checked(ticket)
+                    )
+                    or self._auth.position_zero_bound != (kind is PositionZeroUpgrade)
+                    or (
+                        kind is PositionZeroUpgrade
+                        and not self._auth.position_zero_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

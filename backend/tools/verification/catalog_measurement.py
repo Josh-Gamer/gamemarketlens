@@ -56,6 +56,15 @@ def _counts(raw: object, limits: CatalogLimits) -> CatalogLimits:
     return CatalogLimits(**raw)
 
 
+def isolated_pins(catalog: ModuleType) -> tuple[str, str, int]:
+    """Use only the inert profile in an offline installation or baseline."""
+    from game_market_intel.storage.postgresql import position_zero_catalog
+
+    if catalog is position_zero_catalog:
+        return position_zero_catalog.DISABLED
+    return catalog.FULL_SHA256, catalog.COMPACT_SHA256, catalog.FULL_BYTES
+
+
 @dataclass(frozen=True)
 class Measurement:
     revision: str
@@ -72,14 +81,15 @@ class Measurement:
 
     def verify(self, catalog: ModuleType) -> None:
         """Compare the whole group, including its version, without updating pins."""
+        full, compact, size = isolated_pins(catalog)
         if (
             self.revision != catalog.REVISION
             or self.observed_revision != catalog.REVISION
             or self.contract != catalog.CONTRACT
-            or self.full_sha256 != catalog.FULL_SHA256
-            or self.compact_sha256 != catalog.COMPACT_SHA256
-            or type(catalog.FULL_BYTES) is not int
-            or self.full_bytes != catalog.FULL_BYTES
+            or self.full_sha256 != full
+            or self.compact_sha256 != compact
+            or type(size) is not int
+            or self.full_bytes != size
             or self._dimensions != _counts(catalog.COUNTS, catalog.LIMITS)
         ):
             raise ValueError("Versioned catalog pins differ.")
