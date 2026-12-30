@@ -13,7 +13,7 @@ from hashlib import sha256
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, PlainSerializer
 from sqlalchemy import Connection, text
 
 from game_market_intel.daily_product_usage import require_utc
@@ -47,9 +47,15 @@ def _distinct(*pins: str) -> bool:
     )
 
 
+def _prior_pin(pair: tuple[UUID, Interval]) -> str:
+    """Never send the original registration or history to the relay."""
+    registration, previous = pair
+    return digest(["standing-empty-pair-v1", str(registration), previous.commitment])
+
+
 @dataclass(frozen=True, repr=False)
 class Installation:
-    """Reviewed once per isolation interval, independently of work items."""
+    """Reviewed once per isolation interval, independent of work items."""
 
     window: Window
     registration: UUID
@@ -76,6 +82,49 @@ class Installation:
 
     # Only reviewed companion-capable plans can require the new challenges.
     companion_delivery: Annotated[bool, Field(exclude_if=lambda v: v is False)] = False
+
+    # Only the protected host holds this independent stopped readback. Admission
+    # checks its original registration and entire history against the old chain.
+    pair_previous: Annotated[
+        tuple[UUID, Interval] | None,
+        Field(exclude_if=lambda v: v is None),
+        PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
+    ] = None
+
+    @property
+    def pair_cycle(self) -> bool:
+        pair = self.pair_previous
+        if pair is None:
+            return self.cycle == 2
+        if (
+            self.cycle != 3
+            or type(pair) is not tuple
+            or len(pair) != 2
+            or self.intake is None
+            or not self.client_delivery
+            or self.window.uses != ("name", "profile")
+            or self.window.turns != 4
+            or self.window.period_seconds != 600
+        ):
+            return False
+        registration, previous = pair
+        return (
+            type(registration) is UUID
+            and registration.version == 4
+            and registration != self.registration
+            and type(previous) is Interval
+            and previous.cycle == 2
+            and previous.stopped
+            and not previous.withdrawn
+            and previous.ends == self.ends
+            and previous.approval is not None
+            and previous.approval != self.intake[0]
+            and previous.supplement == self.intake[1]
+            and sorted(row.lane for row in previous.history)
+            == ["name", "name", "profile", "profile"]
+            and all(row.cycle == 1 and row.closed for row in previous.history)
+            and Interval.model_validate_json(previous.model_dump_json()) == previous
+        )
 
     def requires_client(self, lane: str) -> bool:
         return self.client_delivery and (
@@ -143,6 +192,8 @@ class Installation:
                 or len(self.intake) != 2
             )
             or w.profile_target is not None
+            or self.pair_previous is not None
+            and not self.pair_cycle
             or not w.starts < w.ends <= self.ends
             or not w.scope_code
             or Window.model_validate_json(w.model_dump_json()) != w

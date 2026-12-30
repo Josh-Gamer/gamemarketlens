@@ -222,8 +222,20 @@ class Prior:
             )
         ):
             raise Denied
+        if binding.pair_previous is not None and (
+            not binding.pair_cycle
+            or binding.pair_previous != (b.registration, previous)
+            or self.verified
+            or b.window.uses != binding.window.uses
+            or b.window.turns != binding.window.turns
+            or b.window.period_seconds != binding.window.period_seconds
+            or b.window.starts >= binding.window.starts
+            or b.window.permission == binding.window.permission
+            or b.boot == binding.boot
+        ):
+            raise Denied
         rows = tuple(r for r in previous.history if r.cycle == 2)
-        # An expired unclaimed offer can be counted in the business balance,
+        # An expired, unclaimed offer can be counted in the business balance,
         # but cannot prove a completed pair of deployment observations.
         if len(rows) != len(self.verified):
             raise Denied
@@ -426,7 +438,22 @@ class Admission:
             or reviewed != self.pin()
         ):
             raise Denied
-        if self.followon is not None and self.prior is not None:
+        # A replacement four-task receiver must keep the original first cut.
+        # The trusted host separately reconciles unobserved tasks and debits.
+        if (
+            b.cycle == 3
+            and set(w.uses) == {"name", "profile"}
+            and w.turns == 4
+            and (
+                b.pair_previous is None
+                or not b.pair_cycle
+                or self.followon is None
+                or self.followon[1].first_cycle != 2
+                or b.pair_previous[1].history != first.previous.history
+            )
+        ):
+            raise Denied
+        if self.prior is not None and self.followon is not None:
             follow = self.followon[1]
             prior_start = self.prior.monitor.watch.binding.window.starts
             recorded = (

@@ -13,6 +13,8 @@ import pytest
 from test_standing_choice import _proofs
 from test_standing_profile_choices import Batch
 
+from game_market_intel.api.bff_standing_handoff import ChoiceRelay
+from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.standing_history import Unsettled
 from tools.standing_choice import WitnessedChoice
 from tools.standing_handoff import ChoiceHold
@@ -23,8 +25,8 @@ _GAP = timedelta(seconds=615)
 
 
 class Round:
-    def __init__(self, home: Path) -> None:
-        self.batch = b = Batch(home, _GAP)
+    def __init__(self, home: Path, *, rebound: bool = False) -> None:
+        self.batch = b = Batch(home, _GAP, rebound=rebound)
         self.proofs = _proofs(b)
         self.first = self.holder = uuid4()
         self.calls: list[int] = []
@@ -82,8 +84,11 @@ class Round:
         self.batch.rig.clean()
 
 
-def test_transfer_preserves_both_origins_across_lease(tmp_path: Path) -> None:
-    r = Round(tmp_path)
+@pytest.mark.parametrize("rebound", [False, True])
+def test_transfer_preserves_both_origins_across_lease(
+    tmp_path: Path, rebound: bool
+) -> None:
+    r = Round(tmp_path, rebound=rebound)
     try:
         assert r.active(2) and r.active(2) and r.active(2, "after")
         assert r.active(3) and r.active(3, "after")
@@ -101,6 +106,30 @@ def test_transfer_preserves_both_origins_across_lease(tmp_path: Path) -> None:
         assert r.calls == [2, 4]
     finally:
         r.close()
+
+
+def test_profile_relay_rejects_an_unbound_third_cycle(tmp_path: Path) -> None:
+    r = Round(tmp_path, rebound=True)
+    b = r.batch.base.admission.binding
+    try:
+        with pytest.raises(Unconfirmed):
+            ChoiceRelay(
+                replace(b, pair_previous=None),
+                stopped=r.stopped,
+                now=lambda: r.batch.rig.at,
+                current=lambda: True,
+            )
+        relay = ChoiceRelay(
+            b, stopped=r.stopped, now=lambda: r.batch.rig.at, current=lambda: True
+        )
+        try:
+            relay.admit_name(b.window, uuid4(), 1)
+            assert not relay.closed
+        finally:
+            relay.close()
+    finally:
+        r.close()
+    assert not r.calls
 
 
 @pytest.mark.parametrize("fault", ["retirement", "revoke", "lost", "expired"])

@@ -732,11 +732,11 @@ second step for authenticated standing name searches and exact profiles.
 Keep intake off until the release, controls and remaining allowance have
 been independently verified. Bind `client_delivery=True` to intake and
 use [Cycle.schedule](../../backend/tools/standing_schedule.py) for name and
-profile work. For the four-task second round, call `Cycle.bind_profiles`
+profile work. For either approved four-task round, call `Cycle.bind_profiles`
 before scheduling. Bind the original ordered name results, explicit choices,
 independent Owner receipts and separate target eligibility to the same
 [watch and policy](../../backend/tools/standing_tasks.py) on each start.
-In the restricted second round (11373), use a `Proposal` on both sides of
+Under the restricted handoff (11373), use a `Proposal` on both sides of
 the private channel. Check the selected row against the [published
 template](../../backend/src/game_market_intel/api/bff_choice_qualification.py)
 and the original response before clipping the list or filling missing
@@ -757,8 +757,13 @@ profile delivery to second profile submission. A delivered task still
 needs an independent confirmation before progression.
 
 The [dedicated receiver](../../backend/src/game_market_intel/api/bff_choice_endpoint.py)
-is off by default. Only the approved second round may use the independently
-verified service binding. The [custody parent](../../backend/tools/standing_choice_parent.py)
+is off by default. Decision 11675 extends the second-round restrictions
+to a single new receiver identity for the same two pairs in round three.
+Independently verify the stopped second registration, zero activity
+including unobserved submissions, and the unchanged first-round history.
+Bind the last confirmed first-round evidence and the stopped interval
+to the new admission. Never reuse the old identity or restore spent
+allowances. The [custody parent](../../backend/tools/standing_choice_parent.py)
 keeps its signing key in memory. Require the first confirmed heartbeat
 before work, at most one send per ten seconds and cleanup within thirty
 seconds of loss or stop, subject to earlier cutoffs. Keep the live check

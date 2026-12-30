@@ -55,19 +55,22 @@ class Cycle:
         """Add choice evidence without replacing the launcher's live policy."""
         if (
             not self._profile_pairs()
+            or not self.admission.binding.pair_cycle
             or isinstance(self.allowed, standing_tasks.ProfileChoices)
             or not all(callable(f) for f in (self.allowed, audit, client, eligibility))
         ):
             raise Unobserved()
-        choices = standing_tasks.ProfileChoices(
+        if self.admission.binding.cycle == 3 and self._rows(self.opening):
+            raise Unobserved()
+        gate = standing_tasks.ProfileChoices(
             self.watch, self.allowed, audit, client, eligibility
         )
-        return replace(self, allowed=choices)
+        return replace(self, allowed=gate)
 
     def _profile_pairs(self) -> bool:
         b = self.admission.binding
         return (
-            b.cycle == 2
+            b.cycle in (2, 3)
             and set(b.window.uses) == {"name", "profile"}
             and b.window.turns == 4
         )
@@ -78,6 +81,7 @@ class Cycle:
         b = self.admission.binding
         return (
             b == self.watch.binding
+            and b.pair_cycle
             and b.window.uses == ("name", "profile")
             and b.intake is not None
             and b.client_delivery

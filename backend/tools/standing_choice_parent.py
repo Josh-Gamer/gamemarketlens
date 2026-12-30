@@ -124,6 +124,12 @@ class ChoiceParent:
             raise Unsettled()
 
     @property
+    def failure(self) -> local.ChoiceFailure | None:
+        """One sanitized first cause, available even after parent cleanup."""
+        self._parent()
+        return self._client.failure
+
+    @property
     def closed(self) -> bool:
         self._parent()
         # After the second selection only the bounded supervision channel
@@ -242,6 +248,7 @@ class ChoiceParent:
             # A late competing claim must not invalidate the actual successor.
             if self._holder != previous or self._closed.is_set():
                 raise Unsettled()
+            trace = local._Attempt("bind", "scope", self._client._record)
             try:
                 cfg = self._config
                 if (
@@ -257,6 +264,7 @@ class ChoiceParent:
                     or self._live(holder) is not True
                 ):
                     raise Unsettled()
+                trace.stage = "custody"
                 if self._hold is None:
                     if retired is not None or self._client.closed:
                         raise Unsettled()
@@ -274,7 +282,9 @@ class ChoiceParent:
                         raise Unsettled()
                     self._hold.transfer(previous, holder, retired=retired)
                 self._holder = holder
+                trace.stage = "readback"
                 observed = self._check(cycle, holder)
+                trace.stage = "activity"
                 cycle.admission.activity(
                     cycle.previous,
                     cycle.opening,
@@ -283,6 +293,7 @@ class ChoiceParent:
                     self._now(),
                 )
                 self._identity = observed.reviewed, observed.login
+                trace.stage = "profiles"
                 guarded = self._guard(cycle, holder, observed.login)
                 bound = guarded.bind_profiles(
                     audit=audit,
@@ -290,11 +301,14 @@ class ChoiceParent:
                     eligibility=eligibility,
                 )
                 if previous is None:
+                    trace.stage, trace.write = "presence", "unknown"
                     self._start_presence(cycle)
+                trace.stage = "permit"
                 if not self._permitted(holder):
                     raise Unsettled()
                 return bound
-            except Exception:
+            except Exception as exc:
+                trace.failed(exc)
                 self.close()
             raise Unsettled()
         finally:
@@ -320,19 +334,25 @@ class ChoiceParent:
                 return self._presence.active() and current()
 
         def send(authorized: Callable[[], bool]) -> None:
-            if self._closed.is_set() or self._stopped.done():
-                raise Unsettled()
-            signal = self._client.heartbeat(authorized)
-            self._presence.accept(*signal)
-            if not authorized() or self._closed.is_set():
-                raise Unsettled()
+            trace = local._Attempt("presence", "authorize", self._client._record)
+            with trace.before_cleanup():
+                if self._closed.is_set() or self._stopped.done():
+                    raise Unsettled()
+                signal = self._client.heartbeat(authorized, _trace=trace)
+                trace.stage = "accept"
+                self._presence.accept(*signal)
+                trace.stage = "recheck"
+                if not authorized() or self._closed.is_set():
+                    raise Unsettled()
 
         def watch() -> None:
             try:
                 while not self._closed.wait(self._client.next_signal_delay()):
                     # Do not hold the transfer lock during network I/O.
                     send(renewed)
-            except Exception:
+            except Exception as exc:
+                # send records its own first cause. Scheduling can fail earlier.
+                local._Attempt("presence", "schedule", self._client._record).failed(exc)
                 self.close()
 
         try:

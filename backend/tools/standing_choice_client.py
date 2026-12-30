@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import re
 import ssl
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
@@ -56,13 +57,74 @@ type Authorization = Callable[[Configuration, int, str, UUID], datetime]
 
 
 @dataclass(frozen=True, slots=True)
-class _SignalBudget:
+class ChoiceFailure:
+    """Parent-only first failure. A returned write does not prove receipt."""
+
+    operation: str
+    stage: str
+    reason: str
+    write: str
+    status: int | None
+    remaining_ms: int | None
+
+
+@dataclass(slots=True, repr=False)
+class _Attempt:
+    operation: str
+    stage: str
+    record: Callable[[ChoiceFailure], None]
+    write: str = "not_started"
+    status: int | None = None
+    stop: float | None = None
+    left: float | None = None
+
+    def failed(self, error: BaseException) -> None:
+        # Never copy an exception, traceback or request into the receipt.
+        with suppress(Exception):
+            reasons = (
+                (TimeoutError, "timeout"),
+                (ssl.SSLError, "tls"),
+                (OSError, "io"),
+                (Unsettled, "unsettled"),
+                (ValueError, "value"),
+                (TypeError, "type"),
+                (RuntimeError, "runtime"),
+            )
+            reason = next((s for cls, s in reasons if isinstance(error, cls)), "other")
+            ms = None
+            if self.stop is not None:
+                left = self.stop - monotonic()
+                if self.left is not None:
+                    left = min(left, self.left)
+                ms = max(0, int(left * 1000))
+            self.record(
+                ChoiceFailure(
+                    self.operation, self.stage, reason, self.write, self.status, ms
+                )
+            )
+
+    @contextmanager
+    def before_cleanup(self) -> Iterator[None]:
+        try:
+            yield
+        except BaseException as exc:
+            self.failed(exc)
+            raise
+
+
+@dataclass(frozen=True, slots=True)
+class _Budget:
     remaining: Remaining
-    next_write: float
-    written: Callable[[], None]
+    attempt: _Attempt
 
     def __call__(self) -> float:
         return self.remaining()
+
+
+@dataclass(frozen=True, slots=True)
+class _SignalBudget(_Budget):
+    next_write: float
+    written: Callable[[], None]
 
     def before_write(self) -> None:
         # A slow connection followed by a fast one can compress actual writes.
@@ -87,20 +149,29 @@ def _host(origin: str) -> str:
 
 def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
     """Direct HTTPS only. No URL resolution from responses or ambient clients."""
+    trace = (
+        remaining.attempt
+        if isinstance(remaining, _Budget)
+        else _Attempt("direct", "setup", lambda _: None)
+    )
+    trace.stage, trace.write = "setup", "not_started"
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     ctx.load_verify_locations(cafile=certifi.where())
     link = HTTPSConnection(_host(origin), timeout=remaining(), context=ctx)
     link.set_debuglevel(0)
     try:
+        trace.stage = "connect"
         link.connect()
         if link.sock is None:
             raise Unsettled()
         # DNS and TLS can outlast the original task. Recheck before writing.
         sock = link.sock
+        trace.stage = "before_write"
         if isinstance(remaining, _SignalBudget):
             remaining.before_write()
         sock.settimeout(remaining())
+        trace.stage, trace.write = "request", "attempted"
         link.request(
             "POST",
             wire.PATH,
@@ -113,31 +184,46 @@ def post_once(origin: str, body: bytes, remaining: Remaining) -> bytes:
                 "Connection": "close",
             },
         )
+        trace.stage, trace.write = "response", "returned"
         if isinstance(remaining, _SignalBudget):
             remaining.written()
         sock.settimeout(remaining())
-        with link.getresponse() as reply:
+        with link.getresponse() as reply, trace.before_cleanup():
+            trace.stage = "headers"
+            if type(reply.status) is int and 100 <= reply.status <= 599:
+                trace.status = reply.status
             length = reply.getheader("Content-Length")
+            if reply.status != 200:
+                raise Unsettled()
+            trace.stage = "encoding"
+            if reply.getheader("Content-Encoding", "identity") != "identity":
+                raise Unsettled()
+            trace.stage = "headers"
             if (
-                reply.status != 200
-                or reply.getheader("Content-Type") != wire.MIME
+                reply.getheader("Content-Type") != wire.MIME
                 or reply.getheader("Location") is not None
                 or reply.getheader("Set-Cookie") is not None
                 or reply.getheader("Transfer-Encoding") is not None
-                or reply.getheader("Content-Encoding", "identity") != "identity"
                 or reply.getheader("Age", "0") != "0"
                 or length is None
                 or re.fullmatch("[1-9][0-9]{0,3}", length) is None
                 or int(length) > _MAX
             ):
                 raise Unsettled()
+            trace.stage = "body"
             sock.settimeout(remaining())
             data = reply.read(int(length))
             if len(data) != int(length):
                 raise Unsettled()
-            return data
-    finally:
-        link.close()
+            trace.stage = "response_close"
+    except BaseException as exc:
+        trace.failed(exc)
+        with suppress(Exception):
+            link.close()
+        raise
+    trace.stage = "close"
+    link.close()
+    return data
 
 
 class ChoiceClient:
@@ -155,6 +241,8 @@ class ChoiceClient:
     ) -> None:
         self._pid = getpid()
         self._lock = Lock()
+        self._failure_lock = Lock()
+        self._first: ChoiceFailure | None = None
         self._key: Ed25519PrivateKey | None = None
         self._prior: tuple[bytes, bytes] | None = None
         self._timer: Timer | None = None
@@ -209,8 +297,19 @@ class ChoiceClient:
     def __reduce__(self) -> Never:
         raise TypeError("Local handoff only.")
 
+    @property
+    def failure(self) -> ChoiceFailure | None:
+        self._parent()
+        with self._failure_lock:
+            return self._first
+
+    def _record(self, failure: ChoiceFailure) -> None:
+        with self._failure_lock:
+            if self._first is None:
+                self._first = failure
+
     def _parent(self) -> None:
-        if self._pid != getpid():
+        if getpid() != self._pid:
             # An inherited lock may be held in the original process.
             self._key = self._prior = None
             raise Unsettled()
@@ -277,9 +376,15 @@ class ChoiceClient:
             )
             return wait + 0.5
 
-    def heartbeat(self, check: Callable[[], bool]) -> tuple[int, datetime, datetime]:
+    def heartbeat(
+        self,
+        check: Callable[[], bool],
+        *,
+        _trace: _Attempt | None = None,
+    ) -> tuple[int, datetime, datetime]:
         """One authorized live signal. There is no retry or recovery on failure."""
         self._parent()
+        trace = _trace or _Attempt("presence", "authorize", self._record)
         cfg = self._config
         try:
             if check() is not True:
@@ -290,6 +395,7 @@ class ChoiceClient:
                 self._end,
                 monotonic() + min(cfg.timeout_seconds, (end - stamp).total_seconds()),
             )
+            trace.stage, trace.stop = "sign", stop
             with self._lock:
                 if (
                     self._key is None
@@ -320,10 +426,12 @@ class ChoiceClient:
                     raise Unsettled()
                 now = self._current()
                 left = min(stop - monotonic(), (end - now).total_seconds())
+                trace.left = left
                 if left <= 0:
                     raise Unsettled()
                 return left
 
+            trace.stage = "before_transport"
             remaining()
             with self._lock:
                 self._earliest = monotonic() + presence.PERIOD.total_seconds()
@@ -331,9 +439,12 @@ class ChoiceClient:
             def written() -> None:
                 self._next_write = monotonic() + presence.PERIOD.total_seconds()
 
-            budget = _SignalBudget(remaining, self._next_write, written)
+            budget = _SignalBudget(remaining, trace, self._next_write, written)
+            trace.stage, trace.write = "transport", "unknown"
             answer = self._transport(cfg.origin, frame, budget)
+            trace.stage = "after_transport"
             remaining()
+            trace.stage = "acknowledgement"
             if answer != presence.acknowledgement(message):
                 raise Unsettled()
             with self._lock:
@@ -341,9 +452,11 @@ class ChoiceClient:
                     raise Unsettled()
                 self._signalling = False
             return self._sequence, stamp, end
-        except Exception:
+        except Exception as exc:
+            trace.failed(exc)
             self.close()
-        except BaseException:
+        except BaseException as exc:
+            trace.failed(exc)
             self.close()
             raise
         raise Unsettled()
@@ -357,22 +470,30 @@ class ChoiceClient:
                 raise Unsettled()
             self._busy = True
             prior = self._prior
+        trace = _Attempt("choice", "authorize", self._record)
         try:
-            return self._receive(challenge, parent, prior)
-        except Exception:
+            return self._receive(challenge, parent, prior, trace)
+        except Exception as exc:
+            trace.failed(exc)
             self.close()
-        except BaseException:
+        except BaseException as exc:
+            trace.failed(exc)
             self.close()
             raise
         # Keep the transport exception and any nested data out of the caller.
         raise Unsettled()
 
     def _receive(
-        self, challenge: str, parent: UUID, prior: tuple[bytes, bytes] | None
+        self,
+        challenge: str,
+        parent: UUID,
+        prior: tuple[bytes, bytes] | None,
+        trace: _Attempt,
     ) -> WitnessedChoice:
         cfg = self._config
         number = 2 if prior is None else 4
         end = min(monotonic() + cfg.timeout_seconds, self._end)
+        trace.stop = end
         if (
             type(challenge) is not str
             or re.fullmatch("0[0-9a-f]{63}", challenge) is None
@@ -395,12 +516,15 @@ class ChoiceClient:
         issued = self._current()
         cutoff = min(cutoff, issued + timedelta(seconds=cfg.timeout_seconds))
         end = min(end, monotonic() + (cutoff - issued).total_seconds())
+        trace.stop = end
+        trace.stage = "before_transport"
 
         def remaining() -> float:
             if self.closed or self._stopped.done() or allowed() < cutoff:
                 raise Unsettled()
             at = self._current()
             left = min(end - monotonic(), (cutoff - at).total_seconds())
+            trace.left = left
             if left <= 0:
                 raise Unsettled()
             return left
@@ -415,8 +539,11 @@ class ChoiceClient:
                 raise Unsettled()
             body = self._key.sign(message) + message
         remaining()
-        data = self._transport(cfg.origin, body, remaining)
+        trace.stage, trace.write = "transport", "unknown"
+        data = self._transport(cfg.origin, body, _Budget(remaining, trace))
+        trace.stage = "after_transport"
         remaining()
+        trace.stage = "verify_reply"
         if type(data) is not bytes or not 0 < len(data) <= _MAX:
             raise Unsettled()
         event = wire.decode_reply(data, message)

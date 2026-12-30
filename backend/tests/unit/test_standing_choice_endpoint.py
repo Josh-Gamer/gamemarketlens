@@ -265,6 +265,39 @@ def test_replayed_or_other_identity_never_extends(channel: Channel) -> None:
     assert len(channel.signals) == 2 and channel.client.closed
 
 
+@pytest.mark.parametrize("preference", ["br, gzip", "gzip, br"])
+def test_edge_preferences_do_not_change_the_signed_body(
+    channel: Channel, preference: str
+) -> None:
+    post = channel.post
+
+    def via_edge(origin: str, body: bytes, remaining: local.Remaining) -> bytes:
+        assert origin == channel.pair.config.origin and remaining() > 0
+        headers = {"accept-encoding": preference}
+        for invalid in (
+            {"content-encoding": "br"},
+            {"accept-encoding": "identity;q=0"},
+            {"cookie": "synthetic=example"},
+        ):
+            response = post(body, {**headers, **invalid})
+            assert response.status_code == 404 and not response.content
+        response = post(body, headers)
+        assert response.status_code == 200
+        assert "content-encoding" not in response.headers
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["content-length"] == str(len(response.content))
+        assert post(body, headers).status_code == 404
+        return response.content
+
+    pair = channel.pair
+    channel.client._transport = via_edge
+    channel.confirmed_selection(2)
+    assert pair.read(channel.client) == pair.proofs[2]
+    channel.acknowledge(2)
+    pair.batch.rig.at += presence.PERIOD
+    assert channel.client.heartbeat(lambda: True)[0] == 2
+
+
 def test_delayed_connection_cannot_compress_http_writes(
     channel: Channel, monkeypatch: pytest.MonkeyPatch
 ) -> None:

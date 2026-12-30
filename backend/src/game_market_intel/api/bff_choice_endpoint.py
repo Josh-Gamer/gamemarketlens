@@ -219,7 +219,10 @@ async def _read(scope: Scope, receive: Receive, origin: str) -> bytes:
         headers.get(b"host") != [origin.removeprefix("https://").encode()]
         or headers.get(b"content-type") != [wire.MIME.encode()]
         or headers.get(b"accept") != [wire.MIME.encode()]
-        or headers.get(b"accept-encoding") != [b"identity"]
+        # A proxy can replace the client's identity preference. This endpoint
+        # never negotiates compression. The signed body must still be unencoded.
+        or headers.get(b"accept-encoding")
+        not in ([b"identity"], [b"br, gzip"], [b"gzip, br"])
         or headers.keys()
         & {
             b"cookie",

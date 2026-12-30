@@ -105,7 +105,7 @@ class ChoiceRelay:
             (
                 isinstance(binding, Installation)
                 and (
-                    binding.cycle != 2
+                    not binding.pair_cycle
                     or not binding.client_delivery
                     or binding.intake is None
                 )

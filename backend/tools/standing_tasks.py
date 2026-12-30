@@ -135,7 +135,7 @@ def _verify_transition(
         raise Unsettled()
     if type(selection) is WitnessedChoice:
         if (
-            b.cycle != 2
+            not b.pair_cycle
             or b.window.uses != ("name", "profile")
             or b.window.turns != 4
             or b.window.period_seconds != 600
@@ -321,7 +321,13 @@ class ProfileChoices:
         n = intent.ordinal
         order = ("name", "profile", "name", "profile")
         if (
-            b.cycle != 2
+            not b.pair_cycle
+            or b.pair_previous is not None
+            and (
+                view.cycle != b.cycle
+                or tuple(row for row in view.history if row.cycle < b.cycle)
+                != b.pair_previous[1].history
+            )
             or b.intake is None
             or not b.client_delivery
             or b.window.uses != ("name", "profile")

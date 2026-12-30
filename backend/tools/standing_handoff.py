@@ -86,7 +86,7 @@ class ChoiceHold:
         if (
             type(holder) is not UUID
             or not holder.int
-            or binding.cycle != 2
+            or not binding.pair_cycle
             or binding.window.uses != ("name", "profile")
             or binding.window.turns != 4
             or binding.window.period_seconds != 600

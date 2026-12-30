@@ -39,7 +39,7 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC174](docs/project/runtime-baseline.md#sc174-production-adoption)
   is installed and independently verified (8940, 8958). Do not repeat
   maintenance. Check the [standing chain](docs/product/source-support.md#standing-renewal)
-  before round two. Bind a fresh admission to both renewal records, the
+  before the remaining round. Bind a fresh admission to both renewals, the
   SC174 deadline and any earlier independent cutoff. Confirm the actual
   launcher, client session, latest closure, shared observation allowance,
   debits and unused scope. Keep the old receiver's rejection at the SC157
@@ -99,9 +99,16 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   source records. Recheck the selected item against the complete
   ordered receipt before any observation or provider debit.
   [SC176 is installed](docs/project/runtime-baseline.md#sc176-production-adoption).
-  Do not repeat that maintenance. Limit the [second-round receiver](docs/product/source-support.md#standing-renewal)
-  to 10510, 10629, 10651 and 11373. Check field states on the original
-  client only (11524). Require verified proposals on both sides, explicit
+  Do not repeat that maintenance. In 11674 the second round registered
+  but binding failed before the first search. The cause is unknown.
+  The temporary service setting was removed. Independent reads before
+  and after stopping that scope found no tasks, observations, claims,
+  presentations, deliveries or confirmations (11702–11703). Preserve the
+  registration and elapsed allowance. Under 11675 bind one fresh receiver
+  in the remaining third round only after checking that empty interval
+  against the first round and the [renewal](docs/product/source-support.md#standing-renewal).
+  Carry forward 10510, 10629, 10651 and 11373. Check field states on
+  the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
   and [both directories](docs/product/source-support.md#independent-observer-coverage).
   Cross-host production handoff remains open. After the failed teardown
@@ -301,8 +308,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     sources or unclear groups were held (9079). Preserve the failed
     reference check (8951), refund controls (8955) and the distinction
     between missing and unassigned rows (8956).
-    Keep §17.1(6) synthetic. Retain the simpler source-first candidate
-    for review (9142, 9300, 9314). Check cited observations before risk
+    Keep the source-first design fixed for §17.1(6) (9142, 9300, 9314).
+    Its synthetic results establish no live model performance. Apply
+    §1.2 and 11521 to new operations after checking the actual account,
+    plan, material permissions, independent roles, budget, deadlines
+    and recovery state. Check cited observations before risk
     selection (9248, 9283). Monitor with blind sampling. It missed risk
     diversity in 9187 and corrected eight judgments while adding ten
     errors in 9219. Results varied in 9243. A label alone increased
@@ -325,8 +335,8 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     Keep votes, scores and denominators. Recheck contrary evidence before
     removing a restriction. See 9729 for the synthetic engineering review.
     Decision 9732 covered the disabled synthetic revision under 9336.
-    Decision 9839 approves only restricted preparation under item 1 of
-    9799. The [SC175 installation](docs/project/runtime-baseline.md#sc175-production-adoption)
+    Decision 9839 covered restricted preparation under item 1 of 9799.
+    The [SC175 installation](docs/project/runtime-baseline.md#sc175-production-adoption)
     used decision 9925. Keep it empty and disabled. Preserve the
     closed association and the failed pre-role inspection (9948).
     Decisions 10196 and 10201 permit one separate position 0 preview
@@ -391,7 +401,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     [synthetic cost audit](backend/src/game_market_intel/services/experiment_review_charges.py)
     keeps supplemental operations separate from ballots. Under 11374,
     synthetic v3 plans measure complete SDK UTF-8 bytes. Cap separate
-    V at 512 KiB and D0, D1 and same-purpose V at 256 KiB. Preserve
+    V at 512 KiB and D0, D1 and same-purpose V at 256 KiB. Under
+    11638 increase an affected cap or the inherited verification reserve
+    only on evidence of need. Recheck actual SDK bytes, tokens, cost
+    and time within three hours and every earlier deadline. Preserve
     tighter limits, the same-unit D1 prerequisite and historical plans
     including the 276 KiB v2 ceiling. In 11290 four requests exceeded
     256 KiB only after ASCII escaping and three exceeded it on the wire.
@@ -464,7 +477,7 @@ inapplicable only with the owner's explicit scope and rationale.
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
 | 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC172 are closed. |
 | 3 | Partial. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. See §17.1(6) and the preparation decision above. The disabled candidate has synthetic evidence only. Independent live review, arbitration, sealing and aggregation still need separate approval. |
+| 4 | Open. Apply §17.1(6) and the conditional authority above. Position 0 measures capacity once without dispatch. Verify original seals and execution eligibility separately before live review. Record actual arbitration, sealing and aggregation before claiming acceptance. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |

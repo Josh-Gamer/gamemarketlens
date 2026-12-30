@@ -52,7 +52,7 @@ def commitment(binding: Installation) -> str:
     binding.check()
     w = binding.window
     if (
-        binding.cycle != 2
+        not binding.pair_cycle
         or not binding.client_delivery
         or binding.intake is None
         or w.uses != ("name", "profile")

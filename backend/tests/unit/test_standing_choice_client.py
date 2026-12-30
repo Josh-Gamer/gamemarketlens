@@ -110,6 +110,66 @@ def pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Pair]:
         case.batch.rig.clean()
 
 
+@pytest.mark.parametrize(
+    ("stage", "reason", "write", "status"),
+    [
+        ("connect", "timeout", "not_started", None),
+        ("request", "io", "attempted", None),
+        ("response", "io", "returned", None),
+        ("headers", "unsettled", "returned", 404),
+    ],
+)
+def test_presence_first_failure_survives_cleanup(
+    pair: Pair,
+    monkeypatch: pytest.MonkeyPatch,
+    stage: str,
+    reason: str,
+    write: str,
+    status: int | None,
+) -> None:
+    conn = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", conn)
+    monkeypatch.setattr(local, "monotonic", lambda: 100.0)
+    link = conn.return_value
+    link.close.side_effect = RuntimeError("cleanup")
+    if stage == "connect":
+        link.connect.side_effect = TimeoutError("sentinel")
+    elif stage == "request":
+        link.request.side_effect = OSError("sentinel")
+    elif stage == "response":
+        link.getresponse.side_effect = OSError("sentinel")
+    else:
+        context = link.getresponse.return_value
+        context.__enter__.return_value.status = status
+        context.__exit__.side_effect = RuntimeError("cleanup")
+    client = pair.start(local.post_once)
+    with pytest.raises(Unsettled) as caught:
+        client.heartbeat(lambda: True)
+    assert caught.value.__context__ is None
+    first = client.failure
+    assert first == local.ChoiceFailure("presence", stage, reason, write, status, 8000)
+    assert client.closed
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    assert client.failure is first
+    conn.assert_called_once()
+    link.close.assert_called_once()
+    assert link.request.call_count == (0 if stage == "connect" else 1)
+
+
+def test_diagnostic_failure_cannot_change_stop(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    transport = MagicMock(side_effect=TimeoutError("sentinel"))
+    client = pair.start(transport)
+    monkeypatch.setattr(client, "_record", MagicMock(side_effect=RuntimeError()))
+    with pytest.raises(Unsettled) as caught:
+        client.heartbeat(lambda: True)
+    assert caught.value.__context__ is None
+    assert client.closed and client.failure is None
+    transport.assert_called_once()
+
+
 def test_one_parent_two_transfers_across_workers(pair: Pair) -> None:
     client = pair.start(pair.exchange)
     holder = uuid4()
@@ -366,6 +426,7 @@ def test_https_boundary_without_network(
         method: str, path: str, *, body: bytes, headers: dict[str, str]
     ) -> None:
         assert (method, path) == ("POST", wire.PATH)
+        assert headers["Accept-Encoding"] == "identity"
         assert set(headers) == {
             "Content-Type",
             "Accept",
@@ -389,10 +450,22 @@ def test_https_boundary_without_network(
     link.request.side_effect = request
     if fault == "ok":
         assert pair.read(client) == pair.proofs[2]
+        assert client.failure is None
     else:
         with pytest.raises(Unsettled):
             pair.read(client)
         assert client.closed
+        first = client.failure
+        assert first is not None and first.operation == "choice"
+        assert first.remaining_ms is not None and 0 <= first.remaining_ms <= 8000
+        if fault == "deadline":
+            assert first.stage == "before_write" and first.write == "not_started"
+            assert first.remaining_ms == 0 and first.status is None
+        else:
+            expected = {"compression": "encoding", "truncated": "body"}
+            assert first.stage == expected.get(fault, "headers")
+            assert first.write == "returned" and first.status == response.status
+        assert "sentinel" not in repr(first)
     conn.assert_called_once()
     assert conn.call_args.args == ("synthetic.example.org",)
     options = conn.call_args.kwargs

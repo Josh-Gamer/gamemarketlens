@@ -211,9 +211,14 @@ def test_first_signal_unconfirmed_cannot_start_or_repeat(host: Host) -> None:
     with pytest.raises(Unsettled):
         host.attach()
     assert host.parent.closed
+    first = host.parent.failure
+    assert first == local.ChoiceFailure(
+        "presence", "acknowledgement", "unsettled", "unknown", None, 8000
+    )
     host.defect = ""
     with pytest.raises(Unsettled):
         host.attach()
+    assert host.parent.failure is first
     assert host.numbers == [1]
     assert not host.pair.calls
     host.pair.batch.rig.authority.assert_not_called()
@@ -222,6 +227,7 @@ def test_first_signal_unconfirmed_cannot_start_or_repeat(host: Host) -> None:
 def test_one_parent_revalidates_entire_prefix_after_transfer(host: Host) -> None:
     assert host.parent.check(supervisor_alive=True)
     first = host.attach()
+    assert host.parent.failure is None
     assert host.numbers == [1]
     with pytest.raises(Unsettled):
         host.parent.public_binding()
@@ -259,7 +265,11 @@ def test_no_binding_without_independent_startup(host: Host, defect: str) -> None
     with pytest.raises(Unsettled):
         host.attach()
     assert host.parent.closed
-    assert not host.pair.calls
+    if defect != "prebound":
+        assert host.parent.failure == local.ChoiceFailure(
+            "bind", "readback", "unsettled", "not_started", None, None
+        )
+    assert not host.numbers and not host.pair.calls
 
 
 @pytest.mark.parametrize("defect", ["login", "stale", "receipt", "authority"])
@@ -288,6 +298,27 @@ def test_invalid_successor_stops_without_second_read(host: Host, defect: str) ->
         host.attach(old, retired=defect != "unproven")
     assert host.parent.closed
     assert host.pair.calls == [2]
+
+
+def test_failed_scheduling_preserves_first_cause(
+    host: Host, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host.attach()
+    ticks = host.parent._closed
+    assert isinstance(ticks, Ticks) and ticks.ready.wait(3)
+
+    def fail() -> float:
+        raise TimeoutError("sentinel")
+
+    monkeypatch.setattr(host.parent._client, "next_signal_delay", fail)
+    host.pair.batch.rig.at = host.last + ticks.period
+    ticks.ready.clear()
+    ticks.tick.set()
+    assert ticks.ready.wait(3) and ticks.is_set()
+    assert host.numbers == [1, 2]
+    assert host.parent.failure == local.ChoiceFailure(
+        "presence", "schedule", "timeout", "not_started", None, None
+    )
 
 
 @pytest.mark.parametrize("reason", ["signal", "approval", "supervisor", "live"])
