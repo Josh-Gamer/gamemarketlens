@@ -406,7 +406,13 @@ def test_age_at_verified_write(
     monkeypatch.setattr(presence, "monotonic", lambda: peer_ticks)
     monkeypatch.setattr(receiver, "_now", lambda: remote)
     monkeypatch.setattr(lease, "_now", lambda: remote)
-    caplog.set_level(20, logger="game_market_intel.api.bff_choice_endpoint")
+    import logging
+
+    clock_log = logging.getLogger("uvicorn.error.gml_choice_clock")
+    # Uvicorn may already have disabled propagation to pytest's root handler.
+    monkeypatch.setattr(clock_log, "handlers", [caplog.handler])
+    monkeypatch.setattr(clock_log, "propagate", False)
+    caplog.set_level(logging.INFO, logger=clock_log.name)
     metrics = Mock()
     monkeypatch.setattr(client, "_timing", metrics)
     link = MagicMock()

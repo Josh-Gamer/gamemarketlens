@@ -142,7 +142,8 @@ class Receiver:
             # round. Never log unverified fields, a plan or an absolute time.
             if reading.number is not None:
                 try:
-                    logging.getLogger(__name__).info(
+                    # Use the server's INFO sink without raising SDK verbosity.
+                    logging.getLogger("uvicorn.error.gml_choice_clock").info(
                         "choice_clock kind=%s ordinal=%d age_us=%s sent=%s",
                         "presence" if signal else "selection",
                         reading.number,
