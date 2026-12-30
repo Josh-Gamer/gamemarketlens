@@ -106,9 +106,14 @@ def test_successor_keeps_first_history_and_fifth_closure(tmp_path: Path) -> None
     assert not batch.active(2)  # An unqualified tuple cannot authorize a profile.
     with pytest.raises(Unsettled):
         replace(item.binding, cycle=7).check()
+    # Interval validates the wire range. The bound sixth cycle still cannot advance.
+    ninth = restored.model_copy(update={"cycle": 9})
+    assert Interval.model_validate_json(ninth.model_dump_json()) == ninth
+    with pytest.raises(Unsettled):
+        replace(item.binding, cycle=9).check()
     with pytest.raises(ValidationError):
         Interval.model_validate_json(
-            restored.model_copy(update={"cycle": 9}).model_dump_json()
+            restored.model_copy(update={"cycle": 10}).model_dump_json()
         )
     r.clean()
 
