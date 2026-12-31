@@ -24,7 +24,7 @@ from game_market_intel.research_reports.quality_pair.experiment_admission import
     TRANSFER_ACQUISITION_SECONDS,
 )
 from game_market_intel.services.experiment_reference_gate import REFERENCE_TTL
-from tools.experiment_observation import READER_START_LIMIT
+from tools.experiment_observation import READER_START_LIMIT, valid_driver_tag
 from tools.experiment_source_timing import (
     PENDING_MARGIN,
     SourceInvitation,
@@ -166,8 +166,7 @@ def draft_launch_before(
         require_utc(reader.until)
         if (
             reader.scope != scope
-            or type(reader.backend) is not int
-            or reader.backend <= 0
+            or not valid_driver_tag(reader.backend)
             or not isfinite(reader.stop)
             or not 0 < reader.rtt <= 1
             or 1 + 15 * reader.rtt >= 8
@@ -380,7 +379,7 @@ def _poll(
         # advertise that initial round trip as extra time on the local clock.
         until = start + timedelta(seconds=stop - sampled)
         if isinstance(ready, DraftObserver):
-            if not draft or wire is None:
+            if not draft or wire is None or not valid_driver_tag(wire.info.backend_pid):
                 raise PermissionError("Draft timing requires a draft reader.")
             lag = ready.rtt()
             same(False)
@@ -612,15 +611,19 @@ def source_review(
 
     if wire is None or wire.closed or wire.broken:
         raise PermissionError("Missing source reader.")
-    original_pid = wire.info.backend_pid
+    original_tag = wire.info.backend_pid
+    if not valid_driver_tag(original_tag):
+        raise PermissionError("Invalid source reader.")
 
     def signal(item: SourceInvitation) -> None:
         nonlocal invitation
+        if not valid_driver_tag(item.backend) or item.backend != original_tag:
+            raise PermissionError("Source reader changed.")
         invitation = item
         observer.signal(item)
 
     active = reader
-    seen = {original_pid}
+    seen = {original_tag}
 
     def switch() -> PollReader:
         nonlocal active
@@ -629,9 +632,12 @@ def source_review(
         next_poll = relay()
         active = next_poll.connection
         driver = active.connection.driver_connection
-        if driver is None or driver.info.backend_pid in seen:
-            raise PermissionError("Repeated poll reader.")
-        seen.add(driver.info.backend_pid)
+        if driver is None:
+            raise PermissionError("Missing poll reader.")
+        tag = driver.info.backend_pid
+        if not valid_driver_tag(tag) or tag in seen:
+            raise PermissionError("Repeated or invalid poll reader.")
+        seen.add(tag)
         return next_poll
 
     def probe() -> Pending | None:
@@ -684,6 +690,7 @@ def source_review(
         if (
             other is None
             or wire is other
+            or not valid_driver_tag(other.info.backend_pid)
             or other.info.backend_pid in seen
             or next_reader is active
             or next_reader is reader

@@ -20,6 +20,7 @@ from tools.experiment_observation import (
     _floor_ns,
     _ns_sample,
     _seconds_sample,
+    valid_driver_tag,
 )
 from tools.experiment_refresh import IdleRotation, Meter, Read, Reading
 
@@ -205,8 +206,7 @@ class IndependentRead:
         if (
             type(pid) is not int
             or pid <= 0
-            or type(driver) is not int
-            or not driver
+            or not valid_driver_tag(driver)
             or self._pid not in (None, (pid, driver))
             or standby is not False
             or mode != "on"

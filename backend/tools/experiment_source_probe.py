@@ -45,6 +45,7 @@ from game_market_intel.storage.postgresql import (
     third_recovery_catalog,
 )
 from game_market_intel.storage.postgresql.citation_handoff import EFFECTIVE
+from tools.experiment_observation import valid_driver_tag
 from tools.experiment_reference_operator import Evidence
 from tools.experiment_review_window import Pending, SourcePoint
 from tools.experiment_source_replay import RetainedReplay as RetainedReplay
@@ -463,8 +464,16 @@ class SourceProbe:
         pid, now = operator.execute(
             text("SELECT pg_backend_pid(), clock_timestamp()")
         ).one()
-        if type(pid) is not int or type(now) is not datetime:
+        if type(pid) is not int or pid <= 0 or type(now) is not datetime:
             raise PermissionError("Unconfirmed Operator clock.")
+        wire = operator.connection.driver_connection
+        tag = wire.info.backend_pid if wire is not None else None
+        if (
+            not valid_driver_tag(tag)
+            or not valid_driver_tag(invitation.backend)
+            or tag == invitation.backend
+        ):
+            raise PermissionError("Unverified independent Operator connection.")
         require_utc(now)
         stop: datetime = min(
             invitation.timing.trigger_before,
@@ -473,7 +482,7 @@ class SourceProbe:
             self.authority.expected.expires,
             now + timedelta(seconds=15),
         )
-        if pid == invitation.backend or not self.baseline <= now < stop:
+        if not self.baseline <= now < stop:
             raise PermissionError("Inactive comparison observation.")
         cursor = digest(["comparison-v1", packet.seal, str(ticket.ticket), self.head])
         ok = operator.scalar(

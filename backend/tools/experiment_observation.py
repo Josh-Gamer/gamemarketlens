@@ -17,6 +17,11 @@ _SECOND = 1_000_000_000
 _MAX_REVIEW = 900 * _SECOND
 
 
+def valid_driver_tag(value: object) -> bool:
+    """Driver tags can be negative even when pg_backend_pid() is positive."""
+    return type(value) is int and -(1 << 31) <= value < (1 << 31) and value != 0
+
+
 def _floor_ns(seconds: float) -> int:
     """Round a legacy deadline inward without rounding a float product up."""
     numerator, denominator = seconds.as_integer_ratio()

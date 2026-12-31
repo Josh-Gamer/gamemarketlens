@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC187 production adoption
+
+**December 31, 2026, UTC.** [CI 1459](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52962567054)
+passed on `a8df05b75a1d0c13cc003e41cf6a404d36308308`. The first attempt
+stopped on `42501` before upgrade. Independent reconciliation and
+restoration confirmed SC186 (17874, 17960, 17971). Decision 17969 covered
+one successor plan. With unchanged Migration privileges, the
+[upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_successions_upgrade.py)
+installed the empty successor authorization table and advanced
+`r6tw0217` to `r6su0218`. Intake moved from 366 to 367 on pause and
+368 on resumption. At 12:55 UTC independent readback confirmed Web,
+Worker, intake, ten snapshots, three confirmations, no new charges and
+six preserved exposures (18074, 18401–18402). Each successor still
+requires its own effective authorization.
+
 ### SC186 production adoption
 
 **December 31, 2026, UTC.** [CI 1457](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52934348924)

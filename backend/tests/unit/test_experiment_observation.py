@@ -142,7 +142,7 @@ def test_masked_time_is_not_permission_or_a_new_clock() -> None:
 @pytest.mark.parametrize("use_ns", [False, True])
 @pytest.mark.parametrize(
     "fault",
-    ["ok", "prime_cut", "changed", "wire", "formal_late", "revoked"],
+    ["ok", "prime_cut", "changed", "wire", "formal_late", "revoked", "tag", "pid"],
 )
 def test_prime_has_two_timings_and_a_separate_current_read(
     fault: str, use_ns: bool, monkeypatch: pytest.MonkeyPatch
@@ -157,7 +157,8 @@ def test_prime_has_two_timings_and_a_separate_current_read(
     connection = MagicMock(closed=False, invalidated=False)
     wire = connection.connection.driver_connection
     wire.autocommit = wire.closed = wire.broken = False
-    wire.info.backend_pid = 19
+    tag = -19 if use_ns else 19
+    wire.info.backend_pid = 1 << 31 if fault == "tag" else tag
     connection.in_nested_transaction.return_value = False
     status = psycopg.pq.TransactionStatus
 
@@ -183,7 +184,7 @@ def test_prime_has_two_timings_and_a_separate_current_read(
             wire.info.backend_pid = 21
 
     connection.execute.return_value.one.return_value = (
-        19,
+        -19 if fault == "pid" else 19,
         datetime.now(UTC),
         False,
         "on",
@@ -202,6 +203,11 @@ def test_prime_has_two_timings_and_a_separate_current_read(
         ),
         policy=Intervals(),
     )
+    if fault in ("tag", "pid"):
+        with pytest.raises(Stopped, match="Read-only witness changed"):
+            (reader.prime_ns if use_ns else reader.prime)(clock.verify)
+        assert calls == connection.rollback.call_count == 1
+        return
     if fault != "ok":
         with pytest.raises((Stopped, ConnectionResetError, PermissionError)):
             (reader.prime_ns if use_ns else reader.prime)(clock.verify)
@@ -224,6 +230,7 @@ def test_prime_has_two_timings_and_a_separate_current_read(
     else:
         initial, start, read = reader.prime(clock.verify)
     assert read.basis == BASE and start == 16 and clock.tick == 24
+    assert (read.backend, read.driver) == (19, tag)
     assert initial.select(BASE, start, Intervals()) == 21
     assert calls == connection.rollback.call_count == 3
     assert connection.execute.call_count == 6
@@ -740,7 +747,11 @@ def test_new_wire_and_reconciliation_only_after_hide() -> None:
     "value",
     [
         Reading(BASE, 0, -9, True, True),
+        Reading(BASE, -7, -9, True, True),
         Reading(BASE, 7, 0, True, True),
+        Reading(BASE, 7, True, True, True),
+        Reading(BASE, 7, 1 << 31, True, True),
+        Reading(BASE, 7, -(1 << 31) - 1, True, True),
         Reading(BASE, 7, 9, False, True),
         Reading(BASE, 7, 9, True, False),
     ],

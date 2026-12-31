@@ -17,6 +17,7 @@ from tools.experiment_observation import (
     Probe,
     ReviewWatch,
     Stopped,
+    valid_driver_tag,
 )
 
 Phase = Literal[
@@ -137,9 +138,8 @@ class Refresh:
     def _validate(self, n: int, value: Reading) -> None:
         if (
             type(value) is not Reading
-            or type(value.driver) is not int
+            or not valid_driver_tag(value.driver)
             or type(value.backend) is not int
-            or not value.driver
             or value.backend <= 0
             or value.checked is not True
             or value.rolled_back is not True

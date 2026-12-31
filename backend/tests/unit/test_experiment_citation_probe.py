@@ -1,7 +1,7 @@
 """SC154 source observation. Synthetic grants, time and Owner rows only."""
 
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from threading import Event
 from unittest.mock import Mock
 from uuid import uuid4
@@ -168,8 +168,9 @@ def test_poll_match_and_readback_resolve_the_same_citation(
             inspect(reader, probe.packet, review, actor)
 
 
+@pytest.mark.parametrize("tag", [-8, 8])
 def test_comparison_pickup_uses_the_measured_four_page_invitation(
-    candidates: transfer.Candidates,
+    candidates: transfer.Candidates, tag: int
 ) -> None:
     probe = _probe(candidates, recovery=True, comparison=True)
     observer = replace(_bound(True), scope=probe.scope)
@@ -181,10 +182,14 @@ def test_comparison_pickup_uses_the_measured_four_page_invitation(
         deadline=probe.ticket.deadline,
         authorized_until=now + timedelta(seconds=99.5 - SETUP),
     )
-    invitation = SourceInvitation(probe.scope, 7, timing, Event(), lambda: None, SETUP)
+    invitation = SourceInvitation(
+        probe.scope, tag, timing, Event(), lambda: None, SETUP
+    )
     invitation.claim(probe.scope)
     operator = Mock(spec=Connection)
     operator.in_nested_transaction.return_value = False
+    info = operator.connection.driver_connection.info
+    info.backend_pid = -tag
     operator.execute.return_value.one.return_value = (8, now)
     operator.execute.return_value.scalar_one.return_value = now
     operator.scalar.return_value = True
@@ -197,12 +202,27 @@ def test_comparison_pickup_uses_the_measured_four_page_invitation(
             checked_until=until,
         )
     operator.scalar.assert_not_called()
-    stop = probe.signal_pickup(
-        operator,
-        invitation,
-        accepted_generation=probe.generation + 1,
-        checked_until=until,
-    )
+
+    def pickup() -> datetime:
+        return probe.signal_pickup(
+            operator,
+            invitation,
+            accepted_generation=probe.generation + 1,
+            checked_until=until,
+        )
+
+    for invalid in (tag, 0, True, None, 1 << 31):
+        info.backend_pid = invalid
+        with pytest.raises(PermissionError, match="independent Operator connection"):
+            pickup()
+    # The SQL PID may equal the observer's driver tag. The two tags must differ.
+    info.backend_pid = -tag
+    operator.execute.return_value.one.return_value = (-8, now)
+    with pytest.raises(PermissionError, match="Operator clock"):
+        pickup()
+    operator.scalar.assert_not_called()
+    operator.execute.return_value.one.return_value = (8, now)
+    stop = pickup()
     assert stop == min(until, timing.trigger_before)
     operator.scalar.assert_called_once()
     params = operator.scalar.call_args.args[1]

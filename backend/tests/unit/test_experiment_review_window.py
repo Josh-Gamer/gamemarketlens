@@ -466,12 +466,17 @@ def test_draft_timing_intersects_two_live_snapshots(
                     launch(sample)
                 tick += 0.5
                 utc += timedelta(seconds=0.5)
-                observe(102, 0.4)
+                observe(-101, 0.4)
                 pytest.fail("second reader failed to stop the synthetic handoff")
             one, two = readers
+            assert (one.backend, two.backend) == (101, -101)
             assert one.stop == 142 and two.stop == 142.5
             cutoff.append(launch(one, two))
             assert cutoff[0] == launch(two, one)
+            for tag in (1, -1, -(1 << 31), (1 << 31) - 1):
+                assert cutoff[0] == launch(one, replace(two, backend=tag))
+            with pytest.raises(PermissionError):
+                launch(replace(one, backend=two.backend), two)
             assert cutoff[0] == launch(one, two, work=0, gap=0)
             # A longer measured task and late handoff cannot use the same budget.
             for slow in ({"work": 31.0}, {"gap": 18.0}):
@@ -481,6 +486,9 @@ def test_draft_timing_intersects_two_live_snapshots(
                 replace(two, scope=digest("different head")),
                 replace(two, backend=one.backend),
                 replace(two, backend=0),
+                replace(two, backend=True),
+                replace(two, backend=-(1 << 31) - 1),
+                replace(two, backend=1 << 31),
                 replace(two, rtt=float("nan")),
                 replace(two, stop=float("inf")),
             ):
